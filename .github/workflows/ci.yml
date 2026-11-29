@@ -250,7 +250,7 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.prefix }}
           restore-keys: ${{ steps.robolectric.outputs.prefix }}-
-      - run: ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure testDebugUnitTest assembleDebug
+      - run: ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure lintDebug testDebugUnitTest assembleDebug
       - name: name the jars Robolectric holds
         id: robolectric-jars
         env:

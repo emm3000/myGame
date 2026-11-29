@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -50,6 +51,10 @@ private data object SquareElement : ModifierNodeElement<SquareNode>() {
     override fun create(): SquareNode = SquareNode()
 
     override fun update(node: SquareNode): Unit = Unit
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "square"
+    }
 }
 
 private class SquareNode : Modifier.Node(), LayoutModifierNode {
