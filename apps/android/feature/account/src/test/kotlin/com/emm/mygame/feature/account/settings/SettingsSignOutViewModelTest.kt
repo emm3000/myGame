@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
@@ -28,7 +29,7 @@ class SettingsSignOutViewModelTest {
 
     private fun settingsOf(): SettingsViewModel = SettingsViewModel(
         sessions,
-        MutableStateFlow(PlayerScaffold.Spanish),
+        FakePlayerLanguageReader(scaffold = MutableStateFlow(PlayerScaffold.Spanish)),
         offReminder,
         FakeReminderNotifications(areAllowed = true, canAsk = true),
         FakeReportRepository(),

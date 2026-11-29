@@ -25,7 +25,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.emm.mygame.AppDependencies
 import com.emm.mygame.Destination
 import com.emm.mygame.account.InPlayerLanguage
 import com.emm.mygame.account.PlayerLanguageIntent
@@ -44,7 +43,6 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun AppNavigation(
-    dependencies: AppDependencies,
     reminderTaps: Flow<Unit>,
     mailedLinks: Flow<Destination.MailedLink>,
     modifier: Modifier = Modifier,
@@ -79,7 +77,6 @@ internal fun AppNavigation(
             .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
     ) {
         AppScreens(
-            dependencies = dependencies,
             navigator = navigator,
             backStack = backStack,
             onTaskAnswer = { follow.onIntent(TownFollowIntent.TaskAnswered) },
@@ -121,7 +118,6 @@ private fun NavigatorEventsEffect(
 
 @Composable
 private fun AppScreens(
-    dependencies: AppDependencies,
     navigator: Navigator,
     backStack: NavBackStack<NavKey>,
     onTaskAnswer: () -> Unit,
@@ -136,24 +132,20 @@ private fun AppScreens(
         ),
         entryProvider = entryProvider {
             signedOutEntries(navigator)
-            signedInEntries(dependencies, navigator, onTaskAnswer)
+            signedInEntries(navigator, onTaskAnswer)
         },
         modifier = modifier,
     )
 }
 
-private fun EntryProviderScope<NavKey>.signedInEntries(
-    dependencies: AppDependencies,
-    navigator: Navigator,
-    onTaskAnswer: () -> Unit,
-) {
+private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onTaskAnswer: () -> Unit) {
     todayEntry(navigator)
     namingEntry(navigator)
     townEntry(navigator)
     placeEntry(navigator)
     schoolEntry(navigator, onTaskAnswer)
     newsEntry(navigator)
-    settingsEntry(dependencies, navigator)
+    settingsEntry(navigator)
     jobsEntry(navigator)
     placementEntry(navigator, onTaskAnswer)
     holdoutCheckEntry(navigator, onTaskAnswer)

@@ -42,7 +42,6 @@ class NoTownNavigationTest {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
                     AppNavigation(
-                        dependencies = app,
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
                         backStack = rememberNavBackStack(Destination.Today, Destination.Town, Destination.School),

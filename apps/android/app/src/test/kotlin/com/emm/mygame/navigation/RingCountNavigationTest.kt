@@ -93,7 +93,6 @@ class RingCountNavigationTest : AppNavigationFixture() {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
                     AppNavigation(
-                        dependencies = app,
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
                         backStack = rememberNavBackStack(Destination.Today, Destination.Settings),
@@ -113,7 +112,7 @@ class RingCountNavigationTest : AppNavigationFixture() {
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
-                    AppNavigation(dependencies = app, reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
+                    AppNavigation(reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
                 }
             }
         }

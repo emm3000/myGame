@@ -2,6 +2,7 @@ package com.emm.mygame.feature.account.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
@@ -22,7 +23,7 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val sessions: SessionRepository,
-    private val playerScaffold: StateFlow<PlayerScaffold?>,
+    private val languages: PlayerLanguageReader,
     private val reminders: StudyReminderSettings,
     private val notifications: ReminderNotifications,
     private val reports: ReportRepository,
@@ -41,7 +42,7 @@ class SettingsViewModel(
     init {
         read()
         viewModelScope.launch { readReviewsDue() }
-        viewModelScope.launch { playerScaffold.collect(::holdStored) }
+        viewModelScope.launch { languages.scaffold.collect(::holdStored) }
         viewModelScope.launch { reminders.choice.collect { drawReminder(SettingsUiState.NotificationAsk.Untouched) } }
     }
 
@@ -63,7 +64,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val session: RestoreResult = sessions.restore()
             val reminder: SettingsUiState.Reminder = reminderAsked(SettingsUiState.NotificationAsk.Untouched)
-            _state.value = settingsOf(session, playerScaffold.value, reminder)
+            _state.value = settingsOf(session, languages.scaffold.value, reminder)
         }
     }
 
@@ -164,7 +165,7 @@ class SettingsViewModel(
 
     private fun answered(answer: ScaffoldChangeResult) {
         val current: SettingsUiState.Loaded = _state.value as? SettingsUiState.Loaded ?: return
-        val stored: PlayerScaffold = playerScaffold.value ?: current.stored
+        val stored: PlayerScaffold = languages.scaffold.value ?: current.stored
         _state.value = current.copy(stored = stored, change = changeOf(answer))
     }
 }

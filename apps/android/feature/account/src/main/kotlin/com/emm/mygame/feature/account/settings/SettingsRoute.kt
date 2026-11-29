@@ -7,26 +7,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SettingsRoute(
-    sources: SettingsSources,
     rememberNotificationAsk: @Composable (onAnswer: (Boolean) -> Unit) -> () -> Unit,
     navigation: SettingsNavigation,
     modifier: Modifier = Modifier,
     ring: @Composable () -> Unit = {},
-    viewModel: SettingsViewModel = viewModel {
-        SettingsViewModel(
-            sources.sessions,
-            sources.playerScaffold,
-            sources.reminders,
-            sources.notifications,
-            sources.reports,
-        )
-    },
+    viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state: SettingsUiState by viewModel.state.collectAsStateWithLifecycle()
     val askNotifications: () -> Unit = rememberNotificationAsk { isGranted: Boolean ->
@@ -54,7 +45,7 @@ fun SettingsRoute(
         onIntent = viewModel::onIntent,
         onNotificationSettingsOpen = navigation.onNotificationSettingsOpen,
         modifier = modifier,
-        themeChoice = { ThemeChoiceRoute(sources.themes) },
+        themeChoice = { ThemeChoiceRoute() },
         ring = ring,
     )
 }

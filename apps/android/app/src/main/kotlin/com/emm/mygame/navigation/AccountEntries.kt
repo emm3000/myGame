@@ -5,13 +5,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.emm.mygame.AppDependencies
 import com.emm.mygame.Destination
 import com.emm.mygame.feature.account.password.ForgotPasswordRoute
 import com.emm.mygame.feature.account.password.ResetPasswordRoute
 import com.emm.mygame.feature.account.settings.SettingsNavigation
 import com.emm.mygame.feature.account.settings.SettingsRoute
-import com.emm.mygame.feature.account.settings.SettingsSources
 import com.emm.mygame.feature.account.signin.SignInRoute
 import com.emm.mygame.feature.account.signup.SignUpRoute
 import com.emm.mygame.feature.account.verification.VerifyEmailRoute
@@ -53,19 +51,11 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(navigator: Navigator) {
     }
 }
 
-internal fun EntryProviderScope<NavKey>.settingsEntry(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.settingsEntry(navigator: Navigator) {
     entry<Destination.Settings> {
         SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             val context: Context = LocalContext.current
             SettingsRoute(
-                sources = SettingsSources(
-                    sessions = dependencies.sessions,
-                    playerScaffold = dependencies.playerScaffold,
-                    reminders = dependencies.studyReminders,
-                    notifications = dependencies.reminderNotifications,
-                    reports = dependencies.reports,
-                    themes = dependencies.themes,
-                ),
                 rememberNotificationAsk = { onAnswer: (Boolean) -> Unit -> rememberNotificationAsk(onAnswer) },
                 navigation = SettingsNavigation(
                     onNotificationSettingsOpen = { context.openNotificationSettings() },
