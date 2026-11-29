@@ -5,6 +5,8 @@ import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.feature.account.password.ForgotPasswordViewModel
 import com.emm.mygame.feature.account.password.ResetPasswordViewModel
+import com.emm.mygame.feature.account.settings.SettingsViewModel
+import com.emm.mygame.feature.account.settings.ThemeChoiceViewModel
 import com.emm.mygame.feature.account.signin.SignInViewModel
 import com.emm.mygame.feature.account.signup.SignUpViewModel
 import com.emm.mygame.feature.account.verification.VerificationBannerViewModel
@@ -28,4 +30,6 @@ val accountBindings: Module
             VerifyEmailViewModel(sessions = get(), savedState = get(), token = token)
         }
         viewModelOf(::VerificationBannerViewModel)
+        viewModelOf(::SettingsViewModel)
+        viewModelOf(::ThemeChoiceViewModel)
     }

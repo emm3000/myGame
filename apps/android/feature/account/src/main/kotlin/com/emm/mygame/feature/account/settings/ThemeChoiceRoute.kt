@@ -4,14 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.emm.mygame.core.model.theme.ThemeSettings
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ThemeChoiceRoute(
-    themes: ThemeSettings,
     modifier: Modifier = Modifier,
-    viewModel: ThemeChoiceViewModel = viewModel { ThemeChoiceViewModel(themes) },
+    viewModel: ThemeChoiceViewModel = koinViewModel(),
 ) {
     val state: ThemeChoiceUiState by viewModel.state.collectAsStateWithLifecycle()
     ThemeChoiceScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)

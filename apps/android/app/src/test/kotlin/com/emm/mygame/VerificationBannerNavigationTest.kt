@@ -185,7 +185,7 @@ class VerificationBannerNavigationTest {
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
-                    AppNavigation(dependencies = app, reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
+                    AppNavigation(reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
                 }
             }
         }

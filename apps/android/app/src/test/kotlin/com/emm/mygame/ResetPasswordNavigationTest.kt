@@ -67,7 +67,6 @@ class ResetPasswordNavigationTest {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
                     AppNavigation(
-                        dependencies = app,
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
                         backStack = rememberNavBackStack(link).also { shown: NavBackStack<NavKey> ->

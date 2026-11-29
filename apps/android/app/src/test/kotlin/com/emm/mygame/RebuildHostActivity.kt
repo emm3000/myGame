@@ -21,7 +21,6 @@ class RebuildHostActivity : ComponentActivity() {
             MyGameTheme {
                 KoinIsolatedContext(context = content.app.graph) {
                     AppNavigation(
-                        dependencies = content.app,
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
                         backStack = backStack,

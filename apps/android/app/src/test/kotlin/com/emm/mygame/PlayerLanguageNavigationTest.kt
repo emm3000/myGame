@@ -89,7 +89,6 @@ class PlayerLanguageNavigationTest {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
                     AppNavigation(
-                        dependencies = app,
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
                         backStack = rememberNavBackStack(*destinations),
@@ -104,7 +103,7 @@ class PlayerLanguageNavigationTest {
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
-                    AppNavigation(dependencies = app, reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
+                    AppNavigation(reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
                 }
             }
         }

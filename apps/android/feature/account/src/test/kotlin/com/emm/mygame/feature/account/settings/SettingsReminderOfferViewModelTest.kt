@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
@@ -51,7 +52,7 @@ class SettingsReminderOfferViewModelTest {
         reports.answerRead(report)
         return SettingsViewModel(
             sessions,
-            MutableStateFlow(PlayerScaffold.Spanish),
+            FakePlayerLanguageReader(scaffold = MutableStateFlow(PlayerScaffold.Spanish)),
             reminders,
             allowedNotifications,
             reports,

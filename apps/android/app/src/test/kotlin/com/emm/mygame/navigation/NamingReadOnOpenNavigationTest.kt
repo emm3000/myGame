@@ -21,7 +21,6 @@ class NamingReadOnOpenNavigationTest : AppNavigationFixture() {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
                     AppNavigation(
-                        dependencies = app,
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
                         backStack = rememberNavBackStack(Destination.Naming),

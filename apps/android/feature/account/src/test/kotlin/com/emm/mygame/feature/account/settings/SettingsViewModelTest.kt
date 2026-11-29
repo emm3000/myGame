@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
@@ -263,7 +264,13 @@ class SettingsViewModelTest {
     }
 
     private fun settings(): SettingsViewModel =
-        SettingsViewModel(sessions, playerScaffold, reminders, notifications, reports)
+        SettingsViewModel(
+            sessions,
+            FakePlayerLanguageReader(scaffold = playerScaffold),
+            reminders,
+            notifications,
+            reports,
+        )
 
     private fun loaded(scaffold: PlayerScaffold): SettingsViewModel {
         sessions.answerRestore(sessionWith(scaffold))

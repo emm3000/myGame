@@ -33,7 +33,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) take(intent)
         val graph: KoinApplication = (application as AppGraph).graph
-        val dependencies: AppDependencies = application as AppDependencies
         val themes: ThemeSettings = graph.koin.get()
         val taps: Flow<Unit> = reminderTaps.receiveAsFlow()
         val links: Flow<Destination.MailedLink> = mailedLinks.receiveAsFlow()
@@ -42,7 +41,7 @@ class MainActivity : ComponentActivity() {
             val pick: ThemePick by themes.pick.collectAsStateWithLifecycle()
             KoinIsolatedContext(context = graph) {
                 PickedTheme(pick = pick) {
-                    AppNavigation(dependencies = dependencies, reminderTaps = taps, mailedLinks = links)
+                    AppNavigation(reminderTaps = taps, mailedLinks = links)
                 }
             }
         }
