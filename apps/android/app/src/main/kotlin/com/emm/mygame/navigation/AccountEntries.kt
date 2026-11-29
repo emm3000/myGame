@@ -20,7 +20,7 @@ import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 import com.emm.mygame.reminder.openNotificationSettings
 import com.emm.mygame.reminder.rememberNotificationAsk
 
-internal fun EntryProviderScope<NavKey>.signedOutEntries(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.signedOutEntries(navigator: Navigator) {
     entry<Destination.SignIn> { signIn: Destination.SignIn ->
         SignInRoute(
             isSessionEnded = signIn.isSessionEnded,
@@ -46,7 +46,6 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(dependencies: AppDepend
     entry<Destination.VerifyEmail> { link: Destination.VerifyEmail ->
         BackHandler(onBack = navigator::openSignIn)
         VerifyEmailRoute(
-            sessions = dependencies.sessions,
             token = link.token,
             onTownOpen = navigator::openTown,
             onSignInOpen = navigator::openSignIn,

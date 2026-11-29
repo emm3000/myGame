@@ -96,7 +96,7 @@ internal fun AppNavigation(
             navigator.openTab?.let { open: Tab ->
                 AppNavigationBar(open = open, town = held.value?.town, onTabOpen = navigator::openTab)
             }
-            VerificationBannerRoute(sessions = dependencies.sessions, isSessionOpen = isSessionOpen)
+            VerificationBannerRoute(isSessionOpen = isSessionOpen)
         }
     }
 }
@@ -135,7 +135,7 @@ private fun AppScreens(
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            signedOutEntries(dependencies, navigator)
+            signedOutEntries(navigator)
             signedInEntries(dependencies, navigator, onTaskAnswer)
         },
         modifier = modifier,
