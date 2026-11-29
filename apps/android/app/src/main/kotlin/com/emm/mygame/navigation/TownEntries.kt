@@ -24,8 +24,6 @@ internal fun EntryProviderScope<NavKey>.placeEntry(dependencies: AppDependencies
     entry<Destination.Place> { shown: Destination.Place ->
         SignedInFrame(kind = FrameKind.Place, dependencies = dependencies, navigator = navigator) {
             TownRoute(
-                towns = dependencies.towns,
-                clock = dependencies.clock,
                 navigation = townNavigationOf(navigator),
                 place = shown.building,
             )
@@ -37,8 +35,6 @@ internal fun EntryProviderScope<NavKey>.placeEntry(dependencies: AppDependencies
 private fun TownHome(dependencies: AppDependencies, navigator: Navigator) {
     SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
         TownRoute(
-            towns = dependencies.towns,
-            clock = dependencies.clock,
             navigation = townNavigationOf(navigator),
             place = null,
             ring = { RetainedWordsRing(towns = dependencies.towns, doesScreenReadTown = true) },

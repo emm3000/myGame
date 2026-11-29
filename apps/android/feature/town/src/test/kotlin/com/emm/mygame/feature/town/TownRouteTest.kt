@@ -10,6 +10,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.TownReadResult
+import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
@@ -19,6 +20,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.KoinIsolatedContext
+import org.koin.core.KoinApplication
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -34,23 +39,34 @@ class TownRouteTest {
 
     private val screenOwner: ScreenOwner = ScreenOwner()
 
+    private val graph: KoinApplication = koinApplication {
+        allowOverride(false)
+        modules(
+            townBindings,
+            module {
+                single<TownRepository> { towns }
+                single<Clock> { Clock.System }
+            },
+        )
+    }
+
     private fun showHome() {
         composeRule.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
-                MyGameTheme {
-                    TownRoute(
-                        towns = towns,
-                        clock = Clock.System,
-                        navigation = TownNavigation(
-                            onPlaceOpen = {},
-                            onNewsOpen = {},
-                            onSchoolOpen = {},
-                            onMapOpen = {},
-                            onUnnamed = {},
-                            onNamed = {},
-                        ),
-                        place = TownBuildingKind.Office,
-                    )
+            KoinIsolatedContext(context = graph) {
+                CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
+                    MyGameTheme {
+                        TownRoute(
+                            navigation = TownNavigation(
+                                onPlaceOpen = {},
+                                onNewsOpen = {},
+                                onSchoolOpen = {},
+                                onMapOpen = {},
+                                onUnnamed = {},
+                                onNamed = {},
+                            ),
+                            place = TownBuildingKind.Office,
+                        )
+                    }
                 }
             }
         }
