@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.town
 
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.emm.mygame.core.designsystem.control.MyGameRegisteredRow
@@ -17,7 +18,7 @@ import kotlin.time.Duration.Companion.minutes
 class TownRegistersAtScaleZeroTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule(effectContext = scaledToZero)
+    val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
     fun `lands a raised place's window at once at animator scale 0`() {

@@ -1,6 +1,7 @@
 package com.emm.mygame.core.designsystem
 
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -23,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 class MyGameSkeletonAtScaleZeroTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule(effectContext = scaledToZero)
+    val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
     fun `draws a still skeleton at animator scale 0`() {

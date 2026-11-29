@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -35,7 +36,7 @@ import org.robolectric.RobolectricTestRunner
 class MyGameRegisteringAtScaleZeroTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule(effectContext = scaledToZero)
+    val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
     fun `lands each row at once at animator scale 0`() {

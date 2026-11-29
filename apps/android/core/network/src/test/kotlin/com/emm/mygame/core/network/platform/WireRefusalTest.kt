@@ -12,8 +12,8 @@ class WireRefusalTest {
 
     @Test
     fun `decodes with params exactly the kinds the api spec gives params`() {
-        val spec: JsonObject = Json.parseToJsonElement(File(System.getProperty(API_SPEC_PROPERTY)).readText())
-            .jsonObject
+        val specPath: String = checkNotNull(System.getProperty(API_SPEC_PROPERTY))
+        val spec: JsonObject = Json.parseToJsonElement(File(specPath).readText()).jsonObject
         val mapping: JsonObject = spec.getValue("components").jsonObject
             .getValue("schemas").jsonObject
             .getValue("ApiError").jsonObject

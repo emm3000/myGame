@@ -24,5 +24,6 @@ internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
 
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions.jvmTarget.set(JVM_TARGET)
+        compilerOptions.allWarningsAsErrors.set(true)
     }
 }

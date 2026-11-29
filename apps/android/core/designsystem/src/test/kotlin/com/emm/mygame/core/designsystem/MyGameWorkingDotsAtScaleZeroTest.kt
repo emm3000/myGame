@@ -2,6 +2,7 @@ package com.emm.mygame.core.designsystem
 
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.semantics.SemanticsConfiguration
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 class MyGameWorkingDotsAtScaleZeroTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule(effectContext = scaledToZero)
+    val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
     fun `holds every dot still, unlifted, at full size and full alpha at animator scale 0`() {

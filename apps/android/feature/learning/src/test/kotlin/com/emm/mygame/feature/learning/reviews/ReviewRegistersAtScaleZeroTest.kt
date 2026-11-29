@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.learning.reviews
 
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.emm.mygame.core.designsystem.control.MyGameRegisteredRow
@@ -14,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 class ReviewRegistersAtScaleZeroTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule(effectContext = scaledToZero)
+    val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
     fun `lands each row at once at animator scale 0`() {
