@@ -358,9 +358,9 @@ What moves:
   About 38 files, the 158 less those, in `platform` and one package
   per feature. Its seven
   factory functions named as the interface they return become one
-  public class, `ApiRepositories`, built once by `MyGameApplication`
-  from the arguments the seven calls repeat today
-  (`app/MyGameApplication.kt:89-149`).
+  public class, `ApiRepositories`, built once as a `single` of
+  `app/AppBindings.kt`, the Koin graph's root bindings (ADR 058), from
+  the arguments the seven calls repeated.
 - **`feature:signin` becomes `feature:account`**, `feature:review`
   becomes `feature:learning`, `feature:map` becomes `feature:jobs`.
 - **`feature:holdout` is born** from the 12 `HoldoutCheck*` files of
