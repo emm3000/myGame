@@ -8,12 +8,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.LearningRepository
+import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.feature.learning.learningBindings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.KoinIsolatedContext
+import org.koin.core.KoinApplication
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
@@ -34,6 +41,18 @@ class ReviewRouteTest {
 
     private val appOwner: TestLifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
 
+    private val graph: KoinApplication = koinApplication {
+        allowOverride(false)
+        modules(
+            learningBindings,
+            module {
+                single<LearningRepository> { learning }
+                single<TownReader> { FakeTownRepository() }
+                single<Clock> { movableClock }
+            },
+        )
+    }
+
     private fun showNothingDueNearItsInstant() {
         learning.answerRead(nothingDueUntil(firstReadAt + NEAR_DUE))
         showRoute()
@@ -42,15 +61,14 @@ class ReviewRouteTest {
 
     private fun showRoute() {
         composeRule.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides appOwner) {
-                MyGameTheme {
-                    ReviewRoute(
-                        learning = learning,
-                        towns = FakeTownRepository(),
-                        clock = movableClock,
-                        onAnswer = {},
-                        onDone = {},
-                    )
+            KoinIsolatedContext(context = graph) {
+                CompositionLocalProvider(LocalLifecycleOwner provides appOwner) {
+                    MyGameTheme {
+                        ReviewRoute(
+                            onAnswer = {},
+                            onDone = {},
+                        )
+                    }
                 }
             }
         }
