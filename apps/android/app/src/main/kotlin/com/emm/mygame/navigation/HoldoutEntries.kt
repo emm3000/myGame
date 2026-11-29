@@ -19,7 +19,6 @@ internal fun EntryProviderScope<NavKey>.holdoutCheckEntry(
             navigator = navigator,
         ) {
             HoldoutCheckRoute(
-                holdoutChecks = dependencies.holdoutChecks,
                 band = check.band,
                 week = check.week,
                 onEnd = onTaskAnswer,

@@ -2,7 +2,10 @@ package com.emm.mygame
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.placement.PlacementBand
+import com.emm.mygame.feature.holdout.HoldoutCheckViewModel
 import com.emm.mygame.feature.school.text.SchoolTextViewModel
 import com.emm.mygame.feature.school.words.LessonWalk
 import com.emm.mygame.feature.school.words.LessonWordsViewModel
@@ -22,6 +25,7 @@ class AppBindingsTest {
         appBindings.verify(
             extraTypes = unboundTypes,
             injections = injectedParameters(
+                definition<HoldoutCheckViewModel>(PlacementBand::class, HoldoutCheckWeek::class),
                 definition<SchoolTextViewModel>(TextId::class),
                 definition<LessonWordsViewModel>(LessonWalk::class),
             ),

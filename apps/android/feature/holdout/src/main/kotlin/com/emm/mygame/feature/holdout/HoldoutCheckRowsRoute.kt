@@ -5,15 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HoldoutCheckRowsRoute(
-    holdoutChecks: HoldoutCheckRepository,
     onHoldoutCheckOpen: (HoldoutCheckRow) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HoldoutCheckRowsViewModel = viewModel { HoldoutCheckRowsViewModel(holdoutChecks) },
+    viewModel: HoldoutCheckRowsViewModel = koinViewModel(),
 ) {
     val state: HoldoutCheckRowsUiState by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {

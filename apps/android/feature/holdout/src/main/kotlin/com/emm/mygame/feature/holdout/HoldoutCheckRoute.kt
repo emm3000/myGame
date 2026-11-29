@@ -6,22 +6,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.placement.PlacementBand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun HoldoutCheckRoute(
-    holdoutChecks: HoldoutCheckRepository,
     band: PlacementBand,
     week: HoldoutCheckWeek,
     onEnd: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HoldoutCheckViewModel = viewModel { HoldoutCheckViewModel(holdoutChecks, band, week) },
+    viewModel: HoldoutCheckViewModel = koinViewModel { parametersOf(band, week) },
 ) {
     val state: HoldoutCheckUiState by viewModel.state.collectAsStateWithLifecycle()
     val onCheckEnded: () -> Unit by rememberUpdatedState(onEnd)

@@ -33,7 +33,6 @@ internal fun EntryProviderScope<NavKey>.schoolEntry(
                 onReviewsOpen = navigator::openReviews,
                 holdoutChecks = {
                     HoldoutCheckRowsRoute(
-                        holdoutChecks = dependencies.holdoutChecks,
                         onHoldoutCheckOpen = { row: HoldoutCheckRow -> navigator.openHoldoutCheck(row.band, row.week) },
                     )
                 },
