@@ -7,22 +7,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.emm.mygame.core.model.learning.LearningRepository
-import com.emm.mygame.core.model.town.TownReader
-import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun LessonWordsRoute(
     walk: LessonWalk,
-    towns: TownReader,
-    learning: LearningRepository,
-    clock: Clock,
     navigation: LessonWordsNavigation,
     modifier: Modifier = Modifier,
-    viewModel: LessonWordsViewModel = viewModel { LessonWordsViewModel(walk, towns, learning, clock) },
+    viewModel: LessonWordsViewModel = koinViewModel { parametersOf(walk) },
 ) {
     val state: LessonWordsUiState by viewModel.state.collectAsStateWithLifecycle()
     val currentNavigation: LessonWordsNavigation by rememberUpdatedState(navigation)
