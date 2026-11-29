@@ -11,6 +11,16 @@ internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.defaultConfig.minSdk = MIN_SDK
     commonExtension.compileOptions.sourceCompatibility = JAVA_VERSION
     commonExtension.compileOptions.targetCompatibility = JAVA_VERSION
+    commonExtension.lint.checkTestSources = false
+    commonExtension.lint.warningsAsErrors = true
+    commonExtension.lint.disable += setOf(
+        "Typos",
+        "AndroidGradlePluginVersion",
+        "NewerVersionAvailable",
+        "AppBundleLocaleChanges",
+        "GradleDependency",
+        "MissingApplicationIcon",
+    )
 
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions.jvmTarget.set(JVM_TARGET)

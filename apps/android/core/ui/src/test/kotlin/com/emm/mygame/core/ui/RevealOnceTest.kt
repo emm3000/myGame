@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -39,7 +40,8 @@ class RevealOnceTest {
         Column(modifier = Modifier.height(400.dp).verticalScroll(rememberScrollState())) {
             Spacer(modifier = Modifier.height(48.dp).testTag(TOP))
             Spacer(modifier = Modifier.height(2000.dp))
-            if (key != null) Box(modifier = Modifier.size(48.dp).then(rememberRevealOnce(key)).testTag(REVEALED))
+            if (key == null) return@Column
+            Box(modifier = Modifier.size(48.dp).bringIntoViewRequester(rememberRevealOnce(key)).testTag(REVEALED))
         }
     }
 

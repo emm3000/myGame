@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -154,7 +155,7 @@ private fun ScaffoldSetting(
 
 @Composable
 private fun ChangeLine(change: SettingsUiState.Change, modifier: Modifier = Modifier) {
-    val revealed: Modifier = modifier.then(rememberRevealOnce(change))
+    val revealed: Modifier = modifier.bringIntoViewRequester(rememberRevealOnce(change))
     when (change) {
         SettingsUiState.Change.Untouched -> Unit
         is SettingsUiState.Change.Saving -> ChangeNote(text = stringResource(R.string.settings_saving), revealed)

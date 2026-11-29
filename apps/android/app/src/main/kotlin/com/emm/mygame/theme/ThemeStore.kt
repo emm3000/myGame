@@ -1,6 +1,7 @@
 package com.emm.mygame.theme
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,7 @@ class ThemeStore(private val preferences: SharedPreferences) : ThemeSettings {
     override val pick: StateFlow<ThemePick> = _pick.asStateFlow()
 
     override fun choose(pick: ThemePick) {
-        preferences.edit().putString(PICK, pick.name).apply()
+        preferences.edit { putString(PICK, pick.name) }
         _pick.value = pick
     }
 }

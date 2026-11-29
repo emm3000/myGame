@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -54,7 +55,7 @@ class MyGameOutlinedDoorTest {
     private fun showAt(fontScale: Float) {
         composeRule.setContent {
             val context: Context = LocalContext.current
-            val configuration: Configuration = Configuration(context.resources.configuration)
+            val configuration: Configuration = Configuration(LocalConfiguration.current)
             configuration.fontScale = fontScale
             CompositionLocalProvider(LocalDensity provides Density(context.createConfigurationContext(configuration))) {
                 MyGameTheme {

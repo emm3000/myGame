@@ -1,6 +1,7 @@
 package com.emm.mygame.reminder
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -36,20 +37,20 @@ class StudyReminderStore(
     fun nameLanguage(language: PlayerLanguage) {
         synchronized(holding) {
             if (language == _language) return
-            preferences.edit()
-                .putString(SCAFFOLD, language.scaffold.name)
-                .putString(CHROME_PHASE, language.chromePhase.name)
-                .apply()
+            preferences.edit {
+                putString(SCAFFOLD, language.scaffold.name)
+                putString(CHROME_PHASE, language.chromePhase.name)
+            }
             _language = language
         }
     }
 
     override fun choose(choice: StudyReminderChoice) {
         synchronized(holding) {
-            preferences.edit()
-                .putBoolean(IS_ON, choice.isOn)
-                .putInt(TIME_SECOND_OF_DAY, choice.time.toSecondOfDay())
-                .apply()
+            preferences.edit {
+                putBoolean(IS_ON, choice.isOn)
+                putInt(TIME_SECOND_OF_DAY, choice.time.toSecondOfDay())
+            }
             _choice.value = choice
             onChange(choice, _facts.value)
         }
@@ -59,12 +60,12 @@ class StudyReminderStore(
         synchronized(holding) {
             val facts: StudyReminderFacts = next(_facts.value)
             if (facts == _facts.value) return
-            preferences.edit()
-                .putString(CARDS_WAITING_FROM, facts.cardsWaitingFrom?.toString())
-                .putString(LESSON_FINISHING_AT, facts.lessonFinishingAt?.toString())
-                .putBoolean(IS_CHECK_DUE, facts.isCheckDue)
-                .putBoolean(IS_LESSON_READY, facts.isLessonReady)
-                .apply()
+            preferences.edit {
+                putString(CARDS_WAITING_FROM, facts.cardsWaitingFrom?.toString())
+                putString(LESSON_FINISHING_AT, facts.lessonFinishingAt?.toString())
+                putBoolean(IS_CHECK_DUE, facts.isCheckDue)
+                putBoolean(IS_LESSON_READY, facts.isLessonReady)
+            }
             _facts.value = facts
             onChange(_choice.value, facts)
         }
@@ -78,7 +79,7 @@ class StudyReminderStore(
 
     fun clear() {
         synchronized(holding) {
-            preferences.edit().clear().apply()
+            preferences.edit { clear() }
             _choice.value = StudyReminderChoice.firstChoice
             _facts.value = StudyReminderFacts()
             _language = null
