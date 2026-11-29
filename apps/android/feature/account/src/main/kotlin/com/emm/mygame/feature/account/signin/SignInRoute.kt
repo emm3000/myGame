@@ -6,20 +6,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.emm.mygame.core.model.account.SessionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun SignInRoute(
-    sessions: SessionRepository,
     isSessionEnded: Boolean,
     onSignedIn: () -> Unit,
     onSignUpOpen: () -> Unit,
     onForgotPasswordOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SignInViewModel = viewModel { SignInViewModel(sessions, isSessionEnded) },
+    viewModel: SignInViewModel = koinViewModel { parametersOf(isSessionEnded) },
 ) {
     val state: SignInUiState by viewModel.state.collectAsStateWithLifecycle()
     val currentOnSignedIn: () -> Unit by rememberUpdatedState(onSignedIn)
