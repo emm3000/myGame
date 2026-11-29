@@ -21,7 +21,6 @@ import com.emm.mygame.core.designsystem.navigation.MyGameBackLink
 import com.emm.mygame.core.designsystem.navigation.MyGameHeader
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.frameHeaderTurn
 import com.emm.mygame.feature.shell.ring.RetainedWordsRing
@@ -29,7 +28,6 @@ import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 @Composable
 fun FramedScreen(
     kind: FrameKind,
-    towns: TownReader,
     navigation: ShellNavigation,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -45,7 +43,7 @@ fun FramedScreen(
         when (kind) {
             FrameKind.Home -> Unit
             FrameKind.Place -> FrameHeader(navigation = navigation) {
-                RetainedWordsRing(towns = towns, doesScreenReadTown = true)
+                RetainedWordsRing(doesScreenReadTown = true)
             }
             FrameKind.Door, FrameKind.Task -> FrameHeader(navigation = navigation)
         }

@@ -17,7 +17,6 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -34,10 +33,14 @@ import com.emm.mygame.account.PlayerLanguageUiState
 import com.emm.mygame.account.PlayerLanguageViewModel
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.HeldTown
+import com.emm.mygame.core.model.town.TownReader
+import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.feature.account.verification.VerificationBannerRoute
 import com.emm.mygame.feature.shell.bar.AppNavigationBar
 import com.emm.mygame.feature.shell.bar.Tab
 import kotlinx.coroutines.flow.Flow
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun AppNavigation(
@@ -46,14 +49,16 @@ internal fun AppNavigation(
     mailedLinks: Flow<Destination.MailedLink>,
     modifier: Modifier = Modifier,
     backStack: NavBackStack<NavKey> = rememberNavBackStack(Destination.SignIn(isSessionEnded = false)),
-    follow: TownFollowViewModel = viewModel { TownFollowViewModel(dependencies.towns, dependencies.clock) },
-    bannerLanguage: PlayerLanguageViewModel = viewModel { PlayerLanguageViewModel(dependencies.playerLanguage) },
+    follow: TownFollowViewModel = koinViewModel(),
+    bannerLanguage: PlayerLanguageViewModel = koinViewModel(),
 ) {
     val links: NavigationLinks = retain { NavigationLinks() }
     val navigator: Navigator = remember(backStack, links) { Navigator(backStack, links) }
+    val sessionEnds: SessionEnds = koinInject()
+    val towns: TownReader = koinInject()
     NavigatorEventsEffect(
         navigator = navigator,
-        sessionEnds = dependencies.sessionEnds.ended,
+        sessionEnds = sessionEnds.ended,
         reminderTaps = reminderTaps,
         mailedLinks = mailedLinks,
     )
@@ -86,7 +91,7 @@ internal fun AppNavigation(
             bannerLanguage.onIntent(PlayerLanguageIntent.SessionClosed)
         }
         val banner: PlayerLanguageUiState by bannerLanguage.state.collectAsStateWithLifecycle()
-        val held: State<HeldTown?> = dependencies.towns.town.collectAsStateWithLifecycle()
+        val held: State<HeldTown?> = towns.town.collectAsStateWithLifecycle()
         InPlayerLanguage(language = banner.language.takeIf { isSessionOpen }) {
             navigator.openTab?.let { open: Tab ->
                 AppNavigationBar(open = open, town = held.value?.town, onTabOpen = navigator::openTab)
@@ -142,19 +147,19 @@ private fun EntryProviderScope<NavKey>.signedInEntries(
     navigator: Navigator,
     onTaskAnswer: () -> Unit,
 ) {
-    todayEntry(dependencies, navigator)
-    namingEntry(dependencies, navigator)
-    townEntry(dependencies, navigator)
-    placeEntry(dependencies, navigator)
-    schoolEntry(dependencies, navigator, onTaskAnswer)
-    newsEntry(dependencies, navigator)
+    todayEntry(navigator)
+    namingEntry(navigator)
+    townEntry(navigator)
+    placeEntry(navigator)
+    schoolEntry(navigator, onTaskAnswer)
+    newsEntry(navigator)
     settingsEntry(dependencies, navigator)
-    jobsEntry(dependencies, navigator)
-    placementEntry(dependencies, navigator, onTaskAnswer)
-    holdoutCheckEntry(dependencies, navigator, onTaskAnswer)
-    lessonWordsEntry(dependencies, navigator)
-    schoolTextEntry(dependencies, navigator)
-    reviewEntry(dependencies, navigator, onTaskAnswer)
+    jobsEntry(navigator)
+    placementEntry(navigator, onTaskAnswer)
+    holdoutCheckEntry(navigator, onTaskAnswer)
+    lessonWordsEntry(navigator)
+    schoolTextEntry(navigator)
+    reviewEntry(navigator, onTaskAnswer)
 }
 
 private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {

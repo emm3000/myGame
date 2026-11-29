@@ -62,7 +62,7 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(dependencies: AppDepend
 
 internal fun EntryProviderScope<NavKey>.settingsEntry(dependencies: AppDependencies, navigator: Navigator) {
     entry<Destination.Settings> {
-        SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             val context: Context = LocalContext.current
             SettingsRoute(
                 sources = SettingsSources(
@@ -79,7 +79,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntry(dependencies: AppDependenc
                     onSigningOut = navigator::signingOut,
                     onSignedOut = { navigator.signedOut(isSessionEnded = false) },
                 ),
-                ring = { RetainedWordsRing(towns = dependencies.towns, doesScreenReadTown = false) },
+                ring = { RetainedWordsRing(doesScreenReadTown = false) },
             )
         }
     }

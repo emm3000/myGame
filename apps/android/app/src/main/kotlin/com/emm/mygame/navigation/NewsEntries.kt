@@ -2,18 +2,13 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.emm.mygame.AppDependencies
 import com.emm.mygame.Destination
 import com.emm.mygame.feature.report.news.NewsRoute
 import com.emm.mygame.feature.shell.FrameKind
 
-internal fun EntryProviderScope<NavKey>.newsEntry(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.newsEntry(navigator: Navigator) {
     entry<Destination.News> {
-        SignedInFrame(
-            kind = FrameKind.Door,
-            dependencies = dependencies,
-            navigator = navigator,
-        ) {
+        SignedInFrame(kind = FrameKind.Door, navigator = navigator) {
             NewsRoute()
         }
     }

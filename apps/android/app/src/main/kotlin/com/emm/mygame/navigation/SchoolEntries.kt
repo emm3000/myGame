@@ -2,7 +2,6 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.emm.mygame.AppDependencies
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
@@ -19,12 +18,11 @@ import com.emm.mygame.feature.shell.bar.Tab
 import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 
 internal fun EntryProviderScope<NavKey>.schoolEntry(
-    dependencies: AppDependencies,
     navigator: Navigator,
     onTaskAnswer: () -> Unit,
 ) {
     entry<Destination.School> {
-        SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             SchoolRoute(
                 onNoTown = navigator::townUnnamed,
                 onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
@@ -41,19 +39,15 @@ internal fun EntryProviderScope<NavKey>.schoolEntry(
                         onPlacementOpen = { navigator.openOnTab(Destination.Placement) },
                     )
                 },
-                ring = { RetainedWordsRing(towns = dependencies.towns, doesScreenReadTown = true) },
+                ring = { RetainedWordsRing(doesScreenReadTown = true) },
             )
         }
     }
 }
 
-internal fun EntryProviderScope<NavKey>.lessonWordsEntry(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
     entry<Destination.LessonWords> { shown: Destination.LessonWords ->
-        SignedInFrame(
-            kind = FrameKind.Task,
-            dependencies = dependencies,
-            navigator = navigator,
-        ) {
+        SignedInFrame(kind = FrameKind.Task, navigator = navigator) {
             LessonWordsRoute(
                 walk = LessonWalk(shown.lesson, shown.walked),
                 navigation = LessonWordsNavigation(
@@ -67,9 +61,9 @@ internal fun EntryProviderScope<NavKey>.lessonWordsEntry(dependencies: AppDepend
     }
 }
 
-internal fun EntryProviderScope<NavKey>.schoolTextEntry(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.schoolTextEntry(navigator: Navigator) {
     entry<Destination.SchoolText> { shown: Destination.SchoolText ->
-        SignedInFrame(kind = FrameKind.Door, dependencies = dependencies, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Door, navigator = navigator) {
             SchoolTextRoute(
                 text = shown.text,
                 onNoTown = navigator::townUnnamed,

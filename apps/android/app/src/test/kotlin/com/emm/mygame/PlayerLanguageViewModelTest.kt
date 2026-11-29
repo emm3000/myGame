@@ -6,6 +6,7 @@ import com.emm.mygame.account.PlayerLanguageViewModel
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerScaffold
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
@@ -21,12 +22,14 @@ class PlayerLanguageViewModelTest {
 
     private val latestRead: MutableStateFlow<PlayerLanguage?> = MutableStateFlow(null)
 
+    private val languages: FakePlayerLanguageReader = FakePlayerLanguageReader(language = latestRead)
+
     private val spanishScaffold: PlayerLanguage = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold)
 
     @Test
     fun `keeps the last known language when a read comes back empty`() = runTest {
         latestRead.value = spanishScaffold
-        val viewModel: PlayerLanguageViewModel = PlayerLanguageViewModel(latestRead)
+        val viewModel: PlayerLanguageViewModel = PlayerLanguageViewModel(languages)
 
         latestRead.value = null
         runCurrent()
@@ -36,7 +39,7 @@ class PlayerLanguageViewModelTest {
 
     @Test
     fun `keeps a language read after it starts when a later read comes back empty`() = runTest {
-        val viewModel: PlayerLanguageViewModel = PlayerLanguageViewModel(latestRead)
+        val viewModel: PlayerLanguageViewModel = PlayerLanguageViewModel(languages)
 
         latestRead.value = spanishScaffold
         runCurrent()
@@ -49,7 +52,7 @@ class PlayerLanguageViewModelTest {
     @Test
     fun `forgets the last known language when the session closes`() = runTest {
         latestRead.value = spanishScaffold
-        val viewModel: PlayerLanguageViewModel = PlayerLanguageViewModel(latestRead)
+        val viewModel: PlayerLanguageViewModel = PlayerLanguageViewModel(languages)
         latestRead.value = null
         runCurrent()
 
