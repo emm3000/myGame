@@ -2,18 +2,27 @@ package com.emm.mygame
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.feature.school.text.SchoolTextViewModel
 import java.io.File
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Test
+import org.koin.test.verify.definition
+import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
 
 class AppBindingsTest {
 
     @Test
     fun `every constructor parameter of a binding is bound or declared`() {
-        appBindings.verify(extraTypes = unboundTypes)
+        appBindings.verify(
+            extraTypes = unboundTypes,
+            injections = injectedParameters(
+                definition<SchoolTextViewModel>(TextId::class),
+            ),
+        )
     }
 }
 

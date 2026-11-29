@@ -26,8 +26,6 @@ internal fun EntryProviderScope<NavKey>.schoolEntry(
     entry<Destination.School> {
         SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
             SchoolRoute(
-                towns = dependencies.towns,
-                clock = dependencies.clock,
                 onNoTown = navigator::townUnnamed,
                 onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
                 onLessonStart = onTaskAnswer,
@@ -78,7 +76,6 @@ internal fun EntryProviderScope<NavKey>.schoolTextEntry(dependencies: AppDepende
         SignedInFrame(kind = FrameKind.Door, dependencies = dependencies, navigator = navigator) {
             SchoolTextRoute(
                 text = shown.text,
-                texts = dependencies.texts,
                 onNoTown = navigator::townUnnamed,
                 onSchoolOpen = { navigator.openTab(Tab.Learn) },
             )

@@ -4,6 +4,7 @@ import com.emm.mygame.feature.jobs.jobsBindings
 import com.emm.mygame.feature.learning.learningBindings
 import com.emm.mygame.feature.placement.placementBindings
 import com.emm.mygame.feature.report.reportBindings
+import com.emm.mygame.feature.school.schoolBindings
 import com.emm.mygame.feature.today.todayBindings
 import com.emm.mygame.feature.town.townBindings
 import org.koin.core.module.Module
@@ -11,5 +12,13 @@ import org.koin.dsl.module
 
 val screenBindings: Module
     get() = module {
-        includes(jobsBindings, learningBindings, placementBindings, reportBindings, todayBindings, townBindings)
+        includes(
+            jobsBindings,
+            learningBindings,
+            placementBindings,
+            reportBindings,
+            schoolBindings,
+            todayBindings,
+            townBindings,
+        )
     }
