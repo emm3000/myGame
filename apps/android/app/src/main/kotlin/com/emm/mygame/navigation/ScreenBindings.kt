@@ -1,6 +1,7 @@
 package com.emm.mygame.navigation
 
 import com.emm.mygame.feature.jobs.jobsBindings
+import com.emm.mygame.feature.learning.learningBindings
 import com.emm.mygame.feature.placement.placementBindings
 import com.emm.mygame.feature.report.reportBindings
 import com.emm.mygame.feature.today.todayBindings
@@ -10,5 +11,5 @@ import org.koin.dsl.module
 
 val screenBindings: Module
     get() = module {
-        includes(jobsBindings, placementBindings, reportBindings, todayBindings, townBindings)
+        includes(jobsBindings, learningBindings, placementBindings, reportBindings, todayBindings, townBindings)
     }

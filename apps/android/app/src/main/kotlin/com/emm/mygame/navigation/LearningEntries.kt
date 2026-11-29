@@ -19,9 +19,6 @@ internal fun EntryProviderScope<NavKey>.reviewEntry(
             navigator = navigator,
         ) {
             ReviewRoute(
-                learning = dependencies.learning,
-                towns = dependencies.towns,
-                clock = dependencies.clock,
                 onAnswer = onTaskAnswer,
                 onDone = navigator::back,
             )
