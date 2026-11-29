@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, its wiring, the files of app's root and the Bindings suffix amended by ADR 058
 date: 2026-11-22
 ---
 # The Android client reads by feature, then by role
@@ -82,8 +82,8 @@ buffered `Channel`; no feature-to-feature edge, held by
 `checkModuleBoundaries`; the design system as the only toolkit; copy
 only from the catalog (ADR 038); the lazy projection and its shared
 fixture (ADR 005); the dock's behavior (ADR 047, ADR 051); no
-comments; injected time; tests as sentences with fakes. The client has
-no injection framework and this ADR adds none.
+comments; injected time; tests as sentences with fakes. The client
+wires with Koin (ADR 058), and this ADR adds no other framework.
 
 ### How the counts were taken
 
@@ -415,7 +415,7 @@ what names no game word.
 ```
 MainActivity.kt  MyGameApplication.kt       the names the system holds: the manifest's
 StudyReminderReceiver.kt  Destination.kt    three components and the saved back stack's keys
-AppDependencies.kt
+AppGraph.kt  AppBindings.kt                 the Koin graph and its root bindings (ADR 058)
 navigation/    AppNavigation.kt, Navigator.kt, one <Feature>Entries.kt per feature module
 reminder/      the alarm, the store, the feed, the notifications
 theme/         the store and the picked theme
@@ -453,6 +453,7 @@ one declaration it holds, or carries one of these suffixes:
 | `<Area>Copy.kt` | functions that choose a catalog string | the string half of the 7 `*Labels.kt` |
 | `<Area>Requests.kt` | what a ViewModel remembers of one sub-area's requests in flight | `TownMutations`, `SchoolMutations`, `TownHiring`, `TownGuidance` |
 | `<Feature>Entries.kt`, in `app`'s `navigation` | the navigation entries of one feature module | the 16 entries of `AppNavigation.kt` |
+| `<Name>Bindings.kt` | the Koin bindings of the module that owns what they build (ADR 058) | none |
 | `<Thing>Fixtures.kt`, `Fake<Port>.kt`, in `core:testing` | as `android-testing.md` | exact |
 
 `Mapping` means one thing in both places: a pure function from one
