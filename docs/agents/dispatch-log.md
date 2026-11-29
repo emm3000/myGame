@@ -15,30 +15,17 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 
 | Model:effort | PRs | MERGE | FIX FIRST checklist | FIX FIRST judgment | FIX FIRST spec |
 |---|---|---|---|---|---|
-| sonnet:low | 85 | 72 | 3 | 3 | 7 |
+| sonnet:low | 87 | 74 | 3 | 3 | 7 |
 | sonnet:medium | 7 | 5 | 0 | 2 | 0 |
 | sonnet:high | 3 | 0 | 0 | 2 | 1 |
 | opus:medium | 108 | 80 | 11 | 14 | 3 |
-| opus:high | 732 | 503 | 94 | 87 | 47 |
-| fable:high | 84 | 64 | 2 | 12 | 6 |
+| opus:high | 742 | 510 | 94 | 88 | 49 |
+| fable:high | 85 | 64 | 2 | 13 | 6 |
 
 ## Recent
 
 | PR | Model:effort | First review | Cause | Rounds | Lines +/- |
 |---|---|---|---|---|---|
-| #2183 | opus:high | MERGE |  | 1 | +86/-8 |
-| #2184 | opus:high | MERGE |  | 1 | +132/-2 |
-| #2185 | opus:high | FIX FIRST | judgment | 2 | +76/-11 |
-| #2189 | opus:high | MERGE |  | 1 | +95/-48 |
-| #2190 | opus:high | MERGE |  | 1 | +44/-3 |
-| #2191 | opus:high | FIX FIRST | spec | 2 | +134/-128 |
-| #2192 | sonnet:low | MERGE |  | 1 | +1775/-1139 |
-| #2193 | opus:high | MERGE |  | 1 | +321/-285 |
-| #2194 | opus:high | MERGE |  | 1 | +39/-0 |
-| #2195 | sonnet:low | MERGE |  | 1 | +69/-49 |
-| #2196 | opus:high | MERGE |  | 1 | +54/-29 |
-| #2197 | opus:high | FIX FIRST | spec | 3 | +238/-114 |
-| #2199 | fable:high | FIX FIRST | judgment | 2 | +613/-0 |
 | #2200 | opus:high | FIX FIRST | spec | 2 | +106/-6 |
 | #2201 | opus:high | MERGE |  | 1 | +6/-3 |
 | #2202 | opus:high | MERGE |  | 1 | +4/-4 |
@@ -46,3 +33,16 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 | #2222 | sonnet:low | MERGE |  | 1 | +24/-10 |
 | #2223 | opus:high | MERGE |  | 1 | +671/-192 |
 | #2224 | opus:high | MERGE |  | 1 | +18/-12 |
+| #2225 | opus:high | MERGE |  | 1 | +15/-9 |
+| #2226 | opus:high | MERGE |  | 1 | +46/-26 |
+| #2227 | opus:high | MERGE |  | 1 | +15/-15 |
+| #2228 | opus:high | MERGE |  | 1 | +43/-21 |
+| #2229 | opus:high | MERGE |  | 1 | +106/-36 |
+| #2230 | opus:high | MERGE |  | 1 | +64/-29 |
+| #2231 | opus:high | MERGE |  | 1 | +100/-10 |
+| #2235 | opus:high | MERGE |  | 1 | +230/-121 |
+| #2236 | opus:high | MERGE |  | 2 | +137/-21 |
+| #2238 | opus:high | MERGE |  | 1 | +41/-18 |
+| #2239 | opus:high | MERGE |  | 1 | +31/-17 |
+| #2240 | opus:high | MERGE |  | 1 | +121/-113 |
+| #2241 | opus:high | MERGE |  | 2 | +34/-245 |
