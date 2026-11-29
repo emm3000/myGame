@@ -9,6 +9,7 @@ import com.emm.mygame.feature.holdout.HoldoutCheckViewModel
 import com.emm.mygame.feature.school.text.SchoolTextViewModel
 import com.emm.mygame.feature.school.words.LessonWalk
 import com.emm.mygame.feature.school.words.LessonWordsViewModel
+import com.emm.mygame.feature.shell.ring.RetainedWordsViewModel
 import java.io.File
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,6 +29,7 @@ class AppBindingsTest {
                 definition<HoldoutCheckViewModel>(PlacementBand::class, HoldoutCheckWeek::class),
                 definition<SchoolTextViewModel>(TextId::class),
                 definition<LessonWordsViewModel>(LessonWalk::class),
+                definition<RetainedWordsViewModel>(Boolean::class),
             ),
         )
     }

@@ -5,18 +5,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.emm.mygame.core.designsystem.navigation.MyGameRing
-import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.feature.shell.R
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun RetainedWordsRing(
-    towns: TownReader,
     doesScreenReadTown: Boolean,
     modifier: Modifier = Modifier,
-    viewModel: RetainedWordsViewModel = viewModel { RetainedWordsViewModel(towns, doesScreenReadTown) },
+    viewModel: RetainedWordsViewModel = koinViewModel { parametersOf(doesScreenReadTown) },
 ) {
     val state: RetainedWordsUiState by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {

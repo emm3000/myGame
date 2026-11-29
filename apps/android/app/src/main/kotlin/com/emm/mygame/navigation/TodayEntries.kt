@@ -2,7 +2,6 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.emm.mygame.AppDependencies
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
@@ -14,9 +13,9 @@ import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 import com.emm.mygame.feature.today.TodayNavigation
 import com.emm.mygame.feature.today.TodayRoute
 
-internal fun EntryProviderScope<NavKey>.todayEntry(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
     entry<Destination.Today> {
-        SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             TodayRoute(
                 navigation = TodayNavigation(
                     onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
@@ -31,7 +30,7 @@ internal fun EntryProviderScope<NavKey>.todayEntry(dependencies: AppDependencies
                     },
                     onNoTown = navigator::townUnnamed,
                 ),
-                ring = { RetainedWordsRing(towns = dependencies.towns, doesScreenReadTown = true) },
+                ring = { RetainedWordsRing(doesScreenReadTown = true) },
                 placement = {
                     PlacementOfferRoute(
                         onPlacementOpen = { navigator.openOnTab(Destination.Placement) },

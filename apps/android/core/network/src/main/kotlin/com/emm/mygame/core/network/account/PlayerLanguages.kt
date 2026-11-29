@@ -2,6 +2,7 @@ package com.emm.mygame.core.network.account
 
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
+import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.network.platform.TokenStore
 import java.util.concurrent.atomic.AtomicLong
@@ -9,7 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class PlayerLanguages(tokenStore: TokenStore, private val onNamed: (PlayerLanguage) -> Unit) {
+class PlayerLanguages(tokenStore: TokenStore, private val onNamed: (PlayerLanguage) -> Unit) : PlayerLanguageReader {
 
     private val holding: Any = Any()
 
@@ -25,11 +26,11 @@ class PlayerLanguages(tokenStore: TokenStore, private val onNamed: (PlayerLangua
 
     private val _language: MutableStateFlow<PlayerLanguage?> = MutableStateFlow(null)
 
-    val language: StateFlow<PlayerLanguage?> = _language.asStateFlow()
+    override val language: StateFlow<PlayerLanguage?> = _language.asStateFlow()
 
     private val _scaffold: MutableStateFlow<PlayerScaffold?> = MutableStateFlow(null)
 
-    val scaffold: StateFlow<PlayerScaffold?> = _scaffold.asStateFlow()
+    override val scaffold: StateFlow<PlayerScaffold?> = _scaffold.asStateFlow()
 
     init {
         tokenStore.onSessionChange(::forget)

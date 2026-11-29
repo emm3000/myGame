@@ -27,6 +27,7 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.projection.StudyReminderFacts
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.navigation.AppNavigation
 import com.emm.mygame.reminder.PhoneReminderNotifications
@@ -85,9 +86,11 @@ class SettingsReminderNavigationTest {
             sessions = sessions,
             studyReminders = store,
             reminderNotifications = PhoneReminderNotifications(application),
+            languages = FakePlayerLanguageReader(
+                language = MutableStateFlow(spanishScaffold),
+                scaffold = MutableStateFlow(PlayerScaffold.Spanish),
+            ),
         ),
-        playerLanguage = MutableStateFlow(spanishScaffold),
-        playerScaffold = MutableStateFlow(PlayerScaffold.Spanish),
     )
 
     private fun showSettings() {

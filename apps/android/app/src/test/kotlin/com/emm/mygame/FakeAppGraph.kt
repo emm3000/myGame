@@ -1,6 +1,7 @@
 package com.emm.mygame
 
 import com.emm.mygame.core.model.account.PlayerLanguage
+import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
@@ -16,23 +17,22 @@ import com.emm.mygame.core.model.town.TownTextRepository
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.navigation.screenBindings
 import kotlin.time.Clock
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.dsl.koinApplication
 
-class FakeAppGraph(
-    ports: Module = fakePortBindings(),
-    override val playerLanguage: StateFlow<PlayerLanguage?> = MutableStateFlow(null),
-    override val playerScaffold: StateFlow<PlayerScaffold?> = MutableStateFlow(null),
-) : AppGraph, AppDependencies {
+class FakeAppGraph(ports: Module = fakePortBindings()) : AppGraph, AppDependencies {
 
     override val graph: KoinApplication = fakeGraphOf(ports)
 
     override val clock: Clock get() = graph.koin.get()
 
     override val sessionEnds: SessionEnds get() = graph.koin.get()
+
+    override val playerLanguage: StateFlow<PlayerLanguage?> get() = graph.koin.get<PlayerLanguageReader>().language
+
+    override val playerScaffold: StateFlow<PlayerScaffold?> get() = graph.koin.get<PlayerLanguageReader>().scaffold
 
     override val sessions: SessionRepository get() = graph.koin.get()
 

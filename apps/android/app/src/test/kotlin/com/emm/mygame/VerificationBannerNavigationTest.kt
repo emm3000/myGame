@@ -31,6 +31,7 @@ import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.account.VerificationResendResult
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.townOf
@@ -64,8 +65,8 @@ class VerificationBannerNavigationTest {
         ports = fakePortBindings(
             sessions = sessions,
             towns = towns,
+            languages = FakePlayerLanguageReader(language = readLanguage),
         ),
-        playerLanguage = readLanguage,
     )
 
     private val unverifiedSession: RestoreResult =

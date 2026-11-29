@@ -3,7 +3,6 @@ package com.emm.mygame.navigation
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.emm.mygame.AppDependencies
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.feature.shell.FrameKind
@@ -12,17 +11,17 @@ import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 import com.emm.mygame.feature.town.TownNavigation
 import com.emm.mygame.feature.town.TownRoute
 
-internal fun EntryProviderScope<NavKey>.townEntry(dependencies: AppDependencies, navigator: Navigator) {
-    entry<Destination.Town> { TownHome(dependencies = dependencies, navigator = navigator) }
+internal fun EntryProviderScope<NavKey>.townEntry(navigator: Navigator) {
+    entry<Destination.Town> { TownHome(navigator = navigator) }
 }
 
-internal fun EntryProviderScope<NavKey>.namingEntry(dependencies: AppDependencies, navigator: Navigator) {
-    entry<Destination.Naming> { TownHome(dependencies = dependencies, navigator = navigator) }
+internal fun EntryProviderScope<NavKey>.namingEntry(navigator: Navigator) {
+    entry<Destination.Naming> { TownHome(navigator = navigator) }
 }
 
-internal fun EntryProviderScope<NavKey>.placeEntry(dependencies: AppDependencies, navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.placeEntry(navigator: Navigator) {
     entry<Destination.Place> { shown: Destination.Place ->
-        SignedInFrame(kind = FrameKind.Place, dependencies = dependencies, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Place, navigator = navigator) {
             TownRoute(
                 navigation = townNavigationOf(navigator),
                 place = shown.building,
@@ -32,12 +31,12 @@ internal fun EntryProviderScope<NavKey>.placeEntry(dependencies: AppDependencies
 }
 
 @Composable
-private fun TownHome(dependencies: AppDependencies, navigator: Navigator) {
-    SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
+private fun TownHome(navigator: Navigator) {
+    SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
         TownRoute(
             navigation = townNavigationOf(navigator),
             place = null,
-            ring = { RetainedWordsRing(towns = dependencies.towns, doesScreenReadTown = true) },
+            ring = { RetainedWordsRing(doesScreenReadTown = true) },
         )
     }
 }

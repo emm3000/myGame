@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.emm.mygame.core.model.theme.ThemePick
+import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.navigation.AppNavigation
 import com.emm.mygame.navigation.mailedLinkOf
 import com.emm.mygame.theme.PickedTheme
@@ -33,11 +34,12 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) take(intent)
         val graph: KoinApplication = (application as AppGraph).graph
         val dependencies: AppDependencies = application as AppDependencies
+        val themes: ThemeSettings = graph.koin.get()
         val taps: Flow<Unit> = reminderTaps.receiveAsFlow()
         val links: Flow<Destination.MailedLink> = mailedLinks.receiveAsFlow()
-        lifecycleScope.launch { dependencies.themes.pick.collect(::followNightMode) }
+        lifecycleScope.launch { themes.pick.collect(::followNightMode) }
         setContent {
-            val pick: ThemePick by dependencies.themes.pick.collectAsStateWithLifecycle()
+            val pick: ThemePick by themes.pick.collectAsStateWithLifecycle()
             KoinIsolatedContext(context = graph) {
                 PickedTheme(pick = pick) {
                     AppNavigation(dependencies = dependencies, reminderTaps = taps, mailedLinks = links)

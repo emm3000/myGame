@@ -1,5 +1,6 @@
 package com.emm.mygame
 
+import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.learning.KeepGoingRepository
@@ -20,6 +21,7 @@ import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
@@ -35,6 +37,7 @@ import org.koin.dsl.module
 fun fakePortBindings(
     clock: Clock = Clock.System,
     sessionEnds: SessionEnds = SessionEnds(),
+    languages: PlayerLanguageReader = FakePlayerLanguageReader(),
     sessions: SessionRepository = FakeSessionRepository(),
     towns: TownRepository = FakeTownRepository(),
     texts: TownTextRepository = FakeTownTextRepository(),
@@ -49,6 +52,7 @@ fun fakePortBindings(
 ): Module = module {
     single<Clock> { clock }
     single { sessionEnds }
+    single { languages }
     single { sessions }
     single { towns } binds arrayOf(TownReader::class, TownRegionRepository::class)
     single { texts }

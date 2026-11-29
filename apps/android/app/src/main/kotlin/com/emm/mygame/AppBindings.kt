@@ -1,6 +1,7 @@
 package com.emm.mygame
 
 import com.emm.mygame.core.model.account.PlayerLanguage
+import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.jobs.TownRegionRepository
@@ -35,7 +36,7 @@ val appBindings: Module
                 tokenStore = get(),
                 onNamed = { language: PlayerLanguage -> get<StudyReminderStore>().nameLanguage(language) },
             )
-        }
+        } bind PlayerLanguageReader::class
         single {
             ApiRepositories(
                 baseUrl = BuildConfig.API_BASE_URL,

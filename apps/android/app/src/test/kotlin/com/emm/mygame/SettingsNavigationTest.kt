@@ -26,6 +26,7 @@ import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.theme.ThemePick
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeThemeSettings
@@ -76,9 +77,8 @@ class SettingsNavigationTest {
             sessions = sessionsHoldingTheAnsweredLanguage,
             reports = reports,
             themes = themes,
+            languages = FakePlayerLanguageReader(language = latestRead, scaffold = heldScaffold),
         ),
-        playerLanguage = latestRead,
-        playerScaffold = heldScaffold,
     )
 
     private val nothingDue: TownReport = TownReport(

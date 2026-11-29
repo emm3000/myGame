@@ -27,6 +27,7 @@ import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.navigation.AppNavigation
@@ -58,8 +59,8 @@ class PlayerLanguageNavigationTest {
         ports = fakePortBindings(
             sessions = sessions,
             reports = reports,
+            languages = FakePlayerLanguageReader(language = latestRead),
         ),
-        playerLanguage = latestRead,
     )
 
     private val nothingDue: TownReport = TownReport(

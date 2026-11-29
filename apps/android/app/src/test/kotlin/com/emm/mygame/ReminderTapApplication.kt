@@ -17,6 +17,7 @@ import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
+import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
@@ -25,7 +26,6 @@ import com.emm.mygame.core.testing.FakeThemeSettings
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.FakeTownTextRepository
 import kotlin.time.Clock
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.KoinApplication
 
@@ -35,9 +35,11 @@ class ReminderTapApplication : Application(), AppGraph, AppDependencies {
 
     override val sessionEnds: SessionEnds = SessionEnds()
 
-    override val playerLanguage: StateFlow<PlayerLanguage?> = MutableStateFlow(null)
+    private val languages: FakePlayerLanguageReader = FakePlayerLanguageReader()
 
-    override val playerScaffold: StateFlow<PlayerScaffold?> = MutableStateFlow(null)
+    override val playerLanguage: StateFlow<PlayerLanguage?> = languages.language
+
+    override val playerScaffold: StateFlow<PlayerScaffold?> = languages.scaffold
 
     override val sessions: FakeSessionRepository = FakeSessionRepository()
 
@@ -67,6 +69,7 @@ class ReminderTapApplication : Application(), AppGraph, AppDependencies {
         fakePortBindings(
             clock = clock,
             sessionEnds = sessionEnds,
+            languages = languages,
             sessions = sessions,
             towns = towns,
             texts = texts,
