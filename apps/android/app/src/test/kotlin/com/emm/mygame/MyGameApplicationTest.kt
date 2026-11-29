@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Context
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.theme.ThemePick
+import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.core.projection.StudyReminderFacts
 import com.emm.mygame.reminder.StudyReminderStore
 import java.time.LocalTime
@@ -28,6 +29,8 @@ class MyGameApplicationTest {
     private val application: MyGameApplication = RuntimeEnvironment.getApplication() as MyGameApplication
 
     private val studyReminderStore: StudyReminderStore = application.graph.koin.get()
+
+    private val themes: ThemeSettings = application.graph.koin.get()
 
     private val phoneZone: TimeZone = TimeZone.getDefault()
 
@@ -60,18 +63,18 @@ class MyGameApplicationTest {
 
     @Test
     fun `a new process reads the stored theme`() {
-        application.themes.choose(ThemePick.Dark)
+        themes.choose(ThemePick.Dark)
 
-        assertEquals(ThemePick.Dark, nextProcessOf(application).themes.pick.value)
+        assertEquals(ThemePick.Dark, nextProcessOf(application).graph.koin.get<ThemeSettings>().pick.value)
     }
 
     @Test
     fun `the theme outlives the study reminder's clear, which every sign-out runs`() {
-        application.themes.choose(ThemePick.Light)
+        themes.choose(ThemePick.Light)
 
         studyReminderStore.clear()
 
-        assertEquals(ThemePick.Light, nextProcessOf(application).themes.pick.value)
+        assertEquals(ThemePick.Light, nextProcessOf(application).graph.koin.get<ThemeSettings>().pick.value)
     }
 
     private fun nextProcessOf(running: MyGameApplication): MyGameApplication {

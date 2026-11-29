@@ -8,9 +8,9 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 
 | Module | What it holds |
 |---|---|
-| `app` | The composition root: seven files at the root (`MainActivity`, `MyGameApplication`, `StudyReminderReceiver`, `Destination`, `AppGraph`, `AppBindings`, `AppDependencies`), the entry points the system starts, `Destination`, which the back stack saves, the Koin graph and its root bindings (ADR 058), and `AppDependencies`, the bridge ADR 058's migration deletes; and four packages: `navigation` (`AppNavigation`, `Navigator`, one `*Entries` file per feature module with destinations, `ScreenBindings`, which includes each feature's bindings and binds `TownFollowViewModel` and `PlayerLanguageViewModel`, and `TownFollowIntent` and `TownFollowViewModel`, which only `AppNavigation` drives), `account` (the player's language around every screen), `reminder` (the study reminder's alarm, store, sink, notifications and bindings) and `theme` (the picked theme, its store and its bindings) |
+| `app` | The composition root: six files at the root (`MainActivity`, `MyGameApplication`, `StudyReminderReceiver`, `Destination`, `AppGraph`, `AppBindings`), the entry points the system starts, `Destination`, which the back stack saves, and the Koin graph (ADR 058): `AppGraph`, the interface every application object implements, whose one member is the graph, which `MyGameApplication` builds from `appBindings`, and `AppBindings`, the root bindings, which include `ScreenBindings`, `ReminderBindings` and `ThemeBindings` and bind the clock, the session's token store, `SessionEnds`, the player's languages, `ApiRepositories` and the repositories it builds; and four packages: `navigation` (`AppNavigation`, `Navigator`, one `*Entries` file per feature module with destinations, `ScreenBindings`, which includes each feature's bindings and binds `TownFollowViewModel` and `PlayerLanguageViewModel`, and `TownFollowIntent` and `TownFollowViewModel`, which only `AppNavigation` drives), `account` (the player's language around every screen), `reminder` (the study reminder's alarm, store, sink, notifications and bindings) and `theme` (the picked theme, its store and its bindings) |
 | `core:model` | Pure Kotlin, JVM only: one package per feature, holding its types, the `*Result` and `*Refusal` an api answer is read into, and its ports (`TownRepository`, `ReportRepository`) |
-| `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every adapter |
+| `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every `Api*` repository and which `AppBindings` binds, since the adapters stay `internal` and no `core` module names Koin |
 | `core:projection` | Pure Kotlin, JVM only: the lazy projection and the values it reads |
 | `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `frame`, `navigation`, `text` and `theme` |
 | `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`); its `testFixtures` hold the matchers task screens' tests share |
@@ -93,7 +93,7 @@ A file is named for the one declaration it holds, or carries a suffix (ADR 056, 
 Starting a lesson:
 
 1. `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolScreen.kt` draws `LessonRows.kt`, whose Study button sends `SchoolIntent.StudyTapped` through the `onIntent` that `SchoolRoute.kt` hands it.
-2. `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolViewModel.kt` marks the start waiting and asks the port `startLesson` of `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/town/TownRepository.kt`.
+2. `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolViewModel.kt`, which `SchoolRoute.kt` opens with `koinViewModel()` from the line of `SchoolBindings.kt` that builds it with the graph's `TownRepository` and clock, marks the start waiting and asks the port `startLesson` of `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/town/TownRepository.kt`.
 3. `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/town/ApiTownRepository.kt`, built once by `ApiRepositories`, which `AppBindings` binds, posts a `StartLessonRequest` through the generated client, off the main thread.
 4. The `TownOverview` it answers passes `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/town/TownMapping.kt` into a `TownSnapshot`, held as the `HeldTown` every screen that reads `towns.town` sees, and `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/town/school/TownLessonMapping.kt` into a `TownLessonResult`: answered, refused or unreachable.
 5. The ViewModel restarts the projection from the answered town and draws it through `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolUiStateMapping.kt` into a `SchoolUiState`, then sends `SchoolEffect.LessonStarted`, which `SchoolRoute.kt` hands to `app` as `onLessonStart`.
@@ -123,7 +123,14 @@ A new signed-in screen adds, in order:
 7. Its entry in its feature's `*Entries.kt`, in a `SignedInFrame` of its `FrameKind`.
 8. The way to open it, in `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/Navigator.kt`.
 
-A new feature module also adds its `include` to `settings.gradle.kts`, its row above and its `robolectric.properties`.
+A new feature module also adds its `include` to `settings.gradle.kts`, its row above, its `robolectric.properties` and its `<Feature>Bindings.kt` at its root package, which `ScreenBindings.kt` includes.
+
+A new port adds, in order:
+
+1. The port, in its feature's package of `core:model`, and its `Fake*` in `core:testing`.
+2. Its `Api*` adapter in `core:network`, `internal`, built by `ApiRepositories`.
+3. Its line in `apps/android/app/src/main/kotlin/com/emm/mygame/AppBindings.kt`, bound to the port's type.
+4. Its fake's line in `apps/android/app/src/test/kotlin/com/emm/mygame/FakePortBindings.kt`, the test graph's ports.
 
 A new field of the api touches, in order:
 
