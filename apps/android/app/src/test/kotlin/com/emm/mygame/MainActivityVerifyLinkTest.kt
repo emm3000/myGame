@@ -68,6 +68,16 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
+    fun `a mailed verification link that carries no token opens the confirm-email landing on the refused link`() {
+        application.sessions.answerRestore(RestoreResult.SignedOut)
+
+        Robolectric.buildActivity(MainActivity::class.java, mailedLink(TOKENLESS_LINK)).setup()
+
+        waitFor(hasText(LINK_REFUSED))
+        composeRule.onAllNodes(landingTitle).assertCountEquals(1)
+    }
+
+    @Test
     fun `a mailed verification link that reaches the open app opens the confirm-email landing`() {
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
@@ -182,8 +192,8 @@ class MainActivityVerifyLinkTest {
         return activity
     }
 
-    private fun mailedLink(): Intent =
-        Intent(Intent.ACTION_VIEW, Uri.parse(MAILED_LINK)).setClass(application, MainActivity::class.java)
+    private fun mailedLink(link: String = MAILED_LINK): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(application, MainActivity::class.java)
 
     private fun waitFor(matcher: SemanticsMatcher) {
         composeRule.waitUntil(WAIT_MILLIS) {
@@ -194,6 +204,7 @@ class MainActivityVerifyLinkTest {
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
         const val MAILED_LINK: String = "https://mygame.emm3000.com/verify-email?token=iJN9MLrLjGkKfEnbunuO4ZCbRS0xRy0Y"
+        const val TOKENLESS_LINK: String = "https://mygame.emm3000.com/verify-email"
         const val LANDING_TITLE: String = "Confirma tu correo"
         const val TOWN_LOADING: String = "Estamos leyendo tu pueblo…"
         const val BANNER_RESEND: String = "Reenviar"
