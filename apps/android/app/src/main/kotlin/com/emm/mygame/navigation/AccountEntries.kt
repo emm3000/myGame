@@ -33,12 +33,11 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(dependencies: AppDepend
         SignUpRoute(onSignedIn = navigator::signedIn, onSignInOpen = navigator::openSignIn)
     }
     entry<Destination.ForgotPassword> {
-        ForgotPasswordRoute(sessions = dependencies.sessions, onSignInOpen = navigator::openSignIn)
+        ForgotPasswordRoute(onSignInOpen = navigator::openSignIn)
     }
     entry<Destination.ResetPassword> { link: Destination.ResetPassword ->
         BackHandler(onBack = navigator::openSignIn)
         ResetPasswordRoute(
-            sessions = dependencies.sessions,
             token = link.token,
             onSignInOpen = navigator::openSignIn,
             onForgotPasswordOpen = navigator::openForgotPassword,
