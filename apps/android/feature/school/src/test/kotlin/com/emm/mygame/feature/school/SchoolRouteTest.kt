@@ -12,11 +12,16 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.TownReadResult
+import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.KoinIsolatedContext
+import org.koin.core.KoinApplication
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import kotlin.time.Clock
 
@@ -32,19 +37,30 @@ class SchoolRouteTest {
 
     private var noTownCount: Int = 0
 
+    private val graph: KoinApplication = koinApplication {
+        allowOverride(false)
+        modules(
+            schoolBindings,
+            module {
+                single<TownRepository> { towns }
+                single<Clock> { Clock.System }
+            },
+        )
+    }
+
     private fun showRoute() {
         composeRule.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
-                MyGameTheme {
-                    SchoolRoute(
-                        towns = towns,
-                        clock = Clock.System,
-                        onNoTown = { noTownCount += 1 },
-                        onLessonOpen = {},
-                        onLessonStart = {},
-                        onTextOpen = {},
-                        onReviewsOpen = {},
-                    )
+            KoinIsolatedContext(context = graph) {
+                CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
+                    MyGameTheme {
+                        SchoolRoute(
+                            onNoTown = { noTownCount += 1 },
+                            onLessonOpen = {},
+                            onLessonStart = {},
+                            onTextOpen = {},
+                            onReviewsOpen = {},
+                        )
+                    }
                 }
             }
         }

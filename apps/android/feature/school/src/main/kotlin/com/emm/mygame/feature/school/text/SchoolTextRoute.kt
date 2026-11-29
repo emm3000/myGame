@@ -6,20 +6,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.TownTextRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun SchoolTextRoute(
     text: TextId,
-    texts: TownTextRepository,
     onNoTown: () -> Unit,
     onSchoolOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SchoolTextViewModel = viewModel { SchoolTextViewModel(text, texts) },
+    viewModel: SchoolTextViewModel = koinViewModel { parametersOf(text) },
 ) {
     val state: SchoolTextUiState by viewModel.state.collectAsStateWithLifecycle()
     val currentOnNoTown: () -> Unit by rememberUpdatedState(onNoTown)
