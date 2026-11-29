@@ -23,7 +23,6 @@ import com.emm.mygame.reminder.rememberNotificationAsk
 internal fun EntryProviderScope<NavKey>.signedOutEntries(dependencies: AppDependencies, navigator: Navigator) {
     entry<Destination.SignIn> { signIn: Destination.SignIn ->
         SignInRoute(
-            sessions = dependencies.sessions,
             isSessionEnded = signIn.isSessionEnded,
             onSignedIn = navigator::signedIn,
             onSignUpOpen = navigator::openSignUp,
@@ -31,11 +30,7 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(dependencies: AppDepend
         )
     }
     entry<Destination.SignUp> {
-        SignUpRoute(
-            sessions = dependencies.sessions,
-            onSignedIn = navigator::signedIn,
-            onSignInOpen = navigator::openSignIn,
-        )
+        SignUpRoute(onSignedIn = navigator::signedIn, onSignInOpen = navigator::openSignIn)
     }
     entry<Destination.ForgotPassword> {
         ForgotPasswordRoute(sessions = dependencies.sessions, onSignInOpen = navigator::openSignIn)

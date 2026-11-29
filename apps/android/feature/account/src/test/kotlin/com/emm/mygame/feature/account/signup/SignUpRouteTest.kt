@@ -7,10 +7,16 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
+import com.emm.mygame.feature.account.accountBindings
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.KoinIsolatedContext
+import org.koin.core.KoinApplication
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -19,6 +25,16 @@ class SignUpRouteTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
+
+    private val graph: KoinApplication = koinApplication {
+        allowOverride(false)
+        modules(
+            accountBindings,
+            module {
+                single<SessionRepository> { FakeSessionRepository() }
+            },
+        )
+    }
 
     @Test
     @Config(qualifiers = "es-rMX")
@@ -38,8 +54,10 @@ class SignUpRouteTest {
 
     private fun drawSignUp() {
         composeRule.setContent {
-            MyGameTheme {
-                SignUpRoute(sessions = FakeSessionRepository(), onSignedIn = {}, onSignInOpen = {})
+            KoinIsolatedContext(context = graph) {
+                MyGameTheme {
+                    SignUpRoute(onSignedIn = {}, onSignInOpen = {})
+                }
             }
         }
     }

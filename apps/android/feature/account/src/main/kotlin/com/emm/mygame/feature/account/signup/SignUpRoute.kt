@@ -6,21 +6,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.SessionRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun SignUpRoute(
-    sessions: SessionRepository,
     onSignedIn: () -> Unit,
     onSignInOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SignUpViewModel = signUpViewModel(sessions),
+    viewModel: SignUpViewModel = signUpViewModel(),
 ) {
     val state: SignUpUiState by viewModel.state.collectAsStateWithLifecycle()
     val currentOnSignedIn: () -> Unit by rememberUpdatedState(onSignedIn)
@@ -37,9 +35,7 @@ fun SignUpRoute(
 }
 
 @Composable
-private fun signUpViewModel(sessions: SessionRepository): SignUpViewModel {
+private fun signUpViewModel(): SignUpViewModel {
     val phoneScaffold: PlayerScaffold = phoneScaffoldOf(LocalConfiguration.current.locales[0])
-    return viewModel {
-        SignUpViewModel(sessions = sessions, savedState = createSavedStateHandle(), phoneScaffold = phoneScaffold)
-    }
+    return koinViewModel { parametersOf(phoneScaffold) }
 }
