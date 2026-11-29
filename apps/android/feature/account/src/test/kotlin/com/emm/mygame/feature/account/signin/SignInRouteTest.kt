@@ -54,7 +54,7 @@ class SignInRouteTest {
         sessions.answerRestore(RestoreResult.SignedOut)
 
         drawSignIn(isSessionEnded = false)
-        composeRule.waitUntil { composeRule.onAllNodesWithText(SIGN_IN_TITLE).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitUntil { composeRule.onAllNodesWithText(SIGN_IN_TAGLINE).fetchSemanticsNodes().isNotEmpty() }
 
         composeRule.onNodeWithText(SESSION_ENDED).assertDoesNotExist()
     }
@@ -77,4 +77,4 @@ class SignInRouteTest {
 
 private const val SESSION_ENDED: String = "Your session has ended. Sign in to your town again."
 
-private const val SIGN_IN_TITLE: String = "Sign in to your town"
+private const val SIGN_IN_TAGLINE: String = "Learn English while your town grows."
