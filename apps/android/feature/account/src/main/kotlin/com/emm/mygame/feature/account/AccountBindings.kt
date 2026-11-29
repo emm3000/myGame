@@ -1,10 +1,14 @@
 package com.emm.mygame.feature.account
 
+import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.account.PlayerScaffold
+import com.emm.mygame.feature.account.password.ForgotPasswordViewModel
+import com.emm.mygame.feature.account.password.ResetPasswordViewModel
 import com.emm.mygame.feature.account.signin.SignInViewModel
 import com.emm.mygame.feature.account.signup.SignUpViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val accountBindings: Module
@@ -15,4 +19,6 @@ val accountBindings: Module
         viewModel { (phoneScaffold: PlayerScaffold) ->
             SignUpViewModel(sessions = get(), savedState = get(), phoneScaffold = phoneScaffold)
         }
+        viewModelOf(::ForgotPasswordViewModel)
+        viewModel { (token: PasswordResetToken?) -> ResetPasswordViewModel(sessions = get(), token = token) }
     }
