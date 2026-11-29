@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.koin.compose.viewmodel)
 
     testImplementation(project(":core:testing"))
     testImplementation(project(":core:uitesting"))

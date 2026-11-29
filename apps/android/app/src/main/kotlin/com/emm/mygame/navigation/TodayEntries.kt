@@ -18,10 +18,6 @@ internal fun EntryProviderScope<NavKey>.todayEntry(dependencies: AppDependencies
     entry<Destination.Today> {
         SignedInFrame(kind = FrameKind.Home, dependencies = dependencies, navigator = navigator) {
             TodayRoute(
-                towns = dependencies.towns,
-                reports = dependencies.reports,
-                frames = dependencies.keepGoing,
-                clock = dependencies.clock,
                 navigation = TodayNavigation(
                     onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
                     onReviewsOpen = navigator::openReviews,

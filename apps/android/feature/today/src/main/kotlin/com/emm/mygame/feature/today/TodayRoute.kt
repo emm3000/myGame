@@ -10,23 +10,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.emm.mygame.core.model.learning.KeepGoingRepository
-import com.emm.mygame.core.model.report.ReportRepository
-import com.emm.mygame.core.model.town.TownRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.time.Clock
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun TodayRoute(
-    towns: TownRepository,
-    reports: ReportRepository,
-    frames: KeepGoingRepository,
-    clock: Clock,
     navigation: TodayNavigation,
     modifier: Modifier = Modifier,
-    viewModel: TodayViewModel = viewModel { TodayViewModel(towns, reports, frames, clock) },
+    viewModel: TodayViewModel = koinViewModel(),
     ring: @Composable () -> Unit = {},
     placement: @Composable () -> Unit = {},
 ) {
