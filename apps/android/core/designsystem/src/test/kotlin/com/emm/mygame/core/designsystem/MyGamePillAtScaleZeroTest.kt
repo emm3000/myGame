@@ -1,6 +1,7 @@
 package com.emm.mygame.core.designsystem
 
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 class MyGamePillAtScaleZeroTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule(effectContext = scaledToZero)
+    val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
     fun `holds a working button's dots still at animator scale 0`() {

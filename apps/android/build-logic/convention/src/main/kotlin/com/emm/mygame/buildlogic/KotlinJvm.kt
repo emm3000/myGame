@@ -14,5 +14,6 @@ internal fun Project.configureKotlinJvm() {
 
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions.jvmTarget.set(JVM_TARGET)
+        compilerOptions.allWarningsAsErrors.set(true)
     }
 }

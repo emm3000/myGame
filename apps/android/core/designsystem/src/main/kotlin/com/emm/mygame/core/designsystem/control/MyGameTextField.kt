@@ -67,6 +67,7 @@ fun MyGameTextField(
     )
 }
 
+@Suppress("DEPRECATION")
 @Composable
 fun MyGameTextField(
     value: String,
