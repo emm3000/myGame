@@ -57,9 +57,6 @@ internal fun EntryProviderScope<NavKey>.lessonWordsEntry(dependencies: AppDepend
         ) {
             LessonWordsRoute(
                 walk = LessonWalk(shown.lesson, shown.walked),
-                towns = dependencies.towns,
-                learning = dependencies.learning,
-                clock = dependencies.clock,
                 navigation = LessonWordsNavigation(
                     onNoTown = navigator::townUnnamed,
                     onLessonOpen = navigator::openLesson,

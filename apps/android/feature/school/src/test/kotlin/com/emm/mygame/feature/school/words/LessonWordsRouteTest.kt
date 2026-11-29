@@ -12,19 +12,26 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownReadResult
+import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.feature.school.firstLesson
 import com.emm.mygame.feature.school.lessonOf
+import com.emm.mygame.feature.school.schoolBindings
 import com.emm.mygame.feature.school.secondLesson
 import com.emm.mygame.feature.school.townOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.compose.KoinIsolatedContext
+import org.koin.core.KoinApplication
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import kotlin.time.Clock
 
@@ -48,24 +55,35 @@ class LessonWordsRouteTest {
 
     private val oneWordLeft: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(waterWord))))
 
-    private fun showRoute(walked: List<LessonId> = emptyList()) {
+    private val graph: KoinApplication = koinApplication {
+        allowOverride(false)
+        modules(
+            schoolBindings,
+            module {
+                single<TownReader> { towns }
+                single<LearningRepository> { learning }
+                single<Clock> { Clock.System }
+            },
+        )
+    }
+
+    private fun showRoute(walk: LessonWalk = LessonWalk(firstLesson, walked = emptyList())) {
         composeRule.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
-                MyGameTheme {
-                    LessonWordsRoute(
-                        walk = LessonWalk(firstLesson, walked),
-                        towns = towns,
-                        learning = learning,
-                        clock = Clock.System,
-                        navigation = LessonWordsNavigation(
-                            onNoTown = { noTownCount += 1 },
-                            onLessonOpen = { lesson: LessonId, opened: List<LessonId> ->
-                                lessonOpenings += lesson to opened
-                            },
-                            onReviewsOpen = {},
-                            onDone = {},
-                        ),
-                    )
+            KoinIsolatedContext(context = graph) {
+                CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
+                    MyGameTheme {
+                        LessonWordsRoute(
+                            walk = walk,
+                            navigation = LessonWordsNavigation(
+                                onNoTown = { noTownCount += 1 },
+                                onLessonOpen = { lesson: LessonId, opened: List<LessonId> ->
+                                    lessonOpenings += lesson to opened
+                                },
+                                onReviewsOpen = {},
+                                onDone = {},
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -80,6 +98,23 @@ class LessonWordsRouteTest {
 
     private fun waitForLine(line: String) {
         composeRule.waitUntil { composeRule.onAllNodes(hasText(line)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `shows the lesson of the walk its destination gives`() {
+        answerReads(
+            townOf(
+                lessons = listOf(
+                    lessonOf(readings = listOf(homeWord)),
+                    lessonOf(id = secondLesson, readings = listOf(waterWord)),
+                ),
+            ),
+        )
+
+        showRoute(walk = LessonWalk(secondLesson, walked = emptyList()))
+        waitForLine("I drink water.")
+
+        assertEquals(0, composeRule.onAllNodes(hasText("This is my home.")).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -121,7 +156,7 @@ class LessonWordsRouteTest {
     fun `hands the opened lessons to the next lesson of the walk`() {
         val walkedBefore: LessonId = LessonId("lesson-9")
         answerReads(twoWords, readFirst = listOf(firstLesson, secondLesson))
-        showRoute(walked = listOf(walkedBefore))
+        showRoute(walk = LessonWalk(firstLesson, walked = listOf(walkedBefore)))
         waitForLine("Siguiente lección")
 
         composeRule.onNodeWithText("Siguiente lección").performScrollTo().performClick()

@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.school.text.SchoolTextViewModel
+import com.emm.mygame.feature.school.words.LessonWalk
+import com.emm.mygame.feature.school.words.LessonWordsViewModel
 import java.io.File
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,6 +23,7 @@ class AppBindingsTest {
             extraTypes = unboundTypes,
             injections = injectedParameters(
                 definition<SchoolTextViewModel>(TextId::class),
+                definition<LessonWordsViewModel>(LessonWalk::class),
             ),
         )
     }
