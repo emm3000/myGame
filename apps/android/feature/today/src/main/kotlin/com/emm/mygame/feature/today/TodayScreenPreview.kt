@@ -18,6 +18,7 @@ import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.StartStatus
+import com.emm.mygame.core.ui.ReadingSpan
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -117,7 +118,11 @@ private class TodayStates : PreviewParameterProvider<TodayUiState> {
             locked = emptyList(),
             start = TodayUiState.LessonStart.Idle,
             build = StartStatus.Idle,
-            keepGoing = TodayUiState.KeepGoing.Frames(sentences = listOf(previewFrame), tapped = null),
+            keepGoing = TodayUiState.KeepGoing.Frames(
+                sentences = listOf(previewFrame),
+                readWord = setOf(ReadingSpan(sentence = 0, span = 1)),
+                tapped = null,
+            ),
         ),
     )
 }

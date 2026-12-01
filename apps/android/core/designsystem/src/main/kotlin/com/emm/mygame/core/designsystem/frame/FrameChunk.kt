@@ -28,7 +28,7 @@ internal fun frameChunksOf(frame: MyGameFrame): List<FrameChunk> {
 
 private fun MutableList<FrameRun>.addRun(run: FrameRun) {
     val beside: FrameRun.Beside? = lastOrNull() as? FrameRun.Beside
-    if (beside == null || run !is FrameRun.Plain) {
+    if (beside == null || run !is FrameRun.Plain || run.isMarked) {
         add(run)
         return
     }
@@ -37,10 +37,11 @@ private fun MutableList<FrameRun>.addRun(run: FrameRun) {
 
 private fun slicesOf(piece: MyGameFramePiece, index: Int, offset: Int, starts: Set<Int>): List<FrameSlice> {
     val support: MyGameWordSupport? = piece.support
-    if (support?.isOnTap == true) return listOf(FrameSlice(offset in starts, FrameRun.Word(index, piece.text)))
+    val isOnTap: Boolean = support?.isOnTap == true
+    if (isOnTap) return listOf(FrameSlice(offset in starts, FrameRun.Word(index, piece.text, piece.isMarked)))
     val cuts: List<Int> = piece.text.indices.filter { at: Int -> at == 0 || offset + at in starts }
     val plains: List<FrameSlice> = (cuts + piece.text.length).zipWithNext { from: Int, until: Int ->
-        FrameSlice(offset + from in starts, FrameRun.Plain(piece.text.substring(from, until)))
+        FrameSlice(offset + from in starts, FrameRun.Plain(piece.text.substring(from, until), piece.isMarked))
     }
     if (support == null) return plains
     return plains + FrameSlice(startsChunk = true, run = FrameRun.Beside(support, closing = ""))

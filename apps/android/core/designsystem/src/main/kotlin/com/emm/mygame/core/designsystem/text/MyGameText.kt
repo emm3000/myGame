@@ -10,6 +10,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -23,8 +24,14 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 
 @Composable
-fun MyGameText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
-    BasicText(text = text, style = style.copy(color = color), modifier = modifier)
+fun MyGameText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onTextLayout: (TextLayoutResult) -> Unit = {},
+) {
+    BasicText(text = text, style = style.copy(color = color), modifier = modifier, onTextLayout = onTextLayout)
 }
 
 @Composable

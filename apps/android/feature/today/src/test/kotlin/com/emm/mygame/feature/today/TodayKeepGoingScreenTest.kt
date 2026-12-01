@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.frame.BLOCK_HUE
 import com.emm.mygame.core.designsystem.frame.FRAME_STYLE
+import com.emm.mygame.core.designsystem.frame.MARKED_WORD
 import com.emm.mygame.core.designsystem.theme.MyGameColors
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.FrameSpan
@@ -43,7 +45,7 @@ class TodayKeepGoingScreenTest {
 
     @Test
     fun `each frame is drawn under Read more with its card-word token's support`() {
-        show(contentWith(TodayUiState.KeepGoing.Frames(sentences = listOf(riverFrame, homeFrame), tapped = null)))
+        show(contentWith(unmarkedFrames(riverFrame, homeFrame)))
 
         composeRule.onNodeWithText(READ_MORE).performScrollTo()
         composeRule.onNodeWithText(RIVER_BESIDE, substring = true).performScrollTo()
@@ -52,7 +54,7 @@ class TodayKeepGoingScreenTest {
 
     @Test
     fun `draws Read more's frames on surface-sunken`() {
-        show(contentWith(TodayUiState.KeepGoing.Frames(sentences = listOf(riverFrame), tapped = null)))
+        show(contentWith(unmarkedFrames(riverFrame)))
 
         val frame: DpRect = composeRule.onNodeWithText(RIVER_BESIDE, substring = true)
             .performScrollTo()
@@ -66,7 +68,7 @@ class TodayKeepGoingScreenTest {
 
     @Test
     fun `draws Read more on no block hue`() {
-        show(contentWith(TodayUiState.KeepGoing.Frames(sentences = listOf(riverFrame), tapped = null)))
+        show(contentWith(unmarkedFrames(riverFrame)))
 
         val blocksHoldingFrame: SemanticsMatcher =
             SemanticsMatcher.keyIsDefined(BLOCK_HUE) and hasAnyDescendant(hasText(RIVER_BESIDE, substring = true))
@@ -75,7 +77,7 @@ class TodayKeepGoingScreenTest {
 
     @Test
     fun `inks Read more's frames in ink, readable on the dark sunken card`() {
-        show(contentWith(TodayUiState.KeepGoing.Frames(sentences = listOf(riverFrame), tapped = null)), isDark = true)
+        show(contentWith(unmarkedFrames(riverFrame)), isDark = true)
 
         val riverFrameText: SemanticsMatcher =
             hasText(RIVER_BESIDE, substring = true) and SemanticsMatcher.keyIsDefined(FRAME_STYLE)
@@ -87,12 +89,31 @@ class TodayKeepGoingScreenTest {
     fun `a tapped frame word draws its on-tap support`() {
         val riverTapped: TodayUiState.KeepGoing.Frames = TodayUiState.KeepGoing.Frames(
             sentences = listOf(onTapFrame),
+            readWord = emptySet(),
             tapped = ReadingSpan(sentence = 0, span = 1),
         )
 
         show(contentWith(riverTapped))
 
         composeRule.onNodeWithText(RIVER_BESIDE, substring = true).performScrollTo()
+    }
+
+    @Test
+    fun `the caught-up Read more draws the mark on the read word's span only`() {
+        val riverRead: TodayUiState.KeepGoing.Frames = TodayUiState.KeepGoing.Frames(
+            sentences = listOf(liveByRiverFrame),
+            readWord = setOf(ReadingSpan(sentence = 0, span = 3)),
+            tapped = null,
+        )
+
+        show(contentWith(riverRead))
+        composeRule.onNodeWithText(READ_MORE).performScrollTo()
+
+        val marked: List<String> = composeRule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(MARKED_WORD), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .map { node: SemanticsNode -> node.config[MARKED_WORD] }
+        assertEquals(listOf("river"), marked)
     }
 
     @Test
@@ -156,6 +177,9 @@ class TodayKeepGoingScreenTest {
         const val RIVER_BESIDE: String = "río"
         const val HOME_BESIDE: String = "casa"
 
+        fun unmarkedFrames(vararg sentences: List<FrameSpan>): TodayUiState.KeepGoing.Frames =
+            TodayUiState.KeepGoing.Frames(sentences = sentences.toList(), readWord = emptySet(), tapped = null)
+
         fun spanish(shown: WordSupport.Shown, text: String): WordSupport =
             WordSupport(shown, text, WordSupport.Language.Spanish)
 
@@ -168,6 +192,13 @@ class TodayKeepGoingScreenTest {
             FrameSpan(text = "My ", support = null),
             FrameSpan(text = "home", support = spanish(WordSupport.Shown.Beside, "casa")),
             FrameSpan(text = " is small.", support = null),
+        )
+        val liveByRiverFrame: List<FrameSpan> = listOf(
+            FrameSpan(text = "I ", support = null),
+            FrameSpan(text = "live", support = spanish(WordSupport.Shown.Beside, "vivir")),
+            FrameSpan(text = " by the ", support = null),
+            FrameSpan(text = "river", support = spanish(WordSupport.Shown.Beside, "río")),
+            FrameSpan(text = ".", support = null),
         )
         val onTapFrame: List<FrameSpan> = listOf(
             FrameSpan(text = "I live by the ", support = null),

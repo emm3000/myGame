@@ -54,8 +54,24 @@ class TodayKeepGoingViewModelTest {
         val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
 
         assertEquals(
-            TodayUiState.KeepGoing.Frames(sentences = listOf(riverFrame), tapped = null),
+            TodayUiState.KeepGoing.Frames(
+                sentences = listOf(riverFrame),
+                readWord = setOf(ReadingSpan(sentence = 0, span = 1)),
+                tapped = null,
+            ),
             contentOf(viewModel).keepGoing,
+        )
+    }
+
+    @Test
+    fun `Keep going marks the spans the route marks as the read word`() = runTest {
+        frames.answerFrames(KeepGoingResult.Read(listOf(homeWord, riverWord)))
+
+        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+
+        assertEquals(
+            setOf(ReadingSpan(sentence = 0, span = 0), ReadingSpan(sentence = 1, span = 1)),
+            (contentOf(viewModel).keepGoing as TodayUiState.KeepGoing.Frames).readWord,
         )
     }
 
@@ -150,6 +166,15 @@ class TodayKeepGoingViewModelTest {
             FrameSpan(text = "I live by the ", support = null),
             FrameSpan(text = "river", support = riverOnTap),
             FrameSpan(text = ".", support = null),
+        )
+        val homeWord: KeepGoingWord = KeepGoingWord(
+            WordId("home"),
+            listOf(
+                listOf(
+                    KeepGoingSpan(FrameSpan(text = "Home", support = null), isReadWord = true),
+                    KeepGoingSpan(FrameSpan(text = " is near.", support = null), isReadWord = false),
+                ),
+            ),
         )
         val riverWord: KeepGoingWord = KeepGoingWord(
             WordId("river"),
