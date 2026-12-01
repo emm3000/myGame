@@ -130,7 +130,7 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | goal | 856 | *Next goal* | meta |
 | tip | 1659 | a tip's heading | consejo |
 | close | 239 | dismisses a tip, a goal or the Report's news | cerrar |
-| read | 207 | *Reading your town…*, *We could not read your town.* | leer |
+| read | 207 | *Reading your town…*, *We could not read your town.*, *Can read* on the school path | leer |
 | try | 125 | *Try again* | intentar |
 | again | 175 | *Try again* | otra vez |
 

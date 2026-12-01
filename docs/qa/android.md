@@ -17,7 +17,7 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 - A case is admitted only if it cites a PRD row or an ADR section that exists on trunk, and only if it needs a device. A check a Robolectric test can make becomes a ticket for a gate test instead (`.claude/rules/android-testing.md`).
 - The plan holds at most 30 cases, and 6 to 8 of them are the smoke suite. It holds 28 today, 7 of them smoke. A new case replaces one.
 - Edge cases come from the numbers the ADRs already hold: the levels on each side of 3 and of 7 (ADR 045), the last minute of a countdown (PRD M8), and midnight for the reminder's time (ADR 046).
-- **Main Street.** ADR 047 rebuilds the town home as a pager (#1172); ADR 057 draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
+- **Main Street.** ADR 057 replaced the old home screen with the Today and Town tabs (*One back stack, Today at its base*) and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
 - Every expected result below was checked against trunk's code, the catalog keys in `packages/catalog/en.json` and `es.json`, and the ADRs, never against a comment.
 
 ## The case format
@@ -201,7 +201,7 @@ Setup: none; the app signed out, the phone in English
 1. Create an account, choosing Spanish as the help language.
 2. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*.
 3. Name the town `Qaville` and start it.
-4. Verify the town home opens on `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
+4. Verify the Town tab opens on `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
 5. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same town · P1 · full
@@ -213,7 +213,7 @@ Setup: SMK-01's account, the reminder on (REM-01)
 2. Verify the sign-in screen shows, with no `android.account.sign_in_session_ended` line.
 3. Verify `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 4. Sign in with the same email and password.
-5. Verify the town home opens on the same town, with its levels kept.
+5. Verify the Town tab opens on the same town, with its levels kept.
 6. Open Me. Verify the study reminder is off, so signing out cleared the switch.
 
 #### SES-02 A scaffold change redraws the frame and keeps the words · P1 · full
@@ -314,7 +314,7 @@ The word cases run on `none` accounts, so that every line is in English whatever
 Source: ADR 045, *Words open building levels from 3*; PRD M4, M5
 Setup: a fresh `none` account; homes at level 1 and storage at 3, with 3000 of each stock (*Recipe: seed levels and stocks*)
 
-1. On the town home, verify the homes' next level shows no `android.town.town_words_needed` line for level 2.
+1. On the Town tab, verify the homes' next level shows no `android.town.town_words_needed` line for level 2.
 2. Start homes 2. Verify it is admitted, and let it finish.
 3. Verify the homes' next level now reads `android.town.town_words_needed`, *Needs 10 words out of learning: 0 of 10*.
 4. Verify the town reads `android.town.town_words_reviewed`, *Words out of learning: 0*, and `android.town.town_words_learned`, *Learned words: 0*.
@@ -492,7 +492,7 @@ Setup: a `none` account with a town; dark theme (`adb shell cmd uimode night yes
 
 1. Walk Today, Town and a place's page.
 2. Verify no text is cut, and the place page's art is no larger than at font scale 1.0.
-3. Verify the navigation bar's four labels and the button of Today's first card show whole.
+3. Verify the navigation bar's four labels and the button on Today's first card, which a fresh account's setup makes the lesson 1 offer (`FirstCard.Study`), show whole.
 4. Turn the phone to landscape. Verify the same.
 
 #### TB-01 TalkBack meets the next step first · P1 · full · owner's phone
