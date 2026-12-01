@@ -20,8 +20,7 @@ import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameStrokeWidths
 
-val MARKED_WORD: SemanticsPropertyKey<String> =
-    SemanticsPropertyKey(name = "MARKED_WORD", mergePolicy = { parent: String?, _: String -> parent })
+val MARKED_WORD: SemanticsPropertyKey<String> = SemanticsPropertyKey("MARKED_WORD")
 
 private var SemanticsPropertyReceiver.markedWord: String by MARKED_WORD
 
@@ -52,7 +51,7 @@ private fun DrawScope.drawDottedUnderline(layout: TextLayoutResult, color: Color
         drawDots(
             from = layout.getLineLeft(line),
             to = layout.getLineRight(line),
-            y = layout.getLineBaseline(line) + MyGameSpacing.step1.toPx(),
+            y = layout.getLineBottom(line) + MyGameStrokeWidths.hairline.toPx() + MyGameStrokeWidths.mark.toPx() / 2,
             color = color,
         )
     }
