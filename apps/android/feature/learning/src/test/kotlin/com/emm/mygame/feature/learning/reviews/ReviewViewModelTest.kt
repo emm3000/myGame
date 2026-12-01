@@ -409,7 +409,7 @@ class ReviewViewModelTest {
     }
 
     @Test
-    fun `rereads the reviews and draws the next due card when the api answers the card is not due`() = runTest {
+    fun `draws the next due card when the api answers the card is not due`() = runTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall, schoolRecognition))
@@ -429,7 +429,7 @@ class ReviewViewModelTest {
     }
 
     @Test
-    fun `rereads the reviews and draws the end when the api answers the last card is not due`() = runTest {
+    fun `draws the end when the api answers the last card is not due`() = runTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall))

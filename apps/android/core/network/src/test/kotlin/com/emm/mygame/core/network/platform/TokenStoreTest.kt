@@ -1,6 +1,5 @@
 package com.emm.mygame.core.network.platform
 
-import com.emm.mygame.core.network.FakeTokenCipher
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.ProviderException

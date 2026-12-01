@@ -1,6 +1,6 @@
 package com.emm.mygame.feature.account.signin
 
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 
 sealed interface SignInUiState {
 
@@ -22,7 +22,7 @@ sealed interface SignInUiState {
 
         data object Submitting : FormStatus
 
-        data class Refused(val kind: RefusalKind) : FormStatus
+        data class Refused(val kind: SignInRefusal) : FormStatus
 
         data class Unreachable(val failedAttempt: Attempt) : FormStatus
     }

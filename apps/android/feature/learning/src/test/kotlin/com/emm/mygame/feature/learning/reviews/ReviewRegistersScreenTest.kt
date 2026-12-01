@@ -23,14 +23,14 @@ class ReviewRegistersScreenTest {
     val composeRule: ComposeContentTestRule = createComposeRule()
 
     @Test
-    fun `deals the next card on a right answer`() {
+    fun `draws the next card on a right answer`() {
         drawInFlight(dealtSchool)
 
         assertInFlight(MyGameRegisteredRow.Deal)
     }
 
     @Test
-    fun `changes the card in place after a wrong answer`() {
+    fun `draws the card in place after a wrong answer`() {
         drawInFlight(dealtSchool.copy(isDealtFromStack = false))
 
         assertEquals(emptyList<MyGameRegistering>(), registeringNodesOf(composeRule))

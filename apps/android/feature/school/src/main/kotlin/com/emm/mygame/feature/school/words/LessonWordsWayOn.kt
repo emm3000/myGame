@@ -32,10 +32,10 @@ private fun ReadingWayOn(
 ) {
     val wayOn: LessonWordsUiState.WayOn? = reading.wayOn
     when {
-        !reading.isLastWord -> WayOnOf(label = chromeResource(R.string.school_lesson_word_next)) {
+        !reading.isLastWord -> WordsWayOn(label = chromeResource(R.string.school_lesson_word_next)) {
             onIntent(LessonWordsIntent.NextWordTapped)
         }
-        wayOn != null -> WayOnOf(label = wayOnLabelOf(wayOn)) { onWayOn(wayOn) }
+        wayOn != null -> WordsWayOn(label = wayOnLabelOf(wayOn)) { onWayOn(wayOn) }
         else -> WayBack(nextStep = reading.nextStep.takeUnless { reading.isNextStepThisLesson }, onDone = onDone)
     }
 }
@@ -52,7 +52,7 @@ private fun WayBack(nextStep: NextStepCard?, onDone: () -> Unit) {
 }
 
 @Composable
-private fun WayOnOf(label: MyGameLabel, onClick: () -> Unit) {
+private fun WordsWayOn(label: MyGameLabel, onClick: () -> Unit) {
     MyGameWayOn(
         label = label,
         isBusy = false,

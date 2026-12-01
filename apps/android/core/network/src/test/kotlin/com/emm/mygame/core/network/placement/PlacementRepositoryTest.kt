@@ -11,8 +11,8 @@ import com.emm.mygame.core.model.placement.PlacementItem
 import com.emm.mygame.core.model.placement.PlacementReadResult
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.placement.PlacementScore
-import com.emm.mygame.core.network.FakeTokenCipher
 import com.emm.mygame.core.network.apiRepositories
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import java.io.File

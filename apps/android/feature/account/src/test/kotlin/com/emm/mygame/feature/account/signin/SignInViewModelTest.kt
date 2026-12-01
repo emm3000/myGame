@@ -3,7 +3,7 @@ package com.emm.mygame.feature.account.signin
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
@@ -116,10 +116,10 @@ class SignInViewModelTest {
         val viewModel: SignInViewModel = signedOutViewModel(sessions)
         fillAndSubmit(viewModel)
 
-        sessions.answerSignIn(SignInResult.Refused(RefusalKind.InvalidCredentials))
+        sessions.answerSignIn(SignInResult.Refused(SignInRefusal.InvalidCredentials))
 
         assertEquals(
-            filledForm(SignInUiState.FormStatus.Refused(RefusalKind.InvalidCredentials)),
+            filledForm(SignInUiState.FormStatus.Refused(SignInRefusal.InvalidCredentials)),
             viewModel.state.value,
         )
     }
@@ -199,7 +199,7 @@ class SignInViewModelTest {
         val viewModel: SignInViewModel = signedOutViewModel(sessions)
         fillAndSubmit(viewModel)
 
-        sessions.answerSignIn(SignInResult.Refused(RefusalKind.InvalidCredentials))
+        sessions.answerSignIn(SignInResult.Refused(SignInRefusal.InvalidCredentials))
 
         assertTrue(viewModel.state.value.canSwitchToSignUp)
     }
@@ -228,7 +228,7 @@ class SignInViewModelTest {
         val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = true)
 
         fillAndSubmit(viewModel)
-        sessions.answerSignIn(SignInResult.Refused(RefusalKind.InvalidCredentials))
+        sessions.answerSignIn(SignInResult.Refused(SignInRefusal.InvalidCredentials))
 
         assertFalse((viewModel.state.value as SignInUiState.Form).isSessionEnded)
     }

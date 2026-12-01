@@ -83,7 +83,7 @@ class LearnRowsTest {
 
         composeRule.onNodeWithText("Aprender").assertIsDisplayed()
         composeRule.onAllNodesWithText("Nivel", substring = true).assertCountEquals(0)
-        composeRule.onAllNodesWithText("Obra", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Obra", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
     @Test

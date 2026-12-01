@@ -1,6 +1,5 @@
-package com.emm.mygame.core.network
+package com.emm.mygame.core.network.platform
 
-import com.emm.mygame.core.network.platform.TokenCipher
 import kotlin.experimental.xor
 
 class FakeTokenCipher(

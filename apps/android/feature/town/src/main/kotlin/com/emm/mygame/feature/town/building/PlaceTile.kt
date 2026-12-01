@@ -47,7 +47,7 @@ internal fun PlaceTile(
             busyDescription = copy.chrome(R.string.town_sending),
             onClick = { onIntent(TownIntent.BuildTapped(place.kind)) },
         )
-        StartAnswer(building = place.kind, start = start)
+        WorkStartAnswer(building = place.kind, start = start)
     }
 }
 
