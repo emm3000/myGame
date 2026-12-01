@@ -1,8 +1,8 @@
 package com.emm.mygame.core.network.account
 
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SessionRepository
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.network.platform.FakeTokenCipher
