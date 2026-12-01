@@ -26,7 +26,10 @@ recounted on trunk for this ADR:
   `feature:signin` holds 8 of the 23 ViewModels, the settings' among
   them. `feature:placement` holds the holdout check, 12 of its 30
   files. `feature:town` holds the status line and the dock of every
-  other screen, 10 files and 833 lines. The names are not the
+  other screen, 10 files and 833 lines (a different file set from the
+  12 files and 892 lines of section 3: the evidence row's `rg` filter,
+  `TownStatus|TownDock|TownNotice|TownReportRow`, against all of
+  `feature/town/status`). The names are not the
   backend's: `signin` for `account`, `review` for `learning`, `map`
   for `town/jobs`.
 - **A package says nothing.** 513 production files sit in 13 packages,

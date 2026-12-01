@@ -12,7 +12,7 @@ Status: flat silhouettes of a present-day town, ADR 043 (`docs/adr/043-the-look.
 
 ## Palette
 
-A shape takes one of the four blocks or `on-block` from `apps/web/src/design/tokens.ts`, by its hex, the same in both UI schemes. No other color:
+A shape takes one of the four blocks or `on-block` from `apps/web/src/design/tokens.ts`, by its hex, the same in both UI schemes. No other color, except a launcher icon's background: `surface` light, `#f4f3f1` (`apps/web/src/design/tokens.ts`), which `apps/android/app/src/main/res/drawable/ic_launcher_background.xml` fills:
 
 | Token | Use |
 |---|---|

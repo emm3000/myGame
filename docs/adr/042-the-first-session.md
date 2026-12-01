@@ -282,8 +282,8 @@ its lesson, since reading writes nothing: a step labeled *Read* showed
 names a word the player gives in English from its meaning, as a recall
 asks, never a word answered in a review: a step labeled *Reviewed*
 showed *Repasadas 0 de 5* to a player who had just answered every
-review (#2258). The web's path still reads *Reviewed* until its own
-ticket, since the web is parked.
+review (#2258). The web's path still reads *Reviewed*, since the web is
+parked.
 
 ### Word tags stay out, for now
 
