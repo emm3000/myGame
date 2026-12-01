@@ -201,8 +201,9 @@ Setup: none; the app signed out, the phone in English
 1. Create an account, choosing Spanish as the help language.
 2. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*.
 3. Name the town `Qaville` and start it.
-4. Open the Town tab. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
-5. Verify `players.scaffold` is `es` for that email.
+4. Verify the app opens on Today, not on the town (ADR 057, *One back stack, Today at its base*).
+5. Open the Town tab. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
+6. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same town · P1 · full
 
@@ -251,7 +252,7 @@ Setup: a fresh `none` account with a named town, and a bearer for it
 4. Open the app.
 5. Verify the farm reads level 1, and the food rate is higher than it was before the work.
 6. Verify each of the four stocks drawn matches `GET /town`'s `amount` for that resource, read with the bearer in the same minute, to within one minute's `ratePerHour`.
-7. Open Today. Verify *What happened* holds `android.ui.ui_news_building_work_finished`, *Farm: now level 1.* (the place's name as the catalog writes it).
+7. Open Today. Verify *Town News* (`android.today.today_news_title`) holds `android.ui.ui_news_building_work_finished`, *Farm: now level 1.* (the place's name as the catalog writes it).
 
 ### Lessons
 
@@ -293,7 +294,8 @@ Setup: SMK-03's account, with its 5 reviews due
 
 1. Start the reviews and answer each recognition with its right meaning.
 2. Verify each verdict reads `android.learning.review_correct`, *Correct.*
-3. Go back to Today. Verify `android.today.today_no_reviews_due`, *No reviews due now.*, with `android.today.today_next_review`, *Next review:*, within 10 minutes (the learning step).
+3. Go back to Today. Verify its first card is `android.today.today_study`, *Study lesson 2*: the server answers `lessonToStudy` after lesson 1, and Today draws *No reviews due now.* only for `caughtUp` (ADR 057, first card table).
+4. Open Learn. Verify `android.school.school_no_reviews_due`, *No reviews due now.*, with `android.school.school_next_review`, *Next review:*, within 10 minutes (the learning step).
 
 #### REV-01 The recall's field takes the real keyboard as typed · P1 · full
 
