@@ -4,4 +4,10 @@ import androidx.compose.runtime.Immutable
 import com.emm.mygame.core.model.learning.FrameSpan
 
 @Immutable
-data class ReadingSentences(val sentences: List<List<FrameSpan>>)
+data class ReadingSentences(val sentences: List<List<FrameSpan>>, val readWord: Set<ReadingSpan> = emptySet()) {
+
+    fun readWordSpansOf(sentence: Int): Set<Int> = readWord
+        .filter { at: ReadingSpan -> at.sentence == sentence }
+        .map(ReadingSpan::span)
+        .toSet()
+}

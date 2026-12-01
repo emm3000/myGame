@@ -41,7 +41,7 @@ private fun ReadingSentenceLines(
     sentences.sentences.forEachIndexed { sentence: Int, spans: List<FrameSpan> ->
         val tappedSpan: Int? = tapped?.takeIf { at: ReadingSpan -> at.sentence == sentence }?.span
         MyGameFrameText(
-            frame = spans.toMyGameFrame(),
+            frame = spans.toMyGameFrame(markedSpans = sentences.readWordSpansOf(sentence)),
             openPiece = tappedSpan,
             style = MyGameTypography.reading,
             onPieceTap = { span: Int -> onSpanTap(ReadingSpan(sentence, span)) },

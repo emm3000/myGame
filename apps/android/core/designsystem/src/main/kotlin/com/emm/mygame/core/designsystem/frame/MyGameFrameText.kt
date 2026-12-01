@@ -51,7 +51,7 @@ val FRAME_STYLE: SemanticsPropertyKey<TextStyle> = SemanticsPropertyKey("FRAME_S
 
 const val BESIDE_SUPPORT: String = "beside_support"
 
-private var SemanticsPropertyReceiver.frameStyle: TextStyle by FRAME_STYLE
+internal var SemanticsPropertyReceiver.frameStyle: TextStyle by FRAME_STYLE
 
 @Composable
 fun MyGameFrameText(
@@ -91,9 +91,10 @@ private fun FrameRunText(
     onPieceTap: (Int) -> Unit,
 ) {
     when (run) {
-        is FrameRun.Plain -> PlainText(text = run.text, ink = ink)
+        is FrameRun.Plain -> PlainText(text = run.text, isMarked = run.isMarked, ink = ink)
         is FrameRun.Word -> WordOnTap(
             text = run.text,
+            isMarked = run.isMarked,
             isOpen = run.pieceIndex == openPiece,
             ink = ink,
             onTap = { onPieceTap(run.pieceIndex) },
@@ -103,7 +104,11 @@ private fun FrameRunText(
 }
 
 @Composable
-private fun PlainText(text: String, ink: TextStyle) {
+private fun PlainText(text: String, isMarked: Boolean, ink: TextStyle) {
+    if (isMarked) {
+        FrameMarkedText(text = text, ink = ink, isButtonLabel = false)
+        return
+    }
     MyGameText(
         text = text,
         style = ink,
@@ -128,7 +133,7 @@ private fun BesideSupport(beside: FrameRun.Beside, ink: TextStyle, muted: Color)
 }
 
 @Composable
-private fun WordOnTap(text: String, isOpen: Boolean, ink: TextStyle, onTap: () -> Unit) {
+private fun WordOnTap(text: String, isMarked: Boolean, isOpen: Boolean, ink: TextStyle, onTap: () -> Unit) {
     val interactions: MutableInteractionSource = remember { MutableInteractionSource() }
     val isFocused: Boolean by interactions.collectIsFocusedAsState()
     val ringColor: Color = ink.color
@@ -151,6 +156,10 @@ private fun WordOnTap(text: String, isOpen: Boolean, ink: TextStyle, onTap: () -
             )
             .semantics { selected = isOpen },
     ) {
+        if (isMarked) {
+            FrameMarkedText(text = text, ink = ink, isButtonLabel = true)
+            return@Box
+        }
         MyGameText(
             text = text,
             style = ink.copy(textDecoration = TextDecoration.Underline),
@@ -185,6 +194,8 @@ private class FrameStates : PreviewParameterProvider<FrameState> {
         FrameState(walkFrameOf(previewOnTap), null),
         FrameState(walkFrameOf(previewOnTap), 1),
         FrameState(longPreviewFrame, 7),
+        FrameState(walkFrameOf(previewBeside, isMarked = true), null),
+        FrameState(walkFrameOf(previewOnTap, isMarked = true), null),
     )
 }
 
@@ -205,10 +216,10 @@ private val longPreviewFrame: MyGameFrame = MyGameFrame(
     ),
 )
 
-private fun walkFrameOf(support: MyGameWordSupport): MyGameFrame = MyGameFrame(
+private fun walkFrameOf(support: MyGameWordSupport, isMarked: Boolean = false): MyGameFrame = MyGameFrame(
     listOf(
         MyGameFramePiece(text = "The kids ", support = null),
-        MyGameFramePiece(text = "walk", support = support),
+        MyGameFramePiece(text = "walk", support = support, isMarked = isMarked),
         MyGameFramePiece(text = " to school.", support = null),
     ),
 )

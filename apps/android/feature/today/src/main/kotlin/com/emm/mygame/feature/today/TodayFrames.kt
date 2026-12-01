@@ -1,6 +1,5 @@
 package com.emm.mygame.feature.today
 
-import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
 import com.emm.mygame.core.model.learning.KeepGoingSpan
@@ -22,7 +21,7 @@ internal class TodayFrames(
 
     private var isFresh: Boolean = false
 
-    private var sentences: List<List<FrameSpan>> = emptyList()
+    private var held: List<List<KeepGoingSpan>> = emptyList()
 
     private var tapped: ReadingSpan? = null
 
@@ -32,7 +31,7 @@ internal class TodayFrames(
         if (isFresh || !step.offersFrames() || reading?.isActive == true) return
         reading = scope.launch {
             when (val answer: KeepGoingResult = frames.readFrames()) {
-                is KeepGoingResult.Read -> held(answer.words)
+                is KeepGoingResult.Read -> hold(answer.words)
                 KeepGoingResult.NoTown -> onNoTown()
                 KeepGoingResult.Unreachable -> Unit
             }
@@ -52,15 +51,26 @@ internal class TodayFrames(
     fun offeredOn(step: NextStep): TodayUiState.KeepGoing? {
         val caughtUp: NextStep.CaughtUp = step as? NextStep.CaughtUp ?: return null
         caughtUp.text?.let { text: NextStepText -> return TodayUiState.KeepGoing.Text(text.id, text.title) }
-        return if (sentences.isEmpty()) null else TodayUiState.KeepGoing.Frames(sentences, tapped)
+        if (held.isEmpty()) return null
+        return TodayUiState.KeepGoing.Frames(
+            sentences = held.map { frame: List<KeepGoingSpan> -> frame.map(KeepGoingSpan::span) },
+            readWord = readWordOf(held),
+            tapped = tapped,
+        )
     }
 
-    private fun held(words: List<KeepGoingWord>) {
+    private fun hold(words: List<KeepGoingWord>) {
         isFresh = true
-        sentences = words.flatMap(KeepGoingWord::frames)
-            .map { frame: List<KeepGoingSpan> -> frame.map(KeepGoingSpan::span) }
+        held = words.flatMap(KeepGoingWord::frames)
         tapped = null
     }
+
+    private fun readWordOf(frames: List<List<KeepGoingSpan>>): Set<ReadingSpan> =
+        frames.flatMapIndexed { sentence: Int, frame: List<KeepGoingSpan> ->
+            frame.indices
+                .filter { span: Int -> frame[span].isReadWord }
+                .map { span: Int -> ReadingSpan(sentence, span) }
+        }.toSet()
 
     private fun NextStep.offersFrames(): Boolean = this is NextStep.CaughtUp && text == null
 }

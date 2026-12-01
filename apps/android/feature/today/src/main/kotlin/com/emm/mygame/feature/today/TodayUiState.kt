@@ -44,7 +44,11 @@ sealed interface TodayUiState {
 
         data class Text(val text: TextId, val title: String) : KeepGoing
 
-        data class Frames(val sentences: List<List<FrameSpan>>, val tapped: ReadingSpan?) : KeepGoing {
+        data class Frames(
+            val sentences: List<List<FrameSpan>>,
+            val readWord: Set<ReadingSpan>,
+            val tapped: ReadingSpan?,
+        ) : KeepGoing {
 
             val openSupport: WordSupport?
                 get() = sentences.supportOpenAt(tapped)
