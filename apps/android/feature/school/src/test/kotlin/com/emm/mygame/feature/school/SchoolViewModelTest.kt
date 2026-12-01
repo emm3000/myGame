@@ -421,7 +421,7 @@ class SchoolViewModelTest {
     }
 
     @Test
-    fun `retries a failed read at a finish after a fixed minute`() = runTest {
+    fun `retries a failed read at a finish after the minute when no countdown comes sooner`() = runTest {
         schoolReading(townOf(lessonSlot = slotOf(lasting = 10.seconds)))
         towns.answerRead(TownReadResult.Unreachable)
         advanceTimeBy(10.seconds)
@@ -448,9 +448,9 @@ class SchoolViewModelTest {
     }
 
     @Test
-    fun `keeps the fixed minute while another countdown repaints each second`() = runTest {
+    fun `waits the minute while a later countdown repaints each second`() = runTest {
         schoolReading(
-            townOf(seasonEndsAt = readInstant + 10.seconds, lessonSlot = slotOf(lasting = 30.seconds)),
+            townOf(seasonEndsAt = readInstant + 10.seconds, lessonSlot = slotOf(lasting = 2.minutes)),
         )
         towns.answerRead(TownReadResult.Unreachable)
         advanceTimeBy(10.seconds)
@@ -463,7 +463,7 @@ class SchoolViewModelTest {
     }
 
     @Test
-    fun `keeps counting down while a failed read waits for its minute`() = runTest {
+    fun `keeps counting down while a failed read waits for the next countdown`() = runTest {
         val viewModel: SchoolViewModel = schoolReading(
             townOf(seasonEndsAt = readInstant + 10.seconds, lessonSlot = slotOf(lasting = 30.seconds)),
         )
