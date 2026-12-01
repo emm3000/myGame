@@ -41,7 +41,6 @@ class SettingsViewModel(
 
     init {
         read()
-        viewModelScope.launch { readReviewsDue() }
         viewModelScope.launch { languages.scaffold.collect(::holdStored) }
         viewModelScope.launch { reminders.choice.collect { drawReminder(SettingsUiState.NotificationAsk.Untouched) } }
     }
@@ -54,7 +53,7 @@ class SettingsViewModel(
             is SettingsIntent.ReminderSwitched -> switchReminder(intent.isOn)
             is SettingsIntent.NotificationsAnswered -> answerAsk(intent.isGranted)
             is SettingsIntent.ReminderStepped -> stepReminder(intent.step)
-            SettingsIntent.ScreenResumed -> drawReminder(shownAsk())
+            SettingsIntent.ScreenResumed -> resume()
             SettingsIntent.SignOutTapped -> signOut()
         }
     }
@@ -66,6 +65,7 @@ class SettingsViewModel(
             val reminder: SettingsUiState.Reminder = reminderAsked(SettingsUiState.NotificationAsk.Untouched)
             _state.value = settingsOf(session, languages.scaffold.value, reminder)
         }
+        viewModelScope.launch { readReviewsDue() }
     }
 
     private fun signOut() {
@@ -76,6 +76,12 @@ class SettingsViewModel(
             sessions.signOut()
             _effects.send(SettingsEffect.SignedOut)
         }
+    }
+
+    private fun resume() {
+        if (_state.value !is SettingsUiState.Loaded) return
+        drawReminder(shownAsk())
+        viewModelScope.launch { readReviewsDue() }
     }
 
     private suspend fun readReviewsDue() {

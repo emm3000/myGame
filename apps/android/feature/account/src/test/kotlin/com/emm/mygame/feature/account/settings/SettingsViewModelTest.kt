@@ -5,6 +5,8 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
+import com.emm.mygame.core.model.report.ReportReadResult
+import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
@@ -12,7 +14,9 @@ import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -263,6 +267,34 @@ class SettingsViewModelTest {
         assertEquals(listOf(PlayerScaffold.None, PlayerScaffold.Spanish), sessions.scaffoldChanges)
     }
 
+    @Test
+    fun `Me rereads the reviews due when the screen resumes`() = runTest {
+        reports.answerRead(reportWith(dueCount = 0))
+        val viewModel: SettingsViewModel = loaded(PlayerScaffold.Spanish)
+        runCurrent()
+        reports.answerRead(reportWith(dueCount = 2))
+
+        viewModel.onIntent(SettingsIntent.ScreenResumed)
+        runCurrent()
+
+        assertEquals(false, isOffered(viewModel))
+    }
+
+    @Test
+    fun `Me rereads the reviews due on retry`() = runTest {
+        sessions.answerRestore(RestoreResult.Unreachable)
+        reports.answerRead(ReportReadResult.Unreachable)
+        val viewModel: SettingsViewModel = settings()
+        runCurrent()
+        sessions.answerRestore(sessionWith(scaffold = PlayerScaffold.Spanish))
+        reports.answerRead(reportWith(dueCount = 0))
+
+        viewModel.onIntent(SettingsIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(true, isOffered(viewModel))
+    }
+
     private fun settings(): SettingsViewModel =
         SettingsViewModel(
             sessions,
@@ -279,6 +311,19 @@ class SettingsViewModelTest {
 
     private fun stored(scaffold: PlayerScaffold): SettingsUiState =
         SettingsUiState.Loaded(scaffold, SettingsUiState.Change.Untouched, firstReminder)
+
+    private fun isOffered(viewModel: SettingsViewModel): Boolean =
+        (viewModel.state.value as SettingsUiState.Loaded).reminder.isOffered
+
+    private fun reportWith(dueCount: Int): ReportReadResult = ReportReadResult.Read(
+        TownReport(
+            dueCount = dueCount,
+            readFirst = emptyList(),
+            nextDueAt = null,
+            news = emptyList(),
+            readAt = Instant.parse("2026-11-25T18:00:00Z"),
+        ),
+    )
 
     private fun sessionWith(scaffold: PlayerScaffold?): RestoreResult = RestoreResult.SignedIn(playerWith(scaffold))
 
