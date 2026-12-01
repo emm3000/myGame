@@ -1,6 +1,5 @@
+import { frameGap } from '../infrastructure/json/frameGap'
 import type { LessonFrame } from './framePlacementsOf'
-
-const gap = '____'
 
 const wordsBeforeGap = 2
 
@@ -14,8 +13,8 @@ type GapWords = {
 const gapWordsOf = (frame: LessonFrame): GapWords => {
   const tokens: ReadonlyArray<string> =
     frame.gappedFrame.toLowerCase().match(/_{4}|[a-z]+(?:['’][a-z]+)?/g) ?? []
-  const first = tokens.indexOf(gap)
-  const last = tokens.lastIndexOf(gap) + 1
+  const first = tokens.indexOf(frameGap)
+  const last = tokens.lastIndexOf(frameGap) + 1
   const words =
     first < 0
       ? undefined

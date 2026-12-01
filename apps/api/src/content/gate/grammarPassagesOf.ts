@@ -14,6 +14,9 @@ export type GrammarPassage = {
   readonly sentences: ReadonlyArray<ReadonlyArray<string>>
 }
 
+export const isSpokenPassage = ({ kind }: GrammarPassage): boolean =>
+  kind === 'frame' || kind === 'text'
+
 const lessonPassagesOf = (content: GateContent): ReadonlyArray<GrammarPassage> =>
   content.lessons.flatMap(({ content: lesson, words }) => {
     const placed = {

@@ -81,17 +81,21 @@ describe('readGateContent', () => {
   it('reads each spoken headword as its NGSL-Spoken rank', () => {
     const { spokenRanks } = readGateContent(shippedContent)
 
-    expect(['be', 'i', 'yes', 'yeah', 'pound'].map((lemma) => spokenRanks?.get(lemma))).toEqual([
+    expect(['be', 'i', 'yes', 'yeah', 'pound'].map((lemma) => spokenRanks.get(lemma))).toEqual([
       1, 25, 56, 68, 201,
     ])
   })
 
-  it('reads no spoken rank for a transcription tag or for the unranked row of true', () => {
+  it('reads no spoken rank for a transcription tag', () => {
     const { spokenRanks } = readGateContent(shippedContent)
 
-    expect(
-      ['pause', 'unclear', 'laugh', 'true'].filter((lemma) => spokenRanks?.has(lemma) !== false),
-    ).toEqual([])
+    expect(['pause', 'unclear', 'laugh'].filter((lemma) => spokenRanks.has(lemma))).toEqual([])
+  })
+
+  it('reads no spoken rank for the unranked row of true', () => {
+    const { spokenRanks } = readGateContent(shippedContent)
+
+    expect(spokenRanks.has('true')).toBe(false)
   })
 
   it('reads each form of the teaching list as the headwords it belongs to', () => {

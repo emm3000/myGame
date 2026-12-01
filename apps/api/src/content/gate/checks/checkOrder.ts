@@ -58,7 +58,7 @@ const windowOf = (
   position: number,
   bands: ReadonlyArray<ReadonlyArray<string>>,
   taught: ReadonlySet<string>,
-  { spokenRanks = new Map<string, number>() }: GateContent,
+  { spokenRanks }: GateContent,
 ): UntaughtBand | undefined => {
   const current = currentBand(bands, taught)
   return current === undefined || position < firstSpokenOrderLesson

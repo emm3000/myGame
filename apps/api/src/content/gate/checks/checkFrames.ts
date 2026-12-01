@@ -1,4 +1,5 @@
 import { lemmaWordsOf } from '@mygame/domain'
+import { frameGap } from '../../infrastructure/json/frameGap'
 import { readingOf } from '../../infrastructure/json/readingOf'
 import { type ReadingTerms, readingTermsOf } from '../../infrastructure/json/readingTermsOf'
 import { cardWordPositionsOf } from '../cardWordPositionsOf'
@@ -8,8 +9,6 @@ import type { GateContent } from '../GateContent'
 import { readingFailuresOf } from '../readingFailuresOf'
 import { repeatedGapWordFailuresOf } from '../repeatedGapWordFailuresOf'
 import { tokensOf } from '../tokensOf'
-
-const gap = '____'
 
 type FrameTerms = {
   readonly reading: ReadingTerms
@@ -57,7 +56,7 @@ const lemmaFailures = (
   if (!together.test(frame)) {
     return [`${label}: frame holds ${entry.lemma} with its words apart, not together`]
   }
-  const gaps = words.map(() => gap).join(' ')
+  const gaps = words.map(() => frameGap).join(' ')
   return frame.replace(together, gaps) === gappedFrame
     ? []
     : [`${label}: gapped frame is not its frame with ${entry.lemma} replaced by ${gaps}`]

@@ -1,4 +1,4 @@
-import type { GrammarPassage } from './grammarPassagesOf'
+import { type GrammarPassage, isSpokenPassage } from './grammarPassagesOf'
 
 const contractedNegatives: ReadonlyMap<string, string> = new Map([
   ['do not', "don't"],
@@ -24,8 +24,6 @@ const negativesOf = (sentence: ReadonlyArray<string>): ReadonlyArray<string> =>
       contractedNegatives.has(phrase),
     ),
   )
-
-const isSpokenPassage = ({ kind }: GrammarPassage): boolean => kind === 'frame' || kind === 'text'
 
 export const negativeFailuresOf = (
   passages: ReadonlyArray<GrammarPassage>,
