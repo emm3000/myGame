@@ -1,6 +1,8 @@
 const sentenceEndPattern = /[.!?]+/
 
-const wordPattern = /[a-z]+(?:'[a-z]+)?/g
+export const clauseBreak = ','
+
+const tokenPattern = /[a-z]+(?:'[a-z]+)?|,/g
 
 const negativeStems: ReadonlyMap<string, string> = new Map([
   ['can', 'can'],
@@ -19,7 +21,7 @@ const piecesOf = (word: string): ReadonlyArray<string> => {
 }
 
 const tokensOf = (sentence: string): ReadonlyArray<string> =>
-  (sentence.match(wordPattern) ?? []).flatMap((word) => piecesOf(word))
+  (sentence.match(tokenPattern) ?? []).flatMap((word) => piecesOf(word))
 
 export const grammarSentencesOf = (text: string): ReadonlyArray<ReadonlyArray<string>> =>
   text

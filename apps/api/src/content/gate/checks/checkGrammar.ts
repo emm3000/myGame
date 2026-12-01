@@ -4,6 +4,7 @@ import type { HaveBefore } from '../CardWordFormContext'
 import { cardWordFormOf } from '../cardWordFormOf'
 import type { GateContent } from '../GateContent'
 import { type GrammarPassage, grammarPassagesOf } from '../grammarPassagesOf'
+import { clauseBreak } from '../grammarSentencesOf'
 import { type GrammarTerms, grammarTermsOf } from '../grammarTermsOf'
 import { grammarCardEntryOf, grammarWordOf } from '../grammarWordOf'
 import { haveBeforeOf, type SubjectWords } from '../haveBeforeOf'
@@ -176,12 +177,14 @@ const passageTokensOf = (
   sentence: ReadonlyArray<string>,
   subjectWords: SubjectWords,
 ): ReadonlyArray<PassageToken> =>
-  sentence.map((token, index) => ({
-    token,
-    previous: sentence[index - 1],
-    next: sentence[index + 1],
-    haveBefore: haveBeforeOf(sentence.slice(0, index), subjectWords),
-  }))
+  sentence
+    .filter((token) => token !== clauseBreak)
+    .map((token, index, words) => ({
+      token,
+      previous: words[index - 1],
+      next: words[index + 1],
+      haveBefore: haveBeforeOf(words.slice(0, index), subjectWords),
+    }))
 
 const passageFailures = (passage: GrammarPassage, terms: GrammarTerms): ReadonlyArray<string> =>
   passage.sentences.flatMap((sentence) =>
