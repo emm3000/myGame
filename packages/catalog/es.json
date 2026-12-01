@@ -337,6 +337,7 @@
   "android.school.school_waiting": "Enviando…",
   "android.shell.shell_navigation_learn": "Aprender",
   "android.shell.shell_navigation_me": "Yo",
+  "android.shell.shell_navigation_reviews_due": "Repasos pendientes: {count}",
   "android.shell.shell_navigation_today": "Hoy",
   "android.shell.shell_navigation_town": "Pueblo",
   "android.shell.shell_retained_words": "{count} de {total, plural, =1 {1 palabra aprendida} other {{total, number,0} palabras aprendidas}}",

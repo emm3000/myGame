@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationBar
+import com.emm.mygame.core.designsystem.navigation.MyGameNavigationCount
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationItem
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationItems
 import com.emm.mygame.core.designsystem.text.formatQuantity
@@ -12,6 +13,7 @@ import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.rememberPlayerCopy
+import com.emm.mygame.feature.shell.R
 
 @Composable
 fun AppNavigationBar(
@@ -21,8 +23,12 @@ fun AppNavigationBar(
     modifier: Modifier = Modifier,
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
-    val reviewsDue: String? = (town?.nextStep as? NextStep.Reviews)?.count?.let { count: Int ->
-        formatQuantity(count.toLong())
+    val reviewsDue: MyGameNavigationCount? = (town?.nextStep as? NextStep.Reviews)?.count?.let { count: Int ->
+        val drawn: String = formatQuantity(count.toLong())
+        MyGameNavigationCount(
+            drawn = drawn,
+            label = copy.chrome(R.string.shell_navigation_reviews_due, "count" to drawn),
+        )
     }
     MyGameNavigationBar(
         items = MyGameNavigationItems(
