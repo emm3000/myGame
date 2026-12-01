@@ -79,10 +79,20 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
     ])
   })
 
+  it('fails so before little when a comma ends the clause before a noun', () => {
+    expect(checkGrammar(adjectiveHolding('little', 'My home is so little, food is far.'))).toEqual([
+      unadmitted('so little', 'so with an adjective'),
+    ])
+  })
+
   it('fails more before little as an adjective', () => {
     expect(checkGrammar(adjectiveHolding('little', 'This is a more little home.'))).toEqual([
       unadmitted('more little', 'more with an adjective'),
     ])
+  })
+
+  it('passes more as a quantifier before its noun', () => {
+    expect(checkGrammar(withNew(newHolding('We need more food.')))).toEqual([])
   })
 
   it('passes more as a quantifier before an adjective and its noun', () => {
@@ -97,6 +107,15 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
 
   it('fails a possessive before more, an adjective and a noun', () => {
     expect(checkGrammar(withNew(newHolding('This is my more new home.')))).toEqual([
+      unadmitted('more new', 'more with an adjective'),
+    ])
+  })
+
+  it('fails more with an adjective when a comma ends the clause before a noun', () => {
+    const pluralsAdmitted = [...lessonOneStructures, structureOf('lesson-1', [], ['plural'])]
+    const beforeNextClause = newHolding('This is more new, homes are far.')
+
+    expect(checkGrammar(afterLessonOne(pluralsAdmitted, beforeNextClause))).toEqual([
       unadmitted('more new', 'more with an adjective'),
     ])
   })
