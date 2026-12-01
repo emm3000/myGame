@@ -32,7 +32,7 @@ internal fun TodayKeepGoing(
                 onClick = { onTextOpen(keepGoing.text) },
             )
             is TodayUiState.KeepGoing.Frames -> ReadingBlock(
-                sentences = ReadingSentences(keepGoing.sentences, keepGoing.readWord),
+                sentences = ReadingSentences(keepGoing.sentences, keepGoing.readWordSpans),
                 tapped = keepGoing.tapped,
                 onSpanTap = { at: ReadingSpan -> onIntent(TodayIntent.FrameWordTapped(at)) },
                 ground = MyGameFrameGround.Sunken,

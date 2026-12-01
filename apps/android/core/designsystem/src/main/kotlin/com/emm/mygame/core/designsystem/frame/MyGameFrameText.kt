@@ -106,7 +106,7 @@ private fun FrameRunText(
 @Composable
 private fun PlainText(text: String, isMarked: Boolean, ink: TextStyle) {
     if (isMarked) {
-        FrameMarkedText(text = text, ink = ink, isButtonLabel = false)
+        FrameMarkedText(text = text, ink = ink)
         return
     }
     MyGameText(
@@ -156,14 +156,13 @@ private fun WordOnTap(text: String, isMarked: Boolean, isOpen: Boolean, ink: Tex
             )
             .semantics { selected = isOpen },
     ) {
-        if (isMarked) {
-            FrameMarkedText(text = text, ink = ink, isButtonLabel = true)
-            return@Box
-        }
+        val link: TextStyle = ink.copy(textDecoration = TextDecoration.Underline)
+        val style: TextStyle = if (isMarked) link.marked() else link
         MyGameText(
             text = text,
-            style = ink.copy(textDecoration = TextDecoration.Underline),
+            style = style,
             color = ink.color,
+            modifier = if (isMarked) Modifier.semantics { markedAs(text, style) } else Modifier,
         )
     }
 }

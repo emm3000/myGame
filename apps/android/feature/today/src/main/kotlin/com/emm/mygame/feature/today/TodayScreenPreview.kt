@@ -120,7 +120,7 @@ private class TodayStates : PreviewParameterProvider<TodayUiState> {
             build = StartStatus.Idle,
             keepGoing = TodayUiState.KeepGoing.Frames(
                 sentences = listOf(previewFrame),
-                readWord = setOf(ReadingSpan(sentence = 0, span = 1)),
+                readWordSpans = setOf(ReadingSpan(sentence = 0, span = 1)),
                 tapped = null,
             ),
         ),

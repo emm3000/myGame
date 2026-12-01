@@ -89,7 +89,7 @@ class TodayKeepGoingScreenTest {
     fun `a tapped frame word draws its on-tap support`() {
         val riverTapped: TodayUiState.KeepGoing.Frames = TodayUiState.KeepGoing.Frames(
             sentences = listOf(onTapFrame),
-            readWord = emptySet(),
+            readWordSpans = emptySet(),
             tapped = ReadingSpan(sentence = 0, span = 1),
         )
 
@@ -102,7 +102,7 @@ class TodayKeepGoingScreenTest {
     fun `the caught-up Read more draws the mark on the read word's span only`() {
         val riverRead: TodayUiState.KeepGoing.Frames = TodayUiState.KeepGoing.Frames(
             sentences = listOf(liveByRiverFrame),
-            readWord = setOf(ReadingSpan(sentence = 0, span = 3)),
+            readWordSpans = setOf(ReadingSpan(sentence = 0, span = 3)),
             tapped = null,
         )
 
@@ -178,7 +178,7 @@ class TodayKeepGoingScreenTest {
         const val HOME_BESIDE: String = "casa"
 
         fun unmarkedFrames(vararg sentences: List<FrameSpan>): TodayUiState.KeepGoing.Frames =
-            TodayUiState.KeepGoing.Frames(sentences = sentences.toList(), readWord = emptySet(), tapped = null)
+            TodayUiState.KeepGoing.Frames(sentences = sentences.toList(), readWordSpans = emptySet(), tapped = null)
 
         fun spanish(shown: WordSupport.Shown, text: String): WordSupport =
             WordSupport(shown, text, WordSupport.Language.Spanish)

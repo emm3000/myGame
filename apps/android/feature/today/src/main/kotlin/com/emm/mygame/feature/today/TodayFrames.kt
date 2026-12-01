@@ -54,7 +54,7 @@ internal class TodayFrames(
         if (held.isEmpty()) return null
         return TodayUiState.KeepGoing.Frames(
             sentences = held.map { frame: List<KeepGoingSpan> -> frame.map(KeepGoingSpan::span) },
-            readWord = readWordOf(held),
+            readWordSpans = readWordSpansOf(held),
             tapped = tapped,
         )
     }
@@ -65,7 +65,7 @@ internal class TodayFrames(
         tapped = null
     }
 
-    private fun readWordOf(frames: List<List<KeepGoingSpan>>): Set<ReadingSpan> =
+    private fun readWordSpansOf(frames: List<List<KeepGoingSpan>>): Set<ReadingSpan> =
         frames.flatMapIndexed { sentence: Int, frame: List<KeepGoingSpan> ->
             frame.indices
                 .filter { span: Int -> frame[span].isReadWord }
