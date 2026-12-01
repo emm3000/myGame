@@ -6,7 +6,10 @@ import com.emm.mygame.core.network.generated.models.FrameSpan as WireFrameSpan
 import com.emm.mygame.core.network.generated.models.WordSupport as WireWordSupport
 
 internal fun List<WireFrameSpan>.toFrameSpans(): List<FrameSpan> =
-    map { span: WireFrameSpan -> FrameSpan(text = span.text, support = span.support?.toWordSupport()) }
+    map { span: WireFrameSpan -> frameSpanOf(text = span.text, support = span.support) }
+
+internal fun frameSpanOf(text: String, support: WireWordSupport?): FrameSpan =
+    FrameSpan(text = text, support = support?.toWordSupport())
 
 internal fun WireWordSupport.toWordSupport(): WordSupport? {
     val knownShown: WordSupport.Shown = shown.toShown() ?: return null

@@ -25,7 +25,7 @@ const supportOf = (
   return { shown: level.shown, ...supportTextOf(word, level) }
 }
 
-const spanOf = (
+export const frameSpanOf = (
   { text, wordId }: FrameToken,
   learner: FrameLearner,
   isWithheld: Withholding,
@@ -37,18 +37,23 @@ const spanOf = (
   return { text, support: support === null || isWithheld(wordId, support) ? null : support }
 }
 
+export const tokensOrWholeFrameOf = (
+  frame: string,
+  tokens: ReadonlyArray<FrameToken> | undefined,
+): readonly [FrameToken, ...ReadonlyArray<FrameToken>] => {
+  const [first, ...rest] = tokens ?? []
+  return first === undefined ? [{ text: frame, wordId: null }] : [first, ...rest]
+}
+
 export const frameSpansOf = (
   frame: string,
   tokens: ReadonlyArray<FrameToken> | undefined,
   learner: FrameLearner,
   isWithheld: Withholding,
 ): FrameSpans => {
-  const [first, ...rest] = tokens ?? []
-  if (first === undefined) {
-    return [{ text: frame, support: null }]
-  }
+  const [first, ...rest] = tokensOrWholeFrameOf(frame, tokens)
   return [
-    spanOf(first, learner, isWithheld),
-    ...rest.map((token) => spanOf(token, learner, isWithheld)),
+    frameSpanOf(first, learner, isWithheld),
+    ...rest.map((token) => frameSpanOf(token, learner, isWithheld)),
   ]
 }

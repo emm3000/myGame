@@ -1,6 +1,5 @@
 package com.emm.mygame.core.network.learning
 
-import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
 import com.emm.mygame.core.model.learning.KeepGoingSpan
@@ -54,6 +53,6 @@ private fun toKeepGoingWord(word: WireKeepGoingWord): KeepGoingWord = KeepGoingW
 )
 
 private fun toKeepGoingSpan(span: WireKeepGoingSpan): KeepGoingSpan = KeepGoingSpan(
-    span = FrameSpan(text = span.text, support = span.support?.toWordSupport()),
+    span = frameSpanOf(text = span.text, support = span.support),
     isReadWord = span.isReadWord,
 )
