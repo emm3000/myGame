@@ -40,7 +40,7 @@
     <string name="school_path_count">{count} de {total}</string>
     <string name="school_path_learned">Aprendidas</string>
     <string name="school_path_read">Puedes leer</string>
-    <string name="school_path_reviewed">Repasadas</string>
+    <string name="school_path_reviewed">Puedes nombrar</string>
     <string name="school_path_studied">Estudiadas</string>
     <string name="school_refusal_learning_cap_next_word_due">Palabras en aprendizaje: {cardsInLearning} de {learningCap}. La siguiente se repasa en {timeLeft}.</string>
     <string name="school_refusal_learning_cap_reached">Palabras en aprendizaje: {cardsInLearning} de {learningCap}. Repásalas antes de empezar otra lección.</string>

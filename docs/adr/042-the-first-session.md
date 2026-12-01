@@ -274,11 +274,16 @@ deriving it:
   of days (PRD W10).
 
 Each step is labeled by the standing it counts past: *Studied* past
-`notStarted`, *Can read* (es *Puedes leer*) past `recognize`, *Reviewed*
-past `recall`, *Learned* past `hold`. The second step names a word whose
-meaning the player chose, never a word read in its lesson, since reading
-writes nothing: a step labeled *Read* showed *Leídas 0 de 5* to a player
-who had read every word (#1256).
+`notStarted`, *Can read* (es *Puedes leer*) past `recognize`, *Can name*
+(es *Puedes nombrar*) past `recall`, *Learned* past `hold`. The second
+step names a word whose meaning the player chose, never a word read in
+its lesson, since reading writes nothing: a step labeled *Read* showed
+*Leídas 0 de 5* to a player who had read every word (#1256). The third
+names a word the player gives in English from its meaning, as a recall
+asks, never a word answered in a review: a step labeled *Reviewed*
+showed *Repasadas 0 de 5* to a player who had just answered every
+review (#2258). The web's path still reads *Reviewed* until its own
+ticket, since the web is parked.
 
 ### Word tags stay out, for now
 
