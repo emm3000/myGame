@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.report.ReportReadResult
+import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
@@ -13,6 +14,7 @@ import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
 import com.emm.mygame.core.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -35,6 +37,17 @@ class SettingsViewModelTest {
     private val notifications: FakeReminderNotifications = FakeReminderNotifications(areAllowed = false, canAsk = true)
 
     private val reports: FakeReportRepository = FakeReportRepository()
+
+    private val firstReadRelease: CompletableDeferred<Unit> = CompletableDeferred()
+
+    private val reportsAnsweringTheFirstReadLast: ReportRepository = object : ReportRepository by reports {
+        override suspend fun read(): ReportReadResult {
+            val isFirstRead: Boolean = reports.readCount == 0
+            val answer: ReportReadResult = reports.read()
+            if (isFirstRead) firstReadRelease.await()
+            return answer
+        }
+    }
 
     @Test
     fun `draws loading until the session is read`() = runTest {
@@ -295,13 +308,28 @@ class SettingsViewModelTest {
         assertEquals(true, isOffered(viewModel))
     }
 
-    private fun settings(): SettingsViewModel =
+    @Test
+    fun `Me keeps the reviews due of the last read started`() = runTest {
+        sessions.answerRestore(sessionWith(PlayerScaffold.Spanish))
+        val viewModel: SettingsViewModel = settings(reportsAnsweringTheFirstReadLast)
+        reports.answerRead(ReportReadResult.Unreachable)
+        viewModel.onIntent(SettingsIntent.ScreenResumed)
+        reports.answerRead(reportWith(dueCount = 0))
+        runCurrent()
+
+        firstReadRelease.complete(Unit)
+        runCurrent()
+
+        assertEquals(true, isOffered(viewModel))
+    }
+
+    private fun settings(answering: ReportRepository = reports): SettingsViewModel =
         SettingsViewModel(
             sessions,
             FakePlayerLanguageReader(scaffold = playerScaffold),
             reminders,
             notifications,
-            reports,
+            answering,
         )
 
     private fun loaded(scaffold: PlayerScaffold): SettingsViewModel {

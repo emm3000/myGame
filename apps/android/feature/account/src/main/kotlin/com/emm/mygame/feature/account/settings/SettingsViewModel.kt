@@ -12,6 +12,7 @@ import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.reminder.StudyReminderSettings
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.ReportRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +40,8 @@ class SettingsViewModel(
 
     private var isNothingDue: Boolean = false
 
+    private var reviewsReading: Job? = null
+
     init {
         read()
         viewModelScope.launch { languages.scaffold.collect(::holdStored) }
@@ -65,7 +68,7 @@ class SettingsViewModel(
             val reminder: SettingsUiState.Reminder = reminderAsked(SettingsUiState.NotificationAsk.Untouched)
             _state.value = settingsOf(session, languages.scaffold.value, reminder)
         }
-        viewModelScope.launch { readReviewsDue() }
+        readReviewsDue()
     }
 
     private fun signOut() {
@@ -79,15 +82,17 @@ class SettingsViewModel(
     }
 
     private fun resume() {
-        if (_state.value !is SettingsUiState.Loaded) return
         drawReminder(shownAsk())
-        viewModelScope.launch { readReviewsDue() }
+        readReviewsDue()
     }
 
-    private suspend fun readReviewsDue() {
-        val answer: ReportReadResult = reports.read()
-        isNothingDue = answer is ReportReadResult.Read && answer.report.dueCount == 0
-        drawReminder(shownAsk())
+    private fun readReviewsDue() {
+        reviewsReading?.cancel()
+        reviewsReading = viewModelScope.launch {
+            val answer: ReportReadResult = reports.read()
+            isNothingDue = answer is ReportReadResult.Read && answer.report.dueCount == 0
+            drawReminder(shownAsk())
+        }
     }
 
     private fun reminderAsked(ask: SettingsUiState.NotificationAsk): SettingsUiState.Reminder {
