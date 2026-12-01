@@ -3,16 +3,16 @@ import { type GrammarPassage, isSpokenPassage } from './grammarPassagesOf'
 import type { GrammarTerms } from './grammarTermsOf'
 import { grammarCardEntryOf, grammarWordOf } from './grammarWordOf'
 
-type Window = ReadonlyArray<string | undefined>
+type Sentence = ReadonlyArray<string>
 
 type StructurePattern = {
   readonly name: string
   readonly heldLength: number
   readonly matches: (
-    window: Window,
+    sentence: Sentence,
+    start: number,
     passage: GrammarPassage,
     terms: GrammarTerms,
-    sentence: ReadonlyArray<string>,
   ) => boolean
 }
 
@@ -43,7 +43,6 @@ const determinersFiledAsAdjectives: ReadonlySet<string> = new Set([
   'enough',
   'every',
   'few',
-  'little',
   'one',
 ])
 
@@ -76,61 +75,73 @@ const isVerbInItsOwnForm = (
 const isDeterminer = (token: string | undefined): boolean =>
   token !== undefined && determinersBeforeAComparative.has(token)
 
-const isComparativeCorrelative = (sentence: ReadonlyArray<string>): boolean =>
+const isComparativeCorrelative = (sentence: Sentence): boolean =>
   sentence.filter((token, index) => token === 'the' && sentence[index + 1] === 'more').length > 1
 
-const isDeterminedComparative = (
-  [twoBefore, before]: Window,
-  sentence: ReadonlyArray<string>,
-): boolean => {
-  const determiner = before === 'much' ? twoBefore : before
+const isDeterminedComparative = (sentence: Sentence, start: number): boolean => {
+  const before = sentence[start - 1]
+  const determiner = before === 'much' ? sentence[start - 2] : before
   if (determiner === 'the' && isComparativeCorrelative(sentence)) {
     return false
   }
   return isDeterminer(determiner)
 }
 
+const isLittleQuantifyingItsNoun = (
+  adjective: string | undefined,
+  after: string | undefined,
+  passage: GrammarPassage,
+  terms: GrammarTerms,
+): boolean => adjective === 'little' && isNoun(after, passage, terms)
+
 const unadmittedPatterns: ReadonlyArray<StructurePattern> = [
   {
     name: 'used to with a verb',
     heldLength: 3,
-    matches: ([, , used, to, verb], passage, terms) =>
-      used === 'used' && to === 'to' && isVerbInItsOwnForm(verb, passage, terms),
+    matches: (sentence, start, passage, terms) => {
+      const [used, to, verb] = sentence.slice(start)
+      return used === 'used' && to === 'to' && isVerbInItsOwnForm(verb, passage, terms)
+    },
   },
   {
     name: 'so with an adjective',
     heldLength: 2,
-    matches: ([, , so, adjective], passage, terms) =>
-      so === 'so' && isAdjective(adjective, passage, terms),
+    matches: (sentence, start, passage, terms) => {
+      const [so, adjective, after] = sentence.slice(start)
+      return (
+        so === 'so' &&
+        isAdjective(adjective, passage, terms) &&
+        !isLittleQuantifyingItsNoun(adjective, after, passage, terms)
+      )
+    },
   },
   {
     name: 'more with an adjective',
     heldLength: 2,
-    matches: (window, passage, terms, sentence) => {
-      const [, , more, adjective, after] = window
+    matches: (sentence, start, passage, terms) => {
+      const [more, adjective, after] = sentence.slice(start)
       return (
         more === 'more' &&
         isAdjective(adjective, passage, terms) &&
-        (isDeterminedComparative(window, sentence) || !isNoun(after, passage, terms))
+        (isDeterminedComparative(sentence, start) || !isNoun(after, passage, terms))
       )
     },
   },
 ]
 
 const sentenceFailures = (
-  sentence: ReadonlyArray<string>,
+  sentence: Sentence,
   passage: GrammarPassage,
   terms: GrammarTerms,
 ): ReadonlyArray<string> =>
-  sentence.flatMap((_, start) => {
-    const window = [-2, -1, 0, 1, 2].map((offset) => sentence[start + offset])
-    return unadmittedPatterns
-      .filter(({ matches }) => matches(window, passage, terms, sentence))
+  sentence.flatMap((_, start) =>
+    unadmittedPatterns
+      .filter(({ matches }) => matches(sentence, start, passage, terms))
       .map(
         ({ name, heldLength }) =>
           `${passage.label}: ${passage.kind} holds ${sentence.slice(start, start + heldLength).join(' ')}, ${name}, a structure grammar.json does not admit`,
-      )
-  })
+      ),
+  )
 
 export const structureFailuresOf = (
   passages: ReadonlyArray<GrammarPassage>,

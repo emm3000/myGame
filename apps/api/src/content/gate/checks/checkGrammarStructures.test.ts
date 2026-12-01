@@ -14,6 +14,11 @@ const newHolding = (frame: string, extra: Partial<LexiconEntry> = {}): LexiconEn
 
 const withNew = (entry: LexiconEntry) => afterLessonOne(lessonOneStructures, entry)
 
+const adjectiveHolding = (lemma: string, frame: string) => {
+  const content = withNew(entryOf('word-1', lemma, frame, { partOfSpeech: 'adjective' }))
+  return { ...content, forms: new Map([...content.forms, [lemma, new Set([lemma])]]) }
+}
+
 const unadmitted = (held: string, structure: string): string =>
   `word-1: frame holds ${held}, ${structure}, a structure grammar.json does not admit`
 
@@ -57,12 +62,7 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
   })
 
   it('passes so before a determiner the lexicon files as an adjective', () => {
-    const content = withNew(
-      entryOf('word-1', 'few', 'So few work at home.', { partOfSpeech: 'adjective' }),
-    )
-    const withFew = { ...content, forms: new Map([...content.forms, ['few', new Set(['few'])]]) }
-
-    expect(checkGrammar(withFew)).toEqual([])
+    expect(checkGrammar(adjectiveHolding('few', 'So few work at home.'))).toEqual([])
   })
 
   it.each([
@@ -70,13 +70,19 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
     ['enough', 'We work, so enough food is at home.'],
     ['one', 'We work, so one of us is at home.'],
   ])('passes so before %s as a quantifier: %s', (quantifier, frame) => {
-    const content = withNew(entryOf('word-1', quantifier, frame, { partOfSpeech: 'adjective' }))
-    const withQuantifier = {
-      ...content,
-      forms: new Map([...content.forms, [quantifier, new Set([quantifier])]]),
-    }
+    expect(checkGrammar(adjectiveHolding(quantifier, frame))).toEqual([])
+  })
 
-    expect(checkGrammar(withQuantifier)).toEqual([])
+  it('fails so before little as an adjective', () => {
+    expect(checkGrammar(adjectiveHolding('little', 'My home is so little.'))).toEqual([
+      unadmitted('so little', 'so with an adjective'),
+    ])
+  })
+
+  it('fails more before little as an adjective', () => {
+    expect(checkGrammar(adjectiveHolding('little', 'This is a more little home.'))).toEqual([
+      unadmitted('more little', 'more with an adjective'),
+    ])
   })
 
   it('passes more as a quantifier before an adjective and its noun', () => {
