@@ -114,7 +114,7 @@ private fun TownSnapshot.Job.outAt(now: Instant, gap: Duration): TodayUiState.Jo
 }
 
 internal fun TownSnapshot.countdownsAt(): List<Instant> =
-    listOfNotNull(lessonSlot?.finishesAt, work.slot?.finishesAt, job?.nextInstant())
+    listOfNotNull(lessonSlot?.finishesAt, work.slot?.finishesAt, job?.nextInstant(), nextDueAt)
 
 private fun timeAt(at: Instant, now: Instant, gap: Duration): TodayUiState.TimeAt =
     TodayUiState.TimeAt(remaining = countdownTo(finishesAt = at, now = now), at = at - gap)

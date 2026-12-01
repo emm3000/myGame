@@ -30,6 +30,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class TodayViewModelTest {
 
@@ -84,6 +85,28 @@ class TodayViewModelTest {
             ),
             contentOf(viewModel).first,
         )
+    }
+
+    @Test
+    fun `the caught-up card's next review counts down`() = runTest {
+        val viewModel: TodayViewModel = shownOn(caughtUpUntil(readAt + 2.minutes))
+
+        val remainings: List<Duration?> = drawnDuring(viewModel, 62.seconds) { content ->
+            (content.first as? TodayUiState.FirstCard.CaughtUp)?.nextReview?.remaining
+        }
+
+        assertEquals(listOf(2.minutes, 1.minutes, 59.seconds, 58.seconds), remainings)
+    }
+
+    @Test
+    fun `Today rereads the town once nextDueAt passes`() = runTest {
+        val viewModel: TodayViewModel = shownOn(caughtUpUntil(readAt + 3.minutes))
+        towns.answerRead(TownReadResult.Read(newTown(nextStep = NextStep.Reviews(count = 2, readFirst = emptyList()))))
+
+        advanceTimeBy(3.minutes)
+        runCurrent()
+
+        assertEquals(TodayUiState.FirstCard.Reviews(count = 2, readFirst = null), contentOf(viewModel).first)
     }
 
     @Test
@@ -276,6 +299,9 @@ class TodayViewModelTest {
         nextStep = NextStep.LessonRunning(goal = null, text = null),
         lessonSlot = TownSnapshot.LessonSlot(firstLesson, startedAt = readAt, finishesAt = readAt + 10.minutes),
     )
+
+    private fun caughtUpUntil(dueAt: Instant): TownSnapshot =
+        newTown(nextStep = lessonsDone, isFirstLessonStudied = true, nextDueAt = dueAt)
 
     private fun workBesideALongerLesson(): TownSnapshot = newTown(
         nextStep = NextStep.LessonRunning(goal = null, text = null),
