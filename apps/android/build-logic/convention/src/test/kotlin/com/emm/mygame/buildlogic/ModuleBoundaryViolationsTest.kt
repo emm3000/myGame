@@ -43,6 +43,17 @@ class ModuleBoundaryViolationsTest {
     }
 
     @Test
+    fun `flags a core module with no arrow in the core edges`() {
+        assertEquals(
+            listOf(
+                ":core:audio has no arrow in allowedCoreEdges; " +
+                    "add it there and to apps/android/ARCHITECTURE.md",
+            ),
+            moduleBoundaryViolationsOf(mapOf(":core:audio" to emptyList()), boundaries, emptyList()),
+        )
+    }
+
+    @Test
     fun `flags app's edge to a capability other than test fixtures`() {
         assertEquals(
             listOf(
