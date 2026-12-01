@@ -61,8 +61,6 @@ class TodayViewModel(
     private var following: Job? = null
 
     private val follower: ReadFollower<TownSnapshot> = object : ReadFollower<TownSnapshot>() {
-        override val isRetryCutShortByNextRead: Boolean = true
-
         override fun now(): Instant = this@TodayViewModel.now()
 
         override fun draw(held: TownSnapshot): Unit = this@TodayViewModel.draw()

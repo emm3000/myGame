@@ -81,7 +81,7 @@ class SchoolBackgroundTest {
     }
 
     @Test
-    fun `retries a failed read on return after a fixed minute`() = runTest {
+    fun `retries a failed read on return after the minute when no countdown comes sooner`() = runTest {
         val viewModel: SchoolViewModel = schoolReading(townOf())
         viewModel.onIntent(SchoolIntent.ScreenHidden)
         towns.answerRead(TownReadResult.Unreachable)

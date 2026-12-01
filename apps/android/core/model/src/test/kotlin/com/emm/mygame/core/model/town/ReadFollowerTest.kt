@@ -18,17 +18,8 @@ class ReadFollowerTest {
     private val unreachableThenEnded: List<ReadAnswer<Instant>> = listOf(ReadAnswer.Unreachable, ReadAnswer.Ended)
 
     @Test
-    fun `after an unreachable read, rereads once the retry is due even when a read instant comes sooner`() = runTest {
-        val follower: RecordingFollower = followerOn(isRetryCutShortByNextRead = false)
-
-        follower.follow(first = start + 30.seconds, firstReadAt = start)
-
-        assertEquals(listOf(start, start + failedReadRetry), follower.readTimes)
-    }
-
-    @Test
-    fun `a retry cut short by the next read rereads at the next read instant when it comes sooner`() = runTest {
-        val follower: RecordingFollower = followerOn(isRetryCutShortByNextRead = true)
+    fun `after an unreachable read, rereads at the next read instant when it comes before the retry`() = runTest {
+        val follower: RecordingFollower = recordingFollower()
 
         follower.follow(first = start + 30.seconds, firstReadAt = start)
 
@@ -36,22 +27,20 @@ class ReadFollowerTest {
     }
 
     @Test
-    fun `a retry cut short by the next read rereads once the retry is due when no read instant comes sooner`() =
-        runTest {
-            val follower: RecordingFollower = followerOn(isRetryCutShortByNextRead = true)
+    fun `after an unreachable read, rereads once the retry is due when no read instant comes sooner`() = runTest {
+        val follower: RecordingFollower = recordingFollower()
 
-            follower.follow(first = start + 5.minutes, firstReadAt = start)
+        follower.follow(first = start + 5.minutes, firstReadAt = start)
 
-            assertEquals(listOf(start, start + failedReadRetry), follower.readTimes)
-        }
+        assertEquals(listOf(start, start + failedReadRetry), follower.readTimes)
+    }
 
-    private fun TestScope.followerOn(isRetryCutShortByNextRead: Boolean): RecordingFollower =
-        RecordingFollower(TestClock(testScheduler, start), unreachableThenEnded, isRetryCutShortByNextRead)
+    private fun TestScope.recordingFollower(): RecordingFollower =
+        RecordingFollower(TestClock(testScheduler, start), unreachableThenEnded)
 
     private class RecordingFollower(
         private val clock: TestClock,
         answers: List<ReadAnswer<Instant>>,
-        override val isRetryCutShortByNextRead: Boolean,
     ) : ReadFollower<Instant>() {
 
         private val pending: ArrayDeque<ReadAnswer<Instant>> = ArrayDeque(answers)

@@ -8,8 +8,6 @@ abstract class ReadFollower<T> {
 
     protected open val isStoppedWithNoReadAhead: Boolean = false
 
-    protected open val isRetryCutShortByNextRead: Boolean = false
-
     protected abstract fun now(): Instant
 
     protected abstract fun draw(held: T)
@@ -44,11 +42,8 @@ abstract class ReadFollower<T> {
         }
     }
 
-    private fun retryAfterUnreachable(held: T, now: Instant): Instant {
-        val retry: Instant = now + failedReadRetry
-        if (!isRetryCutShortByNextRead) return retry
-        return listOfNotNull(nextReadAfter(held, now), retry).min()
-    }
+    private fun retryAfterUnreachable(held: T, now: Instant): Instant =
+        listOfNotNull(nextReadAfter(held, now), now + failedReadRetry).min()
 
     private fun wakeIn(held: T, nextReadAt: Instant?, now: Instant): Duration {
         val repaint: Duration = repaintIn(held, now)
