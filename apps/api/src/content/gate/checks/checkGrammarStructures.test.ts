@@ -50,8 +50,23 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
     expect(checkGrammar(withNew(newHolding('We work, so we have new food.')))).toEqual([])
   })
 
+  it('passes so before a determiner the lexicon files as an adjective', () => {
+    const content = withNew(
+      entryOf('word-1', 'few', 'So few work at home.', { partOfSpeech: 'adjective' }),
+    )
+    const withFew = { ...content, forms: new Map([...content.forms, ['few', new Set(['few'])]]) }
+
+    expect(checkGrammar(withFew)).toEqual([])
+  })
+
   it('passes more as a quantifier before an adjective and its noun', () => {
     expect(checkGrammar(withNew(newHolding('We have more new food.')))).toEqual([])
+  })
+
+  it('fails an article before more, an adjective and a noun', () => {
+    expect(checkGrammar(withNew(newHolding('This is a more new home.')))).toEqual([
+      unadmitted('more new', 'more with an adjective'),
+    ])
   })
 
   it('passes a definition holding used to with a verb, which a passive also spells', () => {
