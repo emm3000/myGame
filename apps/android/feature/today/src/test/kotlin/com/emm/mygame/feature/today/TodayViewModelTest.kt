@@ -134,6 +134,26 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun `after an unreachable reread, Today rereads at the next countdown before the retry is due`() = runTest {
+        val caughtUpBesideAWork: TownSnapshot = newTown(
+            nextStep = lessonsDone,
+            isFirstLessonStudied = true,
+            nextDueAt = readAt + 3.minutes,
+            work = farmWorkLasting(3.minutes + 30.seconds),
+        )
+        val viewModel: TodayViewModel = shownOn(caughtUpBesideAWork)
+        towns.answerRead(TownReadResult.Unreachable)
+        advanceTimeBy(3.minutes)
+        runCurrent()
+        towns.answerRead(TownReadResult.Read(newTown(nextStep = NextStep.Reviews(count = 2, readFirst = emptyList()))))
+
+        advanceTimeBy(30.seconds)
+        runCurrent()
+
+        assertEquals(TodayUiState.FirstCard.Reviews(count = 2, readFirst = null), contentOf(viewModel).first)
+    }
+
+    @Test
     fun `while a running lesson is the next step, the first card is the lesson counting down`() = runTest {
         val viewModel: TodayViewModel = shownOn(runningTown())
 
