@@ -66,7 +66,9 @@ class TodayNavigationTest : AppNavigationFixture() {
     fun `Learn carries the count the reviews hold`() {
         signedInReading(TownReadResult.Read(reviewsDueTown))
 
-        waitedFor(hasContentDescription("Aprender, 3").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))))
+        waitedFor(
+            hasContentDescription("Aprender, Repasos pendientes: 3").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))),
+        )
     }
 
     private fun jobOnTheWay(): TownSnapshot.Job = TownSnapshot.Job(

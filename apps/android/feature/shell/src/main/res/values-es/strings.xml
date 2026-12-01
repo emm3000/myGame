@@ -2,6 +2,7 @@
 <resources>
     <string name="shell_navigation_learn">Aprender</string>
     <string name="shell_navigation_me">Yo</string>
+    <string name="shell_navigation_reviews_due">Repasos pendientes: {count}</string>
     <string name="shell_navigation_today">Hoy</string>
     <string name="shell_navigation_town">Pueblo</string>
     <string name="shell_retained_words">{count} de {total, plural, =1 {1 palabra aprendida} other {{total, number,0} palabras aprendidas}}</string>

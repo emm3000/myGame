@@ -60,8 +60,11 @@ data class MyGameNavigationItem(
     val icon: ImageVector,
     val isOpen: Boolean,
     val onClick: () -> Unit,
-    val count: String? = null,
+    val count: MyGameNavigationCount? = null,
 )
+
+@Immutable
+data class MyGameNavigationCount(val drawn: String, val label: MyGameLabel)
 
 @Composable
 fun MyGameNavigationBar(items: MyGameNavigationItems, modifier: Modifier = Modifier) {
@@ -114,13 +117,14 @@ private fun tabWidthsOf(needs: List<Int>, room: Int, floor: Int): List<Int> {
 private fun NavigationTab(item: MyGameNavigationItem) {
     val colors: MyGameColors = MyGameTheme.colors
     val color: Color = if (item.isOpen) colors.ink else colors.inkMuted
+    val description: String = listOfNotNull(item.label.spoken, item.count?.label?.spoken).joinToString(", ")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1),
         modifier = Modifier
             .defaultMinSize(minHeight = MyGameSizes.secondary)
             .selectable(selected = item.isOpen, role = Role.Tab, onClick = item.onClick)
-            .semantics { contentDescription = listOfNotNull(item.label.spoken, item.count).joinToString(", ") },
+            .semantics { contentDescription = description },
     ) {
         Box(
             modifier = Modifier
@@ -130,7 +134,9 @@ private fun NavigationTab(item: MyGameNavigationItem) {
         )
         Box(modifier = Modifier.padding(top = MyGameSpacing.step1)) {
             MyGameIcon(icon = item.icon, tint = color)
-            item.count?.let { count: String -> TabCount(count = count, modifier = Modifier.align(Alignment.TopEnd)) }
+            item.count?.let { count: MyGameNavigationCount ->
+                TabCount(count = count.drawn, modifier = Modifier.align(Alignment.TopEnd))
+            }
         }
         MyGameText(
             label = item.label,
@@ -174,7 +180,10 @@ private fun MyGameNavigationBarPreview() {
                         MyGameIcons.learn,
                         isOpen = false,
                         onClick = {},
-                        count = "3",
+                        count = MyGameNavigationCount(
+                            drawn = "3",
+                            label = MyGameLabel("Reviews due: 3", "Repasos pendientes: 3"),
+                        ),
                     ),
                     MyGameNavigationItem(MyGameLabel("Me", "Yo"), MyGameIcons.me, isOpen = false, onClick = {}),
                 ),

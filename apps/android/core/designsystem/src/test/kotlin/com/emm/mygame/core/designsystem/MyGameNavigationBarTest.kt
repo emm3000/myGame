@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationBar
+import com.emm.mygame.core.designsystem.navigation.MyGameNavigationCount
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationItem
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationItems
 import com.emm.mygame.core.designsystem.navigation.navigationLabelTagOf
@@ -36,11 +37,40 @@ private val scaffolded: List<MyGameLabel> = listOf(
     MyGameLabel(text = "Me", translation = "Yo"),
 )
 
+private val threeDue: MyGameNavigationCount =
+    MyGameNavigationCount(drawn = "3", label = MyGameLabel(text = "Reviews due: 3", translation = null))
+
 @RunWith(RobolectricTestRunner::class)
 class MyGameNavigationBarTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
+
+    @Test
+    fun `an item with a count speaks its label and what the count counts`() {
+        composeRule.setContent {
+            MyGameTheme {
+                MyGameNavigationBar(
+                    items = MyGameNavigationItems(
+                        listOf(
+                            MyGameNavigationItem(
+                                label = MyGameLabel(text = "Learn", translation = null),
+                                icon = MyGameIcons.learn,
+                                isOpen = false,
+                                onClick = {},
+                                count = MyGameNavigationCount(
+                                    drawn = "5",
+                                    label = MyGameLabel(text = "Reviews due: 5", translation = null),
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Learn, Reviews due: 5").assertExists()
+    }
 
     @Test
     @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
@@ -114,7 +144,7 @@ class MyGameNavigationBarTest {
                                 icon = MyGameIcons.learn,
                                 isOpen = label.text == "Learn",
                                 onClick = {},
-                                count = "3".takeIf { label.text == "Learn" },
+                                count = threeDue.takeIf { label.text == "Learn" },
                             )
                         },
                     ),
