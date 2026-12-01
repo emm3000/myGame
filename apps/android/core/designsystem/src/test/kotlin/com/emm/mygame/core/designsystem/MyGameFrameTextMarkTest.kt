@@ -134,7 +134,7 @@ class MyGameFrameTextMarkTest {
 
     @Test
     fun `keeps the unmarked pieces of a marked frame in the frame's style`() {
-        showFrame(payFrame) {
+        showFrame(descenderReadWordFrame) {
             MyGameText(text = PAY_LEAD, style = MyGameTypography.reading, color = MyGameTheme.colors.onBlock)
         }
 
@@ -153,7 +153,7 @@ class MyGameFrameTextMarkTest {
 
     @Test
     fun `draws the dots below the descenders`() {
-        showFrame(payFrame)
+        showFrame(descenderReadWordFrame)
 
         val rows: Map<Int, List<IntRange>> = inkRowsBelowMarkedBaseline()
         val dots: Int = rows.maxBy { (_, runs: List<IntRange>) -> runs.size }.key
@@ -220,8 +220,8 @@ class MyGameFrameTextMarkTest {
         val beside: MyGameWordSupport = MyGameWordSupport(isOnTap = false, text = "caminar", languageTag = "es")
         val onTap: MyGameWordSupport = MyGameWordSupport(isOnTap = true, text = "to go on foot", languageTag = "en")
 
-        val payFrame: List<MyGameFramePiece> = listOf(
-            MyGameFramePiece(text = "The ", support = null),
+        val descenderReadWordFrame: List<MyGameFramePiece> = listOf(
+            MyGameFramePiece(text = PAY_LEAD, support = null),
             MyGameFramePiece(text = "pay", support = null, isMarked = true),
             MyGameFramePiece(text = " is food.", support = null),
         )
