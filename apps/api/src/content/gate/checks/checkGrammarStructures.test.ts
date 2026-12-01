@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { LexiconEntry } from '../../infrastructure/json/readLessonContentFiles'
-import { afterLessonOne, entryOf, lessonOneStructures, textOf } from '../contentGate.testSupport'
+import {
+  afterLessonOne,
+  entryOf,
+  lessonOneStructures,
+  structureOf,
+  textOf,
+} from '../contentGate.testSupport'
 import { checkGrammar } from './checkGrammar'
 
 const newHolding = (frame: string, extra: Partial<LexiconEntry> = {}): LexiconEntry =>
@@ -59,6 +65,20 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
     expect(checkGrammar(withFew)).toEqual([])
   })
 
+  it.each([
+    ['little', 'We have so little food.'],
+    ['enough', 'We work, so enough food is at home.'],
+    ['one', 'We work, so one of us is at home.'],
+  ])('passes so before %s as a quantifier: %s', (quantifier, frame) => {
+    const content = withNew(entryOf('word-1', quantifier, frame, { partOfSpeech: 'adjective' }))
+    const withQuantifier = {
+      ...content,
+      forms: new Map([...content.forms, [quantifier, new Set([quantifier])]]),
+    }
+
+    expect(checkGrammar(withQuantifier)).toEqual([])
+  })
+
   it('passes more as a quantifier before an adjective and its noun', () => {
     expect(checkGrammar(withNew(newHolding('We have more new food.')))).toEqual([])
   })
@@ -67,6 +87,25 @@ describe('content gate check 6, grammar: structures grammar.json does not admit'
     expect(checkGrammar(withNew(newHolding('This is a more new home.')))).toEqual([
       unadmitted('more new', 'more with an adjective'),
     ])
+  })
+
+  it('fails a possessive before more, an adjective and a noun', () => {
+    expect(checkGrammar(withNew(newHolding('This is my more new home.')))).toEqual([
+      unadmitted('more new', 'more with an adjective'),
+    ])
+  })
+
+  it('fails much between a determiner and more with an adjective', () => {
+    expect(checkGrammar(withNew(newHolding('This is a much more new home.')))).toEqual([
+      unadmitted('more new', 'more with an adjective'),
+    ])
+  })
+
+  it('passes more as a quantifier in the more ..., the more ...', () => {
+    const pluralsAdmitted = [...lessonOneStructures, structureOf('lesson-1', [], ['plural'])]
+    const correlative = newHolding('The more new homes we have, the more food we need.')
+
+    expect(checkGrammar(afterLessonOne(pluralsAdmitted, correlative))).toEqual([])
   })
 
   it('passes a definition holding used to with a verb, which a passive also spells', () => {
