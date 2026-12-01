@@ -251,7 +251,58 @@ describe('keepGoingWordsOf', () => {
     expect(offered?.frames[0][1]).toEqual({
       text: 'home',
       support: { shown: 'beside', text: 'hogar', language: 'es' },
+      isReadWord: true,
     })
+  })
+
+  it("marks the read word's own token and no other span", () => {
+    const homeBesideSchool: ResolvedFrame = {
+      wordId: 'home',
+      frame: 'Our home is near the school.',
+      tokens: [
+        { text: 'Our ', wordId: null },
+        { text: 'home', wordId: 'home' },
+        { text: ' is near the ', wordId: null },
+        { text: 'school', wordId: 'school' },
+        { text: '.', wordId: null },
+      ],
+    }
+    const homeOfThatFrame: LessonWord = {
+      ...homeWithLaterFrames,
+      frames: [{ frame: homeBesideSchool.frame, gappedFrame: 'Our ____ is near the school.' }],
+    }
+    const lesson: Lesson = { ...lessonOne, words: [homeOfThatFrame, ...lessonOne.words.slice(1)] }
+
+    const [offered] = keepGoingOf({
+      cards: [dueInThreeDays('home')],
+      lessons: [lesson],
+      frames: [homeBesideSchool],
+    })
+
+    expect(offered?.frames[0].map(({ text, isReadWord }) => ({ text, isReadWord }))).toEqual([
+      { text: 'Our ', isReadWord: false },
+      { text: 'home', isReadWord: true },
+      { text: ' is near the ', isReadWord: false },
+      { text: 'school', isReadWord: false },
+      { text: '.', isReadWord: false },
+    ])
+  })
+
+  it("marks every token of a read unit's id and supports none", () => {
+    const [offered] = keepGoingOf({
+      cards: [dueInThreeDays('find-out')],
+      lessons: [lessonOfFindOut],
+      frames: [findOutInItsAnchor],
+      stage: ['lesson-27'],
+    })
+
+    expect(offered?.frames[0]).toEqual([
+      { text: 'Can you ', support: null, isReadWord: false },
+      { text: 'find', support: null, isReadWord: true },
+      { text: ' ', support: null, isReadWord: false },
+      { text: 'out', support: null, isReadWord: true },
+      { text: ' what time the office closes?', support: null, isReadWord: false },
+    ])
   })
 
   it('supports no word of a read unit', () => {

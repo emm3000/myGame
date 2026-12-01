@@ -98,4 +98,27 @@ describe('the frames Keep going offers over the shipped lessons', () => {
       { wordId: 'lesson-1-5', supported: ['food'] },
     ])
   })
+
+  it("marks each lesson 1 anchor's read word on its own span alone", async () => {
+    const player = await world.seedTheFirstRecall()
+    world.clock.setTo(secondLearningStepAt)
+
+    const response = await world.send(player, 'GET', '/town/frames')
+    const { words } = KeepGoingFramesSchema.parse(await response.json())
+
+    expect(
+      words
+        .map(({ wordId, frames }) => ({
+          wordId,
+          marked: frames[0]?.filter(({ isReadWord }) => isReadWord).map(({ text }) => text),
+        }))
+        .toSorted((left, right) => left.wordId.localeCompare(right.wordId)),
+    ).toEqual([
+      { wordId: 'lesson-1-1', marked: ['home'] },
+      { wordId: 'lesson-1-2', marked: ['school'] },
+      { wordId: 'lesson-1-3', marked: ['work'] },
+      { wordId: 'lesson-1-4', marked: ['money'] },
+      { wordId: 'lesson-1-5', marked: ['food'] },
+    ])
+  })
 })

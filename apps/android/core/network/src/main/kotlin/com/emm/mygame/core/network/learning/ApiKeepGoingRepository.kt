@@ -1,13 +1,15 @@
 package com.emm.mygame.core.network.learning
 
+import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.models.BareApiError
-import com.emm.mygame.core.network.generated.models.FrameSpan as WireFrameSpan
 import com.emm.mygame.core.network.generated.models.KeepGoingFrames as WireKeepGoingFrames
+import com.emm.mygame.core.network.generated.models.KeepGoingSpan as WireKeepGoingSpan
 import com.emm.mygame.core.network.generated.models.KeepGoingWord as WireKeepGoingWord
 import com.emm.mygame.core.network.platform.WireRefusal
 import com.emm.mygame.core.network.platform.bareKind
@@ -48,5 +50,10 @@ private fun framesResultOf(response: Response<WireKeepGoingFrames>): KeepGoingRe
 
 private fun toKeepGoingWord(word: WireKeepGoingWord): KeepGoingWord = KeepGoingWord(
     word = WordId(word.wordId),
-    frames = word.frames.map { frame: List<WireFrameSpan> -> frame.toFrameSpans() },
+    frames = word.frames.map { frame: List<WireKeepGoingSpan> -> frame.map(::toKeepGoingSpan) },
+)
+
+private fun toKeepGoingSpan(span: WireKeepGoingSpan): KeepGoingSpan = KeepGoingSpan(
+    span = FrameSpan(text = span.text, support = span.support?.toWordSupport()),
+    isReadWord = span.isReadWord,
 )

@@ -3,6 +3,7 @@ package com.emm.mygame.feature.today
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.guidance.NextStepText
@@ -57,6 +58,7 @@ internal class TodayFrames(
     private fun held(words: List<KeepGoingWord>) {
         isFresh = true
         sentences = words.flatMap(KeepGoingWord::frames)
+            .map { frame: List<KeepGoingSpan> -> frame.map(KeepGoingSpan::span) }
         tapped = null
     }
 

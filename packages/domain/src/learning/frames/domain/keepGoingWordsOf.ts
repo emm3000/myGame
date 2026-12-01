@@ -10,8 +10,8 @@ import { compareWordIds } from '../../domain/compareWordIds'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { LessonWord, WordId } from '../../domain/Lesson'
 import type { FrameLearner } from './FrameLearner'
-import type { FrameSpans } from './FrameSpan'
 import { frameSpansOf } from './frameSpansOf'
+import type { KeepGoingSpans } from './KeepGoingSpan'
 import type { KeepGoingTerms } from './KeepGoingTerms'
 import { recallFrameOf } from './recallFrameOf'
 import type { WordFrame } from './WordFrame'
@@ -26,7 +26,7 @@ export type KeepGoingLearner = FrameLearner & {
 
 export type KeepGoingWord = {
   readonly wordId: WordId
-  readonly frames: readonly [FrameSpans, ...ReadonlyArray<FrameSpans>]
+  readonly frames: readonly [KeepGoingSpans, ...ReadonlyArray<KeepGoingSpans>]
 }
 
 export type KeepGoingReadTerms = {
@@ -50,14 +50,24 @@ const readFramesOf = (
   ]
 }
 
-const spansOf = (word: LessonWord, { frame }: WordFrame, learner: KeepGoingLearner): FrameSpans => {
+const spansOf = (
+  word: LessonWord,
+  { frame }: WordFrame,
+  learner: KeepGoingLearner,
+): KeepGoingSpans => {
   const isUnit = isUnitLemma(word.acceptedForms[0])
-  return frameSpansOf(
+  const tokens = learner.lessons.frameTokensOf(word.id, frame)
+  const isReadWordAt = (index: number): boolean => tokens?.[index]?.wordId === word.id
+  const [first, ...rest] = frameSpansOf(
     frame,
-    learner.lessons.frameTokensOf(word.id, frame),
+    tokens,
     learner,
     (wordId) => isUnit && wordId === word.id,
   )
+  return [
+    { ...first, isReadWord: isReadWordAt(0) },
+    ...rest.map((span, index) => ({ ...span, isReadWord: isReadWordAt(index + 1) })),
+  ]
 }
 
 const keepGoingWordOf = (
