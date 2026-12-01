@@ -522,7 +522,7 @@ Setup: the owner's phone with TalkBack on
 1. Open the town home and swipe forward from the top.
 2. Verify the order is the header, the dock's line, the go button, then the screen.
 3. Verify the go button reads its label, a comma, then the line, and a place's tab reads its name, its level and, on the next step's place, that it is the next step.
-4. Run a review. Verify the card comes before the dock, and the verdict is spoken once.
+4. Run a review. Verify the card comes before the way on, and the verdict is spoken once.
 
 ## Not covered
 

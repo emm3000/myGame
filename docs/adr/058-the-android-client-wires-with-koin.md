@@ -131,7 +131,8 @@ What a spike measured on that trunk with Koin 4.2.2, in a JVM test of
    type, or none, throws the same.
 6. **A second `startKoin` in one JVM throws**
    `KoinApplicationAlreadyStartedException`. A `single`'s instance lives
-   in its `Module`, not in the graph: `Module.single` builds a
+   in its `Module`, not in the graph.
+   Koin's source shows that `Module.single` builds a
    `SingleInstanceFactory`, which keeps the instance in `value`
    (`SingleInstanceFactory.kt`), and `InstanceRegistry.loadModule` puts
    that same factory in each graph that loads the `Module`. So two
