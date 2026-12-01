@@ -62,6 +62,10 @@ describe('content gate check 6, grammar: negatives speech contracts', () => {
     expect(checkGrammar(afterLessonOne(structures, defined))).toEqual([])
   })
 
+  it('passes do and not with a comma between them, which is no negative', () => {
+    expect(checkGrammar(afterLessonOne(structures, newHolding('We do, not you.')))).toEqual([])
+  })
+
   it('passes am not, which speech contracts to no negative of its own', () => {
     expect(checkGrammar(afterLessonOne(structures, newHolding('I am not at home.')))).toEqual([])
   })
