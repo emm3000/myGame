@@ -248,11 +248,12 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
-          key: ${{ steps.robolectric.outputs.prefix }}
+          key: ${{ steps.robolectric.outputs.prefix }}-none
           restore-keys: ${{ steps.robolectric.outputs.prefix }}-
       - run: ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure lintDebug testDebugUnitTest assembleDebug
       - name: name the jars Robolectric holds
         id: robolectric-jars
+        if: ${{ !cancelled() }}
         env:
           PREFIX: ${{ steps.robolectric.outputs.prefix }}
         run: |
@@ -265,7 +266,7 @@ jobs:
           echo "$jars"
           echo "key=$PREFIX-$(printf '%s\n' "$jars" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - name: save the jars Robolectric downloaded
-        if: steps.robolectric-jars.outputs.key != '' && steps.robolectric-jars.outputs.key != steps.robolectric-restore.outputs.cache-matched-key
+        if: ${{ !cancelled() && steps.robolectric-jars.outputs.key != '' && steps.robolectric-jars.outputs.key != steps.robolectric-restore.outputs.cache-matched-key }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric
