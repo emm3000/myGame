@@ -18,7 +18,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -91,11 +90,13 @@ class TodayViewModelTest {
     fun `the caught-up card's next review counts down`() = runTest {
         val viewModel: TodayViewModel = shownOn(caughtUpUntil(readAt + 2.minutes))
 
-        val remainings: List<Duration?> = drawnDuring(viewModel, 62.seconds) { content ->
-            (content.first as? TodayUiState.FirstCard.CaughtUp)?.nextReview?.remaining
+        viewModel.state.test {
+            assertEquals(2.minutes, nextReviewLeftOn(awaitItem()))
+            assertEquals(1.minutes, nextReviewLeftOn(awaitItem()))
+            assertEquals(59.seconds, nextReviewLeftOn(awaitItem()))
+            assertEquals(58.seconds, nextReviewLeftOn(awaitItem()))
+            cancelAndIgnoreRemainingEvents()
         }
-
-        assertEquals(listOf(2.minutes, 1.minutes, 59.seconds, 58.seconds), remainings)
     }
 
     @Test
@@ -103,7 +104,30 @@ class TodayViewModelTest {
         val viewModel: TodayViewModel = shownOn(caughtUpUntil(readAt + 3.minutes))
         towns.answerRead(TownReadResult.Read(newTown(nextStep = NextStep.Reviews(count = 2, readFirst = emptyList()))))
 
+        advanceTimeBy(2.minutes + 59.seconds)
+        runCurrent()
+        assertEquals(
+            TodayUiState.FirstCard.CaughtUp(
+                line = TodayUiState.CaughtUpLine.NoReviewsDue,
+                nextReview = TodayUiState.TimeAt(remaining = 1.seconds, at = readAt + 3.minutes),
+            ),
+            contentOf(viewModel).first,
+        )
+        advanceTimeBy(1.seconds)
+        runCurrent()
+
+        assertEquals(TodayUiState.FirstCard.Reviews(count = 2, readFirst = null), contentOf(viewModel).first)
+    }
+
+    @Test
+    fun `Today keeps following after a reread at a countdown finds the api unreachable`() = runTest {
+        val viewModel: TodayViewModel = shownOn(caughtUpUntil(readAt + 3.minutes))
+        towns.answerRead(TownReadResult.Unreachable)
         advanceTimeBy(3.minutes)
+        runCurrent()
+        towns.answerRead(TownReadResult.Read(newTown(nextStep = NextStep.Reviews(count = 2, readFirst = emptyList()))))
+
+        advanceTimeBy(1.minutes)
         runCurrent()
 
         assertEquals(TodayUiState.FirstCard.Reviews(count = 2, readFirst = null), contentOf(viewModel).first)
@@ -151,46 +175,39 @@ class TodayViewModelTest {
     fun `a building work's row in In progress repaints each minute, then each second in its last minute`() = runTest {
         val viewModel: TodayViewModel = shownOn(newTown(nextStep = lessonsDone, work = farmWorkLasting(2.minutes)))
 
-        val rows: List<TodayUiState.RunningWork?> = drawnDuring(viewModel, 62.seconds) { content -> content.work }
-
-        assertEquals(
-            listOf(2.minutes, 1.minutes, 59.seconds, 58.seconds).map { remaining: Duration ->
-                TodayUiState.RunningWork(
-                    building = TownBuildingKind.Farm,
-                    level = 2,
-                    remaining = remaining,
-                    finishesAt = readAt + 2.minutes,
-                )
-            },
-            rows,
-        )
+        viewModel.state.test {
+            assertEquals(farmWorkLeft(2.minutes), contentOf(awaitItem()).work)
+            assertEquals(farmWorkLeft(1.minutes), contentOf(awaitItem()).work)
+            assertEquals(farmWorkLeft(59.seconds), contentOf(awaitItem()).work)
+            assertEquals(farmWorkLeft(58.seconds), contentOf(awaitItem()).work)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
     fun `the job out's row in In progress counts down to its next phase, each second in its last minute`() = runTest {
         val viewModel: TodayViewModel = shownOn(newTown(nextStep = lessonsDone, job = jobOnTheWayLasting(2.minutes)))
 
-        val rows: List<TodayUiState.JobOut?> = drawnDuring(viewModel, 62.seconds) { content -> content.job }
-
-        assertEquals(
-            listOf(2.minutes, 1.minutes, 59.seconds, 58.seconds).map { remaining: Duration ->
-                TodayUiState.JobOut(
-                    phase = TownSnapshot.JobPhase.Outbound,
-                    remaining = remaining,
-                    finishesAt = readAt + 2.minutes,
-                )
-            },
-            rows,
-        )
+        viewModel.state.test {
+            assertEquals(outboundJobLeft(2.minutes), contentOf(awaitItem()).job)
+            assertEquals(outboundJobLeft(1.minutes), contentOf(awaitItem()).job)
+            assertEquals(outboundJobLeft(59.seconds), contentOf(awaitItem()).job)
+            assertEquals(outboundJobLeft(58.seconds), contentOf(awaitItem()).job)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
     fun `beside a longer lesson, the work's row repaints each second in its last minute`() = runTest {
         val viewModel: TodayViewModel = shownOn(workBesideALongerLesson())
 
-        val remainings: List<Duration?> = drawnDuring(viewModel, 62.seconds) { content -> content.work?.remaining }
-
-        assertEquals(listOf(2.minutes, 1.minutes, 59.seconds, 58.seconds), remainings)
+        viewModel.state.test {
+            assertEquals(2.minutes, contentOf(awaitItem()).work?.remaining)
+            assertEquals(1.minutes, contentOf(awaitItem()).work?.remaining)
+            assertEquals(59.seconds, contentOf(awaitItem()).work?.remaining)
+            assertEquals(58.seconds, contentOf(awaitItem()).work?.remaining)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
@@ -277,23 +294,27 @@ class TodayViewModelTest {
         }
     }
 
-    private fun <T> TestScope.drawnDuring(
-        viewModel: TodayViewModel,
-        lasting: Duration,
-        rowOf: (TodayUiState.Content) -> T,
-    ): List<T> {
-        val rows: MutableList<T> = mutableListOf()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.state.collect { state: TodayUiState -> rows.add(rowOf(state as TodayUiState.Content)) }
-        }
-        advanceTimeBy(lasting)
-        runCurrent()
-        return rows
-    }
-
     private fun contentOf(
         viewModel: TodayViewModel,
-    ): TodayUiState.Content = viewModel.state.value as TodayUiState.Content
+    ): TodayUiState.Content = contentOf(viewModel.state.value)
+
+    private fun contentOf(state: TodayUiState): TodayUiState.Content = state as TodayUiState.Content
+
+    private fun nextReviewLeftOn(state: TodayUiState): Duration? =
+        (contentOf(state).first as? TodayUiState.FirstCard.CaughtUp)?.nextReview?.remaining
+
+    private fun farmWorkLeft(remaining: Duration): TodayUiState.RunningWork = TodayUiState.RunningWork(
+        building = TownBuildingKind.Farm,
+        level = 2,
+        remaining = remaining,
+        finishesAt = readAt + 2.minutes,
+    )
+
+    private fun outboundJobLeft(remaining: Duration): TodayUiState.JobOut = TodayUiState.JobOut(
+        phase = TownSnapshot.JobPhase.Outbound,
+        remaining = remaining,
+        finishesAt = readAt + 2.minutes,
+    )
 
     private fun runningTown(): TownSnapshot = newTown(
         nextStep = NextStep.LessonRunning(goal = null, text = null),

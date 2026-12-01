@@ -11,6 +11,7 @@ import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkResult
+import com.emm.mygame.core.model.town.failedReadRetry
 import com.emm.mygame.core.model.town.school.TownLessonResult
 import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.projection.repaintDelay
@@ -163,22 +164,31 @@ class TodayViewModel(
     private fun follow() {
         following?.cancel()
         if (!visit.isShown || held == null) return
-        following = viewModelScope.launch {
-            while (true) {
-                val town: TownSnapshot = held?.town ?: return@launch
-                val now: Instant = now()
-                val countdown: Instant? = town.countdownsAt().minOrNull()
-                if (countdown != null && countdown <= now) {
-                    news.read()
-                    readTown()
-                    return@launch
-                }
-                val left: Duration =
-                    listOfNotNull(countdown?.minus(now), nearestReadyLeft()).minOrNull() ?: return@launch
-                delay(repaintDelay(left))
-                draw()
+        following = viewModelScope.launch { followCountdowns() }
+    }
+
+    private suspend fun followCountdowns() {
+        var failedAt: Instant? = null
+        while (true) {
+            val town: TownSnapshot = held?.town ?: return
+            val now: Instant = now()
+            val rereadAt: Instant? = town.rereadAt(failedAt)
+            if (rereadAt != null && rereadAt <= now) {
+                news.read()
+                if (readTown() != TownReadResult.Unreachable) return
+                failedAt = now()
+                continue
             }
+            val left: Duration = listOfNotNull(rereadAt?.minus(now), nearestReadyLeft()).minOrNull() ?: return
+            delay(repaintDelay(left))
+            draw()
         }
+    }
+
+    private fun TownSnapshot.rereadAt(failedAt: Instant?): Instant? {
+        val countdowns: List<Instant> = countdownsAt()
+        if (failedAt == null) return countdowns.minOrNull()
+        return (countdowns.filter { countdown: Instant -> countdown > failedAt } + (failedAt + failedReadRetry)).min()
     }
 
     private fun nearestReadyLeft(): Duration? = (_state.value as? TodayUiState.Content)?.locked
