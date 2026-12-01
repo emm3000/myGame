@@ -201,7 +201,7 @@ Setup: none; the app signed out, the phone in English
 1. Create an account, choosing Spanish as the help language.
 2. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*.
 3. Name the town `Qaville` and start it.
-4. Verify the Town tab opens on `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
+4. Open the Town tab. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
 5. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same town · P1 · full
@@ -213,7 +213,7 @@ Setup: SMK-01's account, the reminder on (REM-01)
 2. Verify the sign-in screen shows, with no `android.account.sign_in_session_ended` line.
 3. Verify `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 4. Sign in with the same email and password.
-5. Verify the Town tab opens on the same town, with its levels kept.
+5. Open the Town tab. Verify it shows the same town, with its levels kept.
 6. Open Me. Verify the study reminder is off, so signing out cleared the switch.
 
 #### SES-02 A scaffold change redraws the frame and keeps the words · P1 · full
@@ -488,7 +488,7 @@ Each one owes its checks in light, in dark and at font scale 2.0 (`adb shell set
 #### RND-01 At font scale 2.0 the screens keep every label whole · P1 · full
 
 Source: ADR 057, *What the slices still owe*
-Setup: a `none` account with a town; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
+Setup: a fresh `none` account with a town; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
 
 1. Walk Today, Town and a place's page.
 2. Verify no text is cut, and the place page's art is no larger than at font scale 1.0.
