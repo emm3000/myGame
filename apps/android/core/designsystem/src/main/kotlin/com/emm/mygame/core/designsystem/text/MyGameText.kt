@@ -29,7 +29,7 @@ fun MyGameText(
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     BasicText(text = text, style = style.copy(color = color), modifier = modifier, onTextLayout = onTextLayout)
 }
