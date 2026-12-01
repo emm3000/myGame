@@ -35,7 +35,7 @@ class SchoolPathLabelTest {
                     steps = SchoolPathSteps(
                         studied = stepOf(english = "Studied", spanish = "Estudiadas", count = 5),
                         read = stepOf(english = "Can read", spanish = "Puedes leer", count = 4),
-                        reviewed = stepOf(english = "Reviewed", spanish = "Repasadas", count = 3),
+                        reviewed = stepOf(english = "Can name", spanish = "Puedes nombrar", count = 3),
                         learned = stepOf(english = "Learned", spanish = "Aprendidas", count = 2),
                     ),
                 )

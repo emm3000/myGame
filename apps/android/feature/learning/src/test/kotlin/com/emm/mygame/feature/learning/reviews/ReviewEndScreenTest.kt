@@ -98,7 +98,7 @@ class ReviewEndScreenTest {
             "4 de 4",
             "Puedes leer",
             "3 de 4",
-            "Repasadas",
+            "Puedes nombrar",
             "1 de 4",
         ).forEach { line: String ->
             composeRule.onNodeWithText(line).performScrollTo().assertIsDisplayed()
