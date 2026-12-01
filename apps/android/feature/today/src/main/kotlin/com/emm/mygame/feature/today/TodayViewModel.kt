@@ -179,10 +179,17 @@ class TodayViewModel(
                 failedAt = now()
                 continue
             }
-            val left: Duration = listOfNotNull(rereadAt?.minus(now), nearestReadyLeft()).minOrNull() ?: return
-            delay(repaintDelay(left))
+            delay(town.wakeIn(rereadAt, now) ?: return)
             draw()
         }
+    }
+
+    private fun TownSnapshot.wakeIn(rereadAt: Instant?, now: Instant): Duration? {
+        val countdownsLeft: List<Duration> = countdownsAt()
+            .filter { countdown: Instant -> countdown > now }
+            .map { countdown: Instant -> countdown - now }
+        val shownLeft: Duration? = (countdownsLeft + listOfNotNull(nearestReadyLeft())).minOrNull()
+        return listOfNotNull(shownLeft?.let(::repaintDelay), rereadAt?.minus(now)).minOrNull()
     }
 
     private fun TownSnapshot.rereadAt(failedAt: Instant?): Instant? {
