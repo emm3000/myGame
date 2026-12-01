@@ -2,6 +2,7 @@ package com.emm.mygame.feature.today
 
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingResult
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
@@ -150,6 +151,9 @@ class TodayKeepGoingViewModelTest {
             FrameSpan(text = "river", support = riverOnTap),
             FrameSpan(text = ".", support = null),
         )
-        val riverWord: KeepGoingWord = KeepGoingWord(WordId("river"), listOf(riverFrame))
+        val riverWord: KeepGoingWord = KeepGoingWord(
+            WordId("river"),
+            listOf(riverFrame.map { span: FrameSpan -> KeepGoingSpan(span, isReadWord = span.text == "river") }),
+        )
     }
 }

@@ -3,6 +3,7 @@ package com.emm.mygame.core.network.learning
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
@@ -23,6 +24,18 @@ class KeepGoingRepositoryTest : TownRepositoryFixture() {
         api.enqueue(json(200, RIVER_FRAMES))
 
         assertEquals(KeepGoingResult.Read(listOf(riverWord)), frames().readFrames())
+    }
+
+    @Test
+    fun `marks the read word's own span alone`() = runTest {
+        api.enqueue(json(200, RIVER_FRAMES))
+
+        val read: KeepGoingResult.Read = frames().readFrames() as KeepGoingResult.Read
+
+        assertEquals(
+            listOf(false, true, false),
+            read.words.single().frames.single().map(KeepGoingSpan::isReadWord),
+        )
     }
 
     @Test
@@ -52,12 +65,15 @@ class KeepGoingRepositoryTest : TownRepositoryFixture() {
         word = WordId("river"),
         frames = listOf(
             listOf(
-                FrameSpan(text = "I live by the ", support = null),
-                FrameSpan(
-                    text = "river",
-                    support = WordSupport(WordSupport.Shown.OnTap, "río", WordSupport.Language.Spanish),
+                KeepGoingSpan(FrameSpan(text = "I live by the ", support = null), isReadWord = false),
+                KeepGoingSpan(
+                    FrameSpan(
+                        text = "river",
+                        support = WordSupport(WordSupport.Shown.OnTap, "río", WordSupport.Language.Spanish),
+                    ),
+                    isReadWord = true,
                 ),
-                FrameSpan(text = ".", support = null),
+                KeepGoingSpan(FrameSpan(text = ".", support = null), isReadWord = false),
             ),
         ),
     )
@@ -70,8 +86,8 @@ class KeepGoingRepositoryTest : TownRepositoryFixture() {
     private companion object {
         const val RIVER_FRAMES: String =
             """{"words":[{"wordId":"river","frames":[[""" +
-                """{"text":"I live by the ","support":null},""" +
-                """{"text":"river","support":{"shown":"onTap","text":"río","language":"es"}},""" +
-                """{"text":".","support":null}]]}]}"""
+                """{"text":"I live by the ","support":null,"isReadWord":false},""" +
+                """{"text":"river","support":{"shown":"onTap","text":"río","language":"es"},"isReadWord":true},""" +
+                """{"text":".","support":null,"isReadWord":false}]]}]}"""
     }
 }

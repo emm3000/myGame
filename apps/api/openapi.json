@@ -3629,7 +3629,7 @@
             "items": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/FrameSpan"
+                "$ref": "#/components/schemas/KeepGoingSpan"
               },
               "minItems": 1
             },
@@ -3637,6 +3637,30 @@
           }
         },
         "required": ["wordId", "frames"],
+        "additionalProperties": false
+      },
+      "KeepGoingSpan": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "support": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WordSupport"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          },
+          "isReadWord": {
+            "type": "boolean"
+          }
+        },
+        "required": ["text", "support", "isReadWord"],
         "additionalProperties": false
       },
       "FoundTown": {
