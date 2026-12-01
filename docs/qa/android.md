@@ -9,15 +9,15 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 - **The real api and database, end to end**: the acceptance criterion (`docs/PRODUCT_REQUIREMENTS.md`) and every verdict the server gives.
 - **System services**: the alarm, the notification, the permission dialog, a reboot, a time or time zone change (ADR 046, *How Android schedules it*).
 - **The real lifecycle**: background and return, rotation, process death, the real keyboard.
-- **Real rendering**: dark theme, font scale 2.0 and Spanish. These cases sit in *After Main Street*, since ADR 047 is rebuilding the screens they look at.
+- **Real rendering**: dark theme, font scale 2.0 and Spanish. These cases sit in *Rendering*.
 - **TalkBack**, which is checked on the owner's phone only, because the emulator could not drive it (#1112).
 
 ## Admission
 
 - A case is admitted only if it cites a PRD row or an ADR section that exists on trunk, and only if it needs a device. A check a Robolectric test can make becomes a ticket for a gate test instead (`.claude/rules/android-testing.md`).
-- The plan holds at most 30 cases, and 6 to 8 of them are the smoke suite. It holds 30 today, 7 of them smoke. A new case replaces one.
+- The plan holds at most 30 cases, and 6 to 8 of them are the smoke suite. It holds 28 today, 7 of them smoke. A new case replaces one.
 - Edge cases come from the numbers the ADRs already hold: the levels on each side of 3 and of 7 (ADR 045), the last minute of a countdown (PRD M8), and midnight for the reminder's time (ADR 046).
-- **Main Street.** ADR 047 rebuilds the town home as a pager (#1172); ADR 057 draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *After Main Street* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *After Main Street*.
+- **Main Street.** ADR 047 rebuilds the town home as a pager (#1172); ADR 057 draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
 - Every expected result below was checked against trunk's code, the catalog keys in `packages/catalog/en.json` and `es.json`, and the ADRs, never against a comment.
 
 ## The case format
@@ -481,47 +481,28 @@ Setup: SMK-07's account, the reminder posted and still in the shade
 2. Verify the posted reminder is gone, `dumpsys alarm` holds no alarm for `com.emm.mygame`, and `adb shell pm dump com.emm.mygame` lists `com.emm.mygame.StudyReminderReceiver` among the disabled components.
 3. Reboot. Verify no alarm comes back.
 
-### The map
+## Rendering
 
-#### MAP-01 The dock hides while the keyboard is open · P2 · full
+Each one owes its checks in light, in dark and at font scale 2.0 (`adb shell settings put system font_scale 2.0`, then 1.0 to restore it), with one run in Spanish.
 
-Source: ADR 047, *The dock* (*With the keyboard open*); PRD S13
-Setup: a `none` account with a town
+#### RND-01 At font scale 2.0 the screens keep every label whole · P1 · full
 
-1. Open the Office place and follow *Go to the map* (`android.town.town_map_link`) at its foot. Choose a free site.
-2. Tap the workers field. Verify the keyboard opens and the dock is not on screen.
-3. Close the keyboard. Verify the dock is back.
-
-## After Main Street
-
-Run these only once #1170 and #1172 have merged. Each one owes its checks in light, in dark and at font scale 2.0 (`adb shell settings put system font_scale 2.0`, then 1.0 to restore it), with one run in Spanish.
-
-#### RND-01 At font scale 2.0 the town home's art shrinks first, and the dock never cuts · P1 · full
-
-Source: ADR 047, *The pager* (*At font scale 2.0*), *The dock* (*When the dock is too tall*)
+Source: ADR 057, *What the slices still owe*
 Setup: a `none` account with a town; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
 
-1. Walk every place on the town home.
-2. Verify no text is cut, and the place's art is smaller than at font scale 1.0, never the text.
-3. Verify the dock takes at most half of the window's height, or folds to the go button alone with its whole label.
+1. Walk Today, Town and a place's page.
+2. Verify no text is cut, and the place page's art is no larger than at font scale 1.0.
+3. Verify the navigation bar's four labels and the button of Today's first card show whole.
 4. Turn the phone to landscape. Verify the same.
-
-#### RND-02 Long Spanish labels drop the door under the go button · P2 · full
-
-Source: ADR 047, *The dock* (*In long Spanish strings*)
-Setup: an `es` account in the both phase, with a released lesson to study
-
-1. Open the town home.
-2. Verify the go button's label and the door's label each show whole, with the door under the go button when both do not fit on one row.
 
 #### TB-01 TalkBack meets the next step first · P1 · full · owner's phone
 
-Source: ADR 047, *The dock* (*With TalkBack*); #1112
+Source: ADR 057, *The navigation bar*; #1112
 Setup: the owner's phone with TalkBack on
 
-1. Open the town home and swipe forward from the top.
-2. Verify the order is the header, the dock's line, the go button, then the screen.
-3. Verify the go button reads its label, a comma, then the line, and a place's tab reads its name, its level and, on the next step's place, that it is the next step.
+1. Open Today and swipe forward from the top.
+2. Verify the order is the header, Today's first card, the rest of the screen, then the navigation bar.
+3. Verify the Learn tab reads its label and, while reviews are due, how many.
 4. Run a review. Verify the card comes before the way on, and the verdict is spoken once.
 
 ## Not covered
