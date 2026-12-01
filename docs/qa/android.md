@@ -201,7 +201,7 @@ Setup: none; the app signed out, the phone in English
 1. Create an account, choosing Spanish as the help language.
 2. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*.
 3. Name the town `Qaville` and start it.
-4. Verify the app opens on Today, not on the town (ADR 057, *One back stack, Today at its base*).
+4. Verify the app opens on Today, not on the town, its first card reading `android.today.today_study`, *Study lesson 1* (ADR 057, *One back stack, Today at its base*).
 5. Open the Town tab. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
 6. Verify `players.scaffold` is `es` for that email.
 
@@ -287,7 +287,7 @@ Setup: a fresh `none` account with a named town
 
 ### Reviews
 
-#### SMK-04 The first recognitions are answered and Today has none due · P0 · smoke
+#### SMK-04 The first recognitions are answered and Learn has none due · P0 · smoke
 
 Source: ADR 036, *The rules*, rules 2 and 5; PRD S22
 Setup: SMK-03's account, with its 5 reviews due
