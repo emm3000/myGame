@@ -549,3 +549,10 @@ is not offered.
   token with its own support (ADR 038)* under *What Keep going offers*
   only for the read word's own token.** Every other card-word token is
   supported as that bullet says.
+- **The read word is drawn at weight 600, and its line follows its
+  support (#2141).** A read word with its support beside it is static
+  text, and it takes a dotted underline. A read word with its support on
+  tap is a link, so it keeps a link's solid underline (ADR 050, *A link
+  is told from text only by its underline*) and is told from the other
+  links only by its weight. The two lines are never drawn together. The
+  client draws the mark only where the wire sets `isReadWord`.

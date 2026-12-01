@@ -46,7 +46,7 @@ sealed interface TodayUiState {
 
         data class Frames(
             val sentences: List<List<FrameSpan>>,
-            val readWord: Set<ReadingSpan>,
+            val readWordSpans: Set<ReadingSpan>,
             val tapped: ReadingSpan?,
         ) : KeepGoing {
 

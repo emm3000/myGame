@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -26,20 +25,23 @@ val MARKED_WORD: SemanticsPropertyKey<String> =
 
 private var SemanticsPropertyReceiver.markedWord: String by MARKED_WORD
 
+internal fun TextStyle.marked(): TextStyle = copy(fontWeight = FontWeight.SemiBold)
+
+internal fun SemanticsPropertyReceiver.markedAs(text: String, style: TextStyle) {
+    markedWord = text
+    frameStyle = style
+}
+
 @Composable
-internal fun FrameMarkedText(text: String, ink: TextStyle, isButtonLabel: Boolean) {
-    val marked: TextStyle = ink.copy(fontWeight = FontWeight.SemiBold)
+internal fun FrameMarkedText(text: String, ink: TextStyle) {
+    val marked: TextStyle = ink.marked()
     var layout: TextLayoutResult? by remember { mutableStateOf(null) }
-    val mark: SemanticsPropertyReceiver.() -> Unit = {
-        markedWord = text
-        frameStyle = marked
-    }
     MyGameText(
         text = text,
         style = marked,
         color = marked.color,
         modifier = Modifier
-            .then(if (isButtonLabel) Modifier.semantics(properties = mark) else Modifier.clearAndSetSemantics(mark))
+            .clearAndSetSemantics { markedAs(text, marked) }
             .drawBehind { layout?.let { drawn: TextLayoutResult -> drawDottedUnderline(drawn, marked.color) } },
         onTextLayout = { drawn: TextLayoutResult -> layout = drawn },
     )

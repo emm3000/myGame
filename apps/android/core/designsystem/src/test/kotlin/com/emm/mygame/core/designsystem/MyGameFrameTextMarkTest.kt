@@ -131,10 +131,14 @@ class MyGameFrameTextMarkTest {
     }
 
     @Test
-    fun `draws a dotted underline whole under a read word on tap`() {
+    fun `keeps a read word on tap's solid underline, the link's cue`() {
         showFrame(walkFrame(support = onTap))
 
-        assertWholeUnderMarkedWord(underlineUnderMarkedWord())
+        val word: Rect = markedWord().fetchSemanticsNode().boundsInRoot
+        val line: List<IntRange> = underlineUnderMarkedWord()
+        assertEquals("not one solid line under $word: $line", 1, line.size)
+        assertTrue("starts short of $word: $line", line.single().first <= word.left + 1)
+        assertTrue("ends short of $word: $line", line.single().last >= word.right - 2)
     }
 
     @Test

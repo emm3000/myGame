@@ -56,7 +56,7 @@ class TodayKeepGoingViewModelTest {
         assertEquals(
             TodayUiState.KeepGoing.Frames(
                 sentences = listOf(riverFrame),
-                readWord = setOf(ReadingSpan(sentence = 0, span = 1)),
+                readWordSpans = setOf(ReadingSpan(sentence = 0, span = 1)),
                 tapped = null,
             ),
             contentOf(viewModel).keepGoing,
@@ -71,7 +71,7 @@ class TodayKeepGoingViewModelTest {
 
         assertEquals(
             setOf(ReadingSpan(sentence = 0, span = 0), ReadingSpan(sentence = 1, span = 1)),
-            (contentOf(viewModel).keepGoing as TodayUiState.KeepGoing.Frames).readWord,
+            (contentOf(viewModel).keepGoing as TodayUiState.KeepGoing.Frames).readWordSpans,
         )
     }
 
