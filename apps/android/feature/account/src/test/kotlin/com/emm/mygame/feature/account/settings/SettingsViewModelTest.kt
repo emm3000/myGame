@@ -38,17 +38,6 @@ class SettingsViewModelTest {
 
     private val reports: FakeReportRepository = FakeReportRepository()
 
-    private val firstReadRelease: CompletableDeferred<Unit> = CompletableDeferred()
-
-    private val reportsAnsweringTheFirstReadLast: ReportRepository = object : ReportRepository by reports {
-        override suspend fun read(): ReportReadResult {
-            val isFirstRead: Boolean = reports.readCount == 0
-            val answer: ReportReadResult = reports.read()
-            if (isFirstRead) firstReadRelease.await()
-            return answer
-        }
-    }
-
     @Test
     fun `draws loading until the session is read`() = runTest {
         val viewModel: SettingsViewModel = settings()
@@ -311,7 +300,8 @@ class SettingsViewModelTest {
     @Test
     fun `Me keeps the reviews due of the last read started`() = runTest {
         sessions.answerRestore(sessionWith(PlayerScaffold.Spanish))
-        val viewModel: SettingsViewModel = settings(reportsAnsweringTheFirstReadLast)
+        val firstReadRelease: CompletableDeferred<Unit> = CompletableDeferred()
+        val viewModel: SettingsViewModel = settings(reportsAnsweringTheFirstReadLast(firstReadRelease))
         reports.answerRead(ReportReadResult.Unreachable)
         viewModel.onIntent(SettingsIntent.ScreenResumed)
         reports.answerRead(reportWith(dueCount = 0))
@@ -331,6 +321,16 @@ class SettingsViewModelTest {
             notifications,
             answering,
         )
+
+    private fun reportsAnsweringTheFirstReadLast(firstReadRelease: CompletableDeferred<Unit>): ReportRepository =
+        object : ReportRepository by reports {
+            override suspend fun read(): ReportReadResult {
+                val isFirstRead: Boolean = reports.readCount == 0
+                val answer: ReportReadResult = reports.read()
+                if (isFirstRead) firstReadRelease.await()
+                return answer
+            }
+        }
 
     private fun loaded(scaffold: PlayerScaffold): SettingsViewModel {
         sessions.answerRestore(sessionWith(scaffold))
