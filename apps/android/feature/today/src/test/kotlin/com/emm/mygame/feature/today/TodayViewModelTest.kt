@@ -145,9 +145,12 @@ class TodayViewModelTest {
         towns.answerRead(TownReadResult.Unreachable)
         advanceTimeBy(3.minutes)
         runCurrent()
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        assertEquals(29.seconds, contentOf(viewModel).work?.remaining)
         towns.answerRead(TownReadResult.Read(newTown(nextStep = NextStep.Reviews(count = 2, readFirst = emptyList()))))
 
-        advanceTimeBy(30.seconds)
+        advanceTimeBy(29.seconds)
         runCurrent()
 
         assertEquals(TodayUiState.FirstCard.Reviews(count = 2, readFirst = null), contentOf(viewModel).first)
