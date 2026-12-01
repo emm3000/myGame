@@ -46,7 +46,7 @@ A content review (ADR 037, check 7) blocks a frame for one of five causes:
 1. **Gap fit**: another word of the word's lesson fits the gap.
 2. **Card sense**: the frame, the gloss and the definition do not name one sense.
 3. **Unadmitted structure**: the frame leans on a structure `grammar.json` admits only after the frame's lesson.
-4. **Anchor copy**: a later frame copies its word's anchor.
+4. **Anchor frame copy**: a later frame copies its word's anchor frame.
 5. **Not speech**: an uncontracted pronoun form where speech contracts (*I am* for *I'm*), a narrated sentence instead of something said to someone, or a written connector where talk uses *like*, *a lot of* or *but*.
 
 A ticket that adds or changes a frame prints its worksheet once the gate is green, with `$scratch` a scratchpad folder:
@@ -56,7 +56,7 @@ git show origin/trunk:apps/api/content/lessons/words.json >"$scratch/base-words.
 pnpm --filter @mygame/api content:worksheet "$scratch/base-words.json"
 ```
 
-Each row is a frame absent from trunk, beside its word's gloss, definition and anchor, its gap filled with each other word of the word's lesson. Before the PR opens, the drafter spawns a fresh subagent, one that drafted nothing, which marks every row `ok` or with the cause it blocks on and a rewrite. The drafter fixes each blocked row, and the PR body carries the marked sheet.
+Each row is a frame absent from trunk, beside its word's gloss, definition and anchor frame, its gap filled with each other word of the word's lesson. Before the PR opens, the drafter spawns a fresh subagent, one that drafted nothing, which marks every row `ok` or with the cause it blocks on and a rewrite. The drafter fixes each blocked row, and the PR body carries the marked sheet.
 
 ## Screenshots
 

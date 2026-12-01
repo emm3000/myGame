@@ -280,6 +280,10 @@ keeps what ADR 047 gave a page: the art, the words its next level needs
 and its work. Town News is a door in Town's header. The region map is a
 door on the office's page, as today.
 
+`MyGamePlaceTile` (`core:designsystem`, `art`), drawn only by `feature:town`'s
+`PlaceTile`, is a design-system exception to `ui-components.md`'s "Used by one
+screen, it stays in that feature", as ADR 047 made for `MyGameStreetStrip`.
+
 ### The Report is folded away
 
 **The Android client draws no Report screen.** Its reviews due are the
@@ -484,7 +488,7 @@ chrome lessons do not teach, so none can ship as written.
   names the second section of Today; only the titles drawn on screen
   change.
 - **The gains' title says what the away card says.** It names what the
-  town gained since the last overview read, as *earn* already does on
+  town gained since the later of `seen_at` and `stored_at`, as *earn* already does on
   the skill earned, and it names no source and no time away: ADR 042's
   *no count of days away, no streak* stands.
 - **Every criterion that names the old title reads the new one.** A

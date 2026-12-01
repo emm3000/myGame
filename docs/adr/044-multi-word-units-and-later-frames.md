@@ -349,7 +349,8 @@ ticket that first needs it.
    list, and every ready item of the lists, more frequent than the
    units taught, that the pull request leaves out, with the reason: British only, a structure of the
    grammar inventory (*going to*), already taught by a word's frame
-   (*a lot of*, by *lot*).
+   (*a lot of*, by *lot*), its most frequent sense needs a word
+   no lesson teaches yet (*take off*).
 
 ### Frames: one anchor and up to two later frames
 

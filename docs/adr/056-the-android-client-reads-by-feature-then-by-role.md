@@ -299,19 +299,19 @@ word in every column:
 |---|---|---|---|
 | `account` | `account` | `account` | `feature:account`: `signin`, `signup`, `password`, `verification`, `settings`; in `app`, `account`: the player's language around every screen |
 | `town` | `town` | `town` | `feature:town`, its root package |
-| `town/building` | `town.building` | `town` | `feature:town`: `building` |
-| `town/hiring` | `town.hiring` | `town` | `feature:town`: `hiring` |
-| `town/guidance` | `town.guidance` | `town` | `feature:town`: `guidance`; the dock's line in `feature:shell` |
-| `town/jobs` | `town.jobs` | `town` | `feature:jobs` |
-| `town/school` | `town.school` | `town` | `feature:school`: its root, `words`, `text` |
-| `town/news` | `town.news` | `town` | `feature:report`: `news` |
+| `town/building` | `town.building` | `town.building` | `feature:town`: `building` |
+| `town/hiring` | `town.hiring` | `town.hiring` | `feature:town`: `hiring` |
+| `town/guidance` | `town.guidance` | `town.guidance` | `feature:town`: `guidance`; the dock's line in `feature:shell` |
+| `town/jobs` | `town.jobs` | `town.jobs` | `feature:jobs` |
+| `town/school` | `town.school` | `town.school` | `feature:school`: its root, `words`, `text` |
+| `town/news` | `town.news` | `town.news` | `feature:report`: `news` |
 | `learning` | `learning` | `learning` | `feature:learning`: `reviews` |
 | `placement` | `placement` | `placement` | `feature:placement` |
 | `holdout` | `holdout` | `holdout` | `feature:holdout` |
 | `report` | `report` | `report` | `feature:report`, its root package |
 | `platform` | none | `platform` | `app`: the composition root and `navigation` |
 | `shell` | none | none | `feature:shell`: the frame, the status line, the dock, the ring |
-| `reminder`, `theme` | `reminder`, `theme` | none | `app`: `reminder`, `theme`; their settings rows in `feature:account` |
+| `reminder`, `theme` | `reminder`, `theme` | `reminder` | `app`: `reminder`, `theme`; their settings rows in `feature:account` |
 
 Where a name is not the api's directory, and why:
 
@@ -807,14 +807,14 @@ order:
 
 At most two Android peers at a time, on disjoint Gradle modules, at
 most one of them with a running emulator: each peer runs its own
-Gradle daemon of up to 4 GB; it runs with the `taskpolicy` prefix
+Gradle daemon of up to 4 GB; each peer runs with the `taskpolicy` prefix
 `apps/android/CLAUDE.md` asks for. The migration starts with no
 Android pull request open: every step before Phase 2 conflicts with
 any other Android change.
 
-About 40 pull requests: 11 in Phase 1 (two rails, five for the model,
+About 46 pull requests: 11 in Phase 1 (two rails, five for the model,
 four renames), about 20 in Phase 2 (seven tracks of up to four steps,
-not every track owing every step) and about 9 in Phase 3.
+not every track owing every step) and 15 in Phase 3.
 
 ## Considered options
 
@@ -825,7 +825,7 @@ stops importing "the network"; shared drawing gets a legal home; the
 existing module check carries the new arrows; every step but the
 shell's is a move a diff can prove.
 
-Bad: about 235 of the catalog's 522 Android keys change their module
+Bad: about 259 of the catalog's 522 Android keys change their module
 segment (197 for the three renames, the holdout's 15 and the shell's
 47, 19 of them copies of town keys); every import of `core.network` is
 rewritten; `git blame` needs `--follow`.
@@ -868,7 +868,7 @@ cost.
 ### The shell: a module or a package of `app`
 
 A `shell` package in `app` needs no new catalog module. It is refused
-because `app` would then hold three MVI sets and the dock's 833 lines,
+because `app` would then hold three MVI sets and the dock's 892 lines,
 and its row says it binds and navigates. `feature:shell` costs one
 catalog module and the keys its files read, and the copies of the
 town's duration, goal and place copy.
@@ -888,7 +888,7 @@ a human.
   places, and a file's role by its suffix.
 - `core:network` shrinks from 158 files to about 38 and means what it
   says. The token store leaves every feature's classpath.
-- `app` loses the frame and the ring, 10 of its 30 files, and holds
+- `app` loses the frame and the ring, 8 of its 30 files, and holds
   the composition root, the navigation and the phone's adapters, in
   packages that say which.
 - Adding a signed-in screen edits `Destination.kt`, one entries file
@@ -901,8 +901,8 @@ a human.
 - The three words of ADR 054 are not in the client's tree. A reader
   who comes from the backend finds the layers in the module names and
   in the table of section 2, which the map repeats.
-- The cost is about 40 pull requests in which no feature ships from
-  the modules being moved, and a catalog diff of about 235 keys whose
+- The cost is about 46 pull requests in which no feature ships from
+  the modules being moved, and a catalog diff of about 259 keys whose
   values do not change.
 - Whoever has a build on a phone loses nothing: no stored name
   changes, and step 0 pins the ones that could.
