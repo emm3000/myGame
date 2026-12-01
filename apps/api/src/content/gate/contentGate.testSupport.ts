@@ -230,6 +230,7 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
     forms: parts.forms,
     englishMessages: parts.englishMessages,
     wordNeed: parts.wordNeed,
+    spokenRanks: new Map(),
     schoolLevels: parts.schoolLevels,
     topBuildingLevel: parts.topBuildingLevel,
     texts: [...parts.texts],

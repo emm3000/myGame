@@ -1,4 +1,5 @@
-import type { GrammarPassage } from './grammarPassagesOf'
+import type { LexiconEntry } from '../infrastructure/json/readLessonContentFiles'
+import { type GrammarPassage, isSpokenPassage } from './grammarPassagesOf'
 import type { GrammarTerms } from './grammarTermsOf'
 import { grammarCardEntryOf, grammarWordOf } from './grammarWordOf'
 
@@ -13,7 +14,7 @@ type StructurePattern = {
 const frameWordVerbs: ReadonlySet<string> = new Set(['be', 'have', 'do'])
 
 const isPartOfSpeech =
-  (partOfSpeech: string) =>
+  (partOfSpeech: LexiconEntry['partOfSpeech']) =>
   (token: string | undefined, passage: GrammarPassage, terms: GrammarTerms): boolean =>
     grammarCardEntryOf(token, passage, terms)?.partOfSpeech === partOfSpeech
 
@@ -71,8 +72,6 @@ const sentenceFailures = (
           `${passage.label}: ${passage.kind} holds ${sentence.slice(start, start + heldLength).join(' ')}, ${name}, a structure grammar.json does not admit`,
       )
   })
-
-const isSpokenPassage = ({ kind }: GrammarPassage): boolean => kind === 'frame' || kind === 'text'
 
 export const structureFailuresOf = (
   passages: ReadonlyArray<GrammarPassage>,

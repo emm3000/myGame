@@ -1,14 +1,13 @@
 import type { LexiconContent } from '@mygame/contracts'
+import { frameGap } from './frameGap'
 import type { LessonContentFiles, LexiconEntry } from './readLessonContentFiles'
 
 type Frame = LexiconEntry['frames'][number]
 
 type WorksheetContent = Pick<LessonContentFiles, 'lessons' | 'lexicon'>
 
-const gap = '____'
-
 const header = [
-  '| Word | Frame | Gloss (es) | Definition | Anchor | Other lesson words in the gap | Mark |',
+  '| Word | Frame | Gloss (es) | Definition | Anchor frame | Other lesson words in the gap | Mark |',
   '|---|---|---|---|---|---|---|',
 ]
 
@@ -19,12 +18,12 @@ const isNewFrame = (entry: LexiconEntry, frame: Frame, base: LexiconContent): bo
   !(base.find(({ id }) => id === entry.id)?.frames ?? []).some((known) => isSameFrame(known, frame))
 
 const filledGap = (gappedFrame: string, lemma: string): string => {
-  const [opening = '', ...rest] = gappedFrame.split(gap)
+  const [opening = '', ...rest] = gappedFrame.split(frameGap)
   const words = lemma.split(' ')
   return rest.reduce((filled, after, index) => {
     const isLastGap = index === rest.length - 1
     const filler = isLastGap ? words.slice(index).join(' ') : words[index]
-    return `${filled}${filler === undefined || filler === '' ? gap : filler}${after}`
+    return `${filled}${filler === undefined || filler === '' ? frameGap : filler}${after}`
   }, opening)
 }
 
