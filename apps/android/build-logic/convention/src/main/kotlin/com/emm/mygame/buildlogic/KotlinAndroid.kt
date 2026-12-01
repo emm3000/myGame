@@ -19,7 +19,6 @@ internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
         "NewerVersionAvailable",
         "AppBundleLocaleChanges",
         "GradleDependency",
-        "MissingApplicationIcon",
     )
 
     tasks.withType<KotlinJvmCompile>().configureEach {
