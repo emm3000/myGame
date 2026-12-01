@@ -78,7 +78,7 @@ android {
     sourceSets {
         getByName("localRelease") {
             manifest.srcFile("src/debug/AndroidManifest.xml")
-            res.srcDir("src/debug/res")
+            res.directories.add("src/debug/res")
         }
     }
 }

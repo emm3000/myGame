@@ -6,7 +6,7 @@ import com.emm.mygame.core.model.account.PasswordResetRequestResult
 import com.emm.mygame.core.model.account.PasswordResetResult
 import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SessionRepository
@@ -159,7 +159,7 @@ internal class ApiSessionRepository(
             return SignInResult.SignedIn(session.player.toSignedInPlayer())
         }
         val refusal: WireRefusal = response.wireRefusal() ?: return SignInResult.Unreachable
-        return SignInResult.Refused(refusal.bareKind().toRefusalKind())
+        return SignInResult.Refused(refusal.bareKind().toSignInRefusal())
     }
 
     private fun requestedOrRefused(response: Response<Unit>): PasswordResetRequestResult = when (response.code()) {
@@ -213,8 +213,8 @@ internal class ApiSessionRepository(
     }
 }
 
-private fun BareApiError.Kind?.toRefusalKind(): RefusalKind =
-    if (this == BareApiError.Kind.InvalidCredentials) RefusalKind.InvalidCredentials else RefusalKind.Unrecognized
+private fun BareApiError.Kind?.toSignInRefusal(): SignInRefusal =
+    if (this == BareApiError.Kind.InvalidCredentials) SignInRefusal.InvalidCredentials else SignInRefusal.Unrecognized
 
 private val clientErrorCodes: IntRange = HttpURLConnection.HTTP_BAD_REQUEST until HttpURLConnection.HTTP_INTERNAL_ERROR
 

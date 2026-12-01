@@ -42,12 +42,12 @@ class MyGameColorsContrastTest {
     fun `go reads as a boundary on surface-raised and on surface-sunken`() {
         assertEquals(
             listOf(
-                "light $GO_ON_DOCK 6.28",
-                "dark $GO_ON_DOCK 9.24",
+                "light $GO_ON_RAISED 6.28",
+                "dark $GO_ON_RAISED 9.24",
                 "light $GO_ON_SUNKEN 5.30",
                 "dark $GO_ON_SUNKEN 7.85",
             ),
-            measuredRatiosOf(PairKind.Boundary, GO_ON_DOCK, GO_ON_SUNKEN),
+            measuredRatiosOf(PairKind.Boundary, GO_ON_RAISED, GO_ON_SUNKEN),
         )
     }
 
@@ -134,7 +134,7 @@ private const val FOCUS_RING: String = "focus ring, 3 dp outside its control"
 
 private const val GO_LABEL: String = "the go button's label and its count"
 
-private const val GO_ON_DOCK: String = "the go button on the dock"
+private const val GO_ON_RAISED: String = "the go button on a raised surface"
 
 private const val GO_ON_SUNKEN: String = "the go button on a sunken ground"
 
@@ -224,7 +224,7 @@ private val pairs: List<ColorPair> = listOf(
     ColorPair(PairKind.Graphic, { it.inkMuted }, { it.surfaceRaised }, "icon in muted ink in a card"),
     ColorPair(PairKind.Graphic, { it.inkMuted }, { it.surfaceSunken }, "MyGameSeasonMark icon"),
     ColorPair(PairKind.Text, { it.onGo }, { it.go }, GO_LABEL),
-    ColorPair(PairKind.Boundary, { it.go }, { it.surfaceRaised }, GO_ON_DOCK),
+    ColorPair(PairKind.Boundary, { it.go }, { it.surfaceRaised }, GO_ON_RAISED),
     ColorPair(PairKind.Boundary, { it.go }, { it.surfaceSunken }, GO_ON_SUNKEN),
     ColorPair(PairKind.Graphic, { it.go }, { it.surface }, NEXT_STEP_DOT),
     ColorPair(PairKind.Text, { it.onBlock }, { it.blockPeach }, ACHIEVEMENT_TEXT),

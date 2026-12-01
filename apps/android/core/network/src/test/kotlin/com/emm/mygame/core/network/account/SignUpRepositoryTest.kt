@@ -5,7 +5,7 @@ import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignUpRefusal
 import com.emm.mygame.core.model.account.SignUpResult
 import com.emm.mygame.core.model.account.SignedInPlayer
-import com.emm.mygame.core.network.FakeTokenCipher
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.takeRequestWithin
 import java.security.ProviderException

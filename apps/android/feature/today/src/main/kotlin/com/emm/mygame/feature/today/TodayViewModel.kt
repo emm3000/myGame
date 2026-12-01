@@ -109,8 +109,8 @@ class TodayViewModel(
 
     private suspend fun readTown(): TownReadResult {
         val answer: TownReadResult = towns.read()
-        val gone: TownSnapshot.Away = (answer as? TownReadResult.Read)?.town?.away ?: return answer
-        visit = visit.copy(away = gone)
+        val away: TownSnapshot.Away = (answer as? TownReadResult.Read)?.town?.away ?: return answer
+        visit = visit.copy(away = away)
         draw()
         return answer
     }

@@ -14,7 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.AnnotatedString
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SignUpRefusal
 import com.emm.mygame.feature.account.password.ForgotPasswordScreen
 import com.emm.mygame.feature.account.password.ForgotPasswordUiState
@@ -52,7 +52,7 @@ class AuthScreensTest {
         val screens: List<@Composable () -> Unit> = listOf(
             signIn(SignInUiState.CheckingSession),
             signInForm(SignInUiState.FormStatus.Idle, isSessionEnded = true),
-            signInForm(SignInUiState.FormStatus.Refused(RefusalKind.InvalidCredentials)),
+            signInForm(SignInUiState.FormStatus.Refused(SignInRefusal.InvalidCredentials)),
             signInForm(SignInUiState.FormStatus.Unreachable(SignInUiState.Attempt.SignIn)),
             signUp(SignUpUiState.FormStatus.Refused(SignUpRefusal.EmailTaken)),
             signUp(SignUpUiState.FormStatus.Unreachable),

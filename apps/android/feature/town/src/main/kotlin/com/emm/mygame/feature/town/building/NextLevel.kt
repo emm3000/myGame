@@ -73,7 +73,7 @@ internal fun NextLevel(
                 blockedReason = reason,
             )
         }
-        StartAnswer(building = building, start = start)
+        WorkStartAnswer(building = building, start = start)
     }
 }
 

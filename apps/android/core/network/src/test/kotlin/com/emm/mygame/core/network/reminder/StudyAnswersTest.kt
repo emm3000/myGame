@@ -25,9 +25,9 @@ import com.emm.mygame.core.model.town.hiring.TownHiringResult
 import com.emm.mygame.core.model.town.jobs.JobTarget
 import com.emm.mygame.core.model.town.jobs.TownJobResult
 import com.emm.mygame.core.model.town.school.TownLessonResult
-import com.emm.mygame.core.network.FakeTokenCipher
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.takeRequestWithin

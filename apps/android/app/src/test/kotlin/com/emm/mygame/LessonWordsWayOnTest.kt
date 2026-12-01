@@ -55,7 +55,7 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
     )
 
     @Test
-    fun `a lesson's words draw their way on at the foot of the content, and no dock is drawn`() {
+    fun `a lesson's words draw their way on, and no dock is drawn`() {
         repeat(READS) { learning.answerRead(ReviewsReadResult.Read(noCards.copy(readFirst = listOf(firstLesson)))) }
         showing(
             Destination.Today,

@@ -5,7 +5,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 
 private val previewSignInForm: SignInUiState.Form = SignInUiState.Form(
     email = "ana@example.com",
@@ -20,7 +20,7 @@ private class SignInUiStates : PreviewParameterProvider<SignInUiState> {
         previewSignInForm.copy(email = "", password = ""),
         previewSignInForm,
         previewSignInForm.copy(status = SignInUiState.FormStatus.Submitting),
-        previewSignInForm.copy(status = SignInUiState.FormStatus.Refused(RefusalKind.InvalidCredentials)),
+        previewSignInForm.copy(status = SignInUiState.FormStatus.Refused(SignInRefusal.InvalidCredentials)),
         previewSignInForm.copy(status = SignInUiState.FormStatus.Unreachable(SignInUiState.Attempt.SignIn)),
         previewSignInForm.copy(email = "", password = "", isSessionEnded = true),
         SignInUiState.CheckingSession,

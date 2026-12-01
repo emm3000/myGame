@@ -2,8 +2,8 @@ package com.emm.mygame.core.network.account
 
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.network.FakeTokenCipher
 import com.emm.mygame.core.network.apiRepositories
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint

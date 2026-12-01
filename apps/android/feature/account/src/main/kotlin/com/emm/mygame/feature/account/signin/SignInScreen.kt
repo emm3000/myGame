@@ -24,7 +24,7 @@ import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.feature.account.R
 import com.emm.mygame.feature.account.auth.AuthHeader
 import com.emm.mygame.feature.account.auth.AuthSwitch
@@ -144,7 +144,7 @@ private fun FormStatusMessage(
     }
 }
 
-private fun refusalMessageOf(kind: RefusalKind): Int = when (kind) {
-    RefusalKind.InvalidCredentials -> R.string.sign_in_refused_invalid_credentials
-    RefusalKind.Unrecognized -> R.string.sign_in_refused_unrecognized
+private fun refusalMessageOf(kind: SignInRefusal): Int = when (kind) {
+    SignInRefusal.InvalidCredentials -> R.string.sign_in_refused_invalid_credentials
+    SignInRefusal.Unrecognized -> R.string.sign_in_refused_unrecognized
 }

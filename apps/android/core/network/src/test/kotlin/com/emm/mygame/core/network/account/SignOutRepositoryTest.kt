@@ -3,7 +3,7 @@ package com.emm.mygame.core.network.account
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.network.FakeTokenCipher
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.takeRequestWithin
 import java.security.GeneralSecurityException

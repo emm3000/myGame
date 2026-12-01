@@ -216,16 +216,6 @@ private fun PlayerCopy.hiringBlockLineOf(block: HiringBlock): MyGameLabel = when
         chrome { shortfallLineOf(BlockReason.Resources(block.shortfalls, block.ready)) }
 }
 
-internal fun hireNameOf(kind: TownHireKind): Int = when (kind) {
-    TownHireKind.Worker -> R.string.town_office_name_worker
-    TownHireKind.Truck -> R.string.town_office_name_truck
-}
-
-internal fun stopOfHireOf(kind: TownHireKind): Int = when (kind) {
-    TownHireKind.Worker -> R.string.town_office_stop_of_worker
-    TownHireKind.Truck -> R.string.town_office_stop_of_truck
-}
-
 private fun teamOf(kind: TownHireKind): Int = when (kind) {
     TownHireKind.Worker -> R.string.town_office_team_worker
     TownHireKind.Truck -> R.string.town_office_team_truck

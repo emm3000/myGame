@@ -110,7 +110,7 @@ private fun TownSnapshot.EarnedSkill.lineAt(
     ratePercent = ratePercent,
 )
 
-internal fun TownSnapshot.slotBusyAt(now: Instant, gap: Duration): SchoolUiState.LessonBlock.SlotBusy? {
+private fun TownSnapshot.slotBusyAt(now: Instant, gap: Duration): SchoolUiState.LessonBlock.SlotBusy? {
     val running: TownSnapshot.LessonSlot = lessonSlot ?: return null
     return SchoolUiState.LessonBlock.SlotBusy(
         name = nameOf(running.lesson),
@@ -119,7 +119,7 @@ internal fun TownSnapshot.slotBusyAt(now: Instant, gap: Duration): SchoolUiState
     )
 }
 
-internal fun TownSnapshot.Lesson.cardIn(
+private fun TownSnapshot.Lesson.cardIn(
     town: TownSnapshot,
     busy: SchoolUiState.LessonBlock.SlotBusy?,
 ): SchoolUiState.LessonCard = SchoolUiState.LessonCard(

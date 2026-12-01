@@ -10,7 +10,7 @@ import com.emm.mygame.feature.town.R
 import com.emm.mygame.feature.town.RevealedAlert
 
 @Composable
-internal fun StartAnswer(building: TownBuildingKind, start: StartStatus, modifier: Modifier = Modifier) {
+internal fun WorkStartAnswer(building: TownBuildingKind, start: StartStatus, modifier: Modifier = Modifier) {
     val copy: PlayerCopy = rememberPlayerCopy()
     val message: String? = when (start) {
         is StartStatus.Refused ->

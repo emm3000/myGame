@@ -58,10 +58,3 @@ internal class GuidanceRequests(
         data object Goal : GuidanceClose
     }
 }
-
-internal data class ClosedGuidance(val tips: Set<TipKind>, val isGoalClosed: Boolean) {
-
-    companion object {
-        val none: ClosedGuidance = ClosedGuidance(tips = emptySet(), isGoalClosed = false)
-    }
-}

@@ -10,9 +10,9 @@ import org.koin.core.Koin
 class StudyReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val graph: Koin = (context.applicationContext as AppGraph).graph.koin
-        val store: StudyReminderStore = graph.get()
-        val alarm: StudyReminderAlarm = graph.get()
+        val koin: Koin = (context.applicationContext as AppGraph).graph.koin
+        val store: StudyReminderStore = koin.get()
+        val alarm: StudyReminderAlarm = koin.get()
         when (intent.action) {
             STUDY_REMINDER_FIRED -> alarm.fire(store.choice.value, store.facts.value, store.language)
             Intent.ACTION_BOOT_COMPLETED,

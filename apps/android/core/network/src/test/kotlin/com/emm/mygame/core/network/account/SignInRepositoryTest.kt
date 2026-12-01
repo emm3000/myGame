@@ -1,11 +1,11 @@
 package com.emm.mygame.core.network.account
 
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RefusalKind
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
-import com.emm.mygame.core.network.FakeTokenCipher
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.takeRequestWithin
 import java.security.GeneralSecurityException
@@ -118,7 +118,7 @@ class SignInRepositoryTest : SessionRepositoryFixture() {
 
         val result: SignInResult = repository(tokenStore()).signIn("ines@sotoverde.es", "equivocada")
 
-        assertEquals(SignInResult.Refused(RefusalKind.InvalidCredentials), result)
+        assertEquals(SignInResult.Refused(SignInRefusal.InvalidCredentials), result)
     }
 
     @Test
@@ -127,7 +127,7 @@ class SignInRepositoryTest : SessionRepositoryFixture() {
 
         val result: SignInResult = repository(tokenStore()).signIn("ines@sotoverde.es", "contrasena")
 
-        assertEquals(SignInResult.Refused(RefusalKind.Unrecognized), result)
+        assertEquals(SignInResult.Refused(SignInRefusal.Unrecognized), result)
     }
 
     @Test

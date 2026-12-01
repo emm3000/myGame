@@ -50,7 +50,7 @@ class ReviewEndScreenTest {
     private val theBlock: SemanticsMatcher = SemanticsMatcher.keyIsDefined(BLOCK_HUE)
 
     @Test
-    fun `the way on returns to what opened the reviews at the review's end`() {
+    fun `Continue calls onDone at the review's end`() {
         draw(nothingDue(path = lessonTwoPath))
 
         composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
@@ -59,7 +59,7 @@ class ReviewEndScreenTest {
     }
 
     @Test
-    fun `the way on returns to what opened the reviews for a player with no cards`() {
+    fun `Continue calls onDone for a player with no cards`() {
         draw(ReviewUiState.NoCards)
 
         composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
@@ -89,7 +89,7 @@ class ReviewEndScreenTest {
     }
 
     @Test
-    fun `shows the school path at the review's end`() {
+    fun `draws the school path at the review's end`() {
         draw(nothingDue(path = lessonTwoPath))
 
         listOf(
@@ -142,7 +142,7 @@ class ReviewEndScreenTest {
     }
 
     @Test
-    fun `the way on returns to what opened the reviews once a lesson finishes during them`() {
+    fun `Continue calls onDone once a lesson finishes during the reviews`() {
         draw(ReviewUiState.LessonReady(lesson = lessonTwo, number = 2))
 
         composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
