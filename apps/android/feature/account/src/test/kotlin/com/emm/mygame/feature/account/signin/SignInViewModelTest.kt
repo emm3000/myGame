@@ -3,8 +3,8 @@ package com.emm.mygame.feature.account.signin
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.RestoreResult
+import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.testing.FakeSessionRepository
