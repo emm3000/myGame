@@ -23,10 +23,11 @@ import com.emm.mygame.core.network.platform.ApiEndpoint
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
+import com.emm.mygame.core.network.platform.twoAddressEndpoint
 import com.emm.mygame.core.network.takeRequestWithin
 import java.io.File
-import java.net.InetAddress
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -34,8 +35,6 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
-import okhttp3.Dns
-import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -349,9 +348,9 @@ class LearningRepositoryTest {
 
     @Test
     fun `sends an answer once when the connection drops before the api answers`() = runTest {
-        api.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+        api.enqueue(droppedBeforeTheAnswer())
         api.enqueue(json(200, answerOf(NEAR_MISS)))
-        val learning: LearningRepository = learning(endpoint = twoAddressEndpoint())
+        val learning: LearningRepository = learning(endpoint = api.twoAddressEndpoint())
 
         val result: ReviewAnswerResult = learning.answer(WordId("lesson-1-2"), "school")
 
@@ -397,12 +396,6 @@ class LearningRepositoryTest {
             tokenStore = store,
             sessionEnds = sessionEnds,
         ).learning
-    }
-
-    private fun twoAddressEndpoint(): ApiEndpoint {
-        val apiAddress: InetAddress = api.socketAddress.address
-        val resolvingTwice = Dns { listOf(apiAddress, apiAddress) }
-        return ApiEndpoint(baseUrl = api.url("/api/").toString()) { OkHttpClient.Builder().dns(resolvingTwice) }
     }
 
     private fun signedIn(): TokenStore =

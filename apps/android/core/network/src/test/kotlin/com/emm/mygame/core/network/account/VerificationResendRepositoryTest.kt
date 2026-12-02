@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.VerificationResendResult
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.takeRequestWithin
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -77,5 +78,17 @@ class VerificationResendRepositoryTest : SessionRepositoryFixture() {
             awaitItem()
             assertEquals(VerificationResendResult.Unreachable, result)
         }
+    }
+
+    @Test
+    fun `asks for the verification mail once when the connection drops before the api answers`() = runTest {
+        val store: TokenStore = tokenStore().apply { write("opaque-session") }
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(MockResponse.Builder().code(204).build())
+
+        val result: VerificationResendResult = repositoryResolvedTwice(store).resendVerification()
+
+        assertEquals(VerificationResendResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 }

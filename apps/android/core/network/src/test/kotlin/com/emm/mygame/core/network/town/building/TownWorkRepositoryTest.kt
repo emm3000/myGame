@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.town.building.NeededWordKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkRefusal
 import com.emm.mygame.core.model.town.building.TownWorkResult
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.takeRequestWithin
 import com.emm.mygame.core.network.town.TownRepositoryFixture
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +39,17 @@ class TownWorkRepositoryTest : TownRepositoryFixture() {
         val request: RecordedRequest = api.takeRequestWithin()
         assertEquals("POST /api/town/work", "${request.method} ${request.url.encodedPath}")
         assertEquals("""{"building":"powerStation"}""", request.body?.utf8())
+    }
+
+    @Test
+    fun `starts work once when the connection drops before the api answers`() = runTest {
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(json(200, TOWN))
+
+        val result: TownWorkResult = townResolvedTwice().startWork(TownBuildingKind.Homes)
+
+        assertEquals(TownWorkResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 
     @Test

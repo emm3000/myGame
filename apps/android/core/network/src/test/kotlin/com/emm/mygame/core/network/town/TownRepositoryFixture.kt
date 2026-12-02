@@ -2,10 +2,12 @@ package com.emm.mygame.core.network.town
 
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.network.apiRepositories
+import com.emm.mygame.core.network.platform.ApiEndpoint
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
+import com.emm.mygame.core.network.platform.twoAddressEndpoint
 import com.emm.mygame.core.testing.TestClock
 import java.io.File
 import kotlin.time.Instant
@@ -36,8 +38,14 @@ abstract class TownRepositoryFixture {
         api.close()
     }
 
-    protected fun TestScope.town(store: TokenStore = signedIn()): TownRepository = apiRepositories(
-        endpoint = slowMachineEndpoint(api.url("/api/").toString()),
+    protected fun TestScope.town(store: TokenStore = signedIn()): TownRepository =
+        town(store = store, endpoint = slowMachineEndpoint(api.url("/api/").toString()))
+
+    protected fun TestScope.townResolvedTwice(): TownRepository =
+        town(store = signedIn(), endpoint = api.twoAddressEndpoint())
+
+    private fun TestScope.town(store: TokenStore, endpoint: ApiEndpoint): TownRepository = apiRepositories(
+        endpoint = endpoint,
         tokenStore = store,
         sessionEnds = sessionEnds,
         clock = TestClock(testScheduler, aMinuteBeforeTheRead),

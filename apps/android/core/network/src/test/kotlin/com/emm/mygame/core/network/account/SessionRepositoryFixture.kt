@@ -7,6 +7,7 @@ import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
+import com.emm.mygame.core.network.platform.twoAddressEndpoint
 import com.emm.mygame.core.testing.TestClock
 import java.io.File
 import kotlin.time.Instant
@@ -45,6 +46,13 @@ abstract class SessionRepositoryFixture {
             endpoint = slowMachineEndpoint(api.url("/api/").toString()),
             tokenStore = store,
             languages = languages,
+            sessionEnds = sessionEnds,
+        ).sessions
+
+    protected fun TestScope.repositoryResolvedTwice(store: TokenStore): SessionRepository =
+        apiRepositories(
+            endpoint = api.twoAddressEndpoint(),
+            tokenStore = store,
             sessionEnds = sessionEnds,
         ).sessions
 

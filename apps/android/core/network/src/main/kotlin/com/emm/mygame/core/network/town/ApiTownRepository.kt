@@ -16,7 +16,6 @@ import com.emm.mygame.core.model.town.jobs.JobTarget
 import com.emm.mygame.core.model.town.jobs.RegionReader
 import com.emm.mygame.core.model.town.jobs.TownJobResult
 import com.emm.mygame.core.model.town.school.TownLessonResult
-import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.FoundTown
 import com.emm.mygame.core.network.generated.models.PlaceHiringOrder
@@ -46,7 +45,7 @@ import kotlinx.serialization.SerializationException
 import retrofit2.Response
 
 internal class ApiTownRepository(
-    private val api: DefaultApi,
+    private val apis: TownApis,
     private val ioDispatcher: CoroutineDispatcher,
     private val clock: Clock,
     private val answers: TownAnswers,
@@ -74,47 +73,59 @@ internal class ApiTownRepository(
     override suspend fun readSentAfterNow(): TownReadResult = reads.readSentNow(::sentRead)
 
     override suspend fun found(name: String): TownFoundResult =
-        answering(TownFoundResult.Unreachable, ::foundResultOf) { api.townPost(FoundTown(name = name)) }
+        answering(TownFoundResult.Unreachable, ::foundResultOf) {
+            apis.resent.townPost(FoundTown(name = name))
+        }
 
     override suspend fun startWork(building: TownBuildingKind): TownWorkResult =
         answering(TownWorkResult.Unreachable, ::workResultOf) {
-            api.townWorkPost(StartBuildingWork(building = building.toWireBuilding()))
+            apis.sentOnce.townWorkPost(StartBuildingWork(building = building.toWireBuilding()))
         }
 
     override suspend fun stopWork(building: TownBuildingKind, level: Int): TownWorkResult =
         answering(TownWorkResult.Unreachable, ::workResultOf) {
-            api.townWorkBuildingLevelDelete(building = building.toWireBuilding().value, level = level.toString())
+            apis.resent.townWorkBuildingLevelDelete(
+                building = building.toWireBuilding().value,
+                level = level.toString(),
+            )
         }
 
     override suspend fun startLesson(lesson: LessonId): TownLessonResult =
         answering(TownLessonResult.Unreachable, ::lessonResultOf) {
-            api.townLessonsPost(StartLessonRequest(lessonId = lesson.value))
+            apis.resent.townLessonsPost(StartLessonRequest(lessonId = lesson.value))
         }
 
     override suspend fun stopLesson(lesson: LessonId): TownLessonResult =
         answering(TownLessonResult.Unreachable, ::lessonResultOf) {
-            api.townLessonsLessonIdDelete(lessonId = lesson.value)
+            apis.resent.townLessonsLessonIdDelete(lessonId = lesson.value)
         }
 
     override suspend fun placeHiring(hire: TownHireKind, count: Int): TownHiringResult =
         answering(TownHiringResult.Unreachable, ::hiringResultOf) {
-            api.townHiringPost(PlaceHiringOrder(hire = hire.toWireHire(), count = count))
+            apis.resent.townHiringPost(PlaceHiringOrder(hire = hire.toWireHire(), count = count))
         }
 
     override suspend fun stopHiring(hire: TownHireKind, startedAt: Instant): TownHiringResult =
         answering(TownHiringResult.Unreachable, ::hiringResultOf) {
-            api.townHiringHireStartedAtDelete(hire = hire.toWireHire().value, startedAt = startedAt.toOffsetDateTime())
+            apis.resent.townHiringHireStartedAtDelete(
+                hire = hire.toWireHire().value,
+                startedAt = startedAt.toOffsetDateTime(),
+            )
         }
 
     override suspend fun sendJob(target: JobTarget, team: Map<TownHireKind, Int>, hours: Int): TownJobResult =
-        answering(TownJobResult.Unreachable, ::jobResultOf) { api.townJobsPost(sendJobOf(target, team, hours)) }
+        answering(TownJobResult.Unreachable, ::jobResultOf) {
+            apis.resent.townJobsPost(sendJobOf(target, team, hours))
+        }
 
     override suspend fun sendCleanUp(target: JobTarget, team: Map<TownHireKind, Int>): TownJobResult =
-        answering(TownJobResult.Unreachable, ::jobResultOf) { api.townCleanUpsPost(sendCleanUpOf(target, team)) }
+        answering(TownJobResult.Unreachable, ::jobResultOf) {
+            apis.resent.townCleanUpsPost(sendCleanUpOf(target, team))
+        }
 
     override suspend fun callJobBack(sentAt: Instant): TownJobResult =
         answering(TownJobResult.Unreachable, ::jobResultOf) {
-            api.townJobsSentAtCallBackPost(sentAt = sentAt.toOffsetDateTime())
+            apis.resent.townJobsSentAtCallBackPost(sentAt = sentAt.toOffsetDateTime())
         }
 
     private suspend fun <Answer> answering(
@@ -136,7 +147,7 @@ internal class ApiTownRepository(
 
     private suspend fun sentRead(request: TownRequest): TownReadResult =
         try {
-            val response: Response<TownOverview> = api.townGet()
+            val response: Response<TownOverview> = apis.resent.townGet()
             answers.languageAnswered(request, response)
             readOrNoTown(response, request)
         } catch (expectedOutage: IOException) {
