@@ -1,0 +1,16 @@
+[versions]
+kotlin = "2.4.21"
+springBoot = "4.1.3"
+detekt = "1.23.8"
+
+[libraries]
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }
+spring-boot = { module = "org.springframework.boot:spring-boot" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

@@ -2,6 +2,8 @@
 paths:
   - "apps/android/**/*.kt"
   - "apps/android/**/*.kts"
+  - "apps/ai/**/*.kt"
+  - "apps/ai/**/*.kts"
 ---
 # Kotlin style
 
