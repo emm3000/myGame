@@ -31,7 +31,7 @@ exec \"\$@\"" >"$sandbox/launch"
 chmod +x "$sandbox/launch"
 
 stub() {
-  printf '#!/bin/bash\n%s\n' "$2" >"$bin/$1"
+  printf '#!/bin/bash\nset +x\n%s\n' "$2" >"$bin/$1"
   chmod +x "$bin/$1"
 }
 
@@ -58,16 +58,20 @@ keychain_holds() {
 printf '%s\n' '$1'"
 }
 
-keychain_misses_the_item() {
+keychain_fails_with() {
   stub security "printf '%s\n' \"\$*\" >>'$keychain_log'
-echo 'security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.' >&2
-exit 44"
+echo 'security: SecKeychainSearchCopyNext: the keychain refused the read.' >&2
+exit $1"
+}
+
+run_the_command() {
+  status=0
+  out=$( (cd "$tree" && env -i HOME="$sandbox" PATH="$bin" /usr/bin/timeout -k 1 20 "$sandbox/launch" "$@") 2>"$sandbox/stderr") || status=$?
+  err=$(<"$sandbox/stderr")
 }
 
 run_the_script() {
-  status=0
-  out=$( (cd "$tree" && env -i HOME="$sandbox" PATH="$bin" /usr/bin/timeout -k 1 20 "$sandbox/launch" scripts/mygame-ai-run "$@") 2>"$sandbox/stderr") || status=$?
-  err=$(<"$sandbox/stderr")
+  run_the_command scripts/mygame-ai-run "$@"
 }
 
 fail() {
@@ -140,11 +144,29 @@ expect_keychain_untouched() {
   [ ! -e "$keychain_log" ] || fail "$1" "security ran with '$(<"$keychain_log")'"
 }
 
-refuses_a_missing_keychain_item_before_java() {
-  fresh_tree
-  keychain_misses_the_item
-  run_the_script 30 eval
-  expect_refused "${FUNCNAME[0]}" "ANTHROPIC_API_KEY"
+refuses_an_unreadable_keychain_item_before_java_naming_its_status() {
+  local code
+  for code in 44 51 128; do
+    fresh_tree
+    keychain_fails_with "$code"
+    run_the_script 30 eval
+    expect_refused "${FUNCNAME[0]} $code" "ANTHROPIC_API_KEY: could not read the keychain item 'myGame-anthropic-api-key', security exited $code" || return 1
+  done
+}
+
+hides_the_key_from_a_traced_run() {
+  local tracer
+  for tracer in "/usr/bin/env SHELLOPTS=xtrace" "/bin/bash -x"; do
+    fresh_tree
+    read -ra tracer_words <<<"$tracer"
+    run_the_command "${tracer_words[@]}" scripts/mygame-ai-run 30 eval
+    expect_ran "${FUNCNAME[0]} '$tracer'" || return 1
+    printf '%s\n' "$err" | rg --no-config -qF -- "+ seconds=30" || fail "${FUNCNAME[0]} '$tracer'" "the run was not traced: '$err'" || return 1
+  done
+}
+
+names_security_only_by_its_name_on_path() {
+  ! rg --no-config -n "/security\b" "$scripts_dir/mygame-ai-run" || fail "${FUNCNAME[0]}" "the script names security by a path, outside the test's PATH"
 }
 
 refuses_an_empty_key_before_java() {
@@ -205,11 +227,13 @@ run replaces_itself_with_the_bound
 run hands_java_the_heap_the_jar_and_the_callers_arguments
 run hands_java_the_key_by_its_length_and_prints_it_nowhere
 run asks_the_keychain_for_the_one_item
-run refuses_a_missing_keychain_item_before_java
+run refuses_an_unreadable_keychain_item_before_java_naming_its_status
+run hides_the_key_from_a_traced_run
 run refuses_an_empty_key_before_java
 run refuses_a_missing_jar_naming_its_build_before_the_keychain
 run refuses_a_missing_bound
 run refuses_a_bound_that_is_not_a_positive_integer
 run kills_java_at_the_bound
 run names_neither_gradle_nor_boot_run
+run names_security_only_by_its_name_on_path
 [ "$failures" -eq 0 ]
