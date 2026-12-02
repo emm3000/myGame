@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02
 date: 2026-12-01
 ---
 # The AI service sits beside the api
@@ -553,8 +553,471 @@ says so.
    write-up are committed; whether a run's whole record is published
    too is the owner's.
 
+## Amendment (2026-12-02): free-tier models alone
+
+Settled by the owner on 2026-12-02: **`apps/ai` calls only models a
+vendor serves at no charge**, because the owner has no money to spend
+on model APIs. No Anthropic key, no paid key of any vendor, no monthly
+spend.
+
+What stands and what this replaces:
+
+| Where | Stands | Replaced |
+|---|---|---|
+| Context, the roadmap | phases 2 to 6 | phase 1 calls a free-tier model's HTTP API from Kotlin, with no vendor SDK |
+| Context, the sources | Spring, Vercel, the job posts | the Anthropic SDK, the Message Batches API and the prices |
+| Sections 1 to 5 and 8 | whole | nothing |
+| 6. The key | every rule on where a key may never be | the variable, the keychain item, the workspace and its spend limit |
+| 7. What a run may cost | the sum before the first call, the atomic reservation, the bounded JVM, the record | dollars, the price table, `count_tokens`, the worked example |
+| 9. What the later ADR owes | every line | one line more (A6) |
+| Open questions | 4 and 5 | 1 and 2 answered, 3 restated, 6 added |
+
+What trunk holds, checked at `1b50e1bf3`:
+
+- **The `run` feature of `:domain` counts money and nothing else**
+  (#2311, #2314): `MicroDollars`, `PriceTable`, `ModelPrice`,
+  `TokenPrices`, `LongPromptTier`, `PromptCaching`, `RunPlan.admit`,
+  `SpendLedger` with its `Reservation`, and the six members of
+  `RunFailure`.
+- **Nothing on trunk can call a model.** No port of the model, no
+  adapter, no run command, no prompt and no dataset exist.
+- **The key is Anthropic's by name in two scripts** (#2310, #2307):
+  `scripts/mygame-ai-run` reads `ANTHROPIC_API_KEY` from the keychain
+  item `myGame-anthropic-api-key`, and `model_key_named` of
+  `scripts/mygame-structure-check` searches for that one name. #2315
+  is open: no key was created.
+- **The owner already runs a free chain** in the Hello repo
+  (`supabase/functions/_shared/providers.ts`): Groq
+  `openai/gpt-oss-120b`, then Gemini `gemini-3.1-flash-lite`, then
+  OpenRouter `minimax/minimax-m3:free`. A 429 cools a link down, one
+  minute for Groq, until the next midnight in Los Angeles for Gemini,
+  one hour for OpenRouter, and the request goes to the next link. ADR
+  037 read the three links' terms on 2026-11-04 and turned the chain
+  down for drafting.
+
+What the sources say, read on 2026-12-02; every quote and URL is in
+`docs/research/free-model-tiers.md`:
+
+- **Groq's free plan serves four chat models.** Two are production:
+  `openai/gpt-oss-120b` and `openai/gpt-oss-20b`, each at 30 requests
+  a minute, 1 000 a day, 8 000 tokens a minute and 200 000 a day.
+  `llama-3.3-70b-versatile` left the free plan on 2026-08-16.
+- **Groq's limits are the organization's.** A project can only lower
+  them, and its acceptable-use policy forbids a second account or
+  organization made to pass them.
+- **Groq counts no tokens before a request**: no endpoint, no
+  tokenizer guidance. A response reports its `usage`, and its headers
+  state the day's requests and the minute's tokens.
+- **Groq *is not permitted to use Inputs or Outputs for training***
+  (Services Agreement 4.2) and keeps no inference data by default.
+- **Gemini's free tier serves no Pro-class model.** Google's upgrade
+  table sends every free Flash model to `gemini-4-hydrogen`, stable
+  since 2026-11-12; that it is the strongest free one is inferred from
+  that table. No source compares it with `openai/gpt-oss-120b`.
+  `gemini-3.1-flash-lite` shuts down on 2027-05-07.
+- **Gemini's free limits are not published.** They *can be viewed in
+  Google AI Studio*, signed in, per project. Its tokens per minute
+  count input tokens, its day resets at midnight Pacific time, and a
+  failed request still counts.
+- **Gemini's unpaid tier trains on what it is sent**, and *human
+  reviewers may read, annotate, and process your API input and
+  output*.
+- **Neither vendor pins a model.** Groq *may implement an automatic
+  upgrade* of an id. Google's stable models *usually don't change*,
+  and since 2026-12-01 `gemini-2.5-pro` is answered by
+  `gemini-3.8-flash`.
+- **Neither promises a repeated answer.** Groq's `seed` is best
+  effort. Gemini ignores `temperature` from 3.6 Flash on, and thinking
+  cannot be turned off on `gemini-4-hydrogen` or reasoning on
+  `openai/gpt-oss-120b`.
+- **OpenRouter's `:free` models share 50 requests a day** across all
+  of them, 1 000 once the account has bought 10 credits.
+  `minimax/minimax-m3:free` answers 404, as it did on 2026-11-04.
+- **Cerebras, Mistral and GitHub Models serve no free API tier.**
+
+### The words
+
+Added to *The words* above, for the service's own code:
+
+- **Vendor**: who serves a model over an API. Groq and Google today.
+  *Provider* in sections 2, 6 and 7 above names the same thing. New
+  text and code say *vendor* alone, as
+  `.claude/rules/ai-architecture.md` does.
+- **Free tier**: what a vendor serves at no charge to an account that
+  cannot be billed.
+- **Limit**: a vendor's bound on one model in one window: requests a
+  minute, requests a day, tokens a minute, tokens a day.
+- **Cap**: a run's own bound, as before. It is now a count of requests
+  and a count of tokens for each model the run calls.
+
+### A1. The models
+
+**The first candidate runs on Groq and the first judge on the Gemini
+API.**
+
+| Role | Vendor | Model id | Requests a minute | Requests a day | Tokens a minute | Tokens a day |
+|---|---|---|---|---|---|---|
+| Candidate | Groq | `openai/gpt-oss-120b` | 30 | 1 000 | 8 000 | 200 000 |
+| Judge | Google | `gemini-4-hydrogen` | unread | unread | unread, input tokens | unread |
+
+- **The candidate is `openai/gpt-oss-120b`.** It is a production model
+  with a schema-bound answer (`json_schema`, `strict`), and its limits
+  are published and stated back in each response. Its weights are
+  open, Apache 2.0 (ADR 037), so the id names a model that exists
+  beyond the vendor. Groq's terms are the one free tier here that
+  trains on nothing: what phase 2 measures there is what phase 3 could
+  send a player's sentence to.
+- **The judge is `gemini-4-hydrogen`.** It is another vendor's and
+  another family than the candidate, so a judge never grades its own
+  kind. That it is the strongest model Google serves free is inferred
+  from Google's upgrade table, and nothing read compares it with the
+  candidate: the next rule is what settles whether it can grade.
+- **Strong enough to grade is measured, never assumed.** A judge is
+  *trusted only as far as its agreement with the labels has been
+  measured*: before a judge's grade enters a write-up, a run of the
+  judge alone over the labelled dataset reports its agreement with the
+  owner's labels, cause by cause. The phase 2 ticket states the bar
+  before that run, never after it. A judge under the bar grades
+  nothing.
+- **A code grader needs no judge.** The label's vocabulary is closed,
+  `ok` or one of five causes, so code grades a candidate's verdict
+  against the label. A judge grades only what code cannot, and phase 2
+  starts without one.
+- **A run's judge is never its candidate's model**, and it is another
+  vendor's while the table holds one.
+- **Gemini's row is unread, and unread is not none.** *None* is a
+  limit the vendor does not state (A3). *Unread* is one it states
+  where only the owner can read it: signed in at
+  `https://aistudio.google.com/rate-limit`, for the project the key
+  belongs to. An unread row is not in the table, so the model is
+  refused until the owner's numbers are, as any
+  model absent from the table is (A3).
+- **A second candidate is a new row**: `openai/gpt-oss-20b`, or a
+  Gemini model judged by `openai/gpt-oss-120b`. A preview model is
+  admitted knowing Groq says it *may be discontinued at short notice*.
+- **OpenRouter is not admitted.** Fifty requests a day across every
+  free model is 25 examples with a judge, and the 1 000 are bought.
+  Nothing in its free list is stronger than the candidate by its own
+  metadata. A `:free` id can be gone within weeks, with no notice. Its
+  strongest endpoints train on prompts, and their terms forbid
+  distributing the answers.
+
+### A2. A model id is pinned by the table and checked on every answer
+
+- **The limit table names each model by the exact id the vendor
+  serves**, with its vendor, its limits and the date they were read.
+  Never an alias (`gemini-flash-latest`), a router or a `:free`
+  variant. It replaces the price table, and a model absent from it is
+  still refused.
+- **Every stored answer names the model its response names**, beside the
+  model id and prompt id section 2 already asks: Groq's `model` and
+  `system_fingerprint`, Gemini's `modelVersion`. A response that names
+  another model than the request asked for is a failure of the sealed
+  interface, never an answer.
+- **A model that is gone stops the run.** The vendor's answer for a
+  removed id is a failure of the sealed interface, and the run's
+  report says it is incomplete. No other model takes its place (A4).
+- **Its row is deleted, never edited into another model.** A
+  replacement is a new row with its own date, and so a new candidate:
+  a write-up never joins numbers across two model ids. A new judge is
+  measured against the labels again before it grades.
+- **The record outlives the model.** Each example's answer is already
+  written outside git (section 7), so answers of a model that is gone
+  can still be graded.
+- **A run states every parameter a vendor would default**: the output
+  cap, the reasoning effort or thinking level, the seed, and the
+  temperature where the model reads one. They are stored with the
+  run's record.
+- **What repeats is the run, not its answers.** One commit reproduces
+  a run's inputs, as section 4 says. Neither vendor promises the same
+  answer twice, so a write-up that leans on a small difference reports
+  the spread of repeated runs.
+
+### A3. The cap counts requests and tokens
+
+**A run states its cap in requests and tokens for each model it
+calls, on its command, and refuses to start without one. Nothing in
+`:domain` counts money.** This replaces the first sentence of section
+7 and its bullets on prices. *A cap in tokens*, which Considered
+options turned down because the owner budgeted in dollars, is now the
+decision: the owner budgets no dollars.
+
+- **Before the first call the run prints the most it can use**, for
+  each model: every call the run can make, each retry counted, is one
+  request and the tokens of its whole prompt and its output cap.
+- **It does not start when** a model is absent from the limit table,
+  when that sum passes the run's cap, when the cap passes the model's
+  limit for a day, or when one request at its most passes the model's
+  tokens a minute and so could never be sent.
+- **A limit the vendor does not state is recorded as none**, never as
+  zero and never guessed. The cap alone bounds that count.
+- **The cap is a share of a day, and the owner picks it.** Groq's
+  limit belongs to the organization, and Hello's first link is the
+  same model: a run that took the whole day would leave Hello's
+  players on its second link until the day turns.
+- **A prompt's tokens are estimated, and the estimate runs over.** No
+  money rides on the count any more, and Groq counts nothing before a
+  request. A row holds a dated number of bytes per token, set under
+  the least the model's `usage` has shown; a prompt's tokens are its
+  UTF-8 bytes divided by it, rounded up. A row with no measurement
+  holds 1, one token a byte. One rule for every vendor.
+- **The output cap is on every request and holds the reasoning.**
+  Thinking tokens are output on Gemini, and Groq files reasoning
+  tokens under the completion's.
+- **During the run every request is reserved before it is sent**, as
+  section 7 has it: one request and its most tokens, checked and
+  reserved in one atomic step over both counts. When `usage` arrives
+  the run gives back the tokens not used; the request stays counted. A
+  request that ends with no `usage` keeps its whole reservation, since
+  the vendor may have counted it. A `usage` above its reservation is
+  counted in full and is a failure: the row's bytes per token are
+  wrong.
+- **The run paces itself under the limits of a minute**, by the
+  injected clock, and never learns them from a 429.
+- **A rate limit is a failure, and its retry is a counted one.** The
+  run waits what the vendor's `retry-after` names, or a bounded number
+  of its config where the vendor names none, and never past the bound
+  of `scripts/mygame-ai-run`. A run the day's limit stops is
+  incomplete, as a run its cap stops is.
+- **Where a response states its limits, the run checks them against
+  the row.** Groq's `x-ratelimit-limit-requests` is the day's requests
+  and `x-ratelimit-limit-tokens` the minute's tokens. Another number
+  stops the run: the table is stale, or the key is of a plan the table
+  does not describe.
+- **No count stands for money: the account does.** Each key belongs
+  to an account that cannot be billed (A5). That is the bound that
+  does not depend on the table, as a workspace's spend limit was.
+- **Retries are still counted in one place.** The adapter is the
+  service's own HTTP client with no vendor SDK, so nothing retries
+  beside the run's one retry count.
+
+The order of magnitude, on the candidate's row. An example of 2 000
+prompt tokens and an output cap of 1 000 is 3 000 tokens a request.
+A day's 200 000 tokens admit 66 examples with no retry, 33 with one
+and 22 with two; the day's 1 000 requests never bind first. At 8 000
+tokens a minute two such requests fit a minute, so 66 examples take 33
+minutes at the least. A worksheet row of 800 prompt tokens with an
+output cap of 400 admits 166 examples a day with no retry. The run's
+own sum replaces this one.
+
+### A4. One request, one model, still
+
+**The ban on `fallbacks` stands, and its reason changes.** No second
+model bills anything now. A run measures one candidate, *a prompt at
+one version run on one model*: an answer another model gave is another
+candidate's, and one run that mixed them would measure neither.
+
+- **Hello's chain is not reused.** It keeps a player from waiting, and
+  nobody waits on a run. A 429 is waited out or ends the run (A3); it
+  never moves the request to another vendor.
+- **No request leaves the choice to a vendor**: no router, no list of
+  models, no alias, and no retry of an SDK.
+- **A substitution the vendor makes on its own is caught only where
+  the response names it** (A2). No page says whether Gemini's
+  `modelVersion` names the model a re-routed id was answered by, or
+  what Groq's `model` reads after an automatic upgrade. A substitution
+  the response hides passes unseen, and each vendor's deprecations
+  page is then the only signal (open question 6).
+
+### A5. The keys
+
+Everything section 6 says of where a key may never be holds for each.
+
+- **One variable for each vendor, read by that vendor's one adapter**:
+  `GROQ_API_KEY` and `GEMINI_API_KEY`. A run with no key for a vendor
+  it calls stops at its start and names the variable.
+- **One keychain item for each**: `myGame-groq-api-key` and
+  `myGame-gemini-api-key`. `scripts/mygame-ai-run` reads both into its
+  own environment and refuses to start while either is missing.
+  `ANTHROPIC_API_KEY` and `myGame-anthropic-api-key` leave the script
+  and its test.
+- **Each key is this project's alone**: a Groq project of its own, in
+  the owner's one organization, and a Google project of its own. Never
+  Hello's keys, and never a second Groq organization, which Groq's
+  policy forbids.
+- **Each account cannot be billed.** The Groq organization is on the
+  Free plan with no payment method. The Google project has no billing
+  account: once one is linked, its requests are billed and its free
+  quota is gone.
+- **The check searches for every model vendor's key name**:
+  `model_key_named` fails on `GROQ_API_KEY`, `GEMINI_API_KEY`,
+  `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY` under `apps/api/`,
+  `apps/web/`, `apps/android/`, `packages/` or `.github/`: the two the
+  service reads and the two it turned down, since the ban is on a key
+  of any model.
+- **#2315 is replaced by an owner's ticket**: the two keys in the
+  keychain, each account's plan checked, and Gemini's limits read and
+  recorded.
+
+### A6. What a vendor may do with a prompt
+
+**A prompt holds Townword's committed learning content and the owner's
+labels, both already public in this repository, and never a player's
+data.** Section 3 says so for phases 1 and 2; a tier that trains on
+what it is sent makes it a rule of every phase.
+
+| Vendor | Trains on a prompt | A person may read it | Kept |
+|---|---|---|---|
+| Groq, free plan | no (Services Agreement 4.2) | only to troubleshoot or investigate abuse | not by default; such logs up to 30 days |
+| Gemini API, unpaid | yes | yes, cut from the account, the key and the project first | no period named; 55 days for abuse monitoring |
+
+- **Gemini's unpaid terms are accepted for public content alone.**
+  The lessons are CC BY-SA 4.0 and the labels are committed. ADR 037
+  read the same terms on 2026-11-04: *usable for public content*.
+- **Nothing that is not already public here reaches an unpaid tier**:
+  no player's sentence, no account data, no draft that is not
+  committed.
+- **The paid-only rule for the EEA, the UK and Switzerland** binds
+  *API Clients* made available to users there. A run on the owner's
+  machine serves no user.
+- **Neither vendor's terms restrict measuring a model or publishing
+  the numbers.**
+- **Section 9 gains one line.** The later ADR also settles which tier
+  a player's sentence may reach: never one whose terms train on it or
+  let a person read it.
+
+### A7. PRD N5 and ADR 037 stand
+
+- **The api, the web, the Android client and CI hold no model key and
+  call no model.** A free key is still a key: nothing here moves the
+  line, and the check of A5 holds it.
+- **N5 is unamended.** Learning content is drafted offline and never
+  generated at runtime.
+- **ADR 037's Generation clause is unamended.** The service drafts no
+  content and writes no file under `apps/api/content/`. Its admission
+  of Groq alone as an offline drafting script rules drafting, as
+  before.
+- **A run is still never a test, never part of a gate and never in
+  CI.**
+
+### What the follow-up slices edit
+
+This amendment edits none of them. Until a slice lands, the code and
+the rule files go on saying what trunk holds.
+
+| Where | It says | It becomes |
+|---|---|---|
+| `apps/ai/domain`, the `run` feature | `MicroDollars`, `PriceTable`, `ModelPrice`, `TokenPrices`, `LongPromptTier`, `PromptCaching` | deleted; a dated limit table, and counts of requests and tokens as whole numbers |
+| `RunPlan.admit` | one sum of micro-dollars against one cap | a sum of requests and tokens for each model, against the cap and the limits (A3) |
+| `SpendLedger` | one `Long` of micro-dollars | requests and tokens, reserved in one atomic step |
+| `RunFailure` | `ModelNotPriced`, `SpendOverflows`, `BilledAboveReservation` | named for the limit table and for use; `OverCap` and `CapReached` carry requests and tokens |
+| `.claude/rules/ai-architecture.md`, *A run's bounds* | the dollar arithmetic | A3 |
+| `.claude/rules/ai-architecture.md`, *The key* | `ANTHROPIC_API_KEY`, `myGame-anthropic-api-key` | A5 |
+| `.claude/rules/verification.md`, the `apps/ai` row | *its cap in dollars* | its cap in requests and tokens |
+| `apps/ai/CLAUDE.md` | `PriceTable`, `SpendLedger`, *the cost arithmetic* | the new names |
+| `CONTEXT.md`, *The AI service* | nine words | and *Vendor*, *Free tier*, *Limit*, *Cap* |
+| `scripts/mygame-ai-run`, `scripts/test-mygame-ai-run` | one variable, one keychain item | two of each (A5) |
+| `scripts/mygame-structure-check`, its test | one key name | four (A5) |
+| #2315 | an Anthropic key, a workspace, a spend limit | closed; the owner's ticket of A5 |
+
+The tickets, in the order they can land:
+
+1. The limit table and a run's cap in requests and tokens replace the
+   price table. It edits *A run's bounds*, `apps/ai/CLAUDE.md`, the
+   `verification.md` row and `CONTEXT.md`.
+2. Each request reserved in requests and tokens before it is sent,
+   after 1.
+3. `scripts/mygame-ai-run` reads one key for each vendor. It edits
+   *The key*.
+4. The structure check searches for every model vendor's key name.
+5. The owner's: the two keys, each account's plan, Gemini's limits.
+   After 3, which names the keychain items.
+
+Two more wait for phase 1 to be ticketed, since trunk has no run
+command to pace and no adapter to check: the model's port with Groq's
+adapter over HTTP, which owes the model named by each answer (A2) and
+the limits check (A3); and the pacing under a minute's limits.
+
+### Considered options
+
+- **Dollars kept, pinned at 0, with requests and tokens beside
+  them.** A price table of zeros admits every run, so the dollar sum
+  would bound nothing while the code read as if it did, and two
+  currencies would travel through `RunPlan` and the ledger for one.
+  *Rebuild, never adapt.* The price arithmetic stays in git history
+  (#2311, #2314); a paid model returns only with an ADR of its own.
+- **Hello's chain as the run's fallback.** It answers from whichever
+  link is awake, which is what a player needs and what a measurement
+  cannot have (A4).
+- **OpenRouter as a third vendor, or 10 credits bought once for its
+  1 000 a day.** The owner spends nothing, and A1 gives the rest.
+- **`gemini-4-hydrogen` as the candidate and `openai/gpt-oss-120b` as
+  the judge.** Which of the two is the stronger is inferred, never
+  measured, so it decides nothing here. The tier does: what phase 2
+  measured would sit where a player's sentence can never reach.
+- **One vendor for both roles**, `openai/gpt-oss-120b` judging
+  `openai/gpt-oss-20b`: one key, limits all published. The judge would
+  grade its own family, and both roles would draw on Hello's
+  organization.
+- **`gemini-decision-1` as the judge.** Its limits are published and
+  large, and it answers a choice or a score. It writes no reasons, and
+  a write-up *quotes the failures it analyses*. It can be measured
+  later as any row is.
+- **Gemini's `countTokens` for an exact count.** Free and outside the
+  quota, and a second path for one vendor. A wrong estimate now costs
+  a refused or an incomplete run, never money.
+- **A count of the day kept across runs.** It would mirror a counter
+  only the vendor holds and Hello also moves. The vendor's 429 is that
+  bound, and it costs nothing.
+- **A second Groq organization for the service.** Its own quota, and a
+  breach of Groq's acceptable-use policy.
+- **An open-weights model on the owner's machine.** No limit, no
+  terms and an id that never changes. A 120B model does not fit the
+  machine, a model server is the unbounded process the owner's machine
+  rule exists for, and phase 1 is about calling an API.
+
+### Consequences
+
+- **A day bounds a run.** Tens of examples a day on the candidate,
+  where a dollar cap bought hundreds. A dataset that outgrows a day is
+  cut to one or run across days; the ticket that first meets it
+  decides which, and the record already holds each answer with its
+  model id and prompt id.
+- **The candidate is further from the reviewer.** Check 7's reviewer
+  is a Claude Code session; the candidate is an open-weights model on
+  a free plan. A phase 2 number says what that model does with the
+  prompt, and every write-up says so.
+- **A run draws on Hello's quota** on Groq, and the cap is the only
+  thing that keeps a share for its players.
+- **The judge's row is unknown until the owner reads it**, and Google
+  says of its limits that they *are not guaranteed*. A judge whose day
+  is too small grades a sample, or code grades alone.
+- **Numbers carry a date.** Groq gave its 2026 shutdowns 17 to 60
+  days of notice. A write-up names the model id and the day of the
+  run, and a number is never extended to the model that replaced it.
+- **The estimate refuses runs that would fit**, more so while a row
+  holds one token a byte. The first run on a model measures its row.
+- **Phase 3 cannot reuse the judge's tier.** A player's sentence never
+  reaches Gemini's unpaid tier (A6), so the later ADR picks its model
+  with that in hand.
+- **Two merged slices are rebuilt** (#2311, #2314). Their tests of the
+  atomic reservation and of the sum carry over as rules; their
+  arithmetic does not.
+
+### Open questions
+
+Replacing 1 to 3 above. 4 and 5 stand, and 6 is new.
+
+1. **Which models.** Answered: A1.
+2. **The budget.** Answered: nothing is spent. A run still states its
+   own cap, now a share of a day.
+3. **Who starts a run that calls a model.** No run is paid, so what is
+   left to guard is the day's quota Hello shares and the owner's
+   machine. The owner alone, which holds until answered, or a peer
+   session inside the cap its ticket states.
+6. **Whether a response names a substituted model.** New, and not the
+   owner's: the docs do not say what Gemini's `modelVersion` or Groq's
+   `model` reads when the vendor answers from another model than the
+   id asked for (A4). The ticket of each vendor's adapter settles it
+   from the first responses it reads, and until then a write-up names
+   the check as partial.
+
 ## References
 
+- The amendment of 2026-12-02: `docs/research/free-model-tiers.md`,
+  with every vendor page it quotes; the owner's Hello repo,
+  `supabase/functions/_shared/providers.ts`; ADR 037, Generation;
+  #2307, #2310, #2311, #2314, #2315.
 - ADR 001, one workspace; ADR 005, lazy evaluation; ADR 031, Vercel
   and Neon; ADR 033 and ADR 034, the Kotlin server decided and undone,
   and the project outside pnpm; ADR 035 and ADR 037, content behind an
