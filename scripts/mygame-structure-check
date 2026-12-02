@@ -220,6 +220,15 @@ type_over_method_cap() {
       }'
 }
 
+model_key_named() {
+  local roots=() root
+  for root in apps/api apps/web apps/android packages .github; do
+    [ -d "$root" ] && roots+=("$root")
+  done
+  [ "${#roots[@]}" -gt 0 ] || return 0
+  search -n --hidden -F ANTHROPIC_API_KEY "${roots[@]}" | by_line
+}
+
 checks=(
   subpath_import_inside_folder
   contracts_outside_adapters
@@ -283,6 +292,15 @@ for check in "${checks[@]}"; do
     report "structure baseline $check: $path no longer fails; delete its line from $baseline_file"
   done <<<"$baselined"
 done
+
+if key_hits=$(model_key_named); then
+  while IFS=$'\t' read -r path detail; do
+    [ -n "$path" ] || continue
+    report "structure check model_key_named $path $detail"
+  done <<<"$key_hits"
+else
+  report "structure check model_key_named: the search failed"
+fi
 
 map=ARCHITECTURE.md
 shopt -s nullglob
