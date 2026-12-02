@@ -1,5 +1,5 @@
 ---
-status: accepted, the offer and the tap amended by ADR 057: the offer is on Me and a tap opens Today
+status: accepted, the offer and the tap amended by ADR 057: the offer is on Me and a tap opens Today, the boot receiver kept enabled by the amendment of 2026-12-01
 date: 2026-11-16
 ---
 # Study reminders on Android
@@ -150,9 +150,9 @@ the api. N1 is amended to name it.
   and `ACTION_TIMEZONE_CHANGED` reschedules from the stored facts. These
   three broadcasts are exempt from the manifest limits on implicit
   broadcasts. The boot broadcast arrives only once the player has
-  launched the app at least once. The receiver is enabled while the
-  reminder is on and disabled while it is off, as the alarm guide
-  shows.
+  launched the app at least once. The receiver stays enabled and gates
+  on the stored choice: with the reminder off it sets no alarm and posts
+  nothing (amendment of 2026-12-01).
 - **One channel, *Study reminders***, created on first use (the minimum
   SDK 26 always has channels). `areNotificationsEnabled()` is checked
   before each post, and a disabled app posts nothing.
@@ -349,6 +349,25 @@ worked example.
 - The web and the Apple clients are out of this ADR. Each takes its own
   decision when it is worked on.
 - No ticket is written until the owner signs off on this ADR (#1141).
+
+## Amendment (2026-12-01): the boot receiver stays enabled
+
+Settled for #2320. The receiver was declared disabled and switched on
+with `setComponentEnabledSetting` while the reminder was on, as the
+alarm guide shows. The package manager applies that change at once but
+writes it to disk later: on an API 36 emulator, a reboot 3 s after the
+reminder was turned on brought the receiver back disabled from the
+manifest, so `BOOT_COMPLETED` never reached it and the alarm stayed
+lost until the app was opened; a reboot 15 s after kept it. The flag
+that writes the state before the call returns,
+`PackageManager.SYNCHRONOUS`, exists only from API 30, above the
+minimum SDK 26.
+
+- **The receiver is declared enabled and never switched.** Each
+  broadcast reschedules from the stored choice and facts, and with the
+  reminder off that cancels the alarm and the notification and returns.
+- **The cost** is one short wake of the app on boot and on each clock
+  change while the reminder is off.
 
 ## References
 

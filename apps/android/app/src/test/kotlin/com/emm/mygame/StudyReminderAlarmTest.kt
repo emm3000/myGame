@@ -4,10 +4,8 @@ import android.app.AlarmManager
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -40,8 +38,6 @@ class StudyReminderAlarmTest {
     private val alarm: StudyReminderAlarm = StudyReminderAlarm(application, clockAt(morning), zone = { ZoneOffset.UTC })
 
     private val onAtSevenPm: StudyReminderChoice = StudyReminderChoice(isOn = true, time = LocalTime.of(19, 0))
-
-    private val offAtSevenPm: StudyReminderChoice = onAtSevenPm.copy(isOn = false)
 
     private val lessonReady: StudyReminderFacts = StudyReminderFacts(isLessonReady = true)
 
@@ -76,19 +72,6 @@ class StudyReminderAlarmTest {
         alarm.schedule(onAtSevenPm, StudyReminderFacts(cardsWaitingFrom = Instant.parse("2026-11-20T08:00:00Z")))
 
         assertEquals(listOf(wakeUpAt("2026-11-20T19:00:00Z")), alarms.scheduledAlarms.map(::seenAlarmOf))
-    }
-
-    @Test
-    fun `the receiver is enabled only while on`() {
-        alarm.schedule(onAtSevenPm, lessonReady)
-        val whileOn: Int = receiverState()
-
-        alarm.schedule(offAtSevenPm, lessonReady)
-
-        assertEquals(
-            listOf(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.COMPONENT_ENABLED_STATE_DISABLED),
-            listOf(whileOn, receiverState()),
-        )
     }
 
     @Test
@@ -209,8 +192,8 @@ class StudyReminderAlarmTest {
             .sessionChanged()
 
         assertEquals(
-            Triple(emptyList<PostedLine>(), emptyList<SeenAlarm>(), PackageManager.COMPONENT_ENABLED_STATE_DISABLED),
-            Triple(postedLines(), alarms.scheduledAlarms.map(::seenAlarmOf), receiverState()),
+            Pair(emptyList<PostedLine>(), emptyList<SeenAlarm>()),
+            Pair(postedLines(), alarms.scheduledAlarms.map(::seenAlarmOf)),
         )
     }
 
@@ -220,10 +203,6 @@ class StudyReminderAlarmTest {
             text = notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
         )
     }
-
-    private fun receiverState(): Int = application.packageManager.getComponentEnabledSetting(
-        ComponentName(application, StudyReminderReceiver::class.java),
-    )
 }
 
 private data class PostedLine(val title: String, val text: String)

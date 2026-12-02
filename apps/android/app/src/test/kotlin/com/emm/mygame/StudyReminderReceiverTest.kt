@@ -3,7 +3,10 @@ package com.emm.mygame
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -65,6 +68,29 @@ class StudyReminderReceiverTest {
         }
 
         assertEquals(List(clockChanges.size) { listOf(wakeUpAt("2100-01-01T19:00:00Z")) }, rescheduled)
+    }
+
+    @Test
+    fun `the manifest declares the receiver enabled, so a boot reaches it before the app is opened`() {
+        val receiver: ActivityInfo = application.packageManager.getReceiverInfo(
+            ComponentName(application, StudyReminderReceiver::class.java),
+            PackageManager.MATCH_DISABLED_COMPONENTS,
+        )
+
+        assertEquals(true, receiver.enabled)
+    }
+
+    @Test
+    fun `a boot with the reminder off sets no alarm and posts nothing`() {
+        studyReminderStore.choose(onAtSevenPm.copy(isOn = false))
+        studyReminderStore.fold { wordsWaitingIn2100 }
+        alarmManager.cancelAll()
+
+        StudyReminderReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        val posted: List<Notification> =
+            shadowOf(application.getSystemService(NotificationManager::class.java)).allNotifications
+        assertEquals(Pair(emptyList<SeenAlarm>(), 0), Pair(alarms.scheduledAlarms.map(::seenAlarmOf), posted.size))
     }
 
     @Test

@@ -5,10 +5,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.annotation.StringRes
 import com.emm.mygame.MainActivity
 import com.emm.mygame.R
@@ -32,10 +30,7 @@ class StudyReminderAlarm(private val context: Context, private val clock: Clock,
 
     private val notifications: NotificationManager = context.getSystemService(NotificationManager::class.java)
 
-    private val receiver: ComponentName = ComponentName(context, StudyReminderReceiver::class.java)
-
     fun schedule(choice: StudyReminderChoice, facts: StudyReminderFacts) {
-        keepReceiver(isEnabled = choice.isOn)
         val now: Instant = clock.now()
         val at: Instant? = if (choice.isOn) studyReminderAt(facts, choice.time, zone(), now) else null
         if (at == null || studyReminderLineAt(facts, now) == null) notifications.cancel(STUDY_REMINDER_ID)
@@ -71,16 +66,6 @@ class StudyReminderAlarm(private val context: Context, private val clock: Clock,
             .setAutoCancel(true)
             .build()
         notifications.notify(STUDY_REMINDER_ID, reminder)
-    }
-
-    private fun keepReceiver(isEnabled: Boolean) {
-        val state: Int = if (isEnabled) {
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        } else {
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-        }
-        if (context.packageManager.getComponentEnabledSetting(receiver) == state) return
-        context.packageManager.setComponentEnabledSetting(receiver, state, PackageManager.DONT_KILL_APP)
     }
 
     private fun firing(): PendingIntent = PendingIntent.getBroadcast(
