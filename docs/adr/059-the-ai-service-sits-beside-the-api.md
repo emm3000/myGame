@@ -123,17 +123,18 @@ the game's word, one answer to a due card: the check on a pull request
 is always the *content review*.
 
 - **AI service**: the Gradle project `apps/ai`.
-- **Subject**: what an eval measures, a prompt at one version run on
-  one model.
-- **Case**: one input to a subject, stored with the text it was
-  labelled on.
-- **Label**: the owner's own verdict on a case. A model's mark is never
-  a label.
-- **Dataset**: a named, versioned set of cases with their labels.
-- **Grader**: what scores a subject's answer against a label. A **code
-  grader** is a function. A **judge** is a model, trusted only as far
-  as its agreement with the labels has been measured.
-- **Run**: one subject over one dataset under one stated cap.
+- **Candidate**: what an eval measures, a prompt at one version run on
+  one model. Not *subject*, which the content gate's grammar checks
+  use (`subjectPronouns.ts`).
+- **Example**: one input to a candidate, stored with the text it was
+  labelled on. Not *case*, which the projection's fixtures use.
+- **Label**: the owner's own verdict on an example. A model's mark is
+  never a label.
+- **Dataset**: a named, versioned set of examples with their labels.
+- **Grader**: what scores a candidate's answer against a label. A
+  **code grader** is a function. A **judge** is a model, trusted only
+  as far as its agreement with the labels has been measured.
+- **Run**: one candidate over one dataset under one stated cap.
 
 No `CONTEXT.md` term changes. The slice that creates `apps/ai` adds a
 section *The AI service* there with these words, as *The Android
@@ -237,27 +238,31 @@ change when it does.
 No Kotlin parses the lexicon's files to rebuild what TypeScript already
 computes, and no gate check is written twice.**
 
-- **A dataset is a snapshot.** A case holds the text it was labelled
-  on, with where it came from: the word's id and the commit. A run
-  reads `apps/ai` alone, so a later edit of `words.json` changes no
-  labelled case, and one commit reproduces a run.
-- **A case of the content review is a worksheet row**, the input the
-  reviewer already reads. Building a dataset takes rows from the frame
-  worksheet. The ticket that builds the first one adds a
-  machine-readable output of the same rows to `apps/api`, beside the
-  Markdown table; the api owns that shape, and `apps/ai` parses it at
-  its edge into its own types.
+- **A dataset is a snapshot.** An example holds the text it was
+  labelled on, with where it came from: the word's id and the commit.
+  A run reads `apps/ai` alone, so a later edit of `words.json` changes
+  no labelled example, and one commit reproduces a run.
+- **An example of the content review is a worksheet row**, the input
+  the reviewer already reads. Building a dataset takes rows from the
+  frame worksheet. Before the first phase 2 dataset, a ticket adds a
+  machine-readable output of those rows to `apps/api`, beside the
+  Markdown table. Each row carries its word's id, which the table
+  leaves out, and the command takes a content directory, as
+  `readGateContent` does, where today's reads the shipped one alone.
+  The api owns that shape, and `apps/ai` parses it at its edge into
+  its own types.
 - **The label's vocabulary is check 7's**: `ok`, or one of the five
   causes of `docs/agents/peer.md`.
 - **Defects are real and seeded.** Shipped frames passed the content
   review, so most real rows are `ok`. A seeded defect is written into
   the dataset and never into `apps/api/content/`.
-- **The gate's verdict is printed, never recomputed.** Where a case
-  needs it, to keep a row the gate already refuses out of the
+- **The gate's verdict is printed, never recomputed.** Where an
+  example needs it, to keep a row the gate already refuses out of the
   reviewer's dataset or to grade a seeded defect by code, a command of
   `apps/api` prints the gate's failures for a content directory, and
-  the case stores them. That command does not exist yet; its ticket is
-  TypeScript, under `pnpm gate`.
+  the example stores them. That command does not exist yet. Its ticket
+  is TypeScript, under `pnpm gate`, and is filed only when a seeded
+  example first needs it.
 - **A dataset that copies learning content carries the content's
   licence**: a `LICENSE.md` beside it, CC BY-SA 4.0, as
   `apps/api/content/lessons/` carries one.
@@ -290,15 +295,21 @@ computes, and no gate check is written twice.**
   the repository, a Gradle property, a Spring property with a default,
   a command-line argument or a log. A run with no key stops at its
   start and names the variable, never a value.
-- **It reaches one process.** The command that starts a run reads the
-  key from the owner's secret store into that process's environment,
-  never from a shell profile every session inherits.
+- **It reaches one process.** One script, `scripts/mygame-ai-run`,
+  starts every run: it reads the key from the owner's secret store
+  into its own environment, never from a shell profile every session
+  inherits, and then replaces itself with the bounded run (section 7).
 - **It is a key of this project alone, in a workspace of its own**, so
   the provider's spend limit bounds it apart from everything else the
   owner runs.
 - **CI holds no model key.** A run in CI, a scheduled one included,
   needs the owner's word and the amendment of ADR 037 first.
 - **The api holds no model key** until the later ADR.
+- **A check holds both, not review alone.** The slice that creates
+  `apps/ai` adds a line to the checks `pnpm gate` runs, expected empty:
+  the name `ANTHROPIC_API_KEY` in any file of `apps/`, `packages/`,
+  `scripts/` or `.github/` but the one adapter that reads it and the
+  one script that sets it.
 - **Until the owner answers open question 3, only the owner starts a
   run that calls a model.**
 
@@ -307,33 +318,52 @@ computes, and no gate check is written twice.**
 **A run states its cap in dollars on its command and refuses to start
 without one.**
 
-- **Before the first call it prints its worst case**: every case's
-  prompt and its `max_tokens` of output, at the prices of a dated table
-  the service holds as data. Over the cap, it does not start. A model
-  absent from the table is refused.
-- **During the run it adds up each response's `usage` and stops at the
-  cap.** A stopped run is a failure of the sealed interface, and its
-  report says it is incomplete.
-- **Concurrency, retries and each request's timeout are bounded
-  numbers** in the run's config. A retry is paid for, so an unbounded
-  one is unbounded spend.
-- **A run is the direct child of `/usr/bin/timeout -k 1 <seconds>`**:
-  `java -jar` on the built jar, with an explicit `-Xmx`, never
-  `./gradlew bootRun`. A Gradle daemon outlives the command that
-  started it, and a JVM Gradle forks is the daemon's child, outside the
-  group the bound kills.
+- **Before the first call it prints the most it can spend, and over
+  the cap it does not start.** That sum counts every model call the
+  run can make: the candidate's call on each example, the judge's call
+  on each answer, and every retry of either. Each call is priced at
+  its whole prompt and its `max_tokens` of output, the input at the
+  dearest price the run's config can incur, a cache write where it
+  caches, 1.25 or 2 times the base price. The prices come from a dated
+  table the service holds as data; a model absent from it is refused.
+- **Retries are counted in one place.** The adapter turns off the
+  SDK's own, 2 by default on a timeout, a rate limit or a 5xx, and the
+  run's config holds the one retry count the sum multiplies by. A
+  retry is paid for, so an unbounded one is unbounded spend.
+- **During the run every request is reserved before it is sent.** The
+  run sets a request's most against the cap and sends it only if it
+  fits. When the response's `usage` arrives, it gives back the
+  difference. A request that ends with no `usage`, a timeout or a
+  dropped connection, keeps its whole reservation, since the provider
+  may still bill it. So requests in flight together cannot pass the
+  cap, and the count never runs under the bill.
+- **A run the cap stops is a failure of the sealed interface**, and
+  its report says it is incomplete.
+- **Concurrency and each request's timeout are bounded numbers** in
+  the run's config.
+- **`java` is the direct child of `/usr/bin/timeout -k 1 <seconds>`.**
+  `scripts/mygame-ai-run` ends in `exec /usr/bin/timeout -k 1 <seconds>
+  java -Xmx<size> -jar <the built jar>`, so nothing stands between the
+  bound and the JVM. Never `./gradlew bootRun`: a Gradle daemon
+  outlives the command that started it, and a JVM Gradle forks is the
+  daemon's child, outside the group the bound kills.
 - **After a run, `ps` proves it dead** before the work closes, as the
   owner requires of every process that can loop or grow.
-- **The whole record of a run is written outside git**: each case's
-  answer, its tokens and its latency. The write-up quotes the failures
-  it analyses and commits its numbers.
+- **The whole record of a run is written outside git**: each
+  example's answer, its tokens and its latency. The write-up quotes
+  the failures it analyses and commits its numbers.
 - **A write-up is `docs/ai/<phase>-<slug>.md`.**
 
-The order of magnitude, at the prices above: 200 cases of 2 000 input
-and 1 000 output tokens are 0.4 and 0.2 million tokens, so $5.60 on
-Claude Opus 5.5, $2.80 on Claude Sonnet 5.5 and $0.14 on Claude
-Haiku 5.5, and half of each through the Message Batches API. The
-run's own estimate replaces this one.
+The order of magnitude, at the prices above. A candidate over 200
+examples of 2 000 input and 1 000 output tokens reads 0.4 and writes
+0.2 million tokens: $5.60 on Claude Opus 5.5, $2.80 on Claude
+Sonnet 5.5, $0.14 on Claude Haiku 5.5, and half of each through the
+Message Batches API. A judge on Claude Sonnet 5.5 that reads 2 500 and
+writes 500 tokens per answer adds $2.00. So an Opus candidate with
+that judge spends $7.60 when nothing is retried, and with 2 retries
+allowed the sum the run prints before it starts is three times that,
+$22.80: a cap of $6 would pass a check that counted the candidate
+alone. The run's own sum replaces this one.
 
 ### 8. Deployment waits for the later ADR
 
@@ -382,6 +412,8 @@ its own pull request:
 | `.github/workflows/ci.yml`, `.github/scripts/` | `changes` prints `android` | it prints `ai` too, from the one list of AI inputs |
 | `.github/scripts/needs-deploy.sh` | `docs/* \| *.md \| apps/android/*` | and `apps/ai/*` |
 | `biome.json` | `!apps/android` | and `!apps/ai` |
+| `scripts/` | no script starts a model | `mygame-ai-run`, the one way a run starts, with its `test-mygame-ai-run` |
+| the checks `pnpm gate` runs | nothing looks for a model key | one line, expected empty: `ANTHROPIC_API_KEY` outside the adapter and that script |
 | `CONTEXT.md` | no section | *The AI service* |
 
 `naming.md` and `principles.md` already cover `apps/**`.
@@ -408,9 +440,11 @@ its own pull request:
   change and no new project. It builds no Spring service, which is the
   vehicle the owner chose, and it would put a model key in the api
   before any eval exists.
-- **A repository of its own.** The content, the content review and the
-  write-ups live here, and ADR 001's reasons hold: one issue tracker,
-  one history, one portfolio.
+- **A repository of its own.** ADR 001 keeps *one issue tracker* and
+  counts what a second repository costs: a change that touches both
+  sides *becomes two PRs that cannot be reviewed or reverted together*.
+  The content, the content review and the write-ups live here. This
+  ADR adds a reason of its own: the portfolio reads as one repository.
 - **One Gradle build with `apps/android`.** One wrapper and one
   catalog, but every AI change would run the client's leg and every
   client upgrade would move the service.
@@ -443,19 +477,24 @@ its own pull request:
   no language owns.
 - **Phase 2 builds its eval tooling.** The dataset format, the code
   graders, the confusion matrix and the judge's validation are the
-  service's own code, in `:domain`. That is the phase's subject, and
-  its cost.
-- **The subject is not the reviewer.** Check 7's reviewer is a Claude
+  service's own code, in `:domain`. That is what the phase is about,
+  and its cost.
+- **The candidate is not the reviewer.** Check 7's reviewer is a Claude
   Code session with tools and a repository to read. A run measures a
   prompt that carries the same five causes through the API. Every
   phase 2 write-up says so, and a number is never read as the session's
   own.
-- **The labels are the owner's hours.** No case exists until the owner
-  marks it, and nothing else in phase 2 can start before a first
+- **The labels are the owner's hours.** No example exists until the
+  owner marks it, and nothing else in phase 2 can start before a first
   dataset does.
-- **Two tickets land in `apps/api` first**: the worksheet's
-  machine-readable output and the command that prints the gate's
-  failures. Both are ordinary TypeScript under `pnpm gate`.
+- **Up to two tickets land in `apps/api`**, both ordinary TypeScript
+  under `pnpm gate`: the worksheet's machine-readable output, before
+  the first phase 2 dataset, and the command that prints the gate's
+  failures, only when a seeded example needs it.
+- **The cap costs runs that would have fit.** A sum of every call at
+  its most, times its retries, refuses a run whose real spend is a
+  third of it or less. The owner raises the cap on purpose; the run
+  never guesses.
 - **A second Gradle build joins the repo**, with its own Kotlin, its
   own detekt config and its own CI job. The two builds' Kotlin versions
   move apart unless a slice moves them together.
@@ -463,7 +502,11 @@ its own pull request:
   is CC BY-SA 4.0 in a repository otherwise all rights reserved, as the
   lessons directory is.
 - **The api and CI still hold no model key**, so ADR 037 and N5 stand
-  unamended through phase 2.
+  unamended through phase 2. ADR 037's Generation admits a model called
+  from code only as an offline drafting script *outside `apps/`*. That
+  clause rules what drafts content, and the service drafts none: it
+  measures the content review and writes no file under
+  `apps/api/content/`.
 - **The cap is only as good as the price table.** A price change makes
   it wrong until the table's date moves; the provider's spend limit is
   the bound that does not depend on it.
@@ -475,12 +518,12 @@ its own pull request:
 For the owner. Nothing above depends on the answers except where it
 says so.
 
-1. **Which models.** The subject's and the judge's in phase 2, and
+1. **Which models.** The candidate's and the judge's in phase 2, and
    whether a second vendor is measured. The model table of
    `.claude/skills/wave/SKILL.md` chooses who writes the code, not what
    a run calls.
-2. **The budget.** A monthly ceiling, the spend limit set on the
-   project's workspace, and whether a run has a default cap.
+2. **The budget.** A monthly ceiling and the spend limit set on the
+   project's workspace. A run always states its own cap.
 3. **Who starts a paid run.** The owner alone, which holds until
    answered, or a peer session inside the cap its ticket states.
 4. **What phase 2 stores in Postgres.** The roadmap names
