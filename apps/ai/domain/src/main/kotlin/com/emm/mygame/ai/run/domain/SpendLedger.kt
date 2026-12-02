@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.run.domain
 
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 class SpendLedger(private val cap: MicroDollars) {
@@ -14,17 +15,6 @@ class SpendLedger(private val cap: MicroDollars) {
         }
     }
 
-    fun settle(reservation: Reservation, end: RequestEnd): Outcome<Unit> {
-        if (end !is RequestEnd.Billed) return Outcome.Success(Unit)
-        val reserved: MicroDollars = reservation.most
-        if (end.cost <= reserved) {
-            committed.addAndGet(end.cost.value - reserved.value)
-            return Outcome.Success(Unit)
-        }
-        chargeAboveReservation(MicroDollars(end.cost.value - reserved.value))
-        return Outcome.Failure(RunFailure.BilledAboveReservation(reserved = reserved, billed = end.cost))
-    }
-
     fun left(): MicroDollars = leftAfter(MicroDollars(committed.get()))
 
     private fun chargeAboveReservation(excess: MicroDollars) {
@@ -35,4 +25,19 @@ class SpendLedger(private val cap: MicroDollars) {
 
     private fun leftAfter(committed: MicroDollars): MicroDollars =
         MicroDollars((cap.value - committed.value).coerceAtLeast(0))
+
+    inner class Reservation internal constructor(val most: MicroDollars) {
+        private val isSettled: AtomicBoolean = AtomicBoolean(false)
+
+        fun settle(end: RequestEnd): Outcome<Unit> {
+            if (!isSettled.compareAndSet(false, true)) return Outcome.Failure(RunFailure.ReservationAlreadySettled)
+            if (end !is RequestEnd.Billed) return Outcome.Success(Unit)
+            if (end.cost <= most) {
+                committed.addAndGet(end.cost.value - most.value)
+                return Outcome.Success(Unit)
+            }
+            chargeAboveReservation(MicroDollars(end.cost.value - most.value))
+            return Outcome.Failure(RunFailure.BilledAboveReservation(reserved = most, billed = end.cost))
+        }
+    }
 }

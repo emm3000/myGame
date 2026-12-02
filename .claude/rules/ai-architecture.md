@@ -8,7 +8,7 @@ paths:
 
 ## Modules
 
-- `:domain` is pure Kotlin and depends on the Kotlin standard library alone. `:app` is the Spring Boot application: the adapters and the composition root. The compiler is the leak check: `:domain` cannot import what it does not depend on.
+- `:domain` is pure Kotlin and depends on the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone. `:app` is the Spring Boot application: the adapters and the composition root. The compiler is the leak check: `:domain` cannot import what it does not depend on.
 - A package is `com.emm.mygame.ai.<feature>.domain`, `.application` or `.infrastructure`. `:domain` holds the first two, `:app` the third. A feature is named for what it does for Townword, never for a technique or a vendor. Trunk holds two: `run` and `platform`.
 - When a use case lands, it is one class with a constructor and one `execute`, and it never imports another use case.
 - Nothing in the workspace imports `apps/ai` and it imports nothing of the workspace. It reads files the api prints and never reads or writes the game's database.
@@ -44,5 +44,6 @@ paths:
 
 - `RunPlan.admit` sums the most a run can spend, every call at its whole prompt and its `max_tokens`, each retry counted, and refuses a sum over the cap with `RunFailure.OverCap` and a sum that overflows with `RunFailure.SpendOverflows`.
 - Prices come from the dated `PriceTable`: a model absent from it is refused with `RunFailure.ModelNotPriced`. Money is whole micro-dollars (`MicroDollars`), never a floating-point number.
+- `SpendLedger` reserves each request's most against the cap before it is sent, in one compare-and-set on one `Long` of micro-dollars, and refuses one that does not fit with `RunFailure.CapReached`. Its `Reservation` settles once: a bill gives back the most less the cost, no usage keeps the whole reservation, a bill above the reservation is counted in full and answers `RunFailure.BilledAboveReservation`, and a second settle answers `RunFailure.ReservationAlreadySettled`.
 - When a run command lands, it states its cap in dollars and refuses to start without one.
 - `scripts/mygame-ai-run` makes `java -Xmx1g` the direct child of `/usr/bin/timeout -k 1 <seconds>`. After a run, `ps` shows its JVM gone before the work closes (`verification.md`, the `apps/ai` row).
