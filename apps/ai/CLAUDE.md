@@ -1,0 +1,24 @@
+# apps/ai
+
+The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and two features: `run`, the cost arithmetic of a run (`RunPlan`, `PriceTable`), and `platform`, a command line that refuses every command and exits. It opens no port and calls no model. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
+
+## Commands
+
+Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradlew …`: a Gradle daemon keeps the priority it started with, so one run without the prefix leaves a full-priority daemon behind. CI's `ci.yml` runs plain `./gradlew`, since Linux has no `taskpolicy`.
+
+- The AI leg of the gate is the `apps/ai` row of `.claude/rules/verification.md`, exactly what CI's `ai` job runs. Green before every push that touches `apps/ai`, on top of `pnpm gate`.
+- `taskpolicy -c utility ./gradlew :domain:test` — the pure module's tests alone.
+- `taskpolicy -c utility ./gradlew bootJar` — writes `app/build/libs/myGame-ai.jar`, the one artifact `scripts/mygame-ai-run` starts.
+- A run that calls a model starts only through `scripts/mygame-ai-run <seconds> [arguments...]`, never `./gradlew bootRun` and never from a test. `scripts/test-mygame-ai-run` is the script's own test.
+
+## Gotchas
+
+- Never add a `package.json` here: pnpm takes every directory with one under `apps/*` as a workspace package, as it would for `apps/android`.
+- Every checkout shares one Gradle daemon. Never `./gradlew --stop` or kill a daemon: it kills other checkouts' builds. A bounded run that must leave no JVM behind uses `--no-daemon`.
+- Versions live only in `gradle/libs.versions.toml`, each one exact, and the detekt thresholds only in `config/detekt/detekt.yml`.
+- `:domain` depends on the Kotlin standard library alone (its tests add JUnit). A Spring annotation or a vendor type in it fails to compile.
+- The application builds its context from `AiConfiguration` alone, with no component scan, and `AiApplicationTest` pins that it starts no web server.
+- detekt runs without type resolution, so rules that need it report nothing and review catches `!!`.
+- A change under `apps/ai/` deploys nothing: the path is in the docs-only rule of `.github/scripts/needs-deploy.sh`.
+
+A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.
