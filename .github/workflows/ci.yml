@@ -201,6 +201,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       android: ${{ steps.android.outputs.android }}
+      ai: ${{ steps.ai.outputs.ai }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -215,6 +216,35 @@ jobs:
           android="$(bash .github/scripts/android-changed.sh "$BASE_SHA" "$HEAD_SHA" .github/workflows/ci.yml)"
           echo "base=${BASE_SHA:-none} head=$HEAD_SHA android=$android"
           echo "android=$android" >> "$GITHUB_OUTPUT"
+      - name: decide whether the ai job runs
+        id: ai
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          ai="$(bash .github/scripts/ai-changed.sh "$BASE_SHA" "$HEAD_SHA" .github/workflows/ci.yml)"
+          echo "base=${BASE_SHA:-none} head=$HEAD_SHA ai=$ai"
+          echo "ai=$ai" >> "$GITHUB_OUTPUT"
+
+  ai:
+    name: ai
+    needs: changes
+    if: needs.changes.outputs.ai == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/ai
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - run: ./gradlew detekt test bootJar
 
   android:
     name: android

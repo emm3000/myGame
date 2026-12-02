@@ -17,6 +17,7 @@ The YAML under `.github/workflows/` holds every trigger, step and flag; this rul
 
 - `gate` runs exactly `pnpm gate`, the script in the root `package.json`, never the gate's steps by hand. Two steps sit outside it: the api build-and-probe, which needs a built bundle, and the gate job's tool setup, the pinned `ripgrep` download checked against its sha256, which `scripts/mygame-structure-check` needs (ADR 052). A new service joins the `gate` job, never a second workflow.
 - `android` is the Android leg of the gate (ADR 034): the command in `verification.md`'s `apps/android` row. It runs only when `changes` prints `true`. Robolectric downloads its `android-all-instrumented` jars into `~/.m2/repository/org/robolectric` at test time, outside the Gradle cache `setup-gradle` restores, and a failed download kills every suite (#1940): the job restores that folder by the Robolectric version and saves it under a key that also hashes the jars it holds, so a new SDK level saves a new entry instead of downloading on every run.
+- `ai` is the AI leg (ADR 059): the command in `verification.md`'s `apps/ai` row, plain `./gradlew` since Linux has no `taskpolicy`. It runs only when `changes` prints `true` from `ai-changed.sh`. It holds no secret and calls no model: a run that calls one needs the owner's word and an amendment of ADR 037 first.
 - `vercel` runs on `pull_request` only and catches what the gate cannot see: Vercel's Hono detection, which needs the plain `Hono` value import in `apps/api/src/index.ts`, its type check of a TypeScript entry, and Nitro's Vercel output (ADR 031). It pulls and builds, never deploys, never `--prod`, and holds no `environment`. A fork gets no secrets, so its `vercel` job fails.
 
 ## `deploy.yml`
@@ -31,6 +32,10 @@ The YAML under `.github/workflows/` holds every trigger, step and flag; this rul
 ## `android-changed.sh`
 
 The one list of Android inputs, read by `ci.yml` and `app-distribution.yml`. A new input from outside `apps/android` joins this list, never a `paths:` filter, which would be a second copy. In doubt it prints `true`: a missed Android build costs more than an extra one. Both callers check out full history: in a shallow clone every base is unknown.
+
+## `ai-changed.sh`
+
+The one list of AI inputs, read by `ci.yml`: `apps/ai/` alone today. A file from outside `apps/ai` that one of its tests reads joins this list, never a `paths:` filter, which would be a second copy. In doubt it prints `true`, as `android-changed.sh` does, and its caller checks out full history for the same reason.
 
 ## `health.yml`
 
@@ -49,7 +54,7 @@ The one list of Android inputs, read by `ci.yml` and `app-distribution.yml`. A n
 
 ## Branch protection
 
-`trunk` requires the `gate` check, a linear history and rebase merges only. Force pushes to `trunk` are refused by GitHub and by `.claude/settings.json`. `android` and `vercel` are not required: review reads a red one, and a skipped `android` is not a failure.
+`trunk` requires the `gate` check, a linear history and rebase merges only. Force pushes to `trunk` are refused by GitHub and by `.claude/settings.json`. `android`, `ai` and `vercel` are not required: review reads a red one, and a skipped `android` or `ai` is not a failure.
 
 ## What CI does not do
 
