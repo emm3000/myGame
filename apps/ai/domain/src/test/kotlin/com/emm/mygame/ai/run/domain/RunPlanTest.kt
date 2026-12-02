@@ -1,69 +1,184 @@
 package com.emm.mygame.ai.run.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Test
 
 class RunPlanTest {
-    private val prices: PriceTable = datedPrices()
+    private val limits: LimitTable = groqLimitTable()
 
     @Test
-    fun `the sum counts the candidate's call on each example and the judge's call on each answer`() {
-        val unretriedRun: RunPlan = workedExampleRun(retryCount = 0)
+    fun `the sum counts the candidate's call on each example and the judge's on each answer, per model`() {
+        val unretriedRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 0)
 
-        assertEquals(Outcome.Success(MicroDollars(7_600_000)), unretriedRun.mostItCanSpend(prices))
+        val most: Map<ModelId, RequestsAndTokens> = mapOf(
+            GPT_OSS_120B to RequestsAndTokens(requests = 10, tokens = 30_000),
+            GPT_OSS_20B to RequestsAndTokens(requests = 10, tokens = 15_000),
+        )
+        assertEquals(Outcome.Success(most), unretriedRun.admit(limits))
     }
 
     @Test
     fun `each call counts once and once more for each retry`() {
-        val onceRetriedRun: RunPlan = workedExampleRun(retryCount = 1)
+        val onceRetriedRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 1)
 
-        assertEquals(Outcome.Success(MicroDollars(15_200_000)), onceRetriedRun.mostItCanSpend(prices))
+        val most: Map<ModelId, RequestsAndTokens> = mapOf(
+            GPT_OSS_120B to RequestsAndTokens(requests = 20, tokens = 60_000),
+            GPT_OSS_20B to RequestsAndTokens(requests = 20, tokens = 30_000),
+        )
+        assertEquals(Outcome.Success(most), onceRetriedRun.admit(limits))
     }
 
     @Test
-    fun `the ADR's worked example with 2 retries sums to 22 800 000 micro-dollars`() {
-        val twiceRetriedRun: RunPlan = workedExampleRun(retryCount = 2)
+    fun `a judge whose row is unread is refused as a model absent from the limit table`() {
+        val unreadJudgeRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 0)
+            .copy(judge = call(model = GEMINI_4_HYDROGEN, promptBytes = 1_000, maxOutputTokens = 500))
 
-        assertEquals(Outcome.Success(MicroDollars(22_800_000)), twiceRetriedRun.mostItCanSpend(prices))
+        assertEquals(
+            Outcome.Failure(RunFailure.ModelNotInLimitTable(GEMINI_4_HYDROGEN)),
+            unreadJudgeRun.admit(limits),
+        )
     }
 
     @Test
-    fun `a judge absent from the dated price table refuses the sum`() {
-        val unpricedJudgeRun: RunPlan = workedExampleRun(retryCount = 2)
-            .copy(judge = uncachedCall(model = UNPRICED, promptTokens = 2_500, maxOutputTokens = 500))
+    fun `66 examples of 2 000 prompt tokens and a 1 000 output cap fit a cap of 200 000 tokens`() {
+        val sixtySixExamplesRun: RunPlan = candidateRun(exampleCount = 66, retryCount = 0)
 
-        assertEquals(Outcome.Failure(RunFailure.ModelNotPriced(UNPRICED)), unpricedJudgeRun.mostItCanSpend(prices))
+        assertInstanceOf(Outcome.Success::class.java, sixtySixExamplesRun.admit(limits))
     }
 
     @Test
-    fun `a run whose sum passes its cap is refused`() {
-        val runCappedAtSixDollars: RunPlan = workedExampleRun(retryCount = 2).copy(cap = MicroDollars(6_000_000))
+    fun `67 examples of 2 000 prompt tokens and a 1 000 output cap pass a cap of 200 000 tokens and are refused`() {
+        val sixtySevenExamplesRun: RunPlan = candidateRun(exampleCount = 67, retryCount = 0)
 
-        val refusal = RunFailure.OverCap(mostItCanSpend = MicroDollars(22_800_000), cap = MicroDollars(6_000_000))
-
-        assertEquals(Outcome.Failure(refusal), runCappedAtSixDollars.admit(prices))
+        val overCap = RunFailure.OverCap(
+            model = GPT_OSS_120B,
+            most = RequestsAndTokens(requests = 67, tokens = 201_000),
+            cap = RequestsAndTokens(requests = 1_000, tokens = 200_000),
+        )
+        assertEquals(Outcome.Failure(overCap), sixtySevenExamplesRun.admit(limits))
     }
 
     @Test
-    fun `a run whose sum equals its cap is admitted`() {
-        val runCappedAtItsSum: RunPlan = workedExampleRun(retryCount = 2).copy(cap = MicroDollars(22_800_000))
+    fun `a sum that equals its cap in requests and in tokens is admitted`() {
+        val capOfItsSum = RequestsAndTokens(requests = 66, tokens = 198_000)
+        val runCappedAtItsSum: RunPlan = candidateRun(exampleCount = 66, retryCount = 0)
+            .copy(candidateCap = capOfItsSum)
 
-        assertEquals(Outcome.Success(MicroDollars(22_800_000)), runCappedAtItsSum.admit(prices))
+        val most: Map<ModelId, RequestsAndTokens> = mapOf(
+            GPT_OSS_120B to capOfItsSum,
+            GPT_OSS_20B to RequestsAndTokens(requests = 66, tokens = 99_000),
+        )
+        assertEquals(Outcome.Success(most), runCappedAtItsSum.admit(limits))
     }
 
     @Test
-    fun `a run whose sum passes the largest count of micro-dollars is refused, never wrapped`() {
-        val overflowingRun: RunPlan = workedExampleRun(retryCount = Int.MAX_VALUE - 1)
-            .copy(exampleCount = Int.MAX_VALUE)
+    fun `a cap over the model's limit for a day is refused`() {
+        val dayAndOneTokenCap = RequestsAndTokens(requests = 1_000, tokens = 200_001)
+        val overDayRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0)
+            .copy(candidateCap = dayAndOneTokenCap)
 
-        assertEquals(Outcome.Failure(RunFailure.SpendOverflows), overflowingRun.admit(prices))
+        val overDay = RunFailure.CapOverDayLimit(
+            model = GPT_OSS_120B,
+            cap = dayAndOneTokenCap,
+            perDay = groqFreePlanRow().perDay,
+        )
+        assertEquals(Outcome.Failure(overDay), overDayRun.admit(limits))
     }
 
-    private fun workedExampleRun(retryCount: Int): RunPlan = RunPlan(
-        exampleCount = 200,
-        candidate = uncachedCall(model = OPUS, promptTokens = 2_000, maxOutputTokens = 1_000),
-        judge = uncachedCall(model = SONNET, promptTokens = 2_500, maxOutputTokens = 500),
+    @Test
+    fun `a cap of requests over the model's requests a day is refused`() {
+        val dayAndOneRequestCap = RequestsAndTokens(requests = 1_001, tokens = 200_000)
+        val overDayRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0)
+            .copy(candidateCap = dayAndOneRequestCap)
+
+        val overDay = RunFailure.CapOverDayLimit(
+            model = GPT_OSS_120B,
+            cap = dayAndOneRequestCap,
+            perDay = groqFreePlanRow().perDay,
+        )
+        assertEquals(Outcome.Failure(overDay), overDayRun.admit(limits))
+    }
+
+    @Test
+    fun `a sum of requests over the cap's requests is refused`() {
+        val tenRequestCap = RequestsAndTokens(requests = 10, tokens = 200_000)
+        val elevenExamplesRun: RunPlan = candidateRun(exampleCount = 11, retryCount = 0)
+            .copy(candidateCap = tenRequestCap)
+
+        val overCap = RunFailure.OverCap(
+            model = GPT_OSS_120B,
+            most = RequestsAndTokens(requests = 11, tokens = 33_000),
+            cap = tenRequestCap,
+        )
+        assertEquals(Outcome.Failure(overCap), elevenExamplesRun.admit(limits))
+    }
+
+    @Test
+    fun `one request at its most over the model's tokens a minute is refused, since it could never be sent`() {
+        val minuteAndOneTokenRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0)
+            .copy(candidate = call(model = GPT_OSS_120B, promptBytes = 7_001, maxOutputTokens = 1_000))
+
+        val overMinute = RunFailure.RequestOverMinuteLimit(
+            model = GPT_OSS_120B,
+            request = RequestsAndTokens(requests = 1, tokens = 8_001),
+            perMinute = groqFreePlanRow().perMinute,
+        )
+        assertEquals(Outcome.Failure(overMinute), minuteAndOneTokenRun.admit(limits))
+    }
+
+    @Test
+    fun `a day's tokens the vendor does not state are none, never zero, so a cap above any stated day is admitted`() {
+        val underMillionRun: RunPlan = unstatedDayRun(exampleCount = 333)
+
+        assertInstanceOf(Outcome.Success::class.java, underMillionRun.admit(unstatedDayLimits()))
+    }
+
+    @Test
+    fun `a day's tokens the vendor does not state leave the cap alone to bound them`() {
+        val overMillionRun: RunPlan = unstatedDayRun(exampleCount = 334)
+
+        val overCap = RunFailure.OverCap(
+            model = GPT_OSS_120B,
+            most = RequestsAndTokens(requests = 334, tokens = 1_002_000),
+            cap = RequestsAndTokens(requests = 1_000, tokens = 1_000_000),
+        )
+        assertEquals(Outcome.Failure(overCap), overMillionRun.admit(unstatedDayLimits()))
+    }
+
+    @Test
+    fun `a sum past the largest count of tokens is refused, never wrapped`() {
+        val overflowingRun: RunPlan = candidateRun(exampleCount = Int.MAX_VALUE, retryCount = Int.MAX_VALUE - 1)
+
+        assertEquals(Outcome.Failure(RunFailure.CountOverflows), overflowingRun.admit(limits))
+    }
+
+    @Test
+    fun `a run whose judge is its candidate's model is refused`() {
+        val selfJudgedRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0)
+            .copy(judge = call(model = GPT_OSS_120B, promptBytes = 1_000, maxOutputTokens = 500))
+
+        assertEquals(Outcome.Failure(RunFailure.JudgeIsCandidate(GPT_OSS_120B)), selfJudgedRun.admit(limits))
+    }
+
+    private fun unstatedDayLimits(): LimitTable {
+        val unstatedDayRow: ModelLimits = groqFreePlanRow()
+            .copy(perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.None))
+        return LimitTable(models = mapOf(GPT_OSS_120B to unstatedDayRow, GPT_OSS_20B to groqFreePlanRow()))
+    }
+
+    private fun unstatedDayRun(exampleCount: Int): RunPlan = candidateRun(exampleCount = exampleCount, retryCount = 0)
+        .copy(
+            candidateCap = RequestsAndTokens(requests = 1_000, tokens = 1_000_000),
+            judge = call(model = GPT_OSS_20B, promptBytes = 100, maxOutputTokens = 100),
+        )
+
+    private fun candidateRun(exampleCount: Int, retryCount: Int): RunPlan = RunPlan(
+        exampleCount = exampleCount,
         retryCount = retryCount,
-        cap = MicroDollars(30_000_000),
+        candidate = call(model = GPT_OSS_120B, promptBytes = 2_000, maxOutputTokens = 1_000),
+        candidateCap = RequestsAndTokens(requests = 1_000, tokens = 200_000),
+        judge = call(model = GPT_OSS_20B, promptBytes = 1_000, maxOutputTokens = 500),
+        judgeCap = RequestsAndTokens(requests = 1_000, tokens = 200_000),
     )
 }

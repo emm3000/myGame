@@ -2,33 +2,23 @@ package com.emm.mygame.ai.run.domain
 
 import java.time.LocalDate
 
-val OPUS: ModelId = ModelId("claude-opus-5-5")
-val SONNET: ModelId = ModelId("claude-sonnet-5-5")
-val HAIKU: ModelId = ModelId("claude-haiku-5-5")
-val UNPRICED: ModelId = ModelId("claude-unpriced")
+val GPT_OSS_120B: ModelId = ModelId("openai/gpt-oss-120b")
+val GPT_OSS_20B: ModelId = ModelId("openai/gpt-oss-20b")
+val GEMINI_4_HYDROGEN: ModelId = ModelId("gemini-4-hydrogen")
 
-fun datedPrices(): PriceTable = PriceTable(
-    pricedOn = LocalDate.of(2026, 12, 1),
-    models = mapOf(
-        OPUS to ModelPrice(standard = perMillionTokens(input = 4_000_000, output = 20_000_000), longPrompt = null),
-        SONNET to ModelPrice(standard = perMillionTokens(input = 2_000_000, output = 10_000_000), longPrompt = null),
-        HAIKU to ModelPrice(
-            standard = perMillionTokens(input = 100_000, output = 500_000),
-            longPrompt = LongPromptTier(
-                abovePromptTokens = 100_000,
-                prices = perMillionTokens(input = 500_000, output = 2_500_000),
-            ),
-        ),
-    ),
+val GROQ: Vendor = Vendor("Groq")
+
+fun groqFreePlanRow(): ModelLimits = ModelLimits(
+    vendor = GROQ,
+    readOn = LocalDate.of(2026, 12, 2),
+    perMinute = WindowLimits(requests = Limit.Of(30), tokens = Limit.Of(8_000)),
+    perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.Of(200_000)),
+    bytesPerToken = BytesPerToken.Unmeasured,
 )
 
-fun uncachedCall(model: ModelId, promptTokens: Int, maxOutputTokens: Int): ModelCall =
-    ModelCall(
-        model = model,
-        promptTokens = promptTokens,
-        maxOutputTokens = maxOutputTokens,
-        caching = PromptCaching.NONE,
-    )
+fun groqLimitTable(): LimitTable = LimitTable(
+    models = mapOf(GPT_OSS_120B to groqFreePlanRow(), GPT_OSS_20B to groqFreePlanRow()),
+)
 
-private fun perMillionTokens(input: Long, output: Long): TokenPrices =
-    TokenPrices(inputPerMillionTokens = MicroDollars(input), outputPerMillionTokens = MicroDollars(output))
+fun call(model: ModelId, promptBytes: Int, maxOutputTokens: Int): ModelCall =
+    ModelCall(model = model, prompt = PromptBytes(promptBytes), maxOutputTokens = maxOutputTokens)
