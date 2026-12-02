@@ -28,8 +28,6 @@ val PILL_BADGE: SemanticsPropertyKey<String> = SemanticsPropertyKey("PILL_BADGE"
 
 private var SemanticsPropertyReceiver.pillBadge: String by PILL_BADGE
 
-private const val HALF: Int = 2
-
 @Composable
 internal fun PillBadge(figure: String, look: MyGamePillLook, modifier: Modifier = Modifier) {
     MyGameText(
