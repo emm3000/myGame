@@ -100,7 +100,7 @@ What the sources say, read on 2026-12-01:
   in under an hour. A Console workspace takes a spend limit of its own.
 - Prices per million tokens, input and output: Claude Opus 5.5, $4 and
   $20; Claude Sonnet 5.5, $2 and $10; Claude Haiku 5.5, $0.10 and
-  $0.50 for prompts up to 100 000 tokens.
+  $0.50 for prompts up to 100 000 tokens, $0.50 and $2.50 above.
 - Vercel Functions list no JVM runtime. The Container runtime runs any
   image, is *available in Beta on all plans*, and scales a function
   down after 5 minutes without traffic in production.
@@ -306,10 +306,13 @@ computes, and no gate check is written twice.**
   needs the owner's word and the amendment of ADR 037 first.
 - **The api holds no model key** until the later ADR.
 - **A check holds both, not review alone.** The slice that creates
-  `apps/ai` adds a line to the checks `pnpm gate` runs, expected empty:
-  the name `ANTHROPIC_API_KEY` in any file of `apps/`, `packages/`,
-  `scripts/` or `.github/` but the one adapter that reads it and the
-  one script that sets it.
+  `apps/ai` adds one check to `scripts/mygame-structure-check`, which
+  the root `gate` script already ends in. It searches only where the
+  key is forbidden, `apps/api/`, `apps/web/`, `apps/android/`,
+  `packages/` and `.github/`, for the name `ANTHROPIC_API_KEY`, and
+  fails on any hit. It does not search `apps/ai/`, `scripts/` or the
+  docs, where the adapter, its test, the script, its test and this
+  ADR name the variable.
 - **Until the owner answers open question 3, only the owner starts a
   run that calls a model.**
 
@@ -322,21 +325,36 @@ without one.**
   the cap it does not start.** That sum counts every model call the
   run can make: the candidate's call on each example, the judge's call
   on each answer, and every retry of either. Each call is priced at
-  its whole prompt and its `max_tokens` of output, the input at the
-  dearest price the run's config can incur, a cache write where it
-  caches, 1.25 or 2 times the base price. The prices come from a dated
-  table the service holds as data; a model absent from it is refused.
+  its whole prompt and its `max_tokens` of output.
+- **A prompt's tokens are counted, never guessed.** The provider's
+  token counting endpoint, `count_tokens`, counts each prompt for the
+  model that will read it. Before the run, a judge's prompt is counted
+  with the candidate's answer at its `max_tokens`; before it is sent,
+  it is counted as it is.
+- **Both prices are the dearest the request can incur.** The input is
+  priced as a cache write where the run caches, 1.25 or 2 times the
+  base price. Input and output take the tier the counted prompt falls
+  in: Claude Haiku 5.5 charges five times as much for both above
+  100 000 prompt tokens. The prices come from a dated table the
+  service holds as data; a model absent from it is refused.
 - **Retries are counted in one place.** The adapter turns off the
-  SDK's own, 2 by default on a timeout, a rate limit or a 5xx, and the
-  run's config holds the one retry count the sum multiplies by. A
-  retry is paid for, so an unbounded one is unbounded spend.
+  SDK's own, 2 by default on a 408, a 409, a 429, a 5xx or a
+  connection error, and the run's config holds the one retry count the
+  sum multiplies by. A retry is paid for, so an unbounded one is
+  unbounded spend.
+- **One request bills one model.** The adapter never sends
+  `fallbacks`, which would run a second model inside the request at
+  that model's prices. A refusal is a failure, as section 2 lists it.
 - **During the run every request is reserved before it is sent.** The
   run sets a request's most against the cap and sends it only if it
-  fits. When the response's `usage` arrives, it gives back the
-  difference. A request that ends with no `usage`, a timeout or a
-  dropped connection, keeps its whole reservation, since the provider
-  may still bill it. So requests in flight together cannot pass the
-  cap, and the count never runs under the bill.
+  fits. Checking and reserving are one atomic step on one integer
+  count of micro-dollars, a lock or a compare-and-set, so two requests
+  cannot both take the last of the cap. When the response's `usage`
+  arrives, the run gives back the difference. A request that ends with
+  no `usage`, a timeout or a dropped connection, keeps its whole
+  reservation, since the provider may still bill it. So requests in
+  flight together cannot pass the cap, and the count never runs under
+  the bill.
 - **A run the cap stops is a failure of the sealed interface**, and
   its report says it is incomplete.
 - **Concurrency and each request's timeout are bounded numbers** in
@@ -360,10 +378,12 @@ examples of 2 000 input and 1 000 output tokens reads 0.4 and writes
 Sonnet 5.5, $0.14 on Claude Haiku 5.5, and half of each through the
 Message Batches API. A judge on Claude Sonnet 5.5 that reads 2 500 and
 writes 500 tokens per answer adds $2.00. So an Opus candidate with
-that judge spends $7.60 when nothing is retried, and with 2 retries
-allowed the sum the run prints before it starts is three times that,
-$22.80: a cap of $6 would pass a check that counted the candidate
-alone. The run's own sum replaces this one.
+that judge spends $7.60 when nothing is retried. With `max_tokens` at
+those 1 000 and 500, no caching and 2 retries allowed, the sum the run
+prints before it starts is three times that, $22.80; a larger
+`max_tokens` or a cache write raises it. A cap of $6 would pass a
+check that counted the candidate alone. The run's own sum replaces
+this one.
 
 ### 8. Deployment waits for the later ADR
 
@@ -413,7 +433,7 @@ its own pull request:
 | `.github/scripts/needs-deploy.sh` | `docs/* \| *.md \| apps/android/*` | and `apps/ai/*` |
 | `biome.json` | `!apps/android` | and `!apps/ai` |
 | `scripts/` | no script starts a model | `mygame-ai-run`, the one way a run starts, with its `test-mygame-ai-run` |
-| the checks `pnpm gate` runs | nothing looks for a model key | one line, expected empty: `ANTHROPIC_API_KEY` outside the adapter and that script |
+| `scripts/mygame-structure-check` | nothing looks for a model key | one check: `ANTHROPIC_API_KEY` named under `apps/api/`, `apps/web/`, `apps/android/`, `packages/` or `.github/` |
 | `CONTEXT.md` | no section | *The AI service* |
 
 `naming.md` and `principles.md` already cover `apps/**`.
@@ -502,11 +522,11 @@ its own pull request:
   is CC BY-SA 4.0 in a repository otherwise all rights reserved, as the
   lessons directory is.
 - **The api and CI still hold no model key**, so ADR 037 and N5 stand
-  unamended through phase 2. ADR 037's Generation admits a model called
-  from code only as an offline drafting script *outside `apps/`*. That
-  clause rules what drafts content, and the service drafts none: it
-  measures the content review and writes no file under
-  `apps/api/content/`.
+  unamended through phase 2. ADR 037's Generation admits a model
+  called from code in one sentence: *Groq alone is admitted as an
+  offline drafting script outside `apps/`*. That clause rules what
+  drafts content, and the service drafts none: it measures the content
+  review and writes no file under `apps/api/content/`.
 - **The cap is only as good as the price table.** A price change makes
   it wrong until the table's date moves; the provider's spend limit is
   the bound that does not depend on it.
