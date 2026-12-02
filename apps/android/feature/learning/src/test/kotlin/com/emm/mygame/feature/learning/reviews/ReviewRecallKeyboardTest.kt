@@ -4,11 +4,15 @@ import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -43,6 +47,30 @@ class ReviewRecallKeyboardTest {
         assertEquals(0, keyboardRequest.inputType and capitalizations)
     }
 
+    @Test
+    fun `lets go of the recall field once the answer sent with the keyboard's done comes back a near miss`() {
+        val shown: MutableState<ReviewUiState.Reviewing> = mutableStateOf(answeringRecall(typed = "shcool"))
+        composeRule.setContent {
+            MyGameTheme {
+                ReviewScreen(
+                    state = shown.value,
+                    onIntent = { intent: ReviewIntent ->
+                        if (intent == ReviewIntent.CheckTapped) {
+                            shown.value = shown.value.copy(step = ReviewUiState.ReviewStep.Checking)
+                        }
+                    },
+                    onDone = {},
+                )
+            }
+        }
+        composeRule.onNode(hasSetTextAction()).performClick()
+        composeRule.onNode(hasSetTextAction()).performImeAction()
+
+        composeRule.runOnIdle { shown.value = shown.value.copy(step = ReviewUiState.ReviewStep.NearMiss) }
+
+        composeRule.onNode(hasSetTextAction()).assertIsNotFocused()
+    }
+
     private fun keyboardRequestOfRecallField(): EditorInfo {
         val hostView: View = drawRecall()
         composeRule.onNode(hasSetTextAction()).performClick()
@@ -57,21 +85,21 @@ class ReviewRecallKeyboardTest {
         composeRule.setContent {
             hostView = LocalView.current
             MyGameTheme {
-                ReviewScreen(state = answeringRecall(), onIntent = { }, onDone = {})
+                ReviewScreen(state = answeringRecall(typed = ""), onIntent = { }, onDone = {})
             }
         }
         composeRule.waitForIdle()
         return requireNotNull(hostView)
     }
 
-    private fun answeringRecall(): ReviewUiState.Reviewing = ReviewUiState.Reviewing(
+    private fun answeringRecall(typed: String): ReviewUiState.Reviewing = ReviewUiState.Reviewing(
         walked = 0,
         dueCount = 1,
         card = ReviewUiState.ReviewCard.Recall(
             wordId = homeRecall.wordId,
             gloss = homeRecall.gloss,
             gappedFrame = homeRecall.gappedFrame,
-            typed = "",
+            typed = typed,
             hint = null,
             openSpan = null,
         ),
