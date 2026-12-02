@@ -6,9 +6,11 @@ value class MicroDollars(val value: Long) {
         require(value >= 0) { "An amount of micro-dollars is never negative: $value" }
     }
 
-    operator fun plus(other: MicroDollars): MicroDollars = MicroDollars(value + other.value)
+    fun plusOrNull(other: MicroDollars): MicroDollars? =
+        if (value > Long.MAX_VALUE - other.value) null else MicroDollars(value + other.value)
 
-    operator fun times(count: Int): MicroDollars = MicroDollars(value * count)
+    fun timesOrNull(count: Long): MicroDollars? =
+        if (count > 0 && value > Long.MAX_VALUE / count) null else MicroDollars(value * count)
 
     operator fun compareTo(other: MicroDollars): Int = value.compareTo(other.value)
 }

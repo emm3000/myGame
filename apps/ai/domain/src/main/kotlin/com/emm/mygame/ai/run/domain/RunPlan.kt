@@ -17,8 +17,11 @@ data class RunPlan(
         if (candidateCost !is Outcome.Success) return candidateCost
         val judgeCost: Outcome<MicroDollars> = prices.costOf(judge)
         if (judgeCost !is Outcome.Success) return judgeCost
-        val attemptsPerCall: Int = 1 + retryCount
-        return Outcome.Success((candidateCost.value + judgeCost.value) * exampleCount * attemptsPerCall)
+        val attemptsPerCall: Long = retryCount + 1L
+        val sum: MicroDollars? = candidateCost.value.plusOrNull(judgeCost.value)
+            ?.timesOrNull(exampleCount.toLong())
+            ?.timesOrNull(attemptsPerCall)
+        return if (sum == null) Outcome.Failure(RunFailure.SpendOverflows) else Outcome.Success(sum)
     }
 
     fun admit(prices: PriceTable): Outcome<MicroDollars> {
