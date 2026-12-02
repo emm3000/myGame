@@ -25,6 +25,7 @@ import com.emm.mygame.core.network.town.TownReadFlight
 import com.emm.mygame.core.network.town.guidance.ApiTownGuidance
 import com.emm.mygame.core.network.town.jobs.ApiRegionReader
 import com.emm.mygame.core.network.town.news.KnownTownNewsConverterFactory
+import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -33,6 +34,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -108,7 +110,7 @@ class ApiRepositories internal constructor(
     val learning: LearningRepository by lazy {
         ApiLearningRepository(
             api = newSignedInApi(),
-            answeringApi = endpoint.unretriedSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds),
+            answeringApi = endpoint.freshConnectionSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds),
             studyAnswers = studyAnswers,
             ioDispatcher = ioDispatcher,
         )
@@ -148,10 +150,17 @@ private val okHttpDefaults: () -> OkHttpClient.Builder = OkHttpClient::Builder
 private fun ApiEndpoint.signedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi =
     defaultApi(client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds))
 
-private fun ApiEndpoint.unretriedSignedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi {
+private fun ApiEndpoint.freshConnectionSignedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi {
     val signedIn: OkHttpClient = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds)
-    return defaultApi(client = signedIn.newBuilder().retryOnConnectionFailure(false).build())
+    val freshConnections: OkHttpClient = signedIn.newBuilder()
+        .connectionPool(noIdleConnections())
+        .retryOnConnectionFailure(false)
+        .build()
+    return defaultApi(client = freshConnections)
 }
+
+private fun noIdleConnections(): ConnectionPool =
+    ConnectionPool(maxIdleConnections = 0, keepAliveDuration = 1, timeUnit = TimeUnit.SECONDS)
 
 private fun ApiEndpoint.signedInClient(tokenStore: TokenStore, sessionEnds: SessionEnds): OkHttpClient {
     val bearer: BearerInterceptor = BearerInterceptor(tokenStore = tokenStore) { refusedToken: String ->
