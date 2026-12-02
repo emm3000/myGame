@@ -1,15 +1,19 @@
 package com.emm.mygame.ai.run.domain
 
 sealed interface RunFailure {
-    data class ModelNotPriced(val model: ModelId) : RunFailure
+    data class ModelNotInLimitTable(val model: ModelId) : RunFailure
 
-    data class OverCap(val mostItCanSpend: MicroDollars, val cap: MicroDollars) : RunFailure
+    data class JudgeIsCandidate(val model: ModelId) : RunFailure
 
-    data object SpendOverflows : RunFailure
+    data class RequestOverMinuteLimit(
+        val model: ModelId,
+        val request: RequestsAndTokens,
+        val perMinute: WindowLimits,
+    ) : RunFailure
 
-    data class CapReached(val most: MicroDollars, val left: MicroDollars) : RunFailure
+    data class CapOverDayLimit(val model: ModelId, val cap: RequestsAndTokens, val perDay: WindowLimits) : RunFailure
 
-    data class BilledAboveReservation(val reserved: MicroDollars, val billed: MicroDollars) : RunFailure
+    data class OverCap(val model: ModelId, val most: RequestsAndTokens, val cap: RequestsAndTokens) : RunFailure
 
-    data object ReservationAlreadySettled : RunFailure
+    data object CountOverflows : RunFailure
 }

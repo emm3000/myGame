@@ -128,6 +128,10 @@ The service's own words, each naming what an eval measures or holds, never a gam
 - **Code grader** — a grader that is a function.
 - **Judge** — a grader that is a model, trusted only as far as its agreement with the labels has been measured.
 - **Run** — one candidate over one dataset under one stated cap.
+- **Vendor** — who serves a model over an API: Groq and Google today. Not *provider*.
+- **Free tier** — what a vendor serves at no charge to an account that cannot be billed.
+- **Limit** — a vendor's bound on one model in one window: requests a minute, requests a day, tokens a minute, tokens a day. A limit the vendor does not state is none, never zero.
+- **Cap** — a run's own bound: a count of requests and a count of tokens for each model the run calls. Never money.
 
 ## Society
 
