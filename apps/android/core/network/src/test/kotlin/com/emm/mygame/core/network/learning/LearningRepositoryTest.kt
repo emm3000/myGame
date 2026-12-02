@@ -351,8 +351,9 @@ class LearningRepositoryTest {
     fun `sends an answer once when the connection drops before the api answers`() = runTest {
         api.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
         api.enqueue(json(200, answerOf(NEAR_MISS)))
+        val learning: LearningRepository = learning(endpoint = twoAddressEndpoint())
 
-        val result: ReviewAnswerResult = learning(endpoint = twoAddressEndpoint()).answer(WordId("lesson-1-2"), "school")
+        val result: ReviewAnswerResult = learning.answer(WordId("lesson-1-2"), "school")
 
         assertEquals(ReviewAnswerResult.Unreachable, result)
         assertEquals(1, api.requestCount)
