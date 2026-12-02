@@ -2,7 +2,8 @@
 set -euo pipefail
 
 heap=1g
-keychain_item=myGame-anthropic-api-key
+groq_keychain_item=myGame-groq-api-key
+gemini_keychain_item=myGame-gemini-api-key
 
 refuse() {
   echo "refusing the run: $1" >&2
@@ -18,10 +19,17 @@ jar="$repo_root/apps/ai/app/build/libs/myGame-ai.jar"
 [ -f "$jar" ] || refuse "no jar at $jar; build it first with the AI leg's bootJar task in apps/ai (.claude/rules/verification.md)"
 
 set +x
-keychain_status=0
-ANTHROPIC_API_KEY=$(security find-generic-password -s "$keychain_item" -w) || keychain_status=$?
-[ "$keychain_status" -eq 0 ] || refuse "ANTHROPIC_API_KEY: could not read the keychain item '$keychain_item', security exited $keychain_status"
-[ -n "$ANTHROPIC_API_KEY" ] || refuse "ANTHROPIC_API_KEY: the keychain item '$keychain_item' is empty"
-export ANTHROPIC_API_KEY
+read_key_from_keychain() {
+  local variable=$1 item=$2 key status=0
+  key=$(security find-generic-password -s "$item" -w) || status=$?
+  [ "$status" -eq 0 ] || refuse "$variable: could not read the keychain item '$item', security exited $status"
+  [ -n "$key" ] || refuse "$variable: the keychain item '$item' is empty"
+  printf -v "$variable" '%s' "$key"
+}
+
+unset GROQ_API_KEY GEMINI_API_KEY
+read_key_from_keychain GROQ_API_KEY "$groq_keychain_item"
+read_key_from_keychain GEMINI_API_KEY "$gemini_keychain_item"
+export GROQ_API_KEY GEMINI_API_KEY
 
 exec /usr/bin/timeout -k 1 "$seconds" java "-Xmx$heap" -jar "$jar" "$@"
