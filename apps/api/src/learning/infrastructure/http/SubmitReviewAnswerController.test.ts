@@ -34,7 +34,7 @@ describe('the learning routes', () => {
     dueReviewOf,
     recognizeEvery,
     seedTheFirstRecall,
-    studyToTheLastSecondRecall,
+    seedTheLastSecondRecall,
   } = world
 
   describe('the answer route', () => {
@@ -251,7 +251,7 @@ describe('the learning routes', () => {
     })
 
     it('earns no skill before the second recall of the last word', async () => {
-      const player = await studyToTheLastSecondRecall()
+      const player = await seedTheLastSecondRecall()
 
       const { skills, lessons } = await readTown(player)
 
@@ -266,7 +266,7 @@ describe('the learning routes', () => {
     })
 
     it('answers the retained words on the overview', async () => {
-      const player = await studyToTheLastSecondRecall()
+      const player = await seedTheLastSecondRecall()
 
       const { learning } = await readTown(player)
 
@@ -282,7 +282,7 @@ describe('the learning routes', () => {
     })
 
     it("earns the money skill at the second recall with the town's rates before and after", async () => {
-      const player = await studyToTheLastSecondRecall()
+      const player = await seedTheLastSecondRecall()
       const before = await readTown(player)
 
       const { verdict } = await answered(player, 'lesson-1-5', 'food')
@@ -311,7 +311,7 @@ describe('the learning routes', () => {
     })
 
     it('carries the earned skill on the town overview', async () => {
-      const player = await studyToTheLastSecondRecall()
+      const player = await seedTheLastSecondRecall()
 
       await answered(player, 'lesson-1-5', 'food')
 
@@ -337,7 +337,7 @@ describe('the learning routes', () => {
     })
 
     it('earns the skill with no rates for a player whose town is gone', async () => {
-      const player = await studyToTheLastSecondRecall()
+      const player = await seedTheLastSecondRecall()
       await runSql('DELETE FROM towns')
 
       const { verdict } = await answered(player, 'lesson-1-5', 'food')
@@ -355,7 +355,7 @@ describe('the learning routes', () => {
     })
 
     it('lends a town founded after the earn the skill earned without one', async () => {
-      const player = await studyToTheLastSecondRecall()
+      const player = await seedTheLastSecondRecall()
       await runSql('DELETE FROM towns')
       await answered(player, 'lesson-1-5', 'food')
 
