@@ -36,9 +36,9 @@ paths:
 
 ## The key
 
-- `scripts/mygame-ai-run` reads `ANTHROPIC_API_KEY` from the keychain item `myGame-anthropic-api-key` into its own environment, and it is the only way a run starts.
-- `scripts/mygame-structure-check` fails when the name appears under `apps/api/`, `apps/web/`, `apps/android/`, `packages/` or `.github/`. CI and the api hold no model key.
-- When the model's adapter lands, it is the one reader of the variable, from the environment. The key is never in a file under the repository, a Gradle property, a Spring property, a command-line argument or a log, and a run with no key stops at its start and names the variable, never a value.
+- One key for each vendor the service calls: `scripts/mygame-ai-run` reads `GROQ_API_KEY` from the keychain item `myGame-groq-api-key` and `GEMINI_API_KEY` from `myGame-gemini-api-key` into its own environment, refuses to start while either is missing or empty, and is the only way a run starts.
+- `scripts/mygame-structure-check` fails when a model key's name it searches for appears under `apps/api/`, `apps/web/`, `apps/android/`, `packages/` or `.github/`. CI and the api hold no model key.
+- When a vendor's adapter lands, it is the one reader of that vendor's variable, from the environment. A key is never in a file under the repository, a Gradle property, a Spring property, a command-line argument or a log, and a run with no key for a vendor it calls stops at its start and names the variable, never a value.
 
 ## A run's bounds
 
