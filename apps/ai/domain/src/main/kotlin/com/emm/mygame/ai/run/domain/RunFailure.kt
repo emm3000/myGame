@@ -16,4 +16,10 @@ sealed interface RunFailure {
     data class OverCap(val model: ModelId, val most: RequestsAndTokens, val cap: RequestsAndTokens) : RunFailure
 
     data object CountOverflows : RunFailure
+
+    data class CapReached(val most: RequestsAndTokens, val left: RequestsAndTokens) : RunFailure
+
+    data class UsageAboveReservation(val reservedTokens: Long, val usedTokens: Long) : RunFailure
+
+    data object ReservationAlreadySettled : RunFailure
 }
