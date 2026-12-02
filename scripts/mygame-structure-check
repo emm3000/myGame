@@ -221,12 +221,10 @@ type_over_method_cap() {
 }
 
 model_key_named() {
-  local roots=() root
-  for root in apps/api apps/web apps/android packages .github; do
-    [ -d "$root" ] && roots+=("$root")
-  done
-  [ "${#roots[@]}" -gt 0 ] || return 0
-  search -n --hidden -F ANTHROPIC_API_KEY "${roots[@]}" | by_line
+  local status=0 hits
+  hits=$(git grep -n --no-column --no-color -F ANTHROPIC_API_KEY -- apps/api apps/web apps/android packages .github) || status=$?
+  [ "$status" -le 1 ] || return 1
+  [ -z "$hits" ] || printf '%s\n' "$hits" | by_line
 }
 
 checks=(

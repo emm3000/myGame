@@ -22,6 +22,7 @@ baseline="$tree/scripts/mygame-structure-check.baseline"
 fresh_tree() {
   rm -rf "$tree"
   mkdir -p "$tree/scripts" "$tree/apps/api/src/town" "$tree/packages/domain/src/town" "$tree/packages/contracts/src"
+  git -C "$tree" init -q
   cp "$scripts_dir/mygame-structure-check" "$tree/scripts/"
   : >"$baseline"
   printf "export const port = 3000\n" >"$tree/apps/api/src/listen.ts"
@@ -34,6 +35,7 @@ fresh_tree() {
 plant() {
   mkdir -p "$(dirname "$tree/$1")"
   printf '%b' "$2" >"$tree/$1"
+  git -C "$tree" add -f -- "$1"
 }
 
 run_the_check() {
@@ -629,6 +631,22 @@ fails_the_model_key_named_in_a_workflow() {
   expect_failure "${FUNCNAME[0]}" "structure check model_key_named .github/workflows/ci.yml 2:  ANTHROPIC_API_KEY"
 }
 
+fails_the_model_key_named_in_a_tracked_file_under_an_ignored_path() {
+  fresh_tree
+  plant .gitignore ".env\n.env.*\n"
+  plant apps/web/.env "ANTHROPIC_API_KEY=sk-ant-x\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/web/.env 1:ANTHROPIC_API_KEY=sk-ant-x"
+}
+
+fails_the_model_key_named_beside_a_committed_ignore_file() {
+  fresh_tree
+  plant apps/api/.ignore "*\n"
+  plant apps/api/src/town/key.ts "export const modelKey = process.env.ANTHROPIC_API_KEY\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/api/src/town/key.ts 1:export const modelKey"
+}
+
 passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs() {
   fresh_tree
   plant apps/ai/adapter/src/main/kotlin/AnthropicModel.kt "val modelKey: String? = System.getenv(\"ANTHROPIC_API_KEY\")\n"
@@ -758,6 +776,8 @@ run fails_the_model_key_named_in_a_hidden_web_file
 run fails_the_model_key_named_in_the_client
 run fails_the_model_key_named_in_a_package
 run fails_the_model_key_named_in_a_workflow
+run fails_the_model_key_named_in_a_tracked_file_under_an_ignored_path
+run fails_the_model_key_named_beside_a_committed_ignore_file
 run passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs
 run fails_the_model_key_named_despite_a_baseline_line
 run passes_a_baselined_violation
