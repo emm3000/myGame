@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.account.PasswordResetResult
 import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.takeRequestWithin
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -114,6 +115,18 @@ class PasswordResetRepositoryTest : SessionRepositoryFixture() {
         val result: PasswordResetResult = sessions.resetPassword(mailedToken, "hierro-y-lana")
 
         assertEquals(PasswordResetResult.Unreachable, result)
+    }
+
+    @Test
+    fun `resets the password once when the connection drops before the api answers`() = runTest {
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(MockResponse.Builder().code(204).build())
+
+        val result: PasswordResetResult =
+            repositoryResolvedTwice(tokenStore()).resetPassword(mailedToken, "hierro-y-lana")
+
+        assertEquals(PasswordResetResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 
     private fun badRequest(kind: String): MockResponse = json(400, refusalJson(kind))

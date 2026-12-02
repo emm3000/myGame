@@ -20,6 +20,7 @@ import com.emm.mygame.core.network.reminder.StudyAnswers
 import com.emm.mygame.core.network.report.ApiReportRepository
 import com.emm.mygame.core.network.town.ApiTownRepository
 import com.emm.mygame.core.network.town.ApiTownTextRepository
+import com.emm.mygame.core.network.town.TownApis
 import com.emm.mygame.core.network.town.TownAnswers
 import com.emm.mygame.core.network.town.TownReadFlight
 import com.emm.mygame.core.network.town.guidance.ApiTownGuidance
@@ -71,7 +72,8 @@ class ApiRepositories internal constructor(
     val sessions: SessionRepository by lazy {
         ApiSessionRepository(
             api = newSignedInApi(),
-            openingApi = endpoint.accountApi(),
+            openingApi = endpoint.sentOnceAccountApi(),
+            mailingApi = newSentOnceSignedInApi(),
             signOutApi = endpoint.signOutApi(tokenStore = tokenStore, callTimeout = signOutTimeout),
             tokenStore = tokenStore,
             languages = languages,
@@ -83,7 +85,7 @@ class ApiRepositories internal constructor(
         val api: DefaultApi = newSignedInApi()
         val answers = TownAnswers(tokenStore = tokenStore, languages = languages, studyAnswers = studyAnswers)
         ApiTownRepository(
-            api = api,
+            apis = TownApis(resent = api, sentOnce = newSentOnceSignedInApi()),
             ioDispatcher = ioDispatcher,
             clock = clock,
             answers = answers,
@@ -110,7 +112,7 @@ class ApiRepositories internal constructor(
     val learning: LearningRepository by lazy {
         ApiLearningRepository(
             api = newSignedInApi(),
-            answeringApi = endpoint.freshConnectionSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds),
+            answeringApi = newSentOnceSignedInApi(),
             studyAnswers = studyAnswers,
             ioDispatcher = ioDispatcher,
         )
@@ -141,6 +143,9 @@ class ApiRepositories internal constructor(
 
     private fun newSignedInApi(): DefaultApi =
         endpoint.signedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds)
+
+    private fun newSentOnceSignedInApi(): DefaultApi =
+        endpoint.sentOnceSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds)
 }
 
 private val signOutTimeout: Duration = 5.seconds
@@ -150,14 +155,17 @@ private val okHttpDefaults: () -> OkHttpClient.Builder = OkHttpClient::Builder
 private fun ApiEndpoint.signedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi =
     defaultApi(client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds))
 
-private fun ApiEndpoint.freshConnectionSignedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi {
-    val signedIn: OkHttpClient = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds)
-    val freshConnections: OkHttpClient = signedIn.newBuilder()
+private fun ApiEndpoint.sentOnceSignedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi =
+    defaultApi(client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds).sendingOnce())
+
+private fun ApiEndpoint.sentOnceAccountApi(): DefaultApi =
+    defaultApi(client = newHttpClientBuilder().build().sendingOnce())
+
+private fun OkHttpClient.sendingOnce(): OkHttpClient =
+    newBuilder()
         .connectionPool(noIdleConnections())
         .retryOnConnectionFailure(false)
         .build()
-    return defaultApi(client = freshConnections)
-}
 
 private fun noIdleConnections(): ConnectionPool =
     ConnectionPool(maxIdleConnections = 0, keepAliveDuration = 1, timeUnit = TimeUnit.SECONDS)
@@ -173,8 +181,6 @@ private fun ApiEndpoint.signOutApi(tokenStore: TokenStore, callTimeout: Duration
     val bearer: BearerInterceptor = BearerInterceptor(tokenStore = tokenStore) {}
     return defaultApi(client = bearerClient(bearer = bearer, callTimeout = callTimeout))
 }
-
-private fun ApiEndpoint.accountApi(): DefaultApi = defaultApi(client = newHttpClientBuilder().build())
 
 private fun ApiEndpoint.bearerClient(bearer: BearerInterceptor, callTimeout: Duration): OkHttpClient =
     newHttpClientBuilder()

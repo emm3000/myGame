@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PasswordResetRequestResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.takeRequestWithin
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -85,5 +86,17 @@ class PasswordResetRequestRepositoryTest : SessionRepositoryFixture() {
             expectNoEvents()
             assertEquals("opaque-session", store.read())
         }
+    }
+
+    @Test
+    fun `asks for the reset link once when the connection drops before the api answers`() = runTest {
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(MockResponse.Builder().code(202).build())
+
+        val result: PasswordResetRequestResult =
+            repositoryResolvedTwice(tokenStore()).requestPasswordReset("ines@sotoverde.es")
+
+        assertEquals(PasswordResetRequestResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 }

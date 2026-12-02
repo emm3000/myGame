@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.account.SignUpResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.takeRequestWithin
 import java.security.ProviderException
 import kotlinx.coroutines.test.runTest
@@ -141,6 +142,18 @@ class SignUpRepositoryTest : SessionRepositoryFixture() {
 
         assertEquals(SignUpResult.Unreachable, result)
         assertNull(store.read())
+    }
+
+    @Test
+    fun `signs up once when the connection drops before the api answers`() = runTest {
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(createdSession(token = "fresh-session", email = "elena@encinar.es"))
+
+        val result: SignUpResult =
+            repositoryResolvedTwice(tokenStore()).signUp("elena@encinar.es", "hierro-y-lana", PlayerScaffold.Spanish)
+
+        assertEquals(SignUpResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 
     private fun createdSession(token: String, email: String): MockResponse =

@@ -42,6 +42,7 @@ import retrofit2.Response
 internal class ApiSessionRepository(
     private val api: DefaultApi,
     private val openingApi: DefaultApi,
+    private val mailingApi: DefaultApi,
     private val signOutApi: DefaultApi,
     private val tokenStore: TokenStore,
     private val languages: PlayerLanguages,
@@ -93,7 +94,7 @@ internal class ApiSessionRepository(
 
     override suspend fun resendVerification(): VerificationResendResult = withContext(ioDispatcher) {
         try {
-            sentOrNotSent(api.authVerifyEmailResendPost())
+            sentOrNotSent(mailingApi.authVerifyEmailResendPost())
         } catch (expectedOutage: IOException) {
             VerificationResendResult.Unreachable
         }

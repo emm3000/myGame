@@ -6,7 +6,9 @@ import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
+import com.emm.mygame.core.network.platform.twoAddressEndpoint
 import com.emm.mygame.core.network.takeRequestWithin
 import java.io.File
 import kotlinx.coroutines.test.TestScope
@@ -117,6 +119,19 @@ class EmailVerificationRepositoryTest {
         val result: EmailVerificationResult = sessions.verifyEmail(mailedToken)
 
         assertEquals(EmailVerificationResult.Unreachable, result)
+    }
+
+    @Test
+    fun `verifies the email once when the connection drops before the api answers`() = runTest {
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(MockResponse.Builder().code(204).build())
+        val sessions: SessionRepository =
+            apiRepositories(endpoint = api.twoAddressEndpoint(), tokenStore = tokenStore()).sessions
+
+        val result: EmailVerificationResult = sessions.verifyEmail(mailedToken)
+
+        assertEquals(EmailVerificationResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 
     private fun TestScope.repository(store: TokenStore): SessionRepository =

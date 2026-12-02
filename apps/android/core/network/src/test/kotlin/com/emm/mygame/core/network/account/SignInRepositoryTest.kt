@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
+import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.takeRequestWithin
 import java.security.GeneralSecurityException
 import java.security.ProviderException
@@ -138,5 +139,16 @@ class SignInRepositoryTest : SessionRepositoryFixture() {
         val result: SignInResult = sessions.signIn("ines@sotoverde.es", "contrasena")
 
         assertEquals(SignInResult.Unreachable, result)
+    }
+
+    @Test
+    fun `signs in once when the connection drops before the api answers`() = runTest {
+        api.enqueue(droppedBeforeTheAnswer())
+        api.enqueue(nativeSession(token = "opaque-session", email = "ines@sotoverde.es"))
+
+        val result: SignInResult = repositoryResolvedTwice(tokenStore()).signIn("ines@sotoverde.es", "contrasena")
+
+        assertEquals(SignInResult.Unreachable, result)
+        assertEquals(1, api.requestCount)
     }
 }
