@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+heap=1g
+keychain_item=myGame-anthropic-api-key
+
+refuse() {
+  echo "refusing the run: $1" >&2
+  exit 1
+}
+
+seconds=${1:-}
+[[ $seconds =~ ^[1-9][0-9]*$ ]] || refuse "the bound in seconds must be a positive integer, got '$seconds'; usage: scripts/mygame-ai-run <seconds> [arguments...]"
+shift
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+jar="$repo_root/apps/ai/app/build/libs/myGame-ai.jar"
+[ -f "$jar" ] || refuse "no jar at $jar; build it first with the AI leg's bootJar task in apps/ai (.claude/rules/verification.md)"
+
+ANTHROPIC_API_KEY=$(security find-generic-password -s "$keychain_item" -w) || refuse "ANTHROPIC_API_KEY: the keychain holds no item '$keychain_item'"
+[ -n "$ANTHROPIC_API_KEY" ] || refuse "ANTHROPIC_API_KEY: the keychain item '$keychain_item' is empty"
+export ANTHROPIC_API_KEY
+
+exec /usr/bin/timeout -k 1 "$seconds" java "-Xmx$heap" -jar "$jar" "$@"
