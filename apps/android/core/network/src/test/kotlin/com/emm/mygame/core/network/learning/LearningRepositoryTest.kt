@@ -358,6 +358,25 @@ class LearningRepositoryTest {
     }
 
     @Test
+    fun `answers on a fresh connection after the api closed the idle one`() = runTest {
+        api.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .addHeader("Content-Type", "application/json")
+                .body(answerOf(NEAR_MISS))
+                .onResponseEnd(SocketEffect.CloseSocket())
+                .build(),
+        )
+        api.enqueue(json(200, answerOf(NEAR_MISS)))
+        val learning: LearningRepository = learning()
+        learning.answer(WordId("lesson-1-2"), "scool")
+
+        val result: ReviewAnswerResult = learning.answer(WordId("lesson-1-2"), "school")
+
+        assertEquals(ReviewAnswerResult.Answered(ReviewVerdict.NearMiss), result)
+    }
+
+    @Test
     fun `answers unreachable when the answer cannot reach the api`() = runTest {
         api.close()
 
