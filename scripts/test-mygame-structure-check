@@ -18,6 +18,7 @@ status=0
 err=""
 tree="$sandbox/tree"
 baseline="$tree/scripts/mygame-structure-check.baseline"
+model_key_names=(GROQ_API_KEY GEMINI_API_KEY ANTHROPIC_API_KEY OPENROUTER_API_KEY)
 
 fresh_tree() {
   rm -rf "$tree"
@@ -598,70 +599,80 @@ passes_a_map_that_matches_the_folders() {
 
 fails_the_model_key_named_in_the_api() {
   fresh_tree
-  plant apps/api/src/composeModel.ts "export const modelKey = process.env.ANTHROPIC_API_KEY\n"
+  plant apps/api/src/composeModel.ts "export const modelKey = process.env.$1\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/api/src/composeModel.ts 1:export const modelKey"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/api/src/composeModel.ts 1:export const modelKey"
 }
 
 fails_the_model_key_named_in_a_hidden_web_file() {
   fresh_tree
-  plant apps/web/.env.example "PORT=3000\nANTHROPIC_API_KEY=\n"
+  plant apps/web/.env.example "PORT=3000\n$1=\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/web/.env.example 2:ANTHROPIC_API_KEY="
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/web/.env.example 2:$1="
 }
 
 fails_the_model_key_named_in_the_client() {
   fresh_tree
-  plant apps/android/app/build.gradle.kts "val modelKey: String? = System.getenv(\"ANTHROPIC_API_KEY\")\n"
+  plant apps/android/app/build.gradle.kts "val modelKey: String? = System.getenv(\"$1\")\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/android/app/build.gradle.kts 1:val modelKey"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/android/app/build.gradle.kts 1:val modelKey"
 }
 
 fails_the_model_key_named_in_a_package() {
   fresh_tree
-  plant packages/contracts/src/ModelKey.ts "export const ModelKey = 'ANTHROPIC_API_KEY'\n"
+  plant packages/contracts/src/ModelKey.ts "export const ModelKey = '$1'\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named packages/contracts/src/ModelKey.ts 1:export const ModelKey"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named packages/contracts/src/ModelKey.ts 1:export const ModelKey"
 }
 
 fails_the_model_key_named_in_a_workflow() {
   fresh_tree
-  plant .github/workflows/ci.yml "env:\n  ANTHROPIC_API_KEY: \${{ secrets.MODEL_KEY }}\n"
+  plant .github/workflows/ci.yml "env:\n  $1: \${{ secrets.MODEL_KEY }}\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named .github/workflows/ci.yml 2:  ANTHROPIC_API_KEY"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named .github/workflows/ci.yml 2:  $1"
 }
 
 fails_the_model_key_named_in_a_tracked_file_under_an_ignored_path() {
   fresh_tree
   plant .gitignore ".env\n.env.*\n"
-  plant apps/web/.env "ANTHROPIC_API_KEY=sk-ant-x\n"
+  plant apps/web/.env "$1=planted-value\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/web/.env 1:ANTHROPIC_API_KEY=sk-ant-x"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/web/.env 1:$1=planted-value"
 }
 
 fails_the_model_key_named_beside_a_committed_ignore_file() {
   fresh_tree
   plant apps/api/.ignore "*\n"
-  plant apps/api/src/town/key.ts "export const modelKey = process.env.ANTHROPIC_API_KEY\n"
+  plant apps/api/src/town/key.ts "export const modelKey = process.env.$1\n"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/api/src/town/key.ts 1:export const modelKey"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/api/src/town/key.ts 1:export const modelKey"
 }
 
 passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs() {
   fresh_tree
-  plant apps/ai/adapter/src/main/kotlin/AnthropicModel.kt "val modelKey: String? = System.getenv(\"ANTHROPIC_API_KEY\")\n"
-  plant scripts/mygame-ai-run "export ANTHROPIC_API_KEY\n"
-  plant docs/adr/059-ai-service.md "The adapter reads \`ANTHROPIC_API_KEY\`.\n"
+  plant apps/ai/adapter/src/main/kotlin/ModelClient.kt "val modelKey: String? = System.getenv(\"$1\")\n"
+  plant scripts/mygame-ai-run "export $1\n"
+  plant docs/adr/059-ai-service.md "The adapter reads \`$1\`.\n"
   check
-  expect_pass "${FUNCNAME[0]}"
+  expect_pass "${FUNCNAME[0]} $1"
 }
 
 fails_the_model_key_named_despite_a_baseline_line() {
   fresh_tree
-  plant apps/api/src/composeModel.ts "export const modelKey = process.env.ANTHROPIC_API_KEY\n"
+  plant apps/api/src/composeModel.ts "export const modelKey = process.env.$1\n"
   printf 'model_key_named apps/api/src/composeModel.ts\n' >"$baseline"
   check
-  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/api/src/composeModel.ts 1:export const modelKey"
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/api/src/composeModel.ts 1:export const modelKey"
+}
+
+fails_when_the_model_key_search_fails() {
+  local bin="$sandbox/bin-with-failing-git-grep"
+  fresh_tree
+  mkdir -p "$bin"
+  printf "#!/bin/sh\n[ \"\$1\" = grep ] && exit 2\nexec '%s' \"\$@\"\n" "$(command -v git)" >"$bin/git"
+  chmod +x "$bin/git"
+  run_the_check env PATH="$bin:$PATH" scripts/mygame-structure-check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named: the search failed"
 }
 
 passes_a_baselined_violation() {
@@ -702,6 +713,17 @@ run() {
   else
     failures=$((failures + 1))
   fi
+}
+
+run_for_every_model_key_name() {
+  local name
+  for name in "${model_key_names[@]}"; do
+    if "$1" "$name"; then
+      echo "ok   $1 $name"
+    else
+      failures=$((failures + 1))
+    fi
+  done
 }
 
 run passes_a_clean_tree
@@ -771,15 +793,16 @@ run fails_a_map_that_misses_a_folder
 run fails_a_map_with_a_row_for_no_folder
 run fails_without_a_map
 run passes_a_map_that_matches_the_folders
-run fails_the_model_key_named_in_the_api
-run fails_the_model_key_named_in_a_hidden_web_file
-run fails_the_model_key_named_in_the_client
-run fails_the_model_key_named_in_a_package
-run fails_the_model_key_named_in_a_workflow
-run fails_the_model_key_named_in_a_tracked_file_under_an_ignored_path
-run fails_the_model_key_named_beside_a_committed_ignore_file
-run passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs
-run fails_the_model_key_named_despite_a_baseline_line
+run_for_every_model_key_name fails_the_model_key_named_in_the_api
+run_for_every_model_key_name fails_the_model_key_named_in_a_hidden_web_file
+run_for_every_model_key_name fails_the_model_key_named_in_the_client
+run_for_every_model_key_name fails_the_model_key_named_in_a_package
+run_for_every_model_key_name fails_the_model_key_named_in_a_workflow
+run_for_every_model_key_name fails_the_model_key_named_in_a_tracked_file_under_an_ignored_path
+run_for_every_model_key_name fails_the_model_key_named_beside_a_committed_ignore_file
+run_for_every_model_key_name passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs
+run_for_every_model_key_name fails_the_model_key_named_despite_a_baseline_line
+run fails_when_the_model_key_search_fails
 run passes_a_baselined_violation
 run fails_a_baseline_line_that_no_longer_fails
 run fails_a_baseline_line_that_names_no_check
