@@ -17,7 +17,10 @@ repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 jar="$repo_root/apps/ai/app/build/libs/myGame-ai.jar"
 [ -f "$jar" ] || refuse "no jar at $jar; build it first with the AI leg's bootJar task in apps/ai (.claude/rules/verification.md)"
 
-ANTHROPIC_API_KEY=$(security find-generic-password -s "$keychain_item" -w) || refuse "ANTHROPIC_API_KEY: the keychain holds no item '$keychain_item'"
+set +x
+keychain_status=0
+ANTHROPIC_API_KEY=$(security find-generic-password -s "$keychain_item" -w) || keychain_status=$?
+[ "$keychain_status" -eq 0 ] || refuse "ANTHROPIC_API_KEY: could not read the keychain item '$keychain_item', security exited $keychain_status"
 [ -n "$ANTHROPIC_API_KEY" ] || refuse "ANTHROPIC_API_KEY: the keychain item '$keychain_item' is empty"
 export ANTHROPIC_API_KEY
 
