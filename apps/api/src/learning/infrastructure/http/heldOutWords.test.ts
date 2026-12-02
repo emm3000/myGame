@@ -4,15 +4,14 @@ import { assert, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import { bandLessonFixtures } from './heldOutWords.testSupport'
 import {
-  lateFirstRecallAt,
   learningWorld,
   lessonFinishesAt,
   lessonStartsAt,
   overviewOf,
   type Player,
   runSql,
-  secondLearningStepAt,
   secondRecallAt,
+  seedEveryCardRecalledOnce,
   stringsIn,
 } from './learningRoutes.testSupport'
 
@@ -158,16 +157,6 @@ describe('the learning routes', () => {
       world.clock.setTo(lessonStartsAt)
       await startLesson(player, 'lesson-fixture-holdout')
       const headwordOf = (wordId: string): string => wordId.replace('word-', '')
-      const recognizeTheBandLesson = async (): Promise<void> => {
-        for (const review of (await readReviews(player)).due) {
-          assert(review.mode === 'recognition')
-          const right = review.choices.find(
-            ({ gloss }) => gloss === `gloss of ${headwordOf(review.wordId)}`,
-          )
-          assert(right !== undefined)
-          await answered(player, review.wordId, right.choiceId)
-        }
-      }
       const recallTheBandLesson = async (): Promise<ReadonlyArray<ReviewAnswer>> => {
         const answers: Array<ReviewAnswer> = []
         for (const review of (await readReviews(player)).due) {
@@ -176,11 +165,8 @@ describe('the learning routes', () => {
         return answers
       }
       world.clock.setTo(lessonFinishesAt)
-      await recognizeTheBandLesson()
-      world.clock.setTo(secondLearningStepAt)
-      await recognizeTheBandLesson()
-      world.clock.setTo(lateFirstRecallAt)
-      await recallTheBandLesson()
+      await readTown(player)
+      await seedEveryCardRecalledOnce()
       world.clock.setTo(secondRecallAt)
 
       const earned = (await recallTheBandLesson()).flatMap(({ verdict }) =>

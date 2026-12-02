@@ -212,6 +212,11 @@ export const seedLessonOneStudied = (): Promise<void> =>
      SELECT id, 'lesson_studied', 'lesson-1', '${lessonFinishesAt}' FROM towns`,
   )
 
+export const seedEveryCardRecalledOnce = (): Promise<void> =>
+  runSql(
+    `UPDATE cards SET state = 'review', step = NULL, stability = 10.971048263078135, difficulty = 2.1043313908464483, last_review_at = '${lateFirstRecallAt}', last_rating = 'good'`,
+  )
+
 export const dueWordsOf = (due: ReadonlyArray<DueReview>): ReadonlyArray<string> =>
   due.map(({ wordId, mode, dueAt }) => `${wordId} ${mode} ${dueAt}`)
 
@@ -243,7 +248,7 @@ export type LearningWorld = {
   readonly recognizeEvery: (player: Player) => Promise<ReadonlyArray<ReviewAnswer>>
   readonly studyToTheFirstRecall: () => Promise<Player>
   readonly seedTheFirstRecall: () => Promise<Player>
-  readonly studyToTheLastSecondRecall: () => Promise<Player>
+  readonly seedTheLastSecondRecall: () => Promise<Player>
 }
 
 export function learningWorld(): LearningWorld {
@@ -381,14 +386,14 @@ export function learningWorld(): LearningWorld {
     return player
   }
 
-  const studyToTheLastSecondRecall = async (): Promise<Player> => {
-    const player = await studyToTheFirstRecall()
-    clock.setTo(lateFirstRecallAt)
-    await answerEvery(player, lemmaOf)
+  const seedTheLastSecondRecall = async (): Promise<Player> => {
+    const player = await seedTheFirstRecall()
+    await seedEveryCardRecalledOnce()
+    await runSql(
+      `UPDATE cards SET stability = 46.316858440073425, difficulty = 2.0974554287524403, last_review_at = '${secondRecallAt}', retained_at = '${secondRecallAt}'
+       WHERE word_id = ANY(ARRAY['${wordIds.slice(0, 4).join("', '")}'])`,
+    )
     clock.setTo(secondRecallAt)
-    for (const wordId of wordIds.slice(0, 4)) {
-      await answered(player, wordId, lemmaOf(wordId))
-    }
     return player
   }
 
@@ -421,6 +426,6 @@ export function learningWorld(): LearningWorld {
     recognizeEvery,
     studyToTheFirstRecall,
     seedTheFirstRecall,
-    studyToTheLastSecondRecall,
+    seedTheLastSecondRecall,
   }
 }
