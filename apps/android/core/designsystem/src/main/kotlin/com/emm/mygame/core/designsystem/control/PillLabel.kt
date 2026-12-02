@@ -22,7 +22,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 
-private const val HALF: Int = 2
+internal const val HALF: Int = 2
 
 @Composable
 internal fun PillLabel(
