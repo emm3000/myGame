@@ -51,6 +51,14 @@ class RunPlanTest {
         assertEquals(Outcome.Success(MicroDollars(22_800_000)), runCappedAtItsSum.admit(prices))
     }
 
+    @Test
+    fun `a run whose sum passes the largest count of micro-dollars is refused, never wrapped`() {
+        val overflowingRun: RunPlan = workedExampleRun(retryCount = Int.MAX_VALUE - 1)
+            .copy(exampleCount = Int.MAX_VALUE)
+
+        assertEquals(Outcome.Failure(RunFailure.SpendOverflows), overflowingRun.admit(prices))
+    }
+
     private fun workedExampleRun(retryCount: Int): RunPlan = RunPlan(
         exampleCount = 200,
         candidate = uncachedCall(model = OPUS, promptTokens = 2_000, maxOutputTokens = 1_000),

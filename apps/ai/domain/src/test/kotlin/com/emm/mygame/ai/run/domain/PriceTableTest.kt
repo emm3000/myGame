@@ -35,7 +35,7 @@ class PriceTableTest {
     }
 
     @Test
-    fun `an input cached for five minutes is priced at its cache write of 1,25 times the base price`() {
+    fun `an input cached for five minutes is priced at its cache write of one and a quarter times the base price`() {
         val cachingOpusCall: ModelCall = uncachedCall(model = OPUS, promptTokens = 2_000, maxOutputTokens = 1_000)
             .copy(caching = PromptCaching.FIVE_MINUTE_WRITE)
 
