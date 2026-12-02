@@ -115,6 +115,20 @@ The client's own words: each names how the phone draws or holds what the api ans
 - **Gap** — the server's clock less the phone's, taken when a read arrives as its `readAt` less the phone's clock. The projection runs at the phone's clock plus the gap, so a skewed phone neither overdraws nor reads again in a loop; a mutation's answer keeps the gap of the last read (ADR 005).
 - **Picked theme** — the look a player picks on the phone: the system's, light or dark. It is kept on the phone, and the api never learns it. Not the lesson's theme, which groups its words.
 
+## The AI service
+
+The service's own words, each naming what an eval measures or holds, never a game rule. *Review* stays the game's word, one answer to a due card; the check on a pull request is always the *content review* (ADR 059).
+
+- **AI service** — the Gradle project `apps/ai`, beside the api. It holds no game state.
+- **Candidate** — what an eval measures: a prompt at one version, run on one model. Not *subject*, which the content gate's grammar checks use.
+- **Example** — one input to a candidate, stored with the text it was labelled on. Not *case*, which the projection's fixtures use.
+- **Label** — the owner's own verdict on an example. A model's mark is never a label.
+- **Dataset** — a named, versioned set of examples with their labels.
+- **Grader** — what scores a candidate's answer against a label.
+- **Code grader** — a grader that is a function.
+- **Judge** — a grader that is a model, trusted only as far as its agreement with the labels has been measured.
+- **Run** — one candidate over one dataset under one stated cap.
+
 ## Society
 
 - **House** — a group of players under one banner. Replaces *alliance*. Not in this phase (W2).
