@@ -85,7 +85,6 @@ class TodayNavigationTest : AppNavigationFixture() {
     )
 
     private companion object {
-        const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
         const val JOB_ON_THE_WAY: String = "Tu equipo va en camino, llega en"
         const val MAP_TITLE: String = "Mapa"
         const val READ_THE_WORDS: String = "Leer las palabras"
