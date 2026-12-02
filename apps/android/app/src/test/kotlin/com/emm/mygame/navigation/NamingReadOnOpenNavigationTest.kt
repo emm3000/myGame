@@ -35,7 +35,6 @@ class NamingReadOnOpenNavigationTest : AppNavigationFixture() {
     }
 
     private companion object {
-        const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
         const val NAMING_SCREEN_READS: Int = 1
     }
 }

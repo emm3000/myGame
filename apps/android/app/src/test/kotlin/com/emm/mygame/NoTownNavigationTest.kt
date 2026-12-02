@@ -10,6 +10,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.navigation.AppNavigation
+import com.emm.mygame.navigation.NAMING_TITLE
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +58,6 @@ class NoTownNavigationTest {
 
     private companion object {
         const val NO_TOWN_READS: Int = 3
-        const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
         const val WAIT_MILLIS: Long = 5_000
     }
 }

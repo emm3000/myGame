@@ -58,6 +58,7 @@ import kotlin.time.Instant
 
 internal const val TOWN_HEADER: String = "Riverton · Pueblo"
 internal const val LESSON_ONE_READY: String = "Lección 1 lista en"
+internal const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
 internal const val STUDYING_REFUND: String = "Si lo paras, la lección queda por estudiar y puedes volver a empezarla."
 internal const val THREE_OF_FIVE: String = "3 de 5 palabras aprendidas"
 internal const val READS_AVAILABLE: Int = 5
