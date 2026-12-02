@@ -594,6 +594,58 @@ passes_a_map_that_matches_the_folders() {
   expect_pass "${FUNCNAME[0]}"
 }
 
+fails_the_model_key_named_in_the_api() {
+  fresh_tree
+  plant apps/api/src/composeModel.ts "export const modelKey = process.env.ANTHROPIC_API_KEY\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/api/src/composeModel.ts 1:export const modelKey"
+}
+
+fails_the_model_key_named_in_a_hidden_web_file() {
+  fresh_tree
+  plant apps/web/.env.example "PORT=3000\nANTHROPIC_API_KEY=\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/web/.env.example 2:ANTHROPIC_API_KEY="
+}
+
+fails_the_model_key_named_in_the_client() {
+  fresh_tree
+  plant apps/android/app/build.gradle.kts "val modelKey: String? = System.getenv(\"ANTHROPIC_API_KEY\")\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/android/app/build.gradle.kts 1:val modelKey"
+}
+
+fails_the_model_key_named_in_a_package() {
+  fresh_tree
+  plant packages/contracts/src/ModelKey.ts "export const ModelKey = 'ANTHROPIC_API_KEY'\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named packages/contracts/src/ModelKey.ts 1:export const ModelKey"
+}
+
+fails_the_model_key_named_in_a_workflow() {
+  fresh_tree
+  plant .github/workflows/ci.yml "env:\n  ANTHROPIC_API_KEY: \${{ secrets.MODEL_KEY }}\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named .github/workflows/ci.yml 2:  ANTHROPIC_API_KEY"
+}
+
+passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs() {
+  fresh_tree
+  plant apps/ai/adapter/src/main/kotlin/AnthropicModel.kt "val modelKey: String? = System.getenv(\"ANTHROPIC_API_KEY\")\n"
+  plant scripts/mygame-ai-run "export ANTHROPIC_API_KEY\n"
+  plant docs/adr/059-ai-service.md "The adapter reads \`ANTHROPIC_API_KEY\`.\n"
+  check
+  expect_pass "${FUNCNAME[0]}"
+}
+
+fails_the_model_key_named_despite_a_baseline_line() {
+  fresh_tree
+  plant apps/api/src/composeModel.ts "export const modelKey = process.env.ANTHROPIC_API_KEY\n"
+  printf 'model_key_named apps/api/src/composeModel.ts\n' >"$baseline"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check model_key_named apps/api/src/composeModel.ts 1:export const modelKey"
+}
+
 passes_a_baselined_violation() {
   fresh_tree
   plant packages/domain/src/town/domain/readTown.ts "export const readTown = (): Promise<number> => Promise.resolve(1)\n"
@@ -701,6 +753,13 @@ run fails_a_map_that_misses_a_folder
 run fails_a_map_with_a_row_for_no_folder
 run fails_without_a_map
 run passes_a_map_that_matches_the_folders
+run fails_the_model_key_named_in_the_api
+run fails_the_model_key_named_in_a_hidden_web_file
+run fails_the_model_key_named_in_the_client
+run fails_the_model_key_named_in_a_package
+run fails_the_model_key_named_in_a_workflow
+run passes_the_model_key_named_in_the_ai_service_the_scripts_and_the_docs
+run fails_the_model_key_named_despite_a_baseline_line
 run passes_a_baselined_violation
 run fails_a_baseline_line_that_no_longer_fails
 run fails_a_baseline_line_that_names_no_check
