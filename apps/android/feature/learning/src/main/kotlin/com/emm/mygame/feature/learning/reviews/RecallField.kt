@@ -4,6 +4,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -20,6 +22,7 @@ internal fun RecallField(
     onIntent: (ReviewIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focus: FocusManager = LocalFocusManager.current
     MyGameTextField(
         value = typed,
         label = fixedCopyResource(R.string.review_answer_label),
@@ -34,7 +37,12 @@ internal fun RecallField(
         onValueChange = { answer: String ->
             onIntent(ReviewIntent.AnswerChanged(answer.take(REVIEW_ANSWER_MAX_LENGTH)))
         },
-        keyboardActions = KeyboardActions(onDone = { onIntent(goIntent) }),
+        keyboardActions = KeyboardActions(
+            onDone = {
+                onIntent(goIntent)
+                focus.clearFocus()
+            },
+        ),
         modifier = modifier,
     )
 }
