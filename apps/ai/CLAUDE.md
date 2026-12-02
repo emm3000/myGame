@@ -1,6 +1,6 @@
 # apps/ai
 
-The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and two features: `run`, the cost arithmetic of a run (`RunPlan`, `PriceTable`), and `platform`, a command line that refuses every command and exits. It opens no port and calls no model. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
+The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and two features: `run`, the cost arithmetic of a run (`RunPlan`, `PriceTable`, `SpendLedger`), and `platform`, a command line that refuses every command and exits. It opens no port and calls no model. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
 
 ## Commands
 
@@ -16,7 +16,7 @@ Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradle
 - Never add a `package.json` here: pnpm takes every directory with one under `apps/*` as a workspace package, as it would for `apps/android`.
 - Every checkout shares one Gradle daemon. Never `./gradlew --stop` or kill a daemon: it kills other checkouts' builds. A bounded run that must leave no JVM behind uses `--no-daemon`.
 - Versions live only in `gradle/libs.versions.toml`, each one exact, and the detekt thresholds only in `config/detekt/detekt.yml`.
-- `:domain` depends on the Kotlin standard library alone (its tests add JUnit). A Spring annotation or a vendor type in it fails to compile.
+- `:domain` depends on the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone (its tests add JUnit). A Spring annotation or a vendor type in it fails to compile.
 - The application builds its context from `AiConfiguration` alone, with no component scan, and `AiApplicationTest` pins that it starts no web server.
 - detekt runs without type resolution, so rules that need it report nothing and review catches `!!`.
 - A change under `apps/ai/` deploys nothing: the path is in the docs-only rule of `.github/scripts/needs-deploy.sh`.
