@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+scripts_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+
+temp_base=${TMPDIR:-/tmp}
+sandbox=$(mktemp -d "${temp_base%/}/ai-run-test.XXXXXX") || { echo "refusing the sandbox: mktemp -d failed" >&2; exit 70; }
+[ -n "$sandbox" ] && [ -d "$sandbox" ] || { echo "refusing the sandbox: mktemp -d printed no directory" >&2; exit 70; }
+sandbox=$(cd "$sandbox" && pwd -P)
+case $sandbox in
+  "$(cd "$temp_base" && pwd -P)"/?*) ;;
+  *) echo "refusing the sandbox: $sandbox is not under $temp_base" >&2; exit 70 ;;
+esac
+trap 'rm -rf "$sandbox"' EXIT
+
+failures=0
+status=0
+out=""
+err=""
+tree="$sandbox/tree"
+bin="$sandbox/bin"
+jar="$tree/apps/ai/app/build/libs/myGame-ai.jar"
+stub_key="stub-key-never-a-real-one-41"
+keychain_log="$sandbox/security.log"
+java_log="$sandbox/java.log"
+java_pid="$sandbox/java.pid"
+script_pid="$sandbox/script.pid"
+
+printf '#!/bin/bash\n%s\n' "echo \$\$ >'$script_pid'
+exec \"\$@\"" >"$sandbox/launch"
+chmod +x "$sandbox/launch"
+
+stub() {
+  printf '#!/bin/bash\n%s\n' "$2" >"$bin/$1"
+  chmod +x "$bin/$1"
+}
+
+fresh_tree() {
+  rm -rf "$tree" "$bin" "$keychain_log" "$java_log" "$java_pid" "$script_pid"
+  mkdir -p "$tree/scripts" "$(dirname "$jar")" "$bin"
+  cp "$scripts_dir/mygame-ai-run" "$tree/scripts/"
+  : >"$jar"
+  ln -s /bin/bash "$bin/bash"
+  ln -s /usr/bin/dirname "$bin/dirname"
+  keychain_holds "$stub_key"
+  stub java "printf '%s\n' \"\$*\" >>'$java_log'
+echo \$\$ >'$java_pid'
+[ \"\${!#}\" = hang ] && exec /bin/sleep 30
+echo \"parent=\$(/usr/bin/basename \"\$(/bin/ps -o comm= -p \"\$PPID\")\")\"
+echo \"bound=\$(/bin/ps -o args= -p \"\$PPID\")\"
+echo \"bound_pid=\$PPID\"
+printf 'arg=%s\n' \"\$@\"
+echo \"key_length=\${#ANTHROPIC_API_KEY}\""
+}
+
+keychain_holds() {
+  stub security "printf '%s\n' \"\$*\" >>'$keychain_log'
+printf '%s\n' '$1'"
+}
+
+keychain_misses_the_item() {
+  stub security "printf '%s\n' \"\$*\" >>'$keychain_log'
+echo 'security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.' >&2
+exit 44"
+}
+
+run_the_script() {
+  status=0
+  out=$( (cd "$tree" && env -i HOME="$sandbox" PATH="$bin" /usr/bin/timeout -k 1 20 "$sandbox/launch" scripts/mygame-ai-run "$@") 2>"$sandbox/stderr") || status=$?
+  err=$(<"$sandbox/stderr")
+}
+
+fail() {
+  printf 'FAIL %s: %s\n' "$1" "$2" >&2
+  return 1
+}
+
+expect_no_key() {
+  case "$out$err" in
+    *"$stub_key"*) fail "$1" "the key's value is in the output" ;;
+  esac
+}
+
+expect_ran() {
+  [ "$status" -eq 0 ] || fail "$1" "exit $status, stdout '$out', stderr '$err'" || return 1
+  expect_no_key "$1"
+}
+
+expect_line() {
+  printf '%s\n' "$out" | rg --no-config -qxF -- "$2" || fail "$1" "'$2' is not a line of stdout: '$out'"
+}
+
+runs_java_as_the_child_of_the_bound() {
+  fresh_tree
+  run_the_script 30 eval
+  expect_ran "${FUNCNAME[0]}" || return 1
+  expect_line "${FUNCNAME[0]}" "parent=timeout" || return 1
+  expect_line "${FUNCNAME[0]}" "bound=/usr/bin/timeout -k 1 30 java -Xmx1g -jar $jar eval"
+}
+
+replaces_itself_with_the_bound() {
+  fresh_tree
+  run_the_script 30 eval
+  expect_ran "${FUNCNAME[0]}" || return 1
+  expect_line "${FUNCNAME[0]}" "bound_pid=$(<"$script_pid")"
+}
+
+hands_java_the_heap_the_jar_and_the_callers_arguments() {
+  fresh_tree
+  run_the_script 30 eval --cap-usd 5 "two words"
+  expect_ran "${FUNCNAME[0]}" || return 1
+  local expected
+  expected=$(printf 'arg=%s\n' -Xmx1g -jar "$jar" eval --cap-usd 5 "two words")
+  [ "$(printf '%s\n' "$out" | rg --no-config '^arg=')" = "$expected" ] || fail "${FUNCNAME[0]}" "stdout '$out'"
+}
+
+hands_java_the_key_by_its_length_and_prints_it_nowhere() {
+  fresh_tree
+  run_the_script 30 eval
+  expect_ran "${FUNCNAME[0]}" || return 1
+  expect_line "${FUNCNAME[0]}" "key_length=${#stub_key}"
+}
+
+asks_the_keychain_for_the_one_item() {
+  fresh_tree
+  run_the_script 30 eval
+  expect_ran "${FUNCNAME[0]}" || return 1
+  [ "$(<"$keychain_log")" = "find-generic-password -s myGame-anthropic-api-key -w" ] || fail "${FUNCNAME[0]}" "security got '$(<"$keychain_log")'"
+}
+
+expect_refused() {
+  local test=$1 cause=$2
+  [ "$status" -eq 1 ] || fail "$test" "exit $status, stdout '$out', stderr '$err'" || return 1
+  printf '%s\n' "$err" | rg --no-config -qF -- "$cause" || fail "$test" "'$cause' is not on stderr: '$err'" || return 1
+  [ ! -e "$java_log" ] || fail "$test" "java ran with '$(<"$java_log")'" || return 1
+  expect_no_key "$test"
+}
+
+expect_keychain_untouched() {
+  [ ! -e "$keychain_log" ] || fail "$1" "security ran with '$(<"$keychain_log")'"
+}
+
+refuses_a_missing_keychain_item_before_java() {
+  fresh_tree
+  keychain_misses_the_item
+  run_the_script 30 eval
+  expect_refused "${FUNCNAME[0]}" "ANTHROPIC_API_KEY"
+}
+
+refuses_an_empty_key_before_java() {
+  fresh_tree
+  keychain_holds ""
+  run_the_script 30 eval
+  expect_refused "${FUNCNAME[0]}" "ANTHROPIC_API_KEY"
+}
+
+refuses_a_missing_jar_naming_its_build_before_the_keychain() {
+  fresh_tree
+  rm "$jar"
+  run_the_script 30 eval
+  expect_refused "${FUNCNAME[0]}" "bootJar" || return 1
+  expect_keychain_untouched "${FUNCNAME[0]}"
+}
+
+refuses_a_missing_bound() {
+  fresh_tree
+  run_the_script
+  expect_refused "${FUNCNAME[0]}" "seconds" || return 1
+  expect_keychain_untouched "${FUNCNAME[0]}"
+}
+
+refuses_a_bound_that_is_not_a_positive_integer() {
+  local bound
+  for bound in 0 -3 1.5 30s abc ""; do
+    fresh_tree
+    run_the_script "$bound" eval
+    expect_refused "${FUNCNAME[0]} '$bound'" "seconds" || return 1
+    expect_keychain_untouched "${FUNCNAME[0]} '$bound'" || return 1
+  done
+}
+
+kills_java_at_the_bound() {
+  fresh_tree
+  local started=$SECONDS
+  run_the_script 1 hang
+  [ "$status" -eq 124 ] || fail "${FUNCNAME[0]}" "exit $status, stdout '$out', stderr '$err'" || return 1
+  [ $((SECONDS - started)) -le 5 ] || fail "${FUNCNAME[0]}" "the run took $((SECONDS - started)) s against a bound of 1 s" || return 1
+  ! /bin/ps -p "$(<"$java_pid")" >/dev/null || fail "${FUNCNAME[0]}" "java $(<"$java_pid") outlived the bound"
+}
+
+names_neither_gradle_nor_boot_run() {
+  ! rg --no-config -n "bootRun|gradlew" "$scripts_dir/mygame-ai-run" || fail "${FUNCNAME[0]}" "the script starts a JVM through Gradle"
+}
+
+run() {
+  if "$1"; then
+    echo "ok   $1"
+  else
+    failures=$((failures + 1))
+  fi
+}
+
+run runs_java_as_the_child_of_the_bound
+run replaces_itself_with_the_bound
+run hands_java_the_heap_the_jar_and_the_callers_arguments
+run hands_java_the_key_by_its_length_and_prints_it_nowhere
+run asks_the_keychain_for_the_one_item
+run refuses_a_missing_keychain_item_before_java
+run refuses_an_empty_key_before_java
+run refuses_a_missing_jar_naming_its_build_before_the_keychain
+run refuses_a_missing_bound
+run refuses_a_bound_that_is_not_a_positive_integer
+run kills_java_at_the_bound
+run names_neither_gradle_nor_boot_run
+[ "$failures" -eq 0 ]
