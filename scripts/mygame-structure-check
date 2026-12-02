@@ -222,7 +222,7 @@ type_over_method_cap() {
 
 model_key_named() {
   local status=0 hits
-  hits=$(git grep -n --no-column --no-color -F ANTHROPIC_API_KEY -- apps/api apps/web apps/android packages .github) || status=$?
+  hits=$(git grep -n --no-column --no-color -F -e GROQ_API_KEY -e GEMINI_API_KEY -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY -- apps/api apps/web apps/android packages .github) || status=$?
   [ "$status" -le 1 ] || return 1
   [ -z "$hits" ] || printf '%s\n' "$hits" | by_line
 }
