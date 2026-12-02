@@ -20,6 +20,8 @@ packages/domain    -> nothing
 packages/catalog   -> nothing
 ```
 
+`apps/ai` imports nothing of the workspace and nothing imports it; it reads files the api prints.
+
 - `packages/domain` — **pure TypeScript**, zero runtime dependencies: entities, value objects, use cases, the port interfaces, `DomainError`. No `node:` imports, no framework.
 - `packages/contracts` — the wire vocabulary web and api share: zod schemas and the types inferred from them. Never a function with behavior.
 - `apps/api` — Hono on Node: HTTP adapters, the persistence adapters that implement the domain ports, auth, the composition root.
@@ -28,7 +30,7 @@ packages/catalog   -> nothing
 
 Every package defines `typecheck` and `test` scripts, because `pnpm -r` fails on a package that lacks the script it was asked to run. Versions shared by more than one package are written once in the `catalog` of `pnpm-workspace.yaml`, never repeated per package. Every version, in a `package.json` or in the catalog, is exact: no caret, no tilde, no range; `saveExact: true` in `pnpm-workspace.yaml` makes `pnpm add` write it that way.
 
-All five packages exist; each carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android` is a Gradle project outside the pnpm workspace (no `package.json`, ADR 034), with its own `CLAUDE.md`.
+All five packages exist; each carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android` and `apps/ai` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059).
 
 ## Product
 
@@ -60,7 +62,8 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/principles.md` | All code: YAGNI, KISS, SOLID with its tests, DRY with its caveat, what is rejected |
 | `.claude/rules/testing.md` | Vitest, behavior tests, fixtures, what a test may not do |
 | `.claude/rules/github-workflows.md` | CI, the gate's definition, pinned actions |
-| `.claude/rules/kotlin-style.md` | Kotlin in `apps/android`: comment policy, explicit types, idioms, names, detekt |
+| `.claude/rules/kotlin-style.md` | Kotlin in `apps/android` and `apps/ai`: comment policy, explicit types, idioms, names, detekt |
+| `.claude/rules/ai-architecture.md` | `apps/ai`: the two modules, failures, composition, the tests, the key, a run's bounds |
 | `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, the lazy projection, MVI |
 | `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks, the shared projection fixture |
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |
@@ -70,7 +73,7 @@ Each package carries a `CLAUDE.md` with its build and test facts and its gotchas
 
 ## Stack
 
-TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: two Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon, deployed from `trunk` by `deploy.yml` (ADR 031).
+TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: two Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon, deployed from `trunk` by `deploy.yml` (ADR 031). AI service: Spring Boot on Kotlin, never deployed until its ADR (ADR 059).
 
 pnpm refuses a package younger than its minimum release age: pin the newest version old enough, never add a `minimumReleaseAgeExclude` entry.
 
@@ -82,6 +85,7 @@ pnpm refuses a package younger than its minimum release age: pin the newest vers
 - `pnpm lint`, `pnpm format` — Biome check and write.
 - `pnpm install --frozen-lockfile` — what CI runs; a lockfile drift fails there, not locally.
 - `taskpolicy -c utility ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure lintDebug testDebugUnitTest assembleDebug`, run in `apps/android` — the Android leg of the gate, CI's `android` job (`apps/android/CLAUDE.md`). The `taskpolicy` prefix keeps other work at priority, and a Gradle daemon keeps the priority it started with, so every run carries it; CI runs plain `./gradlew`, since Linux has no `taskpolicy`.
+- `taskpolicy -c utility ./gradlew detekt test bootJar`, run in `apps/ai` — the AI leg of the gate, CI's `ai` job (`apps/ai/CLAUDE.md`). Its row in `.claude/rules/verification.md` owns the command; a run that calls a model is never part of it.
 - CI's `vercel` job, on every pull request: `vercel pull --environment=preview` and `vercel build` for `mygame-api` and `mygame-web`, never a deploy. It catches what the gate misses: the api's Hono detection, Vercel's type check of a TypeScript entry, the web's Nitro output (ADR 031, `.claude/rules/github-workflows.md`).
 
 ## Test stack
