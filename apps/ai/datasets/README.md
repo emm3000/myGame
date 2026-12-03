@@ -14,7 +14,7 @@ A dataset of the content review is one file, `content-review/<name>-v<version>.j
       "row": {
         "wordId": "<the word's id>",
         "word": "<the card word>",
-        "frame": "<the frame, its gap as ___>",
+        "frame": "<the frame, the full sentence with the card word>",
         "glossEs": "<the Spanish gloss, or null>",
         "definition": "<the English definition, or null>",
         "anchorFrame": "<the word's anchor frame>",

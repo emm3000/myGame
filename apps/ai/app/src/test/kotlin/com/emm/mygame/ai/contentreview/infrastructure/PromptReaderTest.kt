@@ -16,7 +16,7 @@ class PromptReaderTest {
     private val reader: PromptReader = PromptReader(PromptReaderTest::class.java.classLoader)
 
     private val pinnedSha256ById: Map<String, String> = mapOf(
-        "content-review-1" to "e868c675a8f675b705e65e522798e7573d7a65661702b664f1b54386c6cebc07",
+        "content-review-1" to "869a64c9a4cf3870953658180945e6d5e103e38c4bcc6ab54c190b47faf624a8",
     )
 
     private fun templateOf(id: String): String? = (reader.read(PromptId(id)) as? Outcome.Success)?.value?.template
