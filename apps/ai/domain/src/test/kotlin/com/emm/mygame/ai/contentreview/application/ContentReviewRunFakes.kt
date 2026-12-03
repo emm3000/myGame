@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.contentreview.application
 
+import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
 import com.emm.mygame.ai.contentreview.domain.Dataset
 import com.emm.mygame.ai.contentreview.domain.ModelParameters
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
@@ -134,7 +135,7 @@ class UnwritableRecorder(private val failure: RunFailure, private val from: Reco
         if (step >= from) Outcome.Failure(failure) else Outcome.Success(Unit)
 }
 
-fun diskFull(): RunFailure = RunFailure.RecordUnwritable(file = "record.jsonl", reason = "disk full")
+fun diskFull(): RunFailure = ContentReviewFailure.RecordUnwritable(file = "record.jsonl", reason = "disk full")
 
 class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList()) {
     val clock: MovableClock = MovableClock(TEN_O_CLOCK)

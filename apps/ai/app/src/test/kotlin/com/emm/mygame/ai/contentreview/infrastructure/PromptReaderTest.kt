@@ -1,9 +1,9 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
+import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
 import com.emm.mygame.ai.contentreview.domain.Prompt
 import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
@@ -74,7 +74,7 @@ class PromptReaderTest {
     fun `an unknown prompt id answers a failure naming it`() {
         val outcome: Outcome<Prompt> = reader.read(PromptId("content-review-0"))
 
-        assertEquals(Outcome.Failure(RunFailure.PromptUnknown(PromptId("content-review-0"))), outcome)
+        assertEquals(Outcome.Failure(ContentReviewFailure.PromptUnknown(PromptId("content-review-0"))), outcome)
     }
 
     @Test
@@ -84,6 +84,6 @@ class PromptReaderTest {
 
         val outcomes: List<Outcome<Prompt>> = ids.map(reader::read)
 
-        assertEquals(ids.map { id: PromptId -> Outcome.Failure(RunFailure.PromptUnknown(id)) }, outcomes)
+        assertEquals(ids.map { id: PromptId -> Outcome.Failure(ContentReviewFailure.PromptUnknown(id)) }, outcomes)
     }
 }

@@ -1,7 +1,6 @@
 package com.emm.mygame.ai.contentreview.domain
 
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunFailure
 
 class RunReport private constructor(
     val dataset: DatasetId,
@@ -28,7 +27,7 @@ class RunReport private constructor(
             if (recordDataset != dataset.id) return Outcome.Failure(anotherDataset(recordDataset, dataset.id))
             val exampleIds: Set<ExampleId> = dataset.examples.map(Example::id).toSet()
             val stray: RunEntry? = record.entries.firstOrNull { entry -> entry.example !in exampleIds }
-            if (stray != null) return Outcome.Failure(RunFailure.EntryNotInDataset(stray.example.value))
+            if (stray != null) return Outcome.Failure(ContentReviewFailure.EntryNotInDataset(stray.example))
             val entriesByExample: Map<ExampleId, RunEntry> = record.entries.associateBy(RunEntry::example)
             val graded: List<GradedExample> = dataset.examples.map { example ->
                 GradedExample(label = example.label, grade = gradeOf(example, entriesByExample[example.id]))
@@ -64,10 +63,5 @@ private fun stoppedReasonOf(end: RunEnd): IncompleteReason? = when (end) {
     is RunEnd.Stopped -> IncompleteReason.RunStopped(end.failure)
 }
 
-private fun anotherDataset(recordDataset: DatasetId, dataset: DatasetId): RunFailure =
-    RunFailure.RecordOfAnotherDataset(
-        recordDataset = recordDataset.name,
-        recordVersion = recordDataset.version,
-        dataset = dataset.name,
-        datasetVersion = dataset.version,
-    )
+private fun anotherDataset(recordDataset: DatasetId, dataset: DatasetId): ContentReviewFailure =
+    ContentReviewFailure.RecordOfAnotherDataset(recordDataset = recordDataset, dataset = dataset)

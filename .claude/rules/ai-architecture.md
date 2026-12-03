@@ -10,6 +10,7 @@ paths:
 
 - `:domain` is pure Kotlin and depends on the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone. `:app` is the Spring Boot application: the adapters and the composition root. The compiler is the leak check: `:domain` cannot import what it does not depend on.
 - A package is `com.emm.mygame.ai.<feature>.domain`, `.application` or `.infrastructure`. `:domain` holds the first two, `:app` the third. A feature is named for what it does for Townword, never for a technique or a vendor. Trunk holds three: `run`, `platform` and `contentreview`.
+- Features depend one way: `contentreview` imports `run`, and `run` never imports `contentreview`. `run` holds the bounds of a run and the failures any run can meet; a failure only the content review meets is a member of the sealed `ContentReviewFailure` in `contentreview.domain`, carrying the content review's typed ids, and joins `RunFailure` through its open member `RunFailure.FeatureFailure`, so `run` never names a feature's type.
 - A use case is one class with a constructor and one `execute`, and it never imports another use case. Trunk holds one, `RunContentReview` in `contentreview.application`.
 - Nothing in the workspace imports `apps/ai` and it imports nothing of the workspace. It reads files the api prints and never reads or writes the game's database.
 

@@ -150,7 +150,7 @@ class RunReportTest {
 
         val outcome: Outcome<RunReport> = RunReport.of(sixGraded, completeRecord(sixAnswered + stray))
 
-        assertEquals(Outcome.Failure(RunFailure.EntryNotInDataset("stray-1")), outcome)
+        assertEquals(Outcome.Failure(ContentReviewFailure.EntryNotInDataset(ExampleId("stray-1"))), outcome)
     }
 
     @Test
@@ -165,11 +165,9 @@ class RunReportTest {
 
         assertEquals(
             Outcome.Failure(
-                RunFailure.RecordOfAnotherDataset(
-                    recordDataset = "content-review",
-                    recordVersion = 2,
-                    dataset = "content-review",
-                    datasetVersion = 1,
+                ContentReviewFailure.RecordOfAnotherDataset(
+                    recordDataset = DatasetId(name = "content-review", version = 2),
+                    dataset = DatasetId(name = "content-review", version = 1),
                 ),
             ),
             outcome,
@@ -188,11 +186,9 @@ class RunReportTest {
 
         assertEquals(
             Outcome.Failure(
-                RunFailure.RecordOfAnotherDataset(
-                    recordDataset = "other",
-                    recordVersion = 1,
-                    dataset = "content-review",
-                    datasetVersion = 1,
+                ContentReviewFailure.RecordOfAnotherDataset(
+                    recordDataset = DatasetId(name = "other", version = 1),
+                    dataset = DatasetId(name = "content-review", version = 1),
                 ),
             ),
             outcome,
