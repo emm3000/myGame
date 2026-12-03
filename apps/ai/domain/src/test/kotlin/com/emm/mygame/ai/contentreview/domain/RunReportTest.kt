@@ -176,6 +176,29 @@ class RunReportTest {
         )
     }
 
+    @Test
+    fun `a record of a dataset of another name is refused`() {
+        val ofAnotherName: RunRecord = RunRecord(
+            header = runHeader(start = tenOClock, dataset = DatasetId(name = "other", version = 1)),
+            entries = sixAnswered,
+            end = RunEnd.Complete,
+        )
+
+        val outcome: Outcome<RunReport> = RunReport.of(sixGraded, ofAnotherName)
+
+        assertEquals(
+            Outcome.Failure(
+                RunFailure.RecordOfAnotherDataset(
+                    recordDataset = "other",
+                    recordVersion = 1,
+                    dataset = "content-review",
+                    datasetVersion = 1,
+                ),
+            ),
+            outcome,
+        )
+    }
+
     private fun completeRecord(entries: List<RunEntry>): RunRecord = record(entries = entries, end = RunEnd.Complete)
 
     private fun record(entries: List<RunEntry>, end: RunEnd): RunRecord = RunRecord(
