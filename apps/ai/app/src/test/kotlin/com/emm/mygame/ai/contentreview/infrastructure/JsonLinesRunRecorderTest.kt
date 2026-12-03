@@ -142,6 +142,53 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     }
 
     @Test
+    fun `a failure that carries the response's usage records its tokens`() {
+        recorder.recordHeader(header)
+
+        recorder.recordEntry(
+            failed(
+                "home-3",
+                RunFailure.AnswerOffSchema(candidate, RequestEnd.WithUsage(tokens = 1_026)),
+                latencyMillis = 70,
+            ),
+        )
+
+        assertEquals(
+            jsonOf(
+                """
+                {"line": "entry", "example": "home-3", "verdict": null, "failure": "AnswerOffSchema",
+                 "servedModel": null, "fingerprint": null, "usageTokens": 1026, "latencyMs": 70}
+                """,
+            ),
+            linesOf(recordFile).last(),
+        )
+    }
+
+    @Test
+    fun `a response of another model records the model it served and its tokens`() {
+        recorder.recordHeader(header)
+        val served = ModelId("openai/gpt-oss-20b")
+
+        recorder.recordEntry(
+            failed(
+                "home-4",
+                RunFailure.ServedOtherModel(requested = candidate, served = served, usage = RequestEnd.WithUsage(500)),
+                latencyMillis = 80,
+            ),
+        )
+
+        assertEquals(
+            jsonOf(
+                """
+                {"line": "entry", "example": "home-4", "verdict": null, "failure": "ServedOtherModel",
+                 "servedModel": "openai/gpt-oss-20b", "fingerprint": null, "usageTokens": 500, "latencyMs": 80}
+                """,
+            ),
+            linesOf(recordFile).last(),
+        )
+    }
+
+    @Test
     fun `the last line of a complete run says complete`() {
         recorder.recordHeader(header)
         recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
@@ -185,8 +232,14 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         Files.writeString(recordFile, "an earlier run\n")
 
         val outcome: Outcome<Unit> = recorder.recordHeader(header)
+        val entryAfter: Outcome<Unit> =
+            recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
 
         assertEquals(Outcome.Failure(RunFailure.RecordUnwritable(recordFile.toString(), "already exists")), outcome)
+        assertEquals(
+            Outcome.Failure(RunFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
+            entryAfter,
+        )
         assertEquals("an earlier run\n", Files.readString(recordFile))
     }
 

@@ -6,6 +6,7 @@ import com.emm.mygame.ai.contentreview.domain.RunEntry
 import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
+import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
@@ -81,13 +82,15 @@ class JsonLinesRunRecorder(private val directory: Path, private val json: JsonMa
                     .put("servedModel", answer.value.servedModel.value)
                     .put("fingerprint", answer.value.fingerprint)
                     .put("usageTokens", tokensOf(answer.value.usage))
-            is Outcome.Failure ->
+            is Outcome.Failure -> {
+                val response: FailedResponse? = responseOf(answer.failure)
                 node
                     .putNull("verdict")
                     .put("failure", nameOf(answer.failure))
-                    .putNull("servedModel")
+                    .put("servedModel", response?.servedModel?.value)
                     .putNull("fingerprint")
-                    .putNull("usageTokens")
+                    .put("usageTokens", response?.let { failed: FailedResponse -> tokensOf(failed.usage) })
+            }
         }
         return node.put("latencyMs", entry.latency.toMillis())
     }
@@ -135,6 +138,37 @@ private val namesByVerdict: Map<Verdict, String> =
 private fun nameOf(verdict: Verdict): String = namesByVerdict.getValue(verdict)
 
 private fun nameOf(failure: RunFailure): String = failure.javaClass.simpleName
+
+private data class FailedResponse(val servedModel: ModelId?, val usage: RequestEnd)
+
+private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
+    is RunFailure.ServedOtherModel -> FailedResponse(servedModel = failure.served, usage = failure.usage)
+    is RunFailure.AnswerOffSchema -> FailedResponse(servedModel = null, usage = failure.usage)
+    is RunFailure.StaleLimits -> FailedResponse(servedModel = null, usage = failure.usage)
+    is RunFailure.LimitHeaderUnreadable -> FailedResponse(servedModel = null, usage = failure.usage)
+    is RunFailure.ModelNotInLimitTable,
+    is RunFailure.JudgeIsCandidate,
+    is RunFailure.RequestOverMinuteLimit,
+    is RunFailure.CapOverDayLimit,
+    is RunFailure.OverCap,
+    RunFailure.CountOverflows,
+    is RunFailure.CapReached,
+    is RunFailure.UsageAboveReservation,
+    RunFailure.ReservationAlreadySettled,
+    is RunFailure.KeyMissing,
+    is RunFailure.RateLimited,
+    is RunFailure.ModelGone,
+    is RunFailure.ModelUnreachable,
+    is RunFailure.RequestRejected,
+    is RunFailure.PlaceholderNotInRow,
+    RunFailure.TemplateBlank,
+    is RunFailure.DatasetUnreadable,
+    is RunFailure.PromptUnknown,
+    is RunFailure.EntryNotInDataset,
+    is RunFailure.RecordOfAnotherDataset,
+    is RunFailure.RecordUnwritable,
+    -> null
+}
 
 private fun tokensOf(usage: RequestEnd): Long? = when (usage) {
     is RequestEnd.WithUsage -> usage.tokens
