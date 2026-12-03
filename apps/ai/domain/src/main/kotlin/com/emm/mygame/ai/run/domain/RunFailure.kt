@@ -1,5 +1,7 @@
 package com.emm.mygame.ai.run.domain
 
+import java.time.Duration
+
 sealed interface RunFailure {
     data class ModelNotInLimitTable(val model: ModelId) : RunFailure
 
@@ -22,4 +24,26 @@ sealed interface RunFailure {
     data class UsageAboveReservation(val reservedTokens: Long, val usedTokens: Long) : RunFailure
 
     data object ReservationAlreadySettled : RunFailure
+
+    data class StaleLimits(
+        val model: ModelId,
+        val tableRequestsPerDay: Limit,
+        val statedRequestsPerDay: Long,
+        val tableTokensPerMinute: Limit,
+        val statedTokensPerMinute: Long,
+    ) : RunFailure
+
+    data class KeyMissing(val variable: String) : RunFailure
+
+    data class ServedOtherModel(val requested: ModelId, val served: ModelId) : RunFailure
+
+    data class AnswerOffSchema(val model: ModelId) : RunFailure
+
+    data class RateLimited(val model: ModelId, val retryAfter: Duration?) : RunFailure
+
+    data class ModelGone(val model: ModelId) : RunFailure
+
+    data class ModelUnreachable(val model: ModelId) : RunFailure
+
+    data class RequestRejected(val model: ModelId) : RunFailure
 }

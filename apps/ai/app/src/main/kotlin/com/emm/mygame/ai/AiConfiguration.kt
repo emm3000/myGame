@@ -1,5 +1,7 @@
 package com.emm.mygame.ai
 
+import com.emm.mygame.ai.contentreview.domain.VerdictModel
+import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
@@ -10,7 +12,12 @@ import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import java.net.URI
+import java.time.Duration
 import java.time.LocalDate
+
+private val groqBaseUrl: URI = URI("https://api.groq.com")
+private val groqReadTimeout: Duration = Duration.ofSeconds(60)
 
 @Configuration(proxyBeanMethods = false)
 class AiConfiguration {
@@ -35,5 +42,13 @@ class AiConfiguration {
                 bytesPerToken = BytesPerToken.Unmeasured,
             ),
         ),
+    )
+
+    @Bean
+    fun verdictModel(limitTable: LimitTable): VerdictModel = GroqVerdictModel(
+        baseUrl = groqBaseUrl,
+        readTimeout = groqReadTimeout,
+        environment = System::getenv,
+        limits = limitTable,
     )
 }

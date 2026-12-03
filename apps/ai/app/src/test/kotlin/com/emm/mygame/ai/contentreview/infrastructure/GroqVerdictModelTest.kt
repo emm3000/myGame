@@ -1,0 +1,276 @@
+package com.emm.mygame.ai.contentreview.infrastructure
+
+import com.emm.mygame.ai.contentreview.domain.ModelVerdict
+import com.emm.mygame.ai.contentreview.domain.Verdict
+import com.emm.mygame.ai.run.domain.Limit
+import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RunFailure
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
+import java.net.ServerSocket
+import java.net.URI
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+
+class GroqVerdictModelTest {
+    private val testKey: (String) -> String? = { variable: String ->
+        if (variable == "GROQ_API_KEY") "gsk_test_key" else null
+    }
+
+    private fun adapterOn(baseUrl: URI, environment: (String) -> String?): GroqVerdictModel = GroqVerdictModel(
+        baseUrl = baseUrl,
+        readTimeout = Duration.ofMillis(500),
+        environment = environment,
+        limits = groqLimitTable(),
+    )
+
+    private fun answerTo(stubReply: StubReply): Pair<Outcome<ModelVerdict>, List<ReceivedRequest>> =
+        ChatCompletionsStub(stubReply).use { stub: ChatCompletionsStub ->
+            val outcome: Outcome<ModelVerdict> =
+                adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(GPT_OSS_120B))
+            outcome to stub.requests
+        }
+
+    @Test
+    fun `a 200 whose content matches the schema answers the verdict, the model named, its fingerprint and usage`() {
+        val content = """{\"verdict\": \"gap_fit\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
+
+        val expected = ModelVerdict(
+            verdict = Verdict.GapFit,
+            servedModel = GPT_OSS_120B,
+            fingerprint = "fp_2d8e3a71c4",
+            usage = RequestEnd.WithUsage(tokens = 1_026),
+        )
+        assertEquals(Outcome.Success(expected), outcome)
+    }
+
+    @Test
+    fun `each of the six schema values answers its own verdict`() {
+        val wireValues: Map<String, Verdict> = mapOf(
+            "ok" to Verdict.Ok,
+            "gap_fit" to Verdict.GapFit,
+            "card_sense" to Verdict.CardSense,
+            "unadmitted_structure" to Verdict.UnadmittedStructure,
+            "anchor_frame_copy" to Verdict.AnchorFrameCopy,
+            "not_speech" to Verdict.NotSpeech,
+        )
+
+        val answered: Map<String, Verdict?> = wireValues.mapValues { (wire: String, _) ->
+            val content = """{\"verdict\": \"$wire\"}"""
+            val (outcome: Outcome<ModelVerdict>, _) =
+                answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
+            (outcome as? Outcome.Success)?.value?.verdict
+        }
+
+        assertEquals(wireValues, answered)
+    }
+
+    @Test
+    fun `a response naming another model than the request's answers a failure naming both`() {
+        val content = """{\"verdict\": \"ok\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-20b", content)))
+
+        val expected = RunFailure.ServedOtherModel(requested = GPT_OSS_120B, served = ModelId("openai/gpt-oss-20b"))
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
+    @Test
+    fun `a verdict outside the schema's enum answers a schema failure`() {
+        val content = """{\"verdict\": \"maybe\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
+
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `content with a key the schema does not name answers a schema failure`() {
+        val content = """{\"verdict\": \"ok\", \"rewrite\": \"Can you give me a hand?\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
+
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `content that is not JSON answers a schema failure`() {
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", "ok")))
+
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `a 429 answers a rate limit with the retry-after it names, in seconds`() {
+        val headers: Map<String, String> = GROQ_FREE_PLAN_LIMITS + ("retry-after" to "17")
+
+        val (outcome: Outcome<ModelVerdict>, received: List<ReceivedRequest>) =
+            answerTo(reply(429, headers, groqError("rate_limit_exceeded")))
+
+        assertEquals(Outcome.Failure(RunFailure.RateLimited(GPT_OSS_120B, Duration.ofSeconds(17))), outcome)
+        assertEquals(1, received.size)
+    }
+
+    @Test
+    fun `a 429 with no retry-after answers a rate limit naming none`() {
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(429, GROQ_FREE_PLAN_LIMITS, groqError("rate_limit_exceeded")))
+
+        assertEquals(Outcome.Failure(RunFailure.RateLimited(GPT_OSS_120B, null)), outcome)
+    }
+
+    @Test
+    fun `error code model_decommissioned answers a gone model`() {
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(400, GROQ_FREE_PLAN_LIMITS, groqError("model_decommissioned")))
+
+        assertEquals(Outcome.Failure(RunFailure.ModelGone(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `error code model_not_found answers a gone model`() {
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(404, GROQ_FREE_PLAN_LIMITS, groqError("model_not_found")))
+
+        assertEquals(Outcome.Failure(RunFailure.ModelGone(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `another refusal of the request answers a rejected request`() {
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(401, emptyMap(), groqError("invalid_api_key")))
+
+        assertEquals(Outcome.Failure(RunFailure.RequestRejected(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `a 5xx answers an unreachable model after one request, never retried`() {
+        val (outcome: Outcome<ModelVerdict>, received: List<ReceivedRequest>) =
+            answerTo(reply(503, emptyMap(), """{"error": {"message": "Service Unavailable"}}"""))
+
+        assertEquals(Outcome.Failure(RunFailure.ModelUnreachable(GPT_OSS_120B)), outcome)
+        assertEquals(1, received.size)
+    }
+
+    @Test
+    fun `a refused connection answers an unreachable model`() {
+        val closedPort: Int = ServerSocket(0).use { socket: ServerSocket -> socket.localPort }
+
+        val outcome: Outcome<ModelVerdict> =
+            adapterOn(URI("http://127.0.0.1:$closedPort"), testKey).verdictOn(verdictRequest(GPT_OSS_120B))
+
+        assertEquals(Outcome.Failure(RunFailure.ModelUnreachable(GPT_OSS_120B)), outcome)
+    }
+
+    @Test
+    fun `a read past the timeout answers an unreachable model`() {
+        val held = CountDownLatch(1)
+        val content = """{\"verdict\": \"ok\"}"""
+        val heldReply = StubReply(
+            status = 200,
+            headers = GROQ_FREE_PLAN_LIMITS,
+            body = completionNaming("openai/gpt-oss-120b", content),
+            heldUntil = held,
+        )
+
+        val (outcome: Outcome<ModelVerdict>, received: List<ReceivedRequest>) = answerTo(heldReply)
+
+        assertEquals(Outcome.Failure(RunFailure.ModelUnreachable(GPT_OSS_120B)), outcome)
+        assertEquals(1, received.size)
+    }
+
+    @Test
+    fun `limits stated other than the row's answer stale limits naming both numbers`() {
+        val developerPlan: Map<String, String> =
+            mapOf("x-ratelimit-limit-requests" to "500000", "x-ratelimit-limit-tokens" to "250000")
+        val content = """{\"verdict\": \"ok\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, developerPlan, completionNaming("openai/gpt-oss-120b", content)))
+
+        val expected = RunFailure.StaleLimits(
+            model = GPT_OSS_120B,
+            tableRequestsPerDay = Limit.Of(1_000),
+            statedRequestsPerDay = 500_000,
+            tableTokensPerMinute = Limit.Of(8_000),
+            statedTokensPerMinute = 250_000,
+        )
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
+    @Test
+    fun `the request states every parameter, a strict json_schema of the six verdicts, and the key as bearer`() {
+        val content = """{\"verdict\": \"ok\"}"""
+
+        val (_, received: List<ReceivedRequest>) =
+            answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
+
+        val request: ReceivedRequest = received.single()
+        val body: JsonNode = JsonMapper.builder().build().readTree(request.body)
+        val format: JsonNode = body.path("response_format")
+        val verdictEnum: List<String> = format.path("json_schema").path("schema").path("properties")
+            .path("verdict").path("enum").values().map { value: JsonNode -> value.asString() }
+        assertEquals("/openai/v1/chat/completions", request.path)
+        assertEquals("Bearer gsk_test_key", request.authorization)
+        assertEquals("application/json", request.contentType)
+        assertEquals("openai/gpt-oss-120b", body.path("model").asString())
+        assertEquals("user", body.path("messages").path(0).path("role").asString())
+        assertEquals(verdictRequest(GPT_OSS_120B).prompt, body.path("messages").path(0).path("content").asString())
+        assertEquals(400, body.path("max_completion_tokens").asInt())
+        assertEquals("low", body.path("reasoning_effort").asString())
+        assertEquals(7L, body.path("seed").asLong())
+        assertEquals(0.0, body.path("temperature").asDouble())
+        assertEquals(1.0, body.path("top_p").asDouble())
+        assertEquals("json_schema", format.path("type").asString())
+        assertEquals(true, format.path("json_schema").path("strict").asBoolean())
+        assertEquals(
+            listOf("ok", "gap_fit", "card_sense", "unadmitted_structure", "anchor_frame_copy", "not_speech"),
+            verdictEnum,
+        )
+    }
+
+    @Test
+    fun `an unset key answers a failure naming GROQ_API_KEY and sends nothing`() {
+        ChatCompletionsStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: ChatCompletionsStub ->
+            val outcome: Outcome<ModelVerdict> =
+                adapterOn(stub.baseUrl) { _: String -> null }.verdictOn(verdictRequest(GPT_OSS_120B))
+
+            assertEquals(Outcome.Failure(RunFailure.KeyMissing("GROQ_API_KEY")), outcome)
+            assertEquals(emptyList<ReceivedRequest>(), stub.requests)
+        }
+    }
+
+    @Test
+    fun `an empty key answers a failure naming GROQ_API_KEY and sends nothing`() {
+        ChatCompletionsStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: ChatCompletionsStub ->
+            val outcome: Outcome<ModelVerdict> =
+                adapterOn(stub.baseUrl) { _: String -> "" }.verdictOn(verdictRequest(GPT_OSS_120B))
+
+            assertEquals(Outcome.Failure(RunFailure.KeyMissing("GROQ_API_KEY")), outcome)
+            assertEquals(emptyList<ReceivedRequest>(), stub.requests)
+        }
+    }
+
+    @Test
+    fun `a model absent from the limit table is refused and sends nothing`() {
+        val unreadModel = ModelId("openai/gpt-oss-20b")
+
+        ChatCompletionsStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: ChatCompletionsStub ->
+            val outcome: Outcome<ModelVerdict> = adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(unreadModel))
+
+            assertEquals(Outcome.Failure(RunFailure.ModelNotInLimitTable(unreadModel)), outcome)
+            assertEquals(emptyList<ReceivedRequest>(), stub.requests)
+        }
+    }
+}
