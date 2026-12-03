@@ -1,0 +1,179 @@
+package com.emm.mygame.ai.contentreview.application
+
+import com.emm.mygame.ai.contentreview.domain.Dataset
+import com.emm.mygame.ai.contentreview.domain.ModelParameters
+import com.emm.mygame.ai.contentreview.domain.ModelVerdict
+import com.emm.mygame.ai.contentreview.domain.Prompt
+import com.emm.mygame.ai.contentreview.domain.PromptId
+import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
+import com.emm.mygame.ai.contentreview.domain.RunEnd
+import com.emm.mygame.ai.contentreview.domain.RunEntry
+import com.emm.mygame.ai.contentreview.domain.RunHeader
+import com.emm.mygame.ai.contentreview.domain.RunRecorder
+import com.emm.mygame.ai.contentreview.domain.Verdict
+import com.emm.mygame.ai.contentreview.domain.VerdictModel
+import com.emm.mygame.ai.contentreview.domain.VerdictRequest
+import com.emm.mygame.ai.contentreview.domain.contentReviewV1
+import com.emm.mygame.ai.contentreview.domain.example
+import com.emm.mygame.ai.run.domain.GPT_OSS_120B
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.run.domain.groqLimitTable
+import java.time.Duration
+import java.time.Instant
+import java.time.InstantSource
+
+val TEN_O_CLOCK: Instant = Instant.parse("2026-12-03T10:00:00Z")
+
+const val TOKENS_A_REQUEST: Long = 4_000
+
+const val USED_TOKENS: Long = 900
+
+val DEFAULT_RETRY_WAIT: Duration = Duration.ofSeconds(20)
+
+val LONGEST_RETRY_WAIT: Duration = Duration.ofMinutes(5)
+
+val ANSWER_TIME: Duration = Duration.ofMillis(1_200)
+
+class MovableClock(private var now: Instant) : InstantSource {
+    override fun instant(): Instant = now
+
+    fun advanceBy(span: Duration) {
+        now = now.plus(span)
+    }
+
+    fun moveTo(instant: Instant) {
+        now = maxOf(now, instant)
+    }
+}
+
+class Journal {
+    private val _events: MutableList<String> = mutableListOf()
+    val events: List<String> get() = _events
+
+    fun note(event: String) {
+        _events += event
+    }
+}
+
+class ClockWait(private val clock: MovableClock) : Wait {
+    private val _instants: MutableList<Instant> = mutableListOf()
+    val instants: List<Instant> get() = _instants
+
+    override fun until(instant: Instant) {
+        _instants += instant
+        clock.moveTo(instant)
+    }
+}
+
+class ScriptedVerdictModel(
+    private val clock: MovableClock,
+    private val journal: Journal,
+    answers: List<Outcome<ModelVerdict>>,
+) : VerdictModel {
+    private val answersLeft: ArrayDeque<Outcome<ModelVerdict>> = ArrayDeque(answers)
+    private val _sentAt: MutableList<Instant> = mutableListOf()
+    private val _requests: MutableList<VerdictRequest> = mutableListOf()
+    val sentAt: List<Instant> get() = _sentAt
+    val requests: List<VerdictRequest> get() = _requests
+
+    override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
+        journal.note("call")
+        _sentAt += clock.instant()
+        _requests += request
+        clock.advanceBy(ANSWER_TIME)
+        return answersLeft.removeFirstOrNull() ?: okAnswer()
+    }
+}
+
+class MemoryRecorder(private val journal: Journal) : RunRecorder {
+    var header: RunHeader? = null
+        private set
+    private val _entries: MutableList<RunEntry> = mutableListOf()
+    val entries: List<RunEntry> get() = _entries
+    var end: RunEnd? = null
+        private set
+
+    override fun recordHeader(header: RunHeader): Outcome<Unit> {
+        journal.note("header")
+        this.header = header
+        return Outcome.Success(Unit)
+    }
+
+    override fun recordEntry(entry: RunEntry): Outcome<Unit> {
+        journal.note("entry ${entry.example.value}")
+        _entries += entry
+        return Outcome.Success(Unit)
+    }
+
+    override fun recordEnd(end: RunEnd): Outcome<Unit> {
+        journal.note("end")
+        this.end = end
+        return Outcome.Success(Unit)
+    }
+}
+
+class UnwritableRecorder(private val failure: RunFailure) : RunRecorder {
+    override fun recordHeader(header: RunHeader): Outcome<Unit> = Outcome.Failure(failure)
+
+    override fun recordEntry(entry: RunEntry): Outcome<Unit> = Outcome.Failure(failure)
+
+    override fun recordEnd(end: RunEnd): Outcome<Unit> = Outcome.Failure(failure)
+}
+
+class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList()) {
+    val clock: MovableClock = MovableClock(TEN_O_CLOCK)
+    val journal: Journal = Journal()
+    val model: ScriptedVerdictModel = ScriptedVerdictModel(clock, journal, answers)
+    val wait: ClockWait = ClockWait(clock)
+    val recorder: MemoryRecorder = MemoryRecorder(journal)
+
+    fun execute(run: ContentReviewRun, recorder: RunRecorder = this.recorder): Outcome<RunEnd> =
+        RunContentReview(limits = groqLimitTable(), clock = clock, model = model, wait = wait, recorder = recorder)
+            .execute(run)
+}
+
+fun okAnswer(usage: RequestEnd = RequestEnd.WithUsage(USED_TOKENS)): Outcome<ModelVerdict> = Outcome.Success(
+    ModelVerdict(verdict = Verdict.Ok, servedModel = GPT_OSS_120B, fingerprint = "fp_1", usage = usage),
+)
+
+fun failed(failure: RunFailure): Outcome<ModelVerdict> = Outcome.Failure(failure)
+
+fun datasetOf(exampleCount: Int): Dataset = Dataset(
+    id = contentReviewV1(),
+    examples = List(exampleCount) { index -> example(id = "example-${index + 1}", label = Verdict.Ok) },
+)
+
+fun reviewPrompt(): Prompt {
+    val prompt: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "Review: {{frame}}")
+    return (prompt as Outcome.Success).value
+}
+
+fun parametersOfFourThousandTokensARequest(): ModelParameters = ModelParameters(
+    maxCompletionTokens = 3_973,
+    reasoningEffort = ReasoningEffort.Low,
+    seed = 7,
+    temperature = 0.0,
+    topP = 1.0,
+)
+
+fun ledgerOf(requests: Long, tokens: Long): SpendLedger = SpendLedger(RequestsAndTokens(requests, tokens))
+
+fun reviewRun(
+    exampleCount: Int,
+    retryCount: Int = 0,
+    ledger: SpendLedger = ledgerOf(requests = 100, tokens = 100_000),
+): ContentReviewRun = ContentReviewRun(
+    candidate = GPT_OSS_120B,
+    prompt = reviewPrompt(),
+    dataset = datasetOf(exampleCount),
+    parameters = parametersOfFourThousandTokensARequest(),
+    ledger = ledger,
+    retryCount = retryCount,
+    defaultRetryWait = DEFAULT_RETRY_WAIT,
+    longestRetryWait = LONGEST_RETRY_WAIT,
+)

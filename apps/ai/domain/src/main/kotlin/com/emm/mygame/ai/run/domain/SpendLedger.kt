@@ -3,7 +3,7 @@ package com.emm.mygame.ai.run.domain
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-class SpendLedger(private val cap: RequestsAndTokens) {
+class SpendLedger(val cap: RequestsAndTokens) {
     private val count: AtomicReference<LedgerCount> =
         AtomicReference(LedgerCount(reserved = RequestsAndTokens(0, 0), isPastLargestLong = false))
 

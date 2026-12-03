@@ -4,6 +4,10 @@ import com.emm.mygame.ai.contentreview.domain.PromptId
 import java.time.Duration
 
 sealed interface RunFailure {
+    sealed interface WithUsage : RunFailure {
+        val usage: RequestEnd
+    }
+
     data class ModelNotInLimitTable(val model: ModelId) : RunFailure
 
     data class JudgeIsCandidate(val model: ModelId) : RunFailure
@@ -32,21 +36,21 @@ sealed interface RunFailure {
         val statedRequestsPerDay: Long?,
         val tableTokensPerMinute: Limit,
         val statedTokensPerMinute: Long?,
-        val usage: RequestEnd,
-    ) : RunFailure
+        override val usage: RequestEnd,
+    ) : WithUsage
 
     data class LimitHeaderUnreadable(
         val model: ModelId,
         val header: String,
         val value: String,
-        val usage: RequestEnd,
-    ) : RunFailure
+        override val usage: RequestEnd,
+    ) : WithUsage
 
     data class KeyMissing(val variable: String) : RunFailure
 
-    data class ServedOtherModel(val requested: ModelId, val served: ModelId, val usage: RequestEnd) : RunFailure
+    data class ServedOtherModel(val requested: ModelId, val served: ModelId, override val usage: RequestEnd) : WithUsage
 
-    data class AnswerOffSchema(val model: ModelId, val usage: RequestEnd) : RunFailure
+    data class AnswerOffSchema(val model: ModelId, override val usage: RequestEnd) : WithUsage
 
     data class RateLimited(val model: ModelId, val retryAfter: Duration?) : RunFailure
 
@@ -55,6 +59,10 @@ sealed interface RunFailure {
     data class ModelUnreachable(val model: ModelId) : RunFailure
 
     data class RequestRejected(val model: ModelId) : RunFailure
+
+    data class RetryWaitPastLongest(val model: ModelId, val wait: Duration, val longest: Duration) : RunFailure
+
+    data class RetriesSpent(val retryCount: Int, val last: RunFailure) : RunFailure
 
     data class PlaceholderNotInRow(val placeholder: String) : RunFailure
 
