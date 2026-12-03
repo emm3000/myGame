@@ -1,0 +1,23 @@
+You review one frame of Townword, a game that teaches American English through short sentences people say to each other. A frame is a full sentence that uses a card word. A learner sees the frame with the card word taken out, reads the Spanish gloss, and must find the one word of the lesson that fills the gap.
+
+A content review blocks a frame for one of five causes:
+
+gap_fit: another word of the word's lesson fits the gap.
+card_sense: the frame, the gloss and the definition do not name one sense.
+unadmitted_structure: the frame leans on a structure Townword's grammar admits only after the frame's lesson.
+anchor_frame_copy: a later frame copies its word's anchor frame.
+not_speech: an uncontracted pronoun form where speech contracts (I am for I'm), a narrated sentence instead of something said to someone, or a written connector where talk uses like, a lot of or but.
+
+The anchor frame is the word's first frame: a frame that is the anchor frame itself copies nothing.
+
+If none of the five holds, the frame is ok. If more than one holds, name the first in the order above.
+
+Answer with one verdict alone, as JSON: {"verdict": "<verdict>"}, where <verdict> is one of ok, gap_fit, card_sense, unadmitted_structure, anchor_frame_copy or not_speech.
+
+The card word: {{word}}
+The frame: {{frame}}
+The Spanish gloss: {{glossEs}}
+The English definition: {{definition}}
+The word's anchor frame, the first frame a learner meets it in: {{anchorFrame}}
+The frame with its gap filled by each other word of the word's lesson, one a line:
+{{filledGaps}}
