@@ -72,4 +72,6 @@ sealed interface RunFailure {
         val dataset: String,
         val datasetVersion: Int,
     ) : RunFailure
+
+    data class RecordUnwritable(val file: String, val reason: String) : RunFailure
 }
