@@ -687,11 +687,12 @@ API.**
   vendor's while the table holds one.
 - **Gemini's row was read by the owner on 2026-12-03**, in AI Studio
   at `https://aistudio.google.com/rate-limit`, free tier, for the key's
-  own project, as A5 requires, which has no billing set up. The page
-  shows no tokens a day, so that limit is *none* (A3). The rule stands
-  for any limit a vendor states where only the owner can read it:
-  *unread* is not *none*, and the model is refused until the owner's
-  numbers are in the table, as any model absent from the table is (A3).
+  own project, MyGame (`gen-lang-client-0091391320`), which has no
+  billing account, as A5 requires. The page shows no tokens a day, so
+  that limit is *none* (A3). The rule stands for any limit a vendor
+  states where only the owner can read it: *unread* is not *none*, and
+  the model is refused until the owner's numbers are in the table, as
+  any model absent from the table is (A3).
 - **20 requests a day is at most 20 judged examples a day**, 10 where
   each is reserved one retry. It is enough: phase 2 starts without a
   judge, and the judge's agreement run over the labelled dataset can be
@@ -984,9 +985,9 @@ the limits check (A3); and the pacing under a minute's limits.
   prompt, and every write-up says so.
 - **A run draws on Hello's quota** on Groq, and the cap is the only
   thing that keeps a share for its players.
-- **The judge's row is unknown until the owner reads it**, and Google
-  says of its limits that they *are not guaranteed*. A judge whose day
-  is too small grades a sample, or code grades alone.
+- **The judge's row was read on 2026-12-03**, and Google says of its
+  limits that they *are not guaranteed*. At 20 requests a day the judge
+  grades a sample, or code grades alone.
 - **Numbers carry a date.** Groq gave its 2026 shutdowns 17 to 60
   days of notice. A write-up names the model id and the day of the
   run, and a number is never extended to the model that replaced it.
