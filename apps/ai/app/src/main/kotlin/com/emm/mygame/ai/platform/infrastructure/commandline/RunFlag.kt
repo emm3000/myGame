@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
+import java.nio.file.Files
 import java.nio.file.Path
 
 internal val recordRoot: Path = Path.of("apps", "ai", "runs")
@@ -27,12 +28,16 @@ internal enum class RunFlag(val flag: String, val expected: String, val isWellFo
     Seed("--seed", "a whole number", { value -> value.toLongOrNull() != null }),
     Temperature("--temperature", "a finite number", ::isFiniteNumber),
     TopP("--top-p", "a finite number", ::isFiniteNumber),
-    RecordTo("--record-to", "a directory ending in $recordRoot, which git ignores", ::isUnderRecordRoot),
+    RecordTo("--record-to", "the $recordRoot directory of a git checkout, which git ignores", ::isCheckoutRecordRoot),
 }
 
 private fun isWholeNumberOfAtLeast(value: String, least: Long): Boolean = (value.toLongOrNull() ?: least - 1) >= least
 
 private fun isFiniteNumber(value: String): Boolean = value.toDoubleOrNull()?.isFinite() == true
 
-private fun isUnderRecordRoot(value: String): Boolean =
-    value.isNotBlank() && Path.of(value).toAbsolutePath().normalize().endsWith(recordRoot)
+private fun isCheckoutRecordRoot(value: String): Boolean {
+    if (value.isBlank()) return false
+    val directory: Path = Path.of(value).toAbsolutePath().normalize()
+    val checkout: Path = directory.parent?.parent?.parent ?: return false
+    return directory == checkout.resolve(recordRoot) && Files.exists(checkout.resolve(".git"))
+}

@@ -61,6 +61,19 @@ class RunCommandFlagsTest {
     }
 
     @Test
+    fun `a record directory other than the checkout's apps ai runs exits 64 and sends nothing`() {
+        val scene = RunCommandScene(root)
+        val nested: Path = scene.checkout.resolve("apps/ai/apps/ai/runs")
+
+        val status: Int = scene.run(scene.flags(scene.datasetOf("ok"), "--record-to" to nested.toString()))
+
+        assertEquals(64, status)
+        assertTrue(scene.errors.contains("malformed --record-to"), scene.errors)
+        assertEquals(0, scene.model.requests.size)
+        assertTrue(Files.notExists(nested))
+    }
+
+    @Test
     fun `a flag given twice exits 64 naming it and sends nothing`() {
         val scene = RunCommandScene(root)
 
