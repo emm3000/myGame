@@ -74,7 +74,7 @@ const placementsOf = (
   ]
 }
 
-export const framePlacementsOf = ({ lessons }: GateContent): FramePlacements => {
+export const framePlacementsOf = ({ lessons }: Pick<GateContent, 'lessons'>): FramePlacements => {
   const placements = lessons.flatMap(({ content, words }, index) =>
     words.flatMap((entry) =>
       placementsOf({ entry, lessonId: content.id, position: index + 1 }, lessons),

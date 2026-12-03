@@ -4,7 +4,7 @@ import { lessonPositionOf } from './lessonPositionOf'
 export const cardWordPositionsOf = ({
   curriculum,
   lessons,
-}: GateContent): ReadonlyMap<string, number> =>
+}: Pick<GateContent, 'curriculum' | 'lessons'>): ReadonlyMap<string, number> =>
   new Map(
     lessons.flatMap(({ content, words }) =>
       words.map(
