@@ -135,9 +135,6 @@ private fun writing(file: Path, write: () -> Unit): Outcome<Unit> = try {
 private fun fileNameOf(header: RunHeader): String =
     "${startToTheSecond.format(header.start)}-${header.candidate.value.replace('/', '_')}-${header.prompt.value}.jsonl"
 
-private val namesByVerdict: Map<Verdict, String> =
-    verdictsByName.entries.associate { (name: String, verdict: Verdict) -> verdict to name }
-
 private fun nameOf(verdict: Verdict): String = namesByVerdict.getValue(verdict)
 
 private fun nameOf(failure: RunFailure): String = failure.javaClass.simpleName
