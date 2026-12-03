@@ -9,7 +9,7 @@ paths:
 ## Modules
 
 - `:domain` is pure Kotlin and depends on the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone. `:app` is the Spring Boot application: the adapters and the composition root. The compiler is the leak check: `:domain` cannot import what it does not depend on.
-- A package is `com.emm.mygame.ai.<feature>.domain`, `.application` or `.infrastructure`. `:domain` holds the first two, `:app` the third. A feature is named for what it does for Townword, never for a technique or a vendor. Trunk holds two: `run` and `platform`.
+- A package is `com.emm.mygame.ai.<feature>.domain`, `.application` or `.infrastructure`. `:domain` holds the first two, `:app` the third. A feature is named for what it does for Townword, never for a technique or a vendor. Trunk holds three: `run`, `platform` and `contentreview`.
 - When a use case lands, it is one class with a constructor and one `execute`, and it never imports another use case.
 - Nothing in the workspace imports `apps/ai` and it imports nothing of the workspace. It reads files the api prints and never reads or writes the game's database.
 
@@ -20,7 +20,8 @@ paths:
 ## Failures
 
 - A failure of a run is a member of the sealed `RunFailure`, carried by `Outcome.Failure`, never a thrown exception. A `require` in an `init` block guards a value's own invariant, never a runtime condition.
-- When the model's port lands, it is an interface in its feature's `domain` package, and a use case never sees a vendor's type, an HTTP status or raw model text: the adapter answers a parsed value or a failure.
+- The model's port is `VerdictModel`, an interface in `contentreview.domain`: it takes a `VerdictRequest`, the model id, the prompt text and every parameter a vendor would default, and answers a `ModelVerdict`, check 7's `Verdict` with the model the response names, its fingerprint and its `usage`, or a `RunFailure`. A use case never sees a vendor's type, an HTTP status or raw model text.
+- Groq's adapter is `GroqVerdictModel` in `contentreview.infrastructure`, built in `AiConfiguration` with its base URL, its read timeout and `System::getenv`. It speaks over Spring's `RestClient` on `JdkClientHttpRequestFactory`, JSON by Jackson 3, with no vendor SDK: one call is one request, never retried. Every request states `max_completion_tokens`, `reasoning_effort`, `seed`, `temperature`, `top_p` and a strict `json_schema` whose enum is `ok` and the five causes. A model absent from the limit table sends nothing. A response that names another model answers `RunFailure.ServedOtherModel`, limits it states other than the row's answer `RunFailure.StaleLimits` by `ModelLimits.checkStated`, content off the schema `RunFailure.AnswerOffSchema`, a 429 `RunFailure.RateLimited` with its `retry-after`, error code `model_decommissioned` or `model_not_found` `RunFailure.ModelGone`, a 5xx, a refused connection or a read past the timeout `RunFailure.ModelUnreachable`, and any other refusal `RunFailure.RequestRejected`. No exception leaves it.
 - When a use case lands, it takes the clock, and nothing in `:domain` reads the wall clock.
 - When prompts land, each is a file of `apps/ai` with an id, a changed prompt is a new id, and every stored answer of a model names its model id and its prompt id.
 
@@ -32,13 +33,13 @@ paths:
 ## Tests
 
 - A test name is a sentence naming the rule, and a test passes a fake, never a mock (`android-testing.md` holds the same rule for the client).
-- A test calls no model. When the model's adapter lands, the gate's tests pass a fake of its port and the HTTP adapter is tested against a stub on the machine. A run is never a test and never part of a gate.
+- A test calls no model. A use case's test passes a fake of `VerdictModel`, and `GroqVerdictModel` is tested against a `com.sun.net.httpserver.HttpServer` stub on port 0 of the machine, never a mock or `MockRestServiceServer`. A run is never a test and never part of a gate.
 
 ## The key
 
 - One key for each vendor the service calls: `scripts/mygame-ai-run` reads `GROQ_API_KEY` from the keychain item `myGame-groq-api-key` and `GEMINI_API_KEY` from `myGame-gemini-api-key` into its own environment, refuses to start while either is missing or empty, and is the only way a run starts.
 - `scripts/mygame-structure-check` fails when a model key's name it searches for appears under `apps/api/`, `apps/web/`, `apps/android/`, `packages/` or `.github/`. CI and the api hold no model key.
-- When a vendor's adapter lands, it is the one reader of that vendor's variable, from the environment. A key is never in a file under the repository, a Gradle property, a Spring property, a command-line argument or a log, and a run with no key for a vendor it calls stops at its start and names the variable, never a value.
+- Each vendor's adapter is the one reader of that vendor's variable, from the environment lookup `AiConfiguration` passes, read at each call: `GroqVerdictModel` alone reads `GROQ_API_KEY`, and unset or empty it answers `RunFailure.KeyMissing` naming the variable and sends nothing. A key is never in a file under the repository, a Gradle property, a Spring property, a command-line argument or a log, and a run with no key for a vendor it calls stops at its start and names the variable, never a value.
 
 ## A run's bounds
 
