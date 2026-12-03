@@ -24,12 +24,15 @@ class AiConfigurationTest {
     private val hydrogenJudge: ModelId = ModelId("gemini-4-hydrogen")
 
     private fun plan(judge: ModelId, judgeCap: RequestsAndTokens): RunPlan = RunPlan(
-        exampleCount = 10,
+        candidateCalls = List(10) {
+            ModelCall(model = groqCandidate, prompt = PromptBytes(1_000), maxOutputTokens = 500)
+        },
         retryCount = 0,
-        candidate = ModelCall(model = groqCandidate, prompt = PromptBytes(1_000), maxOutputTokens = 500),
         candidateCap = RequestsAndTokens(requests = 100, tokens = 100_000),
-        judge = ModelCall(model = judge, prompt = PromptBytes(2_000), maxOutputTokens = 500),
-        judgeCap = judgeCap,
+        judge = RunPlan.Judge(
+            call = ModelCall(model = judge, prompt = PromptBytes(2_000), maxOutputTokens = 500),
+            cap = judgeCap,
+        ),
     )
 
     @Test
