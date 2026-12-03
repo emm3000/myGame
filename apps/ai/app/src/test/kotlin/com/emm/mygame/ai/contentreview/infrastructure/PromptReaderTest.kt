@@ -17,9 +17,15 @@ class PromptReaderTest {
 
     private val pinnedSha256ById: Map<String, String> = mapOf(
         "content-review-1" to "869a64c9a4cf3870953658180945e6d5e103e38c4bcc6ab54c190b47faf624a8",
+        "content-review-2" to "3fe6324b82ab5d06a4e659b2ac19e6534af4d93dfe9aa3dd862182154d180ad0",
     )
 
     private fun templateOf(id: String): String? = (reader.read(PromptId(id)) as? Outcome.Success)?.value?.template
+
+    private fun placeholdersOf(template: String): List<String> =
+        Regex("""\{\{[^}]*}}""").findAll(template).map { match: MatchResult -> match.value }.toList().sorted()
+
+    private fun nonBlankLinesOf(text: String): List<String> = text.lines().filter(String::isNotBlank)
 
     @Test
     fun `each prompt file holds the SHA-256 pinned under its id, so an edit needs a new id`() {
@@ -59,6 +65,43 @@ class PromptReaderTest {
         val template: String? = templateOf("content-review-1")
 
         assertEquals(true, template?.contains("Answer with one verdict alone"))
+    }
+
+    @Test
+    fun `content-review-2 fills every placeholder content-review-1 fills`() {
+        val placeholdersOfOne: List<String> = placeholdersOf(templateOf("content-review-1").orEmpty())
+
+        val placeholdersOfTwo: List<String> = placeholdersOf(templateOf("content-review-2").orEmpty())
+
+        assertEquals(placeholdersOfOne, placeholdersOfTwo)
+    }
+
+    @Test
+    fun `content-review-2 holds every line of content-review-1 word for word, only their order changed`() {
+        val linesOfOne: List<String> = nonBlankLinesOf(templateOf("content-review-1").orEmpty()).sorted()
+
+        val linesOfTwo: List<String> = nonBlankLinesOf(templateOf("content-review-2").orEmpty()).sorted()
+
+        assertEquals(linesOfOne, linesOfTwo)
+    }
+
+    @Test
+    fun `content-review-2 states every fixed line of content-review-1 before its first placeholder`() {
+        val one: String = templateOf("content-review-1").orEmpty()
+        val fixedLines: List<String> =
+            nonBlankLinesOf(one.substringBefore("{{").substringBeforeLast("\n")) +
+                nonBlankLinesOf(one.substringAfterLast("}}"))
+
+        val textBeforeFirstPlaceholder: String = templateOf("content-review-2").orEmpty().substringBefore("{{")
+
+        assertEquals(fixedLines, nonBlankLinesOf(textBeforeFirstPlaceholder).filter(fixedLines::contains))
+    }
+
+    @Test
+    fun `nothing follows content-review-2's last placeholder but the end of the row`() {
+        val template: String? = templateOf("content-review-2")
+
+        assertEquals("\n", template?.substringAfterLast("}}"))
     }
 
     @Test
