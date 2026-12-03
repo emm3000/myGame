@@ -9,7 +9,7 @@ fun homeRowNode(): ObjectNode {
     val row: ObjectNode = TEST_JSON.createObjectNode()
         .put("wordId", "home")
         .put("word", "home")
-        .put("frame", "When do you go ___?")
+        .put("frame", "When do you go home?")
         .put("glossEs", "casa")
         .put("definition", "the place where you live")
         .put("anchorFrame", "I'm going home.")

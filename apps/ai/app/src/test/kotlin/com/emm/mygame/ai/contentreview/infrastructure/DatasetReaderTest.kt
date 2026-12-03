@@ -40,7 +40,7 @@ class DatasetReaderTest(@param:TempDir private val directory: Path) {
         val row = WorksheetRow(
             wordId = "home",
             word = "home",
-            frame = "When do you go ___?",
+            frame = "When do you go home?",
             glossEs = "casa",
             definition = "the place where you live",
             anchorFrame = "I'm going home.",
@@ -100,6 +100,16 @@ class DatasetReaderTest(@param:TempDir private val directory: Path) {
 
     @Test
     fun `a missing version answers a failure naming it`() {
+        val dataset: ObjectNode = datasetNode("content-review", 1, exampleNode("home-1", "ok"))
+        dataset.remove("version")
+
+        val outcome: Outcome<Dataset> = readOf("content-review-v1.json", dataset)
+
+        assertEquals(refusal("content-review-v1.json", "missing or not a whole number: version"), outcome)
+    }
+
+    @Test
+    fun `a version written as text answers a failure naming it`() {
         val dataset: ObjectNode = datasetNode("content-review", 1, exampleNode("home-1", "ok"))
         dataset.put("version", "1")
 
