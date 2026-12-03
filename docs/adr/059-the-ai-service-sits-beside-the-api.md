@@ -1221,7 +1221,7 @@ with no answer is not kept.
   each cause at least twice, and at least five labelled `ok`.**
   #2360's `first-v1` meets the first two by its own *Done when*; the
   third is the owner's labelling.
-- **The run is #2361, or one like it**: `content-review-1` on
+- **The run is #2361, or one like it**: `content-review-2` on
   `openai/gpt-oss-120b`, graded by code alone, its report `complete`.
 - **The bar is stated here, before that run.** A1 asks for the bar
   before the run and never after it, and #2361 is open.
@@ -1250,7 +1250,7 @@ review's own runs Groq's model is the candidate and may one day be
 graded by Gemini's; here Groq's model, once measured, is the judge.
 
 - **The judge is the one model a run on trunk can measure.** #2361
-  runs `content-review-1` on `openai/gpt-oss-120b`, and the adapter,
+  runs `content-review-2` on `openai/gpt-oss-120b`, and the adapter,
   the use case and the report exist.
 - **The candidate is then the other vendor's**, by A1: *a run's judge
   is never its candidate's model, and it is another vendor's while the
