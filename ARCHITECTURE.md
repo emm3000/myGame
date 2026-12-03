@@ -72,7 +72,7 @@ listenPortOf.ts  writeOpenApiDocument.ts                                        
   smtp/           the mailer (account)
   system/         the password hasher and the session tokens (account), the clock and ids (platform)
   vercel/         the deferred work (platform)
-content/gate/     the content gate: the checks the shipped content passes, one file per check in checks/ and the readings they share beside them; no request, port or adapter reaches it, only its tests
+content/gate/     the content gate: the checks the shipped content passes, one file per check in checks/ and the readings they share beside them, the drafting briefs among them; no request, port or adapter reaches it, only its tests and the content commands at the src/ root
 ```
 
 `platform/` follows the same grammar: `infrastructure/{http,persistence,system,vercel}/` holds the kernels, `DrizzleUnitOfWork` among them. A layer with nothing to hold has no folder: in the domain package, `content` has only `domain/`. An adapter lives in the feature whose port it implements. A domain port has one in-memory implementation, the fake in its domain feature's `testing/`, which the api's contract suite runs against beside the Drizzle adapter, reading it through `@mygame/domain/testing`. `packages/contracts/src/<feature>/` holds one schema per file, with no layer folder. Only `infrastructure/http/`, `infrastructure/json/` and `content/gate/` import `@mygame/contracts`: they parse, or check, a shape written outside the process, a request or a content file.

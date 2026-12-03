@@ -19,7 +19,11 @@ export { type BuildingContent, BuildingContentSchema } from './content/BuildingC
 export { type CurriculumContent, CurriculumContentSchema } from './content/CurriculumContent'
 export { type GrammarContent, GrammarContentSchema } from './content/GrammarContent'
 export { type LessonContent, LessonContentSchema } from './content/LessonContent'
-export { type LexiconContent, LexiconContentSchema } from './content/LexiconContent'
+export {
+  type LexiconContent,
+  LexiconContentSchema,
+  MAXIMUM_FRAMES,
+} from './content/LexiconContent'
 export { type TextsContent, TextsContentSchema } from './content/TextsContent'
 export { type TownContent, TownContentSchema } from './content/TownContent'
 export { type HoldoutCheckAnswers, HoldoutCheckAnswersSchema } from './holdout/HoldoutCheckAnswers'

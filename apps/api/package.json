@@ -15,7 +15,8 @@
     "db:migrate": "drizzle-kit migrate",
     "openapi:write": "tsx src/writeOpenApiDocument.ts && biome format --write openapi.json",
     "content:worksheet": "tsx src/printFrameWorksheet.ts",
-    "content:worksheet-rows": "tsx src/printFrameWorksheetRows.ts"
+    "content:worksheet-rows": "tsx src/printFrameWorksheetRows.ts",
+    "content:briefs": "tsx src/printDraftBriefs.ts"
   },
   "dependencies": {
     "@hono/zod-openapi": "1.6.3",

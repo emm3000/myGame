@@ -5,7 +5,7 @@ import { lessonPositionOf } from './lessonPositionOf'
 export const frameWordAdmissionsOf = ({
   grammar,
   curriculum,
-}: GateContent): ReadonlyMap<string, number> =>
+}: Pick<GateContent, 'grammar' | 'curriculum'>): ReadonlyMap<string, number> =>
   new Map(
     [...frameWordsOf(grammar)].map(([word, lessonId]) => [
       word,

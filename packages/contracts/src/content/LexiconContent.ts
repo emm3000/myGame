@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { HomographsSchema } from './Homographs'
 import { NoCardSenseSchema } from './NoCardSense'
 
-const MAXIMUM_FRAMES = 3
+export const MAXIMUM_FRAMES = 3
 
 const AnchorFrameSchema = z.strictObject({
   frame: z.string().min(1),
