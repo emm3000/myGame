@@ -15,34 +15,34 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 
 | Model:effort | PRs | MERGE | FIX FIRST checklist | FIX FIRST judgment | FIX FIRST spec |
 |---|---|---|---|---|---|
-| sonnet:low | 97 | 84 | 3 | 3 | 7 |
+| sonnet:low | 99 | 85 | 3 | 3 | 8 |
 | sonnet:medium | 7 | 5 | 0 | 2 | 0 |
 | sonnet:high | 3 | 0 | 0 | 2 | 1 |
 | opus:medium | 108 | 80 | 11 | 14 | 3 |
-| opus:high | 782 | 545 | 95 | 90 | 51 |
-| fable:high | 85 | 64 | 2 | 13 | 6 |
+| opus:high | 793 | 552 | 95 | 94 | 51 |
+| fable:high | 86 | 64 | 2 | 14 | 6 |
 
 ## Recent
 
 | PR | Model:effort | First review | Cause | Rounds | Lines +/- |
 |---|---|---|---|---|---|
-| #2304 | opus:high | MERGE |  | 1 | +24/-33 |
-| #2305 | fable:high | FIX FIRST | judgment | 3 | +586/-0 |
-| #2316 | opus:high | MERGE |  | 1 | +2/-2 |
-| #2317 | opus:high | MERGE |  | 1 | +714/-1 |
-| #2318 | opus:high | FIX FIRST | judgment | 2 | +95/-0 |
-| #2322 | opus:high | MERGE |  | 1 | +67/-1 |
-| #2323 | opus:high | MERGE |  | 1 | +266/-0 |
-| #2324 | opus:high | MERGE |  | 1 | +302/-0 |
-| #2326 | sonnet:low | FIX FIRST | spec | 2 | +73/-1 |
-| #2328 | sonnet:low | MERGE |  | 1 | +21/-3 |
-| #2325 | opus:high | FIX FIRST | judgment | 2 | +47/-9 |
-| #2329 | opus:high | FIX FIRST | judgment | 2 | +241/-3 |
-| #2330 | opus:high | MERGE |  | 1 | +40/-4 |
-| #2331 | opus:high | FIX FIRST | judgment | 2 | +51/-43 |
 | #2333 | opus:high | MERGE |  | 1 | +177/-37 |
 | #2334 | fable:high | FIX FIRST | judgment | 2 | +647/-1 |
 | #2340 | opus:high | FIX FIRST | spec | 2 | +112/-40 |
 | #2342 | opus:high | FIX FIRST | checklist | 2 | +389/-441 |
 | #2341 | opus:high | MERGE |  | 2 | +53/-30 |
 | #2343 | opus:high | MERGE |  | 2 | +396/-2 |
+| #2344 | sonnet:low | FIX FIRST | spec | 2 | +18/-12 |
+| #2345 | sonnet:low | MERGE |  | 2 | +1/-0 |
+| #2349 | opus:high | FIX FIRST | judgment | 2 | +148/-1 |
+| #2350 | opus:high | FIX FIRST | spec | 2 | +252/-0 |
+| #2351 | opus:high | FIX FIRST | checklist | 3 | +915/-5 |
+| #2363 | opus:high | FIX FIRST | checklist | 2 | +317/-53 |
+| #2364 | opus:high | FIX FIRST | checklist | 2 | +205/-38 |
+| #2365 | opus:high | FIX FIRST | checklist | 2 | +362/-0 |
+| #2366 | opus:high | FIX FIRST | spec | 2 | +683/-11 |
+| #2367 | opus:high | FIX FIRST | judgment | 2 | +412/-38 |
+| #2369 | opus:high | FIX FIRST | spec | 2 | +490/-0 |
+| #2370 | opus:high | FIX FIRST | checklist | 2 | +842/-9 |
+| #2371 | opus:high | MERGE |  | 1 | +80/-89 |
+| #2373 | opus:high | FIX FIRST | checklist | 2 | +900/-24 |
