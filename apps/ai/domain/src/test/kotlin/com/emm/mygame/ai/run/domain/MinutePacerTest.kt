@@ -2,14 +2,17 @@ package com.emm.mygame.ai.run.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import java.time.Instant
 import java.time.InstantSource
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 
 private val smallCall: ModelCall = call(GPT_OSS_120B, promptBytes = 10, maxOutputTokens = 10)
 private val halfMinuteOfTokensCall: ModelCall = call(GPT_OSS_120B, promptBytes = 3_000, maxOutputTokens = 1_000)
 private val firstInstant: Instant = Instant.parse("2026-12-03T10:00:00Z")
 
+@Timeout(value = 5, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class MinutePacerTest {
     @Test
     fun `in an empty minute a request may be sent now`() {
@@ -78,7 +81,7 @@ class MinutePacerTest {
     }
 
     @Test
-    fun `a count whose limit a minute is none never delays a request`() {
+    fun `a requests count whose limit a minute is none never delays a request`() {
         val row: ModelLimits =
             groqFreePlanRow().copy(perMinute = WindowLimits(requests = Limit.None, tokens = Limit.Of(8_000)))
         val pacer = MinutePacer(row = row, clock = InstantSource.fixed(firstInstant))
@@ -87,6 +90,28 @@ class MinutePacerTest {
         val sendAt: Outcome<Instant> = pacer.book(smallCall)
 
         assertEquals(Outcome.Success(firstInstant), sendAt)
+    }
+
+    @Test
+    fun `a tokens count whose limit a minute is none never delays a request`() {
+        val row: ModelLimits =
+            groqFreePlanRow().copy(perMinute = WindowLimits(requests = Limit.Of(30), tokens = Limit.None))
+        val pacer = MinutePacer(row = row, clock = InstantSource.fixed(firstInstant))
+        repeat(29) { pacer.book(halfMinuteOfTokensCall) }
+
+        val sendAt: Outcome<Instant> = pacer.book(halfMinuteOfTokensCall)
+
+        assertEquals(Outcome.Success(firstInstant), sendAt)
+    }
+
+    @Test
+    fun `a request is never booked before the last booking, though the requests before it have left the minute`() {
+        val pacer = MinutePacer(row = groqFreePlanRow(), clock = InstantSource.fixed(firstInstant))
+        repeat(31) { pacer.book(smallCall) }
+
+        val sendAt: Outcome<Instant> = pacer.book(smallCall)
+
+        assertEquals(Outcome.Success(firstInstant.plusSeconds(60)), sendAt)
     }
 
     @Test

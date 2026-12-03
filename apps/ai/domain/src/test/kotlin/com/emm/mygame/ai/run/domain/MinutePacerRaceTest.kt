@@ -22,7 +22,7 @@ private val firstInstant: Instant = Instant.parse("2026-12-03T10:00:00Z")
 private val smallCall: ModelCall = call(GPT_OSS_120B, promptBytes = 10, maxOutputTokens = 10)
 
 class MinutePacerRaceTest {
-    @RepeatedTest(RACE_COUNT)
+    @RepeatedTest(value = RACE_COUNT, failureThreshold = 1)
     @Timeout(value = 10, unit = TimeUnit.SECONDS)
     fun `racing bookings from 8 threads against 30 a minute leave no 60 seconds holding more than 30`() {
         val pacer = MinutePacer(row = groqFreePlanRow(), clock = InstantSource.fixed(firstInstant))
@@ -38,7 +38,9 @@ class MinutePacerRaceTest {
     }
 
     private fun raceOnPool(booking: () -> Outcome<Instant>): List<Instant> {
-        val pool: ExecutorService = Executors.newFixedThreadPool(THREAD_COUNT)
+        val pool: ExecutorService = Executors.newFixedThreadPool(THREAD_COUNT) { racer: Runnable ->
+            Thread(racer).apply { isDaemon = true }
+        }
         val sendAts: List<Instant> = try {
             race(pool, booking)
         } finally {
