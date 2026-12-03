@@ -1370,15 +1370,23 @@ BY-SA 4.0, as every frame there is.**
 - **Groq's terms, the judge's vendor, leave an output the customer's**
   (§1, §8.1) and restrict nothing done with it.
 - **Google's terms, the candidate's vendor, are read here as allowing
-  it, and the reading is not confirmed.** Google *won't claim
-  ownership* of generated content and makes the user *responsible* for
-  its use. The Google APIs Terms, 5(e), forbid distributing *content
-  returned from the APIs* unless *the content owner* or the law
-  permits. They never say who that owner is, and where the two
+  it, and the owner accepted that reading on 2026-12-03, as a reading
+  and not as legal advice.** Google *won't claim ownership* of
+  generated content, and the Gemini terms add: *You're responsible for
+  your use of generated content, and for the use of that content by
+  anyone you share it with* (https://aistudio.google.com/docs/terms).
+  The Google APIs Terms, 5(e), forbid distributing *content returned
+  from the APIs* unless *the content owner* or the law permits. They
+  never say who that owner is: *content owner* appears once in them,
+  in section 5, which opens with *Our APIs contain some third party
+  content* (https://developers.google.com/terms). Where the two
   documents conflict *the additional terms will control*. The reading:
   a sentence Google disclaims has no owner to ask but the one who
-  asked for it, so 5(e) forbids nothing here. Open question 7 is the
-  owner's.
+  asked for it, so 5(e) forbids nothing here.
+- **Before each drafting run, the dates of both Google pages are
+  re-read**, the Gemini API Additional Terms and the Google APIs Terms.
+  A changed date reopens open question 7 until the owner answers
+  again.
 - **The ban on models that compete with Google's binds what Townword
   builds with the API**, and Townword trains no model. It does not
   reach who later reuses a CC BY-SA file.
@@ -1527,10 +1535,10 @@ The tickets, in the order they can land:
 3 to 6 stand, and 7 is new.
 
 7. **Whether the owner accepts the reading of the Google APIs Terms,
-   5(e)** (B7). If not, the roles turn round, Groq drafting and Gemini
-   judging, at the costs Considered options lists, and A6 is amended
-   to let a draft reach the unpaid tier. Tickets 1 and 2 do not wait
-   on the answer; ticket 3 does.
+   5(e)** (B7). Answered by the owner on 2026-12-03: the reading is
+   accepted and the roles stand, Gemini `gemini-4-hydrogen` drafting
+   and Groq `openai/gpt-oss-120b` judging. Ticket 3 no longer waits on
+   it.
 
 ## References
 
