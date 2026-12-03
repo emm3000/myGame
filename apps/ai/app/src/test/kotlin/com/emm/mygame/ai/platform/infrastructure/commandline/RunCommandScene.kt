@@ -1,6 +1,5 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.AiConfiguration
 import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.Verdict
@@ -12,10 +11,17 @@ import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.contentreview.infrastructure.datasetNode
 import com.emm.mygame.ai.contentreview.infrastructure.exampleNode
+import com.emm.mygame.ai.run.domain.BytesPerToken
+import com.emm.mygame.ai.run.domain.Limit
+import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.run.domain.WindowLimits
+import tools.jackson.databind.node.ObjectNode
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.URLClassLoader
@@ -24,10 +30,23 @@ import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
 import java.time.InstantSource
+import java.time.LocalDate
 
 const val CANDIDATE: String = "openai/gpt-oss-120b"
 const val TEST_PROMPT_ID: String = "frame-only"
 const val TEST_PROMPT_TEMPLATE: String = "Review {{frame}}."
+
+val FIXTURE_LIMITS: LimitTable = LimitTable(
+    models = mapOf(
+        ModelId(CANDIDATE) to ModelLimits(
+            vendor = Vendor("Groq"),
+            readOn = LocalDate.parse("2026-12-02"),
+            perMinute = WindowLimits(requests = Limit.Of(count = 30), tokens = Limit.Of(count = 8_000)),
+            perDay = WindowLimits(requests = Limit.Of(count = 1_000), tokens = Limit.Of(count = 200_000)),
+            bytesPerToken = BytesPerToken.Unmeasured,
+        ),
+    ),
+)
 
 class MovableClock(private var now: Instant) : InstantSource {
     override fun instant(): Instant = now
@@ -73,7 +92,8 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
     private val clock: MovableClock = MovableClock(Instant.parse("2026-12-03T10:00:00Z"))
 
     val model: ScriptedVerdictModel = ScriptedVerdictModel(answers) { output }
-    val runs: Path = root.resolve("apps/ai/runs")
+    val checkout: Path = Files.createDirectories(root.resolve("checkout"))
+    val runs: Path = checkout.resolve("apps/ai/runs")
     val datasets: Path = Files.createDirectories(root.resolve("datasets"))
     private val prompts: Path = Files.createDirectories(root.resolve("classpath/prompts"))
 
@@ -86,8 +106,8 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
     private val commandLine: CommandLine
 
     init {
+        Files.createDirectories(checkout.resolve(".git"))
         Files.writeString(prompts.resolve("$TEST_PROMPT_ID.txt"), TEST_PROMPT_TEMPLATE)
-        val limits = AiConfiguration().limitTable()
         val wait = ClockWait(clock)
         commandLine = CommandLine(
             errors = PrintStream(printedErrors, true, Charsets.UTF_8),
@@ -95,7 +115,7 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
                 prompts = PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
                 datasets = DatasetReader(TEST_JSON),
                 recorderTo = { directory: Path -> JsonLinesRunRecorder(directory, TEST_JSON) },
-                reviewRecordedBy = { recorder -> RunContentReview(limits, clock, model, wait, recorder) },
+                reviewRecordedBy = { recorder -> RunContentReview(FIXTURE_LIMITS, clock, model, wait, recorder) },
                 waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
                 output = PrintStream(printedOut, true, Charsets.UTF_8),
                 errors = PrintStream(printedErrors, true, Charsets.UTF_8),
@@ -104,7 +124,8 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
     }
 
     fun datasetOf(vararg labels: String): Path {
-        val examples = labels.mapIndexed { index: Int, label: String -> exampleNode("home-${index + 1}", label) }
+        val examples: List<ObjectNode> =
+            labels.mapIndexed { index: Int, label: String -> exampleNode("home-${index + 1}", label) }
         val file: Path = datasets.resolve("content-review-v1.json")
         val dataset: String = TEST_JSON.writeValueAsString(datasetNode("content-review", 1, *examples.toTypedArray()))
         Files.writeString(file, dataset)

@@ -52,8 +52,14 @@ class RunCommand(
             is Outcome.Failure -> return failed(executed.failure)
             is Outcome.Success -> executed.value
         }
-        val record: RunRecord = recorder.recordEndedBy(end)
-        val report: RunReport = when (val graded: Outcome<RunReport> = RunReport.of(run.dataset, record)) {
+        return when (val recorded: Outcome<RunRecord> = recorder.recordEndedBy(end)) {
+            is Outcome.Failure -> failed(recorded.failure)
+            is Outcome.Success -> reported(run.dataset, recorded.value)
+        }
+    }
+
+    private fun reported(dataset: Dataset, record: RunRecord): Int {
+        val report: RunReport = when (val graded: Outcome<RunReport> = RunReport.of(dataset, record)) {
             is Outcome.Failure -> return failed(graded.failure)
             is Outcome.Success -> graded.value
         }
