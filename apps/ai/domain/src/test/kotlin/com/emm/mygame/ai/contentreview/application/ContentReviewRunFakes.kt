@@ -117,13 +117,24 @@ class MemoryRecorder(private val journal: Journal) : RunRecorder {
     }
 }
 
-class UnwritableRecorder(private val failure: RunFailure) : RunRecorder {
-    override fun recordHeader(header: RunHeader): Outcome<Unit> = Outcome.Failure(failure)
-
-    override fun recordEntry(entry: RunEntry): Outcome<Unit> = Outcome.Failure(failure)
-
-    override fun recordEnd(end: RunEnd): Outcome<Unit> = Outcome.Failure(failure)
+enum class RecordStep {
+    Header,
+    Entry,
+    End,
 }
+
+class UnwritableRecorder(private val failure: RunFailure, private val from: RecordStep) : RunRecorder {
+    override fun recordHeader(header: RunHeader): Outcome<Unit> = writing(RecordStep.Header)
+
+    override fun recordEntry(entry: RunEntry): Outcome<Unit> = writing(RecordStep.Entry)
+
+    override fun recordEnd(end: RunEnd): Outcome<Unit> = writing(RecordStep.End)
+
+    private fun writing(step: RecordStep): Outcome<Unit> =
+        if (step >= from) Outcome.Failure(failure) else Outcome.Success(Unit)
+}
+
+fun diskFull(): RunFailure = RunFailure.RecordUnwritable(file = "record.jsonl", reason = "disk full")
 
 class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList()) {
     val clock: MovableClock = MovableClock(TEN_O_CLOCK)

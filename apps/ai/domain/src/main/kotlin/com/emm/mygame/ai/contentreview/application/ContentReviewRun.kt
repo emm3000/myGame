@@ -18,6 +18,7 @@ data class ContentReviewRun(
     val longestRetryWait: Duration,
 ) {
     init {
+        require(retryCount >= 0) { "A retry count is never negative: $retryCount" }
         require(!defaultRetryWait.isNegative) { "A retry's wait is never negative: $defaultRetryWait" }
         require(defaultRetryWait <= longestRetryWait) {
             "A run's default retry wait is within its longest: $defaultRetryWait over $longestRetryWait"
