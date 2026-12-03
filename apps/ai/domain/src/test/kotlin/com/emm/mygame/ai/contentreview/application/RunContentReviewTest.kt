@@ -5,6 +5,7 @@ import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunEntry
 import com.emm.mygame.ai.contentreview.domain.RunHeader
+import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.domain.contentReviewV1
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
@@ -12,6 +13,7 @@ import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import java.time.Duration
 
@@ -71,7 +73,7 @@ class RunContentReviewTest {
 
         scene.execute(reviewRun(exampleCount = 1))
 
-        val request = scene.model.requests.single()
+        val request: VerdictRequest = scene.model.requests.single()
         assertEquals(GPT_OSS_120B, request.model)
         assertEquals("Review: When do you go ___?", request.prompt)
         assertEquals(parametersOfFourThousandTokensARequest(), request.parameters)
@@ -89,13 +91,49 @@ class RunContentReviewTest {
     }
 
     @Test
-    fun `a recorder that cannot write stops the run with its own failure and sends nothing`() {
+    fun `a header the recorder cannot write stops the run with its own failure and sends nothing`() {
         val scene = RunScene()
-        val unwritable = RunFailure.DatasetUnreadable(file = "record.jsonl", reason = "disk full")
 
-        val end: Outcome<RunEnd> = scene.execute(reviewRun(exampleCount = 2), UnwritableRecorder(unwritable))
+        val end: Outcome<RunEnd> =
+            scene.execute(reviewRun(exampleCount = 2), UnwritableRecorder(diskFull(), from = RecordStep.Header))
 
-        assertEquals(Outcome.Failure(unwritable), end)
+        assertEquals(Outcome.Failure(diskFull()), end)
         assertNull(scene.model.sentAt.firstOrNull())
+    }
+
+    @Test
+    fun `an entry the recorder cannot write stops the run with its own failure and sends no later example`() {
+        val scene = RunScene()
+
+        val end: Outcome<RunEnd> =
+            scene.execute(reviewRun(exampleCount = 2), UnwritableRecorder(diskFull(), from = RecordStep.Entry))
+
+        assertEquals(Outcome.Failure(diskFull()), end)
+        assertEquals(1, scene.model.requests.size)
+    }
+
+    @Test
+    fun `an end the recorder cannot write is answered as its failure for a complete run`() {
+        val scene = RunScene()
+
+        val end: Outcome<RunEnd> =
+            scene.execute(reviewRun(exampleCount = 1), UnwritableRecorder(diskFull(), from = RecordStep.End))
+
+        assertEquals(Outcome.Failure(diskFull()), end)
+    }
+
+    @Test
+    fun `an end the recorder cannot write is answered as its failure for a stopped run`() {
+        val scene = RunScene(answers = listOf(failed(RunFailure.ModelGone(GPT_OSS_120B))))
+
+        val end: Outcome<RunEnd> =
+            scene.execute(reviewRun(exampleCount = 1), UnwritableRecorder(diskFull(), from = RecordStep.End))
+
+        assertEquals(Outcome.Failure(diskFull()), end)
+    }
+
+    @Test
+    fun `a negative retry count is refused when the run is built, before anything is sent`() {
+        assertThrows(IllegalArgumentException::class.java) { reviewRun(exampleCount = 1, retryCount = -1) }
     }
 }
