@@ -64,21 +64,21 @@ class StructureFindingsTest {
     @Test
     fun `counts a package's test files apart from its production files`() {
         val fullPackage: List<SourceFile> = listOf("Limit", "Wait").map { SourceFile("$runDomain/$it.kt", "class $it\n") }
-        val test = SourceFile("domain/src/test/kotlin/com/emm/mygame/ai/run/domain/WaitTest.kt", "class WaitTest\n")
+        val packageTest = SourceFile("domain/src/test/kotlin/com/emm/mygame/ai/run/domain/WaitTest.kt", "class WaitTest\n")
 
-        assertEquals(emptyList<String>(), findingsOf(*fullPackage.toTypedArray(), test))
+        assertEquals(emptyList<String>(), findingsOf(*fullPackage.toTypedArray(), packageTest))
     }
 
     @Test
     fun `flags a file over the private var limit`() {
-        val restlessRecorder = SourceFile(
+        val crowdedLedger = SourceFile(
             "$runDomain/SpendLedger.kt",
             "class SpendLedger {\n    private var first: Int = 0\n    private var second: Int = 0\n}\n",
         )
 
         assertEquals(
             listOf("private-vars $runDomain/SpendLedger.kt: 2 private vars, over 1"),
-            findingsOf(restlessRecorder),
+            findingsOf(crowdedLedger),
         )
     }
 }
