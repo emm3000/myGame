@@ -1,8 +1,8 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.groqRestClient
 import com.emm.mygame.ai.contentreview.domain.Verdict
+import com.emm.mygame.ai.groqRestClient
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
@@ -231,6 +231,24 @@ class GroqVerdictModelTest {
             statedRequestsPerDay = 500_000,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = null,
+            usage = completionUsage,
+        )
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
+    @Test
+    fun `a limit header that is not a whole number answers an unreadable limit header naming it`() {
+        val fractionalDay: Map<String, String> =
+            mapOf("x-ratelimit-limit-requests" to "1000.5", "x-ratelimit-limit-tokens" to "8000")
+        val content: String = """{\"verdict\": \"ok\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, fractionalDay, completionNaming("openai/gpt-oss-120b", content)))
+
+        val expected = RunFailure.LimitHeaderUnreadable(
+            model = GPT_OSS_120B,
+            header = "x-ratelimit-limit-requests",
+            value = "1000.5",
             usage = completionUsage,
         )
         assertEquals(Outcome.Failure(expected), outcome)

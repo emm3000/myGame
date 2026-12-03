@@ -37,6 +37,11 @@ private val wireVerdicts: Map<String, Verdict> = mapOf(
     "not_speech" to Verdict.NotSpeech,
 )
 
+private const val REQUESTS_PER_DAY_HEADER: String = "x-ratelimit-limit-requests"
+private const val TOKENS_PER_MINUTE_HEADER: String = "x-ratelimit-limit-tokens"
+
+private data class LimitHeader(val name: String, val value: String)
+
 private data class GroqResponse(val status: HttpStatusCode, val headers: HttpHeaders, val body: String)
 
 class GroqVerdictModel(
@@ -71,6 +76,10 @@ class GroqVerdictModel(
     private fun answerOf(model: ModelId, row: ModelLimits, response: GroqResponse): Outcome<ModelVerdict> {
         val body: JsonNode? = treeOrNull(response.body)
         val usage: RequestEnd = usageOf(body)
+        val unreadable: LimitHeader? = unreadableLimitHeaderOf(response.headers)
+        if (unreadable != null) {
+            return Outcome.Failure(RunFailure.LimitHeaderUnreadable(model, unreadable.name, unreadable.value, usage))
+        }
         val limitsCheck: Outcome<Unit> = row.checkStated(model, statedLimitsOf(response.headers), usage)
         if (limitsCheck is Outcome.Failure) return limitsCheck
         return when {
@@ -167,9 +176,16 @@ private fun wireEffortOf(effort: ReasoningEffort): String = when (effort) {
     ReasoningEffort.High -> "high"
 }
 
+private fun unreadableLimitHeaderOf(headers: HttpHeaders): LimitHeader? =
+    listOf(REQUESTS_PER_DAY_HEADER, TOKENS_PER_MINUTE_HEADER).firstNotNullOfOrNull { name: String ->
+        headers.getFirst(name)?.takeIf { value: String -> value.toLongOrNull() == null }?.let { value: String ->
+            LimitHeader(name, value)
+        }
+    }
+
 private fun statedLimitsOf(headers: HttpHeaders): StatedLimits = StatedLimits(
-    requestsPerDay = headers.getFirst("x-ratelimit-limit-requests")?.toLongOrNull(),
-    tokensPerMinute = headers.getFirst("x-ratelimit-limit-tokens")?.toLongOrNull(),
+    requestsPerDay = headers.getFirst(REQUESTS_PER_DAY_HEADER)?.toLongOrNull(),
+    tokensPerMinute = headers.getFirst(TOKENS_PER_MINUTE_HEADER)?.toLongOrNull(),
 )
 
 private fun retryAfterOf(headers: HttpHeaders): Duration? =
