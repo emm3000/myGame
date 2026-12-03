@@ -179,13 +179,7 @@ private fun afterFailure(entry: RunEntry, failure: RunFailure, run: ContentRevie
     is RunFailure.RequestRejected,
     is RunFailure.RetryWaitPastLongest,
     is RunFailure.RetriesSpent,
-    is RunFailure.PlaceholderNotInRow,
-    RunFailure.TemplateBlank,
-    is RunFailure.DatasetUnreadable,
-    is RunFailure.PromptUnknown,
-    is RunFailure.EntryNotInDataset,
-    is RunFailure.RecordOfAnotherDataset,
-    is RunFailure.RecordUnwritable,
+    is RunFailure.FeatureFailure,
     -> AfterAnswer.Done(Outcome.Failure(failure))
 }
 

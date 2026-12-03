@@ -1,7 +1,6 @@
 package com.emm.mygame.ai.contentreview.domain
 
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunFailure
 
 class Prompt private constructor(val id: PromptId, val template: String) {
     fun render(row: WorksheetRow): String =
@@ -10,8 +9,9 @@ class Prompt private constructor(val id: PromptId, val template: String) {
     companion object {
         fun of(id: PromptId, template: String): Outcome<Prompt> {
             val notInRow: String? = placeholdersOf(template).firstOrNull { it !in rowFieldsByPlaceholder }
-            if (notInRow != null) return Outcome.Failure(RunFailure.PlaceholderNotInRow(notInRow))
-            if (placeholderPattern.replace(template, "").isBlank()) return Outcome.Failure(RunFailure.TemplateBlank)
+            if (notInRow != null) return Outcome.Failure(ContentReviewFailure.PlaceholderNotInRow(notInRow))
+            val isBlank: Boolean = placeholderPattern.replace(template, "").isBlank()
+            if (isBlank) return Outcome.Failure(ContentReviewFailure.TemplateBlank)
             return Outcome.Success(Prompt(id, template))
         }
     }

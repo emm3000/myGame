@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
+import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunEntry
@@ -43,8 +44,8 @@ class JsonLinesRunRecorder(private val directory: Path, private val json: JsonMa
     override fun recordEnd(end: RunEnd): Outcome<Unit> = append(endNode(end))
 
     private fun append(node: ObjectNode): Outcome<Unit> {
-        val file: Path = recordFile
-            ?: return Outcome.Failure(RunFailure.RecordUnwritable(directory.toString(), "no header recorded yet"))
+        val noHeader = ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")
+        val file: Path = recordFile ?: return Outcome.Failure(noHeader)
         return writing(file) { Files.writeString(file, lineOf(node), StandardOpenOption.APPEND) }
     }
 
@@ -113,7 +114,7 @@ private fun madeDirectory(directory: Path): Outcome<Unit> = try {
     Outcome.Success(Unit)
 } catch (exception: IOException) {
     Outcome.Failure(
-        RunFailure.RecordUnwritable(
+        ContentReviewFailure.RecordUnwritable(
             file = directory.toString(),
             reason = "cannot make the directory: ${exception.javaClass.simpleName}",
         ),
@@ -124,9 +125,11 @@ private fun writing(file: Path, write: () -> Unit): Outcome<Unit> = try {
     write()
     Outcome.Success(Unit)
 } catch (ignored: FileAlreadyExistsException) {
-    Outcome.Failure(RunFailure.RecordUnwritable(file.toString(), "already exists"))
+    Outcome.Failure(ContentReviewFailure.RecordUnwritable(file.toString(), "already exists"))
 } catch (exception: IOException) {
-    Outcome.Failure(RunFailure.RecordUnwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"))
+    Outcome.Failure(
+        ContentReviewFailure.RecordUnwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"),
+    )
 }
 
 private fun fileNameOf(header: RunHeader): String =
@@ -162,13 +165,7 @@ private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
     is RunFailure.RequestRejected,
     is RunFailure.RetryWaitPastLongest,
     is RunFailure.RetriesSpent,
-    is RunFailure.PlaceholderNotInRow,
-    RunFailure.TemplateBlank,
-    is RunFailure.DatasetUnreadable,
-    is RunFailure.PromptUnknown,
-    is RunFailure.EntryNotInDataset,
-    is RunFailure.RecordOfAnotherDataset,
-    is RunFailure.RecordUnwritable,
+    is RunFailure.FeatureFailure,
     -> null
 }
 

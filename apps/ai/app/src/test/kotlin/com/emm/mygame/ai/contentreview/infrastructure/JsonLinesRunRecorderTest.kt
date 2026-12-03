@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
+import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
 import com.emm.mygame.ai.contentreview.domain.DatasetId
 import com.emm.mygame.ai.contentreview.domain.ExampleId
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
@@ -235,9 +236,12 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         val entryAfter: Outcome<Unit> =
             recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
 
-        assertEquals(Outcome.Failure(RunFailure.RecordUnwritable(recordFile.toString(), "already exists")), outcome)
         assertEquals(
-            Outcome.Failure(RunFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
+            Outcome.Failure(ContentReviewFailure.RecordUnwritable(recordFile.toString(), "already exists")),
+            outcome,
+        )
+        assertEquals(
+            Outcome.Failure(ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
             entryAfter,
         )
         assertEquals("an earlier run\n", Files.readString(recordFile))
@@ -263,7 +267,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
 
         assertEquals(
             Outcome.Failure(
-                RunFailure.RecordUnwritable(
+                ContentReviewFailure.RecordUnwritable(
                     file = notADirectory.toString(),
                     reason = "cannot make the directory: FileAlreadyExistsException",
                 ),
@@ -278,7 +282,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
             recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
 
         assertEquals(
-            Outcome.Failure(RunFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
+            Outcome.Failure(ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
             outcome,
         )
         assertEquals(emptyList<String>(), fileNamesIn(directory))
@@ -289,7 +293,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         val outcome: Outcome<Unit> = recorder.recordEnd(RunEnd.Complete)
 
         assertEquals(
-            Outcome.Failure(RunFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
+            Outcome.Failure(ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
             outcome,
         )
     }
@@ -303,7 +307,9 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
             recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
 
         assertEquals(
-            Outcome.Failure(RunFailure.RecordUnwritable(recordFile.toString(), "cannot write: NoSuchFileException")),
+            Outcome.Failure(
+                ContentReviewFailure.RecordUnwritable(recordFile.toString(), "cannot write: NoSuchFileException"),
+            ),
             outcome,
         )
     }

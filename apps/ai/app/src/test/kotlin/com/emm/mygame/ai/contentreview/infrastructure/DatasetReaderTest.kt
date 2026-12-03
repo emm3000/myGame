@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
+import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
 import com.emm.mygame.ai.contentreview.domain.Dataset
 import com.emm.mygame.ai.contentreview.domain.DatasetId
 import com.emm.mygame.ai.contentreview.domain.Example
@@ -7,7 +8,6 @@ import com.emm.mygame.ai.contentreview.domain.ExampleId
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.WorksheetRow
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -25,7 +25,7 @@ class DatasetReaderTest(@param:TempDir private val directory: Path) {
         reader.read(fileHolding(fileName, TEST_JSON.writeValueAsString(dataset)))
 
     private fun refusal(fileName: String, reason: String): Outcome<Dataset> =
-        Outcome.Failure(RunFailure.DatasetUnreadable(directory.resolve(fileName).toString(), reason))
+        Outcome.Failure(ContentReviewFailure.DatasetUnreadable(directory.resolve(fileName).toString(), reason))
 
     @Test
     fun `a well-formed file answers its dataset, each example with its row, commit and label`() {
