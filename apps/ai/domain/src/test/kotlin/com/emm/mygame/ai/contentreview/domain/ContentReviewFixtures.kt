@@ -12,3 +12,5 @@ fun homeRow(): WorksheetRow = WorksheetRow(
 
 fun example(id: String, label: Verdict): Example =
     Example(id = ExampleId(id), row = homeRow(), commit = "9cef79824", label = label)
+
+fun contentReviewV1(): DatasetId = DatasetId(name = "content-review", version = 1)

@@ -56,4 +56,6 @@ sealed interface RunFailure {
     data class RequestRejected(val model: ModelId) : RunFailure
 
     data class PlaceholderNotInRow(val placeholder: String) : RunFailure
+
+    data object TemplateBlank : RunFailure
 }
