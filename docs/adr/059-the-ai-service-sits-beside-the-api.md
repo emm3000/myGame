@@ -1,5 +1,5 @@
 ---
-status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02
+status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03
 date: 2026-12-01
 ---
 # The AI service sits beside the api
@@ -1018,8 +1018,537 @@ Replacing 1 to 3 above. 4 and 5 stand, and 6 is new.
    from the first responses it reads, and until then a write-up names
    the check as partial.
 
+## Amendment (2026-12-03): the service drafts later frames offline
+
+Settled by the owner on 2026-12-03 (#2375): **`apps/ai` also drafts
+learning content offline.** A free-tier model writes the drafts, the
+content gate and a judge measured against the owner's labels drop what
+fails, and what is left ships only as committed files through the
+content gate and the content review. Nothing is generated at runtime:
+the api, the web, the Android client and CI still hold no model key
+and call no model.
+
+This amendment decides what is drafted first, the loop, the bar the
+judge clears before any draft is kept, the models, the cap and the
+terms the text ships under. It writes no code.
+
+What stands and what this replaces:
+
+| Where | Stands | Replaced |
+|---|---|---|
+| Decision, the opening | no port, no game state, a command over files | nothing |
+| 3. No port | whole: no player's data, a test calls no model | nothing |
+| 4. Files the api prints | no Kotlin parses the lexicon, no gate check written twice, the gate's verdict printed and never recomputed, *the service measures the content review and does not replace it* | *One direction*: a file of drafts goes the other way, from the service to a command of `apps/api` (B2) |
+| 7 and A3. A run's bounds | whole, for each step of a drafting run | nothing |
+| Consequences | every other line | *the service drafts none* |
+| A1. The models | the two rows, and *a run's judge is never its candidate's model* | the roles are a run's, never a row's (B4) |
+| A6. What a vendor may do with a prompt | whole, *no draft that is not committed* included | nothing |
+| A7. PRD N5 and ADR 037 stand | no key and no model in the api, the clients and CI; N5; a run is never a test, never in a gate, never in CI | *ADR 037's Generation clause is unamended. The service drafts no content* |
+| Open questions | 3 to 6 | 7 added |
+
+What trunk holds, checked at `b512b28bf`:
+
+- **A word carries one to three frames** (ADR 044): the anchor frame
+  and up to two later frames, each naming the lesson it is written
+  for, `fromLessonId`. `LexiconContentSchema` of `packages/contracts`
+  refuses a fourth.
+- **The lexicon has room for 255 more later frames.** `words.json`
+  holds 335 entries and 750 frames: 100 entries with one frame, 55
+  with two and 180 with three.
+- **The gate reads a later frame at the lesson it names.**
+  `framePlacementsOf` refuses one that names a lesson the curriculum
+  does not list, a unit lesson, or a lesson not after its word's own.
+  `checkFrames` holds it to the frame rule at that lesson, and
+  `repeatedGapWordFailuresOf` refuses one that repeats the two words
+  before the gap and the one after of an earlier frame of its word.
+  `checkGrammar` reads it at the same lesson.
+- **The gate is a Vitest suite and nothing else.** No command of
+  `apps/api` prints its failures for a content directory; section 4
+  left that command to the first example that needed it.
+- **The worksheet's rows print for any content directory.** `pnpm
+  --filter @mygame/api content:worksheet-rows <content directory>
+  <base words.json>` prints, as JSON, one row for each frame the
+  directory holds and the base lacks; against trunk's own `words.json`
+  it prints `[]`.
+- **The service holds one command, one use case and one model port**:
+  `run`, `RunContentReview` and `VerdictModel`, with Groq's adapter
+  alone. `AiConfiguration` names Gemini only in its limit table: no
+  adapter calls it.
+- **One prompt exists, `content-review-1`**, 1 549 bytes. Filled with
+  each of the 750 shipped rows it is 1 588 to 1 917 bytes.
+- **Both rows of the limit table are unmeasured**, one token a byte
+  (A3).
+- **No judge has been measured.** #2360, the owner's first dataset,
+  and #2361, the first run over it, are open. `apps/ai/datasets/`
+  holds its `README.md` and its `LICENSE.md` and no dataset.
+- **ADR 037's drafter is already a model**: *a Claude Code authoring
+  session*, whose model's name *goes in the pull request body*. Its
+  Generation admits a model called from code in one sentence: *Groq
+  alone is admitted as an offline drafting script outside `apps/`*.
+- **The content lane already has a number.** *Two content PRs above
+  10 % blocked at first review reopen this lane's process*
+  (`docs/agents/multi-session.md`).
+
+What the sources say of a model's output, read on 2026-12-03:
+
+| Vendor | Source | What it says |
+|---|---|---|
+| Groq | Services Agreement, *Last Modified: June 22, 2026*, https://console.groq.com/docs/legal/services-agreement | §1: *"Output(s)" means responses generated by the AI Model Services to Inputs. Outputs are Customer Data.* §8.1: *As between the parties, Customer retains all Intellectual Property Rights in Customer Data (including in Inputs and Outputs)*. §4.2: *Groq is not permitted to use Inputs or Outputs for training or fine-tuning any AI Model Services or other models, unless explicitly granted permission or instructed by Customer.* §4.3: *Customer acknowledges that AI Model Services may, in some scenarios, produce the same or similar generated Output for multiple customers.* |
+| Google | Gemini API Additional Terms of Service, *Effective March 23, 2026*, https://aistudio.google.com/docs/terms | Use of Generated Content: *Some of our Services allow you to generate original content. Google won't claim ownership over that content. You acknowledge that Google may generate the same or similar content for others and that we reserve all rights to do so.* And: *You're responsible for your use of generated content, and for the use of that content by anyone you share it with.* Use Restrictions: *You may not use the Services to develop models that compete with the Services*. Unpaid Services: *human reviewers may read, annotate, and process your API input and output.* |
+| Google | Google APIs Terms of Service, *Last modified: November 9, 2021*, https://developers.google.com/terms | 5(e): *Unless expressly permitted by the content owner or by applicable law, you will not, and will not permit your end users or others acting on your behalf to, do the following with content returned from the APIs*, among them *Copy, translate, modify, create a derivative work of, sell, lease, lend, convey, distribute, publicly display, or sublicense to any third party*. Its opening: *If there is a conflict between these terms and additional terms applicable to a given API, the additional terms will control for that conflict.* |
+
+- **Groq's agreement holds no clause on publishing, distributing or
+  licensing an Output.** What it restricts is the service: §6.3(c)
+  forbids reselling *the Cloud Services*, and §6.3(e) building
+  offerings that *compete with the Cloud Services*.
+- **Groq's agreement does not tell a free plan from a paid one** for
+  who owns an Output or what may be done with it.
+- **Neither vendor stands behind the text.** Groq's §13 disclaims
+  *non-infringement* and its §15.1 indemnity leaves out *AI Model
+  Services*. Google: *Use discretion before relying on, publishing, or
+  otherwise using content provided by the Services.*
+- **The Google APIs Terms never define *content owner*.** The phrase
+  is in 5(e) alone.
+
+### The words
+
+Added to *The words* above, for the service's own code:
+
+- **Draft**: a later frame a model wrote that no pull request holds
+  yet. Not *drafter*, which stays ADR 037's and
+  `docs/agents/peer.md`'s word for the session that opens a content
+  pull request.
+- **Drafting run**: two steps, each started and bounded as a run is.
+  In the first, one candidate writes drafts from briefs. In the
+  second, one judge marks each draft the gate passed.
+- **Brief**: what the candidate reads to draft for one word, printed
+  by the api.
+- **Kept**: a draft the gate passed and the judge answered `ok`.
+  Every other draft is **dropped**.
+
+*Candidate* and *judge* keep their meaning. The candidate of a drafting
+run is the prompt that drafts, on its model. Its judge is a prompt of
+the content review, one that was itself a candidate until a run
+measured it against the labels.
+
+### B1. The first content kind is the later frame
+
+**The service drafts later frames for card words trunk already
+teaches, and nothing else.** A draft that ships is one more entry in
+its word's `frames`, in `apps/api/content/lessons/words.json`: a
+`frame`, its `gappedFrame` and the `fromLessonId` it is written for.
+It is the *usage example* #1001 asked for and ADR 044 decided.
+
+- **It is the smallest thing a model can add.** The word's gloss, its
+  definition and its anchor frame have already passed the gate and the
+  content review. A draft adds one sentence and changes none of them.
+- **It is what the judge was measured on.** A dataset's example is a
+  worksheet row, and a new later frame is a worksheet row. No other
+  kind of content has a labelled dataset.
+- **The gate checks all of it by code**, the checks trunk holds: the
+  lexicon's schema, at most three frames; the placement of
+  `fromLessonId`; check 3, the frame rule at that lesson, with the
+  words around the gap; and check 6, grammar at that lesson.
+- **Its place is fixed, so a draft never moves a card.** *A word's
+  frames keep their positions* (ADR 044): a draft is appended, never
+  inserted before a frame and never put in a frame's place.
+- **An anchor frame, a gloss, a definition, a lesson, a unit or a text
+  is never drafted by the service.** Each is another kind, and each
+  needs its own dataset and its own amendment first.
+
+### B2. The loop: draft, gate, judge, keep or drop
+
+**Every step between two models is code, and the code that knows the
+content is the api's.**
+
+1. **The api prints the briefs.** For each word the run drafts for, a
+   command of `apps/api` prints what a draft needs: the word's row,
+   the lesson the draft is written for, and the words that lesson
+   admits, as the frame rule reads them. That command is not on
+   trunk. The service parses the file at its edge, as it does a
+   dataset.
+2. **The candidate drafts.** One request holds one brief and asks for
+   three drafts of one later frame, in a schema-bound answer. A draft
+   is a sentence: the candidate never writes a `gappedFrame`.
+3. **The gate drops first.** A second command of `apps/api`, not on
+   trunk either, takes the file of drafts. It writes each draft, alone,
+   into a copy of the content directory outside the repository,
+   derives its `gappedFrame`, and prints the gate's failures for it. A
+   draft with a failure is dropped and never reaches the judge: code
+   is free and the judge's requests are counted. For each draft with
+   none it prints the worksheet row, the object `content:worksheet-rows`
+   prints.
+4. **The judge marks each row once.** One request, one row, the prompt
+   and the parameters the judge was measured with (B3). `ok` keeps the
+   draft. A cause, an answer off the schema or a failure drops it.
+5. **A dropped draft is never asked again**, of the judge or of the
+   candidate. A second verdict on one draft is a search for `ok`, and
+   a rewrite to order is a new draft of a later run.
+6. **The record holds every draft with what became of it**: the gate's
+   failures or the judge's verdict, with the model each response named
+   (A2). It is written where a run's record is, under the `apps/ai/runs`
+   the run command already requires, which git ignores.
+
+- **The service writes no file under `apps/api/content/`**, as
+  before. A kept draft reaches `words.json` in a pull request, by the
+  session that opens it (B6).
+- **The file of drafts is the one file that travels from the service
+  to the api.** The api owns its shape, as it owns the worksheet
+  row's. Still nothing in the workspace imports `apps/ai`, and
+  `apps/ai` imports nothing of it.
+- **Each of the two steps that calls a model is started as a run is**:
+  through `scripts/mygame-ai-run`, under its own cap, its own
+  `/usr/bin/timeout -k 1 <seconds>` and its own `ps` (section 7).
+- **The owner alone starts them**, while open question 3 stands.
+
+### B3. Drafting waits for a judge that cleared the bar
+
+**No drafting run starts until one complete run of its judge, over a
+dataset of the owner's labels, shows both counts below.** The judge is
+a prompt id on a model id with every parameter stated (A2), and the
+drafting run names the same three.
+
+The bar reads the label-by-answer counts the run's report already
+prints. The judge keeps an example when it answers `ok`; an example
+with no answer is not kept.
+
+| Count | The bar |
+|---|---|
+| **False keeps**: examples labelled with a cause and answered `ok` | at most 1 in 10 of the examples labelled with a cause, rounded down |
+| **Good kept**: examples labelled `ok` and answered `ok` | at least 7 in 10 of the examples labelled `ok`, rounded up |
+
+- **The dataset holds at least ten examples labelled with a cause,
+  each cause at least twice, and at least five labelled `ok`.**
+  #2360's `first-v1` meets the first two by its own *Done when*; the
+  third is the owner's labelling.
+- **The run is #2361, or one like it**: `content-review-1` on
+  `openai/gpt-oss-120b`, graded by code alone, its report `complete`.
+- **The bar is stated here, before that run.** A1 asks for the bar
+  before the run and never after it, and #2361 is open.
+- **The first count guards the content, the second the quota.** A
+  false keep is a defect a person must then catch. A good frame
+  dropped costs one draft, and a judge that drops everything would
+  clear the first count alone.
+- **Which cause the judge names does not enter the bar.** Any cause
+  drops a draft. The write-up still reports the six-by-six counts.
+- **On ten examples the bar is coarse, and the amendment says so.** A
+  judge that keeps three defects in ten still clears the first count
+  on ten examples about 15 % of the time: 0.7^10 + 10 × 0.3 × 0.7^9 =
+  0.149. That is why B6 puts a person after the judge.
+- **A changed prompt, model or parameter is a new judge**, measured
+  again before it marks a draft (A2).
+- **The judge's seeded defects are not a model's drafts.** #2360's
+  dataset is shipped rows and defects the owner wrote in. B6 measures
+  the judge on real drafts.
+
+### B4. The models
+
+**In a drafting run the candidate is `gemini-4-hydrogen` on the Gemini
+API and the judge is `openai/gpt-oss-120b` on Groq.** Both rows are
+A1's. A row names a model; the role is the run's. In the content
+review's own runs Groq's model is the candidate and may one day be
+graded by Gemini's; here Groq's model, once measured, is the judge.
+
+- **The judge is the one model a run on trunk can measure.** #2361
+  runs `content-review-1` on `openai/gpt-oss-120b`, and the adapter,
+  the use case and the report exist.
+- **The candidate is then the other vendor's**, by A1: *a run's judge
+  is never its candidate's model, and it is another vendor's while the
+  table holds one*. A judge never marks its own kind's sentences.
+- **A6 holds without a word changed.** A brief is committed content,
+  so nothing that is not public reaches Gemini's unpaid tier. A draft
+  is not committed, and it reaches Groq alone, which trains on
+  nothing. With the roles the other way, every draft would reach the
+  tier that trains on it and lets a person read it.
+- **Gemini's 20 requests a day draft more than Groq's tokens can
+  judge.** A request drafts three sentences, and Gemini states no
+  tokens a day. The judge's requests are the scarce count either way
+  (B5).
+- **What Google keeps of a draft costs nothing.** It trains on its own
+  output and a reviewer may read it. A kept draft is headed for a
+  public CC BY-SA file.
+- **A second drafting candidate is a new row and a new prompt id**, as
+  A1 has it. It needs no new judge.
+
+### B5. The cap of a drafting run
+
+**Each step states its own cap, as A3 has it, and neither passes this
+ceiling.** A ticket may lower one. Only an amendment raises one.
+
+| Step | Model | Requests | Tokens | Of the model's day |
+|---|---|---|---|---|
+| Draft | `gemini-4-hydrogen` | 10 | 300 000 | half of its 20 requests; it states no tokens a day |
+| Judge | `openai/gpt-oss-120b` | 30 | 100 000 | 3 % of its 1 000 requests, half of its 200 000 tokens |
+
+- **Ten requests leave Gemini's other ten** to a judge's agreement
+  run of A1, which draws on the same day.
+- **300 000 tokens bound what Gemini does not.** A limit a vendor
+  does not state is none, and *the cap alone bounds that count* (A3).
+  It is ten requests of 30 000 at their most: a brief of 20 000 bytes
+  at one token a byte and an output cap of 10 000, thinking included.
+  `grammar.json` is 10 616 bytes and the 335 lemmas are 2 103, so
+  20 000 has room for both whole. One request at 30 000 is under the
+  model's 250 000 tokens a minute.
+- **100 000 tokens is the ceiling #2361 already sets** for a run on
+  Groq's organization, *never raise the tokens past 100 000*, so
+  Hello keeps half of the day.
+- **That half is the day's, not the run's.** The owner starts no two
+  runs on Groq whose caps together pass 100 000 tokens in one day.
+  No count is kept across runs (the amendment of 2026-12-02,
+  Considered options); the owner starts every run and is the one who
+  counts.
+- **Three drafts a request make the two steps meet**: ten requests
+  write 30 drafts, and 30 is the judge's cap in requests.
+- **A retry is counted in each sum**, as before.
+
+The order of magnitude, on the judge's row. The largest shipped row
+fills `content-review-1` to 1 917 bytes, 1 917 tokens at one token a
+byte. With #2361's output cap of 1 024 a request is 2 941 at its most.
+Thirty are 88 230 tokens, under the cap. With one retry each, 15
+drafts are 30 requests and the same 88 230 tokens. At 8 000 tokens a
+minute two such requests fit a minute and a third does not, so 30 take
+14 minutes at the least. The run's own sum replaces this one.
+
+So one drafting run keeps 10 later frames at the most, one for each
+brief (B6), and fewer by every draft the gate, the judge or the owner
+drops.
+
+### B6. The owner reads every kept draft, and a session opens the pull request
+
+**A kept draft is still only a draft. The owner marks each one `ok` or
+with a cause before any pull request holds it.**
+
+- **The mark is a label.** It is *the owner's own verdict*, in check
+  7's vocabulary, on a row a model wrote. The judge's `ok` beside it
+  is a model's mark.
+- **Only a draft the owner marks `ok` goes on, and one at the most for
+  each brief.** Where the owner marks two `ok`, the owner picks.
+- **The marks measure the judge on real drafts.** A kept draft the
+  owner marks with a cause is a false keep, the first count of B3, on
+  sentences a model wrote. Such a draft is never written under
+  `apps/api/content/`. It may enter a dataset, under the dataset's
+  licence, as a seeded defect does (section 4).
+- **The lane's 10 % binds the judge.** When the owner marks a cause on
+  more than 10 % of the kept drafts of two drafting runs in a row, no
+  third starts until a judge, the same or a new one, clears B3's bar
+  on a dataset version that holds those drafts with the owner's marks.
+- **A peer session opens the pull request, from the owner's marked
+  file**, as a content ticket like any other and as #2360 lets a peer
+  open its own. It writes each surviving draft into `words.json`, runs
+  `pnpm gate` on the real directory, prints the worksheet and has a
+  fresh subagent mark it (`docs/agents/peer.md`, Content).
+- **The content review reads it as any content pull request** (ADR
+  037, check 7): the opus:high reviewer, the count of blocked frames,
+  the orchestrator's note. The judge and the owner's read come before
+  that review and replace no part of it.
+
+The pull request's body names, beside the marked worksheet:
+
+- the candidate: its model id, its prompt id, and the model its
+  responses named;
+- the judge: its model id, its prompt id and its parameters, with the
+  dataset's name and version and the two counts of B3 that it cleared;
+- the day of each step;
+- the drafts written, the drafts the gate dropped, the drafts the
+  judge dropped under each cause, the kept drafts the owner marked
+  under each cause, and the drafts that enter;
+- for each row, the judge's verdict and the owner's mark.
+
+### B7. The licence and the vendors' terms
+
+**A draft that ships is content of `apps/api/content/lessons/`, CC
+BY-SA 4.0, as every frame there is.**
+
+- **`LICENSE.md` there needs no new line.** It says the frames are
+  *written by Townword*. ADR 037 already has a model draft them, in a
+  Claude Code session, and puts the model's name in the pull request
+  body, never in the licence. B6 keeps it there.
+- **A draft that enters a dataset is CC BY-SA 4.0 too**, under
+  `apps/ai/datasets/LICENSE.md`.
+- **Only the candidate's output ships.** The judge's output is one
+  verdict name, and it is quoted in a pull request and a write-up.
+- **Groq's terms, the judge's vendor, leave an output the customer's**
+  (§1, §8.1) and restrict nothing done with it.
+- **Google's terms, the candidate's vendor, are read here as allowing
+  it, and the reading is not confirmed.** Google *won't claim
+  ownership* of generated content and makes the user *responsible* for
+  its use. The Google APIs Terms, 5(e), forbid distributing *content
+  returned from the APIs* unless *the content owner* or the law
+  permits. They never say who that owner is, and where the two
+  documents conflict *the additional terms will control*. The reading:
+  a sentence Google disclaims has no owner to ask but the one who
+  asked for it, so 5(e) forbids nothing here. Open question 7 is the
+  owner's.
+- **The ban on models that compete with Google's binds what Townword
+  builds with the API**, and Townword trains no model. It does not
+  reach who later reuses a CC BY-SA file.
+- **The licence shares what Townword holds, and neither vendor says
+  how much that is.** Neither stands behind the text, and each says
+  another customer may be given the same sentence. What stands behind
+  a frame is the gate, the owner's read and the content review.
+
+### B8. PRD N5 stands, and ADR 037's Generation is amended
+
+- **N5 is unamended, because it already says this.** *Learning content
+  is drafted offline, never generated at runtime, and ships only
+  through the content gate* and *the content review and merge*. A
+  drafting run is offline: the owner starts it on the owner's machine,
+  and no request of a player, no job of the api and no workflow can.
+  Its drafts reach a player only as a committed file that passed both.
+  N5 never said who drafts.
+- **ADR 037's first sentence of Generation stands**: *The api and CI
+  hold no model key and call no model*. The check of A5 holds it.
+- **Two sentences of ADR 037's Generation are amended, in this pull
+  request.** *The drafter is a Claude Code authoring session* gains
+  the drafting run as a second source of a later frame. *Groq alone is
+  admitted as an offline drafting script outside `apps/`* becomes this
+  amendment: the script is `apps/ai`, and the model that drafts is
+  Gemini's, with Groq's as its judge.
+- **ADR 037's table of the three links stands as read on 2026-11-04.**
+  It called Gemini *usable for public content, no gain over the
+  drafter*. The gain now is not the sentence: it is a second vendor,
+  so that Groq's measured model can judge.
+- **A drafting run is still never a test, never part of a gate and
+  never in CI**, and section 9's later ADR still owes everything it
+  owed before a model answers a player.
+
+### What the follow-up slices edit
+
+This amendment edits ADR 037 and nothing else. Until a slice lands,
+the code and the rule files go on saying what trunk holds.
+
+| Where | It says | It becomes |
+|---|---|---|
+| `apps/api`, the content commands | the worksheet and its rows | and the briefs (B2, step 1) |
+| `apps/api`, the content commands | no command prints the gate's failures | one takes a file of drafts and prints, for each, the gate's failures or its worksheet row (B2, step 3) |
+| `apps/ai`, the model ports | `VerdictModel`, Groq's adapter | and the drafting model's port, with Gemini's adapter over HTTP, which owes A2's served model and A3's bounds |
+| `apps/ai`, the command line | one command, `run` | and the two steps of a drafting run (B2) |
+| `.claude/rules/ai-architecture.md` | *`apps/ai` measures models for Townword* | it measures models and drafts later frames; the drafting feature, its port, its failures |
+| `apps/ai/CLAUDE.md` | three features, one command | the drafting feature and its commands |
+| `CONTEXT.md`, *The AI service* | thirteen words | and *Draft*, *Drafting run*, *Brief*, *Kept* |
+| `docs/agents/peer.md`, Content | the worksheet and the fresh subagent | and what a drafting pull request's body names (B6) |
+| `docs/agents/multi-session.md` | the lane's 10 % | and the owner's marks on kept drafts (B6) |
+
+The tickets, in the order they can land:
+
+1. The api prints the briefs. TypeScript, under `pnpm gate`.
+2. The api takes a file of drafts and prints the gate's failures or
+   the worksheet row of each. TypeScript, under `pnpm gate`.
+3. The drafting model's port and Gemini's adapter, with the step that
+   drafts. After 1, whose file it reads.
+4. The step that judges the rows of 2 with a measured judge and writes
+   the record and the kept drafts.
+5. The owner's: #2360 and #2361, then B3's bar read on #2361's
+   report. Drafting waits here whatever else has landed.
+6. The owner's first drafting run, and the content ticket that opens
+   its pull request. It edits `docs/agents/peer.md` and
+   `docs/agents/multi-session.md`.
+
+### Considered options
+
+- **Groq drafts and Gemini judges**, the roles as A1's table first
+  wrote them. The shipped text would come under the cleaner terms, and
+  ADR 037's *Groq alone* would stand. It loses on three counts. Every
+  draft would reach the unpaid tier, against A6. The judge would have
+  20 requests a day, so 20 drafts judged, 10 with a retry. And no run
+  on trunk measures a judge on Gemini: #2361 measures Groq's model, so
+  drafting would wait on an adapter and a run nobody has ticketed.
+- **One vendor for both**, `openai/gpt-oss-20b` drafting and
+  `openai/gpt-oss-120b` judging. One key and no new adapter. The judge
+  would mark its own family's sentences, and both steps would draw on
+  Hello's organization (the amendment of 2026-12-02 turned the same
+  pair down).
+- **A whole lesson, an anchor frame or a text first.** More content
+  for each request. A lesson adds glosses and definitions no dataset
+  has labelled, moves the order check 2 holds, and gives the player a
+  card. A later frame adds a sentence to a card that exists.
+- **No judge: the gate, then the content review.** It needs no bar and
+  no wait. The content review's reader would then read every draft the
+  gate passes, and what the gate cannot see, a gap two words fit or a
+  sentence nobody says, is most of what a model gets wrong. Filtering
+  that is what the judge is for, and measuring the filter is phase 2.
+- **No person before the pull request.** The bar is read on ten or so
+  defects, most of them seeded. Until the judge has a number on a model's
+  own drafts, the owner's read is the only thing that gives it one.
+  A later amendment can lift it with that number in hand.
+- **A bar that waits for forty labelled examples or more.** A count a
+  write-up could lean on. It would hold drafting behind hours of
+  labelling before one real draft exists to label, and the owner's
+  marks on kept drafts grow the dataset with better examples than
+  seeds.
+- **The service writes `words.json` and opens the pull request.**
+  Fewer hands. A model key and a write to the content would then sit
+  in one process, and section 4's line, files the api prints and the
+  service reads, is what keeps a draft from shipping by accident.
+- **The frame rule in Kotlin, so one process runs the loop.** No
+  second command and no file between them. It writes the gate twice,
+  and *two implementations drift* (Considered options, above).
+- **Several rows in one request of the judge.** Three times the drafts
+  for the same requests. The judge was measured one row a request, and
+  a batch is another prompt, so another judge.
+- **Asking again for a dropped draft**, the judge for a second verdict
+  or the candidate for a rewrite. Each raises the count of kept drafts
+  and makes it mean less (B2, step 5).
+- **A script outside `apps/`, as ADR 037 wrote it.** It would call a
+  model with none of what the service already holds: the cap, the
+  ledger, the pacing, the record and the key's one way in.
+
+### Consequences
+
+- **The volume is small, and the numbers are the point.** Ten later
+  frames a run at the most, so the 255 the lexicon has room for are 26
+  runs at the least. What each run adds to a write-up, drafts written, dropped
+  by the gate, dropped by the judge and marked by the owner, is the
+  first measure of a generation loop this repository has.
+- **The owner's read is the narrow place, on purpose.** Thirty rows a
+  run at the most. It is also the only label a draft ever gets.
+- **Text from an unpaid tier ships to players.** Google trains on it
+  and may read it. Nothing in it is private, and nothing of a player
+  was in the brief.
+- **Two tickets land in `apps/api`**, both ordinary TypeScript under
+  `pnpm gate`. The second is the command section 4 foresaw, with a
+  file of drafts as its reason.
+- **Gemini's adapter is written for drafting first**, not for the
+  judge A1 named. Its port is the drafting model's, and a judge on
+  Gemini is still a later adapter of `VerdictModel`.
+- **`gemini-4-hydrogen` is not pinned.** Google can answer the id from
+  another model (A4), so each draft's record names the model its
+  response named, and a write-up never joins drafts across two.
+- **A drafting run draws on Hello's quota** through its judge, up to
+  half of Groq's day.
+- **The judge's number is thin until the owner's marks thicken it.**
+  Every write-up says how many examples stood behind the bar.
+- **Check 7 reads fewer bad rows, or the judge is not doing its
+  work.** A drafting pull request counts in the lane's 10 % as any
+  other.
+
+### Open questions
+
+3 to 6 stand, and 7 is new.
+
+7. **Whether the owner accepts the reading of the Google APIs Terms,
+   5(e)** (B7). If not, the roles turn round, Groq drafting and Gemini
+   judging, at the costs Considered options lists, and A6 is amended
+   to let a draft reach the unpaid tier. Tickets 1 and 2 do not wait
+   on the answer; ticket 3 does.
+
 ## References
 
+- The amendment of 2026-12-03: #2375, the owner's decision; #1001 and
+  ADR 044, the later frame; #2360 and #2361, the first dataset and the
+  first run; ADR 037, Generation and check 7;
+  `docs/PRODUCT_REQUIREMENTS.md`, row N5;
+  `packages/contracts/src/content/LexiconContent.ts`;
+  `apps/api/src/content/gate/framePlacementsOf.ts`,
+  `repeatedGapWordFailuresOf.ts` and `checks/checkFrames.ts`;
+  `apps/api/src/printFrameWorksheetRows.ts`;
+  `apps/ai/app/src/main/resources/prompts/content-review-1.txt`;
+  `apps/api/content/lessons/LICENSE.md` and
+  `apps/ai/datasets/LICENSE.md`; `docs/agents/multi-session.md`, the
+  content lane. Read on 2026-12-03:
+  https://console.groq.com/docs/legal/services-agreement,
+  https://aistudio.google.com/docs/terms,
+  https://developers.google.com/terms.
 - The amendment of 2026-12-02: `docs/research/free-model-tiers.md`,
   with every vendor page it quotes; the owner's Hello repo,
   `supabase/functions/_shared/providers.ts`; ADR 037, Generation;

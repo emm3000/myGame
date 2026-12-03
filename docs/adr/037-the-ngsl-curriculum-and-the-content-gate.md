@@ -1,5 +1,5 @@
 ---
-status: proposed, the skill amended by ADR 039, chrome examples changed by ADR 040, the item data, the order, the frame rule, the stage and the holdout widened for units and later frames, and the next lesson after placement clarified, by ADR 044, check 7 delegated by its amendment of 2026-11-12, check 4 amended for a text by ADR 049, the holdout's comparison amended by ADR 057: a card, with its reviews and the reading it opens, against reading alone, the order and check 2 amended 2026-11-25: band lessons from lesson 48 in NGSL-Spoken 1.2 order, placement amended 2026-11-25: a band is sampled only when it is drafted and the next band has a lesson
+status: proposed, the skill amended by ADR 039, chrome examples changed by ADR 040, the item data, the order, the frame rule, the stage and the holdout widened for units and later frames, and the next lesson after placement clarified, by ADR 044, check 7 delegated by its amendment of 2026-11-12, check 4 amended for a text by ADR 049, the holdout's comparison amended by ADR 057: a card, with its reviews and the reading it opens, against reading alone, the order and check 2 amended 2026-11-25: band lessons from lesson 48 in NGSL-Spoken 1.2 order, placement amended 2026-11-25: a band is sampled only when it is drafted and the next band has a lesson, Generation amended 2026-12-03: apps/ai drafts later frames offline (ADR 059)
 date: 2026-11-04
 ---
 # The NGSL curriculum and the content gate
@@ -299,7 +299,13 @@ A frame such as *This is my home.* passes: *this*, *is* (*be*) and *my*
   fails until it is green, and opens the pull request check 7 needs.
   The model's name goes in the pull request body. Anthropic's Consumer
   Terms assign the outputs to the user (§4) and its Commercial Terms
-  leave them the customer's.
+  leave them the customer's. *Amended 2026-12-03:* a later frame may
+  also come from a drafting run of `apps/ai` (ADR 059, amendment of
+  2026-12-03): a free-tier model writes it, the gate and a judge
+  measured against the owner's labels drop what fails, and the owner
+  marks what is left. A content ticket's session still writes it into
+  the lexicon, runs the gate and opens the pull request check 7 needs,
+  whose body names the run's models and prompts.
 - **The free-provider chain of the owner's Hello repo is not reused.**
   Its pattern (`supabase/functions/_shared/providers.ts`: Groq, then
   Gemini Flash-Lite, then OpenRouter, with cooldowns, per-user credits
@@ -315,7 +321,15 @@ A frame such as *This is my home.* passes: *this*, *is* (*be*) and *my*
 
   If the volume ever outgrows authoring sessions, Groq alone is
   admitted as an offline drafting script outside `apps/`, under the same
-  gate and review; that is a later ticket, not this ADR.
+  gate and review; that is a later ticket, not this ADR. *Amended
+  2026-12-03:* the owner admitted that drafting on 2026-12-03, and ADR
+  059's amendment of that day decides it. What drafts is `apps/ai`,
+  never a script outside `apps/`, and it drafts later frames alone.
+  *Groq alone* no longer holds: Gemini's `gemini-4-hydrogen` writes
+  the drafts and Groq's `openai/gpt-oss-120b` judges them, on both
+  vendors' terms as that amendment read them on 2026-12-03. The table
+  above stands as read on 2026-11-04, and so does the first rule of
+  this section: the api and CI hold no model key and call no model.
 
 ### Placement
 
