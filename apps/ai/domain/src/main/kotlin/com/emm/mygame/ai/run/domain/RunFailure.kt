@@ -34,6 +34,13 @@ sealed interface RunFailure {
         val usage: RequestEnd,
     ) : RunFailure
 
+    data class LimitHeaderUnreadable(
+        val model: ModelId,
+        val header: String,
+        val value: String,
+        val usage: RequestEnd,
+    ) : RunFailure
+
     data class KeyMissing(val variable: String) : RunFailure
 
     data class ServedOtherModel(val requested: ModelId, val served: ModelId, val usage: RequestEnd) : RunFailure
