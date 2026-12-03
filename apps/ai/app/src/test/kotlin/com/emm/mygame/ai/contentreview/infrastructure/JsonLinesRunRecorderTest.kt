@@ -190,6 +190,26 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     }
 
     @Test
+    fun `spent retries record the usage and the served model of their last failure`() {
+        recorder.recordHeader(header)
+        val served = ModelId("openai/gpt-oss-20b")
+        val usage: RequestEnd = RequestEnd.WithUsage(tokens = 640)
+        val last = RunFailure.ServedOtherModel(requested = candidate, served = served, usage = usage)
+
+        recorder.recordEntry(failed("home-5", RunFailure.RetriesSpent(retryCount = 2, last = last), latencyMillis = 90))
+
+        assertEquals(
+            jsonOf(
+                """
+                {"line": "entry", "example": "home-5", "verdict": null, "failure": "RetriesSpent",
+                 "servedModel": "openai/gpt-oss-20b", "fingerprint": null, "usageTokens": 640, "latencyMs": 90}
+                """,
+            ),
+            linesOf(recordFile).last(),
+        )
+    }
+
+    @Test
     fun `the last line of a complete run says complete`() {
         recorder.recordHeader(header)
         recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))

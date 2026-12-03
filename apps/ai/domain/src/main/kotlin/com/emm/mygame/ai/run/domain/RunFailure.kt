@@ -63,5 +63,5 @@ sealed interface RunFailure {
 
     data class RetriesSpent(val retryCount: Int, val last: RunFailure) : RunFailure
 
-    interface FeatureFailure : RunFailure
+    interface FeatureFailure : WithUsage
 }
