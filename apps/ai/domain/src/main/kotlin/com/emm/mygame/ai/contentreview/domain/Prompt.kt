@@ -11,12 +11,13 @@ class Prompt private constructor(val id: PromptId, val template: String) {
         fun of(id: PromptId, template: String): Outcome<Prompt> {
             val notInRow: String? = placeholdersOf(template).firstOrNull { it !in rowFieldsByPlaceholder }
             if (notInRow != null) return Outcome.Failure(RunFailure.PlaceholderNotInRow(notInRow))
+            if (placeholderPattern.replace(template, "").isBlank()) return Outcome.Failure(RunFailure.TemplateBlank)
             return Outcome.Success(Prompt(id, template))
         }
     }
 }
 
-private val placeholderPattern: Regex = Regex("""\{\{(\w+)}}""")
+private val placeholderPattern: Regex = Regex("""\{\{([^}]*)}}""")
 
 private val rowFieldsByPlaceholder: Map<String, (WorksheetRow) -> String> = mapOf(
     "wordId" to WorksheetRow::wordId,

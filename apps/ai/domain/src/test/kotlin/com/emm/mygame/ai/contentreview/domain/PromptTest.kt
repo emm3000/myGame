@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 class PromptTest {
     @Test
     fun `a prompt fills each placeholder from the row`() {
-        val template = "{{wordId}} {{word}}|{{frame}}|{{glossEs}}|{{definition}}|{{anchorFrame}}|{{filledGaps}}"
+        val template: String = "{{wordId}} {{word}}|{{frame}}|{{glossEs}}|{{definition}}|{{anchorFrame}}|{{filledGaps}}"
 
         val rendered: String = promptOf(template).render(homeRow())
 
@@ -47,6 +47,32 @@ class PromptTest {
         val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} means {{gloss}}")
 
         assertEquals(Outcome.Failure(RunFailure.PlaceholderNotInRow("gloss")), outcome)
+    }
+
+    @Test
+    fun `a template naming the label with spaces inside its braces is refused`() {
+        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} is {{ label }}")
+
+        assertEquals(Outcome.Failure(RunFailure.PlaceholderNotInRow(" label ")), outcome)
+    }
+
+    @Test
+    fun `a placeholder name no row field spells is refused, never sent as written`() {
+        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} means {{gloss-es}}")
+
+        assertEquals(Outcome.Failure(RunFailure.PlaceholderNotInRow("gloss-es")), outcome)
+    }
+
+    @Test
+    fun `a blank template is refused`() {
+        assertEquals(Outcome.Failure(RunFailure.TemplateBlank), Prompt.of(PromptId("content-review-1"), " \n"))
+    }
+
+    @Test
+    fun `a template with no text beside its placeholders is refused, since a row may render it blank`() {
+        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{definition}} {{glossEs}}")
+
+        assertEquals(Outcome.Failure(RunFailure.TemplateBlank), outcome)
     }
 
     private fun promptOf(template: String): Prompt =

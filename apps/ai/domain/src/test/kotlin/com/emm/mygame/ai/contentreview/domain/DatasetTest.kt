@@ -7,7 +7,7 @@ class DatasetTest {
     @Test
     fun `a dataset holds at least one example`() {
         assertThrows(IllegalArgumentException::class.java) {
-            Dataset(name = "content-review", version = 1, examples = emptyList())
+            Dataset(id = contentReviewV1(), examples = emptyList())
         }
     }
 
@@ -17,7 +17,17 @@ class DatasetTest {
         val sameId: Example = example(id = "home-1", label = Verdict.GapFit)
 
         assertThrows(IllegalArgumentException::class.java) {
-            Dataset(name = "content-review", version = 1, examples = listOf(first, sameId))
+            Dataset(id = contentReviewV1(), examples = listOf(first, sameId))
         }
+    }
+
+    @Test
+    fun `a dataset's name is never blank`() {
+        assertThrows(IllegalArgumentException::class.java) { DatasetId(name = " ", version = 1) }
+    }
+
+    @Test
+    fun `a dataset's version is at least one`() {
+        assertThrows(IllegalArgumentException::class.java) { DatasetId(name = "content-review", version = 0) }
     }
 }
