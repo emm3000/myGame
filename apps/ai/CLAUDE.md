@@ -1,6 +1,6 @@
 # apps/ai
 
-The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and two features: `run`, the bounds of a run in requests and tokens (`RunPlan`, `LimitTable`, `SpendLedger`), and `platform`, a command line that refuses every command and exits. It opens no port and calls no model. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
+The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and three features: `run`, the bounds of a run in requests and tokens (`RunPlan`, `LimitTable`, `SpendLedger`); `platform`, a command line that refuses every command and exits; and `contentreview`, the model's port `VerdictModel` with Groq's adapter over HTTP, `GroqVerdictModel`. It opens no port, and nothing calls the adapter yet. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
 
 ## Commands
 
