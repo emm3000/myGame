@@ -3,26 +3,30 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.io.ByteArrayOutputStream
-import java.io.PrintStream
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
 
 class CommandLineTest {
-    private val printed: ByteArrayOutputStream = ByteArrayOutputStream()
-    private val commandLine: CommandLine = CommandLine(PrintStream(printed, true, Charsets.UTF_8))
+    @TempDir
+    private lateinit var root: Path
 
     @Test
     fun `with no command it prints its usage and exits with 64`() {
-        val status: Int = commandLine.run(emptyList())
+        val scene = RunCommandScene(root)
+
+        val status: Int = scene.command(emptyList())
 
         assertEquals(64, status)
-        assertTrue(printed.toString(Charsets.UTF_8).startsWith("Usage: "))
+        assertTrue(scene.errors.startsWith("Usage: "))
     }
 
     @Test
     fun `an unknown command is named and exits with 64`() {
-        val status: Int = commandLine.run(listOf("summon"))
+        val scene = RunCommandScene(root)
+
+        val status: Int = scene.command(listOf("summon"))
 
         assertEquals(64, status)
-        assertTrue(printed.toString(Charsets.UTF_8).contains("Unknown command: summon"))
+        assertTrue(scene.errors.contains("Unknown command: summon"))
     }
 }

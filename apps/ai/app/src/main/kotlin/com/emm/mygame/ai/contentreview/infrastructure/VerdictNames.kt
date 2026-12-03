@@ -10,3 +10,6 @@ internal val verdictsByName: Map<String, Verdict> = mapOf(
     "anchor_frame_copy" to Verdict.AnchorFrameCopy,
     "not_speech" to Verdict.NotSpeech,
 )
+
+internal val namesByVerdict: Map<Verdict, String> =
+    verdictsByName.entries.associate { (name: String, verdict: Verdict) -> verdict to name }
