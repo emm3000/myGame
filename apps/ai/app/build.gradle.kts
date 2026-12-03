@@ -11,6 +11,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(platform(libs.spring.boot.dependencies))
     implementation(libs.spring.boot)
+    implementation(libs.spring.web)
+    implementation(libs.jackson.databind)
 
     testImplementation(platform(libs.spring.boot.dependencies))
     testImplementation(libs.junit.jupiter)
