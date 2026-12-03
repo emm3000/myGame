@@ -63,4 +63,13 @@ sealed interface RunFailure {
     data class DatasetUnreadable(val file: String, val reason: String) : RunFailure
 
     data class PromptUnknown(val id: PromptId) : RunFailure
+
+    data class EntryNotInDataset(val example: String) : RunFailure
+
+    data class RecordOfAnotherDataset(
+        val recordDataset: String,
+        val recordVersion: Int,
+        val dataset: String,
+        val datasetVersion: Int,
+    ) : RunFailure
 }
