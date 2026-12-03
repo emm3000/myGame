@@ -658,7 +658,7 @@ API.**
 | Role | Vendor | Model id | Requests a minute | Requests a day | Tokens a minute | Tokens a day |
 |---|---|---|---|---|---|---|
 | Candidate | Groq | `openai/gpt-oss-120b` | 30 | 1 000 | 8 000 | 200 000 |
-| Judge | Google | `gemini-4-hydrogen` | unread | unread | unread, input tokens | unread |
+| Judge | Google | `gemini-4-hydrogen` | 5 | 20 | 250 000, input tokens | none |
 
 - **The candidate is `openai/gpt-oss-120b`.** It is a production model
   with a schema-bound answer (`json_schema`, `strict`), and its limits
@@ -685,13 +685,17 @@ API.**
   starts without one.
 - **A run's judge is never its candidate's model**, and it is another
   vendor's while the table holds one.
-- **Gemini's row is unread, and unread is not none.** *None* is a
-  limit the vendor does not state (A3). *Unread* is one it states
-  where only the owner can read it: signed in at
-  `https://aistudio.google.com/rate-limit`, for the project the key
-  belongs to. An unread row is not in the table, so the model is
-  refused until the owner's numbers are, as any
-  model absent from the table is (A3).
+- **Gemini's row was read by the owner on 2026-12-03**, in AI Studio
+  at `https://aistudio.google.com/rate-limit`, free tier, for the key's
+  own project, as A5 requires, which has no billing set up. The page
+  shows no tokens a day, so that limit is *none* (A3). The rule stands
+  for any limit a vendor states where only the owner can read it:
+  *unread* is not *none*, and the model is refused until the owner's
+  numbers are in the table, as any model absent from the table is (A3).
+- **20 requests a day is at most 20 judged examples a day**, 10 where
+  each is reserved one retry. It is enough: phase 2 starts without a
+  judge, and the judge's agreement run over the labelled dataset can be
+  spread over several days.
 - **A second candidate is a new row**: `openai/gpt-oss-20b`, or a
   Gemini model judged by `openai/gpt-oss-120b`. A preview model is
   admitted knowing Groq says it *may be discontinued at short notice*.
@@ -700,7 +704,8 @@ API.**
   Nothing in its free list is stronger than the candidate by its own
   metadata. A `:free` id can be gone within weeks, with no notice. Its
   strongest endpoints train on prompts, and their terms forbid
-  distributing the answers.
+  distributing the answers. Gemini's 20 a day are fewer than its 50,
+  but only the judge draws on them: the candidate keeps Groq's 1 000.
 
 ### A2. A model id is pinned by the table and checked on every answer
 
