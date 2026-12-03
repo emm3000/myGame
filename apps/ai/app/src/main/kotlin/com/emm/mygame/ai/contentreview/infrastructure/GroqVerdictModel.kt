@@ -16,15 +16,13 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.MediaType
-import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
-import java.net.URI
-import java.net.http.HttpClient
 import java.time.Duration
 
 private const val KEY_VARIABLE: String = "GROQ_API_KEY"
@@ -42,20 +40,11 @@ private val wireVerdicts: Map<String, Verdict> = mapOf(
 private data class GroqResponse(val status: HttpStatusCode, val headers: HttpHeaders, val body: String)
 
 class GroqVerdictModel(
-    baseUrl: URI,
-    readTimeout: Duration,
+    private val client: RestClient,
+    private val json: JsonMapper,
     private val environment: (String) -> String?,
     private val limits: LimitTable,
 ) : VerdictModel {
-    private val json: JsonMapper = JsonMapper.builder().build()
-    private val client: RestClient = RestClient.builder()
-        .baseUrl(baseUrl.toString())
-        .requestFactory(
-            JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(readTimeout).build())
-                .apply { setReadTimeout(readTimeout) },
-        )
-        .build()
-
     override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
         val key: String = environment(KEY_VARIABLE)?.takeIf(String::isNotEmpty)
             ?: return Outcome.Failure(RunFailure.KeyMissing(KEY_VARIABLE))
@@ -79,32 +68,34 @@ class GroqVerdictModel(
         null
     }
 
-    private fun answerOf(model: ModelId, row: ModelLimits, response: GroqResponse): Outcome<ModelVerdict> = when {
-        response.status.is2xxSuccessful -> completionOf(model, row, response)
-        response.status.isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS) ->
-            Outcome.Failure(RunFailure.RateLimited(model, retryAfterOf(response.headers)))
-        errorCodeOf(response.body) in goneModelCodes -> Outcome.Failure(RunFailure.ModelGone(model))
-        response.status.is5xxServerError -> Outcome.Failure(RunFailure.ModelUnreachable(model))
-        else -> Outcome.Failure(RunFailure.RequestRejected(model))
+    private fun answerOf(model: ModelId, row: ModelLimits, response: GroqResponse): Outcome<ModelVerdict> {
+        val body: JsonNode? = treeOrNull(response.body)
+        val usage: RequestEnd = usageOf(body)
+        val limitsCheck: Outcome<Unit> = row.checkStated(model, statedLimitsOf(response.headers), usage)
+        if (limitsCheck is Outcome.Failure) return limitsCheck
+        return when {
+            response.status.is2xxSuccessful -> completionOf(model, body, usage)
+            response.status.isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS) ->
+                Outcome.Failure(RunFailure.RateLimited(model, retryAfterOf(response.headers)))
+            errorCodeOf(body) in goneModelCodes -> Outcome.Failure(RunFailure.ModelGone(model))
+            response.status.is5xxServerError -> Outcome.Failure(RunFailure.ModelUnreachable(model))
+            else -> Outcome.Failure(RunFailure.RequestRejected(model))
+        }
     }
 
-    private fun completionOf(model: ModelId, row: ModelLimits, response: GroqResponse): Outcome<ModelVerdict> {
-        val stated: StatedLimits? = statedLimitsOf(response.headers)
-        val limitsCheck: Outcome<Unit> = if (stated == null) Outcome.Success(Unit) else row.checkStated(model, stated)
-        if (limitsCheck is Outcome.Failure) return limitsCheck
-        val body: JsonNode? = treeOrNull(response.body)
+    private fun completionOf(model: ModelId, body: JsonNode?, usage: RequestEnd): Outcome<ModelVerdict> {
         val servedModel: ModelId? = body?.let(::servedModelOf)
         val verdict: Verdict? = body?.let(::verdictIn)
         return when {
-            body == null || servedModel == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model))
-            servedModel != model -> Outcome.Failure(RunFailure.ServedOtherModel(model, servedModel))
-            verdict == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model))
+            body == null || servedModel == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, usage))
+            servedModel != model -> Outcome.Failure(RunFailure.ServedOtherModel(model, servedModel, usage))
+            verdict == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, usage))
             else -> Outcome.Success(
                 ModelVerdict(
                     verdict = verdict,
                     servedModel = servedModel,
                     fingerprint = body.path("system_fingerprint").takeIf(JsonNode::isString)?.stringValue(),
-                    usage = usageOf(body),
+                    usage = usage,
                 ),
             )
         }
@@ -116,17 +107,6 @@ class GroqVerdictModel(
         val verdict: JsonNode = answer?.takeIf { node: JsonNode -> node.isObject && node.size() == 1 }
             ?.path("verdict") ?: return null
         return if (verdict.isString) wireVerdicts[verdict.stringValue()] else null
-    }
-
-    private fun usageOf(body: JsonNode): RequestEnd {
-        val total: JsonNode = body.path("usage").path("total_tokens")
-        val isCount: Boolean = total.isIntegralNumber && total.canConvertToLong() && total.longValue() >= 0
-        return if (isCount) RequestEnd.WithUsage(total.longValue()) else RequestEnd.NoUsage
-    }
-
-    private fun errorCodeOf(body: String): String? {
-        val code: JsonNode = treeOrNull(body)?.path("error")?.path("code") ?: return null
-        return if (code.isString) code.stringValue() else null
     }
 
     private fun treeOrNull(text: String): JsonNode? = try {
@@ -156,11 +136,24 @@ class GroqVerdictModel(
             .putObject("schema")
             .put("type", "object")
             .put("additionalProperties", false)
-        val verdictEnum = schema.putObject("properties").putObject("verdict").put("type", "string").putArray("enum")
+        val verdictEnum: ArrayNode = schema.putObject("properties").putObject("verdict")
+            .put("type", "string")
+            .putArray("enum")
         wireVerdicts.keys.forEach(verdictEnum::add)
         schema.putArray("required").add("verdict")
         return format
     }
+}
+
+private fun usageOf(body: JsonNode?): RequestEnd {
+    val total: JsonNode = body?.path("usage")?.path("total_tokens") ?: return RequestEnd.NoUsage
+    val isCount: Boolean = total.isIntegralNumber && total.canConvertToLong() && total.longValue() >= 0
+    return if (isCount) RequestEnd.WithUsage(total.longValue()) else RequestEnd.NoUsage
+}
+
+private fun errorCodeOf(body: JsonNode?): String? {
+    val code: JsonNode = body?.path("error")?.path("code") ?: return null
+    return if (code.isString) code.stringValue() else null
 }
 
 private fun servedModelOf(body: JsonNode): ModelId? {
@@ -174,11 +167,10 @@ private fun wireEffortOf(effort: ReasoningEffort): String = when (effort) {
     ReasoningEffort.High -> "high"
 }
 
-private fun statedLimitsOf(headers: HttpHeaders): StatedLimits? {
-    val requestsPerDay: Long = headers.getFirst("x-ratelimit-limit-requests")?.toLongOrNull() ?: return null
-    val tokensPerMinute: Long = headers.getFirst("x-ratelimit-limit-tokens")?.toLongOrNull() ?: return null
-    return StatedLimits(requestsPerDay = requestsPerDay, tokensPerMinute = tokensPerMinute)
-}
+private fun statedLimitsOf(headers: HttpHeaders): StatedLimits = StatedLimits(
+    requestsPerDay = headers.getFirst("x-ratelimit-limit-requests")?.toLongOrNull(),
+    tokensPerMinute = headers.getFirst("x-ratelimit-limit-tokens")?.toLongOrNull(),
+)
 
 private fun retryAfterOf(headers: HttpHeaders): Duration? =
     headers.getFirst(HttpHeaders.RETRY_AFTER)?.toLongOrNull()?.takeIf { seconds: Long -> seconds >= 0 }

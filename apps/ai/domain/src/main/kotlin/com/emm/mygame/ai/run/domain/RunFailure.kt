@@ -28,16 +28,17 @@ sealed interface RunFailure {
     data class StaleLimits(
         val model: ModelId,
         val tableRequestsPerDay: Limit,
-        val statedRequestsPerDay: Long,
+        val statedRequestsPerDay: Long?,
         val tableTokensPerMinute: Limit,
-        val statedTokensPerMinute: Long,
+        val statedTokensPerMinute: Long?,
+        val usage: RequestEnd,
     ) : RunFailure
 
     data class KeyMissing(val variable: String) : RunFailure
 
-    data class ServedOtherModel(val requested: ModelId, val served: ModelId) : RunFailure
+    data class ServedOtherModel(val requested: ModelId, val served: ModelId, val usage: RequestEnd) : RunFailure
 
-    data class AnswerOffSchema(val model: ModelId) : RunFailure
+    data class AnswerOffSchema(val model: ModelId, val usage: RequestEnd) : RunFailure
 
     data class RateLimited(val model: ModelId, val retryAfter: Duration?) : RunFailure
 
