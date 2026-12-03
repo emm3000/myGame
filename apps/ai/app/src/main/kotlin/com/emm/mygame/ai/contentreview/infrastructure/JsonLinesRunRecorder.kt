@@ -146,6 +146,8 @@ private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
     is RunFailure.AnswerOffSchema -> FailedResponse(servedModel = null, usage = failure.usage)
     is RunFailure.StaleLimits -> FailedResponse(servedModel = null, usage = failure.usage)
     is RunFailure.LimitHeaderUnreadable -> FailedResponse(servedModel = null, usage = failure.usage)
+    is RunFailure.FeatureFailure -> FailedResponse(servedModel = null, usage = failure.usage)
+    is RunFailure.RetriesSpent -> responseOf(failure.last)
     is RunFailure.ModelNotInLimitTable,
     is RunFailure.JudgeIsCandidate,
     is RunFailure.RequestOverMinuteLimit,
@@ -161,8 +163,6 @@ private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
     is RunFailure.ModelUnreachable,
     is RunFailure.RequestRejected,
     is RunFailure.RetryWaitPastLongest,
-    is RunFailure.RetriesSpent,
-    is RunFailure.FeatureFailure,
     -> null
 }
 
