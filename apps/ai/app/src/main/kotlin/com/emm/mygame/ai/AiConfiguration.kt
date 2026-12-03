@@ -12,7 +12,11 @@ import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.client.JdkClientHttpRequestFactory
+import org.springframework.web.client.RestClient
+import tools.jackson.databind.json.JsonMapper
 import java.net.URI
+import java.net.http.HttpClient
 import java.time.Duration
 import java.time.LocalDate
 
@@ -46,9 +50,17 @@ class AiConfiguration {
 
     @Bean
     fun verdictModel(limitTable: LimitTable): VerdictModel = GroqVerdictModel(
-        baseUrl = groqBaseUrl,
-        readTimeout = groqReadTimeout,
+        client = groqRestClient(groqBaseUrl, groqReadTimeout),
+        json = JsonMapper.builder().build(),
         environment = System::getenv,
         limits = limitTable,
     )
 }
+
+internal fun groqRestClient(baseUrl: URI, readTimeout: Duration): RestClient = RestClient.builder()
+    .baseUrl(baseUrl.toString())
+    .requestFactory(
+        JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(readTimeout).build())
+            .apply { setReadTimeout(readTimeout) },
+    )
+    .build()

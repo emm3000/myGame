@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
+import com.emm.mygame.ai.groqRestClient
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.ModelId
@@ -21,9 +22,11 @@ class GroqVerdictModelTest {
         if (variable == "GROQ_API_KEY") "gsk_test_key" else null
     }
 
+    private val completionUsage: RequestEnd = RequestEnd.WithUsage(tokens = 1_026)
+
     private fun adapterOn(baseUrl: URI, environment: (String) -> String?): GroqVerdictModel = GroqVerdictModel(
-        baseUrl = baseUrl,
-        readTimeout = Duration.ofMillis(500),
+        client = groqRestClient(baseUrl, Duration.ofMillis(500)),
+        json = JsonMapper.builder().build(),
         environment = environment,
         limits = groqLimitTable(),
     )
@@ -37,7 +40,7 @@ class GroqVerdictModelTest {
 
     @Test
     fun `a 200 whose content matches the schema answers the verdict, the model named, its fingerprint and usage`() {
-        val content = """{\"verdict\": \"gap_fit\"}"""
+        val content: String = """{\"verdict\": \"gap_fit\"}"""
 
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
@@ -63,7 +66,7 @@ class GroqVerdictModelTest {
         )
 
         val answered: Map<String, Verdict?> = wireValues.mapValues { (wire: String, _) ->
-            val content = """{\"verdict\": \"$wire\"}"""
+            val content: String = """{\"verdict\": \"$wire\"}"""
             val (outcome: Outcome<ModelVerdict>, _) =
                 answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
             (outcome as? Outcome.Success)?.value?.verdict
@@ -73,42 +76,46 @@ class GroqVerdictModelTest {
     }
 
     @Test
-    fun `a response naming another model than the request's answers a failure naming both`() {
-        val content = """{\"verdict\": \"ok\"}"""
+    fun `a response naming another model than the request's answers a failure naming both, with its usage`() {
+        val content: String = """{\"verdict\": \"ok\"}"""
 
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-20b", content)))
 
-        val expected = RunFailure.ServedOtherModel(requested = GPT_OSS_120B, served = ModelId("openai/gpt-oss-20b"))
+        val expected = RunFailure.ServedOtherModel(
+            requested = GPT_OSS_120B,
+            served = ModelId("openai/gpt-oss-20b"),
+            usage = completionUsage,
+        )
         assertEquals(Outcome.Failure(expected), outcome)
     }
 
     @Test
-    fun `a verdict outside the schema's enum answers a schema failure`() {
-        val content = """{\"verdict\": \"maybe\"}"""
+    fun `a verdict outside the schema's enum answers a schema failure with the response's usage`() {
+        val content: String = """{\"verdict\": \"maybe\"}"""
 
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
 
-        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B)), outcome)
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, completionUsage)), outcome)
     }
 
     @Test
-    fun `content with a key the schema does not name answers a schema failure`() {
-        val content = """{\"verdict\": \"ok\", \"rewrite\": \"Can you give me a hand?\"}"""
+    fun `content with a key the schema does not name answers a schema failure with the response's usage`() {
+        val content: String = """{\"verdict\": \"ok\", \"rewrite\": \"Can you give me a hand?\"}"""
 
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
 
-        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B)), outcome)
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, completionUsage)), outcome)
     }
 
     @Test
-    fun `content that is not JSON answers a schema failure`() {
+    fun `content that is not JSON answers a schema failure with the response's usage`() {
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", "ok")))
 
-        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B)), outcome)
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, completionUsage)), outcome)
     }
 
     @Test
@@ -176,7 +183,7 @@ class GroqVerdictModelTest {
     @Test
     fun `a read past the timeout answers an unreachable model`() {
         val held = CountDownLatch(1)
-        val content = """{\"verdict\": \"ok\"}"""
+        val content: String = """{\"verdict\": \"ok\"}"""
         val heldReply = StubReply(
             status = 200,
             headers = GROQ_FREE_PLAN_LIMITS,
@@ -191,10 +198,10 @@ class GroqVerdictModelTest {
     }
 
     @Test
-    fun `limits stated other than the row's answer stale limits naming both numbers`() {
+    fun `limits stated other than the row's answer stale limits naming both numbers, with the response's usage`() {
         val developerPlan: Map<String, String> =
             mapOf("x-ratelimit-limit-requests" to "500000", "x-ratelimit-limit-tokens" to "250000")
-        val content = """{\"verdict\": \"ok\"}"""
+        val content: String = """{\"verdict\": \"ok\"}"""
 
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, developerPlan, completionNaming("openai/gpt-oss-120b", content)))
@@ -205,13 +212,54 @@ class GroqVerdictModelTest {
             statedRequestsPerDay = 500_000,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = 250_000,
+            usage = completionUsage,
+        )
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
+    @Test
+    fun `requests a day stated alone, other than the row's, answer stale limits`() {
+        val developerPlanDay: Map<String, String> = mapOf("x-ratelimit-limit-requests" to "500000")
+        val content: String = """{\"verdict\": \"ok\"}"""
+
+        val (outcome: Outcome<ModelVerdict>, _) =
+            answerTo(reply(200, developerPlanDay, completionNaming("openai/gpt-oss-120b", content)))
+
+        val expected = RunFailure.StaleLimits(
+            model = GPT_OSS_120B,
+            tableRequestsPerDay = Limit.Of(1_000),
+            statedRequestsPerDay = 500_000,
+            tableTokensPerMinute = Limit.Of(8_000),
+            statedTokensPerMinute = null,
+            usage = completionUsage,
+        )
+        assertEquals(Outcome.Failure(expected), outcome)
+    }
+
+    @Test
+    fun `a 429 stating limits other than the row's answers stale limits`() {
+        val developerPlan: Map<String, String> = mapOf(
+            "x-ratelimit-limit-requests" to "500000",
+            "x-ratelimit-limit-tokens" to "250000",
+            "retry-after" to "17",
+        )
+
+        val (outcome: Outcome<ModelVerdict>, _) = answerTo(reply(429, developerPlan, groqError("rate_limit_exceeded")))
+
+        val expected = RunFailure.StaleLimits(
+            model = GPT_OSS_120B,
+            tableRequestsPerDay = Limit.Of(1_000),
+            statedRequestsPerDay = 500_000,
+            tableTokensPerMinute = Limit.Of(8_000),
+            statedTokensPerMinute = 250_000,
+            usage = RequestEnd.NoUsage,
         )
         assertEquals(Outcome.Failure(expected), outcome)
     }
 
     @Test
     fun `the request states every parameter, a strict json_schema of the six verdicts, and the key as bearer`() {
-        val content = """{\"verdict\": \"ok\"}"""
+        val content: String = """{\"verdict\": \"ok\"}"""
 
         val (_, received: List<ReceivedRequest>) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-120b", content)))
