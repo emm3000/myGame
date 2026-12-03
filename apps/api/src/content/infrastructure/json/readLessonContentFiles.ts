@@ -115,8 +115,10 @@ const formsOfTeachingList = (directory: string): ReadonlyMap<string, ReadonlySet
   return forms
 }
 
-export const readLexiconFile = (path: string): LexiconContent =>
-  parsedFile(path, LexiconContentSchema)
+const readLexiconFile = (path: string): LexiconContent => parsedFile(path, LexiconContentSchema)
+
+export const readBaseLexiconFile = (path: string): LexiconContent =>
+  parsedFile(path, z.array(LexiconContentSchema.element))
 
 export const readLessonContentFiles = (directory: string): LessonContentFiles => {
   const curriculum = parsedFile(lessonsFile(directory, 'curriculum.json'), CurriculumContentSchema)
