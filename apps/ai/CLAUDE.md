@@ -1,6 +1,6 @@
 # apps/ai
 
-The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and three features: `run`, the bounds of a run in requests and tokens (`RunPlan`, `LimitTable`, `SpendLedger`); `platform`, the command line and its one command, `run`; and `contentreview`, the content review run, the model's port `VerdictModel` and Groq's adapter over HTTP, `GroqVerdictModel`. It opens no port. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
+The AI service (ADR 059): Spring Boot on Kotlin, a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/android`. Trunk holds two modules, `:domain` and `:app`, and three features: `run`, the bounds of a run in requests and tokens (`RunPlan`, `LimitTable`, `SpendLedger`); `platform`, the command line and its one command, `run`; and `contentreview`, the content review run, the model's port `VerdictModel` and Groq's adapter over HTTP, `GroqVerdictModel`. It opens no port. The map for a human, the modules, the features, one run end to end, where a new thing goes and the checks, is `ARCHITECTURE.md`. The rules: `.claude/rules/ai-architecture.md`, `kotlin-style.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
 
 ## Commands
 
@@ -8,6 +8,7 @@ Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradle
 
 - The AI leg of the gate is the `apps/ai` row of `.claude/rules/verification.md`, exactly what CI's `ai` job runs. Green before every push that touches `apps/ai`, on top of `pnpm gate`.
 - `taskpolicy -c utility ./gradlew :domain:test` — the pure module's tests alone.
+- `taskpolicy -c utility ./gradlew checkStructure` — the size limits of `build-logic/convention/.../StructureLimits.kt` and the module table of `ARCHITECTURE.md` against `settings.gradle.kts`, after `build-logic`'s own tests. No baseline: a finding is fixed by shape.
 - `taskpolicy -c utility ./gradlew bootJar` — writes `app/build/libs/myGame-ai.jar`, the one artifact `scripts/mygame-ai-run` starts.
 - A run that calls a model starts only through `scripts/mygame-ai-run <seconds> [arguments...]`, never `./gradlew bootRun` and never from a test. `scripts/test-mygame-ai-run` is the script's own test. The one command, every flag required, run from the repository root:
 

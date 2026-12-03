@@ -1,0 +1,83 @@
+# AI service architecture
+
+The map of the AI service, `apps/ai`: a Spring Boot application on Kotlin that measures models for Townword and decides no game rule. The decision and its reasons are ADR 059 (`docs/adr/059-the-ai-service-sits-beside-the-api.md`); the laws are `.claude/rules/ai-architecture.md`, the commands and traps `apps/ai/CLAUDE.md`. This file holds the layout only. The tree is the inventory.
+
+## The modules
+
+One row for each module of `apps/ai/settings.gradle.kts`. A new module adds its row in the same commit: `checkStructure` fails when this table and the settings name different modules.
+
+| Module | What it holds |
+|---|---|
+| `:domain` | Pure Kotlin: each feature's `domain` and `application` packages, the types, the ports and the use cases. It depends on the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone, so the compiler refuses a Spring or vendor import in it |
+| `:app` | The Spring Boot application: each feature's `infrastructure` package, the adapters, and at its root the composition root, `AiConfiguration.kt`, and the entry point, `AiApplication.kt` |
+
+The arrow:
+
+```
+:app    -> :domain
+:domain -> nothing in the project
+```
+
+Beside them, `apps/ai/build-logic` is an included build, not a module: it holds `checkStructure` and the limits it enforces.
+
+## The features
+
+A package is `com.emm.mygame.ai.<feature>.<layer>`, the layer `domain` or `application` in `:domain` and `infrastructure` in `:app`. A feature is named for what it does for Townword, never for a technique or a vendor.
+
+| Feature | `:domain` | `:app` | What it does |
+|---|---|---|---|
+| `run` | `run.domain` | `run.infrastructure` | The bounds of any run: the limit table, the cap in requests and tokens (`SpendLedger`), the minute's pacing (`MinutePacer`), the `Wait` port, and `RunFailure`, the failures any run can meet |
+| `contentreview` | `contentreview.domain`, `contentreview.application` | `contentreview.infrastructure` | The content review run (ADR 037, check 7): the dataset, the prompt, the model's port `VerdictModel`, the recorder's port `RunRecorder`, the code grader and the report; the use case `RunContentReview`; Groq's adapter, the readers and the JSON Lines recorder |
+| `platform` | none | `platform.infrastructure.commandline` | The command line and its one command, `run`: what names no Townword word |
+
+The features depend one way:
+
+```
+platform      -> contentreview, run
+contentreview -> run
+run           -> nothing of another feature
+```
+
+A failure only the content review meets is a member of `ContentReviewFailure` and joins `RunFailure` through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
+
+## One run, end to end
+
+`scripts/mygame-ai-run <seconds> run …`, from the repository root, starts the jar under `/usr/bin/timeout` with the model keys in its environment:
+
+1. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/AiApplication.kt` starts the context `AiConfiguration` builds, no web server, and hands the arguments to `CommandLine`, whose exit status is the process's.
+2. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/platform/infrastructure/commandline/CommandLine.kt` reads the command, `run`, and hands the rest to `RunCommand.kt`, which reads every flag through `RunArguments.kt` and `RunFlag.kt`, refusing with exit 64 a flag missing, unknown, repeated or malformed.
+3. `RunCommand` reads the prompt through `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/PromptReader.kt`, from `apps/ai/app/src/main/resources/prompts/<id>.txt`, and the dataset through `DatasetReader.kt` beside it, then builds a `ContentReviewRun` with a `SpendLedger` of the run's cap.
+4. It builds the run's `JsonLinesRunRecorder` on the `--record-to` directory, wraps it in `ReportingRecorder.kt`, which prints the run's most and cap, and has `AiConfiguration` build `RunContentReview` with that recorder.
+5. `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/contentreview/application/RunContentReview.kt` renders each example's request, admits the plan with `RunPlan` against the limit table and the cap, and records the `RunHeader`.
+6. For each example in the dataset's order it reserves the request on the `SpendLedger`, books it on the `MinutePacer`, waits through `Wait` (`apps/ai/app/src/main/kotlin/com/emm/mygame/ai/run/infrastructure/SleepingWait.kt`) until the booked instant, and asks the port `VerdictModel`.
+7. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/GroqVerdictModel.kt` sends one request to Groq, checks the limit headers and the served model, and answers a `ModelVerdict` or a `RunFailure`, never a vendor type.
+8. The use case settles the reservation with the answer's usage and records one `RunEntry`; a rate limit or an unreachable model is asked again within the retry count, and any other failure stops the run as its `RunEnd`.
+9. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/JsonLinesRunRecorder.kt` appends the header, each entry and the end, one JSON line each, to `apps/ai/runs/<instant>-<model id>-<prompt id>.jsonl`, which git ignores.
+10. `RunCommand` grades the record with `RunReport.of` against the dataset, prints it through `ReportText.kt` and exits 0 when the run is complete, 1 otherwise.
+
+## Where a new thing goes
+
+A new thing goes in its feature's package of the layer for its role. A new feature word is a new package in each module that holds it, and its row above.
+
+A new use case adds, in order:
+
+1. Its types and ports in `<feature>.domain` of `:domain`, and their tests beside them in `apps/ai/domain/src/test`.
+2. The use case, one class with one `execute`, in `<feature>.application`, tested with fakes of its ports.
+3. Each port's adapter in `<feature>.infrastructure` of `:app`, tested against a stub, never a model.
+4. Its `@Bean` lines in `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/AiConfiguration.kt`, each a constructor call.
+5. The command that runs it, in `platform.infrastructure.commandline`, beside `RunCommand.kt`, and its name in `CommandLine.kt`.
+
+A new failure is a member of `RunFailure` when any run can meet it, or of the feature's own sealed failure, such as `ContentReviewFailure`, when only that feature can.
+
+A new prompt is a new file `apps/ai/app/src/main/resources/prompts/<id>.txt`, its SHA-256 pinned in `PromptReaderTest`; a changed prompt is a new id. A new dataset is a file `apps/ai/datasets/content-review/<name>-v<version>.json`, in the format of `apps/ai/datasets/README.md`. A new model is a row of the `LimitTable` that `AiConfiguration` builds, read from its vendor's page on the day it names.
+
+## The checks
+
+The AI leg of the gate runs them; its command is the `apps/ai` row of `.claude/rules/verification.md`. None has a baseline: a finding is fixed by shape.
+
+- The compiler: `:domain` cannot import Spring, Jackson or a vendor's type, since it does not depend on one.
+- `detekt`: formatting and the complexity limits, its thresholds in `apps/ai/config/detekt/detekt.yml`, over both modules and the main sources of `build-logic`.
+- `checkStructure`: the limits of `apps/ai/build-logic/convention/src/main/kotlin/com/emm/mygame/ai/buildlogic/StructureLimits.kt` on a production file's lines, a test file's lines, a package's production files and a file's private `var`s; and the module table above names the modules of `settings.gradle.kts`. It runs `build-logic`'s own tests first.
+- `test`: every module's tests, which call no model.
+- `bootJar`: the jar `scripts/mygame-ai-run` starts builds.
+- Outside the leg, `scripts/mygame-structure-check`, in `pnpm gate`, fails when a model key's name appears under `apps/api/`, `apps/web/`, `apps/android/`, `packages/` or `.github/`.

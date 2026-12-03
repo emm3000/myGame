@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.spring.boot) apply false
     alias(libs.plugins.detekt)
+    id("mygame.ai.structure.checks")
 }
 
 allprojects {
@@ -22,4 +23,8 @@ allprojects {
     dependencies {
         detektPlugins(rootProject.libs.detekt.formatting)
     }
+}
+
+detekt {
+    source.setFrom(files("build-logic/convention/src/main/kotlin"))
 }
