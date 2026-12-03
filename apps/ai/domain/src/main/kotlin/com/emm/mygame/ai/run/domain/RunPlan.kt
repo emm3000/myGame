@@ -82,6 +82,6 @@ data class RunPlan(
 }
 
 private fun sumOrNull(requests: List<RequestsAndTokens>): RequestsAndTokens? {
-    val nothing: RequestsAndTokens? = RequestsAndTokens(requests = 0, tokens = 0)
-    return requests.fold(nothing) { sum, request -> sum?.plusOrNull(request) }
+    val noRequests: RequestsAndTokens? = RequestsAndTokens(requests = 0, tokens = 0)
+    return requests.fold(noRequests) { sum, request -> sum?.plusOrNull(request) }
 }
