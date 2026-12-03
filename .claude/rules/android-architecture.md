@@ -28,6 +28,7 @@ Feature first, then role (ADR 056, section 1), with the same feature word as `ap
 ## The contract
 
 - The api's OpenAPI spec generates the Kotlin types and client into `core:network`'s build directory. They are the only wire shapes: no hand-written DTO, no edit to a generated file, no raw HTTP call beside the client.
+- A state-changing request the api would apply twice goes through a sent-once API (`sendingOnce()` in `core:network`'s `platform/ApiRepositories.kt`), never the default client: OkHttp silently retries a request on a stale pooled connection (#2327).
 - A generated type stops at the `core:network` adapter that implements a port, or at the ViewModel's mapper; it never reaches a `UiState`, and a `UiState` never reaches the wire.
 - A use case exists only where there is client-side logic, which here means the projection and, beside it, the study reminder's rule (ADR 046). A read goes from the ViewModel to the port.
 
