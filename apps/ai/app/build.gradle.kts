@@ -29,4 +29,7 @@ tasks.bootJar {
 
 tasks.test {
     useJUnitPlatform()
+    val datasets: File = rootProject.file("datasets")
+    inputs.dir(datasets).withPropertyName("datasets").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("mygame.ai.datasets", datasets.path)
 }

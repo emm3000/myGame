@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.run.domain
 
+import com.emm.mygame.ai.contentreview.domain.PromptId
 import java.time.Duration
 
 sealed interface RunFailure {
@@ -58,4 +59,8 @@ sealed interface RunFailure {
     data class PlaceholderNotInRow(val placeholder: String) : RunFailure
 
     data object TemplateBlank : RunFailure
+
+    data class DatasetUnreadable(val file: String, val reason: String) : RunFailure
+
+    data class PromptUnknown(val id: PromptId) : RunFailure
 }

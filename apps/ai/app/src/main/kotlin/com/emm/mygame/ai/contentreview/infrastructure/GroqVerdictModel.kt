@@ -28,14 +28,6 @@ import java.time.Duration
 private const val KEY_VARIABLE: String = "GROQ_API_KEY"
 private const val CHAT_COMPLETIONS: String = "/openai/v1/chat/completions"
 private val goneModelCodes: Set<String> = setOf("model_decommissioned", "model_not_found")
-private val wireVerdicts: Map<String, Verdict> = mapOf(
-    "ok" to Verdict.Ok,
-    "gap_fit" to Verdict.GapFit,
-    "card_sense" to Verdict.CardSense,
-    "unadmitted_structure" to Verdict.UnadmittedStructure,
-    "anchor_frame_copy" to Verdict.AnchorFrameCopy,
-    "not_speech" to Verdict.NotSpeech,
-)
 
 private const val REQUESTS_PER_DAY_HEADER: String = "x-ratelimit-limit-requests"
 private const val TOKENS_PER_MINUTE_HEADER: String = "x-ratelimit-limit-tokens"
@@ -50,6 +42,7 @@ class GroqVerdictModel(
     private val environment: (String) -> String?,
     private val limits: LimitTable,
 ) : VerdictModel {
+
     override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
         val key: String = environment(KEY_VARIABLE)?.takeIf(String::isNotEmpty)
             ?: return Outcome.Failure(RunFailure.KeyMissing(KEY_VARIABLE))
@@ -115,7 +108,7 @@ class GroqVerdictModel(
         val answer: JsonNode? = if (content.isString) treeOrNull(content.stringValue()) else null
         val verdict: JsonNode = answer?.takeIf { node: JsonNode -> node.isObject && node.size() == 1 }
             ?.path("verdict") ?: return null
-        return if (verdict.isString) wireVerdicts[verdict.stringValue()] else null
+        return if (verdict.isString) verdictsByName[verdict.stringValue()] else null
     }
 
     private fun treeOrNull(text: String): JsonNode? = try {
@@ -148,7 +141,7 @@ class GroqVerdictModel(
         val verdictEnum: ArrayNode = schema.putObject("properties").putObject("verdict")
             .put("type", "string")
             .putArray("enum")
-        wireVerdicts.keys.forEach(verdictEnum::add)
+        verdictsByName.keys.forEach(verdictEnum::add)
         schema.putArray("required").add("verdict")
         return format
     }
