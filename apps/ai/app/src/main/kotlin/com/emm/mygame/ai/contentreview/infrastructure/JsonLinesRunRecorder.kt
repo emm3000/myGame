@@ -160,6 +160,8 @@ private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
     is RunFailure.ModelGone,
     is RunFailure.ModelUnreachable,
     is RunFailure.RequestRejected,
+    is RunFailure.RetryWaitPastLongest,
+    is RunFailure.RetriesSpent,
     is RunFailure.PlaceholderNotInRow,
     RunFailure.TemplateBlank,
     is RunFailure.DatasetUnreadable,

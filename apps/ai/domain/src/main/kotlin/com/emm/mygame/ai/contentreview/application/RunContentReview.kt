@@ -185,6 +185,7 @@ private fun afterFailure(entry: RunEntry, failure: RunFailure, run: ContentRevie
     is RunFailure.PromptUnknown,
     is RunFailure.EntryNotInDataset,
     is RunFailure.RecordOfAnotherDataset,
+    is RunFailure.RecordUnwritable,
     -> AfterAnswer.Done(Outcome.Failure(failure))
 }
 
