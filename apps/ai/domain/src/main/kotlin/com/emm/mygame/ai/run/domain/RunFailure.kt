@@ -54,4 +54,6 @@ sealed interface RunFailure {
     data class ModelUnreachable(val model: ModelId) : RunFailure
 
     data class RequestRejected(val model: ModelId) : RunFailure
+
+    data class PlaceholderNotInRow(val placeholder: String) : RunFailure
 }

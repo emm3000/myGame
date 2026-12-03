@@ -1,0 +1,57 @@
+package com.emm.mygame.ai.contentreview.domain
+
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunFailure
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class PromptTest {
+    @Test
+    fun `a prompt fills each placeholder from the row`() {
+        val template = "{{wordId}} {{word}}|{{frame}}|{{glossEs}}|{{definition}}|{{anchorFrame}}|{{filledGaps}}"
+
+        val rendered: String = promptOf(template).render(homeRow())
+
+        assertEquals(
+            "lesson-1-1 home|When do you go ___?|hogar|the place where you live|This is my home.|" +
+                "When do you go school?\nWhen do you go office?",
+            rendered,
+        )
+    }
+
+    @Test
+    fun `a gloss and a definition the row leaves out render empty`() {
+        val bareRow: WorksheetRow = homeRow().copy(glossEs = null, definition = null)
+
+        assertEquals("[][]", promptOf("[{{glossEs}}][{{definition}}]").render(bareRow))
+    }
+
+    @Test
+    fun `two examples that differ only in their label render the same text`() {
+        val prompt: Prompt = promptOf("Is {{frame}} right for {{word}}?")
+        val labelledOk: Example = example(id = "home-1", label = Verdict.Ok)
+        val labelledGapFit: Example = example(id = "home-1", label = Verdict.GapFit)
+
+        assertEquals(prompt.render(labelledOk.row), prompt.render(labelledGapFit.row))
+    }
+
+    @Test
+    fun `a template naming the label is refused, since a prompt never reads it`() {
+        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} is {{label}}")
+
+        assertEquals(Outcome.Failure(RunFailure.PlaceholderNotInRow("label")), outcome)
+    }
+
+    @Test
+    fun `a template naming a placeholder the row lacks is refused with the placeholder named`() {
+        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} means {{gloss}}")
+
+        assertEquals(Outcome.Failure(RunFailure.PlaceholderNotInRow("gloss")), outcome)
+    }
+
+    private fun promptOf(template: String): Prompt =
+        when (val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), template)) {
+            is Outcome.Success -> outcome.value
+            is Outcome.Failure -> error("The template is refused: ${outcome.failure}")
+        }
+}
