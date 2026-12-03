@@ -2,6 +2,7 @@ package com.emm.mygame.ai.run.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 class RunPlanTest {
@@ -30,9 +31,65 @@ class RunPlanTest {
     }
 
     @Test
+    fun `the candidate's sum counts each example's own prompt and the output cap, once and once more for each retry`() {
+        val twiceRetriedRun: RunPlan =
+            mixedPromptRun(candidateCap = RequestsAndTokens(requests = 1_000, tokens = 200_000))
+
+        val most: Map<ModelId, RequestsAndTokens> = mapOf(
+            GPT_OSS_120B to RequestsAndTokens(requests = 9, tokens = 27_000),
+            GPT_OSS_20B to RequestsAndTokens(requests = 9, tokens = 13_500),
+        )
+        assertEquals(Outcome.Success(most), twiceRetriedRun.admit(limits))
+    }
+
+    @Test
+    fun `a sum of mixed prompts that equals its cap in requests and in tokens is admitted`() {
+        val capOfItsSum = RequestsAndTokens(requests = 9, tokens = 27_000)
+
+        val most: Map<ModelId, RequestsAndTokens> = mapOf(
+            GPT_OSS_120B to capOfItsSum,
+            GPT_OSS_20B to RequestsAndTokens(requests = 9, tokens = 13_500),
+        )
+        assertEquals(Outcome.Success(most), mixedPromptRun(candidateCap = capOfItsSum).admit(limits))
+    }
+
+    @Test
+    fun `a sum of mixed prompts one token over its cap is refused`() {
+        val oneTokenShortCap = RequestsAndTokens(requests = 9, tokens = 26_999)
+
+        val overCap = RunFailure.OverCap(
+            model = GPT_OSS_120B,
+            most = RequestsAndTokens(requests = 9, tokens = 27_000),
+            cap = oneTokenShortCap,
+        )
+        assertEquals(Outcome.Failure(overCap), mixedPromptRun(candidateCap = oneTokenShortCap).admit(limits))
+    }
+
+    @Test
+    fun `a sum of mixed prompts one request over its cap is refused`() {
+        val oneRequestShortCap = RequestsAndTokens(requests = 8, tokens = 27_000)
+
+        val overCap = RunFailure.OverCap(
+            model = GPT_OSS_120B,
+            most = RequestsAndTokens(requests = 9, tokens = 27_000),
+            cap = oneRequestShortCap,
+        )
+        assertEquals(Outcome.Failure(overCap), mixedPromptRun(candidateCap = oneRequestShortCap).admit(limits))
+    }
+
+    @Test
+    fun `a plan with no judge admits the candidate alone and answers no judge's entry`() {
+        val unjudgedRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 0).copy(judge = null)
+
+        val most: Map<ModelId, RequestsAndTokens> =
+            mapOf(GPT_OSS_120B to RequestsAndTokens(requests = 10, tokens = 30_000))
+        assertEquals(Outcome.Success(most), unjudgedRun.admit(limits))
+    }
+
+    @Test
     fun `a judge whose row is unread is refused as a model absent from the limit table`() {
         val unreadJudgeRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 0)
-            .copy(judge = call(model = GEMINI_4_HYDROGEN, promptBytes = 1_000, maxOutputTokens = 500))
+            .copy(judge = judgeOf(call(model = GEMINI_4_HYDROGEN, promptBytes = 1_000, maxOutputTokens = 500)))
 
         assertEquals(
             Outcome.Failure(RunFailure.ModelNotInLimitTable(GEMINI_4_HYDROGEN)),
@@ -117,7 +174,7 @@ class RunPlanTest {
     @Test
     fun `one request at its most over the model's tokens a minute is refused, since it could never be sent`() {
         val minuteAndOneTokenRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0)
-            .copy(candidate = call(model = GPT_OSS_120B, promptBytes = 7_001, maxOutputTokens = 1_000))
+            .copy(candidateCalls = listOf(call(model = GPT_OSS_120B, promptBytes = 7_001, maxOutputTokens = 1_000)))
 
         val overMinute = RunFailure.RequestOverMinuteLimit(
             model = GPT_OSS_120B,
@@ -125,6 +182,24 @@ class RunPlanTest {
             perMinute = groqFreePlanRow().perMinute,
         )
         assertEquals(Outcome.Failure(overMinute), minuteAndOneTokenRun.admit(limits))
+    }
+
+    @Test
+    fun `the minute check reads the largest request, so a last example alone over the model's minute is refused`() {
+        val lastExampleOverMinuteRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0).copy(
+            candidateCalls = calls(
+                model = GPT_OSS_120B,
+                promptBytes = listOf(1_000, 1_000, 7_001),
+                maxOutputTokens = 1_000,
+            ),
+        )
+
+        val overMinute = RunFailure.RequestOverMinuteLimit(
+            model = GPT_OSS_120B,
+            request = RequestsAndTokens(requests = 1, tokens = 8_001),
+            perMinute = groqFreePlanRow().perMinute,
+        )
+        assertEquals(Outcome.Failure(overMinute), lastExampleOverMinuteRun.admit(limits))
     }
 
     @Test
@@ -148,17 +223,57 @@ class RunPlanTest {
 
     @Test
     fun `a sum past the largest count of tokens is refused, never wrapped`() {
-        val overflowingRun: RunPlan = candidateRun(exampleCount = Int.MAX_VALUE, retryCount = Int.MAX_VALUE - 1)
+        val overflowingRun = RunPlan(
+            candidateCalls = List(4) { call(model = GPT_OSS_120B, promptBytes = Int.MAX_VALUE, maxOutputTokens = 1) },
+            retryCount = Int.MAX_VALUE - 1,
+            candidateCap = RequestsAndTokens(requests = Long.MAX_VALUE, tokens = Long.MAX_VALUE),
+            judge = null,
+        )
 
-        assertEquals(Outcome.Failure(RunFailure.CountOverflows), overflowingRun.admit(limits))
+        assertEquals(Outcome.Failure(RunFailure.CountOverflows), overflowingRun.admit(unlimitedLimits()))
+    }
+
+    @Test
+    fun `a judge's sum past the largest count of tokens is refused, never wrapped`() {
+        val unboundedCap = RequestsAndTokens(requests = Long.MAX_VALUE, tokens = Long.MAX_VALUE)
+        val overflowingJudgeRun = RunPlan(
+            candidateCalls = List(4) { call(model = GPT_OSS_120B, promptBytes = 2_000, maxOutputTokens = 1_000) },
+            retryCount = Int.MAX_VALUE - 1,
+            candidateCap = unboundedCap,
+            judge = RunPlan.Judge(
+                call = call(model = GPT_OSS_20B, promptBytes = Int.MAX_VALUE, maxOutputTokens = 1),
+                cap = unboundedCap,
+            ),
+        )
+
+        assertEquals(Outcome.Failure(RunFailure.CountOverflows), overflowingJudgeRun.admit(unlimitedLimits()))
     }
 
     @Test
     fun `a run whose judge is its candidate's model is refused`() {
         val selfJudgedRun: RunPlan = candidateRun(exampleCount = 1, retryCount = 0)
-            .copy(judge = call(model = GPT_OSS_120B, promptBytes = 1_000, maxOutputTokens = 500))
+            .copy(judge = judgeOf(call(model = GPT_OSS_120B, promptBytes = 1_000, maxOutputTokens = 500)))
 
         assertEquals(Outcome.Failure(RunFailure.JudgeIsCandidate(GPT_OSS_120B)), selfJudgedRun.admit(limits))
+    }
+
+    @Test
+    fun `a plan reads at least one example`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            candidateRun(exampleCount = 1, retryCount = 0).copy(candidateCalls = emptyList())
+        }
+    }
+
+    @Test
+    fun `a plan's candidate calls name one model`() {
+        val twoModelCalls: List<ModelCall> = listOf(
+            call(model = GPT_OSS_120B, promptBytes = 2_000, maxOutputTokens = 1_000),
+            call(model = GPT_OSS_20B, promptBytes = 2_000, maxOutputTokens = 1_000),
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            candidateRun(exampleCount = 1, retryCount = 0).copy(candidateCalls = twoModelCalls)
+        }
     }
 
     private fun unstatedDayLimits(): LimitTable {
@@ -170,15 +285,35 @@ class RunPlanTest {
     private fun unstatedDayRun(exampleCount: Int): RunPlan = candidateRun(exampleCount = exampleCount, retryCount = 0)
         .copy(
             candidateCap = RequestsAndTokens(requests = 1_000, tokens = 1_000_000),
-            judge = call(model = GPT_OSS_20B, promptBytes = 100, maxOutputTokens = 100),
+            judge = judgeOf(call(model = GPT_OSS_20B, promptBytes = 100, maxOutputTokens = 100)),
         )
 
+    private fun mixedPromptRun(candidateCap: RequestsAndTokens): RunPlan = RunPlan(
+        candidateCalls = calls(
+            model = GPT_OSS_120B,
+            promptBytes = listOf(1_000, 2_000, 3_000),
+            maxOutputTokens = 1_000,
+        ),
+        retryCount = 2,
+        candidateCap = candidateCap,
+        judge = judgeOf(call(model = GPT_OSS_20B, promptBytes = 1_000, maxOutputTokens = 500)),
+    )
+
+    private fun unlimitedLimits(): LimitTable {
+        val unlimited = WindowLimits(requests = Limit.None, tokens = Limit.None)
+        val unlimitedRow: ModelLimits = groqFreePlanRow().copy(perMinute = unlimited, perDay = unlimited)
+        return LimitTable(models = mapOf(GPT_OSS_120B to unlimitedRow, GPT_OSS_20B to unlimitedRow))
+    }
+
+    private fun judgeOf(call: ModelCall): RunPlan.Judge =
+        RunPlan.Judge(call = call, cap = RequestsAndTokens(requests = 1_000, tokens = 200_000))
+
     private fun candidateRun(exampleCount: Int, retryCount: Int): RunPlan = RunPlan(
-        exampleCount = exampleCount,
+        candidateCalls = List(exampleCount) {
+            call(model = GPT_OSS_120B, promptBytes = 2_000, maxOutputTokens = 1_000)
+        },
         retryCount = retryCount,
-        candidate = call(model = GPT_OSS_120B, promptBytes = 2_000, maxOutputTokens = 1_000),
         candidateCap = RequestsAndTokens(requests = 1_000, tokens = 200_000),
-        judge = call(model = GPT_OSS_20B, promptBytes = 1_000, maxOutputTokens = 500),
-        judgeCap = RequestsAndTokens(requests = 1_000, tokens = 200_000),
+        judge = judgeOf(call(model = GPT_OSS_20B, promptBytes = 1_000, maxOutputTokens = 500)),
     )
 }

@@ -22,3 +22,6 @@ fun groqLimitTable(): LimitTable = LimitTable(
 
 fun call(model: ModelId, promptBytes: Int, maxOutputTokens: Int): ModelCall =
     ModelCall(model = model, prompt = PromptBytes(promptBytes), maxOutputTokens = maxOutputTokens)
+
+fun calls(model: ModelId, promptBytes: List<Int>, maxOutputTokens: Int): List<ModelCall> =
+    promptBytes.map { bytes -> call(model = model, promptBytes = bytes, maxOutputTokens = maxOutputTokens) }
