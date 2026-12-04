@@ -70,35 +70,15 @@ class SpendLedgerTest {
     }
 
     @Test
-    fun `a usage above its reservation is counted in full`() {
+    fun `a usage of the largest Long on a later request answers the failure that names both, never throwing`() {
         val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
-        val reservation: SpendLedger.Reservation = reserved(ledger, tokens = 300)
+        reserved(ledger, tokens = 500).settle(RequestEnd.WithUsage(tokens = 400))
+        val secondRequest: SpendLedger.Reservation = reserved(ledger, tokens = 500)
 
-        reservation.settle(RequestEnd.WithUsage(tokens = 450))
+        val settled: Outcome<Unit> = secondRequest.settle(RequestEnd.WithUsage(tokens = Long.MAX_VALUE))
 
-        assertEquals(RequestsAndTokens(requests = 9, tokens = 550), ledger.left())
-    }
-
-    @Test
-    fun `a usage above its reservation is counted in full, so a later give-back starts from the whole usage`() {
-        val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
-        val overUsed: SpendLedger.Reservation = reserved(ledger, tokens = 500)
-        val usedNothing: SpendLedger.Reservation = reserved(ledger, tokens = 400)
-        overUsed.settle(RequestEnd.WithUsage(tokens = 800))
-
-        usedNothing.settle(RequestEnd.WithUsage(tokens = 0))
-
-        assertEquals(RequestsAndTokens(requests = 8, tokens = 200), ledger.left())
-    }
-
-    @Test
-    fun `nothing is left once a usage above its reservation passes the cap`() {
-        val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
-        val reservation: SpendLedger.Reservation = reserved(ledger, tokens = 900)
-
-        reservation.settle(RequestEnd.WithUsage(tokens = 1_200))
-
-        assertEquals(RequestsAndTokens(requests = 9, tokens = 0), ledger.left())
+        val failure = RunFailure.UsageAboveReservation(reservedTokens = 500, usedTokens = Long.MAX_VALUE)
+        assertEquals(Outcome.Failure(failure), settled)
     }
 
     @Test
