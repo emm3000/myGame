@@ -109,15 +109,15 @@
       "row": {
         "wordId": "word-50",
         "word": "stop",
-        "frame": "We used to stop at the river.",
+        "frame": "We used to stop work in the spring.",
         "glossEs": "parar",
         "definition": "to not do something any more",
         "anchorFrame": "When do you stop work?",
         "filledGaps": [
-          "We used to region at the river.",
-          "We used to field at the river.",
-          "We used to way at the river.",
-          "We used to back at the river."
+          "We used to region work in the spring.",
+          "We used to field work in the spring.",
+          "We used to way work in the spring.",
+          "We used to back work in the spring."
         ]
       },
       "label": "unadmitted_structure"
