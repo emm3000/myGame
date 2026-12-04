@@ -288,6 +288,20 @@ describe('AskSentenceFeedback', () => {
       expect(answer.error).toEqual({ kind: 'FeedbackBudgetSpent', nextAt: hoursBefore(-4) })
     })
 
+    it('refuses until both counts reopen when the player and the game are both spent', async () => {
+      const requests = new MemoryFeedbackRequests()
+      await recordAsked(requests, otherPlayer, hoursAgo(10, 23))
+      await recordAsked(requests, writer, hoursAgo(20, 20))
+
+      const answer = await askOwn(
+        fixtureWith(answeringService(correctedAnswer), requests).ask,
+        'I study English.',
+      )
+
+      assert(!answer.ok)
+      expect(answer.error).toEqual({ kind: 'FeedbackBudgetSpent', nextAt: hoursBefore(-4) })
+    })
+
     it('stops counting a request 24 hours after it was asked', async () => {
       const requests = new MemoryFeedbackRequests()
       await recordAsked(requests, writer, [hoursBefore(24), ...hoursAgo(19, 23)])
