@@ -1540,6 +1540,18 @@ The tickets, in the order they can land:
    and Groq `openai/gpt-oss-120b` judging. Ticket 3 no longer waits on
    it.
 
+## Note (2026-12-03): the labels of `first-v1` are a model's
+
+The owner is learning English and cannot judge a frame's English, so
+for `first-v1` alone an opus:high session builds and labels the
+dataset (#2360, the owner's comment of 2026-12-03). This is an
+exception to Consequences, *The labels are the owner's hours*, for
+this dataset only. Its seeded
+examples are labelled by construction; its shipped examples carry
+silver labels, so the first run measures agreement with Opus, not
+with a human, and its write-up says so. `first-v2` replaces the
+shipped examples' labels with a fluent human's when one is available.
+
 ## References
 
 - The amendment of 2026-12-03: #2375, the owner's decision; #1001 and
