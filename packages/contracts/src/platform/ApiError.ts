@@ -21,6 +21,8 @@ const BareApiErrorSchema = z
       'HiringOrderNotFound',
       'JobHoursOutOfRange',
       'NotEnoughHiresAtHome',
+      'FeedbackBudgetSpent',
+      'OwnSentenceRefused',
     ]),
   })
   .meta({ id: 'BareApiError' })
@@ -133,6 +135,20 @@ const NotEnoughHiresAtHomeErrorSchema = z
   })
   .meta({ id: 'NotEnoughHiresAtHomeError' })
 
+const FeedbackBudgetSpentErrorSchema = z
+  .strictObject({
+    kind: z.literal('FeedbackBudgetSpent'),
+    params: z.strictObject({ nextAt: InstantSchema }),
+  })
+  .meta({ id: 'FeedbackBudgetSpentError' })
+
+const OwnSentenceRefusedErrorSchema = z
+  .strictObject({
+    kind: z.literal('OwnSentenceRefused'),
+    params: z.strictObject({ fault: z.enum(['blank', 'tooLong', 'noLetter', 'notLatin']) }),
+  })
+  .meta({ id: 'OwnSentenceRefusedError' })
+
 export const ApiErrorSchema = z
   .discriminatedUnion('kind', [
     BareApiErrorSchema,
@@ -148,6 +164,8 @@ export const ApiErrorSchema = z
     HiringOrderNotFoundErrorSchema,
     JobHoursOutOfRangeErrorSchema,
     NotEnoughHiresAtHomeErrorSchema,
+    FeedbackBudgetSpentErrorSchema,
+    OwnSentenceRefusedErrorSchema,
   ])
   .meta({ id: 'ApiError' })
 

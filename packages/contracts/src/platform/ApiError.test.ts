@@ -214,4 +214,31 @@ describe('ApiErrorSchema', () => {
   it('rejects a march refusal', () => {
     expect(ApiErrorSchema.safeParse({ kind: 'MarchNotFound' }).success).toBe(false)
   })
+  it('parses a spent feedback budget with the instant the next check opens', () => {
+    const spent = { kind: 'FeedbackBudgetSpent', params: { nextAt: '2026-12-05T11:00:00.000Z' } }
+
+    expect(ApiErrorSchema.parse(spent)).toEqual(spent)
+  })
+
+  it('rejects a spent feedback budget with no instant', () => {
+    expect(ApiErrorSchema.safeParse({ kind: 'FeedbackBudgetSpent' }).success).toBe(false)
+  })
+
+  it('parses a refused own sentence with its fault', () => {
+    const refused = { kind: 'OwnSentenceRefused', params: { fault: 'notLatin' } }
+
+    expect(ApiErrorSchema.parse(refused)).toEqual(refused)
+  })
+
+  it('rejects a refused own sentence with a fault code does not name', () => {
+    const refused = { kind: 'OwnSentenceRefused', params: { fault: 'rude' } }
+
+    expect(ApiErrorSchema.safeParse(refused).success).toBe(false)
+  })
+
+  it('parses sentence feedback unavailable as the kind alone, whatever failed', () => {
+    const unavailable = { kind: 'SentenceFeedbackUnavailable' }
+
+    expect(ApiErrorSchema.parse(unavailable)).toEqual(unavailable)
+  })
 })
