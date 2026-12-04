@@ -60,6 +60,7 @@ fun draftParameters(): DraftParameters = DraftParameters(
 
 class ScriptedDraftModel(private val answers: List<Outcome<ModelDrafts>>, private val clock: MovableClock) :
     DraftModel {
+    override val vendor: Vendor = Vendor("Google")
     private val _requests: MutableList<DraftRequest> = mutableListOf()
     val requests: List<DraftRequest> get() = _requests
 

@@ -11,6 +11,8 @@ sealed interface RunFailure {
 
     data class JudgeIsCandidate(val model: ModelId) : RunFailure
 
+    data class VendorNotWired(val model: ModelId, val vendor: Vendor) : RunFailure
+
     data class RequestOverMinuteLimit(
         val model: ModelId,
         val request: RequestsAndTokens,

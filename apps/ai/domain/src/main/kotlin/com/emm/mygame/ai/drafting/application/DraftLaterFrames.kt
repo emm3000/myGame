@@ -13,6 +13,7 @@ import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.MinutePacer
 import com.emm.mygame.ai.run.domain.ModelCall
+import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
@@ -21,6 +22,7 @@ import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import java.time.Duration
 import java.time.Instant
@@ -48,13 +50,23 @@ class DraftLaterFrames(
             candidateCap = run.ledger.cap,
             judge = null,
         )
-        val candidateMost: RequestsAndTokens = when (val admitted = plan.admit(limits)) {
+        val candidateMost: RequestsAndTokens = when (val admitted = mostAdmitted(plan, run.candidate)) {
             is Outcome.Failure -> return admitted
-            is Outcome.Success -> admitted.value.getValue(run.candidate)
+            is Outcome.Success -> admitted.value
         }
         val recordedHeader: Outcome<Unit> = recorder.recordHeader(headerOf(run, candidateMost, skipped))
         if (recordedHeader is Outcome.Failure) return recordedHeader
         return entriesRecorded(run, requests)
+    }
+
+    private fun mostAdmitted(plan: RunPlan, candidate: ModelId): Outcome<RequestsAndTokens> {
+        val most: RequestsAndTokens = when (val admitted = plan.admit(limits)) {
+            is Outcome.Failure -> return admitted
+            is Outcome.Success -> admitted.value.getValue(candidate)
+        }
+        val vendor: Vendor = limits.models.getValue(candidate).vendor
+        val isWired: Boolean = vendor == model.vendor
+        return if (isWired) Outcome.Success(most) else Outcome.Failure(RunFailure.VendorNotWired(candidate, vendor))
     }
 
     private fun entriesRecorded(run: DraftingRun, requests: List<BriefRequest>): Outcome<DraftingRunEnd> {
@@ -173,6 +185,7 @@ private fun afterFailure(entry: DraftEntry, failure: RunFailure, run: DraftingRu
     is RunFailure.RateLimited -> afterRateLimit(failure, run)
     is RunFailure.ModelNotInLimitTable,
     is RunFailure.JudgeIsCandidate,
+    is RunFailure.VendorNotWired,
     is RunFailure.RequestOverMinuteLimit,
     is RunFailure.CapOverDayLimit,
     is RunFailure.OverCap,

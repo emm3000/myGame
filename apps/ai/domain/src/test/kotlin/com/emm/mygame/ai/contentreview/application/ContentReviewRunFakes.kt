@@ -17,11 +17,13 @@ import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.domain.contentReviewV1
 import com.emm.mygame.ai.contentreview.domain.example
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
+import com.emm.mygame.ai.run.domain.GROQ
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.groqLimitTable
 import java.time.Duration
@@ -76,6 +78,7 @@ class ScriptedVerdictModel(
     private val journal: Journal,
     answers: List<Outcome<ModelVerdict>>,
 ) : VerdictModel {
+    override val vendor: Vendor = GROQ
     private val answersLeft: ArrayDeque<Outcome<ModelVerdict>> = ArrayDeque(answers)
     private val _sentAt: MutableList<Instant> = mutableListOf()
     private val _requests: MutableList<VerdictRequest> = mutableListOf()
