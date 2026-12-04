@@ -160,4 +160,18 @@ class JudgeCommandTest {
             TEST_JSON.readTree("""[{"wordId":"give","fromLessonId":"home-3","frame":"Give it back."}]""")
         assertEquals(expectedKept, kept)
     }
+
+    @Test
+    fun `a kept draft the kept file cannot take is not yet in the record, so a later run asks it again`() {
+        val scene = JudgeCommandScene(root, listOf(answering(Verdict.Ok)))
+        Files.createDirectories(scene.runs.resolve("kept.json.next"))
+
+        val status: Int = scene.judge()
+
+        assertEquals(1, status)
+        val framesRecorded: List<String> = recordLines(scene)
+            .filter { line -> line.path("line").asString() == "entry" }
+            .map { entry -> entry.path("frame").asString() }
+        assertEquals(listOf("Keep the change."), framesRecorded)
+    }
 }
