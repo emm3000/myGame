@@ -1,5 +1,7 @@
 package com.emm.mygame.navigation
 
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
@@ -16,6 +18,8 @@ import com.emm.mygame.feature.school.text.SchoolTextRoute
 import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.bar.Tab
 import com.emm.mygame.feature.shell.ring.RetainedWordsRing
+import com.emm.mygame.voice.openAppSettings
+import com.emm.mygame.voice.rememberRecordAsk
 
 internal fun EntryProviderScope<NavKey>.schoolEntry(
     navigator: Navigator,
@@ -48,6 +52,7 @@ internal fun EntryProviderScope<NavKey>.schoolEntry(
 internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
     entry<Destination.LessonWords> { shown: Destination.LessonWords ->
         SignedInFrame(kind = FrameKind.Task, navigator = navigator) {
+            val context: Context = LocalContext.current
             LessonWordsRoute(
                 walk = LessonWalk(shown.lesson, shown.walked),
                 navigation = LessonWordsNavigation(
@@ -55,7 +60,9 @@ internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
                     onLessonOpen = navigator::openLesson,
                     onReviewsOpen = navigator::openReviews,
                     onDone = navigator::back,
+                    onRecordSettingsOpen = { context.openAppSettings() },
                 ),
+                rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
             )
         }
     }

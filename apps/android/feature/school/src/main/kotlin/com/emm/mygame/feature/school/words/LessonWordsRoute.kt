@@ -16,16 +16,23 @@ import org.koin.core.parameter.parametersOf
 fun LessonWordsRoute(
     walk: LessonWalk,
     navigation: LessonWordsNavigation,
+    rememberRecordAsk: @Composable (onAnswer: (Boolean) -> Unit) -> () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LessonWordsViewModel = koinViewModel { parametersOf(walk) },
 ) {
     val state: LessonWordsUiState by viewModel.state.collectAsStateWithLifecycle()
+    val askToRecord: () -> Unit = rememberRecordAsk { isGranted: Boolean ->
+        viewModel.onIntent(LessonWordsIntent.RecordAnswered(isGranted))
+    }
+    val currentAsk: () -> Unit by rememberUpdatedState(askToRecord)
     val currentNavigation: LessonWordsNavigation by rememberUpdatedState(navigation)
     LaunchedEffect(viewModel) {
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: LessonWordsEffect ->
                 when (effect) {
                     LessonWordsEffect.NoTown -> currentNavigation.onNoTown()
+                    LessonWordsEffect.AskToRecord -> currentAsk()
+                    LessonWordsEffect.OpenRecordSettings -> currentNavigation.onRecordSettingsOpen()
                 }
             }
         }

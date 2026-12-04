@@ -14,6 +14,13 @@ val schoolBindings: Module
         viewModelOf(::SchoolViewModel)
         viewModel { (text: TextId) -> SchoolTextViewModel(text = text, texts = get()) }
         viewModel { (walk: LessonWalk) ->
-            LessonWordsViewModel(walk = walk, towns = get(), learning = get(), voice = get(), clock = get())
+            LessonWordsViewModel(
+                walk = walk,
+                towns = get(),
+                learning = get(),
+                voice = get(),
+                recorder = get(),
+                clock = get(),
+            )
         }
     }

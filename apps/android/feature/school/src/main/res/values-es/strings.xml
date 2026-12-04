@@ -31,6 +31,11 @@
     <string name="school_lesson_word_listen_blocked">Tu teléfono no tiene una voz de inglés de Estados Unidos que funcione sin conexión.</string>
     <string name="school_lesson_word_next">Siguiente palabra</string>
     <string name="school_lesson_word_position">Palabra {number} de {count}</string>
+    <string name="school_lesson_word_record">Grabar</string>
+    <string name="school_lesson_word_record_denied">Para grabar hace falta el micrófono. Permítelo en los ajustes de tu teléfono.</string>
+    <string name="school_lesson_word_record_settings">Abrir los ajustes</string>
+    <string name="school_lesson_word_record_stop">Detener</string>
+    <string name="school_lesson_word_take_play">Escuchar la tuya</string>
     <string name="school_lesson_word_then">Cuando termine la lección, empiezan los repasos.</string>
     <string name="school_lesson_words">{count, plural, =1 {1 palabra} other {{count, number,0} palabras}}</string>
     <string name="school_lessons">Lecciones</string>

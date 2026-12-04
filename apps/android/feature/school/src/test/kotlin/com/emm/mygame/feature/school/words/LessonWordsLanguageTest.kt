@@ -50,6 +50,7 @@ class LessonWordsLanguageTest {
         wayOn = null,
         shownSupport = null,
         canListen = true,
+        recorder = LessonWordsUiState.Recorder.Ready,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )
