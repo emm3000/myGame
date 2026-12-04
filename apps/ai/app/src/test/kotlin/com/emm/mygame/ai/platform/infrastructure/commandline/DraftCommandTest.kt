@@ -1,0 +1,127 @@
+package com.emm.mygame.ai.platform.infrastructure.commandline
+
+import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
+import com.emm.mygame.ai.drafting.infrastructure.briefJson
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import tools.jackson.databind.JsonNode
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.listDirectoryEntries
+
+private fun giveDrafts() = drafting("Give it.", "Give up.", "Give in.")
+
+private fun takeDrafts() = drafting("Take it.", "Take two.", "Take off.")
+
+class DraftCommandTest {
+    @TempDir
+    private lateinit var root: Path
+
+    @Test
+    fun `every flag is required, so a missing one exits 64 naming it and sends nothing`() {
+        val scene = DraftCommandScene(root)
+
+        val status: Int = scene.draftWith(scene.completeFlags() - "--drafts-to")
+
+        assertEquals(64, status)
+        assertTrue(scene.errors.contains("missing --drafts-to"), scene.errors)
+        assertEquals(0, scene.model.requests.size)
+    }
+
+    @Test
+    fun `a cap above 10 requests or 300 000 tokens, or an output cap above 10 000, exits 64 sending nothing`() {
+        val scene = DraftCommandScene(root)
+
+        val overCaps: List<Pair<String, String>> =
+            listOf("--cap-requests" to "11", "--cap-tokens" to "300001", "--max-output-tokens" to "10001")
+
+        val statuses: List<Int> = overCaps
+            .map { override: Pair<String, String> -> scene.draft(override) }
+
+        assertEquals(listOf(64, 64, 64), statuses)
+        val refusal = "malformed --cap-requests: '11', expected a whole number from 1 to 10"
+        assertTrue(scene.errors.contains(refusal), scene.errors)
+        assertTrue(scene.errors.contains("malformed --cap-tokens"), scene.errors)
+        assertTrue(scene.errors.contains("malformed --max-output-tokens"), scene.errors)
+        assertEquals(0, scene.model.requests.size)
+    }
+
+    @Test
+    fun `a file of drafts outside apps-ai-runs exits 64 sending nothing`() {
+        val scene = DraftCommandScene(root)
+
+        val status: Int = scene.draft("--drafts-to" to scene.checkout.resolve("drafts.json").toString())
+
+        assertEquals(64, status)
+        assertEquals(0, scene.model.requests.size)
+    }
+
+    @Test
+    fun `the most the run can use and its cap print before the first call`() {
+        val scene = DraftCommandScene(root, listOf(giveDrafts(), takeDrafts()))
+
+        val status: Int = scene.draft()
+
+        assertEquals(0, status)
+        val printed: String = scene.model.printedBeforeFirstCall.orEmpty()
+        assertTrue(printed.contains("most for gemini-4-hydrogen: 2 requests, 20030 tokens"), printed)
+        assertTrue(printed.contains("cap for gemini-4-hydrogen: 10 requests, 300000 tokens"), printed)
+    }
+
+    @Test
+    fun `the drafts are written under apps-ai-runs, a sentence twice written once, recorded with the model named`() {
+        val scene = DraftCommandScene(root, listOf(drafting("Give it.", "Give it.", "Give in."), takeDrafts()))
+
+        scene.draft()
+
+        val drafts: List<JsonNode> =
+            TEST_JSON.readTree(Files.readString(scene.runs.resolve("drafts.json"))).values().toList()
+        val record: List<String> = Files.readAllLines(scene.runs.listDirectoryEntries("*.jsonl").single())
+        val frames: List<String> = drafts.map { draft: JsonNode -> draft.path("frame").asString() }
+        assertEquals(listOf("Give it.", "Give in.", "Take it.", "Take two.", "Take off."), frames)
+        assertEquals("home-4", drafts.last().path("fromLessonId").asString())
+        assertTrue(record[1].contains("\"servedModel\":\"gemini-4-hydrogen\""), record[1])
+    }
+
+    @Test
+    fun `a brief a record drafted with the same prompt and model is not sent and is printed as skipped`() {
+        val giveAlone: Path = Files.writeString(root.resolve("give.json"), "[${briefJson("give", "home-3")}]")
+        val scene = DraftCommandScene(root, listOf(giveDrafts(), takeDrafts()))
+        scene.draft("--briefs" to giveAlone.toString(), "--drafts-to" to scene.runs.resolve("first.json").toString())
+
+        val status: Int = scene.draft("--drafts-to" to scene.runs.resolve("second.json").toString())
+
+        assertEquals(0, status)
+        val skipped = "skipped give for home-3: drafted before with draft-test on gemini-4-hydrogen"
+        assertTrue(scene.output.contains(skipped), scene.output)
+        val prompts: List<String> = scene.model.requests.map { request -> request.prompt }
+        assertEquals(listOf("Draft for give.", "Draft for take."), prompts)
+    }
+
+    @Test
+    fun `a file of drafts that already exists exits 1 sending nothing`() {
+        val scene = DraftCommandScene(root)
+        Files.createDirectories(scene.runs)
+        Files.writeString(scene.runs.resolve("drafts.json"), "[]")
+
+        val status: Int = scene.draft()
+
+        assertEquals(1, status)
+        assertTrue(scene.errors.contains("DraftsUnwritable("), scene.errors)
+        assertEquals(0, scene.model.requests.size)
+    }
+
+    @Test
+    fun `a plan over the cap prints its failure and exits 1 sending nothing and writing no drafts`() {
+        val scene = DraftCommandScene(root)
+
+        val status: Int = scene.draft("--cap-tokens" to "10000")
+
+        assertEquals(1, status)
+        assertTrue(scene.errors.contains("OverCap("), scene.errors)
+        assertEquals(0, scene.model.requests.size)
+        assertTrue(Files.notExists(scene.runs.resolve("drafts.json")))
+    }
+}

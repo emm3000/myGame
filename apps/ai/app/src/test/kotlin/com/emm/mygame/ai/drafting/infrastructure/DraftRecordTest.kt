@@ -1,0 +1,147 @@
+package com.emm.mygame.ai.drafting.infrastructure
+
+import com.emm.mygame.ai.contentreview.domain.PromptId
+import com.emm.mygame.ai.drafting.domain.BriefKey
+import com.emm.mygame.ai.drafting.domain.DraftEntry
+import com.emm.mygame.ai.drafting.domain.DraftHeader
+import com.emm.mygame.ai.drafting.domain.DraftingFailure
+import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
+import com.emm.mygame.ai.drafting.domain.ModelDrafts
+import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunFailure
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
+
+class DraftRecordTest {
+    @TempDir
+    private lateinit var runs: Path
+
+    private val json: JsonMapper = JsonMapper.builder().build()
+    private val firstPrompt = PromptId("draft-later-frame-1")
+    private val give = BriefKey("give", "home-3")
+    private val take = BriefKey("take", "home-4")
+
+    private fun headerOf(model: ModelId, prompt: PromptId, start: Instant): DraftHeader = DraftHeader(
+        candidate = model,
+        prompt = prompt,
+        start = start,
+        parameters = draftRequest().parameters,
+        candidateCap = RequestsAndTokens(requests = 10, tokens = 300_000),
+        candidateMost = RequestsAndTokens(requests = 2, tokens = 20_000),
+        skipped = listOf(BriefKey("say", "home-2")),
+    )
+
+    private fun drafted(brief: BriefKey, vararg sentences: String): DraftEntry {
+        val answer = ModelDrafts(sentences.toList(), HYDROGEN, RequestEnd.WithUsage(2_667))
+        return DraftEntry(brief, Outcome.Success(answer), Duration.ofSeconds(3))
+    }
+
+    private fun offSchema(brief: BriefKey, usage: RequestEnd): DraftEntry =
+        DraftEntry(brief, Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, usage)), Duration.ZERO)
+
+    private fun recordRun(model: ModelId, prompt: PromptId, start: Instant, vararg entries: DraftEntry) {
+        val recorder = JsonLinesDraftRecorder(runs, json)
+        recorder.recordHeader(headerOf(model, prompt, start))
+        entries.forEach(recorder::recordEntry)
+        recorder.recordEnd(DraftingRunEnd.Complete)
+    }
+
+    private fun linesOf(file: Path): List<JsonNode> = Files.readAllLines(file).map(json::readTree)
+
+    @Test
+    fun `a record names its header, each brief's drafts with the model the response named, and its end`() {
+        val recorded: DraftEntry = drafted(give, "Give it.", "Give it.", "Give up.")
+
+        recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), recorded)
+
+        val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
+        val (header: JsonNode, entry: JsonNode, end: JsonNode) = linesOf(file)
+        assertEquals("draft", header.path("step").asString())
+        assertEquals("medium", header.path("parameters").path("thinkingLevel").asString())
+        assertEquals(8_000, header.path("parameters").path("maxOutputTokens").asInt())
+        assertEquals(20_000L, header.path("candidateMost").path("tokens").asLong())
+        assertEquals("say", header.path("skipped").path(0).path("wordId").asString())
+        assertEquals(listOf("Give it.", "Give up."), entry.path("drafts").values().map(JsonNode::asString))
+        assertEquals("gemini-4-hydrogen", entry.path("servedModel").asString())
+        assertEquals(2_667L, entry.path("usageTokens").asLong())
+        assertEquals("complete", end.path("end").asString())
+    }
+
+    @Test
+    fun `a failed answer is recorded by its failure's name with the usage it carries`() {
+        val recorded: DraftEntry = offSchema(take, RequestEnd.WithUsage(90))
+
+        recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), recorded)
+
+        val entry: JsonNode = linesOf(runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl"))[1]
+        assertEquals("AnswerOffSchema", entry.path("failure").asString())
+        assertEquals(true, entry.path("drafts").isNull)
+        assertEquals(90L, entry.path("usageTokens").asLong())
+    }
+
+    @Test
+    fun `a record never overwrites a file`() {
+        val start: Instant = Instant.parse("2026-12-04T09:00:00Z")
+        recordRun(HYDROGEN, firstPrompt, start)
+
+        val outcome: Outcome<Unit> =
+            JsonLinesDraftRecorder(runs, json).recordHeader(headerOf(HYDROGEN, firstPrompt, start))
+
+        val file: String = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl").toString()
+        assertEquals(Outcome.Failure(DraftingFailure.RecordUnwritable(file, "already exists")), outcome)
+    }
+
+    @Test
+    fun `the briefs drafted are those a record of the same prompt and model drafted, never one it failed`() {
+        val start: Instant = Instant.parse("2026-12-04T09:00:00Z")
+        recordRun(HYDROGEN, firstPrompt, start, drafted(give, "Give it."), offSchema(take, RequestEnd.NoUsage))
+
+        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+
+        assertEquals(Outcome.Success(setOf(give)), outcome)
+    }
+
+    @Test
+    fun `a record of another prompt or another model drafted nothing for this one`() {
+        val nine: Instant = Instant.parse("2026-12-04T09:00:00Z")
+        recordRun(HYDROGEN, PromptId("draft-later-frame-2"), nine, drafted(give, "Give it."))
+        recordRun(ModelId("gemini-4-helium"), firstPrompt, nine.plusSeconds(3_600), drafted(take, "Take it."))
+
+        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+
+        assertEquals(Outcome.Success(emptySet<BriefKey>()), outcome)
+    }
+
+    @Test
+    fun `a content review record and a missing directory drafted nothing`() {
+        val review: String = """{"line":"header","candidate":"gemini-4-hydrogen","prompt":"draft-later-frame-1"}"""
+        Files.writeString(runs.resolve("20261204T080000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl"), review + "\n")
+
+        val outcomes: List<Outcome<Set<BriefKey>>> = listOf(runs, runs.resolve("absent")).map { directory: Path ->
+            DraftedBriefsReader(json).read(directory, firstPrompt, HYDROGEN)
+        }
+
+        assertEquals(List(2) { Outcome.Success(emptySet<BriefKey>()) }, outcomes)
+    }
+
+    @Test
+    fun `a drafting record with a line that is not JSON is unreadable, naming the file`() {
+        recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), drafted(give, "Give it."))
+        val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
+        Files.writeString(file, Files.readString(file) + "{\"line\":\"ent")
+
+        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+
+        assertEquals(Outcome.Failure(DraftingFailure.RecordUnreadable(file.toString(), "line 4 is not JSON")), outcome)
+    }
+}

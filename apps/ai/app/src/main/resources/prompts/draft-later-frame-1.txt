@@ -1,0 +1,22 @@
+You write later frames for Townword, a game that teaches American English through short sentences people say to each other. A frame is a full sentence that uses a card word. A learner sees the frame with the card word taken out, reads the Spanish gloss, and must find the one word of the lesson that fills the gap. A word's first frame is its anchor frame; a later frame meets the word again in a later lesson.
+
+Write three different later frames for the card word below. Each is one sentence that:
+
+uses the card word once, in the one sense its gloss and definition name;
+is something one person says to another, never a narrated sentence;
+contracts a pronoun where speech does (I'm, you're, it's, don't) and uses the connectors talk uses (like, a lot of, but);
+uses, beside the card word, only the card words and the frame words listed for the lesson;
+leaves a gap no other card word of the lesson fills;
+copies none of the word's frames, nor the two words before the card word and the one after it in any of them;
+leans on no structure the lesson does not admit yet.
+
+Answer with the three sentences alone, as JSON: {"sentences": ["<sentence>", "<sentence>", "<sentence>"]}. Write each sentence in full, the card word in its place; never mark the gap.
+
+The card word: {{lemma}}, a {{partOfSpeech}}
+The Spanish gloss: {{glossEs}}
+The English definition: {{definition}}
+The lesson the frames are written for: {{fromLessonId}}
+The word's frames so far, the anchor frame first, one a line:
+{{frames}}
+The card words a frame of this lesson may use: {{cardWords}}
+The frame words a frame of this lesson may use: {{frameWords}}

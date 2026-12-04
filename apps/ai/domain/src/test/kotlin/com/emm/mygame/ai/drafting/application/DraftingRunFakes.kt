@@ -1,0 +1,120 @@
+package com.emm.mygame.ai.drafting.application
+
+import com.emm.mygame.ai.contentreview.application.ClockWait
+import com.emm.mygame.ai.contentreview.application.MovableClock
+import com.emm.mygame.ai.drafting.domain.Brief
+import com.emm.mygame.ai.drafting.domain.BriefKey
+import com.emm.mygame.ai.drafting.domain.DraftEntry
+import com.emm.mygame.ai.drafting.domain.DraftHeader
+import com.emm.mygame.ai.drafting.domain.DraftModel
+import com.emm.mygame.ai.drafting.domain.DraftParameters
+import com.emm.mygame.ai.drafting.domain.DraftRecorder
+import com.emm.mygame.ai.drafting.domain.DraftRequest
+import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
+import com.emm.mygame.ai.drafting.domain.ModelDrafts
+import com.emm.mygame.ai.drafting.domain.ThinkingLevel
+import com.emm.mygame.ai.drafting.domain.draftPromptOf
+import com.emm.mygame.ai.run.domain.BytesPerToken
+import com.emm.mygame.ai.run.domain.Limit
+import com.emm.mygame.ai.run.domain.LimitTable
+import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelLimits
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.Vendor
+import com.emm.mygame.ai.run.domain.WindowLimits
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+
+val HYDROGEN: ModelId = ModelId("gemini-4-hydrogen")
+
+const val DRAFT_PROMPT_TEMPLATE: String = "Draft for {{lemma}}."
+
+const val TOKENS_A_DRAFT_REQUEST: Long = 1_015
+
+val DRAFTING_START: Instant = Instant.parse("2026-12-04T09:00:00Z")
+
+val DRAFT_ANSWER_TIME: Duration = Duration.ofSeconds(4)
+
+fun geminiTable(): LimitTable = LimitTable(
+    models = mapOf(
+        HYDROGEN to ModelLimits(
+            vendor = Vendor("Google"),
+            readOn = LocalDate.of(2026, 12, 3),
+            perMinute = WindowLimits(requests = Limit.Of(5), tokens = Limit.Of(250_000)),
+            perDay = WindowLimits(requests = Limit.Of(20), tokens = Limit.None),
+            bytesPerToken = BytesPerToken.Unmeasured,
+        ),
+    ),
+)
+
+fun draftParameters(): DraftParameters = DraftParameters(
+    maxOutputTokens = 1_000,
+    thinkingLevel = ThinkingLevel.Low,
+    seed = 7,
+    temperature = 1.0,
+    topP = 0.95,
+)
+
+class ScriptedDraftModel(private val answers: List<Outcome<ModelDrafts>>, private val clock: MovableClock) :
+    DraftModel {
+    private val _requests: MutableList<DraftRequest> = mutableListOf()
+    val requests: List<DraftRequest> get() = _requests
+
+    override fun draftsOn(request: DraftRequest): Outcome<ModelDrafts> {
+        _requests += request
+        clock.advanceBy(DRAFT_ANSWER_TIME)
+        return answers[_requests.size - 1]
+    }
+}
+
+class MemoryDraftRecorder : DraftRecorder {
+    val headers: MutableList<DraftHeader> = mutableListOf()
+    val entries: MutableList<DraftEntry> = mutableListOf()
+    val ends: MutableList<DraftingRunEnd> = mutableListOf()
+
+    override fun recordHeader(header: DraftHeader): Outcome<Unit> {
+        headers += header
+        return Outcome.Success(Unit)
+    }
+
+    override fun recordEntry(entry: DraftEntry): Outcome<Unit> {
+        entries += entry
+        return Outcome.Success(Unit)
+    }
+
+    override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> {
+        ends += end
+        return Outcome.Success(Unit)
+    }
+}
+
+class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList()) {
+    val clock: MovableClock = MovableClock(DRAFTING_START)
+    val wait: ClockWait = ClockWait(clock)
+    val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock)
+    val recorder: MemoryDraftRecorder = MemoryDraftRecorder()
+
+    fun execute(run: DraftingRun): Outcome<DraftingRunEnd> =
+        DraftLaterFrames(limits = geminiTable(), clock = clock, model = model, wait = wait, recorder = recorder)
+            .execute(run)
+}
+
+fun draftingRun(
+    briefs: List<Brief>,
+    drafted: Set<BriefKey> = emptySet(),
+    ledger: SpendLedger = SpendLedger(RequestsAndTokens(requests = 10, tokens = 300_000)),
+    retryCount: Int = 0,
+): DraftingRun = DraftingRun(
+    candidate = HYDROGEN,
+    prompt = draftPromptOf(DRAFT_PROMPT_TEMPLATE),
+    briefs = briefs,
+    drafted = drafted,
+    parameters = draftParameters(),
+    ledger = ledger,
+    retryCount = retryCount,
+    defaultRetryWait = Duration.ofSeconds(10),
+    longestRetryWait = Duration.ofSeconds(60),
+)
