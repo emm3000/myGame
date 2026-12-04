@@ -142,7 +142,7 @@ class RunCommandTest {
     }
 
     @Test
-    fun `a run writes its record under the directory --record-to names`() {
+    fun `a run writes its record under the checkout's apps ai runs`() {
         val scene = RunCommandScene(root, answers = listOf(answering(Verdict.Ok)))
 
         scene.run(scene.flags(scene.datasetOf("ok")))

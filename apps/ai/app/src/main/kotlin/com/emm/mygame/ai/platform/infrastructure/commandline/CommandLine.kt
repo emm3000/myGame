@@ -4,11 +4,10 @@ import java.io.PrintStream
 
 private const val USAGE: String = "Usage: java -jar myGame-ai.jar <command> <flags>\n" +
     "  run --dataset <path> --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --retries <n> " +
-    "--max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x> " +
-    "--record-to <directory>\n" +
+    "--max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x>\n" +
     "  draft --briefs <path> --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --retries <n> " +
     "--max-output-tokens <n> --thinking-level <low|medium|high> --seed <n> --temperature <x> --top-p <x> " +
-    "--record-to <directory> --drafts-to <file>"
+    "--drafts-to <file>"
 internal const val EXIT_USAGE: Int = 64
 
 class CommandLine(private val errors: PrintStream, private val commands: Map<String, Command>) {

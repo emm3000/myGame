@@ -53,12 +53,12 @@ class GeminiDraftModelTest {
     }
 
     @Test
-    fun `a modelVersion other than the request's model answers a failure naming both, with its usage`() {
+    fun `a modelVersion other than the request's model answers a failure naming both`() {
         val text: String = sentencesText("Give me a minute.", "Give it here.", "Give up.")
 
         val outcome: Outcome<ModelDrafts> = answerWith(text, modelVersion = "gemini-4-helium")
 
-        val expected = RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"), responseUsage)
+        val expected = RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"))
         assertEquals(Outcome.Failure(expected), outcome)
     }
 

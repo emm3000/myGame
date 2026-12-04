@@ -1,7 +1,6 @@
 package com.emm.mygame.ai
 
 import com.emm.mygame.ai.contentreview.application.RunContentReview
-import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
 import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
@@ -9,7 +8,6 @@ import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.domain.DraftModel
-import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.infrastructure.BriefReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftPromptReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
@@ -21,6 +19,7 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.DraftCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunWaits
+import com.emm.mygame.ai.platform.infrastructure.commandline.recordRoot
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.LimitTable
@@ -37,10 +36,8 @@ import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
 import java.net.http.HttpClient
-import java.nio.file.Path
 import java.time.Duration
 import java.time.InstantSource
-import java.time.LocalDate
 
 private val groqBaseUrl: URI = URI("https://api.groq.com")
 private val groqReadTimeout: Duration = Duration.ofSeconds(60)
@@ -70,10 +67,13 @@ class AiConfiguration {
     ): RunCommand = RunCommand(
         prompts = PromptReader(AiConfiguration::class.java.classLoader),
         datasets = DatasetReader(json),
-        recorderTo = { directory: Path -> JsonLinesRunRecorder(directory, json) },
-        reviewRecordedBy = { recorder: RunRecorder ->
-            RunContentReview(limits = limitTable, clock = clock, model = verdictModel, wait = wait, recorder = recorder)
-        },
+        review = RunContentReview(
+            limits = limitTable,
+            clock = clock,
+            model = verdictModel,
+            wait = wait,
+            recorder = JsonLinesRunRecorder(recordRoot.toAbsolutePath(), json),
+        ),
         waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
         output = System.out,
         errors = System.err,
@@ -92,10 +92,14 @@ class AiConfiguration {
             briefs = BriefReader(json),
             drafted = DraftedBriefsReader(json),
         ),
-        recorderTo = { directory: Path -> JsonLinesDraftRecorder(directory, json) },
-        draftingRecordedBy = { recorder: DraftRecorder ->
-            DraftLaterFrames(limits = limitTable, clock = clock, model = draftModel, wait = wait, recorder = recorder)
-        },
+        runs = recordRoot.toAbsolutePath(),
+        drafting = DraftLaterFrames(
+            limits = limitTable,
+            clock = clock,
+            model = draftModel,
+            wait = wait,
+            recorder = JsonLinesDraftRecorder(recordRoot.toAbsolutePath(), json),
+        ),
         draftsFile = DraftsFile(json),
         waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
         output = System.out,
@@ -111,14 +115,12 @@ class AiConfiguration {
         models = mapOf(
             ModelId("openai/gpt-oss-120b") to ModelLimits(
                 vendor = Vendor("Groq"),
-                readOn = LocalDate.parse("2026-12-02"),
                 perMinute = WindowLimits(requests = Limit.Of(count = 30), tokens = Limit.Of(count = 8_000)),
                 perDay = WindowLimits(requests = Limit.Of(count = 1_000), tokens = Limit.Of(count = 200_000)),
                 bytesPerToken = BytesPerToken.Unmeasured,
             ),
             ModelId("gemini-4-hydrogen") to ModelLimits(
                 vendor = Vendor("Google"),
-                readOn = LocalDate.parse("2026-12-03"),
                 perMinute = WindowLimits(requests = Limit.Of(count = 5), tokens = Limit.Of(count = 250_000)),
                 perDay = WindowLimits(requests = Limit.Of(count = 20), tokens = Limit.None),
                 bytesPerToken = BytesPerToken.Unmeasured,

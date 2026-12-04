@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import java.time.Instant
 import java.time.InstantSource
-import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 private val smallCall: ModelCall = call(GPT_OSS_120B, promptBytes = 10, maxOutputTokens = 10)
@@ -45,7 +44,7 @@ class MinutePacerTest {
 
     @Test
     fun `a request counts its prompt's tokens by the row's bytes per token plus its output cap`() {
-        val fourBytesAToken = BytesPerToken.Measured(bytes = 4, measuredOn = LocalDate.of(2026, 12, 2))
+        val fourBytesAToken = BytesPerToken.Measured(bytes = 4)
         val row: ModelLimits = groqFreePlanRow().copy(bytesPerToken = fourBytesAToken)
         val pacer = MinutePacer(row = row, clock = InstantSource.fixed(firstInstant))
         val halfMinuteOfTokens: ModelCall = call(GPT_OSS_120B, promptBytes = 12_000, maxOutputTokens = 1_000)

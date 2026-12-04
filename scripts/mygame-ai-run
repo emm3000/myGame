@@ -32,4 +32,5 @@ read_key_from_keychain GROQ_API_KEY "$groq_keychain_item"
 read_key_from_keychain GEMINI_API_KEY "$gemini_keychain_item"
 export GROQ_API_KEY GEMINI_API_KEY
 
+cd "$repo_root"
 exec /usr/bin/timeout -k 1 "$seconds" java "-Xmx$heap" -jar "$jar" "$@"

@@ -75,7 +75,7 @@ class GeminiDraftModel(
         val sentences: List<String>? = body?.let(::sentencesIn)
         return when {
             servedModel == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, usage))
-            servedModel != model -> Outcome.Failure(RunFailure.ServedOtherModel(model, servedModel, usage))
+            servedModel != model -> Outcome.Failure(RunFailure.ServedOtherModel(model, servedModel))
             sentences == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, usage))
             else -> Outcome.Success(ModelDrafts(sentences = sentences, servedModel = servedModel, usage = usage))
         }

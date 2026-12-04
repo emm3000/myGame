@@ -142,7 +142,7 @@ class DraftLaterFramesTest {
 
     @Test
     fun `a response naming another model stops the run, recorded as its end`() {
-        val servedOther = RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"), RequestEnd.WithUsage(90))
+        val servedOther = RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"))
         val scene = DraftingScene(listOf(Outcome.Failure(servedOther)))
 
         val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take)))

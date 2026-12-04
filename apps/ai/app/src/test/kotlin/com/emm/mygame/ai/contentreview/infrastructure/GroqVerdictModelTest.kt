@@ -79,17 +79,13 @@ class GroqVerdictModelTest {
     }
 
     @Test
-    fun `a response naming another model than the request's answers a failure naming both, with its usage`() {
+    fun `a response naming another model than the request's answers a failure naming both`() {
         val content: String = """{\"verdict\": \"ok\"}"""
 
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, completionNaming("openai/gpt-oss-20b", content)))
 
-        val expected = RunFailure.ServedOtherModel(
-            requested = GPT_OSS_120B,
-            served = ModelId("openai/gpt-oss-20b"),
-            usage = completionUsage,
-        )
+        val expected = RunFailure.ServedOtherModel(requested = GPT_OSS_120B, served = ModelId("openai/gpt-oss-20b"))
         assertEquals(Outcome.Failure(expected), outcome)
     }
 
@@ -215,7 +211,6 @@ class GroqVerdictModelTest {
             statedRequestsPerDay = 500_000,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = 250_000,
-            usage = completionUsage,
         )
         assertEquals(Outcome.Failure(expected), outcome)
     }
@@ -234,25 +229,6 @@ class GroqVerdictModelTest {
             statedRequestsPerDay = 500_000,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = null,
-            usage = completionUsage,
-        )
-        assertEquals(Outcome.Failure(expected), outcome)
-    }
-
-    @Test
-    fun `a limit header that is not a whole number answers an unreadable limit header naming it`() {
-        val fractionalDay: Map<String, String> =
-            mapOf("x-ratelimit-limit-requests" to "1000.5", "x-ratelimit-limit-tokens" to "8000")
-        val content: String = """{\"verdict\": \"ok\"}"""
-
-        val (outcome: Outcome<ModelVerdict>, _) =
-            answerTo(reply(200, fractionalDay, completionNaming("openai/gpt-oss-120b", content)))
-
-        val expected = RunFailure.LimitHeaderUnreadable(
-            model = GPT_OSS_120B,
-            header = "x-ratelimit-limit-requests",
-            value = "1000.5",
-            usage = completionUsage,
         )
         assertEquals(Outcome.Failure(expected), outcome)
     }
@@ -273,7 +249,6 @@ class GroqVerdictModelTest {
             statedRequestsPerDay = 500_000,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = 250_000,
-            usage = RequestEnd.NoUsage,
         )
         assertEquals(Outcome.Failure(expected), outcome)
     }
@@ -327,18 +302,6 @@ class GroqVerdictModelTest {
                 adapterOn(stub.baseUrl) { _: String -> "" }.verdictOn(verdictRequest(GPT_OSS_120B))
 
             assertEquals(Outcome.Failure(RunFailure.KeyMissing("GROQ_API_KEY")), outcome)
-            assertEquals(emptyList<ReceivedRequest>(), stub.requests)
-        }
-    }
-
-    @Test
-    fun `a model absent from the limit table is refused and sends nothing`() {
-        val unreadModel = ModelId("openai/gpt-oss-20b")
-
-        VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: VendorStub ->
-            val outcome: Outcome<ModelVerdict> = adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(unreadModel))
-
-            assertEquals(Outcome.Failure(RunFailure.ModelNotInLimitTable(unreadModel)), outcome)
             assertEquals(emptyList<ReceivedRequest>(), stub.requests)
         }
     }

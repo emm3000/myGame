@@ -13,7 +13,6 @@ import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import java.time.Duration
 
@@ -130,10 +129,5 @@ class RunContentReviewTest {
             scene.execute(reviewRun(exampleCount = 1), UnwritableRecorder(diskFull(), from = RecordStep.End))
 
         assertEquals(Outcome.Failure(diskFull()), end)
-    }
-
-    @Test
-    fun `a negative retry count is refused when the run is built, before anything is sent`() {
-        assertThrows(IllegalArgumentException::class.java) { reviewRun(exampleCount = 1, retryCount = -1) }
     }
 }

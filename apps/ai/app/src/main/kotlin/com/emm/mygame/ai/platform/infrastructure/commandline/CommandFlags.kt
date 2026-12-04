@@ -5,6 +5,9 @@ import java.nio.file.Path
 
 internal val recordRoot: Path = Path.of("apps", "ai", "runs")
 
+private const val MOST_RETRIES: Long = 10
+internal const val RETRIES_EXPECTED: String = "a whole number from 0 to $MOST_RETRIES"
+
 internal interface CommandFlag {
     val flag: String
     val expected: String
@@ -48,6 +51,8 @@ private fun malformedReason(flag: CommandFlag, value: String): String =
 
 internal fun isWholeNumberWithin(value: String, least: Long, most: Long): Boolean =
     value.toLongOrNull()?.let { number: Long -> number in least..most } == true
+
+internal fun isRetryCount(value: String): Boolean = isWholeNumberWithin(value, 0, MOST_RETRIES)
 
 internal fun isFiniteNumber(value: String): Boolean = value.toDoubleOrNull()?.isFinite() == true
 

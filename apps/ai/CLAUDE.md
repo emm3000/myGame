@@ -10,11 +10,11 @@ Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradle
 - `taskpolicy -c utility ./gradlew :domain:test` — the pure module's tests alone.
 - `taskpolicy -c utility ./gradlew checkStructure` — the size limits of `build-logic/convention/.../StructureLimits.kt` and the module table of `ARCHITECTURE.md` against `settings.gradle.kts`, after `build-logic`'s own tests. No baseline: a finding is fixed by shape.
 - `taskpolicy -c utility ./gradlew bootJar` — writes `app/build/libs/myGame-ai.jar`, the one artifact `scripts/mygame-ai-run` starts.
-- A run that calls a model starts only through `scripts/mygame-ai-run <seconds> [arguments...]`, never `./gradlew bootRun` and never from a test. `scripts/test-mygame-ai-run` is the script's own test. The two commands, every flag required, run from the repository root:
+- A run that calls a model starts only through `scripts/mygame-ai-run <seconds> [arguments...]`, never `./gradlew bootRun` and never from a test. `scripts/test-mygame-ai-run` is the script's own test. The two commands, every flag required, each path relative to the repository root, record under `apps/ai/runs`:
 
   ```
-  scripts/mygame-ai-run <seconds> run --dataset apps/ai/datasets/content-review/<name>-v<version>.json --prompt <id> --model openai/gpt-oss-120b --cap-requests <n> --cap-tokens <n> --retries <n> --max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x> --record-to apps/ai/runs
-  scripts/mygame-ai-run <seconds> draft --briefs <briefs file> --prompt draft-later-frame-1 --model gemini-4-hydrogen --cap-requests <n> --cap-tokens <n> --retries <n> --max-output-tokens <n> --thinking-level <low|medium|high> --seed <n> --temperature <x> --top-p <x> --record-to apps/ai/runs --drafts-to apps/ai/runs/<name>.json
+  scripts/mygame-ai-run <seconds> run --dataset apps/ai/datasets/content-review/<name>-v<version>.json --prompt <id> --model openai/gpt-oss-120b --cap-requests <n> --cap-tokens <n> --retries <n> --max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x>
+  scripts/mygame-ai-run <seconds> draft --briefs <briefs file> --prompt draft-later-frame-1 --model gemini-4-hydrogen --cap-requests <n> --cap-tokens <n> --retries <n> --max-output-tokens <n> --thinking-level <low|medium|high> --seed <n> --temperature <x> --top-p <x> --drafts-to apps/ai/runs/<name>.json
   ```
 
 ## Gotchas
