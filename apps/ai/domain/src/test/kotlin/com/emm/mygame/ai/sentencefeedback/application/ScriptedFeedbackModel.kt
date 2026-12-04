@@ -1,0 +1,21 @@
+package com.emm.mygame.ai.sentencefeedback.application
+
+import com.emm.mygame.ai.run.domain.GROQ
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.Vendor
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
+import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
+
+class ScriptedFeedbackModel(answers: List<Outcome<ModelFeedback>>) : FeedbackModel {
+    private val remaining: ArrayDeque<Outcome<ModelFeedback>> = ArrayDeque(answers)
+    private val _prompts: MutableList<String> = mutableListOf()
+    val prompts: List<String> get() = _prompts
+
+    override val vendor: Vendor = GROQ
+
+    override fun feedbackOn(request: FeedbackRequest): Outcome<ModelFeedback> {
+        _prompts += request.prompt
+        return remaining.removeFirst()
+    }
+}

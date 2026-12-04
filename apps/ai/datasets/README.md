@@ -28,4 +28,31 @@ A dataset of the content review is one file, `content-review/<name>-v<version>.j
 
 `name` and `version` are the file name's, the version at least 1. `row` is one object of `content:worksheet-rows`, copied as it prints it. `label` is the owner's, one of `ok`, `gap_fit`, `card_sense`, `unadmitted_structure`, `anchor_frame_copy` or `not_speech`.
 
-The files are shared under CC BY-SA 4.0: `LICENSE.md`.
+The content review's files are shared under CC BY-SA 4.0: `LICENSE.md`.
+
+## Sentence feedback
+
+A dataset of the sentence feedback (ADR 062, section 4) is one file, `sentence-feedback/<name>-v<version>.json`, holding one object:
+
+```json
+{
+  "name": "<name>",
+  "version": 1,
+  "examples": [
+    {
+      "id": "dev-<the sentence's line in JFLEG's dev/dev.src, from 1>",
+      "sentence": "<the learner's sentence>",
+      "references": ["<dev.ref0's line>", "<dev.ref1's line>", "<dev.ref2's line>", "<dev.ref3's line>"],
+      "label": "corrected"
+    }
+  ]
+}
+```
+
+`name` and `version` are the file name's. `label` is `corrected` when every reference changes the sentence and `natural` when none does, under the reading of ADR 062, section 4; JFLEG's annotators wrote the references, so the label is theirs.
+
+JFLEG's text is tokenized, a space before each punctuation mark. One rule joins it into plain text: a token that is `.`, `,`, `!`, `?`, `;`, `:`, `)`, `]`, `%` or `n't`, or that begins with an apostrophe, follows the token before it with no space; every other token follows a space. So `I do n't know .` becomes `I don't know.` and `John 's car` becomes `John's car`.
+
+`jfleg-v1` holds, in the file's order, the first 40 sentences of the dev split that all four references change and the first 20 that none changes, each 200 characters or shorter once joined; a sentence that some references change and others leave alone is in neither group.
+
+The folder is shared under CC BY-NC-SA 4.0: `sentence-feedback/LICENSE.md`.

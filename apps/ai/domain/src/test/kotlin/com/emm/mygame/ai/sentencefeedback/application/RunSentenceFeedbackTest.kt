@@ -1,0 +1,151 @@
+package com.emm.mygame.ai.sentencefeedback.application
+
+import com.emm.mygame.ai.contentreview.application.ClockWait
+import com.emm.mygame.ai.contentreview.application.MovableClock
+import com.emm.mygame.ai.contentreview.domain.RunEnd
+import com.emm.mygame.ai.contentreview.domain.RunHeader
+import com.emm.mygame.ai.run.domain.GPT_OSS_120B
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.groqLimitTable
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackDataset
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackEntry
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecord
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecorder
+import com.emm.mygame.ai.sentencefeedback.domain.JFLEG_V1
+import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.answered
+import com.emm.mygame.ai.sentencefeedback.domain.correctedExample
+import com.emm.mygame.ai.sentencefeedback.domain.feedbackCandidate
+import com.emm.mygame.ai.sentencefeedback.domain.naturalExample
+import com.emm.mygame.ai.sentencefeedback.domain.offSchema
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.time.Duration
+import java.time.Instant
+
+private val dataset = FeedbackDataset(
+    id = JFLEG_V1,
+    examples = listOf(
+        correctedExample(
+            id = "dev-10",
+            sentence = "There are several reason.",
+            references = listOf("There are reasons."),
+        ),
+        naturalExample(id = "dev-44", sentence = "They try new things."),
+    ),
+)
+
+private val roomyCap = RequestsAndTokens(requests = 10, tokens = 10_000)
+
+class RunSentenceFeedbackTest {
+    @Test
+    fun `refuses a run whose most passes its cap before any request`() {
+        val model = ScriptedFeedbackModel(emptyList())
+        val scene = Scene(model)
+
+        val outcome: Outcome<FeedbackRecord> = scene.execute(cap = RequestsAndTokens(requests = 1, tokens = 10_000))
+
+        assertTrue((outcome as Outcome.Failure).failure is RunFailure.OverCap)
+        assertEquals(emptyList<String>(), model.prompts)
+        assertEquals(emptyList<String>(), scene.recorder.events)
+    }
+
+    @Test
+    fun `records the header, each example's answer as it leaves the use case and a complete end`() {
+        val sameWords: SentenceFeedback = SentenceFeedback.Corrected("there are several reason .")
+        val scene = Scene(ScriptedFeedbackModel(listOf(answered(sameWords), answered(SentenceFeedback.Natural))))
+
+        val record: FeedbackRecord = (scene.execute(cap = roomyCap) as Outcome.Success).value
+
+        assertEquals(listOf(answered(SentenceFeedback.Natural), answered(SentenceFeedback.Natural)), answersOf(record))
+        assertEquals(RunEnd.Complete, record.end)
+        assertEquals(listOf("header", "entry dev-10", "entry dev-44", "end Complete"), scene.recorder.events)
+    }
+
+    @Test
+    fun `an answer off the schema is recorded and the run goes on`() {
+        val scene = Scene(ScriptedFeedbackModel(listOf(offSchema(), answered(SentenceFeedback.Natural))))
+
+        val record: FeedbackRecord = (scene.execute(cap = roomyCap) as Outcome.Success).value
+
+        assertEquals(listOf(offSchema(), answered(SentenceFeedback.Natural)), answersOf(record))
+        assertEquals(RunEnd.Complete, record.end)
+    }
+
+    @Test
+    fun `a rate limit is asked again after its wait within the retry count`() {
+        val limited: Outcome<ModelFeedback> =
+            Outcome.Failure(RunFailure.RateLimited(GPT_OSS_120B, Duration.ofSeconds(5)))
+        val answers: List<Outcome<ModelFeedback>> =
+            listOf(limited, answered(SentenceFeedback.Unclear), answered(SentenceFeedback.Natural))
+        val scene = Scene(ScriptedFeedbackModel(answers))
+
+        val record: FeedbackRecord = (scene.execute(cap = roomyCap, retryCount = 1) as Outcome.Success).value
+
+        assertEquals(listOf(answered(SentenceFeedback.Unclear), answered(SentenceFeedback.Natural)), answersOf(record))
+        assertTrue(Instant.parse("2026-12-04T10:00:05Z") in scene.wait.instants)
+    }
+
+    @Test
+    fun `a failure past the retry count stops the run and records the stop`() {
+        val limited: Outcome<ModelFeedback> = Outcome.Failure(RunFailure.RateLimited(GPT_OSS_120B, null))
+        val scene = Scene(ScriptedFeedbackModel(listOf(limited)))
+
+        val record: FeedbackRecord = (scene.execute(cap = roomyCap, retryCount = 0) as Outcome.Success).value
+
+        val stopped = RunEnd.Stopped(RunFailure.RetriesSpent(0, RunFailure.RateLimited(GPT_OSS_120B, null)))
+        assertEquals(stopped, record.end)
+        assertEquals(emptyList<FeedbackEntry>(), record.entries)
+    }
+}
+
+private fun answersOf(record: FeedbackRecord): List<Outcome<ModelFeedback>> = record.entries.map(FeedbackEntry::answer)
+
+private class Scene(model: ScriptedFeedbackModel) {
+    val clock = MovableClock(Instant.parse("2026-12-04T10:00:00Z"))
+    val wait = ClockWait(clock)
+    val recorder = NotingFeedbackRecorder()
+    private val useCase = RunSentenceFeedback(
+        limits = groqLimitTable(),
+        clock = clock,
+        answering = AnswerSentence(model),
+        wait = wait,
+        recorder = recorder,
+    )
+
+    fun execute(cap: RequestsAndTokens, retryCount: Int = 0): Outcome<FeedbackRecord> = useCase.execute(
+        SentenceFeedbackRun(
+            candidate = feedbackCandidate(),
+            dataset = dataset,
+            ledger = SpendLedger(cap),
+            retryCount = retryCount,
+            defaultRetryWait = Duration.ofSeconds(10),
+            longestRetryWait = Duration.ofMinutes(1),
+        ),
+    ) { _: RunHeader -> }
+}
+
+private class NotingFeedbackRecorder : FeedbackRecorder {
+    private val _events: MutableList<String> = mutableListOf()
+    val events: List<String> get() = _events
+
+    override fun recordHeader(header: RunHeader): Outcome<Unit> {
+        _events += "header"
+        return Outcome.Success(Unit)
+    }
+
+    override fun recordEntry(entry: FeedbackEntry): Outcome<Unit> {
+        _events += "entry ${entry.example.value}"
+        return Outcome.Success(Unit)
+    }
+
+    override fun recordEnd(end: RunEnd): Outcome<Unit> {
+        _events += "end $end"
+        return Outcome.Success(Unit)
+    }
+}
