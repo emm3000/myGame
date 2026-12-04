@@ -60,10 +60,7 @@ class FeedbackCommand(
     }
 
     private fun reported(dataset: FeedbackDataset, record: FeedbackRecord): Int {
-        val report: FeedbackReport = when (val graded: Outcome<FeedbackReport> = FeedbackReport.of(dataset, record)) {
-            is Outcome.Failure -> return failed(graded.failure)
-            is Outcome.Success -> graded.value
-        }
+        val report: FeedbackReport = FeedbackReport.of(dataset, record)
         feedbackReportTextOf(record, report).forEach(output::println)
         return if (report.completeness == Completeness.Complete) EXIT_COMPLETE else EXIT_NOT_COMPLETE
     }
