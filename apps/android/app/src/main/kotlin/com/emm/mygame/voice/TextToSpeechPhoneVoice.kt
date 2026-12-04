@@ -42,12 +42,14 @@ internal class TextToSpeechPhoneVoice(context: Context) : PhoneVoice {
             return
         }
         isStarted = true
+        speaking.value = true
         speak(waitingLines)
     }
 
     private fun giveUpStarting() {
         if (isStarted) return
         speaking.value = false
+        waitingLines = emptyList()
     }
 
     private fun speak(lines: List<String>) {

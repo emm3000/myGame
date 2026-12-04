@@ -86,6 +86,29 @@ class TextToSpeechPhoneVoiceTest {
     }
 
     @Test
+    fun `can speak once the engine starts after five seconds`() {
+        ShadowTextToSpeech.addVoice(offlineUsVoice)
+        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+
+        engineShadow().onInitListener.onInit(TextToSpeech.SUCCESS)
+
+        assertTrue(voice.canSpeak.value)
+    }
+
+    @Test
+    fun `drops what was asked before five seconds ran out when the engine starts after them`() {
+        ShadowTextToSpeech.addVoice(offlineUsVoice)
+        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
+        voice.say(homeLines)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+
+        engineShadow().onInitListener.onInit(TextToSpeech.SUCCESS)
+
+        assertEquals(emptyList<String>(), engineShadow().spokenTextList)
+    }
+
+    @Test
     fun `can speak while the engine is still starting`() {
         ShadowTextToSpeech.addVoice(offlineUsVoice)
         val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
