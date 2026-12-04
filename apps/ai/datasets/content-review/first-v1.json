@@ -1,0 +1,406 @@
+{
+  "name": "first",
+  "version": 1,
+  "examples": [
+    {
+      "id": "shipped-01",
+      "wordId": "lesson-1-1",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "lesson-1-1",
+        "word": "home",
+        "frame": "When do you go home?",
+        "glossEs": "hogar",
+        "definition": "the place where you live",
+        "anchorFrame": "This is my home.",
+        "filledGaps": [
+          "When do you go school?",
+          "When do you go work?",
+          "When do you go money?",
+          "When do you go food?"
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-gap_fit-1",
+      "wordId": "word-7",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-7",
+        "word": "pay",
+        "frame": "Is the pay good?",
+        "glossEs": "pago",
+        "definition": "what you get for your work",
+        "anchorFrame": "The pay for this work is food.",
+        "filledGaps": [
+          "Is the job good?",
+          "Is the day good?",
+          "Is the spring good?",
+          "Is the full good?"
+        ]
+      },
+      "label": "gap_fit"
+    },
+    {
+      "id": "shipped-02",
+      "wordId": "word-18",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-18",
+        "word": "cost",
+        "frame": "The cost of food is up this year.",
+        "glossEs": "costo",
+        "definition": "the money you must pay for something",
+        "anchorFrame": "What's the cost of a home?",
+        "filledGaps": [
+          "The build of food is up this year.",
+          "The material of food is up this year.",
+          "The wait of food is up this year.",
+          "The year of food is up this year."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-card_sense-1",
+      "wordId": "word-28",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-28",
+        "word": "team",
+        "frame": "Can we team up with them?",
+        "glossEs": "equipo",
+        "definition": "a group of people that work together",
+        "anchorFrame": "We're a team.",
+        "filledGaps": [
+          "Can we power up with them?",
+          "Can we start up with them?",
+          "Can we map up with them?",
+          "Can we today up with them?"
+        ]
+      },
+      "label": "card_sense"
+    },
+    {
+      "id": "shipped-03",
+      "wordId": "word-39",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-39",
+        "word": "ready",
+        "frame": "The new homes will be ready in the spring.",
+        "glossEs": "listo",
+        "definition": "fine to use or eat now, or able to start now",
+        "anchorFrame": "Is the food ready?",
+        "filledGaps": [
+          "The new homes will be lesson in the spring.",
+          "The new homes will be earn in the spring.",
+          "The new homes will be river in the spring.",
+          "The new homes will be station in the spring."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-unadmitted_structure-1",
+      "wordId": "word-50",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-50",
+        "word": "stop",
+        "frame": "We used to stop at the river.",
+        "glossEs": "parar",
+        "definition": "to not do something any more",
+        "anchorFrame": "When do you stop work?",
+        "filledGaps": [
+          "We used to region at the river.",
+          "We used to field at the river.",
+          "We used to way at the river.",
+          "We used to back at the river."
+        ]
+      },
+      "label": "unadmitted_structure"
+    },
+    {
+      "id": "shipped-04",
+      "wordId": "word-61",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-61",
+        "word": "skill",
+        "frame": "Reading is a good skill to have.",
+        "glossEs": "habilidad",
+        "definition": "the ability to do something well",
+        "anchorFrame": "She has the skill for this job.",
+        "filledGaps": [
+          "Reading is a good hill to have.",
+          "Reading is a good storage to have.",
+          "Reading is a good due to have.",
+          "Reading is a good try to have."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-anchor_frame_copy-1",
+      "wordId": "word-72",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-72",
+        "word": "site",
+        "frame": "They'll build a factory on this site.",
+        "glossEs": "sitio",
+        "definition": "a place where something is, was or will be built",
+        "anchorFrame": "We'll build a factory on this site.",
+        "filledGaps": [
+          "They'll build a factory on this report.",
+          "They'll build a factory on this previous.",
+          "They'll build a factory on this close.",
+          "They'll build a factory on this again."
+        ]
+      },
+      "label": "anchor_frame_copy"
+    },
+    {
+      "id": "shipped-05",
+      "wordId": "word-90",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-90",
+        "word": "last",
+        "frame": "This is the last house on the hill.",
+        "glossEs": "último",
+        "definition": "after all the others",
+        "anchorFrame": "This is the last lesson.",
+        "filledGaps": [
+          "This is the there house on the hill.",
+          "This is the child house on the hill.",
+          "This is the look house on the hill.",
+          "This is the use house on the hill."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-not_speech-1",
+      "wordId": "word-112",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-112",
+        "word": "how",
+        "frame": "The old man didn't know how the children got to the farm.",
+        "glossEs": "cómo",
+        "definition": "in what way",
+        "anchorFrame": "How do you get to the farm?",
+        "filledGaps": [
+          "The old man didn't know just the children got to the farm.",
+          "The old man didn't know here the children got to the farm.",
+          "The old man didn't know long the children got to the farm.",
+          "The old man didn't know lot the children got to the farm."
+        ]
+      },
+      "label": "not_speech"
+    },
+    {
+      "id": "shipped-06",
+      "wordId": "word-132",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-132",
+        "word": "down",
+        "frame": "The cost will go down next year.",
+        "glossEs": "abajo",
+        "definition": "to a lower place",
+        "anchorFrame": "Go down the hill to the river.",
+        "filledGaps": [
+          "The cost will go through next year.",
+          "The cost will go between next year.",
+          "The cost will go leave next year.",
+          "The cost will go off next year."
+        ]
+      },
+      "label": "card_sense"
+    },
+    {
+      "id": "seeded-gap_fit-2",
+      "wordId": "word-143",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-143",
+        "word": "house",
+        "frame": "Is that your house?",
+        "glossEs": "casa",
+        "definition": "a building where a family lives",
+        "anchorFrame": "Their house is by the river.",
+        "filledGaps": [
+          "Is that your number?",
+          "Is that your own?",
+          "Is that your live?",
+          "Is that your old?"
+        ]
+      },
+      "label": "gap_fit"
+    },
+    {
+      "id": "shipped-07",
+      "wordId": "word-154",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-154",
+        "word": "of course",
+        "frame": "Of course I know who you are.",
+        "glossEs": "por supuesto",
+        "definition": "a way to say yes, or to say that something is clear",
+        "anchorFrame": "Of course you can come with us.",
+        "filledGaps": [
+          "come up I know who you are.",
+          "go back I know who you are.",
+          "point out I know who you are.",
+          "so that I know who you are."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-card_sense-2",
+      "wordId": "word-165",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-165",
+        "word": "question",
+        "frame": "There's no question about it.",
+        "glossEs": "pregunta",
+        "definition": "what you say when you want to know something",
+        "anchorFrame": "Can I ask you a question?",
+        "filledGaps": [
+          "There's no something about it.",
+          "There's no week about it.",
+          "There's no late about it.",
+          "There's no why about it."
+        ]
+      },
+      "label": "card_sense"
+    },
+    {
+      "id": "shipped-08",
+      "wordId": "word-176",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-176",
+        "word": "come out",
+        "frame": "It's only me, you can come out now.",
+        "glossEs": "salir de",
+        "definition": "to leave a place and be seen",
+        "anchorFrame": "When will she come out of the office?",
+        "filledGaps": [
+          "It's only me, you can go out now.",
+          "It's only me, you can get out now.",
+          "It's only me, you can a little now.",
+          "It's only me, you can as well as now."
+        ]
+      },
+      "label": "gap_fit"
+    },
+    {
+      "id": "seeded-unadmitted_structure-2",
+      "wordId": "word-187",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-187",
+        "word": "friend",
+        "frame": "Your friend is so good at this.",
+        "glossEs": "amigo o amiga",
+        "definition": "a person you know well and like",
+        "anchorFrame": "She's my best friend.",
+        "filledGaps": [
+          "Your high is so good at this.",
+          "Your few is so good at this.",
+          "Your every is so good at this.",
+          "Your let is so good at this."
+        ]
+      },
+      "label": "unadmitted_structure"
+    },
+    {
+      "id": "shipped-09",
+      "wordId": "word-198",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-198",
+        "word": "important",
+        "frame": "I have something important to tell you.",
+        "glossEs": "importante",
+        "definition": "that matters a lot",
+        "anchorFrame": "This is an important job.",
+        "filledGaps": [
+          "I have something might to tell you.",
+          "I have something must to tell you.",
+          "I have something open to tell you.",
+          "I have something business to tell you."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-anchor_frame_copy-2",
+      "wordId": "word-208",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-208",
+        "word": "follow",
+        "frame": "Follow us to the office.",
+        "glossEs": "seguir",
+        "definition": "to go after someone",
+        "anchorFrame": "Follow me to the office.",
+        "filledGaps": [
+          "include us to the office.",
+          "begin us to the office.",
+          "hand us to the office.",
+          "set us to the office."
+        ]
+      },
+      "label": "anchor_frame_copy"
+    },
+    {
+      "id": "shipped-10",
+      "wordId": "word-219",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-219",
+        "word": "happen",
+        "frame": "I don't understand how it could happen.",
+        "glossEs": "ocurrir",
+        "definition": "to take place",
+        "anchorFrame": "What will happen to the farm?",
+        "filledGaps": [
+          "I don't understand how it could seem.",
+          "I don't understand how it could fact.",
+          "I don't understand how it could information.",
+          "I don't understand how it could believe."
+        ]
+      },
+      "label": "ok"
+    },
+    {
+      "id": "seeded-not_speech-2",
+      "wordId": "word-230",
+      "commit": "6c54a50c0df2c38bc35d22e3f2d5fbc7caaf5bc3",
+      "row": {
+        "wordId": "word-230",
+        "word": "at all",
+        "frame": "I am not sure at all about this.",
+        "glossEs": "para nada",
+        "definition": "in any way",
+        "anchorFrame": "I don't like it at all.",
+        "filledGaps": [
+          "I am not sure set up about this.",
+          "I am not sure turn out about this.",
+          "I am not sure make up about this.",
+          "I am not sure in fact about this."
+        ]
+      },
+      "label": "not_speech"
+    }
+  ]
+}
