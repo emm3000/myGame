@@ -9,7 +9,7 @@ Applied in this order when they conflict: correctness, then the architecture rul
 
 ## YAGNI
 
-Build what the current ticket's `Done when` needs. No configuration flag for a case that does not exist, no abstraction for a second implementation that is not scheduled, no "while I am here" widening. A second implementation is the moment to extract, not before.
+Build what the current ticket's `Done when` needs. No configuration flag for a case that does not exist, no abstraction for a second implementation that is not scheduled, no "while I am here" widening. A second implementation is the moment to extract, not before. A `Done when` item that demands a guard for a state no caller reaches is refused at scoping.
 
 ## KISS
 
