@@ -42,6 +42,11 @@ export { type ReviewHint, ReviewHintSchema } from './learning/ReviewHint'
 export { type ReviewRequest, ReviewRequestSchema } from './learning/ReviewRequest'
 export { type Reviews, ReviewsSchema } from './learning/Reviews'
 export { type RaisedSkill, type ReviewVerdict, ReviewVerdictSchema } from './learning/ReviewVerdict'
+export { type SentenceFeedback, SentenceFeedbackSchema } from './learning/SentenceFeedback'
+export {
+  type SentenceFeedbackRequest,
+  SentenceFeedbackRequestSchema,
+} from './learning/SentenceFeedbackRequest'
 export { type WordSupport, WordSupportSchema } from './learning/WordSupport'
 export { type Placement, PlacementSchema } from './placement/Placement'
 export { type PlacementAnswers, PlacementAnswersSchema } from './placement/PlacementAnswers'

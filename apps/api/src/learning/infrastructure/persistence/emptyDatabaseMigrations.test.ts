@@ -108,6 +108,7 @@ describe('the migrations', () => {
       'player_seen_tips',
       'players',
       'review_log',
+      'sentence_feedback_requests',
       'sessions',
       'site_clean_ups',
       'town_buildings',
