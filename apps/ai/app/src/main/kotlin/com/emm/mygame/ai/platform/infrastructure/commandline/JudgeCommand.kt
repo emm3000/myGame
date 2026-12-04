@@ -7,24 +7,24 @@ import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
+import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
-import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
 import com.emm.mygame.ai.drafting.infrastructure.JudgeIdentity
+import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.io.PrintStream
 import java.nio.file.Files
-import java.nio.file.Path
 
 private const val EXIT_COMPLETE: Int = 0
 private const val EXIT_NOT_COMPLETE: Int = 1
 
 class JudgeCommand(
     private val sources: JudgeSources,
-    private val judgingTo: (Path) -> JudgeGatedDrafts,
-    private val keptFile: DraftsFile,
+    private val judgingWith: (JudgeRecorder) -> JudgeGatedDrafts,
+    private val recording: JudgeRecording,
     private val waits: RunWaits,
     private val output: PrintStream,
     private val errors: PrintStream,
@@ -78,13 +78,11 @@ class JudgeCommand(
     }
 
     private fun executed(run: JudgingRun, arguments: JudgeArguments): Int {
-        val judging: JudgeGatedDrafts = judgingTo(arguments.recordTo)
+        val judging: JudgeGatedDrafts = judgingWith(recording.to(arguments.recordTo, arguments.keptTo))
         val record: JudgingRecord = when (val executed: Outcome<JudgingRecord> = judging.execute(run, ::printPlan)) {
             is Outcome.Failure -> return failed(executed.failure)
             is Outcome.Success -> executed.value
         }
-        val written: Outcome<Unit> = keptFile.write(arguments.keptTo, record.kept)
-        if (written is Outcome.Failure) return failed(written.failure)
         output.println("kept ${record.kept.size} of ${record.entries.size} drafts to ${arguments.keptTo}")
         return ended(record.end)
     }
