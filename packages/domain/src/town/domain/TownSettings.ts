@@ -1,3 +1,4 @@
+import type { FeedbackBudget } from '#learning/feedback/domain/FeedbackBudget'
 import type { SeasonDates } from '#season/domain/SeasonDates'
 import type { SeasonKind } from '#season/domain/SeasonKind'
 import type { WordNeed } from '../building/domain/WordNeed'
@@ -31,6 +32,7 @@ export type TownSettings = {
   readonly sitesPerArea: number
   readonly terrainBonusPerHour: number
   readonly waitingListCap: number
+  readonly feedbackBudget: FeedbackBudget
   readonly awayAfterSeconds: number
   readonly wordNeed: WordNeed
   readonly job: JobTerms

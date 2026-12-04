@@ -1,5 +1,6 @@
 import type { HoldoutCheckWeek } from '#holdout/domain/HoldoutCheckWeek'
 import type { LessonId, WordId } from '#learning/domain/Lesson'
+import type { OwnSentenceFault } from '#learning/feedback/domain/OwnSentenceFault'
 import type { PlayerId } from '#player/PlayerId'
 import type { DurationError } from '#time/DurationError'
 import type { Instant } from '#time/Instant'
@@ -35,6 +36,9 @@ export type DomainError =
   | { readonly kind: 'HintOnRecognition'; readonly wordId: WordId }
   | { readonly kind: 'UnknownChoice'; readonly wordId: WordId }
   | { readonly kind: 'LessonNotFound'; readonly lessonId: LessonId }
+  | { readonly kind: 'OwnSentenceRefused'; readonly fault: OwnSentenceFault }
+  | { readonly kind: 'FeedbackBudgetSpent'; readonly nextAt: Instant }
+  | { readonly kind: 'SentenceFeedbackUnavailable' }
   | { readonly kind: 'UnknownBand'; readonly band: number }
   | { readonly kind: 'PlacementNotOffered' }
   | { readonly kind: 'PlacementAlreadyTaken' }
