@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
 import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import { fixedClock } from '#fixedClock.testSupport'
 import { pendingWorkCap } from '#platform/infrastructure/vercel/VercelAfterResponse'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
@@ -45,7 +45,7 @@ const sessionCookieOf = (response: Response): string => {
 }
 
 const tokenOf = (mail: Mail | undefined): string => {
-  const link = mail?.text.split('\n').find((line) => line.startsWith(mailEnvironment.WEB_URL))
+  const link = mail?.text.split('\n').find((line) => line.startsWith(serviceEnvironment.WEB_URL))
   return link === undefined ? '' : (new URL(link).searchParams.get('token') ?? '')
 }
 
@@ -144,7 +144,7 @@ describe('the auth mail in the scaffold language', () => {
     server = composeServer(
       {
         DATABASE_URL: requiredVariable('DATABASE_URL'),
-        ...mailEnvironment,
+        ...serviceEnvironment,
         SMTP_URL: requiredVariable('SMTP_URL'),
       },
       contentDirectory,

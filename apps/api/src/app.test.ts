@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
-import { mailEnvironment } from './composeServer.testSupport'
+import { serviceEnvironment } from './composeServer.testSupport'
 
 const contentDirectory = apiPackagePath('content/')
 
@@ -14,7 +14,7 @@ describe('app', () => {
 
   beforeAll(() => {
     server = composeServer(
-      { DATABASE_URL: unusedDatabaseUrl, ...mailEnvironment },
+      { DATABASE_URL: unusedDatabaseUrl, ...serviceEnvironment },
       contentDirectory,
     )
   })

@@ -6,7 +6,7 @@ import { expect } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
 import type { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 
 export const contentDirectory = apiPackagePath('content/')
@@ -132,7 +132,7 @@ export const sessionCookieOf = (response: Response): string => {
 export const anasSignUp = { email: 'ana@example.com', password: 'hierro-y-lana', scaffold: 'es' }
 
 export const tokenOf = (mail: Mail | undefined): string => {
-  const link = mail?.text.split('\n').find((line) => line.startsWith(mailEnvironment.WEB_URL))
+  const link = mail?.text.split('\n').find((line) => line.startsWith(serviceEnvironment.WEB_URL))
   return link === undefined ? '' : (new URL(link).searchParams.get('token') ?? '')
 }
 

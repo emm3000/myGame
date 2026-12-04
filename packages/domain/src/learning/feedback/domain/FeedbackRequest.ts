@@ -1,6 +1,6 @@
-import type { WordId } from '#learning/domain/Lesson'
 import type { PlayerId } from '#player/PlayerId'
 import type { Instant } from '#time/Instant'
+import type { WordId } from '../../domain/Lesson'
 import type { FeedbackAnswer } from './FeedbackAnswer'
 
 export type FeedbackRequestId = string

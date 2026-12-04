@@ -14,7 +14,7 @@ import { Client } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 
 const contentDirectory = apiPackagePath('content/')
@@ -133,7 +133,7 @@ describe('FoundTown', () => {
   let server: ComposedServer
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {

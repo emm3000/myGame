@@ -48,6 +48,8 @@ jobs:
       MAILPIT_URL: http://127.0.0.1:8025
       MAIL_FROM: myGame <no-reply@mygame.local>
       WEB_URL: http://localhost:3299
+      AI_SERVICE_URL: http://127.0.0.1:1
+      AI_SERVICE_TOKEN: ci-token-not-a-secret
     steps:
       - name: run the test database without durability
         env:

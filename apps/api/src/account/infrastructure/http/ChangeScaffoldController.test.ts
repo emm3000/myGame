@@ -2,7 +2,7 @@ import { type Player, PlayerSchema } from '@mygame/contracts'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import { fixedClock } from '#fixedClock.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import {
@@ -18,7 +18,7 @@ describe('the player routes', () => {
   let app: ReturnType<typeof createApp>
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {

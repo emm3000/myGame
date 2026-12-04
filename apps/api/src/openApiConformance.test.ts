@@ -13,7 +13,7 @@ import { regionMapDeclarations } from '#town/jobs/infrastructure/http/regionMapR
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
-import { mailEnvironment } from './composeServer.testSupport'
+import { serviceEnvironment } from './composeServer.testSupport'
 import { type Caller, type Exchange, exchanges } from './openApiExchanges.testSupport'
 import { truncatePlayerTables } from './truncatePlayerTables.testSupport'
 
@@ -97,7 +97,7 @@ describe('the OpenAPI conformance', () => {
   }
 
   beforeAll(async () => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
     await runSql(truncatePlayerTables)
     app = createApp({ ...server, clock: frozenClock })
     const ana = await signUp('ana@example.com')

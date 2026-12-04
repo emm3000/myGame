@@ -1,9 +1,10 @@
-import type { AccountStores, TownStores } from '@mygame/domain'
+import type { AccountStores, FeedbackStores, TownStores } from '@mygame/domain'
 import { DrizzleAccounts } from '#account/infrastructure/persistence/DrizzleAccounts'
 import { DrizzleAccountTokens } from '#account/infrastructure/persistence/DrizzleAccountTokens'
 import { DrizzleSessions } from '#account/infrastructure/persistence/DrizzleSessions'
 import { DrizzleBandStartRepository } from '#holdout/infrastructure/persistence/DrizzleBandStartRepository'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
+import { DrizzleFeedbackRequests } from '#learning/infrastructure/persistence/DrizzleFeedbackRequests'
 import { DrizzlePendingReviewRepository } from '#learning/infrastructure/persistence/DrizzlePendingReviewRepository'
 import { DrizzleReviewLog } from '#learning/infrastructure/persistence/DrizzleReviewLog'
 import { DrizzlePlacementRepository } from '#placement/infrastructure/persistence/DrizzlePlacementRepository'
@@ -19,7 +20,7 @@ import { DrizzleTownNews } from '#town/infrastructure/persistence/DrizzleTownNew
 import { DrizzleTownReader } from '#town/infrastructure/persistence/DrizzleTownReader'
 import { DrizzleTownRepository } from '#town/infrastructure/persistence/DrizzleTownRepository'
 
-export type ComposedStores = AccountStores & TownStores
+export type ComposedStores = AccountStores & TownStores & FeedbackStores
 
 export const composeStores = (transaction: PostgresSession): ComposedStores => ({
   accounts: new DrizzleAccounts(transaction),
@@ -40,4 +41,5 @@ export const composeStores = (transaction: PostgresSession): ComposedStores => (
   seenTips: new DrizzleSeenTips(transaction),
   guidanceDismissals: new DrizzleGuidanceDismissals(transaction),
   seenTowns: new DrizzleSeenTowns(transaction),
+  feedbackRequests: new DrizzleFeedbackRequests(transaction),
 })

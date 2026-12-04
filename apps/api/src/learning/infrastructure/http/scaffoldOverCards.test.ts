@@ -9,7 +9,7 @@ import {
 } from '#account/infrastructure/http/accountRoutes.testSupport'
 import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import { fixedClock } from '#fixedClock.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 
@@ -18,7 +18,7 @@ describe('the scaffold and the chrome over held cards', () => {
   let app: ReturnType<typeof createApp>
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {

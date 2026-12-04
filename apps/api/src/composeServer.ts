@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import type { OpenAPIHono } from '@hono/zod-openapi'
 import type {
   CardReader,
+  FeedbackRequests,
   LessonLibrary,
   ReadOnlyTowns,
   ReportClosings,
@@ -25,6 +26,7 @@ import {
   type PasswordHasher,
   type RandomSource,
   type RegionMapReader,
+  type SentenceFeedbackService,
   type Sessions,
   type SessionTokens,
   type TownCatalog,
@@ -40,7 +42,9 @@ import { Argon2PasswordHasher } from '#account/infrastructure/system/Argon2Passw
 import { CryptoSessionTokens } from '#account/infrastructure/system/CryptoSessionTokens'
 import { JsonTownCatalog } from '#content/infrastructure/json/JsonTownCatalog'
 import { readJsonLessonLibrary } from '#content/infrastructure/json/readJsonLessonLibrary'
+import { HttpSentenceFeedbackService } from '#learning/infrastructure/ai/HttpSentenceFeedbackService'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
+import { DrizzleFeedbackRequests } from '#learning/infrastructure/persistence/DrizzleFeedbackRequests'
 import { connectPostgres } from '#platform/infrastructure/persistence/connectPostgres'
 import { DrizzleUnitOfWork } from '#platform/infrastructure/persistence/DrizzleUnitOfWork'
 import { CryptoIdGenerator } from '#platform/infrastructure/system/CryptoIdGenerator'
@@ -106,6 +110,20 @@ const mailSettingsFrom = (environment: NodeJS.ProcessEnv): MailSettings => {
   }
 }
 
+const AI_SERVICE_WAIT_MILLISECONDS = 20_000
+
+const sentenceFeedbackFrom = (environment: NodeJS.ProcessEnv): SentenceFeedbackService => {
+  const serviceUrl = urlWithProtocol('AI_SERVICE_URL', environment.AI_SERVICE_URL, [
+    'http:',
+    'https:',
+  ])
+  const token = environment.AI_SERVICE_TOKEN
+  if (!token) {
+    throw new Error('AI_SERVICE_TOKEN is not set')
+  }
+  return new HttpSentenceFeedbackService(serviceUrl, token, AI_SERVICE_WAIT_MILLISECONDS)
+}
+
 export type ComposedServer = MailSettings & {
   readonly fetch: OpenAPIHono['fetch']
   readonly lessons: LessonLibrary
@@ -125,6 +143,8 @@ export type ComposedServer = MailSettings & {
   readonly sessions: Sessions
   readonly chromeProgress: ChromeProgressReader
   readonly reportClosings: ReportClosings
+  readonly feedbackRequests: FeedbackRequests
+  readonly sentenceFeedback: SentenceFeedbackService
   readonly passwords: PasswordHasher
   readonly sessionTokens: SessionTokens
   readonly unitOfWork: UnitOfWork<ComposedStores>
@@ -144,6 +164,7 @@ export function composeServer(
   }
   const isSessionCookieSecure = isSessionCookieSecureFrom(environment.SESSION_COOKIE_SECURE)
   const mail = mailSettingsFrom(environment)
+  const sentenceFeedback = sentenceFeedbackFrom(environment)
   const { database, close } = connectPostgres(databaseUrl)
   const lessons = readJsonLessonLibrary(contentDirectory)
   const dependencies = {
@@ -157,6 +178,8 @@ export function composeServer(
     sessions: new DrizzleSessions(database),
     chromeProgress: new DrizzleChromeProgressReader(database),
     reportClosings: new DrizzleReportClosings(database),
+    feedbackRequests: new DrizzleFeedbackRequests(database),
+    sentenceFeedback,
     passwords: new Argon2PasswordHasher(),
     sessionTokens: new CryptoSessionTokens(),
     unitOfWork: new DrizzleUnitOfWork(database, composeStores),
