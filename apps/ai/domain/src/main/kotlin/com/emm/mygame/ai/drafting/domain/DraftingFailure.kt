@@ -9,6 +9,8 @@ sealed interface DraftingFailure : RunFailure.FeatureFailure {
 
     data class BriefsUnreadable(val file: String, val reason: String) : DraftingFailure
 
+    data class GatedDraftsUnreadable(val file: String, val reason: String) : DraftingFailure
+
     data class NoBriefLeft(val skipped: List<BriefKey>) : DraftingFailure
 
     data class RecordUnreadable(val file: String, val reason: String) : DraftingFailure

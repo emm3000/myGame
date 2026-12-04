@@ -1,7 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.drafting.infrastructure.thinkingLevelsByName
-import java.nio.file.Path
 
 private const val MOST_REQUESTS: Long = 10
 private const val MOST_TOKENS: Long = 300_000
@@ -36,10 +35,4 @@ internal enum class DraftFlag(
     Temperature("--temperature", "a finite number", ::isFiniteNumber),
     TopP("--top-p", "a finite number", ::isFiniteNumber),
     DraftsTo("--drafts-to", "a file in the $recordRoot directory of a git checkout", ::isFileInCheckoutRecordRoot),
-}
-
-private fun isFileInCheckoutRecordRoot(value: String): Boolean {
-    if (value.isBlank()) return false
-    val directory: Path = Path.of(value).toAbsolutePath().normalize().parent ?: return false
-    return isCheckoutRecordRoot(directory.toString())
 }

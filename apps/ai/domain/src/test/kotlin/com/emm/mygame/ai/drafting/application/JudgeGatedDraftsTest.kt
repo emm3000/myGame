@@ -1,0 +1,175 @@
+package com.emm.mygame.ai.drafting.application
+
+import com.emm.mygame.ai.contentreview.application.ANSWER_TIME
+import com.emm.mygame.ai.contentreview.application.TEN_O_CLOCK
+import com.emm.mygame.ai.contentreview.application.failed
+import com.emm.mygame.ai.contentreview.application.ledgerOf
+import com.emm.mygame.ai.contentreview.application.okAnswer
+import com.emm.mygame.ai.contentreview.application.parametersOfFourThousandTokensARequest
+import com.emm.mygame.ai.contentreview.domain.PromptId
+import com.emm.mygame.ai.contentreview.domain.Verdict
+import com.emm.mygame.ai.contentreview.domain.VerdictRequest
+import com.emm.mygame.ai.contentreview.domain.answerOf
+import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
+import com.emm.mygame.ai.drafting.domain.FrameKey
+import com.emm.mygame.ai.drafting.domain.JudgeEntry
+import com.emm.mygame.ai.drafting.domain.JudgeHeader
+import com.emm.mygame.ai.drafting.domain.JudgedBefore
+import com.emm.mygame.ai.drafting.domain.JudgingRecord
+import com.emm.mygame.ai.run.domain.GPT_OSS_120B
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunFailure
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+private const val TOKENS_TO_JUDGE_GIVE: Long = 3_994
+private const val TOKENS_TO_JUDGE_TAKE: Long = 3_993
+
+class JudgeGatedDraftsTest {
+    private val give = draftOf("give", "Give it back.")
+    private val take = draftOf("take", "Take a seat.")
+    private val keep = draftOf("keep", "Keep the change.")
+
+    private fun recordOf(outcome: Outcome<JudgingRecord>): JudgingRecord = (outcome as Outcome.Success).value
+
+    private fun promptsSent(scene: JudgingScene): List<String> = scene.model.requests.map(VerdictRequest::prompt)
+
+    @Test
+    fun `a draft the gate failed sends nothing and is recorded with its failures`() {
+        val scene = JudgingScene(listOf(okAnswer()))
+
+        scene.execute(judgingRun(gateFailed(give, "frame rule at home-3: back"), passed(take)))
+
+        assertEquals(listOf("Review: Take a seat."), promptsSent(scene))
+        val expected = JudgeEntry.GateFailed(give, listOf("frame rule at home-3: back"))
+        assertEquals(expected, scene.recorder.entries.first())
+    }
+
+    @Test
+    fun `each row the gate passed is sent once through the judge, rendered by the prompt, and ok keeps its draft`() {
+        val scene = JudgingScene(listOf(okAnswer(), answerOf(Verdict.GapFit)))
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(take))))
+
+        val parameters = parametersOfFourThousandTokensARequest()
+        val expectedRequests: List<VerdictRequest> = listOf(
+            VerdictRequest(GPT_OSS_120B, "Review: Give it back.", parameters),
+            VerdictRequest(GPT_OSS_120B, "Review: Take a seat.", parameters),
+        )
+        assertEquals(expectedRequests, scene.model.requests)
+        assertEquals(listOf(give), record.kept)
+        assertEquals(listOf(DraftingRunEnd.Complete), scene.recorder.ends)
+    }
+
+    @Test
+    fun `a cause or an answer off the schema drops the draft and the run goes on`() {
+        val offSchema = failed(RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(80)))
+        val scene = JudgingScene(listOf(answerOf(Verdict.NotSpeech), offSchema, okAnswer()))
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(take), passed(keep))))
+
+        assertEquals(listOf(keep), record.kept)
+        assertEquals(3, scene.model.requests.size)
+        assertEquals(DraftingRunEnd.Complete, record.end)
+    }
+
+    @Test
+    fun `a spent retry drops the draft, records it with the failure and stops the run`() {
+        val unreachable = failed(RunFailure.ModelUnreachable(GPT_OSS_120B))
+        val scene = JudgingScene(listOf(unreachable, unreachable))
+
+        val record: JudgingRecord =
+            recordOf(scene.execute(judgingRun(passed(give), passed(take), retryCount = 1)))
+
+        val spent = RunFailure.RetriesSpent(1, RunFailure.ModelUnreachable(GPT_OSS_120B))
+        assertEquals(listOf(JudgeEntry.Judged(give, Outcome.Failure(spent), ANSWER_TIME)), scene.recorder.entries)
+        assertEquals(emptyList<Any>(), record.kept)
+        assertEquals(listOf(DraftingRunEnd.Stopped(spent)), scene.recorder.ends)
+        assertEquals(2, scene.model.requests.size)
+    }
+
+    @Test
+    fun `any other failure drops the draft, records it with the failure and stops the run`() {
+        val gone = RunFailure.ModelGone(GPT_OSS_120B)
+        val scene = JudgingScene(listOf(failed(gone)))
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(take))))
+
+        assertEquals(listOf(JudgeEntry.Judged(give, Outcome.Failure(gone), ANSWER_TIME)), scene.recorder.entries)
+        assertEquals(DraftingRunEnd.Stopped(gone), record.end)
+        assertEquals(1, scene.model.requests.size)
+    }
+
+    @Test
+    fun `two drafts with one word id and one frame are sent once and both carry its verdict`() {
+        val giveLater = draftOf("give", "Give it back.", fromLessonId = "home-5")
+        val scene = JudgingScene(listOf(okAnswer()))
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(giveLater))))
+
+        assertEquals(listOf("Review: Give it back."), promptsSent(scene))
+        assertEquals(listOf(give, giveLater), record.kept)
+        val most = RequestsAndTokens(requests = 1, tokens = TOKENS_TO_JUDGE_GIVE)
+        assertEquals(most, scene.recorder.headers.single().judgeMost)
+    }
+
+    @Test
+    fun `a row judged before is not sent, not in the plan, and named as skipped with that verdict`() {
+        val judgedBefore = JudgedBefore(FrameKey("give", "Give it back."), "gap_fit")
+        val scene = JudgingScene(listOf(okAnswer()))
+
+        scene.execute(judgingRun(passed(give), passed(take), judgedBefore = listOf(judgedBefore)))
+
+        val header: JudgeHeader = scene.recorder.headers.single()
+        assertEquals(listOf("Review: Take a seat."), promptsSent(scene))
+        assertEquals(RequestsAndTokens(requests = 1, tokens = TOKENS_TO_JUDGE_TAKE), header.judgeMost)
+        assertEquals(listOf(judgedBefore), header.skipped)
+        assertEquals(listOf(take), scene.recorder.entries.map(JudgeEntry::draft))
+    }
+
+    @Test
+    fun `the header holds the most, retries counted, and the cap, admitted before the first call`() {
+        val scene = JudgingScene(listOf(okAnswer(), okAnswer()))
+
+        scene.execute(judgingRun(passed(give), passed(take), retryCount = 1))
+
+        val expected = JudgeHeader(
+            judge = GPT_OSS_120B,
+            prompt = PromptId("content-review-1"),
+            start = TEN_O_CLOCK,
+            parameters = parametersOfFourThousandTokensARequest(),
+            judgeCap = RequestsAndTokens(requests = 30, tokens = 100_000),
+            judgeMost = RequestsAndTokens(requests = 4, tokens = 2 * (TOKENS_TO_JUDGE_GIVE + TOKENS_TO_JUDGE_TAKE)),
+            skipped = emptyList(),
+        )
+        assertEquals(listOf(expected), scene.recorder.headers)
+        assertEquals(listOf("plan", "header", "call"), scene.journal.events.take(3))
+    }
+
+    @Test
+    fun `a plan over the cap sends nothing and records nothing`() {
+        val scene = JudgingScene()
+        val oneRequest = ledgerOf(requests = 1, tokens = 100_000)
+
+        val outcome = scene.execute(judgingRun(passed(give), passed(take), ledger = oneRequest))
+
+        val most = RequestsAndTokens(requests = 2, tokens = TOKENS_TO_JUDGE_GIVE + TOKENS_TO_JUDGE_TAKE)
+        assertEquals(Outcome.Failure(RunFailure.OverCap(GPT_OSS_120B, most, oneRequest.cap)), outcome)
+        assertEquals(0, scene.model.requests.size)
+        assertEquals(emptyList<JudgeHeader>(), scene.recorder.headers)
+    }
+
+    @Test
+    fun `a run whose every draft the gate failed sends nothing and records each one`() {
+        val scene = JudgingScene()
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(gateFailed(give, "schema"))))
+
+        assertEquals(0, scene.model.requests.size)
+        assertEquals(listOf(JudgeEntry.GateFailed(give, listOf("schema"))), scene.recorder.entries)
+        assertEquals(RequestsAndTokens(requests = 0, tokens = 0), scene.recorder.headers.single().judgeMost)
+        assertEquals(DraftingRunEnd.Complete, record.end)
+    }
+}

@@ -7,7 +7,10 @@ private const val USAGE: String = "Usage: java -jar myGame-ai.jar <command> <fla
     "--max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x>\n" +
     "  draft --briefs <path> --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --retries <n> " +
     "--max-output-tokens <n> --thinking-level <low|medium|high> --seed <n> --temperature <x> --top-p <x> " +
-    "--drafts-to <file>"
+    "--drafts-to <file>\n" +
+    "  judge --rows <path> --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --retries <n> " +
+    "--max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x> " +
+    "--record-to <dir> --kept-to <file>"
 internal const val EXIT_USAGE: Int = 64
 
 class CommandLine(private val errors: PrintStream, private val commands: Map<String, Command>) {
