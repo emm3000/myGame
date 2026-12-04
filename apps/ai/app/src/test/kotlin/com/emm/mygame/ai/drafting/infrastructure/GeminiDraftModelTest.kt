@@ -107,6 +107,22 @@ class GeminiDraftModelTest {
     }
 
     @Test
+    fun `a retry delay past the largest Long of seconds is refused as no wait, never wrapped`() {
+        val delays: List<String> = listOf("9223372036854775807s", "9223372036854775808s", "18446744073709551615s")
+
+        val outcomes: List<Outcome<ModelDrafts>> = delays.map { delay: String ->
+            answerTo(geminiReply(429, geminiError(429, "RESOURCE_EXHAUSTED", delay))).first
+        }
+
+        val expected: List<Outcome<ModelDrafts>> = listOf(
+            Outcome.Failure(RunFailure.RateLimited(HYDROGEN, Duration.ofSeconds(Long.MAX_VALUE))),
+            Outcome.Failure(RunFailure.RateLimited(HYDROGEN, null)),
+            Outcome.Failure(RunFailure.RateLimited(HYDROGEN, null)),
+        )
+        assertEquals(expected, outcomes)
+    }
+
+    @Test
     fun `a 429 with no RetryInfo answers a rate limit naming no wait`() {
         val (outcome: Outcome<ModelDrafts>, _) =
             answerTo(geminiReply(429, geminiError(429, "RESOURCE_EXHAUSTED", null)))
