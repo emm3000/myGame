@@ -13,7 +13,6 @@ data class RunArguments(
     val cap: RequestsAndTokens,
     val retryCount: Int,
     val parameters: ModelParameters,
-    val recordTo: Path,
 ) {
     sealed interface Read {
         data class Accepted(val arguments: RunArguments) : Read
@@ -48,6 +47,5 @@ private fun argumentsOf(values: Map<RunFlag, String>): RunArguments {
             temperature = valueOf(RunFlag.Temperature).toDouble(),
             topP = valueOf(RunFlag.TopP).toDouble(),
         ),
-        recordTo = Path.of(valueOf(RunFlag.RecordTo)).toAbsolutePath().normalize(),
     )
 }

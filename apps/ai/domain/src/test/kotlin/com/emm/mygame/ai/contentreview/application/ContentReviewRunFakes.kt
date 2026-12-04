@@ -10,6 +10,7 @@ import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
 import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunEntry
 import com.emm.mygame.ai.contentreview.domain.RunHeader
+import com.emm.mygame.ai.contentreview.domain.RunRecord
 import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
@@ -147,9 +148,13 @@ class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList()) {
     val wait: ClockWait = ClockWait(clock)
     val recorder: MemoryRecorder = MemoryRecorder(journal)
 
-    fun execute(run: ContentReviewRun, recorder: RunRecorder = this.recorder): Outcome<RunEnd> =
-        RunContentReview(limits = groqLimitTable(), clock = clock, model = model, wait = wait, recorder = recorder)
-            .execute(run)
+    fun execute(run: ContentReviewRun, recorder: RunRecorder = this.recorder): Outcome<RunEnd> {
+        val review = RunContentReview(groqLimitTable(), clock, model, wait, recorder)
+        return when (val executed: Outcome<RunRecord> = review.execute(run) {}) {
+            is Outcome.Failure -> executed
+            is Outcome.Success -> Outcome.Success(executed.value.end)
+        }
+    }
 }
 
 fun okAnswer(usage: RequestEnd = RequestEnd.WithUsage(USED_TOKENS)): Outcome<ModelVerdict> = Outcome.Success(

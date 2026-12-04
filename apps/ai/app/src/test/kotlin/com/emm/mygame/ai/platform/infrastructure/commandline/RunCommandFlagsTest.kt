@@ -18,7 +18,7 @@ class RunCommandFlagsTest {
     @ValueSource(
         strings = [
             "--dataset", "--prompt", "--model", "--cap-requests", "--cap-tokens", "--retries",
-            "--max-completion-tokens", "--reasoning-effort", "--seed", "--temperature", "--top-p", "--record-to",
+            "--max-completion-tokens", "--reasoning-effort", "--seed", "--temperature", "--top-p",
         ],
     )
     fun `every flag is required and none has a default`(flag: String) {
@@ -37,9 +37,12 @@ class RunCommandFlagsTest {
     @CsvSource(
         "--cap-requests, ten",
         "--cap-requests, 0",
+        "--cap-requests, 1001",
+        "--cap-tokens, 300001",
         "--cap-tokens, -1",
         "--retries, -1",
         "--retries, one",
+        "--retries, 11",
         "--max-completion-tokens, 0",
         "--reasoning-effort, extreme",
         "--seed, 1.5",
@@ -47,7 +50,6 @@ class RunCommandFlagsTest {
         "--top-p, NaN",
         "--model, ' '",
         "--prompt, ' '",
-        "--record-to, /elsewhere/runs",
     )
     fun `a malformed flag exits 64 naming it and sends nothing`(flag: String, value: String) {
         val scene = RunCommandScene(root)
@@ -58,19 +60,6 @@ class RunCommandFlagsTest {
         assertTrue(scene.errors.contains("malformed $flag"), scene.errors)
         assertEquals(0, scene.model.requests.size)
         assertTrue(Files.notExists(scene.runs))
-    }
-
-    @Test
-    fun `a record directory other than the checkout's apps ai runs exits 64 and sends nothing`() {
-        val scene = RunCommandScene(root)
-        val nested: Path = scene.checkout.resolve("apps/ai/apps/ai/runs")
-
-        val status: Int = scene.run(scene.flags(scene.datasetOf("ok"), "--record-to" to nested.toString()))
-
-        assertEquals(64, status)
-        assertTrue(scene.errors.contains("malformed --record-to"), scene.errors)
-        assertEquals(0, scene.model.requests.size)
-        assertTrue(Files.notExists(nested))
     }
 
     @Test

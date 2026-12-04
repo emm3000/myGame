@@ -2,12 +2,11 @@ package com.emm.mygame.ai.run.domain
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
 
 class ModelLimitsTest {
     private val unmeasuredRow: ModelLimits = groqFreePlanRow()
     private val fourBytesATokenRow: ModelLimits = groqFreePlanRow()
-        .copy(bytesPerToken = BytesPerToken.Measured(bytes = 4, measuredOn = LocalDate.of(2026, 12, 2)))
+        .copy(bytesPerToken = BytesPerToken.Measured(bytes = 4))
 
     @Test
     fun `a request counts one request and the tokens of its whole prompt plus its output cap`() {

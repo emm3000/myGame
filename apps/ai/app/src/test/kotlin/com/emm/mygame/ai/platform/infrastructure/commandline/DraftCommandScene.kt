@@ -82,10 +82,8 @@ class DraftCommandScene(root: Path, answers: List<Outcome<ModelDrafts>> = emptyL
                         briefs = BriefReader(json),
                         drafted = DraftedBriefsReader(json),
                     ),
-                    recorderTo = { directory: Path -> JsonLinesDraftRecorder(directory, json) },
-                    draftingRecordedBy = { recorder ->
-                        DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, recorder)
-                    },
+                    runs = runs,
+                    drafting = DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, JsonLinesDraftRecorder(runs, json)),
                     draftsFile = DraftsFile(json),
                     waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
                     output = PrintStream(printedOut, true, Charsets.UTF_8),
@@ -112,7 +110,6 @@ class DraftCommandScene(root: Path, answers: List<Outcome<ModelDrafts>> = emptyL
         "--seed" to "7",
         "--temperature" to "1.0",
         "--top-p" to "0.95",
-        "--record-to" to runs.toString(),
         "--drafts-to" to runs.resolve("drafts.json").toString(),
     )
 }

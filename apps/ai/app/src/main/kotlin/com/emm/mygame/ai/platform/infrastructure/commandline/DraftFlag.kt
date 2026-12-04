@@ -25,7 +25,7 @@ internal enum class DraftFlag(
         "a whole number from 1 to $MOST_TOKENS",
         { value -> isWholeNumberWithin(value, 1, MOST_TOKENS) },
     ),
-    Retries("--retries", "a whole number of at least 0", { value -> (value.toIntOrNull() ?: -1) >= 0 }),
+    Retries("--retries", RETRIES_EXPECTED, ::isRetryCount),
     MaxOutputTokens(
         "--max-output-tokens",
         "a whole number from 1 to $MOST_OUTPUT_TOKENS",
@@ -35,7 +35,6 @@ internal enum class DraftFlag(
     Seed("--seed", "a whole number", { value -> value.toLongOrNull() != null }),
     Temperature("--temperature", "a finite number", ::isFiniteNumber),
     TopP("--top-p", "a finite number", ::isFiniteNumber),
-    RecordTo("--record-to", "the $recordRoot directory of a git checkout, which git ignores", ::isCheckoutRecordRoot),
     DraftsTo("--drafts-to", "a file in the $recordRoot directory of a git checkout", ::isFileInCheckoutRecordRoot),
 }
 

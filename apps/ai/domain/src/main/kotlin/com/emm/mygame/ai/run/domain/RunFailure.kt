@@ -3,13 +3,11 @@ package com.emm.mygame.ai.run.domain
 import java.time.Duration
 
 sealed interface RunFailure {
-    sealed interface WithUsage : RunFailure {
-        val usage: RequestEnd
+    sealed interface Retryable : RunFailure {
+        val model: ModelId
     }
 
     data class ModelNotInLimitTable(val model: ModelId) : RunFailure
-
-    data class JudgeIsCandidate(val model: ModelId) : RunFailure
 
     data class VendorNotWired(val model: ModelId, val vendor: Vendor) : RunFailure
 
@@ -23,13 +21,9 @@ sealed interface RunFailure {
 
     data class OverCap(val model: ModelId, val most: RequestsAndTokens, val cap: RequestsAndTokens) : RunFailure
 
-    data object CountOverflows : RunFailure
-
     data class CapReached(val most: RequestsAndTokens, val left: RequestsAndTokens) : RunFailure
 
     data class UsageAboveReservation(val reservedTokens: Long, val usedTokens: Long) : RunFailure
-
-    data object ReservationAlreadySettled : RunFailure
 
     data class StaleLimits(
         val model: ModelId,
@@ -37,27 +31,19 @@ sealed interface RunFailure {
         val statedRequestsPerDay: Long?,
         val tableTokensPerMinute: Limit,
         val statedTokensPerMinute: Long?,
-        override val usage: RequestEnd,
-    ) : WithUsage
-
-    data class LimitHeaderUnreadable(
-        val model: ModelId,
-        val header: String,
-        val value: String,
-        override val usage: RequestEnd,
-    ) : WithUsage
+    ) : RunFailure
 
     data class KeyMissing(val variable: String) : RunFailure
 
-    data class ServedOtherModel(val requested: ModelId, val served: ModelId, override val usage: RequestEnd) : WithUsage
+    data class ServedOtherModel(val requested: ModelId, val served: ModelId) : RunFailure
 
-    data class AnswerOffSchema(val model: ModelId, override val usage: RequestEnd) : WithUsage
+    data class AnswerOffSchema(val model: ModelId, val usage: RequestEnd) : RunFailure
 
-    data class RateLimited(val model: ModelId, val retryAfter: Duration?) : RunFailure
+    data class RateLimited(override val model: ModelId, val retryAfter: Duration?) : Retryable
 
     data class ModelGone(val model: ModelId) : RunFailure
 
-    data class ModelUnreachable(val model: ModelId) : RunFailure
+    data class ModelUnreachable(override val model: ModelId) : Retryable
 
     data class RequestRejected(val model: ModelId) : RunFailure
 
@@ -65,5 +51,5 @@ sealed interface RunFailure {
 
     data class RetriesSpent(val retryCount: Int, val last: RunFailure) : RunFailure
 
-    interface FeatureFailure : WithUsage
+    interface FeatureFailure : RunFailure
 }

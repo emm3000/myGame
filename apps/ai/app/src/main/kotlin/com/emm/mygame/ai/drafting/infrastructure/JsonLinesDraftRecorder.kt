@@ -40,8 +40,7 @@ class JsonLinesDraftRecorder(private val directory: Path, private val json: Json
     override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> = append(endNode(end))
 
     private fun append(node: ObjectNode): Outcome<Unit> {
-        val noHeader = DraftingFailure.RecordUnwritable(directory.toString(), "no header recorded yet")
-        val file: Path = recordFile ?: return Outcome.Failure(noHeader)
+        val file: Path = checkNotNull(recordFile)
         return writing(file) { Files.writeString(file, lineOf(node), StandardOpenOption.APPEND) }
     }
 
@@ -81,7 +80,7 @@ class JsonLinesDraftRecorder(private val directory: Path, private val json: Json
                 node.putNull("drafts")
                     .put("failure", answer.failure.javaClass.simpleName)
                     .put("servedModel", (answer.failure as? RunFailure.ServedOtherModel)?.served?.value)
-                    .put("usageTokens", (answer.failure as? RunFailure.WithUsage)?.let { tokensOf(it.usage) })
+                    .put("usageTokens", (answer.failure as? RunFailure.AnswerOffSchema)?.let { tokensOf(it.usage) })
         }
         return node.put("latencyMs", entry.latency.toMillis())
     }

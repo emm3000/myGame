@@ -7,10 +7,17 @@ import com.emm.mygame.ai.contentreview.domain.RunReport
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictTally
 import com.emm.mygame.ai.contentreview.infrastructure.namesByVerdict
+import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
 
 private const val NAME_WIDTH: Int = 22
 private const val COUNT_WIDTH: Int = 11
 private const val MATRIX_CORNER: String = "label\\answer"
+
+internal fun planTextOf(candidate: ModelId, most: RequestsAndTokens, cap: RequestsAndTokens): List<String> = listOf(
+    "most for ${candidate.value}: ${countOf(most)}",
+    "cap for ${candidate.value}: ${countOf(cap)}",
+)
 
 internal fun reportTextOf(header: RunHeader, report: RunReport): List<String> = listOf(
     "dataset ${report.dataset.name} v${report.dataset.version}",
@@ -54,3 +61,5 @@ private fun matrixText(report: RunReport): List<String> {
 }
 
 private fun nameOf(verdict: Verdict): String = namesByVerdict.getValue(verdict)
+
+private fun countOf(count: RequestsAndTokens): String = "${count.requests} requests, ${count.tokens} tokens"

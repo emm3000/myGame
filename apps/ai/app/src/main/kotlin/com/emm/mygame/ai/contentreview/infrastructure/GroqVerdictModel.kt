@@ -33,8 +33,6 @@ private val goneModelCodes: Set<String> = setOf("model_decommissioned", "model_n
 private const val REQUESTS_PER_DAY_HEADER: String = "x-ratelimit-limit-requests"
 private const val TOKENS_PER_MINUTE_HEADER: String = "x-ratelimit-limit-tokens"
 
-private data class LimitHeader(val name: String, val value: String)
-
 private data class GroqResponse(val status: HttpStatusCode, val headers: HttpHeaders, val body: String)
 
 class GroqVerdictModel(
@@ -48,11 +46,9 @@ class GroqVerdictModel(
     override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
         val key: String = environment(KEY_VARIABLE)?.takeIf(String::isNotEmpty)
             ?: return Outcome.Failure(RunFailure.KeyMissing(KEY_VARIABLE))
-        val row: ModelLimits = limits.models[request.model]
-            ?: return Outcome.Failure(RunFailure.ModelNotInLimitTable(request.model))
         val response: GroqResponse = send(key, request)
             ?: return Outcome.Failure(RunFailure.ModelUnreachable(request.model))
-        return answerOf(request.model, row, response)
+        return answerOf(request.model, limits.models.getValue(request.model), response)
     }
 
     private fun send(key: String, request: VerdictRequest): GroqResponse? = try {
@@ -71,11 +67,7 @@ class GroqVerdictModel(
     private fun answerOf(model: ModelId, row: ModelLimits, response: GroqResponse): Outcome<ModelVerdict> {
         val body: JsonNode? = treeOrNull(response.body)
         val usage: RequestEnd = usageOf(body)
-        val unreadable: LimitHeader? = unreadableLimitHeaderOf(response.headers)
-        if (unreadable != null) {
-            return Outcome.Failure(RunFailure.LimitHeaderUnreadable(model, unreadable.name, unreadable.value, usage))
-        }
-        val limitsCheck: Outcome<Unit> = row.checkStated(model, statedLimitsOf(response.headers), usage)
+        val limitsCheck: Outcome<Unit> = row.checkStated(model, statedLimitsOf(response.headers))
         if (limitsCheck is Outcome.Failure) return limitsCheck
         return when {
             response.status.is2xxSuccessful -> completionOf(model, body, usage)
@@ -92,7 +84,7 @@ class GroqVerdictModel(
         val verdict: Verdict? = body?.let(::verdictIn)
         return when {
             body == null || servedModel == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, usage))
-            servedModel != model -> Outcome.Failure(RunFailure.ServedOtherModel(model, servedModel, usage))
+            servedModel != model -> Outcome.Failure(RunFailure.ServedOtherModel(model, servedModel))
             verdict == null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, usage))
             else -> Outcome.Success(
                 ModelVerdict(
@@ -170,13 +162,6 @@ private fun wireEffortOf(effort: ReasoningEffort): String = when (effort) {
     ReasoningEffort.Medium -> "medium"
     ReasoningEffort.High -> "high"
 }
-
-private fun unreadableLimitHeaderOf(headers: HttpHeaders): LimitHeader? =
-    listOf(REQUESTS_PER_DAY_HEADER, TOKENS_PER_MINUTE_HEADER).firstNotNullOfOrNull { name: String ->
-        headers.getFirst(name)?.takeIf { value: String -> value.toLongOrNull() == null }?.let { value: String ->
-            LimitHeader(name, value)
-        }
-    }
 
 private fun statedLimitsOf(headers: HttpHeaders): StatedLimits = StatedLimits(
     requestsPerDay = headers.getFirst(REQUESTS_PER_DAY_HEADER)?.toLongOrNull(),

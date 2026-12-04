@@ -11,7 +11,6 @@ import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
 import com.emm.mygame.ai.run.infrastructure.StubReply
-import java.time.LocalDate
 
 val GPT_OSS_120B: ModelId = ModelId("openai/gpt-oss-120b")
 
@@ -22,7 +21,6 @@ fun groqLimitTable(): LimitTable = LimitTable(
     models = mapOf(
         GPT_OSS_120B to ModelLimits(
             vendor = Vendor("Groq"),
-            readOn = LocalDate.of(2026, 12, 2),
             perMinute = WindowLimits(requests = Limit.Of(30), tokens = Limit.Of(8_000)),
             perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.Of(200_000)),
             bytesPerToken = BytesPerToken.Unmeasured,

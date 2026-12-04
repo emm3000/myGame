@@ -49,13 +49,13 @@ A failure only the content review meets is a member of `ContentReviewFailure`, o
 1. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/AiApplication.kt` starts the context `AiConfiguration` builds, no web server, and hands the arguments to `CommandLine`, whose exit status is the process's.
 2. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/platform/infrastructure/commandline/CommandLine.kt` reads the command, `run`, and hands the rest to `RunCommand.kt`, which reads every flag through `RunArguments.kt` and `RunFlag.kt`, refusing with exit 64 a flag missing, unknown, repeated or malformed.
 3. `RunCommand` reads the prompt through `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/PromptReader.kt`, from `apps/ai/app/src/main/resources/prompts/<id>.txt`, and the dataset through `DatasetReader.kt` beside it, then builds a `ContentReviewRun` with a `SpendLedger` of the run's cap.
-4. It builds the run's `JsonLinesRunRecorder` on the `--record-to` directory, wraps it in `ReportingRecorder.kt`, which prints the run's most and cap, and has `AiConfiguration` build `RunContentReview` with that recorder.
-5. `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/contentreview/application/RunContentReview.kt` renders each example's request, admits the plan with `RunPlan` against the limit table and the cap, refuses a model whose row names a vendor other than the `VerdictModel`'s with `RunFailure.VendorNotWired`, and records the `RunHeader`.
+4. It hands the run to the `RunContentReview` that `AiConfiguration` builds with a `JsonLinesRunRecorder` on `apps/ai/runs`, resolved from the repository root the script starts in.
+5. `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/contentreview/application/RunContentReview.kt` renders each example's request, admits the plan with `RunPlan` against the limit table, the cap and the `VerdictModel`'s vendor, refusing a model whose row names another vendor with `RunFailure.VendorNotWired`, hands the `RunHeader` to `RunCommand`, which prints the run's most and cap, and records it.
 6. For each example in the dataset's order it reserves the request on the `SpendLedger`, books it on the `MinutePacer`, waits through `Wait` (`apps/ai/app/src/main/kotlin/com/emm/mygame/ai/run/infrastructure/SleepingWait.kt`) until the booked instant, and asks the port `VerdictModel`.
 7. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/GroqVerdictModel.kt` sends one request to Groq, checks the limit headers and the served model, and answers a `ModelVerdict` or a `RunFailure`, never a vendor type.
 8. The use case settles the reservation with the answer's usage. A verdict, or an answer off the schema (`RunFailure.AnswerOffSchema`), is recorded as the example's `RunEntry` and the run goes on. A rate limit waits its `retry-after`, or the run's default, and an unreachable model is asked again at once, each within the retry count: a spent count stops the run with `RunFailure.RetriesSpent`, and a rate-limit wait past the run's longest with `RunFailure.RetryWaitPastLongest`. Every other failure stops the run, recorded as its `RunEnd.Stopped`.
 9. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/JsonLinesRunRecorder.kt` appends the header, each entry and the end, one JSON line each, to `apps/ai/runs/<instant>-<model id>-<prompt id>.jsonl`, which git ignores.
-10. `RunCommand` grades the record with `RunReport.of` against the dataset, prints it through `ReportText.kt` and exits 0 when the run is complete, 1 otherwise.
+10. `RunContentReview` answers the `RunRecord`; `RunCommand` grades it with `RunReport.of` against the dataset, prints it through `ReportText.kt` and exits 0 when the run is complete, 1 otherwise.
 
 ## Where a new thing goes
 
@@ -71,7 +71,7 @@ A new use case adds, in order:
 
 A new failure is a member of `RunFailure` when any run can meet it, or of the feature's own sealed failure, such as `ContentReviewFailure`, when only that feature can.
 
-A new prompt is a new file `apps/ai/app/src/main/resources/prompts/<id>.txt`, its SHA-256 pinned in `PromptReaderTest`; a changed prompt is a new id. A new dataset is a file `apps/ai/datasets/content-review/<name>-v<version>.json`, in the format of `apps/ai/datasets/README.md`. A new model is a row of the `LimitTable` that `AiConfiguration` builds, read from its vendor's page on the day it names.
+A new prompt is a new file `apps/ai/app/src/main/resources/prompts/<id>.txt`, its SHA-256 pinned in `PromptReaderTest`; a changed prompt is a new id. A new dataset is a file `apps/ai/datasets/content-review/<name>-v<version>.json`, in the format of `apps/ai/datasets/README.md`. A new model is a row of the `LimitTable` that `AiConfiguration` builds, read from its vendor's page.
 
 ## The checks
 

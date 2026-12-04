@@ -7,7 +7,6 @@ import com.emm.mygame.ai.contentreview.domain.RunEntry
 import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
-import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
@@ -44,8 +43,7 @@ class JsonLinesRunRecorder(private val directory: Path, private val json: JsonMa
     override fun recordEnd(end: RunEnd): Outcome<Unit> = append(endNode(end))
 
     private fun append(node: ObjectNode): Outcome<Unit> {
-        val noHeader = ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")
-        val file: Path = recordFile ?: return Outcome.Failure(noHeader)
+        val file: Path = checkNotNull(recordFile)
         return writing(file) { Files.writeString(file, lineOf(node), StandardOpenOption.APPEND) }
     }
 
@@ -83,15 +81,13 @@ class JsonLinesRunRecorder(private val directory: Path, private val json: JsonMa
                     .put("servedModel", answer.value.servedModel.value)
                     .put("fingerprint", answer.value.fingerprint)
                     .put("usageTokens", tokensOf(answer.value.usage))
-            is Outcome.Failure -> {
-                val response: FailedResponse? = responseOf(answer.failure)
+            is Outcome.Failure ->
                 node
                     .putNull("verdict")
                     .put("failure", nameOf(answer.failure))
-                    .put("servedModel", response?.servedModel?.value)
+                    .put("servedModel", (answer.failure as? RunFailure.ServedOtherModel)?.served?.value)
                     .putNull("fingerprint")
-                    .put("usageTokens", response?.let { failed: FailedResponse -> tokensOf(failed.usage) })
-            }
+                    .put("usageTokens", (answer.failure as? RunFailure.AnswerOffSchema)?.let { tokensOf(it.usage) })
         }
         return node.put("latencyMs", entry.latency.toMillis())
     }
@@ -138,34 +134,6 @@ private fun fileNameOf(header: RunHeader): String =
 private fun nameOf(verdict: Verdict): String = namesByVerdict.getValue(verdict)
 
 private fun nameOf(failure: RunFailure): String = failure.javaClass.simpleName
-
-private data class FailedResponse(val servedModel: ModelId?, val usage: RequestEnd)
-
-private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
-    is RunFailure.ServedOtherModel -> FailedResponse(servedModel = failure.served, usage = failure.usage)
-    is RunFailure.AnswerOffSchema -> FailedResponse(servedModel = null, usage = failure.usage)
-    is RunFailure.StaleLimits -> FailedResponse(servedModel = null, usage = failure.usage)
-    is RunFailure.LimitHeaderUnreadable -> FailedResponse(servedModel = null, usage = failure.usage)
-    is RunFailure.FeatureFailure -> FailedResponse(servedModel = null, usage = failure.usage)
-    is RunFailure.RetriesSpent -> responseOf(failure.last)
-    is RunFailure.ModelNotInLimitTable,
-    is RunFailure.JudgeIsCandidate,
-    is RunFailure.VendorNotWired,
-    is RunFailure.RequestOverMinuteLimit,
-    is RunFailure.CapOverDayLimit,
-    is RunFailure.OverCap,
-    RunFailure.CountOverflows,
-    is RunFailure.CapReached,
-    is RunFailure.UsageAboveReservation,
-    RunFailure.ReservationAlreadySettled,
-    is RunFailure.KeyMissing,
-    is RunFailure.RateLimited,
-    is RunFailure.ModelGone,
-    is RunFailure.ModelUnreachable,
-    is RunFailure.RequestRejected,
-    is RunFailure.RetryWaitPastLongest,
-    -> null
-}
 
 private fun tokensOf(usage: RequestEnd): Long? = when (usage) {
     is RequestEnd.WithUsage -> usage.tokens

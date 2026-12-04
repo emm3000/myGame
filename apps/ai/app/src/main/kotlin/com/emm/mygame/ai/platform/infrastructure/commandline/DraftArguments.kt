@@ -14,7 +14,6 @@ data class DraftArguments(
     val cap: RequestsAndTokens,
     val retryCount: Int,
     val parameters: DraftParameters,
-    val recordTo: Path,
     val draftsTo: Path,
 ) {
     sealed interface Read {
@@ -50,7 +49,6 @@ private fun argumentsOf(values: Map<DraftFlag, String>): DraftArguments {
             temperature = valueOf(DraftFlag.Temperature).toDouble(),
             topP = valueOf(DraftFlag.TopP).toDouble(),
         ),
-        recordTo = Path.of(valueOf(DraftFlag.RecordTo)).toAbsolutePath().normalize(),
         draftsTo = Path.of(valueOf(DraftFlag.DraftsTo)).toAbsolutePath().normalize(),
     )
 }

@@ -8,6 +8,9 @@ internal val reasoningEffortsByName: Map<String, ReasoningEffort> = mapOf(
     "high" to ReasoningEffort.High,
 )
 
+private const val MOST_REQUESTS: Long = 1_000
+private const val MOST_TOKENS: Long = 300_000
+
 internal enum class RunFlag(
     override val flag: String,
     override val expected: String,
@@ -16,9 +19,17 @@ internal enum class RunFlag(
     Dataset("--dataset", "a path", String::isNotBlank),
     Prompt("--prompt", "a prompt id", String::isNotBlank),
     Model("--model", "a model id", String::isNotBlank),
-    CapRequests("--cap-requests", "a whole number of at least 1", ::isPositiveWholeNumber),
-    CapTokens("--cap-tokens", "a whole number of at least 1", ::isPositiveWholeNumber),
-    Retries("--retries", "a whole number of at least 0", { value -> (value.toIntOrNull() ?: -1) >= 0 }),
+    CapRequests(
+        "--cap-requests",
+        "a whole number from 1 to $MOST_REQUESTS",
+        { value -> isWholeNumberWithin(value, 1, MOST_REQUESTS) },
+    ),
+    CapTokens(
+        "--cap-tokens",
+        "a whole number from 1 to $MOST_TOKENS",
+        { value -> isWholeNumberWithin(value, 1, MOST_TOKENS) },
+    ),
+    Retries("--retries", RETRIES_EXPECTED, ::isRetryCount),
     MaxCompletionTokens(
         "--max-completion-tokens",
         "a whole number of at least 1",
@@ -28,7 +39,4 @@ internal enum class RunFlag(
     Seed("--seed", "a whole number", { value -> value.toLongOrNull() != null }),
     Temperature("--temperature", "a finite number", ::isFiniteNumber),
     TopP("--top-p", "a finite number", ::isFiniteNumber),
-    RecordTo("--record-to", "the $recordRoot directory of a git checkout, which git ignores", ::isCheckoutRecordRoot),
 }
-
-private fun isPositiveWholeNumber(value: String): Boolean = isWholeNumberWithin(value, 1, Long.MAX_VALUE)

@@ -10,6 +10,7 @@ import com.emm.mygame.ai.drafting.domain.DraftModel
 import com.emm.mygame.ai.drafting.domain.DraftParameters
 import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftRequest
+import com.emm.mygame.ai.drafting.domain.DraftingRecord
 import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.domain.ThinkingLevel
@@ -26,7 +27,6 @@ import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 
 val HYDROGEN: ModelId = ModelId("gemini-4-hydrogen")
 
@@ -42,7 +42,6 @@ fun geminiTable(): LimitTable = LimitTable(
     models = mapOf(
         HYDROGEN to ModelLimits(
             vendor = Vendor("Google"),
-            readOn = LocalDate.of(2026, 12, 3),
             perMinute = WindowLimits(requests = Limit.Of(5), tokens = Limit.Of(250_000)),
             perDay = WindowLimits(requests = Limit.Of(20), tokens = Limit.None),
             bytesPerToken = BytesPerToken.Unmeasured,
@@ -98,9 +97,13 @@ class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList()) {
     val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock)
     val recorder: MemoryDraftRecorder = MemoryDraftRecorder()
 
-    fun execute(run: DraftingRun): Outcome<DraftingRunEnd> =
-        DraftLaterFrames(limits = geminiTable(), clock = clock, model = model, wait = wait, recorder = recorder)
-            .execute(run)
+    fun execute(run: DraftingRun): Outcome<DraftingRunEnd> {
+        val drafting = DraftLaterFrames(geminiTable(), clock, model, wait, recorder)
+        return when (val executed: Outcome<DraftingRecord> = drafting.execute(run) {}) {
+            is Outcome.Failure -> executed
+            is Outcome.Success -> Outcome.Success(executed.value.end)
+        }
+    }
 }
 
 fun draftingRun(

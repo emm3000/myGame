@@ -166,14 +166,14 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     }
 
     @Test
-    fun `a response of another model records the model it served and its tokens`() {
+    fun `a response of another model records the model it served`() {
         recorder.recordHeader(header)
         val served = ModelId("openai/gpt-oss-20b")
 
         recorder.recordEntry(
             failed(
                 "home-4",
-                RunFailure.ServedOtherModel(requested = candidate, served = served, usage = RequestEnd.WithUsage(500)),
+                RunFailure.ServedOtherModel(requested = candidate, served = served),
                 latencyMillis = 80,
             ),
         )
@@ -182,27 +182,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
             jsonOf(
                 """
                 {"line": "entry", "example": "home-4", "verdict": null, "failure": "ServedOtherModel",
-                 "servedModel": "openai/gpt-oss-20b", "fingerprint": null, "usageTokens": 500, "latencyMs": 80}
-                """,
-            ),
-            linesOf(recordFile).last(),
-        )
-    }
-
-    @Test
-    fun `spent retries record the usage and the served model of their last failure`() {
-        recorder.recordHeader(header)
-        val served = ModelId("openai/gpt-oss-20b")
-        val usage: RequestEnd = RequestEnd.WithUsage(tokens = 640)
-        val last = RunFailure.ServedOtherModel(requested = candidate, served = served, usage = usage)
-
-        recorder.recordEntry(failed("home-5", RunFailure.RetriesSpent(retryCount = 2, last = last), latencyMillis = 90))
-
-        assertEquals(
-            jsonOf(
-                """
-                {"line": "entry", "example": "home-5", "verdict": null, "failure": "RetriesSpent",
-                 "servedModel": "openai/gpt-oss-20b", "fingerprint": null, "usageTokens": 640, "latencyMs": 90}
+                 "servedModel": "openai/gpt-oss-20b", "fingerprint": null, "usageTokens": null, "latencyMs": 80}
                 """,
             ),
             linesOf(recordFile).last(),
@@ -253,16 +233,10 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         Files.writeString(recordFile, "an earlier run\n")
 
         val outcome: Outcome<Unit> = recorder.recordHeader(header)
-        val entryAfter: Outcome<Unit> =
-            recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
 
         assertEquals(
             Outcome.Failure(ContentReviewFailure.RecordUnwritable(recordFile.toString(), "already exists")),
             outcome,
-        )
-        assertEquals(
-            Outcome.Failure(ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
-            entryAfter,
         )
         assertEquals("an earlier run\n", Files.readString(recordFile))
     }
@@ -292,28 +266,6 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
                     reason = "cannot make the directory: FileAlreadyExistsException",
                 ),
             ),
-            outcome,
-        )
-    }
-
-    @Test
-    fun `an entry before any header answers a failure and writes nothing`() {
-        val outcome: Outcome<Unit> =
-            recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
-
-        assertEquals(
-            Outcome.Failure(ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
-            outcome,
-        )
-        assertEquals(emptyList<String>(), fileNamesIn(directory))
-    }
-
-    @Test
-    fun `an end before any header answers a failure`() {
-        val outcome: Outcome<Unit> = recorder.recordEnd(RunEnd.Complete)
-
-        assertEquals(
-            Outcome.Failure(ContentReviewFailure.RecordUnwritable(directory.toString(), "no header recorded yet")),
             outcome,
         )
     }

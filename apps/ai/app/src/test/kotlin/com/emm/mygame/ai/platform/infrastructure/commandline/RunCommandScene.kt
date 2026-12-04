@@ -30,7 +30,6 @@ import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
 import java.time.InstantSource
-import java.time.LocalDate
 
 const val CANDIDATE: String = "openai/gpt-oss-120b"
 const val TEST_PROMPT_ID: String = "frame-only"
@@ -40,14 +39,12 @@ val FIXTURE_LIMITS: LimitTable = LimitTable(
     models = mapOf(
         ModelId(CANDIDATE) to ModelLimits(
             vendor = Vendor("Groq"),
-            readOn = LocalDate.parse("2026-12-02"),
             perMinute = WindowLimits(requests = Limit.Of(count = 30), tokens = Limit.Of(count = 8_000)),
             perDay = WindowLimits(requests = Limit.Of(count = 1_000), tokens = Limit.Of(count = 200_000)),
             bytesPerToken = BytesPerToken.Unmeasured,
         ),
         ModelId(DRAFTER) to ModelLimits(
             vendor = Vendor("Google"),
-            readOn = LocalDate.parse("2026-12-03"),
             perMinute = WindowLimits(requests = Limit.Of(count = 5), tokens = Limit.Of(count = 250_000)),
             perDay = WindowLimits(requests = Limit.Of(count = 20), tokens = Limit.None),
             bytesPerToken = BytesPerToken.Unmeasured,
@@ -123,8 +120,13 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
                 "run" to RunCommand(
                     prompts = PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
                     datasets = DatasetReader(TEST_JSON),
-                    recorderTo = { directory: Path -> JsonLinesRunRecorder(directory, TEST_JSON) },
-                    reviewRecordedBy = { recorder -> RunContentReview(FIXTURE_LIMITS, clock, model, wait, recorder) },
+                    review = RunContentReview(
+                        FIXTURE_LIMITS,
+                        clock,
+                        model,
+                        wait,
+                        JsonLinesRunRecorder(runs, TEST_JSON),
+                    ),
                     waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
                     output = PrintStream(printedOut, true, Charsets.UTF_8),
                     errors = PrintStream(printedErrors, true, Charsets.UTF_8),
@@ -163,6 +165,5 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
         "--seed" to "7",
         "--temperature" to "0.0",
         "--top-p" to "1.0",
-        "--record-to" to runs.toString(),
     )
 }

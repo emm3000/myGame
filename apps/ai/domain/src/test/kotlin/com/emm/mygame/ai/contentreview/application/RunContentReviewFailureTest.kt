@@ -143,27 +143,13 @@ fun stoppingFailures(): List<StoppingFailure> = listOf(
             statedRequestsPerDay = 14_400,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = 8_000,
-            usage = RequestEnd.WithUsage(USED_TOKENS),
         ),
-        keptTokens = USED_TOKENS,
-    ),
-    StoppingFailure(
-        RunFailure.LimitHeaderUnreadable(
-            model = GPT_OSS_120B,
-            header = "x-ratelimit-limit-tokens",
-            value = "lots",
-            usage = RequestEnd.WithUsage(tokens = 800),
-        ),
-        keptTokens = 800,
+        keptTokens = TOKENS_A_REQUEST,
     ),
     StoppingFailure(RunFailure.KeyMissing(variable = "GROQ_API_KEY"), keptTokens = TOKENS_A_REQUEST),
     StoppingFailure(
-        RunFailure.ServedOtherModel(
-            requested = GPT_OSS_120B,
-            served = GPT_OSS_20B,
-            usage = RequestEnd.WithUsage(tokens = 700),
-        ),
-        keptTokens = 700,
+        RunFailure.ServedOtherModel(requested = GPT_OSS_120B, served = GPT_OSS_20B),
+        keptTokens = TOKENS_A_REQUEST,
     ),
     StoppingFailure(RunFailure.RequestRejected(GPT_OSS_120B), keptTokens = TOKENS_A_REQUEST),
 )

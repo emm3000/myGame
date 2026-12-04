@@ -5,9 +5,8 @@ import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.Completeness
 import com.emm.mygame.ai.contentreview.domain.Dataset
 import com.emm.mygame.ai.contentreview.domain.Prompt
-import com.emm.mygame.ai.contentreview.domain.RunEnd
+import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.contentreview.domain.RunRecord
-import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.RunReport
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
@@ -15,7 +14,6 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.io.PrintStream
-import java.nio.file.Path
 
 private const val EXIT_COMPLETE: Int = 0
 private const val EXIT_NOT_COMPLETE: Int = 1
@@ -23,8 +21,7 @@ private const val EXIT_NOT_COMPLETE: Int = 1
 class RunCommand(
     private val prompts: PromptReader,
     private val datasets: DatasetReader,
-    private val recorderTo: (Path) -> RunRecorder,
-    private val reviewRecordedBy: (RunRecorder) -> RunContentReview,
+    private val review: RunContentReview,
     private val waits: RunWaits,
     private val output: PrintStream,
     private val errors: PrintStream,
@@ -43,19 +40,17 @@ class RunCommand(
             is Outcome.Failure -> return failed(read.failure)
             is Outcome.Success -> read.value
         }
-        return reviewed(contentReviewRunOf(arguments, prompt, dataset), arguments.recordTo)
+        return reviewed(contentReviewRunOf(arguments, prompt, dataset))
     }
 
-    private fun reviewed(run: ContentReviewRun, recordTo: Path): Int {
-        val recorder = ReportingRecorder(recorderTo(recordTo), output)
-        val end: RunEnd = when (val executed: Outcome<RunEnd> = reviewRecordedBy(recorder).execute(run)) {
-            is Outcome.Failure -> return failed(executed.failure)
-            is Outcome.Success -> executed.value
+    private fun reviewed(run: ContentReviewRun): Int =
+        when (val executed: Outcome<RunRecord> = review.execute(run, ::printPlan)) {
+            is Outcome.Failure -> failed(executed.failure)
+            is Outcome.Success -> reported(run.dataset, executed.value)
         }
-        return when (val recorded: Outcome<RunRecord> = recorder.recordEndedBy(end)) {
-            is Outcome.Failure -> failed(recorded.failure)
-            is Outcome.Success -> reported(run.dataset, recorded.value)
-        }
+
+    private fun printPlan(header: RunHeader) {
+        planTextOf(header.candidate, header.candidateMost, header.candidateCap).forEach(output::println)
     }
 
     private fun reported(dataset: Dataset, record: RunRecord): Int {

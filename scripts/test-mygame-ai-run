@@ -53,6 +53,7 @@ echo \$\$ >'$java_pid'
 echo \"parent=\$(/usr/bin/basename \"\$(/bin/ps -o comm= -p \"\$PPID\")\")\"
 echo \"bound=\$(/bin/ps -o args= -p \"\$PPID\")\"
 echo \"bound_pid=\$PPID\"
+echo \"cwd=\$(/bin/pwd -P)\"
 printf 'arg=%s\n' \"\$@\"
 echo \"groq_key_length=\${#GROQ_API_KEY}\"
 echo \"gemini_key_length=\${#GEMINI_API_KEY}\""
@@ -155,6 +156,16 @@ hands_java_the_heap_the_jar_and_the_callers_arguments() {
   local expected
   expected=$(printf 'arg=%s\n' -Xmx1g -jar "$jar" eval --cap-usd 5 "two words")
   [ "$(printf '%s\n' "$out" | rg --no-config '^arg=')" = "$expected" ] || fail "${FUNCNAME[0]}" "stdout '$out'"
+}
+
+starts_java_in_the_repository_root() {
+  fresh_tree
+  mkdir -p "$tree/apps/ai"
+  status=0
+  out=$( (cd "$tree/apps/ai" && env -i HOME="$sandbox" PATH="$bin" /usr/bin/timeout -k 1 20 ../../scripts/mygame-ai-run 30 eval) 2>"$sandbox/stderr") || status=$?
+  err=$(<"$sandbox/stderr")
+  expect_ran "${FUNCNAME[0]}" || return 1
+  expect_line "${FUNCNAME[0]}" "cwd=$tree"
 }
 
 hands_java_each_key_by_its_length_and_prints_neither() {
@@ -288,6 +299,7 @@ run() {
 run runs_java_as_the_child_of_the_bound
 run replaces_itself_with_the_bound
 run hands_java_the_heap_the_jar_and_the_callers_arguments
+run starts_java_in_the_repository_root
 run hands_java_each_key_by_its_length_and_prints_neither
 run asks_the_keychain_for_the_groq_item_and_the_gemini_item
 run hands_the_keychain_neither_key

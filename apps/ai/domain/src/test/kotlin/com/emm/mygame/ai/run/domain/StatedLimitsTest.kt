@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 
 class StatedLimitsTest {
     private val groqRow: ModelLimits = groqFreePlanRow()
-    private val responseUsage: RequestEnd = RequestEnd.WithUsage(tokens = 1_026)
 
     private fun staleAgainstGroqRow(stated: StatedLimits): Outcome<Unit> = Outcome.Failure(
         RunFailure.StaleLimits(
@@ -14,7 +13,6 @@ class StatedLimitsTest {
             statedRequestsPerDay = stated.requestsPerDay,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = stated.tokensPerMinute,
-            usage = responseUsage,
         ),
     )
 
@@ -22,7 +20,7 @@ class StatedLimitsTest {
     fun `limits stated as the row's requests a day and tokens a minute confirm the row`() {
         val stated = StatedLimits(requestsPerDay = 1_000, tokensPerMinute = 8_000)
 
-        assertEquals(Outcome.Success(Unit), groqRow.checkStated(GPT_OSS_120B, stated, responseUsage))
+        assertEquals(Outcome.Success(Unit), groqRow.checkStated(GPT_OSS_120B, stated))
     }
 
     @Test
@@ -31,7 +29,7 @@ class StatedLimitsTest {
 
         assertEquals(
             staleAgainstGroqRow(developerPlanDay),
-            groqRow.checkStated(GPT_OSS_120B, developerPlanDay, responseUsage),
+            groqRow.checkStated(GPT_OSS_120B, developerPlanDay),
         )
     }
 
@@ -41,7 +39,7 @@ class StatedLimitsTest {
 
         assertEquals(
             staleAgainstGroqRow(developerPlanMinute),
-            groqRow.checkStated(GPT_OSS_120B, developerPlanMinute, responseUsage),
+            groqRow.checkStated(GPT_OSS_120B, developerPlanMinute),
         )
     }
 
@@ -57,16 +55,15 @@ class StatedLimitsTest {
             statedRequestsPerDay = 1_000,
             tableTokensPerMinute = Limit.Of(8_000),
             statedTokensPerMinute = 8_000,
-            usage = responseUsage,
         )
-        assertEquals(Outcome.Failure(expected), rowWithNoDayRequests.checkStated(GPT_OSS_120B, stated, responseUsage))
+        assertEquals(Outcome.Failure(expected), rowWithNoDayRequests.checkStated(GPT_OSS_120B, stated))
     }
 
     @Test
     fun `requests a day stated alone as the row's confirm the row`() {
         val requestsAlone = StatedLimits(requestsPerDay = 1_000, tokensPerMinute = null)
 
-        assertEquals(Outcome.Success(Unit), groqRow.checkStated(GPT_OSS_120B, requestsAlone, responseUsage))
+        assertEquals(Outcome.Success(Unit), groqRow.checkStated(GPT_OSS_120B, requestsAlone))
     }
 
     @Test
@@ -75,7 +72,7 @@ class StatedLimitsTest {
 
         assertEquals(
             staleAgainstGroqRow(developerPlanDayAlone),
-            groqRow.checkStated(GPT_OSS_120B, developerPlanDayAlone, responseUsage),
+            groqRow.checkStated(GPT_OSS_120B, developerPlanDayAlone),
         )
     }
 
@@ -85,7 +82,7 @@ class StatedLimitsTest {
 
         assertEquals(
             staleAgainstGroqRow(developerPlanMinuteAlone),
-            groqRow.checkStated(GPT_OSS_120B, developerPlanMinuteAlone, responseUsage),
+            groqRow.checkStated(GPT_OSS_120B, developerPlanMinuteAlone),
         )
     }
 
@@ -93,6 +90,6 @@ class StatedLimitsTest {
     fun `a response that states no limit checks nothing`() {
         val nothingStated = StatedLimits(requestsPerDay = null, tokensPerMinute = null)
 
-        assertEquals(Outcome.Success(Unit), groqRow.checkStated(GPT_OSS_120B, nothingStated, responseUsage))
+        assertEquals(Outcome.Success(Unit), groqRow.checkStated(GPT_OSS_120B, nothingStated))
     }
 }
