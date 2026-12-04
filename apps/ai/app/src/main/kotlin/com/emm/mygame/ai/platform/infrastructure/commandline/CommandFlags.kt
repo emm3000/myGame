@@ -62,3 +62,9 @@ internal fun isCheckoutRecordRoot(value: String): Boolean {
     val checkout: Path = directory.parent?.parent?.parent ?: return false
     return directory == checkout.resolve(recordRoot) && Files.exists(checkout.resolve(".git"))
 }
+
+internal fun isFileInCheckoutRecordRoot(value: String): Boolean {
+    if (value.isBlank()) return false
+    val directory: Path = Path.of(value).toAbsolutePath().normalize().parent ?: return false
+    return isCheckoutRecordRoot(directory.toString())
+}

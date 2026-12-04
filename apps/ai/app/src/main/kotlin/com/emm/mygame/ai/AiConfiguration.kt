@@ -7,16 +7,22 @@ import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
+import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.domain.DraftModel
 import com.emm.mygame.ai.drafting.infrastructure.BriefReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftPromptReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
+import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
 import com.emm.mygame.ai.drafting.infrastructure.GeminiDraftModel
 import com.emm.mygame.ai.drafting.infrastructure.JsonLinesDraftRecorder
+import com.emm.mygame.ai.drafting.infrastructure.JsonLinesJudgeRecorder
+import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftSources
+import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunWaits
 import com.emm.mygame.ai.platform.infrastructure.commandline.recordRoot
@@ -36,6 +42,7 @@ import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
 import java.net.http.HttpClient
+import java.nio.file.Path
 import java.time.Duration
 import java.time.InstantSource
 
@@ -107,8 +114,33 @@ class AiConfiguration {
     )
 
     @Bean
-    fun commandLine(runCommand: RunCommand, draftCommand: DraftCommand): CommandLine =
-        CommandLine(errors = System.err, commands = mapOf("run" to runCommand, "draft" to draftCommand))
+    fun judgeCommand(
+        json: JsonMapper,
+        limitTable: LimitTable,
+        clock: InstantSource,
+        verdictModel: VerdictModel,
+        wait: Wait,
+    ): JudgeCommand = JudgeCommand(
+        sources = JudgeSources(
+            prompts = PromptReader(AiConfiguration::class.java.classLoader),
+            gatedDrafts = GatedDraftReader(json),
+            judged = JudgedRowsReader(json),
+        ),
+        judgingTo = { recordTo: Path ->
+            JudgeGatedDrafts(limitTable, clock, verdictModel, wait, JsonLinesJudgeRecorder(recordTo, json))
+        },
+        keptFile = DraftsFile(json),
+        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        output = System.out,
+        errors = System.err,
+    )
+
+    @Bean
+    fun commandLine(runCommand: RunCommand, draftCommand: DraftCommand, judgeCommand: JudgeCommand): CommandLine =
+        CommandLine(
+            errors = System.err,
+            commands = mapOf("run" to runCommand, "draft" to draftCommand, "judge" to judgeCommand),
+        )
 
     @Bean
     fun limitTable(): LimitTable = LimitTable(

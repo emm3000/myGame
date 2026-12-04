@@ -11,6 +11,12 @@ paths:
 - `:app` depends on `:domain`, never the reverse. `:domain` is pure Kotlin: the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone. `:app` holds the Spring Boot adapters and the composition root.
 - Features depend one way: `drafting` imports `contentreview` and `run`, `contentreview` imports `run`, and neither `run` nor `contentreview` names `drafting`. `platform`, the command line, imports the three and none of them imports it.
 
+## The drafting run
+
+- Its two steps are commands: `draft` writes the drafts, `judge` marks each draft the api's gate passed (ADR 059, amendment of 2026-12-03, B2).
+- The judge sends each row once, the frame of one word once, and never a row an earlier record under `--record-to` holds an answer for from the same prompt, model and parameters: a second verdict is a search for `ok`. Only `ok` keeps a draft; a cause, an answer off the schema or any failure drops it.
+- The kept drafts and the record are written under `apps/ai/runs` alone, never under `apps/api/content/`.
+
 ## Failures
 
 - A failure of a run is a value: a member of the sealed `RunFailure`, carried by `Outcome.Failure`, never a thrown exception, and no exception leaves a vendor's adapter. A feature's own failure joins through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
