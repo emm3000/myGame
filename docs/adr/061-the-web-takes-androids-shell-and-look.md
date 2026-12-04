@@ -302,7 +302,7 @@ it is blocked by are merged.
 | 4 | **Record** and *Play yours* at the lesson's word reading | 3 |
 | 5 | **Today.** *In progress*, *You can do now* or *While you wait*, *Locked* | 2 |
 | 6 | **Town.** The grid, a place's page, the doors to Town News and the region map | 2 |
-| 7 | **What happened.** The away gains, the Town News not yet closed, the achievements; then the Report's screen and its route are deleted | 5 |
+| 7 | **What happened.** The away gains, the Town News not yet closed, the achievements; then the Report's screen and its route are deleted | 5, 6 |
 | 8 | **Learn**, the school without the building's level and work | 2 |
 | 9 | **Read more.** The newest open text, else the frames of `GET /town/frames` | 5 |
 | 10 | **The picked theme** on Me | 2 |
@@ -314,7 +314,8 @@ it is blocked by are merged.
 - **No slice leaves a screen out of reach.** Slice 2 deletes the two
   doors, so until slice 7 Today draws one door to the Report, which
   leaves with the Report. Town News is reached through the Report
-  until slice 6 gives Town its door. Until slice 6 Town draws the
+  alone (`ReportScreen.tsx:144`) until slice 6 gives Town its door, so
+  slice 7 waits on slice 6. Until slice 6 Town draws the
   town home trunk has, under its new path, and until slice 8 Learn
   draws the school, and Me the settings with sign-out.
 - **Slice 1 is on the trap list** (ADR 050, *The slices*): its
@@ -461,6 +462,8 @@ it is blocked by are merged.
 
 | ADR | It says | It becomes |
 |---|---|---|
+| 042 | the Report stays; `caughtUp` leads to the Report | the web's Report is folded away by slice 7; until then Today's door leads to it |
+| 042 | the shell shows the lesson's time on every signed-in screen, the due count on *Report* and a notice at a lesson's finish | slice 2 deletes all three on the web: the time is Today's first card and Learn's own row, and from slice 5 a row of *In progress*; the count is Learn's; the finish is Learn's count and Today's first card, and its spoken line stays |
 | 043 | the web's lines stand until the web adopts ADR 047 | each line is amended by the slice above that ships its change |
 | 046 | the web takes its own decision when it is worked on | the web has no study reminder; the gap of a review answered on the web is open |
 | 047 | the web adopts Main Street in its own ticket; `pill` stays for the web | slice 1; `pill` stays for the switch track and the tab's count |
