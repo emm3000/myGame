@@ -88,14 +88,6 @@ class FeedbackReportTest {
 
         assertFalse(barReport(missed = 0, goodCorrections = 40, leftAlone = 20, end = stopped).isCleared)
     }
-
-    @Test
-    fun `a record of another dataset is refused`() {
-        val dataset = FeedbackDataset(id = JFLEG_V1.copy(version = 2), examples = listOf(reasonExample))
-        val record: FeedbackRecord = feedbackRecord(mapOf(reasonExample to offSchema()), RunEnd.Complete)
-
-        assertTrue(FeedbackReport.of(dataset, record) is Outcome.Failure)
-    }
 }
 
 private data class Counts(val missed: Int, val goodCorrections: Int, val leftAlone: Int)
@@ -105,7 +97,7 @@ private fun FeedbackReport.counts(): Counts =
 
 private fun reportOf(answers: Map<FeedbackExample, Outcome<ModelFeedback>>): FeedbackReport {
     val dataset = FeedbackDataset(id = JFLEG_V1, examples = answers.keys.toList())
-    return (FeedbackReport.of(dataset, feedbackRecord(answers, RunEnd.Complete)) as Outcome.Success).value
+    return FeedbackReport.of(dataset, feedbackRecord(answers, RunEnd.Complete))
 }
 
 private fun barReport(missed: Int, goodCorrections: Int, leftAlone: Int, end: RunEnd): FeedbackReport {
@@ -124,5 +116,5 @@ private fun barReport(missed: Int, goodCorrections: Int, leftAlone: Int, end: Ru
     }
     val answers: Map<FeedbackExample, Outcome<ModelFeedback>> = (corrected + natural).toMap()
     val dataset = FeedbackDataset(id = JFLEG_V1, examples = answers.keys.toList())
-    return (FeedbackReport.of(dataset, feedbackRecord(answers, end)) as Outcome.Success).value
+    return FeedbackReport.of(dataset, feedbackRecord(answers, end))
 }
