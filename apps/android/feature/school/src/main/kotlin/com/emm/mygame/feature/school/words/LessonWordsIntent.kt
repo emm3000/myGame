@@ -10,5 +10,7 @@ sealed interface LessonWordsIntent {
 
     data object NextWordTapped : LessonWordsIntent
 
+    data object ListenTapped : LessonWordsIntent
+
     data class SupportTapped(val support: LessonWordsUiState.ShownSupport) : LessonWordsIntent
 }

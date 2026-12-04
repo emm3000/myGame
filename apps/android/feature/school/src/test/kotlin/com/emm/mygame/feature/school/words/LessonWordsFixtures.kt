@@ -10,6 +10,7 @@ import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStepCard
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.feature.school.firstLesson
@@ -50,9 +51,11 @@ internal fun TestScope.lessonWordsViewModelOf(
     lesson: LessonId = firstLesson,
     walked: List<LessonId> = emptyList(),
     start: Instant = readInstant,
+    voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
 ): LessonWordsViewModel {
     val clock: TestClock = TestClock(testScheduler, start)
-    val viewModel: LessonWordsViewModel = LessonWordsViewModel(LessonWalk(lesson, walked), towns, learning, clock)
+    val viewModel: LessonWordsViewModel =
+        LessonWordsViewModel(LessonWalk(lesson, walked), towns, learning, voice, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
@@ -69,10 +72,11 @@ internal fun TestScope.lessonWordsReadingFrom(
     town: TownSnapshot,
     readFirst: List<LessonId> = emptyList(),
     walked: List<LessonId> = emptyList(),
+    voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
 ): LessonWordsViewModel {
     towns.answerRead(TownReadResult.Read(town))
     learning.answerRead(readReviewsOf(readFirst))
-    val viewModel: LessonWordsViewModel = lessonWordsViewModelOf(towns, learning, walked = walked)
+    val viewModel: LessonWordsViewModel = lessonWordsViewModelOf(towns, learning, walked = walked, voice = voice)
     runCurrent()
     return viewModel
 }

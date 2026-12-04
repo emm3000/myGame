@@ -26,6 +26,7 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
         walk: LessonWalk,
         wordIndex: Int,
         shownSupport: LessonWordsUiState.ShownSupport?,
+        canListen: Boolean,
         now: Instant,
     ): LessonWordsUiState {
         val readings: List<TownSnapshot.WordReading> = readingsOf(walk.lesson)
@@ -40,6 +41,7 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
             remaining = remaining,
             wayOn = if (remaining == null && readFirst != null) wayOnOf(readFirst, walk.opened) else null,
             shownSupport = shownSupport,
+            canListen = canListen,
             isNextStepThisLesson = nextStep.action == NextStepCard.Action.ReadWords(walk.lesson),
             nextStep = nextStep,
         )

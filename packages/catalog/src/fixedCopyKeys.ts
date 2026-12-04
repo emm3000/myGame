@@ -184,6 +184,8 @@ const fixedCopyKeyList = [
   'android.school.school_continue',
   'android.school.school_holdout_note',
   'android.school.school_lesson_slot_busy_released',
+  'android.school.school_lesson_word_listen',
+  'android.school.school_lesson_word_listen_blocked',
   'android.school.school_next_holdout_check',
   'android.school.school_refusal_learning_cap_next_word_due',
   'android.school.school_refusal_learning_cap_reached',

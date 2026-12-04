@@ -27,6 +27,8 @@
     <string name="school_lesson_studying">Studying</string>
     <string name="school_lesson_summary">{words} · {skill}</string>
     <string name="school_lesson_title">Lesson {number}</string>
+    <string name="school_lesson_word_listen">Listen</string>
+    <string name="school_lesson_word_listen_blocked">Your phone has no US English voice that works offline.</string>
     <string name="school_lesson_word_next">Next word</string>
     <string name="school_lesson_word_position">Word {number} of {count}</string>
     <string name="school_lesson_word_then">When the lesson ends, the reviews start.</string>

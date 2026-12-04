@@ -15,6 +15,7 @@ import com.emm.mygame.navigation.screenBindings
 import com.emm.mygame.reminder.StudyReminderStore
 import com.emm.mygame.reminder.reminderBindings
 import com.emm.mygame.theme.themeBindings
+import com.emm.mygame.voice.voiceBindings
 import java.io.File
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ import org.koin.dsl.module
 
 val appBindings: Module
     get() = module {
-        includes(reminderBindings, themeBindings, screenBindings)
+        includes(reminderBindings, themeBindings, voiceBindings, screenBindings)
         single<Clock> { Clock.System }
         single { KeystoreTokenCipher(keyAlias = SESSION_KEY_ALIAS) } bind TokenCipher::class
         single { TokenStore(file = File(androidContext().noBackupFilesDir, SESSION_FILE_NAME), cipher = get()) }
