@@ -17,8 +17,10 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.feature.school.firstLesson
@@ -66,6 +68,7 @@ class LessonWordsRouteTest {
                 single<LearningRepository> { learning }
                 single<Clock> { Clock.System }
                 single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
+                single<PhoneRecorder> { FakePhoneRecorder(isAllowed = true) }
             },
         )
     }
@@ -84,7 +87,9 @@ class LessonWordsRouteTest {
                                 },
                                 onReviewsOpen = {},
                                 onDone = {},
+                                onRecordSettingsOpen = {},
                             ),
+                            rememberRecordAsk = { { } },
                         )
                     }
                 }

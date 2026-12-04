@@ -24,6 +24,7 @@ sealed interface LessonWordsUiState {
         val wayOn: WayOn?,
         val shownSupport: ShownSupport?,
         val canListen: Boolean,
+        val recorder: Recorder,
         val isNextStepThisLesson: Boolean,
         val nextStep: NextStepCard,
     ) : LessonWordsUiState {
@@ -52,6 +53,19 @@ sealed interface LessonWordsUiState {
         data object Word : ShownSupport
 
         data class Frame(val spanIndex: Int) : ShownSupport
+    }
+
+    sealed interface Recorder {
+
+        data object Ready : Recorder
+
+        data object Asking : Recorder
+
+        data object Recording : Recorder
+
+        data object TakeHeld : Recorder
+
+        data object Denied : Recorder
     }
 
     sealed interface WayOn {

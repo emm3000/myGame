@@ -12,5 +12,15 @@ sealed interface LessonWordsIntent {
 
     data object ListenTapped : LessonWordsIntent
 
+    data object RecordTapped : LessonWordsIntent
+
+    data object StopTapped : LessonWordsIntent
+
+    data object PlayTakeTapped : LessonWordsIntent
+
+    data object RecordSettingsTapped : LessonWordsIntent
+
+    data class RecordAnswered(val isGranted: Boolean) : LessonWordsIntent
+
     data class SupportTapped(val support: LessonWordsUiState.ShownSupport) : LessonWordsIntent
 }

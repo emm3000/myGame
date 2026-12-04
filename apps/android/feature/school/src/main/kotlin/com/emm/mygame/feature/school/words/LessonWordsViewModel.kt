@@ -13,8 +13,10 @@ import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.serverNow
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.repaintDelay
+import com.emm.mygame.feature.school.words.LessonWordsUiState.Recorder
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -32,6 +34,7 @@ class LessonWordsViewModel(
     private val towns: TownReader,
     private val learning: LearningRepository,
     private val voice: PhoneVoice,
+    private val recorder: PhoneRecorder,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -81,12 +84,20 @@ class LessonWordsViewModel(
             LessonWordsIntent.NextWordTapped -> showNextWord()
             is LessonWordsIntent.SupportTapped -> tapSupport(intent.support)
             LessonWordsIntent.ListenTapped -> listen()
+            LessonWordsIntent.RecordTapped -> record()
+            LessonWordsIntent.StopTapped -> stopRecording()
+            LessonWordsIntent.PlayTakeTapped -> playTake()
+            LessonWordsIntent.RecordSettingsTapped -> _effects.trySend(LessonWordsEffect.OpenRecordSettings)
+            is LessonWordsIntent.RecordAnswered -> answerRecordAsk(intent.isGranted)
         }
     }
 
     private fun show() {
         if (isShown) return
         isShown = true
+        if (taps.recorder == Recorder.Denied && recorder.isAllowed) {
+            drawRecorder(Recorder.Ready)
+        }
         val last: LessonRead? = shown
         when {
             last != null ->
@@ -98,6 +109,7 @@ class LessonWordsViewModel(
     private fun hide() {
         isShown = false
         following?.cancel()
+        stopRecording()
     }
 
     private fun open() {
@@ -126,8 +138,14 @@ class LessonWordsViewModel(
 
     private fun showNextWord() {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        taps = LessonWordsTaps(wordIndex = minOf(reading.index + 1, reading.words.lastIndex), shownSupport = null)
-        _state.value = reading.copy(index = taps.wordIndex, shownSupport = taps.shownSupport)
+        if (taps.recorder == Recorder.Recording) recorder.stop()
+        val kept: Recorder = if (taps.recorder == Recorder.Denied) taps.recorder else Recorder.Ready
+        taps = LessonWordsTaps(
+            wordIndex = minOf(reading.index + 1, reading.words.lastIndex),
+            shownSupport = null,
+            recorder = kept,
+        )
+        _state.value = reading.copy(index = taps.wordIndex, shownSupport = null, recorder = taps.recorder)
     }
 
     private fun tapSupport(support: LessonWordsUiState.ShownSupport) {
@@ -141,6 +159,38 @@ class LessonWordsViewModel(
         voice.say(listOf(word.word, word.frame.joinToString(separator = "", transform = FrameSpan::text)))
     }
 
+    private fun record() {
+        if (taps.recorder != Recorder.Ready && taps.recorder != Recorder.TakeHeld) return
+        if (recorder.isAllowed) return startTake()
+        drawRecorder(Recorder.Asking)
+        _effects.trySend(LessonWordsEffect.AskToRecord)
+    }
+
+    private fun answerRecordAsk(isGranted: Boolean) {
+        if (taps.recorder != Recorder.Asking) return
+        if (isGranted && recorder.isAllowed) return startTake()
+        drawRecorder(Recorder.Denied)
+    }
+
+    private fun startTake() {
+        drawRecorder(if (recorder.record()) Recorder.Recording else Recorder.Ready)
+    }
+
+    private fun stopRecording() {
+        if (taps.recorder != Recorder.Recording) return
+        drawRecorder(if (recorder.stop()) Recorder.TakeHeld else Recorder.Ready)
+    }
+
+    private fun playTake() {
+        if (taps.recorder == Recorder.TakeHeld) recorder.play()
+    }
+
+    private fun drawRecorder(drawn: Recorder) {
+        taps = taps.copy(recorder = drawn)
+        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
+        _state.value = reading.copy(recorder = drawn)
+    }
+
     private fun drawListen(canListen: Boolean) {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
         _state.value = reading.copy(canListen = canListen)
@@ -151,8 +201,7 @@ class LessonWordsViewModel(
         val drawnWord: TownSnapshot.WordReading? = (_state.value as? LessonWordsUiState.Reading)?.word
         val next: LessonWordsUiState = read.stateOf(
             walk = walk,
-            wordIndex = taps.wordIndex,
-            shownSupport = taps.shownSupport,
+            taps = taps,
             canListen = voice.canSpeak.value,
             now = serverNow(clock, gap),
         )

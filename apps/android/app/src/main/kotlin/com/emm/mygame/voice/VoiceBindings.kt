@@ -1,5 +1,10 @@
 package com.emm.mygame.voice
 
+import android.content.Context
+import android.media.MediaPlayer
+import android.media.MediaRecorder
+import android.os.Build
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -9,4 +14,16 @@ import org.koin.dsl.module
 val voiceBindings: Module
     get() = module {
         single { TextToSpeechPhoneVoice(context = androidContext()) } bind PhoneVoice::class
+        single {
+            MediaPhoneRecorder(
+                context = androidContext(),
+                newRecorder = { mediaRecorderOf(androidContext()) },
+                newPlayer = ::MediaPlayer,
+            )
+        } bind PhoneRecorder::class
     }
+
+// MediaRecorder(Context) starts at API 31, and minSdk 26 phones need the constructor it deprecates
+@Suppress("DEPRECATION")
+private fun mediaRecorderOf(context: Context): MediaRecorder =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else MediaRecorder()

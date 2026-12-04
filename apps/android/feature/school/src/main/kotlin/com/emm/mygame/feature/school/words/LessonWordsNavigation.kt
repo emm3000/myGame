@@ -7,4 +7,5 @@ data class LessonWordsNavigation(
     val onLessonOpen: (LessonId, List<LessonId>) -> Unit,
     val onReviewsOpen: () -> Unit,
     val onDone: () -> Unit,
+    val onRecordSettingsOpen: () -> Unit,
 )
