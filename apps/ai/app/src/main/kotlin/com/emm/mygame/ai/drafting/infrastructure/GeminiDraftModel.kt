@@ -24,6 +24,7 @@ private const val KEY_VARIABLE: String = "GEMINI_API_KEY"
 private const val KEY_HEADER: String = "x-goog-api-key"
 private const val SENTENCES_A_BRIEF: Int = 3
 private const val RETRY_INFO_TYPE: String = "type.googleapis.com/google.rpc.RetryInfo"
+private val largestLongSeconds: BigDecimal = BigDecimal.valueOf(Long.MAX_VALUE)
 
 private data class GeminiResponse(val status: HttpStatusCode, val body: String)
 
@@ -141,7 +142,9 @@ private fun retryDelayOf(body: JsonNode?): Duration? {
     val retryInfo: JsonNode? =
         details.firstOrNull { detail: JsonNode -> detail.path("@type").asString("") == RETRY_INFO_TYPE }
     val delay: JsonNode = retryInfo?.path("retryDelay")?.takeIf(JsonNode::isString) ?: return null
-    val seconds: BigDecimal = delay.stringValue().removeSuffix("s").toBigDecimalOrNull()
-        ?.takeIf { value: BigDecimal -> value.signum() >= 0 } ?: return null
-    return Duration.ofSeconds(seconds.setScale(0, RoundingMode.CEILING).toLong())
+    val wholeSeconds: BigDecimal = delay.stringValue().removeSuffix("s").toBigDecimalOrNull()
+        ?.takeIf { value: BigDecimal -> value.signum() >= 0 }
+        ?.setScale(0, RoundingMode.CEILING)
+        ?.takeIf { value: BigDecimal -> value <= largestLongSeconds } ?: return null
+    return Duration.ofSeconds(wholeSeconds.longValueExact())
 }
