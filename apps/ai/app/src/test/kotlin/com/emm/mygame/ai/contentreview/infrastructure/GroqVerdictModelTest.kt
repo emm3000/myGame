@@ -2,7 +2,10 @@ package com.emm.mygame.ai.contentreview.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.Verdict
-import com.emm.mygame.ai.groqRestClient
+import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
+import com.emm.mygame.ai.run.infrastructure.StubReply
+import com.emm.mygame.ai.run.infrastructure.VendorStub
+import com.emm.mygame.ai.vendorRestClient
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
@@ -25,14 +28,14 @@ class GroqVerdictModelTest {
     private val completionUsage: RequestEnd = RequestEnd.WithUsage(tokens = 1_026)
 
     private fun adapterOn(baseUrl: URI, environment: (String) -> String?): GroqVerdictModel = GroqVerdictModel(
-        client = groqRestClient(baseUrl, Duration.ofMillis(500)),
+        client = vendorRestClient(baseUrl, Duration.ofMillis(500)),
         json = JsonMapper.builder().build(),
         environment = environment,
         limits = groqLimitTable(),
     )
 
     private fun answerTo(stubReply: StubReply): Pair<Outcome<ModelVerdict>, List<ReceivedRequest>> =
-        ChatCompletionsStub(stubReply).use { stub: ChatCompletionsStub ->
+        VendorStub(stubReply).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> =
                 adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(GPT_OSS_120B))
             outcome to stub.requests
@@ -308,7 +311,7 @@ class GroqVerdictModelTest {
 
     @Test
     fun `an unset key answers a failure naming GROQ_API_KEY and sends nothing`() {
-        ChatCompletionsStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: ChatCompletionsStub ->
+        VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> =
                 adapterOn(stub.baseUrl) { _: String -> null }.verdictOn(verdictRequest(GPT_OSS_120B))
 
@@ -319,7 +322,7 @@ class GroqVerdictModelTest {
 
     @Test
     fun `an empty key answers a failure naming GROQ_API_KEY and sends nothing`() {
-        ChatCompletionsStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: ChatCompletionsStub ->
+        VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> =
                 adapterOn(stub.baseUrl) { _: String -> "" }.verdictOn(verdictRequest(GPT_OSS_120B))
 
@@ -332,7 +335,7 @@ class GroqVerdictModelTest {
     fun `a model absent from the limit table is refused and sends nothing`() {
         val unreadModel = ModelId("openai/gpt-oss-20b")
 
-        ChatCompletionsStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: ChatCompletionsStub ->
+        VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> = adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(unreadModel))
 
             assertEquals(Outcome.Failure(RunFailure.ModelNotInLimitTable(unreadModel)), outcome)

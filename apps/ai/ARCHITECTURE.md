@@ -1,6 +1,6 @@
 # AI service architecture
 
-The map of the AI service, `apps/ai`: a Spring Boot application on Kotlin that measures models for Townword and decides no game rule. The decision and its reasons are ADR 059 (`docs/adr/059-the-ai-service-sits-beside-the-api.md`); the laws are `.claude/rules/ai-architecture.md`, the commands and traps `apps/ai/CLAUDE.md`. This file holds the layout only. The tree is the inventory.
+The map of the AI service, `apps/ai`: a Spring Boot application on Kotlin that measures models and drafts later frames for Townword and decides no game rule. The decision and its reasons are ADR 059 (`docs/adr/059-the-ai-service-sits-beside-the-api.md`); the laws are `.claude/rules/ai-architecture.md`, the commands and traps `apps/ai/CLAUDE.md`. This file holds the layout only. The tree is the inventory.
 
 ## The modules
 
@@ -28,17 +28,19 @@ A package is `com.emm.mygame.ai.<feature>.<layer>`, the layer `domain` or `appli
 |---|---|---|---|
 | `run` | `run.domain` | `run.infrastructure` | The bounds of any run: the limit table, the cap in requests and tokens (`SpendLedger`), the minute's pacing (`MinutePacer`), the `Wait` port, and `RunFailure`, the failures any run can meet |
 | `contentreview` | `contentreview.domain`, `contentreview.application` | `contentreview.infrastructure` | The content review run (ADR 037, check 7): the dataset, the prompt, the model's port `VerdictModel`, the recorder's port `RunRecorder`, the code grader and the report; the use case `RunContentReview`; Groq's adapter, the readers and the JSON Lines recorder |
-| `platform` | none | `platform.infrastructure.commandline` | The command line and its one command, `run`: what names no Townword word |
+| `drafting` | `drafting.domain`, `drafting.application` | `drafting.infrastructure` | The step that drafts later frames (ADR 059, amendment of 2026-12-03, B2 step 2): the brief, the draft, the drafting prompt, the model's port `DraftModel`, the recorder's port `DraftRecorder`; the use case `DraftLaterFrames`; Gemini's adapter, the brief and record readers, the JSON Lines recorder and the file of drafts |
+| `platform` | none | `platform.infrastructure.commandline` | The command line and its two commands, `run` and `draft`: what names no Townword word |
 
 The features depend one way:
 
 ```
-platform      -> contentreview, run
+platform      -> drafting, contentreview, run
+drafting      -> contentreview, run
 contentreview -> run
 run           -> nothing of another feature
 ```
 
-A failure only the content review meets is a member of `ContentReviewFailure` and joins `RunFailure` through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
+A failure only the content review meets is a member of `ContentReviewFailure`, one only a drafting run meets a member of `DraftingFailure`, and each joins `RunFailure` through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
 
 ## One run, end to end
 

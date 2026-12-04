@@ -28,8 +28,8 @@ class RunCommand(
     private val waits: RunWaits,
     private val output: PrintStream,
     private val errors: PrintStream,
-) {
-    fun run(arguments: List<String>): Int = when (val read: RunArguments.Read = RunArguments.read(arguments)) {
+) : Command {
+    override fun run(arguments: List<String>): Int = when (val read: RunArguments.Read = RunArguments.read(arguments)) {
         is RunArguments.Read.Refused -> refuse(read.reason)
         is RunArguments.Read.Accepted -> runOn(read.arguments)
     }

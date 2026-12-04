@@ -111,14 +111,16 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
         val wait = ClockWait(clock)
         commandLine = CommandLine(
             errors = PrintStream(printedErrors, true, Charsets.UTF_8),
-            run = RunCommand(
-                prompts = PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
-                datasets = DatasetReader(TEST_JSON),
-                recorderTo = { directory: Path -> JsonLinesRunRecorder(directory, TEST_JSON) },
-                reviewRecordedBy = { recorder -> RunContentReview(FIXTURE_LIMITS, clock, model, wait, recorder) },
-                waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
-                output = PrintStream(printedOut, true, Charsets.UTF_8),
-                errors = PrintStream(printedErrors, true, Charsets.UTF_8),
+            commands = mapOf(
+                "run" to RunCommand(
+                    prompts = PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
+                    datasets = DatasetReader(TEST_JSON),
+                    recorderTo = { directory: Path -> JsonLinesRunRecorder(directory, TEST_JSON) },
+                    reviewRecordedBy = { recorder -> RunContentReview(FIXTURE_LIMITS, clock, model, wait, recorder) },
+                    waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
+                    output = PrintStream(printedOut, true, Charsets.UTF_8),
+                    errors = PrintStream(printedErrors, true, Charsets.UTF_8),
+                ),
             ),
         )
     }

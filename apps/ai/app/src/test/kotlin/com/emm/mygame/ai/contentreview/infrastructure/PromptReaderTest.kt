@@ -18,6 +18,7 @@ class PromptReaderTest {
     private val pinnedSha256ById: Map<String, String> = mapOf(
         "content-review-1" to "869a64c9a4cf3870953658180945e6d5e103e38c4bcc6ab54c190b47faf624a8",
         "content-review-2" to "3fe6324b82ab5d06a4e659b2ac19e6534af4d93dfe9aa3dd862182154d180ad0",
+        "draft-later-frame-1" to "42b5c0571c1f3bcfac3208752dc2c9ee7e00d69c06fcb2ae159a2bb92df3a568",
     )
 
     private fun templateOf(id: String): String? = (reader.read(PromptId(id)) as? Outcome.Success)?.value?.template
@@ -105,8 +106,9 @@ class PromptReaderTest {
     }
 
     @Test
-    fun `every pinned prompt reads as a prompt under its id`() {
-        val ids: List<PromptId> = pinnedSha256ById.keys.map(::PromptId)
+    fun `every pinned content review prompt reads as a prompt under its id`() {
+        val ids: List<PromptId> =
+            pinnedSha256ById.keys.filter { id: String -> id.startsWith("content-review-") }.map(::PromptId)
 
         val readIds: List<PromptId?> = ids.map { id: PromptId -> (reader.read(id) as? Outcome.Success)?.value?.id }
 

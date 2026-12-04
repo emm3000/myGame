@@ -1,10 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import java.nio.file.Files
-import java.nio.file.Path
-
-internal val recordRoot: Path = Path.of("apps", "ai", "runs")
 
 internal val reasoningEffortsByName: Map<String, ReasoningEffort> = mapOf(
     "low" to ReasoningEffort.Low,
@@ -12,12 +8,16 @@ internal val reasoningEffortsByName: Map<String, ReasoningEffort> = mapOf(
     "high" to ReasoningEffort.High,
 )
 
-internal enum class RunFlag(val flag: String, val expected: String, val isWellFormed: (String) -> Boolean) {
+internal enum class RunFlag(
+    override val flag: String,
+    override val expected: String,
+    override val isWellFormed: (String) -> Boolean,
+) : CommandFlag {
     Dataset("--dataset", "a path", String::isNotBlank),
     Prompt("--prompt", "a prompt id", String::isNotBlank),
     Model("--model", "a model id", String::isNotBlank),
-    CapRequests("--cap-requests", "a whole number of at least 1", { value -> isWholeNumberOfAtLeast(value, 1) }),
-    CapTokens("--cap-tokens", "a whole number of at least 1", { value -> isWholeNumberOfAtLeast(value, 1) }),
+    CapRequests("--cap-requests", "a whole number of at least 1", ::isPositiveWholeNumber),
+    CapTokens("--cap-tokens", "a whole number of at least 1", ::isPositiveWholeNumber),
     Retries("--retries", "a whole number of at least 0", { value -> (value.toIntOrNull() ?: -1) >= 0 }),
     MaxCompletionTokens(
         "--max-completion-tokens",
@@ -31,13 +31,4 @@ internal enum class RunFlag(val flag: String, val expected: String, val isWellFo
     RecordTo("--record-to", "the $recordRoot directory of a git checkout, which git ignores", ::isCheckoutRecordRoot),
 }
 
-private fun isWholeNumberOfAtLeast(value: String, least: Long): Boolean = (value.toLongOrNull() ?: least - 1) >= least
-
-private fun isFiniteNumber(value: String): Boolean = value.toDoubleOrNull()?.isFinite() == true
-
-private fun isCheckoutRecordRoot(value: String): Boolean {
-    if (value.isBlank()) return false
-    val directory: Path = Path.of(value).toAbsolutePath().normalize()
-    val checkout: Path = directory.parent?.parent?.parent ?: return false
-    return directory == checkout.resolve(recordRoot) && Files.exists(checkout.resolve(".git"))
-}
+private fun isPositiveWholeNumber(value: String): Boolean = isWholeNumberWithin(value, 1, Long.MAX_VALUE)

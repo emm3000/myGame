@@ -132,6 +132,10 @@ The service's own words, each naming what an eval measures or holds, never a gam
 - **Free tier** — what a vendor serves at no charge to an account that cannot be billed.
 - **Limit** — a vendor's bound on one model in one window: requests a minute, requests a day, tokens a minute, tokens a day. A limit the vendor does not state is none, never zero.
 - **Cap** — a run's own bound: a count of requests and a count of tokens for each model the run calls. Never money.
+- **Brief** — what the candidate reads to draft for one word, printed by the api: the word's row, the lesson the draft is written for and the words that lesson admits.
+- **Draft** — a later frame a model wrote that no pull request holds yet. Not *drafter*, which stays the word for the session that opens a content pull request.
+- **Drafting run** — two steps, each started and bounded as a run is: one candidate writes drafts from briefs, then one judge marks each draft the content gate passed.
+- **Kept** — a draft the content gate passed and the judge answered `ok`. Every other draft is *dropped*.
 
 ## Society
 

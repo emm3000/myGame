@@ -7,7 +7,18 @@ import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
 import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
+import com.emm.mygame.ai.drafting.application.DraftLaterFrames
+import com.emm.mygame.ai.drafting.domain.DraftModel
+import com.emm.mygame.ai.drafting.domain.DraftRecorder
+import com.emm.mygame.ai.drafting.infrastructure.BriefReader
+import com.emm.mygame.ai.drafting.infrastructure.DraftPromptReader
+import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
+import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
+import com.emm.mygame.ai.drafting.infrastructure.GeminiDraftModel
+import com.emm.mygame.ai.drafting.infrastructure.JsonLinesDraftRecorder
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
+import com.emm.mygame.ai.platform.infrastructure.commandline.DraftCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.DraftSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunWaits
 import com.emm.mygame.ai.run.domain.BytesPerToken
@@ -33,6 +44,8 @@ import java.time.LocalDate
 
 private val groqBaseUrl: URI = URI("https://api.groq.com")
 private val groqReadTimeout: Duration = Duration.ofSeconds(60)
+private val geminiBaseUrl: URI = URI("https://generativelanguage.googleapis.com")
+private val geminiReadTimeout: Duration = Duration.ofSeconds(120)
 private val runLongestWait: Duration = Duration.ofSeconds(60)
 private val runDefaultRateLimitWait: Duration = Duration.ofSeconds(10)
 
@@ -67,7 +80,31 @@ class AiConfiguration {
     )
 
     @Bean
-    fun commandLine(runCommand: RunCommand): CommandLine = CommandLine(errors = System.err, run = runCommand)
+    fun draftCommand(
+        json: JsonMapper,
+        limitTable: LimitTable,
+        clock: InstantSource,
+        draftModel: DraftModel,
+        wait: Wait,
+    ): DraftCommand = DraftCommand(
+        sources = DraftSources(
+            prompts = DraftPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
+            briefs = BriefReader(json),
+            drafted = DraftedBriefsReader(json),
+        ),
+        recorderTo = { directory: Path -> JsonLinesDraftRecorder(directory, json) },
+        draftingRecordedBy = { recorder: DraftRecorder ->
+            DraftLaterFrames(limits = limitTable, clock = clock, model = draftModel, wait = wait, recorder = recorder)
+        },
+        draftsFile = DraftsFile(json),
+        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        output = System.out,
+        errors = System.err,
+    )
+
+    @Bean
+    fun commandLine(runCommand: RunCommand, draftCommand: DraftCommand): CommandLine =
+        CommandLine(errors = System.err, commands = mapOf("run" to runCommand, "draft" to draftCommand))
 
     @Bean
     fun limitTable(): LimitTable = LimitTable(
@@ -91,14 +128,21 @@ class AiConfiguration {
 
     @Bean
     fun verdictModel(json: JsonMapper, limitTable: LimitTable): VerdictModel = GroqVerdictModel(
-        client = groqRestClient(groqBaseUrl, groqReadTimeout),
+        client = vendorRestClient(groqBaseUrl, groqReadTimeout),
         json = json,
         environment = System::getenv,
         limits = limitTable,
     )
+
+    @Bean
+    fun draftModel(json: JsonMapper): DraftModel = GeminiDraftModel(
+        client = vendorRestClient(geminiBaseUrl, geminiReadTimeout),
+        json = json,
+        environment = System::getenv,
+    )
 }
 
-internal fun groqRestClient(baseUrl: URI, readTimeout: Duration): RestClient = RestClient.builder()
+internal fun vendorRestClient(baseUrl: URI, readTimeout: Duration): RestClient = RestClient.builder()
     .baseUrl(baseUrl.toString())
     .requestFactory(
         JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(readTimeout).build())

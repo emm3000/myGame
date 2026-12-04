@@ -1,4 +1,4 @@
-package com.emm.mygame.ai.contentreview.infrastructure
+package com.emm.mygame.ai.run.infrastructure
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
@@ -15,9 +15,15 @@ data class StubReply(
     val heldUntil: CountDownLatch?,
 )
 
-data class ReceivedRequest(val path: String, val authorization: String?, val contentType: String?, val body: String)
+data class ReceivedRequest(
+    val path: String,
+    val authorization: String?,
+    val apiKey: String?,
+    val contentType: String?,
+    val body: String,
+)
 
-class ChatCompletionsStub(private val reply: StubReply) : AutoCloseable {
+class VendorStub(private val reply: StubReply) : AutoCloseable {
     private val server: HttpServer = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     private val received: MutableList<ReceivedRequest> = CopyOnWriteArrayList()
 
@@ -38,6 +44,7 @@ class ChatCompletionsStub(private val reply: StubReply) : AutoCloseable {
                 ReceivedRequest(
                     path = exchange.requestURI.path,
                     authorization = exchange.requestHeaders.getFirst("Authorization"),
+                    apiKey = exchange.requestHeaders.getFirst("x-goog-api-key"),
                     contentType = exchange.requestHeaders.getFirst("Content-Type"),
                     body = exchange.requestBody.readAllBytes().decodeToString(),
                 ),
