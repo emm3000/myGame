@@ -341,16 +341,19 @@ holds four people's corrections of each learner's sentence.
 
 - **One reading picks the examples and grades the answers.** A
   sentence is read in lower case, as its words and its punctuation
-  marks: case and the spacing of punctuation are no edits. A reference
-  *changes* a sentence when it is at least one word edit away under
-  that reading.
+  marks. An *edit* inserts, deletes or replaces one word or one mark:
+  a final period added is one edit, and case, the spacing of
+  punctuation and the shape of a quote mark are none. A reference
+  *changes* a sentence when it is at least one edit away under that
+  reading.
 - **The reading is these four steps and this table, and each side
   that writes it tests it against the table**: the service in slice 1,
   the api in slice 4. First, a typographic quote becomes a straight
   one: ‘ and ’ become ', “ and ” become ". Every letter goes to
-  lower case. A run of letters and digits is one word. Every other
-  character that is no space is a mark of its own, and spaces are
-  dropped. A keyboard or a model may write either quote, and a
+  lower case. A run of letters and digits is one word, an accented
+  letter being a letter. Every other character that is no space is a
+  mark of its own. Spaces, a line break among them, part words and
+  are dropped. A keyboard or a model may write either quote, and a
   correction that swaps one for the other changes nothing a player
   can see. JFLEG's dev split holds no typographic quote, so the first
   step moves no count of the Context.
@@ -365,6 +368,8 @@ holds four people's corrections of each learner's sentence.
   | `I don't know.` | `i` `don` `'` `t` `know` `.` |
   | `I don’t know.` | the same as the row above |
   | `She said “no”.` | `she` `said` `"` `no` `"` `.` |
+  | `I like café.` | `i` `like` `café` `.`: an accented letter is a letter, no mark |
+  | `I like` and `coffee.` on two lines | `i` `like` `coffee` `.`: a line break is a space |
   | `It's a well-known fact!` | `it` `'` `s` `a` `well` `-` `known` `fact` `!` |
 
 - **The dataset is `sentence-feedback/jfleg-v1`: 60 examples from
@@ -388,11 +393,11 @@ holds four people's corrections of each learner's sentence.
   among them. The prompt's fixed part comes first and the sentence
   last, so Groq's prompt cache can reuse the prefix (rule 3).
 - **Code grades it alone.** A correction is *closer* when the fewest
-  word edits from it to any of the four references are fewer than from
-  the sentence to any of them, both counted under that one reading.
-  An answer is graded as it leaves the service: a correction of a
-  capital or a space alone is a `natural` answer (section 1), a miss on
-  a `corrected` example and left alone on a `natural` one.
+  edits from it to any of the four references are fewer than from the
+  sentence to any of them, both counted under that one reading. An
+  answer is graded as it leaves the service: a correction no edit away
+  from its sentence is a `natural` answer (section 1), a miss on a
+  `corrected` example and left alone on a `natural` one.
 
 | Count | The bar |
 |---|---|
@@ -520,10 +525,10 @@ effect, and these six rules keep it.**
      the feedback budget and no wait on the service. It is given even
      while the service is down or the budget is spent.
    - **No stored answer corrects what the key does not see.** The
-     service answers `natural` for a correction of a capital or a
-     space alone (section 1), so every sentence one key gathers is
+     service answers `natural` for a correction no edit away from
+     its sentence (section 1), so every sentence one key gathers is
      owed the same kind, and a stored correction always changes a word
-     of the sentence it is served for.
+     or a mark of the sentence it is served for.
    - **It shows the kind and the correction, and nothing of who wrote
      the sentence first.**
 2. **Code refuses what needs no model, before the budget is counted.**
