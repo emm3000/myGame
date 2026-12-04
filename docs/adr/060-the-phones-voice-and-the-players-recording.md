@@ -1,0 +1,148 @@
+---
+status: accepted
+date: 2026-12-03
+---
+# The phone's voice and the player's recording
+
+## Context
+
+The Android client is silent. Its manifest holds `INTERNET`,
+`POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`, and no file of
+`apps/android` speaks, plays or records. The owner wants to come out
+able to use English in a job interview and in daily talk, and the game
+has never let a word be heard. ADR 044 and ADR 049 left audio and
+production out, for the owner to decide separately. On 2026-12-03 the
+owner approved two slices, both on the phone alone: hear a word and
+its frame, then record the frame and play it back. This ADR (#2404)
+records what they may do before either ships.
+
+The wire already carries every text there is to say, a frame and a
+sentence as spans of `text` (`packages/contracts/src/learning/`):
+
+- a word reading: `word` and `frame` (`../town/school/LessonState.ts`);
+- a recognition: `word` and `frame` (`DueReview.ts`);
+- a recall: `gloss` and `gappedFrame`, and no word. The word arrives
+  only in the rated verdict, `correct` or `wrong` (`ReviewVerdict.ts`).
+  A `nearMiss` verdict rates nothing and carries nothing;
+- Read more: `frames` (`KeepGoingWord.ts`); a text: `sentences`
+  (`OpenText.ts`).
+
+## Decision
+
+### The phone's voice
+
+- **The phone says aloud only English the api sent**: a word, a frame,
+  a text's sentence, exactly as sent. All of it is learning content,
+  which ships only through the content gate (N5). The phone writes no
+  text and decides no value, so N1 and N5 stand unamended. It never
+  says a gloss, chrome or fixed copy.
+- **It speaks only where the text is already on the screen.** The voice
+  opens no new place to meet a word, so every rule on when a word is
+  shown holds as written (ADR 042, ADR 057). A held-out word has no
+  `reading`, so a word reading never says it.
+- **No review speaks before its rated verdict, and a recall cannot.**
+  The word a recall asks for is the answer, and the phone does not hold
+  it until the verdict. A near-miss is not a verdict. A recognition
+  waits too, so a review is answered from the page alone.
+- **The voice is the phone's own `TextToSpeech` engine, in an en-US
+  voice that needs no network**: its `isNetworkConnectionRequired()`
+  is false and its features lack `KEY_FEATURE_NOT_INSTALLED`. No model,
+  no key, no server, no new dependency, no request to the api.
+- **A phone without such a voice says nothing and says why.** When the
+  engine fails to start or holds no such voice, the control is drawn
+  unavailable with its reason. It never falls back to another locale or
+  to a network voice.
+- **The manifest gains one `<queries>` entry**, the intent
+  `android.intent.action.TTS_SERVICE`, which an app targeting Android
+  11 or higher declares to reach the engine; the client targets SDK 37.
+  Speech adds no permission.
+
+### The player's recording
+
+- **The player records a frame the phone can say, and plays it back
+  beside the phone's voice.** The player judges by ear. Nothing rates,
+  transcribes or compares the recording.
+- **It stays on the phone.** One file in the app's cache, replaced by
+  the next recording and deleted at sign-out. It is never sent, to the
+  api or anywhere else. Android's Auto Backup leaves the cache out, and
+  the system may delete it when space runs low, which costs nothing.
+- **It changes no card and no review log line.** It is practice, as a
+  word reading is (ADR 042, *Reading changes nothing*), and the api
+  never learns of it.
+- **`RECORD_AUDIO` joins the manifest with this slice only**, asked at
+  the first tap on the record control and never at launch. A denial
+  leaves the control explaining itself, with a link to the phone's
+  settings, as the study reminder does (ADR 046).
+
+### The copy
+
+- **The voice controls' labels and lines are fixed copy**, each key
+  listed in `packages/catalog/src/fixedCopyKeys.ts` in the change that
+  adds it. The chrome list is closed at the 80 words of the 16 chrome
+  lessons and holds neither *listen* nor *record*
+  (`docs/setting/chrome.md`). Check 9 (`checkChrome.ts`) reads every
+  English message whose key that file does not list, and fails a word
+  that is neither a frame word nor a chrome lesson's word, so it would
+  refuse both as chrome. A word joins the list only through an ADR that
+  amends ADR 037's order.
+- So the controls are always in the scaffold language, and **N6 is
+  amended by row id** to name them. The ticket's copy reviewer settles
+  the wording.
+
+## Considered options
+
+- **A network or cloud voice.** Rejected: a key, a cost and a third
+  party that hears what the player studies, for a sentence the phone
+  can say itself.
+- **Recorded audio from a dictionary service.** Rejected: a third party
+  at runtime, and a recording of a lemma alone, where the frame is what
+  tells *read* from *read*.
+- **Audio files shipped as content.** Not taken now: it needs a
+  generator, storage and a content review that listens.
+- **Chrome copy for the controls.** Rejected above.
+
+## Consequences
+
+- No change to the api, the contracts, the domain or the database.
+  `apps/android` gains a speaker and a recorder, each behind a port
+  with a fake (`.claude/rules/android-testing.md`).
+- `CONTEXT.md` gains **Phone's voice** and **Recording**. PRD W6 is
+  untouched: both slices need the api's text, so offline play stays
+  out.
+- Known gap: the engine's pronunciation is not content. No gate and no
+  content review hears it, and it differs by phone. This ADR picks no
+  voice beyond en-US and offline.
+- Known gap: after a recall's verdict the phone holds the word and the
+  gapped frame, never the whole frame, so the voice says the word
+  alone there. Saying the frame needs the verdict to carry it, a
+  contract change its own ticket settles.
+- A screenshot shows a control, not a sound: each slice's pull request
+  names the phone the audio was heard on.
+
+## Not decided
+
+Each needs its own ADR before a ticket:
+
+- a transcript of what the player said, made on the phone;
+- dialogue as a kind of text (ADR 049);
+- feedback on a sentence the player writes, from a model at runtime
+  (ADR 059).
+
+## References
+
+- Issue #2404; ADR 034, ADR 036, ADR 037, ADR 038, ADR 042, ADR 044,
+  ADR 046, ADR 049, ADR 057, ADR 059; PRD N1, N5, N6, W6.
+- Android Developers, read 2026-12-03:
+  - `TextToSpeech`:
+    https://developer.android.com/reference/android/speech/tts/TextToSpeech
+  - `TextToSpeech.Engine` (`INTENT_ACTION_TTS_SERVICE`,
+    `KEY_FEATURE_NOT_INSTALLED`):
+    https://developer.android.com/reference/android/speech/tts/TextToSpeech.Engine
+  - `Voice`:
+    https://developer.android.com/reference/android/speech/tts/Voice
+  - `Manifest.permission.RECORD_AUDIO`:
+    https://developer.android.com/reference/android/Manifest.permission#RECORD_AUDIO
+  - *Back up user data with Auto Backup*:
+    https://developer.android.com/identity/data/autobackup
+  - `Context.getCacheDir()`:
+    https://developer.android.com/reference/android/content/Context#getCacheDir()

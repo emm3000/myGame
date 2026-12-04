@@ -114,6 +114,8 @@ The client's own words: each names how the phone draws or holds what the api ans
 - **Held town** — the latest snapshot the client holds, with its gap, shared by the signed-in screens. An answer to a request sent before the held one's never replaces it, and a change of session forgets it.
 - **Gap** — the server's clock less the phone's, taken when a read arrives as its `readAt` less the phone's clock. The projection runs at the phone's clock plus the gap, so a skewed phone neither overdraws nor reads again in a loop; a mutation's answer keeps the gap of the last read (ADR 005).
 - **Picked theme** — the look a player picks on the phone: the system's, light or dark. It is kept on the phone, and the api never learns it. Not the lesson's theme, which groups its words.
+- **Phone's voice** — the phone saying aloud English the api sent and the screen already shows: a word, a frame or a text's sentence, never a gloss, and in a review only after its rated verdict. The phone writes none of what it says, and hearing it changes no card (ADR 060).
+- **Recording** — the player's own voice saying a frame, taken on the phone and played back beside the phone's voice. It stays on the phone, nothing rates it, and it changes no card and no review log line (ADR 060).
 
 ## The AI service
 
