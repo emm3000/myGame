@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the recording's file amended 2026-12-03
 date: 2026-12-03
 ---
 # The phone's voice and the player's recording
@@ -62,10 +62,13 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 - **The player records a frame the phone can say, and plays it back
   beside the phone's voice.** The player judges by ear. Nothing rates,
   transcribes or compares the recording.
-- **It stays on the phone.** One file in the app's cache, replaced by
-  the next recording and deleted at sign-out. It is never sent, to the
-  api or anywhere else. Android's Auto Backup leaves the cache out, and
-  the system may delete it when space runs low, which costs nothing.
+- **It stays on the phone.** One take per frame, in the app's
+  no-backup files directory, replaced by the next take of that frame
+  and all deleted at sign-out, tapped or ended. It is never sent, to
+  the api or anywhere else. Auto Backup leaves that directory out. A
+  take ends at 15 seconds.
+- **A take is played only where its frame is on the screen**, as the
+  phone's voice is. No screen lists takes.
 - **It changes no card and no review log line.** It is practice, as a
   word reading is (ADR 042, *Reading changes nothing*), and the api
   never learns of it.
@@ -100,6 +103,14 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 - **Audio files shipped as content.** Not taken now: it needs a
   generator, storage and a content review that listens.
 - **Chrome copy for the controls.** Rejected above.
+- **Several takes per frame.** Rejected: the player judges by ear
+  against the phone's voice, and older takes need a list to choose
+  from, with controls and copy of its own.
+- **A takes screen.** Rejected: a list of takes is a list of answers
+  (ADR 042, ADR 057), and it would be a new place to meet a word.
+- **One tap for the model and then the take.** Rejected: two taps
+  suffice, and one tap needs a completion signal on `PhoneVoice`, a
+  new state and a new key.
 
 ## Consequences
 
@@ -130,7 +141,7 @@ Each needs its own ADR before a ticket:
 
 ## References
 
-- Issue #2404; ADR 034, ADR 036, ADR 037, ADR 038, ADR 042, ADR 044,
+- Issues #2404 and #2410; ADR 034, ADR 036, ADR 037, ADR 038, ADR 042, ADR 044,
   ADR 046, ADR 049, ADR 057, ADR 059; PRD N1, N5, N6, W6.
 - Android Developers, read 2026-12-03:
   - `TextToSpeech`:
@@ -144,5 +155,5 @@ Each needs its own ADR before a ticket:
     https://developer.android.com/reference/android/Manifest.permission#RECORD_AUDIO
   - *Back up user data with Auto Backup*:
     https://developer.android.com/identity/data/autobackup
-  - `Context.getCacheDir()`:
-    https://developer.android.com/reference/android/content/Context#getCacheDir()
+  - `Context.getNoBackupFilesDir()`:
+    https://developer.android.com/reference/android/content/Context#getNoBackupFilesDir()
