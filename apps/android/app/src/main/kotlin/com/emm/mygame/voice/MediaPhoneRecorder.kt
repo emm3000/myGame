@@ -22,15 +22,12 @@ internal class MediaPhoneRecorder(
 
     private var playing: MediaPlayer? = null
 
-    private var isTakeHeld: Boolean = false
-
     override val isAllowed: Boolean
         get() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
     override fun record(): Boolean {
         stopPlaying()
-        isTakeHeld = false
         val started: MediaRecorder = newRecorder()
         if (!started.hasStartedInto(take)) {
             started.release()
@@ -41,15 +38,14 @@ internal class MediaPhoneRecorder(
     }
 
     override fun stop(): Boolean {
-        val stopped: MediaRecorder = recording ?: return isTakeHeld
+        val stopped: MediaRecorder = recording ?: return false
         recording = null
-        isTakeHeld = stopped.hasKeptTake()
+        val isTakeKept: Boolean = stopped.hasKeptTake()
         stopped.release()
-        return isTakeHeld
+        return isTakeKept
     }
 
     override fun play() {
-        if (!isTakeHeld || recording != null) return
         stopPlaying()
         val player: MediaPlayer = newPlayer()
         if (!player.hasStartedFrom(take, onEnd = ::release)) return player.release()
@@ -67,6 +63,8 @@ internal class MediaPhoneRecorder(
     }
 }
 
+// MediaRecorder.setAudioSource() and start() throw a bare RuntimeException when another app holds the microphone
+@Suppress("TooGenericExceptionCaught")
 private fun MediaRecorder.hasStartedInto(take: File): Boolean = try {
     setAudioSource(MediaRecorder.AudioSource.MIC)
     setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
@@ -77,7 +75,7 @@ private fun MediaRecorder.hasStartedInto(take: File): Boolean = try {
     true
 } catch (_: IOException) {
     false
-} catch (_: IllegalStateException) {
+} catch (_: RuntimeException) {
     false
 }
 
