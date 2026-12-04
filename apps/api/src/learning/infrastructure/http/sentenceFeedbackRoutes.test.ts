@@ -120,8 +120,8 @@ describe('the sentence feedback route', () => {
     return sessionCookieOf(response)
   }
 
-  const ask = (cookie: string, sentence: string, wordId = lessonWord): Promise<Response> =>
-    app.request('/sentence-feedback', {
+  const ask = async (cookie: string, sentence: string, wordId = lessonWord): Promise<Response> =>
+    await app.request('/sentence-feedback', {
       method: 'POST',
       headers: { cookie, 'content-type': 'application/json' },
       body: JSON.stringify({ wordId, sentence }),
