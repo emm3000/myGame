@@ -47,9 +47,9 @@ What trunk holds, checked at `ea64d3dd2`:
   `waitUntil`, sends the reset mail after the answer.
 - **`apps/api/vercel.json` sets no `maxDuration`.**
 - **The service holds three commands, `run`, `draft` and `judge`, and
-  opens no port.** `AiApplicationTest` pins it: *it starts no web server*. Its
-  build names Spring Boot 4.1.3 on a JVM 17 toolchain, with
-  `spring-boot`, `spring-web` and `jackson-databind` and no web
+  opens no port.** `AiApplicationTest` pins it: *it starts no web
+  server*. Its build names Spring Boot 4.1.3 on a JVM 17 toolchain,
+  with `spring-boot`, `spring-web` and `jackson-databind` and no web
   starter.
 - **One adapter reaches Groq**: `GroqVerdictModel` posts to
   `https://api.groq.com/openai/v1/chat/completions` with a 60 second
@@ -115,6 +115,19 @@ What the sources say, read on 2026-12-03; each URL is in References:
 - **A Groq project's limits can only be lowered**, and *cached tokens
   do not count towards your rate limits*. The page does not say whether
   a day is a calendar day or 24 rolling hours.
+- **Groq caches a prompt's prefix on `openai/gpt-oss-120b`**, with no
+  parameter: *cache hits are only possible for exact prefix matches*,
+  the least length cached *varies by model, ranging from 128 to 1024
+  tokens*, a cached prefix expires *after 2 hours without use*, and
+  *cache hits are not guaranteed*. A response reports them in
+  `usage.prompt_tokens_details.cached_tokens`. *Cached tokens do not
+  count towards your rate limits. However, cached tokens are
+  subtracted from your limits after processing*: the page names no
+  limit and does not square the two sentences.
+- **With Zero Data Retention on, *Groq will not retain customer data
+  for system reliability and abuse monitoring***, and the features
+  that need retention, batch jobs and fine-tuning among them, are
+  turned off.
 - **Spring AI reaches Groq through its OpenAI client, and retries by
   default**: `spring.ai.retry.max-attempts` is 10.
 - **JFLEG** is sentences written by learners of English for the TOEFL
@@ -138,7 +151,9 @@ would say it, with the sentence corrected when not. The phone asks the
 api, the api asks the AI service, and the service asks Groq. The
 service runs as a third Vercel project and holds the only model key.
 The answer is stored once and decides no game state. No player sees an
-answer until a run over human corrections clears a bar stated here.**
+answer until a run over human corrections clears a bar stated here.
+Every step spends as few of Groq's requests and tokens as it can, and a
+sentence already answered is never sent again.**
 
 ### The words
 
@@ -199,8 +214,8 @@ answer until a run over human corrections clears a bar stated here.**
   takes the `Clock` and two ports: the store of feedback requests, and
   the sentence feedback itself, whose adapter in `apps/api` calls the
   service over HTTP. It is the api's first call to another service.
-- **A request is three steps, and no transaction is open during the
-  second.**
+- **A request no stored answer serves is three steps, and no
+  transaction is open during the second.**
   1. One transaction locks the player's row, counts the feedback
      budget (section 5) and writes the request's row: the player, the
      word, the sentence and the instant.
@@ -212,9 +227,9 @@ answer until a run over human corrections clears a bar stated here.**
   town mutation (N4), and no read of the town waits on it.
 - **An answer is stored once and never recomputed.** Its row names the
   model id asked, the prompt id, the model the response named and the
-  tokens used. The same player writing the same sentence for the same
-  word again is answered from the row, with no call and no count. A
-  new prompt or a new model rewrites no row.
+  tokens used. A sentence a row already answers is never sent again,
+  by any player (*Every request saved*, rule 1). A new prompt or a new
+  model rewrites no row.
 - **The service gains one command, `serve`, the only one that opens a
   port.** `run`, `draft` and `judge` go on starting no web server, and
   `AiApplicationTest`'s rule narrows to them. `serve` states what a run
@@ -234,7 +249,7 @@ answer until a run over human corrections clears a bar stated here.**
   | | |
   |---|---|
   | Request | `POST /sentence-feedback`, `Authorization: Bearer <token>`, body `{ "sentence": "…" }` |
-  | 200 | `{ "kind": "natural" \| "corrected" \| "unclear", "correction": "…" \| null, "modelId": "…", "promptId": "…", "servedModel": "…", "promptTokens": n, "completionTokens": n }` |
+  | 200 | `{ "kind": "natural" \| "corrected" \| "unclear", "correction": "…" \| null, "modelId": "…", "promptId": "…", "servedModel": "…", "promptTokens": n, "cachedTokens": n, "completionTokens": n }` |
   | 401 | the token is missing or wrong |
   | 422 | the sentence is blank or over 200 characters |
   | 503 | `{ "failure": "<the member of the sealed failure>" }`, for every failure of a call |
@@ -324,9 +339,10 @@ holds four people's corrections of each learner's sentence.
   JFLEG's dev split**, each 200 characters or shorter, taken in the
   file's order: the first 40 that all four references change, labelled
   `corrected`, and the first 20 that none changes, labelled `natural`.
-  A sentence a reference differs from by a capital alone is in neither
-  group, so a `natural` answer to a `corrected` example is always a
-  miss, and a correction of one can always be closer. An example holds
+  A sentence that some references change and others leave alone, such
+  as dev line 17, is in neither group, so a `natural` answer to a
+  `corrected` example is always a miss, and a correction of one can
+  always be closer. An example holds
   the sentence and its four references. The dataset's builder joins
   JFLEG's tokens into plain text by one rule its README states.
 - **It is CC BY-NC-SA 4.0**, with a licence file beside it that names
@@ -336,8 +352,9 @@ holds four people's corrections of each learner's sentence.
   later and larger measurement.
 - **The candidate is the prompt `sentence-feedback-1` on
   `openai/gpt-oss-120b`**, with every parameter stated on the run's
-  command (A2). The prompt's fixed part comes first and the sentence
-  last, so Groq's prompt cache can reuse the prefix.
+  command (A2), the smallest request of *Every request saved*, rule 4,
+  among them. The prompt's fixed part comes first and the sentence
+  last, so Groq's prompt cache can reuse the prefix (rule 3).
 - **Code grades it alone.** A correction is *closer* when the fewest
   word edits from it to any of the four references are fewer than from
   the sentence to any of them, both counted under that one reading.
@@ -408,8 +425,8 @@ process resets a counter (ADR 005).
 
 - **The two counts are content**, as the waiting list's cap is.
 - **Every admitted request counts, whatever its end**, since Groq may
-  have counted it (A3). Only a sentence answered from its stored row
-  counts nothing.
+  have counted it (A3). A sentence answered from a stored row, or
+  refused by code, counts nothing.
 - **A player's count is exact**: the player's row is locked while it is
   read and the request written. The game's count can pass 30 by the
   players who ask in the same instant. The service's cap and Groq's own
@@ -440,10 +457,73 @@ process resets a counter (ADR 005).
   the voice and the recording work, and the field keeps the sentence.
 - **`nextAt` is the instant the oldest counted request leaves the 24
   hours.**
-- **A blank sentence, one over 200 characters or a word the lexicon
-  does not hold is refused before anything is counted or sent.**
+- **What code can refuse is refused before anything is counted or
+  sent** (*Every request saved*, rule 2).
 - **The service's failure is logged by its member's name** and never
   shown: the player reads one line whatever the cause.
+
+### Every request saved
+
+**The owner accepted this ADR's three open calls on 2026-12-03 and set
+the rule that governs each step: spend as few of Groq's requests and
+tokens a day as the feature can. It is a decision here, not a side
+effect, and these six rules keep it.**
+
+1. **The stored answers are the cache, and they are read by the
+   sentence.** Before anything is counted, the api reads the sentence
+   as section 4 reads one, in lower case and as its words and its
+   punctuation marks, and looks for a row that reading already
+   answered. A sentence one player had answered is never sent again,
+   by that player or another, under that word or another: the model
+   reads the sentence alone, so the word and the player change nothing
+   in its answer. It needs no second table, and a reused answer
+   writes no row.
+   - **Only a row whose end holds a kind is reused.** A row that
+     failed, or one with no end yet, answers nothing: the sentence is
+     sent again, as a new counted request.
+   - **A reused answer costs nothing**: no request, no count against
+     the feedback budget and no wait on the service. It is given even
+     while the service is down or the budget is spent.
+   - **It shows the kind and the correction, and nothing of who wrote
+     the sentence first.**
+2. **Code refuses what needs no model, before the budget is counted.**
+   In this order: a blank sentence; one over 200 characters; one with
+   no letter; one with a letter outside the Latin script; a word the
+   lexicon does not hold. Then comes the stored answer of rule 1. None
+   of them sends a request. Latin letters alone do not tell Spanish
+   from English, so a sentence in Spanish is sent: it is the one case
+   that spends a request on a sentence that is not English.
+3. **The prompt is ordered for Groq's prompt cache**: the fixed
+   instructions and the answer's schema first, the player's sentence
+   last, and nothing that varies before it, no date, no id and no
+   word. Groq caches on `openai/gpt-oss-120b` with no parameter, on
+   *exact prefix matches* alone, and *cached tokens do not count
+   towards your rate limits*. Nothing is built on that sentence. The
+   page adds that they *are subtracted from your limits after
+   processing*, it promises no hit, *cache hits are not guaranteed*,
+   and the least length it caches *varies by model, ranging from 128
+   to 1024 tokens*, with no number given for this model. So the prompt
+   is never lengthened to reach it, each answer's `cached_tokens` is
+   recorded, and the feedback budget goes on counting every request at
+   its most.
+4. **A request is the smallest the bar was measured with.**
+   `reasoning_effort` is `low`, the least Groq offers on this model,
+   which cannot turn reasoning off (`docs/research/free-model-tiers.md`).
+   `max_completion_tokens` is 512 or fewer, reasoning included, the
+   number the ticket of slice 1 states before the run. `serve` sends
+   the same two and never a larger one: a larger one is a new candidate
+   (A2). One sentence is one request: none is retried, and none asks
+   for an explanation.
+5. **Zero Data Retention is tried before a player is told anything**
+   (section 6).
+6. **One player is expected to send about 10 requests a day**: one
+   lesson's five words, a sentence each, and a second try after a
+   correction. That is half of the player's 20, a third of the game's
+   30, and 15 000 tokens at the most of the 45 000. When the budget is
+   spent the player reads, in fixed copy, that the day's checks are
+   used and the time the next one opens, drawn from `nextAt`. The
+   field keeps the sentence, a sentence already answered still gets
+   its answer, and nothing else in the game changes.
 
 ### 6. What a player is told, and what Groq may do with a sentence
 
@@ -453,7 +533,8 @@ process resets a counter (ADR 005).
   terms train on it or let a person read it*. This ADR accepts one
   exception and tells the player of it**: Groq may log a request while
   it troubleshoots an error or investigates suspected abuse, and keeps
-  that log up to 30 days.
+  that log up to 30 days. The owner accepted it on 2026-12-03, for as
+  long as Zero Data Retention cannot be turned on.
 - **It never reaches Gemini's unpaid tier**, which trains on what it is
   sent and lets a reviewer read it. *Unpaid tier* in A6 names that
   tier, as ADR 059, B4, already read it when it sent a draft to Groq.
@@ -463,17 +544,27 @@ process resets a counter (ADR 005).
   in the scaffold language. It says that a model checks the sentence
   and can be wrong; that the sentence leaves the game for Groq, a
   company in the United States, which may keep it up to 30 days to fix
-  a fault or look into abuse; and to write nothing private. The
-  ticket's copy reviewer settles the wording. Nothing is asked once and
-  remembered: the line is the notice Groq's agreement asks the customer
-  to give.
-- **The owner turns on Zero Data Retention if Groq's console lets a
-  free organization.** It is the organization's setting, so Hello's
-  too. The line is written for the default terms and does not wait on
-  it.
+  a fault or look into abuse; and to write nothing private. With Zero
+  Data Retention on, it says that Groq keeps nothing, in place of the
+  30 days. The ticket's copy reviewer settles the wording. Nothing is
+  asked once and remembered: the line is the notice Groq's agreement
+  asks the customer to give.
+- **The owner tries Zero Data Retention first.** Groq's page says
+  *all customers may enable* it in the console's Data Controls. It is
+  the first step of slice 2 and needs neither slice 1 nor #2361, so its
+  answer is in before slice 5 writes the notice.
+  - **If it turns on, the exception above is dropped**: A6 holds as
+    ADR 059 wrote it, and the notice says that Groq keeps nothing. It
+    is the organization's setting, so Hello's too, and the owner
+    checks that Hello still answers.
+  - **If the console refuses a free organization, the exception
+    stands** as the owner accepted it, and the notice says the 30
+    days. The agreement speaks of *eligible customers* and does not
+    define them.
 - **A stored sentence is a player's data.** It never enters a dataset,
   a write-up or any file of this public repository, and never a prompt
-  of a run.
+  of a run. Its answer serves the same words from any player; the
+  sentence itself is shown to no one but its writer.
 - **The copy is fixed copy**, each key listed in
   `packages/catalog/src/fixedCopyKeys.ts` by the change that adds it,
   as ADR 060 did for the voice controls. N6 is amended by row id to
@@ -500,12 +591,13 @@ In this pull request:
   section 8 end with the deploy slice. Its section 6 and A5 gain a
   third key, the runtime's, which reaches the container and never the
   owner's keychain or a run. Its section 9 is answered here. A6's last
-  line takes the exception of section 6 above. A7's first line keeps
-  *no model key* for the api, the web, the Android client and CI, and
-  its *call no model* reads as ADR 037's now does. B5's sum of a day's
-  runs falls from 100 000 tokens to 55 000 from the release on. *Label*
-  widens. The roadmap's row for phase 3 named Spring AI and a queue:
-  the first is put after the first call and the second is refused.
+  line takes the exception of section 6 above, unless Zero Data
+  Retention turns on. A7's first line keeps *no model key* for the api,
+  the web, the Android client and CI, and its *call no model* reads as
+  ADR 037's now does. B5's sum of a day's runs falls from 100 000
+  tokens to 55 000 from the release on. *Label* widens. The roadmap's
+  row for phase 3 named Spring AI and a queue: the first is put after
+  the first call and the second is refused.
 - **ADR 060, Not decided**, points here for its third line.
 - **`CONTEXT.md`** gains the words above.
 
@@ -557,29 +649,34 @@ In the order they can land. 1 and 4 start at once, in parallel.
    `sentence-feedback-1`, the dataset `sentence-feedback/jfleg-v1` with
    its licence and README, the code grader with the three counts, and
    the command that runs it. No model is called.
-2. **The owner's run and the bar.** After 1 and #2361. The owner starts
+2. **The owner's run and the bar.** Its first step waits on nothing:
+   Zero Data Retention tried in Groq's console, with a comment that
+   says whether it turned on. Then, after 1 and #2361, the owner starts
    the run under a cap at or under 100 000 tokens, a comment shows the
    three counts beside their thresholds and says *cleared* or *not
    cleared*, and the write-up `docs/ai/3-sentence-feedback.md` is
-   filed from it. Not cleared: a new prompt id is a new candidate and
-   its own ticket.
+   filed from it, with the tokens Groq's cache served. Not cleared: a
+   new prompt id is a new candidate and its own ticket.
 3. **The service serves and is deployed, with no key.** After 1.
    `serve`, the route, the bearer, the cap; `apps/ai/Dockerfile`;
    `mygame-ai` and its job in `deploy.yml`, which waits on the AI leg.
    Its pull request reports a cold request's time on the host, the
    container's memory and the usage page. It edits the files of the
    table below.
-4. **The api asks, stores and refuses.** The use case and its two
-   ports, the two `DomainError` members, the table and its migration,
-   the adapter over HTTP against a stub, the route, the contracts and
-   `openapi.json`. It needs no service: the wire is in section 2.
+4. **The api asks, stores, reuses and refuses.** The use case and its
+   two ports, the checks code makes and the reuse of a stored answer by
+   the sentence's reading, the two `DomainError` members, the table
+   and its migration, the adapter over HTTP against a stub, the route,
+   the contracts and `openapi.json`. It needs no service: the wire is
+   in section 2.
 5. **The phone.** After 4. The own sentence under the word's controls
    at the lesson's word reading, the field of more than one line, the
-   notice, the three kinds and the two refusals, the copy in the
+   notice in the wording slice 2's first step fixes, the three kinds
+   and the two refusals, the copy in the
    catalog, the call's own timeouts, and the flow on an emulator
    against the real api.
 6. **The owner's release.** After 2 cleared, 3 and 5. The Groq project
-   and its key, Zero Data Retention tried, `GROQ_API_KEY` set in
+   and its key, `GROQ_API_KEY` set in
    `mygame-ai`, and the first own sentence answered on the owner's
    phone. It removes S26's mark.
 
@@ -699,6 +796,21 @@ The waits and the budget:
 - **A day that resets at midnight.** Groq does not say which day it
   counts, and a reset is a process or a second rule.
 
+The requests saved:
+
+- **A stored answer reused for one player and one word alone.** What
+  this ADR first wrote. The model reads the sentence alone, so a second
+  player or a second word would spend a request on an answer the game
+  already holds.
+- **The cache in the service.** Nearer the model. The service holds no
+  database, and an instance forgets what it held when Vercel stops it.
+- **The prompt lengthened to reach the cache's least length.** A hit is
+  not guaranteed, and every miss would pay for the padding.
+- **A list of English words, to refuse Spanish by code.** It would
+  refuse a right sentence whose word the list lacks, and a check
+  refused in error costs the learner more than a request costs the
+  day.
+
 The order:
 
 - **Phase 3 after all of phase 2.** The drafting lane answers no
@@ -708,6 +820,13 @@ The order:
 
 - **A player's writing is stored for the first time.** Until now a
   player gave the game an email, a password and a town's name.
+- **One player's answer serves another's same words.** Nothing of the
+  first player is shown. A stored answer also outlives the candidate
+  that gave it: its row names the prompt and the model, so a slice that
+  withdraws a candidate can stop reusing its rows.
+- **The sentence's reading is written twice**, in the service's grader
+  and in the api's key. A drift between them changes which sentences
+  share an answer, never a grade.
 - **The api depends on a second service**, and the game stays whole
   without it: only the check is refused.
 - **Production gains a third project, on a beta.** Vercel may change
@@ -802,7 +921,8 @@ Each needs its own ADR or amendment before a ticket:
 - Groq, read 2026-12-03: https://console.groq.com/docs/your-data,
   https://console.groq.com/docs/legal/services-agreement (last
   modified 2026-06-22), https://console.groq.com/docs/projects,
-  https://console.groq.com/docs/rate-limits;
+  https://console.groq.com/docs/rate-limits,
+  https://console.groq.com/docs/prompt-caching;
   `docs/research/free-model-tiers.md`.
 - Spring AI, read 2026-12-03:
   https://docs.spring.io/spring-ai/reference/api/chat/groq-chat.html.
