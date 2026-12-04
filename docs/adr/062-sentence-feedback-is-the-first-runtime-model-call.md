@@ -190,6 +190,14 @@ sentence already answered is never sent again.**
   does not judge whether the sentence uses the word, or uses it in the
   card's sense: no dataset measures that, and a claim nothing measured
   is not made.
+- **A capital and the spacing of punctuation are not judged.** The
+  service reads the sentence and the model's correction as section 4
+  reads a sentence. A `corrected` answer whose correction reads the
+  same as its sentence leaves the service as `natural`, with no
+  correction, in a run and in `serve` alike. So no player is handed a
+  correction of words they wrote right, and the bar measures the
+  answer a player gets. The player speaks the sentence at an
+  interview: a capital is not heard there.
 - **The answer is one kind and at most one sentence.** `natural`: a
   fluent speaker would say it, and nothing is changed. `corrected`: the
   sentence as a fluent speaker would say it, with the fewest changes
@@ -358,6 +366,9 @@ holds four people's corrections of each learner's sentence.
 - **Code grades it alone.** A correction is *closer* when the fewest
   word edits from it to any of the four references are fewer than from
   the sentence to any of them, both counted under that one reading.
+  An answer is graded as it leaves the service: a correction of a
+  capital or a space alone is a `natural` answer (section 1), a miss on
+  a `corrected` example and left alone on a `natural` one.
 
 | Count | The bar |
 |---|---|
@@ -484,6 +495,11 @@ effect, and these six rules keep it.**
    - **A reused answer costs nothing**: no request, no count against
      the feedback budget and no wait on the service. It is given even
      while the service is down or the budget is spent.
+   - **No stored answer corrects what the key does not see.** The
+     service answers `natural` for a correction of a capital or a
+     space alone (section 1), so every sentence one key gathers is
+     owed the same kind, and a stored correction always changes a word
+     of the sentence it is served for.
    - **It shows the kind and the correction, and nothing of who wrote
      the sentence first.**
 2. **Code refuses what needs no model, before the budget is counted.**
@@ -806,6 +822,11 @@ The requests saved:
   database, and an instance forgets what it held when Vercel stops it.
 - **The prompt lengthened to reach the cache's least length.** A hit is
   not guaranteed, and every miss would pay for the padding.
+- **The stored answer read by the sentence's raw text.** No player
+  would be served a correction of what they wrote right, and a capital
+  would still be corrected. *english* and *English* would be two
+  requests for one answer, and the bar, whose grader counts neither a
+  capital nor a space, would stand behind neither correction.
 - **A list of English words, to refuse Spanish by code.** It would
   refuse a right sentence whose word the list lacks, and a check
   refused in error costs the learner more than a request costs the
@@ -824,9 +845,15 @@ The order:
   first player is shown. A stored answer also outlives the candidate
   that gave it: its row names the prompt and the model, so a slice that
   withdraws a candidate can stop reusing its rows.
-- **The sentence's reading is written twice**, in the service's grader
-  and in the api's key. A drift between them changes which sentences
-  share an answer, never a grade.
+- **A missing capital is never corrected.** *i study english on
+  monday* is answered `natural`. It is the cost of one reading for the
+  bar, the answer and the key. `natural` claims that a fluent speaker
+  would say the sentence, never that it is written right.
+- **The sentence's reading is written twice**, in the service, for its
+  grader and its answers, and in the api's key. A drift between them
+  changes no grade. A key looser than the service's reading would
+  serve a correction of words written right, so slice 4 tests the key
+  against the service's own examples of the reading.
 - **The api depends on a second service**, and the game stays whole
   without it: only the check is refused.
 - **Production gains a third project, on a beta.** Vercel may change
