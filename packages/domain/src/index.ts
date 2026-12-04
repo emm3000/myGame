@@ -97,6 +97,27 @@ export { holdsLessonCards } from '#learning/domain/holdsLessonCards'
 export type { LearnerStores } from '#learning/domain/LearnerStores'
 export type { LaterFrame, Lesson, LessonId, LessonWord, WordId } from '#learning/domain/Lesson'
 export type { LessonSkill } from '#learning/domain/LessonSkill'
+export {
+  AskSentenceFeedback,
+  type AskSentenceFeedbackCommand,
+  type AskSentenceFeedbackDependencies,
+} from '#learning/feedback/application/AskSentenceFeedback'
+export type { FeedbackAnswer } from '#learning/feedback/domain/FeedbackAnswer'
+export type { FeedbackBudget } from '#learning/feedback/domain/FeedbackBudget'
+export type {
+  CountedRequest,
+  FeedbackEnd,
+  FeedbackRequest,
+  FeedbackRequestId,
+} from '#learning/feedback/domain/FeedbackRequest'
+export type { FeedbackRequests } from '#learning/feedback/domain/FeedbackRequests'
+export type { FeedbackStores } from '#learning/feedback/domain/FeedbackStores'
+export type { OwnSentenceFault } from '#learning/feedback/domain/OwnSentenceFault'
+export type { SentenceFeedback } from '#learning/feedback/domain/SentenceFeedback'
+export type {
+  SentenceFeedbackService,
+  ServiceFailure,
+} from '#learning/feedback/domain/SentenceFeedbackService'
 export { anchorFrameOf } from '#learning/frames/domain/anchorFrameOf'
 export type { FrameCatalog } from '#learning/frames/domain/FrameCatalog'
 export type { FrameLearner } from '#learning/frames/domain/FrameLearner'
