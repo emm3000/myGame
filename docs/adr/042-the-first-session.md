@@ -1,5 +1,5 @@
 ---
-status: proposed, the shell and the art of its screens drawn by ADR 043, the skill's worth and the running lesson's producer amended by ADR 045, the learning cap's line in `caughtUp` by ADR 048, a word read after its first review amended by ADR 057: it is read again only in Keep going, a day or more before its next review, the return visit amended by ADR 057: it may say what the town gained, with no count of days away and no streak, the Report amended by ADR 057: the Android client draws none and the api's routes stay, the web's Report, its lesson's time on every signed-in screen and its finish notice amended by ADR 061 on 2026-12-03: each leaves with the slice that ships Today's shell on the web
+status: proposed, the shell and the art of its screens drawn by ADR 043, the skill's worth and the running lesson's producer amended by ADR 045, the learning cap's line in `caughtUp` by ADR 048, a word read after its first review amended by ADR 057: it is read again only in Keep going, a day or more before its next review, the return visit amended by ADR 057: it may say what the town gained, with no count of days away and no streak, the Report amended by ADR 057: the Android client draws none and the api's routes stay, the web's shell and Report amended by ADR 061 on 2026-12-03: the lesson's time on every signed-in screen, the due count on Report and the finish notice leave with ADR 061's slice 2, the web's Report with its slice 7
 date: 2026-11-05
 ---
 # The first session
@@ -602,7 +602,7 @@ state that holds now reads:
 
 ## Amendment (2026-12-03): the web's Report and status line (ADR 061)
 
-ADR 061 gives the web ADR 057's shell. Three things this ADR put on the
+ADR 061 gives the web ADR 057's shell. Four things this ADR put on the
 web leave it, each with the slice of ADR 061 that ships its
 replacement. Until that slice lands, the line stands as written.
 
