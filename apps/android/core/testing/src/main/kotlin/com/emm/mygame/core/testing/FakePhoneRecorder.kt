@@ -28,7 +28,6 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     }
 
     override fun record(): Boolean {
-        if (!allowed) return false
         takeCount += 1
         recordingTake = takeCount
         heldTake = null

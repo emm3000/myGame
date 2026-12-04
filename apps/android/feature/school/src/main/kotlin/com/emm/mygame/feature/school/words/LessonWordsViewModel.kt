@@ -168,7 +168,7 @@ class LessonWordsViewModel(
 
     private fun answerRecordAsk(isGranted: Boolean) {
         if (taps.recorder != Recorder.Asking) return
-        if (isGranted && recorder.isAllowed) return startTake()
+        if (isGranted) return startTake()
         drawRecorder(Recorder.Denied)
     }
 

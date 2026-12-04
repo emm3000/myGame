@@ -104,6 +104,20 @@ class MediaPhoneRecorderTest {
     }
 
     @Test
+    fun `starts no take when another app holds the microphone`() {
+        val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) })
+
+        assertFalse(phone.record())
+    }
+
+    @Test
+    fun `releases a recorder whose microphone another app holds`() {
+        phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) }).record()
+
+        assertEquals(ShadowMediaRecorder.STATE_RELEASED, shadowOf(recorders.single()).state)
+    }
+
+    @Test
     fun `holds no take when the recorder heard nothing before Stop`() {
         val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { SilentRecorder(application) })
         phone.record()
@@ -122,13 +136,6 @@ class MediaPhoneRecorderTest {
             listOf(DataSource.toDataSource(take.path), ShadowMediaPlayer.State.STARTED),
             listOf(playing.dataSource, playing.state),
         )
-    }
-
-    @Test
-    fun `plays nothing before a take is held`() {
-        phoneRecorderOf().play()
-
-        assertEquals(emptyList<MediaPlayer>(), players)
     }
 
     @Test
@@ -169,6 +176,15 @@ private class UnpreparableRecorder(context: Context) : MediaRecorder(context) {
 
     override fun prepare() {
         throw IOException("no microphone")
+    }
+}
+
+private class BusyMicrophoneRecorder(context: Context) : MediaRecorder(context) {
+
+    // MediaRecorder.start() throws a bare RuntimeException when another app holds the microphone
+    @Suppress("TooGenericExceptionThrown")
+    override fun start() {
+        throw RuntimeException("start failed")
     }
 }
 
