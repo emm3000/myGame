@@ -1,5 +1,5 @@
 ---
-status: proposed, the shell and the art of its screens drawn by ADR 043, the skill's worth and the running lesson's producer amended by ADR 045, the learning cap's line in `caughtUp` by ADR 048, a word read after its first review amended by ADR 057: it is read again only in Keep going, a day or more before its next review, the return visit amended by ADR 057: it may say what the town gained, with no count of days away and no streak, the Report amended by ADR 057: the Android client draws none and the api's routes stay
+status: proposed, the shell and the art of its screens drawn by ADR 043, the skill's worth and the running lesson's producer amended by ADR 045, the learning cap's line in `caughtUp` by ADR 048, a word read after its first review amended by ADR 057: it is read again only in Keep going, a day or more before its next review, the return visit amended by ADR 057: it may say what the town gained, with no count of days away and no streak, the Report amended by ADR 057: the Android client draws none and the api's routes stay, the web's Report, its lesson's time on every signed-in screen and its finish notice amended by ADR 061 on 2026-12-03: each leaves with the slice that ships Today's shell on the web
 date: 2026-11-05
 ---
 # The first session
@@ -599,3 +599,22 @@ state that holds now reads:
   `/holdout-checks` reads (`dueHoldoutChecksOf`), and the released
   lessons the ones `startSchoolLesson` admits (`releasedLessonsOf`), so
   two reads at one instant never disagree.
+
+## Amendment (2026-12-03): the web's Report and status line (ADR 061)
+
+ADR 061 gives the web ADR 057's shell. Three things this ADR put on the
+web leave it, each with the slice of ADR 061 that ships its
+replacement. Until that slice lands, the line stands as written.
+
+| This ADR says | On the web it becomes | Slice of ADR 061 |
+|---|---|---|
+| *The Report stays*; `caughtUp`'s button goes to the Report | no Report: its reviews due are Today's first card and Learn's count, its Town News *What happened*; until then one door on Today leads to it | 7 |
+| Shell: the lesson's time on every signed-in screen | Today's first card while the lesson is the next step, Learn's own row, and from slice 5 a row of *In progress* | 2 |
+| Shell: the due count on *Report* | the count on Learn's tab | 2 |
+| Shell: a notice at a lesson's finish | Learn's count and Today's first card; the finish is still spoken | 2 |
+
+- ***Every door to the reviews goes through unread words first*
+  stands.** The doors are Today's first card and the school's link,
+  where they were the next step, the Report and the finish notice.
+- The next step, its order and what each kind carries stand, and so
+  does *A return visit shows the same card* as ADR 057 amended it.
