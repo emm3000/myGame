@@ -1,0 +1,803 @@
+---
+status: accepted
+date: 2026-12-03
+---
+# Sentence feedback is the first runtime model call
+
+## Context
+
+The owner wants a model working for them inside the Android app as soon
+as possible (2026-12-03, #2415). They are learning to speak American
+English for job interviews and daily talk, they are the only player,
+and they cannot yet judge English themselves. ADR 059 names this its
+phase 3, *the first runtime model call*, holds that *a later ADR amends
+PRD row N5 and ADR 037 before it ships*, and lists in its section 9
+what that ADR owes. ADR 060 left *feedback on a sentence the player
+writes, from a model at runtime* undecided. This is that ADR. It takes
+the shortest path that is safe and names what it leaves for later. It
+writes no code.
+
+What trunk holds, checked at `ea64d3dd2`:
+
+- **No Android screen takes a sentence.** Every field is
+  `MyGameTextField`, whose `BasicTextField` sets `singleLine = true`. A
+  recall types one answer of at most 100 characters
+  (`REVIEW_ANSWER_MAX_LENGTH`).
+- **A lesson's word reading shows one word at a time.**
+  `LessonWordsScreen` is a task screen (ADR 057), and its
+  `ReadingWordBlock` draws the word with its frame, `ListenButton` and
+  `WordTakeControls`, the record and play controls of ADR 060.
+  `ReadingWordBlock` is their only caller.
+- **A signed-in call of the phone sets no call timeout**
+  (`callTimeout = Duration.ZERO` in `ApiRepositories.kt`) and leaves
+  OkHttp's connect, read and write timeouts at the library's defaults.
+- **The api calls nothing but Postgres and mail.** No file of
+  `apps/api/src` fetches another service, and `composeServer` reads
+  five variables: `DATABASE_URL`, `SESSION_COOKIE_SECURE`, `SMTP_URL`,
+  `MAIL_FROM` and `WEB_URL`.
+- **The api counts no requests.** No rate limiter and no count of a
+  player's requests exist in `apps/api` or `packages/domain`.
+- **No refusal says that an outside service is down or that a day's
+  count is spent.** The nearest is `MailNotSent`, a member of `Refusal`
+  and not of `DomainError`, answered 503 by `respondRefusal`. One
+  refusal sends an instant on the wire, `HiringOrderNotFound` with its
+  `startedAt`.
+- **The api already defers work past a response.** The port
+  `AfterResponse`, implemented by `VercelAfterResponse` over Vercel's
+  `waitUntil`, sends the reset mail after the answer.
+- **`apps/api/vercel.json` sets no `maxDuration`.**
+- **The service holds three commands, `run`, `draft` and `judge`, and
+  opens no port.** `AiApplicationTest` pins it: *it starts no web server*. Its
+  build names Spring Boot 4.1.3 on a JVM 17 toolchain, with
+  `spring-boot`, `spring-web` and `jackson-databind` and no web
+  starter.
+- **One adapter reaches Groq**: `GroqVerdictModel` posts to
+  `https://api.groq.com/openai/v1/chat/completions` with a 60 second
+  timeout and a `json_schema` answer, `strict`. It fails an answer that
+  names another model (`ServedOtherModel`) and one whose headers state
+  other limits than the table's row (`StaleLimits`).
+- **Both rows of the limit table are unmeasured**
+  (`BytesPerToken.Unmeasured`, one token a byte).
+- **The one dataset is `content-review/first-v1.json`**: 20 worksheet
+  rows labelled `ok` or with one of check 7's five causes, the shipped
+  rows' labels a model's (ADR 059, the Note of 2026-12-03). No run has
+  called a model: #2361 is open, and `docs/ai/` does not exist.
+- **The key check searches four names**, `GROQ_API_KEY`,
+  `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY`, under
+  `apps/api`, `apps/web`, `apps/android`, `packages` and `.github`
+  (`model_key_named` of `scripts/mygame-structure-check`).
+- **A change under `apps/ai/` deploys nothing**: the path is in the
+  docs-only rule of `.github/scripts/needs-deploy.sh`. `deploy.yml`
+  knows two Vercel projects, each with its own token and project id.
+
+What was measured on 2026-12-03, on the owner's machine, an Apple M1
+Max: the service's jar, 14 MB, built at `87a15c717` and started with no
+command on Corretto 17.0.21 under `-Xmx256m`, builds its Spring
+context, prints its usage and exits in 1.1 seconds, three runs out of
+three, with 196 to 212 MB resident at the most. It holds no web server
+yet.
+
+What the sources say, read on 2026-12-03; each URL is in References:
+
+- **Vercel's Container runtime is *available in Beta on all plans*.**
+  It builds an image from a `Dockerfile` in the project on deploy; no
+  page documents a prebuilt image. The container listens on port 80,
+  or the `PORT` of the project's settings. *The same limits and Active
+  CPU pricing model of Vercel Functions apply*: on Hobby, 2 GB and 1
+  vCPU, and 300 seconds as the default and the most with fluid
+  compute, a new project's default. A function with no traffic for 5
+  minutes in production scales down. No page states a container's cold
+  start.
+- **Hobby includes 4 CPU-hours of active CPU, 360 GB-hours of
+  provisioned memory and 1 000 000 invocations.** Over a limit, *you
+  will have to wait until 30 days have passed before you can use the
+  feature again*. The registry lists image storage at $0.10 a GB and
+  states no Hobby allowance.
+- **Vercel *does not recommend using Beta products in a full production
+  environment***, and may end a beta *at any time*.
+- **Standard Protection *protects all domains except production
+  domains***, so a production container answers anyone who has its
+  URL.
+- **Vercel issues an OIDC token to a function**, on all plans, which
+  another service can verify against Vercel's JWKS.
+- **Render's free web service** has 0.1 CPU and 512 MB, spins down
+  after 15 minutes and takes *about one minute* to spin up. **Cloud
+  Run's free tier** needs a billing account. **Koyeb and Fly.io** ask
+  for a card.
+- **Groq *does not retain customer data for inference requests* by
+  default.** It *may temporarily log inputs and outputs only when*
+  troubleshooting errors or investigating suspected abuse, and keeps
+  those logs up to 30 days, in the United States. Its Services
+  Agreement, 4.2, forbids training on inputs or outputs. In 6.2 the
+  customer warrants that it *provided all required notices*. *All
+  customers may enable Zero Data Retention* by its data page, *eligible
+  customers* by the agreement, which does not define them.
+- **A Groq project's limits can only be lowered**, and *cached tokens
+  do not count towards your rate limits*. The page does not say whether
+  a day is a calendar day or 24 rolling hours.
+- **Spring AI reaches Groq through its OpenAI client, and retries by
+  default**: `spring.ai.retry.max-attempts` is 10.
+- **JFLEG** is sentences written by learners of English for the TOEFL
+  exam, each corrected four times for fluency by people in the United
+  States, under CC BY-NC-SA 4.0. Its dev split holds 754 and its test
+  split 747. Its text is tokenized: a space stands before each
+  punctuation mark.
+- **Counted in the dev split on 2026-12-03**: every annotator changed
+  538 of the 754 sentences and none changed 35. Of those, 524 and all
+  35 are 200 characters or shorter.
+
+## Decision
+
+**At a lesson's word reading on Android the player writes a sentence of
+their own with the word, and a model answers whether a fluent speaker
+would say it, with the sentence corrected when not. The phone asks the
+api, the api asks the AI service, and the service asks Groq. The
+service runs as a third Vercel project and holds the only model key.
+The answer is stored once and decides no game state. No player sees an
+answer until a run over human corrections clears a bar stated here.**
+
+### The words
+
+- **Own sentence**: a sentence the player writes with a word at its
+  lesson's word reading.
+- **Sentence feedback**: the answer to an own sentence. Its **kind** is
+  `natural`, `corrected` or `unclear`. Not *verdict*, which is a
+  review's (`ReviewVerdict`) and the content review's.
+- **Feedback budget**: the own sentences the api sends on in any 24
+  hours.
+- **Served candidate**: the candidate that answers players. The
+  roadmap's *sentence judge* is no judge in the service's words: a
+  judge grades a candidate's answer, and this is a candidate, served.
+- **Bar**: the counts a run must show before its candidate marks a
+  draft or answers a player, stated before the run. ADR 059 used the
+  word in B3 and `CONTEXT.md` never held it.
+- **Label** widens. It was *the owner's own verdict on an example*. In
+  a dataset built from a licensed corpus it is the corpus's human
+  annotators' verdict. A model's mark is still never a label.
+
+### 1. What the player writes and what comes back
+
+- **The place is the lesson's word reading and nowhere else**, under
+  the word's listen and record controls. The word, its gloss and its
+  frame are already on that screen, so the control opens no new place
+  to meet a word (ADR 042, ADR 057). No review shows it: a review is
+  answered from the page alone.
+- **The player writes one sentence, at most 200 characters.** The
+  design system gains a field of more than one line; trunk has none.
+  The field is an ordinary text field, so whatever the phone's
+  keyboard offers fills it. The client asks for no microphone here and
+  makes no transcript.
+- **The model reads the sentence and nothing else of the game.** It
+  does not judge whether the sentence uses the word, or uses it in the
+  card's sense: no dataset measures that, and a claim nothing measured
+  is not made.
+- **The answer is one kind and at most one sentence.** `natural`: a
+  fluent speaker would say it, and nothing is changed. `corrected`: the
+  sentence as a fluent speaker would say it, with the fewest changes
+  and the same meaning. `unclear`: the model cannot tell what the
+  sentence means, and corrects nothing.
+- **The model writes no explanation.** The kind is drawn in fixed copy,
+  in the scaffold language. The one text of the model the player reads
+  is the correction, in English, drawn under their own sentence.
+- **It is practice, as a word reading and a recording are.** It changes
+  no card, no review log line, no skill, no resource and no next step.
+  It earns nothing, and no read of the town carries it.
+- **The phone's voice does not say a correction.** ADR 060 lets the
+  phone say *only English the api sent* that is learning content. A
+  correction is not, and ADR 060 is not amended here.
+- **The web draws none of it.** The api's route serves any client.
+
+### 2. The path: the phone, the api, the AI service, Groq
+
+- **The phone posts the word's id and the sentence to the api**, as a
+  signed-in call through the generated client.
+- **The api holds the game's side.** A use case of `packages/domain`
+  takes the `Clock` and two ports: the store of feedback requests, and
+  the sentence feedback itself, whose adapter in `apps/api` calls the
+  service over HTTP. It is the api's first call to another service.
+- **A request is three steps, and no transaction is open during the
+  second.**
+  1. One transaction locks the player's row, counts the feedback
+     budget (section 5) and writes the request's row: the player, the
+     word, the sentence and the instant.
+  2. The api calls the service. No row is locked and no transaction is
+     open.
+  3. One statement writes the end onto the row: the kind and the
+     correction, or that it failed.
+- **It never enters `mutateTown`** and takes no town lock: it is not a
+  town mutation (N4), and no read of the town waits on it.
+- **An answer is stored once and never recomputed.** Its row names the
+  model id asked, the prompt id, the model the response named and the
+  tokens used. The same player writing the same sentence for the same
+  word again is answered from the row, with no call and no count. A
+  new prompt or a new model rewrites no row.
+- **The service gains one command, `serve`, the only one that opens a
+  port.** `run`, `draft` and `judge` go on starting no web server, and
+  `AiApplicationTest`'s rule narrows to them. `serve` states what a run
+  states: the prompt id, the model id, every parameter and a cap in
+  requests and tokens (ADR 059, A2, A3).
+- **The service's new feature is `sentencefeedback`**, a feature beside
+  `contentreview` and `drafting`, with its own model port and Groq's
+  adapter of it. The use case that answers one sentence is the one the
+  offline run measures: the run and `serve` are two driving adapters of
+  it. Groq's variable keeps one reader (A5): Groq's two adapters share
+  the client that reads it.
+- **The service still holds no game state and no database.** It never
+  learns who wrote a sentence: the api sends the sentence alone.
+- **The wire between the two, which the service owns**, as the api owns
+  the worksheet row's:
+
+  | | |
+  |---|---|
+  | Request | `POST /sentence-feedback`, `Authorization: Bearer <token>`, body `{ "sentence": "…" }` |
+  | 200 | `{ "kind": "natural" \| "corrected" \| "unclear", "correction": "…" \| null, "modelId": "…", "promptId": "…", "servedModel": "…", "promptTokens": n, "completionTokens": n }` |
+  | 401 | the token is missing or wrong |
+  | 422 | the sentence is blank or over 200 characters |
+  | 503 | `{ "failure": "<the member of the sealed failure>" }`, for every failure of a call |
+
+  The api parses it at its edge into its own types. Nothing in the
+  workspace imports `apps/ai`, as before.
+- **The api proves itself with a shared secret.** `AI_SERVICE_TOKEN`
+  is 32 random bytes the owner sets in both Vercel projects. The api
+  sends it as a bearer, and the service compares it in constant time
+  and answers 401 without it. It is no model key. The api reads it and
+  `AI_SERVICE_URL` as it reads `SMTP_URL`: it refuses to compose
+  without them.
+- **The first call ships on the service's own HTTP client**, as
+  `GroqVerdictModel` is built: no vendor SDK and no hidden retry
+  (`.claude/rules/ai-architecture.md`). The Spring AI adapter of ADR
+  059, section 2, comes after, as *a second adapter of the same port*
+  measured against this one, with its ten attempts set to one before it
+  may serve.
+
+### 3. The host, its cost and the key
+
+- **The service runs on Vercel's Container runtime, as a third project,
+  `mygame-ai`**: root directory `apps/ai`, region `iad1` beside the api
+  and the database, git deploys off, deployed by `deploy.yml` from
+  `trunk` before the api. Vercel builds the image from
+  `apps/ai/Dockerfile`.
+- **It costs nothing, on an account that cannot be billed.** The team
+  is on Hobby (ADR 031), and a Hobby limit passed stops the feature for
+  30 days and bills nothing. This is the bound ADR 059, A3, asks of a
+  vendor's account.
+
+  | What | Cost | What bounds it |
+  |---|---|---|
+  | The container, 2 GB and 1 vCPU | $0 inside Hobby's 4 CPU-hours and 360 GB-hours a month, shared by the three projects | the feedback budget; past a limit the feature stops |
+  | The image in Vercel's registry | listed at $0.10 a GB, no Hobby allowance stated | the deploy slice reads the usage page after the first deploy |
+  | Groq, the free plan | $0 | an organization with no payment method (A5) |
+  | The rows in Neon | inside the project ADR 031 made | the feedback budget, about 30 rows a day |
+
+- **A charge of any size, or a payment method asked for, stops the
+  deploy slice** and reopens this section.
+- **The order of magnitude.** If each of a day's 30 requests woke the
+  container alone, it would hold 2 GB for 5 minutes 30 times: 5
+  GB-hours a day, 150 a month, of the 360. A burst of sentences wakes
+  it once. The slice's own reading replaces this sum.
+- **The host is chosen with the measured start in hand**, as ADR 059,
+  section 8, asks: 1.1 seconds and about 200 MB on the owner's machine,
+  before a web server. The deploy slice measures a cold request on the
+  host and reports it.
+- **A cold request that passes the api's wait (section 5) is fixed in
+  the image**: class data sharing first, a native image after. Never a
+  longer wait, and never a request sent on a timer to keep the
+  container awake (N2, W7).
+- **The model key lives in one place: `GROQ_API_KEY` in the production
+  environment of `mygame-ai`**, set by the owner in the project's
+  settings and read by Groq's adapter alone. It is never in the image,
+  the `Dockerfile`, a workflow, the api's project or a preview
+  environment.
+- **It is a key of its own, in a Groq project of its own**, in the
+  owner's one organization, so it is revoked and its use is read apart
+  from the runs' key. The project's limits are left as the
+  organization's: the adapter fails an answer whose headers state other
+  limits than the table's row.
+- **`model_key_named` stands unchanged.** The api, the web, the Android
+  client, the packages and `.github` still name no model key.
+- **Leaving Vercel changes the host and nothing else.** The service is
+  an image that listens on a port. Render's free web service is the
+  fallback this ADR names, at the price of a one minute spin-up.
+
+### 4. The bar before a player sees an answer
+
+**Phase 2's dataset and judge do not serve.** `first-v1` holds frames
+Townword wrote, labelled in check 7's vocabulary, the shipped ones by a
+model. `VerdictModel` answers one of six names. No judge has been
+measured. None of it says whether a model corrects a learner's
+sentence.
+
+**New gold labels are needed, and nobody has to write them.** The
+owner cannot judge English, and a model's mark is never a label. JFLEG
+holds four people's corrections of each learner's sentence.
+
+- **The dataset is `sentence-feedback/jfleg-v1`: 60 examples from
+  JFLEG's dev split**, each 200 characters or shorter, taken in the
+  file's order: the first 40 that all four annotators changed, labelled
+  `corrected`, and the first 20 that none changed, labelled `natural`.
+  An example holds the sentence and its four references. The dataset's
+  builder joins JFLEG's tokens into plain text by one rule its README
+  states.
+- **It is CC BY-NC-SA 4.0**, with a licence file beside it that names
+  JFLEG's authors. Townword charges nothing (W5).
+- **JFLEG is for measuring alone.** No sentence of it enters a prompt,
+  and none is shown to a player. The test split is left unread, for a
+  later and larger measurement.
+- **The candidate is the prompt `sentence-feedback-1` on
+  `openai/gpt-oss-120b`**, with every parameter stated on the run's
+  command (A2). The prompt's fixed part comes first and the sentence
+  last, so Groq's prompt cache can reuse the prefix.
+- **Code grades it alone.** A correction is *closer* when the fewest
+  word edits from it to any of the four references are fewer than from
+  the sentence to any of them. Case and the spacing of punctuation are
+  no edits.
+
+| Count | The bar |
+|---|---|
+| **Missed**: labelled `corrected`, answered `natural` | at most 4 of the 40 |
+| **Good corrections**: labelled `corrected`, answered `corrected` with a correction that is closer | at least 28 of the 40 |
+| **Left alone**: labelled `natural`, answered `natural` | at least 14 of the 20 |
+
+- **The run is complete, or it clears nothing.** An example with no
+  answer counts in no row's favor.
+- **The bar is stated here, before the run**, as ADR 059, A1, asks.
+- **The first count guards the player from a wrong sentence called
+  right, the second from a wrong correction, the third from a right
+  sentence changed.** A candidate that answered `corrected` to
+  everything would fail the third. One that answered `natural` to
+  everything would fail the first two.
+- **The bar is coarse, and this ADR says so.** A candidate that misses
+  one error in five clears the first count on 40 examples about 8 % of
+  the time. One whose corrections are good six times in ten clears the
+  second about 13 % of the time. One that leaves half of the right
+  sentences alone clears the third about 6 % of the time.
+- **`serve` names the three the run named**: the prompt id, the model
+  id and the parameters. A changed one is a new candidate, measured
+  before it answers a player (A2).
+- **The release is the key.** Every slice may merge and deploy before
+  the bar is read: without `GROQ_API_KEY` the service fails each call
+  with `KeyMissing`, and the player reads that the check is not
+  available. The owner sets the key only after a comment on the bar's
+  ticket shows the three counts cleared.
+
+### 5. The waits, the budget and the two refusals
+
+**Each wait outlasts the one under it, so a failure names its nearest
+cause.**
+
+| Who waits | For whom | At most |
+|---|---|---|
+| The service | Groq, one request, never retried | 10 seconds |
+| The api | the service, a cold start included | 20 seconds |
+| The phone | the api, on this call alone | 30 seconds |
+
+- **The wait lives in one request the phone holds, and nothing else
+  waits on it.** While it is out the player listens, records or goes on
+  to the next word. An answer that lands after the player left is still
+  stored.
+- **There is no queue, no job and no poll.** The api does this work
+  only inside a player's request and idles at zero CPU without one
+  (N2). W7 stands. Vercel allows the api's function 300 seconds, so
+  `vercel.json` needs no `maxDuration`.
+- **The phone's call sets its own timeouts.** The signed-in client's
+  are not this call's.
+- **At runtime no request is retried and none is paced by waiting.** A
+  retry is a counted request and a longer wait. A request the minute's
+  limits cannot hold is refused.
+
+**The feedback budget is counted by the api, on read, from the stored
+rows** in the 24 hours before the request, by the injected clock. No
+process resets a counter (ADR 005).
+
+| Bound | Count | Of Groq's day for `openai/gpt-oss-120b` |
+|---|---|---|
+| One player | 20 requests | 2 % of its 1 000 requests |
+| The game | 30 requests | 3 % of its 1 000 requests |
+| One request at its most | 1 500 tokens | |
+| The game's day at its most | 45 000 tokens | 22.5 % of its 200 000 tokens |
+
+- **The two counts are content**, as the waiting list's cap is.
+- **Every admitted request counts, whatever its end**, since Groq may
+  have counted it (A3). Only a sentence answered from its stored row
+  counts nothing.
+- **A player's count is exact**: the player's row is locked while it is
+  read and the request written. The game's count can pass 30 by the
+  players who ask in the same instant. The service's cap and Groq's own
+  limits stand behind it.
+- **`serve` states a cap of 30 requests and 45 000 tokens** and refuses
+  to start when a request at its most passes 1 500 tokens: the prompt
+  with the longest sentence it admits, at the row's bytes per token,
+  and the output cap, reasoning included. Each request is reserved before
+  it is sent and settled with its usage, as a run's is. An instance
+  forgets its count when Vercel stops it, so the day's bound is the
+  api's.
+- **The budget comes out of the half Hello does not keep.** #2361 and
+  ADR 059, B5, hold a day's runs under 100 000 tokens, *so Hello keeps
+  half of the day*. The game's 45 000 are now inside that 100 000: on a
+  day the owner starts runs, their caps stay at or under 55 000
+  together. No count is kept across them. The owner starts every run
+  and is the one who counts, and Groq's 429 is the bound behind the
+  owner.
+
+**The game refuses in two ways, both new members of `DomainError`.**
+
+| Member | When | On the wire | What the player reads |
+|---|---|---|---|
+| `SentenceFeedbackUnavailable` | the service is unreachable, slow past the api's wait, without its key, or answers any failure: Groq's 429, a model that is gone, an answer off the schema, another model served | 503, a kind alone, as `MailNotSent` | the check is not available now, the sentence was not checked, try later |
+| `FeedbackBudgetSpent`, with `nextAt` | the player's 20 or the game's 30 are spent | 429, with `nextAt` as `HiringOrderNotFound` sends `startedAt` | no more checks until the time the phone draws from `nextAt` |
+
+- **Neither changes anything else.** The lesson runs on, the reading,
+  the voice and the recording work, and the field keeps the sentence.
+- **`nextAt` is the instant the oldest counted request leaves the 24
+  hours.**
+- **A blank sentence, one over 200 characters or a word the lexicon
+  does not hold is refused before anything is counted or sent.**
+- **The service's failure is logged by its member's name** and never
+  shown: the player reads one line whatever the cause.
+
+### 6. What a player is told, and what Groq may do with a sentence
+
+- **A sentence reaches Groq's free plan alone.** Groq trains on
+  nothing it is sent and keeps nothing by default.
+- **ADR 059, A6, said a player's sentence never reaches a tier *whose
+  terms train on it or let a person read it*. This ADR accepts one
+  exception and tells the player of it**: Groq may log a request while
+  it troubleshoots an error or investigates suspected abuse, and keeps
+  that log up to 30 days.
+- **It never reaches Gemini's unpaid tier**, which trains on what it is
+  sent and lets a reviewer read it. *Unpaid tier* in A6 names that
+  tier, as ADR 059, B4, already read it when it sent a draft to Groq.
+- **Only the sentence is sent.** No player id, no email, no word, no
+  town and no earlier sentence goes with it.
+- **A line stands above the send control every time**, in fixed copy,
+  in the scaffold language. It says that a model checks the sentence
+  and can be wrong; that the sentence leaves the game for Groq, a
+  company in the United States, which may keep it up to 30 days to fix
+  a fault or look into abuse; and to write nothing private. The
+  ticket's copy reviewer settles the wording. Nothing is asked once and
+  remembered: the line is the notice Groq's agreement asks the customer
+  to give.
+- **The owner turns on Zero Data Retention if Groq's console lets a
+  free organization.** It is the organization's setting, so Hello's
+  too. The line is written for the default terms and does not wait on
+  it.
+- **A stored sentence is a player's data.** It never enters a dataset,
+  a write-up or any file of this public repository, and never a prompt
+  of a run.
+- **The copy is fixed copy**, each key listed in
+  `packages/catalog/src/fixedCopyKeys.ts` by the change that adds it,
+  as ADR 060 did for the voice controls. N6 is amended by row id to
+  name it.
+
+### 7. What is amended
+
+In this pull request:
+
+- **PRD N5** gains: a model's answer to a sentence the player wrote is
+  feedback, never learning content; the api asks the AI service for it
+  at runtime, stores it once and lets it decide no game state. Learning
+  content is still drafted offline and never generated at runtime.
+- **PRD N6** names the Android sentence feedback among the copy that is
+  always in the scaffold language.
+- **PRD S26** is new, the feature's row, marked *not yet shipped*.
+- **ADR 037, Generation.** *The api and CI hold no model key* stands
+  whole. *Call no model* stands for CI and narrows for the api: it
+  calls no model itself, and it asks the AI service for sentence
+  feedback alone.
+- **ADR 059.** Section 3's *no player's data reaches a model before the
+  later ADR*: this is that ADR, for one sentence at a time, to Groq
+  alone. Section 5's *a change under `apps/ai/` deploys nothing* and
+  section 8 end with the deploy slice. Its section 6 and A5 gain a
+  third key, the runtime's, which reaches the container and never the
+  owner's keychain or a run. Its section 9 is answered here. A6's last
+  line takes the exception of section 6 above. A7's first line keeps
+  *no model key* for the api, the web, the Android client and CI, and
+  its *call no model* reads as ADR 037's now does. B5's sum of a day's
+  runs falls from 100 000 tokens to 55 000 from the release on. *Label*
+  widens. The roadmap's row for phase 3 named Spring AI and a queue:
+  the first is put after the first call and the second is refused.
+- **ADR 060, Not decided**, points here for its third line.
+- **`CONTEXT.md`** gains the words above.
+
+What stands unamended: N1, N2, N4, W6, W7; ADR 037's gate and content
+review; ADR 059's sections 1, 2, 4 and 7, A1 to A4, B1 to B4 and B6 to
+B8, and every rule of section 6 and A5 on where a key may never be; ADR
+060's rules on the phone's voice and the recording. A run is still
+never a test, never part of a gate and never in CI.
+
+### 8. What section 9 of ADR 059 asked
+
+| It asked | Answered in |
+|---|---|
+| the amendment of N5 and of ADR 037's *call no model* | 7 |
+| how the api proves itself to the service, and the service's host | 2, 3 |
+| that a model's answer is stored once, with its model id and prompt id, and never recomputed on a read | 2 |
+| that no model call runs inside `mutateTown`'s transaction | 2 |
+| where the wait lives so the player never waits, against N2 and W7 | 5 |
+| what the game does when the service is down, as a member of `DomainError` | 5 |
+| what a player is told before a sentence they wrote is sent to a third party | 6 |
+| which tier a player's sentence may reach (A6) | 6 |
+
+### 9. Phase 2's tickets
+
+- **#2361 blocks the owner's run of slice 2, and nothing else.** It is
+  the first call on the owner's keys and on Groq's adapter family, it
+  answers what Groq's `model` reads (ADR 059, open question 6), and its
+  record measures the Groq row's bytes per token. Sixty requests fit
+  under 100 000 tokens only at 1 666 a request, prompt and output cap
+  together. While the row holds one token a byte, a request at its most
+  may pass that, and `serve`'s 1 500.
+- **No slice's code waits on #2361**: every test passes a fake of the
+  model's port.
+- **#2382 merged while this ADR was written**, so trunk holds `judge`
+  and no slice here meets it.
+- **#2383, #2384 and #2385 block nothing here and wait on nothing
+  here.** They are the drafting lane, which answers no player.
+- **They meet this work in one place: Groq's one day.** The owner
+  starts #2361, the run of slice 2 and a drafting run's judging step on
+  different days, and from the release on holds a day's runs under
+  55 000 tokens (section 5).
+
+### 10. The slices
+
+In the order they can land. 1 and 4 start at once, in parallel.
+
+1. **The candidate, measured offline.** In `apps/ai`: the feature
+   `sentencefeedback`, its model port and Groq's adapter, the prompt
+   `sentence-feedback-1`, the dataset `sentence-feedback/jfleg-v1` with
+   its licence and README, the code grader with the three counts, and
+   the command that runs it. No model is called.
+2. **The owner's run and the bar.** After 1 and #2361. The owner starts
+   the run under a cap at or under 100 000 tokens, a comment shows the
+   three counts beside their thresholds and says *cleared* or *not
+   cleared*, and the write-up `docs/ai/3-sentence-feedback.md` is
+   filed from it. Not cleared: a new prompt id is a new candidate and
+   its own ticket.
+3. **The service serves and is deployed, with no key.** After 1.
+   `serve`, the route, the bearer, the cap; `apps/ai/Dockerfile`;
+   `mygame-ai` and its job in `deploy.yml`, which waits on the AI leg.
+   Its pull request reports a cold request's time on the host, the
+   container's memory and the usage page. It edits the files of the
+   table below.
+4. **The api asks, stores and refuses.** The use case and its two
+   ports, the two `DomainError` members, the table and its migration,
+   the adapter over HTTP against a stub, the route, the contracts and
+   `openapi.json`. It needs no service: the wire is in section 2.
+5. **The phone.** After 4. The own sentence under the word's controls
+   at the lesson's word reading, the field of more than one line, the
+   notice, the three kinds and the two refusals, the copy in the
+   catalog, the call's own timeouts, and the flow on an emulator
+   against the real api.
+6. **The owner's release.** After 2 cleared, 3 and 5. The Groq project
+   and its key, Zero Data Retention tried, `GROQ_API_KEY` set in
+   `mygame-ai`, and the first own sentence answered on the owner's
+   phone. It removes S26's mark.
+
+### What the slices edit
+
+This ADR edits none of them. Until a slice lands, the code and the rule
+files go on saying what trunk holds.
+
+| Where | It says | It becomes | Slice |
+|---|---|---|---|
+| `CLAUDE.md`, Stack | *AI service: Spring Boot on Kotlin, never deployed until its ADR (ADR 059)* | deployed as `mygame-ai`, a third Vercel project (ADR 062) | 3 |
+| `.claude/rules/ai-architecture.md` | *never deployed until the later ADR*; no rule on serving | the `sentencefeedback` feature, `serve`, the bearer, the cap of a served candidate | 1, 3 |
+| `apps/ai/CLAUDE.md`, `apps/ai/ARCHITECTURE.md` | four features, three commands, *it opens no port* | the fifth feature, its commands, the one command that opens a port | 1, 3 |
+| `AiApplicationTest` | *it starts no web server* | `run`, `draft` and `judge` start none | 3 |
+| `apps/ai/datasets/README.md`, a licence beside the new dataset | one format, CC BY-SA 4.0 | and the sentence feedback format, CC BY-NC-SA 4.0 for that folder | 1 |
+| `.github/scripts/needs-deploy.sh`, `deploy.yml`, `.claude/rules/github-workflows.md` | `apps/ai/*` is docs-only; two projects | a change under `apps/ai/` deploys `mygame-ai`; three projects, the service first | 3 |
+| `apps/api/CLAUDE.md` | the variables `dev` and `openapi:write` need | and `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, with the stub a local run uses | 4 |
+| `.claude/rules/verification.md` | the `apps/ai` row | and what a change to the served candidate owes: the run that cleared the bar | 3 |
+| `docs/PRODUCT_REQUIREMENTS.md`, S26 | *not yet shipped (ADR 062)* | the mark removed | 6 |
+
+## Considered options
+
+The feature:
+
+- **The player says the sentence.** It is the owner's goal, and it
+  needs a transcript made on the phone, which ADR 060 left to an ADR of
+  its own. A written sentence ships now, and a transcript later fills
+  the same field.
+- **The model explains the correction.** Prose in English a beginner
+  may not read, or in Spanish that no catalog reviewed, and nothing in
+  JFLEG to grade it against.
+- **The model judges the word's use.** Closer to the lesson. No
+  labelled data says whether a learner used a word in its card's
+  sense.
+- **The answer rates the card or pays.** A model would decide state,
+  and ADR 059 holds that a model's output *never decides state live*.
+- **The control on a review, or in Read more as well.** A review is
+  answered from the page alone. Read more is a second screen to build
+  before the first has answered one sentence.
+
+The path and the host:
+
+- **The api calls Groq itself, in TypeScript.** No new host, and the
+  fastest to ship. It puts a model key in the api, writes the cap, the
+  limits and the adapter a second time, and builds nothing of the
+  service the owner is learning on. ADR 059 turned it down for the
+  same reasons.
+- **The phone calls the service.** One hop fewer. The service would
+  need the player's session, and the budget a database.
+- **The key on the phone.** A key in an APK is public.
+- **Answer at once and finish after the response**, through
+  `AfterResponse`, the phone polling for the end. The player's request
+  returns sooner. It adds a state, a second route and a poll for a
+  wait of seconds, and work after a response is the job W7 asks a
+  measurement for.
+- **Render's free web service.** No beta, and its page asks for no
+  payment method. A tenth of a CPU and a minute to spin up put a JVM's
+  first answer past any wait a player would sit through.
+- **Cloud Run, Koyeb or Fly.io.** Each asks for a billing account or a
+  card, and the owner's accounts are ones that cannot be billed.
+- **The owner's machine behind a tunnel.** The phone would work only
+  while the machine is awake, and it is a long-running process on the
+  machine the owner's rule protects.
+- **A native image from the first deploy.** The fastest start. It is a
+  second build to keep green before anything shows the JVM's start is
+  too slow.
+- **Vercel's OIDC token in place of the shared secret.** Nothing to
+  rotate. The service would fetch Vercel's keys on a cold start, inside
+  the player's wait, and a local run would need an issuer of its own.
+  It is the next step when the secret is not enough.
+- **Spring AI for the first call.** The roadmap named it. Its client
+  retries ten times unless told otherwise, and the candidate that
+  clears the bar must be the adapter that serves.
+
+The amendment:
+
+- **N5 left as it reads.** A correction is not learning content, so
+  the row could be read as untouched. *Never generated at runtime*
+  would then sit beside a model answering at runtime with nothing to
+  tell them apart.
+- **N5 opened to content generated at runtime.** Nothing asks for it,
+  and the content gate reads committed files.
+
+The bar:
+
+- **`first-v1` and the content review's candidate.** They exist. They
+  measure frames against five causes.
+- **The owner's labels, or a model's.** The owner cannot judge English,
+  and a model's marks measure agreement between models.
+- **GLEU, JFLEG's own metric, as the bar.** The number a write-up would
+  compare with others': the README reports 38.21 for the unchanged
+  source and 55.26 for the references on dev. It scores a whole run,
+  not an example, and its script is Python with numpy and scipy. A
+  write-up may report it later from the run's record.
+- **A judge on Gemini grading each correction.** JFLEG is public, so
+  A6 allows it. No judge is measured, no adapter of a verdict reaches
+  Gemini, and 20 requests a day make it a matter of weeks.
+- **No bar, and a line that says a model can be wrong.** The fastest
+  release. The one reader cannot tell a wrong correction from a right
+  one.
+- **The whole dev split.** 754 requests are more than a week of the
+  100 000 tokens a day's runs may take.
+
+The waits and the budget:
+
+- **A retry at runtime.** It doubles the wait and the count for a
+  failure the player can answer by sending again.
+- **Hello's chain behind Groq.** Its second link trains on what it is
+  sent, and an answer from another model is no answer of the served
+  candidate (A4).
+- **The Groq project's limits lowered to the budget.** A bound at the
+  vendor. The adapter would read the lowered numbers in the headers
+  and fail every answer as `StaleLimits`.
+- **The budget in settled tokens.** Truer to what Groq counts. The api
+  would need each answer's usage before it could admit the next
+  request.
+- **A day that resets at midnight.** Groq does not say which day it
+  counts, and a reset is a process or a second rule.
+
+The order:
+
+- **Phase 3 after all of phase 2.** The drafting lane answers no
+  player and measures another prompt.
+
+## Consequences
+
+- **A player's writing is stored for the first time.** Until now a
+  player gave the game an email, a password and a town's name.
+- **The api depends on a second service**, and the game stays whole
+  without it: only the check is refused.
+- **Production gains a third project, on a beta.** Vercel may change
+  or end it. The fallback is named, and its price is a slow first
+  answer.
+- **`apps/ai` deploys.** Its leg is not a required check (ADR 059,
+  section 5), so slice 3 makes the deploy wait on it.
+- **Two secrets join production**: the shared token, in two projects,
+  and the runtime key, in one. Whoever holds the token can spend the
+  service's cap and nothing else.
+- **Runs and players now share Groq's day**, with Hello. A full judging
+  step of a drafting run, 88 230 tokens at its most, no longer fits a
+  day the game is played: the owner caps it at 55 000, 18 drafts.
+- **The answer can be wrong, and the one player cannot tell.** The bar
+  is 60 sentences read once. The line above the send control says what
+  the bar cannot.
+- **JFLEG's sentences are not the owner's.** They were written for the
+  TOEFL exam, at a mean of 18.6 tokens in the dev split. A beginner's
+  sentence about a card word is shorter and plainer, and the write-up
+  says what the number does not cover.
+- **A third licence boundary appears**, CC BY-NC-SA 4.0, on one folder
+  of `apps/ai/datasets/`. Its condition holds while Townword charges
+  nothing.
+- **A sentence can try to instruct the model.** The answer is bound to
+  a schema, shown only to the player who wrote it, and decides
+  nothing.
+- **A first answer after five idle minutes is slower.** How much is
+  slice 3's measurement.
+- **The budget counts each request at its most**, so a day's real use
+  of Groq is under the 45 000 it reserves.
+- **A second account can spend the game's day.** Sign-up is open and
+  the game's count is 30. The owner is the only player; the first
+  stranger who does it is the measurement that splits the count.
+- **Leaving the feature deletes one route, one table and one control.**
+  No card, skill or town holds anything of it.
+
+## Not decided
+
+Each needs its own ADR or amendment before a ticket:
+
+- a transcript of what the player said, as ADR 060 left it;
+- the phone's voice saying a correction, and a recording of an own
+  sentence;
+- an explanation of a correction, and feedback on the word's use;
+- a list of the player's own sentences, or a read that brings the last
+  one back;
+- the web's control;
+- the Spring AI adapter, and a second vendor behind Groq;
+- a measurement of the served candidate on what players write.
+
+## References
+
+- #2415; ADR 059, the phase table, sections 2, 3, 5, 8 and 9, A1 to A7,
+  B3 to B5 and the Note of 2026-12-03; ADR 037, Generation; ADR 060,
+  Not decided; ADR 031; ADR 005; ADR 042; ADR 057;
+  `docs/PRODUCT_REQUIREMENTS.md`, rows N2, N4, N5, N6, W5, W7;
+  #2361, #2382, #2383, #2384, #2385.
+- `apps/android/core/designsystem/src/main/kotlin/com/emm/mygame/core/designsystem/control/MyGameTextField.kt`;
+  `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/words/`
+  (`LessonWordsScreen.kt`, `ReadingWordBlock.kt`,
+  `WordTakeControls.kt`);
+  `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/platform/ApiRepositories.kt`.
+- `packages/domain/src/DomainError.ts`,
+  `packages/domain/src/platform/domain/Refusal.ts` and
+  `AfterResponse.ts`;
+  `packages/domain/src/town/application/mutateTown.ts`;
+  `apps/api/src/composeServer.ts`;
+  `apps/api/src/platform/infrastructure/http/respondRefusal.ts`;
+  `packages/contracts/src/platform/ApiError.ts`; `apps/api/vercel.json`.
+- `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/AiConfiguration.kt`
+  and `contentreview/infrastructure/GroqVerdictModel.kt`;
+  `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/run/domain/`
+  (`RunFailure.kt`, `ModelLimits.kt`, `BytesPerToken.kt`);
+  `apps/ai/app/src/test/kotlin/com/emm/mygame/ai/AiApplicationTest.kt`;
+  `apps/ai/gradle/libs.versions.toml`;
+  `apps/ai/datasets/content-review/first-v1.json`;
+  `scripts/mygame-structure-check`;
+  `.github/scripts/needs-deploy.sh`; `.github/workflows/deploy.yml`.
+- Vercel, read 2026-12-03:
+  https://vercel.com/docs/functions/runtimes/container,
+  https://vercel.com/docs/functions/limitations,
+  https://vercel.com/docs/plans/hobby,
+  https://vercel.com/docs/container-registry/limits-and-pricing,
+  https://vercel.com/docs/release-phases,
+  https://vercel.com/docs/release-phases/public-beta-agreement,
+  https://vercel.com/docs/deployment-protection,
+  https://vercel.com/docs/oidc.
+- Other hosts, read 2026-12-03: https://render.com/docs/free,
+  https://docs.cloud.google.com/free/docs/free-cloud-features,
+  https://www.koyeb.com/docs/faqs/pricing,
+  https://fly.io/docs/about/pricing/.
+- Groq, read 2026-12-03: https://console.groq.com/docs/your-data,
+  https://console.groq.com/docs/legal/services-agreement (last
+  modified 2026-06-22), https://console.groq.com/docs/projects,
+  https://console.groq.com/docs/rate-limits;
+  `docs/research/free-model-tiers.md`.
+- Spring AI, read 2026-12-03:
+  https://docs.spring.io/spring-ai/reference/api/chat/groq-chat.html.
+- JFLEG, read 2026-12-03: https://github.com/keisks/jfleg (its README,
+  last updated 2018-12-07, and `dev/dev.src`, `dev/dev.ref0` to
+  `dev/dev.ref3`); Napoles, Sakaguchi and Tetreault, *JFLEG: A Fluency
+  Corpus and Benchmark for Grammatical Error Correction*, EACL 2017,
+  https://aclanthology.org/E17-2037/.

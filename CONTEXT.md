@@ -89,6 +89,9 @@ The game is Townword, a present-day town the player grows into a city (ADR 035).
 - **Retained word** — a stable word whose recall 7 days after the review before it proved it, the school path's *retained*: counted on read, as a stable word is. Building levels 7 to 10 need them (ADR 045).
 - **In learning** — a card whose stability is under 4 days (ADR 048); not the card's FSRS learning state, which lasts minutes. The **learning cap**, set by the school's level, bounds how many cards are in learning once a lesson's words enter, so a lesson start past it is refused (ADR 040).
 - **Word reading** — a word shown with its gloss and frame, from its lesson's start until its first review, never for a held-out word. After its first review a word is read again only in *Read more*, a day or more before its next review, in its anchor frame and the later frames the stage admits, never the one its next recall shows; there, unlike in a review or the lesson's word reading, the read word's own token carries its support, a unit's words excepted. It teaches the word, and changes no card (ADR 042, ADR 057).
+- **Own sentence** — a sentence the player writes with a word at its lesson's word reading, at most 200 characters. It is practice, as a word reading is: it changes no card and no review log line. Not built yet (ADR 062).
+- **Sentence feedback** — the answer to an own sentence, a model's, asked by the api through the AI service and stored once with the model and the prompt that gave it. Its **kind** is `natural`, `corrected`, which carries the sentence as a fluent speaker would say it, or `unclear`; not *verdict*, which is a review's. It is never learning content and decides no game state. Not built yet (ADR 062).
+- **Feedback budget** — the own sentences the api sends on in any 24 hours, counted on read from the stored requests: 20 a player and 30 for the game. Not built yet (ADR 062).
 - **School path** — a lesson's words on the way to its skill, counted by each word's **standing**: not started, recognize, recall, hold, retained. A standing is derived from the card, so a lapse moves it back, and so does a Hard on a retained word (ADR 042). The standing a building work refused for words names is not this one: it is *stable* or *retained*, the kind of word the level counts, and a stable word can stand at hold or retained on the path (ADR 045).
 - **Next step** — the one place the player goes next: reviews, a due holdout check, a running lesson, a released lesson, a lesson to study, or caught up, the first that holds, answered by the server (#1056). It is Today's first card, under the eyebrow *Start here* until the player's first lesson finishes and *What is next* after; while the next step is a running lesson, the first card is that lesson (ADR 057). The web still draws it as a block on its town home (ADR 061). Caught up and a running lesson carry the next goal, a building's, and the newest open text, by its id and title (ADR 045, ADR 049). Its screen title is *What is next* (ADR 042).
 - **Guidance** — what the town tells the player to do next: the next step, the town's goal and the tips. Its folder, `guidance`, exists in the domain, the api and the contracts.
@@ -124,7 +127,7 @@ The service's own words, each naming what an eval measures or holds, never a gam
 - **AI service** — the Gradle project `apps/ai`, beside the api. It holds no game state.
 - **Candidate** — what an eval measures: a prompt at one version, run on one model. Not *subject*, which the content gate's grammar checks use.
 - **Example** — one input to a candidate, stored with the text it was labelled on. Not *case*, which the projection's fixtures use.
-- **Label** — the owner's own verdict on an example. A model's mark is never a label.
+- **Label** — the verdict an example is graded against: the owner's own, or, in a dataset built from a licensed corpus, its human annotators' (ADR 062). A model's mark is never a label.
 - **Dataset** — a named, versioned set of examples with their labels.
 - **Grader** — what scores a candidate's answer against a label.
 - **Code grader** — a grader that is a function.
@@ -138,6 +141,8 @@ The service's own words, each naming what an eval measures or holds, never a gam
 - **Draft** — a later frame a model wrote that no pull request holds yet. Not *drafter*, which stays the word for the session that opens a content pull request.
 - **Drafting run** — two steps, each started and bounded as a run is: one candidate writes drafts from briefs, then one judge marks each draft the content gate passed.
 - **Kept** — a draft the content gate passed and the judge answered `ok`. Every other draft is *dropped*.
+- **Bar** — the counts a run must show before its candidate marks a draft or answers a player, stated before the run (ADR 059, ADR 062).
+- **Served candidate** — the candidate that answers players: the prompt, the model and the parameters of the run that cleared the bar. Not a *judge*, which grades a candidate's answer. Not built yet (ADR 062).
 
 ## Society
 

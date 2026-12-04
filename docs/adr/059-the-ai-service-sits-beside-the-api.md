@@ -1,5 +1,5 @@
 ---
-status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03
+status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03, phase 3 decided and section 9 answered by ADR 062, amendment of 2026-12-03: the service is deployed and answers the api for sentence feedback
 date: 2026-12-01
 ---
 # The AI service sits beside the api
@@ -1552,8 +1552,33 @@ silver labels, so the first run measures agreement with Opus, not
 with a human, and its write-up says so. `first-v2` replaces the
 shipped examples' labels with a fluent human's when one is available.
 
+## Amendment (2026-12-03): ADR 062 decides phase 3
+
+ADR 062 is *the later ADR* this one names. It decides the first runtime
+model call, sentence feedback on Android, and answers every line of
+section 9, A6's among them. It edits no code. Until its slices land,
+the service on trunk opens no port and is deployed nowhere.
+
+What stands and what ADR 062 replaces:
+
+| Where | Stands | Replaced |
+|---|---|---|
+| Context, the roadmap | phases 4 to 6; phase 3 is a model answering a player's sentence through the api | *with Spring AI* waits for a second adapter after the first call; *a queue* is refused (W7) |
+| The words | every word | *Label* is also the verdict of a licensed corpus's human annotators; a model's mark is still never one |
+| 2. Hexagonal, in two modules | whole; *Phase 3's Spring AI adapter is a second adapter of the same port* | nothing |
+| 3. No port | no game database, in any phase; a test calls no model | one command, `serve`, opens a port; one sentence of a player at a time reaches Groq, and no other player's data reaches a model |
+| 5. Its gate is its own leg | `pnpm gate` stays JavaScript only; the `ai` job holds no secret and calls no model | *A change under `apps/ai/` deploys nothing*: it deploys the service, and the deploy waits on the AI leg |
+| 6 and A5. The keys | every rule on where a key may never be; the two keys of a run, their variables and their keychain items | a third key, the runtime's, in a Groq project of its own, which lives in the production environment of the service's host and reaches no run |
+| 8. Deployment | nothing deploys before the slice of ADR 062 that does | the host: Vercel's Container runtime, a third project |
+| 9. What the later ADR owes | nothing left owed | every line, answered by ADR 062 |
+| A6. What a vendor may do with a prompt | nothing of a player reaches Gemini's unpaid tier | a player's sentence reaches Groq's free plan, whose logs for a fault or suspected abuse, kept up to 30 days, are accepted and told to the player; a stored sentence enters no dataset and no run |
+| A7. PRD N5 and ADR 037 stand | the api, the web, the Android client and CI hold no model key; a run is never a test, never in a gate, never in CI | N5 and ADR 037's Generation are amended: the api calls no model itself and asks the service for sentence feedback alone |
+| B5. The cap of a drafting run | each step's ceiling | from the release of sentence feedback, a day's runs on Groq stay at or under 55 000 tokens together, since the game's day takes 45 000 of the 100 000 |
+
 ## References
 
+- The amendment by ADR 062: #2415;
+  `docs/adr/062-sentence-feedback-is-the-first-runtime-model-call.md`.
 - The amendment of 2026-12-03: #2375, the owner's decision; #1001 and
   ADR 044, the later frame; #2360 and #2361, the first dataset and the
   first run; ADR 037, Generation and check 7;

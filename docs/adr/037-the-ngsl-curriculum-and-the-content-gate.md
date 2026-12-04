@@ -1,5 +1,5 @@
 ---
-status: proposed, the skill amended by ADR 039, chrome examples changed by ADR 040, the item data, the order, the frame rule, the stage and the holdout widened for units and later frames, and the next lesson after placement clarified, by ADR 044, check 7 delegated by its amendment of 2026-11-12, check 4 amended for a text by ADR 049, the holdout's comparison amended by ADR 057: a card, with its reviews and the reading it opens, against reading alone, the order and check 2 amended 2026-11-25: band lessons from lesson 48 in NGSL-Spoken 1.2 order, placement amended 2026-11-25: a band is sampled only when it is drafted and the next band has a lesson, Generation amended 2026-12-03: apps/ai drafts later frames offline (ADR 059)
+status: proposed, the skill amended by ADR 039, chrome examples changed by ADR 040, the item data, the order, the frame rule, the stage and the holdout widened for units and later frames, and the next lesson after placement clarified, by ADR 044, check 7 delegated by its amendment of 2026-11-12, check 4 amended for a text by ADR 049, the holdout's comparison amended by ADR 057: a card, with its reviews and the reading it opens, against reading alone, the order and check 2 amended 2026-11-25: band lessons from lesson 48 in NGSL-Spoken 1.2 order, placement amended 2026-11-25: a band is sampled only when it is drafted and the next band has a lesson, Generation amended 2026-12-03: apps/ai drafts later frames offline (ADR 059), Generation amended 2026-12-03: the api asks the AI service for sentence feedback, which is never content (ADR 062)
 date: 2026-11-04
 ---
 # The NGSL curriculum and the content gate
@@ -293,6 +293,12 @@ A frame such as *This is my home.* passes: *this*, *is* (*be*) and *my*
 - **Content is drafted offline and never at runtime.** The api and CI
   hold no model key and call no model; a text reaches a player only as
   a committed file that passed the gate and the content review (§3.5).
+  *Amended 2026-12-03 (ADR 062):* the api and CI still hold no model
+  key, and CI calls no model. The api calls no model itself: it asks
+  the AI service, which holds the key, for one thing, feedback on a
+  sentence the player wrote. That answer is never learning content. It
+  enters no lexicon, lesson or text, no other player reads it, and
+  learning content is still drafted offline and never at runtime.
 - **The drafter is a Claude Code authoring session**, dispatched as a
   content ticket like any other: it reads `docs/setting/` and this ADR,
   writes the lexicon and lesson files, runs the gate and fixes what it
