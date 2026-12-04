@@ -9,10 +9,29 @@ import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 
 class DraftsFile(private val json: JsonMapper) {
-    fun write(file: Path, drafts: List<Draft>): Outcome<Unit> {
+    fun write(file: Path, drafts: List<Draft>): Outcome<Unit> = try {
+        Files.writeString(file, textOf(drafts), StandardOpenOption.CREATE_NEW)
+        Outcome.Success(Unit)
+    } catch (ignored: FileAlreadyExistsException) {
+        unwritable(file, "already exists")
+    } catch (exception: IOException) {
+        unwritable(file, "cannot write: ${exception.javaClass.simpleName}")
+    }
+
+    fun replace(file: Path, drafts: List<Draft>): Outcome<Unit> = try {
+        val next: Path = file.resolveSibling("${file.fileName}.next")
+        Files.writeString(next, textOf(drafts))
+        Files.move(next, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        Outcome.Success(Unit)
+    } catch (exception: IOException) {
+        unwritable(file, "cannot replace: ${exception.javaClass.simpleName}")
+    }
+
+    private fun textOf(drafts: List<Draft>): String {
         val list: ArrayNode = json.createArrayNode()
         drafts.forEach { draft: Draft ->
             list.addObject()
@@ -20,14 +39,7 @@ class DraftsFile(private val json: JsonMapper) {
                 .put("fromLessonId", draft.fromLessonId)
                 .put("frame", draft.frame)
         }
-        return try {
-            Files.writeString(file, json.writeValueAsString(list) + "\n", StandardOpenOption.CREATE_NEW)
-            Outcome.Success(Unit)
-        } catch (ignored: FileAlreadyExistsException) {
-            unwritable(file, "already exists")
-        } catch (exception: IOException) {
-            unwritable(file, "cannot write: ${exception.javaClass.simpleName}")
-        }
+        return json.writeValueAsString(list) + "\n"
     }
 }
 

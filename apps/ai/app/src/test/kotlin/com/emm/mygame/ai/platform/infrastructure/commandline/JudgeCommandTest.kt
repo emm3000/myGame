@@ -3,7 +3,11 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
+import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -129,5 +133,31 @@ class JudgeCommandTest {
         assertEquals(1, status)
         assertTrue(scene.errors.contains("DraftsUnwritable("), scene.errors)
         assertEquals(0, scene.model.requests.size)
+    }
+
+    @Test
+    fun `a draft a failure dropped is recorded with it and never asked again`() {
+        val gone = Outcome.Failure(RunFailure.ModelGone(ModelId(CANDIDATE)))
+        val scene = JudgeCommandScene(root, listOf(gone, answering(Verdict.Ok)))
+        val firstStatus: Int = scene.judge("--kept-to" to scene.runs.resolve("first.json").toString())
+
+        scene.judge("--kept-to" to scene.runs.resolve("second.json").toString())
+
+        assertEquals(1, firstStatus)
+        val skipped = "skipped give 'Give it back.': judged before with frame-only on $CANDIDATE: ModelGone"
+        assertTrue(scene.output.contains(skipped), scene.output)
+        assertEquals(listOf("Review Give it back..", "Review Take a seat.."), promptsSent(scene))
+    }
+
+    @Test
+    fun `a run cut off after an ok answer already holds that draft in the kept file`() {
+        val scene = JudgeCommandScene(root, listOf(answering(Verdict.Ok)))
+
+        assertThrows(RuntimeException::class.java) { scene.judge() }
+
+        val kept: JsonNode = TEST_JSON.readTree(Files.readString(scene.runs.resolve("kept.json")))
+        val expectedKept: JsonNode =
+            TEST_JSON.readTree("""[{"wordId":"give","fromLessonId":"home-3","frame":"Give it back."}]""")
+        assertEquals(expectedKept, kept)
     }
 }

@@ -23,6 +23,7 @@ import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.time.Duration
 
 private const val TOKENS_TO_JUDGE_GIVE: Long = 3_994
 private const val TOKENS_TO_JUDGE_TAKE: Long = 3_993
@@ -171,5 +172,42 @@ class JudgeGatedDraftsTest {
         assertEquals(listOf(JudgeEntry.GateFailed(give, listOf("schema"))), scene.recorder.entries)
         assertEquals(RequestsAndTokens(requests = 0, tokens = 0), scene.recorder.headers.single().judgeMost)
         assertEquals(DraftingRunEnd.Complete, record.end)
+    }
+
+    @Test
+    fun `an answer's usage gives back the tokens it did not use`() {
+        val scene = JudgingScene(listOf(okAnswer(usage = RequestEnd.WithUsage(900))))
+        val run: JudgingRun = judgingRun(passed(give))
+
+        scene.execute(run)
+
+        assertEquals(RequestsAndTokens(requests = 29, tokens = 100_000 - 900), run.ledger.left())
+    }
+
+    @Test
+    fun `a rate limit waits its retry-after and asks again within the retry count`() {
+        val rateLimited = failed(RunFailure.RateLimited(GPT_OSS_120B, Duration.ofSeconds(17)))
+        val scene = JudgingScene(listOf(rateLimited, okAnswer()))
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), retryCount = 1)))
+
+        assertEquals(2, scene.model.requests.size)
+        assertEquals(TEN_O_CLOCK.plus(ANSWER_TIME).plusSeconds(17), scene.wait.instants[1])
+        assertEquals(listOf(give), record.kept)
+    }
+
+    @Test
+    fun `a retry wait past the longest drops the draft, records it with the failure and stops the run`() {
+        val rateLimited = failed(RunFailure.RateLimited(GPT_OSS_120B, Duration.ofMinutes(6)))
+        val scene = JudgingScene(listOf(rateLimited, okAnswer()))
+
+        val record: JudgingRecord =
+            recordOf(scene.execute(judgingRun(passed(give), passed(take), retryCount = 1)))
+
+        val pastLongest = RunFailure.RetryWaitPastLongest(GPT_OSS_120B, Duration.ofMinutes(6), Duration.ofMinutes(5))
+        val expected = JudgeEntry.Judged(give, Outcome.Failure(pastLongest), ANSWER_TIME)
+        assertEquals(listOf(expected), scene.recorder.entries)
+        assertEquals(DraftingRunEnd.Stopped(pastLongest), record.end)
+        assertEquals(1, scene.model.requests.size)
     }
 }

@@ -9,6 +9,7 @@ import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.domain.DraftModel
+import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.infrastructure.BriefReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftPromptReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
@@ -16,7 +17,7 @@ import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
 import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
 import com.emm.mygame.ai.drafting.infrastructure.GeminiDraftModel
 import com.emm.mygame.ai.drafting.infrastructure.JsonLinesDraftRecorder
-import com.emm.mygame.ai.drafting.infrastructure.JsonLinesJudgeRecorder
+import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftCommand
@@ -42,7 +43,6 @@ import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
 import java.net.http.HttpClient
-import java.nio.file.Path
 import java.time.Duration
 import java.time.InstantSource
 
@@ -126,10 +126,8 @@ class AiConfiguration {
             gatedDrafts = GatedDraftReader(json),
             judged = JudgedRowsReader(json),
         ),
-        judgingTo = { recordTo: Path ->
-            JudgeGatedDrafts(limitTable, clock, verdictModel, wait, JsonLinesJudgeRecorder(recordTo, json))
-        },
-        keptFile = DraftsFile(json),
+        judgingWith = { recorder: JudgeRecorder -> JudgeGatedDrafts(limitTable, clock, verdictModel, wait, recorder) },
+        recording = JudgeRecording(json, DraftsFile(json)),
         waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
         output = System.out,
         errors = System.err,

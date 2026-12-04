@@ -4,9 +4,10 @@ import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
+import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
 import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
-import com.emm.mygame.ai.drafting.infrastructure.JsonLinesJudgeRecorder
+import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
 import com.emm.mygame.ai.drafting.infrastructure.gatedDraftsJson
 import com.emm.mygame.ai.drafting.infrastructure.gateFailedJson
@@ -61,10 +62,10 @@ class JudgeCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = empty
                         gatedDrafts = GatedDraftReader(json),
                         judged = JudgedRowsReader(json),
                     ),
-                    judgingTo = { recordTo: Path ->
-                        JudgeGatedDrafts(FIXTURE_LIMITS, clock, model, wait, JsonLinesJudgeRecorder(recordTo, json))
+                    judgingWith = { recorder: JudgeRecorder ->
+                        JudgeGatedDrafts(FIXTURE_LIMITS, clock, model, wait, recorder)
                     },
-                    keptFile = DraftsFile(json),
+                    recording = JudgeRecording(json, DraftsFile(json)),
                     waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
                     output = PrintStream(printedOut, true, Charsets.UTF_8),
                     errors = PrintStream(printedErrors, true, Charsets.UTF_8),
