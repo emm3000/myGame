@@ -122,9 +122,13 @@ What the sources say, read on 2026-12-03; each URL is in References:
   States, under CC BY-NC-SA 4.0. Its dev split holds 754 and its test
   split 747. Its text is tokenized: a space stands before each
   punctuation mark.
-- **Counted in the dev split on 2026-12-03**: every annotator changed
-  538 of the 754 sentences and none changed 35. Of those, 524 and all
-  35 are 200 characters or shorter.
+- **Counted in the dev split on 2026-12-03**, each sentence read as
+  section 4's grader reads it, in lower case and as words and
+  punctuation marks: every annotator changed 523 of the 754 sentences
+  and none changed 38. Of those, 509 and all 38 are 200 characters or
+  shorter. Read as raw text the counts are 538 and 35, and 524 and 35:
+  15 sentences leave the first count and 3 join the second, each one
+  where an annotator changed a capital or a space and nothing else.
 
 ## Decision
 
@@ -311,13 +315,20 @@ sentence.
 owner cannot judge English, and a model's mark is never a label. JFLEG
 holds four people's corrections of each learner's sentence.
 
+- **One reading picks the examples and grades the answers.** A
+  sentence is read in lower case, as its words and its punctuation
+  marks: case and the spacing of punctuation are no edits. A reference
+  *changes* a sentence when it is at least one word edit away under
+  that reading.
 - **The dataset is `sentence-feedback/jfleg-v1`: 60 examples from
   JFLEG's dev split**, each 200 characters or shorter, taken in the
-  file's order: the first 40 that all four annotators changed, labelled
-  `corrected`, and the first 20 that none changed, labelled `natural`.
-  An example holds the sentence and its four references. The dataset's
-  builder joins JFLEG's tokens into plain text by one rule its README
-  states.
+  file's order: the first 40 that all four references change, labelled
+  `corrected`, and the first 20 that none changes, labelled `natural`.
+  A sentence a reference differs from by a capital alone is in neither
+  group, so a `natural` answer to a `corrected` example is always a
+  miss, and a correction of one can always be closer. An example holds
+  the sentence and its four references. The dataset's builder joins
+  JFLEG's tokens into plain text by one rule its README states.
 - **It is CC BY-NC-SA 4.0**, with a licence file beside it that names
   JFLEG's authors. Townword charges nothing (W5).
 - **JFLEG is for measuring alone.** No sentence of it enters a prompt,
@@ -329,8 +340,7 @@ holds four people's corrections of each learner's sentence.
   last, so Groq's prompt cache can reuse the prefix.
 - **Code grades it alone.** A correction is *closer* when the fewest
   word edits from it to any of the four references are fewer than from
-  the sentence to any of them. Case and the spacing of punctuation are
-  no edits.
+  the sentence to any of them, both counted under that one reading.
 
 | Count | The bar |
 |---|---|
