@@ -52,6 +52,7 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
     remaining = 3.minutes,
     wayOn = null,
     shownSupport = null,
+    canListen = true,
     isNextStepThisLesson = false,
     nextStep = previewNextStep,
 )

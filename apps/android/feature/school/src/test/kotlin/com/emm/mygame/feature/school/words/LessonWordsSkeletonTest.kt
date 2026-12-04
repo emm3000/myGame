@@ -40,6 +40,7 @@ class LessonWordsSkeletonTest {
         remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
+        canListen = true,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )

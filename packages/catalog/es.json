@@ -287,6 +287,8 @@
   "android.school.school_lesson_studying": "En estudio",
   "android.school.school_lesson_summary": "{words} · {skill}",
   "android.school.school_lesson_title": "Lección {number}",
+  "android.school.school_lesson_word_listen": "Escuchar",
+  "android.school.school_lesson_word_listen_blocked": "Tu teléfono no tiene una voz de inglés de Estados Unidos que funcione sin conexión.",
   "android.school.school_lesson_word_next": "Siguiente palabra",
   "android.school.school_lesson_word_position": "Palabra {number} de {count}",
   "android.school.school_lesson_word_then": "Cuando termine la lección, empiezan los repasos.",

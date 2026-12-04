@@ -1,0 +1,10 @@
+package com.emm.mygame.core.model.voice
+
+import kotlinx.coroutines.flow.StateFlow
+
+interface PhoneVoice {
+
+    val canSpeak: StateFlow<Boolean>
+
+    fun say(lines: List<String>)
+}

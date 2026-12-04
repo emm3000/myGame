@@ -27,6 +27,8 @@
     <string name="school_lesson_studying">En estudio</string>
     <string name="school_lesson_summary">{words} · {skill}</string>
     <string name="school_lesson_title">Lección {number}</string>
+    <string name="school_lesson_word_listen">Escuchar</string>
+    <string name="school_lesson_word_listen_blocked">Tu teléfono no tiene una voz de inglés de Estados Unidos que funcione sin conexión.</string>
     <string name="school_lesson_word_next">Siguiente palabra</string>
     <string name="school_lesson_word_position">Palabra {number} de {count}</string>
     <string name="school_lesson_word_then">Cuando termine la lección, empiezan los repasos.</string>

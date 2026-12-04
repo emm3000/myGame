@@ -23,6 +23,7 @@ sealed interface LessonWordsUiState {
         val remaining: Duration?,
         val wayOn: WayOn?,
         val shownSupport: ShownSupport?,
+        val canListen: Boolean,
         val isNextStepThisLesson: Boolean,
         val nextStep: NextStepCard,
     ) : LessonWordsUiState {

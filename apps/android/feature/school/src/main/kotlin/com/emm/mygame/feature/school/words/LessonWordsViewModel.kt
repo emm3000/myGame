@@ -2,6 +2,7 @@ package com.emm.mygame.feature.school.words
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.town.HeldTown
@@ -12,6 +13,7 @@ import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.serverNow
+import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.repaintDelay
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -29,6 +31,7 @@ class LessonWordsViewModel(
     private val walk: LessonWalk,
     private val towns: TownReader,
     private val learning: LearningRepository,
+    private val voice: PhoneVoice,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -67,6 +70,7 @@ class LessonWordsViewModel(
 
     init {
         open()
+        viewModelScope.launch { voice.canSpeak.collect(::drawListen) }
     }
 
     fun onIntent(intent: LessonWordsIntent) {
@@ -76,6 +80,7 @@ class LessonWordsViewModel(
             LessonWordsIntent.RetryTapped -> if (_state.value == LessonWordsUiState.Failed) open()
             LessonWordsIntent.NextWordTapped -> showNextWord()
             is LessonWordsIntent.SupportTapped -> tapSupport(intent.support)
+            LessonWordsIntent.ListenTapped -> listen()
         }
     }
 
@@ -131,10 +136,26 @@ class LessonWordsViewModel(
         _state.value = reading.copy(shownSupport = taps.shownSupport)
     }
 
+    private fun listen() {
+        val word: TownSnapshot.WordReading = (_state.value as? LessonWordsUiState.Reading)?.word ?: return
+        voice.say(listOf(word.word, word.frame.joinToString(separator = "", transform = FrameSpan::text)))
+    }
+
+    private fun drawListen(canListen: Boolean) {
+        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
+        _state.value = reading.copy(canListen = canListen)
+    }
+
     private fun draw(read: LessonRead) {
         shown = read
         val drawnWord: TownSnapshot.WordReading? = (_state.value as? LessonWordsUiState.Reading)?.word
-        val next: LessonWordsUiState = read.stateOf(walk, taps.wordIndex, taps.shownSupport, serverNow(clock, gap))
+        val next: LessonWordsUiState = read.stateOf(
+            walk = walk,
+            wordIndex = taps.wordIndex,
+            shownSupport = taps.shownSupport,
+            canListen = voice.canSpeak.value,
+            now = serverNow(clock, gap),
+        )
         if (next is LessonWordsUiState.Reading && drawnWord != null && next.word != drawnWord) {
             taps = taps.copy(shownSupport = null)
         }

@@ -16,10 +16,12 @@ import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownTextRepository
 import com.emm.mygame.core.model.town.jobs.TownRegionRepository
+import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
@@ -49,6 +51,7 @@ fun fakePortBindings(
     studyReminders: StudyReminderSettings = FakeStudyReminderSettings(StudyReminderChoice.firstChoice),
     reminderNotifications: ReminderNotifications = FakeReminderNotifications(areAllowed = true, canAsk = true),
     themes: ThemeSettings = FakeThemeSettings(ThemePick.System),
+    voice: PhoneVoice = FakePhoneVoice(canSpeak = true),
 ): Module = module {
     single<Clock> { clock }
     single { sessionEnds }
@@ -64,4 +67,5 @@ fun fakePortBindings(
     single { studyReminders }
     single { reminderNotifications }
     single { themes }
+    single { voice }
 }
