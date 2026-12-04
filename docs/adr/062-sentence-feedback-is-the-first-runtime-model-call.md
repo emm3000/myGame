@@ -190,11 +190,12 @@ sentence already answered is never sent again.**
   does not judge whether the sentence uses the word, or uses it in the
   card's sense: no dataset measures that, and a claim nothing measured
   is not made.
-- **A capital and the spacing of punctuation are not judged.** The
-  service reads the sentence and the model's correction as section 4
-  reads a sentence. A `corrected` answer whose correction reads the
-  same as its sentence leaves the service as `natural`, with no
-  correction, in a run and in `serve` alike. So no player is handed a
+- **A capital, the spacing of punctuation and the shape of a quote
+  mark are not judged.** The service reads the sentence and the
+  model's correction as section 4 reads a sentence. A `corrected`
+  answer whose correction reads the same as its sentence leaves the
+  service as `natural`, with no correction, in a run and in `serve`
+  alike. So no player is handed a
   correction of words they wrote right, and the bar measures the
   answer a player gets. The player speaks the sentence at an
   interview: a capital is not heard there.
@@ -343,11 +344,16 @@ holds four people's corrections of each learner's sentence.
   marks: case and the spacing of punctuation are no edits. A reference
   *changes* a sentence when it is at least one word edit away under
   that reading.
-- **The reading is these three steps and this table, and each side
+- **The reading is these four steps and this table, and each side
   that writes it tests it against the table**: the service in slice 1,
-  the api in slice 4. Every letter goes to lower case. A run of
-  letters and digits is one word. Every other character that is no
-  space is a mark of its own, and spaces are dropped.
+  the api in slice 4. First, a typographic quote becomes a straight
+  one: ‘ and ’ become ', “ and ” become ". Every letter goes to
+  lower case. A run of letters and digits is one word. Every other
+  character that is no space is a mark of its own, and spaces are
+  dropped. A keyboard or a model may write either quote, and a
+  correction that swaps one for the other changes nothing a player
+  can see. JFLEG's dev split holds no typographic quote, so the first
+  step moves no count of the Context.
 
   | The sentence | Read as |
   |---|---|
@@ -357,6 +363,8 @@ holds four people's corrections of each learner's sentence.
   | `Hello , how are you ?` | `hello` `,` `how` `are` `you` `?` |
   | `Hello,how are you?` | the same as the row above |
   | `I don't know.` | `i` `don` `'` `t` `know` `.` |
+  | `I don’t know.` | the same as the row above |
+  | `She said “no”.` | `she` `said` `"` `no` `"` `.` |
   | `It's a well-known fact!` | `it` `'` `s` `a` `well` `-` `known` `fact` `!` |
 
 - **The dataset is `sentence-feedback/jfleg-v1`: 60 examples from
