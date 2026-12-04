@@ -137,7 +137,7 @@ Each needs its own ADR before a ticket:
 - a transcript of what the player said, made on the phone;
 - dialogue as a kind of text (ADR 049);
 - feedback on a sentence the player writes, from a model at runtime
-  (ADR 059).
+  (ADR 059). Decided since by ADR 062, which amends nothing above.
 
 ## References
 
