@@ -3,6 +3,7 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.drafting.infrastructure.briefJson
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -98,6 +99,19 @@ class DraftCommandTest {
         assertTrue(scene.output.contains(skipped), scene.output)
         val prompts: List<String> = scene.model.requests.map { request -> request.prompt }
         assertEquals(listOf("Draft for give.", "Draft for take."), prompts)
+    }
+
+    @Test
+    fun `refuses a model whose vendor has no adapter wired to the command, sending nothing`() {
+        val scene = DraftCommandScene(root, answers = listOf(giveDrafts(), takeDrafts()))
+
+        val status: Int =
+            scene.draft("--model" to CANDIDATE, "--cap-tokens" to "5000", "--max-output-tokens" to "100")
+
+        assertEquals(0, scene.model.requests.size)
+        assertNotEquals(0, status)
+        assertTrue(scene.errors.contains(CANDIDATE) && scene.errors.contains("Groq"), scene.errors)
+        assertTrue(Files.notExists(scene.runs))
     }
 
     @Test

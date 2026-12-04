@@ -12,6 +12,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.StatedLimits
+import com.emm.mygame.ai.run.domain.Vendor
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -42,6 +43,7 @@ class GroqVerdictModel(
     private val environment: (String) -> String?,
     private val limits: LimitTable,
 ) : VerdictModel {
+    override val vendor: Vendor = Vendor("Groq")
 
     override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
         val key: String = environment(KEY_VARIABLE)?.takeIf(String::isNotEmpty)

@@ -150,6 +150,7 @@ private fun responseOf(failure: RunFailure): FailedResponse? = when (failure) {
     is RunFailure.RetriesSpent -> responseOf(failure.last)
     is RunFailure.ModelNotInLimitTable,
     is RunFailure.JudgeIsCandidate,
+    is RunFailure.VendorNotWired,
     is RunFailure.RequestOverMinuteLimit,
     is RunFailure.CapOverDayLimit,
     is RunFailure.OverCap,

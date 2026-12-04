@@ -37,6 +37,18 @@ class RunCommandTest {
     }
 
     @Test
+    fun `refuses a model whose vendor has no adapter wired to the command, sending nothing`() {
+        val scene = RunCommandScene(root, answers = listOf(answering(Verdict.Ok)))
+
+        val status: Int = scene.run(scene.flags(scene.datasetOf("ok"), "--model" to DRAFTER))
+
+        assertEquals(0, scene.model.requests.size)
+        assertNotEquals(0, status)
+        assertTrue(scene.errors.contains(DRAFTER) && scene.errors.contains("Google"), scene.errors)
+        assertTrue(Files.notExists(scene.runs))
+    }
+
+    @Test
     fun `an unknown prompt prints its RunFailure and exits non-zero having sent nothing`() {
         val scene = RunCommandScene(root)
 

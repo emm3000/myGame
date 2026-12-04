@@ -12,15 +12,10 @@ import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
 import com.emm.mygame.ai.drafting.infrastructure.JsonLinesDraftRecorder
 import com.emm.mygame.ai.drafting.infrastructure.briefJson
-import com.emm.mygame.ai.run.domain.BytesPerToken
-import com.emm.mygame.ai.run.domain.Limit
-import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
-import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.Vendor
-import com.emm.mygame.ai.run.domain.WindowLimits
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.URLClassLoader
@@ -28,27 +23,15 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 
 const val DRAFTER: String = "gemini-4-hydrogen"
-
-val DRAFTING_LIMITS: LimitTable = LimitTable(
-    models = mapOf(
-        ModelId(DRAFTER) to ModelLimits(
-            vendor = Vendor("Google"),
-            readOn = LocalDate.parse("2026-12-03"),
-            perMinute = WindowLimits(requests = Limit.Of(count = 5), tokens = Limit.Of(count = 250_000)),
-            perDay = WindowLimits(requests = Limit.Of(count = 20), tokens = Limit.None),
-            bytesPerToken = BytesPerToken.Unmeasured,
-        ),
-    ),
-)
 
 class ScriptedDraftModel(
     private val answers: List<Outcome<ModelDrafts>>,
     private val clock: MovableClock,
     private val printedSoFar: () -> String,
 ) : DraftModel {
+    override val vendor: Vendor = Vendor("Google")
     val requests: MutableList<DraftRequest> = mutableListOf()
     var printedBeforeFirstCall: String? = null
         private set
@@ -101,7 +84,7 @@ class DraftCommandScene(root: Path, answers: List<Outcome<ModelDrafts>> = emptyL
                     ),
                     recorderTo = { directory: Path -> JsonLinesDraftRecorder(directory, json) },
                     draftingRecordedBy = { recorder ->
-                        DraftLaterFrames(DRAFTING_LIMITS, clock, model, wait, recorder)
+                        DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, recorder)
                     },
                     draftsFile = DraftsFile(json),
                     waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),

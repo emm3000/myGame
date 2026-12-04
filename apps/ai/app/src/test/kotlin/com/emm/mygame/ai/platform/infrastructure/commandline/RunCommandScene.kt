@@ -45,6 +45,13 @@ val FIXTURE_LIMITS: LimitTable = LimitTable(
             perDay = WindowLimits(requests = Limit.Of(count = 1_000), tokens = Limit.Of(count = 200_000)),
             bytesPerToken = BytesPerToken.Unmeasured,
         ),
+        ModelId(DRAFTER) to ModelLimits(
+            vendor = Vendor("Google"),
+            readOn = LocalDate.parse("2026-12-03"),
+            perMinute = WindowLimits(requests = Limit.Of(count = 5), tokens = Limit.Of(count = 250_000)),
+            perDay = WindowLimits(requests = Limit.Of(count = 20), tokens = Limit.None),
+            bytesPerToken = BytesPerToken.Unmeasured,
+        ),
     ),
 )
 
@@ -66,6 +73,7 @@ class ScriptedVerdictModel(
     private val answers: List<Outcome<ModelVerdict>>,
     private val printedSoFar: () -> String,
 ) : VerdictModel {
+    override val vendor: Vendor = Vendor("Groq")
     val requests: MutableList<VerdictRequest> = mutableListOf()
     var printedBeforeFirstCall: String? = null
         private set

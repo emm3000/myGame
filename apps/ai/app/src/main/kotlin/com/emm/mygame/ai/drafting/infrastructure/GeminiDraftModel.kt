@@ -7,6 +7,7 @@ import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.Vendor
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.MediaType
@@ -33,6 +34,7 @@ class GeminiDraftModel(
     private val json: JsonMapper,
     private val environment: (String) -> String?,
 ) : DraftModel {
+    override val vendor: Vendor = Vendor("Google")
 
     override fun draftsOn(request: DraftRequest): Outcome<ModelDrafts> {
         val key: String = environment(KEY_VARIABLE)?.takeIf(String::isNotEmpty)
