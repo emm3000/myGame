@@ -2,24 +2,20 @@ import { lemmaWordsOf } from '@mygame/domain'
 import { frameGap } from '../../infrastructure/json/frameGap'
 import { readingOf } from '../../infrastructure/json/readingOf'
 import { type ReadingTerms, readingTermsOf } from '../../infrastructure/json/readingTermsOf'
-import { cardWordPositionsOf } from '../cardWordPositionsOf'
 import { framePlacementsOf, type LessonFrame } from '../framePlacementsOf'
-import { frameWordAdmissionsOf } from '../frameWordAdmissionsOf'
+import { type FrameRuleTerms, frameRuleTermsOf } from '../frameRuleTermsOf'
 import type { GateContent } from '../GateContent'
 import { readingFailuresOf } from '../readingFailuresOf'
 import { repeatedGapWordFailuresOf } from '../repeatedGapWordFailuresOf'
 import { tokensOf } from '../tokensOf'
 
-type FrameTerms = {
+type FrameTerms = FrameRuleTerms & {
   readonly reading: ReadingTerms
-  readonly admittedAt: ReadonlyMap<string, number>
-  readonly taughtAt: ReadonlyMap<string, number>
 }
 
 const termsOf = (content: GateContent): FrameTerms => ({
+  ...frameRuleTermsOf(content),
   reading: readingTermsOf(content),
-  admittedAt: frameWordAdmissionsOf(content),
-  taughtAt: cardWordPositionsOf(content),
 })
 
 const otherWordFailures = (

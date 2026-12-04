@@ -8,9 +8,8 @@ import type {
   LexiconEntry,
 } from '../infrastructure/json/readLessonContentFiles'
 import type { PendingFile } from '../infrastructure/json/readPendingFile'
-import { cardWordPositionsOf } from './cardWordPositionsOf'
 import { framePlacementsOf } from './framePlacementsOf'
-import { frameWordAdmissionsOf } from './frameWordAdmissionsOf'
+import { type FrameRuleTerms, frameRuleTermsOf } from './frameRuleTermsOf'
 
 type BriefContent = Pick<LessonContentFiles, 'curriculum' | 'grammar' | 'lessons' | 'lexicon'>
 
@@ -24,17 +23,12 @@ type TargetLesson = {
   readonly position: number
 }
 
-type BriefTerms = {
-  readonly admittedAt: ReadonlyMap<string, number>
-  readonly taughtAt: ReadonlyMap<string, number>
-}
-
 const wordsAt = (
   positions: ReadonlyMap<string, number>,
   isAdmitted: (position: number) => boolean,
 ): string[] => [...positions].flatMap(([word, position]) => (isAdmitted(position) ? [word] : []))
 
-const briefOf = (entry: LexiconEntry, target: TargetLesson, terms: BriefTerms): DraftBrief => ({
+const briefOf = (entry: LexiconEntry, target: TargetLesson, terms: FrameRuleTerms): DraftBrief => ({
   wordId: entry.id,
   lemma: entry.lemma,
   partOfSpeech: entry.partOfSpeech,
@@ -49,12 +43,13 @@ const briefOf = (entry: LexiconEntry, target: TargetLesson, terms: BriefTerms): 
   ),
 })
 
-const lastFramePositionsOf = (content: BriefContent): ReadonlyMap<string, number> =>
-  framePlacementsOf(content).frames.reduce(
-    (positions, { entry, position }) =>
-      new Map(positions).set(entry.id, Math.max(position, positions.get(entry.id) ?? 0)),
-    new Map<string, number>(),
-  )
+const lastFramePositionsOf = (content: BriefContent): ReadonlyMap<string, number> => {
+  const positions = new Map<string, number>()
+  for (const { entry, position } of framePlacementsOf(content).frames) {
+    positions.set(entry.id, Math.max(position, positions.get(entry.id) ?? 0))
+  }
+  return positions
+}
 
 const targetLessonOf = (
   lessons: ReadonlyArray<LessonOfFiles>,
@@ -93,10 +88,7 @@ export const draftBriefsOf = (
   content: BriefContent,
   { count, pending }: BriefRequest,
 ): ReadonlyArray<DraftBrief> => {
-  const terms = {
-    admittedAt: frameWordAdmissionsOf(content),
-    taughtAt: cardWordPositionsOf(content),
-  }
+  const terms = frameRuleTermsOf(content)
   const lastFramePositions = lastFramePositionsOf(content)
   const pendingWordIds = pendingWordIdsOf(content.lexicon, pending)
   return content.lessons
