@@ -92,7 +92,7 @@ const contentOf = (lessons: ReadonlyArray<LessonOfFiles>) => ({
   lexicon: lessons.flatMap(({ words }) => words),
 })
 
-const curriculum = contentOf([
+const fourLessons = contentOf([
   lessonOf('lesson-1', [home, school]),
   lessonOf('lesson-2', [office]),
   lessonOf('lesson-3', [goHome]),
@@ -101,7 +101,7 @@ const curriculum = contentOf([
 
 describe('draftBriefsOf', () => {
   it("lists the word's id, lemma, part of speech, gloss, definition and every frame it holds, with the card words taught before its lesson and the frame words admitted at or before it", () => {
-    const [brief] = draftBriefsOf(curriculum, { count: 1, pending: [] })
+    const [brief] = draftBriefsOf(fourLessons, { count: 1, pending: [] })
 
     expect(brief).toEqual({
       wordId: 'word-home',
@@ -114,6 +114,16 @@ describe('draftBriefsOf', () => {
       cardWords: ['home', 'school'],
       frameWords: ['this', 'is', 'my', 'i'],
     })
+  })
+
+  it('prints no brief for a word no lesson teaches', () => {
+    const untaughtYard = { ...fourLessons, lexicon: [...fourLessons.lexicon, yard] }
+
+    const wordIds = draftBriefsOf(untaughtYard, { count: 10, pending: [] }).map(
+      ({ wordId }) => wordId,
+    )
+
+    expect(wordIds).not.toContain('word-yard')
   })
 
   it('prints no brief for a word that already holds the most frames a word may hold', () => {
@@ -138,7 +148,7 @@ describe('draftBriefsOf', () => {
   })
 
   it("writes a brief for the first lesson after the word's own that is no unit lesson", () => {
-    const briefs = draftBriefsOf(curriculum, { count: 10, pending: [] })
+    const briefs = draftBriefsOf(fourLessons, { count: 10, pending: [] })
 
     expect(briefs.find(({ wordId }) => wordId === 'word-office')?.fromLessonId).toBe('lesson-4')
   })
@@ -165,13 +175,13 @@ describe('draftBriefsOf', () => {
   })
 
   it('prints no brief for a word no lesson after its frames can take', () => {
-    const briefs = draftBriefsOf(curriculum, { count: 10, pending: [] })
+    const briefs = draftBriefsOf(fourLessons, { count: 10, pending: [] })
 
     expect(briefs.map(({ wordId }) => wordId)).not.toContain('word-park')
   })
 
   it('prints the first briefs in curriculum order, as many as the count asks', () => {
-    const briefs = draftBriefsOf(curriculum, { count: 3, pending: [] })
+    const briefs = draftBriefsOf(fourLessons, { count: 3, pending: [] })
 
     expect(briefs.map(({ wordId }) => wordId)).toEqual(['word-home', 'word-school', 'word-office'])
   })
@@ -181,7 +191,7 @@ describe('draftBriefsOf', () => {
       { wordId: 'word-home', fromLessonId: 'lesson-2', frame: 'My home is big.' },
     ]
 
-    const briefs = draftBriefsOf(curriculum, { count: 10, pending: [pendingDrafts] })
+    const briefs = draftBriefsOf(fourLessons, { count: 10, pending: [pendingDrafts] })
 
     expect(briefs.map(({ wordId }) => wordId)).not.toContain('word-home')
   })
@@ -196,7 +206,7 @@ describe('draftBriefsOf', () => {
     }
     const pendingWords = [homeWithPendingFrame, office]
 
-    const briefs = draftBriefsOf(curriculum, { count: 10, pending: [pendingWords] })
+    const briefs = draftBriefsOf(fourLessons, { count: 10, pending: [pendingWords] })
 
     expect(briefs.map(({ wordId }) => wordId)).toEqual([
       'word-school',
