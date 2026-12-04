@@ -1,8 +1,8 @@
 ---
-status: accepted, the titles drawn in What happened amended to Town News and What your town earned by the first amendment of 2026-11-26, and the running lesson made Today's first card by the second amendment of 2026-11-26
+status: accepted, the titles drawn in What happened amended to Town News and What your town earned by the first amendment of 2026-11-26, the running lesson made Today's first card by the second amendment of 2026-11-26, and the web given this shell by ADR 061 on 2026-12-03
 date: 2026-11-25
 ---
-# Today and the navigation bar, the Android shell
+# Today and the navigation bar
 
 ## Context
 
@@ -106,8 +106,9 @@ What trunk holds, checked at `43c23eb1a`:
   of four hues with `on-block` text, and `block-peach` is one of them
   (`tokens.ts:48`). `warning-soft` is drawn by nothing in either client:
   a shortfall is words in `warning-ink`.
-- **The web has neither a dock nor a pager.** It stays parked (ADR 047,
-  *One source while the web is parked*).
+- **The web has neither a dock nor a pager.** It was parked at this
+  date (ADR 047, *One source while the web is parked*). Since
+  2026-12-03 it takes this shell (ADR 061).
 
 ## Decision
 
@@ -556,3 +557,25 @@ is not offered.
   is told from text only by its underline*) and is told from the other
   links only by its weight. The two lines are never drawn together. The
   client draws the mark only where the wire sets `isReadWord`.
+
+## Amendment (2026-12-03): the web takes this shell (ADR 061)
+
+On 2026-12-03 the owner reopened the web, and ADR 061 gives it this
+shell as written. The title drops *the Android shell*: the decision is
+no longer one client's.
+
+- **Every rule above binds the web**, with the three amendments before
+  this one. ADR 061, *The shell*, holds what a browser changes: the
+  address names the open tab where Android reads its back stack, a tab
+  is a link, and the bar stands at the foot at every width over one
+  column.
+- **This replaces *The Android client draws no Report screen*.** No
+  client draws one once ADR 061's slice 7 lands. Until then the web
+  draws its Report.
+- **This replaces *The api's Report routes stay, for the web*.** They
+  stay for both clients: `GET /report` and `POST /report/close` are
+  what *What happened* reads and closes on Android today
+  (`TodayNews.kt`), and on the web after slice 7.
+- **The rows of *What this ADR amends* that say *on Android* hold for
+  the web** from the slice of ADR 061 that ships each one. PRD S22 is
+  reworded by slice 7.

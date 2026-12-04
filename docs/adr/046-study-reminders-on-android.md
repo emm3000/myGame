@@ -1,5 +1,5 @@
 ---
-status: accepted, the offer and the tap amended by ADR 057: the offer is on Me and a tap opens Today, the boot receiver kept enabled by the amendment of 2026-12-01
+status: accepted, the offer and the tap amended by ADR 057: the offer is on Me and a tap opens Today, the boot receiver kept enabled by the amendment of 2026-12-01, the web's own decision taken by ADR 061 on 2026-12-03: it has no reminder
 date: 2026-11-16
 ---
 # Study reminders on Android
@@ -368,6 +368,21 @@ minimum SDK 26.
   reminder off that cancels the alarm and the notification and returns.
 - **The cost** is one short wake of the app on boot and on each clock
   change while the reminder is off.
+
+## Amendment (2026-12-03): the web has no study reminder (ADR 061)
+
+*Consequences* left the web to take its own decision when it was
+worked on. ADR 061, *The study reminder*, takes it: none.
+
+- **A browser cannot do what this reminder does.** It posts a
+  notification with its tab closed only when a server pushes it, which
+  is the scheduler this ADR refused with FCM. On the web, Me draws no
+  offer, no switch and no time.
+- **This replaces *The web is parked* in the first known gap.** Once
+  the web is played again, a review answered there is unknown to the
+  phone until its next read, and a reminder can fire with nothing left
+  due. Opening the app reads again and clears it, as before.
+- Every rule of this ADR for the phone stands.
 
 ## References
 

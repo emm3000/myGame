@@ -1,8 +1,8 @@
 ---
-status: accepted, the dock's door and line, the doors drawn as outlined buttons or text links, the street strip and the text link's color together amended by ADR 050, the dock, its door, its fold, its measure and its loading skeleton line by ADR 051, the dock, the pager, the street strip and the one green button by ADR 057
+status: accepted, the dock's door and line, the doors drawn as outlined buttons or text links, the street strip and the text link's color together amended by ADR 050, the dock, its door, its fold, its measure and its loading skeleton line by ADR 051, the dock, the pager, the street strip and the one green button by ADR 057, the web given the accent and the corners by ADR 061 on 2026-12-03
 date: 2026-11-17
 ---
-# Main Street, the Android look
+# Main Street
 
 ## Context
 
@@ -651,3 +651,23 @@ amendment section points back here.
   a level needs) and ADR 046 (the study reminder).
 - `.claude/rules/ui-components.md`, `.claude/rules/android-architecture.md`,
   `docs/PRODUCT_REQUIREMENTS.md` (N1, N8, S3, S4).
+
+## Amendment (2026-12-03): the web takes the accent and the corners (ADR 061)
+
+On 2026-12-03 the owner reopened the web. ADR 061 gives it what stands
+of this ADR after ADR 050, ADR 051 and ADR 057: the accent pair and the
+soft rectangles. The title drops *the Android look*.
+
+- **This replaces *The web adopts Main Street in its own ticket*, under
+  *One source while the web is parked*, and item 7 of the order.** That
+  ticket is ADR 061's slice 1, which moves the web's primary button to
+  `go` and `on-go` at radius `md`. Until it lands, the web's `action`
+  pill stands.
+- **This replaces *`pill` stays for the web until the web adopts this
+  look*, under *The accent*.** `pill` stays in `tokens.ts` for the
+  switch's track and the count on a tab, and the web's buttons stop
+  reading it.
+- **The focus ring's rule holds on the web**: it is drawn outside the
+  button's edge and never on `go`.
+- The dock, the pager and the street strip were never the web's. ADR
+  057 replaced them, and the web takes ADR 057's shell.
