@@ -343,6 +343,22 @@ holds four people's corrections of each learner's sentence.
   marks: case and the spacing of punctuation are no edits. A reference
   *changes* a sentence when it is at least one word edit away under
   that reading.
+- **The reading is these three steps and this table, and each side
+  that writes it tests it against the table**: the service in slice 1,
+  the api in slice 4. Every letter goes to lower case. A run of
+  letters and digits is one word. Every other character that is no
+  space is a mark of its own, and spaces are dropped.
+
+  | The sentence | Read as |
+  |---|---|
+  | `I study English on Monday.` | `i` `study` `english` `on` `monday` `.` |
+  | `i study english on monday .` | the same as the row above |
+  | `I study English on Monday` | `i` `study` `english` `on` `monday`, another sentence: it ends in no mark |
+  | `Hello , how are you ?` | `hello` `,` `how` `are` `you` `?` |
+  | `Hello,how are you?` | the same as the row above |
+  | `I don't know.` | `i` `don` `'` `t` `know` `.` |
+  | `It's a well-known fact!` | `it` `'` `s` `a` `well` `-` `known` `fact` `!` |
+
 - **The dataset is `sentence-feedback/jfleg-v1`: 60 examples from
   JFLEG's dev split**, each 200 characters or shorter, taken in the
   file's order: the first 40 that all four references change, labelled
@@ -663,8 +679,9 @@ In the order they can land. 1 and 4 start at once, in parallel.
 1. **The candidate, measured offline.** In `apps/ai`: the feature
    `sentencefeedback`, its model port and Groq's adapter, the prompt
    `sentence-feedback-1`, the dataset `sentence-feedback/jfleg-v1` with
-   its licence and README, the code grader with the three counts, and
-   the command that runs it. No model is called.
+   its licence and README, the reading tested against section 4's
+   table, the code grader with the three counts, and the command that
+   runs it. No model is called.
 2. **The owner's run and the bar.** Its first step waits on nothing:
    Zero Data Retention tried in Groq's console, with a comment that
    says whether it turned on. Then, after 1 and #2361, the owner starts
@@ -681,10 +698,10 @@ In the order they can land. 1 and 4 start at once, in parallel.
    table below.
 4. **The api asks, stores, reuses and refuses.** The use case and its
    two ports, the checks code makes and the reuse of a stored answer by
-   the sentence's reading, the two `DomainError` members, the table
-   and its migration, the adapter over HTTP against a stub, the route,
-   the contracts and `openapi.json`. It needs no service: the wire is
-   in section 2.
+   the sentence's reading, tested against section 4's table, the two
+   `DomainError` members, the database table and its migration, the
+   adapter over HTTP against a stub, the route, the contracts and
+   `openapi.json`. It needs no service: the wire is in section 2.
 5. **The phone.** After 4. The own sentence under the word's controls
    at the lesson's word reading, the field of more than one line, the
    notice in the wording slice 2's first step fixes, the three kinds
@@ -852,8 +869,9 @@ The order:
 - **The sentence's reading is written twice**, in the service, for its
   grader and its answers, and in the api's key. A drift between them
   changes no grade. A key looser than the service's reading would
-  serve a correction of words written right, so slice 4 tests the key
-  against the service's own examples of the reading.
+  serve a correction of words written right, so each side tests its
+  reading against the one table of section 4. Neither reads the
+  other's files, and slices 1 and 4 stay parallel.
 - **The api depends on a second service**, and the game stays whole
   without it: only the check is refused.
 - **Production gains a third project, on a beta.** Vercel may change
