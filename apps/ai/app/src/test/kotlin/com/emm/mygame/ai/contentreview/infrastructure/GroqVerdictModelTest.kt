@@ -28,10 +28,13 @@ class GroqVerdictModelTest {
     private val completionUsage: RequestEnd = RequestEnd.WithUsage(tokens = 1_026)
 
     private fun adapterOn(baseUrl: URI, environment: (String) -> String?): GroqVerdictModel = GroqVerdictModel(
-        client = vendorRestClient(baseUrl, Duration.ofMillis(500)),
+        chat = GroqChat(
+            client = vendorRestClient(baseUrl, Duration.ofMillis(500)),
+            json = JsonMapper.builder().build(),
+            environment = environment,
+            limits = groqLimitTable(),
+        ),
         json = JsonMapper.builder().build(),
-        environment = environment,
-        limits = groqLimitTable(),
     )
 
     private fun answerTo(stubReply: StubReply): Pair<Outcome<ModelVerdict>, List<ReceivedRequest>> =

@@ -27,20 +27,22 @@ A package is `com.emm.mygame.ai.<feature>.<layer>`, the layer `domain` or `appli
 | Feature | `:domain` | `:app` | What it does |
 |---|---|---|---|
 | `run` | `run.domain` | `run.infrastructure` | The bounds of any run: the limit table, the cap in requests and tokens (`SpendLedger`), the minute's pacing (`MinutePacer`), the `Wait` port, and `RunFailure`, the failures any run can meet |
-| `contentreview` | `contentreview.domain`, `contentreview.application` | `contentreview.infrastructure` | The content review run (ADR 037, check 7): the dataset, the prompt, the model's port `VerdictModel`, the recorder's port `RunRecorder`, the code grader and the report; the use case `RunContentReview`; Groq's adapter, the readers and the JSON Lines recorder |
+| `contentreview` | `contentreview.domain`, `contentreview.application` | `contentreview.infrastructure` | The content review run (ADR 037, check 7): the dataset, the prompt, the model's port `VerdictModel`, the recorder's port `RunRecorder`, the code grader and the report; the use case `RunContentReview`; `GroqChat`, the one client of Groq's API every Groq adapter shares, Groq's adapter of the port, the readers, the JSON Lines record and its recorder |
 | `drafting` | `drafting.domain`, `drafting.application` | `drafting.infrastructure` | The two steps of a drafting run (ADR 059, amendment of 2026-12-03, B2 steps 2, 4 to 6). The step that drafts later frames: the brief, the draft, the drafting prompt, the model's port `DraftModel`, the recorder's port `DraftRecorder`; the use case `DraftLaterFrames`; Gemini's adapter, the brief and record readers, the JSON Lines recorder and the file of drafts. The step that judges the drafts the gate passed: the gated draft, the judge's entry, the recorder's port `JudgeRecorder`; the use case `JudgeGatedDrafts`, which sends each row once through `VerdictModel`; the reader of the api's gated drafts, the reader of earlier verdicts, the JSON Lines recorder and the file of kept drafts |
-| `platform` | none | `platform.infrastructure.commandline` | The command line and its three commands, `run`, `draft` and `judge`: what names no Townword word |
+| `sentencefeedback` | `sentencefeedback.domain`, `sentencefeedback.application` | `sentencefeedback.infrastructure` | The sentence feedback candidate (ADR 062, section 4): the reading of a sentence and its edits, the dataset of learners' sentences and their references, the prompt whose sentence comes last, the model's port `FeedbackModel`, the recorder's port `FeedbackRecorder`, the grader and the bar; the use case `AnswerSentence`, which answers one sentence and reads a correction against it, and the use case `RunSentenceFeedback`, the offline run over a dataset; Groq's adapter `GroqFeedbackModel` over the shared `GroqChat`, the dataset and prompt readers and the JSON Lines recorder |
+| `platform` | none | `platform.infrastructure.commandline` | The command line and its four commands, `run`, `draft`, `judge` and `feedback`: what names no Townword word |
 
 The features depend one way:
 
 ```
-platform      -> drafting, contentreview, run
-drafting      -> contentreview, run
+platform         -> sentencefeedback, drafting, contentreview, run
+sentencefeedback -> contentreview, run
+drafting         -> contentreview, run
 contentreview -> run
 run           -> nothing of another feature
 ```
 
-A failure only the content review meets is a member of `ContentReviewFailure`, one only a drafting run meets a member of `DraftingFailure`, and each joins `RunFailure` through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
+A failure only the content review meets is a member of `ContentReviewFailure`, one only a drafting run meets a member of `DraftingFailure`, one only the sentence feedback meets a member of `SentenceFeedbackFailure`, and each joins `RunFailure` through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
 
 ## One run, end to end
 
@@ -71,7 +73,7 @@ A new use case adds, in order:
 
 A new failure is a member of `RunFailure` when any run can meet it, or of the feature's own sealed failure, such as `ContentReviewFailure`, when only that feature can.
 
-A new prompt is a new file `apps/ai/app/src/main/resources/prompts/<id>.txt`, its SHA-256 pinned in `PromptReaderTest`; a changed prompt is a new id. A new dataset is a file `apps/ai/datasets/content-review/<name>-v<version>.json`, in the format of `apps/ai/datasets/README.md`. A new model is a row of the `LimitTable` that `AiConfiguration` builds, read from its vendor's page.
+A new prompt is a new file `apps/ai/app/src/main/resources/prompts/<id>.txt`, its SHA-256 pinned in `PromptReaderTest`; a changed prompt is a new id. A new dataset is a file `apps/ai/datasets/content-review/<name>-v<version>.json` or `apps/ai/datasets/sentence-feedback/<name>-v<version>.json`, in the format of `apps/ai/datasets/README.md`. A new model is a row of the `LimitTable` that `AiConfiguration` builds, read from its vendor's page.
 
 ## The checks
 

@@ -1,6 +1,6 @@
 # Licence of the datasets
 
-Everything in `apps/ai/datasets/` is shared under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/. The rest of the repository is not covered by this licence.
+Everything in `apps/ai/datasets/` but the folder `sentence-feedback/` is shared under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/. `sentence-feedback/` carries its own licence, `sentence-feedback/LICENSE.md`. The rest of the repository is not covered by this licence.
 
 ## The source
 

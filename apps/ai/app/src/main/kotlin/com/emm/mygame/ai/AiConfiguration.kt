@@ -3,6 +3,7 @@ package com.emm.mygame.ai
 import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
+import com.emm.mygame.ai.contentreview.infrastructure.GroqChat
 import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
@@ -21,6 +22,7 @@ import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.FeedbackCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeSources
@@ -36,6 +38,13 @@ import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.WindowLimits
 import com.emm.mygame.ai.run.infrastructure.SleepingWait
+import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
+import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
+import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackDatasetReader
+import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackPromptReader
+import com.emm.mygame.ai.sentencefeedback.infrastructure.GroqFeedbackModel
+import com.emm.mygame.ai.sentencefeedback.infrastructure.JsonLinesFeedbackRecorder
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.client.JdkClientHttpRequestFactory
@@ -134,11 +143,42 @@ class AiConfiguration {
     )
 
     @Bean
-    fun commandLine(runCommand: RunCommand, draftCommand: DraftCommand, judgeCommand: JudgeCommand): CommandLine =
-        CommandLine(
-            errors = System.err,
-            commands = mapOf("run" to runCommand, "draft" to draftCommand, "judge" to judgeCommand),
-        )
+    fun feedbackCommand(
+        json: JsonMapper,
+        limitTable: LimitTable,
+        clock: InstantSource,
+        feedbackModel: FeedbackModel,
+        wait: Wait,
+    ): FeedbackCommand = FeedbackCommand(
+        prompts = FeedbackPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
+        datasets = FeedbackDatasetReader(json),
+        feedback = RunSentenceFeedback(
+            limits = limitTable,
+            clock = clock,
+            answering = AnswerSentence(feedbackModel),
+            wait = wait,
+            recorder = JsonLinesFeedbackRecorder(recordRoot.toAbsolutePath(), json),
+        ),
+        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        output = System.out,
+        errors = System.err,
+    )
+
+    @Bean
+    fun commandLine(
+        runCommand: RunCommand,
+        draftCommand: DraftCommand,
+        judgeCommand: JudgeCommand,
+        feedbackCommand: FeedbackCommand,
+    ): CommandLine = CommandLine(
+        errors = System.err,
+        commands = mapOf(
+            "run" to runCommand,
+            "draft" to draftCommand,
+            "judge" to judgeCommand,
+            "feedback" to feedbackCommand,
+        ),
+    )
 
     @Bean
     fun limitTable(): LimitTable = LimitTable(
@@ -159,12 +199,18 @@ class AiConfiguration {
     )
 
     @Bean
-    fun verdictModel(json: JsonMapper, limitTable: LimitTable): VerdictModel = GroqVerdictModel(
+    fun groqChat(json: JsonMapper, limitTable: LimitTable): GroqChat = GroqChat(
         client = vendorRestClient(groqBaseUrl, groqReadTimeout),
         json = json,
         environment = System::getenv,
         limits = limitTable,
     )
+
+    @Bean
+    fun verdictModel(groqChat: GroqChat, json: JsonMapper): VerdictModel = GroqVerdictModel(groqChat, json)
+
+    @Bean
+    fun feedbackModel(groqChat: GroqChat, json: JsonMapper): FeedbackModel = GroqFeedbackModel(groqChat, json)
 
     @Bean
     fun draftModel(json: JsonMapper): DraftModel = GeminiDraftModel(

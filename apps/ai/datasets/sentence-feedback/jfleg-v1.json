@@ -1,0 +1,666 @@
+{
+  "name": "jfleg",
+  "version": 1,
+  "examples": [
+    {
+      "id": "dev-1",
+      "sentence": "So I think we can not live if old people could not find siences and tecnologies and they did not developped.",
+      "references": [
+        "So I think we would not be alive if our ancestors did not develop sciences and technologies.",
+        "So I think we could not live if older people did not develop science and technologies.",
+        "So I think we can not live if old people could not find science and technologies and they did not develop.",
+        "So I think we can not live if old people can not find the science and technology that has not been developed."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-2",
+      "sentence": "For not use car.",
+      "references": [
+        "Not for use with a car.",
+        "Do not use in the car.",
+        "Car not for use.",
+        "Can not use the car."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-3",
+      "sentence": "Here was no promise of morning except that we looked up through the trees we saw how low the forest had swung.",
+      "references": [
+        "Here was no promise of morning, except that we looked up through the trees, and we saw how low the forest had swung.",
+        "Here, there was no promise of morning, except that we looked up through the trees and saw how low the forest had swung.",
+        "Here was no promise of morning except that we looked up through the trees and we saw how low the forest had swung.",
+        "There was no promise of morning except when we looked up through the trees and saw how low the forest had swung."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-4",
+      "sentence": "Thus even today sex is considered as the least important topic in many parts of India.",
+      "references": [
+        "Thus, even today, sex is considered as the least important topic in may parts of India.",
+        "Thus, even today, sex is considered the least important topic in many parts of India.",
+        "Thus, even today, sex is considered the least important topic in many parts of India.",
+        "Thus, even today sex is considered as the least important topic in many parts of India."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-6",
+      "sentence": "They draw the consumers, like me, to purchase this great product with all these amazing ingredients and all that but actually they just sometimes make something up just to increase their sales.",
+      "references": [
+        "They draw in the consumers, like me, to purchase a great product with amazing ingredients, but actually, they just make up these words to increase their sales.",
+        "They draw in consumers like me, who purchase this great product with all these amazing ingredients, but sometimes they just make things up to increase their sales.",
+        "They draw the consumers, like me, to purchase this great product with all these amazing features, but actually sometimes they just make something up just to increase their sales.",
+        "They draw the consumers, like me, to purchase this great product with all these amazing ingredients and all that, but actually they just sometimes make something up just to increase their sales."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-7",
+      "sentence": "I want to talk about nocive or bad products like alcohol, hair spray and cigarrets.",
+      "references": [
+        "I want to talk about nocive or bad products like alcohol, hair spray and cigarettes.",
+        "I want to talk about harmful or bad products like alcohol, hair spray and cigarettes.",
+        "I want to talk about harmful or bad products like alcohol, hair spray and cigarettes.",
+        "I want to talk about harmful or bad products like alcohol, hair spray and cigarettes."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-8",
+      "sentence": "For example they can play football whenever they want but the olders can not.",
+      "references": [
+        "For example, they can play football whenever they want, but the elders cannot.",
+        "For example, they can play football whenever they want but the others can not.",
+        "For example, they can play football whenever they want but the seniors can't.",
+        "For example they can play football whenever they want but the older ones cannot."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-10",
+      "sentence": "There are several reason.",
+      "references": [
+        "There are several reasons.",
+        "There are several reasons.",
+        "There are several reasons.",
+        "There are several reasons."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-11",
+      "sentence": "Also the work of the media, television, magazines, and every stuff made for publicity affects the emotions of many people around the world, encouraging them to buy and buy anything they can.",
+      "references": [
+        "Also, the work of the media, television, magazines and other things made for publicity impacts the emotions of many people around the world, encouraging them to buy everything they can.",
+        "Also, the work of the media, television, magazines, and everything involved in publicity affects the emotions of people around the world, encouraging them to buy anything they can.",
+        "Also, the work of media, television, magazines, and other stuff made for publicity, affects the emotions of many people around the world, encouraging them to buy and buy anything they can.",
+        "Also, the work of the media, television, magazines, and everything made for publicity affects the emotions of many people around the world, encouraging them to buy and buy anything they can."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-12",
+      "sentence": "Since most urban areas are occupied with cars, they are all facing up with an irresistible problem of air and noise pollution.",
+      "references": [
+        "Since most urban areas are occupied with cars, they are facing a problem of air and noise pollution.",
+        "Since most urban areas are congested with cars, they all face the terrible problem of air and noise pollution.",
+        "Since most urban areas are occupied with cars, they are all face upped with an irresistible problem of air and noise pollution.",
+        "Since most urban areas are teeming with cars, they are all facing the unavoidable problem of air and noise pollution."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-14",
+      "sentence": "4:they have a big chance to prepare for their future life",
+      "references": [
+        "Fourth, they have a great chance to prepare for their future life.",
+        "Point four is that they have a big chance to prepare for their future life.",
+        "They have a great chance to prepare for their future life.",
+        "They have a good chance to prepare for their future life."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-15",
+      "sentence": "One person if don't have good health that means so many things they could lost.",
+      "references": [
+        "If a person doesn't have good health, so many things could be lost.",
+        "If one person does not have good health, that means they could lose so many things.",
+        "If one person doesn't have good health, that means they could lose so many things.",
+        "If one person doesn't have good health, that means so many things they could lose."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-18",
+      "sentence": "because they spent time unmeaningful subjects.",
+      "references": [
+        "They spent time in subjects that were not meaningful.",
+        "They spent time on unmeaningful subjects.",
+        "Because they spent time on unmeaningful subjects.",
+        "Because they spent time on unmeaningful subjects."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-19",
+      "sentence": "I was very fast, my best time was 5 5 seconds in 4 0 0 hundred meters is a good time in or country.",
+      "references": [
+        "I was very fast: my best time was 5 5 seconds in 4 0 0 hundred meters, and this is a good time in my country.",
+        "I was very fast; my best time was 5 5 seconds for 4 0 0 hundred meters, and that is a good time in or out of this country.",
+        "I was very fast and my best time was 5 5 seconds in 4 0 0 hundred meters is a good time in or country.",
+        "I was very fast; my best time was 5 5 seconds in 4 0 0 hundred meters. That is a good time in or country."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-20",
+      "sentence": "And young people spend time more ther lifestile.",
+      "references": [
+        "And young people spend more time on their lifestyles.",
+        "And young people spend more time on their lifestyle.",
+        "And young people spend more time on their lifestyle.",
+        "And young people spend more time pursuing this lifestyle."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-22",
+      "sentence": "We have to know this problem it's serious but almost people doens't know about this.",
+      "references": [
+        "This is a serious problem, but most people are unaware of it.",
+        "We have to know this problem is serious but most people don't know about this.",
+        "We have to know about this problem because it's serious but most people don't know about this.",
+        "We have to know if this problem is serious but most people don't know about it."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-23",
+      "sentence": "Students can focus on only a few subjects they are intwerested in and they will become an experts in those areas.",
+      "references": [
+        "Students can focus on only a few subjects they are interested in and they will become experts in those areas.",
+        "Students can focus on only a few subjects they are interested in and they will become experts in those areas.",
+        "Students can focus on only a few subjects they are interested in and they will become an expert in those areas.",
+        "Students can focus on only a few subjects they are interested in and they will become an expert in those areas."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-25",
+      "sentence": "Today, MBA students with a background in engineering are in high demand.",
+      "references": [
+        "Today, MBA students with a background in engineering are in high demand.",
+        "Today, MBA students with a background in engineering are in high demand.",
+        "Today, MBA students with a background in engineering are in high demand.",
+        "Today, MBA students with a background in engineering are in high demand."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-26",
+      "sentence": "In the case of young people the best way is studying as hard as possible to get better grades so in the future they will have better chance to find better jobs.",
+      "references": [
+        "In the case of young people, the best way is to study as hard as possible to get better grades so in the future they will have a better chance to find a good job.",
+        "In the case of young people, the best way to get better grades and thus have a chance to find better jobs in the future is to study as hard as possible.",
+        "In the case of young people, the best way is to study as hard as possible and get better grades so that in the future they will have a better chance of finding good jobs.",
+        "In the case of young people, the best way is studying as hard as possible to get better grades so in the future they will have better chances to find better jobs."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-27",
+      "sentence": "So the school try learning the students a bit in every science exist.",
+      "references": [
+        "So the school tries teaching the students a bit of every science which exists.",
+        "So the school tried teaching the students a bit about every science that exists.",
+        "The school tries to teach the students a bit of every type of science.",
+        "So the school tries teaching the students a bit of every science."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-29",
+      "sentence": "Specializing in one particular subject does not suit our life in this era which is characterized by diversity and innovation",
+      "references": [
+        "Specializing in one particular subject does not suit our lives in this era which is characterized by diversity and innovation.",
+        "Specializing in one particular subject does not suit life in this era -- which is characterized by diversity and innovation.",
+        "Specializing in one particular subject does not suit our life in this era, which is characterized by diversity and innovation.",
+        "Specializing in one particular subject does not suit our lives in this era characterized by diversity and innovation"
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-30",
+      "sentence": "I will explain my points of views in the following paragraphs.",
+      "references": [
+        "I will explain my point of view in the following paragraphs.",
+        "I will explain my points of view in the following paragraphs.",
+        "I will explain my point of views in the following paragraphs.",
+        "I will explain my point of view in the following paragraphs."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-31",
+      "sentence": "He thinks differently from other people and he succeded.",
+      "references": [
+        "He thinks differently than others and he has succeeded.",
+        "He thinks differently than other people and he succeeded.",
+        "He thinks differently from other people and he has succeeded.",
+        "He thinks differently from other people and he succeeded."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-33",
+      "sentence": "Beacuse all those broad knowledge help they to understand their major in university as well as help they to make a correct choice in specializing study.",
+      "references": [
+        "All the broad knowledge helps them to understand their major in University classes, as well as help them to make a correct choice in a specialized area.",
+        "Because all that broad knowledge helps them to understand their majors in university and also helps them to make the correct choice in specialized study.",
+        "Because of all those broad knowledge help they to understand their major in university as well as help they to make a correct choice in specializing study.",
+        "All of that broad knowledge helps them understand their university major and make a correct choice of specialty."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-34",
+      "sentence": "And it was very easy to me to understand why he always brang bad marks at home.",
+      "references": [
+        "I could very easily understand why he would always bring bad marks home.",
+        "And it was very easy for me to understand why he always brought bad marks home.",
+        "And it was very easy for me to understand why he always brings bad marks home.",
+        "And it was very easy for me to understand why he always bringing bad marks home."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-35",
+      "sentence": "Then when we went to the Science Olympiad, she could have diverse knowledges about the subects and it was not new for her to think about new things.",
+      "references": [
+        "Then, when we went to the Science Olympiad, she had diverse knowledge about the subjects, and it was not new for her to think about new things.",
+        "Then when we went to the Science Olympiad, she had diverse knowledge about the subjects as it was not unusual for her to think about new things.",
+        "Then, when we went to the Science Olympiad, she could have diverse knowledge about the subjects and it was not new for her to think about new things.",
+        "Then, when we went to the Science Olympiad, she would have diverse knowledge about the subjects and it would not be new for her to think about new things."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-36",
+      "sentence": "If every people thinks to learn and understand lots of scientifc subjects, any person will do not do it and as a result of this any science isn't imporeved.",
+      "references": [
+        "If every person tries to learn and understand lots of scientific subjects, no person will do it and, as a result of this, no science will be improved.",
+        "If every person seeks to learn and understand many scientific subjects, and anyone can or can't do it, then the result will be that science won't improve.",
+        "If every person tries to learn and understand lots of scientific subjects, the result will be improvements in every science.",
+        "If every person wants to learn and understand lots of scientific subjects, not every person will be able to do it and as a result of this science isn't improved."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-37",
+      "sentence": "Thus in concordance with the above I agree whole heartedly that in twenty years there will be fewer cars in use than there are today.",
+      "references": [
+        "Thus I agree wholeheartedly with the above: in twenty years there will be fewer cars in use than there are today.",
+        "Thus, in concordance with the above, I agree wholeheartedly that in twenty years there will be fewer cars in use than there are today.",
+        "Thus in concordance with the above, I agree wholeheartedly that in twenty years there will be fewer cars in use than there are today.",
+        "Thus in accordance with the above I agree wholeheartedly that in twenty years there will be fewer cars in use than there are today."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-38",
+      "sentence": "Third the butt it in hte front of the door of store to make the poeple see it even if it is not good",
+      "references": [
+        "Third, put it in the front of the door of the store so people see it, even if it is not good.",
+        "Third, they put it in front of the door of the store so that people will see it even if it is no good.",
+        "Third, they put it in front of the door of the store to make the people see it, even if it is not good.",
+        "Third, the butt in the front of the door of the store to make the people see it even if it is not good."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-40",
+      "sentence": "Very soon they will run out at the current rate of utilisation.",
+      "references": [
+        "They will run out very soon at the current rate of utilization.",
+        "Soon they will run out, based on the current rate of utilization.",
+        "Very soon they will run out at the current rate of utilization.",
+        "Very soon they will run out at the current rate of utilization."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-41",
+      "sentence": "In the lecture, however, professor oppose the reading statement.",
+      "references": [
+        "In the lecture, however, the professor opposed reading the statement.",
+        "In the lecture, however, the professor opposed the statement in the reading.",
+        "In the lecture, however, the professor opposed the reading statement.",
+        "In the lecture, however, the professor opposed the reading statement."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-43",
+      "sentence": "Throughts our lives needs talk about our familys.",
+      "references": [
+        "Throughout our lives, we need to talk about our families.",
+        "Throughout our lives, we need to talk about our families.",
+        "Throughout our lives we needs talk about our families.",
+        "Throughout our lives we need to talk about our families."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-44",
+      "sentence": "They try new things.",
+      "references": [
+        "They try new things.",
+        "They try new things.",
+        "They try new things.",
+        "They try new things."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-45",
+      "sentence": "Inorder to do this, they would need to learn additionally skills, either theoretical or practical, that would increase their understanding and future application of their chosen subject.",
+      "references": [
+        "In order to do this, they would need to learn additional skills, either theoretical or practical, that would increase their understanding and application of their chosen subject.",
+        "In order to do this, they would need to learn additional skills, either theoretical or practical, that would increase their understanding and future application of their chosen subject.",
+        "In order to do this, they need to learn additional skills, either theoretical or practical, that will increase their understanding and the future application of their chosen subjects.",
+        "In order to do this, they would need to learn additionally skills, either theoretical or practical, that would increase their understanding and future application of their chosen subject."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-46",
+      "sentence": "if you want a product you give create a beautiful image around it if you want sell it.",
+      "references": [
+        "if you want to develop a product you create a beautiful image around it if you want sell it.",
+        "If you want to sell a product, you must create a beautiful image around it.",
+        "If you want to sell a product, you create a beautiful image around it.",
+        "If you want a product, you give a create a beautiful image around it if you want sell it."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-47",
+      "sentence": "Secondly the place of the film must must be very clear and chir must be relax etc.",
+      "references": [
+        "Secondly, the location of the film must must be very clear and the director must be relaxed, etc.",
+        "Second, the place that is being filmed must be very clear and the chin must be relaxed, etc.",
+        "Secondly, the place of the film must be very clear and chaimust be relax etc.",
+        "Secondly, the place of the film must must be very clear and have chairs to relax, etc."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-48",
+      "sentence": "and will put you maind on a non-stop learning ...",
+      "references": [
+        "And it will put your mind into non-stop learning.",
+        "And will put your mind on a non-stop learning ...",
+        "This will help you put your mind on non-stop learning.",
+        "And will put your mind on a non-stop learning ..."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-49",
+      "sentence": "this will the proof of speeding offense so that polices can easily catch them..",
+      "references": [
+        "This will prove the speeding offense so that the police can easily catch them.",
+        "This will be the proof of speeding offense so that the police can easily catch them.",
+        "This will be the proof of the speeding offense so that the police can easily catch them.",
+        "This will be the proof of the speeding offense so that the police can easily catch them."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-50",
+      "sentence": "In today's Compuer skill is first important life skill.",
+      "references": [
+        "In today's world Computer skills are the first important life skill.",
+        "Today, computer skills are the most important life skill.",
+        "In today's world, computer skills is the most important life skill.",
+        "Today, computer skills are the most important life skill."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-51",
+      "sentence": "He last choosed to learn truth.",
+      "references": [
+        "Lastly, he chose to learn the truth.",
+        "He at last chose to learn the truth.",
+        "He last chose to learn the truth.",
+        "He last chose to learn the truth."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-52",
+      "sentence": "I never have stopped myself to think this, but this is a real possibility for the fucture.",
+      "references": [
+        "I have never stopped myself to think this, but this is a real possibility for the future.",
+        "I have never stopped to think about this, but this is a real possibility for the future.",
+        "I never have stopped myself to think this, but this is a real possibility for the future.",
+        "I never have stopped to think about this, but this is a real possibility for the future."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-53",
+      "sentence": "Young has his own field and word on it hard, and do more benefits to the society.",
+      "references": [
+        "Young has his own field and works hard on it, and it provides more benefits to society.",
+        "Young has his own field and works hard to do more benefit to the society.",
+        "Young has his own field, has worked on it hard, and does more to benefit to the society.",
+        "Young has his own field and works hard on it and benefits society."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-82",
+      "sentence": "Now I have outstanding scores.",
+      "references": [
+        "Now I have outstanding scores.",
+        "Now I have outstanding scores.",
+        "Now I have outstanding scores.",
+        "Now I have outstanding scores."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-100",
+      "sentence": "However, one student pointed out my mistakes.",
+      "references": [
+        "However, one student pointed out my mistakes.",
+        "However, one student pointed out my mistakes.",
+        "However, one student pointed out my mistakes.",
+        "However, one student pointed out my mistakes."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-105",
+      "sentence": "At least I do in my consulting job.",
+      "references": [
+        "At least I do in my consulting job.",
+        "At least I do in my consulting job.",
+        "At least I do in my consulting job.",
+        "At least I do in my consulting job."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-116",
+      "sentence": "However, all of them are limited.",
+      "references": [
+        "However, all of them are limited.",
+        "However, all of them are limited.",
+        "However, all of them are limited.",
+        "However, all of them are limited."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-187",
+      "sentence": "I chose law and began to study everything about italian law.",
+      "references": [
+        "I chose law and began to study everything about Italian law.",
+        "I chose law and began to study everything about Italian law.",
+        "I chose law and began to study everything about Italian law.",
+        "I chose law and began to study everything about Italian law."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-200",
+      "sentence": "It was a reasonable price.",
+      "references": [
+        "It was a reasonable price.",
+        "It was a reasonable price.",
+        "It was a reasonable price.",
+        "It was a reasonable price."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-217",
+      "sentence": "One without the other is nothing.",
+      "references": [
+        "One without the other is nothing.",
+        "One without the other is nothing.",
+        "One without the other is nothing.",
+        "One without the other is nothing."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-220",
+      "sentence": "In fact, old buildings are costly to maintain.",
+      "references": [
+        "In fact, old buildings are costly to maintain.",
+        "In fact, old buildings are costly to maintain.",
+        "In fact, old buildings are costly to maintain.",
+        "In fact, old buildings are costly to maintain."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-234",
+      "sentence": "Therefore, I support the statement that it is more important to understand ideas and concepts than it is to learn facts.",
+      "references": [
+        "Therefore, I support the statement that it is more important to understand ideas and concepts than it is to learn facts.",
+        "Therefore, I support the statement that it is more important to understand ideas and concepts than it is to learn facts.",
+        "Therefore, I support the statement that it is more important to understand ideas and concepts than it is to learn facts.",
+        "Therefore, I support the statement that it is more important to understand ideas and concepts than it is to learn facts."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-239",
+      "sentence": "But in general, lies do not last very long.",
+      "references": [
+        "But in general, lies do not last very long.",
+        "But in general, lies do not last very long.",
+        "But in general, lies do not last very long.",
+        "But in general, lies do not last very long."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-254",
+      "sentence": "Or, \" Is this the right thing to do? \"",
+      "references": [
+        "Or, \" is this the right thing to do? \"",
+        "Or, \" Is this the right thing to do? \"",
+        "Or, \" Is this the right thing to do? \"",
+        "Or, \" Is this the right thing to do? \""
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-261",
+      "sentence": "It is more exciting and memorable.",
+      "references": [
+        "It is more exciting and memorable.",
+        "It is more exciting and memorable.",
+        "It is more exciting and memorable.",
+        "It is more exciting and memorable."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-311",
+      "sentence": "However, there weren't any particles.",
+      "references": [
+        "However, there weren't any particles.",
+        "However, there weren't any particles.",
+        "However, there weren't any particles.",
+        "However, there weren't any particles."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-322",
+      "sentence": "is it right?",
+      "references": [
+        "Is it right?",
+        "Is it right?",
+        "Is it right?",
+        "Is it right?"
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-330",
+      "sentence": "For example, drivers might memorize where the speed camera is located.",
+      "references": [
+        "For example, drivers might memorize where the speed camera is located.",
+        "For example, drivers might memorize where the speed camera is located.",
+        "For example, drivers might memorize where the speed camera is located.",
+        "For example, drivers might memorize where the speed camera is located."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-338",
+      "sentence": "They have to consider the negative side of their suggestion.",
+      "references": [
+        "They have to consider the negative side of their suggestion.",
+        "They have to consider the negative side of their suggestion.",
+        "They have to consider the negative side of their suggestion.",
+        "They have to consider the negative side of their suggestion."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-367",
+      "sentence": "This is very useful for them.",
+      "references": [
+        "This is very useful for them.",
+        "This is very useful for them.",
+        "This is very useful for them.",
+        "This is very useful for them."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-399",
+      "sentence": "Many people are willing to buy these cars.",
+      "references": [
+        "Many people are willing to buy these cars.",
+        "Many people are willing to buy these cars.",
+        "Many people are willing to buy these cars.",
+        "Many people are willing to buy these cars."
+      ],
+      "label": "natural"
+    }
+  ]
+}
