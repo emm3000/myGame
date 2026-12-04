@@ -103,6 +103,12 @@
           },
           {
             "$ref": "#/components/schemas/NotEnoughHiresAtHomeError"
+          },
+          {
+            "$ref": "#/components/schemas/FeedbackBudgetSpentError"
+          },
+          {
+            "$ref": "#/components/schemas/OwnSentenceRefusedError"
           }
         ],
         "discriminator": {
@@ -137,6 +143,7 @@
             "JobAlreadyReturning": "#/components/schemas/BareApiError",
             "NotAWasteSite": "#/components/schemas/BareApiError",
             "NoWasteYet": "#/components/schemas/BareApiError",
+            "SentenceFeedbackUnavailable": "#/components/schemas/BareApiError",
             "WaitingListFull": "#/components/schemas/WaitingListFullError",
             "NotEnoughPeople": "#/components/schemas/NotEnoughPeopleError",
             "NotEnoughWords": "#/components/schemas/NotEnoughWordsError",
@@ -148,7 +155,9 @@
             "HiringSlotBusy": "#/components/schemas/HiringSlotBusyError",
             "HiringOrderNotFound": "#/components/schemas/HiringOrderNotFoundError",
             "JobHoursOutOfRange": "#/components/schemas/JobHoursOutOfRangeError",
-            "NotEnoughHiresAtHome": "#/components/schemas/NotEnoughHiresAtHomeError"
+            "NotEnoughHiresAtHome": "#/components/schemas/NotEnoughHiresAtHomeError",
+            "FeedbackBudgetSpent": "#/components/schemas/FeedbackBudgetSpentError",
+            "OwnSentenceRefused": "#/components/schemas/OwnSentenceRefusedError"
           }
         }
       },
@@ -186,7 +195,8 @@
               "JobNotFound",
               "JobAlreadyReturning",
               "NotAWasteSite",
-              "NoWasteYet"
+              "NoWasteYet",
+              "SentenceFeedbackUnavailable"
             ]
           }
         },
@@ -530,6 +540,50 @@
               }
             },
             "required": ["hire", "count", "atHome"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "params"],
+        "additionalProperties": false
+      },
+      "FeedbackBudgetSpentError": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["FeedbackBudgetSpent"]
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "nextAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": ["nextAt"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "params"],
+        "additionalProperties": false
+      },
+      "OwnSentenceRefusedError": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["OwnSentenceRefused"]
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "fault": {
+                "type": "string",
+                "enum": ["blank", "tooLong", "noLetter", "notLatin"]
+              }
+            },
+            "required": ["fault"],
             "additionalProperties": false
           }
         },
@@ -1028,6 +1082,78 @@
           }
         },
         "required": ["answer"],
+        "additionalProperties": false
+      },
+      "SentenceFeedback": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NaturalFeedback"
+          },
+          {
+            "$ref": "#/components/schemas/CorrectedFeedback"
+          },
+          {
+            "$ref": "#/components/schemas/UnclearFeedback"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "natural": "#/components/schemas/NaturalFeedback",
+            "corrected": "#/components/schemas/CorrectedFeedback",
+            "unclear": "#/components/schemas/UnclearFeedback"
+          }
+        }
+      },
+      "NaturalFeedback": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["natural"]
+          }
+        },
+        "required": ["kind"],
+        "additionalProperties": false
+      },
+      "CorrectedFeedback": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["corrected"]
+          },
+          "correction": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["kind", "correction"],
+        "additionalProperties": false
+      },
+      "UnclearFeedback": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["unclear"]
+          }
+        },
+        "required": ["kind"],
+        "additionalProperties": false
+      },
+      "SentenceFeedbackRequest": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sentence": {
+            "type": "string"
+          }
+        },
+        "required": ["wordId", "sentence"],
         "additionalProperties": false
       },
       "Placement": {
@@ -4292,6 +4418,83 @@
           },
           "409": {
             "description": "UnknownWord, WordNotHeld or ReviewNotDue, or UnknownChoice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sentence-feedback": {
+      "post": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentenceFeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether a fluent speaker would say the own sentence, with the sentence corrected when not.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentenceFeedback"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A malformed body. Empty body."
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "409": {
+            "description": "UnknownWord: the word is in no lesson.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "OwnSentenceRefused, with the fault code found before asking.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "FeedbackBudgetSpent, with the instant the next check opens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SentenceFeedbackUnavailable: the sentence was not checked.",
             "content": {
               "application/json": {
                 "schema": {

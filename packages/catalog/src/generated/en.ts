@@ -128,6 +128,7 @@ export const refusalAreaNotFound = (): string => `That area is past the end of t
 export const refusalBlankTownName = (): string => `Write a name for your town.`
 export const refusalBuildingWorkNotFound = ({ level }: { readonly level: string | number }): string => `The work for level ${String(level)} is no longer on the list. It may have finished.`
 export const refusalEmailTaken = (): string => `There is already an account with that email. Sign in with it or use another email.`
+export const refusalFeedbackBudgetSpent = (): string => `You have used today's sentence checks. Try again later.`
 export const refusalHintOnRecognition = (): string => `You choose this word from a list, so it has no hint. The hint comes when you have to write it.`
 export const refusalHiringOrderNotFound = (): string => `This hiring has already ended.`
 export const refusalHiringSlotBusy = (): string => `You are already hiring. Wait for that hiring to end.`
@@ -153,8 +154,10 @@ export const refusalNotEnoughPeople = ({ freePeople, requiredPeople }: { readonl
 export const refusalNotEnoughResources = (): string => `You do not have enough for this work. Wait until your town makes more.`
 export const refusalNotEnoughWords = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `This level needs ${String(needed)} ${standing === 'stable' ? `words out of learning` : standing === 'retained' ? `learned words` : `learned words`} and you have ${String(held)}. Study new lessons and review the words that are due.`
 export const refusalOfficeTooLow = ({ officeLevel, requiredOfficeLevel }: { readonly officeLevel: string | number; readonly requiredOfficeLevel: string | number }): string => `Your office is at level ${String(officeLevel)}. This hire needs level ${String(requiredOfficeLevel)}.`
+export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Write a sentence first.` : fault === 'tooLong' ? `Write 200 characters or fewer.` : fault === 'noLetter' ? `Write your sentence with words.` : fault === 'notLatin' ? `Write your sentence with English letters.` : `Write your sentence with English letters.`}`
 export const refusalPlayerAlreadyHoldsTown = (): string => `You already have a town. You can have only one.`
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
+export const refusalSentenceFeedbackUnavailable = (): string => `The check is not available now. Your sentence was not checked. Try again later.`
 export const refusalSiteHeld = (): string => `Another town is on that site. Choose a free site.`
 export const refusalStudySlotBusy = (): string => `The school is already studying a lesson. Wait for it to finish.`
 export const refusalTeamAlreadyOut = (): string => `Your team is already out. Wait for it to come back.`

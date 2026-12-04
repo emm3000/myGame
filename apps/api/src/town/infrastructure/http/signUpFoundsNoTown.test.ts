@@ -14,7 +14,7 @@ import {
 } from '#account/infrastructure/http/accountRoutes.testSupport'
 import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 
 const storedTowns = async (): Promise<number> => {
   const client = new Client({ connectionString: databaseUrl() })
@@ -34,7 +34,7 @@ describe('the sign-up of a town-less player', () => {
   let app: ReturnType<typeof createApp>
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {

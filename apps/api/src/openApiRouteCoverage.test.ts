@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
-import { mailEnvironment } from './composeServer.testSupport'
+import { serviceEnvironment } from './composeServer.testSupport'
 
 const contentDirectory = apiPackagePath('content/')
 
@@ -25,7 +25,7 @@ describe('the OpenAPI route coverage', () => {
   let server: ComposedServer
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {

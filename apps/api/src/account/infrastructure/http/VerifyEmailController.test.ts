@@ -4,7 +4,7 @@ import { MemoryMailer } from '@mygame/domain/testing'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import {
   accountRequests,
   anasSignUp,
@@ -27,7 +27,7 @@ describe('the verify-email route', () => {
   let app: ReturnType<typeof createApp>
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {

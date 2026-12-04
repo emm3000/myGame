@@ -49,6 +49,7 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   SignedOut: { status: 401 },
   TokenInvalid: { status: 400, kind: 'TokenInvalid' },
   MailNotSent: { status: 503, kind: 'MailNotSent' },
+  SentenceFeedbackUnavailable: { status: 503, kind: 'SentenceFeedbackUnavailable' },
   InvalidTownAddress: internalFailure,
   BlankTownName: { status: 400, kind: 'BlankTownName' },
   PlayerAlreadyHoldsTown: { status: 409, kind: 'PlayerAlreadyHoldsTown' },
@@ -137,6 +138,13 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
       const { kind, hours, maxHours } = refusal
       return { status: 400, body: { kind, params: { hours, maxHours } } }
     }
+    case 'OwnSentenceRefused':
+      return { status: 422, body: { kind: refusal.kind, params: { fault: refusal.fault } } }
+    case 'FeedbackBudgetSpent':
+      return {
+        status: 429,
+        body: { kind: refusal.kind, params: { nextAt: isoOf(refusal.nextAt) } },
+      }
     case 'NotEnoughHiresAtHome': {
       const { kind, hire, count, atHome } = refusal
       return { status: 409, body: { kind, params: { hire, count, atHome } } }

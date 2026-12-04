@@ -3,6 +3,8 @@ import {
   type AnswerHoldoutCheckDependencies,
   AnswerPlacement,
   type AnswerPlacementDependencies,
+  AskSentenceFeedback,
+  type AskSentenceFeedbackDependencies,
   BeginHoldoutCheck,
   type BeginHoldoutCheckDependencies,
   BeginPlacement,
@@ -111,7 +113,8 @@ export type UseCaseDependencies = SignUpDependencies &
   ServeDueReviewsDependencies &
   RequestReviewHintDependencies &
   SubmitReviewAnswerDependencies &
-  ServeReportDependencies
+  ServeReportDependencies &
+  AskSentenceFeedbackDependencies
 
 export type UseCases = {
   readonly signUp: SignUp
@@ -151,6 +154,7 @@ export type UseCases = {
   readonly requestReviewHint: RequestReviewHint
   readonly submitReviewAnswer: SubmitReviewAnswer
   readonly serveReport: ServeReport
+  readonly askSentenceFeedback: AskSentenceFeedback
 }
 
 export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
@@ -191,4 +195,5 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   requestReviewHint: new RequestReviewHint(adapters),
   submitReviewAnswer: new SubmitReviewAnswer(adapters),
   serveReport: new ServeReport(adapters),
+  askSentenceFeedback: new AskSentenceFeedback(adapters),
 })

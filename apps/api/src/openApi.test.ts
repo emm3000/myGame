@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
-import { mailEnvironment } from './composeServer.testSupport'
+import { serviceEnvironment } from './composeServer.testSupport'
 
 const contentDirectory = apiPackagePath('content/')
 
@@ -78,7 +78,7 @@ describe('the OpenAPI document', () => {
   let server: ComposedServer
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {
@@ -183,6 +183,36 @@ describe('the OpenAPI document', () => {
             nearMiss: 'NearMissVerdict',
             correct: 'CorrectVerdict',
             wrong: 'WrongVerdict',
+          }),
+        },
+      },
+    })
+  })
+
+  it('declares the sentence feedback route and names the discriminator of its answer', async () => {
+    const document = await (await servedDocument()).json()
+
+    expect(document).toMatchObject({
+      paths: {
+        '/sentence-feedback': {
+          post: {
+            requestBody: jsonOf('SentenceFeedbackRequest'),
+            responses: {
+              200: jsonOf('SentenceFeedback'),
+              409: refusal,
+              422: refusal,
+              429: refusal,
+              503: refusal,
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          SentenceFeedback: discriminatedBy('kind', {
+            natural: 'NaturalFeedback',
+            corrected: 'CorrectedFeedback',
+            unclear: 'UnclearFeedback',
           }),
         },
       },

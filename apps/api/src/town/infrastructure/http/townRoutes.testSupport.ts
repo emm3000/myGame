@@ -10,7 +10,7 @@ import { assert, expect } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
 import type { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
-import { mailEnvironment } from '#composeServer.testSupport'
+import { serviceEnvironment } from '#composeServer.testSupport'
 import type { ComposedStores } from '#composeStores'
 import { isWaitingOnALock, lockedPlayerReadQuery, lockProbeLimit } from '#lockWaitProbe.testSupport'
 
@@ -197,7 +197,7 @@ export const untilPlayerBlockedOrRead = async (secondRead: Promise<unknown>): Pr
 export type TownApp = ReturnType<typeof createApp>
 
 export const townServer = (): ComposedServer =>
-  composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+  composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
 
 export const overviewOf = async (response: Response): Promise<TownOverview> =>
   TownOverviewSchema.parse(await response.json())

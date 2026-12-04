@@ -8,7 +8,7 @@ Hono on Node: the HTTP adapters, the persistence adapters that implement the dom
 - `pnpm --filter @mygame/api build` — esbuild bundles `src/index.ts` into one ESM file, `dist/index.js`, the production entry Vercel runs (ADR 031). CI imports the bundle after the gate and asks its `fetch` for `/health`.
 - `pnpm --filter @mygame/api test` — Vitest, `src/**/*.test.ts`. Route tests compose the real server on the session's Postgres, with the real adapters; an in-memory adapter exists only to run a port's contract suite beside the Drizzle one.
 - `pnpm --filter @mygame/api typecheck` — `tsc --noEmit` over `src`, the Vitest config and `drizzle.config.ts`.
-- `pnpm --filter @mygame/api openapi:write` — composes the server from the shell's `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM` and `WEB_URL` (nothing connects) and writes `openapi.json`, the copy the Android client is generated from, OpenAPI 3.0.0 because openapi-generator's 3.1 support is partial. `src/openApi.test.ts` turns `pnpm gate` red while it differs from what the app emits.
+- `pnpm --filter @mygame/api openapi:write` — composes the server from the shell's `DATABASE_URL`, `SMTP_URL`, `MAIL_FROM`, `WEB_URL`, `AI_SERVICE_URL` and `AI_SERVICE_TOKEN` (nothing connects) and writes `openapi.json`, the copy the Android client is generated from, OpenAPI 3.0.0 because openapi-generator's 3.1 support is partial. `src/openApi.test.ts` turns `pnpm gate` red while it differs from what the app emits.
 - `pnpm --filter @mygame/api db:generate --name <change>` — `drizzle-kit generate`: diffs the `*Tables.ts` files under `src/<feature>/infrastructure/persistence/` against `migrations/meta` and writes the next SQL migration. It needs `DATABASE_URL` set, though it never connects. Commit the SQL and the `meta` files together; a merged migration is never edited.
 - `pnpm --filter @mygame/api db:migrate` — `drizzle-kit migrate`: applies pending migrations to `DATABASE_URL`.
 - `pnpm gate` from the repo root before every push.
@@ -40,7 +40,16 @@ export WEB_URL=http://localhost:3233
 
 - `MP_SMTP_DISABLE_RDNS=true` stops Mailpit's reverse DNS lookup of the client, which it runs before its `220` greeting: a lookup that stalls passes `SmtpMailer`'s 2 s greeting timeout, the send answers `failed`, and a test reads no mail (#1099).
 - `SMTP_URL` names `127.0.0.1`, never `localhost`: nodemailer resolves a host name through DNS before it falls back to `dns.lookup`, and on macOS that query for `localhost` can stall the first send for about 5 s, past Vitest's timeout.
-- `pnpm gate` reads only `SMTP_URL` and `MAILPIT_URL` from the shell; the tests take `MAIL_FROM` and `WEB_URL` from `mailEnvironment` in `src/composeServer.testSupport.ts`. `dev` and `openapi:write` need `SMTP_URL`, `MAIL_FROM` and `WEB_URL`, or `composeServer` refuses to compose.
+- `pnpm gate` reads only `SMTP_URL` and `MAILPIT_URL` from the shell; the tests take `MAIL_FROM`, `WEB_URL`, `AI_SERVICE_URL` and `AI_SERVICE_TOKEN` from `serviceEnvironment` in `src/composeServer.testSupport.ts`. `dev` and `openapi:write` need `SMTP_URL`, `MAIL_FROM` and `WEB_URL`, or `composeServer` refuses to compose.
+
+## Local AI service
+
+`composeServer` refuses to compose without `AI_SERVICE_URL`, the `http:` or `https:` root of the AI service (ADR 062), and `AI_SERVICE_TOKEN`, the bearer it sends: 32 random bytes in production, set in `mygame-api` and `mygame-ai`. A local run needs no service: point `AI_SERVICE_URL` at a port nothing listens on, and `POST /sentence-feedback` answers 503 `SentenceFeedbackUnavailable` for any sentence no stored answer serves. The tests run the stub of `src/learning/infrastructure/ai/sentenceFeedbackStub.testSupport.ts`, a Node HTTP server on a free port that answers the service's wire, holds a request or answers 503; no test calls the service or a model.
+
+```
+export AI_SERVICE_URL=http://127.0.0.1:1
+export AI_SERVICE_TOKEN=local-token
+```
 
 ## Gotchas
 

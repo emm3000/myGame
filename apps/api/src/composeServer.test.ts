@@ -22,7 +22,7 @@ import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest'
 import { JsonTownCatalog } from '#content/infrastructure/json/JsonTownCatalog'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { type ComposedServer, composeServer } from './composeServer'
-import { mailEnvironment } from './composeServer.testSupport'
+import { serviceEnvironment } from './composeServer.testSupport'
 import {
   isWaitingOnALock,
   lockedPlayerReadQuery,
@@ -36,7 +36,7 @@ const unusedDatabaseUrl = 'postgres://composer@localhost:5432/unused'
 
 const composableEnvironment: NodeJS.ProcessEnv = {
   DATABASE_URL: unusedDatabaseUrl,
-  ...mailEnvironment,
+  ...serviceEnvironment,
 }
 
 const environmentWithout = (name: string): NodeJS.ProcessEnv =>
@@ -158,6 +158,27 @@ describe('composeServer', () => {
   it('refuses to compose without MAIL_FROM', () => {
     expect(() => composeServer(environmentWithout('MAIL_FROM'), fixtureDirectory)).toThrow(
       'MAIL_FROM',
+    )
+  })
+
+  it('refuses to compose without AI_SERVICE_URL', () => {
+    expect(() => composeServer(environmentWithout('AI_SERVICE_URL'), fixtureDirectory)).toThrow(
+      'AI_SERVICE_URL',
+    )
+  })
+
+  it('refuses an AI_SERVICE_URL that is not http or https', () => {
+    expect(() =>
+      composeServer(
+        { ...composableEnvironment, AI_SERVICE_URL: 'smtp://127.0.0.1:1025' },
+        fixtureDirectory,
+      ),
+    ).toThrow('AI_SERVICE_URL')
+  })
+
+  it('refuses to compose without AI_SERVICE_TOKEN', () => {
+    expect(() => composeServer(environmentWithout('AI_SERVICE_TOKEN'), fixtureDirectory)).toThrow(
+      'AI_SERVICE_TOKEN',
     )
   })
 
@@ -333,7 +354,7 @@ describe('a town transaction from the composed server', () => {
   let server: ComposedServer
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {
@@ -377,7 +398,7 @@ describe('an account transaction from the composed server', () => {
   let server: ComposedServer
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {
@@ -409,7 +430,7 @@ describe('a review transaction from the composed server', () => {
   let server: ComposedServer
 
   beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...mailEnvironment }, contentDirectory)
+    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
   })
 
   afterAll(async () => {
