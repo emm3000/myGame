@@ -1,5 +1,5 @@
 ---
-status: accepted, the recording's file amended 2026-12-03
+status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03
 date: 2026-12-03
 ---
 # The phone's voice and the player's recording
@@ -157,3 +157,23 @@ Each needs its own ADR before a ticket:
     https://developer.android.com/identity/data/autobackup
   - `Context.getNoBackupFilesDir()`:
     https://developer.android.com/reference/android/content/Context#getNoBackupFilesDir()
+
+## Amendment (2026-12-03): the web speaks and records too (ADR 061)
+
+This ADR decided for the phone alone. ADR 061, *The voice*, gives the
+web both halves under the same rules, and holds what the browser
+changes.
+
+- **What is said, where, and when in a review are one rule for both
+  clients.** So are one take per frame, 15 seconds, no list of takes,
+  never sent, and deleted at sign-out, tapped or ended.
+- **The engine, the manifest and the files above are the phone's.**
+  The web's are ADR 061's: a `speechSynthesis` voice that is `en-US`
+  and local, `MediaRecorder`, and the browser's own storage.
+- **A take does not follow the player.** One recorded on the phone
+  stays on the phone, and one recorded in a browser stays in that
+  browser.
+- **N6 names *the Android voice controls*.** ADR 061's Listen slice
+  rewords the row to *the voice controls*.
+- `CONTEXT.md` gains **Browser's voice**, and **Recording** names both
+  devices.

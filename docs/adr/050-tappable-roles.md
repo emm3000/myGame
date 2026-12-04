@@ -1,8 +1,8 @@
 ---
-status: accepted, the dock's door, its countdown, its line and its folded door together amended by ADR 051, the go's place, one go per screen and the busy button's look by ADR 057, the door's cue by #2122
+status: accepted, the dock's door, its countdown, its line and its folded door together amended by ADR 051, the go's place, one go per screen and the busy button's look by ADR 057, the door's cue by #2122, the web given the roles and the type hierarchy by ADR 061 on 2026-12-03
 date: 2026-11-18
 ---
-# Tappable roles and the type hierarchy on Android
+# Tappable roles and the type hierarchy
 
 ## Context
 
@@ -500,3 +500,21 @@ a signed-in screen.
 - `.claude/rules/ui-components.md`: targets, contrast, color never alone.
 - `apps/android/core/designsystem`: `MyGameTypography.kt`,
   `MyGameColors.kt`, `MyGameIcons.kt`, and every component named above.
+
+## Amendment (2026-12-03): the web takes the roles (ADR 061)
+
+On 2026-12-03 the owner reopened the web. ADR 061 gives it the five
+roles, the rules that make their cues exclusive and the type hierarchy,
+as amended by ADR 057. The title drops *on Android*.
+
+- **This replaces *The web is untouched. When it is unparked, its
+  `TextLink`, `Button` and `TownDoors` owe the same roles in a ticket
+  of their own*, under *Consequences*.** That ticket is ADR 061's slice
+  1 for `Button`, `ButtonLink`, `TextLink` and `Panel`. `TownDoors` is
+  deleted by slice 2, with the town home's doors.
+- ***This ADR changes no file under `apps/web`* stands for this ADR's
+  own slices.** ADR 061's slices change them.
+- **The web adds two rules a pointer needs** (ADR 061, *The look*): the
+  element follows what the tap does, an anchor for a door and a button
+  for an action, and hover and focus keep a role's shape.
+- `action` stays equal to `ink` on both clients.
