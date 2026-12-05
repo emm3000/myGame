@@ -4,7 +4,7 @@ paths:
 ---
 # AI architecture
 
-`apps/ai` measures models and drafts later frames for Townword (ADR 059 and its amendment of 2026-12-03). It decides no game rule, holds no game state and is never deployed until the later ADR of ADR 059, section 9. This file holds only the laws the code cannot show; it never restates a class's behavior.
+`apps/ai` measures models and drafts later frames for Townword (ADR 059 and its amendment of 2026-12-03). It decides no game rule and holds no game state. It is deployed as `mygame-ai` (ADR 062), and `serve` is the one command that opens a port. This file holds only the laws the code cannot show; it never restates a class's behavior.
 
 ## Modules
 
@@ -22,6 +22,14 @@ paths:
 - The service reads a sentence and a correction as ADR 062, section 4, reads them, and a `corrected` answer whose correction reads as its sentence leaves `AnswerSentence` as `natural` with no correction. The run grades what leaves `AnswerSentence`, so the bar measures the answer a player gets.
 - No sentence of a dataset under `apps/ai/datasets/sentence-feedback` enters a prompt, and no prompt holds a part that varies before the sentence, which comes last.
 
+## Serving
+
+- `serve` answers `POST /sentence-feedback` with the served candidate: the prompt, the model and every parameter named on its command line in `apps/ai/Dockerfile`, the one place they are written. A change to them is a new served candidate and owes the run that cleared the bar (`verification.md`).
+- The api proves itself with `AI_SERVICE_TOKEN`, compared in constant time; a missing or wrong bearer answers 401 before the body is read.
+- `serve` states a cap in requests and tokens, reserves each request before it is sent and settles it with its usage, and refuses to start when a request at its most passes 1 500 tokens (ADR 062, section 5). An instance forgets its count when it stops: the day's bound is the api's.
+- One sentence is one request: none is retried and none is paced by waiting. Groq is waited on 10 seconds at most, under the api's 20.
+- Every failure answers 503 with its member's name and is logged by that name alone, never the sentence.
+
 ## Failures
 
 - A failure of a run is a value: a member of the sealed `RunFailure`, carried by `Outcome.Failure`, never a thrown exception, and no exception leaves a vendor's adapter. A feature's own failure joins through `RunFailure.FeatureFailure`, so `run` never names a feature's type.
@@ -33,7 +41,7 @@ paths:
 
 ## The key
 
-- `scripts/mygame-ai-run` reads each vendor's key from the keychain into its own environment and is the only way a run starts.
+- `scripts/mygame-ai-run` reads each vendor's key from the keychain into its own environment and is the only way a run starts. `serve` reads `GROQ_API_KEY` from `mygame-ai`'s production environment alone, set by the owner; the image, the `Dockerfile` and every workflow name no model key.
 - Each vendor's client is the one reader of that vendor's variable: `GroqChat` for Groq, which every Groq adapter shares, and `GeminiDraftModel` for Gemini. A run with no key for a vendor it calls stops and names the variable, never a value.
 - A key is never in a file under the repository, a Gradle property, a Spring property, a command-line argument or a log. CI and the api hold no model key (`scripts/mygame-structure-check`).
 
