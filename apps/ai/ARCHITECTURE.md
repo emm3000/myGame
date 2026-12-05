@@ -63,9 +63,9 @@ A failure only the content review meets is a member of `ContentReviewFailure`, o
 
 The image `apps/ai/Dockerfile` builds starts `serve` with the served candidate and its cap on its command line, `PORT` and `AI_SERVICE_TOKEN` in its environment:
 
-1. `ServeCommand.kt`, in `platform.infrastructure.commandline`, reads the flags through `ServeArguments.kt` and `ServeFlag.kt` and the environment through `ServeEnvironment.kt`, refusing with exit 64, reads the prompt, and admits the candidate with `ServeSentenceFeedback.admitted`, which refuses a request at its most past 1 500 tokens with exit 1. It prints the candidate, the cap and that most, and opens the JDK's HTTP server on `PORT`, the one port the service opens.
+1. `ServeCommand.kt`, in `platform.infrastructure.commandline`, reads the flags through `ServeArguments.kt` and `ServeFlag.kt` and the environment through `ServeEnvironment.kt`, refusing with exit 64, reads the prompt, and admits the candidate with `ServeSentenceFeedback.admitted`, which refuses with exit 1 when the prompt with 200 one-byte characters and the output cap pass 1 500 tokens. It prints the candidate, the cap and that measure, and opens the JDK's HTTP server on `PORT`, the one port the service opens.
 2. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/sentencefeedback/infrastructure/SentenceFeedbackRoute.kt` answers 401 to a missing or wrong bearer, reads the sentence and hands it to `ServeSentenceFeedback`.
-3. `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/sentencefeedback/application/ServeSentenceFeedback.kt` refuses a blank sentence, one over 200 characters and one whose request passes 1 500 tokens, reserves the request on the `SpendLedger` of the cap, asks `AnswerSentence` once and settles the reservation with the answer's usage.
+3. `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/sentencefeedback/application/ServeSentenceFeedback.kt` refuses a blank sentence and one over 200 code points, reserves the request on the `SpendLedger` of the cap, asks `AnswerSentence` once and settles the reservation with the answer's usage.
 4. The route answers 200 with the wire of ADR 062, section 2, 422 to a refused sentence and 503 with the failure's member name, which it logs.
 
 ## Where a new thing goes
