@@ -59,8 +59,3 @@ internal class RequestLoop(
         is RunFailure.ModelUnreachable -> Duration.ZERO
     }
 }
-
-private fun usageOf(answer: Outcome<ModelAnswer>): RequestEnd = when (answer) {
-    is Outcome.Success -> answer.value.usage
-    is Outcome.Failure -> (answer.failure as? RunFailure.AnswerOffSchema)?.usage ?: RequestEnd.NoUsage
-}

@@ -8,5 +8,7 @@ data class ModelFeedback(
     val feedback: SentenceFeedback,
     val servedModel: ModelId,
     override val usage: RequestEnd,
+    val promptTokens: Long?,
     val cachedTokens: Long?,
+    val completionTokens: Long?,
 ) : ModelAnswer

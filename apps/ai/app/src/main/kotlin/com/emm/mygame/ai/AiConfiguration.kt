@@ -30,9 +30,12 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunWaits
+import com.emm.mygame.ai.platform.infrastructure.commandline.ServeCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.UntilProcessEnds
 import com.emm.mygame.ai.platform.infrastructure.commandline.recordRoot
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
@@ -42,6 +45,8 @@ import com.emm.mygame.ai.run.domain.WindowLimits
 import com.emm.mygame.ai.run.infrastructure.SleepingWait
 import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
 import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
+import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
 import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackDatasetReader
 import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackPromptReader
@@ -49,16 +54,15 @@ import com.emm.mygame.ai.sentencefeedback.infrastructure.GroqFeedbackModel
 import com.emm.mygame.ai.sentencefeedback.infrastructure.JsonLinesFeedbackRecorder
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
-import java.net.http.HttpClient
 import java.time.Duration
 import java.time.InstantSource
 
 private val groqBaseUrl: URI = URI("https://api.groq.com")
 private val groqReadTimeout: Duration = Duration.ofSeconds(60)
+private val servedGroqConnectAndReadWait: Duration = Duration.ofSeconds(5)
 private val geminiBaseUrl: URI = URI("https://generativelanguage.googleapis.com")
 private val geminiReadTimeout: Duration = Duration.ofSeconds(120)
 private val runLongestWait: Duration = Duration.ofSeconds(60)
@@ -161,11 +165,25 @@ class AiConfiguration {
     )
 
     @Bean
+    fun serveCommand(json: JsonMapper, limitTable: LimitTable): ServeCommand = ServeCommand(
+        prompts = FeedbackPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
+        admitting = { candidate: FeedbackCandidate, cap: RequestsAndTokens ->
+            ServeSentenceFeedback.admitted(candidate, cap, limitTable, servedAnswering(json, limitTable))
+        },
+        json = json,
+        environment = System::getenv,
+        lifetime = UntilProcessEnds(),
+        output = System.out,
+        errors = System.err,
+    )
+
+    @Bean
     fun commandLine(
         runCommand: RunCommand,
         draftCommand: DraftCommand,
         judgeCommand: JudgeCommand,
         feedbackCommand: FeedbackCommand,
+        serveCommand: ServeCommand,
     ): CommandLine = CommandLine(
         errors = System.err,
         commands = mapOf(
@@ -173,6 +191,7 @@ class AiConfiguration {
             "draft" to draftCommand,
             "judge" to judgeCommand,
             "feedback" to feedbackCommand,
+            "serve" to serveCommand,
         ),
     )
 
@@ -208,6 +227,12 @@ class AiConfiguration {
     @Bean
     fun feedbackModel(groqChat: GroqChat, json: JsonMapper): FeedbackModel = GroqFeedbackModel(groqChat, json)
 
+    private fun servedAnswering(json: JsonMapper, limitTable: LimitTable): AnswerSentence {
+        val client: RestClient = vendorRestClient(groqBaseUrl, servedGroqConnectAndReadWait)
+        val chat = GroqChat(client = client, json = json, environment = System::getenv, limits = limitTable)
+        return AnswerSentence(GroqFeedbackModel(chat, json))
+    }
+
     @Bean
     fun draftModel(json: JsonMapper): DraftModel = GeminiDraftModel(
         client = vendorRestClient(geminiBaseUrl, geminiReadTimeout),
@@ -215,11 +240,3 @@ class AiConfiguration {
         environment = System::getenv,
     )
 }
-
-internal fun vendorRestClient(baseUrl: URI, readTimeout: Duration): RestClient = RestClient.builder()
-    .baseUrl(baseUrl.toString())
-    .requestFactory(
-        JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(readTimeout).build())
-            .apply { setReadTimeout(readTimeout) },
-    )
-    .build()

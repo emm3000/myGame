@@ -48,7 +48,9 @@ class GroqFeedbackModelTest {
             feedback = SentenceFeedback.Corrected("I need two tickets."),
             servedModel = GPT_OSS_120B,
             usage = RequestEnd.WithUsage(tokens = 1_026),
+            promptTokens = 812,
             cachedTokens = 512,
+            completionTokens = 214,
         )
         assertEquals(Outcome.Success(expected), answer)
     }

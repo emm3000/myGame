@@ -37,7 +37,9 @@ private class AlwaysNatural : FeedbackModel {
             feedback = SentenceFeedback.Natural,
             servedModel = ModelId(CANDIDATE),
             usage = RequestEnd.WithUsage(tokens = 300),
+            promptTokens = 200,
             cachedTokens = 128,
+            completionTokens = 100,
         ),
     )
 }
