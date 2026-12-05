@@ -13,7 +13,5 @@ sealed interface SentenceFeedbackFailure : RunFailure.FeatureFailure {
         data object Blank : SentenceRefused
 
         data class OverMostCharacters(val characters: Int, val most: Int) : SentenceRefused
-
-        data class RequestPastMost(val most: Long, val bound: Long) : SentenceRefused
     }
 }

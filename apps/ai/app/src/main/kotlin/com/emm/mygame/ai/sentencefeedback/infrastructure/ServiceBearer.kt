@@ -12,9 +12,6 @@ class ServiceBearer private constructor(private val expected: ByteArray) {
     }
 
     companion object {
-        fun of(token: String): ServiceBearer {
-            require(token.isNotBlank()) { "A service token is never blank" }
-            return ServiceBearer(token.encodeToByteArray())
-        }
+        fun of(token: String): ServiceBearer = ServiceBearer(token.encodeToByteArray())
     }
 }
