@@ -73,12 +73,20 @@ jobs:
     needs: changes
     if: needs.changes.outputs.deploy == 'true' && needs.changes.outputs.ai == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: run the ai leg on the commit that deploys
+        working-directory: apps/ai
+        run: ./gradlew detekt checkStructure test bootJar
       - name: pack the ai service's tracked files
         run: |
           mkdir -p "$RUNNER_TEMP/source"
