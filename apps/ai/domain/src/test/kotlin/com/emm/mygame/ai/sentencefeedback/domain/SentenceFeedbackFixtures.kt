@@ -38,7 +38,9 @@ fun answered(feedback: SentenceFeedback): Outcome<ModelFeedback> = Outcome.Succe
         feedback = feedback,
         servedModel = GPT_OSS_120B,
         usage = RequestEnd.WithUsage(300),
+        promptTokens = 250,
         cachedTokens = 0,
+        completionTokens = 50,
     ),
 )
 

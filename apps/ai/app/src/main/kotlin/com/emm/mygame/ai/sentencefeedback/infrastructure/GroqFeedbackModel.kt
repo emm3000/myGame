@@ -37,7 +37,9 @@ class GroqFeedbackModel(private val chat: GroqChat, private val json: JsonMapper
                 feedback = feedback,
                 servedModel = answer.servedModel,
                 usage = answer.usage,
+                promptTokens = answer.promptTokens,
                 cachedTokens = answer.cachedTokens,
+                completionTokens = answer.completionTokens,
             ),
         )
     }

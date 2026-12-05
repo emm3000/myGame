@@ -9,5 +9,7 @@ data class GroqAnswer(
     val servedModel: ModelId,
     val fingerprint: String?,
     val usage: RequestEnd,
+    val promptTokens: Long?,
     val cachedTokens: Long?,
+    val completionTokens: Long?,
 )

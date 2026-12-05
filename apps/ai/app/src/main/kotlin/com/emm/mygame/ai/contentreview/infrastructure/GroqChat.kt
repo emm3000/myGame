@@ -87,7 +87,9 @@ class GroqChat(
                     servedModel = servedModel,
                     fingerprint = body.path("system_fingerprint").takeIf(JsonNode::isString)?.stringValue(),
                     usage = usage,
-                    cachedTokens = cachedTokensOf(body),
+                    promptTokens = countOf(body.path("usage").path("prompt_tokens")),
+                    cachedTokens = countOf(body.path("usage").path("prompt_tokens_details").path("cached_tokens")),
+                    completionTokens = countOf(body.path("usage").path("completion_tokens")),
                 ),
             )
         }
@@ -128,10 +130,7 @@ private fun usageOf(body: JsonNode?): RequestEnd {
     return if (total.isCount()) RequestEnd.WithUsage(total.longValue()) else RequestEnd.NoUsage
 }
 
-private fun cachedTokensOf(body: JsonNode): Long? {
-    val cached: JsonNode = body.path("usage").path("prompt_tokens_details").path("cached_tokens")
-    return if (cached.isCount()) cached.longValue() else null
-}
+private fun countOf(node: JsonNode): Long? = if (node.isCount()) node.longValue() else null
 
 private fun JsonNode.isCount(): Boolean = isIntegralNumber && canConvertToLong() && longValue() >= 0
 
