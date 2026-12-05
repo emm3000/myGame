@@ -119,7 +119,7 @@ class RunSentenceFeedback(
     }
 }
 
-private fun usageOf(answer: Outcome<ModelFeedback>): RequestEnd = when (answer) {
+internal fun usageOf(answer: Outcome<ModelFeedback>): RequestEnd = when (answer) {
     is Outcome.Success -> answer.value.usage
     is Outcome.Failure -> (answer.failure as? RunFailure.AnswerOffSchema)?.usage ?: RequestEnd.NoUsage
 }

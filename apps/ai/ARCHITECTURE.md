@@ -29,8 +29,8 @@ A package is `com.emm.mygame.ai.<feature>.<layer>`, the layer `domain` or `appli
 | `run` | `run.domain` | `run.infrastructure` | The bounds of any run: the limit table, the cap in requests and tokens (`SpendLedger`), the minute's pacing (`MinutePacer`), the `Wait` port, and `RunFailure`, the failures any run can meet |
 | `contentreview` | `contentreview.domain`, `contentreview.application` | `contentreview.infrastructure` | The content review run (ADR 037, check 7): the dataset, the prompt, the model's port `VerdictModel`, the recorder's port `RunRecorder`, the code grader and the report; the use case `RunContentReview`; `GroqChat`, the one client of Groq's API every Groq adapter shares, Groq's adapter of the port, the readers, the JSON Lines record and its recorder |
 | `drafting` | `drafting.domain`, `drafting.application` | `drafting.infrastructure` | The two steps of a drafting run (ADR 059, amendment of 2026-12-03, B2 steps 2, 4 to 6). The step that drafts later frames: the brief, the draft, the drafting prompt, the model's port `DraftModel`, the recorder's port `DraftRecorder`; the use case `DraftLaterFrames`; Gemini's adapter, the brief and record readers, the JSON Lines recorder and the file of drafts. The step that judges the drafts the gate passed: the gated draft, the judge's entry, the recorder's port `JudgeRecorder`; the use case `JudgeGatedDrafts`, which sends each row once through `VerdictModel`; the reader of the api's gated drafts, the reader of earlier verdicts, the JSON Lines recorder and the file of kept drafts |
-| `sentencefeedback` | `sentencefeedback.domain`, `sentencefeedback.application` | `sentencefeedback.infrastructure` | The sentence feedback candidate (ADR 062, section 4): the reading of a sentence and its edits, the dataset of learners' sentences and their references, the prompt whose sentence comes last, the model's port `FeedbackModel`, the recorder's port `FeedbackRecorder`, the grader and the bar; the use case `AnswerSentence`, which answers one sentence and reads a correction against it, and the use case `RunSentenceFeedback`, the offline run over a dataset; Groq's adapter `GroqFeedbackModel` over the shared `GroqChat`, the dataset and prompt readers and the JSON Lines recorder |
-| `platform` | none | `platform.infrastructure.commandline` | The command line and its four commands, `run`, `draft`, `judge` and `feedback`: what names no Townword word |
+| `sentencefeedback` | `sentencefeedback.domain`, `sentencefeedback.application` | `sentencefeedback.infrastructure` | The sentence feedback candidate (ADR 062, section 4): the reading of a sentence and its edits, the dataset of learners' sentences and their references, the prompt whose sentence comes last, the model's port `FeedbackModel`, the recorder's port `FeedbackRecorder`, the grader and the bar; the use case `AnswerSentence`, which answers one sentence and reads a correction against it, and the use case `RunSentenceFeedback`, the offline run over a dataset; Groq's adapter `GroqFeedbackModel` over the shared `GroqChat`, the dataset and prompt readers and the JSON Lines recorder; the served candidate, `ServeSentenceFeedback`, which checks the sentence, holds the cap of `serve` and reserves each request before it is sent, and its HTTP adapter, `SentenceFeedbackRoute`, with the bearer `ServiceBearer` |
+| `platform` | none | `platform.infrastructure.commandline` | The command line and its five commands, `run`, `draft`, `judge`, `feedback` and `serve`, the one that opens a port: what names no Townword word |
 
 The features depend one way:
 
@@ -59,6 +59,15 @@ A failure only the content review meets is a member of `ContentReviewFailure`, o
 9. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/contentreview/infrastructure/JsonLinesRunRecorder.kt` appends the header, each entry and the end, one JSON line each, to `apps/ai/runs/<instant>-<model id>-<prompt id>.jsonl`, which git ignores.
 10. `RunContentReview` answers the `RunRecord`; `RunCommand` grades it with `RunReport.of` against the dataset, prints it through `ReportText.kt` and exits 0 when the run is complete, 1 otherwise.
 
+## One served sentence, end to end
+
+The image `apps/ai/Dockerfile` builds starts `serve` with the served candidate and its cap on its command line, `PORT` and `AI_SERVICE_TOKEN` in its environment:
+
+1. `ServeCommand.kt`, in `platform.infrastructure.commandline`, reads the flags through `ServeArguments.kt` and `ServeFlag.kt` and the environment through `ServeEnvironment.kt`, refusing with exit 64, reads the prompt, and admits the candidate with `ServeSentenceFeedback.admitted`, which refuses with exit 1 when the prompt with 200 one-byte characters and the output cap pass 1 500 tokens. It prints the candidate, the cap and that measure, and opens the JDK's HTTP server on `PORT`, the one port the service opens.
+2. `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/sentencefeedback/infrastructure/SentenceFeedbackRoute.kt` answers 401 to a missing or wrong bearer, reads the sentence and hands it to `ServeSentenceFeedback`.
+3. `apps/ai/domain/src/main/kotlin/com/emm/mygame/ai/sentencefeedback/application/ServeSentenceFeedback.kt` refuses a blank sentence and one over 200 code points, reserves the request on the `SpendLedger` of the cap, asks `AnswerSentence` once and settles the reservation with the answer's usage.
+4. The route answers 200 with the wire of ADR 062, section 2, 422 to a refused sentence and 503 with the failure's member name, which it logs.
+
 ## Where a new thing goes
 
 A new thing goes in its feature's package of the layer for its role. A new feature word is a new package in each module that holds it, and its row above.
@@ -83,5 +92,5 @@ The AI leg of the gate runs them; its command is the `apps/ai` row of `.claude/r
 - `detekt`: formatting and the complexity limits, its thresholds in `apps/ai/config/detekt/detekt.yml`, over both modules and the main sources of `build-logic`.
 - `checkStructure`: the limits of `apps/ai/build-logic/convention/src/main/kotlin/com/emm/mygame/ai/buildlogic/StructureLimits.kt` on a production file's lines, a test file's lines, a package's production files and a file's private `var`s; and the module table above names the modules of `settings.gradle.kts`. It runs `build-logic`'s own tests first.
 - `test`: every module's tests, which call no model.
-- `bootJar`: the jar `scripts/mygame-ai-run` starts builds.
+- `bootJar`: the jar `scripts/mygame-ai-run` starts builds, the one `apps/ai/Dockerfile` copies into the image `serve` runs in.
 - Outside the leg, `scripts/mygame-structure-check`, in `pnpm gate`, fails when a model key's name appears under `apps/api/`, `apps/web/`, `apps/android/`, `packages/` or `.github/`.

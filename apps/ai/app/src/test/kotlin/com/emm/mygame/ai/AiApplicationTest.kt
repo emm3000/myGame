@@ -9,7 +9,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 
 class AiApplicationTest {
     @Test
-    fun `it starts no web server`() {
+    fun `run, draft and judge start no web server`() {
         val application: SpringApplication = aiApplication()
 
         assertEquals(WebApplicationType.NONE, application.webApplicationType)
