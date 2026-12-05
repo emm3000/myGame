@@ -73,7 +73,7 @@ Each package carries a `CLAUDE.md` with its build and test facts and its gotchas
 
 ## Stack
 
-TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: two Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon, deployed from `trunk` by `deploy.yml` (ADR 031). AI service: Spring Boot on Kotlin, never deployed until its ADR (ADR 059).
+TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: three Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), and `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062).
 
 pnpm refuses a package younger than its minimum release age: pin the newest version old enough, never add a `minimumReleaseAgeExclude` entry.
 
