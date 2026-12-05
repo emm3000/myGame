@@ -44,9 +44,14 @@ private fun usage(prompt: Long?, cached: Long?, completion: Long?): Outcome<Mode
     ),
 )
 
+private fun servedFeedbackOf(served: Outcome<ServedAnswer>): Outcome<SentenceFeedback> = when (served) {
+    is Outcome.Failure -> served
+    is Outcome.Success -> Outcome.Success(served.value.feedback)
+}
+
 class ServeSentenceFeedbackTest {
     @Test
-    fun `refuses to start when a request at its most passes 1 500 tokens`() {
+    fun `refuses to start when a request with 200 one-byte characters passes 1 500 tokens`() {
         val candidate: FeedbackCandidate = candidateWithOutputCap(maxCompletionTokens = 1_270)
 
         val admission: Outcome<ServeSentenceFeedback> = ServeSentenceFeedback.admitted(
@@ -63,7 +68,7 @@ class ServeSentenceFeedbackTest {
     }
 
     @Test
-    fun `starts when the prompt with its longest sentence and the output cap make 1 500 tokens`() {
+    fun `starts when the prompt with 200 one-byte characters and the output cap make 1 500 tokens`() {
         val candidate: FeedbackCandidate = candidateWithOutputCap(maxCompletionTokens = 1_269)
 
         val admission: Outcome<ServeSentenceFeedback> = ServeSentenceFeedback.admitted(
@@ -119,17 +124,41 @@ class ServeSentenceFeedbackTest {
     }
 
     @Test
-    fun `refuses a sentence whose own request passes 1 500 tokens before it is sent`() {
+    fun `counts a sentence's characters as code points, as the api does`() {
+        val model = ScriptedFeedbackModel(listOf(answered(SentenceFeedback.Natural)))
+        val sentence: String = "a" + "😀".repeat(100)
+
+        val served: Outcome<ServedAnswer> = admitted(model).execute(sentence)
+
+        assertEquals(Outcome.Success(SentenceFeedback.Natural), servedFeedbackOf(served))
+        assertEquals(1, model.prompts.size)
+    }
+
+    @Test
+    fun `refuses 201 code points of characters outside the basic plane as over 200`() {
         val model = ScriptedFeedbackModel(emptyList())
-        val serve: ServeSentenceFeedback = admitted(model, candidateWithOutputCap(maxCompletionTokens = 1_269))
+
+        val served: Outcome<ServedAnswer> = admitted(model).execute("😀".repeat(201))
+
+        assertEquals(
+            Outcome.Failure(SentenceFeedbackFailure.SentenceRefused.OverMostCharacters(characters = 201, most = 200)),
+            served,
+        )
+    }
+
+    @Test
+    fun `sends a sentence of multi-byte characters whose request passes 1 500 tokens, reserved at its bytes`() {
+        val model = ScriptedFeedbackModel(listOf(answered(SentenceFeedback.Natural)))
+        val serve: ServeSentenceFeedback = admitted(
+            model,
+            candidateWithOutputCap(maxCompletionTokens = 1_269),
+            cap = RequestsAndTokens(requests = 30, tokens = 1_700),
+        )
 
         val served: Outcome<ServedAnswer> = serve.execute("é".repeat(200))
 
-        assertEquals(
-            Outcome.Failure(SentenceFeedbackFailure.SentenceRefused.RequestPastMost(most = 1_700, bound = 1_500)),
-            served,
-        )
-        assertEquals(emptyList<String>(), model.prompts)
+        assertEquals(Outcome.Success(SentenceFeedback.Natural), servedFeedbackOf(served))
+        assertEquals(1, model.prompts.size)
     }
 
     @Test

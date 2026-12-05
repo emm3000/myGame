@@ -3,6 +3,7 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.sentencefeedback.application.MOST_SENTENCE_CHARACTERS
 import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackPrompt
@@ -74,7 +75,10 @@ class ServeCommand(
         output.println("serving ${candidate.model.value} with the prompt ${candidate.prompt.id.value}")
         output.println("parameters ${candidate.parameters}")
         output.println("cap ${serving.cap.requests} requests and ${serving.cap.tokens} tokens")
-        output.println("a request at its most ${serving.longestRequestTokens} tokens")
+        output.println(
+            "a request with $MOST_SENTENCE_CHARACTERS one-byte characters: " +
+                "${serving.oneByteLongestRequestTokens} tokens at the row's bytes per token",
+        )
     }
 
     private fun refuse(reason: String): Int {

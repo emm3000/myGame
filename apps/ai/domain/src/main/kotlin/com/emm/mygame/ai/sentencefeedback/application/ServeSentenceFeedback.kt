@@ -23,7 +23,7 @@ private val longestOneByteSentence: String = "x".repeat(MOST_SENTENCE_CHARACTERS
 class ServeSentenceFeedback private constructor(
     val candidate: FeedbackCandidate,
     val cap: RequestsAndTokens,
-    val longestRequestTokens: Long,
+    val oneByteLongestRequestTokens: Long,
     private val row: ModelLimits,
     private val ledger: SpendLedger,
     private val answering: AnswerSentence,
@@ -54,12 +54,10 @@ class ServeSentenceFeedback private constructor(
 
     private fun mostTokensOf(sentence: String): Outcome<Long> {
         if (sentence.isBlank()) return Outcome.Failure(SentenceRefused.Blank)
-        if (sentence.length > MOST_SENTENCE_CHARACTERS) {
-            return Outcome.Failure(SentenceRefused.OverMostCharacters(sentence.length, MOST_SENTENCE_CHARACTERS))
-        }
-        val most: Long = row.mostOf(candidate.callOn(sentence)).tokens
-        val pastMost = SentenceRefused.RequestPastMost(most = most, bound = MOST_REQUEST_TOKENS)
-        return if (most > MOST_REQUEST_TOKENS) Outcome.Failure(pastMost) else Outcome.Success(most)
+        val characters: Int = sentence.codePointCount(0, sentence.length)
+        val overMost = SentenceRefused.OverMostCharacters(characters = characters, most = MOST_SENTENCE_CHARACTERS)
+        if (characters > MOST_SENTENCE_CHARACTERS) return Outcome.Failure(overMost)
+        return Outcome.Success(row.mostOf(candidate.callOn(sentence)).tokens)
     }
 
     private fun servedOf(answer: ModelFeedback): Outcome<ServedAnswer> {
@@ -103,7 +101,7 @@ class ServeSentenceFeedback private constructor(
             val serve = ServeSentenceFeedback(
                 candidate = candidate,
                 cap = cap,
-                longestRequestTokens = most.tokens,
+                oneByteLongestRequestTokens = most.tokens,
                 row = row,
                 ledger = SpendLedger(cap),
                 answering = answering,
