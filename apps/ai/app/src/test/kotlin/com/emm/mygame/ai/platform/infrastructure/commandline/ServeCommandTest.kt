@@ -98,7 +98,7 @@ class ServeCommandTest {
     }
 
     @Test
-    fun `serve prints what it serves, the cap and a request at its most`() {
+    fun `serve prints what it serves, the cap and the request it measured with 200 one-byte characters`() {
         val scene = Scene(servingEnvironment)
         val exit: CompletableFuture<Int> = CompletableFuture.supplyAsync { scene.command.run(servedFlags) }
         assertTrue(scene.lifetime.listening.await(5, TimeUnit.SECONDS))
@@ -109,11 +109,11 @@ class ServeCommandTest {
 
         assertTrue(printed.contains("serving openai/gpt-oss-120b with the prompt sentence-feedback-1"), printed)
         assertTrue(printed.contains("cap 30 requests and 45000 tokens"), printed)
-        assertTrue(printed.contains("a request at its most 1368 tokens"), printed)
+        assertTrue(printed.contains("a request with 200 one-byte characters: 1368 tokens"), printed)
     }
 
     @Test
-    fun `serve refuses to start when a request at its most passes 1 500 tokens`() {
+    fun `serve refuses to start when a request with 200 one-byte characters passes 1 500 tokens`() {
         val scene = Scene(servingEnvironment)
 
         val exit: Int = scene.command.run(withFlag("--max-completion-tokens", "1000"))
