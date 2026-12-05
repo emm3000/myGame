@@ -989,3 +989,7 @@ Each needs its own ADR or amendment before a ticket:
   `dev/dev.ref3`); Napoles, Sakaguchi and Tetreault, *JFLEG: A Fluency
   Corpus and Benchmark for Grammatical Error Correction*, EACL 2017,
   https://aclanthology.org/E17-2037/.
+
+## Amendment (2026-12-05)
+
+Section 5's *a request at its most*, while the Groq row is unmeasured (`BytesPerToken.Unmeasured`, one token a byte), is read with 200 one-byte characters: `serve` refuses to start when the prompt with a sentence of 200 one-byte characters, at the row's bytes per token, and the output cap pass 1 500 tokens. With `sentence-feedback-1` and 512 that is 1 368. A sentence of multi-byte characters may pass 1 500 at one token a byte, `"é".repeat(200)` makes 1 568, and it is sent: no refusal is added to section 2's 422, which stays a blank sentence or one over 200 characters. Such a request is still reserved at its bytes before it is sent and settled with its usage under `serve`'s cap of 45 000 tokens, as section 9 foresees. The service counts a sentence's characters as code points, as the api does. Once #2361 measures the row, the same check reads the row's measured bytes per token. Nothing else here changes.

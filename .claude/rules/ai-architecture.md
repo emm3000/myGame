@@ -26,7 +26,7 @@ paths:
 
 - `serve` answers `POST /sentence-feedback` with the served candidate: the prompt, the model and every parameter named on its command line in `apps/ai/Dockerfile`, the one place they are written. A change to them is a new served candidate and owes the run that cleared the bar (`verification.md`).
 - The api proves itself with `AI_SERVICE_TOKEN`, compared in constant time; a missing or wrong bearer answers 401 before the body is read.
-- `serve` states a cap in requests and tokens, reserves each request before it is sent and settles it with its usage, and refuses to start when a request at its most passes 1 500 tokens (ADR 062, section 5). An instance forgets its count when it stops: the day's bound is the api's.
+- `serve` states a cap in requests and tokens, reserves each request before it is sent and settles it with its usage, and refuses to start when the prompt with 200 one-byte characters and the output cap pass 1 500 tokens (ADR 062, section 5 and its amendment of 2026-12-05); a sentence's characters are its code points, as the api counts them. An instance forgets its count when it stops: the day's bound is the api's.
 - One sentence is one request: none is retried and none is paced by waiting. Groq is waited on 10 seconds at most, under the api's 20.
 - Every failure answers 503 with its member's name and is logged by that name alone, never the sentence.
 
