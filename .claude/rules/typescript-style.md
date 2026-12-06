@@ -58,7 +58,7 @@ None. No JSDoc, no `//`, no `/* */`, no commented-out code, no section banners. 
 | Domain error member | past or present participle of the failure | `SiteTaken`, `TopLevelReached` |
 | Contract schema | wire noun + `Schema` | `TownOverviewSchema`, `StartBuildingWorkSchema` |
 | Contract type | the schema's noun | `TownOverview`, `StartBuildingWork` |
-| Web route | TanStack file route | `routes/school.$lessonId.tsx` |
+| Web route | TanStack file route | `routes/_signedIn/learn.lessons.$lessonId.tsx` |
 | Component | noun, PascalCase | `Block`, `BuildSlot` |
 | Hook | `use` + noun | `useTownOverview` |
 | Test | `<subject>.test.ts` beside the subject | `SendJob.test.ts` |
