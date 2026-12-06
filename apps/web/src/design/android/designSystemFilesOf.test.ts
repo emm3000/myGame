@@ -153,6 +153,10 @@ describe('MyGameTransitions', () => {
     expect(transitions).toContain('const val HOLD_MILLIS: Int = 250\n')
   })
 
+  it('writes the stagger of the working dots in milliseconds', () => {
+    expect(contentsOf('MyGameTransitions.kt')).toContain('const val STAGGER_MILLIS: Int = 160\n')
+  })
+
   it('writes the easings as cubic beziers', () => {
     const transitions = contentsOf('MyGameTransitions.kt')
 

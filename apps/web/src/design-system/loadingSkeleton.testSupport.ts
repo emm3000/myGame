@@ -9,6 +9,10 @@ export const skeletonBlocks = (): ReadonlyArray<Element> => [
   ...document.querySelectorAll('[data-skeleton-block]'),
 ]
 
+export const workingDots = (): ReadonlyArray<Element> => [
+  ...document.querySelectorAll('[data-working-dot]'),
+]
+
 export const neverAnswering = <T>(): Promise<ApiOutcome<T>> => new Promise(() => undefined)
 
 export const refusedRead = async (): Promise<ApiOutcome<never>> => ({

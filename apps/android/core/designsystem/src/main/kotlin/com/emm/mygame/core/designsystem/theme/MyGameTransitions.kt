@@ -10,6 +10,7 @@ object MyGameTransitions {
     const val CALM_MILLIS: Int = 320
     const val REVEAL_MILLIS: Int = 400
     const val HOLD_MILLIS: Int = 250
+    const val STAGGER_MILLIS: Int = 160
     val standard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val exit: Easing = CubicBezierEasing(0.3f, 0f, 1f, 1f)
     val track: MyGameTransition = MyGameTransition(durationMillis = CALM_MILLIS, easing = standard)

@@ -5,7 +5,7 @@ import { numberBefore } from '../design/android/numberBefore'
 import { durations } from '../design/tokens'
 import { LoadingSkeleton, type LoadingSkeletonProps } from './LoadingSkeleton'
 import { lineLabelOf } from './lineLabelOf'
-import { skeletonBlocks } from './loadingSkeleton.testSupport'
+import { skeletonBlocks, workingDots } from './loadingSkeleton.testSupport'
 
 const revealMs = numberBefore('ms', durations.reveal)
 const holdMs = numberBefore('ms', durations.hold)
@@ -43,6 +43,46 @@ it('draws the content at once when nothing is loading', () => {
   expect(screen.getByText(contentLine)).toBeDefined()
   expect(skeletonBlocks()).toEqual([])
   expect(screen.queryByRole('status')).toBeNull()
+})
+
+it('draws the three working dots from the first frame', () => {
+  render(skeletonOf(true))
+
+  expect(workingDots()).toHaveLength(3)
+})
+
+it('keeps the working dots once the blocks join them', () => {
+  render(skeletonOf(true))
+
+  pass(revealMs)
+
+  expect(workingDots()).toHaveLength(3)
+})
+
+it('draws no working dot beside the content', () => {
+  render(skeletonOf(false))
+
+  expect(workingDots()).toEqual([])
+})
+
+it('hides the working dots from assistive technology', () => {
+  render(skeletonOf(true))
+
+  const isHidden = workingDots().map((dot) => dot.closest('[aria-hidden="true"]') !== null)
+  expect(isHidden).toEqual([true, true, true])
+})
+
+it('moves each working dot in its turn, and only under motion-safe', () => {
+  render(skeletonOf(true))
+
+  const motionClasses = workingDots().map((dot) =>
+    [...dot.classList].filter((name) => name.includes('animate-')),
+  )
+  expect(motionClasses).toEqual([
+    ['motion-safe:animate-working-dot-1'],
+    ['motion-safe:animate-working-dot-2'],
+    ['motion-safe:animate-working-dot-3'],
+  ])
 })
 
 it('draws no block before the reveal delay', () => {
@@ -157,10 +197,29 @@ it('keeps the loading line in a status region from the first frame', () => {
   expect(screen.getByRole('status').textContent).toBe(loadingLine)
 })
 
-it('keeps the loading line visually hidden', () => {
+it('keeps the loading line visually hidden before the reveal delay', () => {
   render(skeletonOf(true))
 
+  pass(revealMs - 1)
+
   expect(screen.getByRole('status').className.split(' ')).toContain('sr-only')
+})
+
+it('draws the loading line beside the dots once the reveal delay passes', () => {
+  render(skeletonOf(true))
+
+  pass(revealMs)
+
+  expect(screen.getByRole('status').className.split(' ')).not.toContain('sr-only')
+})
+
+it('keeps one status region across the reveal, so the loading line is spoken once', () => {
+  render(skeletonOf(true))
+  const firstRegion = screen.getByRole('status')
+
+  pass(revealMs)
+
+  expect(screen.getByRole('status')).toBe(firstRegion)
 })
 
 it('hides the blocks from assistive technology', () => {

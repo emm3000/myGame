@@ -47,7 +47,7 @@ val WORKING_DOT_TINT: SemanticsPropertyKey<Color> = SemanticsPropertyKey("WORKIN
 
 private var SemanticsPropertyReceiver.workingDotTint: Color by WORKING_DOT_TINT
 
-internal const val WORKING_DOT_STAGGER_MILLIS: Int = 160
+internal const val WORKING_DOT_STAGGER_MILLIS: Int = MyGameTransitions.STAGGER_MILLIS
 
 internal const val WORKING_DOT_PEAK_MILLIS: Int = MyGameTransitions.CALM_MILLIS
 

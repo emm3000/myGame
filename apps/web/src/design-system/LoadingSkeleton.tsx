@@ -3,6 +3,7 @@ import { numberBefore } from '../design/android/numberBefore'
 import { durations } from '../design/tokens'
 import type { Label } from './Label'
 import { LabelText } from './LabelText'
+import { WorkingDots } from './WorkingDots'
 
 export type SkeletonBlock = 'control' | 'secondary' | 'action' | 'thumbnail' | 'place-card'
 
@@ -80,6 +81,23 @@ function SkeletonBlocks({
   )
 }
 
+function LoadingLine({
+  line,
+  isDrawn,
+}: {
+  readonly line: Label
+  readonly isDrawn: boolean
+}): ReactElement {
+  return (
+    <div className="flex items-start gap-2 text-ink-muted">
+      <WorkingDots />
+      <p role="status" className={isDrawn ? 'm-0 min-w-0 font-sans text-caption' : 'sr-only'}>
+        <LabelText label={line} />
+      </p>
+    </div>
+  )
+}
+
 export function LoadingSkeleton({
   isLoading,
   line,
@@ -94,10 +112,8 @@ export function LoadingSkeleton({
   }
   return (
     <Frame>
-      <section aria-busy="true" className="flex flex-col">
-        <p role="status" className="sr-only">
-          <LabelText label={line} />
-        </p>
+      <section aria-busy="true" className="flex flex-col gap-6">
+        <LoadingLine line={line} isDrawn={isDrawn} />
         {isDrawn && <SkeletonBlocks groups={groups} />}
       </section>
     </Frame>
