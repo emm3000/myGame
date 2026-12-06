@@ -44,7 +44,7 @@ const newestTextOf = (nextStep: NextStep): NextStepText | null =>
 function NewestTextLine({ text }: { readonly text: NextStepText }): ReactElement {
   const copy = usePlayerCopy()
   return (
-    <ButtonLink tone="door" to="/school/texts/$textId" params={{ textId: text.id }}>
+    <ButtonLink tone="door" to="/learn/texts/$textId" params={{ textId: text.id }}>
       <LabelText
         label={chromeAroundOf(copy, (catalog, title) => catalog.townNextText({ title }), {
           text: text.title,

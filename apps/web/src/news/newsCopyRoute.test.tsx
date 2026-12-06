@@ -44,31 +44,31 @@ const newsTitled = (name: string): Promise<HTMLElement> =>
   screen.findByRole('heading', { level: 1, name })
 
 it('titles the news in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/news', servingNewsIn(spanishPhase))
+  renderAppAt('/town/news', servingNewsIn(spanishPhase))
 
   expect(await newsTitled(es.newsTitle())).toBeDefined()
 })
 
 it('titles the news in English over Spanish in the both phase', async () => {
-  renderAppAt('/news', servingNewsIn(bothPhase))
+  renderAppAt('/town/news', servingNewsIn(bothPhase))
 
   expect(await newsTitled(`${en.newsTitle()} ${es.newsTitle()}`)).toBeDefined()
 })
 
 it('titles the news in English alone in the English phase', async () => {
-  renderAppAt('/news', servingNewsIn(englishPhase))
+  renderAppAt('/town/news', servingNewsIn(englishPhase))
 
   expect(await newsTitled(en.newsTitle())).toBeDefined()
 })
 
 it('titles the news in English under none', async () => {
-  renderAppAt('/news', servingNewsIn(noScaffold))
+  renderAppAt('/town/news', servingNewsIn(noScaffold))
 
   expect(await newsTitled(en.newsTitle())).toBeDefined()
 })
 
 it('writes the news of a finished place in English alone in the English phase', async () => {
-  renderAppAt('/news', servingNewsIn(englishPhase, [farmFinished]))
+  renderAppAt('/town/news', servingNewsIn(englishPhase, [farmFinished]))
 
   const line = en.reportNewsBuildingWorkFinished({ place: en.namesPlacesFarm(), level: 3 })
 
@@ -76,7 +76,7 @@ it('writes the news of a finished place in English alone in the English phase', 
 })
 
 it('writes the pay of a job in English over Spanish in the both phase', async () => {
-  renderAppAt('/news', servingNewsIn(bothPhase, [jobBack]))
+  renderAppAt('/town/news', servingNewsIn(bothPhase, [jobBack]))
 
   const pay = (catalog: typeof en | typeof es): string =>
     catalog.reportNewsPay({
@@ -87,13 +87,13 @@ it('writes the pay of a job in English over Spanish in the both phase', async ()
 })
 
 it('writes no news in English under none', async () => {
-  renderAppAt('/news', servingNewsIn(noScaffold))
+  renderAppAt('/town/news', servingNewsIn(noScaffold))
 
   expect(await linesReading(en.newsNone())).not.toHaveLength(0)
 })
 
 it('writes no news in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/news', servingNewsIn(spanishPhase))
+  renderAppAt('/town/news', servingNewsIn(spanishPhase))
 
   expect(await linesDrawnAlone(es.newsNone(), 'es')).toHaveLength(1)
 })

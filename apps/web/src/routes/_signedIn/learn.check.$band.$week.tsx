@@ -29,6 +29,6 @@ function HoldoutCheckRoute(): ReactElement {
   )
 }
 
-export const Route = createFileRoute('/_signedIn/school/check/$band/$week')({
+export const Route = createFileRoute('/_signedIn/learn/check/$band/$week')({
   component: HoldoutCheckRoute,
 })

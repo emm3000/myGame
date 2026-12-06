@@ -109,6 +109,6 @@ function LessonRoute(): ReactElement {
   )
 }
 
-export const Route = createFileRoute('/_signedIn/school/$lessonId')({
+export const Route = createFileRoute('/_signedIn/learn/lessons/$lessonId')({
   component: LessonRoute,
 })

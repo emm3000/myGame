@@ -2,7 +2,6 @@ import type { Report } from '@mygame/contracts'
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import type { ApiClient } from '../../api/apiClient'
-import { SignOutColumn } from '../../auth/SignOutColumn'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { ButtonLink } from '../../design-system/ButtonLink'
 import { LabelText } from '../../design-system/LabelText'
@@ -107,16 +106,12 @@ function ReportRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
   return (
-    <SignOutColumn
-      apiClient={apiClient}
-      beside={
-        <ButtonLink to="/settings" tone="door">
-          <LabelText label={copy.fixedCopy((catalog) => catalog.settingsTitle())} />
-        </ButtonLink>
-      }
-    >
+    <div className="mx-auto flex w-full max-w-form flex-col gap-6">
       <ReportBody apiClient={apiClient} />
-    </SignOutColumn>
+      <ButtonLink to="/me" tone="door">
+        <LabelText label={copy.fixedCopy((catalog) => catalog.settingsTitle())} />
+      </ButtonLink>
+    </div>
   )
 }
 

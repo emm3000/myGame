@@ -9,7 +9,7 @@ export function AreaNotFound(): ReactElement {
   return (
     <section className="flex w-full max-w-form flex-col items-start gap-3">
       <FormAlert message={copy.fixedCopy((catalog) => catalog.refusalAreaNotFound())} />
-      <TextLink to="/map">
+      <TextLink to="/town/map">
         <LabelText label={copy.chrome((catalog) => catalog.mapBackToOwnArea())} />
       </TextLink>
     </section>

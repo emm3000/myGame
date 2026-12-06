@@ -9,7 +9,7 @@ export interface NextStepLinkProps {
 }
 
 export function NextStepLink({ action, tone }: NextStepLinkProps): ReactElement {
-  if (action.to === '/school/$lessonId') {
+  if (action.to === '/learn/lessons/$lessonId') {
     return (
       <ButtonLink to={action.to} params={{ lessonId: action.lessonId }} tone={tone}>
         <LabelText label={action.label} />

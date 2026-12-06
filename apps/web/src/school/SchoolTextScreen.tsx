@@ -132,7 +132,7 @@ export function SchoolTextScreen({ text }: SchoolTextScreenProps): ReactElement 
           </div>
         ))}
       </Block>
-      <ButtonLink tone="door" to="/school">
+      <ButtonLink tone="door" to="/learn">
         <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
       </ButtonLink>
     </div>

@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
-import { SignOutColumn } from '../../auth/SignOutColumn'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
 import { PlacementScreen, PlacementTitled } from '../../placement/PlacementScreen'
@@ -15,16 +14,14 @@ function PlacementRoute(): ReactElement {
   const placement = usePlacement(apiClient)
   const copy = usePlayerCopy()
   return (
-    <SignOutColumn apiClient={apiClient}>
-      <LoadingSkeleton
-        isLoading={placement.view.kind === 'loading'}
-        line={copy.fixedCopy((catalog) => catalog.placementLoading())}
-        groups={placementSkeletonGroups}
-        Frame={PlacementTitled}
-      >
-        <PlacementScreen placement={placement} />
-      </LoadingSkeleton>
-    </SignOutColumn>
+    <LoadingSkeleton
+      isLoading={placement.view.kind === 'loading'}
+      line={copy.fixedCopy((catalog) => catalog.placementLoading())}
+      groups={placementSkeletonGroups}
+      Frame={PlacementTitled}
+    >
+      <PlacementScreen placement={placement} />
+    </LoadingSkeleton>
   )
 }
 

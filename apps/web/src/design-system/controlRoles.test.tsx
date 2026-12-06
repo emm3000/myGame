@@ -76,26 +76,26 @@ const showLink = async (link: ReactElement): Promise<HTMLElement> => {
 }
 
 const door = (
-  <ButtonLink to="/school" tone="door">
+  <ButtonLink to="/learn" tone="door">
     School
   </ButtonLink>
 )
 
 const goLink = (
-  <ButtonLink to="/school" tone="go">
+  <ButtonLink to="/learn" tone="go">
     School
   </ButtonLink>
 )
 
 const outlinedLink = (
-  <ButtonLink to="/school" tone="outlined">
+  <ButtonLink to="/learn" tone="outlined">
     School
   </ButtonLink>
 )
 
-const navRow = <NavRow to="/school">School</NavRow>
+const navRow = <NavRow to="/learn">School</NavRow>
 
-const textLink = <TextLink to="/school">School</TextLink>
+const textLink = <TextLink to="/learn">School</TextLink>
 
 const chevronOf = (control: HTMLElement): Element | null =>
   control.querySelector('svg[data-icon="forward"]')
@@ -104,7 +104,7 @@ it.each([
   ['door', door],
   ['nav row', navRow],
 ])('makes a %s an anchor with an address', async (_role, link) => {
-  expect((await showLink(link)).getAttribute('href')).toBe('/school')
+  expect((await showLink(link)).getAttribute('href')).toBe('/learn')
 })
 
 it('draws a door in the outline of a local action', async () => {

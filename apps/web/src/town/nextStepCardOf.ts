@@ -10,8 +10,8 @@ import type { LiveTown } from './liveTown'
 export type Step<Kind extends NextStep['kind']> = Extract<NextStep, { readonly kind: Kind }>
 
 export type NextStepAction =
-  | { readonly label: Label; readonly to: '/reviews' | '/school' | '/report' }
-  | { readonly label: Label; readonly to: '/school/$lessonId'; readonly lessonId: string }
+  | { readonly label: Label; readonly to: '/reviews' | '/learn' | '/report' }
+  | { readonly label: Label; readonly to: '/learn/lessons/$lessonId'; readonly lessonId: string }
 
 export interface NextStepCardContent {
   readonly line: Label
@@ -59,13 +59,13 @@ const nextReviewCountdownOf = (
 
 const readWords = (copy: PlayerCopy, lessonId: string): NextStepAction => ({
   label: copy.chrome((catalog) => catalog.schoolLessonReadWords()),
-  to: '/school/$lessonId',
+  to: '/learn/lessons/$lessonId',
   lessonId,
 })
 
 const goToSchool = (copy: PlayerCopy): NextStepAction => ({
   label: copy.chrome((catalog) => catalog.townGoToSchool()),
-  to: '/school',
+  to: '/learn',
 })
 
 export const reviewsActionOf = (
@@ -89,7 +89,7 @@ const reviewsCardOf = (
 
 const runningLessonActionOf = (copy: PlayerCopy, { lessonSlot }: LiveTown): NextStepAction =>
   lessonSlot === null
-    ? { label: copy.chrome((catalog) => catalog.schoolLessonReadWords()), to: '/school' }
+    ? { label: copy.chrome((catalog) => catalog.schoolLessonReadWords()), to: '/learn' }
     : readWords(copy, lessonSlot.lessonId)
 
 const lessonRunningCardOf = (copy: PlayerCopy, town: LiveTown): NextStepCardContent => ({
@@ -112,7 +112,7 @@ function lessonToStudyCardOf(
     countdown: nextReviewCountdownOf(copy, town),
     action: {
       label: copy.chrome((catalog) => catalog.schoolLessonStudy({ number })),
-      to: '/school',
+      to: '/learn',
     },
   }
 }

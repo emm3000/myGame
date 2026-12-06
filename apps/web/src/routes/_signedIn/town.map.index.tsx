@@ -7,6 +7,6 @@ function OwnAreaRoute(): ReactElement {
   return <MapPage apiClient={apiClient} area={undefined} />
 }
 
-export const Route = createFileRoute('/_signedIn/map/')({
+export const Route = createFileRoute('/_signedIn/town/map/')({
   component: OwnAreaRoute,
 })

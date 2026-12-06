@@ -28,7 +28,7 @@ export function TownDoors({ dueCount }: { readonly dueCount: number }): ReactEle
   const copy = usePlayerCopy()
   return (
     <div className="grid max-w-form grid-cols-2 gap-3">
-      <ButtonLink to="/school" tone="door">
+      <ButtonLink to="/learn" tone="door">
         <LabelText label={copy.chrome((catalog) => placeNameOf(catalog, 'school'))} />
       </ButtonLink>
       <ButtonLink to="/report" tone="door">

@@ -41,7 +41,7 @@ function ReviewsDoor({ readFirst }: { readonly readFirst: ReadonlyArray<string> 
     )
   }
   return (
-    <ButtonLink to="/school/$lessonId" params={{ lessonId: firstUnread }} tone="go">
+    <ButtonLink to="/learn/lessons/$lessonId" params={{ lessonId: firstUnread }} tone="go">
       <LabelText label={chrome((catalog) => catalog.schoolLessonReadWords())} />
     </ButtonLink>
   )
@@ -143,7 +143,7 @@ export function ReportScreen(props: ReportScreenProps): ReactElement {
           <LabelText label={chrome((catalog) => catalog.reportNewsTitle())} />
         </h2>
         <NewsBody {...props} onClosed={newsTitle.focus} />
-        <ButtonLink tone="door" to="/news">
+        <ButtonLink tone="door" to="/town/news">
           <LabelText label={chrome((catalog) => catalog.reportNewsAll())} />
         </ButtonLink>
       </section>

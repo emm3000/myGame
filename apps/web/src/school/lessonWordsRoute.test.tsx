@@ -126,7 +126,7 @@ const lessonsFinished = (numbers: ReadonlyArray<number>): TownOverview =>
   townOf({ lessons: numbers.map(unreadLessonOf) })
 
 it('shows one word at a time with its gloss and frame', async () => {
-  await showLesson('/school/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
+  await showLesson('/learn/lessons/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
 
   expect(wordHeading('first1').getAttribute('lang')).toBe('en')
   expect(screen.getByText('gloss of first1')).toBeDefined()
@@ -146,7 +146,7 @@ it("draws the place's silhouette where the word names one", async () => {
     lessons: [lessonOf(1, [readableWord('school'), readableWord('money')])],
     lessonSlot: running('lesson-1'),
   })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
   const silhouetteOn = (word: string): Element | null =>
     wordBlock(word).querySelector('svg [fill="var(--on-block)"]')
 
@@ -162,20 +162,20 @@ it("sets the silhouette on the word's block, since on-block vanishes on paper", 
     lessons: [lessonOf(1, [readableWord('school')])],
     lessonSlot: running('lesson-1'),
   })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
 
   expect(wordBlock('school').querySelector('svg [fill="var(--on-block)"]')).not.toBeNull()
 })
 
 it('shows a running lesson with its time', async () => {
-  await showLesson('/school/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
+  await showLesson('/learn/lessons/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
 
   expect(lessonHeading(1)).toBeDefined()
   expect(within(screen.getByRole('main')).getByRole('timer').textContent).toBe('4 min')
 })
 
 it('moves the focus to the next word', async () => {
-  await showLesson('/school/lesson-1', townOf({}))
+  await showLesson('/learn/lessons/lesson-1', townOf({}))
 
   fireEvent.click(nextWord())
   await passSeconds(0)
@@ -187,7 +187,7 @@ it('stays on the last word when a fresh read shortens the lesson', async () => {
   const words = ['first', 'second', 'third'].map(readableWord)
   const studying = townOf({ lessons: [lessonOf(1, words)], lessonSlot: running('lesson-1') })
   const shortened = townOf({ lessons: [lessonOf(1, words.slice(0, 2))] })
-  await showLesson('/school/lesson-1', studying, {
+  await showLesson('/learn/lessons/lesson-1', studying, {
     town: async () => ({
       ok: true,
       value: Date.now() < readAt + 240_000 ? studying : { ...shortened, readAt: instantAfter(240) },
@@ -206,19 +206,19 @@ it('stays on the last word when a fresh read shortens the lesson', async () => {
 
 it('offers the way on only once the lesson has finished', async () => {
   const town = townOf({ lessonSlot: running('lesson-1') })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
 
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
   await follow(nextWord())
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
   expect(screen.getByText(es.schoolLessonWordThen())).toBeDefined()
   expect(screen.getByRole('link', { name: es.townGoToSchool() }).getAttribute('href')).toBe(
-    '/school',
+    '/learn',
   )
 })
 
 it('offers the way on from every word of a finished lesson', async () => {
-  await showLesson('/school/lesson-1', townOf({}))
+  await showLesson('/learn/lessons/lesson-1', townOf({}))
 
   expect(startReviews().getAttribute('href')).toBe('/reviews')
   await follow(nextWord())
@@ -231,7 +231,7 @@ it('offers the way on from a finished lesson while another lesson runs', async (
     lessons: [unreadLessonOf(1), unreadLessonOf(2)],
     lessonSlot: running('lesson-2'),
   })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
 
   expect(startReviews().getAttribute('href')).toBe('/reviews')
   expect(within(screen.getByRole('main')).queryByRole('timer')).toBeNull()
@@ -240,7 +240,7 @@ it('offers the way on from a finished lesson while another lesson runs', async (
 it('offers the way on when a running lesson finishes on the screen', async () => {
   const studying = townOf({ lessonSlot: running('lesson-1') })
   const finished = townOf({})
-  await showLesson('/school/lesson-1', studying, {
+  await showLesson('/learn/lessons/lesson-1', studying, {
     town: async () => ({
       ok: true,
       value: Date.now() < readAt + 240_000 ? studying : { ...finished, readAt: instantAfter(240) },
@@ -254,7 +254,7 @@ it('offers the way on when a running lesson finishes on the screen', async () =>
 
 it('keeps the word on screen when the lesson finishes', async () => {
   const studying = townOf({ lessonSlot: running('lesson-1') })
-  await showLesson('/school/lesson-1', studying, {
+  await showLesson('/learn/lessons/lesson-1', studying, {
     town: async () => ({
       ok: true,
       value: Date.now() < readAt + 240_000 ? studying : townOf({ readAt: instantAfter(240) }),
@@ -270,7 +270,7 @@ it('keeps the word on screen when the lesson finishes', async () => {
 it("reads the Report again at the lesson's finish", async () => {
   const studying = townOf({ lessonSlot: running('lesson-1') })
   const finished = townOf({ lessons: [unreadLessonOf(1), unreadLessonOf(2)] })
-  await showLesson('/school/lesson-1', studying, {
+  await showLesson('/learn/lessons/lesson-1', studying, {
     town: async () => ({
       ok: true,
       value: Date.now() < readAt + 240_000 ? studying : { ...finished, readAt: instantAfter(240) },
@@ -283,14 +283,14 @@ it("reads the Report again at the lesson's finish", async () => {
 
   await passSeconds(240)
 
-  expect(nextLesson().getAttribute('href')).toBe('/school/lesson-2')
+  expect(nextLesson().getAttribute('href')).toBe('/learn/lessons/lesson-2')
 })
 
 it('shows the rest of a lesson with some words already reviewed', async () => {
   const town = townOf({
     lessons: [lessonOf(1, [reviewedWord('first1'), readableWord('second1')])],
   })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
 
   expect(wordHeading('second1')).toBeDefined()
   expect(screen.getByText(es.schoolLessonWordPosition({ number: 1, count: 1 }))).toBeDefined()
@@ -308,7 +308,7 @@ it('never shows a word that carries no reading', async () => {
     lessons: [lessonOf(1, [heldOut, readableWord('time')])],
     lessonSlot: running('lesson-1'),
   })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
 
   expect(screen.getByText(es.schoolLessonWordPosition({ number: 1, count: 1 }))).toBeDefined()
   expect(screen.queryByText('id-say')).toBeNull()
@@ -322,10 +322,14 @@ const notStartedWord: LessonWord = {
 }
 
 it.each([
-  ['a stopped or an unstudied lesson', '/school/lesson-1', [lessonOf(1, [notStartedWord])]],
-  ['a lesson with every word reviewed', '/school/lesson-1', [lessonOf(1, [reviewedWord('x')])]],
-  ['an unknown lesson', '/school/lesson-99', [unreadLessonOf(1)]],
-  ['a released lesson the town does not hold', '/school/released-9-9', [unreadLessonOf(1)]],
+  ['a stopped or an unstudied lesson', '/learn/lessons/lesson-1', [lessonOf(1, [notStartedWord])]],
+  [
+    'a lesson with every word reviewed',
+    '/learn/lessons/lesson-1',
+    [lessonOf(1, [reviewedWord('x')])],
+  ],
+  ['an unknown lesson', '/learn/lessons/lesson-99', [unreadLessonOf(1)]],
+  ['a released lesson the town does not hold', '/learn/lessons/released-9-9', [unreadLessonOf(1)]],
 ])('shows nothing to read for %s, with a way back to the school', async (_, path, lessons) => {
   await showLesson(path, townOf({ lessons }))
 
@@ -336,7 +340,7 @@ it.each([
 
 it('walks every unread lesson in curriculum order and then the reviews', async () => {
   const readFirst = ['lesson-1', 'lesson-2', 'lesson-3']
-  await showLesson('/school/lesson-1', lessonsFinished([1, 2, 3]), {
+  await showLesson('/learn/lessons/lesson-1', lessonsFinished([1, 2, 3]), {
     report: async () => ({ ok: true, value: reportOf(readFirst) }),
   })
 
@@ -352,7 +356,7 @@ it('walks every unread lesson in curriculum order and then the reviews', async (
 })
 
 it('starts each lesson of the walk at its first word', async () => {
-  await showLesson('/school/lesson-1', lessonsFinished([1, 2]), {
+  await showLesson('/learn/lessons/lesson-1', lessonsFinished([1, 2]), {
     report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
   })
 
@@ -364,7 +368,7 @@ it('starts each lesson of the walk at its first word', async () => {
 
 it('reaches every unread lesson when entered out of order', async () => {
   const readFirst = ['lesson-1', 'lesson-2', 'lesson-3']
-  await showLesson('/school/lesson-3', lessonsFinished([1, 2, 3]), {
+  await showLesson('/learn/lessons/lesson-3', lessonsFinished([1, 2, 3]), {
     report: async () => ({ ok: true, value: reportOf(readFirst) }),
   })
 
@@ -377,7 +381,7 @@ it('reaches every unread lesson when entered out of order', async () => {
 })
 
 it('counts a lesson outside readFirst as entered', async () => {
-  await showLesson('/school/lesson-3', lessonsFinished([1, 2, 3]), {
+  await showLesson('/learn/lessons/lesson-3', lessonsFinished([1, 2, 3]), {
     report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
   })
 
@@ -403,7 +407,7 @@ it('sends no write while the player reads', async () => {
       return member
     },
   })
-  renderAppAt('/school/lesson-1', recording)
+  renderAppAt('/learn/lessons/lesson-1', recording)
   await passSeconds(0)
 
   await follow(nextWord())
@@ -422,26 +426,26 @@ const reportNeverAnswers: ApiClient['report'] = () => new Promise(() => undefine
 const firstWordLine = (): HTMLElement | null => screen.queryByText('first1')
 
 it('keeps the town loading line in a status region before the first read', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { town: townNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { town: townNeverAnswers })
 
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
 it('keeps the report loading line in a status region while the Report reads', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
 
   expect(screen.getByRole('status').textContent).toBe(es.reportLoading())
 })
 
 it('never draws the loading line of the words on the screen', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
 
   expect(screen.getByRole('status').className.split(' ')).toContain('sr-only')
 })
 
 it('draws no skeleton when the Report answers inside the reveal delay', async () => {
   const slow = answeringOnDemand(reportOf([]))
-  await showLesson('/school/lesson-1', townOf({}), { report: slow.read })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: slow.read })
   await passSeconds(revealSeconds / 2)
 
   slow.answer()
@@ -452,7 +456,7 @@ it('draws no skeleton when the Report answers inside the reveal delay', async ()
 })
 
 it('shows the skeleton when the Report read is slow', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
 
   await passSeconds(revealSeconds)
 
@@ -461,7 +465,7 @@ it('shows the skeleton when the Report read is slow', async () => {
 })
 
 it('shows the skeleton when the town read is slow', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { town: townNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { town: townNeverAnswers })
 
   await passSeconds(revealSeconds)
 
@@ -470,7 +474,7 @@ it('shows the skeleton when the town read is slow', async () => {
 
 it('counts one reveal delay across the town read and the Report read', async () => {
   const slowTown = answeringOnDemand(townOf({}))
-  await showLesson('/school/lesson-1', townOf({}), {
+  await showLesson('/learn/lessons/lesson-1', townOf({}), {
     town: slowTown.read,
     report: reportNeverAnswers,
   })
@@ -485,7 +489,7 @@ it('counts one reveal delay across the town read and the Report read', async () 
 
 it('keeps the skeleton for the minimum hold when the Report answers just after it appears', async () => {
   const slow = answeringOnDemand(reportOf([]))
-  await showLesson('/school/lesson-1', townOf({}), { report: slow.read })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: slow.read })
   await passSeconds(revealSeconds)
 
   slow.answer()
@@ -497,7 +501,7 @@ it('keeps the skeleton for the minimum hold when the Report answers just after i
 
 it('draws the word once the minimum hold ends', async () => {
   const slow = answeringOnDemand(reportOf([]))
-  await showLesson('/school/lesson-1', townOf({}), { report: slow.read })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: slow.read })
   await passSeconds(revealSeconds)
   slow.answer()
 
@@ -508,7 +512,7 @@ it('draws the word once the minimum hold ends', async () => {
 })
 
 it('keeps the school title above the skeleton of the words', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
 
   await passSeconds(revealSeconds)
 
@@ -516,7 +520,7 @@ it('keeps the school title above the skeleton of the words', async () => {
 })
 
 it('holds the skeleton to the column of the words', async () => {
-  await showLesson('/school/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
 
   await passSeconds(revealSeconds)
 
@@ -531,7 +535,7 @@ it.each<[string, Partial<ApiClient>]>([
   ['town', { town: refusedRead }],
   ['Report', { report: refusedRead }],
 ])('draws no skeleton on a refused %s read, only the retry', async (_read, overrides) => {
-  await showLesson('/school/lesson-1', townOf({}), overrides)
+  await showLesson('/learn/lessons/lesson-1', townOf({}), overrides)
 
   await passSeconds(revealSeconds + holdSeconds)
 
@@ -540,7 +544,7 @@ it.each<[string, Partial<ApiClient>]>([
 })
 
 it('draws the refused town at once while the Report still reads', async () => {
-  await showLesson('/school/lesson-1', townOf({}), {
+  await showLesson('/learn/lessons/lesson-1', townOf({}), {
     town: refusedRead,
     report: reportNeverAnswers,
   })
@@ -555,11 +559,13 @@ const fromTheSchool = async (report: ApiClient['report']): Promise<void> => {
     .mockResolvedValueOnce({ ok: true, value: townOf({}) })
     .mockImplementation(townNeverAnswers)
   const router = renderAppAt(
-    '/school',
+    '/learn',
     stubApiClient({ currentPlayer: async () => knownPlayer, town, report }),
   )
   await passSeconds(0)
-  await act(() => router.navigate({ to: '/school/$lessonId', params: { lessonId: 'lesson-1' } }))
+  await act(() =>
+    router.navigate({ to: '/learn/lessons/$lessonId', params: { lessonId: 'lesson-1' } }),
+  )
   await passSeconds(0)
 }
 
@@ -579,7 +585,7 @@ it('draws the word of the held town with no loading state on a fast Report', asy
 
 it('retries a failed town read', async () => {
   let reads = 0
-  await showLesson('/school/lesson-1', townOf({}), {
+  await showLesson('/learn/lessons/lesson-1', townOf({}), {
     town: async () => {
       reads += 1
       return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: townOf({}) }
@@ -593,7 +599,7 @@ it('retries a failed town read', async () => {
 
 it('retries a failed Report read', async () => {
   let reads = 0
-  await showLesson('/school/lesson-1', townOf({}), {
+  await showLesson('/learn/lessons/lesson-1', townOf({}), {
     report: async () => {
       reads += 1
       return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: reportOf([]) }
@@ -615,14 +621,14 @@ const isBefore = (earlier: Element, later: Element): boolean =>
   (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
 it('sets the word and its frame in one block', async () => {
-  await showLesson('/school/lesson-1', townOf({}))
+  await showLesson('/learn/lessons/lesson-1', townOf({}))
 
   expect(within(wordBlock('first1')).getByText('A frame of first1.')).toBeDefined()
   expect(within(wordBlock('first1')).getByText('gloss of first1')).toBeDefined()
 })
 
 it('draws the progress line above the word', async () => {
-  await showLesson('/school/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
+  await showLesson('/learn/lessons/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
 
   const progress = (): HTMLElement => within(screen.getByRole('main')).getByRole('progressbar')
   expect(isBefore(progress(), wordBlock('first1'))).toBe(true)
@@ -635,14 +641,14 @@ it('draws the progress line above the word', async () => {
 
 it('puts the way on under the block', async () => {
   const town = townOf({ lessons: [lessonOf(1, [readableWord('only')])] })
-  await showLesson('/school/lesson-1', town)
+  await showLesson('/learn/lessons/lesson-1', town)
 
   expect(within(wordBlock('only')).queryByRole('link')).toBeNull()
   expect(isBefore(wordBlock('only'), startReviews())).toBe(true)
 })
 
 it('changes the hue with the next word', async () => {
-  await showLesson('/school/lesson-1', townOf({ lessons: [fiveWordLessonOf(1)] }))
+  await showLesson('/learn/lessons/lesson-1', townOf({ lessons: [fiveWordLessonOf(1)] }))
 
   const hues: Array<string | null> = [wordBlock('a1').getAttribute('data-hue')]
   for (const word of ['b1', 'c1', 'd1', 'e1']) {
@@ -655,7 +661,7 @@ it('changes the hue with the next word', async () => {
 
 it('changes the hue when the way on opens the next lesson', async () => {
   const town = townOf({ lessons: [fiveWordLessonOf(1), fiveWordLessonOf(2)] })
-  await showLesson('/school/lesson-1', town, {
+  await showLesson('/learn/lessons/lesson-1', town, {
     report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
   })
 
@@ -670,7 +676,10 @@ it('changes the hue when the way on opens the next lesson', async () => {
 
 it('wraps a long word rather than clipping it', async () => {
   const longWord = 'antidisestablishmentarianism'.repeat(3)
-  await showLesson('/school/lesson-1', townOf({ lessons: [lessonOf(1, [readableWord(longWord)])] }))
+  await showLesson(
+    '/learn/lessons/lesson-1',
+    townOf({ lessons: [lessonOf(1, [readableWord(longWord)])] }),
+  )
 
   expect(wordHeading(longWord).className).toContain('wrap-anywhere')
 })
@@ -702,7 +711,7 @@ const releasedFinished = townOf({
 const pageHeader = (): HTMLElement => within(screen.getByRole('main')).getByRole('banner')
 
 it('shows the words of a running released lesson with its time', async () => {
-  await showLesson('/school/released-2-2', releasedRunning)
+  await showLesson('/learn/lessons/released-2-2', releasedRunning)
 
   expect(wordHeading('neighbor')).toBeDefined()
   expect(screen.getByText(es.schoolLessonWordPosition({ number: 1, count: 2 }))).toBeDefined()
@@ -710,7 +719,7 @@ it('shows the words of a running released lesson with its time', async () => {
 })
 
 it('titles a released lesson by its band and set, with no theme line', async () => {
-  await showLesson('/school/released-2-2', releasedRunning)
+  await showLesson('/learn/lessons/released-2-2', releasedRunning)
 
   expect(screen.getByRole('heading', { level: 1, name: releasedTitle })).toBeDefined()
   expect(pageHeader().textContent).toBe(releasedTitle)
@@ -718,14 +727,14 @@ it('titles a released lesson by its band and set, with no theme line', async () 
 })
 
 it("never draws lesson 0 on a released lesson's page", async () => {
-  await showLesson('/school/released-2-2', releasedRunning)
+  await showLesson('/learn/lessons/released-2-2', releasedRunning)
 
   expect(wordHeading('neighbor')).toBeDefined()
   expect(screen.queryByText(es.schoolLessonTitle({ number: 0 }))).toBeNull()
 })
 
 it('offers the way on from a finished released lesson', async () => {
-  await showLesson('/school/released-2-2', releasedFinished)
+  await showLesson('/learn/lessons/released-2-2', releasedFinished)
 
   expect(screen.getByRole('heading', { level: 1, name: releasedTitle })).toBeDefined()
   expect(startReviews().getAttribute('href')).toBe('/reviews')
@@ -746,29 +755,29 @@ it.each<[string, Partial<TownOverview>, ReadonlyArray<() => string>]>([
     [],
   ],
 ])('holds at most one go on the words with %s', async (_state, overrides, labels) => {
-  await showLesson('/school/lesson-1', townOf(overrides))
+  await showLesson('/learn/lessons/lesson-1', townOf(overrides))
 
   expect(goControls()).toEqual(labels.map((label) => label()))
 })
 
 it('holds no go on the words with nothing to read', async () => {
-  await showLesson('/school/lesson-99', townOf({}))
+  await showLesson('/learn/lessons/lesson-99', townOf({}))
 
   expect(goControls()).toEqual([])
 })
 
 it.each<[string, string, Partial<ApiClient>, () => string]>([
-  ['a word', '/school/lesson-1', {}, () => es.schoolLessonTitle({ number: 1 })],
-  ['nothing to read', '/school/lesson-99', {}, es.namesPlacesSchool],
+  ['a word', '/learn/lessons/lesson-1', {}, () => es.schoolLessonTitle({ number: 1 })],
+  ['nothing to read', '/learn/lessons/lesson-99', {}, es.namesPlacesSchool],
   [
     'the town loading',
-    '/school/lesson-1',
+    '/learn/lessons/lesson-1',
     { town: () => new Promise(() => undefined) },
     es.namesPlacesSchool,
   ],
   [
     'a failed read',
-    '/school/lesson-1',
+    '/learn/lessons/lesson-1',
     { town: async () => ({ ok: false, refusal: 'Unexpected' }) },
     es.namesPlacesSchool,
   ],
@@ -787,7 +796,7 @@ it('tags the definition shown under no scaffold as English', async () => {
   }
   const noScaffold = { scaffold: 'none', chromePhase: 'english' } as const
   await showLesson(
-    '/school/lesson-1',
+    '/learn/lessons/lesson-1',
     townOf({ ...noScaffold, lessons: [lessonOf(1, [defined])] }),
     { currentPlayer: async () => ({ ...knownPlayer, ...noScaffold }) },
   )
@@ -797,7 +806,10 @@ it('tags the definition shown under no scaffold as English', async () => {
 })
 
 it('tags the gloss shown under the es scaffold as Spanish', async () => {
-  await showLesson('/school/lesson-1', townOf({ lessons: [lessonOf(1, [readableWord('house')])] }))
+  await showLesson(
+    '/learn/lessons/lesson-1',
+    townOf({ lessons: [lessonOf(1, [readableWord('house')])] }),
+  )
 
   const gloss = within(wordBlock('house')).getByText('gloss of house')
   expect(gloss.getAttribute('lang')).toBe('es')
@@ -805,7 +817,7 @@ it('tags the gloss shown under the es scaffold as Spanish', async () => {
 
 it('draws no support line under a word that carries no support', async () => {
   const unsupported: LessonWord = { ...readableWord('house'), support: null }
-  await showLesson('/school/lesson-1', townOf({ lessons: [lessonOf(1, [unsupported])] }))
+  await showLesson('/learn/lessons/lesson-1', townOf({ lessons: [lessonOf(1, [unsupported])] }))
 
   expect(within(wordBlock('house')).queryByText('gloss of house')).toBeNull()
 })

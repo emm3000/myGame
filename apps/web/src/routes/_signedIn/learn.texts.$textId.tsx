@@ -64,6 +64,6 @@ function TextRoute(): ReactElement {
   )
 }
 
-export const Route = createFileRoute('/_signedIn/school/texts/$textId')({
+export const Route = createFileRoute('/_signedIn/learn/texts/$textId')({
   component: TextRoute,
 })

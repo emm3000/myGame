@@ -25,7 +25,7 @@ const servingChecksIn = (language: CopyLanguage, checks: HoldoutChecks): ApiClie
   })
 
 it('draws each line of the check alone in Spanish in the Spanish phase', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(spanishPhase, firstBandDue))
+  renderAppAt('/learn/check/1/8', servingChecksIn(spanishPhase, firstBandDue))
 
   expect(await screen.findByRole('button', { name: es.holdoutCheckStart() })).toBeDefined()
   for (const line of [
@@ -40,14 +40,14 @@ it('draws each line of the check alone in Spanish in the Spanish phase', async (
 })
 
 it('draws the way back to the school alone in Spanish in the Spanish phase', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(spanishPhase, otherBandDue))
+  renderAppAt('/learn/check/1/8', servingChecksIn(spanishPhase, otherBandDue))
 
   expect(await screen.findByRole('link', { name: es.townGoToSchool() })).toBeDefined()
   expect(shownLinesDrawnAlone(es.townGoToSchool(), 'es')).toHaveLength(1)
 })
 
 it('keeps the check in Spanish for an es player in the English phase', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(englishPhase, firstBandDue))
+  renderAppAt('/learn/check/1/8', servingChecksIn(englishPhase, firstBandDue))
 
   expect(await screen.findByRole('button', { name: es.holdoutCheckStart() })).toBeDefined()
   expect(screen.getByRole('heading', { level: 1, name: es.holdoutCheckTitle() })).toBeDefined()
@@ -55,7 +55,7 @@ it('keeps the check in Spanish for an es player in the English phase', async () 
 })
 
 it('writes the check in English under none', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(noScaffold, firstBandDue))
+  renderAppAt('/learn/check/1/8', servingChecksIn(noScaffold, firstBandDue))
 
   expect(await screen.findByRole('button', { name: en.holdoutCheckStart() })).toBeDefined()
   expect(screen.getByRole('heading', { level: 1, name: en.holdoutCheckTitle() })).toBeDefined()
@@ -64,7 +64,7 @@ it('writes the check in English under none', async () => {
 })
 
 it('writes a check that is not open in English under none', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(noScaffold, otherBandDue))
+  renderAppAt('/learn/check/1/8', servingChecksIn(noScaffold, otherBandDue))
 
   expect(await screen.findByText(en.holdoutCheckRefused())).toBeDefined()
 })
@@ -83,7 +83,7 @@ const askingWith = (gloss: string): HoldoutChecks => ({
 })
 
 it('marks each choice of the check as Spanish for an es player', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(englishPhase, askingWith('casa')))
+  renderAppAt('/learn/check/1/8', servingChecksIn(englishPhase, askingWith('casa')))
 
   expect(await screen.findByRole('radio', { name: 'casa' })).toBeDefined()
   expect(shownLinesDrawnAlone('casa', 'es')).toHaveLength(1)
@@ -91,14 +91,14 @@ it('marks each choice of the check as Spanish for an es player', async () => {
 
 it('marks each choice of the check as English under none', async () => {
   const definition = 'a building where people live'
-  renderAppAt('/school/check/1/8', servingChecksIn(noScaffold, askingWith(definition)))
+  renderAppAt('/learn/check/1/8', servingChecksIn(noScaffold, askingWith(definition)))
 
   expect(await screen.findByRole('radio', { name: definition })).toBeDefined()
   expect(shownLinesDrawnAlone(definition, 'en')).toHaveLength(1)
 })
 
 it('names the way back to the school in English over Spanish in the both phase', async () => {
-  renderAppAt('/school/check/1/8', servingChecksIn(bothPhase, otherBandDue))
+  renderAppAt('/learn/check/1/8', servingChecksIn(bothPhase, otherBandDue))
 
   expect(
     await screen.findByRole('link', { name: `${en.townGoToSchool()} ${es.townGoToSchool()}` }),

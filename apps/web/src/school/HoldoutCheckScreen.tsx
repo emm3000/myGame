@@ -135,7 +135,7 @@ function CheckEnd({
       >
         <LabelText label={line} />
       </p>
-      <ButtonLink tone="door" to="/school">
+      <ButtonLink tone="door" to="/learn">
         <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
       </ButtonLink>
     </div>

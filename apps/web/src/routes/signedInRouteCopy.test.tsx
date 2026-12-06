@@ -42,31 +42,31 @@ it('reads the town in English under none', async () => {
 })
 
 it('reads the school in English over Spanish in the both phase', async () => {
-  renderAppAt('/school', signedInWhileTownLoads(bothPhase))
+  renderAppAt('/learn', signedInWhileTownLoads(bothPhase))
 
   expect(await loadingLine()).toBe(`${en.townLoading()} ${es.townLoading()}`)
 })
 
 it('reads a lesson in English under none', async () => {
-  renderAppAt('/school/lesson-1', signedInWhileTownLoads(noScaffold))
+  renderAppAt('/learn/lessons/lesson-1', signedInWhileTownLoads(noScaffold))
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
 
 it('reads a text in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/school/texts/text-1', servingTownIn(spanishPhase, { text: neverAnswering }))
+  renderAppAt('/learn/texts/text-1', servingTownIn(spanishPhase, { text: neverAnswering }))
 
   expect(await loadingLine()).toBe(es.townLoading())
 })
 
 it('reads the news in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/news', servingTownIn(spanishPhase, { townNews: neverAnswering }))
+  renderAppAt('/town/news', servingTownIn(spanishPhase, { townNews: neverAnswering }))
 
   expect(await loadingLine()).toBe(es.newsLoading())
 })
 
 it('reads the news in English under none', async () => {
-  renderAppAt('/news', servingTownIn(noScaffold, { townNews: neverAnswering }))
+  renderAppAt('/town/news', servingTownIn(noScaffold, { townNews: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.newsLoading())
 })
@@ -108,13 +108,13 @@ it('reads the placement in English under none', async () => {
 })
 
 it('keeps the check loading line in Spanish in the English phase', async () => {
-  renderAppAt('/school/check/1/8', servingTownIn(englishPhase, { holdoutChecks: neverAnswering }))
+  renderAppAt('/learn/check/1/8', servingTownIn(englishPhase, { holdoutChecks: neverAnswering }))
 
   expect(await loadingLine()).toBe(es.holdoutCheckLoading())
 })
 
 it('reads the check in English under none', async () => {
-  renderAppAt('/school/check/1/8', servingTownIn(noScaffold, { holdoutChecks: neverAnswering }))
+  renderAppAt('/learn/check/1/8', servingTownIn(noScaffold, { holdoutChecks: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.holdoutCheckLoading())
 })

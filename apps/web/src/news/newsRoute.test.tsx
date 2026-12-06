@@ -79,7 +79,7 @@ const showNews = async (
   overrides: Partial<ApiClient> = {},
 ): Promise<ReturnType<typeof renderAppAt>> => {
   const rendered = renderAppAt(
-    '/news',
+    '/town/news',
     stubApiClient({ currentPlayer: async () => knownPlayer, townNews, ...overrides }),
   )
   await passSeconds(0)
@@ -134,7 +134,7 @@ it('opens the news from its row on the Report', async () => {
   fireEvent.click(screen.getByRole('link', { name: es.reportNewsAll() }))
   await passSeconds(0)
 
-  expect(router.state.location.pathname).toBe('/news')
+  expect(router.state.location.pathname).toBe('/town/news')
   expect(screen.getByRole('heading', { level: 1, name: es.newsTitle() })).toBeDefined()
   expect(within(newsRegion()).getByText('Hogares: ahora en nivel 2.')).toBeDefined()
 })

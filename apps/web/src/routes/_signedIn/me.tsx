@@ -4,7 +4,7 @@ import { SignOutColumn } from '../../auth/SignOutColumn'
 import { SettingsScreen } from '../../settings/SettingsScreen'
 import { useScaffoldSetting } from '../../settings/useScaffoldSetting'
 
-function SettingsRoute(): ReactElement {
+function MeRoute(): ReactElement {
   const { apiClient, player } = Route.useRouteContext()
   const setting = useScaffoldSetting(apiClient, player.scaffold)
   return (
@@ -14,6 +14,6 @@ function SettingsRoute(): ReactElement {
   )
 }
 
-export const Route = createFileRoute('/_signedIn/settings')({
-  component: SettingsRoute,
+export const Route = createFileRoute('/_signedIn/me')({
+  component: MeRoute,
 })

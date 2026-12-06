@@ -60,7 +60,7 @@ const changedTo =
 
 const showCheck = async (
   overrides: Partial<ApiClient>,
-  path = '/school/check/1/8',
+  path = '/learn/check/1/8',
 ): Promise<void> => {
   renderAppAt(path, stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides }))
   await settle()
@@ -226,7 +226,7 @@ it('says the check is not open when the read has no check of its band and week',
 
 it('says the check is not open on a week no check is taken at', async () => {
   const holdoutChecks = vi.fn(reading(firstBandDue))
-  await showCheck({ holdoutChecks }, '/school/check/1/9')
+  await showCheck({ holdoutChecks }, '/learn/check/1/9')
 
   expect(screen.getByText(es.holdoutCheckRefused())).toBeDefined()
   expect(holdoutChecks).not.toHaveBeenCalled()

@@ -72,7 +72,7 @@ const showText = async (
   textId: string,
   text: ApiClient['text'] = answeringText,
 ): Promise<AppRouter> => {
-  const router = renderAppAt(`/school/texts/${textId}`, clientWith(text))
+  const router = renderAppAt(`/learn/texts/${textId}`, clientWith(text))
   await passSeconds(0)
   return router
 }
@@ -172,7 +172,7 @@ it('sends no request on a tap', async () => {
       return Reflect.get(target, name, receiver)
     },
   })
-  renderAppAt('/school/texts/text-1', recording)
+  renderAppAt('/learn/texts/text-1', recording)
   await passSeconds(0)
   const callsBeforeTap = calls.length
 

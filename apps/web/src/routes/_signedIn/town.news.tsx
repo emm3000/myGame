@@ -52,6 +52,6 @@ function NewsRoute(): ReactElement {
   )
 }
 
-export const Route = createFileRoute('/_signedIn/news')({
+export const Route = createFileRoute('/_signedIn/town/news')({
   component: NewsRoute,
 })
