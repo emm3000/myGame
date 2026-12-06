@@ -1,27 +1,31 @@
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
-import { ClockIcon } from '../design-system/icons/ClockIcon'
+import type { ButtonState } from '../design-system/ButtonState'
+import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
+import { workingStateOf } from '../design-system/workingStateOf'
+
+const checkStateOf = (
+  isWaiting: boolean,
+  checkingLine: Label,
+  blockedReason: Label | undefined,
+): ButtonState =>
+  blockedReason === undefined || isWaiting
+    ? workingStateOf(isWaiting, checkingLine)
+    : { kind: 'blocked', reason: blockedReason }
 
 export function CheckAction({
   isWaiting,
-  isReady,
+  blockedReason,
 }: {
   readonly isWaiting: boolean
-  readonly isReady: boolean
+  readonly blockedReason: Label | undefined
 }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
-  if (isWaiting) {
-    return (
-      <Button type="submit" tone="primary" availability="waiting">
-        <ClockIcon sizeClass="size-icon" />
-        <LabelText label={fixedCopy((catalog) => catalog.reviewChecking())} />
-      </Button>
-    )
-  }
+  const checkingLine = fixedCopy((catalog) => catalog.reviewChecking())
   return (
-    <Button type="submit" tone="primary" availability={isReady ? 'available' : 'blocked'}>
+    <Button type="submit" tone="go" state={checkStateOf(isWaiting, checkingLine, blockedReason)}>
       <LabelText label={fixedCopy((catalog) => catalog.reviewCheck())} />
     </Button>
   )

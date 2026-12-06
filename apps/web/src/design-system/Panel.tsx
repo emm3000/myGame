@@ -18,7 +18,7 @@ export function Panel({
   return (
     <Element
       aria-labelledby={labelledBy}
-      className={`flex flex-col rounded-md border ${spacingClass} ${toneClass}`}
+      className={`flex flex-col rounded-md ${spacingClass} ${toneClass}`}
     >
       {children}
     </Element>

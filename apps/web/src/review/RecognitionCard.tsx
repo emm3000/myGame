@@ -54,7 +54,14 @@ export function RecognitionCard({ card, review, verdictRef }: RecognitionCardPro
           ))}
         </fieldset>
         {review.answered === undefined && (
-          <CheckAction isWaiting={review.isWaiting} isReady={review.choice !== undefined} />
+          <CheckAction
+            isWaiting={review.isWaiting}
+            blockedReason={
+              review.choice === undefined
+                ? fixedCopy((catalog) => catalog.reviewCheckNoChoice())
+                : undefined
+            }
+          />
         )}
         {review.answered !== undefined && (
           <RatedVerdictLines

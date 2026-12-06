@@ -75,6 +75,7 @@ function slotStateOf(
       label: chrome((catalog) => catalog.schoolSlotStop()),
       accessibleName: lines.stopOf,
       isWaiting: lessons.isStopping,
+      workingLine: chrome((catalog) => catalog.shellSending()),
       onCancel: () => lessons.stop(slot.lessonId, onStopped),
     },
     refund: chrome((catalog) => catalog.schoolSlotRefund()),
@@ -103,7 +104,7 @@ function LearningLoad({ town }: { readonly town: LiveTown }): ReactElement {
     (lesson) => !lesson.isStudied && town.overview.lessonSlot?.lessonId !== lesson.id,
   )
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-line bg-surface-raised p-5">
+    <section className="flex flex-col gap-2 rounded-md bg-surface-raised p-5">
       <p className="m-0 font-sans text-body text-ink">
         <LabelText
           label={chrome((catalog) =>
@@ -142,7 +143,7 @@ function ReviewsLink({
           label: readWordsLabelOf(action.lessonId, shownLessonId, overview, copy),
         }
       : action
-  return <NextStepLink action={named} tone="quiet" />
+  return <NextStepLink action={named} tone="door" />
 }
 
 const shownCardOf = (

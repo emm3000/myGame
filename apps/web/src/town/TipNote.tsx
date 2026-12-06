@@ -40,7 +40,7 @@ export function TipNote({ tip, place, onClose }: TipNoteProps): ReactElement | n
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-1 rounded-md border border-line bg-surface-raised px-5 pt-4 pb-1"
+      className="flex flex-col gap-1 rounded-md bg-surface-raised px-5 pt-4 pb-1"
     >
       <h3 id={titleId} className="m-0 font-sans text-meta text-ink-muted">
         <LabelText label={copy.chrome((catalog) => catalog.townTipTitle())} />
@@ -49,7 +49,7 @@ export function TipNote({ tip, place, onClose }: TipNoteProps): ReactElement | n
         <LabelText label={copy.chrome(lineOfTip[tip])} />
       </p>
       <div>
-        <Button type="button" tone="text" onClick={() => onClose(tip)}>
+        <Button type="button" tone="link" onClick={() => onClose(tip)}>
           <LabelText label={copy.chrome((catalog) => catalog.townTipClose())} />
         </Button>
       </div>

@@ -24,11 +24,8 @@ export function PlaceRow({
   isWaiting,
   onBuild,
 }: PlaceRowProps): ReactElement {
-  const { name, levelLabel, effect, costs, wordsLine, actionLabel, state } = placeCardOf(
-    usePlayerCopy(),
-    place,
-    town,
-  )
+  const copy = usePlayerCopy()
+  const { name, levelLabel, effect, costs, wordsLine, action } = placeCardOf(copy, place, town)
   return (
     <div className="flex items-start gap-3">
       <PlaceArt
@@ -47,21 +44,23 @@ export function PlaceRow({
         <p className="m-0 font-sans text-caption text-ink-muted">
           <LabelText label={effect} />
         </p>
-        {state.kind !== 'atMaxLevel' && <CostList costs={costs} />}
+        {action !== null && <CostList costs={costs} />}
         {wordsLine !== null && (
           <p className="m-0 font-sans text-caption text-ink-muted">
             <LabelText label={wordsLine} />
           </p>
         )}
-        <CardAction
-          type="button"
-          label={actionLabel}
-          state={state}
-          isWaiting={isWaiting}
-          tone="quiet"
-          keepsLabelWidth
-          onAction={onBuild}
-        />
+        {action !== null && (
+          <CardAction
+            type="button"
+            label={action.label}
+            state={action.state}
+            isWaiting={isWaiting}
+            workingLine={copy.chrome((catalog) => catalog.shellSending())}
+            tone="goOutlined"
+            onAction={onBuild}
+          />
+        )}
       </div>
     </div>
   )

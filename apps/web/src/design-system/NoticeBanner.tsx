@@ -2,6 +2,7 @@ import { type ReactElement, useId } from 'react'
 import { Button } from './Button'
 import type { Label } from './Label'
 import { LabelText } from './LabelText'
+import { workingStateOf } from './workingStateOf'
 
 export type NoticeOutcome =
   | { readonly kind: 'sent'; readonly message: Label }
@@ -11,6 +12,7 @@ export interface NoticeBannerProps {
   readonly line: Label
   readonly actionLabel: Label
   readonly isBusy: boolean
+  readonly workingLine: Label
   readonly onAction: () => void
   readonly outcome: NoticeOutcome | undefined
 }
@@ -50,7 +52,12 @@ export function NoticeBanner(props: NoticeBannerProps): ReactElement {
     >
       <NoticeLine id={lineId} line={props.line} outcome={props.outcome} />
       <span className="-mr-3 flex shrink-0">
-        <Button type="button" tone="text" disabled={props.isBusy} onClick={props.onAction}>
+        <Button
+          type="button"
+          tone="link"
+          state={workingStateOf(props.isBusy, props.workingLine)}
+          onClick={props.onAction}
+        >
           <LabelText label={props.actionLabel} />
         </Button>
       </span>

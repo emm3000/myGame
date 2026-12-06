@@ -108,7 +108,7 @@ function ReleasedLessonRow({
         </span>
       </div>
       <SchoolPath standings={card.standings} />
-      <ReleasedStudy card={card} town={town} lessons={lessons} tone="quiet" />
+      <ReleasedStudy card={card} town={town} lessons={lessons} tone="goOutlined" />
     </li>
   )
 }

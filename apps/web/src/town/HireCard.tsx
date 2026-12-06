@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { CardAction } from '../design-system/CardAction'
 import { CostList } from '../design-system/CostList'
 import { LabelText } from '../design-system/LabelText'
@@ -22,6 +23,7 @@ function OpenHire({
 }: HireCardProps & {
   readonly card: Extract<HireCardContent, { readonly kind: 'open' }>
 }): ReactElement {
+  const { chrome } = usePlayerCopy()
   return (
     <>
       <TextField
@@ -40,7 +42,8 @@ function OpenHire({
         label={card.actionLabel}
         state={card.state}
         isWaiting={isWaiting}
-        tone="quiet"
+        workingLine={chrome((catalog) => catalog.shellSending())}
+        tone="goOutlined"
         onAction={onHire}
       />
     </>

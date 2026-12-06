@@ -13,6 +13,7 @@ import {
   scrollMargins,
   sizes,
   spacing,
+  strokeWidths,
   type Theme,
   type TypeStyleValues,
   transitions,
@@ -118,6 +119,7 @@ export default plugin(
       fontFamily: typeFamilies,
       fontSize,
       extend: {
+        borderWidth: { control: `${strokeWidths.control}px` },
         height: heights,
         maxWidth: maxWidths,
         scrollMargin: scrollMargins,

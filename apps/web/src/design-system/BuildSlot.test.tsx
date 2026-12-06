@@ -34,6 +34,7 @@ it('shows the busy slot with its countdown', () => {
           label: lineLabelOf('Cancel', 'en'),
           accessibleName: lineLabelOf('Cancel sawmill', 'en'),
           isWaiting: false,
+          workingLine: lineLabelOf('Sending…', 'en'),
           onCancel: () => undefined,
         },
         refund: lineLabelOf('Cancelling refunds the whole cost.', 'en'),

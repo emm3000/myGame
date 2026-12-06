@@ -72,7 +72,7 @@ export function SkillList({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3 rounded-md border border-line bg-surface-raised p-5"
+      className="flex flex-col gap-3 rounded-md bg-surface-raised p-5"
     >
       <h2 id={titleId} className="m-0 font-sans text-heading text-ink">
         <LabelText label={title} />

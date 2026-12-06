@@ -6,6 +6,7 @@ import { FormAlert } from '../design-system/FormAlert'
 import { lineLabelOf } from '../design-system/lineLabelOf'
 import { TextField } from '../design-system/TextField'
 import { TextLink } from '../design-system/TextLink'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import { AuthPanel } from './AuthPanel'
 import type { SignedOutCopy } from './SignedOutCopy'
@@ -53,7 +54,11 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
       {props.refusal === undefined ? null : (
         <FormAlert message={lineLabelOf(refusalLineOf(catalog, props.refusal), language)} />
       )}
-      <Button type="submit" tone="primary" disabled={props.isSubmitting}>
+      <Button
+        type="submit"
+        tone="go"
+        state={workingStateOf(props.isSubmitting, lineLabelOf(catalog.authSending(), language))}
+      >
         {catalog.authSignInSubmit()}
       </Button>
       <span className="flex">

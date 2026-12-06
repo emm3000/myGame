@@ -3,8 +3,8 @@ import { type ReactElement, useId, useState } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Block } from '../design-system/Block'
 import { Button } from '../design-system/Button'
+import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
-import { TextLink } from '../design-system/TextLink'
 
 interface SpanAt {
   readonly sentence: number
@@ -132,9 +132,9 @@ export function SchoolTextScreen({ text }: SchoolTextScreenProps): ReactElement 
           </div>
         ))}
       </Block>
-      <TextLink to="/school">
+      <ButtonLink tone="door" to="/school">
         <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
-      </TextLink>
+      </ButtonLink>
     </div>
   )
 }

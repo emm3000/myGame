@@ -8,7 +8,7 @@ import { focusTargetClass } from '../design-system/focusTargetClass'
 import { formatQuantity } from '../design-system/formatQuantity'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
-import { TextLink } from '../design-system/TextLink'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { NewsList } from '../news/NewsList'
 import { NewsNote } from '../news/NewsNote'
@@ -35,13 +35,13 @@ function ReviewsDoor({ readFirst }: { readonly readFirst: ReadonlyArray<string> 
   const [firstUnread] = readFirst
   if (firstUnread === undefined) {
     return (
-      <ButtonLink to="/reviews" tone="primary">
+      <ButtonLink to="/reviews" tone="go">
         <LabelText label={chrome((catalog) => catalog.reportStartReviews())} />
       </ButtonLink>
     )
   }
   return (
-    <ButtonLink to="/school/$lessonId" params={{ lessonId: firstUnread }} tone="primary">
+    <ButtonLink to="/school/$lessonId" params={{ lessonId: firstUnread }} tone="go">
       <LabelText label={chrome((catalog) => catalog.schoolLessonReadWords())} />
     </ButtonLink>
   )
@@ -96,8 +96,11 @@ function NewsBody({
       {close.refusalLine !== undefined && <FormAlert message={close.refusalLine} />}
       <Button
         type="button"
-        tone="quiet"
-        availability={close.isWaiting ? 'waiting' : 'available'}
+        tone="outlined"
+        state={workingStateOf(
+          close.isWaiting,
+          chrome((catalog) => catalog.shellSending()),
+        )}
         onClick={() => close.onClose(onClosed)}
       >
         <LabelText label={chrome((catalog) => catalog.reportNewsClose())} />
@@ -140,11 +143,9 @@ export function ReportScreen(props: ReportScreenProps): ReactElement {
           <LabelText label={chrome((catalog) => catalog.reportNewsTitle())} />
         </h2>
         <NewsBody {...props} onClosed={newsTitle.focus} />
-        <p className="m-0 border-line border-t pt-1">
-          <TextLink to="/news">
-            <LabelText label={chrome((catalog) => catalog.reportNewsAll())} />
-          </TextLink>
-        </p>
+        <ButtonLink tone="door" to="/news">
+          <LabelText label={chrome((catalog) => catalog.reportNewsAll())} />
+        </ButtonLink>
       </section>
     </ReportTitled>
   )

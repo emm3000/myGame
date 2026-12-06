@@ -14,7 +14,7 @@ export function ReadFailed({ message, retryLabel, onRetry }: ReadFailedProps): R
   return (
     <section className="flex w-full max-w-form flex-col gap-3">
       <FormAlert message={message} />
-      <Button type="button" tone="primary" onClick={onRetry}>
+      <Button type="button" tone="go" onClick={onRetry}>
         <LabelText label={retryLabel} />
       </Button>
     </section>

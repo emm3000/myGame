@@ -6,7 +6,7 @@ import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { townResourceNameOf } from '../resources/townResourceNameOf'
-import { inkPills } from '../school/inkPills.testSupport'
+import { goControls } from '../school/goControls.testSupport'
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(knownTown.readAt) })
@@ -154,21 +154,21 @@ it('stops at the finished lesson with no line while the town is unread', async (
 
   await answerAndGoOn()
 
-  expect(inkPills()).toEqual([es.schoolLessonReadWords()])
+  expect(goControls()).toEqual([es.schoolLessonReadWords()])
   expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
 })
 
 it("offers a way back at the review's end", async () => {
   await showReviews(readingInTurn(reviewsOf([], [], '2026-11-10T10:00:00.000Z')))
 
-  expect(inkPills()).toEqual([es.reviewBackToTown()])
+  expect(goControls()).toEqual([es.reviewBackToTown()])
   expect(screen.getByRole('link', { name: es.reviewBackToTown() }).getAttribute('href')).toBe('/')
 })
 
 it('offers a way back when the player holds no cards', async () => {
   await showReviews(readingInTurn(reviewsOf([], [])))
 
-  expect(inkPills()).toEqual([es.reviewBackToTown()])
+  expect(goControls()).toEqual([es.reviewBackToTown()])
 })
 
 const laterReview = '2026-11-10T10:00:00.000Z'
@@ -217,7 +217,7 @@ it('shows no school path to a player with no town', async () => {
   })
 
   expect(screen.queryByText(es.schoolPathStudied())).toBeNull()
-  expect(inkPills()).toEqual([es.reviewBackToTown()])
+  expect(goControls()).toEqual([es.reviewBackToTown()])
 })
 
 const earningVerdict = (

@@ -16,6 +16,7 @@ const lines: ChoiceWalkLines = {
   next: lineLabelOf('Next', 'en'),
   choose: lineLabelOf('Choose one.', 'en'),
   send,
+  sending: lineLabelOf('Sending…', 'en'),
   progressOf: (number, total) => lineLabelOf(`${number} of ${total}`, 'en'),
 }
 

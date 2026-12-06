@@ -8,6 +8,7 @@ import { Panel } from '../design-system/Panel'
 import { PlaceArt } from '../design-system/PlaceArt'
 import { placeArtOf } from '../design-system/placeArtOf'
 import { TextField } from '../design-system/TextField'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 
 export interface NameTownScreenProps {
@@ -32,7 +33,7 @@ export function NameTownScreen(props: NameTownScreenProps): ReactElement {
   return (
     <Panel
       element="section"
-      toneClass="border-line bg-surface-raised"
+      toneClass="bg-surface-raised"
       spacingClass="gap-4 p-5"
       labelledBy={titleId}
     >
@@ -60,14 +61,17 @@ export function NameTownScreen(props: NameTownScreenProps): ReactElement {
           <FormAlert message={copy.fixedCopy((catalog) => refusalLineOf(catalog, refusal))} />
         )}
         {props.refusal === 'PlayerAlreadyHoldsTown' ? (
-          <Button type="button" tone="primary" onClick={props.onGoToTown}>
+          <Button type="button" tone="go" onClick={props.onGoToTown}>
             <LabelText label={copy.chrome((catalog) => catalog.townNamingGoToTown())} />
           </Button>
         ) : (
           <Button
             type="submit"
-            tone="primary"
-            availability={props.isSubmitting ? 'waiting' : 'available'}
+            tone="go"
+            state={workingStateOf(
+              props.isSubmitting,
+              copy.chrome((catalog) => catalog.shellSending()),
+            )}
           >
             <LabelText label={copy.chrome((catalog) => catalog.townNamingSubmit())} />
           </Button>

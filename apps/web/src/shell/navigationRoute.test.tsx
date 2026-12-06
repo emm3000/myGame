@@ -140,18 +140,15 @@ it('holds the town in the back link for a player with no town', async () => {
   expect((await backLink()).getAttribute('href')).toBe('/')
 })
 
-it('gives the back link, a text link and a text button control height', async () => {
-  const router = renderAppAt('/report', signedInClient)
+it('gives the back link and a link that sends control height', async () => {
+  renderAppAt('/report', signedInClient)
   const back = await backLink()
   const signOut = await screen.findByRole('button', { name: es.shellSignOut() })
 
-  await act(() => router.navigate({ to: '/' }))
-  const textLink = await screen.findByRole('link', { name: es.townGoToSchool() })
-
-  const heights = [back, signOut, textLink].map((control) =>
+  const heights = [back, signOut].map((control) =>
     control.className.split(' ').includes('min-h-control'),
   )
-  expect(heights).toEqual([true, true, true])
+  expect(heights).toEqual([true, true])
 })
 
 it('keeps room on the page for the sticky foot under a focused control', async () => {

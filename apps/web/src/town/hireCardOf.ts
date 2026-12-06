@@ -1,6 +1,6 @@
 import type { HireKind, ResourceAmounts } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
-import type { OrderActionState } from '../design-system/CardAction'
+import type { CardActionState } from '../design-system/CardAction'
 import type { CardCost } from '../design-system/CostList'
 import { formatDuration } from '../design-system/formatDuration'
 import type { Label } from '../design-system/Label'
@@ -25,7 +25,7 @@ export type HireCardContent =
       readonly isFieldDisabled: boolean
       readonly costs: ReadonlyArray<CardCost>
       readonly actionLabel: Label
-      readonly state: OrderActionState
+      readonly state: CardActionState
     })
 
 type HireTerms = LiveTown['overview']['hiring']['terms'][HireKind]
@@ -84,7 +84,7 @@ function hireBlockOf({ terms, count, town }: CountedOrder): HireBlock | null {
   return shortfallsOf(costTimes(terms.cost, count), town.stocks).length === 0 ? null : 'resources'
 }
 
-function countedStateOf(copy: PlayerCopy, order: CountedOrder): OrderActionState {
+function countedStateOf(copy: PlayerCopy, order: CountedOrder): CardActionState {
   const { terms, count, town } = order
   switch (hireBlockOf(order)) {
     case 'busy':
@@ -107,7 +107,7 @@ function countedStateOf(copy: PlayerCopy, order: CountedOrder): OrderActionState
   }
 }
 
-function stateOf(copy: PlayerCopy, { terms, count, town }: HireOrder): OrderActionState {
+function stateOf(copy: PlayerCopy, { terms, count, town }: HireOrder): CardActionState {
   return count === undefined
     ? { kind: 'invalidEntry', reason: copy.chrome((catalog) => catalog.townOfficeCountNeeded()) }
     : countedStateOf(copy, { terms, count, town })

@@ -48,8 +48,8 @@ function FinishNotice({
         <LabelText label={line} />
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <NextStepLink action={reviewsActionOf(copy, readFirst)} tone="quiet" />
-        <Button type="button" tone="quiet" onClick={onClose}>
+        <NextStepLink action={reviewsActionOf(copy, readFirst)} tone="door" />
+        <Button type="button" tone="outlined" onClick={onClose}>
           <LabelText label={copy.chrome((catalog) => catalog.shellLessonFinishClose())} />
         </Button>
       </div>

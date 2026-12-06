@@ -3,6 +3,7 @@ export const authEmail = (): string => `Correo`
 export const authLanguageEn = (): string => `English`
 export const authLanguageEs = (): string => `Español`
 export const authPassword = (): string => `Contraseña`
+export const authSending = (): string => `Enviando`
 export const authSignInForgotPassword = (): string => `¿Has olvidado tu contraseña?`
 export const authSignInSubmit = (): string => `Entrar`
 export const authSignInSwitchLink = (): string => `Crea tu cuenta`
@@ -121,6 +122,7 @@ export const placementResultBand = ({ band, score }: { readonly band: string | n
 export const placementResultTitle = (): string => `Tu resultado`
 export const placementRetry = (): string => `Volver a intentarlo`
 export const placementSendBand = ({ band }: { readonly band: string | number }): string => `Enviar la banda ${String(band)}`
+export const placementSending = (): string => `Enviando…`
 export const placementSkip = (): string => `Saltar la prueba`
 export const placementStart = (): string => `Empezar la prueba`
 export const placementTitle = (): string => `Prueba de nivel`
@@ -202,6 +204,8 @@ export const reviewAnswerField = (): string => `Tu respuesta en inglés`
 export const reviewAskHint = (): string => `Pedir una pista`
 export const reviewBackToTown = (): string => `Volver a tu pueblo`
 export const reviewCheck = (): string => `Comprobar`
+export const reviewCheckEmpty = (): string => `Escribe tu respuesta para comprobarla.`
+export const reviewCheckNoChoice = (): string => `Elige un significado para comprobar tu respuesta.`
 export const reviewChecking = (): string => `Comprobando…`
 export const reviewComesBack = (): string => `Esta palabra volverá en unos minutos.`
 export const reviewCorrect = (): string => `Correcto.`
@@ -283,6 +287,7 @@ export const shellLessonFinishReleased = ({ band, number }: { readonly band: str
 export const shellNavigationReport = (): string => `Informe`
 export const shellNavigationTown = (): string => `Pueblo`
 export const shellRetainedWords = ({ count, total }: { readonly count: string | number; readonly total: number }): string => `${String(count)} de ${total === 1 ? `1 palabra aprendida` : `${String(total)} palabras aprendidas`}`
+export const shellSending = (): string => `Enviando…`
 export const shellSignOut = (): string => `Salir`
 export const shellTitle = (): string => `Townword`
 export const statusTomorrow = ({ time }: { readonly time: string | number }): string => `mañana ${String(time)}`
@@ -360,7 +365,6 @@ export const townTipPeople = (): string => `Las obras necesitan gente libre. Con
 export const townTipSeasons = (): string => `En primavera, verano, otoño e invierno, tu pueblo puede ganar más o menos.`
 export const townTipTitle = (): string => `Consejo`
 export const townTipWaitingList = (): string => `Mientras haya una obra en marcha, otras obras pueden esperar en la lista de espera. Empiezan cuando esa obra esté lista.`
-export const townTopLevel = (): string => `Nivel máximo`
 export const townTryAgain = (): string => `Volver a intentarlo`
 export const townWordsLearned = ({ count }: { readonly count: string | number }): string => `Palabras aprendidas: ${String(count)}`
 export const townWordsNeeded = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `${standing === 'stable' ? `Necesita ${String(needed)} palabras fuera de aprendizaje: ${String(held)} de ${String(needed)}` : standing === 'retained' ? `Necesita ${String(needed)} palabras aprendidas: ${String(held)} de ${String(needed)}` : `Necesita ${String(needed)} palabras aprendidas: ${String(held)} de ${String(needed)}`}`

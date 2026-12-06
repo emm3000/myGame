@@ -3,7 +3,6 @@ import type { TownOverview } from '@mygame/contracts'
 import { expect, it } from 'vitest'
 import { knownTown } from '../auth/stubApiClient.testSupport'
 import { playerCopyOf } from '../copy/playerCopyOf'
-import type { CardActionState } from '../design-system/CardAction'
 import { liveTownAt } from './liveTown'
 import { placeCardOf } from './placeCardOf'
 
@@ -24,12 +23,8 @@ const townWith = (stocks: Partial<TownOverview['stocks']>): TownOverview => ({
 })
 
 const readyOf = (town: TownOverview, elapsedSeconds = 0): string | undefined => {
-  const state: CardActionState = placeCardOf(
-    spanishCopy,
-    'farm',
-    liveTownAt(town, elapsedSeconds),
-  ).state
-  return state.kind === 'blocked' ? state.ready?.text : undefined
+  const action = placeCardOf(spanishCopy, 'farm', liveTownAt(town, elapsedSeconds)).action
+  return action?.state.kind === 'blocked' ? action.state.ready?.text : undefined
 }
 
 it('names the minutes left when only resources are short and arrive within the hour', () => {

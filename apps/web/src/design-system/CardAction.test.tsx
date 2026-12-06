@@ -4,47 +4,14 @@ import { CardAction, type CardActionState } from './CardAction'
 import type { Label } from './Label'
 import { lineLabelOf } from './lineLabelOf'
 
-const showWaitingPill = (keepsLabelWidth?: boolean): HTMLElement => {
-  render(
-    <CardAction
-      type="button"
-      label={lineLabelOf('Study', 'en')}
-      state={{ kind: 'affordable' }}
-      isWaiting
-      tone="quiet"
-      keepsLabelWidth={keepsLabelWidth}
-    />,
-  )
-  return screen.getByRole('button', { name: 'Study' })
-}
-
-const clockClassesOf = (pill: HTMLElement): ReadonlyArray<string> =>
-  pill.querySelector('svg')?.getAttribute('class')?.split(' ') ?? []
-
-it('draws the full clock on a waiting pill by default', () => {
-  expect(clockClassesOf(showWaitingPill())).toContain('size-icon')
-})
-
-it('keeps the padding of a waiting pill by default', () => {
-  expect(showWaitingPill().className.split(' ')).toContain('px-5')
-})
-
-it('keeps the gap to the clock of a waiting pill by default', () => {
-  expect(showWaitingPill().className.split(' ')).toContain('gap-2')
-})
-
-it('draws the small clock on a pill that keeps its label width', () => {
-  expect(clockClassesOf(showWaitingPill(true))).toContain('size-icon-small')
-})
-
-it('closes the gap to the clock on a pill that keeps its label width', () => {
-  expect(showWaitingPill(true).className.split(' ')).toContain('gap-1')
-})
+const sending = lineLabelOf('Sending…', 'en')
 
 const pressCardAction = (state: CardActionState): ReadonlyArray<string> => {
   const pressed: Array<string> = []
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Build', 'en')}
       state={state}
@@ -71,6 +38,8 @@ it('sends nothing for an entry that builds no request', () => {
 it('waits on a blocked action while its request is in flight', () => {
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Build', 'en')}
       state={{ kind: 'blocked', reason: lineLabelOf('Need 50 more material.', 'en') }}
@@ -84,6 +53,8 @@ it('waits on a blocked action while its request is in flight', () => {
 it('announces the reason of a marked action when it arrives', () => {
   const { rerender } = render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Send', 'en')}
       state={{ kind: 'affordable' }}
@@ -93,6 +64,8 @@ it('announces the reason of a marked action when it arrives', () => {
   )
   rerender(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Send', 'en')}
       state={{ kind: 'blocked', reason: lineLabelOf('Your team is out.', 'en') }}
@@ -108,6 +81,8 @@ it('announces the reason of a marked action when it arrives', () => {
 it('keeps an announced reason as the description of its action', () => {
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Send', 'en')}
       state={{ kind: 'blocked', reason: lineLabelOf('Your team is out.', 'en') }}
@@ -124,6 +99,8 @@ it('keeps an announced reason as the description of its action', () => {
 it('draws a blocked action with the dashed border of the mark', () => {
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Build', 'en')}
       state={{ kind: 'blocked', reason: lineLabelOf('Need 50 more material.', 'en') }}
@@ -139,6 +116,8 @@ it('draws a blocked action with the dashed border of the mark', () => {
 it('keeps the reason of an entry that builds no request out of the announcement', () => {
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Send', 'en')}
       state={{ kind: 'invalidEntry', reason: lineLabelOf('Enter a whole count.', 'en') }}
@@ -156,6 +135,8 @@ it('keeps the reason of an entry that builds no request out of the announcement'
 it('keeps an empty announcement in the accessibility tree', () => {
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={lineLabelOf('Send', 'en')}
       state={{ kind: 'affordable' }}
@@ -177,7 +158,14 @@ const buildBoth: Label = {
 
 it('draws a both-phase label as English over Spanish, each line marked with its language', () => {
   render(
-    <CardAction type="button" label={buildBoth} state={{ kind: 'affordable' }} isWaiting={false} />,
+    <CardAction
+      tone="goOutlined"
+      workingLine={sending}
+      type="button"
+      label={buildBoth}
+      state={{ kind: 'affordable' }}
+      isWaiting={false}
+    />,
   )
 
   const english = screen.getByText('Build')
@@ -190,6 +178,8 @@ it('draws a both-phase label as English over Spanish, each line marked with its 
 it('describes a blocked action by both lines of its reason', () => {
   render(
     <CardAction
+      tone="goOutlined"
+      workingLine={sending}
       type="button"
       label={buildBoth}
       state={{

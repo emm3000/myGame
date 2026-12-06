@@ -34,6 +34,7 @@ export function VerificationBanner({ state, resend }: ResendVerification): React
       line={fixedCopy((catalog) => catalog.verificationBannerLine())}
       actionLabel={fixedCopy((catalog) => catalog.verificationBannerResend())}
       isBusy={state.kind === 'sending'}
+      workingLine={fixedCopy((catalog) => catalog.authSending())}
       onAction={resend}
       outcome={outcomeOf(state, fixedCopy)}
     />

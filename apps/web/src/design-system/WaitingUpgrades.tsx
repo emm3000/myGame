@@ -29,7 +29,7 @@ export function WaitingUpgrades({
   finishedLabel,
 }: WaitingUpgradesProps): ReactElement {
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-line bg-surface-raised p-5">
+    <section className="flex flex-col gap-2 rounded-md bg-surface-raised p-5">
       <span className="font-sans text-ink-muted tabular-nums">
         <span className="text-label">
           <LabelText label={title} />

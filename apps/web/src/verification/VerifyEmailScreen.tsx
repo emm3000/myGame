@@ -30,7 +30,7 @@ export function VerifyEmailScreen({ copy, state }: VerifyEmailScreenProps): Reac
           <p role="status" className="m-0 font-sans text-body text-ink">
             {catalog.verificationVerifyVerified()}
           </p>
-          <ButtonLink to="/" tone="primary">
+          <ButtonLink to="/" tone="go">
             {catalog.verificationVerifyToTown()}
           </ButtonLink>
         </AuthPanel>

@@ -8,6 +8,7 @@ import { FormAlert } from '../design-system/FormAlert'
 import { lineLabelOf } from '../design-system/lineLabelOf'
 import { TextField } from '../design-system/TextField'
 import { TextLink } from '../design-system/TextLink'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import { ConfirmationLine } from './ConfirmationLine'
 
@@ -61,7 +62,11 @@ function RequestForm(props: RequestFormProps): ReactElement {
       {props.refusal === undefined ? null : (
         <FormAlert message={lineLabelOf(refusalLineOf(catalog, props.refusal), language)} />
       )}
-      <Button type="submit" tone="primary" disabled={props.isSending}>
+      <Button
+        type="submit"
+        tone="go"
+        state={workingStateOf(props.isSending, lineLabelOf(catalog.authSending(), language))}
+      >
         {catalog.passwordResetRequestSubmit()}
       </Button>
     </AuthPanel>

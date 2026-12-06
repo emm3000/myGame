@@ -483,7 +483,7 @@ it('keeps sign-out at the foot of the Report and off the header', async () => {
 it('draws sign-out as a text button', async () => {
   await showReport(reportOf({}))
 
-  expect(signOutButton().dataset.tone).toBe('text')
+  expect(signOutButton().dataset.tone).toBe('link')
 })
 
 it('keeps sign-out on a refused read', async () => {
@@ -495,7 +495,7 @@ it('keeps sign-out on a refused read', async () => {
 it('opens the settings from beside sign-out', async () => {
   const router = await showReport(reportOf({}))
 
-  const signOutRow = signOutButton().parentElement ?? document.body
+  const signOutRow = signOutButton().parentElement?.parentElement ?? document.body
   fireEvent.click(within(signOutRow).getByRole('link', { name: es.settingsTitle() }))
   await passSeconds(0)
 
@@ -571,9 +571,7 @@ it('groups the thousands of the reviews due', async () => {
   expect(within(reportRegion()).getByText('Repasos pendientes: 1 200')).toBeDefined()
 })
 
-const inkPills = (): ReadonlyArray<Element> => [
-  ...document.querySelectorAll('[data-tone="primary"]'),
-]
+const goControls = (): ReadonlyArray<Element> => [...document.querySelectorAll('[data-tone="go"]')]
 
 const dueBlock = (count: number): HTMLElement =>
   screen.getByRole('region', { name: es.reportReviewsDue({ count }) })
@@ -584,27 +582,27 @@ it("keeps the Report's block periwinkle", async () => {
   expect(dueBlock(3).dataset.hue).toBe('periwinkle')
 })
 
-it('sets the pill under the block, on paper', async () => {
+it('sets the go under the block, on paper', async () => {
   await showReport(reviewsDue)
 
-  const pill = screen.getByRole('link', { name: es.reportStartReviews() })
+  const go = screen.getByRole('link', { name: es.reportStartReviews() })
 
-  expect(dueBlock(3).contains(pill)).toBe(false)
-  expect(dueBlock(3).compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(pill.getAttribute('href')).toBe('/reviews')
+  expect(dueBlock(3).contains(go)).toBe(false)
+  expect(dueBlock(3).compareDocumentPosition(go) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(go.getAttribute('href')).toBe('/reviews')
 })
 
-it('holds one ink pill with reviews due and news to close', async () => {
+it('holds one go with reviews due and news to close', async () => {
   await showReport(reportOf({ dueCount: 3, due: [homeRecognition], news: [homesFinished] }))
 
-  expect(inkPills().map((pill) => pill.textContent)).toEqual([es.reportStartReviews()])
+  expect(goControls().map((go) => go.textContent)).toEqual([es.reportStartReviews()])
 })
 
-it('holds no pill with nothing due', async () => {
+it('holds no go with nothing due', async () => {
   await showReport(newsSinceClose)
 
   expect(screen.getByRole('button', { name: es.reportNewsClose() })).toBeDefined()
-  expect(inkPills()).toHaveLength(0)
+  expect(goControls()).toHaveLength(0)
 })
 
 it('draws no block with nothing due', async () => {

@@ -8,7 +8,6 @@ import { Countdown } from '../design-system/Countdown'
 import { blockFocusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
 import { PlaceArt } from '../design-system/PlaceArt'
-import { TextLink } from '../design-system/TextLink'
 import { Track } from '../design-system/Track'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { formatFinish } from '../time/formatFinish'
@@ -38,7 +37,7 @@ function WayOnLink({
   tone,
 }: {
   readonly wayOn: WayOn
-  readonly tone: 'primary' | 'quiet'
+  readonly tone: 'go' | 'door'
 }): ReactElement {
   const { chrome } = usePlayerCopy()
   if (wayOn.kind === 'reviews') {
@@ -117,19 +116,19 @@ function WordActions({
   return (
     <div className="flex flex-col gap-3">
       {!isLastWord && (
-        <Button type="button" tone="primary" onClick={onNextWord}>
+        <Button type="button" tone="go" onClick={onNextWord}>
           <LabelText label={chrome((catalog) => catalog.schoolLessonWordNext())} />
         </Button>
       )}
-      {!isRunning && <WayOnLink wayOn={wayOn} tone={isLastWord ? 'primary' : 'quiet'} />}
+      {!isRunning && <WayOnLink wayOn={wayOn} tone={isLastWord ? 'go' : 'door'} />}
       {isRunning && isLastWord && (
         <>
           <p className="m-0 font-sans text-body text-ink">
             <LabelText label={chrome((catalog) => catalog.schoolLessonWordThen())} />
           </p>
-          <TextLink to="/school">
+          <ButtonLink tone="door" to="/school">
             <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
-          </TextLink>
+          </ButtonLink>
         </>
       )}
     </div>

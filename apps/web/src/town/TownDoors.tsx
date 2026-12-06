@@ -28,10 +28,10 @@ export function TownDoors({ dueCount }: { readonly dueCount: number }): ReactEle
   const copy = usePlayerCopy()
   return (
     <div className="grid max-w-form grid-cols-2 gap-3">
-      <ButtonLink to="/school" tone="quiet">
+      <ButtonLink to="/school" tone="door">
         <LabelText label={copy.chrome((catalog) => placeNameOf(catalog, 'school'))} />
       </ButtonLink>
-      <ButtonLink to="/report" tone="quiet">
+      <ButtonLink to="/report" tone="door">
         <LabelText label={copy.chrome((catalog) => catalog.shellNavigationReport())} />
         {dueCount > 0 && <DueCount count={dueCount} />}
       </ButtonLink>
