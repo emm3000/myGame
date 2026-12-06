@@ -17,17 +17,17 @@ import { Route as GuestForgotPasswordRouteImport } from './routes/_guest/forgot-
 import { Route as GuestSignInRouteImport } from './routes/_guest/sign-in'
 import { Route as GuestSignUpRouteImport } from './routes/_guest/sign-up'
 import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
-import { Route as SignedInNewsRouteImport } from './routes/_signedIn/news'
+import { Route as SignedInMeRouteImport } from './routes/_signedIn/me'
 import { Route as SignedInPlacementRouteImport } from './routes/_signedIn/placement'
 import { Route as SignedInReportRouteImport } from './routes/_signedIn/report'
 import { Route as SignedInReviewsRouteImport } from './routes/_signedIn/reviews'
-import { Route as SignedInSettingsRouteImport } from './routes/_signedIn/settings'
-import { Route as SignedInMapIndexRouteImport } from './routes/_signedIn/map.index'
-import { Route as SignedInMapAreaRouteImport } from './routes/_signedIn/map.$area'
-import { Route as SignedInSchoolIndexRouteImport } from './routes/_signedIn/school.index'
-import { Route as SignedInSchoolLessonIdRouteImport } from './routes/_signedIn/school.$lessonId'
-import { Route as SignedInSchoolTextsTextIdRouteImport } from './routes/_signedIn/school.texts.$textId'
-import { Route as SignedInSchoolCheckBandWeekRouteImport } from './routes/_signedIn/school.check.$band.$week'
+import { Route as SignedInLearnIndexRouteImport } from './routes/_signedIn/learn.index'
+import { Route as SignedInTownNewsRouteImport } from './routes/_signedIn/town.news'
+import { Route as SignedInLearnLessonsLessonIdRouteImport } from './routes/_signedIn/learn.lessons.$lessonId'
+import { Route as SignedInLearnTextsTextIdRouteImport } from './routes/_signedIn/learn.texts.$textId'
+import { Route as SignedInTownMapIndexRouteImport } from './routes/_signedIn/town.map.index'
+import { Route as SignedInTownMapAreaRouteImport } from './routes/_signedIn/town.map.$area'
+import { Route as SignedInLearnCheckBandWeekRouteImport } from './routes/_signedIn/learn.check.$band.$week'
 
 const GuestRoute = GuestRouteImport.update({
   id: '/_guest',
@@ -67,9 +67,9 @@ const SignedInIndexRoute = SignedInIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInNewsRoute = SignedInNewsRouteImport.update({
-  id: '/news',
-  path: '/news',
+const SignedInMeRoute = SignedInMeRouteImport.update({
+  id: '/me',
+  path: '/me',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInPlacementRoute = SignedInPlacementRouteImport.update({
@@ -87,41 +87,42 @@ const SignedInReviewsRoute = SignedInReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInSettingsRoute = SignedInSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const SignedInLearnIndexRoute = SignedInLearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInMapIndexRoute = SignedInMapIndexRouteImport.update({
-  id: '/map/',
-  path: '/map/',
+const SignedInTownNewsRoute = SignedInTownNewsRouteImport.update({
+  id: '/town/news',
+  path: '/town/news',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInMapAreaRoute = SignedInMapAreaRouteImport.update({
-  id: '/map/$area',
-  path: '/map/$area',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInSchoolIndexRoute = SignedInSchoolIndexRouteImport.update({
-  id: '/school/',
-  path: '/school/',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInSchoolLessonIdRoute = SignedInSchoolLessonIdRouteImport.update({
-  id: '/school/$lessonId',
-  path: '/school/$lessonId',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInSchoolTextsTextIdRoute =
-  SignedInSchoolTextsTextIdRouteImport.update({
-    id: '/school/texts/$textId',
-    path: '/school/texts/$textId',
+const SignedInLearnLessonsLessonIdRoute =
+  SignedInLearnLessonsLessonIdRouteImport.update({
+    id: '/learn/lessons/$lessonId',
+    path: '/learn/lessons/$lessonId',
     getParentRoute: () => SignedInRoute,
   } as any)
-const SignedInSchoolCheckBandWeekRoute =
-  SignedInSchoolCheckBandWeekRouteImport.update({
-    id: '/school/check/$band/$week',
-    path: '/school/check/$band/$week',
+const SignedInLearnTextsTextIdRoute =
+  SignedInLearnTextsTextIdRouteImport.update({
+    id: '/learn/texts/$textId',
+    path: '/learn/texts/$textId',
+    getParentRoute: () => SignedInRoute,
+  } as any)
+const SignedInTownMapIndexRoute = SignedInTownMapIndexRouteImport.update({
+  id: '/town/map/',
+  path: '/town/map/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInTownMapAreaRoute = SignedInTownMapAreaRouteImport.update({
+  id: '/town/map/$area',
+  path: '/town/map/$area',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInLearnCheckBandWeekRoute =
+  SignedInLearnCheckBandWeekRouteImport.update({
+    id: '/learn/check/$band/$week',
+    path: '/learn/check/$band/$week',
     getParentRoute: () => SignedInRoute,
   } as any)
 
@@ -132,17 +133,17 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof GuestForgotPasswordRoute
   '/sign-in': typeof GuestSignInRoute
   '/sign-up': typeof GuestSignUpRoute
-  '/news': typeof SignedInNewsRoute
+  '/me': typeof SignedInMeRoute
   '/placement': typeof SignedInPlacementRoute
   '/report': typeof SignedInReportRoute
   '/reviews': typeof SignedInReviewsRoute
-  '/settings': typeof SignedInSettingsRoute
-  '/map/$area': typeof SignedInMapAreaRoute
-  '/school/$lessonId': typeof SignedInSchoolLessonIdRoute
-  '/map/': typeof SignedInMapIndexRoute
-  '/school/': typeof SignedInSchoolIndexRoute
-  '/school/texts/$textId': typeof SignedInSchoolTextsTextIdRoute
-  '/school/check/$band/$week': typeof SignedInSchoolCheckBandWeekRoute
+  '/town/news': typeof SignedInTownNewsRoute
+  '/learn/': typeof SignedInLearnIndexRoute
+  '/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
+  '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
+  '/town/map/$area': typeof SignedInTownMapAreaRoute
+  '/town/map/': typeof SignedInTownMapIndexRoute
+  '/learn/check/$band/$week': typeof SignedInLearnCheckBandWeekRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInIndexRoute
@@ -151,17 +152,17 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof GuestForgotPasswordRoute
   '/sign-in': typeof GuestSignInRoute
   '/sign-up': typeof GuestSignUpRoute
-  '/news': typeof SignedInNewsRoute
+  '/me': typeof SignedInMeRoute
   '/placement': typeof SignedInPlacementRoute
   '/report': typeof SignedInReportRoute
   '/reviews': typeof SignedInReviewsRoute
-  '/settings': typeof SignedInSettingsRoute
-  '/map/$area': typeof SignedInMapAreaRoute
-  '/school/$lessonId': typeof SignedInSchoolLessonIdRoute
-  '/map': typeof SignedInMapIndexRoute
-  '/school': typeof SignedInSchoolIndexRoute
-  '/school/texts/$textId': typeof SignedInSchoolTextsTextIdRoute
-  '/school/check/$band/$week': typeof SignedInSchoolCheckBandWeekRoute
+  '/town/news': typeof SignedInTownNewsRoute
+  '/learn': typeof SignedInLearnIndexRoute
+  '/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
+  '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
+  '/town/map/$area': typeof SignedInTownMapAreaRoute
+  '/town/map': typeof SignedInTownMapIndexRoute
+  '/learn/check/$band/$week': typeof SignedInLearnCheckBandWeekRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -172,18 +173,18 @@ export interface FileRoutesById {
   '/_guest/forgot-password': typeof GuestForgotPasswordRoute
   '/_guest/sign-in': typeof GuestSignInRoute
   '/_guest/sign-up': typeof GuestSignUpRoute
-  '/_signedIn/news': typeof SignedInNewsRoute
+  '/_signedIn/me': typeof SignedInMeRoute
   '/_signedIn/placement': typeof SignedInPlacementRoute
   '/_signedIn/report': typeof SignedInReportRoute
   '/_signedIn/reviews': typeof SignedInReviewsRoute
-  '/_signedIn/settings': typeof SignedInSettingsRoute
   '/_signedIn/': typeof SignedInIndexRoute
-  '/_signedIn/map/$area': typeof SignedInMapAreaRoute
-  '/_signedIn/school/$lessonId': typeof SignedInSchoolLessonIdRoute
-  '/_signedIn/map/': typeof SignedInMapIndexRoute
-  '/_signedIn/school/': typeof SignedInSchoolIndexRoute
-  '/_signedIn/school/texts/$textId': typeof SignedInSchoolTextsTextIdRoute
-  '/_signedIn/school/check/$band/$week': typeof SignedInSchoolCheckBandWeekRoute
+  '/_signedIn/town/news': typeof SignedInTownNewsRoute
+  '/_signedIn/learn/': typeof SignedInLearnIndexRoute
+  '/_signedIn/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
+  '/_signedIn/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
+  '/_signedIn/town/map/$area': typeof SignedInTownMapAreaRoute
+  '/_signedIn/town/map/': typeof SignedInTownMapIndexRoute
+  '/_signedIn/learn/check/$band/$week': typeof SignedInLearnCheckBandWeekRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -194,17 +195,17 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
-    | '/news'
+    | '/me'
     | '/placement'
     | '/report'
     | '/reviews'
-    | '/settings'
-    | '/map/$area'
-    | '/school/$lessonId'
-    | '/map/'
-    | '/school/'
-    | '/school/texts/$textId'
-    | '/school/check/$band/$week'
+    | '/town/news'
+    | '/learn/'
+    | '/learn/lessons/$lessonId'
+    | '/learn/texts/$textId'
+    | '/town/map/$area'
+    | '/town/map/'
+    | '/learn/check/$band/$week'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -213,17 +214,17 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
-    | '/news'
+    | '/me'
     | '/placement'
     | '/report'
     | '/reviews'
-    | '/settings'
-    | '/map/$area'
-    | '/school/$lessonId'
-    | '/map'
-    | '/school'
-    | '/school/texts/$textId'
-    | '/school/check/$band/$week'
+    | '/town/news'
+    | '/learn'
+    | '/learn/lessons/$lessonId'
+    | '/learn/texts/$textId'
+    | '/town/map/$area'
+    | '/town/map'
+    | '/learn/check/$band/$week'
   id:
     | '__root__'
     | '/_guest'
@@ -233,18 +234,18 @@ export interface FileRouteTypes {
     | '/_guest/forgot-password'
     | '/_guest/sign-in'
     | '/_guest/sign-up'
-    | '/_signedIn/news'
+    | '/_signedIn/me'
     | '/_signedIn/placement'
     | '/_signedIn/report'
     | '/_signedIn/reviews'
-    | '/_signedIn/settings'
     | '/_signedIn/'
-    | '/_signedIn/map/$area'
-    | '/_signedIn/school/$lessonId'
-    | '/_signedIn/map/'
-    | '/_signedIn/school/'
-    | '/_signedIn/school/texts/$textId'
-    | '/_signedIn/school/check/$band/$week'
+    | '/_signedIn/town/news'
+    | '/_signedIn/learn/'
+    | '/_signedIn/learn/lessons/$lessonId'
+    | '/_signedIn/learn/texts/$textId'
+    | '/_signedIn/town/map/$area'
+    | '/_signedIn/town/map/'
+    | '/_signedIn/learn/check/$band/$week'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -312,11 +313,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/news': {
-      id: '/_signedIn/news'
-      path: '/news'
-      fullPath: '/news'
-      preLoaderRoute: typeof SignedInNewsRouteImport
+    '/_signedIn/me': {
+      id: '/_signedIn/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof SignedInMeRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/placement': {
@@ -340,53 +341,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInReviewsRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/settings': {
-      id: '/_signedIn/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SignedInSettingsRouteImport
+    '/_signedIn/learn/': {
+      id: '/_signedIn/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof SignedInLearnIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/map/': {
-      id: '/_signedIn/map/'
-      path: '/map'
-      fullPath: '/map/'
-      preLoaderRoute: typeof SignedInMapIndexRouteImport
+    '/_signedIn/town/news': {
+      id: '/_signedIn/town/news'
+      path: '/town/news'
+      fullPath: '/town/news'
+      preLoaderRoute: typeof SignedInTownNewsRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/map/$area': {
-      id: '/_signedIn/map/$area'
-      path: '/map/$area'
-      fullPath: '/map/$area'
-      preLoaderRoute: typeof SignedInMapAreaRouteImport
+    '/_signedIn/learn/lessons/$lessonId': {
+      id: '/_signedIn/learn/lessons/$lessonId'
+      path: '/learn/lessons/$lessonId'
+      fullPath: '/learn/lessons/$lessonId'
+      preLoaderRoute: typeof SignedInLearnLessonsLessonIdRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/school/': {
-      id: '/_signedIn/school/'
-      path: '/school'
-      fullPath: '/school/'
-      preLoaderRoute: typeof SignedInSchoolIndexRouteImport
+    '/_signedIn/learn/texts/$textId': {
+      id: '/_signedIn/learn/texts/$textId'
+      path: '/learn/texts/$textId'
+      fullPath: '/learn/texts/$textId'
+      preLoaderRoute: typeof SignedInLearnTextsTextIdRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/school/$lessonId': {
-      id: '/_signedIn/school/$lessonId'
-      path: '/school/$lessonId'
-      fullPath: '/school/$lessonId'
-      preLoaderRoute: typeof SignedInSchoolLessonIdRouteImport
+    '/_signedIn/town/map/': {
+      id: '/_signedIn/town/map/'
+      path: '/town/map'
+      fullPath: '/town/map/'
+      preLoaderRoute: typeof SignedInTownMapIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/school/texts/$textId': {
-      id: '/_signedIn/school/texts/$textId'
-      path: '/school/texts/$textId'
-      fullPath: '/school/texts/$textId'
-      preLoaderRoute: typeof SignedInSchoolTextsTextIdRouteImport
+    '/_signedIn/town/map/$area': {
+      id: '/_signedIn/town/map/$area'
+      path: '/town/map/$area'
+      fullPath: '/town/map/$area'
+      preLoaderRoute: typeof SignedInTownMapAreaRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/school/check/$band/$week': {
-      id: '/_signedIn/school/check/$band/$week'
-      path: '/school/check/$band/$week'
-      fullPath: '/school/check/$band/$week'
-      preLoaderRoute: typeof SignedInSchoolCheckBandWeekRouteImport
+    '/_signedIn/learn/check/$band/$week': {
+      id: '/_signedIn/learn/check/$band/$week'
+      path: '/learn/check/$band/$week'
+      fullPath: '/learn/check/$band/$week'
+      preLoaderRoute: typeof SignedInLearnCheckBandWeekRouteImport
       parentRoute: typeof SignedInRoute
     }
   }
@@ -407,33 +408,33 @@ const GuestRouteChildren: GuestRouteChildren = {
 const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
 
 interface SignedInRouteChildren {
-  SignedInNewsRoute: typeof SignedInNewsRoute
+  SignedInMeRoute: typeof SignedInMeRoute
   SignedInPlacementRoute: typeof SignedInPlacementRoute
   SignedInReportRoute: typeof SignedInReportRoute
   SignedInReviewsRoute: typeof SignedInReviewsRoute
-  SignedInSettingsRoute: typeof SignedInSettingsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
-  SignedInMapAreaRoute: typeof SignedInMapAreaRoute
-  SignedInSchoolLessonIdRoute: typeof SignedInSchoolLessonIdRoute
-  SignedInMapIndexRoute: typeof SignedInMapIndexRoute
-  SignedInSchoolIndexRoute: typeof SignedInSchoolIndexRoute
-  SignedInSchoolTextsTextIdRoute: typeof SignedInSchoolTextsTextIdRoute
-  SignedInSchoolCheckBandWeekRoute: typeof SignedInSchoolCheckBandWeekRoute
+  SignedInTownNewsRoute: typeof SignedInTownNewsRoute
+  SignedInLearnIndexRoute: typeof SignedInLearnIndexRoute
+  SignedInLearnLessonsLessonIdRoute: typeof SignedInLearnLessonsLessonIdRoute
+  SignedInLearnTextsTextIdRoute: typeof SignedInLearnTextsTextIdRoute
+  SignedInTownMapAreaRoute: typeof SignedInTownMapAreaRoute
+  SignedInTownMapIndexRoute: typeof SignedInTownMapIndexRoute
+  SignedInLearnCheckBandWeekRoute: typeof SignedInLearnCheckBandWeekRoute
 }
 
 const SignedInRouteChildren: SignedInRouteChildren = {
-  SignedInNewsRoute: SignedInNewsRoute,
+  SignedInMeRoute: SignedInMeRoute,
   SignedInPlacementRoute: SignedInPlacementRoute,
   SignedInReportRoute: SignedInReportRoute,
   SignedInReviewsRoute: SignedInReviewsRoute,
-  SignedInSettingsRoute: SignedInSettingsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
-  SignedInMapAreaRoute: SignedInMapAreaRoute,
-  SignedInSchoolLessonIdRoute: SignedInSchoolLessonIdRoute,
-  SignedInMapIndexRoute: SignedInMapIndexRoute,
-  SignedInSchoolIndexRoute: SignedInSchoolIndexRoute,
-  SignedInSchoolTextsTextIdRoute: SignedInSchoolTextsTextIdRoute,
-  SignedInSchoolCheckBandWeekRoute: SignedInSchoolCheckBandWeekRoute,
+  SignedInTownNewsRoute: SignedInTownNewsRoute,
+  SignedInLearnIndexRoute: SignedInLearnIndexRoute,
+  SignedInLearnLessonsLessonIdRoute: SignedInLearnLessonsLessonIdRoute,
+  SignedInLearnTextsTextIdRoute: SignedInLearnTextsTextIdRoute,
+  SignedInTownMapAreaRoute: SignedInTownMapAreaRoute,
+  SignedInTownMapIndexRoute: SignedInTownMapIndexRoute,
+  SignedInLearnCheckBandWeekRoute: SignedInLearnCheckBandWeekRoute,
 }
 
 const SignedInRouteWithChildren = SignedInRoute._addFileChildren(

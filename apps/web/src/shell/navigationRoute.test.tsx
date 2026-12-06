@@ -123,7 +123,7 @@ it('writes the name of the town once on the town home', async () => {
 it('links back to the town from every screen but the town home', async () => {
   const router = renderAppAt('/report', signedInClient)
 
-  const screens = ['/report', '/reviews', '/school', '/school/lesson-1']
+  const screens = ['/report', '/reviews', '/learn', '/learn/lessons/lesson-1']
   for (const path of screens) {
     await act(() => router.navigate({ href: path }))
     expect((await backLink()).getAttribute('href'), path).toBe('/')
@@ -141,7 +141,7 @@ it('holds the town in the back link for a player with no town', async () => {
 })
 
 it('gives the back link and a link that sends control height', async () => {
-  renderAppAt('/report', signedInClient)
+  renderAppAt('/me', signedInClient)
   const back = await backLink()
   const signOut = await screen.findByRole('button', { name: es.shellSignOut() })
 

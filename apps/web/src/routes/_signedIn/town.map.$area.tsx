@@ -18,6 +18,6 @@ function AreaRoute(): ReactElement {
   return <MapPage apiClient={apiClient} area={request.data.area} />
 }
 
-export const Route = createFileRoute('/_signedIn/map/$area')({
+export const Route = createFileRoute('/_signedIn/town/map/$area')({
   component: AreaRoute,
 })

@@ -61,7 +61,7 @@ const quoteOf = (strength: number, waste: number, covers: boolean, pay = noPay):
 
 const showMap = async (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> => {
   renderAppAt(
-    '/map',
+    '/town/map',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: town }),

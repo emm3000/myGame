@@ -202,12 +202,15 @@ it('keeps the refused Report on screen while its retry is on its way', async () 
   expect(screen.getByText(es.refusalUnexpected())).toBeDefined()
 })
 
-it('keeps sign-out under the Report skeleton', async () => {
+const settingsLink = (): HTMLElement =>
+  within(screen.getByRole('main')).getByRole('link', { name: es.settingsTitle() })
+
+it('keeps the settings link under the Report skeleton', async () => {
   await showReport(neverAnswering)
 
   await passSeconds(revealSeconds)
 
-  expect(signOutButton()).toBeDefined()
+  expect(settingsLink()).toBeDefined()
 })
 
 it('reads a failed Report by its refusal with a way to read it again', async () => {
@@ -361,7 +364,7 @@ it('opens the unread lesson from the Report', async () => {
 
   const link = screen.getByRole('link', { name: es.schoolLessonReadWords() })
 
-  expect(link.getAttribute('href')).toBe('/school/lesson-2')
+  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-2')
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
 })
 
@@ -468,38 +471,27 @@ it('keeps the news with the refusal when the close is refused', async () => {
   expect(document.activeElement).toBe(closeButton())
 })
 
-const signOutButton = (): HTMLElement =>
-  within(screen.getByRole('main')).getByRole('button', { name: es.shellSignOut() })
-
-it('keeps sign-out at the foot of the Report and off the header', async () => {
+it('draws no sign-out on the Report', async () => {
   await showReport(newsSinceClose)
 
-  expect(newsRegion().compareDocumentPosition(signOutButton())).toBe(
-    Node.DOCUMENT_POSITION_FOLLOWING,
-  )
-  expect(within(screen.getByRole('banner')).queryByRole('button')).toBeNull()
+  expect(newsRegion()).toBeDefined()
+  expect(screen.queryByRole('button', { name: es.shellSignOut() })).toBeNull()
 })
 
-it('draws sign-out as a text button', async () => {
-  await showReport(reportOf({}))
-
-  expect(signOutButton().dataset.tone).toBe('link')
-})
-
-it('keeps sign-out on a refused read', async () => {
-  await showReport(async () => ({ ok: false, refusal: 'Unexpected', error: undefined }))
-
-  expect(signOutButton()).toBeDefined()
-})
-
-it('opens the settings from beside sign-out', async () => {
+it('reaches sign-out through the settings link', async () => {
   const router = await showReport(reportOf({}))
 
-  const signOutRow = signOutButton().parentElement?.parentElement ?? document.body
-  fireEvent.click(within(signOutRow).getByRole('link', { name: es.settingsTitle() }))
+  fireEvent.click(settingsLink())
   await passSeconds(0)
 
-  expect(router.state.location.pathname).toBe('/settings')
+  expect(router.state.location.pathname).toBe('/me')
+  expect(screen.getByRole('button', { name: es.shellSignOut() })).toBeDefined()
+})
+
+it('keeps the settings link on a refused read', async () => {
+  await showReport(async () => ({ ok: false, refusal: 'Unexpected', error: undefined }))
+
+  expect(settingsLink()).toBeDefined()
 })
 
 const heldClose = (): {

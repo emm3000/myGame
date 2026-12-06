@@ -171,7 +171,7 @@ function PlaceItem({
         />
       )}
       {place === 'school' && (
-        <ButtonLink tone="door" to="/school">
+        <ButtonLink tone="door" to="/learn">
           <LabelText label={copy.chrome((catalog) => catalog.townGoToSchool())} />
         </ButtonLink>
       )}

@@ -26,7 +26,7 @@ const signedInAs = (scaffold: Scaffold, overrides: Partial<ApiClient> = {}): Api
   stubApiClient({ currentPlayer: async () => ({ ...knownPlayer, scaffold }), ...overrides })
 
 it('draws the stored scaffold as the picked help language', async () => {
-  renderAppAt('/settings', signedInAs('none'))
+  renderAppAt('/me', signedInAs('none'))
 
   expect(await screen.findByRole('heading', { level: 1, name: es.settingsTitle() })).toBeTruthy()
   expect((await scaffoldRadioOf('none')).checked).toBe(true)
@@ -54,7 +54,7 @@ it('sends a pick to the api once while it is saving', async () => {
   const held = heldAnswer()
   const picks: Scaffold[] = []
   renderAppAt(
-    '/settings',
+    '/me',
     signedInAs('es', {
       changeScaffold: (scaffold) => {
         picks.push(scaffold)
@@ -76,7 +76,7 @@ it('sends a pick to the api once while it is saving', async () => {
 
 it('draws the pick as saving while the api answers', async () => {
   const held = heldAnswer()
-  renderAppAt('/settings', signedInAs('es', { changeScaffold: () => held.answer }))
+  renderAppAt('/me', signedInAs('es', { changeScaffold: () => held.answer }))
 
   fireEvent.click(await scaffoldRadioOf('none'))
 
@@ -86,7 +86,7 @@ it('draws the pick as saving while the api answers', async () => {
 })
 
 it('keeps the pick once the api stores it', async () => {
-  renderAppAt('/settings', signedInAs('es', { changeScaffold: async () => storedAs('none') }))
+  renderAppAt('/me', signedInAs('es', { changeScaffold: async () => storedAs('none') }))
 
   fireEvent.click(await scaffoldRadioOf('none'))
 
@@ -97,7 +97,7 @@ it('keeps the pick once the api stores it', async () => {
 
 it('announces saving then saved in the status region drawn empty before the pick', async () => {
   const held = heldAnswer()
-  renderAppAt('/settings', signedInAs('es', { changeScaffold: () => held.answer }))
+  renderAppAt('/me', signedInAs('es', { changeScaffold: () => held.answer }))
   const none = await scaffoldRadioOf('none')
   const region = screen.getByRole('status')
 
@@ -115,7 +115,7 @@ it('announces saving then saved in the status region drawn empty before the pick
 
 it('keeps the focus on the picked radio through saving and saved', async () => {
   const held = heldAnswer()
-  renderAppAt('/settings', signedInAs('es', { changeScaffold: () => held.answer }))
+  renderAppAt('/me', signedInAs('es', { changeScaffold: () => held.answer }))
   const none = await scaffoldRadioOf('none')
 
   none.focus()
@@ -133,7 +133,7 @@ it('keeps the focus on the picked radio through saving and saved', async () => {
 
 it('returns to the stored scaffold when the api cannot be reached', async () => {
   renderAppAt(
-    '/settings',
+    '/me',
     signedInAs('none', {
       changeScaffold: async () => ({ ok: false, refusal: 'Unexpected' }),
     }),
@@ -153,7 +153,7 @@ const signedInIn = (language: Pick<TownOverview, 'scaffold' | 'chromePhase'>): A
   })
 
 it('keeps the settings and the sign-out in Spanish for an es player in the English phase', async () => {
-  renderAppAt('/settings', signedInIn({ scaffold: 'es', chromePhase: 'english' }))
+  renderAppAt('/me', signedInIn({ scaffold: 'es', chromePhase: 'english' }))
 
   expect(await screen.findByRole('heading', { level: 1, name: es.settingsTitle() })).toBeTruthy()
   expect(shownLinesDrawnAlone(es.settingsTitle(), 'es')).toHaveLength(1)
@@ -165,7 +165,7 @@ it('keeps the settings and the sign-out in Spanish for an es player in the Engli
 })
 
 it('draws the settings and the sign-out in English under none', async () => {
-  renderAppAt('/settings', signedInIn({ scaffold: 'none', chromePhase: 'english' }))
+  renderAppAt('/me', signedInIn({ scaffold: 'none', chromePhase: 'english' }))
 
   expect(await screen.findByRole('heading', { level: 1, name: en.settingsTitle() })).toBeTruthy()
   expect(shownLinesDrawnAlone(en.settingsTitle(), 'en')).toHaveLength(1)

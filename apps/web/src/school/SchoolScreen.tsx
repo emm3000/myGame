@@ -137,7 +137,7 @@ function ReviewsLink({
   }
   const action = reviewsActionOf(copy, nextStep.readFirst)
   const named =
-    action.to === '/school/$lessonId'
+    action.to === '/learn/lessons/$lessonId'
       ? {
           ...action,
           label: readWordsLabelOf(action.lessonId, shownLessonId, overview, copy),

@@ -14,7 +14,7 @@ it('labels the reviews action from the copy it is given', () => {
 it('labels the read-first action from the copy it is given', () => {
   expect(reviewsActionOf(noScaffold, ['lesson-1'])).toEqual({
     label: { text: 'Read the words', language: 'en', translation: null },
-    to: '/school/$lessonId',
+    to: '/learn/lessons/$lessonId',
     lessonId: 'lesson-1',
   })
 })

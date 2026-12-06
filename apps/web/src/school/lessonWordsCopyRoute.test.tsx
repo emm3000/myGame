@@ -64,7 +64,7 @@ const servingLessonIn = (language: CopyLanguage, lesson: Lesson): ApiClient =>
   })
 
 it('titles the lesson in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/school/lesson-1', servingLessonIn(spanishPhase, twoWords))
+  renderAppAt('/learn/lessons/lesson-1', servingLessonIn(spanishPhase, twoWords))
 
   expect(
     await screen.findByRole('heading', { level: 1, name: es.schoolLessonTitle({ number: 1 }) }),
@@ -72,7 +72,7 @@ it('titles the lesson in Spanish alone in the Spanish phase', async () => {
 })
 
 it('titles the lesson in English over Spanish in the both phase', async () => {
-  renderAppAt('/school/lesson-1', servingLessonIn(bothPhase, twoWords))
+  renderAppAt('/learn/lessons/lesson-1', servingLessonIn(bothPhase, twoWords))
 
   const english = en.schoolLessonTitle({ number: 1 })
   const spanish = es.schoolLessonTitle({ number: 1 })
@@ -94,7 +94,7 @@ it('keeps a released lesson title in Spanish for an es player in the English pha
     enteringWordCount: twoWords.enteringWordCount,
   }
   renderAppAt(
-    '/school/released-2-1',
+    '/learn/lessons/released-2-1',
     stubApiClient({
       currentPlayer: async () => ({ ...knownPlayer, ...englishPhase }),
       town: async () => ({
@@ -112,27 +112,27 @@ it('keeps a released lesson title in Spanish for an es player in the English pha
 })
 
 it('walks the words in English alone in the English phase', async () => {
-  renderAppAt('/school/lesson-1', servingLessonIn(englishPhase, twoWords))
+  renderAppAt('/learn/lessons/lesson-1', servingLessonIn(englishPhase, twoWords))
 
   expect(await screen.findByRole('button', { name: en.schoolLessonWordNext() })).toBeDefined()
   expect(screen.getByText(en.schoolLessonWordPosition({ number: 1, count: 2 }))).toBeDefined()
 })
 
 it('names the way on to the reviews in English under none', async () => {
-  renderAppAt('/school/lesson-1', servingLessonIn(noScaffold, oneWord))
+  renderAppAt('/learn/lessons/lesson-1', servingLessonIn(noScaffold, oneWord))
 
   expect(await screen.findByRole('link', { name: en.reportStartReviews() })).toBeDefined()
 })
 
 it('says there is nothing to read in English under none', async () => {
-  renderAppAt('/school/lesson-1', servingLessonIn(noScaffold, nothingToRead))
+  renderAppAt('/learn/lessons/lesson-1', servingLessonIn(noScaffold, nothingToRead))
 
   expect(await screen.findByText(en.schoolLessonNothingToRead())).toBeDefined()
   expect(screen.getByRole('link', { name: en.townGoToSchool() })).toBeDefined()
 })
 
 it('names the way back from a text to the school in English under none', async () => {
-  renderAppAt('/school/texts/text-1', servingLessonIn(noScaffold, twoWords))
+  renderAppAt('/learn/texts/text-1', servingLessonIn(noScaffold, twoWords))
 
   expect(await screen.findByRole('link', { name: en.townGoToSchool() })).toBeDefined()
 })

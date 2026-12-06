@@ -59,7 +59,11 @@ export function ShownLesson({ card, town, lessons, titleRef }: ShownLessonProps)
         />
       )}
       {lessonSlot !== null && (
-        <ButtonLink to="/school/$lessonId" params={{ lessonId: lessonSlot.lessonId }} tone="go">
+        <ButtonLink
+          to="/learn/lessons/$lessonId"
+          params={{ lessonId: lessonSlot.lessonId }}
+          tone="go"
+        >
           <LabelText
             label={readWordsLabelOf(lessonSlot.lessonId, card.lessonId, town.overview, copy)}
           />

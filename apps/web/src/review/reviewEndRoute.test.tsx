@@ -117,7 +117,7 @@ it('sends the player to the words when a lesson finishes during the reviews', as
 
   expect(screen.getByRole('heading', { name: es.reviewLessonReady({ number: 2 }) })).toBeTruthy()
   expect(screen.getByRole('link', { name: es.schoolLessonReadWords() }).getAttribute('href')).toBe(
-    '/school/lesson-2',
+    '/learn/lessons/lesson-2',
   )
   expect(screen.queryByLabelText(es.reviewAnswerField())).toBeNull()
 })

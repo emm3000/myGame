@@ -39,7 +39,7 @@ function CheckStepLink({ step }: { readonly step: Step<'holdoutCheck'> }): React
   const { fixedCopy } = usePlayerCopy()
   return (
     <ButtonLink
-      to="/school/check/$band/$week"
+      to="/learn/check/$band/$week"
       params={{ band: String(step.band), week: String(step.week) }}
       tone="go"
     >
@@ -49,7 +49,7 @@ function CheckStepLink({ step }: { readonly step: Step<'holdoutCheck'> }): React
 }
 
 function ElsewhereLink({ action }: { readonly action: NextStepAction }): ReactElement | null {
-  return action.to === '/school' ? null : <NextStepLink action={action} tone="go" />
+  return action.to === '/learn' ? null : <NextStepLink action={action} tone="go" />
 }
 
 function StepAction({

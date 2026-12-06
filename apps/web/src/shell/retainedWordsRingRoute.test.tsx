@@ -72,7 +72,7 @@ it('shows the retained words in the ring', async () => {
 })
 
 it('shows the ring off the town home too', async () => {
-  await showTownAt('/school', { count: 3, total: 5 })
+  await showTownAt('/learn', { count: 3, total: 5 })
 
   expect(ringOf(3, 5)).toBeTruthy()
 })

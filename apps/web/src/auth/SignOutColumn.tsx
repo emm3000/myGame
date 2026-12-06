@@ -8,10 +8,9 @@ import { LabelText } from '../design-system/LabelText'
 interface SignOutColumnProps {
   readonly apiClient: ApiClient
   readonly children: ReactNode
-  readonly beside?: ReactNode
 }
 
-export function SignOutColumn({ apiClient, children, beside }: SignOutColumnProps): ReactElement {
+export function SignOutColumn({ apiClient, children }: SignOutColumnProps): ReactElement {
   const navigate = useNavigate()
   const { fixedCopy } = usePlayerCopy()
   const signOut = async (): Promise<void> => {
@@ -21,11 +20,10 @@ export function SignOutColumn({ apiClient, children, beside }: SignOutColumnProp
   return (
     <div className="mx-auto flex w-full max-w-form flex-col gap-6">
       {children}
-      <div className="-ml-1 flex flex-wrap gap-3">
+      <div className="-ml-1 flex">
         <Button type="button" tone="link" onClick={signOut}>
           <LabelText label={fixedCopy((catalog) => catalog.shellSignOut())} />
         </Button>
-        {beside}
       </div>
     </div>
   )

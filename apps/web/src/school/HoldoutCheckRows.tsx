@@ -20,7 +20,7 @@ function HoldoutCheckRow({ check }: { readonly check: DueHoldoutCheck }): ReactE
       </p>
       <ButtonLink
         tone="door"
-        to="/school/check/$band/$week"
+        to="/learn/check/$band/$week"
         params={{ band: String(check.band), week: String(check.week) }}
         aria-describedby={lineId}
       >

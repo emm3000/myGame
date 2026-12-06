@@ -28,12 +28,12 @@ function AreaLinks({ map }: { readonly map: RegionMap }): ReactElement {
   return (
     <nav className="flex flex-wrap gap-3">
       {map.area > 1 && (
-        <ButtonLink tone="outlined" to="/map/$area" params={{ area: String(map.area - 1) }}>
+        <ButtonLink tone="outlined" to="/town/map/$area" params={{ area: String(map.area - 1) }}>
           <LabelText label={copy.chrome((catalog) => catalog.mapPrevious())} />
         </ButtonLink>
       )}
       {map.area < map.lastArea && (
-        <ButtonLink tone="outlined" to="/map/$area" params={{ area: String(map.area + 1) }}>
+        <ButtonLink tone="outlined" to="/town/map/$area" params={{ area: String(map.area + 1) }}>
           <LabelText label={copy.chrome((catalog) => catalog.mapNext())} />
         </ButtonLink>
       )}

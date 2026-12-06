@@ -52,31 +52,31 @@ const sectionNamed = async (name: string): Promise<HTMLElement> =>
   screen.findByRole('region', { name })
 
 it('titles the school in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/school', servingSchoolIn(spanishPhase))
+  renderAppAt('/learn', servingSchoolIn(spanishPhase))
 
   expect(await schoolTitled(es.namesPlacesSchool())).toBeDefined()
 })
 
 it('titles the school in English over Spanish in the both phase', async () => {
-  renderAppAt('/school', servingSchoolIn(bothPhase))
+  renderAppAt('/learn', servingSchoolIn(bothPhase))
 
   expect(await schoolTitled(`${en.namesPlacesSchool()} ${es.namesPlacesSchool()}`)).toBeDefined()
 })
 
 it('titles the school in English alone in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase))
+  renderAppAt('/learn', servingSchoolIn(englishPhase))
 
   expect(await schoolTitled(en.namesPlacesSchool())).toBeDefined()
 })
 
 it('titles the school in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold))
+  renderAppAt('/learn', servingSchoolIn(noScaffold))
 
   expect(await schoolTitled(en.namesPlacesSchool())).toBeDefined()
 })
 
 it('heads the lessons in English over Spanish in the both phase', async () => {
-  renderAppAt('/school', servingSchoolIn(bothPhase))
+  renderAppAt('/learn', servingSchoolIn(bothPhase))
 
   expect(await sectionNamed(`${en.schoolLessons()} ${es.schoolLessons()}`)).toBeDefined()
 })
@@ -87,7 +87,7 @@ it('marks a studied lesson in English alone in the English phase', async () => {
     standing: 'notStarted' as const,
   }))
   renderAppAt(
-    '/school',
+    '/learn',
     servingSchoolIn(englishPhase, {
       lessons: [lessonOf(1, { isStudied: true, words: unread }), lessonOf(2)],
     }),
@@ -102,7 +102,7 @@ it('marks a studied lesson in English alone in the English phase', async () => {
 
 it('marks the shown lesson under study in English alone in the English phase', async () => {
   renderAppAt(
-    '/school',
+    '/learn',
     servingSchoolIn(englishPhase, {
       lessonSlot: {
         lessonId: 'lesson-2',
@@ -120,7 +120,7 @@ it('marks the shown lesson under study in English alone in the English phase', a
 })
 
 it('counts the words in learning in English alone in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase))
+  renderAppAt('/learn', servingSchoolIn(englishPhase))
 
   const { inLearning, cap } = knownTown.learning
 
@@ -128,13 +128,13 @@ it('counts the words in learning in English alone in the English phase', async (
 })
 
 it('heads the texts in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold))
+  renderAppAt('/learn', servingSchoolIn(noScaffold))
 
   expect(await sectionNamed(en.schoolTexts())).toBeDefined()
 })
 
 it('names the steps of the school path in English over Spanish in the both phase', async () => {
-  renderAppAt('/school', servingSchoolIn(bothPhase))
+  renderAppAt('/learn', servingSchoolIn(bothPhase))
 
   const [firstStep] = await screen.findAllByRole('term')
 
@@ -142,7 +142,7 @@ it('names the steps of the school path in English over Spanish in the both phase
 })
 
 it('heads the skills and their empty line in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold, { skills: [] }))
+  renderAppAt('/learn', servingSchoolIn(noScaffold, { skills: [] }))
 
   const skills = await sectionNamed(en.schoolSkills())
 
@@ -150,27 +150,27 @@ it('heads the skills and their empty line in English under none', async () => {
 })
 
 it('keeps the due holdout check in Spanish for an es player in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase))
+  renderAppAt('/learn', servingSchoolIn(englishPhase))
 
   expect(await screen.findByText(es.schoolHoldoutCheckRow({ band: 1, week: 8 }))).toBeDefined()
   expect(screen.getByRole('link', { name: es.schoolHoldoutCheckOpen() })).toBeDefined()
 })
 
 it('writes the due holdout check in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold))
+  renderAppAt('/learn', servingSchoolIn(noScaffold))
 
   expect(await screen.findByText(en.schoolHoldoutCheckRow({ band: 1, week: 8 }))).toBeDefined()
   expect(screen.getByRole('link', { name: en.schoolHoldoutCheckOpen() })).toBeDefined()
 })
 
 it('keeps the band line in Spanish for an es player in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase))
+  renderAppAt('/learn', servingSchoolIn(englishPhase))
 
   expect(await screen.findByText(es.schoolBandLine({ band: 1, count: 2, total: 40 }))).toBeDefined()
 })
 
 it('writes the band line in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold))
+  renderAppAt('/learn', servingSchoolIn(noScaffold))
 
   expect(await screen.findByText(en.schoolBandLine({ band: 1, count: 2, total: 40 }))).toBeDefined()
 })
@@ -195,7 +195,7 @@ const releasedSetOne: TownOverview['releasedLessons'][number] = {
 }
 
 it('names the study button in English over Spanish in the both phase', async () => {
-  renderAppAt('/school', servingSchoolIn(bothPhase))
+  renderAppAt('/learn', servingSchoolIn(bothPhase))
 
   const english = `${en.schoolLessonStudy({ number: 2 })} · 5:00`
   const spanish = `${es.schoolLessonStudy({ number: 2 })} · 5:00`
@@ -205,7 +205,7 @@ it('names the study button in English over Spanish in the both phase', async () 
 
 it('gives the reason a lesson waits in English alone in the English phase', async () => {
   renderAppAt(
-    '/school',
+    '/learn',
     servingSchoolIn(englishPhase, { lessons: [lessonOf(1, { requiredSchoolLevel: 3 })] }),
   )
 
@@ -213,7 +213,7 @@ it('gives the reason a lesson waits in English alone in the English phase', asyn
 })
 
 it('writes the words and the skill of a lesson in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold))
+  renderAppAt('/learn', servingSchoolIn(noScaffold))
 
   const words = en.schoolLessonWords({ count: 5 })
   const reward = en.schoolLessonReward({ percent: 5, resource: en.namesTownResourcesFood() })
@@ -226,7 +226,7 @@ it('writes the words and the skill of a lesson in English under none', async () 
 })
 
 it('names a lesson row in English alone in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase))
+  renderAppAt('/learn', servingSchoolIn(englishPhase))
 
   expect(
     await screen.findByRole('listitem', { name: en.schoolLessonTitle({ number: 1 }) }),
@@ -234,7 +234,7 @@ it('names a lesson row in English alone in the English phase', async () => {
 })
 
 it('keeps a released lesson in Spanish for an es player in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase, { releasedLessons: [releasedSetOne] }))
+  renderAppAt('/learn', servingSchoolIn(englishPhase, { releasedLessons: [releasedSetOne] }))
 
   const title = es.schoolReleasedTitle({ band: 2, number: 1 })
 
@@ -245,7 +245,7 @@ it('keeps a released lesson in Spanish for an es player in the English phase', a
 })
 
 it('writes a released lesson in English under none', async () => {
-  renderAppAt('/school', servingSchoolIn(noScaffold, { releasedLessons: [releasedSetOne] }))
+  renderAppAt('/learn', servingSchoolIn(noScaffold, { releasedLessons: [releasedSetOne] }))
 
   expect(
     await screen.findByRole('listitem', { name: en.schoolReleasedTitle({ band: 2, number: 1 }) }),
@@ -253,7 +253,7 @@ it('writes a released lesson in English under none', async () => {
 })
 
 it('heads the study slot and its stop in English alone in the English phase', async () => {
-  renderAppAt('/school', servingSchoolIn(englishPhase, studyingLessonTwo))
+  renderAppAt('/learn', servingSchoolIn(englishPhase, studyingLessonTwo))
 
   expect(
     await screen.findByRole('button', { name: en.schoolSlotStopOf({ number: 2 }) }),
@@ -263,7 +263,7 @@ it('heads the study slot and its stop in English alone in the English phase', as
 
 it('names an earned skill in English under none', async () => {
   renderAppAt(
-    '/school',
+    '/learn',
     servingSchoolIn(noScaffold, {
       skills: [
         { lessonId: 'lesson-1', resource: 'food', ratePercent: 5, earnedAt: knownTown.readAt },
@@ -279,7 +279,7 @@ it('names an earned skill in English under none', async () => {
 
 it('marks a released title in Spanish inside an English read line in the English phase', async () => {
   renderAppAt(
-    '/school',
+    '/learn',
     servingSchoolIn(englishPhase, {
       releasedLessons: [releasedSetOne],
       lessonSlot: {

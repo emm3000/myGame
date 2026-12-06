@@ -22,7 +22,7 @@ export function TextRows({ texts }: TextRowsProps): ReactElement | null {
       <ul className="m-0 flex list-none flex-col p-0">
         {texts.map(({ id, title }) => (
           <li key={id} className="border-line border-t pb-3 first:border-t-0">
-            <NavRow to="/school/texts/$textId" params={{ textId: id }}>
+            <NavRow to="/learn/texts/$textId" params={{ textId: id }}>
               <span lang="en" className="font-sans text-ink text-title">
                 {title}
               </span>

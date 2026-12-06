@@ -48,7 +48,7 @@ function WayOnLink({
     )
   }
   return (
-    <ButtonLink to="/school/$lessonId" params={{ lessonId: wayOn.lessonId }} tone={tone}>
+    <ButtonLink to="/learn/lessons/$lessonId" params={{ lessonId: wayOn.lessonId }} tone={tone}>
       <LabelText label={chrome((catalog) => catalog.schoolLessonNext())} />
     </ButtonLink>
   )
@@ -126,7 +126,7 @@ function WordActions({
           <p className="m-0 font-sans text-body text-ink">
             <LabelText label={chrome((catalog) => catalog.schoolLessonWordThen())} />
           </p>
-          <ButtonLink tone="door" to="/school">
+          <ButtonLink tone="door" to="/learn">
             <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
           </ButtonLink>
         </>

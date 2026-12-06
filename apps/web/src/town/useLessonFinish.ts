@@ -15,7 +15,7 @@ interface Announced {
 }
 
 const isDoorToReviews = (pathname: string, [firstUnread]: ReadonlyArray<string>): boolean =>
-  pathname === '/reviews' || pathname === `/school/${firstUnread}`
+  pathname === '/reviews' || pathname === `/learn/lessons/${firstUnread}`
 
 const readFirstOf = (overview: TownOverview | undefined): ReadonlyArray<string> | undefined =>
   overview?.nextStep.kind === 'reviews' ? overview.nextStep.readFirst : undefined

@@ -49,7 +49,7 @@ const siteRow = (name: string): HTMLElement => screen.getByRole('listitem', { na
 
 it("opens the map on the town's area", async () => {
   const asked: Array<number | undefined> = []
-  await showMap('/map', knownTown, {
+  await showMap('/town/map', knownTown, {
     regionMap: async (area) => {
       asked.push(area)
       return { ok: true, value: knownAreaMap }
@@ -82,7 +82,7 @@ const areaLink = (name: string): HTMLElement | null => screen.queryByRole('link'
 
 it('browses with previous and next', async () => {
   const asked: Array<number | undefined> = []
-  await showMap('/map/2', knownTown, { regionMap: servingAreas(3, asked) })
+  await showMap('/town/map/2', knownTown, { regionMap: servingAreas(3, asked) })
 
   fireEvent.click(screen.getByRole('link', { name: 'Zona siguiente' }))
   await passSeconds(0)
@@ -95,21 +95,21 @@ it('browses with previous and next', async () => {
 })
 
 it('offers no previous area on the first area', async () => {
-  await showMap('/map', knownTown, { regionMap: servingAreas(3) })
+  await showMap('/town/map', knownTown, { regionMap: servingAreas(3) })
 
   expect(areaLink('Zona anterior')).toBeNull()
   expect(areaLink('Zona siguiente')).not.toBeNull()
 })
 
 it('offers no next area on the last browsable area', async () => {
-  await showMap('/map/3', knownTown, { regionMap: servingAreas(3) })
+  await showMap('/town/map/3', knownTown, { regionMap: servingAreas(3) })
 
   expect(areaLink('Zona siguiente')).toBeNull()
   expect(areaLink('Zona anterior')).not.toBeNull()
 })
 
 it('reads an area past the last one as the end of the map, with the way back', async () => {
-  await showMap('/map/9', knownTown, {
+  await showMap('/town/map/9', knownTown, {
     regionMap: async (area) =>
       area === 9
         ? { ok: false, refusal: 'AreaNotFound', error: { kind: 'AreaNotFound' } }
@@ -124,21 +124,21 @@ it('reads an area past the last one as the end of the map, with the way back', a
 
 it('reads a malformed area as the end of the map without asking for it', async () => {
   const asked: Array<number | undefined> = []
-  await showMap('/map/zero', knownTown, { regionMap: servingAreas(3, asked) })
+  await showMap('/town/map/zero', knownTown, { regionMap: servingAreas(3, asked) })
 
   expect(screen.getByRole('alert').textContent).toBe(es.refusalAreaNotFound())
   expect(asked).toEqual([])
 })
 
 it('keeps the loading line in a status region while the map loads', async () => {
-  await showMap('/map', knownTown, { regionMap: () => new Promise(() => undefined) })
+  await showMap('/town/map', knownTown, { regionMap: () => new Promise(() => undefined) })
 
   expect(screen.getByRole('status').textContent).toBe(es.mapLoading())
 })
 
 it('retries a failed read of the map', async () => {
   let reads = 0
-  await showMap('/map', knownTown, {
+  await showMap('/town/map', knownTown, {
     regionMap: async () => {
       reads += 1
       return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: knownAreaMap }
@@ -154,7 +154,7 @@ it('retries a failed read of the map', async () => {
 
 it('retries a failed read of the town on the map', async () => {
   let reads = 0
-  await showMap('/map', knownTown, {
+  await showMap('/town/map', knownTown, {
     town: async () => {
       reads += 1
       return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: knownTown }
@@ -218,7 +218,7 @@ const jobOut = (): HTMLElement => screen.getByRole('region', { name: 'Trabajo' }
 
 it('sends a job from a free site', async () => {
   const sent: Array<SendJob> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     sendJob: async (job) => {
       sent.push(job)
       return { ok: true, value: jobIn('outbound') }
@@ -237,7 +237,7 @@ it('sends a job from a free site', async () => {
 
 it('shows the pay before sending a job', async () => {
   const quoted: Array<SendJob> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async (job) => {
       quoted.push(job)
       return { ok: true, value: { pay: { money: 0, food: 12, power: 0, material: 12 } } }
@@ -258,7 +258,7 @@ it('shows the pay before sending a job', async () => {
 
 it('asks no pay for a team with nobody in it', async () => {
   const quoted: Array<SendJob> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async (job) => {
       quoted.push(job)
       return { ok: true, value: { pay: { money: 0, food: 12, power: 0, material: 12 } } }
@@ -273,7 +273,7 @@ it('asks no pay for a team with nobody in it', async () => {
 })
 
 it('drops the pay of a team the player has since changed', async () => {
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async (job) => ({
       ok: true,
       value: { pay: { money: 0, food: job.team.worker, power: 0, material: 0 } },
@@ -292,7 +292,7 @@ it('drops the pay of a team the player has since changed', async () => {
 
 it('keeps the pay of the last team when an earlier quote answers after it', async () => {
   const answers: Array<() => void> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: (job) =>
       new Promise((resolve) => {
         answers.push(() =>
@@ -330,7 +330,7 @@ it('asks the pay again when the season turns', async () => {
   })
   const reads = [inSeason('spring', 30), inSeason('summer', 3600)]
   const quotedSeasons: Array<number> = []
-  await showMap('/map', reads[0] ?? teamAtHome, {
+  await showMap('/town/map', reads[0] ?? teamAtHome, {
     town: async () => ({ ok: true, value: reads.shift() ?? inSeason('summer', 3600) }),
     quoteJob: async () => {
       quotedSeasons.push(reads.length)
@@ -348,7 +348,7 @@ it('asks the pay again when the season turns', async () => {
 })
 
 it('blocks a team with nobody in it', async () => {
-  await showMap('/map', teamAtHome)
+  await showMap('/town/map', teamAtHome)
 
   const send = sendButton(openJobForm(2))
 
@@ -358,7 +358,7 @@ it('blocks a team with nobody in it', async () => {
 
 it('sends a team larger than the one at home and reads the refusal under the form', async () => {
   const sent: Array<SendJob> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     sendJob: async (job) => {
       sent.push(job)
       return {
@@ -381,7 +381,7 @@ it('sends a team larger than the one at home and reads the refusal under the for
 })
 
 it('blocks hours that are not a whole count from 1', async () => {
-  await showMap('/map', teamAtHome)
+  await showMap('/town/map', teamAtHome)
 
   const form = openJobForm(2)
   enterTeam(form, { 'Trabajadores a enviar': '1', 'Horas de trabajo': '0' })
@@ -390,7 +390,7 @@ it('blocks hours that are not a whole count from 1', async () => {
 })
 
 it('blocks a team count that is not a whole count', async () => {
-  await showMap('/map', teamAtHome)
+  await showMap('/town/map', teamAtHome)
 
   const form = openJobForm(2)
   enterTeam(form, { 'Trabajadores a enviar': '1.5' })
@@ -400,7 +400,7 @@ it('blocks a team count that is not a whole count', async () => {
 
 it('asks the pay of a second job while a team is out and marks the send with the refusal', async () => {
   const quoted: Array<SendJob> = []
-  await showMap('/map', jobIn('working', teamAtHome), {
+  await showMap('/town/map', jobIn('working', teamAtHome), {
     quoteJob: async (job) => {
       quoted.push(job)
       return { ok: false, refusal: 'TeamAlreadyOut', error: { kind: 'TeamAlreadyOut' } }
@@ -418,7 +418,7 @@ it('asks the pay of a second job while a team is out and marks the send with the
 
 it('sends a job its refused quote marks, since the api decides', async () => {
   const sent: Array<SendJob> = []
-  await showMap('/map', jobIn('working', teamAtHome), {
+  await showMap('/town/map', jobIn('working', teamAtHome), {
     quoteJob: async () => ({
       ok: false,
       refusal: 'TeamAlreadyOut',
@@ -445,7 +445,7 @@ it('reads one refusal when the send is refused as its quote was', async () => {
     refusal: 'NotEnoughHiresAtHome',
     error: { kind: 'NotEnoughHiresAtHome', params: { hire: 'worker', count: 5, atHome: 3 } },
   } as const
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async () => refusal,
     sendJob: async () => refusal,
   })
@@ -473,7 +473,7 @@ it('marks the send with the refusal of the new team once the player changes a re
         params: { hire: 'worker', count: job.team.worker, atHome: 3 },
       },
     }) as const
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async (job) => shortOf(job),
     sendJob: async (job) => shortOf(job),
   })
@@ -494,7 +494,7 @@ it('marks the send with the refusal of the new team once the player changes a re
 
 it('stops asking the pay again once the player changes the team', async () => {
   const quoted: Array<number> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async (job) => {
       quoted.push(job.team.worker)
       return job.team.worker === 2
@@ -514,7 +514,7 @@ it('stops asking the pay again once the player changes the team', async () => {
 
 it('stops asking the pay again once the form closes', async () => {
   const quoted: Array<SendJob> = []
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async (job) => {
       quoted.push(job)
       return { ok: false, refusal: 'Unexpected' }
@@ -536,7 +536,7 @@ it('asks the pay again a moment after the server could not be reached', async ()
     { ok: false, refusal: 'Unexpected' },
     { ok: true, value: { pay: { money: 0, food: 12, power: 0, material: 0 } } },
   ]
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     quoteJob: async () => answers.shift() ?? { ok: false, refusal: 'Unexpected' },
   })
 
@@ -551,7 +551,7 @@ it('asks the pay again a moment after the server could not be reached', async ()
 })
 
 it('counts the team at home under each field', async () => {
-  await showMap('/map', teamAtHome)
+  await showMap('/town/map', teamAtHome)
 
   const form = openJobForm(2)
 
@@ -560,7 +560,7 @@ it('counts the team at home under each field', async () => {
 })
 
 it('reads a refused job under the form', async () => {
-  await showMap('/map', teamAtHome, {
+  await showMap('/town/map', teamAtHome, {
     sendJob: async () => ({
       ok: false,
       refusal: 'JobHoursOutOfRange',
@@ -577,7 +577,7 @@ it('reads a refused job under the form', async () => {
 })
 
 it('shows a job on the way with its countdown to the arrival', async () => {
-  await showMap('/map', jobIn('outbound'))
+  await showMap('/town/map', jobIn('outbound'))
 
   expect(within(jobOut()).getByText('Región 1, zona 1, sitio 2')).toBeDefined()
   expect(within(jobOut()).getByText('Tu equipo: 2 trabajadores, 0 camiones')).toBeDefined()
@@ -585,14 +585,14 @@ it('shows a job on the way with its countdown to the arrival', async () => {
 })
 
 it('shows a job working with its countdown to the leaving', async () => {
-  await showMap('/map', jobIn('working'))
+  await showMap('/town/map', jobIn('working'))
 
   expect(within(jobOut()).getByRole('timer').textContent).toBe('Trabajando55 min')
   expect(within(jobOut()).getByRole('button', { name: 'Llamar de vuelta al equipo' })).toBeDefined()
 })
 
 it('shows a job coming back with its countdown to the return and no call back', async () => {
-  await showMap('/map', jobIn('returning'))
+  await showMap('/town/map', jobIn('returning'))
 
   expect(within(jobOut()).getByRole('timer').textContent).toBe('Volviendo14 min')
   expect(within(jobOut()).queryByRole('button')).toBeNull()
@@ -604,20 +604,20 @@ it('shows a called-back job coming back as called back', async () => {
     ...returning,
     job: returning.job === null ? null : { ...returning.job, calledBackAt: instantAfter(-60) },
   }
-  await showMap('/map', calledBack)
+  await showMap('/town/map', calledBack)
 
   expect(within(jobOut()).getByRole('timer').textContent).toBe('Llamado de vuelta, volviendo14 min')
 })
 
 it('shows the pay as the server answered it', async () => {
-  await showMap('/map', jobIn('outbound'))
+  await showMap('/town/map', jobIn('outbound'))
 
   expect(within(jobOut()).getByText('Pago: 40 de comida y 20 de material')).toBeDefined()
 })
 
 it("reads the town again when the job's team arrives", async () => {
   const reads = [jobIn('outbound'), jobIn('working')]
-  await showMap('/map', jobIn('outbound'), {
+  await showMap('/town/map', jobIn('outbound'), {
     town: async () => ({ ok: true, value: reads.shift() ?? jobIn('working') }),
   })
 
@@ -631,7 +631,7 @@ it("reads the town again when the job's team arrives", async () => {
 
 it('calls a job back once on a double click', async () => {
   const calledBack: Array<string> = []
-  await showMap('/map', jobIn('working'), {
+  await showMap('/town/map', jobIn('working'), {
     callJobBack: ({ sentAt }) => {
       calledBack.push(sentAt)
       return new Promise(() => undefined)
@@ -649,7 +649,7 @@ it('calls a job back once on a double click', async () => {
 })
 
 it('adopts the town the call back answers', async () => {
-  await showMap('/map', jobIn('working'), {
+  await showMap('/town/map', jobIn('working'), {
     callJobBack: async () => ({ ok: true, value: jobIn('returning') }),
   })
 
@@ -660,7 +660,7 @@ it('adopts the town the call back answers', async () => {
 })
 
 it('reads a refused call back under the job', async () => {
-  await showMap('/map', jobIn('working'), {
+  await showMap('/town/map', jobIn('working'), {
     callJobBack: async () => ({
       ok: false,
       refusal: 'JobAlreadyReturning',

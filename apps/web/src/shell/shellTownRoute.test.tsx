@@ -106,7 +106,7 @@ it("shows a running lesson's time on every signed-in screen", async () => {
   const router = renderAppAt('/', signedInClient(servingTown(lessonTwoRunning)))
   await passSeconds(0)
 
-  for (const path of ['/report', '/reviews', '/school', '/school/lesson-2', '/']) {
+  for (const path of ['/report', '/reviews', '/learn', '/learn/lessons/lesson-2', '/']) {
     await act(() => router.navigate({ href: path }))
     await passSeconds(0)
 
@@ -122,9 +122,9 @@ it('reads the town once for the layout and the screen', async () => {
   const router = renderAppAt('/', signedInClient({ town }))
   await passSeconds(0)
 
-  await act(() => router.navigate({ href: '/school' }))
+  await act(() => router.navigate({ href: '/learn' }))
   await passSeconds(0)
-  await act(() => router.navigate({ href: '/school/lesson-2' }))
+  await act(() => router.navigate({ href: '/learn/lessons/lesson-2' }))
   await passSeconds(0)
 
   expect(town).toHaveBeenCalledTimes(1)
@@ -184,7 +184,7 @@ it('opens the unread lesson from the finish notice', async () => {
   await passSeconds(240)
 
   const link = within(finishNotice(2)).getByRole('link', { name: es.schoolLessonReadWords() })
-  expect(link.getAttribute('href')).toBe('/school/lesson-2')
+  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-2')
 })
 
 it('opens the reviews from the finish notice when no word is unread', async () => {
@@ -345,7 +345,7 @@ it('keeps the notice on the school', async () => {
   await passSeconds(0)
   await passSeconds(240)
 
-  await act(() => router.navigate({ href: '/school' }))
+  await act(() => router.navigate({ href: '/learn' }))
   await passSeconds(0)
 
   expect(finishNotice(2)).toBeDefined()
@@ -369,7 +369,7 @@ it('drops the notice for good on the words it opens', async () => {
   await passSeconds(0)
   await passSeconds(240)
 
-  await act(() => router.navigate({ href: '/school/lesson-2' }))
+  await act(() => router.navigate({ href: '/learn/lessons/lesson-2' }))
   await passSeconds(0)
   await act(() => router.navigate({ href: '/report' }))
   await passSeconds(0)
@@ -378,7 +378,7 @@ it('drops the notice for good on the words it opens', async () => {
 })
 
 it('draws no notice for a lesson finishing on the words it would open', async () => {
-  renderAppAt('/school/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
+  renderAppAt('/learn/lessons/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
   await passSeconds(0)
 
   await passSeconds(240)
@@ -387,7 +387,10 @@ it('draws no notice for a lesson finishing on the words it would open', async ()
 })
 
 it('draws no notice after a finish on the words it would open', async () => {
-  const router = renderAppAt('/school/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
+  const router = renderAppAt(
+    '/learn/lessons/lesson-2',
+    finishingClient(lessonTwoFinished(['lesson-2'])),
+  )
   await passSeconds(0)
   await passSeconds(240)
 
@@ -426,7 +429,7 @@ it('draws no notice when a review comes due after a finish on the words', async 
       : { ...finished, readAt: instantAfter(360) }
   }
   const router = renderAppAt(
-    '/school/lesson-2',
+    '/learn/lessons/lesson-2',
     signedInClient({ town: async () => ({ ok: true, value: townAt(Date.now() - readAt) }) }),
   )
   await passSeconds(0)
@@ -472,7 +475,7 @@ it('still announces a finish with no review due', async () => {
 })
 
 it('still announces a lesson finishing on the words it would open', async () => {
-  renderAppAt('/school/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
+  renderAppAt('/learn/lessons/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
   await passSeconds(0)
 
   await passSeconds(240)
@@ -602,7 +605,7 @@ it('shows no notice for a lesson the player stops', async () => {
       value: { ...lessonTwoFinished(['lesson-1']), lessons, readAt: instantAfter(10) },
     }),
   })
-  renderAppAt('/school', client)
+  renderAppAt('/learn', client)
   await passSeconds(0)
   await passSeconds(10)
 
@@ -730,7 +733,7 @@ it('leaves no timer behind once the player signs out', async () => {
   let isSignedIn = true
   const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
   renderAppAt(
-    '/report',
+    '/me',
     stubApiClient({
       currentPlayer: async () => (isSignedIn ? knownPlayer : undefined),
       signOut: async () => {
@@ -755,7 +758,7 @@ it('reads the town on no focus once the player signs out', async () => {
   let isSignedIn = true
   const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
   renderAppAt(
-    '/report',
+    '/me',
     stubApiClient({
       currentPlayer: async () => (isSignedIn ? knownPlayer : undefined),
       signOut: async () => {

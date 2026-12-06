@@ -17,7 +17,7 @@ export function MapRow(): ReactElement {
       <p className="m-0 font-sans text-caption text-ink-muted">
         <LabelText label={copy.chrome((catalog) => catalog.mapRowLine())} />
       </p>
-      <ButtonLink tone="door" to="/map">
+      <ButtonLink tone="door" to="/town/map">
         <LabelText label={copy.chrome((catalog) => catalog.mapRowLink())} />
       </ButtonLink>
     </section>

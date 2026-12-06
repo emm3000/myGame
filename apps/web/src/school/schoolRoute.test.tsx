@@ -72,7 +72,7 @@ const lessonOneStudying: TownOverview['lessonSlot'] = {
 const showSchool = async (
   town: TownOverview,
   overrides: Partial<ApiClient> = {},
-  path = '/school',
+  path = '/learn',
 ): Promise<void> => {
   renderAppAt(
     path,
@@ -224,7 +224,7 @@ it("opens the unread lesson from the school's link", async () => {
   )
 
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
-  expect(link.getAttribute('href')).toBe('/school/lesson-1')
+  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-1')
   expect(goControls()).toEqual([studyLabelOf(2)])
 })
 
@@ -243,8 +243,8 @@ it("tells the school's link from the running lesson's go", async () => {
 
   const go = screen.getByRole('link', { name: es.schoolLessonReadWords() })
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
-  expect(go.getAttribute('href')).toBe('/school/lesson-2')
-  expect(link.getAttribute('href')).toBe('/school/lesson-1')
+  expect(go.getAttribute('href')).toBe('/learn/lessons/lesson-2')
+  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
 it('leaves the reviews to the one go once every lesson is studied', async () => {
@@ -304,7 +304,7 @@ it("opens a running lesson's words from the school", async () => {
 
   const readWords = screen.getByRole('link', { name: es.schoolLessonReadWords() })
 
-  expect(readWords.getAttribute('href')).toBe('/school/lesson-1')
+  expect(readWords.getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
 it("opens the running lesson's words from under another lesson's block", async () => {
@@ -312,7 +312,7 @@ it("opens the running lesson's words from under another lesson's block", async (
 
   const readWords = screen.getByRole('link', { name: readWordsOfLessonOne() })
 
-  expect(readWords.getAttribute('href')).toBe('/school/lesson-1')
+  expect(readWords.getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
 it('offers no words to read while no lesson runs', async () => {
@@ -706,7 +706,7 @@ it('sends a player with no town to name one', async () => {
 
 it('reads the school while the town loads', async () => {
   renderAppAt(
-    '/school',
+    '/learn',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: () => new Promise(() => undefined),
@@ -1069,7 +1069,7 @@ it('shows no text list while no text is open', async () => {
 
 it('opens a text from its row', async () => {
   const router = renderAppAt(
-    '/school',
+    '/learn',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: schoolOf({ texts: [openTextOf(1)] }) }),
@@ -1080,7 +1080,7 @@ it('opens a text from its row', async () => {
   fireEvent.click(screen.getByRole('link', { name: 'Text 1' }))
   await passSeconds(0)
 
-  expect(router.state.location.pathname).toBe('/school/texts/text-1')
+  expect(router.state.location.pathname).toBe('/learn/texts/text-1')
 })
 
 it('shows the held words of each started band', async () => {
@@ -1143,8 +1143,8 @@ it('draws each due holdout check with a way into it', async () => {
     name: es.schoolHoldoutCheckOpen(),
   })
   expect(ways.map((way) => way.getAttribute('href'))).toEqual([
-    '/school/check/1/24',
-    '/school/check/2/8',
+    '/learn/check/1/24',
+    '/learn/check/2/8',
   ])
   expect(ways.map(accessibleDescriptionOf)).toEqual([
     es.schoolHoldoutCheckRow({ band: 1, week: 24 }),
@@ -1250,7 +1250,7 @@ it('offers the words of a running released lesson, named by its band and set', a
   const readWords = screen.getByRole('link', {
     name: `${releasedTitleOf(2)} · ${es.schoolLessonReadWords()}`,
   })
-  expect(readWords.getAttribute('href')).toBe('/school/released-2-2')
+  expect(readWords.getAttribute('href')).toBe('/learn/lessons/released-2-2')
   expect(screen.queryByText(/Lección 0/)).toBeNull()
 })
 
@@ -1390,7 +1390,7 @@ it("opens the check step's check from the block", async () => {
   await showSchool(checkStepAhead)
 
   const way = within(nextStepColumn()).getByRole('link', { name: es.schoolHoldoutCheckOpen() })
-  expect(way.getAttribute('href')).toBe('/school/check/2/8')
+  expect(way.getAttribute('href')).toBe('/learn/check/2/8')
 })
 
 it('holds one go on the school with a released step ahead', async () => {
@@ -1403,7 +1403,7 @@ it('opens the words of a running released lesson from the block', async () => {
   await showSchool(releasedLessonRunning)
 
   const way = within(nextStepColumn()).getByRole('link', { name: es.schoolLessonReadWords() })
-  expect(way.getAttribute('href')).toBe('/school/released-2-2')
+  expect(way.getAttribute('href')).toBe('/learn/lessons/released-2-2')
 })
 
 it.each<[string, TownOverview]>([
@@ -1416,5 +1416,5 @@ it.each<[string, TownOverview]>([
   const targets = within(nextStepColumn())
     .queryAllByRole('link')
     .map((link) => link.getAttribute('href'))
-  expect(targets).not.toContain('/school')
+  expect(targets).not.toContain('/learn')
 })

@@ -87,6 +87,13 @@ it('offers the placement with a way to take it and a way to skip it', async () =
   expect(button(es.placementSkip())).toBeDefined()
 })
 
+it('draws no sign-out on the placement', async () => {
+  await showPlacement({ placement: readingInTurn(offered) })
+
+  expect(button(es.placementStart())).toBeDefined()
+  expect(screen.queryByRole('button', { name: es.shellSignOut() })).toBeNull()
+})
+
 it('skips the placement and draws the placement the api answers', async () => {
   const skipPlacement = vi.fn<ApiClient['skipPlacement']>(async () => ({
     ok: true,

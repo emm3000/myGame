@@ -92,7 +92,7 @@ it('opens the unread lesson first from the reviews state', async () => {
 
   const link = go(es.schoolLessonReadWords())
 
-  expect(link.getAttribute('href')).toBe('/school/lesson-2')
+  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-2')
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
 })
 
@@ -134,13 +134,13 @@ it('opens the words of the running lesson', async () => {
   )
 
   expect(within(card()).getByText(es.schoolSlotTitle())).toBeDefined()
-  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school/lesson-2')
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-2')
 })
 
 it('opens the school if the read holds no running lesson', async () => {
   await showTown(townAt({ kind: 'lessonRunning', goal: null, text: null }))
 
-  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school')
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn')
 })
 
 it("opens the school with the next review's time", async () => {
@@ -148,7 +148,7 @@ it("opens the school with the next review's time", async () => {
     townAt({ kind: 'lessonToStudy', lessonId: 'lesson-1' }, { nextDueAt: secondsAfterRead(540) }),
   )
 
-  expect(go(es.schoolLessonStudy({ number: 1 })).getAttribute('href')).toBe('/school')
+  expect(go(es.schoolLessonStudy({ number: 1 })).getAttribute('href')).toBe('/learn')
   expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
 })
 
@@ -189,7 +189,7 @@ it('names a due check by its band', async () => {
 it('opens the school from a due check', async () => {
   await showTown(townAt(dueCheck))
 
-  expect(go(es.townGoToSchool()).getAttribute('href')).toBe('/school')
+  expect(go(es.townGoToSchool()).getAttribute('href')).toBe('/learn')
 })
 
 it('names a released lesson by its band and set', async () => {
@@ -201,7 +201,7 @@ it('names a released lesson by its band and set', async () => {
 it('opens the school from a released lesson', async () => {
   await showTown(townAt(releasedSetThree))
 
-  expect(go(es.townGoToSchool()).getAttribute('href')).toBe('/school')
+  expect(go(es.townGoToSchool()).getAttribute('href')).toBe('/learn')
 })
 
 it('opens the Report when caught up', async () => {
@@ -322,7 +322,7 @@ it('names a finished released lesson by band and set', async () => {
 it('opens the words of a running released lesson', async () => {
   await showTown(releasedRunning)
 
-  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school/released-2-2')
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/released-2-2')
 })
 
 const workUnderWay: TownOverview['work'] = {
@@ -450,7 +450,7 @@ it('a caught-up next step names the newest text', async () => {
   fireEvent.click(screen.getByRole('link', { name: newestTextLine() }))
   await passSeconds(0)
 
-  expect(router.state.location.pathname).toBe('/school/texts/text-31')
+  expect(router.state.location.pathname).toBe('/learn/texts/text-31')
 })
 
 it('a running lesson names it beside the goal', async () => {
@@ -465,7 +465,7 @@ it('a running lesson names it beside the goal', async () => {
 
   expect(within(card()).getByText(goalLine)).toBeDefined()
   expect(screen.getByRole('link', { name: newestTextLine() }).getAttribute('href')).toBe(
-    '/school/texts/text-31',
+    '/learn/texts/text-31',
   )
 })
 

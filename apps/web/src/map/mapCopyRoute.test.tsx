@@ -86,14 +86,14 @@ const mapTitle = (name: string): HTMLElement => screen.getByRole('heading', { le
 const areaHeading = (name: string): HTMLElement => screen.getByRole('heading', { level: 2, name })
 
 it('titles the map and its area in Spanish alone in the Spanish phase', async () => {
-  await showIn('/map', spanishPhase)
+  await showIn('/town/map', spanishPhase)
 
   expect(mapTitle(es.mapTitle())).toBeDefined()
   expect(areaHeading(es.mapArea({ area: 1 }))).toBeDefined()
 })
 
 it('titles the map and its area in English over Spanish in the both phase', async () => {
-  await showIn('/map', bothPhase)
+  await showIn('/town/map', bothPhase)
 
   const title = mapTitle(both(en.mapTitle(), es.mapTitle()))
   const area = areaHeading(both(en.mapArea({ area: 1 }), es.mapArea({ area: 1 })))
@@ -105,21 +105,21 @@ it('titles the map and its area in English over Spanish in the both phase', asyn
 })
 
 it('titles the map and its area in English alone in the English phase', async () => {
-  await showIn('/map', englishPhase)
+  await showIn('/town/map', englishPhase)
 
   expect(mapTitle(en.mapTitle())).toBeDefined()
   expect(areaHeading(en.mapArea({ area: 1 }))).toBeDefined()
 })
 
 it('titles the map and its area in English under none', async () => {
-  await showIn('/map', noScaffold)
+  await showIn('/town/map', noScaffold)
 
   expect(mapTitle(en.mapTitle())).toBeDefined()
   expect(areaHeading(en.mapArea({ area: 1 }))).toBeDefined()
 })
 
 it('names a free site and its send button in English over Spanish in the both phase', async () => {
-  await showIn('/map', bothPhase)
+  await showIn('/town/map', bothPhase)
 
   const row = screen.getByRole('listitem', {
     name: both(en.mapSite({ site: 2 }), es.mapSite({ site: 2 })),
@@ -135,7 +135,7 @@ it('names a free site and its send button in English over Spanish in the both ph
 })
 
 it('names a free site and its send button in English under none', async () => {
-  await showIn('/map', noScaffold)
+  await showIn('/town/map', noScaffold)
 
   const row = screen.getByRole('listitem', { name: en.mapSite({ site: 2 }) })
 
@@ -143,19 +143,19 @@ it('names a free site and its send button in English under none', async () => {
 })
 
 it('marks the terrain as Spanish in the Spanish phase', async () => {
-  await showIn('/map', spanishPhase)
+  await showIn('/town/map', spanishPhase)
 
   expect(screen.getByText(es.namesTerrainsFields()).getAttribute('lang')).toBe('es')
 })
 
 it('marks the terrain as English under none', async () => {
-  await showIn('/map', noScaffold)
+  await showIn('/town/map', noScaffold)
 
   expect(screen.getByText(en.namesTerrainsFields()).getAttribute('lang')).toBe('en')
 })
 
 it('labels the job fields and the send action in English over Spanish in the both phase', async () => {
-  await showIn('/map', bothPhase, teamAtHome)
+  await showIn('/town/map', bothPhase, teamAtHome)
 
   fireEvent.click(
     screen.getByRole('button', {
@@ -176,7 +176,7 @@ it('labels the job fields and the send action in English over Spanish in the bot
 })
 
 it('counts a working job down in English words in the English phase', async () => {
-  await showIn('/map', englishPhase, jobWorking)
+  await showIn('/town/map', englishPhase, jobWorking)
 
   const jobOut = screen.getByRole('region', { name: en.mapJobOutTitle() })
 
@@ -186,7 +186,7 @@ it('counts a working job down in English words in the English phase', async () =
 
 it('writes a refused map read in English under none', async () => {
   await showIn(
-    '/map/9',
+    '/town/map/9',
     noScaffold,
     {},
     {
@@ -203,7 +203,7 @@ it('writes a refused map read in English under none', async () => {
 
 it('keeps a refused map read in Spanish in the English phase', async () => {
   await showIn(
-    '/map/9',
+    '/town/map/9',
     englishPhase,
     {},
     {
@@ -219,7 +219,7 @@ it('keeps a refused map read in Spanish in the English phase', async () => {
 })
 
 it('names the way back from a missing area in English over Spanish in the both phase', async () => {
-  await showIn('/map/zero', bothPhase)
+  await showIn('/town/map/zero', bothPhase)
 
   const back = screen.getByRole('link', {
     name: both(en.mapBackToOwnArea(), es.mapBackToOwnArea()),
@@ -231,13 +231,13 @@ it('names the way back from a missing area in English over Spanish in the both p
 })
 
 it('names the way back from a missing area in English under none', async () => {
-  await showIn('/map/zero', noScaffold)
+  await showIn('/town/map/zero', noScaffold)
 
   expect(screen.getByRole('link', { name: en.mapBackToOwnArea() })).toBeDefined()
 })
 
 it('keeps the loading line of the map in English over Spanish in the both phase', async () => {
-  await showIn('/map', bothPhase, {}, { regionMap: () => new Promise(() => undefined) })
+  await showIn('/town/map', bothPhase, {}, { regionMap: () => new Promise(() => undefined) })
 
   const loading = screen.getByRole('status')
 
@@ -269,7 +269,7 @@ const spanishFoodPay = es.mapJobPay({
 })
 
 it('writes the pay of a job in English over Spanish in the both phase', async () => {
-  await showIn('/map', bothPhase, teamAtHome, {
+  await showIn('/town/map', bothPhase, teamAtHome, {
     quoteJob: async () => ({ ok: true, value: { pay: foodPay } }),
   })
 
@@ -303,7 +303,7 @@ const servingWasteQuote: Partial<ApiClient> = {
 }
 
 it('writes the clean-up form in English over Spanish in the both phase', async () => {
-  await showIn('/map', bothPhase, teamAtHome, servingWasteQuote)
+  await showIn('/town/map', bothPhase, teamAtHome, servingWasteQuote)
 
   fireEvent.click(
     screen.getByRole('button', {
@@ -333,7 +333,7 @@ it('writes the clean-up form in English over Spanish in the both phase', async (
 })
 
 it('writes the clean-up form in English under none', async () => {
-  await showIn('/map', noScaffold, teamAtHome, servingWasteQuote)
+  await showIn('/town/map', noScaffold, teamAtHome, servingWasteQuote)
 
   fireEvent.click(screen.getByRole('button', { name: en.mapCleanUpActionTo({ site: 4 }) }))
   const form = screen.getByRole('region', { name: en.mapCleanUpTitle({ site: 4 }) })
