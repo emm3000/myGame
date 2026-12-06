@@ -144,6 +144,48 @@ function ruleOf(css: string, selector: string): string {
   return start === -1 ? '' : css.slice(start, css.indexOf('}', start))
 }
 
+const workingDotUtilities = ['1', '2', '3'].map((dot) => `motion-safe:animate-working-dot-${dot}`)
+
+it('starts each working dot one stagger after the dot before it', async () => {
+  const stylesheet = await compileStylesheet()
+
+  const css = stylesheet.build(workingDotUtilities)
+
+  expect(css.match(/animation: working-dot .+(?=;)/g)).toEqual([
+    'animation: working-dot 1120ms ease-in-out 0ms infinite backwards',
+    'animation: working-dot 1120ms ease-in-out 160ms infinite backwards',
+    'animation: working-dot 1120ms ease-in-out 320ms infinite backwards',
+  ])
+})
+
+it('peaks a working dot at calm and rests it after twice calm', async () => {
+  const stylesheet = await compileStylesheet()
+
+  const css = stylesheet.build(workingDotUtilities)
+
+  const wave = css.slice(css.indexOf('@keyframes working-dot {'))
+  const waveMs = 1120
+  const poses = [...wave.matchAll(/([\d.]+)% \{\s+opacity: ([\d.]+);/g)].map(
+    ([, percent, opacity]) => [Math.round((Number(percent) / 100) * waveMs), Number(opacity)],
+  )
+  expect(poses.slice(0, 4)).toEqual([
+    [0, 0.3],
+    [320, 1],
+    [640, 0.3],
+    [1120, 0.3],
+  ])
+})
+
+it('moves the working dots only when motion is allowed', async () => {
+  const stylesheet = await compileStylesheet()
+
+  const css = stylesheet.build(workingDotUtilities)
+
+  const motionQuery = css.indexOf('@media (prefers-reduced-motion: no-preference)')
+  expect(motionQuery).toBeGreaterThan(-1)
+  expect(css.indexOf('animation: working-dot')).toBeGreaterThan(motionQuery)
+})
+
 it('exposes a Tailwind max-width utility for every max-width token', async () => {
   const stylesheet = await compileStylesheet()
   const names = Object.keys(maxWidths)

@@ -153,7 +153,7 @@ export const radii: Readonly<Record<Radius, string>> = {
   pill: '999px',
 }
 
-export type Duration = 'instant' | 'quick' | 'base' | 'calm' | 'reveal' | 'hold'
+export type Duration = 'instant' | 'quick' | 'base' | 'calm' | 'reveal' | 'hold' | 'stagger'
 
 export const durations: Readonly<Record<Duration, string>> = {
   instant: '0ms',
@@ -162,6 +162,7 @@ export const durations: Readonly<Record<Duration, string>> = {
   calm: '320ms',
   reveal: '400ms',
   hold: '250ms',
+  stagger: '160ms',
 }
 
 export type Easing = 'standard' | 'exit'

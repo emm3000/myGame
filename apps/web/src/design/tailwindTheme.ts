@@ -20,6 +20,7 @@ import {
   typeScale,
   widths,
 } from './tokens'
+import { workingDotKeyframes, workingDotUtilities } from './workingDotMotion'
 
 function isColorToken(key: string): key is ColorToken {
   return key in palette
@@ -103,6 +104,8 @@ export default plugin(
         animation: `skeleton-pulse ${durations.calm} ${easings.standard} infinite alternate`,
       },
     })
+    addBase(workingDotKeyframes)
+    addUtilities(workingDotUtilities)
   },
   {
     theme: {

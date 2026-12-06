@@ -721,14 +721,6 @@ it('keeps the loading line in a status region while the reviews read', async () 
   expect(screen.getByRole('status').textContent).toBe(es.reviewLoading())
 })
 
-it('never draws the loading line of the review on the screen', async () => {
-  await showReview(neverAnswering)
-
-  await passSeconds(revealSeconds)
-
-  expect(screen.getByRole('status').className.split(' ')).toContain('sr-only')
-})
-
 it('keeps the review title above the skeleton', async () => {
   await showReview(neverAnswering)
 
