@@ -98,7 +98,7 @@ const pairs: ReadonlyArray<Pair> = [
     kind: 'boundary',
     foreground: 'go',
     background: 'surface-raised',
-    usedAs: 'the go button on the dock',
+    usedAs: "the first card's button, the go outline",
   },
   {
     kind: 'boundary',
@@ -110,7 +110,7 @@ const pairs: ReadonlyArray<Pair> = [
     kind: 'graphic',
     foreground: 'go',
     background: 'surface',
-    usedAs: "the next step's dot on the strip",
+    usedAs: 'the go outline',
   },
 ]
 

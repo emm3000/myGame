@@ -55,6 +55,7 @@ function slotStateOf(
       label: copy.chrome((catalog) => catalog.townOfficeStop()),
       accessibleName: copy.chrome(hireWordsOf(answered.hire).stopOf),
       isWaiting: hiring.isStopping,
+      workingLine: copy.chrome((catalog) => catalog.shellSending()),
       onCancel: () =>
         hiring.stop({ hire: answered.hire, startedAt: answered.startedAt }, onStopped),
     },

@@ -137,7 +137,7 @@ export function RatedVerdictLines({
           </p>
         )}
       </section>
-      <Button type="button" tone="primary" onClick={onNext}>
+      <Button type="button" tone="go" onClick={onNext}>
         <LabelText label={fixedCopy((catalog) => catalog.reviewNext())} />
       </Button>
     </div>

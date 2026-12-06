@@ -44,7 +44,7 @@ function LanguageSwitch({ copy }: { readonly copy: SignedOutCopy }): ReactElemen
     es: copy.catalog.authLanguageEs(),
   }
   return (
-    <Button type="button" tone="text" onClick={() => copy.onSwitch(other)}>
+    <Button type="button" tone="link" onClick={() => copy.onSwitch(other)}>
       <span lang={other}>{names[other]}</span>
     </Button>
   )
@@ -55,11 +55,7 @@ export function AuthPanel(props: AuthPanelProps): ReactElement {
     <div className="flex min-h-screen flex-col bg-surface text-ink">
       <div className="flex grow flex-col items-center px-4 py-12">
         <main className="w-full max-w-sm">
-          <Panel
-            element="section"
-            toneClass="border-line bg-surface-raised"
-            spacingClass="gap-6 p-6"
-          >
+          <Panel element="section" toneClass="bg-surface-raised" spacingClass="gap-6 p-6">
             <div className="-mb-2 flex items-center justify-between gap-4">
               <p className="m-0 font-sans text-title text-action">
                 {props.copy.catalog.shellTitle()}

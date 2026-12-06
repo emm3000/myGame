@@ -1,6 +1,6 @@
 import type { SendCleanUp } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
-import type { OrderActionState } from '../design-system/CardAction'
+import type { CardActionState } from '../design-system/CardAction'
 import type { Label } from '../design-system/Label'
 import type { LiveTown } from '../town/liveTown'
 import { type TeamEntries, type TeamField, teamFormOf } from './teamFormOf'
@@ -11,7 +11,7 @@ export interface CleanUpFormContent {
   readonly title: Label
   readonly teamFields: ReadonlyArray<TeamField>
   readonly actionLabel: Label
-  readonly state: OrderActionState
+  readonly state: CardActionState
   readonly cleanUp: SendCleanUp | undefined
 }
 

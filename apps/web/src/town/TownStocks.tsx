@@ -149,7 +149,7 @@ export function TownStocks({ town, titleRef }: TownStocksProps): ReactElement {
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3 rounded-md border border-line bg-surface-raised p-5"
+      className="flex flex-col gap-3 rounded-md bg-surface-raised p-5"
     >
       <h3
         id={titleId}

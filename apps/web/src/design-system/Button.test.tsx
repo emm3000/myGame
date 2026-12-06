@@ -1,13 +1,23 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { type ActionTone, Button, type ButtonAvailability } from './Button'
+import { Button } from './Button'
+import type { ButtonState } from './ButtonState'
+import type { ActionTone } from './buttonClassOf'
 import type { Label } from './Label'
 import { lineLabelOf } from './lineLabelOf'
+
+const reason = lineLabelOf('You need 50 more material.', 'en')
+
+const blocked: ButtonState = { kind: 'blocked', reason }
+
+const marked: ButtonState = { kind: 'marked', reason }
+
+const working: ButtonState = { kind: 'working', line: lineLabelOf('Sending…', 'en') }
 
 it('never fires the action of a blocked button when pressed', () => {
   const onClick = vi.fn()
   render(
-    <Button type="button" tone="primary" availability="blocked" onClick={onClick}>
+    <Button type="button" tone="go" state={blocked} onClick={onClick}>
       Upgrade
     </Button>,
   )
@@ -26,7 +36,7 @@ it('never submits its form when a blocked submit button is pressed', () => {
         onSubmit()
       }}
     >
-      <Button type="submit" tone="primary" availability="blocked">
+      <Button type="submit" tone="go" state={blocked}>
         Recruit
       </Button>
     </form>,
@@ -40,7 +50,7 @@ it('never submits its form when a blocked submit button is pressed', () => {
 it('fires the action of a marked button when pressed', () => {
   const onClick = vi.fn()
   render(
-    <Button type="button" tone="primary" availability="marked" onClick={onClick}>
+    <Button type="button" tone="go" state={marked} onClick={onClick}>
       Upgrade
     </Button>,
   )
@@ -52,7 +62,7 @@ it('fires the action of a marked button when pressed', () => {
 
 it('never announces a marked button disabled, since it still acts', () => {
   render(
-    <Button type="button" tone="primary" availability="marked">
+    <Button type="button" tone="go" state={marked}>
       Upgrade
     </Button>,
   )
@@ -60,14 +70,10 @@ it('never announces a marked button disabled, since it still acts', () => {
   expect(screen.getByRole('button', { name: 'Upgrade' }).getAttribute('aria-disabled')).toBeNull()
 })
 
-it('draws a marked button with the dashed border of a blocked one', () => {
-  expect(classesOf('quiet', 'marked')).toContain('border-dashed')
-})
-
 it('fires the action of an available button when pressed', () => {
   const onClick = vi.fn()
   render(
-    <Button type="button" tone="primary" onClick={onClick}>
+    <Button type="button" tone="go" onClick={onClick}>
       Upgrade
     </Button>,
   )
@@ -77,63 +83,48 @@ it('fires the action of an available button when pressed', () => {
   expect(onClick).toHaveBeenCalledTimes(1)
 })
 
-const classesOf = (tone: ActionTone, availability?: ButtonAvailability): ReadonlyArray<string> => {
+const classesOf = (
+  tone: ActionTone | 'link',
+  state: ButtonState = { kind: 'can' },
+): ReadonlyArray<string> => {
   render(
-    <Button type="button" tone={tone} availability={availability ?? 'available'}>
-      Upgrade
-    </Button>,
+    tone === 'link' ? (
+      <Button type="button" tone="link">
+        Upgrade
+      </Button>
+    ) : (
+      <Button type="button" tone={tone} state={state}>
+        Upgrade
+      </Button>
+    ),
   )
   return screen.getByRole('button', { name: 'Upgrade' }).className.split(' ')
 }
 
-it.each<[ActionTone, string]>([
-  ['primary', 'min-h-action'],
-  ['quiet', 'min-h-secondary'],
-  ['text', 'min-h-control'],
-])('gives a %s action its height', (tone, height) => {
-  expect(classesOf(tone)).toContain(height)
+it('keeps a blocked local action at its secondary height', () => {
+  expect(classesOf('outlined', blocked)).toContain('min-h-secondary')
 })
 
-it('keeps a blocked quiet action at its secondary height', () => {
-  expect(classesOf('quiet', 'blocked')).toContain('min-h-secondary')
+it('holds a link that sends at the touch target width', () => {
+  expect(classesOf('link')).toContain('min-w-12')
 })
 
-it('holds a text action at the touch target width', () => {
-  expect(classesOf('text')).toContain('min-w-12')
+it.each<[ActionTone | 'link', boolean]>([
+  ['go', true],
+  ['outlined', false],
+  ['goOutlined', false],
+  ['link', false],
+])('fills the go alone: %s filled is %s', (tone, isFilled) => {
+  expect(classesOf(tone).includes('bg-go')).toBe(isFilled)
 })
 
-it.each<[ActionTone, boolean]>([
-  ['primary', true],
-  ['quiet', false],
-  ['text', false],
-])('fills the primary action alone: %s filled is %s', (tone, isFilled) => {
-  expect(classesOf(tone).includes('bg-action')).toBe(isFilled)
-})
-
-it('centers the label of a waiting action in its pill', () => {
-  expect(classesOf('quiet', 'waiting')).toContain('justify-center')
-})
-
-it('keeps the padding of a waiting pill', () => {
-  expect(classesOf('quiet', 'waiting')).toContain('px-5')
-})
-
-it('gives the padding of a pill waiting in place to its clock', () => {
-  const classes = classesOf('quiet', 'waitingInPlace')
-
-  expect(classes).toContain('px-2')
-  expect(classes).not.toContain('px-5')
-})
-
-it('marks a pill waiting in place as busy', () => {
-  classesOf('quiet', 'waitingInPlace')
-
-  expect(screen.getByRole('button', { name: 'Upgrade' }).getAttribute('aria-busy')).toBe('true')
+it('centers what a working action says', () => {
+  expect(classesOf('outlined', working)).toContain('justify-center')
 })
 
 it('marks its name with the language of a name read in one language', () => {
   render(
-    <Button type="button" tone="quiet" accessibleName={lineLabelOf('Detener granja', 'es')}>
+    <Button type="button" tone="outlined" accessibleName={lineLabelOf('Detener granja', 'es')}>
       Detener
     </Button>,
   )
@@ -148,7 +139,7 @@ it('marks no language on a name read in two languages', () => {
     translation: { text: 'Detener granja', language: 'es' },
   }
   render(
-    <Button type="button" tone="quiet" accessibleName={stop}>
+    <Button type="button" tone="outlined" accessibleName={stop}>
       Stop
     </Button>,
   )
@@ -166,15 +157,6 @@ const readingWordClasses = (): ReadonlyArray<string> => {
   )
   return screen.getByRole('button', { name: 'home' }).className.split(' ')
 }
-
-it.each<ActionTone>(['primary', 'quiet', 'text'])(
-  'frames a %s action with a border, its vertical padding and the action focus outline',
-  (tone) => {
-    expect(classesOf(tone)).toEqual(
-      expect.arrayContaining(['border', 'py-2', 'focus-visible:outline-focus']),
-    )
-  },
-)
 
 it('draws a reading word inline on the reading line in on-block ink at the touch target', () => {
   expect(readingWordClasses()).toEqual(
@@ -208,13 +190,11 @@ const rowClasses = (): ReadonlyArray<string> => {
   return screen.getByRole('button', { name: 'Lesson 2' }).className.split(' ')
 }
 
-it('draws a row full width with its lines stacked and left-aligned at the secondary height', () => {
+it('draws a row full width and left-aligned at the secondary height', () => {
   expect(rowClasses()).toEqual(
     expect.arrayContaining([
       'flex',
       'w-full',
-      'flex-col',
-      'items-start',
       'text-left',
       'min-h-secondary',
       'focus-visible:outline-focus',
@@ -226,6 +206,6 @@ it('draws a row full width with its lines stacked and left-aligned at the second
 
 it('draws a row without the border, the fill and the vertical padding of an action', () => {
   expect(rowClasses()).not.toEqual(
-    expect.arrayContaining([expect.stringMatching(/^(border|py-2|bg-action)$/)]),
+    expect.arrayContaining([expect.stringMatching(/^(border|py-2|bg-go)$/)]),
   )
 })

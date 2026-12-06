@@ -23,7 +23,7 @@ export function JobOut({ content, job, titleRef }: JobOutProps): ReactElement {
   return (
     <section
       aria-label={spokenLineOf(content.title)}
-      className="flex flex-col gap-3 rounded-md border border-line bg-surface-raised p-4"
+      className="flex flex-col gap-3 rounded-md bg-surface-raised p-4"
     >
       <div>
         <h2
@@ -57,7 +57,8 @@ export function JobOut({ content, job, titleRef }: JobOutProps): ReactElement {
           label={callBack.label}
           state={{ kind: 'affordable' }}
           isWaiting={job.isCallingBack}
-          tone="quiet"
+          workingLine={copy.chrome((catalog) => catalog.shellSending())}
+          tone="outlined"
           onAction={() => job.callBack(callBack.target)}
         />
       )}

@@ -9,6 +9,7 @@ import { lineLabelOf } from '../design-system/lineLabelOf'
 import { ScaffoldChoice } from '../design-system/ScaffoldChoice'
 import { TextField } from '../design-system/TextField'
 import { TextLink } from '../design-system/TextLink'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import { AuthPanel } from './AuthPanel'
 import type { SignedOutCopy } from './SignedOutCopy'
@@ -132,7 +133,11 @@ export function SignUpScreen(props: SignUpScreenProps): ReactElement {
       {formRefusal === undefined ? null : (
         <FormAlert message={lineLabelOf(refusalLineOf(catalog, formRefusal), language)} />
       )}
-      <Button type="submit" tone="primary" disabled={props.isSubmitting}>
+      <Button
+        type="submit"
+        tone="go"
+        state={workingStateOf(props.isSubmitting, lineLabelOf(catalog.authSending(), language))}
+      >
         {catalog.authSignUpSubmit()}
       </Button>
     </AuthPanel>

@@ -72,7 +72,7 @@ it('sends one resend per click', async () => {
   })
 
   expect(resends).toBe(1)
-  expect((await resendButton()).hasAttribute('disabled')).toBe(true)
+  expect((await resendButton()).getAttribute('aria-disabled')).toBe('true')
 })
 
 it('confirms a resend the api accepted', async () => {
@@ -84,7 +84,7 @@ it('confirms a resend the api accepted', async () => {
   fireEvent.click(await resendButton())
 
   expect((await screen.findByRole('status')).textContent).toBe(es.verificationBannerSent())
-  expect((await resendButton()).hasAttribute('disabled')).toBe(false)
+  expect((await resendButton()).hasAttribute('aria-disabled')).toBe(false)
 })
 
 it('shows the refusal line when the new link cannot be sent', async () => {

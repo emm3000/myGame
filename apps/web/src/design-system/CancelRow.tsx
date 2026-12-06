@@ -3,6 +3,7 @@ import { Button } from './Button'
 import type { CancelAction } from './CancelAction'
 import type { Label } from './Label'
 import { LabelText } from './LabelText'
+import { workingStateOf } from './workingStateOf'
 
 export function CancelRow({
   cancel,
@@ -20,8 +21,8 @@ export function CancelRow({
       )}
       <Button
         type="button"
-        tone="quiet"
-        availability={cancel.isWaiting ? 'waiting' : 'available'}
+        tone="outlined"
+        state={workingStateOf(cancel.isWaiting, cancel.workingLine)}
         accessibleName={cancel.accessibleName}
         onClick={cancel.onCancel}
       >

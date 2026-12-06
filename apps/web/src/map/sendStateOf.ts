@@ -1,6 +1,6 @@
 import type { ApiOutcome } from '../api/apiClient'
 import type { PlayerCopy } from '../copy/PlayerCopy'
-import type { OrderActionState } from '../design-system/CardAction'
+import type { CardActionState } from '../design-system/CardAction'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 
 const isQuoteVerdict = <Answer>(
@@ -9,11 +9,11 @@ const isQuoteVerdict = <Answer>(
   quoted?.ok === false && quoted.refusal !== 'Unexpected'
 
 export function sendStateOf<Answer>(
-  admitted: OrderActionState,
+  admitted: CardActionState,
   quoted: ApiOutcome<Answer> | undefined,
   isSendRefused: boolean,
   copy: PlayerCopy,
-): OrderActionState {
+): CardActionState {
   if (isSendRefused || !isQuoteVerdict(quoted)) {
     return admitted
   }

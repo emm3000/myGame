@@ -69,7 +69,7 @@ export function CleanUpForm({ id, target, town, job, onSent }: CleanUpFormProps)
     <section
       id={id}
       aria-label={spokenLineOf(form.title)}
-      className="flex flex-col gap-3 rounded-md border border-line bg-surface-raised p-4"
+      className="flex flex-col gap-3 rounded-md bg-surface-raised p-4"
     >
       <h4 className="m-0 font-sans text-title text-ink">
         <LabelText label={form.title} />
@@ -100,6 +100,8 @@ export function CleanUpForm({ id, target, town, job, onSent }: CleanUpFormProps)
         label={form.actionLabel}
         state={sendStateOf(form.state, quoted, refused !== undefined, copy)}
         isWaiting={job.isSending}
+        workingLine={copy.chrome((catalog) => catalog.shellSending())}
+        tone="goOutlined"
         announcesReason
         onAction={onSend}
       />

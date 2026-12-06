@@ -96,7 +96,7 @@ it('starts the work of the level offered', async () => {
   expect(screen.getByRole('timer').textContent).toBe('5 min')
 })
 
-const waitingBuildPill = async (): Promise<HTMLElement> => {
+const workingBuildButton = async (): Promise<HTMLElement> => {
   await showTown(knownTown, {
     startBuildingWork: () => new Promise<ApiOutcome<TownOverview>>(() => undefined),
   })
@@ -105,16 +105,12 @@ const waitingBuildPill = async (): Promise<HTMLElement> => {
   return buildButtonOf(es.namesPlacesFarm())
 }
 
-it('holds a waiting build pill at its idle label width', async () => {
-  expect((await waitingBuildPill()).className.split(' ')).toContain('px-2')
+it('says on a working build button that the build is being sent', async () => {
+  expect((await workingBuildButton()).textContent).toContain(es.shellSending())
 })
 
-it('draws the clock on a waiting build pill', async () => {
-  expect((await waitingBuildPill()).querySelector('svg')).not.toBeNull()
-})
-
-it('marks a waiting build pill as busy', async () => {
-  expect((await waitingBuildPill()).getAttribute('aria-busy')).toBe('true')
+it('marks a working build button as busy', async () => {
+  expect((await workingBuildButton()).getAttribute('aria-busy')).toBe('true')
 })
 
 it('marks a level the stocks cannot pay with the shortfall', async () => {
@@ -336,4 +332,15 @@ it('sends a level while the waiting list is full, since the api decides', async 
   )
 
   expect(started).toEqual(['farm'])
+})
+
+it('draws no build button on a place at its top level, since nothing lifts it', async () => {
+  await showTown({
+    ...knownTown,
+    buildings: { ...knownTown.buildings, farm: { level: 4, nextLevel: null } },
+  })
+
+  const farm = within(placeCard(es.namesPlacesFarm()))
+  expect(farm.getByText(es.townAtTopLevel())).toBeDefined()
+  expect(farm.queryByRole('button')).toBeNull()
 })

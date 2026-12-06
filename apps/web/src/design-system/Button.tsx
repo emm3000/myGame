@@ -1,23 +1,17 @@
-import type { MouseEvent, ReactElement, ReactNode } from 'react'
-import { blockFocusTargetClass, focusTargetClass } from './focusTargetClass'
+import { type MouseEvent, type ReactElement, type ReactNode, useId } from 'react'
+import { ButtonFace } from './ButtonFace'
+import type { ButtonState, OpenState } from './ButtonState'
+import { type ActionTone, buttonClassOf, type PlainTone } from './buttonClassOf'
+import { HeldReasonLine } from './HeldReasonLine'
 import type { Label } from './Label'
-import { rowLayoutClass } from './rowLayoutClass'
+import { NavRowFace } from './NavRowFace'
 import { spokenLanguageOf } from './spokenLanguageOf'
 import { spokenLineOf } from './spokenLineOf'
-
-export type ActionTone = 'primary' | 'quiet' | 'text'
-
-export type PlainTone = 'readingWord' | 'row'
-
-export type ButtonTone = ActionTone | PlainTone
-
-export type ButtonAvailability = 'available' | 'blocked' | 'marked' | 'waiting' | 'waitingInPlace'
 
 interface ButtonCommonProps {
   readonly children: ReactNode
   readonly type: 'button' | 'submit'
   readonly accessibleName?: Label
-  readonly describedBy?: string | undefined
   readonly isExpanded?: boolean
   readonly controls?: string | undefined
   readonly onClick?: (() => void) | undefined
@@ -25,113 +19,108 @@ interface ButtonCommonProps {
 
 interface ActionButtonProps extends ButtonCommonProps {
   readonly tone: ActionTone
-  readonly disabled?: boolean
-  readonly availability?: ButtonAvailability
+  readonly state?: ButtonState
+  readonly announcesReason?: boolean
+}
+
+interface LinkButtonProps extends ButtonCommonProps {
+  readonly tone: 'link'
+  readonly state?: OpenState
 }
 
 interface PlainButtonProps extends ButtonCommonProps {
   readonly tone: PlainTone
 }
 
-export type ButtonProps = ActionButtonProps | PlainButtonProps
+export type ButtonProps = ActionButtonProps | LinkButtonProps | PlainButtonProps
 
-const isActionTone: Readonly<Record<ButtonTone, boolean>> = {
-  primary: true,
-  quiet: true,
-  text: true,
-  readingWord: false,
-  row: false,
+type StatedButtonProps = ActionButtonProps | LinkButtonProps
+
+const isPlain = (props: ButtonProps): props is PlainButtonProps =>
+  props.tone === 'row' || props.tone === 'readingWord'
+
+const describedIdOf = (
+  state: ButtonState,
+  workingLineId: string,
+  reasonId: string,
+): string | undefined => {
+  if (state.kind === 'working') {
+    return workingLineId
+  }
+  return state.kind === 'can' ? undefined : reasonId
 }
 
-const isActionProps = (props: ButtonProps): props is ActionButtonProps => isActionTone[props.tone]
+const isWithheld = ({ kind }: ButtonState): boolean => kind === 'blocked' || kind === 'working'
 
-const toneClass: Readonly<Record<ButtonTone, string>> = {
-  primary: 'border-action bg-action text-on-action',
-  quiet: 'border-line-strong bg-transparent text-ink',
-  text: 'border-transparent bg-transparent text-ink underline underline-offset-2',
-  readingWord: 'bg-transparent text-on-block underline underline-offset-2',
-  row: 'bg-transparent',
-}
-
-const shapeClass: Readonly<Record<ButtonTone, string>> = {
-  primary: 'min-h-action rounded-pill text-button',
-  quiet: 'min-h-secondary rounded-pill text-label',
-  text: 'min-h-control min-w-12 rounded-sm text-label',
-  readingWord: 'min-h-control min-w-12 rounded-sm text-reading',
-  row: 'min-h-secondary rounded-sm',
-}
-
-const paddingClass: Readonly<Record<ButtonTone, string>> = {
-  primary: 'px-6',
-  quiet: 'px-5',
-  text: 'px-1',
-  readingWord: 'p-0',
-  row: 'px-0',
-}
-
-const waitingClass =
-  'inline-flex cursor-progress items-center justify-center border-line-strong bg-surface-sunken text-ink-muted'
-
-const blockedClass = 'border-dashed border-line-strong bg-surface-sunken text-ink-muted'
-
-const unavailableClass: Readonly<Record<Exclude<ButtonAvailability, 'available'>, string>> = {
-  blocked: `cursor-not-allowed ${blockedClass}`,
-  marked: `cursor-pointer ${blockedClass}`,
-  waiting: `${waitingClass} gap-2`,
-  waitingInPlace: `${waitingClass} gap-1`,
-}
-
-const actionFrameClass = `border py-2 font-sans ${focusTargetClass}`
-
-const frameClass: Readonly<Record<ButtonTone, string>> = {
-  primary: actionFrameClass,
-  quiet: actionFrameClass,
-  text: actionFrameClass,
-  readingWord: `inline-flex items-center justify-center align-baseline border-0 font-sans ${blockFocusTargetClass}`,
-  row: `${rowLayoutClass} border-0 ${focusTargetClass}`,
-}
-
-export const buttonClassOf = (tone: ButtonTone): string =>
-  `${frameClass[tone]} ${shapeClass[tone]} ${paddingClass[tone]} cursor-pointer disabled:cursor-not-allowed disabled:border-dashed disabled:border-line disabled:bg-surface-sunken disabled:text-ink-muted ${toneClass[tone]}`
-
-const paddingOf = (tone: ButtonTone, availability: ButtonAvailability): string =>
-  availability === 'waitingInPlace' ? 'px-2' : paddingClass[tone]
-
-const classOf = (tone: ButtonTone, availability: ButtonAvailability): string =>
-  availability === 'available'
-    ? buttonClassOf(tone)
-    : `${frameClass[tone]} ${shapeClass[tone]} ${paddingOf(tone, availability)} ${unavailableClass[availability]}`
-
-export function Button(props: ButtonProps): ReactElement {
-  const action = isActionProps(props) ? props : undefined
-  const availability = action?.availability ?? 'available'
-  const isUnavailable = availability !== 'available'
-  const isWaiting = availability === 'waiting' || availability === 'waitingInPlace'
-  const isWithheld = isUnavailable && availability !== 'marked'
-  const { accessibleName } = props
+function ButtonElement({
+  button,
+  state,
+  describedBy,
+  children,
+}: {
+  readonly button: ButtonProps
+  readonly state: ButtonState
+  readonly describedBy?: string | undefined
+  readonly children: ReactNode
+}): ReactElement {
+  const { accessibleName } = button
   const press = (event: MouseEvent<HTMLButtonElement>): void => {
-    if (isWithheld) {
+    if (isWithheld(state)) {
       event.preventDefault()
       return
     }
-    props.onClick?.()
+    button.onClick?.()
   }
   return (
     <button
-      type={props.type}
-      disabled={action?.disabled}
-      aria-disabled={isWithheld ? true : undefined}
-      aria-busy={isWaiting ? true : undefined}
+      type={button.type}
+      aria-disabled={isWithheld(state) ? true : undefined}
+      aria-busy={state.kind === 'working' ? true : undefined}
       aria-label={accessibleName === undefined ? undefined : spokenLineOf(accessibleName)}
       lang={accessibleName === undefined ? undefined : spokenLanguageOf(accessibleName)}
-      aria-describedby={props.describedBy}
-      aria-expanded={props.isExpanded}
-      aria-controls={props.controls}
+      aria-describedby={describedBy}
+      aria-expanded={button.isExpanded}
+      aria-controls={button.controls}
       onClick={press}
-      data-tone={props.tone}
-      className={classOf(props.tone, availability)}
+      data-tone={button.tone}
+      className={buttonClassOf(button.tone, state.kind)}
     >
-      {props.children}
+      {children}
     </button>
+  )
+}
+
+function StatedButton({ button }: { readonly button: StatedButtonProps }): ReactElement {
+  const workingLineId = useId()
+  const reasonId = useId()
+  const state = button.state ?? { kind: 'can' }
+  return (
+    <span className="inline-flex flex-col gap-2">
+      <ButtonElement
+        button={button}
+        state={state}
+        describedBy={describedIdOf(state, workingLineId, reasonId)}
+      >
+        <ButtonFace state={state} workingLineId={workingLineId}>
+          {button.children}
+        </ButtonFace>
+      </ButtonElement>
+      <HeldReasonLine
+        id={reasonId}
+        state={state}
+        announcesReason={button.tone !== 'link' && button.announcesReason === true}
+      />
+    </span>
+  )
+}
+
+export function Button(props: ButtonProps): ReactElement {
+  if (!isPlain(props)) {
+    return <StatedButton button={props} />
+  }
+  return (
+    <ButtonElement button={props} state={{ kind: 'can' }}>
+      {props.tone === 'row' ? <NavRowFace>{props.children}</NavRowFace> : props.children}
+    </ButtonElement>
   )
 }

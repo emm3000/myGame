@@ -12,7 +12,7 @@ import {
   revealSeconds,
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
-import { inkPills } from './inkPills.testSupport'
+import { goControls } from './goControls.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
 
@@ -745,16 +745,16 @@ it.each<[string, Partial<TownOverview>, ReadonlyArray<() => string>]>([
     { lessons: [lessonOf(1, [readableWord('only')])], lessonSlot: running('lesson-1') },
     [],
   ],
-])('holds at most one ink pill on the words with %s', async (_state, overrides, labels) => {
+])('holds at most one go on the words with %s', async (_state, overrides, labels) => {
   await showLesson('/school/lesson-1', townOf(overrides))
 
-  expect(inkPills()).toEqual(labels.map((label) => label()))
+  expect(goControls()).toEqual(labels.map((label) => label()))
 })
 
-it('holds no ink pill on the words with nothing to read', async () => {
+it('holds no go on the words with nothing to read', async () => {
   await showLesson('/school/lesson-99', townOf({}))
 
-  expect(inkPills()).toEqual([])
+  expect(goControls()).toEqual([])
 })
 
 it.each<[string, string, Partial<ApiClient>, () => string]>([

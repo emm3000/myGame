@@ -7,6 +7,7 @@ import { ButtonLink } from '../design-system/ButtonLink'
 import { FormAlert } from '../design-system/FormAlert'
 import { lineLabelOf } from '../design-system/lineLabelOf'
 import { TextField } from '../design-system/TextField'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import { ConfirmationLine } from './ConfirmationLine'
 
@@ -50,7 +51,11 @@ function NewPasswordForm(props: NewPasswordFormProps): ReactElement {
       {props.refusal === undefined ? null : (
         <FormAlert message={lineLabelOf(refusalLineOf(catalog, props.refusal), language)} />
       )}
-      <Button type="submit" tone="primary" disabled={props.isSending}>
+      <Button
+        type="submit"
+        tone="go"
+        state={workingStateOf(props.isSending, lineLabelOf(catalog.authSending(), language))}
+      >
         {catalog.passwordResetNewPasswordSubmit()}
       </Button>
     </AuthPanel>
@@ -78,7 +83,7 @@ export function ResetPasswordScreen({
       return (
         <AuthPanel copy={copy} title={catalog.passwordResetNewPasswordTitle()}>
           <ConfirmationLine line={catalog.passwordResetNewPasswordChanged()} />
-          <ButtonLink to="/sign-in" tone="primary">
+          <ButtonLink to="/sign-in" tone="go">
             {catalog.authSignInTitle()}
           </ButtonLink>
         </AuthPanel>
@@ -88,7 +93,7 @@ export function ResetPasswordScreen({
         <AuthPanel copy={copy} title={catalog.passwordResetNewPasswordTitle()}>
           <FormAlert message={lineLabelOf(catalog.refusalTokenInvalid(), language)} />
           <span className="flex">
-            <ButtonLink to="/forgot-password" tone="quiet">
+            <ButtonLink to="/forgot-password" tone="door">
               {catalog.passwordResetNewPasswordNewLink()}
             </ButtonLink>
           </span>

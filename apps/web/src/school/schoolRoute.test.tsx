@@ -20,7 +20,7 @@ import { tabularFiguresOf } from '../design-system/tabularFiguresOf.testSupport'
 import { finishSeparator } from '../time/finishSeparator'
 import { formatTimeLeft } from '../time/formatTimeLeft'
 import { isDrawnAlone, shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
-import { inkPills } from './inkPills.testSupport'
+import { goControls } from './goControls.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
 
@@ -225,10 +225,10 @@ it("opens the unread lesson from the school's link", async () => {
 
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
   expect(link.getAttribute('href')).toBe('/school/lesson-1')
-  expect(inkPills()).toEqual([studyLabelOf(2)])
+  expect(goControls()).toEqual([studyLabelOf(2)])
 })
 
-it("tells the school's link from the running lesson's pill", async () => {
+it("tells the school's link from the running lesson's go", async () => {
   const lessons = [lessonOf(1, { isStudied: true }), lessonOf(2), lessonOf(3)]
   const running = { ...lessonOneStudying, lessonId: 'lesson-2' }
   await showSchool(
@@ -241,13 +241,13 @@ it("tells the school's link from the running lesson's pill", async () => {
 
   await selectRow(2)
 
-  const pill = screen.getByRole('link', { name: es.schoolLessonReadWords() })
+  const go = screen.getByRole('link', { name: es.schoolLessonReadWords() })
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
-  expect(pill.getAttribute('href')).toBe('/school/lesson-2')
+  expect(go.getAttribute('href')).toBe('/school/lesson-2')
   expect(link.getAttribute('href')).toBe('/school/lesson-1')
 })
 
-it('leaves the reviews to the one pill once every lesson is studied', async () => {
+it('leaves the reviews to the one go once every lesson is studied', async () => {
   await showSchool(
     schoolOf({
       lessons: studiedThrough(2, 2),
@@ -732,7 +732,7 @@ it('retries a failed read of the school', async () => {
   expect(lessonBlock(1)).toBeDefined()
 })
 
-it('puts the next lesson in a block with its pill under it', async () => {
+it('puts the next lesson in a block with its go under it', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(1, 3) }))
 
   expect(within(lessonBlock(2)).getByText('Theme 2').getAttribute('lang')).toBe('en')
@@ -740,7 +740,7 @@ it('puts the next lesson in a block with its pill under it', async () => {
   expect(isBefore(lessonBlock(2), studyButtonOf(2))).toBe(true)
 })
 
-it('keeps the order of the block, the pill, the learning load and the rows', async () => {
+it('keeps the order of the block, the go, the learning load and the rows', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(1, 3) }))
 
   const load = screen.getByText(es.schoolLearning({ inLearning: 0, cap: 15 }))
@@ -762,7 +762,7 @@ it('selects a lesson from its row', async () => {
   await selectRow(3)
 
   expect(lessonBlock(3)).toBeDefined()
-  expect(inkPills()).toEqual([studyLabelOf(3)])
+  expect(goControls()).toEqual([studyLabelOf(3)])
   expect(lessonRow(1)).toBeDefined()
   expect(screen.queryByRole('listitem', { name: 'Lección 3' })).toBeNull()
 })
@@ -814,7 +814,7 @@ it('keeps a selected lesson in the block once it runs, with its words under it',
   await passSeconds(0)
 
   expect(lessonBlock(3)).toBeDefined()
-  expect(inkPills()).toEqual([es.schoolLessonReadWords()])
+  expect(goControls()).toEqual([es.schoolLessonReadWords()])
 })
 
 it('offers no selection on a studied lesson', async () => {
@@ -823,13 +823,13 @@ it('offers no selection on a studied lesson', async () => {
   expect(within(lessonRow(1)).queryByRole('button')).toBeNull()
 })
 
-it('selects the running lesson from its row, with its words as the one pill', async () => {
+it('selects the running lesson from its row, with its words as the one go', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(0, 2), lessonSlot: lessonOneStudying }))
 
   await selectRow(1)
 
   expect(lessonBlock(1)).toBeDefined()
-  expect(inkPills()).toEqual([es.schoolLessonReadWords()])
+  expect(goControls()).toEqual([es.schoolLessonReadWords()])
   expect(screen.queryByRole('button', { name: studyLabelOf(2) })).toBeNull()
 })
 
@@ -911,24 +911,24 @@ it.each<[string, Partial<TownOverview>, () => string]>([
     { ...everyLessonStudied, nextStep: { kind: 'reviews', count: 2, readFirst: [] } },
     es.reportStartReviews,
   ],
-])('holds one ink pill on the school with %s', async (_state, overrides, label) => {
+])('holds one go on the school with %s', async (_state, overrides, label) => {
   await showSchool(schoolOf(overrides))
 
-  expect(inkPills()).toEqual([label()])
+  expect(goControls()).toEqual([label()])
 })
 
-it('holds one ink pill on the school with a row selected', async () => {
+it('holds one go on the school with a row selected', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(0, 16) }))
 
   await selectRow(9)
 
-  expect(inkPills()).toEqual([studyLabelOf(9)])
+  expect(goControls()).toEqual([studyLabelOf(9)])
 })
 
-it('holds one ink pill on the school with a failed read', async () => {
+it('holds one go on the school with a failed read', async () => {
   await showSchool(schoolOf({}), { town: async () => ({ ok: false, refusal: 'Unexpected' }) })
 
-  expect(inkPills()).toEqual([es.townTryAgain()])
+  expect(goControls()).toEqual([es.townTryAgain()])
 })
 
 const schoolLevelLine = (): HTMLElement | null =>
@@ -1393,10 +1393,10 @@ it("opens the check step's check from the block", async () => {
   expect(way.getAttribute('href')).toBe('/school/check/2/8')
 })
 
-it('holds one ink pill on the school with a released step ahead', async () => {
+it('holds one go on the school with a released step ahead', async () => {
   await showSchool(releasedStepAhead)
 
-  expect(inkPills()).toEqual([releasedStepStudyLabel])
+  expect(goControls()).toEqual([releasedStepStudyLabel])
 })
 
 it('opens the words of a running released lesson from the block', async () => {

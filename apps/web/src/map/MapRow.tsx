@@ -1,7 +1,7 @@
 import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
+import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
-import { TextLink } from '../design-system/TextLink'
 
 export function MapRow(): ReactElement {
   const titleId = useId()
@@ -17,9 +17,9 @@ export function MapRow(): ReactElement {
       <p className="m-0 font-sans text-caption text-ink-muted">
         <LabelText label={copy.chrome((catalog) => catalog.mapRowLine())} />
       </p>
-      <TextLink to="/map">
+      <ButtonLink tone="door" to="/map">
         <LabelText label={copy.chrome((catalog) => catalog.mapRowLink())} />
-      </TextLink>
+      </ButtonLink>
     </section>
   )
 }

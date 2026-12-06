@@ -2,7 +2,7 @@ import type { TownOverview } from '@mygame/contracts'
 import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { LabelText } from '../design-system/LabelText'
-import { TextLink } from '../design-system/TextLink'
+import { NavRow } from '../design-system/NavRow'
 
 export interface TextRowsProps {
   readonly texts: TownOverview['texts']
@@ -21,10 +21,12 @@ export function TextRows({ texts }: TextRowsProps): ReactElement | null {
       </h2>
       <ul className="m-0 flex list-none flex-col p-0">
         {texts.map(({ id, title }) => (
-          <li key={id} className="border-line border-t first:border-t-0">
-            <TextLink to="/school/texts/$textId" params={{ textId: id }} lang="en">
-              {title}
-            </TextLink>
+          <li key={id} className="border-line border-t pb-3 first:border-t-0">
+            <NavRow to="/school/texts/$textId" params={{ textId: id }}>
+              <span lang="en" className="font-sans text-ink text-title">
+                {title}
+              </span>
+            </NavRow>
           </li>
         ))}
       </ul>

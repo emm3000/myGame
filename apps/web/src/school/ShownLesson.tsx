@@ -53,16 +53,13 @@ export function ShownLesson({ card, town, lessons, titleRef }: ShownLessonProps)
           label={card.studyLabel}
           state={card.state.action}
           isWaiting={lessons.isStarting}
-          tone={lessonSlot === null ? 'primary' : 'quiet'}
+          workingLine={chrome((catalog) => catalog.shellSending())}
+          tone={lessonSlot === null ? 'go' : 'goOutlined'}
           onAction={() => lessons.start(card.lessonId)}
         />
       )}
       {lessonSlot !== null && (
-        <ButtonLink
-          to="/school/$lessonId"
-          params={{ lessonId: lessonSlot.lessonId }}
-          tone="primary"
-        >
+        <ButtonLink to="/school/$lessonId" params={{ lessonId: lessonSlot.lessonId }} tone="go">
           <LabelText
             label={readWordsLabelOf(lessonSlot.lessonId, card.lessonId, town.overview, copy)}
           />

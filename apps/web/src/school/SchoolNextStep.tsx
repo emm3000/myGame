@@ -30,7 +30,7 @@ function ReleasedStepAction({
       card={releasedRowOf(lesson, town.overview, copy)}
       town={town}
       lessons={lessons}
-      tone="primary"
+      tone="go"
     />
   )
 }
@@ -41,7 +41,7 @@ function CheckStepLink({ step }: { readonly step: Step<'holdoutCheck'> }): React
     <ButtonLink
       to="/school/check/$band/$week"
       params={{ band: String(step.band), week: String(step.week) }}
-      tone="primary"
+      tone="go"
     >
       <LabelText label={fixedCopy((catalog) => catalog.schoolHoldoutCheckOpen())} />
     </ButtonLink>
@@ -49,7 +49,7 @@ function CheckStepLink({ step }: { readonly step: Step<'holdoutCheck'> }): React
 }
 
 function ElsewhereLink({ action }: { readonly action: NextStepAction }): ReactElement | null {
-  return action.to === '/school' ? null : <NextStepLink action={action} tone="primary" />
+  return action.to === '/school' ? null : <NextStepLink action={action} tone="go" />
 }
 
 function StepAction({

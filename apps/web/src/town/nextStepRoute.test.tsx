@@ -73,12 +73,10 @@ const controlsWithTone = (tone: string): ReadonlyArray<HTMLElement> =>
     (control) => control.getAttribute('data-tone') === tone,
   )
 
-const pill = (name: string): HTMLElement => {
-  const [control] = controlsWithTone('primary').filter(
-    (candidate) => candidate.textContent === name,
-  )
+const go = (name: string): HTMLElement => {
+  const [control] = controlsWithTone('go').filter((candidate) => candidate.textContent === name)
   if (control === undefined) {
-    throw new Error(`no ink pill named ${name}`)
+    throw new Error(`no go named ${name}`)
   }
   return control
 }
@@ -92,7 +90,7 @@ const reviewsStep = (count: number, readFirst: ReadonlyArray<string>): NextStep 
 it('opens the unread lesson first from the reviews state', async () => {
   await showTown(townAt(reviewsStep(5, ['lesson-2', 'lesson-1'])))
 
-  const link = pill(es.schoolLessonReadWords())
+  const link = go(es.schoolLessonReadWords())
 
   expect(link.getAttribute('href')).toBe('/school/lesson-2')
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
@@ -101,7 +99,7 @@ it('opens the unread lesson first from the reviews state', async () => {
 it('opens the reviews when no word is unread', async () => {
   await showTown(townAt(reviewsStep(5, [])))
 
-  expect(pill(es.reportStartReviews()).getAttribute('href')).toBe('/reviews')
+  expect(go(es.reportStartReviews()).getAttribute('href')).toBe('/reviews')
 })
 
 it('counts the reviews due', async () => {
@@ -136,13 +134,13 @@ it('opens the words of the running lesson', async () => {
   )
 
   expect(within(card()).getByText(es.schoolSlotTitle())).toBeDefined()
-  expect(pill(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school/lesson-2')
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school/lesson-2')
 })
 
 it('opens the school if the read holds no running lesson', async () => {
   await showTown(townAt({ kind: 'lessonRunning', goal: null, text: null }))
 
-  expect(pill(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school')
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school')
 })
 
 it("opens the school with the next review's time", async () => {
@@ -150,7 +148,7 @@ it("opens the school with the next review's time", async () => {
     townAt({ kind: 'lessonToStudy', lessonId: 'lesson-1' }, { nextDueAt: secondsAfterRead(540) }),
   )
 
-  expect(pill(es.schoolLessonStudy({ number: 1 })).getAttribute('href')).toBe('/school')
+  expect(go(es.schoolLessonStudy({ number: 1 })).getAttribute('href')).toBe('/school')
   expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
 })
 
@@ -191,7 +189,7 @@ it('names a due check by its band', async () => {
 it('opens the school from a due check', async () => {
   await showTown(townAt(dueCheck))
 
-  expect(pill(es.townGoToSchool()).getAttribute('href')).toBe('/school')
+  expect(go(es.townGoToSchool()).getAttribute('href')).toBe('/school')
 })
 
 it('names a released lesson by its band and set', async () => {
@@ -203,7 +201,7 @@ it('names a released lesson by its band and set', async () => {
 it('opens the school from a released lesson', async () => {
   await showTown(townAt(releasedSetThree))
 
-  expect(pill(es.townGoToSchool()).getAttribute('href')).toBe('/school')
+  expect(go(es.townGoToSchool()).getAttribute('href')).toBe('/school')
 })
 
 it('opens the Report when caught up', async () => {
@@ -216,7 +214,7 @@ it('opens the Report when caught up', async () => {
 
   expect(within(card()).getByText(es.reportNoReviewsDue())).toBeDefined()
   expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
-  expect(pill(es.townNextGoToReport()).getAttribute('href')).toBe('/report')
+  expect(go(es.townNextGoToReport()).getAttribute('href')).toBe('/report')
 })
 
 it('counts the next review down between reads', async () => {
@@ -324,7 +322,7 @@ it('names a finished released lesson by band and set', async () => {
 it('opens the words of a running released lesson', async () => {
   await showTown(releasedRunning)
 
-  expect(pill(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school/released-2-2')
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/school/released-2-2')
 })
 
 const workUnderWay: TownOverview['work'] = {
@@ -372,13 +370,13 @@ it.each<[string, NextStep, Partial<TownOverview>, () => string]>([
     { work: workUnderWay },
     es.townNextGoToReport,
   ],
-])('holds one ink pill on the town home at %s', async (_state, step, overrides, label) => {
+])('holds one go on the town home at %s', async (_state, step, overrides, label) => {
   await showTown(townAt(step, overrides))
 
-  expect(controlsWithTone('primary')).toEqual([pill(label())])
+  expect(controlsWithTone('go')).toEqual([go(label())])
 })
 
-it('holds no pill inside a block', async () => {
+it('holds no go inside a block', async () => {
   await showTown(townAt(reviewsStep(3, [])))
 
   expect([

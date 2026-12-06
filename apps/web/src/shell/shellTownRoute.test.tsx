@@ -328,7 +328,7 @@ it('keeps the notice on the next screen', async () => {
   expect(finishNotice(2)).toBeDefined()
 })
 
-it('leaves the strong link to the next step on the town home', async () => {
+it('leaves the go to the next step on the town home', async () => {
   renderAppAt('/', finishingClient(lessonTwoFinished(['lesson-2'])))
   await passSeconds(0)
 
@@ -337,7 +337,7 @@ it('leaves the strong link to the next step on the town home', async () => {
   const tones = screen
     .getAllByRole('link', { name: es.schoolLessonReadWords() })
     .map((link) => link.dataset.tone)
-  expect(tones.sort()).toEqual(['primary', 'quiet'])
+  expect(tones.sort()).toEqual(['door', 'go'])
 })
 
 it('keeps the notice on the school', async () => {

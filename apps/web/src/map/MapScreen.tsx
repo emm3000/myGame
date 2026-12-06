@@ -2,10 +2,10 @@ import type { RegionMap } from '@mygame/contracts'
 import { type ReactElement, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
+import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
 import { PlaceArt } from '../design-system/PlaceArt'
 import { spokenLineOf } from '../design-system/spokenLineOf'
-import { TextLink } from '../design-system/TextLink'
 import { wasteArtOf } from '../design-system/wasteArtOf'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import type { LiveTown } from '../town/liveTown'
@@ -26,16 +26,16 @@ export interface MapScreenProps {
 function AreaLinks({ map }: { readonly map: RegionMap }): ReactElement {
   const copy = usePlayerCopy()
   return (
-    <nav className="flex flex-wrap gap-x-6">
+    <nav className="flex flex-wrap gap-3">
       {map.area > 1 && (
-        <TextLink to="/map/$area" params={{ area: String(map.area - 1) }}>
+        <ButtonLink tone="outlined" to="/map/$area" params={{ area: String(map.area - 1) }}>
           <LabelText label={copy.chrome((catalog) => catalog.mapPrevious())} />
-        </TextLink>
+        </ButtonLink>
       )}
       {map.area < map.lastArea && (
-        <TextLink to="/map/$area" params={{ area: String(map.area + 1) }}>
+        <ButtonLink tone="outlined" to="/map/$area" params={{ area: String(map.area + 1) }}>
           <LabelText label={copy.chrome((catalog) => catalog.mapNext())} />
-        </TextLink>
+        </ButtonLink>
       )}
     </nav>
   )
@@ -147,7 +147,7 @@ function SiteItem({
       {isSendable && (
         <Button
           type="button"
-          tone="quiet"
+          tone="goOutlined"
           accessibleName={row.actionName}
           isExpanded={isChosen}
           controls={isChosen ? formId : undefined}

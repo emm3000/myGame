@@ -53,6 +53,14 @@ it('exposes a Tailwind radius utility for every radius token', async () => {
   expect(names.filter((name) => !css.includes(`.rounded-${name} {`))).toEqual([])
 })
 
+it('draws the border of a control at its stroke width', async () => {
+  const stylesheet = await compileStylesheet()
+
+  const css = stylesheet.build(['border-control'])
+
+  expect(ruleOf(css, '.border-control')).toContain('border-width: 2px')
+})
+
 it('exposes a Tailwind min-height utility for every min-height token', async () => {
   const stylesheet = await compileStylesheet()
   const names = Object.keys(minHeights)

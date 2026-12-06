@@ -244,9 +244,11 @@ it('reads the check as under way while the answer is on its way', async () => {
 
   await typeAndCheck('school')
 
-  expect(screen.getByRole('button', { name: es.reviewChecking() }).getAttribute('aria-busy')).toBe(
-    'true',
-  )
+  const check = screen.getByRole('button', {
+    name: es.reviewCheck(),
+    description: es.reviewChecking(),
+  })
+  expect(check.getAttribute('aria-busy')).toBe('true')
 })
 
 it('keeps the typed field after a near-miss', async () => {
@@ -463,6 +465,22 @@ it('blocks the check of a recall card while the field is empty', async () => {
   expect(answerReview).not.toHaveBeenCalled()
 })
 
+it('says in view that the check of a recall card waits for an answer', async () => {
+  await showReview(recallDue)
+
+  expect(
+    screen.getByRole('button', { name: es.reviewCheck(), description: es.reviewCheckEmpty() }),
+  ).toBeTruthy()
+})
+
+it('says in view that the check of a recognition card waits for a choice', async () => {
+  await showReview(homeDue)
+
+  expect(
+    screen.getByRole('button', { name: es.reviewCheck(), description: es.reviewCheckNoChoice() }),
+  ).toBeTruthy()
+})
+
 it('sends nothing when enter is pressed in the empty recall field', async () => {
   const answerReview = answering({ kind: 'nearMiss' })
   await showReview(recallDue, { answerReview })
@@ -494,9 +512,7 @@ it('shows a refused answer by its kind', async () => {
   expect(screen.getByText(es.refusalReviewNotDue())).toBeTruthy()
 })
 
-const inkPills = (): ReadonlyArray<Element> => [
-  ...document.querySelectorAll('[data-tone="primary"]'),
-]
+const goControls = (): ReadonlyArray<Element> => [...document.querySelectorAll('[data-tone="go"]')]
 
 const pressNext = async (): Promise<void> => {
   fireEvent.click(screen.getByRole('button', { name: es.reviewNext() }))
@@ -529,21 +545,21 @@ const wrongSchool: ReviewAnswer['verdict'] = {
 const rightVerdict = (): HTMLElement => screen.getByRole('region', { name: es.reviewCorrect() })
 const wrongVerdict = (): HTMLElement => screen.getByRole('region', { name: es.reviewWrong() })
 
-it('holds at most one ink pill on a review', async () => {
+it('holds at most one go on a review', async () => {
   const answerReview = vi
     .fn<ApiClient['answerReview']>()
     .mockResolvedValueOnce({ ok: true, value: { verdict: { kind: 'nearMiss' } } })
     .mockResolvedValue({ ok: true, value: { verdict: correctSchool } })
   await showReview(recallDue, { answerReview })
-  expect(inkPills()).toHaveLength(1)
+  expect(goControls()).toHaveLength(1)
 
   await typeAndCheck('schol')
   expect(screen.getByText(es.reviewNearMiss())).toBeTruthy()
-  expect(inkPills()).toHaveLength(1)
+  expect(goControls()).toHaveLength(1)
 
   await typeAndCheck('school')
   expect(screen.getByText(es.reviewCorrect())).toBeTruthy()
-  expect(inkPills()).toHaveLength(1)
+  expect(goControls()).toHaveLength(1)
 })
 
 it('changes the hue with the next card', async () => {
@@ -575,7 +591,7 @@ it('draws a card as one block with the word in word and the frame in reading', a
   )
 })
 
-it('keeps the answer and the pill off the block', async () => {
+it('keeps the answer and the go off the block', async () => {
   await showReview(homeDue)
 
   const block = screen.getByRole('region', { name: 'home' })
@@ -668,7 +684,7 @@ it('shows the skeleton when the reviews read is slow', async () => {
   expect(skeletonBlocks().length).toBeGreaterThan(0)
 })
 
-it('draws the skeleton shaped like the due line, a review card, its answer and the pill', async () => {
+it('draws the skeleton shaped like the due line, a review card, its answer and the go', async () => {
   await showReview(neverAnswering)
 
   await passSeconds(revealSeconds)

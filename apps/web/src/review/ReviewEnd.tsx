@@ -39,7 +39,7 @@ export function ReviewEnd({ line, nextReview, path }: ReviewEndProps): ReactElem
     <div className="flex flex-col gap-4">
       <ReviewsAhead line={line} nextReview={nextReview} />
       {path !== undefined && <LessonPath path={path} />}
-      <ButtonLink to="/" tone="primary">
+      <ButtonLink to="/" tone="go">
         <LabelText label={chrome((catalog) => catalog.reviewBackToTown())} />
       </ButtonLink>
     </div>

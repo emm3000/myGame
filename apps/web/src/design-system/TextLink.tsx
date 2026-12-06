@@ -1,11 +1,12 @@
 import { createLink, type LinkComponent } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement } from 'react'
+import { focusTargetClass } from './focusTargetClass'
 
-function TextAnchor(props: ComponentProps<'a'>): ReactElement {
+function TextAnchor(props: Omit<ComponentProps<'a'>, 'className'>): ReactElement {
   return (
     <a
       {...props}
-      className="inline-flex min-h-control items-center font-sans text-button text-action underline underline-offset-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className={`inline-flex min-h-control items-center rounded-sm font-sans text-ink text-label underline underline-offset-2 ${focusTargetClass}`}
     />
   )
 }

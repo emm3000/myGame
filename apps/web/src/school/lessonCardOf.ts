@@ -3,7 +3,7 @@ import type { WordStanding } from '@mygame/domain'
 import { chromeAroundOf } from '../copy/chromeAroundOf'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { type BlockHue, blockHueOf } from '../design-system/blockHueOf'
-import type { OrderActionState } from '../design-system/CardAction'
+import type { CardActionState } from '../design-system/CardAction'
 import { formatDuration } from '../design-system/formatDuration'
 import type { Label } from '../design-system/Label'
 import { townResourceNameOf } from '../resources/townResourceNameOf'
@@ -20,7 +20,7 @@ type StudyableLesson = Pick<
 export type LessonCardState =
   | { readonly kind: 'studied' }
   | { readonly kind: 'studying' }
-  | { readonly kind: 'open'; readonly action: OrderActionState }
+  | { readonly kind: 'open'; readonly action: CardActionState }
 
 export interface LessonCardContent {
   readonly lessonId: string
@@ -65,7 +65,7 @@ function actionOf(
   lesson: StudyableLesson,
   overview: TownOverview,
   copy: PlayerCopy,
-): OrderActionState {
+): CardActionState {
   const { lessonSlot, learning, buildings } = overview
   if (lessonSlot !== null) {
     return {

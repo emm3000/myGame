@@ -63,7 +63,7 @@ export function BuildSlot({
   switch (state.kind) {
     case 'idle':
       return (
-        <section className={`${frameClass} border border-line bg-surface-raised text-ink-muted`}>
+        <section className={`${frameClass} bg-surface-raised text-ink-muted`}>
           <SlotHeading icon={<SlotIcon />} title={state.title} titleRef={titleRef} />
           <p className="m-0 font-sans text-caption">
             <LabelText label={state.invitation} />
@@ -72,7 +72,7 @@ export function BuildSlot({
       )
     case 'busy':
       return (
-        <section className={`${frameClass} border border-line bg-surface-raised text-ink-muted`}>
+        <section className={`${frameClass} bg-surface-raised text-ink-muted`}>
           <SlotHeading icon={<SlotIcon />} title={state.title} titleRef={titleRef} />
           <Building name={state.buildingName} levelLabel={state.levelLabel} />
           <Countdown
@@ -90,7 +90,7 @@ export function BuildSlot({
       )
     case 'justFinished':
       return (
-        <section className={`${frameClass} border border-ink bg-surface-sunken text-ink`}>
+        <section className={`${frameClass} bg-surface-sunken text-ink`}>
           <SlotHeading icon={<SlotIcon />} title={state.title} titleRef={titleRef} />
           <Building name={state.buildingName} levelLabel={state.levelLabel} />
           <p className="m-0 font-sans text-caption">

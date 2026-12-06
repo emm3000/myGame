@@ -152,13 +152,13 @@ it('closes the goal beside a running lesson with one dismiss', async () => {
   expect(screen.queryByRole('button', { name: es.townGoalClose() })).toBeNull()
 })
 
-it('keeps the Report the one ink pill beside the goal', async () => {
+it('keeps the Report the one go beside the goal', async () => {
   await showTown(townAt(caughtUp(underwayFarm)))
 
-  const pills = screen
+  const goControls = screen
     .getAllByRole('link')
-    .filter((control) => control.getAttribute('data-tone') === 'primary')
-  expect(pills.map((pill) => pill.textContent)).toEqual([es.townNextGoToReport()])
+    .filter((control) => control.getAttribute('data-tone') === 'go')
+  expect(goControls.map((go) => go.textContent)).toEqual([es.townNextGoToReport()])
 })
 
 const heldAnswer = (): {

@@ -22,7 +22,7 @@ export function SignOutColumn({ apiClient, children, beside }: SignOutColumnProp
     <div className="mx-auto flex w-full max-w-form flex-col gap-6">
       {children}
       <div className="-ml-1 flex flex-wrap gap-3">
-        <Button type="button" tone="text" onClick={signOut}>
+        <Button type="button" tone="link" onClick={signOut}>
           <LabelText label={fixedCopy((catalog) => catalog.shellSignOut())} />
         </Button>
         {beside}

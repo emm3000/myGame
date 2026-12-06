@@ -33,6 +33,7 @@ export function PlacementAsking({
           next: fixedCopy((catalog) => catalog.placementNext()),
           choose: fixedCopy((catalog) => catalog.placementChoose()),
           send: fixedCopy((catalog) => catalog.placementSendBand({ band: asking.band })),
+          sending: fixedCopy((catalog) => catalog.placementSending()),
           progressOf: (number, total) =>
             fixedCopy((catalog) => catalog.placementProgress({ number, total })),
         }}

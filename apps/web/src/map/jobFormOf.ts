@@ -1,6 +1,6 @@
 import type { HireKind, SendJob } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
-import type { OrderActionState } from '../design-system/CardAction'
+import type { CardActionState } from '../design-system/CardAction'
 import type { Label } from '../design-system/Label'
 import type { LiveTown } from '../town/liveTown'
 import { type AdmittedTeam, type TeamField, teamFormOf } from './teamFormOf'
@@ -15,7 +15,7 @@ export interface JobFormContent {
   readonly teamFields: ReadonlyArray<TeamField>
   readonly hoursLabel: Label
   readonly actionLabel: Label
-  readonly state: OrderActionState
+  readonly state: CardActionState
   readonly job: SendJob | undefined
 }
 

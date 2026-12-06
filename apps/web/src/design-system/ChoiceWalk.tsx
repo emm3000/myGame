@@ -2,6 +2,7 @@ import { type ReactElement, useId } from 'react'
 import type { StepFocus } from '../focus/useStepFocus'
 import { Block } from './Block'
 import { Button } from './Button'
+import type { ButtonState } from './ButtonState'
 import { blockHueOf } from './blockHueOf'
 import { blockFocusTargetClass } from './focusTargetClass'
 import type { Label, LineLanguage } from './Label'
@@ -13,6 +14,7 @@ import {
   useChoiceWalk,
   type WalkItem,
 } from './useChoiceWalk'
+import { workingStateOf } from './workingStateOf'
 
 export interface ChoiceWalkLines {
   readonly heading: Label
@@ -20,6 +22,7 @@ export interface ChoiceWalkLines {
   readonly next: Label
   readonly choose: Label
   readonly send: Label
+  readonly sending: Label
   readonly progressOf: (number: number, total: number) => Label
 }
 
@@ -77,9 +80,8 @@ function WalkAction({
   onSend,
   walk,
 }: Omit<ChoiceWalkProps, 'items'> & { readonly walk: ChoiceWalkState }): ReactElement {
-  const reasonId = useId()
-  const isBlocked = walk.chosenForShown === undefined
-  const availability = isBlocked ? 'blocked' : 'available'
+  const chosenState: ButtonState =
+    walk.chosenForShown === undefined ? { kind: 'blocked', reason: lines.choose } : { kind: 'can' }
   const showNext = (): void => {
     walk.next()
     word.focus()
@@ -90,35 +92,19 @@ function WalkAction({
       onSend(answers)
     }
   }
-  return (
-    <div className="flex flex-col gap-2">
-      {walk.isLastShown ? (
-        <Button
-          type="button"
-          tone="primary"
-          availability={isSending ? 'waiting' : availability}
-          describedBy={isBlocked ? reasonId : undefined}
-          onClick={send}
-        >
-          <LabelText label={lines.send} />
-        </Button>
-      ) : (
-        <Button
-          type="button"
-          tone="primary"
-          availability={availability}
-          describedBy={isBlocked ? reasonId : undefined}
-          onClick={showNext}
-        >
-          <LabelText label={lines.next} />
-        </Button>
-      )}
-      {isBlocked && (
-        <p id={reasonId} className="m-0 font-sans text-caption text-ink-muted">
-          <LabelText label={lines.choose} />
-        </p>
-      )}
-    </div>
+  return walk.isLastShown ? (
+    <Button
+      type="button"
+      tone="go"
+      state={isSending ? { kind: 'working', line: lines.sending } : chosenState}
+      onClick={send}
+    >
+      <LabelText label={lines.send} />
+    </Button>
+  ) : (
+    <Button type="button" tone="go" state={chosenState} onClick={showNext}>
+      <LabelText label={lines.next} />
+    </Button>
   )
 }
 
@@ -126,8 +112,8 @@ function EmptyWalk({ lines, isSending, onSend }: Omit<ChoiceWalkProps, 'items'>)
   return (
     <Button
       type="button"
-      tone="primary"
-      availability={isSending ? 'waiting' : 'available'}
+      tone="go"
+      state={workingStateOf(isSending, lines.sending)}
       onClick={() => onSend([])}
     >
       <LabelText label={lines.send} />

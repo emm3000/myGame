@@ -17,6 +17,7 @@ it('draws its refund line in English and then in Spanish, each in its own langua
         label: lineLabelOf('Cancel', 'en'),
         accessibleName: lineLabelOf('Cancel the farm work', 'en'),
         isWaiting: false,
+        workingLine: lineLabelOf('Sending…', 'en'),
         onCancel: () => undefined,
       }}
       refund={refund}

@@ -3,9 +3,9 @@ import type { ReactElement } from 'react'
 import { chromeAroundOf } from '../copy/chromeAroundOf'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
+import { ButtonLink } from '../design-system/ButtonLink'
 import { hueClassOf } from '../design-system/blockHueOf'
 import { LabelText } from '../design-system/LabelText'
-import { TextLink } from '../design-system/TextLink'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { goalLinesOf } from './goalLinesOf'
 import type { LiveTown } from './liveTown'
@@ -44,16 +44,14 @@ const newestTextOf = (nextStep: NextStep): NextStepText | null =>
 function NewestTextLine({ text }: { readonly text: NextStepText }): ReactElement {
   const copy = usePlayerCopy()
   return (
-    <div>
-      <TextLink to="/school/texts/$textId" params={{ textId: text.id }}>
-        <LabelText
-          label={chromeAroundOf(copy, (catalog, title) => catalog.townNextText({ title }), {
-            text: text.title,
-            language: 'en',
-          })}
-        />
-      </TextLink>
-    </div>
+    <ButtonLink tone="door" to="/school/texts/$textId" params={{ textId: text.id }}>
+      <LabelText
+        label={chromeAroundOf(copy, (catalog, title) => catalog.townNextText({ title }), {
+          text: text.title,
+          language: 'en',
+        })}
+      />
+    </ButtonLink>
   )
 }
 
@@ -79,10 +77,10 @@ export function NextStepCard({ town, goal, onGoalClose }: NextStepCardProps): Re
         </NextStepBlock>
       </div>
       {text !== null && <NewestTextLine text={text} />}
-      <NextStepLink action={content.action} tone="primary" />
+      <NextStepLink action={content.action} tone="go" />
       {goal !== null && (
         <div>
-          <Button type="button" tone="text" onClick={closeGoal}>
+          <Button type="button" tone="link" onClick={closeGoal}>
             <LabelText label={copy.chrome((catalog) => catalog.townGoalClose())} />
           </Button>
         </div>

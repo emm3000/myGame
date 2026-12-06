@@ -1,12 +1,11 @@
 import type { ReactElement } from 'react'
-import type { ActionTone } from '../design-system/Button'
-import { ButtonLink } from '../design-system/ButtonLink'
+import { ButtonLink, type LinkTone } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
 import type { NextStepAction } from './nextStepCardOf'
 
 export interface NextStepLinkProps {
   readonly action: NextStepAction
-  readonly tone: ActionTone
+  readonly tone: LinkTone
 }
 
 export function NextStepLink({ action, tone }: NextStepLinkProps): ReactElement {

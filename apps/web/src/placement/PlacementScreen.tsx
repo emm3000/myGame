@@ -1,14 +1,15 @@
 import type { Placement } from '@mygame/contracts'
 import { type ReactElement, type ReactNode, type RefCallback, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Button, type ButtonAvailability } from '../design-system/Button'
+import { Button } from '../design-system/Button'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
 import { ReadFailed } from '../design-system/ReadFailed'
 import { type StepFocus, useStepFocus } from '../focus/useStepFocus'
 import { BandScores } from './BandScores'
+import { offeredActionStateOf } from './offeredActionStateOf'
 import { PlacementAsking } from './PlacementAsking'
-import type { PlacementAction, PlacementHandle, PlacementView } from './usePlacement'
+import type { PlacementHandle, PlacementView } from './usePlacement'
 
 type ClosedPlacement = Extract<Placement, { readonly kind: 'closed' }>
 
@@ -25,18 +26,9 @@ export function PlacementTitled({ children }: { readonly children: ReactNode }):
   )
 }
 
-const availabilityOf = (
-  action: PlacementAction,
-  waiting: PlacementAction | undefined,
-): ButtonAvailability => {
-  if (waiting === undefined) {
-    return 'available'
-  }
-  return waiting === action ? 'waiting' : 'blocked'
-}
-
 function PlacementOffered({ placement }: { readonly placement: PlacementHandle }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
+  const sendingLine = fixedCopy((catalog) => catalog.placementSending())
   return (
     <div className="flex flex-col gap-4 font-sans">
       <p className="m-0 text-body text-ink">
@@ -47,16 +39,16 @@ function PlacementOffered({ placement }: { readonly placement: PlacementHandle }
       </p>
       <Button
         type="button"
-        tone="primary"
-        availability={availabilityOf('begin', placement.waiting)}
+        tone="go"
+        state={offeredActionStateOf('begin', placement.waiting, sendingLine)}
         onClick={placement.begin}
       >
         <LabelText label={fixedCopy((catalog) => catalog.placementStart())} />
       </Button>
       <Button
         type="button"
-        tone="quiet"
-        availability={availabilityOf('skip', placement.waiting)}
+        tone="outlined"
+        state={offeredActionStateOf('skip', placement.waiting, sendingLine)}
         onClick={placement.skip}
       >
         <LabelText label={fixedCopy((catalog) => catalog.placementSkip())} />

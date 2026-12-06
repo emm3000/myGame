@@ -16,6 +16,7 @@ it('draws its line in English and then in Spanish, each in its own language', ()
       line={unverifiedEmail}
       actionLabel={lineLabelOf('Resend', 'en')}
       isBusy={false}
+      workingLine={lineLabelOf('Sending', 'en')}
       onAction={() => undefined}
       outcome={undefined}
     />,

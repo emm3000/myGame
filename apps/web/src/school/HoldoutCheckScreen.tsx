@@ -2,21 +2,17 @@ import type { HoldoutCheckRequest } from '@mygame/contracts'
 import { type ReactElement, type ReactNode, type RefCallback, useId } from 'react'
 import type { FixedCopyCatalog } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Button, type ButtonAvailability } from '../design-system/Button'
+import { Button } from '../design-system/Button'
+import { ButtonLink } from '../design-system/ButtonLink'
 import { ChoiceWalk } from '../design-system/ChoiceWalk'
 import { FormAlert } from '../design-system/FormAlert'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { ReadFailed } from '../design-system/ReadFailed'
-import { TextLink } from '../design-system/TextLink'
 import { type StepFocus, useStepFocus } from '../focus/useStepFocus'
-import type {
-  HoldoutCheckAction,
-  HoldoutCheckAlert,
-  HoldoutCheckHandle,
-  HoldoutCheckView,
-} from './useHoldoutCheck'
+import { offeredActionStateOf } from '../placement/offeredActionStateOf'
+import type { HoldoutCheckAlert, HoldoutCheckHandle, HoldoutCheckView } from './useHoldoutCheck'
 
 type AskingView = Extract<HoldoutCheckView, { readonly kind: 'asking' }>
 
@@ -39,16 +35,6 @@ export function HoldoutCheckTitled({ children }: { readonly children: ReactNode 
   )
 }
 
-const availabilityOf = (
-  action: HoldoutCheckAction,
-  waiting: HoldoutCheckAction | undefined,
-): ButtonAvailability => {
-  if (waiting === undefined) {
-    return 'available'
-  }
-  return waiting === action ? 'waiting' : 'blocked'
-}
-
 function CheckAlert({
   alert,
 }: {
@@ -66,6 +52,7 @@ function CheckDue({
   readonly handle: HoldoutCheckHandle
 }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
+  const sendingLine = fixedCopy((catalog) => catalog.placementSending())
   return (
     <div className="flex flex-col gap-4 font-sans">
       <p className="m-0 text-body text-ink">
@@ -77,16 +64,16 @@ function CheckDue({
       <CheckAlert alert={handle.alert} />
       <Button
         type="button"
-        tone="primary"
-        availability={availabilityOf('begin', handle.waiting)}
+        tone="go"
+        state={offeredActionStateOf('begin', handle.waiting, sendingLine)}
         onClick={handle.begin}
       >
         <LabelText label={fixedCopy((catalog) => catalog.holdoutCheckStart())} />
       </Button>
       <Button
         type="button"
-        tone="quiet"
-        availability={availabilityOf('skip', handle.waiting)}
+        tone="outlined"
+        state={offeredActionStateOf('skip', handle.waiting, sendingLine)}
         onClick={handle.skip}
       >
         <LabelText label={fixedCopy((catalog) => catalog.holdoutCheckSkip())} />
@@ -116,6 +103,7 @@ function CheckAsking({
           next: fixedCopy((catalog) => catalog.placementNext()),
           choose: fixedCopy((catalog) => catalog.placementChoose()),
           send: fixedCopy((catalog) => catalog.holdoutCheckSend()),
+          sending: fixedCopy((catalog) => catalog.placementSending()),
           progressOf: (number, total) =>
             fixedCopy((catalog) => catalog.placementProgress({ number, total })),
         }}
@@ -138,7 +126,7 @@ function CheckEnd({
 }): ReactElement {
   const { chrome } = usePlayerCopy()
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div className="flex flex-col gap-4">
       <p
         ref={lineRef}
         role="status"
@@ -147,9 +135,9 @@ function CheckEnd({
       >
         <LabelText label={line} />
       </p>
-      <TextLink to="/school">
+      <ButtonLink tone="door" to="/school">
         <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
-      </TextLink>
+      </ButtonLink>
     </div>
   )
 }

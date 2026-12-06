@@ -110,7 +110,7 @@ function ReportRoute(): ReactElement {
     <SignOutColumn
       apiClient={apiClient}
       beside={
-        <ButtonLink to="/settings" tone="text">
+        <ButtonLink to="/settings" tone="door">
           <LabelText label={copy.fixedCopy((catalog) => catalog.settingsTitle())} />
         </ButtonLink>
       }

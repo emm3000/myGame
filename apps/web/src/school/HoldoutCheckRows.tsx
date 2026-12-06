@@ -1,8 +1,8 @@
 import type { TownOverview } from '@mygame/contracts'
 import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
+import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
-import { TextLink } from '../design-system/TextLink'
 
 type DueHoldoutCheck = TownOverview['dueHoldoutChecks'][number]
 
@@ -10,7 +10,7 @@ function HoldoutCheckRow({ check }: { readonly check: DueHoldoutCheck }): ReactE
   const lineId = useId()
   const { fixedCopy } = usePlayerCopy()
   return (
-    <li className="flex flex-col items-start gap-1 rounded-md border border-line bg-surface-raised p-5">
+    <li className="flex flex-col gap-3 rounded-md bg-surface-raised p-5">
       <p id={lineId} className="m-0 font-sans text-body text-ink">
         <LabelText
           label={fixedCopy((catalog) =>
@@ -18,13 +18,14 @@ function HoldoutCheckRow({ check }: { readonly check: DueHoldoutCheck }): ReactE
           )}
         />
       </p>
-      <TextLink
+      <ButtonLink
+        tone="door"
         to="/school/check/$band/$week"
         params={{ band: String(check.band), week: String(check.week) }}
         aria-describedby={lineId}
       >
         <LabelText label={fixedCopy((catalog) => catalog.schoolHoldoutCheckOpen())} />
-      </TextLink>
+      </ButtonLink>
     </li>
   )
 }

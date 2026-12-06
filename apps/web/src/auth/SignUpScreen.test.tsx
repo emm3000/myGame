@@ -191,3 +191,16 @@ it('keeps the picked scaffold while the sign-up is in flight', async () => {
   expect((await scaffoldRadioOf('es')).checked).toBe(true)
   expect((await scaffoldRadioOf('none')).checked).toBe(false)
 })
+
+it('says on the button that the sign-up is being sent', async () => {
+  renderAppAt('/sign-up', stubApiClient({ signUp: () => new Promise(() => undefined) }))
+
+  await fillSignUp(newcomer)
+
+  expect(
+    await screen.findByRole('button', {
+      name: es.authSignUpSubmit(),
+      description: es.authSending(),
+    }),
+  ).toBeDefined()
+})

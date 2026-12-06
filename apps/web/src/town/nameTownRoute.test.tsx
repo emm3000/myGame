@@ -63,7 +63,7 @@ it('signs out from the naming form', async () => {
 it('draws the naming form sign-out as a text button', async () => {
   await showNaming(withNoTown())
 
-  expect(signOutButton().dataset.tone).toBe('text')
+  expect(signOutButton().dataset.tone).toBe('link')
 })
 
 it('founds the town and opens its home', async () => {

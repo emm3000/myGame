@@ -8,13 +8,13 @@ import { type ReactElement, useId } from 'react'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { BuildSlot, type BuildSlotState } from '../design-system/BuildSlot'
+import { ButtonLink } from '../design-system/ButtonLink'
 import type { CancelAction } from '../design-system/CancelAction'
 import { FormAlert } from '../design-system/FormAlert'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
 import { spokenLanguageOf } from '../design-system/spokenLanguageOf'
 import { spokenLineOf } from '../design-system/spokenLineOf'
-import { TextLink } from '../design-system/TextLink'
 import { WaitingUpgrades } from '../design-system/WaitingUpgrades'
 import { type FocusTarget, useFocusTarget } from '../focus/useFocusTarget'
 import { MapRow } from '../map/MapRow'
@@ -68,6 +68,7 @@ function stopActionOf(
     label: copy.chrome((catalog) => catalog.townWorkStop()),
     accessibleName: stopOf,
     isWaiting: work.isStopping,
+    workingLine: copy.chrome((catalog) => catalog.shellSending()),
     onCancel: () => work.stop(target, onStopped),
   }
 }
@@ -170,9 +171,9 @@ function PlaceItem({
         />
       )}
       {place === 'school' && (
-        <TextLink to="/school">
+        <ButtonLink tone="door" to="/school">
           <LabelText label={copy.chrome((catalog) => catalog.townGoToSchool())} />
-        </TextLink>
+        </ButtonLink>
       )}
     </li>
   )

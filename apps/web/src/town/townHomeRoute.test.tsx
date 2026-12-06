@@ -195,7 +195,7 @@ it('signs out from a failed town read', async () => {
 it('draws the failed read sign-out as a text button', async () => {
   await showTown(serving(knownTown, { town: failedRead }))
 
-  expect(signOutButton().dataset.tone).toBe('text')
+  expect(signOutButton().dataset.tone).toBe('link')
 })
 
 it('keeps sign-out off the live town home', async () => {

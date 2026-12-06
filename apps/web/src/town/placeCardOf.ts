@@ -11,14 +11,18 @@ import { placeNameOf } from './placeNameOf'
 import { readyLineOf, readySecondsOf } from './readyLineOf'
 import { shortfallLineOf, shortfallsOf } from './shortfallLineOf'
 
+export interface PlaceAction {
+  readonly label: Label
+  readonly state: CardActionState
+}
+
 export interface PlaceCardContent {
   readonly name: Label
   readonly levelLabel: Label
   readonly effect: Label
   readonly costs: ReadonlyArray<CardCost>
   readonly wordsLine: Label | null
-  readonly actionLabel: Label
-  readonly state: CardActionState
+  readonly action: PlaceAction | null
 }
 
 type NextLevel = NonNullable<LiveTown['overview']['buildings'][BuildingKind]['nextLevel']>
@@ -129,14 +133,12 @@ export function placeCardOf(
     ),
   }
   if (nextLevel === null) {
-    const topLevel = copy.chrome((catalog) => catalog.townTopLevel())
     return {
       ...common,
       effect: copy.chrome((catalog) => catalog.townAtTopLevel()),
       costs: [],
       wordsLine: null,
-      actionLabel: topLevel,
-      state: { kind: 'atMaxLevel', label: topLevel },
+      action: null,
     }
   }
   const duration = formatDuration(nextLevel.durationSeconds)
@@ -147,9 +149,11 @@ export function placeCardOf(
     ),
     costs: cardCostsOf(copy, nextLevel.cost, town.stocks),
     wordsLine: wordsLineOf(copy, nextLevel, town.overview),
-    actionLabel: copy.chrome(
-      (catalog) => `${catalog.townBuild({ level: nextLevel.level })} · ${duration}`,
-    ),
-    state: stateOf(copy, nextLevel, town),
+    action: {
+      label: copy.chrome(
+        (catalog) => `${catalog.townBuild({ level: nextLevel.level })} · ${duration}`,
+      ),
+      state: stateOf(copy, nextLevel, town),
+    },
   }
 }

@@ -6,6 +6,7 @@ import { Button } from '../design-system/Button'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { TextField } from '../design-system/TextField'
+import { workingStateOf } from '../design-system/workingStateOf'
 import { CheckAction } from './CheckAction'
 import { frameTextOf } from './frameTextOf'
 import { RatedVerdictLines } from './RatedVerdictLines'
@@ -37,7 +38,7 @@ const hintLinesOf = (
   }, [])
 
 function HintLine({ review }: { readonly review: ReviewHandle }): ReactElement {
-  const { fixedCopy } = usePlayerCopy()
+  const { chrome, fixedCopy } = usePlayerCopy()
   if (review.hint !== undefined) {
     return (
       <div className="flex flex-col gap-1">
@@ -52,8 +53,11 @@ function HintLine({ review }: { readonly review: ReviewHandle }): ReactElement {
   return (
     <Button
       type="button"
-      tone="quiet"
-      availability={review.isWaiting ? 'waiting' : 'available'}
+      tone="outlined"
+      state={workingStateOf(
+        review.isWaiting,
+        chrome((catalog) => catalog.shellSending()),
+      )}
       onClick={review.askHint}
     >
       <LabelText label={fixedCopy((catalog) => catalog.reviewAskHint())} />
@@ -68,13 +72,18 @@ function PendingAnswer({ review }: { readonly review: ReviewHandle }): ReactElem
       {review.isNearMiss && (
         <p
           role="status"
-          className="m-0 rounded-md border border-ink bg-surface-sunken px-3 py-2 font-sans text-body text-ink"
+          className="m-0 rounded-md bg-surface-sunken px-3 py-2 font-sans text-body text-ink"
         >
           <LabelText label={fixedCopy((catalog) => catalog.reviewNearMiss())} />
         </p>
       )}
       <div className="flex flex-col gap-3">
-        <CheckAction isWaiting={review.isWaiting} isReady={review.typed !== ''} />
+        <CheckAction
+          isWaiting={review.isWaiting}
+          blockedReason={
+            review.typed === '' ? fixedCopy((catalog) => catalog.reviewCheckEmpty()) : undefined
+          }
+        />
         <HintLine review={review} />
       </div>
     </>

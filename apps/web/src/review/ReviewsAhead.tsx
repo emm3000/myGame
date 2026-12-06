@@ -12,7 +12,7 @@ export interface ReviewsAheadProps {
 export function ReviewsAhead({ line, nextReview }: ReviewsAheadProps): ReactElement {
   const { chrome } = usePlayerCopy()
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-line bg-surface-raised p-5">
+    <div className="flex flex-col gap-3 rounded-md bg-surface-raised p-5">
       <p className="m-0 font-sans text-body text-ink">
         <LabelText label={line} />
       </p>
