@@ -1,9 +1,8 @@
 import { type BuildingKind, BuildingKindSchema, type NextStep } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { CardActionState } from '../design-system/CardAction'
-import { conjunctionOf } from '../design-system/conjunctionOf'
 import type { Label } from '../design-system/Label'
-import { amountLinesOf } from '../resources/amountLinesOf'
+import { buildForLabelOf } from '../town/buildForLabelOf'
 import type { LiveTown } from '../town/liveTown'
 import { placeCardOf } from '../town/placeCardOf'
 import { placeNameOf } from '../town/placeNameOf'
@@ -31,9 +30,7 @@ function nextLevelRowOf(
     title: copy.chrome((catalog) =>
       catalog.todayNextLevel({ place: placeNameOf(catalog, building), level }),
     ),
-    build: copy.chrome((catalog) =>
-      catalog.todayBuildFor({ cost: conjunctionOf(catalog, amountLinesOf(catalog, cost)) }),
-    ),
+    build: buildForLabelOf(copy, cost),
     state: action.state,
   }
 }

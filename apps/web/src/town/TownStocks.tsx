@@ -151,15 +151,18 @@ export function TownStocks({ town, titleRef }: TownStocksProps): ReactElement {
       aria-labelledby={titleId}
       className="flex flex-col gap-3 rounded-md bg-surface-raised p-5"
     >
-      <h3
+      <h2
         id={titleId}
         ref={titleRef}
         tabIndex={-1}
         className={`m-0 font-sans text-heading text-ink ${focusTargetClass}`}
       >
         <LabelText label={copy.chrome((catalog) => catalog.townStocks())} />
-      </h3>
-      <ul aria-labelledby={titleId} className="m-0 grid list-none grid-cols-2 gap-4 p-0">
+      </h2>
+      <ul
+        aria-labelledby={titleId}
+        className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-4"
+      >
         {ResourceKindSchema.options.map((resource) => (
           <StockItem
             key={resource}

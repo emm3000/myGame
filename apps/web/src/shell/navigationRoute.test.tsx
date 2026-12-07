@@ -25,7 +25,7 @@ const shellHeader = async (): Promise<HTMLElement> => {
 
 const backLink = async (): Promise<HTMLElement> => within(await shellHeader()).findByRole('link')
 
-it('holds the name and the label of the town in the header of the town home', async () => {
+it("holds the name and the label of the town in Town's header", async () => {
   renderAppAt('/town', signedInClient)
 
   const heading = await townHeading()
@@ -40,7 +40,7 @@ it('names a city as a city in the header', async () => {
   expect((await townHeading()).textContent).toBe(`${knownTown.name} · ${es.townLabelCity()}`)
 })
 
-it('writes the name of the town once on the town home', async () => {
+it('writes the name of the town once on Town', async () => {
   renderAppAt('/town', signedInClient)
   await townHeading()
 
@@ -94,10 +94,15 @@ it.each([
   expect([back.textContent, back.getAttribute('href')]).toEqual([tab, root])
 })
 
-it.each(['/', '/town', '/learn', '/me'])('draws no back link on the tab root %s', async (path) => {
+const tabRoots = ['/', '/town', '/learn', '/me']
+
+it.each(tabRoots)('draws no back link on the tab root %s', async (path) => {
   renderAppAt(path, signedInClient)
 
-  expect(within(await shellHeader()).queryByRole('link')).toBeNull()
+  const headerDoors = within(await shellHeader())
+    .queryAllByRole('link')
+    .map((link) => link.getAttribute('href') ?? '')
+  expect(headerDoors.filter((href) => tabRoots.includes(href))).toEqual([])
 })
 
 it('titles Today in its header', async () => {

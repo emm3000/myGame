@@ -12,12 +12,7 @@ const waitingList: Label = {
 
 it('names its list by the English line and then the Spanish one', () => {
   render(
-    <WaitingUpgrades
-      title={waitingList}
-      emptiesAt={lineLabelOf('13:38', 'en')}
-      upgrades={[]}
-      finishedLabel={lineLabelOf('Done', 'en')}
-    />,
+    <WaitingUpgrades title={waitingList} upgrades={[]} finishedLabel={lineLabelOf('Done', 'en')} />,
   )
 
   expect(screen.getByRole('list', { name: 'Waiting list Lista de espera' })).toBeDefined()

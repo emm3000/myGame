@@ -6,6 +6,7 @@ import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { accessibleDescriptionOf } from '../design-system/accessibleDescriptionOf.testSupport'
+import { tabularFiguresOf } from '../design-system/tabularFiguresOf.testSupport'
 import type { AppRouter } from '../router'
 import { isDrawnAlone } from './lineDrawnAlone.testSupport'
 
@@ -252,6 +253,30 @@ it("lists only the place's own work waiting", async () => {
   const waiting = page().getByRole('list', { name: es.townWorkWaitingList() })
   expect(within(waiting).getAllByRole('listitem')).toHaveLength(1)
   expect(stopButtonOf(es.namesPlacesHomes(), 2)).toBeDefined()
+})
+
+it('draws the level of a place in work as the whole text of its own tabular element', async () => {
+  await showPath('/town/homes', withWork(workOn('homes', 2, -60, 240)))
+
+  const levelLine = page().getByText(isDrawnAlone('Nivel 1 · En construcción', 'es'))
+  expect(tabularFiguresOf(levelLine)).toEqual(['1'])
+  expect(levelLine.closest('p')?.classList.contains('tabular-nums')).toBe(false)
+})
+
+it('draws the people a level puts to work as the whole text of its own tabular element', async () => {
+  await showPath('/town/farm', farmShortOfWords)
+
+  const peopleLine = page().getByText(isDrawnAlone('Gente trabajando: +2', 'es'))
+  expect(tabularFiguresOf(peopleLine)).toEqual(['2'])
+  expect(peopleLine.closest('.tabular-nums')).toBeNull()
+})
+
+it("keeps a cost's name for a screen reader", async () => {
+  await showPath('/town/farm', farmShortOfWords)
+
+  expect(page().getByRole('listitem').textContent).toContain(
+    es.townCostName({ resource: es.namesTownResourcesMoney() }),
+  )
 })
 
 it('draws the town the stop returned without reading it again', async () => {

@@ -6,18 +6,16 @@ import { CostList } from '../design-system/CostList'
 import { FormAlert } from '../design-system/FormAlert'
 import { LabelText } from '../design-system/LabelText'
 import { refusalLineOf } from '../refusals/refusalLineOf'
-import type { PlaceAction, PlaceCardContent } from './placeCardOf'
+import type { PlaceAction } from './placeCardOf'
 import type { TownWork } from './useTownWork'
 
 export function PlaceNextLevel({
   place,
-  card,
   action,
   people,
   work,
 }: {
   readonly place: BuildingKind
-  readonly card: PlaceCardContent
   readonly action: PlaceAction
   readonly people: number
   readonly work: TownWork
@@ -27,10 +25,10 @@ export function PlaceNextLevel({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-3 rounded-md bg-surface-sunken p-5">
-        <CostList costs={card.costs} />
+        <CostList costs={action.costs} />
         {people > 0 && (
           <p className="m-0 font-sans text-caption text-ink-muted">
-            <LabelText label={card.effect} />
+            <LabelText label={action.peopleAtWork} />
           </p>
         )}
         <CardAction

@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import type { LiveTown } from '../town/liveTown'
+import type { BuildStart } from '../town/useBuildStart'
 import { NextLevelList } from './NextLevelList'
 import { nextLevelRowsOf } from './nextLevelRowsOf'
 import { TodaySection } from './TodaySection'
-import type { BuildStart } from './useBuildStart'
 
 export interface LockedProps {
   readonly town: LiveTown

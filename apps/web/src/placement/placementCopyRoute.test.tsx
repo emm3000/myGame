@@ -84,8 +84,8 @@ it('marks each choice of the placement as English under none', async () => {
   expect(shownLinesDrawnAlone(definition, 'en')).toHaveLength(1)
 })
 
-it('offers the placement from the town home in English under none', async () => {
-  renderAppAt('/town', servingPlacementIn(noScaffold, offered))
+it('offers the placement from Today in English under none', async () => {
+  renderAppAt('/', servingPlacementIn(noScaffold, offered))
 
   expect(await screen.findByRole('link', { name: en.placementOfferLink() })).toBeDefined()
 })

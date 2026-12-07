@@ -58,10 +58,7 @@ const showTown = async (apiClient: ApiClient, path = '/town'): Promise<void> => 
   await passSeconds(0)
 }
 
-const skyline = (built: number): HTMLElement =>
-  screen.getByRole('img', { name: es.townSkylineBuilt({ built, total: 7 }) })
-
-const placeRow = (name: string): HTMLElement => screen.getByRole('listitem', { name })
+const placeCard = (name: string): HTMLElement => screen.getByRole('listitem', { name })
 
 const ring = (count: number): HTMLElement =>
   screen.getByRole('img', { name: es.shellRetainedWords({ count, total: 5 }) })
@@ -100,18 +97,18 @@ it('pops the new window when a level finishes', async () => {
 
   await passSeconds(60)
 
-  expect(playing(skyline(2), 'window')).toHaveLength(1)
-  expect(playing(skyline(2), 'hue')).toHaveLength(0)
+  const card = placeCard(es.namesPlacesHomes())
+  expect(playing(card, 'window')).toHaveLength(1)
+  expect(playing(card, 'hue')).toHaveLength(0)
 })
 
-it('writes the new level on the place row', async () => {
+it("writes the new level on the place's card", async () => {
   await showTown(servingThen(heldTown, reread(withLevels({ homes: 3 }, heldTown))))
 
   await passSeconds(60)
 
-  const row = placeRow(es.namesPlacesHomes())
-  expect(within(row).getByText(isDrawnAlone(es.townLevel({ level: 3 }), 'es'))).toBeDefined()
-  expect(playing(row, 'window')).toHaveLength(1)
+  const card = placeCard(es.namesPlacesHomes())
+  expect(within(card).getByText(isDrawnAlone(es.townLevel({ level: 3 }), 'es'))).toBeDefined()
 })
 
 it('gives a place its hue when first built', async () => {
@@ -119,9 +116,7 @@ it('gives a place its hue when first built', async () => {
 
   await passSeconds(60)
 
-  const row = placeRow(es.namesPlacesFarm())
-  expect(playing(row, 'hue').length).toBeGreaterThan(0)
-  expect(playing(skyline(3), 'hue').length).toBeGreaterThan(0)
+  expect(playing(placeCard(es.namesPlacesFarm()), 'hue').length).toBeGreaterThan(0)
 })
 
 it('moves the ring when a word is retained', async () => {
@@ -207,6 +202,7 @@ it('advances nothing between two reads', async () => {
 
   await passSeconds(45)
 
-  expect(skyline(2)).toBeDefined()
+  const homes = within(placeCard(es.namesPlacesHomes()))
+  expect(homes.getByText(isDrawnAlone(es.townLevel({ level: 2 }), 'es'))).toBeDefined()
   expect(document.querySelectorAll('[data-registers]')).toHaveLength(0)
 })

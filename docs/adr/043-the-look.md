@@ -1,5 +1,5 @@
 ---
-status: proposed, the next step on the home amended by ADR 057: on Android it is Today's first card, paper, not a block, and on the four tabs peach means an achievement, the achievement block
+status: proposed, the next step on the home amended by ADR 057: on Android it is Today's first card, paper, not a block, and on the four tabs peach means an achievement, the achievement block; the web's town home replaced by Town's grid by ADR 061's slice 6 on 2026-12-06
 date: 2026-11-06
 ---
 # The look
@@ -683,3 +683,17 @@ its own ticket.
 The neutrals, the type, the art and every other line stand. `tokens.ts`
 stays the one source: it gains `go` and `on-go`, and the web draws
 neither until its ticket.
+
+## Amendment (2026-12-06): Town's grid on the web (ADR 061)
+
+ADR 061's slice 6 replaces the web's town home with Town at `/town`, a
+grid of the seven places under the stocks (ADR 057, *Town*). These
+lines of this ADR now read, on the web:
+
+| This ADR says | On the web it reads |
+|---|---|
+| News arrives as a row on the Report and the map as a row on the town home | Town News is also a door in Town's header; the map is a door on the office's page |
+| The header holds the town's name and its `label` in `meta` | on Town, in `headline`, as Today and Learn write their titles |
+| The town home: the skyline, the stocks, the people, the works, the places, in two columns at 1280 | Town: the stocks with the people, then the places as cards, in one column of at most 640 px; a work runs on its place's page and on Today |
+| The skyline, and a silhouette beside each place row | no skyline; the silhouette on each place's card and on its page |
+| A level finishes: the row writes the level | the place's card writes it |

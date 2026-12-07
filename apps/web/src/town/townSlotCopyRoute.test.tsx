@@ -31,12 +31,13 @@ const instantAfter = (seconds: number): string => new Date(readAt + seconds * 10
 const showTownIn = async (
   language: CopyLanguage,
   town: Partial<TownOverview> = {},
+  path = '/town',
 ): Promise<void> => {
   const client: ApiClient = stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
   })
-  renderAppAt('/town', client)
+  renderAppAt(path, client)
   await act(() => vi.advanceTimersByTimeAsync(0))
 }
 
@@ -68,19 +69,19 @@ const workOnFarm: TownOverview['work'] = {
 }
 
 it('names the place in work in English over Spanish in the both phase', async () => {
-  await showTownIn(bothPhase, { work: workOnFarm })
+  await showTownIn(bothPhase, { work: workOnFarm }, '/town/farm')
 
   expect(linesReading(both(en.namesPlacesFarm(), es.namesPlacesFarm()))).not.toHaveLength(0)
 })
 
 it('titles the build slot in English under none', async () => {
-  await showTownIn(noScaffold, { work: workOnFarm })
+  await showTownIn(noScaffold, { work: workOnFarm }, '/town/farm')
 
   expect(linesReading(en.townWorkTitle())).not.toHaveLength(0)
 })
 
 it('stops the work by a Spanish button in the Spanish phase', async () => {
-  await showTownIn(spanishPhase, { work: workOnFarm })
+  await showTownIn(spanishPhase, { work: workOnFarm }, '/town/farm')
 
   const stop = es.townWorkStopOf({ place: es.namesPlacesFarm(), level: 1 })
 
@@ -88,13 +89,13 @@ it('stops the work by a Spanish button in the Spanish phase', async () => {
 })
 
 it('titles the waiting list in English alone in the English phase', async () => {
-  await showTownIn(englishPhase, { work: workOnFarm })
+  await showTownIn(englishPhase, { work: workOnFarm }, '/town/homes')
 
   expect(shownLinesDrawnAlone(en.townWorkWaitingList(), 'en')).not.toHaveLength(0)
 })
 
 it('invites to hire in English over Spanish in the both phase', async () => {
-  await showTownIn(bothPhase)
+  await showTownIn(bothPhase, {}, '/town/office')
 
   expect(linesReading(both(en.townOfficeIdle(), es.townOfficeIdle()))).not.toHaveLength(0)
 })
@@ -113,7 +114,7 @@ it('names the hires on order in English under none', async () => {
       },
     },
   }
-  await showTownIn(noScaffold, hiring)
+  await showTownIn(noScaffold, hiring, '/town/office')
 
   expect(linesReading(en.townOfficeDelivered({ delivered: 1, count: 3 }))).not.toHaveLength(0)
 })
@@ -167,7 +168,7 @@ const workTillTomorrow: TownOverview['work'] = {
 }
 
 it('counts the work down to tomorrow in English over Spanish in the both phase', async () => {
-  await showTownIn(bothPhase, { work: workTillTomorrow })
+  await showTownIn(bothPhase, { work: workTillTomorrow }, '/town/farm')
 
   const [english] = shownLinesHolding(en.statusTomorrow({ time: '10:00' }), 'en')
   const [spanish] = shownLinesHolding(es.statusTomorrow({ time: '10:00' }), 'es')
@@ -178,20 +179,24 @@ it('counts the work down to tomorrow in English over Spanish in the both phase',
 })
 
 it('counts the waiting list down in English under none', async () => {
-  await showTownIn(noScaffold, {
-    work: {
-      ...workTillTomorrow,
-      waitingList: [
-        {
-          building: 'homes',
-          level: 2,
-          cost: farmCost,
-          startsAt: instantAfter(86_400),
-          finishesAt: instantAfter(86_700),
-        },
-      ],
+  await showTownIn(
+    noScaffold,
+    {
+      work: {
+        ...workTillTomorrow,
+        waitingList: [
+          {
+            building: 'homes',
+            level: 2,
+            cost: farmCost,
+            startsAt: instantAfter(86_400),
+            finishesAt: instantAfter(86_700),
+          },
+        ],
+      },
     },
-  })
+    '/town/homes',
+  )
 
   const entryTime = `${formatTimeLeft(86_700)} ${finishSeparator} ${en.statusTomorrow({ time: '10:05' })}`
 
@@ -199,7 +204,7 @@ it('counts the waiting list down in English under none', async () => {
 })
 
 it('marks the stop of the work as Spanish in the Spanish phase', async () => {
-  await showTownIn(spanishPhase, { work: workOnFarm })
+  await showTownIn(spanishPhase, { work: workOnFarm }, '/town/farm')
 
   const stop = es.townWorkStopOf({ place: es.namesPlacesFarm(), level: 1 })
 
@@ -207,7 +212,7 @@ it('marks the stop of the work as Spanish in the Spanish phase', async () => {
 })
 
 it('marks no language on the stop of the work read in both languages in the both phase', async () => {
-  await showTownIn(bothPhase, { work: workOnFarm })
+  await showTownIn(bothPhase, { work: workOnFarm }, '/town/farm')
 
   const stop = both(
     en.townWorkStopOf({ place: en.namesPlacesFarm(), level: 1 }),
@@ -218,19 +223,23 @@ it('marks no language on the stop of the work read in both languages in the both
 })
 
 it('marks the stop of the hiring as Spanish in the Spanish phase', async () => {
-  await showTownIn(spanishPhase, {
-    hiring: {
-      ...knownTown.hiring,
-      order: {
-        hire: 'worker',
-        count: 3,
-        delivered: 1,
-        secondsPerHire: 60,
-        startedAt: instantAfter(-60),
-        endsAt: instantAfter(120),
+  await showTownIn(
+    spanishPhase,
+    {
+      hiring: {
+        ...knownTown.hiring,
+        order: {
+          hire: 'worker',
+          count: 3,
+          delivered: 1,
+          secondsPerHire: 60,
+          startedAt: instantAfter(-60),
+          endsAt: instantAfter(120),
+        },
       },
     },
-  })
+    '/town/office',
+  )
 
   const stop = screen.getByRole('button', { name: es.townOfficeStopOfWorker() })
 

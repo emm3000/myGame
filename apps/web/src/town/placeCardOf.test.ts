@@ -112,27 +112,19 @@ const farmShortOfWords = (town: TownOverview): TownOverview => ({
 
 const needLine = es.townWordsNeeded({ standing: 'stable', needed: 10, held: 7 })
 
-const farmLinesOf = (
-  town: TownOverview,
-): { readonly reason: string | undefined; readonly wordsLine: string | undefined } => {
-  const { action, wordsLine } = placeCardOf(spanishCopy, 'farm', liveTownAt(town, 0))
-  return {
-    reason: action?.state.kind === 'blocked' ? action.state.reason.text : undefined,
-    wordsLine: wordsLine?.text,
-  }
+const blockReasonOf = (town: TownOverview): string | undefined => {
+  const { action } = placeCardOf(spanishCopy, 'farm', liveTownAt(town, 0))
+  return action?.state.kind === 'blocked' ? action.state.reason.text : undefined
 }
 
 it('blocks a level on the words it needs before the resources it is short of', () => {
   const town = farmShortOfWords(townWith({ material: stockOf(0, 90) }))
 
-  expect(farmLinesOf(town)).toEqual({ reason: needLine, wordsLine: undefined })
+  expect(blockReasonOf(town)).toBe(needLine)
 })
 
-it('keeps the words line beside a level short of people', () => {
+it('blocks a level on the people it needs before the words it is short of', () => {
   const town = { ...farmShortOfWords(knownTown), people: { ...knownTown.people, free: 1 } }
 
-  expect(farmLinesOf(town)).toEqual({
-    reason: es.townPeopleShort({ needed: 2, free: 1 }),
-    wordsLine: needLine,
-  })
+  expect(blockReasonOf(town)).toBe(es.townPeopleShort({ needed: 2, free: 1 }))
 })

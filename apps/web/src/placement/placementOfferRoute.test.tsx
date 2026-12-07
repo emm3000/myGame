@@ -13,9 +13,9 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const showTownWith = async (placement: Placement): Promise<void> => {
+const showTodayWith = async (placement: Placement): Promise<void> => {
   renderAppAt(
-    '/town',
+    '/',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       placement: async () => ({ ok: true, value: placement }),
@@ -31,22 +31,22 @@ const askingBand: Placement = {
   items: [{ wordId: 'word-house', word: 'house', choices: [{ choiceId: 'c', gloss: 'casa' }] }],
 }
 
-it('links an offered placement from the town home', async () => {
-  await showTownWith({ kind: 'offered' })
+it('links an offered placement from Today', async () => {
+  await showTodayWith({ kind: 'offered' })
 
   const link = screen.getByRole('link', { name: es.placementOfferLink() })
   expect(link.getAttribute('href')).toBe('/placement')
 })
 
-it('links a placement in progress from the town home to go on with it', async () => {
-  await showTownWith(askingBand)
+it('links a placement in progress from Today to go on with it', async () => {
+  await showTodayWith(askingBand)
 
   const link = screen.getByRole('link', { name: es.placementOfferResumeLink() })
   expect(link.getAttribute('href')).toBe('/placement')
 })
 
-it('shows no placement on the town home once it is closed', async () => {
-  await showTownWith({ kind: 'closed', scores: [] })
+it('shows no placement on Today once it is closed', async () => {
+  await showTodayWith({ kind: 'closed', scores: [] })
 
   expect(screen.queryByRole('heading', { name: es.placementTitle() })).toBeNull()
   expect(screen.queryByRole('link', { name: es.placementOfferLink() })).toBeNull()

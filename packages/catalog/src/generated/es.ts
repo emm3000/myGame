@@ -63,7 +63,6 @@ export const mapLoading = (): string => `Estamos leyendo el mapa…`
 export const mapNext = (): string => `Zona siguiente`
 export const mapOwnTown = (): string => `Tu pueblo`
 export const mapPrevious = (): string => `Zona anterior`
-export const mapRowLine = (): string => `Envía un equipo a un trabajo.`
 export const mapRowLink = (): string => `Ir al mapa`
 export const mapSendTeam = (): string => `Enviar un equipo`
 export const mapSendTeamTo = ({ site }: { readonly site: string | number }): string => `Enviar un equipo al sitio ${String(site)}`
@@ -311,8 +310,8 @@ export const todayStartHere = (): string => `Empieza aquí`
 export const todayWhileYouWait = (): string => `Mientras esperas`
 export const todayWorkReadyIn = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, nivel ${String(level)}, termina en`
 export const townAmount = ({ amount, resource }: { readonly amount: string | number; readonly resource: string | number }): string => `${String(amount)} de ${String(resource)}`
-export const townAtTopLevel = (): string => `Ya está en su nivel más alto.`
 export const townBuild = ({ level }: { readonly level: string | number }): string => `Construir nivel ${String(level)}`
+export const townCardReady = ({ level }: { readonly level: string | number }): string => `Puedes construir el nivel ${String(level)}.`
 export const townCostName = ({ resource }: { readonly resource: string | number }): string => `de ${String(resource)}`
 export const townFull = ({ capacity }: { readonly capacity: string | number }): string => `Lleno: ${String(capacity)}`
 export const townFullAt = ({ clock }: { readonly clock: string | number }): string => `Lleno ${String(clock)}`
@@ -360,8 +359,6 @@ export const townOfficeTeamWorker = ({ count }: { readonly count: number }): str
 export const townPeople = ({ atWork, free }: { readonly atWork: string | number; readonly free: number }): string => `Gente: ${free === 1 ? `1 libre` : `${String(free)} libres`}, ${String(atWork)} trabajando`
 export const townPeopleAtWork = ({ people }: { readonly people: string | number }): string => `Gente trabajando: +${String(people)}`
 export const townPeopleShort = ({ free, needed }: { readonly free: number; readonly needed: string | number }): string => `Gente necesaria: ${String(needed)}. ${free === 1 ? `Libre: 1` : `Libres: ${String(free)}`}.`
-export const townPlacesTitleCity = (): string => `Tu ciudad`
-export const townPlacesTitleTown = (): string => `Tu pueblo`
 export const townRate = ({ rate }: { readonly rate: string | number }): string => `+${String(rate)} / h`
 export const townReadyAt = ({ time }: { readonly time: string | number }): string => `Lista ${String(time)}`
 export const townReadyIn = ({ time }: { readonly time: string | number }): string => `Lista en ${String(time)}`
@@ -370,7 +367,6 @@ export const townSeasonEndsIn = ({ season, timeLeft }: { readonly season: string
 export const townSeasonLine = ({ season, year }: { readonly season: string | number; readonly year: string | number }): string => `${String(season)}, año ${String(year)}`
 export const townShortMark = (): string => `, falta`
 export const townShortfall = ({ missing }: { readonly missing: string | number }): string => `Necesitas ${String(missing)} más.`
-export const townSkylineBuilt = ({ built, total }: { readonly built: string | number; readonly total: string | number }): string => `${String(built)} de ${String(total)} construidos`
 export const townStockOf = ({ capacity }: { readonly capacity: string | number }): string => `de ${String(capacity)}`
 export const townStocks = (): string => `En el almacén`
 export const townTipClose = (): string => `Cerrar el consejo`
@@ -387,7 +383,6 @@ export const townWordsLearned = ({ count }: { readonly count: string | number })
 export const townWordsNeeded = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `${standing === 'stable' ? `Necesita ${String(needed)} palabras fuera de aprendizaje: ${String(held)} de ${String(needed)}` : standing === 'retained' ? `Necesita ${String(needed)} palabras aprendidas: ${String(held)} de ${String(needed)}` : `Necesita ${String(needed)} palabras aprendidas: ${String(held)} de ${String(needed)}`}`
 export const townWordsReviewed = ({ count }: { readonly count: string | number }): string => `Palabras fuera de aprendizaje: ${String(count)}`
 export const townWorkDone = (): string => `La obra está lista. Estamos leyendo tu pueblo otra vez…`
-export const townWorkIdle = (): string => `Ahora no hay ninguna obra.`
 export const townWorkReady = (): string => `Lista`
 export const townWorkRefund = (): string => `Si la paras, recuperas todo lo que costó, y lo mismo por cada obra en espera que dependa de ella.`
 export const townWorkStop = (): string => `Parar la obra`

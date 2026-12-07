@@ -5,10 +5,10 @@ import type { Label } from '../design-system/Label'
 import { PlacementOffer } from '../placement/PlacementOffer'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
 import type { LiveTown } from '../town/liveTown'
+import type { BuildStart } from '../town/useBuildStart'
 import { NextLevelList } from './NextLevelList'
 import { nextLevelRowsOf } from './nextLevelRowsOf'
 import { TodaySection } from './TodaySection'
-import type { BuildStart } from './useBuildStart'
 
 export interface CanDoNowProps {
   readonly town: LiveTown

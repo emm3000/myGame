@@ -1,12 +1,13 @@
 import type { BuildingKind } from '@mygame/contracts'
 import { chromeWithFiguresOf } from '../copy/chromeWithFiguresOf'
-import type { ChromeCatalog, PlayerCopy } from '../copy/PlayerCopy'
+import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { CardActionState } from '../design-system/CardAction'
 import type { CardCost } from '../design-system/CostList'
 import { formatDuration } from '../design-system/formatDuration'
 import type { Label } from '../design-system/Label'
 import { cardCostsOf } from './cardCostsOf'
 import type { LiveTown } from './liveTown'
+import { placeInWorkLabelOf, placeLevelLabelOf } from './placeLevelLabelOf'
 import { placeNameOf } from './placeNameOf'
 import { readyLineOf, readySecondsOf } from './readyLineOf'
 import { shortfallLineOf, shortfallsOf } from './shortfallLineOf'
@@ -15,24 +16,18 @@ import { type WordsNeeded, wordNeedLineOf } from './wordNeedLineOf'
 export interface PlaceAction {
   readonly label: Label
   readonly state: CardActionState
+  readonly costs: ReadonlyArray<CardCost>
+  readonly peopleAtWork: Label
 }
 
 export interface PlaceCardContent {
   readonly name: Label
   readonly levelLabel: Label
-  readonly effect: Label
-  readonly costs: ReadonlyArray<CardCost>
-  readonly wordsLine: Label | null
+  readonly isInWork: boolean
   readonly action: PlaceAction | null
 }
 
 type NextLevel = NonNullable<LiveTown['overview']['buildings'][BuildingKind]['nextLevel']>
-
-const wordsLineOf = (
-  copy: PlayerCopy,
-  { wordsNeeded }: NextLevel,
-  overview: LiveTown['overview'],
-): Label | null => (wordsNeeded === null ? null : wordNeedLineOf(copy, wordsNeeded, overview))
 
 const isWaitingListFull = ({ work }: LiveTown['overview']): boolean =>
   work.slot !== null && work.waitingList.length >= work.cap
@@ -97,17 +92,18 @@ export function placeReadySecondsOf(place: BuildingKind, town: LiveTown): number
 const isInWork = (place: BuildingKind, { slot, waitingList }: LiveTown): boolean =>
   slot?.building === place || waitingList.some(({ building }) => building === place)
 
-function levelLineOf(
-  catalog: ChromeCatalog,
-  figure: (text: string) => string,
-  level: number,
-  isWorkedOn: boolean,
-): string {
-  if (level === 0) {
-    return isWorkedOn ? catalog.townInWork() : catalog.townNotBuilt()
+function placeActionOf(copy: PlayerCopy, nextLevel: NextLevel, town: LiveTown): PlaceAction {
+  const duration = formatDuration(nextLevel.durationSeconds)
+  return {
+    label: copy.chrome(
+      (catalog) => `${catalog.townBuild({ level: nextLevel.level })} · ${duration}`,
+    ),
+    state: stateOf(copy, nextLevel, town),
+    costs: cardCostsOf(copy, nextLevel.cost, town.stocks),
+    peopleAtWork: chromeWithFiguresOf(copy, (catalog, figure) =>
+      catalog.townPeopleAtWork({ people: figure(String(nextLevel.people)) }),
+    ),
   }
-  const levelLine = catalog.townLevel({ level: figure(String(level)) })
-  return isWorkedOn ? `${levelLine} · ${catalog.townInWork()}` : levelLine
 }
 
 export function placeCardOf(
@@ -117,37 +113,10 @@ export function placeCardOf(
 ): PlaceCardContent {
   const { level, nextLevel } = town.overview.buildings[place]
   const isWorkedOn = isInWork(place, town)
-  const common = {
-    name: copy.chrome((catalog) => placeNameOf(catalog, place)),
-    levelLabel: chromeWithFiguresOf(copy, (catalog, figure) =>
-      levelLineOf(catalog, figure, level, isWorkedOn),
-    ),
-  }
-  if (nextLevel === null) {
-    return {
-      ...common,
-      effect: copy.chrome((catalog) => catalog.townAtTopLevel()),
-      costs: [],
-      wordsLine: null,
-      action: null,
-    }
-  }
-  const duration = formatDuration(nextLevel.durationSeconds)
   return {
-    ...common,
-    effect: chromeWithFiguresOf(copy, (catalog, figure) =>
-      catalog.townPeopleAtWork({ people: figure(String(nextLevel.people)) }),
-    ),
-    costs: cardCostsOf(copy, nextLevel.cost, town.stocks),
-    wordsLine:
-      placeBlockOf(nextLevel, town)?.kind === 'wordsShort'
-        ? null
-        : wordsLineOf(copy, nextLevel, town.overview),
-    action: {
-      label: copy.chrome(
-        (catalog) => `${catalog.townBuild({ level: nextLevel.level })} · ${duration}`,
-      ),
-      state: stateOf(copy, nextLevel, town),
-    },
+    name: copy.chrome((catalog) => placeNameOf(catalog, place)),
+    levelLabel: isWorkedOn ? placeInWorkLabelOf(copy, level) : placeLevelLabelOf(copy, level),
+    isInWork: isWorkedOn,
+    action: nextLevel === null ? null : placeActionOf(copy, nextLevel, town),
   }
 }

@@ -47,8 +47,8 @@ const showTown = async (apiClient: ApiClient): Promise<void> => {
 
 const stockCell = (name: string): HTMLElement => screen.getByRole('listitem', { name })
 
-const townHomeLink = (): HTMLElement | null =>
-  screen.queryByRole('link', { name: es.townGoToSchool() })
+const schoolCardDoor = (): HTMLElement | null =>
+  screen.queryByRole('link', { name: es.namesPlacesSchool() })
 
 it('keeps the loading line in a status region while the town loads', async () => {
   await showTown(serving(knownTown, { town: () => new Promise(() => undefined) }))
@@ -71,7 +71,7 @@ it('renders no skeleton when the town answers inside the reveal delay', async ()
   await passSeconds(0)
 
   expect(skeletonBlocks()).toEqual([])
-  expect(townHomeLink()).not.toBeNull()
+  expect(schoolCardDoor()).not.toBeNull()
 })
 
 it('shows the skeleton when the town read is slow', async () => {
@@ -80,7 +80,7 @@ it('shows the skeleton when the town read is slow', async () => {
   await passSeconds(revealSeconds)
 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
-  expect(townHomeLink()).toBeNull()
+  expect(schoolCardDoor()).toBeNull()
 })
 
 it('keeps the skeleton for the minimum hold when the town answers just after it appears', async () => {
@@ -92,7 +92,7 @@ it('keeps the skeleton for the minimum hold when the town answers just after it 
   await passSeconds(holdSeconds / 2)
 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
-  expect(townHomeLink()).toBeNull()
+  expect(schoolCardDoor()).toBeNull()
 })
 
 it('draws the town once the minimum hold ends', async () => {
@@ -104,7 +104,7 @@ it('draws the town once the minimum hold ends', async () => {
   await passSeconds(holdSeconds)
 
   expect(skeletonBlocks()).toEqual([])
-  expect(townHomeLink()).not.toBeNull()
+  expect(schoolCardDoor()).not.toBeNull()
 })
 
 it('draws no skeleton on a refused read, only the retry', async () => {
@@ -118,7 +118,7 @@ it('draws no skeleton on a refused read, only the retry', async () => {
   expect(screen.getByRole('button', { name: es.townTryAgain() })).toBeDefined()
 })
 
-it('draws the held town with no loading state when coming back from the school', async () => {
+it('draws the held town with no loading state when coming back from a place', async () => {
   let reads = 0
   await showTown(
     serving(knownTown, {
@@ -131,15 +131,16 @@ it('draws the held town with no loading state when coming back from the school',
     }),
   )
 
-  fireEvent.click(screen.getByRole('link', { name: es.townGoToSchool() }))
+  fireEvent.click(screen.getByRole('link', { name: es.namesPlacesSchool() }))
   await passSeconds(0)
-  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
   expect(screen.queryByRole('status')).toBeNull()
 
-  fireEvent.click(screen.getByRole('link', { name: es.shellNavigationTown() }))
+  const bar = within(screen.getByRole('navigation', { name: es.shellTitle() }))
+  fireEvent.click(bar.getByRole('link', { name: es.shellNavigationTown() }))
   await passSeconds(0)
 
-  expect(townHomeLink()).not.toBeNull()
+  expect(schoolCardDoor()).not.toBeNull()
   expect(screen.queryByText(es.townLoading())).toBeNull()
   expect(skeletonBlocks()).toEqual([])
 })
@@ -165,7 +166,7 @@ it('offers to read the town again after a failed read', async () => {
   expect(screen.getByRole('heading', { level: 1, name: new RegExp(knownTown.name) })).toBeDefined()
 })
 
-it('keeps sign-out off the live town home', async () => {
+it('keeps sign-out off live Town', async () => {
   await showTown(serving(knownTown))
 
   expect(screen.queryByRole('button', { name: es.shellSignOut() })).toBeNull()
@@ -309,12 +310,10 @@ it('draws each place with one window per level, a place not built with none', as
     es.namesPlacesFarm(),
     es.namesPlacesPowerStation(),
   ].map(windowsOf)
-  const places = screen.getByRole('region', { name: es.townPlacesTitleTown() })
-  expect(within(places).getAllByRole('heading', { level: 4 })).toHaveLength(7)
   expect(builtLevels).toEqual([4, 0, 0])
 })
 
-it('holds one top heading on the town home, with the name of the town', async () => {
+it('holds one top heading on Town, with the name of the town', async () => {
   await showTown(serving(knownTown))
 
   const [heading, ...others] = screen.getAllByRole('heading', { level: 1 })
@@ -331,14 +330,6 @@ it('orders the stocks money, food, power, material', async () => {
     .map((stock) => stock.getAttribute('aria-label'))
 
   expect(stocks).toEqual(['Dinero', 'Comida', 'Energía', 'Material'])
-})
-
-it('says how many places are built on the skyline', async () => {
-  await showTown(serving(knownTown))
-
-  expect(
-    screen.getByRole('img', { name: es.townSkylineBuilt({ built: 2, total: 7 }) }),
-  ).toBeDefined()
 })
 
 const workOnFarm: TownOverview['work'] = {
@@ -361,24 +352,6 @@ const workOnFarm: TownOverview['work'] = {
   cap: 2,
 }
 
-it('writes the level beside every place', async () => {
-  await showTown(serving({ ...knownTown, work: workOnFarm }))
-
-  const row = (place: string): ReturnType<typeof within> =>
-    within(screen.getByRole('listitem', { name: place }))
-
-  expect(row(es.namesPlacesOffice()).getByText(es.townNotBuilt())).toBeDefined()
-  expect(row(es.namesPlacesFarm()).getByText(es.townInWork())).toBeDefined()
-  expect(
-    row(es.namesPlacesHomes()).getByText(
-      isDrawnAlone(`${es.townLevel({ level: 1 })} · ${es.townInWork()}`, 'es'),
-    ),
-  ).toBeDefined()
-  expect(
-    row(es.namesPlacesSchool()).getByText(isDrawnAlone(es.townLevel({ level: 1 }), 'es')),
-  ).toBeDefined()
-})
-
 const farmAtLevelThree: TownOverview['buildings']['farm'] = {
   level: 3,
   nextLevel: {
@@ -388,18 +361,6 @@ const farmAtLevelThree: TownOverview['buildings']['farm'] = {
     durationSeconds: 60,
     wordsNeeded: null,
   },
-}
-
-const workOnFarmLevelFour: TownOverview['work'] = {
-  slot: {
-    building: 'farm',
-    level: 4,
-    cost: { money: 60, food: 0, power: 0, material: 0 },
-    startsAt: '2026-11-10T08:59:00.000Z',
-    finishesAt: '2026-11-10T09:04:00.000Z',
-  },
-  waitingList: [],
-  cap: 2,
 }
 
 const placeLevelLine = (place: string, line: string): HTMLElement =>
@@ -434,90 +395,11 @@ it('draws the level of a place in the English line of the both phase as its own 
   expect(tabularFiguresOf(englishLevel)).toEqual(['3'])
 })
 
-it('draws the level of a place in work as the whole text of its own tabular element', async () => {
-  await showTown(
-    serving({
-      ...knownTown,
-      buildings: { ...knownTown.buildings, farm: farmAtLevelThree },
-      work: workOnFarmLevelFour,
-    }),
-  )
-
-  const levelLine = placeLevelLine(
-    es.namesPlacesFarm(),
-    `${es.townLevel({ level: 3 })} · ${es.townInWork()}`,
-  )
-  expect(tabularFiguresOf(levelLine)).toEqual(['3'])
-  expect(levelLine.closest('p')?.classList.contains('tabular-nums')).toBe(false)
-})
-
 it('draws no tabular figure on the level line of a place not built', async () => {
   await showTown(serving({ ...knownTown, work: workOnFarm }))
 
   expect(tabularFiguresOf(placeLevelLine(es.namesPlacesOffice(), es.townNotBuilt()))).toEqual([])
   expect(tabularFiguresOf(placeLevelLine(es.namesPlacesFarm(), es.townInWork()))).toEqual([])
-})
-
-const farmToBuild: TownOverview['buildings']['farm'] = {
-  level: 0,
-  nextLevel: {
-    level: 1,
-    cost: { money: 900, food: 0, power: 0, material: 0 },
-    people: 2,
-    durationSeconds: 60,
-    wordsNeeded: null,
-  },
-}
-
-it('says a shortfall in words', async () => {
-  await showTown(
-    serving({ ...knownTown, buildings: { ...knownTown.buildings, farm: farmToBuild } }),
-  )
-
-  const farm = within(screen.getByRole('listitem', { name: es.namesPlacesFarm() }))
-
-  expect(
-    farm.getByRole('button', {
-      name: new RegExp(es.townBuild({ level: 1 })),
-      description: (description) =>
-        description.startsWith(
-          es.townShortfall({
-            missing: es.townAmount({ amount: '400', resource: es.namesTownResourcesMoney() }),
-          }),
-        ),
-    }),
-  ).toBeDefined()
-})
-
-it('names the minute the resources arrive under a card short only of them', async () => {
-  await showTown(
-    serving({ ...knownTown, buildings: { ...knownTown.buildings, farm: farmToBuild } }),
-  )
-
-  const farm = within(screen.getByRole('listitem', { name: es.namesPlacesFarm() }))
-
-  expect(
-    farm.getByRole('button', {
-      name: new RegExp(es.townBuild({ level: 1 })),
-      description: `${es.townShortfall({
-        missing: es.townAmount({ amount: '400', resource: es.namesTownResourcesMoney() }),
-      })} ${es.townReadyAt({ time: '16:40' })}`,
-    }),
-  ).toBeDefined()
-})
-
-it("keeps a cost's name for a screen reader", async () => {
-  await showTown(
-    serving({ ...knownTown, buildings: { ...knownTown.buildings, farm: farmToBuild } }),
-  )
-
-  const costs = within(screen.getByRole('listitem', { name: es.namesPlacesFarm() })).getByRole(
-    'list',
-  )
-
-  expect(within(costs).getByRole('listitem').textContent).toContain(
-    es.townCostName({ resource: es.namesTownResourcesMoney() }),
-  )
 })
 
 const farmNeeding = (
@@ -568,27 +450,16 @@ const stableNeedLine = (): HTMLElement =>
     isDrawnAlone(es.townWordsNeeded({ standing: 'stable', needed: 10, held: 7 }), 'es'),
   )
 
-const peopleAtWorkLine = (): HTMLElement =>
-  farmRow().getByText(isDrawnAlone(es.townPeopleAtWork({ people: 2 }), 'es'))
-
 it('draws each number of a word need as the whole text of its own tabular element', async () => {
   await showTown(serving(townWithWords(farmNeeding({ count: 10, standing: 'stable' }))))
 
   expect(tabularFiguresOf(stableNeedLine())).toEqual(['10', '7', '10'])
 })
 
-it('draws the people a place puts to work as the whole text of its own tabular element', async () => {
+it('keeps tabular figures off the line of words needed on a place card', async () => {
   await showTown(serving(townWithWords(farmNeeding({ count: 10, standing: 'stable' }))))
 
-  expect(tabularFiguresOf(peopleAtWorkLine())).toEqual(['2'])
-})
-
-it('keeps tabular figures off the lines of a place card', async () => {
-  await showTown(serving(townWithWords(farmNeeding({ count: 10, standing: 'stable' }))))
-
-  expect(
-    [stableNeedLine(), peopleAtWorkLine()].map((line) => line.closest('.tabular-nums')),
-  ).toEqual([null, null])
+  expect(stableNeedLine().closest('.tabular-nums')).toBeNull()
 })
 
 it('draws no need below level 3', async () => {
@@ -650,12 +521,6 @@ it('labels the town a city once the server does', async () => {
   expect(heading.textContent).not.toContain(es.townLabelTown())
 })
 
-it('titles the places of a city as the city', async () => {
-  await showTown(serving({ ...knownTown, label: 'city' }))
-
-  expect(screen.getByRole('heading', { level: 3, name: es.townPlacesTitleCity() })).toBeDefined()
-})
-
 it('reads the town again when its season ends', async () => {
   let reads = 0
   const endingSeason: TownOverview = {
@@ -683,14 +548,4 @@ it('reads the town again when its season ends', async () => {
   await passSeconds(1)
 
   expect(reads).toBe(2)
-})
-
-it('opens the map from its row on the town home', async () => {
-  await showTown(serving(knownTown))
-
-  fireEvent.click(screen.getByRole('link', { name: es.mapRowLink() }))
-  await passSeconds(0)
-
-  expect(screen.getByRole('heading', { level: 1, name: es.mapTitle() })).toBeDefined()
-  expect(screen.getByRole('heading', { level: 2, name: 'Zona 1' })).toBeDefined()
 })
