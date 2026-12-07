@@ -877,7 +877,7 @@
   "town.costName": "{resource}",
   "town.full": "Full: {capacity}",
   "town.fullAt": "Full {clock}",
-  "town.goToSchool": "Go to the school",
+  "town.goToSchool": "Go to your lessons",
   "town.goal.close": "Close the goal",
   "town.goal.line": "Goal {position} of {count}: {place}, level {level}",
   "town.goal.people": "Free people needed: {count}.",
