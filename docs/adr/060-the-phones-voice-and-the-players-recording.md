@@ -65,8 +65,7 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 - **It stays on the phone.** One take per frame, in the app's
   no-backup files directory, replaced by the next take of that frame
   and all deleted at sign-out, tapped or ended. It is never sent, to
-  the api or anywhere else. Auto Backup leaves that directory out. A
-  take ends at 15 seconds.
+  the api or anywhere else. A take ends at 15 seconds.
 - **A take is played only where its frame is on the screen**, as the
   phone's voice is. No screen lists takes.
 - **It changes no card and no review log line.** It is practice, as a
@@ -79,15 +78,9 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 
 ### The copy
 
-- **The voice controls' labels and lines are fixed copy**, each key
-  listed in `packages/catalog/src/fixedCopyKeys.ts` in the change that
-  adds it. The chrome list is closed at the 80 words of the 16 chrome
-  lessons and holds neither *listen* nor *record*
-  (`docs/setting/chrome.md`). Check 9 (`checkChrome.ts`) reads every
-  English message whose key that file does not list, and fails a word
-  that is neither a frame word nor a chrome lesson's word, so it would
-  refuse both as chrome. A word joins the list only through an ADR that
-  amends ADR 037's order.
+- **The voice controls' labels and lines are fixed copy**, listed in
+  `packages/catalog/src/fixedCopyKeys.ts`. The chrome list is closed
+  (ADR 037, `docs/setting/chrome.md`).
 - So the controls are always in the scaffold language, and **N6 is
   amended by row id** to name them. The ticket's copy reviewer settles
   the wording.
@@ -106,8 +99,8 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 - **Several takes per frame.** Rejected: the player judges by ear
   against the phone's voice, and older takes need a list to choose
   from, with controls and copy of its own.
-- **A takes screen.** Rejected: a list of takes is a list of answers
-  (ADR 042, ADR 057), and it would be a new place to meet a word.
+- **A takes screen.** Rejected: a list of takes is a list of answers,
+  and it would be a new place to meet a word.
 - **One tap for the model and then the take.** Rejected: two taps
   suffice, and one tap needs a completion signal on `PhoneVoice`, a
   new state and a new key.
@@ -132,17 +125,14 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 
 ## Not decided
 
-Each needs its own ADR before a ticket:
-
-- a transcript of what the player said, made on the phone;
-- dialogue as a kind of text (ADR 049);
-- feedback on a sentence the player writes, from a model at runtime
-  (ADR 059). Decided since by ADR 062, which amends nothing above.
+A transcript of what the player said and dialogue as a kind of text
+(ADR 049) each need an ADR first; sentence feedback was decided by
+ADR 062.
 
 ## References
 
-- Issues #2404 and #2410; ADR 034, ADR 036, ADR 037, ADR 038, ADR 042, ADR 044,
-  ADR 046, ADR 049, ADR 057, ADR 059; PRD N1, N5, N6, W6.
+- Issues #2404 and #2410; ADR 034, ADR 036, ADR 037, ADR 038, ADR 042,
+  ADR 044, ADR 046, ADR 049, ADR 057, ADR 059; PRD N1, N5, N6, W6.
 - Android Developers, read 2026-12-03:
   - `TextToSpeech`:
     https://developer.android.com/reference/android/speech/tts/TextToSpeech

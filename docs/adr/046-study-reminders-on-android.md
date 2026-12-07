@@ -168,7 +168,7 @@ the api. N1 is amended to name it.
   fade by the chrome phase. N6 lists what is always in the scaffold
   language, and the reminder is not on that list, so N6 is amended by
   row id to add it. Its keys join
-  `apps/api/src/contentGate/fixedCopyKeys.ts`. The phone renders it from
+  `packages/catalog/src/fixedCopyKeys.ts`. The phone renders it from
   the scaffold the last read named, and under `none` it is English.
 - **It names the action and nothing else.** It shows no count of words,
   because a count would be the last read's, stale by the time it fires
