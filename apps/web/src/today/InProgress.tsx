@@ -19,7 +19,7 @@ function ProgressRowContent({ row }: { readonly row: ProgressRow }): ReactElemen
       return <NavRow to="/town/map">{countdown}</NavRow>
     case 'work':
     case 'hiring':
-      return <div className="pt-3">{countdown}</div>
+      return <div className="flex min-h-secondary items-center pt-3">{countdown}</div>
   }
 }
 
