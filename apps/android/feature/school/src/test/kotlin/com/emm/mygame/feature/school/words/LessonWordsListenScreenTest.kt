@@ -64,7 +64,7 @@ class LessonWordsListenScreenTest {
         draw(voiceless)
 
         composeRule
-            .onNodeWithText("Tu teléfono no tiene una voz de inglés de Estados Unidos que funcione sin conexión.")
+            .onNodeWithText("Townword no puede usar una voz de inglés de Estados Unidos en tu teléfono ahora mismo.")
             .assertExists()
     }
 }

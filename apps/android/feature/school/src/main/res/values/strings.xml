@@ -28,7 +28,7 @@
     <string name="school_lesson_summary">{words} · {skill}</string>
     <string name="school_lesson_title">Lesson {number}</string>
     <string name="school_lesson_word_listen">Listen</string>
-    <string name="school_lesson_word_listen_blocked">Your phone has no US English voice that works offline.</string>
+    <string name="school_lesson_word_listen_blocked">Townword can\'t use a US English voice on your phone right now.</string>
     <string name="school_lesson_word_next">Next word</string>
     <string name="school_lesson_word_position">Word {number} of {count}</string>
     <string name="school_lesson_word_record">Record</string>

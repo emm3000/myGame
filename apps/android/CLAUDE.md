@@ -40,6 +40,7 @@ Run from `apps/android`. Every Gradle command runs as `taskpolicy -c utility ./g
 - The Compose rules stay on `io.nlopez.compose.rules:detekt` 0.4.28: from 0.5 they target detekt 2.0 and load under 1.23 without running a rule. Probe a new version with a public `@Composable` that has no `modifier`.
 - The configuration cache is on: a custom task reads only declared inputs, gathered in `gradle.projectsEvaluated` by `mygame.module.checks`, which lives in `build-logic/convention` because detekt never reads `.kts`.
 - The study reminder's tap is a `PendingIntent.getActivity` straight to `MainActivity` (`StudyReminderAlarm.tapping`): Android 12 forbids a receiver trampoline, and no test pins the target, since `MainActivityReminderTapTest` starts `MainActivity` itself.
+- The phone's voice binds its `TextToSpeech` engine for the process (a Koin `single`) and never shuts it down.
 - A route collects its effects inside `withContext(Dispatchers.Main.immediate)`: on the composition's dispatcher an effect taken just before a recreation is lost.
 - Debug and release share `com.emm.mygame` but not a signature: `adb install -r` of one over the other fails `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; `adb uninstall com.emm.mygame` first, which signs the player out.
 - R8 is off for `release`: the APK goes only to the owner's phone, and a missed keep rule (kotlinx.serialization wrappers, Navigation 3 keys) crashes only on a minified build. Turning it on means walking the whole flow on a minified `localRelease`.

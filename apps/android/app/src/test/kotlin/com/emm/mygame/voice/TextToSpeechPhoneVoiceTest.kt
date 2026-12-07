@@ -1,6 +1,8 @@
 package com.emm.mygame.voice
 
 import android.app.Application
+import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
@@ -14,7 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowTextToSpeech
 
 @RunWith(RobolectricTestRunner::class)
 class TextToSpeechPhoneVoiceTest {
@@ -36,109 +37,113 @@ class TextToSpeechPhoneVoiceTest {
 
     private val homeLines: List<String> = listOf("home", "This is my home.")
 
-    private fun startedVoiceOf(vararg voices: Voice, status: Int = TextToSpeech.SUCCESS): TextToSpeechPhoneVoice {
-        voices.forEach(ShadowTextToSpeech::addVoice)
-        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
-        engineShadow().onInitListener.onInit(status)
-        return voice
+    private val engines: MutableList<FakeEngine> = mutableListOf()
+
+    private fun phoneVoiceOf(vararg voices: Voice): TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(
+        newEngine = { onStarted: TextToSpeech.OnInitListener ->
+            FakeEngine(application, onStarted, voices.toSet()).also(engines::add)
+        },
+        handler = Handler(Looper.getMainLooper()),
+    )
+
+    @Test
+    fun `blocks Listen when the engine fails to start`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf()
+
+        engines.single().start(TextToSpeech.ERROR)
+
+        assertFalse("Listen is not blocked", voice.canSpeak.value)
     }
 
-    private fun engineShadow(): ShadowTextToSpeech = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
+    @Test
+    fun `blocks Listen when the engine does not start within five seconds`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        assertFalse("Listen is not blocked", voice.canSpeak.value)
+    }
+
+    @Test
+    fun `blocks Listen when no installed offline US English voice exists`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(networkUsVoice, offlineUkVoice, uninstalledUsVoice)
+
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        assertFalse("Listen is not blocked", voice.canSpeak.value)
+    }
+
+    @Test
+    fun `says a line asked before the engine starts once it does`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+
+        voice.say(homeLines)
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        assertEquals(homeLines, engines.single().spoken)
+    }
 
     @Test
     fun `says each line in turn in the offline US English voice`() {
-        val voice: TextToSpeechPhoneVoice = startedVoiceOf(networkUsVoice, offlineUkVoice, offlineUsVoice)
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(networkUsVoice, offlineUkVoice, offlineUsVoice)
+        engines.single().start(TextToSpeech.SUCCESS)
 
         voice.say(homeLines)
 
         assertEquals(
             listOf(offlineUsVoice, homeLines),
-            listOf(engineShadow().currentVoice, engineShadow().spokenTextList),
+            listOf(engines.single().pickedVoice, engines.single().spoken),
         )
     }
 
     @Test
-    fun `says what was asked before the engine started once it starts`() {
-        ShadowTextToSpeech.addVoice(offlineUsVoice)
-        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
-
-        voice.say(homeLines)
-        engineShadow().onInitListener.onInit(TextToSpeech.SUCCESS)
-
-        assertEquals(homeLines, engineShadow().spokenTextList)
-    }
-
-    @Test
-    fun `cannot speak when the engine fails to start`() {
-        val voice: TextToSpeechPhoneVoice = startedVoiceOf(offlineUsVoice, status = TextToSpeech.ERROR)
-
-        assertFalse(voice.canSpeak.value)
-    }
-
-    @Test
-    fun `cannot speak when the engine has not started within five seconds`() {
-        ShadowTextToSpeech.addVoice(offlineUsVoice)
-        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
-
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
-
-        assertFalse(voice.canSpeak.value)
-    }
-
-    @Test
-    fun `can speak once the engine starts after five seconds`() {
-        ShadowTextToSpeech.addVoice(offlineUsVoice)
-        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-
-        engineShadow().onInitListener.onInit(TextToSpeech.SUCCESS)
-
-        assertTrue(voice.canSpeak.value)
-    }
-
-    @Test
-    fun `drops what was asked before five seconds ran out when the engine starts after them`() {
-        ShadowTextToSpeech.addVoice(offlineUsVoice)
-        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
-        voice.say(homeLines)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-
-        engineShadow().onInitListener.onInit(TextToSpeech.SUCCESS)
-
-        assertEquals(emptyList<String>(), engineShadow().spokenTextList)
-    }
-
-    @Test
-    fun `can speak while the engine is still starting`() {
-        ShadowTextToSpeech.addVoice(offlineUsVoice)
-        val voice: TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(application)
+    fun `leaves Listen ready while the engine is still starting`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
 
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(4_900))
 
-        assertTrue(voice.canSpeak.value)
+        assertTrue("Listen is blocked", voice.canSpeak.value)
     }
 
     @Test
-    fun `cannot speak when every US English voice needs the network`() {
-        val voice: TextToSpeechPhoneVoice = startedVoiceOf(networkUsVoice, offlineUkVoice)
+    fun `leaves Listen ready five seconds after the engine started`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        engines.single().start(TextToSpeech.SUCCESS)
 
-        assertFalse(voice.canSpeak.value)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        assertTrue("Listen is blocked", voice.canSpeak.value)
     }
 
     @Test
-    fun `cannot speak when the US English voice is not installed`() {
-        val voice: TextToSpeechPhoneVoice = startedVoiceOf(uninstalledUsVoice)
+    fun `unblocks Listen when the engine starts after five seconds`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
 
-        assertFalse(voice.canSpeak.value)
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        assertTrue("Listen is blocked", voice.canSpeak.value)
     }
 
     @Test
-    fun `says nothing when it cannot speak`() {
-        val voice: TextToSpeechPhoneVoice = startedVoiceOf(networkUsVoice)
+    fun `drops a line asked before five seconds ran out when the engine starts after them`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        voice.say(homeLines)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        assertEquals(emptyList<String>(), engines.single().spoken)
+    }
+
+    @Test
+    fun `says nothing while Listen is blocked`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(networkUsVoice)
+        engines.single().start(TextToSpeech.SUCCESS)
 
         voice.say(homeLines)
 
-        assertEquals(emptyList<String>(), engineShadow().spokenTextList)
+        assertEquals(emptyList<String>(), engines.single().spoken)
     }
 }
 
@@ -148,3 +153,35 @@ private fun voiceOf(
     isNetworkConnectionRequired: Boolean,
     features: Set<String> = emptySet(),
 ): Voice = Voice(name, locale, Voice.QUALITY_NORMAL, Voice.LATENCY_NORMAL, isNetworkConnectionRequired, features)
+
+private class FakeEngine(
+    application: Application,
+    private val onStarted: TextToSpeech.OnInitListener,
+    private val installedVoices: Set<Voice>,
+) : TextToSpeech(application, {}) {
+
+    private val _spoken: MutableList<String> = mutableListOf()
+
+    val spoken: List<String>
+        get() = _spoken.toList()
+
+    var pickedVoice: Voice? = null
+        private set
+
+    fun start(status: Int) {
+        onStarted.onInit(status)
+    }
+
+    override fun getVoices(): Set<Voice> = installedVoices
+
+    override fun setVoice(voice: Voice): Int {
+        pickedVoice = voice
+        return SUCCESS
+    }
+
+    override fun speak(text: CharSequence, queueMode: Int, params: Bundle?, utteranceId: String?): Int {
+        if (queueMode == QUEUE_FLUSH) _spoken.clear()
+        _spoken += text.toString()
+        return SUCCESS
+    }
+}

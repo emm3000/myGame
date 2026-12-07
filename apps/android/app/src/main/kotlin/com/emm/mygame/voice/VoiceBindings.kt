@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.Handler
+import android.speech.tts.TextToSpeech
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import org.koin.android.ext.koin.androidContext
@@ -13,7 +15,12 @@ import org.koin.dsl.module
 
 val voiceBindings: Module
     get() = module {
-        single { TextToSpeechPhoneVoice(context = androidContext()) } bind PhoneVoice::class
+        single {
+            TextToSpeechPhoneVoice(
+                newEngine = { onStarted: TextToSpeech.OnInitListener -> TextToSpeech(androidContext(), onStarted) },
+                handler = Handler(androidContext().mainLooper),
+            )
+        } bind PhoneVoice::class
         single {
             MediaPhoneRecorder(
                 context = androidContext(),
