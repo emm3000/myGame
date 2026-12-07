@@ -1,7 +1,7 @@
 import { type MouseEvent, type ReactElement, type ReactNode, useId } from 'react'
 import { ButtonFace } from './ButtonFace'
 import type { ButtonState, OpenState } from './ButtonState'
-import { type ActionTone, buttonClassOf, type PlainTone } from './buttonClassOf'
+import { type ActionTone, type ButtonTone, buttonClassOf, type PlainTone } from './buttonClassOf'
 import { HeldReasonLine } from './HeldReasonLine'
 import type { Label } from './Label'
 import { spokenLanguageOf } from './spokenLanguageOf'
@@ -35,8 +35,13 @@ export type ButtonProps = ActionButtonProps | LinkButtonProps | PlainButtonProps
 
 type StatedButtonProps = ActionButtonProps | LinkButtonProps
 
-const isPlain = (props: ButtonProps): props is PlainButtonProps =>
-  props.tone === 'readingWord' || props.tone === 'sunkenReadingWord'
+const plainTones: ReadonlySet<ButtonTone> = new Set<PlainTone>([
+  'readingWord',
+  'sunkenReadingWord',
+  'blockWord',
+])
+
+const isPlain = (props: ButtonProps): props is PlainButtonProps => plainTones.has(props.tone)
 
 const describedIdOf = (
   state: ButtonState,

@@ -821,3 +821,63 @@ it('draws no support line under a word that carries no support', async () => {
 
   expect(within(wordBlock('house')).queryByText('gloss of house')).toBeNull()
 })
+
+const onTapWord = (word: string): LessonWord => ({
+  ...readableWord(word),
+  support: { shown: 'onTap', text: `gloss of ${word}`, language: 'es' },
+})
+
+const wordButton = (word: string): HTMLElement =>
+  within(wordHeading(word)).getByRole('button', { name: word })
+
+it('hides an on-tap support until the player taps the word', async () => {
+  const town = townOf({
+    lessons: [lessonOf(1, [onTapWord('say')])],
+    lessonSlot: running('lesson-1'),
+  })
+  await showLesson('/learn/lessons/lesson-1', town)
+
+  expect(screen.queryByText('gloss of say')).toBeNull()
+
+  fireEvent.click(wordButton('say'))
+
+  expect(within(wordBlock('say')).getByText('gloss of say').getAttribute('lang')).toBe('es')
+})
+
+it('hides the on-tap support of the next word after a tap on this one', async () => {
+  const town = townOf({
+    lessons: [lessonOf(1, [onTapWord('say'), onTapWord('know')])],
+    lessonSlot: running('lesson-1'),
+  })
+  await showLesson('/learn/lessons/lesson-1', town)
+  fireEvent.click(wordButton('say'))
+
+  await follow(nextWord())
+
+  expect(screen.queryByText('gloss of know')).toBeNull()
+  expect(wordButton('know').getAttribute('aria-expanded')).toBe('false')
+})
+
+it('hides an on-tap support again on a second tap', async () => {
+  const town = townOf({
+    lessons: [lessonOf(1, [onTapWord('say')])],
+    lessonSlot: running('lesson-1'),
+  })
+  await showLesson('/learn/lessons/lesson-1', town)
+  fireEvent.click(wordButton('say'))
+
+  fireEvent.click(wordButton('say'))
+
+  expect(screen.queryByText('gloss of say')).toBeNull()
+})
+
+it('draws a beside support at once, with no tap on the word', async () => {
+  const town = townOf({
+    lessons: [lessonOf(1, [readableWord('say')])],
+    lessonSlot: running('lesson-1'),
+  })
+  await showLesson('/learn/lessons/lesson-1', town)
+
+  expect(within(wordBlock('say')).getByText('gloss of say')).toBeDefined()
+  expect(within(wordHeading('say')).queryByRole('button')).toBeNull()
+})
