@@ -10,14 +10,14 @@ import type { LiveTown } from './liveTown'
 export type Step<Kind extends NextStep['kind']> = Extract<NextStep, { readonly kind: Kind }>
 
 export type NextStepAction =
-  | { readonly label: Label; readonly to: '/reviews' | '/learn' | '/report' }
+  | { readonly label: Label; readonly to: '/reviews' | '/learn' }
   | { readonly label: Label; readonly to: '/learn/lessons/$lessonId'; readonly lessonId: string }
 
 export interface NextStepCardContent {
   readonly line: Label
   readonly detail: Label | undefined
   readonly countdown: SlotCountdown | undefined
-  readonly action: NextStepAction
+  readonly action: NextStepAction | undefined
 }
 
 const readyWordsOf = (copy: PlayerCopy, name: LessonName): Label => {
@@ -46,7 +46,7 @@ export const lessonCountdownOf = (
         time: finishTimeOf(copy, lessonSlot.remainingSeconds, at),
       }
 
-const nextReviewCountdownOf = (
+export const nextReviewCountdownOf = (
   copy: PlayerCopy,
   { nextDueSeconds, at }: LiveTown,
 ): SlotCountdown | undefined =>
@@ -57,7 +57,7 @@ const nextReviewCountdownOf = (
         time: finishTimeOf(copy, nextDueSeconds, at),
       }
 
-const readWords = (copy: PlayerCopy, lessonId: string): NextStepAction => ({
+export const readWordsActionOf = (copy: PlayerCopy, lessonId: string): NextStepAction => ({
   label: copy.chrome((catalog) => catalog.schoolLessonReadWords()),
   to: '/learn/lessons/$lessonId',
   lessonId,
@@ -74,7 +74,7 @@ export const reviewsActionOf = (
 ): NextStepAction =>
   firstUnread === undefined
     ? { label: copy.chrome((catalog) => catalog.reportStartReviews()), to: '/reviews' }
-    : readWords(copy, firstUnread)
+    : readWordsActionOf(copy, firstUnread)
 
 const reviewsCardOf = (
   copy: PlayerCopy,
@@ -90,7 +90,7 @@ const reviewsCardOf = (
 const runningLessonActionOf = (copy: PlayerCopy, { lessonSlot }: LiveTown): NextStepAction =>
   lessonSlot === null
     ? { label: copy.chrome((catalog) => catalog.schoolLessonReadWords()), to: '/learn' }
-    : readWords(copy, lessonSlot.lessonId)
+    : readWordsActionOf(copy, lessonSlot.lessonId)
 
 const lessonRunningCardOf = (copy: PlayerCopy, town: LiveTown): NextStepCardContent => ({
   line: copy.chrome((catalog) => catalog.schoolSlotTitle()),
@@ -142,7 +142,7 @@ const caughtUpCardOf = (copy: PlayerCopy, town: LiveTown): NextStepCardContent =
   line: copy.chrome((catalog) => catalog.reportNoReviewsDue()),
   detail: undefined,
   countdown: nextReviewCountdownOf(copy, town),
-  action: { label: copy.chrome((catalog) => catalog.townNextGoToReport()), to: '/report' },
+  action: undefined,
 })
 
 export function nextStepCardOf(copy: PlayerCopy, town: LiveTown): NextStepCardContent {

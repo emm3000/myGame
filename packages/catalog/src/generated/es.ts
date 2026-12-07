@@ -281,10 +281,12 @@ export const settingsCardsKept = (): string => `Tus palabras y tu progreso no ca
 export const settingsSaved = (): string => `Guardado.`
 export const settingsSaving = (): string => `Guardando…`
 export const settingsTitle = (): string => `Ajustes`
-export const shellLessonFinishClose = (): string => `Cerrar`
 export const shellLessonFinishLine = ({ number }: { readonly number: string | number }): string => `La lección ${String(number)} terminó.`
 export const shellLessonFinishReleased = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Las palabras que vuelven de la banda ${String(band)}, grupo ${String(number)} terminaron.`
+export const shellNavigationLearn = (): string => `Aprender`
+export const shellNavigationMe = (): string => `Yo`
 export const shellNavigationReport = (): string => `Informe`
+export const shellNavigationToday = (): string => `Hoy`
 export const shellNavigationTown = (): string => `Pueblo`
 export const shellRetainedWords = ({ count, total }: { readonly count: string | number; readonly total: number }): string => `${String(count)} de ${total === 1 ? `1 palabra aprendida` : `${String(total)} palabras aprendidas`}`
 export const shellSending = (): string => `Enviando…`
@@ -292,6 +294,7 @@ export const shellSignOut = (): string => `Salir`
 export const shellTitle = (): string => `Townword`
 export const statusTomorrow = ({ time }: { readonly time: string | number }): string => `mañana ${String(time)}`
 export const timeToday = ({ time }: { readonly time: string | number }): string => `Hoy, ${String(time)}`
+export const todayStartHere = (): string => `Empieza aquí`
 export const townAmount = ({ amount, resource }: { readonly amount: string | number; readonly resource: string | number }): string => `${String(amount)} de ${String(resource)}`
 export const townAtTopLevel = (): string => `Ya está en su nivel más alto.`
 export const townBuild = ({ level }: { readonly level: string | number }): string => `Construir nivel ${String(level)}`
@@ -313,7 +316,6 @@ export const townNamingGoToTown = (): string => `Ir a tu pueblo`
 export const townNamingMayor = (): string => `Ahora diriges tu propio pueblo.`
 export const townNamingSubmit = (): string => `Empezar`
 export const townNamingTitle = (): string => `Ponle nombre a tu pueblo`
-export const townNextGoToReport = (): string => `Ir al informe`
 export const townNextHoldoutCheck = ({ band }: { readonly band: string | number }): string => `Prueba de palabras de la banda ${String(band)}`
 export const townNextLessonReadyIn = ({ number }: { readonly number: string | number }): string => `Lección ${String(number)} lista en`
 export const townNextReleasedLesson = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Palabras que vuelven: banda ${String(band)}, grupo ${String(number)}`

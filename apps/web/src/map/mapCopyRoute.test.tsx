@@ -246,7 +246,7 @@ it('keeps the loading line of the map in English over Spanish in the both phase'
 })
 
 it('offers the map on the town home in English over Spanish in the both phase', async () => {
-  await showIn('/', bothPhase)
+  await showIn('/town', bothPhase)
 
   const heading = screen.getByRole('heading', {
     level: 3,

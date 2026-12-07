@@ -388,6 +388,7 @@ const fixedCopyKeyList = [
   'settings.title',
   'shell.lessonFinish.released',
   'shell.signOut',
+  'today.startHere',
   'town.next.holdoutCheck',
   'town.next.releasedLesson',
   'town.next.releasedReadyIn',

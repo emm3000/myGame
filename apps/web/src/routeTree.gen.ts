@@ -22,6 +22,7 @@ import { Route as SignedInPlacementRouteImport } from './routes/_signedIn/placem
 import { Route as SignedInReportRouteImport } from './routes/_signedIn/report'
 import { Route as SignedInReviewsRouteImport } from './routes/_signedIn/reviews'
 import { Route as SignedInLearnIndexRouteImport } from './routes/_signedIn/learn.index'
+import { Route as SignedInTownIndexRouteImport } from './routes/_signedIn/town.index'
 import { Route as SignedInTownNewsRouteImport } from './routes/_signedIn/town.news'
 import { Route as SignedInLearnLessonsLessonIdRouteImport } from './routes/_signedIn/learn.lessons.$lessonId'
 import { Route as SignedInLearnTextsTextIdRouteImport } from './routes/_signedIn/learn.texts.$textId'
@@ -92,6 +93,11 @@ const SignedInLearnIndexRoute = SignedInLearnIndexRouteImport.update({
   path: '/learn/',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInTownIndexRoute = SignedInTownIndexRouteImport.update({
+  id: '/town/',
+  path: '/town/',
+  getParentRoute: () => SignedInRoute,
+} as any)
 const SignedInTownNewsRoute = SignedInTownNewsRouteImport.update({
   id: '/town/news',
   path: '/town/news',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof SignedInReviewsRoute
   '/town/news': typeof SignedInTownNewsRoute
   '/learn/': typeof SignedInLearnIndexRoute
+  '/town/': typeof SignedInTownIndexRoute
   '/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
   '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
   '/town/map/$area': typeof SignedInTownMapAreaRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/reviews': typeof SignedInReviewsRoute
   '/town/news': typeof SignedInTownNewsRoute
   '/learn': typeof SignedInLearnIndexRoute
+  '/town': typeof SignedInTownIndexRoute
   '/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
   '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
   '/town/map/$area': typeof SignedInTownMapAreaRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/town/news': typeof SignedInTownNewsRoute
   '/_signedIn/learn/': typeof SignedInLearnIndexRoute
+  '/_signedIn/town/': typeof SignedInTownIndexRoute
   '/_signedIn/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
   '/_signedIn/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
   '/_signedIn/town/map/$area': typeof SignedInTownMapAreaRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/town/news'
     | '/learn/'
+    | '/town/'
     | '/learn/lessons/$lessonId'
     | '/learn/texts/$textId'
     | '/town/map/$area'
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/town/news'
     | '/learn'
+    | '/town'
     | '/learn/lessons/$lessonId'
     | '/learn/texts/$textId'
     | '/town/map/$area'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/_signedIn/'
     | '/_signedIn/town/news'
     | '/_signedIn/learn/'
+    | '/_signedIn/town/'
     | '/_signedIn/learn/lessons/$lessonId'
     | '/_signedIn/learn/texts/$textId'
     | '/_signedIn/town/map/$area'
@@ -348,6 +360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInLearnIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signedIn/town/': {
+      id: '/_signedIn/town/'
+      path: '/town'
+      fullPath: '/town/'
+      preLoaderRoute: typeof SignedInTownIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signedIn/town/news': {
       id: '/_signedIn/town/news'
       path: '/town/news'
@@ -415,6 +434,7 @@ interface SignedInRouteChildren {
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInTownNewsRoute: typeof SignedInTownNewsRoute
   SignedInLearnIndexRoute: typeof SignedInLearnIndexRoute
+  SignedInTownIndexRoute: typeof SignedInTownIndexRoute
   SignedInLearnLessonsLessonIdRoute: typeof SignedInLearnLessonsLessonIdRoute
   SignedInLearnTextsTextIdRoute: typeof SignedInLearnTextsTextIdRoute
   SignedInTownMapAreaRoute: typeof SignedInTownMapAreaRoute
@@ -430,6 +450,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInTownNewsRoute: SignedInTownNewsRoute,
   SignedInLearnIndexRoute: SignedInLearnIndexRoute,
+  SignedInTownIndexRoute: SignedInTownIndexRoute,
   SignedInLearnLessonsLessonIdRoute: SignedInLearnLessonsLessonIdRoute,
   SignedInLearnTextsTextIdRoute: SignedInLearnTextsTextIdRoute,
   SignedInTownMapAreaRoute: SignedInTownMapAreaRoute,

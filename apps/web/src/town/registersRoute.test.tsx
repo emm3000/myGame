@@ -53,7 +53,7 @@ const servingThen = (first: TownOverview, then: TownOverview): ApiClient =>
     town: async () => ({ ok: true, value: Date.now() < readAt + 60_000 ? first : then }),
   })
 
-const showTown = async (apiClient: ApiClient, path = '/'): Promise<void> => {
+const showTown = async (apiClient: ApiClient, path = '/town'): Promise<void> => {
   renderAppAt(path, apiClient)
   await passSeconds(0)
 }

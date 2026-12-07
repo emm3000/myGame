@@ -52,9 +52,13 @@ const townAt = (nextStep: NextStep, overrides: Partial<TownOverview> = {}): Town
   ...overrides,
 })
 
-const showTown = async (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> => {
+const showAt = async (
+  path: '/' | '/town',
+  town: TownOverview,
+  overrides: Partial<ApiClient>,
+): Promise<void> => {
   renderAppAt(
-    '/',
+    path,
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: town }),
@@ -64,7 +68,13 @@ const showTown = async (town: TownOverview, overrides: Partial<ApiClient> = {}):
   await passSeconds(0)
 }
 
-const card = (): HTMLElement => screen.getByRole('region', { name: es.townNextTitle() })
+const showToday = (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> =>
+  showAt('/', town, overrides)
+
+const showTown = (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> =>
+  showAt('/town', town, overrides)
+
+const today = (): HTMLElement => screen.getByRole('main')
 
 const factoryGoalLine = es.townGoalLine({ position: 2, count: 9, place: 'Fábrica', level: 1 })
 
@@ -92,9 +102,9 @@ const runningLessonOne: Partial<TownOverview> = {
 it('shows the next goal', async () => {
   const missing = { resources: { money: 45, food: 0, power: 0, material: 65 }, people: 2 }
 
-  await showTown(townAt(caughtUp(pendingFactory(missing))))
+  await showToday(townAt(caughtUp(pendingFactory(missing))))
 
-  const lines = within(card())
+  const lines = within(today())
     .getAllByRole('paragraph')
     .map((line) => line.textContent)
   expect(lines).toContain(factoryGoalLine)
@@ -103,62 +113,57 @@ it('shows the next goal', async () => {
 })
 
 it('shows a goal with nothing missing as ready', async () => {
-  await showTown(townAt(caughtUp(pendingFactory(nothingMissing))))
+  await showToday(townAt(caughtUp(pendingFactory(nothingMissing))))
 
-  expect(within(card()).getByText(es.townGoalReady())).toBeDefined()
+  expect(within(today()).getByText(es.townGoalReady())).toBeDefined()
 })
 
 it('shows a goal underway as in work', async () => {
-  await showTown(townAt(caughtUp(underwayFarm)))
+  await showToday(townAt(caughtUp(underwayFarm)))
 
   expect(
-    within(card()).getByText(es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 })),
+    within(today()).getByText(
+      es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 }),
+    ),
   ).toBeDefined()
-  expect(within(card()).getByText(es.townInWork())).toBeDefined()
+  expect(within(today()).getByText(es.townInWork())).toBeDefined()
 })
 
 it('shows no goal beside any other next step', async () => {
-  await showTown(townAt({ kind: 'reviews', count: 3, readFirst: [] }))
+  await showToday(townAt({ kind: 'reviews', count: 3, readFirst: [] }))
 
-  expect(within(card()).queryByText(anyGoalLine)).toBeNull()
+  expect(within(today()).queryByText(anyGoalLine)).toBeNull()
   expect(screen.queryByRole('button', { name: es.townGoalClose() })).toBeNull()
 })
 
 it('shows no goal once none is left', async () => {
-  await showTown(townAt(caughtUp(null)))
+  await showToday(townAt(caughtUp(null)))
 
-  expect(within(card()).queryByText(anyGoalLine)).toBeNull()
+  expect(within(today()).queryByText(anyGoalLine)).toBeNull()
   expect(screen.queryByRole('button', { name: es.townGoalClose() })).toBeNull()
 })
 
 it('shows the goal beside a running lesson', async () => {
-  await showTown(townAt(lessonRunning(underwayFarm), runningLessonOne))
+  await showToday(townAt(lessonRunning(underwayFarm), runningLessonOne))
 
   expect(
-    within(card()).getByText(es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 })),
+    within(today()).getByText(
+      es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 }),
+    ),
   ).toBeDefined()
-  expect(within(card()).getByText(es.townInWork())).toBeDefined()
+  expect(within(today()).getByText(es.townInWork())).toBeDefined()
 })
 
 it('closes the goal beside a running lesson with one dismiss', async () => {
   const dismissGuidance = vi.fn(async (): Promise<ApiRefusal | undefined> => undefined)
-  await showTown(townAt(lessonRunning(underwayFarm), runningLessonOne), { dismissGuidance })
+  await showToday(townAt(lessonRunning(underwayFarm), runningLessonOne), { dismissGuidance })
 
   fireEvent.click(screen.getByRole('button', { name: es.townGoalClose() }))
   await passSeconds(0)
 
   expect(dismissGuidance).toHaveBeenCalledTimes(1)
-  expect(within(card()).queryByText(anyGoalLine)).toBeNull()
+  expect(within(today()).queryByText(anyGoalLine)).toBeNull()
   expect(screen.queryByRole('button', { name: es.townGoalClose() })).toBeNull()
-})
-
-it('keeps the Report the one go beside the goal', async () => {
-  await showTown(townAt(caughtUp(underwayFarm)))
-
-  const goControls = screen
-    .getAllByRole('link')
-    .filter((control) => control.getAttribute('data-tone') === 'go')
-  expect(goControls.map((go) => go.textContent)).toEqual([es.townNextGoToReport()])
 })
 
 const heldAnswer = (): {
@@ -178,22 +183,22 @@ const rereadOnce = async (): Promise<void> => {
 
 it('closes the goal at once and dismisses the guidance', async () => {
   const dismissGuidance = vi.fn(async (): Promise<ApiRefusal | undefined> => undefined)
-  await showTown(townAt(caughtUp(underwayFarm)), { dismissGuidance })
+  await showToday(townAt(caughtUp(underwayFarm)), { dismissGuidance })
 
   fireEvent.click(screen.getByRole('button', { name: es.townGoalClose() }))
   await passSeconds(0)
 
   expect(dismissGuidance).toHaveBeenCalledTimes(1)
-  expect(within(card()).queryByText(es.townInWork())).toBeNull()
+  expect(within(today()).queryByText(es.townInWork())).toBeNull()
   expect(screen.queryByRole('button', { name: es.townGoalClose() })).toBeNull()
 })
 
 it('moves focus to the next step when the goal closes', async () => {
-  await showTown(townAt(caughtUp(underwayFarm)))
+  await showToday(townAt(caughtUp(underwayFarm)))
 
   fireEvent.click(screen.getByRole('button', { name: es.townGoalClose() }))
 
-  expect(document.activeElement?.textContent).toBe(es.townNextTitle())
+  expect(document.activeElement?.textContent).toBe(es.todayStartHere())
 })
 
 it('keeps a closed goal hidden when a read still names it', async () => {
@@ -203,19 +208,19 @@ it('keeps a closed goal hidden when a read still names it', async () => {
       value: townAt(caughtUp(underwayFarm)),
     }),
   )
-  await showTown(townAt(caughtUp(underwayFarm)), { town })
+  await showToday(townAt(caughtUp(underwayFarm)), { town })
 
   fireEvent.click(screen.getByRole('button', { name: es.townGoalClose() }))
   await rereadOnce()
 
   expect(town).toHaveBeenCalledTimes(2)
-  expect(within(card()).queryByText(es.townInWork())).toBeNull()
+  expect(within(today()).queryByText(es.townInWork())).toBeNull()
 })
 
 it('dismisses the guidance once on a double click', async () => {
   const held = heldAnswer()
   const dismissGuidance = vi.fn(() => held.answer)
-  await showTown(townAt(caughtUp(underwayFarm)), { dismissGuidance })
+  await showToday(townAt(caughtUp(underwayFarm)), { dismissGuidance })
   const close = screen.getByRole('button', { name: es.townGoalClose() })
 
   act(() => {
@@ -232,7 +237,7 @@ it('dismisses the guidance again on the next read when the api could not be reac
   const dismissGuidance = vi
     .fn(async (): Promise<ApiRefusal | undefined> => undefined)
     .mockResolvedValueOnce('Unexpected')
-  await showTown(townAt(caughtUp(underwayFarm)), { dismissGuidance })
+  await showToday(townAt(caughtUp(underwayFarm)), { dismissGuidance })
 
   fireEvent.click(screen.getByRole('button', { name: es.townGoalClose() }))
   await passSeconds(0)

@@ -49,7 +49,7 @@ it('swaps the line for the confirmation of a resend', async () => {
 it('shows no banner once the email is verified', async () => {
   renderAppAt('/', stubApiClient({ currentPlayer: async () => knownPlayer }))
 
-  await screen.findByRole('heading', { level: 1, name: new RegExp(knownTown.name) })
+  await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() })
 
   expect(screen.queryByText(es.verificationBannerLine())).toBeNull()
   expect(screen.queryByRole('button', { name: es.verificationBannerResend() })).toBeNull()

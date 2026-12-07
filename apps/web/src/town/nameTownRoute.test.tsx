@@ -66,7 +66,7 @@ it('draws the naming form sign-out as a text button', async () => {
   expect(signOutButton().dataset.tone).toBe('link')
 })
 
-it('founds the town and opens its home', async () => {
+it('founds the town and opens Today', async () => {
   const sentNames: Array<string> = []
   await showNaming(
     withNoTown({
@@ -80,7 +80,9 @@ it('founds the town and opens its home', async () => {
   typeName('  Cedar Creek ')
   fireEvent.click(submitButton())
 
-  expect(await screen.findByRole('heading', { level: 1, name: /Cedar Creek/ })).toBeDefined()
+  expect(
+    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() }),
+  ).toBeDefined()
   expect(sentNames).toEqual(['Cedar Creek'])
 })
 
@@ -140,7 +142,7 @@ it('offers the town to a player who already holds one', async () => {
   fireEvent.click(screen.getByRole('button', { name: es.townNamingGoToTown() }))
 
   expect(
-    await screen.findByRole('heading', { level: 1, name: new RegExp(knownTown.name) }),
+    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() }),
   ).toBeDefined()
 })
 
@@ -162,7 +164,9 @@ it('keeps the name to try again after a failed request', async () => {
   expect(await screen.findByText(es.refusalUnexpected())).toBeDefined()
   fireEvent.click(submitButton())
 
-  expect(await screen.findByRole('heading', { level: 1, name: /Cedar Creek/ })).toBeDefined()
+  expect(
+    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() }),
+  ).toBeDefined()
 })
 
 const geometryOf = (shapes: ReadonlyArray<ArtTag>): ReadonlyArray<string> =>

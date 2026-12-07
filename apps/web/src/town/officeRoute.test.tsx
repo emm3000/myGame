@@ -55,7 +55,7 @@ const hiringWorkers = (
 
 const showTown = async (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> => {
   renderAppAt(
-    '/',
+    '/town',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: town }),

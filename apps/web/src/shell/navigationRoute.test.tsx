@@ -1,11 +1,10 @@
 import { es } from '@mygame/catalog'
 import type { TownOverview } from '@mygame/contracts'
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { assert, expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { placeNameOf } from '../town/placeNameOf'
 
 const signedInClient = stubApiClient({ currentPlayer: async () => knownPlayer })
 
@@ -15,24 +14,8 @@ const servingTown = (town: TownOverview): ApiClient =>
     town: async () => ({ ok: true, value: town }),
   })
 
-const noTownClient = stubApiClient({
-  currentPlayer: async () => knownPlayer,
-  town: async () => ({ ok: false, refusal: 'TownNotFound', error: undefined }),
-})
-
-const townDue = (count: number): TownOverview => ({
-  ...knownTown,
-  nextStep: { kind: 'reviews', count, readFirst: [] },
-})
-
 const townHeading = (): Promise<HTMLElement> =>
   screen.findByRole('heading', { level: 1, name: new RegExp(knownTown.name) })
-
-const schoolDoor = async (): Promise<HTMLElement> =>
-  within(await screen.findByRole('main')).findByRole('link', { name: placeNameOf(es, 'school') })
-
-const reportDoor = async (name: string): Promise<HTMLElement> =>
-  within(await screen.findByRole('main')).findByRole('link', { name })
 
 const shellHeader = async (): Promise<HTMLElement> => {
   const [header] = await screen.findAllByRole('banner')
@@ -40,66 +23,10 @@ const shellHeader = async (): Promise<HTMLElement> => {
   return header
 }
 
-const backLink = async (): Promise<HTMLElement> =>
-  within(await shellHeader()).findByRole('link', { name: es.shellNavigationTown() })
-
-it('draws no navigation bar', async () => {
-  renderAppAt('/', signedInClient)
-  await townHeading()
-
-  expect(screen.queryByRole('navigation')).toBeNull()
-})
-
-it('opens the school and the Report from the two doors', async () => {
-  const router = renderAppAt('/', signedInClient)
-
-  fireEvent.click(await schoolDoor())
-  expect(
-    await screen.findByRole('heading', { level: 1, name: placeNameOf(es, 'school') }),
-  ).toBeDefined()
-
-  await act(() => router.navigate({ to: '/' }))
-  fireEvent.click(await reportDoor(es.shellNavigationReport()))
-  expect(await screen.findByRole('heading', { level: 1, name: es.reportTitle() })).toBeDefined()
-})
-
-it('shows the due count on the Report door', async () => {
-  renderAppAt('/', servingTown(townDue(5)))
-
-  const door = await reportDoor(
-    `${es.shellNavigationReport()} ${es.reportReviewsDue({ count: '5' })}`,
-  )
-
-  expect(door.getAttribute('href')).toBe('/report')
-})
-
-it('shows a due count of 1 on the Report door', async () => {
-  renderAppAt('/', servingTown(townDue(1)))
-
-  expect(
-    await reportDoor(`${es.shellNavigationReport()} ${es.reportReviewsDue({ count: '1' })}`),
-  ).toBeDefined()
-})
-
-it('shows no count with nothing due', async () => {
-  renderAppAt('/', servingTown(knownTown))
-
-  expect((await reportDoor(es.shellNavigationReport())).textContent).toBe(
-    es.shellNavigationReport(),
-  )
-})
-
-it('shows no door to a player with no town', async () => {
-  renderAppAt('/', noTownClient)
-
-  await screen.findByRole('textbox')
-
-  expect(screen.queryByRole('link', { name: placeNameOf(es, 'school') })).toBeNull()
-  expect(screen.queryByRole('link', { name: es.shellNavigationReport() })).toBeNull()
-})
+const backLink = async (): Promise<HTMLElement> => within(await shellHeader()).findByRole('link')
 
 it('holds the name and the label of the town in the header of the town home', async () => {
-  renderAppAt('/', signedInClient)
+  renderAppAt('/town', signedInClient)
 
   const heading = await townHeading()
 
@@ -108,41 +35,22 @@ it('holds the name and the label of the town in the header of the town home', as
 })
 
 it('names a city as a city in the header', async () => {
-  renderAppAt('/', servingTown({ ...knownTown, label: 'city' }))
+  renderAppAt('/town', servingTown({ ...knownTown, label: 'city' }))
 
   expect((await townHeading()).textContent).toBe(`${knownTown.name} · ${es.townLabelCity()}`)
 })
 
 it('writes the name of the town once on the town home', async () => {
-  renderAppAt('/', signedInClient)
+  renderAppAt('/town', signedInClient)
   await townHeading()
 
   expect(within(screen.getByRole('main')).queryByText(knownTown.name)).toBeNull()
 })
 
-it('links back to the town from every screen but the town home', async () => {
-  const router = renderAppAt('/report', signedInClient)
-
-  const screens = ['/report', '/reviews', '/learn', '/learn/lessons/lesson-1']
-  for (const path of screens) {
-    await act(() => router.navigate({ href: path }))
-    expect((await backLink()).getAttribute('href'), path).toBe('/')
-  }
-
-  await act(() => router.navigate({ href: '/' }))
-  await townHeading()
-  expect(within(await shellHeader()).queryByRole('link')).toBeNull()
-})
-
-it('holds the town in the back link for a player with no town', async () => {
-  renderAppAt('/report', noTownClient)
-
-  expect((await backLink()).getAttribute('href')).toBe('/')
-})
-
 it('gives the back link and a link that sends control height', async () => {
-  renderAppAt('/me', signedInClient)
+  const router = renderAppAt('/report', signedInClient)
   const back = await backLink()
+  await act(() => router.navigate({ to: '/me' }))
   const signOut = await screen.findByRole('button', { name: es.shellSignOut() })
 
   const heights = [back, signOut].map((control) =>
@@ -152,14 +60,14 @@ it('gives the back link and a link that sends control height', async () => {
 })
 
 it('keeps room on the page for the sticky foot under a focused control', async () => {
-  renderAppAt('/', signedInClient)
+  renderAppAt('/town', signedInClient)
   await townHeading()
 
-  expect(document.querySelector('html')?.className).toContain('scroll-pb-12')
+  expect(document.querySelector('html')?.className).toContain('scroll-pb-foot')
 })
 
 it("keeps Townword off the signed-in header and in the browser's title", async () => {
-  const router = renderAppAt('/', signedInClient)
+  const router = renderAppAt('/town', signedInClient)
   await townHeading()
   expect(within(await shellHeader()).queryByText(es.shellTitle())).toBeNull()
 
@@ -167,4 +75,35 @@ it("keeps Townword off the signed-in header and in the browser's title", async (
 
   expect(within(await shellHeader()).queryByText(es.shellTitle())).toBeNull()
   expect(document.title).toBe(es.shellTitle())
+})
+
+it.each([
+  ['/report', es.shellNavigationToday(), '/'],
+  ['/town/news', es.shellNavigationTown(), '/town'],
+  ['/town/map', es.shellNavigationTown(), '/town'],
+  ['/learn/texts/text-1', es.shellNavigationLearn(), '/learn'],
+  ['/reviews', es.shellNavigationToday(), '/'],
+  ['/placement', es.shellNavigationToday(), '/'],
+  ['/learn/lessons/lesson-1', es.shellNavigationToday(), '/'],
+  ['/learn/check/1/8', es.shellNavigationToday(), '/'],
+])('links back from %s to %s, its open tab or Today on a task', async (path, tab, root) => {
+  renderAppAt(path, signedInClient)
+
+  const back = await backLink()
+
+  expect([back.textContent, back.getAttribute('href')]).toEqual([tab, root])
+})
+
+it.each(['/', '/town', '/learn', '/me'])('draws no back link on the tab root %s', async (path) => {
+  renderAppAt(path, signedInClient)
+
+  expect(within(await shellHeader()).queryByRole('link')).toBeNull()
+})
+
+it('titles Today in its header', async () => {
+  renderAppAt('/', signedInClient)
+
+  expect(
+    within(await shellHeader()).getByRole('heading', { level: 1, name: es.shellNavigationToday() }),
+  ).toBeDefined()
 })

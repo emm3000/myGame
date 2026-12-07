@@ -80,16 +80,10 @@ const dueTown = (count: number): TownOverview => ({
   nextStep: { kind: 'reviews', count, readFirst: [] },
 })
 
-const reportDoor = (count: number): HTMLElement =>
-  within(screen.getByRole('main')).getByRole('link', {
-    name: `${es.shellNavigationReport()} ${es.reportReviewsDue({ count: String(count) })}`,
+const learnTabDue = (count: number): HTMLElement =>
+  screen.getByRole('link', {
+    name: `${es.shellNavigationLearn()} ${es.reportReviewsDue({ count: String(count) })}`,
   })
-
-const finishNotice = (number: number): HTMLElement =>
-  screen.getByRole('region', { name: es.shellLessonFinishLine({ number }) })
-
-const queryFinishNotice = (number: number): HTMLElement | null =>
-  screen.queryByRole('region', { name: es.shellLessonFinishLine({ number }) })
 
 const shellLiveRegion = (): Element => {
   const region = document.querySelector('body > div [aria-live="polite"]')
@@ -97,25 +91,10 @@ const shellLiveRegion = (): Element => {
   return region
 }
 
-const shellTimers = (): ReadonlyArray<HTMLElement> =>
+const lessonTimers = (): ReadonlyArray<HTMLElement> =>
   screen
     .queryAllByRole('timer')
     .filter((timer) => timer.textContent?.startsWith(es.townNextLessonReadyIn({ number: 2 })))
-
-it("shows a running lesson's time on every signed-in screen", async () => {
-  const router = renderAppAt('/', signedInClient(servingTown(lessonTwoRunning)))
-  await passSeconds(0)
-
-  for (const path of ['/report', '/reviews', '/learn', '/learn/lessons/lesson-2', '/']) {
-    await act(() => router.navigate({ href: path }))
-    await passSeconds(0)
-
-    const shellTimer = screen
-      .getAllByRole('timer')
-      .find((timer) => timer.textContent === `${es.townNextLessonReadyIn({ number: 2 })}4 min`)
-    expect(shellTimer, path).toBeDefined()
-  }
-})
 
 it('reads the town once for the layout and the screen', async () => {
   const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
@@ -137,10 +116,10 @@ it.each([
   "counts a running lesson down on the server's clock with the device %s it",
   async (_, skewMs) => {
     vi.setSystemTime(readAt + skewMs)
-    renderAppAt('/report', signedInClient(servingTown(lessonTwoRunning)))
+    renderAppAt('/', signedInClient(servingTown(lessonTwoRunning)))
     await passSeconds(0)
 
-    expect(shellTimers()[0]?.textContent).toBe(`${es.townNextLessonReadyIn({ number: 2 })}4 min`)
+    expect(lessonTimers()[0]?.textContent).toBe(`${es.townNextLessonReadyIn({ number: 2 })}4 min`)
   },
 )
 
@@ -174,27 +153,7 @@ it('lowers the due count once a review is answered', async () => {
   await act(() => router.navigate({ href: '/' }))
   await passSeconds(0)
 
-  expect(reportDoor(1)).toBeDefined()
-})
-
-it('opens the unread lesson from the finish notice', async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  const link = within(finishNotice(2)).getByRole('link', { name: es.schoolLessonReadWords() })
-  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-2')
-})
-
-it('opens the reviews from the finish notice when no word is unread', async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished([])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  const link = within(finishNotice(2)).getByRole('link', { name: es.reportStartReviews() })
-  expect(link.getAttribute('href')).toBe('/reviews')
+  expect(learnTabDue(1)).toBeDefined()
 })
 
 it("announces a lesson's finish once", async () => {
@@ -208,57 +167,6 @@ it("announces a lesson's finish once", async () => {
 
   await passSeconds(120)
   expect(shellLiveRegion().firstElementChild).toBe(announced)
-})
-
-it('shows a closed notice no more', async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  fireEvent.click(
-    within(finishNotice(2)).getByRole('button', { name: es.shellLessonFinishClose() }),
-  )
-  await passSeconds(120)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('empties the live region once the notice closes', async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-  await passSeconds(240)
-
-  fireEvent.click(
-    within(finishNotice(2)).getByRole('button', { name: es.shellLessonFinishClose() }),
-  )
-  await passSeconds(0)
-
-  expect(shellLiveRegion().textContent).toBe('')
-})
-
-it('moves focus to the shell header when the notice closes', async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-  await passSeconds(240)
-
-  fireEvent.click(
-    within(finishNotice(2)).getByRole('button', { name: es.shellLessonFinishClose() }),
-  )
-
-  expect(document.activeElement).toBe(screen.getByRole('banner'))
-})
-
-it('closes the notice once its link is followed', async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  fireEvent.click(within(finishNotice(2)).getByRole('link', { name: es.schoolLessonReadWords() }))
-  await passSeconds(0)
-
-  expect(queryFinishNotice(2)).toBeNull()
 })
 
 it("reads the Report again at a lesson's finish", async () => {
@@ -312,154 +220,10 @@ it("reads the Report no more at a lesson's start", async () => {
 
   await passSeconds(60)
 
-  expect(shellTimers()).toHaveLength(1)
   expect(report).toHaveBeenCalledTimes(1)
 })
 
-it('keeps the notice on the next screen', async () => {
-  const router = renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  await act(() => router.navigate({ href: '/' }))
-  await passSeconds(0)
-
-  expect(finishNotice(2)).toBeDefined()
-})
-
-it('leaves the go to the next step on the town home', async () => {
-  renderAppAt('/', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  const tones = screen
-    .getAllByRole('link', { name: es.schoolLessonReadWords() })
-    .map((link) => link.dataset.tone)
-  expect(tones.sort()).toEqual(['door', 'go'])
-})
-
-it('keeps the notice on the school', async () => {
-  const router = renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-  await passSeconds(240)
-
-  await act(() => router.navigate({ href: '/learn' }))
-  await passSeconds(0)
-
-  expect(finishNotice(2)).toBeDefined()
-})
-
-it('drops the notice for good on the reviews', async () => {
-  const router = renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-  await passSeconds(240)
-
-  await act(() => router.navigate({ href: '/reviews' }))
-  await passSeconds(0)
-  await act(() => router.navigate({ href: '/report' }))
-  await passSeconds(0)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('drops the notice for good on the words it opens', async () => {
-  const router = renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-  await passSeconds(240)
-
-  await act(() => router.navigate({ href: '/learn/lessons/lesson-2' }))
-  await passSeconds(0)
-  await act(() => router.navigate({ href: '/report' }))
-  await passSeconds(0)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('draws no notice for a lesson finishing on the words it would open', async () => {
-  renderAppAt('/learn/lessons/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('draws no notice after a finish on the words it would open', async () => {
-  const router = renderAppAt(
-    '/learn/lessons/lesson-2',
-    finishingClient(lessonTwoFinished(['lesson-2'])),
-  )
-  await passSeconds(0)
-  await passSeconds(240)
-
-  await act(() => router.navigate({ href: '/report' }))
-  await passSeconds(0)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('draws no notice after a finish during the reviews', async () => {
-  const router = renderAppAt('/reviews', finishingClient(lessonTwoFinished([])))
-  await passSeconds(0)
-  await passSeconds(240)
-
-  await act(() => router.navigate({ href: '/report' }))
-  await passSeconds(0)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('draws no notice when a review comes due after a finish on the words', async () => {
-  const finished = lessonTwoFinished(['lesson-2'])
-  const townAt = (elapsedMs: number): TownOverview => {
-    if (elapsedMs < 240_000) {
-      return lessonTwoRunning
-    }
-    if (elapsedMs < 300_000) {
-      return finished
-    }
-    return elapsedMs < 360_000
-      ? {
-          ...finished,
-          nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null },
-          readAt: instantAfter(300),
-        }
-      : { ...finished, readAt: instantAfter(360) }
-  }
-  const router = renderAppAt(
-    '/learn/lessons/lesson-2',
-    signedInClient({ town: async () => ({ ok: true, value: townAt(Date.now() - readAt) }) }),
-  )
-  await passSeconds(0)
-  await passSeconds(240)
-  await passSeconds(60)
-  await act(() => router.navigate({ href: '/reviews' }))
-  await passSeconds(0)
-  await act(() => router.navigate({ href: '/report' }))
-
-  await passSeconds(60)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('draws no notice for a finish with no review due', async () => {
-  renderAppAt(
-    '/report',
-    finishingClient({
-      ...lessonTwoFinished([]),
-      nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null },
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('still announces a finish with no review due', async () => {
+it('announces a finish with no review due', async () => {
   renderAppAt(
     '/report',
     finishingClient({
@@ -474,43 +238,13 @@ it('still announces a finish with no review due', async () => {
   expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
 })
 
-it('still announces a lesson finishing on the words it would open', async () => {
+it('announces a lesson finishing on a task screen', async () => {
   renderAppAt('/learn/lessons/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
   await passSeconds(0)
 
   await passSeconds(240)
 
   expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
-})
-
-it('drops the notice for good once no review is due', async () => {
-  const finished = lessonTwoFinished([])
-  const caughtUp: TownOverview = {
-    ...finished,
-    nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null },
-    readAt: instantAfter(300),
-  }
-  const townAt = (elapsedMs: number): TownOverview => {
-    if (elapsedMs < 240_000) {
-      return lessonTwoRunning
-    }
-    if (elapsedMs < 300_000) {
-      return finished
-    }
-    return elapsedMs < 360_000 ? caughtUp : { ...finished, readAt: instantAfter(360) }
-  }
-  renderAppAt(
-    '/report',
-    signedInClient({ town: async () => ({ ok: true, value: townAt(Date.now() - readAt) }) }),
-  )
-  await passSeconds(0)
-  await passSeconds(240)
-  expect(finishNotice(2)).toBeDefined()
-
-  await passSeconds(60)
-  await passSeconds(60)
-
-  expect(queryFinishNotice(2)).toBeNull()
 })
 
 const twoFinishesClient = (): ApiClient => {
@@ -540,34 +274,6 @@ const twoFinishesClient = (): ApiClient => {
   return signedInClient({ town: async () => ({ ok: true, value: townAt(Date.now() - readAt) }) })
 }
 
-it('reopens the notice for a second finish after a Close', async () => {
-  renderAppAt('/report', twoFinishesClient())
-  await passSeconds(0)
-  await passSeconds(240)
-  fireEvent.click(
-    within(finishNotice(2)).getByRole('button', { name: es.shellLessonFinishClose() }),
-  )
-
-  await passSeconds(60)
-  await passSeconds(240)
-
-  expect(finishNotice(1)).toBeDefined()
-})
-
-it('reopens the notice for a second finish after a drop', async () => {
-  const router = renderAppAt('/report', twoFinishesClient())
-  await passSeconds(0)
-  await passSeconds(240)
-  await act(() => router.navigate({ href: '/reviews' }))
-  await passSeconds(0)
-  await act(() => router.navigate({ href: '/report' }))
-
-  await passSeconds(60)
-  await passSeconds(240)
-
-  expect(finishNotice(1)).toBeDefined()
-})
-
 it('tells a second finish on the same page', async () => {
   renderAppAt('/report', twoFinishesClient())
   await passSeconds(0)
@@ -577,7 +283,7 @@ it('tells a second finish on the same page', async () => {
   await passSeconds(60)
   await passSeconds(240)
 
-  expect(finishNotice(1)).toBeDefined()
+  expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 1 }))
   expect(shellLiveRegion().firstElementChild).not.toBe(firstAnnouncement)
 })
 
@@ -594,10 +300,10 @@ it('tells no finish of a studied lesson when another lesson stops', async () => 
 
   await passSeconds(240)
 
-  expect(queryFinishNotice(1)).toBeNull()
+  expect(shellLiveRegion().textContent).toBe('')
 })
 
-it('shows no notice for a lesson the player stops', async () => {
+it('announces nothing for a lesson the player stops', async () => {
   const client = signedInClient({
     town: async () => ({ ok: true, value: lessonTwoRunning }),
     stopLesson: async () => ({
@@ -612,19 +318,10 @@ it('shows no notice for a lesson the player stops', async () => {
   fireEvent.click(screen.getByRole('button', { name: es.schoolSlotStopOf({ number: 2 }) }))
   await passSeconds(0)
 
-  expect(queryFinishNotice(2)).toBeNull()
+  expect(shellLiveRegion().textContent).toBe('')
 })
 
-it('shows no notice for a lesson stopped in another tab', async () => {
-  renderAppAt('/report', finishingClient({ ...lessonTwoFinished(['lesson-1']), lessons }))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('announces nothing for a lesson stopped in another tab', async () => {
+it('announces nothing for a lesson stopped in another window', async () => {
   renderAppAt('/report', finishingClient({ ...lessonTwoFinished(['lesson-1']), lessons }))
   await passSeconds(0)
 
@@ -633,29 +330,14 @@ it('announces nothing for a lesson stopped in another tab', async () => {
   expect(shellLiveRegion().textContent).toBe('')
 })
 
-it('shows no notice for a lesson that finished with the tab closed', async () => {
+it('announces nothing for a lesson that finished with the browser closed', async () => {
   renderAppAt('/', signedInClient(servingTown(lessonTwoFinished(['lesson-2']))))
   await passSeconds(0)
 
-  expect(queryFinishNotice(2)).toBeNull()
   expect(shellLiveRegion().textContent).toBe('')
 })
 
-it('shows no notice on a re-read with no lesson running', async () => {
-  renderAppAt(
-    '/report',
-    signedInClient({
-      town: async () => ({ ok: true, value: lessonTwoFinished(['lesson-2']) }),
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(60)
-
-  expect(queryFinishNotice(2)).toBeNull()
-})
-
-it('shows nothing with no town', async () => {
+it('announces nothing with no town', async () => {
   renderAppAt(
     '/report',
     signedInClient({
@@ -664,24 +346,23 @@ it('shows nothing with no town', async () => {
   )
   await passSeconds(0)
 
-  expect(shellTimers()).toEqual([])
   expect(shellLiveRegion().textContent).toBe('')
 })
 
-it('shows nothing when the first read fails', async () => {
+it('shows no running lesson when the first read fails', async () => {
   renderAppAt(
-    '/report',
+    '/',
     signedInClient({ town: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }) }),
   )
   await passSeconds(0)
 
-  expect(shellTimers()).toEqual([])
+  expect(lessonTimers()).toEqual([])
 })
 
-it('leaves the shell as it is when a later read fails', async () => {
+it('keeps the running lesson on Today when a later read fails', async () => {
   let reads = 0
   renderAppAt(
-    '/report',
+    '/',
     signedInClient({
       town: async () => {
         reads += 1
@@ -695,7 +376,7 @@ it('leaves the shell as it is when a later read fails', async () => {
 
   await passSeconds(60)
 
-  expect(shellTimers()).toHaveLength(1)
+  expect(lessonTimers()).toHaveLength(1)
 })
 
 it('announces the finish a failed read held back', async () => {
@@ -717,7 +398,7 @@ it('announces the finish a failed read held back', async () => {
   await passSeconds(0)
   isFailing = true
   await passSeconds(240)
-  expect(queryFinishNotice(2)).toBeNull()
+  expect(shellLiveRegion().textContent).toBe('')
 
   isFailing = false
   await passSeconds(2)
@@ -726,7 +407,7 @@ it('announces the finish a failed read held back', async () => {
   })
   await passSeconds(0)
 
-  expect(finishNotice(2)).toBeDefined()
+  expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
 })
 
 it('leaves no timer behind once the player signs out', async () => {

@@ -36,7 +36,7 @@ const showTownIn = async (
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
   })
-  renderAppAt('/', client)
+  renderAppAt('/town', client)
   await act(() => vi.advanceTimersByTimeAsync(0))
 }
 
@@ -152,12 +152,6 @@ it('names the minute the money arrives in English alone in the English phase', a
   })
 
   expect(shownLinesDrawnAlone(en.townReadyIn({ time: '50 min' }), 'en')).not.toHaveLength(0)
-})
-
-it('counts down to the next review in English over Spanish in the both phase', async () => {
-  await showTownIn(bothPhase, { nextDueAt: instantAfter(540) })
-
-  expect(linesReading(both(en.reviewNextReview(), es.reviewNextReview()))).not.toHaveLength(0)
 })
 
 const workTillTomorrow: TownOverview['work'] = {

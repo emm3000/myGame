@@ -4,18 +4,15 @@ import type { ApiClient } from '../../api/apiClient'
 import { SignOutColumn } from '../../auth/SignOutColumn'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
-import { usePlacementOffer } from '../../placement/usePlacementOffer'
+import { useSchoolLessons } from '../../school/useSchoolLessons'
+import { TodayScreen } from '../../today/TodayScreen'
 import type { LiveTown } from '../../town/liveTown'
 import { NameTownScreen } from '../../town/NameTownScreen'
-import type { Registered } from '../../town/registeredBetween'
-import { TownHome } from '../../town/TownHome'
 import { TownReadFailed } from '../../town/TownReadFailed'
 import { useFoundTown } from '../../town/useFoundTown'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle } from '../../town/useTown'
 import { useTownGuidance } from '../../town/useTownGuidance'
-import { useTownHiring } from '../../town/useTownHiring'
-import { useTownWork } from '../../town/useTownWork'
 
 function NameTownPage({
   apiClient,
@@ -37,43 +34,25 @@ function NameTownPage({
   )
 }
 
-function TownHomePage({
+function TodayPage({
   apiClient,
   town,
-  registered,
   readSequence,
-  handle,
+  adopt,
 }: {
   readonly apiClient: ApiClient
   readonly town: LiveTown
-  readonly registered: Registered
   readonly readSequence: number
-  readonly handle: TownHandle
+  readonly adopt: TownHandle['adopt']
 }): ReactElement {
-  const work = useTownWork(apiClient, handle.adopt, town.overview.readAt)
-  const hiring = useTownHiring(apiClient, handle, town.overview.readAt)
+  const lessons = useSchoolLessons(apiClient, adopt, town.overview.readAt)
   const guidance = useTownGuidance(apiClient, town.overview, readSequence)
-  const placementOffer = usePlacementOffer(apiClient)
-  return (
-    <TownHome
-      town={town}
-      registered={registered}
-      work={work}
-      hiring={hiring}
-      guidance={guidance}
-      placementOffer={placementOffer}
-    />
-  )
+  return <TodayScreen town={town} lessons={lessons} guidance={guidance} />
 }
 
-const townSkeletonGroups: LoadingSkeletonProps['groups'] = [
-  ['place-card', 'action'],
-  ['place-card', 'thumbnail'],
-  ['thumbnail'],
-  ['place-card'],
-]
+const todaySkeletonGroups: LoadingSkeletonProps['groups'] = [['place-card', 'secondary']]
 
-function TownAnswer({
+function TodayAnswer({
   apiClient,
   town,
 }: {
@@ -90,19 +69,14 @@ function TownAnswer({
         </SignOutColumn>
       )
     case 'refused':
-      return (
-        <SignOutColumn apiClient={apiClient}>
-          <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
-        </SignOutColumn>
-      )
+      return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
     case 'live':
       return (
-        <TownHomePage
+        <TodayPage
           apiClient={apiClient}
           town={town.state.town}
-          registered={town.state.registered}
           readSequence={town.state.readSequence}
-          handle={town}
+          adopt={town.adopt}
         />
       )
     default: {
@@ -112,7 +86,7 @@ function TownAnswer({
   }
 }
 
-function TownPage(): ReactElement {
+function TodayRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
   const town = useLayoutTown()
@@ -120,14 +94,14 @@ function TownPage(): ReactElement {
     <LoadingSkeleton
       isLoading={town.state.kind === 'loading'}
       line={copy.chrome((catalog) => catalog.townLoading())}
-      groups={townSkeletonGroups}
+      groups={todaySkeletonGroups}
       Frame={Fragment}
     >
-      <TownAnswer apiClient={apiClient} town={town} />
+      <TodayAnswer apiClient={apiClient} town={town} />
     </LoadingSkeleton>
   )
 }
 
 export const Route = createFileRoute('/_signedIn/')({
-  component: TownPage,
+  component: TodayRoute,
 })

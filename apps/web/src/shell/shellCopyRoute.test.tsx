@@ -37,13 +37,13 @@ const holdingThreeOfFive: Partial<TownOverview> = {
 }
 
 it('names the way back to the town in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/report', servingTownIn(spanishPhase))
+  renderAppAt('/town/news', servingTownIn(spanishPhase))
 
   expect(await backLinkNamed(es.shellNavigationTown())).toBeDefined()
 })
 
 it('names the way back to the town in English over Spanish in the both phase', async () => {
-  renderAppAt('/report', servingTownIn(bothPhase))
+  renderAppAt('/town/news', servingTownIn(bothPhase))
 
   expect(
     await backLinkNamed(`${en.shellNavigationTown()} ${es.shellNavigationTown()}`),
@@ -51,19 +51,19 @@ it('names the way back to the town in English over Spanish in the both phase', a
 })
 
 it('names the way back to the town in English alone in the English phase', async () => {
-  renderAppAt('/report', servingTownIn(englishPhase))
+  renderAppAt('/town/news', servingTownIn(englishPhase))
 
   expect(await backLinkNamed(en.shellNavigationTown())).toBeDefined()
 })
 
 it('names the way back to the town in English under none', async () => {
-  renderAppAt('/report', servingTownIn(noScaffold))
+  renderAppAt('/town/news', servingTownIn(noScaffold))
 
   expect(await backLinkNamed(en.shellNavigationTown())).toBeDefined()
 })
 
 it('labels a city in English over Spanish in the header in the both phase', async () => {
-  renderAppAt('/', servingTownIn(bothPhase, { label: 'city' }))
+  renderAppAt('/town', servingTownIn(bothPhase, { label: 'city' }))
 
   expect((await townHeading()).textContent).toBe(
     `${knownTown.name} · ${en.townLabelCity()} ${es.townLabelCity()}`,
@@ -71,7 +71,7 @@ it('labels a city in English over Spanish in the header in the both phase', asyn
 })
 
 it('labels the town in English alone in the header under none', async () => {
-  renderAppAt('/', servingTownIn(noScaffold))
+  renderAppAt('/town', servingTownIn(noScaffold))
 
   expect((await townHeading()).textContent).toBe(`${knownTown.name} · ${en.townLabelTown()}`)
 })
@@ -121,7 +121,7 @@ it('marks the retained words as English under none', async () => {
 
 it('draws the phase the player signed in with while the town is still loading', async () => {
   renderAppAt(
-    '/report',
+    '/town/news',
     stubApiClient({
       currentPlayer: async () => ({ ...knownPlayer, ...englishPhase }),
       town: () => new Promise(() => {}),

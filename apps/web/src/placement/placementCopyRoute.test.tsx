@@ -85,7 +85,7 @@ it('marks each choice of the placement as English under none', async () => {
 })
 
 it('offers the placement from the town home in English under none', async () => {
-  renderAppAt('/', servingPlacementIn(noScaffold, offered))
+  renderAppAt('/town', servingPlacementIn(noScaffold, offered))
 
   expect(await screen.findByRole('link', { name: en.placementOfferLink() })).toBeDefined()
 })
