@@ -288,7 +288,7 @@
   "android.school.school_lesson_summary": "{words} · {skill}",
   "android.school.school_lesson_title": "Lesson {number}",
   "android.school.school_lesson_word_listen": "Listen",
-  "android.school.school_lesson_word_listen_blocked": "Your phone has no US English voice that works offline.",
+  "android.school.school_lesson_word_listen_blocked": "Townword can't use a US English voice on your phone right now.",
   "android.school.school_lesson_word_next": "Next word",
   "android.school.school_lesson_word_position": "Word {number} of {count}",
   "android.school.school_lesson_word_record": "Record",

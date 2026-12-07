@@ -7,17 +7,17 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
 
-    private val speaking: MutableStateFlow<Boolean> = MutableStateFlow(canSpeak)
+    private val _canSpeak: MutableStateFlow<Boolean> = MutableStateFlow(canSpeak)
 
     private val _said: MutableList<List<String>> = mutableListOf()
 
-    override val canSpeak: StateFlow<Boolean> = speaking.asStateFlow()
+    override val canSpeak: StateFlow<Boolean> = _canSpeak.asStateFlow()
 
     val said: List<List<String>>
         get() = _said.toList()
 
     fun hold(canSpeak: Boolean) {
-        speaking.value = canSpeak
+        _canSpeak.value = canSpeak
     }
 
     override fun say(lines: List<String>) {

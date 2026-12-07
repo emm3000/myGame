@@ -1,6 +1,5 @@
 package com.emm.mygame.voice
 
-import android.content.Context
 import android.os.Handler
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
@@ -10,24 +9,27 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class TextToSpeechPhoneVoice(context: Context) : PhoneVoice {
+internal class TextToSpeechPhoneVoice(
+    newEngine: (TextToSpeech.OnInitListener) -> TextToSpeech,
+    handler: Handler,
+) : PhoneVoice {
 
-    private val speaking: MutableStateFlow<Boolean> = MutableStateFlow(true)
+    private val _canSpeak: MutableStateFlow<Boolean> = MutableStateFlow(true)
 
-    override val canSpeak: StateFlow<Boolean> = speaking.asStateFlow()
+    override val canSpeak: StateFlow<Boolean> = _canSpeak.asStateFlow()
 
     private var isStarted: Boolean = false
 
     private var waitingLines: List<String> = emptyList()
 
-    private val engine: TextToSpeech = TextToSpeech(context, ::onStarted)
+    private val engine: TextToSpeech = newEngine(::onStarted)
 
     init {
-        Handler(context.mainLooper).postDelayed(::giveUpStarting, START_TIMEOUT_MILLIS)
+        handler.postDelayed(::giveUpStarting, START_TIMEOUT_MILLIS)
     }
 
     override fun say(lines: List<String>) {
-        if (!speaking.value) return
+        if (!_canSpeak.value) return
         if (!isStarted) {
             waitingLines = lines
             return
@@ -38,17 +40,17 @@ internal class TextToSpeechPhoneVoice(context: Context) : PhoneVoice {
     private fun onStarted(status: Int) {
         val voice: Voice? = if (status == TextToSpeech.SUCCESS) offlineUsEnglishOf(engine.voices.orEmpty()) else null
         if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {
-            speaking.value = false
+            _canSpeak.value = false
             return
         }
         isStarted = true
-        speaking.value = true
+        _canSpeak.value = true
         speak(waitingLines)
     }
 
     private fun giveUpStarting() {
         if (isStarted) return
-        speaking.value = false
+        _canSpeak.value = false
         waitingLines = emptyList()
     }
 

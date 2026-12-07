@@ -2,6 +2,7 @@ package com.emm.mygame
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
 import androidx.lifecycle.SavedStateHandle
 import com.emm.mygame.core.model.account.EmailVerificationToken
 import com.emm.mygame.core.model.account.PasswordResetToken
@@ -53,6 +54,7 @@ private val unboundTypes: List<KClass<*>> = listOf(
     Context::class,
     SavedStateHandle::class,
     File::class,
+    Handler::class,
     SharedPreferences::class,
     CoroutineScope::class,
     CoroutineDispatcher::class,
