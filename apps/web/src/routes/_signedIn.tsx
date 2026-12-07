@@ -3,11 +3,13 @@ import { type ReactElement, useMemo } from 'react'
 import { PlayerCopyContext } from '../copy/PlayerCopyContext'
 import { playerCopyOf } from '../copy/playerCopyOf'
 import { LiveRegion } from '../design-system/LiveRegion'
-import { useFocusTarget } from '../focus/useFocusTarget'
+import { spokenLineOf } from '../design-system/spokenLineOf'
 import { AppShell } from '../shell/AppShell'
+import { shellFrameOf } from '../shell/shellFrameOf'
+import { dueCountOf } from '../town/dueCountOf'
+import { lessonFinishLineOf } from '../town/lessonFinishLineOf'
 import { registeredLineOf } from '../town/registeredLineOf'
 import { TownContext } from '../town/TownContext'
-import { TownStatus } from '../town/TownStatus'
 import { useLessonFinish } from '../town/useLessonFinish'
 import { useTown } from '../town/useTown'
 import { useResendVerification } from '../verification/useResendVerification'
@@ -17,12 +19,16 @@ function SignedInLayout(): ReactElement {
   const verification = useResendVerification(apiClient)
   const town = useTown(apiClient)
   const live = town.state.kind === 'live' ? town.state : undefined
-  const liveTown = live?.town
   const pathname = useLocation({ select: (location) => location.pathname })
-  const lessonFinish = useLessonFinish(liveTown?.overview, pathname)
-  const shellHeader = useFocusTarget<HTMLElement>()
-  const { scaffold, chromePhase } = liveTown?.overview ?? player
+  const overview = live?.town.overview
+  const finish = useLessonFinish(overview)
+  const { scaffold, chromePhase } = overview ?? player
   const copy = useMemo(() => playerCopyOf({ scaffold, chromePhase }), [scaffold, chromePhase])
+
+  const finishLine =
+    overview === undefined || finish.lessonId === undefined
+      ? ''
+      : spokenLineOf(lessonFinishLineOf(copy, overview, finish.lessonId))
 
   return (
     <TownContext value={town}>
@@ -30,17 +36,13 @@ function SignedInLayout(): ReactElement {
         <AppShell
           player={player}
           verification={verification}
-          town={liveTown?.overview}
+          town={overview}
           ringCountBefore={live?.registered.retainedWords?.countBefore}
-          isTownHome={pathname === '/'}
-          headerRef={shellHeader.ref}
-          townStatus={
+          frame={shellFrameOf(pathname, town.state.kind === 'noTown')}
+          dueCount={live === undefined ? 0 : dueCountOf(live.town)}
+          spokenLines={
             <>
-              <TownStatus
-                town={liveTown}
-                finish={lessonFinish}
-                onFocusAfterClose={shellHeader.focus}
-              />
+              <LiveRegion line={finishLine} sequence={finish.sequence} />
               <LiveRegion
                 line={live === undefined ? '' : registeredLineOf(copy, live.registered)}
                 sequence={live?.readSequence ?? 0}

@@ -31,6 +31,6 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `testing.md`,
 - A double-click test fires both clicks in one `act` with a held promise: two separate clicks let React disable the button in between and never reach the in-flight guard.
 - `formatQuantity` groups thousands with a narrow no-break space (U+202F). Testing Library's default normalizer turns it into a plain space, so a `getByText` expectation writes `1 200` and a `textContent` expectation `1 200`.
 - Tests run in `Europe/Madrid`, set in `vitest.config.ts`: a clock or a day in an expectation is written in that zone.
-- An inner `header` answers the `banner` role beside the shell's, and the shell's status line repeats a lesson's timer and link: a test takes the first `banner` and looks for a `timer` or a link shown twice inside `main`.
+- An inner `header` answers the `banner` role beside the shell's, the navigation bar repeats a place's name as a tab, and the region map draws a second `nav`: a test takes the first `banner`, looks for a link inside `main`, and asks for the bar by its name, `Townword`.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.

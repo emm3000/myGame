@@ -21,16 +21,13 @@ import { MapRow } from '../map/MapRow'
 import { PlacementOffer } from '../placement/PlacementOffer'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
 import { refusalLineOf } from '../refusals/refusalLineOf'
-import { dueCountOf } from './dueCountOf'
 import { finishTimeOf } from './finishTimeOf'
 import type { LiveTown } from './liveTown'
-import { NextStepCard } from './NextStepCard'
 import { OfficeSection } from './OfficeSection'
 import { PlaceRow } from './PlaceRow'
 import { placeNameOf } from './placeNameOf'
 import { levelBeforeOf, type Registered } from './registeredBetween'
 import { TipNote, type TipPlace } from './TipNote'
-import { TownDoors } from './TownDoors'
 import { TownSkyline } from './TownSkyline'
 import { TownStocks } from './TownStocks'
 import type { TownGuidance } from './useTownGuidance'
@@ -42,7 +39,7 @@ export interface TownHomeProps {
   readonly registered: Registered
   readonly work: TownWork
   readonly hiring: TownHiring
-  readonly guidance: TownGuidance
+  readonly guidance: Pick<TownGuidance, 'tip' | 'closeTip'>
   readonly placementOffer: PlacementOfferState
 }
 
@@ -223,11 +220,7 @@ export function TownHome({
   )
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-6">
-        <NextStepCard town={town} goal={guidance.goal} onGoalClose={guidance.closeGoal} />
-        <TownDoors dueCount={dueCountOf(town)} />
-        <PlacementOffer offer={placementOffer} />
-      </div>
+      <PlacementOffer offer={placementOffer} />
       <div className="flex min-w-0 flex-col gap-6 lg:row-span-2">
         <TownSkyline buildings={overview.buildings} raised={registered.places} />
         <TownStocks town={town} titleRef={targets.refs.stocks.ref} />

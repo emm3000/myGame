@@ -9,7 +9,7 @@ import stylesheet from '../styles.css?url'
 function RootDocument({ children }: { readonly children: ReactNode }): ReactElement {
   const [language, setLanguage] = useState<LineLanguage>('en')
   return (
-    <html lang={language} className="scroll-pb-12">
+    <html lang={language} className="scroll-pb-foot">
       <head>
         <HeadContent />
       </head>

@@ -159,10 +159,7 @@ export function TownStocks({ town, titleRef }: TownStocksProps): ReactElement {
       >
         <LabelText label={copy.chrome((catalog) => catalog.townStocks())} />
       </h3>
-      <ul
-        aria-labelledby={titleId}
-        className="m-0 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-4"
-      >
+      <ul aria-labelledby={titleId} className="m-0 grid list-none grid-cols-2 gap-4 p-0">
         {ResourceKindSchema.options.map((resource) => (
           <StockItem
             key={resource}

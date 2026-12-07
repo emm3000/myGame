@@ -275,7 +275,7 @@ it('shows no link to the reviews when none is due', async () => {
 })
 
 it('opens the school from the town home', async () => {
-  await showSchool(schoolOf({}), {}, '/')
+  await showSchool(schoolOf({}), {}, '/town')
 
   fireEvent.click(screen.getByRole('link', { name: es.townGoToSchool() }))
   await passSeconds(0)
@@ -905,7 +905,6 @@ it.each<[string, Partial<TownOverview>, () => string]>([
     { learning: { cap: 15, inLearning: 12, retainedWords: null, nextInLearningDueAt: null } },
     () => studyLabelOf(1),
   ],
-  ['every lesson studied, nothing due', everyLessonStudied, es.townNextGoToReport],
   [
     'every lesson studied, reviews due',
     { ...everyLessonStudied, nextStep: { kind: 'reviews', count: 2, readFirst: [] } },
@@ -915,6 +914,12 @@ it.each<[string, Partial<TownOverview>, () => string]>([
   await showSchool(schoolOf(overrides))
 
   expect(goControls()).toEqual([label()])
+})
+
+it('holds no go on the school with every lesson studied, nothing due', async () => {
+  await showSchool(schoolOf(everyLessonStudied))
+
+  expect(goControls()).toEqual([])
 })
 
 it('holds one go on the school with a row selected', async () => {

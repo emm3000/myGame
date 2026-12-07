@@ -1,31 +1,14 @@
 import type { TownOverview } from '@mygame/contracts'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { lessonFinishedBetween } from './lessonFinishedBetween'
 
 export interface LessonFinish {
   readonly lessonId: string | undefined
   readonly sequence: number
-  readonly noticeReadFirst: ReadonlyArray<string> | undefined
-  readonly close: () => void
 }
 
-interface Announced {
-  readonly lessonId: string | undefined
-  readonly sequence: number
-}
-
-const isDoorToReviews = (pathname: string, [firstUnread]: ReadonlyArray<string>): boolean =>
-  pathname === '/reviews' || pathname === `/learn/lessons/${firstUnread}`
-
-const readFirstOf = (overview: TownOverview | undefined): ReadonlyArray<string> | undefined =>
-  overview?.nextStep.kind === 'reviews' ? overview.nextStep.readFirst : undefined
-
-export function useLessonFinish(
-  overview: TownOverview | undefined,
-  pathname: string,
-): LessonFinish {
-  const [announced, setAnnounced] = useState<Announced>({ lessonId: undefined, sequence: 0 })
-  const [isOpen, setIsOpen] = useState(false)
+export function useLessonFinish(overview: TownOverview | undefined): LessonFinish {
+  const [finish, setFinish] = useState<LessonFinish>({ lessonId: undefined, sequence: 0 })
   const heldOverview = useRef(overview)
 
   useEffect(() => {
@@ -38,22 +21,9 @@ export function useLessonFinish(
         : lessonFinishedBetween(heldOverview.current, overview)
     heldOverview.current = overview
     if (lessonId !== undefined) {
-      setAnnounced(({ sequence }) => ({ lessonId, sequence: sequence + 1 }))
-      setIsOpen(true)
+      setFinish(({ sequence }) => ({ lessonId, sequence: sequence + 1 }))
     }
   }, [overview])
 
-  const readFirst = readFirstOf(overview)
-  const isDone = readFirst === undefined || isDoorToReviews(pathname, readFirst)
-
-  if (isDone && isOpen) {
-    setIsOpen(false)
-  }
-
-  const close = useCallback(
-    (): void => setAnnounced(({ sequence }) => ({ lessonId: undefined, sequence })),
-    [],
-  )
-
-  return { ...announced, noticeReadFirst: isOpen ? readFirst : undefined, close }
+  return finish
 }

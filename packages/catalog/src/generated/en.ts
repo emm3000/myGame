@@ -281,10 +281,12 @@ export const settingsCardsKept = (): string => `Your words and progress stay as 
 export const settingsSaved = (): string => `Saved.`
 export const settingsSaving = (): string => `Saving…`
 export const settingsTitle = (): string => `Settings`
-export const shellLessonFinishClose = (): string => `Close`
 export const shellLessonFinishLine = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} is done.`
 export const shellLessonFinishReleased = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `The returning words of band ${String(band)}, set ${String(number)} are done.`
+export const shellNavigationLearn = (): string => `Learn`
+export const shellNavigationMe = (): string => `Me`
 export const shellNavigationReport = (): string => `Report`
+export const shellNavigationToday = (): string => `Today`
 export const shellNavigationTown = (): string => `Town`
 export const shellRetainedWords = ({ count, total }: { readonly count: string | number; readonly total: number }): string => `${String(count)} of ${total === 1 ? `1 word` : `${String(total)} words`} learned`
 export const shellSending = (): string => `Sending…`
@@ -292,6 +294,7 @@ export const shellSignOut = (): string => `Sign out`
 export const shellTitle = (): string => `Townword`
 export const statusTomorrow = ({ time }: { readonly time: string | number }): string => `tomorrow ${String(time)}`
 export const timeToday = ({ time }: { readonly time: string | number }): string => `Today, ${String(time)}`
+export const todayStartHere = (): string => `Start here`
 export const townAmount = ({ amount, resource }: { readonly amount: string | number; readonly resource: string | number }): string => `${String(amount)} ${String(resource)}`
 export const townAtTopLevel = (): string => `It is at the top level.`
 export const townBuild = ({ level }: { readonly level: string | number }): string => `Build level ${String(level)}`
@@ -313,7 +316,6 @@ export const townNamingGoToTown = (): string => `Go to your town`
 export const townNamingMayor = (): string => `You are the mayor.`
 export const townNamingSubmit = (): string => `Start`
 export const townNamingTitle = (): string => `Name your town`
-export const townNextGoToReport = (): string => `Go to the Report`
 export const townNextHoldoutCheck = ({ band }: { readonly band: string | number }): string => `Word check for band ${String(band)}`
 export const townNextLessonReadyIn = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} ready in`
 export const townNextReleasedLesson = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Returning words: band ${String(band)}, set ${String(number)}`

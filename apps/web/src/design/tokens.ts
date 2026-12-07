@@ -117,6 +117,12 @@ export const scrollMargins: Readonly<Record<ScrollMargin, string>> = {
   status: `calc(var(${statusBlockHeightProperty}) + 1px)`,
 }
 
+export type ScrollPadding = 'foot'
+
+export const scrollPaddings: Readonly<Record<ScrollPadding, string>> = {
+  foot: '144px',
+}
+
 export type Size = 'icon' | 'icon-small' | 'thumbnail' | 'place-card' | 'dash'
 
 export const sizes: Readonly<Record<Size, string>> = {

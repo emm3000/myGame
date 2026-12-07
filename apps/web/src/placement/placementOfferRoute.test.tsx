@@ -15,7 +15,7 @@ afterEach(() => {
 
 const showTownWith = async (placement: Placement): Promise<void> => {
   renderAppAt(
-    '/',
+    '/town',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       placement: async () => ({ ok: true, value: placement }),

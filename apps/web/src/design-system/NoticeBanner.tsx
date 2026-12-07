@@ -48,7 +48,7 @@ export function NoticeBanner(props: NoticeBannerProps): ReactElement {
     <section
       aria-labelledby={lineId}
       aria-busy={props.isBusy}
-      className="sticky bottom-0 flex items-center justify-between gap-2 border-line border-t bg-surface px-5 md:px-8"
+      className="flex items-center justify-between gap-2 border-line border-t bg-surface px-5 md:px-8"
     >
       <NoticeLine id={lineId} line={props.line} outcome={props.outcome} />
       <span className="-mr-3 flex shrink-0">

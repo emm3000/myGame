@@ -3,7 +3,6 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { placeNameOf } from '../town/placeNameOf'
 
 const signedInClient = stubApiClient({ currentPlayer: async () => knownPlayer })
 
@@ -24,8 +23,9 @@ it.each([
 })
 
 it.each([
-  { from: '/', link: placeNameOf(es, 'school'), to: '/learn' },
-  { from: '/', link: es.mapRowLink(), to: '/town/map' },
+  { from: '/', link: es.shellNavigationReport(), to: '/report' },
+  { from: '/town', link: es.townGoToSchool(), to: '/learn' },
+  { from: '/town', link: es.mapRowLink(), to: '/town/map' },
   { from: '/report', link: es.settingsTitle(), to: '/me' },
   { from: '/report', link: es.reportNewsAll(), to: '/town/news' },
   { from: '/learn/check/1/8', link: es.townGoToSchool(), to: '/learn' },

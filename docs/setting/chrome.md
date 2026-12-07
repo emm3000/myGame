@@ -24,7 +24,7 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | name | 206 | *Name your town*, *Town name*, *Can name* on the school path | nombre |
 | map | 1212 | a row on the town home (ADR 043) | mapa |
 | news | 546 | a row on the Report (ADR 043), *Town News* | noticias |
-| report | 166 | a door on the town home (ADR 043), the Report | informe |
+| report | 166 | a door on Today (ADR 061), the Report | informe |
 
 ### Resources and people
 
