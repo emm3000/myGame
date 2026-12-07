@@ -14,14 +14,20 @@ const leave = entryOf('word-1', 'leave', 'We leave home.', { partOfSpeech: 'verb
 
 const newAtHome = entryOf('word-2', 'new', 'My home is new.', { partOfSpeech: 'adjective' })
 
+const workOn = entryOf('unit-1', 'work on', 'We work on the food.', {
+  partOfSpeech: 'verb',
+  source: 'phave',
+  gappedFrame: 'We ____ ____ the food.',
+})
+
 const homeWith = (...laterFrames: ReadonlyArray<ReturnType<typeof laterFrameOf>>): LexiconEntry =>
   entryOf('lesson-1-1', 'home', 'This is my home.', {
     definition: 'we have food at this',
     laterFrames,
   })
 
-const contentWithHome = (home: LexiconEntry) => {
-  const content = afterLessonOne(lessonOneStructures, leave, newAtHome)
+const contentWithHome = (home: LexiconEntry, ...lastLessons: ReadonlyArray<LexiconEntry>) => {
+  const content = afterLessonOne(lessonOneStructures, leave, newAtHome, ...lastLessons)
   const lexicon = content.lexicon.map((entry) => (entry.id === home.id ? home : entry))
   return {
     ...content,
@@ -91,14 +97,19 @@ describe('draftVerdictsOf', () => {
     ])
   })
 
-  it('gives a draft that names a lesson the curriculum does not list that failure and no row', () => {
-    const draft = homeDraft('Do you have food at home?', 'lesson-9')
+  it.each([
+    [
+      'a lesson the curriculum does not list',
+      'lesson-9',
+      ', a lesson the curriculum does not list',
+    ],
+    ['a unit lesson', 'lesson-4', ', a unit lesson'],
+    ["a lesson not after its word's own", 'lesson-1', ', which is not after its own lesson-1'],
+  ])('gives a draft that names %s that failure and no row', (_, fromLessonId, reason) => {
+    const draft = homeDraft('Do you have food at home?', fromLessonId)
 
-    expect(draftVerdictsOf(contentWithHome(homeWith()), [draft])).toEqual([
-      {
-        draft,
-        failures: ['lesson-1-1: later frame names lesson-9, a lesson the curriculum does not list'],
-      },
+    expect(draftVerdictsOf(contentWithHome(homeWith(), workOn), [draft])).toEqual([
+      { draft, failures: [`lesson-1-1: later frame names ${fromLessonId}${reason}`] },
     ])
   })
 
