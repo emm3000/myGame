@@ -180,3 +180,22 @@ it('draws a reading word without the border, padding and focus color of an actio
     expect.arrayContaining([expect.stringMatching(/^(border|py-2|focus-visible:outline-focus)$/)]),
   )
 })
+
+it('draws a block word at the word size in on-block ink at the touch target', () => {
+  render(
+    <Button type="button" tone="blockWord">
+      home
+    </Button>,
+  )
+
+  expect(screen.getByRole('button', { name: 'home' }).className.split(' ')).toEqual(
+    expect.arrayContaining([
+      'text-word',
+      'text-on-block',
+      'underline',
+      'min-h-control',
+      'min-w-12',
+      'focus-visible:outline-on-block',
+    ]),
+  )
+})

@@ -5,7 +5,6 @@ import { Button } from '../design-system/Button'
 import { ButtonLink } from '../design-system/ButtonLink'
 import { blockHueOf } from '../design-system/blockHueOf'
 import { Countdown } from '../design-system/Countdown'
-import { blockFocusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
 import { PlaceArt } from '../design-system/PlaceArt'
 import { Track } from '../design-system/Track'
@@ -13,6 +12,7 @@ import { useFocusTarget } from '../focus/useFocusTarget'
 import { formatFinish } from '../time/formatFinish'
 import { lessonLinesOf } from './lessonLinesOf'
 import type { LessonWord, LessonWords, RunningLesson } from './lessonWordsOf'
+import { SupportedWord } from './SupportedWord'
 import { useWordWalk } from './useWordWalk'
 import type { WayOn } from './wayOnOf'
 
@@ -77,23 +77,7 @@ function WordBlock({
         />
       </p>
       {word.art !== undefined && <PlaceArt shapes={word.art} />}
-      <h2
-        id={wordId}
-        ref={headingRef}
-        tabIndex={-1}
-        lang="en"
-        className={`m-0 rounded-sm text-word wrap-anywhere ${blockFocusTargetClass}`}
-      >
-        {word.word}
-      </h2>
-      {word.support !== null && (
-        <p
-          lang={word.support.language}
-          className="m-0 text-reading text-on-block-muted wrap-anywhere"
-        >
-          {word.support.text}
-        </p>
-      )}
+      <SupportedWord word={word} headingId={wordId} headingRef={headingRef} />
       <p lang="en" className="m-0 text-reading wrap-anywhere">
         {word.frame}
       </p>
