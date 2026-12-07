@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { Report, TownOverview } from '@mygame/contracts'
+import type { Reviews, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -8,6 +8,7 @@ import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.tes
 import {
   answeringOnDemand,
   holdSeconds,
+  neverAnswering,
   refusedRead,
   revealSeconds,
   skeletonBlocks,
@@ -76,13 +77,11 @@ const townOf = (overrides: Partial<TownOverview>): TownOverview => ({
   ...overrides,
 })
 
-const reportOf = (readFirst: ReadonlyArray<string>): Report => ({
-  dueCount: readFirst.length,
+const reviewsOf = (readFirst: ReadonlyArray<string>): Reviews => ({
   due: [],
   readFirst: [...readFirst],
   nextDueAt: null,
   readAt: knownTown.readAt,
-  news: [],
 })
 
 const showLesson = async (
@@ -95,7 +94,7 @@ const showLesson = async (
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: town }),
-      report: async () => ({ ok: true, value: reportOf([]) }),
+      reviews: async () => ({ ok: true, value: reviewsOf([]) }),
       ...overrides,
     }),
   )
@@ -267,7 +266,7 @@ it('keeps the word on screen when the lesson finishes', async () => {
   expect(wordHeading('second1')).toBeDefined()
 })
 
-it("reads the Report again at the lesson's finish", async () => {
+it("reads the way on again at the lesson's finish", async () => {
   const studying = townOf({ lessonSlot: running('lesson-1') })
   const finished = townOf({ lessons: [unreadLessonOf(1), unreadLessonOf(2)] })
   await showLesson('/learn/lessons/lesson-1', studying, {
@@ -275,9 +274,9 @@ it("reads the Report again at the lesson's finish", async () => {
       ok: true,
       value: Date.now() < readAt + 240_000 ? studying : { ...finished, readAt: instantAfter(240) },
     }),
-    report: async () => ({
+    reviews: async () => ({
       ok: true,
-      value: reportOf(Date.now() < readAt + 240_000 ? [] : ['lesson-1', 'lesson-2']),
+      value: reviewsOf(Date.now() < readAt + 240_000 ? [] : ['lesson-1', 'lesson-2']),
     }),
   })
 
@@ -341,7 +340,7 @@ it.each([
 it('walks every unread lesson in curriculum order and then the reviews', async () => {
   const readFirst = ['lesson-1', 'lesson-2', 'lesson-3']
   await showLesson('/learn/lessons/lesson-1', lessonsFinished([1, 2, 3]), {
-    report: async () => ({ ok: true, value: reportOf(readFirst) }),
+    reviews: async () => ({ ok: true, value: reviewsOf(readFirst) }),
   })
 
   await follow(nextLesson())
@@ -357,7 +356,7 @@ it('walks every unread lesson in curriculum order and then the reviews', async (
 
 it('starts each lesson of the walk at its first word', async () => {
   await showLesson('/learn/lessons/lesson-1', lessonsFinished([1, 2]), {
-    report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
+    reviews: async () => ({ ok: true, value: reviewsOf(['lesson-1', 'lesson-2']) }),
   })
 
   await follow(nextWord())
@@ -369,7 +368,7 @@ it('starts each lesson of the walk at its first word', async () => {
 it('reaches every unread lesson when entered out of order', async () => {
   const readFirst = ['lesson-1', 'lesson-2', 'lesson-3']
   await showLesson('/learn/lessons/lesson-3', lessonsFinished([1, 2, 3]), {
-    report: async () => ({ ok: true, value: reportOf(readFirst) }),
+    reviews: async () => ({ ok: true, value: reviewsOf(readFirst) }),
   })
 
   await follow(nextLesson())
@@ -382,7 +381,7 @@ it('reaches every unread lesson when entered out of order', async () => {
 
 it('counts a lesson outside readFirst as entered', async () => {
   await showLesson('/learn/lessons/lesson-3', lessonsFinished([1, 2, 3]), {
-    report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
+    reviews: async () => ({ ok: true, value: reviewsOf(['lesson-1', 'lesson-2']) }),
   })
 
   await follow(nextLesson())
@@ -393,12 +392,20 @@ it('counts a lesson outside readFirst as entered', async () => {
   expect(startReviews().getAttribute('href')).toBe('/reviews')
 })
 
+it('opens the lesson words with no Report read', async () => {
+  const report = vi.fn<ApiClient['report']>(neverAnswering)
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { report })
+
+  expect(report).not.toHaveBeenCalled()
+  expect(wordHeading('first1')).toBeDefined()
+})
+
 it('sends no write while the player reads', async () => {
   const calls = new Set<string>()
   const client = stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: lessonsFinished([1, 2]) }),
-    report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
+    reviews: async () => ({ ok: true, value: reviewsOf(['lesson-1', 'lesson-2']) }),
   })
   const recording = new Proxy(client, {
     get: (target, name, receiver) => {
@@ -414,14 +421,14 @@ it('sends no write while the player reads', async () => {
   await follow(nextLesson())
   await follow(nextWord())
 
-  const reads: ReadonlyArray<keyof ApiClient> = ['currentPlayer', 'town', 'report']
+  const reads: ReadonlyArray<keyof ApiClient> = ['currentPlayer', 'town', 'reviews']
   const allowed = new Set<string>(reads)
   expect([...calls].filter((name) => !allowed.has(name))).toEqual([])
 })
 
 const townNeverAnswers: ApiClient['town'] = () => new Promise(() => undefined)
 
-const reportNeverAnswers: ApiClient['report'] = () => new Promise(() => undefined)
+const reviewsNeverAnswer: ApiClient['reviews'] = () => new Promise(() => undefined)
 
 const firstWordLine = (): HTMLElement | null => screen.queryByText('first1')
 
@@ -432,20 +439,20 @@ it('keeps the town loading line in a status region before the first read', async
 })
 
 it('keeps the town loading line in a status region while the way on reads', async () => {
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: reviewsNeverAnswer })
 
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
 it('never draws the loading line of the words on the screen', async () => {
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: reviewsNeverAnswer })
 
   expect(screen.getByRole('status').className.split(' ')).toContain('sr-only')
 })
 
-it('draws no skeleton when the Report answers inside the reveal delay', async () => {
-  const slow = answeringOnDemand(reportOf([]))
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: slow.read })
+it('draws no skeleton when the reviews read answers inside the reveal delay', async () => {
+  const slow = answeringOnDemand(reviewsOf([]))
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: slow.read })
   await passSeconds(revealSeconds / 2)
 
   slow.answer()
@@ -455,8 +462,8 @@ it('draws no skeleton when the Report answers inside the reveal delay', async ()
   expect(firstWordLine()).not.toBeNull()
 })
 
-it('shows the skeleton when the Report read is slow', async () => {
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
+it('shows the skeleton when the reviews read is slow', async () => {
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: reviewsNeverAnswer })
 
   await passSeconds(revealSeconds)
 
@@ -472,11 +479,11 @@ it('shows the skeleton when the town read is slow', async () => {
   expect(skeletonBlocks().length).toBeGreaterThan(0)
 })
 
-it('counts one reveal delay across the town read and the Report read', async () => {
+it('counts one reveal delay across the town read and the reviews read', async () => {
   const slowTown = answeringOnDemand(townOf({}))
   await showLesson('/learn/lessons/lesson-1', townOf({}), {
     town: slowTown.read,
-    report: reportNeverAnswers,
+    reviews: reviewsNeverAnswer,
   })
   await passSeconds(revealSeconds / 2)
   slowTown.answer()
@@ -487,9 +494,9 @@ it('counts one reveal delay across the town read and the Report read', async () 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
 })
 
-it('keeps the skeleton for the minimum hold when the Report answers just after it appears', async () => {
-  const slow = answeringOnDemand(reportOf([]))
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: slow.read })
+it('keeps the skeleton for the minimum hold when the reviews read answers just after it appears', async () => {
+  const slow = answeringOnDemand(reviewsOf([]))
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: slow.read })
   await passSeconds(revealSeconds)
 
   slow.answer()
@@ -500,8 +507,8 @@ it('keeps the skeleton for the minimum hold when the Report answers just after i
 })
 
 it('draws the word once the minimum hold ends', async () => {
-  const slow = answeringOnDemand(reportOf([]))
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: slow.read })
+  const slow = answeringOnDemand(reviewsOf([]))
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: slow.read })
   await passSeconds(revealSeconds)
   slow.answer()
 
@@ -512,7 +519,7 @@ it('draws the word once the minimum hold ends', async () => {
 })
 
 it('keeps the school title above the skeleton of the words', async () => {
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: reviewsNeverAnswer })
 
   await passSeconds(revealSeconds)
 
@@ -520,7 +527,7 @@ it('keeps the school title above the skeleton of the words', async () => {
 })
 
 it('holds the skeleton to the column of the words', async () => {
-  await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
+  await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: reviewsNeverAnswer })
 
   await passSeconds(revealSeconds)
 
@@ -533,7 +540,7 @@ it('holds the skeleton to the column of the words', async () => {
 
 it.each<[string, Partial<ApiClient>]>([
   ['town', { town: refusedRead }],
-  ['Report', { report: refusedRead }],
+  ['reviews', { reviews: refusedRead }],
 ])('draws no skeleton on a refused %s read, only the retry', async (_read, overrides) => {
   await showLesson('/learn/lessons/lesson-1', townOf({}), overrides)
 
@@ -543,24 +550,24 @@ it.each<[string, Partial<ApiClient>]>([
   expect(screen.getByRole('button', { name: es.townTryAgain() })).toBeDefined()
 })
 
-it('draws the refused town at once while the Report still reads', async () => {
+it('draws the refused town at once while the reviews still read', async () => {
   await showLesson('/learn/lessons/lesson-1', townOf({}), {
     town: refusedRead,
-    report: reportNeverAnswers,
+    reviews: reviewsNeverAnswer,
   })
 
   expect(screen.getByRole('button', { name: es.townTryAgain() })).toBeDefined()
   expect(screen.queryByRole('status')).toBeNull()
 })
 
-const fromTheSchool = async (report: ApiClient['report']): Promise<void> => {
+const fromTheSchool = async (reviews: ApiClient['reviews']): Promise<void> => {
   const town = vi
     .fn<ApiClient['town']>()
     .mockResolvedValueOnce({ ok: true, value: townOf({}) })
     .mockImplementation(townNeverAnswers)
   const router = renderAppAt(
     '/learn',
-    stubApiClient({ currentPlayer: async () => knownPlayer, town, report }),
+    stubApiClient({ currentPlayer: async () => knownPlayer, town, reviews }),
   )
   await passSeconds(0)
   await act(() =>
@@ -570,13 +577,13 @@ const fromTheSchool = async (report: ApiClient['report']): Promise<void> => {
 }
 
 it('keeps the town loading line over the held town when coming from the school', async () => {
-  await fromTheSchool(reportNeverAnswers)
+  await fromTheSchool(reviewsNeverAnswer)
 
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
-it('draws the word of the held town with no loading state on a fast Report', async () => {
-  await fromTheSchool(async () => ({ ok: true, value: reportOf([]) }))
+it('draws the word of the held town with no loading state on a fast reviews read', async () => {
+  await fromTheSchool(async () => ({ ok: true, value: reviewsOf([]) }))
 
   expect(firstWordLine()).not.toBeNull()
   expect(screen.queryByRole('status')).toBeNull()
@@ -597,12 +604,12 @@ it('retries a failed town read', async () => {
   expect(wordHeading('first1')).toBeDefined()
 })
 
-it('retries a failed Report read', async () => {
+it('retries a failed reviews read', async () => {
   let reads = 0
   await showLesson('/learn/lessons/lesson-1', townOf({}), {
-    report: async () => {
+    reviews: async () => {
       reads += 1
-      return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: reportOf([]) }
+      return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: reviewsOf([]) }
     },
   })
 
@@ -662,7 +669,7 @@ it('changes the hue with the next word', async () => {
 it('changes the hue when the way on opens the next lesson', async () => {
   const town = townOf({ lessons: [fiveWordLessonOf(1), fiveWordLessonOf(2)] })
   await showLesson('/learn/lessons/lesson-1', town, {
-    report: async () => ({ ok: true, value: reportOf(['lesson-1', 'lesson-2']) }),
+    reviews: async () => ({ ok: true, value: reviewsOf(['lesson-1', 'lesson-2']) }),
   })
 
   for (let step = 0; step < 4; step += 1) {

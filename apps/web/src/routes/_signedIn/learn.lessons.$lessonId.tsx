@@ -2,14 +2,14 @@ import { createFileRoute, Navigate } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
-import { type ReportHandle, useReport } from '../../report/useReport'
-import { useReportAtLessonFinish } from '../../report/useReportAtLessonFinish'
 import { LessonWordsScreen } from '../../school/LessonWordsScreen'
 import { lessonWordsOf } from '../../school/lessonWordsOf'
 import { NothingToRead } from '../../school/NothingToRead'
 import { SchoolColumnTitled } from '../../school/SchoolColumnTitled'
 import { SchoolTitled } from '../../school/SchoolTitled'
 import { useOpenedLessons } from '../../school/useOpenedLessons'
+import { type ReadFirstHandle, useReadFirst } from '../../school/useReadFirst'
+import { useRereadAtLessonFinish } from '../../school/useRereadAtLessonFinish'
 import { wayOnOf } from '../../school/wayOnOf'
 import type { LiveTown } from '../../town/liveTown'
 import { TownReadFailed } from '../../town/TownReadFailed'
@@ -19,14 +19,14 @@ import type { TownHandle } from '../../town/useTown'
 function LessonPage({
   town,
   lessonId,
-  report,
+  readFirst,
 }: {
   readonly town: LiveTown
   readonly lessonId: string
-  readonly report: ReportHandle
+  readonly readFirst: ReadFirstHandle
 }): ReactElement | null {
   const opened = useOpenedLessons(lessonId)
-  const { state, reread } = report
+  const { state, reread } = readFirst
   switch (state.kind) {
     case 'loading':
       return null
@@ -44,7 +44,7 @@ function LessonPage({
         <LessonWordsScreen
           lessonId={lessonId}
           lesson={lesson}
-          wayOn={wayOnOf(state.report.readFirst, opened)}
+          wayOn={wayOnOf(state.reviews.readFirst, opened)}
         />
       )
     }
@@ -60,11 +60,11 @@ const lessonSkeletonGroups: LoadingSkeletonProps['groups'] = [['control', 'place
 function LessonAnswer({
   town,
   lessonId,
-  report,
+  readFirst,
 }: {
   readonly town: TownHandle
   readonly lessonId: string
-  readonly report: ReportHandle
+  readonly readFirst: ReadFirstHandle
 }): ReactElement | null {
   switch (town.state.kind) {
     case 'loading':
@@ -78,7 +78,7 @@ function LessonAnswer({
         </SchoolTitled>
       )
     case 'live':
-      return <LessonPage town={town.state.town} lessonId={lessonId} report={report} />
+      return <LessonPage town={town.state.town} lessonId={lessonId} readFirst={readFirst} />
     default: {
       const unreachable: never = town.state
       return unreachable
@@ -90,19 +90,19 @@ function LessonRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const { lessonId } = Route.useParams()
   const town = useLayoutTown()
-  const report = useReport(apiClient)
-  useReportAtLessonFinish(town.state, report.reread)
+  const readFirst = useReadFirst(apiClient)
+  useRereadAtLessonFinish(town.state, readFirst.reread)
   const isTownLoading = town.state.kind === 'loading'
-  const isReportLoading = town.state.kind === 'live' && report.state.kind === 'loading'
+  const isReadFirstLoading = town.state.kind === 'live' && readFirst.state.kind === 'loading'
   const copy = usePlayerCopy()
   return (
     <LoadingSkeleton
-      isLoading={isTownLoading || isReportLoading}
+      isLoading={isTownLoading || isReadFirstLoading}
       line={copy.chrome((catalog) => catalog.townLoading())}
       groups={lessonSkeletonGroups}
       Frame={SchoolColumnTitled}
     >
-      <LessonAnswer town={town} lessonId={lessonId} report={report} />
+      <LessonAnswer town={town} lessonId={lessonId} readFirst={readFirst} />
     </LoadingSkeleton>
   )
 }

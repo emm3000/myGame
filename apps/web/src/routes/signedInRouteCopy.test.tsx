@@ -72,13 +72,13 @@ it('reads the news in English under none', async () => {
 })
 
 it('reads a lesson in English alone in the English phase while its way on loads', async () => {
-  renderAppAt('/learn/lessons/lesson-1', servingTownIn(englishPhase, { report: neverAnswering }))
+  renderAppAt('/learn/lessons/lesson-1', servingTownIn(englishPhase, { reviews: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
 
 it('reads a lesson in English under none while its way on loads', async () => {
-  renderAppAt('/learn/lessons/lesson-1', servingTownIn(noScaffold, { report: neverAnswering }))
+  renderAppAt('/learn/lessons/lesson-1', servingTownIn(noScaffold, { reviews: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
