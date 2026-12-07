@@ -354,14 +354,15 @@ it('gives the words in learning as the reason at the cap', async () => {
 it.each<[string, NextStep]>([
   ['reviews', reviewsStep(3, [])],
   ['caught up', caughtUp('lessonsDone')],
-])('holds one door to the Report at %s', async (_state, step) => {
+])('draws no door to the Report at %s', async (_state, step) => {
   await showToday(townAt(step))
 
   const doors = within(screen.getByRole('main'))
-    .getAllByRole('link')
-    .filter((link) => link.getAttribute('href') === '/report')
+    .queryAllByRole('link')
+    .map((link) => link.getAttribute('href'))
 
-  expect(doors.map(({ textContent }) => textContent)).toEqual([es.shellNavigationReport()])
+  expect(card()).toBeDefined()
+  expect(doors).not.toContain('/report')
 })
 
 it("titles the first card What is next after the player's first lesson", async () => {

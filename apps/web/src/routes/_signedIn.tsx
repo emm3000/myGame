@@ -10,6 +10,7 @@ import { dueCountOf } from '../town/dueCountOf'
 import { lessonFinishLineOf } from '../town/lessonFinishLineOf'
 import { registeredLineOf } from '../town/registeredLineOf'
 import { TownContext } from '../town/TownContext'
+import { useForgetAwayOnLeavingToday } from '../town/useForgetAwayOnLeavingToday'
 import { useLessonFinish } from '../town/useLessonFinish'
 import { useTown } from '../town/useTown'
 import { useResendVerification } from '../verification/useResendVerification'
@@ -20,6 +21,7 @@ function SignedInLayout(): ReactElement {
   const town = useTown(apiClient)
   const live = town.state.kind === 'live' ? town.state : undefined
   const pathname = useLocation({ select: (location) => location.pathname })
+  useForgetAwayOnLeavingToday(pathname, town.forgetAway)
   const overview = live?.town.overview
   const finish = useLessonFinish(overview)
   const { scaffold, chromePhase } = overview ?? player

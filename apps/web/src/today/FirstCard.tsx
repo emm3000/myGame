@@ -1,11 +1,9 @@
 import { type ReactElement, type ReactNode, type Ref, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Block } from '../design-system/Block'
 import { CardAction } from '../design-system/CardAction'
 import { CountdownLine, type SlotCountdown } from '../design-system/CountdownLine'
 import { FormAlert } from '../design-system/FormAlert'
 import { blockFocusTargetClass, focusTargetClass } from '../design-system/focusTargetClass'
-import { SealIcon } from '../design-system/icons/SealIcon'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { WorkingDots } from '../design-system/WorkingDots'
@@ -14,6 +12,7 @@ import { lessonRefusalLineOf } from '../school/lessonRefusalLineOf'
 import type { SchoolLessons } from '../school/useSchoolLessons'
 import type { LiveTown } from '../town/liveTown'
 import { NextStepLink } from '../town/NextStepLink'
+import { Achievement } from './Achievement'
 import type { TodayCard } from './todayCardOf'
 
 type CardOf<Kind extends TodayCard['kind']> = Extract<TodayCard, { readonly kind: Kind }>
@@ -137,20 +136,15 @@ function CaughtUpCard({
 }): ReactElement {
   const eyebrowId = useId()
   return (
-    <Block hue="peach" labelledBy={eyebrowId}>
-      <div className="flex gap-3">
-        <SealIcon />
-        <div className="flex min-w-0 flex-col gap-1">
-          <Eyebrow
-            {...eyebrow}
-            id={eyebrowId}
-            toneClass={`text-on-block-muted ${blockFocusTargetClass}`}
-          />
-          <CardLine line={line} />
-          {nextReview !== undefined && <CountdownLine {...nextReview} ground="block" />}
-        </div>
-      </div>
-    </Block>
+    <Achievement labelledBy={eyebrowId}>
+      <Eyebrow
+        {...eyebrow}
+        id={eyebrowId}
+        toneClass={`text-on-block-muted ${blockFocusTargetClass}`}
+      />
+      <CardLine line={line} />
+      {nextReview !== undefined && <CountdownLine {...nextReview} ground="block" />}
+    </Achievement>
   )
 }
 

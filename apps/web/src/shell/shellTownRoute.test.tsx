@@ -1,6 +1,6 @@
 import { es } from '@mygame/catalog'
 import type { Reviews, TownOverview } from '@mygame/contracts'
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
@@ -157,7 +157,7 @@ it('lowers the due count once a review is answered', async () => {
 })
 
 it("announces a lesson's finish once", async () => {
-  renderAppAt('/report', finishingClient(lessonTwoFinished(['lesson-2'])), { isStrict: true })
+  renderAppAt('/me', finishingClient(lessonTwoFinished(['lesson-2'])), { isStrict: true })
   await passSeconds(0)
   expect(shellLiveRegion().textContent).toBe('')
 
@@ -169,63 +169,9 @@ it("announces a lesson's finish once", async () => {
   expect(shellLiveRegion().firstElementChild).toBe(announced)
 })
 
-it("reads the Report again at a lesson's finish", async () => {
-  const client = {
-    ...finishingClient(lessonTwoFinished(['lesson-2'])),
-    report: async () => ({
-      ok: true as const,
-      value: {
-        dueCount: Date.now() < readAt + 240_000 ? 0 : 3,
-        due: [],
-        readFirst: [],
-        nextDueAt: null,
-        readAt: knownTown.readAt,
-        news: [],
-      },
-    }),
-  }
-  renderAppAt('/report', client)
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(
-    within(screen.getByRole('main')).getByText(es.reportReviewsDue({ count: '3' })),
-  ).toBeDefined()
-})
-
-it("reads the Report no more at a lesson's start", async () => {
-  const report = vi.fn<ApiClient['report']>(async () => ({
-    ok: true,
-    value: {
-      dueCount: 0,
-      due: [],
-      readFirst: [],
-      nextDueAt: null,
-      readAt: knownTown.readAt,
-      news: [],
-    },
-  }))
-  renderAppAt(
-    '/report',
-    signedInClient({
-      report,
-      town: async () => ({
-        ok: true,
-        value: Date.now() < readAt + 60_000 ? knownTown : lessonTwoRunning,
-      }),
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(60)
-
-  expect(report).toHaveBeenCalledTimes(1)
-})
-
 it('announces a finish with no review due', async () => {
   renderAppAt(
-    '/report',
+    '/me',
     finishingClient({
       ...lessonTwoFinished([]),
       nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null },
@@ -275,7 +221,7 @@ const twoFinishesClient = (): ApiClient => {
 }
 
 it('tells a second finish on the same page', async () => {
-  renderAppAt('/report', twoFinishesClient())
+  renderAppAt('/me', twoFinishesClient())
   await passSeconds(0)
   await passSeconds(240)
   const firstAnnouncement = shellLiveRegion().firstElementChild
@@ -290,7 +236,7 @@ it('tells a second finish on the same page', async () => {
 it('tells no finish of a studied lesson when another lesson stops', async () => {
   const lessonOneStudied = { ...lessonOf(1), isStudied: true }
   renderAppAt(
-    '/report',
+    '/me',
     finishingClient({
       ...lessonTwoFinished([]),
       lessons: [lessonOneStudied, lessonOf(2)],
@@ -322,7 +268,7 @@ it('announces nothing for a lesson the player stops', async () => {
 })
 
 it('announces nothing for a lesson stopped in another window', async () => {
-  renderAppAt('/report', finishingClient({ ...lessonTwoFinished(['lesson-1']), lessons }))
+  renderAppAt('/me', finishingClient({ ...lessonTwoFinished(['lesson-1']), lessons }))
   await passSeconds(0)
 
   await passSeconds(240)
@@ -339,7 +285,7 @@ it('announces nothing for a lesson that finished with the browser closed', async
 
 it('announces nothing with no town', async () => {
   renderAppAt(
-    '/report',
+    '/me',
     signedInClient({
       town: async () => ({ ok: false, refusal: 'TownNotFound', error: undefined }),
     }),
@@ -383,7 +329,7 @@ it('announces the finish a failed read held back', async () => {
   const finished = lessonTwoFinished(['lesson-2'])
   let isFailing = false
   renderAppAt(
-    '/report',
+    '/me',
     signedInClient({
       town: async () => {
         if (Date.now() < readAt + 240_000) {

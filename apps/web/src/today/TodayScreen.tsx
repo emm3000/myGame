@@ -3,7 +3,6 @@ import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
-import { ButtonLink } from '../design-system/ButtonLink'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { useFocusTarget } from '../focus/useFocusTarget'
@@ -16,14 +15,19 @@ import type { BuildStart } from '../town/useBuildStart'
 import type { TownGuidance } from '../town/useTownGuidance'
 import { CanDoNow } from './CanDoNow'
 import { FirstCard } from './FirstCard'
+import { Gained } from './Gained'
 import { InProgress } from './InProgress'
 import { KeepGoing } from './KeepGoing'
 import { Locked } from './Locked'
 import { todayCardOf } from './todayCardOf'
+import { UnclosedNews } from './UnclosedNews'
 import type { KeepGoingFramesHandle } from './useKeepGoingFrames'
+import type { UnclosedNewsHandle } from './useUnclosedNews'
 
 export interface TodayScreenProps {
   readonly town: LiveTown
+  readonly away: TownOverview['away']
+  readonly news: UnclosedNewsHandle
   readonly lessons: SchoolLessons
   readonly guidance: Pick<TownGuidance, 'goal' | 'closeGoal'>
   readonly buildStart: BuildStart
@@ -64,6 +68,8 @@ function GoalNote({
 
 export function TodayScreen({
   town,
+  away,
+  news,
   lessons,
   guidance,
   buildStart,
@@ -89,9 +95,8 @@ export function TodayScreen({
         />
       )}
       {guidance.goal !== null && <GoalNote goal={guidance.goal} onClose={closeGoal} />}
-      <ButtonLink to="/report" tone="door">
-        <LabelText label={copy.chrome((catalog) => catalog.shellNavigationReport())} />
-      </ButtonLink>
+      <Gained away={away} />
+      <UnclosedNews news={news} now={town.at} onClosed={eyebrow.focus} />
       <InProgress town={town} />
       <CanDoNow town={town} buildStart={buildStart} placementOffer={placementOffer} />
       <KeepGoing nextStep={town.overview.nextStep} frames={keepGoingFrames} />

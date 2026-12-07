@@ -71,28 +71,16 @@ it('reads the news in English under none', async () => {
   expect(await loadingLine()).toBe(en.newsLoading())
 })
 
-it('reads the Report in English alone in the English phase', async () => {
-  renderAppAt('/report', servingTownIn(englishPhase, { report: neverAnswering }))
+it('reads the Report for a lesson in English alone in the English phase', async () => {
+  renderAppAt('/learn/lessons/lesson-1', servingTownIn(englishPhase, { report: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.reportLoading())
 })
 
-it('reads the Report in English under none', async () => {
-  renderAppAt('/report', servingTownIn(noScaffold, { report: neverAnswering }))
+it('reads the Report for a lesson in English under none', async () => {
+  renderAppAt('/learn/lessons/lesson-1', servingTownIn(noScaffold, { report: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.reportLoading())
-})
-
-it('keeps the way to the settings in Spanish in the English phase', async () => {
-  renderAppAt('/report', servingTownIn(englishPhase, { report: neverAnswering }))
-
-  expect(await screen.findByRole('link', { name: es.settingsTitle() })).toBeDefined()
-})
-
-it('names the way to the settings in English under none', async () => {
-  renderAppAt('/report', servingTownIn(noScaffold, { report: neverAnswering }))
-
-  expect(await screen.findByRole('link', { name: en.settingsTitle() })).toBeDefined()
 })
 
 it('keeps the placement loading line in Spanish in the English phase', async () => {

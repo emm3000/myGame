@@ -121,24 +121,6 @@ it('lists the newest first, in the order the server answers', async () => {
   ])
 })
 
-it('opens the news from its row on the Report', async () => {
-  const router = renderAppAt(
-    '/report',
-    stubApiClient({
-      currentPlayer: async () => knownPlayer,
-      townNews: answering(newsOf([homesFinished])),
-    }),
-  )
-  await passSeconds(0)
-
-  fireEvent.click(screen.getByRole('link', { name: es.reportNewsAll() }))
-  await passSeconds(0)
-
-  expect(router.state.location.pathname).toBe('/town/news')
-  expect(screen.getByRole('heading', { level: 1, name: es.newsTitle() })).toBeDefined()
-  expect(within(newsRegion()).getByText('Hogares: ahora en nivel 2.')).toBeDefined()
-})
-
 it('says there is no news when the town has none', async () => {
   await showNews(answering(newsOf([])))
 
@@ -171,7 +153,7 @@ it('reads the news again on a retry after a failed read', async () => {
   expect(within(newsRegion()).getByText('Hogares: ahora en nivel 2.')).toBeDefined()
 })
 
-it('sends a player with no town to the town home', async () => {
+it('sends a player with no town to the naming', async () => {
   const router = await showNews(async () => ({ ok: false, refusal: 'TownNotFound' }), {
     town: async () => ({ ok: false, refusal: 'TownNotFound' }),
   })

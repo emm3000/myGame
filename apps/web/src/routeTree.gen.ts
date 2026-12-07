@@ -19,7 +19,6 @@ import { Route as GuestSignUpRouteImport } from './routes/_guest/sign-up'
 import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInMeRouteImport } from './routes/_signedIn/me'
 import { Route as SignedInPlacementRouteImport } from './routes/_signedIn/placement'
-import { Route as SignedInReportRouteImport } from './routes/_signedIn/report'
 import { Route as SignedInReviewsRouteImport } from './routes/_signedIn/reviews'
 import { Route as SignedInLearnIndexRouteImport } from './routes/_signedIn/learn.index'
 import { Route as SignedInTownIndexRouteImport } from './routes/_signedIn/town.index'
@@ -77,11 +76,6 @@ const SignedInMeRoute = SignedInMeRouteImport.update({
 const SignedInPlacementRoute = SignedInPlacementRouteImport.update({
   id: '/placement',
   path: '/placement',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInReportRoute = SignedInReportRouteImport.update({
-  id: '/report',
-  path: '/report',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInReviewsRoute = SignedInReviewsRouteImport.update({
@@ -147,7 +141,6 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof GuestSignUpRoute
   '/me': typeof SignedInMeRoute
   '/placement': typeof SignedInPlacementRoute
-  '/report': typeof SignedInReportRoute
   '/reviews': typeof SignedInReviewsRoute
   '/town/$building': typeof SignedInTownBuildingRoute
   '/town/news': typeof SignedInTownNewsRoute
@@ -168,7 +161,6 @@ export interface FileRoutesByTo {
   '/sign-up': typeof GuestSignUpRoute
   '/me': typeof SignedInMeRoute
   '/placement': typeof SignedInPlacementRoute
-  '/report': typeof SignedInReportRoute
   '/reviews': typeof SignedInReviewsRoute
   '/town/$building': typeof SignedInTownBuildingRoute
   '/town/news': typeof SignedInTownNewsRoute
@@ -191,7 +183,6 @@ export interface FileRoutesById {
   '/_guest/sign-up': typeof GuestSignUpRoute
   '/_signedIn/me': typeof SignedInMeRoute
   '/_signedIn/placement': typeof SignedInPlacementRoute
-  '/_signedIn/report': typeof SignedInReportRoute
   '/_signedIn/reviews': typeof SignedInReviewsRoute
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/town/$building': typeof SignedInTownBuildingRoute
@@ -215,7 +206,6 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/me'
     | '/placement'
-    | '/report'
     | '/reviews'
     | '/town/$building'
     | '/town/news'
@@ -236,7 +226,6 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/me'
     | '/placement'
-    | '/report'
     | '/reviews'
     | '/town/$building'
     | '/town/news'
@@ -258,7 +247,6 @@ export interface FileRouteTypes {
     | '/_guest/sign-up'
     | '/_signedIn/me'
     | '/_signedIn/placement'
-    | '/_signedIn/report'
     | '/_signedIn/reviews'
     | '/_signedIn/'
     | '/_signedIn/town/$building'
@@ -351,13 +339,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInPlacementRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/report': {
-      id: '/_signedIn/report'
-      path: '/report'
-      fullPath: '/report'
-      preLoaderRoute: typeof SignedInReportRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signedIn/reviews': {
       id: '/_signedIn/reviews'
       path: '/reviews'
@@ -448,7 +429,6 @@ const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
 interface SignedInRouteChildren {
   SignedInMeRoute: typeof SignedInMeRoute
   SignedInPlacementRoute: typeof SignedInPlacementRoute
-  SignedInReportRoute: typeof SignedInReportRoute
   SignedInReviewsRoute: typeof SignedInReviewsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInTownBuildingRoute: typeof SignedInTownBuildingRoute
@@ -465,7 +445,6 @@ interface SignedInRouteChildren {
 const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInMeRoute: SignedInMeRoute,
   SignedInPlacementRoute: SignedInPlacementRoute,
-  SignedInReportRoute: SignedInReportRoute,
   SignedInReviewsRoute: SignedInReviewsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInTownBuildingRoute: SignedInTownBuildingRoute,
