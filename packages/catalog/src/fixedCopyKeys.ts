@@ -367,6 +367,8 @@ const fixedCopyKeyList = [
   'review.recallPrompt',
   'review.recognitionPrompt',
   'review.rightAnswer',
+  'review.skillEarned',
+  'review.skillRate',
   'review.skillRates',
   'review.skillWords',
   'review.wrong',
