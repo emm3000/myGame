@@ -25,7 +25,9 @@ val accountBindings: Module
             SignUpViewModel(sessions = get(), savedState = get(), phoneScaffold = phoneScaffold)
         }
         viewModelOf(::ForgotPasswordViewModel)
-        viewModel { (token: PasswordResetToken?) -> ResetPasswordViewModel(sessions = get(), token = token) }
+        viewModel { (token: PasswordResetToken?) ->
+            ResetPasswordViewModel(sessions = get(), recorder = get(), token = token)
+        }
         viewModel { (token: EmailVerificationToken?) ->
             VerifyEmailViewModel(sessions = get(), savedState = get(), token = token)
         }
