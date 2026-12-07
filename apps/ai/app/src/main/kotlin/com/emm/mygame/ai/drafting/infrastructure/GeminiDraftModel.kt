@@ -83,8 +83,7 @@ class GeminiDraftModel(
 
     private fun sentencesIn(body: JsonNode): List<String>? {
         val parts: List<JsonNode> = body.path("candidates").path(0).path("content").path("parts").values().toList()
-        val texts: List<JsonNode> = parts.filter { part: JsonNode -> !part.path("thought").asBoolean(false) }
-            .map { part: JsonNode -> part.path("text") }
+        val texts: List<JsonNode> = parts.map { part: JsonNode -> part.path("text") }
         if (texts.isEmpty() || !texts.all(JsonNode::isString)) return null
         val answer: JsonNode = treeOrNull(texts.joinToString("") { text: JsonNode -> text.stringValue() })
             ?.takeIf { node: JsonNode -> node.isObject && node.size() == 1 } ?: return null

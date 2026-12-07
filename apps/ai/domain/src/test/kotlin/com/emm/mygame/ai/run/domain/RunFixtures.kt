@@ -5,6 +5,7 @@ val GPT_OSS_20B: ModelId = ModelId("openai/gpt-oss-20b")
 val GEMINI_4_HYDROGEN: ModelId = ModelId("gemini-4-hydrogen")
 
 val GROQ: Vendor = Vendor("Groq")
+val GOOGLE: Vendor = Vendor("Google")
 
 fun groqFreePlanRow(): ModelLimits = ModelLimits(
     vendor = GROQ,

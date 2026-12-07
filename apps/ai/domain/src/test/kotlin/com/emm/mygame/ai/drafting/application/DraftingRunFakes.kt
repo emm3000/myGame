@@ -16,6 +16,7 @@ import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.domain.ThinkingLevel
 import com.emm.mygame.ai.drafting.domain.draftPromptOf
 import com.emm.mygame.ai.run.domain.BytesPerToken
+import com.emm.mygame.ai.run.domain.GOOGLE
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
@@ -41,7 +42,7 @@ val DRAFT_ANSWER_TIME: Duration = Duration.ofSeconds(4)
 fun geminiTable(): LimitTable = LimitTable(
     models = mapOf(
         HYDROGEN to ModelLimits(
-            vendor = Vendor("Google"),
+            vendor = GOOGLE,
             perMinute = WindowLimits(requests = Limit.Of(5), tokens = Limit.Of(250_000)),
             perDay = WindowLimits(requests = Limit.Of(20), tokens = Limit.None),
             bytesPerToken = BytesPerToken.Unmeasured,
@@ -59,7 +60,7 @@ fun draftParameters(): DraftParameters = DraftParameters(
 
 class ScriptedDraftModel(private val answers: List<Outcome<ModelDrafts>>, private val clock: MovableClock) :
     DraftModel {
-    override val vendor: Vendor = Vendor("Google")
+    override val vendor: Vendor = GOOGLE
     private val _requests: MutableList<DraftRequest> = mutableListOf()
     val requests: List<DraftRequest> get() = _requests
 

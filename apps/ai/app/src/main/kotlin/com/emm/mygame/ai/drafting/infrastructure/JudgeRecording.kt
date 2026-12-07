@@ -38,7 +38,7 @@ private class KeptDraftsRecorder(private val file: Path, private val draftsFile:
         try {
             Files.createDirectories(directory)
         } catch (exception: IOException) {
-            val reason = "cannot make the directory: ${exception.javaClass.simpleName}"
+            val reason: String = "cannot make the directory: ${exception.javaClass.simpleName}"
             return Outcome.Failure(DraftingFailure.DraftsUnwritable(directory.toString(), reason))
         }
         return draftsFile.write(file, emptyList())
