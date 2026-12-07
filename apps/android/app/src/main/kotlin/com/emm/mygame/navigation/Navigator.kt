@@ -5,10 +5,15 @@ import com.emm.mygame.Destination
 import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.placement.PlacementBand
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.feature.shell.bar.Tab
 import kotlinx.coroutines.flow.Flow
 
-internal class Navigator(private val backStack: MutableList<NavKey>, private val links: NavigationLinks) {
+internal class Navigator(
+    private val backStack: MutableList<NavKey>,
+    private val links: NavigationLinks,
+    private val recorder: PhoneRecorder,
+) {
 
     val areLinksEnabled: Boolean
         get() = links.areEnabled
@@ -65,6 +70,7 @@ internal class Navigator(private val backStack: MutableList<NavKey>, private val
     }
 
     fun signedOut(isSessionEnded: Boolean) {
+        recorder.deleteTakes()
         links.areEnabled = true
         backStack.showAlone(listOf(Destination.SignIn(isSessionEnded = isSessionEnded)))
     }

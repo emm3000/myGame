@@ -25,6 +25,7 @@ sealed interface LessonWordsUiState {
         val shownSupport: ShownSupport?,
         val canListen: Boolean,
         val recorder: Recorder,
+        val hasTake: Boolean,
         val isNextStepThisLesson: Boolean,
         val nextStep: NextStepCard,
     ) : LessonWordsUiState {
@@ -62,8 +63,6 @@ sealed interface LessonWordsUiState {
         data object Asking : Recorder
 
         data object Recording : Recorder
-
-        data object TakeHeld : Recorder
 
         data object Denied : Recorder
     }

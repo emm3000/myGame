@@ -3,8 +3,8 @@ package com.emm.mygame
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.shell.bar.Tab
-import com.emm.mygame.navigation.NavigationLinks
 import com.emm.mygame.navigation.Navigator
+import com.emm.mygame.navigation.navigatorOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -16,7 +16,7 @@ class NavigatorTextTest {
     fun `opens a text above the school`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).openAbove(Destination.School, courseText)
+        navigatorOf(backStack).openAbove(Destination.School, courseText)
 
         assertEquals(listOf(Destination.Today, Destination.School, courseText), backStack)
     }
@@ -24,7 +24,7 @@ class NavigatorTextTest {
     @Test
     fun `keeps one text on a double tap`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
 
         navigator.openAbove(Destination.School, courseText)
         navigator.openAbove(Destination.School, courseText)
@@ -36,7 +36,7 @@ class NavigatorTextTest {
     fun `returns to the school from a text`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, courseText)
 
-        Navigator(backStack, NavigationLinks()).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Learn)
 
         assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
@@ -45,7 +45,7 @@ class NavigatorTextTest {
     fun `returns to the town from a text`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, courseText)
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }

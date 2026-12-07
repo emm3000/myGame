@@ -11,7 +11,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
     fun `opens the reviews above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openReviews()
+        navigatorOf(backStack).openReviews()
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.Review), backStack)
     }
@@ -20,7 +20,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
     fun `opens the reviews above Today`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
-        Navigator(backStack, NavigationLinks()).openReviews()
+        navigatorOf(backStack).openReviews()
 
         assertEquals(listOf(Destination.Today, Destination.Review), backStack)
     }
@@ -29,7 +29,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
     fun `opens the reviews above the school`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).openReviews()
+        navigatorOf(backStack).openReviews()
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, Destination.Review), backStack)
     }
@@ -37,7 +37,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
     @Test
     fun `opens the reviews once on a double tap`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
 
         navigator.openReviews()
         navigator.openReviews()
@@ -52,7 +52,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
             Destination.Review,
         )
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf(Destination.Today), backStack)
     }
@@ -66,7 +66,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
             Destination.Review,
         )
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.School), backStack)
     }
@@ -78,7 +78,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
             Destination.Review,
         )
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -90,7 +90,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
             Destination.Review,
         )
 
-        Navigator(backStack, NavigationLinks()).signedOut(isSessionEnded = true)
+        navigatorOf(backStack).signedOut(isSessionEnded = true)
 
         assertEquals(listOf<NavKey>(sessionEndedSignIn), backStack)
     }
@@ -98,7 +98,7 @@ class NavigatorReviewsTest : NavigatorFixture() {
     @Test
     fun `opens no reviews while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openReviews()

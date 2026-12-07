@@ -6,11 +6,13 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     private var allowed: Boolean = isAllowed
 
+    private var microphone: Microphone = Microphone.Hearing
+
     private var takeCount: Int = 0
 
-    private var recordingTake: Int? = null
+    private var recording: Recording? = null
 
-    private var heldTake: Int? = null
+    private val takes: MutableMap<String, Int> = mutableMapOf()
 
     private val _played: MutableList<Int> = mutableListOf()
 
@@ -18,7 +20,10 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         get() = allowed
 
     val isRecording: Boolean
-        get() = recordingTake != null
+        get() = recording != null
+
+    var isPlaying: Boolean = false
+        private set
 
     val played: List<Int>
         get() = _played.toList()
@@ -27,21 +32,49 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         allowed = isAllowed
     }
 
-    override fun record(): Boolean {
+    fun hold(microphone: Microphone) {
+        this.microphone = microphone
+    }
+
+    fun reachLongest() {
+        recording?.onLongestReached?.invoke()
+    }
+
+    override fun holdsTake(frame: String): Boolean = frame in takes
+
+    override fun record(frame: String, onLongestReached: () -> Unit): Boolean {
+        stopPlaying()
+        if (microphone == Microphone.Busy) return false
         takeCount += 1
-        recordingTake = takeCount
-        heldTake = null
+        recording = Recording(frame, takeCount, onLongestReached)
         return true
     }
 
     override fun stop(): Boolean {
-        val take: Int = recordingTake ?: return heldTake != null
-        recordingTake = null
-        heldTake = take
+        val stopped: Recording = recording ?: return false
+        recording = null
+        if (microphone == Microphone.Silent) return false
+        takes[stopped.frame] = stopped.take
         return true
     }
 
-    override fun play() {
-        heldTake?.let(_played::add)
+    override fun play(frame: String) {
+        val take: Int = takes[frame] ?: return
+        _played += take
+        isPlaying = true
     }
+
+    override fun stopPlaying() {
+        isPlaying = false
+    }
+
+    override fun deleteTakes() {
+        stopPlaying()
+        recording = null
+        takes.clear()
+    }
+
+    enum class Microphone { Hearing, Busy, Silent }
+
+    private data class Recording(val frame: String, val take: Int, val onLongestReached: () -> Unit)
 }

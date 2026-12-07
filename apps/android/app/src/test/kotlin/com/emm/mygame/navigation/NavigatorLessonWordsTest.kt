@@ -12,7 +12,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `opens a lesson's words above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
         assertEquals(listOf(Destination.Today, Destination.Town, firstWords), backStack)
     }
@@ -21,7 +21,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `opens a lesson's words above Today`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
-        Navigator(backStack, NavigationLinks()).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
         assertEquals(listOf(Destination.Today, firstWords), backStack)
     }
@@ -30,7 +30,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `opens a lesson's words above the school`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, firstWords), backStack)
     }
@@ -42,7 +42,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             firstWords,
         )
 
-        Navigator(backStack, NavigationLinks()).openLesson(secondLesson, walked = listOf(firstLesson))
+        navigatorOf(backStack).openLesson(secondLesson, walked = listOf(firstLesson))
 
         assertEquals(listOf(Destination.Today, secondWords), backStack)
     }
@@ -56,7 +56,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             Destination.Review,
         )
 
-        Navigator(backStack, NavigationLinks()).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, firstWords), backStack)
     }
@@ -64,7 +64,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     @Test
     fun `opens no lesson while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openLesson(firstLesson, walked = emptyList())
@@ -79,7 +79,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             firstWords,
         )
 
-        Navigator(backStack, NavigationLinks()).openReviews()
+        navigatorOf(backStack).openReviews()
 
         assertEquals(listOf(Destination.Today, Destination.Review), backStack)
     }
@@ -91,7 +91,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             firstWords,
         )
 
-        Navigator(backStack, NavigationLinks()).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Learn)
 
         assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
@@ -105,7 +105,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             firstWords,
         )
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }

@@ -11,7 +11,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `stays on the town when the town tab is tapped`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -20,7 +20,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `opens the news above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openAbove(Destination.Town, Destination.News)
+        navigatorOf(backStack).openAbove(Destination.Town, Destination.News)
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.News), backStack)
     }
@@ -29,7 +29,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `returns to the town on back from the news`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.News)
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -38,7 +38,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `returns to the town on its tab from the news`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.News)
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -47,7 +47,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `opens the news from the screen that asked for it only`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).openAbove(Destination.Town, Destination.News)
+        navigatorOf(backStack).openAbove(Destination.Town, Destination.News)
 
         assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
@@ -55,7 +55,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     @Test
     fun `opens no news while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openAbove(Destination.Town, Destination.News)
@@ -67,7 +67,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `opens the map above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openOnTab(Destination.Map)
+        navigatorOf(backStack).openOnTab(Destination.Map)
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.Map), backStack)
     }
@@ -76,7 +76,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `returns to the town on back from the map`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -85,7 +85,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `opens the placement above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openOnTab(Destination.Placement)
+        navigatorOf(backStack).openOnTab(Destination.Placement)
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.Placement), backStack)
     }
@@ -94,7 +94,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `returns to the town from the placement`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Placement)
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -103,7 +103,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     fun `opens no placement from sign-in`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn)
 
-        Navigator(backStack, NavigationLinks()).openOnTab(Destination.Placement)
+        navigatorOf(backStack).openOnTab(Destination.Placement)
 
         assertEquals(listOf<NavKey>(signIn), backStack)
     }
@@ -111,7 +111,7 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
     @Test
     fun `opens no placement while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openOnTab(Destination.Placement)

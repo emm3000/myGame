@@ -3,8 +3,7 @@ package com.emm.mygame
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.core.model.account.EmailVerificationToken
 import com.emm.mygame.core.model.account.PasswordResetToken
-import com.emm.mygame.navigation.NavigationLinks
-import com.emm.mygame.navigation.Navigator
+import com.emm.mygame.navigation.navigatorOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -19,7 +18,7 @@ class NavigatorVerifyEmailTest {
     fun `opens a mailed verification link alone in place of the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).openMailedLink(mailedLink)
+        navigatorOf(backStack).openMailedLink(mailedLink)
 
         assertEquals(listOf(mailedLink), backStack)
     }
@@ -30,7 +29,7 @@ class NavigatorVerifyEmailTest {
             Destination.ResetPassword(PasswordResetToken("rbi-I29wMEaqgA12gHRHjVk7zceeOXQn"))
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).openMailedLink(resetLink)
+        navigatorOf(backStack).openMailedLink(resetLink)
 
         assertEquals(listOf(resetLink), backStack)
     }
@@ -39,7 +38,7 @@ class NavigatorVerifyEmailTest {
     fun `keeps a verification link shown when a sign-in it replaced restores its session`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).signedIn()
+        navigatorOf(backStack).signedIn()
 
         assertEquals(listOf(mailedLink), backStack)
     }
@@ -48,7 +47,7 @@ class NavigatorVerifyEmailTest {
     fun `opens a new sign-in in place of a verification link`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).openSignIn()
+        navigatorOf(backStack).openSignIn()
 
         assertEquals(listOf(signIn), backStack)
     }
@@ -57,7 +56,7 @@ class NavigatorVerifyEmailTest {
     fun `heads to the town through a new sign-in in place of a verification link`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(signIn), backStack)
     }
