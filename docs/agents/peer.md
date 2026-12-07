@@ -33,7 +33,7 @@ The commands that run one file or one module, each with one measured run (#1200)
 | `taskpolicy -c utility ./gradlew :feature:town:testDebugUnitTest --tests '<Class>'` | 1.7 s JVM, 7.9 s Robolectric |
 | `taskpolicy -c utility ./gradlew :feature:town:testDebugUnitTest` | 15.9 s |
 
-A path is relative to its package; the Gradle rows run in `apps/android`; an api test needs `DATABASE_URL` on your container. `pnpm gate` and the Android leg run before the push.
+A path is relative to its package; the Gradle rows run in `apps/android`; an api test needs `DATABASE_URL` on your container. `pnpm gate` and the Android leg run before the push. A docs-only ticket, one whose every changed path `.github/scripts/code-changed.sh` prints `false` for, owes no local `pnpm gate`; commit first, then `bash .github/scripts/code-changed.sh "$(git merge-base origin/trunk HEAD)" HEAD` answers.
 
 ## Red runs
 
@@ -84,13 +84,13 @@ A fix round reshoots only the composables it redraws.
 
 ## The PR
 
-- Open it in the turn `pnpm gate` goes green: push the branch, `gh pr create` with `Closes #<n>`. `pr-reviewer` reviews it; CI and the merge are the orchestrator's.
+- Open it in the turn `pnpm gate` goes green, or for a docs-only ticket (Inner loop) the turn its criteria hold: push the branch, `gh pr create` with `Closes #<n>`. `pr-reviewer` reviews it; CI and the merge are the orchestrator's.
 - Your ticket branch and a `--force-with-lease` on it after a rebase are yours to push without asking, and so is your plain-push append to `assets`. `trunk` is never yours.
 - Evidence a criterion turns on goes in the PR body in full; for a measurement, the measured lines.
 - A deleted test is listed in the PR body with the rule it covered and the test that still covers it, or the reason the rule is gone.
 
 ## The reply
 
-- To the orchestrator, in 1-2 lines: the PR URL and the gate's exit code.
+- To the orchestrator, in 1-2 lines: the PR URL and the gate's exit code, or `docs-only` in its place.
 - A fix report quotes, for each blocking item, the command and the output line that shows the fix. A claim without output is not a report.
 - After the merge, leave the worktree clean and report. The orchestrator closes the cycle.

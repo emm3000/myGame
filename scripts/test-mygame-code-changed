@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+code_changed="$repo_dir/.github/scripts/code-changed.sh"
+
+temp_base=${TMPDIR:-/tmp}
+sandbox=$(mktemp -d "${temp_base%/}/code-changed-test.XXXXXX") || { echo "refusing the sandbox: mktemp -d failed" >&2; exit 70; }
+[ -n "$sandbox" ] && [ -d "$sandbox" ] || { echo "refusing the sandbox: mktemp -d printed no directory" >&2; exit 70; }
+sandbox=$(cd "$sandbox" && pwd -P)
+case $sandbox in
+  "$(cd "$temp_base" && pwd -P)"/?*) ;;
+  *) echo "refusing the sandbox: $sandbox is not under $temp_base" >&2; exit 70 ;;
+esac
+trap 'rm -rf "$sandbox"' EXIT
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@mygame.local
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@mygame.local
+
+failures=0
+status=0
+out=""
+base=""
+tree="$sandbox/tree"
+unknown_sha=1111111111111111111111111111111111111111
+
+fresh_tree() {
+  rm -rf "$tree"
+  mkdir -p "$tree"
+  git -C "$tree" init -q
+  write apps/api/src/index.ts
+  write docs/setting/lessons.md
+  commit
+  base=$(git -C "$tree" rev-parse HEAD)
+}
+
+write() {
+  mkdir -p "$(dirname "$tree/$1")"
+  printf '%s\n' "$1" >"$tree/$1"
+}
+
+commit() {
+  git -C "$tree" add -A
+  git -C "$tree" commit -q -m change
+}
+
+decide() {
+  status=0
+  out=$(cd "$tree" && /usr/bin/timeout -k 1 20 bash "$code_changed" "$@" 2>"$sandbox/stderr") || status=$?
+}
+
+expect() {
+  [ "$status" -eq 0 ] && [ "$out" = "$2" ] && return 0
+  printf "FAIL %s: expected '%s', got '%s', exit %s\n" "$1" "$2" "$out" "$status" >&2
+  return 1
+}
+
+decide_after_changing() {
+  local file
+  fresh_tree
+  for file in "$@"; do
+    write "$file"
+  done
+  commit
+  decide "$base" HEAD
+}
+
+skips_a_file_under_docs() {
+  decide_after_changing docs/adr/099-a-decision.md docs/art/town.png
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_a_markdown_file_outside_docs() {
+  decide_after_changing CONTEXT.md apps/ai/datasets/README.md
+  expect "${FUNCNAME[0]}" false
+}
+
+runs_on_a_code_file() {
+  decide_after_changing apps/web/src/start.ts
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_code_file_among_docs() {
+  decide_after_changing CONTEXT.md docs/adr/099-a-decision.md packages/domain/src/index.ts
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_code_file_moved_into_docs() {
+  fresh_tree
+  mkdir -p "$tree/docs/adr"
+  git -C "$tree" mv apps/api/src/index.ts docs/adr/index.ts
+  commit
+  decide "$base" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_the_lessons_document() {
+  fresh_tree
+  printf 'changed\n' >"$tree/docs/setting/lessons.md"
+  commit
+  decide "$base" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_the_deleted_lessons_document() {
+  fresh_tree
+  rm "$tree/docs/setting/lessons.md"
+  commit
+  decide "$base" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_the_root_architecture_map() {
+  decide_after_changing ARCHITECTURE.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_nested_architecture_map() {
+  decide_after_changing apps/android/ARCHITECTURE.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_the_root_claude_file() {
+  decide_after_changing CLAUDE.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_nested_claude_file() {
+  decide_after_changing apps/api/CLAUDE.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_file_under_the_claude_folder() {
+  decide_after_changing .claude/rules/testing.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_without_a_base() {
+  decide_after_changing docs/adr/099-a-decision.md
+  decide "" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_an_unknown_base() {
+  decide_after_changing docs/adr/099-a-decision.md
+  decide "$unknown_sha" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_failed_diff() {
+  decide_after_changing docs/adr/099-a-decision.md
+  decide "$base" "$unknown_sha"
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_an_empty_diff() {
+  fresh_tree
+  decide "$base" "$base"
+  expect "${FUNCNAME[0]}" true
+}
+
+run() {
+  if "$1"; then
+    echo "ok   $1"
+  else
+    failures=$((failures + 1))
+  fi
+}
+
+run skips_a_file_under_docs
+run skips_a_markdown_file_outside_docs
+run runs_on_a_code_file
+run runs_on_a_code_file_among_docs
+run runs_on_a_code_file_moved_into_docs
+run runs_on_the_lessons_document
+run runs_on_the_deleted_lessons_document
+run runs_on_the_root_architecture_map
+run runs_on_a_nested_architecture_map
+run runs_on_the_root_claude_file
+run runs_on_a_nested_claude_file
+run runs_on_a_file_under_the_claude_folder
+run runs_without_a_base
+run runs_on_an_unknown_base
+run runs_on_a_failed_diff
+run runs_on_an_empty_diff
+[ "$failures" -eq 0 ]
