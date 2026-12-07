@@ -8,18 +8,24 @@ import { ButtonLink } from '../design-system/ButtonLink'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { useFocusTarget } from '../focus/useFocusTarget'
+import type { PlacementOfferState } from '../placement/usePlacementOffer'
 import type { SchoolLessons } from '../school/useSchoolLessons'
 import { goalLinesOf } from '../town/goalLinesOf'
 import type { LiveTown } from '../town/liveTown'
 import type { TownGoal } from '../town/TownGoal'
 import type { TownGuidance } from '../town/useTownGuidance'
 import { FirstCard } from './FirstCard'
+import { InProgress } from './InProgress'
+import { NextLevels } from './NextLevels'
 import { todayCardOf } from './todayCardOf'
+import type { BuildStart } from './useBuildStart'
 
 export interface TodayScreenProps {
   readonly town: LiveTown
   readonly lessons: SchoolLessons
   readonly guidance: Pick<TownGuidance, 'goal' | 'closeGoal'>
+  readonly buildStart: BuildStart
+  readonly placementOffer: PlacementOfferState
 }
 
 const hasStudiedALesson = ({ lessons, releasedLessons }: TownOverview): boolean =>
@@ -70,7 +76,13 @@ function NewestTextDoor({ text }: { readonly text: NextStepText }): ReactElement
   )
 }
 
-export function TodayScreen({ town, lessons, guidance }: TodayScreenProps): ReactElement {
+export function TodayScreen({
+  town,
+  lessons,
+  guidance,
+  buildStart,
+  placementOffer,
+}: TodayScreenProps): ReactElement {
   const copy = usePlayerCopy()
   const eyebrow = useFocusTarget<HTMLHeadingElement>()
   const card = todayCardOf(copy, town)
@@ -95,6 +107,8 @@ export function TodayScreen({ town, lessons, guidance }: TodayScreenProps): Reac
       <ButtonLink to="/report" tone="door">
         <LabelText label={copy.chrome((catalog) => catalog.shellNavigationReport())} />
       </ButtonLink>
+      <InProgress town={town} />
+      <NextLevels town={town} buildStart={buildStart} placementOffer={placementOffer} />
     </div>
   )
 }

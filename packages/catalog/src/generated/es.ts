@@ -297,7 +297,18 @@ export const shellSignOut = (): string => `Salir`
 export const shellTitle = (): string => `Townword`
 export const statusTomorrow = ({ time }: { readonly time: string | number }): string => `mañana ${String(time)}`
 export const timeToday = ({ time }: { readonly time: string | number }): string => `Hoy, ${String(time)}`
+export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Construir por ${String(cost)}`
+export const todayCanDoNow = (): string => `Puedes hacer ahora`
+export const todayHiringReadyIn = ({ count, delivered, hires }: { readonly count: string | number; readonly delivered: string | number; readonly hires: string | number }): string => `${String(hires)}, ${String(delivered)} de ${String(count)} contratados, listos en`
+export const todayInProgress = (): string => `En curso`
+export const todayJobComingBack = (): string => `Tu equipo está volviendo, llega en`
+export const todayJobOnTheWay = (): string => `Tu equipo va en camino, llega en`
+export const todayJobWorking = (): string => `Tu equipo está trabajando, termina en`
+export const todayLocked = (): string => `Bloqueado`
+export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, nivel ${String(level)}`
 export const todayStartHere = (): string => `Empieza aquí`
+export const todayWhileYouWait = (): string => `Mientras esperas`
+export const todayWorkReadyIn = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, nivel ${String(level)}, termina en`
 export const townAmount = ({ amount, resource }: { readonly amount: string | number; readonly resource: string | number }): string => `${String(amount)} de ${String(resource)}`
 export const townAtTopLevel = (): string => `Ya está en su nivel más alto.`
 export const townBuild = ({ level }: { readonly level: string | number }): string => `Construir nivel ${String(level)}`

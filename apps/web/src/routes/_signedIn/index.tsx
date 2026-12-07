@@ -4,8 +4,10 @@ import type { ApiClient } from '../../api/apiClient'
 import { SignOutColumn } from '../../auth/SignOutColumn'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
+import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { useSchoolLessons } from '../../school/useSchoolLessons'
 import { TodayScreen } from '../../today/TodayScreen'
+import { useBuildStart } from '../../today/useBuildStart'
 import type { LiveTown } from '../../town/liveTown'
 import { NameTownScreen } from '../../town/NameTownScreen'
 import { TownReadFailed } from '../../town/TownReadFailed'
@@ -47,7 +49,17 @@ function TodayPage({
 }): ReactElement {
   const lessons = useSchoolLessons(apiClient, adopt, town.overview.readAt)
   const guidance = useTownGuidance(apiClient, town.overview, readSequence)
-  return <TodayScreen town={town} lessons={lessons} guidance={guidance} />
+  const buildStart = useBuildStart(apiClient, adopt, town.overview.readAt)
+  const placementOffer = usePlacementOffer(apiClient)
+  return (
+    <TodayScreen
+      town={town}
+      lessons={lessons}
+      guidance={guidance}
+      buildStart={buildStart}
+      placementOffer={placementOffer}
+    />
+  )
 }
 
 const todaySkeletonGroups: LoadingSkeletonProps['groups'] = [['place-card', 'secondary']]
