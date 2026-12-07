@@ -3,6 +3,7 @@ import type { WordStanding } from '@mygame/domain'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { formatDuration } from '../design-system/formatDuration'
 import type { Label } from '../design-system/Label'
+import type { LiveTown } from '../town/liveTown'
 import { type LessonCardState, lessonStateOf } from './lessonCardOf'
 
 type ReleasedLesson = TownOverview['releasedLessons'][number]
@@ -18,7 +19,7 @@ export interface ReleasedRowContent {
 
 export const releasedRowOf = (
   lesson: ReleasedLesson,
-  overview: TownOverview,
+  town: LiveTown,
   copy: PlayerCopy,
 ): ReleasedRowContent => {
   const set = { band: lesson.band, number: lesson.position }
@@ -31,6 +32,6 @@ export const releasedRowOf = (
         `${catalog.schoolReleasedTitle(set)} · ${catalog.schoolReleasedStudy()} · ${formatDuration(lesson.durationSeconds)}`,
     ),
     standings: lesson.words.map(({ standing }) => standing),
-    state: lessonStateOf(lesson, overview, copy),
+    state: lessonStateOf(lesson, town, copy),
   }
 }

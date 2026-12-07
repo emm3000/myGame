@@ -335,7 +335,7 @@ it.each([
 
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
   await follow(screen.getByRole('link', { name: es.townGoToSchool() }))
-  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
 })
 
 it('walks every unread lesson in curriculum order and then the reviews', async () => {
@@ -516,7 +516,7 @@ it('keeps the school title above the skeleton of the words', async () => {
 
   await passSeconds(revealSeconds)
 
-  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
 })
 
 it('holds the skeleton to the column of the words', async () => {
@@ -526,7 +526,7 @@ it('holds the skeleton to the column of the words', async () => {
 
   const schoolColumn = screen.queryByRole('heading', {
     level: 1,
-    name: es.namesPlacesSchool(),
+    name: es.shellNavigationLearn(),
   })?.parentElement
   expect(skeletonBlocks().some((block) => schoolColumn?.contains(block))).toBe(true)
 })
@@ -768,18 +768,18 @@ it('holds no go on the words with nothing to read', async () => {
 
 it.each<[string, string, Partial<ApiClient>, () => string]>([
   ['a word', '/learn/lessons/lesson-1', {}, () => es.schoolLessonTitle({ number: 1 })],
-  ['nothing to read', '/learn/lessons/lesson-99', {}, es.namesPlacesSchool],
+  ['nothing to read', '/learn/lessons/lesson-99', {}, es.shellNavigationLearn],
   [
     'the town loading',
     '/learn/lessons/lesson-1',
     { town: () => new Promise(() => undefined) },
-    es.namesPlacesSchool,
+    es.shellNavigationLearn,
   ],
   [
     'a failed read',
     '/learn/lessons/lesson-1',
     { town: async () => ({ ok: false, refusal: 'Unexpected' }) },
-    es.namesPlacesSchool,
+    es.shellNavigationLearn,
   ],
 ])('holds one h1 on the words with %s', async (_state, path, overrides, title) => {
   await showLesson(path, townOf({}), overrides)

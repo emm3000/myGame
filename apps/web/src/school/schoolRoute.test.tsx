@@ -8,7 +8,6 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { linePatternOf } from '../copy/linePatternOf.testSupport'
 import { accessibleDescriptionOf } from '../design-system/accessibleDescriptionOf.testSupport'
-import { formatDuration } from '../design-system/formatDuration'
 import {
   answeringOnDemand,
   holdSeconds,
@@ -100,7 +99,7 @@ const readWordsOfLessonOne = (): string =>
   `${es.schoolLessonTitle({ number: 1 })} · ${es.schoolLessonReadWords()}`
 
 const selectRow = async (number: number): Promise<void> => {
-  fireEvent.click(within(lessonRow(number)).getByRole('button'))
+  fireEvent.click(within(lessonRow(number)).getByRole('link'))
   await passSeconds(0)
 }
 
@@ -225,10 +224,9 @@ it("opens the unread lesson from the school's link", async () => {
 
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
   expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-1')
-  expect(goControls()).toEqual([studyLabelOf(2)])
 })
 
-it("tells the school's link from the running lesson's go", async () => {
+it("tells the reviews' way in from the running lesson's words", async () => {
   const lessons = [lessonOf(1, { isStudied: true }), lessonOf(2), lessonOf(3)]
   const running = { ...lessonOneStudying, lessonId: 'lesson-2' }
   await showSchool(
@@ -239,15 +237,13 @@ it("tells the school's link from the running lesson's go", async () => {
     }),
   )
 
-  await selectRow(2)
-
-  const go = screen.getByRole('link', { name: es.schoolLessonReadWords() })
+  const door = screen.getByRole('link', { name: es.schoolLessonReadWords() })
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
-  expect(go.getAttribute('href')).toBe('/learn/lessons/lesson-2')
+  expect(door.getAttribute('href')).toBe('/learn/lessons/lesson-2')
   expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
-it('leaves the reviews to the one go once every lesson is studied', async () => {
+it('draws one way into the reviews once every lesson is studied', async () => {
   await showSchool(
     schoolOf({
       lessons: studiedThrough(2, 2),
@@ -280,7 +276,7 @@ it('opens the school from the town home', async () => {
   fireEvent.click(screen.getByRole('link', { name: es.townGoToSchool() }))
   await passSeconds(0)
 
-  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
 })
 
 it('starts lesson 1 from the school', async () => {
@@ -303,14 +299,6 @@ it("opens a running lesson's words from the school", async () => {
   await showSchool(schoolOf({ lessonSlot: lessonOneStudying }))
 
   const readWords = screen.getByRole('link', { name: es.schoolLessonReadWords() })
-
-  expect(readWords.getAttribute('href')).toBe('/learn/lessons/lesson-1')
-})
-
-it("opens the running lesson's words from under another lesson's block", async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(0, 2), lessonSlot: lessonOneStudying }))
-
-  const readWords = screen.getByRole('link', { name: readWordsOfLessonOne() })
 
   expect(readWords.getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
@@ -732,12 +720,11 @@ it('retries a failed read of the school', async () => {
   expect(lessonBlock(1)).toBeDefined()
 })
 
-it('puts the next lesson in a block with its go under it', async () => {
+it("draws the next lesson's theme and its study button in one card", async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(1, 3) }))
 
   expect(within(lessonBlock(2)).getByText('Theme 2').getAttribute('lang')).toBe('en')
-  expect(within(lessonBlock(2)).queryByRole('button')).toBeNull()
-  expect(isBefore(lessonBlock(2), studyButtonOf(2))).toBe(true)
+  expect(within(lessonBlock(2)).getByRole('button')).toBe(studyButtonOf(2))
 })
 
 it('keeps the order of the block, the go, the learning load and the rows', async () => {
@@ -762,7 +749,7 @@ it('selects a lesson from its row', async () => {
   await selectRow(3)
 
   expect(lessonBlock(3)).toBeDefined()
-  expect(goControls()).toEqual([studyLabelOf(3)])
+  expect(studyButtonOf(3)).toBeDefined()
   expect(lessonRow(1)).toBeDefined()
   expect(screen.queryByRole('listitem', { name: 'Lección 3' })).toBeNull()
 })
@@ -793,7 +780,7 @@ it('starts the selected lesson', async () => {
   expect(started).toEqual(['lesson-3'])
 })
 
-it('keeps a selected lesson in the block once it runs, with its words under it', async () => {
+it('keeps a selected lesson in its card once it runs', async () => {
   const lessons = studiedThrough(0, 3)
   await showSchool(schoolOf({ lessons }), {
     startLesson: async () => ({
@@ -813,24 +800,13 @@ it('keeps a selected lesson in the block once it runs, with its words under it',
   fireEvent.click(studyButtonOf(3))
   await passSeconds(0)
 
-  expect(lessonBlock(3)).toBeDefined()
-  expect(goControls()).toEqual([es.schoolLessonReadWords()])
+  expect(within(lessonBlock(3)).getByText(es.schoolLessonStudying())).toBeDefined()
 })
 
 it('offers no selection on a studied lesson', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(1, 2) }))
 
-  expect(within(lessonRow(1)).queryByRole('button')).toBeNull()
-})
-
-it('selects the running lesson from its row, with its words as the one go', async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(0, 2), lessonSlot: lessonOneStudying }))
-
-  await selectRow(1)
-
-  expect(lessonBlock(1)).toBeDefined()
-  expect(goControls()).toEqual([es.schoolLessonReadWords()])
-  expect(screen.queryByRole('button', { name: studyLabelOf(2) })).toBeNull()
+  expect(within(lessonRow(1)).queryByRole('link')).toBeNull()
 })
 
 it('hides a refused start once another lesson takes the block', async () => {
@@ -849,85 +825,10 @@ it('hides a refused start once another lesson takes the block', async () => {
   expect(within(screen.getByRole('main')).queryByRole('alert')).toBeNull()
 })
 
-it("takes a lesson's hue from its place in the curriculum", async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(2, 7) }))
-
-  const hueOfRow = async (number: number): Promise<string | null> => {
-    await selectRow(number)
-    return lessonBlock(number).getAttribute('data-hue')
-  }
-
-  expect(lessonBlock(3).getAttribute('data-hue')).toBe('periwinkle')
-  expect(await hueOfRow(4)).toBe('lavender')
-  expect(await hueOfRow(5)).toBe('peach')
-  expect(await hueOfRow(6)).toBe('mint')
-  expect(await hueOfRow(7)).toBe('periwinkle')
-})
-
-it('says why the next lesson waits while another one runs', async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(0, 2), lessonSlot: lessonOneStudying }))
-
-  expect(accessibleDescriptionOf(studyButtonOf(2))).toBe(es.schoolLessonSlotBusy({ number: 1 }))
-})
-
 it('draws the running lesson in the block when no other lesson is open', async () => {
   await showSchool(schoolOf({ lessonSlot: lessonOneStudying }))
 
   expect(within(lessonBlock(1)).getByText('Theme 1')).toBeDefined()
-})
-
-it('draws the next step in the block once every lesson is studied', async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(2, 2) }))
-
-  const block = screen.getByRole('region', { name: es.townNextTitle() })
-  expect(block.getAttribute('data-hue')).toBe('peach')
-  expect(within(block).getByText(es.reportNoReviewsDue())).toBeDefined()
-  expect(within(block).getByRole('heading', { level: 2, name: es.townNextTitle() })).toBeDefined()
-})
-
-const everyLessonStudied = { lessons: studiedThrough(2, 2) }
-
-it.each<[string, Partial<TownOverview>, () => string]>([
-  ['no lesson studied', {}, () => studyLabelOf(1)],
-  [
-    'a lesson running with another open',
-    { lessons: studiedThrough(0, 2), lessonSlot: lessonOneStudying },
-    readWordsOfLessonOne,
-  ],
-  ['the last lesson running', { lessonSlot: lessonOneStudying }, es.schoolLessonReadWords],
-  [
-    "the next lesson locked by the school's level",
-    { lessons: [lessonOf(1, { requiredSchoolLevel: 9 })] },
-    () => studyLabelOf(1),
-  ],
-  [
-    'the next lesson locked by the cap',
-    { learning: { cap: 15, inLearning: 12, retainedWords: null, nextInLearningDueAt: null } },
-    () => studyLabelOf(1),
-  ],
-  [
-    'every lesson studied, reviews due',
-    { ...everyLessonStudied, nextStep: { kind: 'reviews', count: 2, readFirst: [] } },
-    es.reportStartReviews,
-  ],
-])('holds one go on the school with %s', async (_state, overrides, label) => {
-  await showSchool(schoolOf(overrides))
-
-  expect(goControls()).toEqual([label()])
-})
-
-it('holds no go on the school with every lesson studied, nothing due', async () => {
-  await showSchool(schoolOf(everyLessonStudied))
-
-  expect(goControls()).toEqual([])
-})
-
-it('holds one go on the school with a row selected', async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(0, 16) }))
-
-  await selectRow(9)
-
-  expect(goControls()).toEqual([studyLabelOf(9)])
 })
 
 it('holds one go on the school with a failed read', async () => {
@@ -936,8 +837,8 @@ it('holds one go on the school with a failed read', async () => {
   expect(goControls()).toEqual([es.townTryAgain()])
 })
 
-const schoolLevelLine = (): HTMLElement | null =>
-  screen.queryByText(es.townLevel({ level: knownTown.buildings.school.level }))
+const learningLine = (): HTMLElement | null =>
+  screen.queryByText(es.schoolLearning(knownTown.learning))
 
 const townNeverAnswering: Partial<ApiClient> = { town: neverAnswering }
 
@@ -961,7 +862,7 @@ it('shows the skeleton on the school when the town read is slow', async () => {
   await passSeconds(revealSeconds)
 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
-  expect(schoolLevelLine()).toBeNull()
+  expect(learningLine()).toBeNull()
 })
 
 it('keeps the school title above the skeleton', async () => {
@@ -969,7 +870,7 @@ it('keeps the school title above the skeleton', async () => {
 
   await passSeconds(revealSeconds)
 
-  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
 })
 
 it('keeps the school skeleton for the minimum hold when the town answers just after it appears', async () => {
@@ -981,7 +882,7 @@ it('keeps the school skeleton for the minimum hold when the town answers just af
   await passSeconds(holdSeconds / 2)
 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
-  expect(schoolLevelLine()).toBeNull()
+  expect(learningLine()).toBeNull()
 })
 
 it('draws no skeleton on a refused read of the school, only the retry', async () => {
@@ -1001,18 +902,26 @@ it.each<[string, Partial<ApiClient>]>([
   await showSchool(schoolOf({}), overrides)
 
   expect(screen.getAllByRole('heading', { level: 1 }).map((h1) => h1.textContent)).toEqual([
-    es.namesPlacesSchool(),
+    es.shellNavigationLearn(),
   ])
 })
 
-const pressStudyOf = async (town: TownOverview, number: number): Promise<ReadonlyArray<string>> => {
+const pressStudyOf = async (
+  town: TownOverview,
+  number: number,
+  path = '/learn',
+): Promise<ReadonlyArray<string>> => {
   const started: Array<string> = []
-  await showSchool(town, {
-    startLesson: async (lessonId) => {
-      started.push(lessonId)
-      return { ok: true, value: town }
+  await showSchool(
+    town,
+    {
+      startLesson: async (lessonId) => {
+        started.push(lessonId)
+        return { ok: true, value: town }
+      },
     },
-  })
+    path,
+  )
   fireEvent.click(studyButtonOf(number))
   await passSeconds(0)
   return started
@@ -1044,6 +953,7 @@ it('sends a lesson while another one runs in the slot, since the api decides', a
   const started = await pressStudyOf(
     schoolOf({ lessons: [lessonOf(1), lessonOf(2)], lessonSlot: lessonOneStudying }),
     2,
+    '/learn?lesson=lesson-2',
   )
 
   expect(started).toEqual(['lesson-2'])
@@ -1245,15 +1155,15 @@ it('marks a lesson blocked by a running released lesson with its band and set', 
   await showSchool({ ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying })
 
   expect(accessibleDescriptionOf(studyButtonOf(1))).toBe(
-    es.schoolReleasedSlotBusy({ band: 2, number: 2 }),
+    es.schoolReleasedSlotBusy({ band: 2, number: 2, timeLeft: '4 min' }),
   )
 })
 
-it('offers the words of a running released lesson, named by its band and set', async () => {
+it('offers the words of a running released lesson', async () => {
   await showSchool({ ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying })
 
   const readWords = screen.getByRole('link', {
-    name: `${releasedTitleOf(2)} · ${es.schoolLessonReadWords()}`,
+    name: es.schoolLessonReadWords(),
   })
   expect(readWords.getAttribute('href')).toBe('/learn/lessons/released-2-2')
   expect(screen.queryByText(/Lección 0/)).toBeNull()
@@ -1321,25 +1231,14 @@ const releasedLessonRunning = schoolOf({
   nextStep: { kind: 'lessonRunning', goal: null, text: null },
 })
 
-const nextStepColumn = (): HTMLElement => {
-  const column = screen.getByRole('region', { name: es.townNextTitle() }).parentElement
-  if (column === null) {
-    throw new Error('the next-step block has no column')
-  }
-  return column
-}
-
-const releasedStepStudyLabel = `${releasedTitleOf(1)} · ${es.schoolReleasedStudy()} · ${formatDuration(300)}`
-
 const lessonTitleOf = (number: number): string => es.schoolLessonTitle({ number })
 
 it.each<[string, TownOverview]>([
   ['a released step', releasedStepAhead],
   ['a check step', checkStepAhead],
-])('draws %s ahead of the shelf lesson with no lesson picked', async (_step, town) => {
+])('features no shelf lesson over %s with no lesson picked', async (_step, town) => {
   await showSchool(town)
 
-  expect(screen.getByRole('region', { name: es.townNextTitle() })).toBeDefined()
   expect(screen.queryByRole('region', { name: es.schoolLessonTitle({ number: 1 }) })).toBeNull()
   expect(rowNames()).toContain(lessonTitleOf(1))
 })
@@ -1350,76 +1249,11 @@ it('draws the picked shelf lesson over a released step', async () => {
   await selectRow(1)
 
   expect(lessonBlock(1)).toBeDefined()
-  expect(screen.queryByRole('region', { name: es.townNextTitle() })).toBeNull()
 })
 
-it("starts the released step's lesson from the block", async () => {
-  const started: Array<string> = []
-  await showSchool(releasedStepAhead, {
-    startLesson: async (lessonId) => {
-      started.push(lessonId)
-      return { ok: true, value: releasedStepAhead }
-    },
-  })
-
-  fireEvent.click(within(nextStepColumn()).getByRole('button', { name: releasedStepStudyLabel }))
-  await passSeconds(0)
-
-  expect(started).toEqual(['released-2-1'])
-})
-
-it('draws the released row the step names only in the block', async () => {
-  await showSchool(releasedStepAhead)
-
-  expect(rowNames()).toEqual([lessonTitleOf(1), lessonTitleOf(2), releasedTitleOf(2)])
-})
-
-it("draws the api's refusal under the released step it answers", async () => {
-  await showSchool(releasedStepAhead, {
-    startLesson: async () => ({
-      ok: false,
-      refusal: 'LearningCapReached',
-      error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
-    }),
-  })
-
-  fireEvent.click(within(nextStepColumn()).getByRole('button', { name: releasedStepStudyLabel }))
-  await passSeconds(0)
-
-  expect(within(nextStepColumn()).getByRole('alert').textContent).toBe(
-    es.refusalLearningCapReached({ learningCap: 15, cardsInLearning: 12 }),
-  )
-})
-
-it("opens the check step's check from the block", async () => {
-  await showSchool(checkStepAhead)
-
-  const way = within(nextStepColumn()).getByRole('link', { name: es.schoolHoldoutCheckOpen() })
-  expect(way.getAttribute('href')).toBe('/learn/check/2/8')
-})
-
-it('holds one go on the school with a released step ahead', async () => {
-  await showSchool(releasedStepAhead)
-
-  expect(goControls()).toEqual([releasedStepStudyLabel])
-})
-
-it('opens the words of a running released lesson from the block', async () => {
+it('opens the words of a running released lesson with every lesson studied', async () => {
   await showSchool(releasedLessonRunning)
 
-  const way = within(nextStepColumn()).getByRole('link', { name: es.schoolLessonReadWords() })
+  const way = screen.getByRole('link', { name: es.schoolLessonReadWords() })
   expect(way.getAttribute('href')).toBe('/learn/lessons/released-2-2')
-})
-
-it.each<[string, TownOverview]>([
-  ['a released step', releasedStepAhead],
-  ['a check step', checkStepAhead],
-  ['a released lesson running', releasedLessonRunning],
-])('links the school to itself nowhere in the next step with %s', async (_step, town) => {
-  await showSchool(town)
-
-  const targets = within(nextStepColumn())
-    .queryAllByRole('link')
-    .map((link) => link.getAttribute('href'))
-  expect(targets).not.toContain('/learn')
 })

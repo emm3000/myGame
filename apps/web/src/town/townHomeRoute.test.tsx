@@ -133,7 +133,7 @@ it('draws the held town with no loading state when coming back from the school',
 
   fireEvent.click(screen.getByRole('link', { name: es.townGoToSchool() }))
   await passSeconds(0)
-  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
   expect(screen.queryByRole('status')).toBeNull()
 
   fireEvent.click(screen.getByRole('link', { name: es.shellNavigationTown() }))

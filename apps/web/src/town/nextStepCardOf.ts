@@ -1,24 +1,16 @@
 import type { NextStep } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { SlotCountdown } from '../design-system/CountdownLine'
-import { formatQuantity } from '../design-system/formatQuantity'
 import type { Label } from '../design-system/Label'
 import { finishTimeOf } from './finishTimeOf'
-import { type LessonName, lessonNameOf, lessonNumberOf } from './lessonNameOf'
+import { type LessonName, lessonNameOf } from './lessonNameOf'
 import type { LiveTown } from './liveTown'
 
 export type Step<Kind extends NextStep['kind']> = Extract<NextStep, { readonly kind: Kind }>
 
 export type NextStepAction =
-  | { readonly label: Label; readonly to: '/reviews' | '/learn' }
+  | { readonly label: Label; readonly to: '/reviews' }
   | { readonly label: Label; readonly to: '/learn/lessons/$lessonId'; readonly lessonId: string }
-
-export interface NextStepCardContent {
-  readonly line: Label
-  readonly detail: Label | undefined
-  readonly countdown: SlotCountdown | undefined
-  readonly action: NextStepAction | undefined
-}
 
 const readyWordsOf = (copy: PlayerCopy, name: LessonName): Label => {
   switch (name.kind) {
@@ -63,11 +55,6 @@ export const readWordsActionOf = (copy: PlayerCopy, lessonId: string): NextStepA
   lessonId,
 })
 
-const goToSchool = (copy: PlayerCopy): NextStepAction => ({
-  label: copy.chrome((catalog) => catalog.townGoToSchool()),
-  to: '/learn',
-})
-
 export const reviewsActionOf = (
   copy: PlayerCopy,
   [firstUnread]: ReadonlyArray<string>,
@@ -75,94 +62,3 @@ export const reviewsActionOf = (
   firstUnread === undefined
     ? { label: copy.chrome((catalog) => catalog.reportStartReviews()), to: '/reviews' }
     : readWordsActionOf(copy, firstUnread)
-
-const reviewsCardOf = (
-  copy: PlayerCopy,
-  { count, readFirst }: Step<'reviews'>,
-  town: LiveTown,
-): NextStepCardContent => ({
-  line: copy.chrome((catalog) => catalog.reportReviewsDue({ count: formatQuantity(count) })),
-  detail: undefined,
-  countdown: lessonCountdownOf(copy, town),
-  action: reviewsActionOf(copy, readFirst),
-})
-
-const runningLessonActionOf = (copy: PlayerCopy, { lessonSlot }: LiveTown): NextStepAction =>
-  lessonSlot === null
-    ? { label: copy.chrome((catalog) => catalog.schoolLessonReadWords()), to: '/learn' }
-    : readWordsActionOf(copy, lessonSlot.lessonId)
-
-const lessonRunningCardOf = (copy: PlayerCopy, town: LiveTown): NextStepCardContent => ({
-  line: copy.chrome((catalog) => catalog.schoolSlotTitle()),
-  detail: undefined,
-  countdown: lessonCountdownOf(copy, town),
-  action: runningLessonActionOf(copy, town),
-})
-
-function lessonToStudyCardOf(
-  copy: PlayerCopy,
-  { lessonId }: Step<'lessonToStudy'>,
-  town: LiveTown,
-): NextStepCardContent {
-  const number = lessonNumberOf(lessonId, town.overview)
-  const wordCount = town.overview.lessons.find(({ id }) => id === lessonId)?.words.length ?? 0
-  return {
-    line: copy.chrome((catalog) => catalog.schoolLessonTitle({ number })),
-    detail: copy.chrome((catalog) => catalog.schoolLessonWords({ count: wordCount })),
-    countdown: nextReviewCountdownOf(copy, town),
-    action: {
-      label: copy.chrome((catalog) => catalog.schoolLessonStudy({ number })),
-      to: '/learn',
-    },
-  }
-}
-
-const holdoutCheckCardOf = (
-  copy: PlayerCopy,
-  { band }: Step<'holdoutCheck'>,
-): NextStepCardContent => ({
-  line: copy.fixedCopy((catalog) => catalog.townNextHoldoutCheck({ band })),
-  detail: undefined,
-  countdown: undefined,
-  action: goToSchool(copy),
-})
-
-const releasedLessonCardOf = (
-  copy: PlayerCopy,
-  { band, position }: Step<'releasedLesson'>,
-  town: LiveTown,
-): NextStepCardContent => ({
-  line: copy.fixedCopy((catalog) => catalog.townNextReleasedLesson({ band, number: position })),
-  detail: undefined,
-  countdown: nextReviewCountdownOf(copy, town),
-  action: goToSchool(copy),
-})
-
-const caughtUpCardOf = (copy: PlayerCopy, town: LiveTown): NextStepCardContent => ({
-  line: copy.chrome((catalog) => catalog.reportNoReviewsDue()),
-  detail: undefined,
-  countdown: nextReviewCountdownOf(copy, town),
-  action: undefined,
-})
-
-export function nextStepCardOf(copy: PlayerCopy, town: LiveTown): NextStepCardContent {
-  const { nextStep } = town.overview
-  switch (nextStep.kind) {
-    case 'reviews':
-      return reviewsCardOf(copy, nextStep, town)
-    case 'holdoutCheck':
-      return holdoutCheckCardOf(copy, nextStep)
-    case 'lessonRunning':
-      return lessonRunningCardOf(copy, town)
-    case 'releasedLesson':
-      return releasedLessonCardOf(copy, nextStep, town)
-    case 'lessonToStudy':
-      return lessonToStudyCardOf(copy, nextStep, town)
-    case 'caughtUp':
-      return caughtUpCardOf(copy, town)
-    default: {
-      const unreachable: never = nextStep
-      return unreachable
-    }
-  }
-}

@@ -1,14 +1,13 @@
 import type { TownOverview } from '@mygame/contracts'
 import type { WordStanding } from '@mygame/domain'
-import { chromeAroundOf } from '../copy/chromeAroundOf'
 import type { PlayerCopy } from '../copy/PlayerCopy'
-import { type BlockHue, blockHueOf } from '../design-system/blockHueOf'
 import type { CardActionState } from '../design-system/CardAction'
 import { formatDuration } from '../design-system/formatDuration'
 import type { Label } from '../design-system/Label'
 import { townResourceNameOf } from '../resources/townResourceNameOf'
-import { lessonNameOf, lessonNumberOf } from '../town/lessonNameOf'
-import { lessonLinesOf } from './lessonLinesOf'
+import { lessonNumberOf } from '../town/lessonNameOf'
+import type { LiveTown } from '../town/liveTown'
+import { slotBusyLineOf } from './slotBusyLineOf'
 
 type Lesson = TownOverview['lessons'][number]
 
@@ -25,35 +24,12 @@ export type LessonCardState =
 export interface LessonCardContent {
   readonly lessonId: string
   readonly title: Label
-  readonly hue: BlockHue
   readonly theme: string
   readonly detailLine: Label
   readonly studyLabel: Label
   readonly standings: ReadonlyArray<WordStanding>
+  readonly enteringWordCount: number
   readonly state: LessonCardState
-}
-
-export const readWordsLabelOf = (
-  lessonId: string,
-  shownLessonId: string,
-  overview: TownOverview,
-  copy: PlayerCopy,
-): Label => {
-  const name = lessonNameOf(lessonId, overview)
-  if (lessonId === shownLessonId) {
-    return copy.chrome((catalog) => catalog.schoolLessonReadWords())
-  }
-  if (name.kind === 'released') {
-    return chromeAroundOf(
-      copy,
-      (catalog, title) => `${title} · ${catalog.schoolLessonReadWords()}`,
-      lessonLinesOf(name, copy).title,
-    )
-  }
-  return copy.chrome(
-    (catalog) =>
-      `${catalog.schoolLessonTitle({ number: name.number })} · ${catalog.schoolLessonReadWords()}`,
-  )
 }
 
 export const isPastLearningCap = (
@@ -61,17 +37,10 @@ export const isPastLearningCap = (
   { learning }: TownOverview,
 ): boolean => learning.inLearning + lesson.enteringWordCount > learning.cap
 
-function actionOf(
-  lesson: StudyableLesson,
-  overview: TownOverview,
-  copy: PlayerCopy,
-): CardActionState {
-  const { lessonSlot, learning, buildings } = overview
-  if (lessonSlot !== null) {
-    return {
-      kind: 'blocked',
-      reason: lessonLinesOf(lessonNameOf(lessonSlot.lessonId, overview), copy).slotBusy,
-    }
+function actionOf(lesson: StudyableLesson, town: LiveTown, copy: PlayerCopy): CardActionState {
+  const { learning, buildings } = town.overview
+  if (town.lessonSlot !== null) {
+    return { kind: 'blocked', reason: slotBusyLineOf(town.lessonSlot, town, copy) }
   }
   if (buildings.school.level < lesson.requiredSchoolLevel) {
     return {
@@ -81,7 +50,7 @@ function actionOf(
       ),
     }
   }
-  if (isPastLearningCap(lesson, overview)) {
+  if (isPastLearningCap(lesson, town.overview)) {
     return {
       kind: 'blocked',
       reason: copy.chrome((catalog) =>
@@ -98,29 +67,24 @@ function actionOf(
 
 export function lessonStateOf(
   lesson: StudyableLesson,
-  overview: TownOverview,
+  town: LiveTown,
   copy: PlayerCopy,
 ): LessonCardState {
   if (lesson.isStudied) {
     return { kind: 'studied' }
   }
-  if (overview.lessonSlot?.lessonId === lesson.id) {
+  if (town.lessonSlot?.lessonId === lesson.id) {
     return { kind: 'studying' }
   }
-  return { kind: 'open', action: actionOf(lesson, overview, copy) }
+  return { kind: 'open', action: actionOf(lesson, town, copy) }
 }
 
-export function lessonCardOf(
-  lesson: Lesson,
-  overview: TownOverview,
-  copy: PlayerCopy,
-): LessonCardContent {
-  const number = lessonNumberOf(lesson.id, overview)
+export function lessonCardOf(lesson: Lesson, town: LiveTown, copy: PlayerCopy): LessonCardContent {
+  const number = lessonNumberOf(lesson.id, town.overview)
   const { skill } = lesson
   return {
     lessonId: lesson.id,
     title: copy.chrome((catalog) => catalog.schoolLessonTitle({ number })),
-    hue: blockHueOf(number - 1),
     theme: lesson.theme,
     detailLine: copy.chrome(
       (catalog) =>
@@ -133,6 +97,7 @@ export function lessonCardOf(
         `${catalog.schoolLessonStudy({ number })} · ${formatDuration(lesson.durationSeconds)}`,
     ),
     standings: lesson.words.map(({ standing }) => standing),
-    state: lessonStateOf(lesson, overview, copy),
+    enteringWordCount: lesson.enteringWordCount,
+    state: lessonStateOf(lesson, town, copy),
   }
 }

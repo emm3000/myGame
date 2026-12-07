@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from 'react'
+import type { ReactElement, ReactNode, Ref } from 'react'
 import type { CancelAction } from './CancelAction'
 import { CancelRow } from './CancelRow'
 import { Countdown } from './Countdown'
@@ -56,9 +56,11 @@ function Building({
 export function BuildSlot({
   state,
   titleRef,
+  children,
 }: {
   readonly state: BuildSlotState
   readonly titleRef?: Ref<HTMLSpanElement> | undefined
+  readonly children?: ReactNode
 }): ReactElement {
   switch (state.kind) {
     case 'idle':
@@ -85,6 +87,7 @@ export function BuildSlot({
             total={state.totalSeconds}
             fillClass="fill-action"
           />
+          {children}
           <CancelRow cancel={state.cancel} refund={state.refund} />
         </section>
       )
@@ -96,6 +99,7 @@ export function BuildSlot({
           <p className="m-0 font-sans text-caption">
             <LabelText label={state.message} />
           </p>
+          {children}
         </section>
       )
     default: {

@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import type { ActionTone } from '../design-system/buttonClassOf'
 import { CardAction } from '../design-system/CardAction'
 import { FormAlert } from '../design-system/FormAlert'
 import type { LiveTown } from '../town/liveTown'
@@ -12,10 +11,9 @@ export interface ReleasedStudyProps {
   readonly card: ReleasedRowContent
   readonly town: LiveTown
   readonly lessons: SchoolLessons
-  readonly tone: ActionTone
 }
 
-export function ReleasedStudy({ card, town, lessons, tone }: ReleasedStudyProps): ReactElement {
+export function ReleasedStudy({ card, town, lessons }: ReleasedStudyProps): ReactElement {
   const { chrome, fixedCopy } = usePlayerCopy()
   const refused = lessons.startRefused?.subject === card.lessonId ? lessons.startRefused : undefined
   return (
@@ -27,7 +25,7 @@ export function ReleasedStudy({ card, town, lessons, tone }: ReleasedStudyProps)
           state={card.state.action}
           isWaiting={lessons.isStarting}
           workingLine={chrome((catalog) => catalog.shellSending())}
-          tone={tone}
+          tone="goOutlined"
           onAction={() => lessons.start(card.lessonId)}
         />
       )}

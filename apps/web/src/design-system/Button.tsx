@@ -4,7 +4,6 @@ import type { ButtonState, OpenState } from './ButtonState'
 import { type ActionTone, buttonClassOf, type PlainTone } from './buttonClassOf'
 import { HeldReasonLine } from './HeldReasonLine'
 import type { Label } from './Label'
-import { NavRowFace } from './NavRowFace'
 import { spokenLanguageOf } from './spokenLanguageOf'
 import { spokenLineOf } from './spokenLineOf'
 
@@ -36,8 +35,7 @@ export type ButtonProps = ActionButtonProps | LinkButtonProps | PlainButtonProps
 
 type StatedButtonProps = ActionButtonProps | LinkButtonProps
 
-const isPlain = (props: ButtonProps): props is PlainButtonProps =>
-  props.tone === 'row' || props.tone === 'readingWord'
+const isPlain = (props: ButtonProps): props is PlainButtonProps => props.tone === 'readingWord'
 
 const describedIdOf = (
   state: ButtonState,
@@ -120,7 +118,7 @@ export function Button(props: ButtonProps): ReactElement {
   }
   return (
     <ButtonElement button={props} state={{ kind: 'can' }}>
-      {props.tone === 'row' ? <NavRowFace>{props.children}</NavRowFace> : props.children}
+      {props.children}
     </ButtonElement>
   )
 }

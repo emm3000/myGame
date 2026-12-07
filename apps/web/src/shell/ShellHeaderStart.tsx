@@ -25,11 +25,11 @@ function TownTitle({ town }: { readonly town: TownOverview }): ReactElement {
   )
 }
 
-function TodayTitle(): ReactElement {
+function TabTitle({ tab }: { readonly tab: Tab }): ReactElement {
   const copy = usePlayerCopy()
   return (
     <h1 className="m-0 font-sans text-headline text-ink">
-      <LabelText label={copy.chrome(tabFaces.today.nameOf)} />
+      <LabelText label={copy.chrome(tabFaces[tab].nameOf)} />
     </h1>
   )
 }
@@ -41,8 +41,8 @@ function TabRootTitle({
   readonly tab: Tab
   readonly town: TownOverview | undefined
 }): ReactElement | null {
-  if (tab === 'today') {
-    return <TodayTitle />
+  if (tab === 'today' || tab === 'learn') {
+    return <TabTitle tab={tab} />
   }
   return tab === 'town' && town !== undefined ? <TownTitle town={town} /> : null
 }
