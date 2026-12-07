@@ -35,7 +35,8 @@ export type ButtonProps = ActionButtonProps | LinkButtonProps | PlainButtonProps
 
 type StatedButtonProps = ActionButtonProps | LinkButtonProps
 
-const isPlain = (props: ButtonProps): props is PlainButtonProps => props.tone === 'readingWord'
+const isPlain = (props: ButtonProps): props is PlainButtonProps =>
+  props.tone === 'readingWord' || props.tone === 'sunkenReadingWord'
 
 const describedIdOf = (
   state: ButtonState,

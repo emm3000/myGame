@@ -304,6 +304,7 @@ export const todayInProgress = (): string => `En curso`
 export const todayJobComingBack = (): string => `Tu equipo está volviendo, llega en`
 export const todayJobOnTheWay = (): string => `Tu equipo va en camino, llega en`
 export const todayJobWorking = (): string => `Tu equipo está trabajando, termina en`
+export const todayKeepGoing = (): string => `Lee más`
 export const todayLocked = (): string => `Bloqueado`
 export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, nivel ${String(level)}`
 export const todayStartHere = (): string => `Empieza aquí`
@@ -334,7 +335,6 @@ export const townNextHoldoutCheck = ({ band }: { readonly band: string | number 
 export const townNextLessonReadyIn = ({ number }: { readonly number: string | number }): string => `Lección ${String(number)} lista en`
 export const townNextReleasedLesson = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Palabras que vuelven: banda ${String(band)}, grupo ${String(number)}`
 export const townNextReleasedReadyIn = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Palabras que vuelven: banda ${String(band)}, grupo ${String(number)} listas en`
-export const townNextText = ({ title }: { readonly title: string | number }): string => `Lee: ${String(title)}`
 export const townNextTitle = (): string => `Tu siguiente paso`
 export const townNotBuilt = (): string => `Sin construir`
 export const townOfficeBusy = (): string => `Espera a que termine esta contratación.`

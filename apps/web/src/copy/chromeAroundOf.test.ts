@@ -6,11 +6,12 @@ it('keeps a title holding replacement patterns as written', () => {
   const copy = playerCopyOf({ scaffold: 'es', chromePhase: 'scaffold' })
   const title = 'Cost $$ and $& more'
 
-  const label = chromeAroundOf(copy, (catalog, inset) => catalog.townNextText({ title: inset }), {
-    text: title,
-    language: 'en',
-  })
+  const label = chromeAroundOf(
+    copy,
+    (catalog, inset) => `${catalog.schoolLessonReadWords()} · ${inset}`,
+    { text: title, language: 'en' },
+  )
 
-  expect(label.text).toBe(`Lee: ${title}`)
-  expect(label.inset).toEqual({ at: 5, text: title, language: 'en' })
+  expect(label.text).toBe(`Leer las palabras · ${title}`)
+  expect(label.inset).toEqual({ at: 20, text: title, language: 'en' })
 })

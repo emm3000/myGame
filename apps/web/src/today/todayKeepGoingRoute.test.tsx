@@ -1,0 +1,211 @@
+import { es } from '@mygame/catalog'
+import type { KeepGoingFrames, NextStep, TownOverview } from '@mygame/contracts'
+import { act, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { ApiClient } from '../api/apiClient'
+import { renderAppAt } from '../auth/renderAppAt.testSupport'
+import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(knownTown.readAt) })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+const passSeconds = async (seconds: number): Promise<void> => {
+  await act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
+}
+
+const newestText = { id: 'text-31', title: 'The New Shop' }
+
+const caughtUpWithText: NextStep = {
+  kind: 'caughtUp',
+  reason: 'lessonsDone',
+  goal: null,
+  text: newestText,
+}
+
+const caughtUpWithoutText: NextStep = { ...caughtUpWithText, text: null }
+
+const showToday = async (
+  nextStep: NextStep,
+  keepGoingFrames: ApiClient['keepGoingFrames'],
+  overrides: Partial<TownOverview> = {},
+): Promise<void> => {
+  renderAppAt(
+    '/',
+    stubApiClient({
+      currentPlayer: async () => knownPlayer,
+      town: async () => ({ ok: true, value: { ...knownTown, nextStep, ...overrides } }),
+      keepGoingFrames,
+    }),
+  )
+  await passSeconds(0)
+}
+
+const riverFrames: KeepGoingFrames = {
+  words: [
+    {
+      wordId: 'river',
+      frames: [
+        [
+          { text: 'I live by the ', support: null, isReadWord: false },
+          {
+            text: 'river',
+            support: { shown: 'beside', text: 'río', language: 'es' },
+            isReadWord: true,
+          },
+          { text: '.', support: null, isReadWord: false },
+        ],
+        [
+          { text: 'The ', support: null, isReadWord: false },
+          {
+            text: 'boat',
+            support: { shown: 'onTap', text: 'bote', language: 'es' },
+            isReadWord: false,
+          },
+          { text: ' is on the ', support: null, isReadWord: false },
+          {
+            text: 'river',
+            support: { shown: 'beside', text: 'río', language: 'es' },
+            isReadWord: true,
+          },
+          { text: '.', support: null, isReadWord: false },
+        ],
+      ],
+    },
+  ],
+}
+
+const answeringFrames: ApiClient['keepGoingFrames'] = async () => ({ ok: true, value: riverFrames })
+
+const readMore = (): HTMLElement => screen.getByRole('region', { name: es.todayKeepGoing() })
+
+it('links the newest open text from Read more', async () => {
+  await showToday(caughtUpWithText, answeringFrames)
+
+  const link = within(readMore()).getByRole('link', { name: 'The New Shop' })
+
+  expect(link.getAttribute('href')).toBe('/learn/texts/text-31')
+})
+
+const framesDrawn = (): ReadonlyArray<string | null> =>
+  within(readMore())
+    .getAllByRole('paragraph')
+    .filter(({ lang }) => lang === 'en')
+    .map(({ textContent }) => textContent)
+
+it('draws the frames the api answers when no text is open', async () => {
+  await showToday(caughtUpWithoutText, answeringFrames)
+
+  expect(framesDrawn()).toEqual(['I live by the river río.', 'The boat is on the river río.'])
+})
+
+const queryReadMore = (): HTMLElement | null =>
+  screen.queryByRole('region', { name: es.todayKeepGoing() })
+
+it('draws no Read more with neither a text nor a frame', async () => {
+  await showToday(caughtUpWithoutText, async () => ({ ok: true, value: { words: [] } }))
+
+  expect(queryReadMore()).toBeNull()
+})
+
+const refusingFrames: ApiClient['keepGoingFrames'] = async () => ({
+  ok: false,
+  refusal: 'Unexpected',
+})
+
+it('says a failed frames read inside Read more', async () => {
+  await showToday(caughtUpWithoutText, refusingFrames)
+
+  expect(within(readMore()).getByRole('alert').textContent).toBe(es.refusalUnexpected())
+})
+
+it('leaves the rest of Today drawn after a failed frames read', async () => {
+  await showToday(caughtUpWithoutText, refusingFrames)
+
+  expect(
+    screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent),
+  ).toEqual([es.todayStartHere(), es.todayCanDoNow(), es.todayKeepGoing()])
+})
+
+it('reads the frames again from the retry', async () => {
+  const keepGoingFrames = vi
+    .fn<ApiClient['keepGoingFrames']>(answeringFrames)
+    .mockImplementationOnce(refusingFrames)
+  await showToday(caughtUpWithoutText, keepGoingFrames)
+
+  fireEvent.click(within(readMore()).getByRole('button', { name: es.townTryAgain() }))
+  await passSeconds(0)
+
+  expect(framesDrawn()).toHaveLength(2)
+})
+
+it('keeps the frames drawn when a later read fails', async () => {
+  const keepGoingFrames = vi
+    .fn<ApiClient['keepGoingFrames']>(refusingFrames)
+    .mockImplementationOnce(answeringFrames)
+  await showToday(caughtUpWithoutText, keepGoingFrames)
+
+  fireEvent.focus(window)
+  await passSeconds(0)
+
+  expect(keepGoingFrames).toHaveBeenCalledTimes(2)
+  expect(framesDrawn()).toHaveLength(2)
+})
+
+it('reads the frames again when the player comes back to the window', async () => {
+  const keepGoingFrames = vi
+    .fn<ApiClient['keepGoingFrames']>(async () => ({ ok: true, value: { words: [] } }))
+    .mockImplementationOnce(answeringFrames)
+  await showToday(caughtUpWithoutText, keepGoingFrames)
+
+  fireEvent.focus(window)
+  await passSeconds(0)
+
+  expect(queryReadMore()).toBeNull()
+})
+
+it('asks for no frames while a text is open', async () => {
+  const keepGoingFrames = vi.fn<ApiClient['keepGoingFrames']>(answeringFrames)
+
+  await showToday(caughtUpWithText, keepGoingFrames)
+
+  expect(keepGoingFrames).not.toHaveBeenCalled()
+})
+
+it('marks the read word of each frame', async () => {
+  await showToday(caughtUpWithoutText, answeringFrames)
+
+  expect(
+    within(readMore())
+      .getAllByRole('strong')
+      .map(({ textContent }) => textContent),
+  ).toEqual(['river', 'river'])
+})
+
+it("opens a word's support on tap", async () => {
+  await showToday(caughtUpWithoutText, answeringFrames)
+
+  fireEvent.click(within(readMore()).getByRole('button', { name: 'boat' }))
+  await passSeconds(0)
+
+  expect(within(readMore()).getByText('bote').getAttribute('lang')).toBe('es')
+})
+
+it.each<[string, NextStep]>([
+  ['reviews lead', { kind: 'reviews', count: 3, readFirst: [] }],
+  ['a lesson runs', { kind: 'lessonRunning', goal: null, text: newestText }],
+])('draws no Read more while %s', async (_state, nextStep) => {
+  await showToday(nextStep, answeringFrames, {
+    lessonSlot: {
+      lessonId: 'lesson-1',
+      startedAt: knownTown.readAt,
+      finishesAt: new Date(Date.parse(knownTown.readAt) + 240_000).toISOString(),
+    },
+  })
+
+  expect(queryReadMore()).toBeNull()
+})

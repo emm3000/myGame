@@ -105,6 +105,7 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   town: async () => ({ ok: true, value: knownTown }),
   townNews: async () => ({ ok: true, value: { items: [] } }),
   text: async () => ({ ok: true, value: { kind: 'notOpen' } }),
+  keepGoingFrames: async () => ({ ok: true, value: { words: [] } }),
   foundTown: async () => ({ ok: true, value: knownTown }),
   startBuildingWork: async () => ({ ok: true, value: knownTown }),
   stopBuildingWork: async () => ({ ok: true, value: knownTown }),

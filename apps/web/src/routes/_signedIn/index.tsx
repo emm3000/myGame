@@ -1,3 +1,4 @@
+import type { NextStep } from '@mygame/contracts'
 import { createFileRoute } from '@tanstack/react-router'
 import { Fragment, type ReactElement } from 'react'
 import type { ApiClient } from '../../api/apiClient'
@@ -8,6 +9,7 @@ import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { useSchoolLessons } from '../../school/useSchoolLessons'
 import { TodayScreen } from '../../today/TodayScreen'
 import { useBuildStart } from '../../today/useBuildStart'
+import { useKeepGoingFrames } from '../../today/useKeepGoingFrames'
 import type { LiveTown } from '../../town/liveTown'
 import { NameTownScreen } from '../../town/NameTownScreen'
 import { TownReadFailed } from '../../town/TownReadFailed'
@@ -36,6 +38,8 @@ function NameTownPage({
   )
 }
 
+const offersFrames = (step: NextStep): boolean => step.kind === 'caughtUp' && step.text === null
+
 function TodayPage({
   apiClient,
   town,
@@ -51,6 +55,7 @@ function TodayPage({
   const guidance = useTownGuidance(apiClient, town.overview, readSequence)
   const buildStart = useBuildStart(apiClient, adopt, town.overview.readAt)
   const placementOffer = usePlacementOffer(apiClient)
+  const keepGoingFrames = useKeepGoingFrames(apiClient, offersFrames(town.overview.nextStep))
   return (
     <TodayScreen
       town={town}
@@ -58,6 +63,7 @@ function TodayPage({
       guidance={guidance}
       buildStart={buildStart}
       placementOffer={placementOffer}
+      keepGoingFrames={keepGoingFrames}
     />
   )
 }

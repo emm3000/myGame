@@ -13,6 +13,8 @@ import {
   HoldoutChecksSchema,
   type JobQuote,
   JobQuoteSchema,
+  type KeepGoingFrames,
+  KeepGoingFramesSchema,
   type MarkTipSeen,
   type OpenText,
   OpenTextSchema,
@@ -69,6 +71,7 @@ export interface ApiClient {
   town(): Promise<ApiOutcome<TownOverview>>
   townNews(): Promise<ApiOutcome<TownNewsItems>>
   text(textId: string): Promise<ApiOutcome<TextRead>>
+  keepGoingFrames(): Promise<ApiOutcome<KeepGoingFrames>>
   foundTown(name: string): Promise<ApiOutcome<TownOverview>>
   startBuildingWork(place: PlaceKind): Promise<ApiOutcome<TownOverview>>
   stopBuildingWork(target: StopBuildingWork): Promise<ApiOutcome<TownOverview>>
@@ -241,6 +244,10 @@ export const createApiClient = (baseUrl: string): ApiClient => {
     text: async (textId) => {
       const response = await send(`/town/texts/${encodeURIComponent(textId)}`, { method: 'GET' })
       return response === undefined ? unexpected : textReadOf(response)
+    },
+    keepGoingFrames: async () => {
+      const response = await send('/town/frames', { method: 'GET' })
+      return response === undefined ? unexpected : bodyOf(response, KeepGoingFramesSchema)
     },
     foundTown: async (name) => {
       const request: FoundTown = { name }
