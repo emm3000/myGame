@@ -486,14 +486,15 @@ process resets a counter (ADR 005).
   and is the one who counts, and Groq's 429 is the bound behind the
   owner.
 
-**The game refuses in two ways, both new members of `DomainError`.**
+**The game refuses in three ways, each a new member of `DomainError`.**
 
 | Member | When | On the wire | What the player reads |
 |---|---|---|---|
 | `SentenceFeedbackUnavailable` | the service is unreachable, slow past the api's wait, without its key, or answers any failure: Groq's 429, a model that is gone, an answer off the schema, another model served | 503, a kind alone, as `MailNotSent` | the check is not available now, the sentence was not checked, try later |
 | `FeedbackBudgetSpent`, with `nextAt` | the player's 20 or the game's 30 are spent | 429, with `nextAt` as `HiringOrderNotFound` sends `startedAt` | no more checks until the time the phone draws from `nextAt` |
+| `OwnSentenceRefused`, with its `fault`: `blank`, `tooLong`, `noLetter` or `notLatin` | code refuses the sentence before anything is counted or sent | 422, with the `fault` | fixed copy, its keys settled by slice 5 (#2424) |
 
-- **Neither changes anything else.** The lesson runs on, the reading,
+- **None changes anything else.** The lesson runs on, the reading,
   the voice and the recording work, and the field keeps the sentence.
 - **`nextAt` is the instant the oldest counted request leaves the 24
   hours.**
@@ -533,11 +534,11 @@ effect, and these six rules keep it.**
      the sentence first.**
 2. **Code refuses what needs no model, before the budget is counted.**
    In this order: a blank sentence; one over 200 characters; one with
-   no letter; one with a letter outside the Latin script; a word the
+   no letter; one with a letter outside the Latin script; a word id the
    lexicon does not hold. Then comes the stored answer of rule 1. None
    of them sends a request. Latin letters alone do not tell Spanish
-   from English, so a sentence in Spanish is sent: it is the one case
-   that spends a request on a sentence that is not English.
+   from English, so a sentence in another Latin-script
+   language is sent.
 3. **The prompt is ordered for Groq's prompt cache**: the fixed
    instructions and the answer's schema first, the player's sentence
    last, and nothing that varies before it, no date, no id and no
@@ -596,8 +597,8 @@ effect, and these six rules keep it.**
   asks the customer to give.
 - **The owner tries Zero Data Retention first.** Groq's page says
   *all customers may enable* it in the console's Data Controls. It is
-  the first step of slice 2 and needs neither slice 1 nor #2361, so its
-  answer is in before slice 5 writes the notice.
+  the first step of slice 2 and needs neither slice 1 nor #2361, and
+  slice 5 (#2424) waits on it (#2422's comment) to write the notice.
   - **If it turns on, the exception above is dropped**: A6 holds as
     ADR 059 wrote it, and the notice says that Groq keeps nothing. It
     is the organization's setting, so Hello's too, and the owner
@@ -885,6 +886,9 @@ The order:
   serve a correction of words written right, so each side tests its
   reading against the one table of section 4. Neither reads the
   other's files, and slices 1 and 4 stay parallel.
+- **A stored answer serves every player**, so an instant answer while
+  the budget is spent tells a player that someone
+  wrote that exact sentence before.
 - **The api depends on a second service**, and the game stays whole
   without it: only the check is refused.
 - **Production gains a third project, on a beta.** Vercel may change
