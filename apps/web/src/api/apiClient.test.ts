@@ -383,6 +383,35 @@ it('reads an open text by its id', async () => {
   expect(init?.method).toBe('GET')
 })
 
+const keepGoingFrames = {
+  words: [
+    {
+      wordId: 'river',
+      frames: [[{ text: 'I live by the river.', support: null, isReadWord: false }]],
+    },
+  ],
+}
+
+it('reads the frames Read more offers', async () => {
+  const fetch = answeringFetch(200, keepGoingFrames)
+
+  const outcome = await createApiClient('/api').keepGoingFrames()
+
+  expect(outcome).toEqual({ ok: true, value: keepGoingFrames })
+  const [url, init] = fetch.mock.calls[0] ?? []
+  expect(url).toBe('/api/town/frames')
+  expect(init?.method).toBe('GET')
+})
+
+it('answers frames of another shape as unexpected', async () => {
+  answeringFetch(200, { words: [{ wordId: 'river', frames: [] }] })
+
+  expect(await createApiClient('/api').keepGoingFrames()).toEqual({
+    ok: false,
+    refusal: 'Unexpected',
+  })
+})
+
 it('answers an empty not found on a text as a text not open', async () => {
   vi.stubGlobal(
     'fetch',

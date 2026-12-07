@@ -1,11 +1,10 @@
-import { en, es } from '@mygame/catalog'
+import { es } from '@mygame/catalog'
 import type { NextStep, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { linePatternOf } from '../copy/linePatternOf.testSupport'
 import type { TownGoal } from '../town/TownGoal'
 
 beforeEach(() => {
@@ -283,10 +282,6 @@ it('shows the same card on a return visit, with no greeting', async () => {
   expect(card().textContent).toBe(firstVisit)
 })
 
-const newestText = { id: 'text-31', title: 'The New Shop' }
-
-const newestTextLine = (): string => es.townNextText({ title: newestText.title })
-
 const underwayFarm: TownGoal = {
   position: 1,
   count: 9,
@@ -295,23 +290,10 @@ const underwayFarm: TownGoal = {
   state: 'underway',
 }
 
-it('a caught-up next step names the newest text', async () => {
-  const router = renderAppAt(
-    '/',
-    serving(townAt({ kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: newestText })),
-  )
-  await passSeconds(0)
-
-  fireEvent.click(screen.getByRole('link', { name: newestTextLine() }))
-  await passSeconds(0)
-
-  expect(router.state.location.pathname).toBe('/learn/texts/text-31')
-})
-
-it('a running lesson names it beside the goal', async () => {
+it('names the goal while a lesson runs', async () => {
   await showToday(
     townAt(
-      { kind: 'lessonRunning', goal: underwayFarm, text: newestText },
+      { kind: 'lessonRunning', goal: underwayFarm, text: null },
       { lessonSlot: runningLessonTwo },
     ),
   )
@@ -319,40 +301,6 @@ it('a running lesson names it beside the goal', async () => {
   const goalLine = es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 })
 
   expect(screen.getByText(goalLine)).toBeDefined()
-  expect(screen.getByRole('link', { name: newestTextLine() }).getAttribute('href')).toBe(
-    '/learn/texts/text-31',
-  )
-})
-
-it('names no text while the next step carries none', async () => {
-  await showToday(townAt({ kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null }))
-
-  const anyTextLine = linePatternOf(
-    [en.townNextText({ title: 'TITLE' }), es.townNextText({ title: 'TITLE' })],
-    ['TITLE'],
-  )
-
-  expect(screen.queryByRole('link', { name: anyTextLine })).toBeNull()
-})
-
-it('marks the newest text title in English inside the Spanish read line', async () => {
-  await showToday(
-    townAt(
-      {
-        kind: 'caughtUp',
-        reason: 'lessonsDone',
-        goal: null,
-        text: { id: 'text-1', title: 'A New Course' },
-      },
-      { scaffold: 'es', chromePhase: 'scaffold' },
-    ),
-  )
-
-  const link = screen.getByRole('link', { name: es.townNextText({ title: 'A New Course' }) })
-  const english = [...link.querySelectorAll('[lang="en"]')].map(({ textContent }) => textContent)
-
-  expect(english).toEqual(['A New Course'])
-  expect(link.querySelector('[lang="en"]')?.parentElement?.getAttribute('lang')).toBe('es')
 })
 
 const caughtUp = (reason: 'learningCap' | 'schoolTooLow' | 'lessonsDone'): NextStep => ({

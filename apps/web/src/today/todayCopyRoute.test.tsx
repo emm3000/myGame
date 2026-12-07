@@ -70,20 +70,22 @@ it('closes the goal by an English button in the English phase', async () => {
   expect(await screen.findByRole('button', { name: en.townGoalClose() })).toBeDefined()
 })
 
-it('links the newest text in Spanish alone in the Spanish phase', async () => {
+it('titles Read more in Spanish alone in the Spanish phase', async () => {
   renderAppAt('/', servingTownIn(spanishPhase, caughtUpWith(newestText)))
 
-  expect(
-    await screen.findByRole('link', { name: es.townNextText({ title: 'The New Shop' }) }),
-  ).toBeDefined()
+  expect(await screen.findByRole('region', { name: es.todayKeepGoing() })).toBeDefined()
 })
 
-it('links the newest text in English under none', async () => {
+it('titles Read more in English under none', async () => {
   renderAppAt('/', servingTownIn(noScaffold, caughtUpWith(newestText)))
 
-  expect(
-    await screen.findByRole('link', { name: en.townNextText({ title: 'The New Shop' }) }),
-  ).toBeDefined()
+  expect(await screen.findByRole('region', { name: en.todayKeepGoing() })).toBeDefined()
+})
+
+it('marks the newest text title as English in the Spanish phase', async () => {
+  renderAppAt('/', servingTownIn(spanishPhase, caughtUpWith(newestText)))
+
+  expect((await screen.findByText('The New Shop')).getAttribute('lang')).toBe('en')
 })
 
 it('opens the report by an English door under none', async () => {

@@ -1,6 +1,5 @@
-import type { NextStep, NextStepText, TownOverview } from '@mygame/contracts'
+import type { TownOverview } from '@mygame/contracts'
 import type { ReactElement } from 'react'
-import { chromeAroundOf } from '../copy/chromeAroundOf'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
@@ -14,11 +13,14 @@ import { goalLinesOf } from '../town/goalLinesOf'
 import type { LiveTown } from '../town/liveTown'
 import type { TownGoal } from '../town/TownGoal'
 import type { TownGuidance } from '../town/useTownGuidance'
+import { CanDoNow } from './CanDoNow'
 import { FirstCard } from './FirstCard'
 import { InProgress } from './InProgress'
-import { NextLevels } from './NextLevels'
+import { KeepGoing } from './KeepGoing'
+import { Locked } from './Locked'
 import { todayCardOf } from './todayCardOf'
 import type { BuildStart } from './useBuildStart'
+import type { KeepGoingFramesHandle } from './useKeepGoingFrames'
 
 export interface TodayScreenProps {
   readonly town: LiveTown
@@ -26,6 +28,7 @@ export interface TodayScreenProps {
   readonly guidance: Pick<TownGuidance, 'goal' | 'closeGoal'>
   readonly buildStart: BuildStart
   readonly placementOffer: PlacementOfferState
+  readonly keepGoingFrames: KeepGoingFramesHandle
 }
 
 const hasStudiedALesson = ({ lessons, releasedLessons }: TownOverview): boolean =>
@@ -59,34 +62,17 @@ function GoalNote({
   )
 }
 
-const newestTextOf = (nextStep: NextStep): NextStepText | null =>
-  nextStep.kind === 'caughtUp' || nextStep.kind === 'lessonRunning' ? nextStep.text : null
-
-function NewestTextDoor({ text }: { readonly text: NextStepText }): ReactElement {
-  const copy = usePlayerCopy()
-  return (
-    <ButtonLink tone="door" to="/learn/texts/$textId" params={{ textId: text.id }}>
-      <LabelText
-        label={chromeAroundOf(copy, (catalog, title) => catalog.townNextText({ title }), {
-          text: text.title,
-          language: 'en',
-        })}
-      />
-    </ButtonLink>
-  )
-}
-
 export function TodayScreen({
   town,
   lessons,
   guidance,
   buildStart,
   placementOffer,
+  keepGoingFrames,
 }: TodayScreenProps): ReactElement {
   const copy = usePlayerCopy()
   const eyebrow = useFocusTarget<HTMLHeadingElement>()
   const card = todayCardOf(copy, town)
-  const text = newestTextOf(town.overview.nextStep)
   const closeGoal = (): void => {
     guidance.closeGoal()
     eyebrow.focus()
@@ -103,12 +89,13 @@ export function TodayScreen({
         />
       )}
       {guidance.goal !== null && <GoalNote goal={guidance.goal} onClose={closeGoal} />}
-      {text !== null && <NewestTextDoor text={text} />}
       <ButtonLink to="/report" tone="door">
         <LabelText label={copy.chrome((catalog) => catalog.shellNavigationReport())} />
       </ButtonLink>
       <InProgress town={town} />
-      <NextLevels town={town} buildStart={buildStart} placementOffer={placementOffer} />
+      <CanDoNow town={town} buildStart={buildStart} placementOffer={placementOffer} />
+      <KeepGoing nextStep={town.overview.nextStep} frames={keepGoingFrames} />
+      <Locked town={town} buildStart={buildStart} />
     </div>
   )
 }
