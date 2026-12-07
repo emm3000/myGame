@@ -3,10 +3,14 @@ package com.emm.mygame.feature.account.password
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PasswordResetResult
 import com.emm.mygame.core.model.account.PasswordResetToken
+import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -17,16 +21,20 @@ class ResetPasswordViewModelTest {
 
     private val mailedToken: PasswordResetToken = PasswordResetToken("rbi-I29wMEaqgA12gHRHjVk7zceeOXQn")
 
+    private val recordedFrame: String = "This is my home."
+
+    private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
     @Test
     fun `opens a mailed link on a blank form`() = runTest {
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(FakeSessionRepository(), mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(FakeSessionRepository(), recorder, mailedToken)
 
         assertEquals(form(password = "", status = ResetPasswordUiState.FormStatus.Idle), viewModel.state.value)
     }
 
     @Test
     fun `opens a link without a token on the refused link`() = runTest {
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(FakeSessionRepository(), token = null)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(FakeSessionRepository(), recorder, token = null)
 
         assertEquals(ResetPasswordUiState.LinkRefused, viewModel.state.value)
     }
@@ -34,7 +42,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `sends nothing for a link without a token`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, token = null)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, token = null)
 
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
@@ -44,7 +52,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `sends the mailed token with the password the player typed`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
 
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
@@ -57,7 +65,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `sends a short password without checking its length`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
 
         typeAndSubmit(viewModel, password = "corta")
 
@@ -70,7 +78,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `drops a second tap while the change waits`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         viewModel.onIntent(ResetPasswordIntent.SubmitTapped)
@@ -80,7 +88,7 @@ class ResetPasswordViewModelTest {
 
     @Test
     fun `marks the form sending while the api answers`() = runTest {
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(FakeSessionRepository(), mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(FakeSessionRepository(), recorder, mailedToken)
 
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
@@ -93,7 +101,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `shows the changed password once the api replaces it`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         viewModel.state.test {
@@ -106,7 +114,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `shows the refused link when the api refuses the token`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         viewModel.state.test {
@@ -119,7 +127,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `keeps the form with the weak password line when the api refuses the password`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
         typeAndSubmit(viewModel, password = "corta")
 
         viewModel.state.test {
@@ -132,7 +140,7 @@ class ResetPasswordViewModelTest {
     @Test
     fun `keeps the form with the unexpected line when the api cannot be reached`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, mailedToken)
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         viewModel.state.test {
@@ -143,6 +151,37 @@ class ResetPasswordViewModelTest {
                 awaitItem(),
             )
         }
+    }
+
+    @Test
+    fun `deletes every take once the password is changed`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
+        holdTake()
+        typeAndSubmit(viewModel, password = "hierro-y-lana")
+
+        sessions.answerPasswordChange(PasswordResetResult.Changed)
+        runCurrent()
+
+        assertFalse(recorder.holdsTake(recordedFrame))
+    }
+
+    @Test
+    fun `keeps the takes when the link is refused`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
+        holdTake()
+        typeAndSubmit(viewModel, password = "hierro-y-lana")
+
+        sessions.answerPasswordChange(PasswordResetResult.LinkRefused)
+        runCurrent()
+
+        assertTrue(recorder.holdsTake(recordedFrame))
+    }
+
+    private fun holdTake() {
+        recorder.record(recordedFrame, onLongestReached = {})
+        recorder.stop()
     }
 
     private fun typeAndSubmit(viewModel: ResetPasswordViewModel, password: String) {

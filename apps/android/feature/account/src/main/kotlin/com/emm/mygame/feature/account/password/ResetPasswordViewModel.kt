@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.account.PasswordResetResult
 import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.account.SessionRepository
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 
 class ResetPasswordViewModel(
     private val sessions: SessionRepository,
+    private val recorder: PhoneRecorder,
     private val token: PasswordResetToken?,
 ) : ViewModel() {
 
@@ -44,12 +46,17 @@ class ResetPasswordViewModel(
         _state.value = form.copy(status = ResetPasswordUiState.FormStatus.Sending)
         viewModelScope.launch {
             _state.value = when (sessions.resetPassword(mailed, form.password)) {
-                PasswordResetResult.Changed -> ResetPasswordUiState.Changed
+                PasswordResetResult.Changed -> endSession()
                 PasswordResetResult.LinkRefused -> ResetPasswordUiState.LinkRefused
                 PasswordResetResult.WeakPassword -> form.copy(status = ResetPasswordUiState.FormStatus.WeakPassword)
                 PasswordResetResult.Unreachable -> form.copy(status = ResetPasswordUiState.FormStatus.Unexpected)
             }
         }
+    }
+
+    private fun endSession(): ResetPasswordUiState {
+        recorder.deleteTakes()
+        return ResetPasswordUiState.Changed
     }
 }
 
