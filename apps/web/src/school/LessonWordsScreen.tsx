@@ -10,6 +10,7 @@ import { PlaceArt } from '../design-system/PlaceArt'
 import { Track } from '../design-system/Track'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { formatFinish } from '../time/formatFinish'
+import { ListenButton } from './ListenButton'
 import { lessonLinesOf } from './lessonLinesOf'
 import type { LessonWord, LessonWords, RunningLesson } from './lessonWordsOf'
 import { SupportedWord } from './SupportedWord'
@@ -162,6 +163,7 @@ export function LessonWordsScreen({
         walked={walked}
         headingRef={wordHeading.ref}
       />
+      <ListenButton word={word} />
       <WordActions
         isLastWord={shownIndex === lastIndex}
         isRunning={running !== null}

@@ -248,6 +248,8 @@ export const schoolLessonStudied = (): string => `Studied`
 export const schoolLessonStudy = ({ number }: { readonly number: string | number }): string => `Study lesson ${String(number)}`
 export const schoolLessonStudying = (): string => `Studying`
 export const schoolLessonTitle = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)}`
+export const schoolLessonWordListen = (): string => `Listen`
+export const schoolLessonWordListenBlocked = (): string => `Your browser has no US English voice that works offline.`
 export const schoolLessonWordNext = (): string => `Next word`
 export const schoolLessonWordPosition = ({ count, number }: { readonly count: string | number; readonly number: string | number }): string => `Word ${String(number)} of ${String(count)}`
 export const schoolLessonWordThen = (): string => `When the lesson ends, the reviews start.`

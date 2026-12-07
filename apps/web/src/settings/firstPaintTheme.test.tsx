@@ -3,10 +3,12 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import { stubApiClient } from '../auth/stubApiClient.testSupport'
 import { createAppRouter } from '../router'
+import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 
 const serverDocument = async (): Promise<Document> => {
   const router = createAppRouter({
     apiClient: stubApiClient(),
+    browserVoice: fakeBrowserVoice({ canSpeak: false }),
     history: createMemoryHistory({ initialEntries: ['/sign-in'] }),
   })
   router.update({ ...router.options, isServer: true })
