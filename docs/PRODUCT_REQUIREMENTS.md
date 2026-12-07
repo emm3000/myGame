@@ -13,7 +13,7 @@ Townword, a persistent browser game for learning American English on OGame's loo
 | M5 | A town has one build slot and a waiting list of at most the content cap behind it (ADR 011); starting building work charges resources atomically, starts in the idle slot or joins the waiting list, and refuses with a named reason when the list is full, resources are short, free people are too few or the town holds too few of the words the level needs (ADR 045). |
 | M6 | Finished building work is applied on the next read of the town, and the town's rates, capacity and people change accordingly. |
 | M7 | People are supplied by the town and its homes and occupied by buildings (ADR 007); building work is staffed by the delta, releasing the current level's occupancy and charging only the increase, and a town cannot start a level whose increase its free people cannot staff. |
-| M8 | The town home shows the stocks and the slots with their countdowns and updates them client-side between reads, from the server's last state and rates, never by polling faster than once a minute and repainting at most once a minute, except every second in the last minute of a countdown, the season's included (ADR 027). |
+| M8 | Town shows the stocks, Today and each place's page show the slots with their countdowns, and each client updates them between reads, from the server's last state and rates, never by polling faster than once a minute and repainting at most once a minute, except every second in the last minute of a countdown, the season's included (ADR 027). |
 
 ## Should have
 
