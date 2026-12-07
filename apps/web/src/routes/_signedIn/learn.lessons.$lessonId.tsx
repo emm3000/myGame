@@ -98,9 +98,7 @@ function LessonRoute(): ReactElement {
   return (
     <LoadingSkeleton
       isLoading={isTownLoading || isReportLoading}
-      line={copy.chrome((catalog) =>
-        isTownLoading ? catalog.townLoading() : catalog.reportLoading(),
-      )}
+      line={copy.chrome((catalog) => catalog.townLoading())}
       groups={lessonSkeletonGroups}
       Frame={SchoolColumnTitled}
     >

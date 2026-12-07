@@ -431,10 +431,10 @@ it('keeps the town loading line in a status region before the first read', async
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
-it('keeps the report loading line in a status region while the Report reads', async () => {
+it('keeps the town loading line in a status region while the way on reads', async () => {
   await showLesson('/learn/lessons/lesson-1', townOf({}), { report: reportNeverAnswers })
 
-  expect(screen.getByRole('status').textContent).toBe(es.reportLoading())
+  expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
 it('never draws the loading line of the words on the screen', async () => {
@@ -569,10 +569,10 @@ const fromTheSchool = async (report: ApiClient['report']): Promise<void> => {
   await passSeconds(0)
 }
 
-it('reads the held town with no town loading line when coming from the school', async () => {
+it('keeps the town loading line over the held town when coming from the school', async () => {
   await fromTheSchool(reportNeverAnswers)
 
-  expect(screen.getByRole('status').textContent).toBe(es.reportLoading())
+  expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
 it('draws the word of the held town with no loading state on a fast Report', async () => {
