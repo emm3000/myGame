@@ -304,17 +304,12 @@ it('sends no second close on a read while the first still waits', async () => {
   expect(markTipSeen).toHaveBeenCalledTimes(1)
 })
 
-it.each<[TipKind, () => string]>([
-  ['seasons', es.townStocks],
-  ['waitingList', es.townWorkTitle],
-  ['people', es.townPlacesTitleTown],
-  ['office', es.namesPlacesOffice],
-])('moves focus to the section a closed %s tip sat beside', async (tip, heading) => {
-  await showTown(townAt(caughtUp(null), { tip }))
+it('moves focus to the stocks a closed tip sat under', async () => {
+  await showTown(townAt(caughtUp(null), { tip: 'waitingList' }))
 
   fireEvent.click(screen.getByRole('button', { name: es.townTipClose() }))
 
-  expect(document.activeElement?.textContent).toBe(heading())
+  expect(document.activeElement?.textContent).toBe(es.townStocks())
 })
 
 it.each<[TipKind, () => string]>([

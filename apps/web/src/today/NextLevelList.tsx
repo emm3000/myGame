@@ -4,8 +4,8 @@ import { CardAction } from '../design-system/CardAction'
 import { FormAlert } from '../design-system/FormAlert'
 import { LabelText } from '../design-system/LabelText'
 import { refusalLineOf } from '../refusals/refusalLineOf'
+import type { BuildStart } from '../town/useBuildStart'
 import type { NextLevelRow } from './nextLevelRowsOf'
-import type { BuildStart } from './useBuildStart'
 
 function NextLevelItem({
   row: { building, title, build, state },

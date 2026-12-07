@@ -30,12 +30,13 @@ function stopActionOf(
   }
 }
 
-export function workSlotStateOf(copy: PlayerCopy, town: LiveTown, stop: WorkStop): BuildSlotState {
-  const { slot } = town
+export function workSlotStateOf(
+  copy: PlayerCopy,
+  slot: NonNullable<LiveTown['slot']>,
+  at: Date,
+  stop: WorkStop,
+): BuildSlotState {
   const title = copy.chrome((catalog) => catalog.townWorkTitle())
-  if (slot === null) {
-    return { kind: 'idle', title, invitation: copy.chrome((catalog) => catalog.townWorkIdle()) }
-  }
   const place = {
     buildingName: copy.chrome((catalog) => placeNameOf(catalog, slot.building)),
     levelLabel: copy.chrome((catalog) => catalog.townLevel({ level: slot.level })),
@@ -52,7 +53,7 @@ export function workSlotStateOf(copy: PlayerCopy, town: LiveTown, stop: WorkStop
     kind: 'busy',
     title,
     remainingSeconds: slot.remainingSeconds,
-    time: finishTimeOf(copy, slot.remainingSeconds, town.at),
+    time: finishTimeOf(copy, slot.remainingSeconds, at),
     totalSeconds: slot.totalSeconds,
     finishedLabel: copy.chrome((catalog) => catalog.townWorkReady()),
     cancel: stopActionOf(copy, stop, { building: slot.building, level: slot.level }),

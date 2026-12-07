@@ -1,7 +1,7 @@
 import type { BuildingKind, TownOverview } from '@mygame/contracts'
 import { useState } from 'react'
 import type { ApiClient } from '../api/apiClient'
-import { type RefusedTownAction, useTownAction } from '../town/useTownAction'
+import { type RefusedTownAction, useTownAction } from './useTownAction'
 
 export interface BuildStart {
   readonly startingBuilding: BuildingKind | undefined

@@ -53,9 +53,12 @@ const hiringWorkers = (
   },
 })
 
-const showTown = async (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> => {
+const showOffice = async (
+  town: TownOverview,
+  overrides: Partial<ApiClient> = {},
+): Promise<void> => {
   renderAppAt(
-    '/town',
+    '/town/office',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: town }),
@@ -69,7 +72,7 @@ const hireCard = (name: string): HTMLElement => screen.getByRole('listitem', { n
 
 it('hires workers from the office', async () => {
   const placed: Array<PlaceHiringOrder> = []
-  await showTown(officeTown, {
+  await showOffice(officeTown, {
     placeHiringOrder: async (order) => {
       placed.push(order)
       return { ok: true, value: hiringWorkers(0, 3) }
@@ -88,7 +91,7 @@ it('hires workers from the office', async () => {
 })
 
 it('locks trucks below office level 3', async () => {
-  await showTown(withOfficeAt(2))
+  await showOffice(withOfficeAt(2))
 
   const trucks = hireCard(es.namesHiresTruck())
   expect(within(trucks).queryByRole('button')).toBeNull()
@@ -112,7 +115,7 @@ const workersOrderedNow = (delivered: number): TownOverview => ({
 
 it('shows each delivered hire after the next read', async () => {
   const reads = [workersOrderedNow(0), workersOrderedNow(1)]
-  await showTown(officeTown, {
+  await showOffice(officeTown, {
     town: async () => ({ ok: true, value: reads.shift() ?? workersOrderedNow(1) }),
   })
   expect(screen.getByText('0 de 3 contratados')).toBeDefined()
@@ -128,7 +131,7 @@ it('shows each delivered hire after the next read', async () => {
 
 it('stops an order once on a double click', async () => {
   const stopped: Array<string> = []
-  await showTown(hiringWorkers(1, 3), {
+  await showOffice(hiringWorkers(1, 3), {
     stopHiringOrder: (target) => {
       stopped.push(`${target.hire}@${target.startedAt}`)
       return new Promise(() => undefined)
@@ -146,7 +149,7 @@ it('stops an order once on a double click', async () => {
 })
 
 it('offers each kind with its cost, duration and the office level it needs', async () => {
-  await showTown(withOfficeAt(3))
+  await showOffice(withOfficeAt(3))
 
   const trucks = hireCard(es.namesHiresTruck())
   expect(within(trucks).getByRole('button', { name: 'Contratar 1 camión · 3:00' })).toBeDefined()
@@ -157,7 +160,7 @@ it('offers each kind with its cost, duration and the office level it needs', asy
 })
 
 it('counts the hires the team holds per kind', async () => {
-  await showTown({
+  await showOffice({
     ...officeTown,
     hiring: { ...officeTown.hiring, hires: { worker: 4, truck: 1 } },
   })
@@ -169,14 +172,14 @@ it('counts the hires the team holds per kind', async () => {
 })
 
 it('marks a hire the free people cannot staff with the people short', async () => {
-  await showTown({ ...officeTown, people: { supplied: 97, free: 0, atWork: 97 } })
+  await showOffice({ ...officeTown, people: { supplied: 97, free: 0, atWork: 97 } })
 
   const hire = within(hireCard(es.namesHiresWorker())).getByRole('button', { name: /^Contratar/ })
   expect(accessibleDescriptionOf(hire)).toBe('Gente necesaria: 1. Libres: 0.')
 })
 
 it('blocks a hire the stocks cannot pay and names the shortfall', async () => {
-  await showTown({
+  await showOffice({
     ...officeTown,
     stocks: {
       ...officeTown.stocks,
@@ -189,14 +192,14 @@ it('blocks a hire the stocks cannot pay and names the shortfall', async () => {
 })
 
 it('blocks a second hire while an order runs', async () => {
-  await showTown(hiringWorkers(1, 3))
+  await showOffice(hiringWorkers(1, 3))
 
   const hire = within(hireCard(es.namesHiresWorker())).getByRole('button', { name: /^Contratar/ })
   expect(accessibleDescriptionOf(hire)).toBe('Espera a que termine esta contratación.')
 })
 
 it('reads a refused hire under its kind', async () => {
-  await showTown(withOfficeAt(3), {
+  await showOffice(withOfficeAt(3), {
     placeHiringOrder: async () => ({
       ok: false,
       refusal: 'OfficeTooLow',
@@ -218,7 +221,7 @@ it('reads a refused hire under its kind', async () => {
 })
 
 it('names the hire in a hiring refusal', async () => {
-  await showTown(officeTown, {
+  await showOffice(officeTown, {
     placeHiringOrder: async () => ({
       ok: false,
       refusal: 'NotEnoughPeople',
@@ -237,7 +240,7 @@ it('names the hire in a hiring refusal', async () => {
 })
 
 it('names the hire when the stocks cannot pay a hiring', async () => {
-  await showTown(officeTown, {
+  await showOffice(officeTown, {
     placeHiringOrder: async () => ({
       ok: false,
       refusal: 'NotEnoughResources',
@@ -259,7 +262,7 @@ it('names the hire when the stocks cannot pay a hiring', async () => {
 })
 
 it('waits only on the kind being placed', async () => {
-  await showTown(withOfficeAt(3), {
+  await showOffice(withOfficeAt(3), {
     placeHiringOrder: () => new Promise(() => undefined),
   })
 
@@ -280,7 +283,7 @@ it('waits only on the kind being placed', async () => {
 
 const pressWorkerHireOf = async (town: TownOverview): Promise<ReadonlyArray<PlaceHiringOrder>> => {
   const placed: Array<PlaceHiringOrder> = []
-  await showTown(town, {
+  await showOffice(town, {
     placeHiringOrder: async (order) => {
       placed.push(order)
       return { ok: true, value: town }
@@ -320,7 +323,7 @@ it('sends a second hire while an order runs, since the api decides', async () =>
 
 it('sends no hire for a count that is not a whole count', async () => {
   const placed: Array<PlaceHiringOrder> = []
-  await showTown(officeTown, {
+  await showOffice(officeTown, {
     placeHiringOrder: async (order) => {
       placed.push(order)
       return { ok: true, value: officeTown }
@@ -341,7 +344,7 @@ const hiringRefusedIn = async (
   workers: string,
   hire: RegExp,
 ): Promise<string | null> => {
-  await showTown(
+  await showOffice(
     { ...officeTown, ...language },
     {
       currentPlayer: async () => ({ ...knownPlayer, ...language }),
@@ -382,24 +385,9 @@ it('writes a hiring refusal in English under none', async () => {
   expect(shownLinesDrawnAlone(en.refusalHiringNotEnoughResources(), 'en')).toHaveLength(1)
 })
 
-const inSeasonLastMinute: TownOverview = {
-  ...officeTown,
-  season: {
-    kind: 'fall',
-    year: 1,
-    endsAt: instantAfter(50),
-    productionPercent: { money: 100, food: 100, power: 100, material: 100 },
-    durationPercent: { build: 100, study: 100, hire: 100, road: 75 },
-  },
-}
-
-const seasonCountdown = (timeLeft: string): HTMLElement =>
-  within(screen.getByRole('region', { name: es.townStocks() })).getByText(
-    es.townSeasonEndsIn({ season: 'Otoño', timeLeft }),
-  )
-
-it("counts the season's last minute down while the office form is typed", async () => {
-  await showTown(inSeasonLastMinute)
+it("counts the hiring's last minute down while the office form is typed", async () => {
+  await showOffice(hiringWorkers(0, 1))
+  await passSeconds(10)
   const count = within(hireCard(es.namesHiresWorker())).getByLabelText('Trabajadores a contratar')
 
   for (const second of [1, 2, 3]) {
@@ -408,6 +396,6 @@ it("counts the season's last minute down while the office form is typed", async 
     fireEvent.change(count, { target: { value: String(second * 2) } })
     await passSeconds(0.5)
 
-    expect(seasonCountdown(`0:${50 - second}`)).toBeDefined()
+    expect(screen.getByRole('timer').textContent).toBe(`0:${50 - second}`)
   }
 })

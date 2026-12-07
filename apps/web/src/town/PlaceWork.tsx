@@ -23,7 +23,9 @@ export function PlaceWork({
   const waitingList = town.waitingList.filter(({ building }) => building === place)
   return (
     <>
-      {town.slot?.building === place && <BuildSlot state={workSlotStateOf(copy, town, stop)} />}
+      {town.slot?.building === place && (
+        <BuildSlot state={workSlotStateOf(copy, town.slot, town.at, stop)} />
+      )}
       {waitingList.length > 0 && (
         <WaitingUpgrades
           title={copy.chrome((catalog) => catalog.townWorkWaitingList())}

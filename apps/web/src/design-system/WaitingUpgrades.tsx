@@ -17,29 +17,19 @@ export interface WaitingUpgrade {
 
 interface WaitingUpgradesProps {
   readonly title: Label
-  readonly emptiesAt?: Label
   readonly upgrades: ReadonlyArray<WaitingUpgrade>
   readonly finishedLabel: Label
 }
 
 export function WaitingUpgrades({
   title,
-  emptiesAt,
   upgrades,
   finishedLabel,
 }: WaitingUpgradesProps): ReactElement {
   return (
     <section className="flex flex-col gap-2 rounded-md bg-surface-raised p-5">
-      <span className="font-sans text-ink-muted tabular-nums">
-        <span className="text-label">
-          <LabelText label={title} />
-        </span>
-        {emptiesAt !== undefined && (
-          <span className="text-caption">
-            {' · '}
-            <LabelText label={emptiesAt} />
-          </span>
-        )}
+      <span className="font-sans text-ink-muted text-label">
+        <LabelText label={title} />
       </span>
       <ol aria-label={spokenLineOf(title)} className="m-0 flex list-none flex-col gap-3 p-0">
         {upgrades.map(({ buildingName, levelLabel, remainingSeconds, time, cancel, refund }) => (

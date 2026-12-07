@@ -57,13 +57,7 @@ export function PlacePage({ place, town, registered, work, hiring }: PlacePagePr
       </div>
       {wordsNeeded !== null && <PlaceWordNeed wordsNeeded={wordsNeeded} overview={town.overview} />}
       {nextLevel !== null && card.action !== null && (
-        <PlaceNextLevel
-          place={place}
-          card={card}
-          action={card.action}
-          people={nextLevel.people}
-          work={work}
-        />
+        <PlaceNextLevel place={place} action={card.action} people={nextLevel.people} work={work} />
       )}
       <PlaceWork place={place} town={town} stop={{ work, onStopped: title.focus }} />
       <PlaceOwnParts place={place} town={town} hiring={hiring} />

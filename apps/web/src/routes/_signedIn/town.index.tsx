@@ -3,50 +3,38 @@ import { Fragment, type ReactElement } from 'react'
 import type { ApiClient } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
-import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import type { LiveTown } from '../../town/liveTown'
 import type { Registered } from '../../town/registeredBetween'
-import { TownHome } from '../../town/TownHome'
+import { TownGrid } from '../../town/TownGrid'
 import { TownReadFailed } from '../../town/TownReadFailed'
+import { useBuildStart } from '../../town/useBuildStart'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle } from '../../town/useTown'
 import { useTownGuidance } from '../../town/useTownGuidance'
-import { useTownHiring } from '../../town/useTownHiring'
-import { useTownWork } from '../../town/useTownWork'
 
-function TownHomePage({
+function TownGridPage({
   apiClient,
   town,
   registered,
   readSequence,
-  handle,
+  adopt,
 }: {
   readonly apiClient: ApiClient
   readonly town: LiveTown
   readonly registered: Registered
   readonly readSequence: number
-  readonly handle: TownHandle
+  readonly adopt: TownHandle['adopt']
 }): ReactElement {
-  const work = useTownWork(apiClient, handle.adopt, town.overview.readAt)
-  const hiring = useTownHiring(apiClient, handle, town.overview.readAt)
+  const buildStart = useBuildStart(apiClient, adopt, town.overview.readAt)
   const guidance = useTownGuidance(apiClient, town.overview, readSequence)
-  const placementOffer = usePlacementOffer(apiClient)
   return (
-    <TownHome
-      town={town}
-      registered={registered}
-      work={work}
-      hiring={hiring}
-      guidance={guidance}
-      placementOffer={placementOffer}
-    />
+    <TownGrid town={town} registered={registered} buildStart={buildStart} guidance={guidance} />
   )
 }
 
 const townSkeletonGroups: LoadingSkeletonProps['groups'] = [
-  ['place-card', 'thumbnail'],
-  ['thumbnail'],
   ['place-card'],
+  ['place-card', 'place-card', 'place-card'],
 ]
 
 function TownAnswer({
@@ -65,12 +53,12 @@ function TownAnswer({
       return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
     case 'live':
       return (
-        <TownHomePage
+        <TownGridPage
           apiClient={apiClient}
           town={town.state.town}
           registered={town.state.registered}
           readSequence={town.state.readSequence}
-          handle={town}
+          adopt={town.adopt}
         />
       )
     default: {

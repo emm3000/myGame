@@ -71,7 +71,7 @@ it('shows the retained words in the ring', async () => {
   expect(ringOf(3, 5)).toBeTruthy()
 })
 
-it('shows the ring off the town home too', async () => {
+it('shows the ring off Town too', async () => {
   await showTownAt('/learn', { count: 3, total: 5 })
 
   expect(ringOf(3, 5)).toBeTruthy()

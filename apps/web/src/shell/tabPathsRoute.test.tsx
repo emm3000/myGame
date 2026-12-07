@@ -24,8 +24,8 @@ it.each([
 
 it.each([
   { from: '/', link: es.shellNavigationReport(), to: '/report' },
-  { from: '/town', link: es.townGoToSchool(), to: '/learn' },
-  { from: '/town', link: es.mapRowLink(), to: '/town/map' },
+  { from: '/town/school', link: es.townGoToSchool(), to: '/learn' },
+  { from: '/town/office', link: es.mapRowLink(), to: '/town/map' },
   { from: '/report', link: es.settingsTitle(), to: '/me' },
   { from: '/report', link: es.reportNewsAll(), to: '/town/news' },
   { from: '/learn/check/1/8', link: es.townGoToSchool(), to: '/learn' },

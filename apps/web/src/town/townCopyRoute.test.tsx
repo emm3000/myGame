@@ -51,25 +51,6 @@ it('closes a tip by an English button under none', async () => {
   expect(await screen.findByRole('button', { name: en.townTipClose() })).toBeDefined()
 })
 
-it('names the skyline in English and in Spanish in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase))
-
-  const english = en.townSkylineBuilt({ built: 2, total: 7 })
-  const spanish = es.townSkylineBuilt({ built: 2, total: 7 })
-
-  expect(await screen.findByRole('img', { name: both(english, spanish) })).toBeDefined()
-})
-
-it('marks the skyline as English under none', async () => {
-  renderAppAt('/town', servingTownIn(noScaffold))
-
-  const skyline = await screen.findByRole('img', {
-    name: en.townSkylineBuilt({ built: 2, total: 7 }),
-  })
-
-  expect(skyline.getAttribute('lang')).toBe('en')
-})
-
 it('titles the stocks in Spanish alone in the Spanish phase', async () => {
   renderAppAt('/town', servingTownIn(spanishPhase))
 
@@ -97,28 +78,14 @@ it('writes the room left in a store in English under none', async () => {
   expect(await screen.findAllByText(en.townStockOf({ capacity: '5 000' }))).toHaveLength(4)
 })
 
-it('titles the places of a city in English over Spanish in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase, { label: 'city' }))
-
-  expect(await headingNamed(both(en.townPlacesTitleCity(), es.townPlacesTitleCity()))).toBeDefined()
-})
-
 it('links the school from its place in English under none', async () => {
-  renderAppAt('/town', servingTownIn(noScaffold))
+  renderAppAt('/town/school', servingTownIn(noScaffold))
 
   expect(await screen.findByRole('link', { name: en.townGoToSchool() })).toBeDefined()
 })
 
-it('titles the office in English alone in the English phase', async () => {
-  renderAppAt('/town', servingTownIn(englishPhase))
-
-  expect(
-    await screen.findByRole('heading', { level: 3, name: en.namesPlacesOffice() }),
-  ).toBeDefined()
-})
-
 it('names a hire and its team in English over Spanish in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase))
+  renderAppAt('/town/office', servingTownIn(bothPhase))
 
   const truck = both(en.namesHiresTruck(), es.namesHiresTruck())
 
@@ -131,7 +98,7 @@ it('names a hire and its team in English over Spanish in the both phase', async 
 })
 
 it('writes the office level a hire needs in English under none', async () => {
-  renderAppAt('/town', servingTownIn(noScaffold))
+  renderAppAt('/town/office', servingTownIn(noScaffold))
 
   expect(await screen.findByText(en.townOfficeNeedsLevel({ level: 3 }))).toBeDefined()
 })
@@ -186,13 +153,13 @@ it('writes a place not built yet in English under none', async () => {
 })
 
 it('writes the people a place puts to work in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/town', servingTownIn(spanishPhase))
+  renderAppAt('/town/farm', servingTownIn(spanishPhase))
 
   expect(await linesDrawnAlone(es.townPeopleAtWork({ people: 2 }), 'es')).not.toHaveLength(0)
 })
 
 it('builds the next level by an English button in the English phase', async () => {
-  renderAppAt('/town', servingTownIn(englishPhase))
+  renderAppAt('/town/homes', servingTownIn(englishPhase))
 
   const build = `${en.townBuild({ level: 2 })} · 5:00`
 
@@ -200,7 +167,7 @@ it('builds the next level by an English button in the English phase', async () =
 })
 
 it('names each cost in English over Spanish in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase))
+  renderAppAt('/town/farm', servingTownIn(bothPhase))
 
   const money = (catalog: typeof en | typeof es): string =>
     catalog.townCostName({ resource: catalog.namesTownResourcesMoney() })
@@ -220,13 +187,13 @@ it('writes the resources a place is short of in English under none', async () =>
 })
 
 it('labels the count of workers to hire in English alone in the English phase', async () => {
-  renderAppAt('/town', servingTownIn(englishPhase, officeAt(1)))
+  renderAppAt('/town/office', servingTownIn(englishPhase, officeAt(1)))
 
   expect(await screen.findByRole('textbox', { name: en.townOfficeCountWorker() })).toBeDefined()
 })
 
 it('hires workers by an English button under none', async () => {
-  renderAppAt('/town', servingTownIn(noScaffold, officeAt(1)))
+  renderAppAt('/town/office', servingTownIn(noScaffold, officeAt(1)))
 
   const hire = `${en.townOfficeHireWorker({ count: 1 })} · 1:00`
 
@@ -234,7 +201,7 @@ it('hires workers by an English button under none', async () => {
 })
 
 it('names the people a hire takes in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/town', servingTownIn(spanishPhase, officeAt(1)))
+  renderAppAt('/town/office', servingTownIn(spanishPhase, officeAt(1)))
 
   expect(await linesDrawnAlone(es.townOfficePeopleName({ count: 1 }), 'es')).not.toHaveLength(0)
 })
@@ -284,26 +251,14 @@ it('offers to read the town again in English under none', async () => {
   expect(await screen.findByRole('button', { name: en.townTryAgain() })).toBeDefined()
 })
 
-it('marks no language on the skyline read in both languages in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase))
-
-  const english = en.townSkylineBuilt({ built: 2, total: 7 })
-  const spanish = es.townSkylineBuilt({ built: 2, total: 7 })
-  const skyline = await screen.findByRole('img', { name: both(english, spanish) })
-
-  expect(skyline.hasAttribute('lang')).toBe(false)
-})
-
 it('marks a place named in Spanish as Spanish in the Spanish phase', async () => {
   renderAppAt('/town', servingTownIn(spanishPhase))
 
-  const farm = await screen.findByRole('listitem', { name: es.namesPlacesFarm() })
-
-  expect(farm.getAttribute('lang')).toBe('es')
+  expect(await linesDrawnAlone(es.namesPlacesFarm(), 'es')).toHaveLength(1)
 })
 
 it('marks a hire named in Spanish as Spanish in the Spanish phase', async () => {
-  renderAppAt('/town', servingTownIn(spanishPhase, officeAt(1)))
+  renderAppAt('/town/office', servingTownIn(spanishPhase, officeAt(1)))
 
   const worker = await screen.findByRole('listitem', { name: es.namesHiresWorker() })
 

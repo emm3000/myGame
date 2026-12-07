@@ -270,15 +270,6 @@ it('shows no link to the reviews when none is due', async () => {
   expect(screen.queryByRole('link', { name: es.schoolLessonReadWords() })).toBeNull()
 })
 
-it('opens the school from the town home', async () => {
-  await showSchool(schoolOf({}), {}, '/town')
-
-  fireEvent.click(screen.getByRole('link', { name: es.townGoToSchool() }))
-  await passSeconds(0)
-
-  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
-})
-
 it('starts lesson 1 from the school', async () => {
   const started: Array<string> = []
   await showSchool(schoolOf({}), {

@@ -245,16 +245,11 @@ it('keeps the loading line of the map in English over Spanish in the both phase'
   expect(languagesIn(loading, en.mapLoading(), es.mapLoading())).toEqual(englishOverSpanish)
 })
 
-it('offers the map on the town home in English over Spanish in the both phase', async () => {
-  await showIn('/town', bothPhase)
+it("opens the map from the office's page by a door in English over Spanish in the both phase", async () => {
+  await showIn('/town/office', bothPhase)
 
-  const heading = screen.getByRole('heading', {
-    level: 3,
-    name: both(en.mapTitle(), es.mapTitle()),
-  })
   const link = screen.getByRole('link', { name: both(en.mapRowLink(), es.mapRowLink()) })
 
-  expect(languagesIn(heading, en.mapTitle(), es.mapTitle())).toEqual(englishOverSpanish)
   expect(languagesIn(link, en.mapRowLink(), es.mapRowLink())).toEqual(englishOverSpanish)
 })
 
