@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.drafting.application
 
+import com.emm.mygame.ai.contentreview.application.ANSWER_TIME
 import com.emm.mygame.ai.contentreview.application.ClockWait
 import com.emm.mygame.ai.contentreview.application.DEFAULT_RETRY_WAIT
 import com.emm.mygame.ai.contentreview.application.Journal
@@ -24,6 +25,7 @@ import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.groqLimitTable
+import java.time.Duration
 
 fun draftOf(wordId: String, frame: String, fromLessonId: String = "home-3"): Draft =
     Draft(wordId = wordId, fromLessonId = fromLessonId, frame = frame)
@@ -58,11 +60,11 @@ class MemoryJudgeRecorder(private val journal: Journal) : JudgeRecorder {
     }
 }
 
-class JudgingScene(answers: List<Outcome<ModelVerdict>> = emptyList()) {
+class JudgingScene(answers: List<Outcome<ModelVerdict>> = emptyList(), answerTime: Duration = ANSWER_TIME) {
     val clock: MovableClock = MovableClock(TEN_O_CLOCK)
     val journal: Journal = Journal()
     val wait: ClockWait = ClockWait(clock)
-    val model: ScriptedVerdictModel = ScriptedVerdictModel(clock, journal, answers)
+    val model: ScriptedVerdictModel = ScriptedVerdictModel(clock, journal, answers, answerTime)
     val recorder: MemoryJudgeRecorder = MemoryJudgeRecorder(journal)
 
     fun execute(run: JudgingRun): Outcome<JudgingRecord> =

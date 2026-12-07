@@ -4,6 +4,7 @@ import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.drafting.infrastructure.briefJson
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -16,9 +17,19 @@ private fun giveDrafts() = drafting("Give it.", "Give up.", "Give in.")
 
 private fun takeDrafts() = drafting("Take it.", "Take two.", "Take off.")
 
+private fun framesIn(file: Path): List<String> =
+    TEST_JSON.readTree(Files.readString(file)).values().map { draft: JsonNode -> draft.path("frame").asString() }
+
 class DraftCommandTest {
     @TempDir
     private lateinit var root: Path
+
+    private val runs: Path
+        get() = root.resolve("checkout/apps/ai/runs")
+
+    private fun moveTheRecordAside() {
+        Files.move(runs.listDirectoryEntries("*.jsonl").single(), runs.resolve("moved.jsonl"))
+    }
 
     @Test
     fun `every flag is required, so a missing one exits 64 naming it and sends nothing`() {
@@ -102,6 +113,25 @@ class DraftCommandTest {
     }
 
     @Test
+    fun `a run whose every brief was drafted before prints each one as skipped, then fails`() {
+        val scene = DraftCommandScene(root, listOf(giveDrafts(), takeDrafts()))
+        scene.draft("--drafts-to" to runs.resolve("first.json").toString())
+
+        val status: Int = scene.draft("--drafts-to" to runs.resolve("second.json").toString())
+
+        assertEquals(1, status)
+        val skipped: List<String> = scene.output.lines().filter { line: String -> line.startsWith("skipped ") }
+        val expected: List<String> = listOf(
+            "skipped give for home-3: drafted before with draft-test on gemini-4-hydrogen",
+            "skipped take for home-4: drafted before with draft-test on gemini-4-hydrogen",
+        )
+        assertEquals(expected, skipped)
+        assertTrue(scene.errors.contains("the draft failed: NoBriefLeft("), scene.errors)
+        assertEquals(2, scene.model.requests.size)
+        assertTrue(Files.notExists(runs.resolve("second.json")))
+    }
+
+    @Test
     fun `refuses a model whose vendor has no adapter wired to the command, sending nothing`() {
         val scene = DraftCommandScene(root, answers = listOf(giveDrafts(), takeDrafts()))
 
@@ -137,5 +167,42 @@ class DraftCommandTest {
         assertTrue(scene.errors.contains("OverCap("), scene.errors)
         assertEquals(0, scene.model.requests.size)
         assertTrue(Files.notExists(scene.runs.resolve("drafts.json")))
+    }
+
+    @Test
+    fun `a run stopped by its recorder leaves every recorded draft in its file, so the next run loses none`() {
+        val answers = listOf(giveDrafts(), takeDrafts(), takeDrafts())
+        val scene = DraftCommandScene(root, answers) { request: Int -> if (request == 2) moveTheRecordAside() }
+        val stoppedStatus: Int = scene.draft("--drafts-to" to runs.resolve("first.json").toString())
+
+        val status: Int = scene.draft("--drafts-to" to runs.resolve("second.json").toString())
+
+        assertEquals(listOf(1, 0), listOf(stoppedStatus, status))
+        assertTrue(scene.errors.contains("RecordUnwritable("), scene.errors)
+        assertTrue(Files.exists(runs.resolve("first.json")), "the stopped run left no file of drafts")
+        assertTrue(framesIn(runs.resolve("first.json")).containsAll(listOf("Give it.", "Give up.", "Give in.")))
+        assertEquals(listOf("Take it.", "Take two.", "Take off."), framesIn(runs.resolve("second.json")))
+    }
+
+    @Test
+    fun `a run killed after a recorded answer already holds its drafts in the file`() {
+        val scene = DraftCommandScene(root, listOf(giveDrafts()))
+
+        assertThrows(RuntimeException::class.java) { scene.draft() }
+
+        assertTrue(Files.exists(runs.resolve("drafts.json")), "the killed run left no file of drafts")
+        assertEquals(listOf("Give it.", "Give up.", "Give in."), framesIn(runs.resolve("drafts.json")))
+    }
+
+    @Test
+    fun `drafts the file cannot take are not in the record, so a later run drafts their brief again`() {
+        val scene = DraftCommandScene(root, listOf(giveDrafts(), takeDrafts()))
+        Files.createDirectories(runs.resolve("drafts.json.next"))
+
+        val status: Int = scene.draft()
+
+        assertEquals(1, status)
+        val record: List<String> = Files.readAllLines(runs.listDirectoryEntries("*.jsonl").single())
+        assertEquals(emptyList<String>(), record.filter { line: String -> line.contains("\"line\":\"entry\"") })
     }
 }

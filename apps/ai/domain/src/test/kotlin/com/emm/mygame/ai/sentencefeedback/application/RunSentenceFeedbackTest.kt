@@ -1,7 +1,9 @@
 package com.emm.mygame.ai.sentencefeedback.application
 
+import com.emm.mygame.ai.contentreview.application.CLOCK_STEP_BACK
 import com.emm.mygame.ai.contentreview.application.ClockWait
 import com.emm.mygame.ai.contentreview.application.MovableClock
+import com.emm.mygame.ai.contentreview.application.TEN_O_CLOCK
 import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
@@ -102,12 +104,26 @@ class RunSentenceFeedbackTest {
         assertEquals(stopped, record.end)
         assertEquals(emptyList<FeedbackEntry>(), record.entries)
     }
+
+    @Test
+    fun `a clock that steps back between a request and its answer records a zero latency`() {
+        val clock = MovableClock(TEN_O_CLOCK)
+        val answers: List<Outcome<ModelFeedback>> = List(2) { answered(SentenceFeedback.Natural) }
+        val scene = Scene(ScriptedFeedbackModel(answers) { clock.advanceBy(CLOCK_STEP_BACK) }, clock)
+
+        val record: FeedbackRecord = (scene.execute(cap = roomyCap) as Outcome.Success).value
+
+        assertEquals(RunEnd.Complete, record.end)
+        assertEquals(listOf(Duration.ZERO, Duration.ZERO), record.entries.map(FeedbackEntry::latency))
+    }
 }
 
 private fun answersOf(record: FeedbackRecord): List<Outcome<ModelFeedback>> = record.entries.map(FeedbackEntry::answer)
 
-private class Scene(model: ScriptedFeedbackModel) {
-    val clock = MovableClock(Instant.parse("2026-12-04T10:00:00Z"))
+private class Scene(
+    model: ScriptedFeedbackModel,
+    clock: MovableClock = MovableClock(Instant.parse("2026-12-04T10:00:00Z")),
+) {
     val wait = ClockWait(clock)
     val recorder = NotingFeedbackRecorder()
     private val useCase = RunSentenceFeedback(

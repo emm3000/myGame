@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.drafting.application
 
+import com.emm.mygame.ai.contentreview.application.CLOCK_STEP_BACK
 import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
@@ -160,5 +161,16 @@ class DraftLaterFramesTest {
         scene.execute(draftingRun(listOf(give), ledger = ledger))
 
         assertEquals(RequestsAndTokens(requests = 9, tokens = 300_000 - 300), ledger.left())
+    }
+
+    @Test
+    fun `a clock that steps back between a request and its answer records a zero latency`() {
+        val giveAnswer = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
+        val scene = DraftingScene(listOf(giveAnswer), answerTime = CLOCK_STEP_BACK)
+
+        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give)))
+
+        assertEquals(Outcome.Success(DraftingRunEnd.Complete), outcome)
+        assertEquals(listOf(DraftEntry(give.key, giveAnswer, Duration.ZERO)), scene.recorder.entries)
     }
 }

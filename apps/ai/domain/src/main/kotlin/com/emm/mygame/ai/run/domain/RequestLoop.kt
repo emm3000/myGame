@@ -48,7 +48,7 @@ internal class RequestLoop(
         wait.until(sendAt)
         val sentAt: Instant = clock.instant()
         val answer: Outcome<T> = send()
-        val latency: Duration = Duration.between(sentAt, clock.instant())
+        val latency: Duration = maxOf(Duration.between(sentAt, clock.instant()), Duration.ZERO)
         val settled: Outcome<Unit> = reservation.settle(usageOf(answer))
         val settledAnswer: Outcome<T> = if (settled is Outcome.Failure) settled else answer
         return Outcome.Success(TimedAnswer(answer = settledAnswer, latency = latency))

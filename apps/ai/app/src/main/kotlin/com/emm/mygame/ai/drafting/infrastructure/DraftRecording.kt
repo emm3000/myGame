@@ -1,0 +1,31 @@
+package com.emm.mygame.ai.drafting.infrastructure
+
+import com.emm.mygame.ai.drafting.domain.DraftEntry
+import com.emm.mygame.ai.drafting.domain.DraftHeader
+import com.emm.mygame.ai.drafting.domain.DraftRecorder
+import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
+import com.emm.mygame.ai.run.domain.Outcome
+import tools.jackson.databind.json.JsonMapper
+import java.nio.file.Path
+
+class DraftRecording(private val json: JsonMapper, private val draftsFile: DraftsFile) {
+    fun to(recordTo: Path, draftsTo: Path): DraftRecorder = DraftsThenRecord(
+        drafts = GrowingDraftsFile(draftsTo, draftsFile),
+        record = JsonLinesDraftRecorder(recordTo, json),
+    )
+}
+
+private class DraftsThenRecord(private val drafts: GrowingDraftsFile, private val record: DraftRecorder) :
+    DraftRecorder {
+    override fun recordHeader(header: DraftHeader): Outcome<Unit> {
+        val created: Outcome<Unit> = drafts.create()
+        return if (created is Outcome.Failure) created else record.recordHeader(header)
+    }
+
+    override fun recordEntry(entry: DraftEntry): Outcome<Unit> {
+        val added: Outcome<Unit> = drafts.add(entry.drafts)
+        return if (added is Outcome.Failure) added else record.recordEntry(entry)
+    }
+
+    override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> = record.recordEnd(end)
+}
