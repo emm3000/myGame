@@ -381,6 +381,7 @@ export const townTipPeople = (): string => `Las obras necesitan gente libre. Con
 export const townTipSeasons = (): string => `En primavera, verano, otoño e invierno, tu pueblo puede ganar más o menos.`
 export const townTipTitle = (): string => `Consejo`
 export const townTipWaitingList = (): string => `Mientras haya una obra en marcha, otras obras pueden esperar en la lista de espera. Empiezan cuando esa obra esté lista.`
+export const townTopLevel = (): string => `Nivel máximo`
 export const townTryAgain = (): string => `Volver a intentarlo`
 export const townWordsLearned = ({ count }: { readonly count: string | number }): string => `Palabras aprendidas: ${String(count)}`
 export const townWordsNeeded = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `${standing === 'stable' ? `Necesita ${String(needed)} palabras fuera de aprendizaje: ${String(held)} de ${String(needed)}` : standing === 'retained' ? `Necesita ${String(needed)} palabras aprendidas: ${String(held)} de ${String(needed)}` : `Necesita ${String(needed)} palabras aprendidas: ${String(held)} de ${String(needed)}`}`

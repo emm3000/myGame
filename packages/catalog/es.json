@@ -954,6 +954,7 @@
   "town.tip.seasons": "En primavera, verano, otoño e invierno, tu pueblo puede ganar más o menos.",
   "town.tip.title": "Consejo",
   "town.tip.waitingList": "Mientras haya una obra en marcha, otras obras pueden esperar en la lista de espera. Empiezan cuando esa obra esté lista.",
+  "town.topLevel": "Nivel máximo",
   "town.tryAgain": "Volver a intentarlo",
   "town.words.learned": "Palabras aprendidas: {count}",
   "town.words.needed": "{standing, select, stable {Necesita {needed} palabras fuera de aprendizaje: {held} de {needed}} retained {Necesita {needed} palabras aprendidas: {held} de {needed}} other {Necesita {needed} palabras aprendidas: {held} de {needed}}}",
