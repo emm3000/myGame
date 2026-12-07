@@ -15,6 +15,7 @@ import com.emm.mygame.feature.school.R
 @Composable
 internal fun WordTakeControls(
     recorder: LessonWordsUiState.Recorder,
+    hasTake: Boolean,
     onIntent: (LessonWordsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -24,7 +25,7 @@ internal fun WordTakeControls(
         } else {
             RecordButton(recorder = recorder, onIntent = onIntent)
         }
-        if (recorder == LessonWordsUiState.Recorder.TakeHeld) {
+        if (hasTake && recorder != LessonWordsUiState.Recorder.Recording) {
             TakeButton(R.string.school_lesson_word_take_play, LessonWordsIntent.PlayTakeTapped, onIntent)
         }
         if (recorder == LessonWordsUiState.Recorder.Denied) {

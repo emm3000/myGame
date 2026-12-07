@@ -57,8 +57,8 @@ class LessonWordsRecordViewModelTest {
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped)
 
         assertEquals(
-            listOf(false, LessonWordsUiState.Recorder.TakeHeld),
-            listOf(recorder.isRecording, readingOf(viewModel).recorder),
+            listOf(false, LessonWordsUiState.Recorder.Ready, true),
+            listOf(recorder.isRecording, readingOf(viewModel).recorder, readingOf(viewModel).hasTake),
         )
     }
 
@@ -182,8 +182,8 @@ class LessonWordsRecordViewModelTest {
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ScreenHidden)
 
         assertEquals(
-            listOf(false, LessonWordsUiState.Recorder.TakeHeld),
-            listOf(recorder.isRecording, readingOf(viewModel).recorder),
+            listOf(false, LessonWordsUiState.Recorder.Ready, true),
+            listOf(recorder.isRecording, readingOf(viewModel).recorder, readingOf(viewModel).hasTake),
         )
     }
 
@@ -209,4 +209,128 @@ class LessonWordsRecordViewModelTest {
 
         assertEquals(LessonWordsUiState.Recorder.Denied, readingOf(viewModel).recorder)
     }
+
+    @Test
+    fun `a word whose frame holds a take opens with Play yours after Next word`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        recorder.holdTakeOf("I drink water.")
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+
+        tap(viewModel, LessonWordsIntent.NextWordTapped)
+
+        assertTrue(readingOf(viewModel).hasTake)
+    }
+
+    @Test
+    fun `a word whose frame holds a take opens with Play yours when the lesson is reopened`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val left: LessonWordsViewModel = readingWith(recorder)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.ScreenHidden)
+
+        val reopened: LessonWordsViewModel = readingWith(recorder)
+
+        assertTrue(readingOf(reopened).hasTake)
+    }
+
+    @Test
+    fun `a take belongs to the frame it was recorded on`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val left: LessonWordsViewModel = readingWith(recorder)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+
+        val reopened: LessonWordsViewModel = readingWith(recorder)
+
+        assertEquals(listOf(false, true), listOf(readingOf(left).hasTake, readingOf(reopened).hasTake))
+    }
+
+    @Test
+    fun `a new take replaces only its own frame's take`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val left: LessonWordsViewModel = readingWith(recorder)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
+
+        val reopened: LessonWordsViewModel = readingWith(recorder)
+        tap(reopened, LessonWordsIntent.PlayTakeTapped)
+
+        assertEquals(listOf(3, 1), recorder.played)
+    }
+
+    @Test
+    fun `a take that fails to start leaves the earlier take playable`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped)
+
+        recorder.hold(FakePhoneRecorder.Microphone.Busy)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.PlayTakeTapped)
+
+        assertEquals(listOf(1), recorder.played)
+    }
+
+    @Test
+    fun `a take that fails to stop leaves the earlier take playable`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped)
+
+        recorder.hold(FakePhoneRecorder.Microphone.Silent)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
+
+        assertEquals(listOf(1), recorder.played)
+    }
+
+    @Test
+    fun `a refused microphone leaves the earlier take playable`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = false)
+        recorder.holdTakeOf("This is my home.")
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.RecordAnswered(isGranted = false))
+        tap(viewModel, LessonWordsIntent.PlayTakeTapped)
+
+        assertEquals(listOf(1), recorder.played)
+    }
+
+    @Test
+    fun `a take that reaches its longest ends by itself and is held, as Stop does`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        recorder.reachLongest()
+
+        assertEquals(
+            listOf(false, LessonWordsUiState.Recorder.Ready, true),
+            listOf(recorder.isRecording, readingOf(viewModel).recorder, readingOf(viewModel).hasTake),
+        )
+    }
+
+    @Test
+    fun `hiding the screen stops the take playing`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
+
+        tap(viewModel, LessonWordsIntent.ScreenHidden)
+
+        assertFalse(recorder.isPlaying)
+    }
+
+    @Test
+    fun `the next word stops the take playing`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
+
+        tap(viewModel, LessonWordsIntent.NextWordTapped)
+
+        assertFalse(recorder.isPlaying)
+    }
+}
+
+private fun FakePhoneRecorder.holdTakeOf(frame: String) {
+    record(frame, onLongestReached = {})
+    stop()
 }

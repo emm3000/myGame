@@ -2,8 +2,7 @@ package com.emm.mygame
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.core.model.account.PasswordResetToken
-import com.emm.mygame.navigation.NavigationLinks
-import com.emm.mygame.navigation.Navigator
+import com.emm.mygame.navigation.navigatorOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -21,7 +20,7 @@ class NavigatorResetPasswordTest {
     fun `opens a mailed link alone in place of sign-in`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn)
 
-        Navigator(backStack, NavigationLinks()).openMailedLink(mailedLink)
+        navigatorOf(backStack).openMailedLink(mailedLink)
 
         assertEquals(listOf(mailedLink), backStack)
     }
@@ -30,7 +29,7 @@ class NavigatorResetPasswordTest {
     fun `opens a mailed link alone in place of the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
 
-        Navigator(backStack, NavigationLinks()).openMailedLink(mailedLink)
+        navigatorOf(backStack).openMailedLink(mailedLink)
 
         assertEquals(listOf(mailedLink), backStack)
     }
@@ -39,7 +38,7 @@ class NavigatorResetPasswordTest {
     fun `opens a newer mailed link in place of the one shown`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).openMailedLink(newerLink)
+        navigatorOf(backStack).openMailedLink(newerLink)
 
         assertEquals(listOf(newerLink), backStack)
     }
@@ -48,7 +47,7 @@ class NavigatorResetPasswordTest {
     fun `keeps a mailed link shown when a sign-in it replaced restores its session`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).signedIn()
+        navigatorOf(backStack).signedIn()
 
         assertEquals(listOf(mailedLink), backStack)
     }
@@ -57,7 +56,7 @@ class NavigatorResetPasswordTest {
     fun `opens the forgot-password screen above a new sign-in in place of a refused link`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).openForgotPassword()
+        navigatorOf(backStack).openForgotPassword()
 
         assertEquals(listOf(signIn, Destination.ForgotPassword), backStack)
     }
@@ -66,7 +65,7 @@ class NavigatorResetPasswordTest {
     fun `opens a new sign-in in place of a mailed link`() {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
-        Navigator(backStack, NavigationLinks()).openSignIn()
+        navigatorOf(backStack).openSignIn()
 
         assertEquals(listOf(signIn), backStack)
     }

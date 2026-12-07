@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.school.words
 
+import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStepCard
@@ -26,22 +27,25 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
         walk: LessonWalk,
         taps: LessonWordsTaps,
         canListen: Boolean,
+        holdsTake: (String) -> Boolean,
         now: Instant,
     ): LessonWordsUiState {
         val readings: List<TownSnapshot.WordReading> = readingsOf(walk.lesson)
         val nextStep: NextStepCard = town.nextStepCard()
         if (readings.isEmpty()) return LessonWordsUiState.NothingToRead(nextStep)
+        val index: Int = minOf(taps.wordIndex, readings.lastIndex)
         val remaining: Duration? = remainingOf(walk.lesson, now)
         return LessonWordsUiState.Reading(
             name = town.nameOf(walk.lesson),
             theme = shelvedOf(walk.lesson)?.theme,
             words = readings,
-            index = minOf(taps.wordIndex, readings.lastIndex),
+            index = index,
             remaining = remaining,
             wayOn = if (remaining == null && readFirst != null) wayOnOf(readFirst, walk.opened) else null,
             shownSupport = taps.shownSupport,
             canListen = canListen,
             recorder = taps.recorder,
+            hasTake = holdsTake(readings[index].frameText()),
             isNextStepThisLesson = nextStep.action == NextStepCard.Action.ReadWords(walk.lesson),
             nextStep = nextStep,
         )
@@ -55,6 +59,9 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
             ?.readings
             .orEmpty()
 }
+
+internal fun TownSnapshot.WordReading.frameText(): String =
+    frame.joinToString(separator = "", transform = FrameSpan::text)
 
 internal fun wayOnOf(readFirst: List<LessonId>, opened: List<LessonId>): LessonWordsUiState.WayOn {
     val next: LessonId = readFirst.firstOrNull { unread: LessonId -> unread !in opened }

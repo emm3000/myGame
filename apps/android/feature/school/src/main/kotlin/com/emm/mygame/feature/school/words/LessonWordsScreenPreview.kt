@@ -54,6 +54,7 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
     shownSupport = null,
     canListen = true,
     recorder = LessonWordsUiState.Recorder.Ready,
+    hasTake = false,
     isNextStepThisLesson = false,
     nextStep = previewNextStep,
 )

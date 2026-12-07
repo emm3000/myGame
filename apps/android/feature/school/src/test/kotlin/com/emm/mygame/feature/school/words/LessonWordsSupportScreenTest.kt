@@ -147,6 +147,7 @@ class LessonWordsSupportScreenTest {
         shownSupport = shownSupport,
         canListen = true,
         recorder = LessonWordsUiState.Recorder.Ready,
+        hasTake = false,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )

@@ -40,7 +40,7 @@ internal fun ReadingWordBlock(
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         WordBlock(reading = reading, onIntent = onIntent)
         ListenButton(canListen = reading.canListen, onIntent = onIntent)
-        WordTakeControls(recorder = reading.recorder, onIntent = onIntent)
+        WordTakeControls(recorder = reading.recorder, hasTake = reading.hasTake, onIntent = onIntent)
     }
 }
 

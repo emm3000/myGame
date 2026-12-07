@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 
 internal class MediaPhoneRecorder(
     private val context: Context,
@@ -16,9 +17,11 @@ internal class MediaPhoneRecorder(
     private val newPlayer: () -> MediaPlayer,
 ) : PhoneRecorder {
 
-    private val take: File = File(context.cacheDir, TAKE_FILE_NAME)
+    private val takes: File = File(context.noBackupFilesDir, TAKES_DIRECTORY_NAME)
 
-    private var recording: MediaRecorder? = null
+    private val unfinishedTake: File = File(takes, UNFINISHED_TAKE_NAME)
+
+    private var recording: Recording? = null
 
     private var playing: MediaPlayer? = null
 
@@ -26,49 +29,74 @@ internal class MediaPhoneRecorder(
         get() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    override fun record(): Boolean {
+    override fun holdsTake(frame: String): Boolean = takeOf(frame).exists()
+
+    override fun record(frame: String, onLongestReached: () -> Unit): Boolean {
         stopPlaying()
+        takes.mkdirs()
         val started: MediaRecorder = newRecorder()
-        if (!started.hasStartedInto(take)) {
+        val tellLongest: (MediaRecorder) -> Unit = { ended: MediaRecorder ->
+            if (recording?.recorder === ended) onLongestReached()
+        }
+        if (!started.hasStartedInto(unfinishedTake, tellLongest)) {
             started.release()
             return false
         }
-        recording = started
+        recording = Recording(started, takeOf(frame))
         return true
     }
 
     override fun stop(): Boolean {
-        val stopped: MediaRecorder = recording ?: return false
+        val stopped: Recording = recording ?: return false
         recording = null
-        val isTakeKept: Boolean = stopped.hasKeptTake()
-        stopped.release()
-        return isTakeKept
+        val isTakeHeard: Boolean = stopped.recorder.hasHeardTake()
+        stopped.recorder.release()
+        return isTakeHeard && unfinishedTake.renameTo(stopped.take)
     }
 
-    override fun play() {
+    override fun play(frame: String) {
         stopPlaying()
         val player: MediaPlayer = newPlayer()
-        if (!player.hasStartedFrom(take, onEnd = ::release)) return player.release()
+        if (!player.hasStartedFrom(takeOf(frame), onEnd = ::release)) return player.release()
         playing = player
     }
 
-    private fun stopPlaying() {
+    override fun stopPlaying() {
         playing?.release()
         playing = null
+    }
+
+    override fun deleteTakes() {
+        stopPlaying()
+        stop()
+        takes.listFiles().orEmpty().forEach(File::delete)
     }
 
     private fun release(ended: MediaPlayer) {
         ended.release()
         if (playing === ended) playing = null
     }
+
+    private fun takeOf(frame: String): File = File(takes, "${sha256Of(frame)}.m4a")
+
+    private class Recording(val recorder: MediaRecorder, val take: File)
 }
+
+private fun sha256Of(frame: String): String =
+    MessageDigest.getInstance("SHA-256").digest(frame.encodeToByteArray()).toHexString()
 
 // MediaRecorder.setAudioSource() and start() throw a bare RuntimeException when another app holds the microphone
 @Suppress("TooGenericExceptionCaught")
-private fun MediaRecorder.hasStartedInto(take: File): Boolean = try {
+private fun MediaRecorder.hasStartedInto(take: File, onLongestReached: (MediaRecorder) -> Unit): Boolean = try {
     setAudioSource(MediaRecorder.AudioSource.MIC)
     setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
     setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+    setAudioSamplingRate(SAMPLES_PER_SECOND)
+    setAudioEncodingBitRate(BITS_PER_SECOND)
+    setMaxDuration(LONGEST_TAKE_MILLIS)
+    setOnInfoListener { told: MediaRecorder, what: Int, _: Int ->
+        if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) onLongestReached(told)
+    }
     setOutputFile(take.path)
     prepare()
     start()
@@ -81,7 +109,7 @@ private fun MediaRecorder.hasStartedInto(take: File): Boolean = try {
 
 // MediaRecorder.stop() throws a bare RuntimeException when no audio arrived before it
 @Suppress("TooGenericExceptionCaught")
-private fun MediaRecorder.hasKeptTake(): Boolean = try {
+private fun MediaRecorder.hasHeardTake(): Boolean = try {
     stop()
     true
 } catch (_: RuntimeException) {
@@ -104,4 +132,12 @@ private fun MediaPlayer.hasStartedFrom(take: File, onEnd: (MediaPlayer) -> Unit)
     false
 }
 
-private const val TAKE_FILE_NAME: String = "take.m4a"
+private const val TAKES_DIRECTORY_NAME: String = "takes"
+
+private const val UNFINISHED_TAKE_NAME: String = "unfinished.m4a"
+
+private const val SAMPLES_PER_SECOND: Int = 44_100
+
+private const val BITS_PER_SECOND: Int = 64_000
+
+private const val LONGEST_TAKE_MILLIS: Int = 15_000

@@ -31,15 +31,16 @@ class LessonWordsRecordScreenTest {
         shownSupport = null,
         canListen = true,
         recorder = LessonWordsUiState.Recorder.Ready,
+        hasTake = false,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )
 
-    private fun draw(recorder: LessonWordsUiState.Recorder) {
+    private fun draw(recorder: LessonWordsUiState.Recorder, hasTake: Boolean = false) {
         composeRule.setContent {
             MyGameTheme {
                 LessonWordsScreen(
-                    state = ready.copy(recorder = recorder),
+                    state = ready.copy(recorder = recorder, hasTake = hasTake),
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onWayOn = {},
                     onDone = {},
@@ -72,7 +73,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `tapping Play yours with a take held plays it`() {
-        draw(LessonWordsUiState.Recorder.TakeHeld)
+        draw(LessonWordsUiState.Recorder.Ready, hasTake = true)
 
         tap("Escuchar la tuya")
 
@@ -84,6 +85,20 @@ class LessonWordsRecordScreenTest {
         draw(LessonWordsUiState.Recorder.Ready)
 
         composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
+    }
+
+    @Test
+    fun `draws no Play yours while the next take records`() {
+        draw(LessonWordsUiState.Recorder.Recording, hasTake = true)
+
+        composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
+    }
+
+    @Test
+    fun `keeps Play yours beside a refused microphone`() {
+        draw(LessonWordsUiState.Recorder.Denied, hasTake = true)
+
+        composeRule.onNodeWithText("Escuchar la tuya").assertExists()
     }
 
     @Test

@@ -33,6 +33,7 @@ import com.emm.mygame.account.PlayerLanguageViewModel
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownReader
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.feature.account.verification.VerificationBannerRoute
 import com.emm.mygame.feature.shell.bar.AppNavigationBar
@@ -51,7 +52,8 @@ internal fun AppNavigation(
     bannerLanguage: PlayerLanguageViewModel = koinViewModel(),
 ) {
     val links: NavigationLinks = retain { NavigationLinks() }
-    val navigator: Navigator = remember(backStack, links) { Navigator(backStack, links) }
+    val recorder: PhoneRecorder = koinInject()
+    val navigator: Navigator = remember(backStack, links, recorder) { Navigator(backStack, links, recorder) }
     val sessionEnds: SessionEnds = koinInject()
     val towns: TownReader = koinInject()
     NavigatorEventsEffect(

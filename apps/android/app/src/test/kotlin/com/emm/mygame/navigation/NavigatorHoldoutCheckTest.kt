@@ -13,7 +13,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
     fun `opens the holdout check of its band and week above the school`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
+        navigatorOf(backStack).openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, firstBandEighthWeek), backStack)
     }
@@ -27,7 +27,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
             firstBandEighthWeek,
         )
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf(Destination.Today, Destination.Town, Destination.School), backStack)
     }
@@ -41,7 +41,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
             firstBandEighthWeek,
         )
 
-        Navigator(backStack, NavigationLinks()).openTown()
+        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -49,7 +49,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
     @Test
     fun `keeps one holdout check on a double tap`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
 
         navigator.openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
         navigator.openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
@@ -61,7 +61,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
     fun `opens the holdout check above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        Navigator(backStack, NavigationLinks()).openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
+        navigatorOf(backStack).openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
 
         assertEquals(listOf(Destination.Today, Destination.Town, firstBandEighthWeek), backStack)
     }
@@ -70,7 +70,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
     fun `returns to the town on back from a holdout check the town opened`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, firstBandEighthWeek)
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -79,7 +79,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
     fun `opens no holdout check from a lesson's words`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, firstWords)
 
-        Navigator(backStack, NavigationLinks()).openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
+        navigatorOf(backStack).openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
 
         assertEquals(listOf(Destination.Today, Destination.School, firstWords), backStack)
     }
@@ -87,7 +87,7 @@ class NavigatorHoldoutCheckTest : NavigatorFixture() {
     @Test
     fun `opens no holdout check while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)

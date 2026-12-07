@@ -13,7 +13,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `a tab change cuts the stack to Today and adds the tab's root`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
 
-        Navigator(backStack, NavigationLinks()).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Learn)
 
         assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
@@ -22,7 +22,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `the Today tab cuts the stack to Today alone`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
 
-        Navigator(backStack, NavigationLinks()).openTab(Tab.Today)
+        navigatorOf(backStack).openTab(Tab.Today)
 
         assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
@@ -31,7 +31,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `the open tab's own button returns to its root`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
 
-        Navigator(backStack, NavigationLinks()).openTab(Tab.Town)
+        navigatorOf(backStack).openTab(Tab.Town)
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }
@@ -40,7 +40,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `back on a tab's root shows Today`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
@@ -49,7 +49,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `back on Today keeps Today for the system to leave the game`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
-        Navigator(backStack, NavigationLinks()).back()
+        navigatorOf(backStack).back()
 
         assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
@@ -58,7 +58,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `a task screen opens above what opened it`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
-        Navigator(backStack, NavigationLinks()).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
         assertEquals(listOf(Destination.Today, firstWords), backStack)
     }
@@ -81,7 +81,7 @@ class NavigatorTabTest : NavigatorFixture() {
     @Test
     fun `changes no tab while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
-        val navigator: Navigator = Navigator(backStack, NavigationLinks())
+        val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openTab(Tab.Me)
@@ -93,7 +93,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `signing in shows Today`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn)
 
-        Navigator(backStack, NavigationLinks()).signedIn()
+        navigatorOf(backStack).signedIn()
 
         assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
@@ -102,7 +102,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `a town with no name shows the naming alone`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
-        Navigator(backStack, NavigationLinks()).townUnnamed()
+        navigatorOf(backStack).townUnnamed()
 
         assertEquals(listOf<NavKey>(Destination.Naming), backStack)
         assertNull(backStack.openTab())
@@ -112,7 +112,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `Today follows the naming`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Naming)
 
-        Navigator(backStack, NavigationLinks()).townNamed()
+        navigatorOf(backStack).townNamed()
 
         assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
