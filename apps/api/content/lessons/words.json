@@ -289,8 +289,8 @@
         "noCardSense": ["work"]
       },
       {
-        "frame": "The pay at the factory is good.",
-        "gappedFrame": "The ____ at the factory is good.",
+        "frame": "I send some of my pay home.",
+        "gappedFrame": "I send some of my ____ home.",
         "fromLessonId": "lesson-18"
       },
       {
@@ -1379,8 +1379,8 @@
         "noCardSense": ["work"]
       },
       {
-        "frame": "The truck will stop at the farm.",
-        "gappedFrame": "The truck will ____ at the farm.",
+        "frame": "Can we stop for today?",
+        "gappedFrame": "Can we ____ for today?",
         "fromLessonId": "lesson-12"
       },
       {
