@@ -63,7 +63,7 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/testing.md` | Vitest, behavior tests, fixtures, what a test may not do |
 | `.claude/rules/github-workflows.md` | CI, the gate's definition, pinned actions |
 | `.claude/rules/kotlin-style.md` | Kotlin in `apps/android` and `apps/ai`: comment policy, explicit types, idioms, names, detekt |
-| `.claude/rules/ai-architecture.md` | `apps/ai`: the two modules, failures, composition, the tests, the key, a run's bounds |
+| `.claude/rules/ai-architecture.md` | `apps/ai`: modules, the drafting run, the sentence feedback, failures, vendors, the key, the cap |
 | `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, the lazy projection, MVI |
 | `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks, the shared projection fixture |
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |

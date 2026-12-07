@@ -26,7 +26,7 @@ A dataset of the content review is one file, `content-review/<name>-v<version>.j
 }
 ```
 
-`name` and `version` are the file name's, the version at least 1. `row` is one object of `content:worksheet-rows`, copied as it prints it. `label` is the owner's, one of `ok`, `gap_fit`, `card_sense`, `unadmitted_structure`, `anchor_frame_copy` or `not_speech`.
+`name` and `version` are the file name's, the version at least 1. `row` is one object of `content:worksheet-rows`, copied as it prints it. `label` is the verdict of the owner, or of a model for `first-v1` (ADR 059, note of 2026-12-03), one of `ok`, `gap_fit`, `card_sense`, `unadmitted_structure`, `anchor_frame_copy` or `not_speech`.
 
 The content review's files are shared under CC BY-SA 4.0: `LICENSE.md`.
 
