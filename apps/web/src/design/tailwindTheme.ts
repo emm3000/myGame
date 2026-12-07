@@ -90,6 +90,8 @@ export default plugin(
     addBase({
       ':root': { 'color-scheme': 'light dark', ...variables('light') },
       '@media (prefers-color-scheme: dark)': { ':root': variables('dark') },
+      ':root[data-theme="light"]': { 'color-scheme': 'light', ...variables('light') },
+      ':root[data-theme="dark"]': { 'color-scheme': 'dark', ...variables('dark') },
     })
     addUtilities(
       Object.fromEntries(

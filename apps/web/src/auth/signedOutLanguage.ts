@@ -1,17 +1,7 @@
 import type { LineLanguage } from '../design-system/Label'
+import { throughStorage } from '../storage/throughStorage'
 
 const storageKey = 'myGame.signedOutLanguage'
-
-const throughStorage = <T>(
-  storageOf: () => Storage,
-  use: (storage: Storage) => T,
-): T | undefined => {
-  try {
-    return use(storageOf())
-  } catch {
-    return undefined
-  }
-}
 
 const isLineLanguage = (value: string | null): value is LineLanguage =>
   value === 'en' || value === 'es'

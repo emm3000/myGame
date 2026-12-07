@@ -280,6 +280,10 @@ export const schoolTexts = (): string => `Read`
 export const settingsCardsKept = (): string => `Your words and progress stay as they are.`
 export const settingsSaved = (): string => `Saved.`
 export const settingsSaving = (): string => `Saving…`
+export const settingsThemeDark = (): string => `Dark`
+export const settingsThemeLight = (): string => `Light`
+export const settingsThemeSystem = (): string => `System`
+export const settingsThemeTitle = (): string => `Theme`
 export const settingsTitle = (): string => `Settings`
 export const shellLessonFinishLine = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} is done.`
 export const shellLessonFinishReleased = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `The returning words of band ${String(band)}, set ${String(number)} are done.`

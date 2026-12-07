@@ -3,13 +3,20 @@ import type { ReactElement } from 'react'
 import { SignOutColumn } from '../../auth/SignOutColumn'
 import { SettingsScreen } from '../../settings/SettingsScreen'
 import { useScaffoldSetting } from '../../settings/useScaffoldSetting'
+import { useThemePick } from '../../settings/useThemePick'
 
 function MeRoute(): ReactElement {
   const { apiClient, player } = Route.useRouteContext()
   const setting = useScaffoldSetting(apiClient, player.scaffold)
+  const theme = useThemePick()
   return (
     <SignOutColumn apiClient={apiClient}>
-      <SettingsScreen stored={setting.stored} change={setting.change} onPick={setting.pick} />
+      <SettingsScreen
+        stored={setting.stored}
+        change={setting.change}
+        onPick={setting.pick}
+        theme={theme}
+      />
     </SignOutColumn>
   )
 }

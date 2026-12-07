@@ -257,3 +257,27 @@ it('sets numeral alone with tabular figures', async () => {
   expect(css.match(/font-variant-numeric: tabular-nums/g)).toHaveLength(1)
   expect(css.slice(css.indexOf('.text-numeral'))).toContain('font-variant-numeric: tabular-nums')
 })
+
+const baseStylesheet = async (): Promise<string> => (await compileStylesheet()).build([])
+
+it.each(['light', 'dark'] as const)(
+  'draws every color of a picked %s on the root',
+  async (theme) => {
+    const picked = ruleOf(await baseStylesheet(), `:root[data-theme="${theme}"]`)
+
+    expect(picked).toContain(`color-scheme: ${theme};`)
+    expect(
+      Object.entries(palette).filter(
+        ([token, values]) => !picked.includes(`--${token}: ${values[theme]};`),
+      ),
+    ).toEqual([])
+  },
+)
+
+it("answers the system's dark under prefers-color-scheme when no theme is picked", async () => {
+  const css = await baseStylesheet()
+  const systemDark = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'))
+
+  expect(ruleOf(css, ':root')).toContain('color-scheme: light dark;')
+  expect(ruleOf(systemDark, ':root')).toContain(`--surface: ${palette.surface.dark};`)
+})
