@@ -40,7 +40,7 @@ function Building({
   readonly levelLabel: Label | undefined
 }): ReactElement {
   return (
-    <span className="flex items-baseline justify-between gap-2">
+    <span className="flex flex-wrap items-baseline justify-between gap-x-2">
       <span className="font-sans text-title text-ink">
         <LabelText label={name} />
       </span>
