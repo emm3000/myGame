@@ -161,6 +161,17 @@ it('outlines in go the next level the town can build', async () => {
   expect(accessibleDescriptionOf(buildButton())).toBe('')
 })
 
+it('says no people at work for a level that takes none', async () => {
+  const { nextLevel } = knownTown.buildings.homes
+  await showPath(
+    '/town/homes',
+    withPlace('homes', { nextLevel: nextLevel === null ? null : { ...nextLevel, people: 0 } }),
+  )
+
+  expect(buildButton()).toBeDefined()
+  expect(page().queryByText(isDrawnAlone(es.townPeopleAtWork({ people: 0 }), 'es'))).toBeNull()
+})
+
 it('blocks a level short of material with the shortfall and the time it is covered', async () => {
   await showPath('/town/farm', {
     ...knownTown,
