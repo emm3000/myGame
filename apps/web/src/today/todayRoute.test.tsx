@@ -95,6 +95,12 @@ it('opens the unread lesson first from the reviews state', async () => {
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
 })
 
+it('groups the thousands of the reviews due', async () => {
+  await showToday(townAt(reviewsStep(1200, [])))
+
+  expect(within(card()).getByText('Repasos pendientes: 1 200')).toBeDefined()
+})
+
 it('opens the reviews when no word is unread', async () => {
   await showToday(townAt(reviewsStep(5, [])))
 
