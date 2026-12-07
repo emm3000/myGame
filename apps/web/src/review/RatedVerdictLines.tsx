@@ -62,14 +62,14 @@ function RatesLine({ skill }: { readonly skill: RaisedSkill }): ReactElement | n
 }
 
 function SkillLines({ skill }: { readonly skill: RaisedSkill }): ReactElement {
-  const { chrome, fixedCopy } = usePlayerCopy()
+  const { fixedCopy } = usePlayerCopy()
   return (
     <>
       <p className="m-0 font-sans text-title text-ink">
         <LabelText
-          label={chrome((catalog) =>
+          label={fixedCopy((catalog, pieces) =>
             catalog.reviewSkillEarned({
-              resource: townResourceNameOf(catalog, skill.resource),
+              resource: townResourceNameOf(pieces, skill.resource),
               level: skill.level,
             }),
           )}
@@ -77,10 +77,10 @@ function SkillLines({ skill }: { readonly skill: RaisedSkill }): ReactElement {
       </p>
       <p className="m-0 font-sans text-caption text-ink">
         <LabelText
-          label={chrome((catalog) =>
+          label={fixedCopy((catalog, pieces) =>
             catalog.reviewSkillRate({
               percent: skill.ratePercent,
-              resource: townResourceNameOf(catalog, skill.resource),
+              resource: townResourceNameOf(pieces, skill.resource),
             }),
           )}
         />

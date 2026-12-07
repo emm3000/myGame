@@ -956,6 +956,23 @@ it('writes the rates of an earned skill in Spanish for an es player in the Engli
   ).toHaveLength(1)
 })
 
+it('draws the earned-skill verdict in Spanish only for an es player in the English phase', async () => {
+  await ratesShownIn(
+    { scaffold: 'es', chromePhase: 'english' },
+    es.reviewCheck(),
+    es.reviewAnswerField(),
+  )
+
+  const verdict = screen.getByRole('region', { name: es.reviewCorrect() })
+  expect(Array.from(verdict.querySelectorAll('p'), (line) => line.textContent)).toEqual([
+    'Correcto.',
+    'Habilidad ganada: comida, nivel 2.',
+    '+5 % de comida / h.',
+    'Comida: +120 / h, ahora +126 / h',
+    'Palabras: home, school',
+  ])
+})
+
 it('writes the rates of an earned skill in English under none', async () => {
   await ratesShownIn(
     { scaffold: 'none', chromePhase: 'english' },
