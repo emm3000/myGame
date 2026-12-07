@@ -15,6 +15,8 @@ permissions:
 jobs:
   gate:
     name: gate
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.code != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -100,7 +102,8 @@ jobs:
 
   vercel:
     name: vercel
-    if: github.event_name == 'pull_request'
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -204,6 +207,7 @@ jobs:
     outputs:
       android: ${{ steps.android.outputs.android }}
       ai: ${{ steps.ai.outputs.ai }}
+      code: ${{ steps.code.outputs.code }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -227,6 +231,15 @@ jobs:
           ai="$(bash .github/scripts/ai-changed.sh "$BASE_SHA" "$HEAD_SHA" .github/workflows/ci.yml)"
           echo "base=${BASE_SHA:-none} head=$HEAD_SHA ai=$ai"
           echo "ai=$ai" >> "$GITHUB_OUTPUT"
+      - name: decide whether the gate and vercel jobs run
+        id: code
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          code="$(bash .github/scripts/code-changed.sh "$BASE_SHA" "$HEAD_SHA")"
+          echo "base=${BASE_SHA:-none} head=$HEAD_SHA code=$code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
 
   ai:
     name: ai
