@@ -1,16 +1,23 @@
 import { en } from '@mygame/catalog'
-import { createRootRouteWithContext, HeadContent, Scripts } from '@tanstack/react-router'
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  ScriptOnce,
+  Scripts,
+} from '@tanstack/react-router'
 import { type ReactElement, type ReactNode, useState } from 'react'
 import type { ApiClient } from '../api/apiClient'
 import { DocumentLanguageContext } from '../copy/DocumentLanguageContext'
 import type { LineLanguage } from '../design-system/Label'
+import { firstPaintThemeScript } from '../settings/firstPaintThemeScript'
 import stylesheet from '../styles.css?url'
 
 function RootDocument({ children }: { readonly children: ReactNode }): ReactElement {
   const [language, setLanguage] = useState<LineLanguage>('en')
   return (
-    <html lang={language} className="scroll-pb-foot">
+    <html lang={language} className="scroll-pb-foot" suppressHydrationWarning>
       <head>
+        <ScriptOnce>{firstPaintThemeScript}</ScriptOnce>
         <HeadContent />
       </head>
       <body>
