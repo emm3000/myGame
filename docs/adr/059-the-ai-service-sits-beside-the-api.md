@@ -1164,16 +1164,18 @@ content is the api's.**
 1. **The api prints the briefs.** For each word the run drafts for, a
    command of `apps/api` prints what a draft needs: the word's row,
    the lesson the draft is written for, and the words that lesson
-   admits, as the frame rule reads them. That command is not on
-   trunk. The service parses the file at its edge, as it does a
+   admits, as the frame rule reads them. That command is
+   `content:briefs`. The service parses the file at its edge, as it does a
    dataset.
 2. **The candidate drafts.** One request holds one brief and asks for
    three drafts of one later frame, in a schema-bound answer. A draft
    is a sentence: the candidate never writes a `gappedFrame`.
-3. **The gate drops first.** A second command of `apps/api`, not on
-   trunk either, takes the file of drafts. It writes each draft, alone,
-   into a copy of the content directory outside the repository,
-   derives its `gappedFrame`, and prints the gate's failures for it. A
+3. **The gate drops first.** A second command of `apps/api`,
+   `content:drafts`, takes the file of drafts. It puts each draft,
+   alone, into a copy of the content built in memory (`withEntry`,
+   `draftVerdictsOf.ts`), never on disk, which matches a copy on disk
+   only while no other `GateContent` field is built from `words.json`.
+   It derives the draft's `gappedFrame`, and prints the gate's failures for it. A
    draft with a failure is dropped and never reaches the judge: code
    is free and the judge's requests are counted. For each draft with
    none it prints the worksheet row, the object `content:worksheet-rows`
@@ -1546,7 +1548,8 @@ The owner is learning English and cannot judge a frame's English, so
 for `first-v1` alone an opus:high session builds and labels the
 dataset (#2360, the owner's comment of 2026-12-03). This is an
 exception to Consequences, *The labels are the owner's hours*, for
-this dataset only. Its seeded
+this dataset only. It also overrides *The words*, **Label** ("A
+model's mark is never a label"), for this dataset alone. Its seeded
 examples are labelled by construction; its shipped examples carry
 silver labels, so the first run measures agreement with Opus, not
 with a human, and its write-up says so. `first-v2` replaces the

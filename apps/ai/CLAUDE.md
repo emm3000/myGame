@@ -28,5 +28,6 @@ Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradle
 - The application builds its context from `AiConfiguration` alone, with no component scan, and `AiApplicationTest` pins that it starts no web server.
 - detekt runs without type resolution, so rules that need it report nothing and review catches `!!`.
 - A change under `apps/ai/` deploys nothing: the path is in the docs-only rule of `.github/scripts/needs-deploy.sh`.
+- The judge writes `--kept-to` before the record: a failed header leaves an empty kept file that a rerun with the same flag refuses, and a failed record append lets the next run ask that row again into a second kept file.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.

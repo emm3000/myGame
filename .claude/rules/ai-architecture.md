@@ -29,6 +29,7 @@ paths:
 ## Vendors
 
 - No vendor SDK and no hidden retry: one call to a model's port is one HTTP request. Retries belong to the run, where the plan counts them.
+- Each model port names its `vendor`, and a plan whose model's limit row names another vendor stops with `RunFailure.VendorNotWired` (`RunPlan.admit`).
 
 ## The key
 
