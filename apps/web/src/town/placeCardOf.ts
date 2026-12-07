@@ -27,20 +27,18 @@ export interface PlaceCardContent {
 
 type NextLevel = NonNullable<LiveTown['overview']['buildings'][BuildingKind]['nextLevel']>
 
+type WordsNeeded = NonNullable<NextLevel['wordsNeeded']>
+
 const heldWordsOf = (
-  standing: NonNullable<NextLevel['wordsNeeded']>['standing'],
+  standing: WordsNeeded['standing'],
   { stableWordCount, retainedWordCount }: LiveTown['overview'],
 ): number => (standing === 'stable' ? stableWordCount : retainedWordCount)
 
-function wordsLineOf(
+function wordNeedLineOf(
   copy: PlayerCopy,
-  { wordsNeeded }: NextLevel,
+  { count, standing }: WordsNeeded,
   overview: LiveTown['overview'],
-): Label | null {
-  if (wordsNeeded === null) {
-    return null
-  }
-  const { count, standing } = wordsNeeded
+): Label {
   const held = heldWordsOf(standing, overview)
   return chromeWithFiguresOf(copy, (catalog, figure) =>
     catalog.townWordsNeeded({
@@ -51,27 +49,39 @@ function wordsLineOf(
   )
 }
 
+export const wordsLineOf = (
+  copy: PlayerCopy,
+  { wordsNeeded }: NextLevel,
+  overview: LiveTown['overview'],
+): Label | null => (wordsNeeded === null ? null : wordNeedLineOf(copy, wordsNeeded, overview))
+
 const isWaitingListFull = ({ work }: LiveTown['overview']): boolean =>
   work.slot !== null && work.waitingList.length >= work.cap
 
 const isShortOfPeople = (nextLevel: NextLevel, { work, people }: LiveTown['overview']): boolean =>
   work.slot === null && work.waitingList.length === 0 && nextLevel.people > people.free
 
-type PlaceBlock = 'waitingListFull' | 'peopleShort' | 'resources'
+type PlaceBlock =
+  | { readonly kind: 'waitingListFull' | 'peopleShort' | 'resources' }
+  | { readonly kind: 'wordsShort'; readonly wordsNeeded: WordsNeeded }
 
 function placeBlockOf(nextLevel: NextLevel, town: LiveTown): PlaceBlock | null {
   if (isWaitingListFull(town.overview)) {
-    return 'waitingListFull'
+    return { kind: 'waitingListFull' }
   }
   if (isShortOfPeople(nextLevel, town.overview)) {
-    return 'peopleShort'
+    return { kind: 'peopleShort' }
   }
-  return shortfallsOf(nextLevel.cost, town.stocks).length === 0 ? null : 'resources'
+  if (nextLevel.wordsNeeded !== null) {
+    return { kind: 'wordsShort', wordsNeeded: nextLevel.wordsNeeded }
+  }
+  return shortfallsOf(nextLevel.cost, town.stocks).length === 0 ? null : { kind: 'resources' }
 }
 
 function stateOf(copy: PlayerCopy, nextLevel: NextLevel, town: LiveTown): CardActionState {
   const { overview } = town
-  switch (placeBlockOf(nextLevel, town)) {
+  const block = placeBlockOf(nextLevel, town)
+  switch (block?.kind) {
     case 'waitingListFull': {
       const cap = overview.work.cap
       return {
@@ -83,6 +93,8 @@ function stateOf(copy: PlayerCopy, nextLevel: NextLevel, town: LiveTown): CardAc
       const short = { needed: nextLevel.people, free: overview.people.free }
       return { kind: 'blocked', reason: copy.chrome((catalog) => catalog.townPeopleShort(short)) }
     }
+    case 'wordsShort':
+      return { kind: 'blocked', reason: wordNeedLineOf(copy, block.wordsNeeded, overview) }
     case 'resources': {
       const shortfalls = shortfallsOf(nextLevel.cost, town.stocks)
       return {
@@ -91,14 +103,14 @@ function stateOf(copy: PlayerCopy, nextLevel: NextLevel, town: LiveTown): CardAc
         ready: readyLineOf(copy, nextLevel.cost, town),
       }
     }
-    case null:
+    case undefined:
       return { kind: 'affordable' }
   }
 }
 
 export function placeReadySecondsOf(place: BuildingKind, town: LiveTown): number | null {
   const { nextLevel } = town.overview.buildings[place]
-  return nextLevel !== null && placeBlockOf(nextLevel, town) === 'resources'
+  return nextLevel !== null && placeBlockOf(nextLevel, town)?.kind === 'resources'
     ? readySecondsOf(nextLevel.cost, town)
     : null
 }
@@ -148,7 +160,10 @@ export function placeCardOf(
       catalog.townPeopleAtWork({ people: figure(String(nextLevel.people)) }),
     ),
     costs: cardCostsOf(copy, nextLevel.cost, town.stocks),
-    wordsLine: wordsLineOf(copy, nextLevel, town.overview),
+    wordsLine:
+      placeBlockOf(nextLevel, town)?.kind === 'wordsShort'
+        ? null
+        : wordsLineOf(copy, nextLevel, town.overview),
     action: {
       label: copy.chrome(
         (catalog) => `${catalog.townBuild({ level: nextLevel.level })} · ${duration}`,
