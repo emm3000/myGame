@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.drafting.application
 
+import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.drafting.domain.Draft
@@ -15,9 +16,11 @@ import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelCall
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
+import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
+import com.emm.mygame.ai.run.domain.TimedAnswer
 import com.emm.mygame.ai.run.domain.Wait
 import java.time.InstantSource
 
@@ -77,9 +80,9 @@ class JudgeGatedDrafts(
         requests: List<RowRequest>,
         entries: MutableList<JudgeEntry>,
     ): Outcome<DraftingRunEnd> {
-        val answers: RowAnswers by lazy { RowAnswers(run, limits.models.getValue(run.judge), clock, model, wait) }
+        val loop: RequestLoop by lazy { loopOf(run) }
         for (request: RowRequest in requests) {
-            val stop: RunFailure? = when (val judged = judgedRecorded(answers, request, entries)) {
+            val stop: RunFailure? = when (val judged = judgedRecorded(loop, request, entries)) {
                 is Outcome.Failure -> return judged
                 is Outcome.Success -> judged.value
             }
@@ -89,18 +92,19 @@ class JudgeGatedDrafts(
     }
 
     private fun judgedRecorded(
-        answers: RowAnswers,
+        loop: RequestLoop,
         request: RowRequest,
         entries: MutableList<JudgeEntry>,
     ): Outcome<RunFailure?> {
-        val answer: RowAnswer = when (val answered = answers.answerOn(request.request, request.call)) {
-            is Outcome.Failure -> return Outcome.Success(answered.failure)
-            is Outcome.Success -> answered.value
-        }
+        val answered: TimedAnswer<ModelVerdict> =
+            when (val sent = loop.answerOn(request.call) { model.verdictOn(request.request) }) {
+                is Outcome.Failure -> return Outcome.Success(sent.failure)
+                is Outcome.Success -> sent.value
+            }
         val judged: List<JudgeEntry> =
-            request.drafts.map { draft: Draft -> JudgeEntry.Judged(draft, answer.answer, answer.latency) }
+            request.drafts.map { draft: Draft -> JudgeEntry.Judged(draft, answered.answer, answered.latency) }
         val recorded: Outcome<Unit> = recordedAll(judged, entries)
-        return if (recorded is Outcome.Failure) recorded else Outcome.Success(stoppingFailureOf(answer))
+        return if (recorded is Outcome.Failure) recorded else Outcome.Success(answered.stoppingFailure)
     }
 
     private fun recordedAll(toRecord: List<JudgeEntry>, entries: MutableList<JudgeEntry>): Outcome<Unit> {
@@ -127,6 +131,16 @@ class JudgeGatedDrafts(
             judgeMost = judgeMost,
             skipped = skipped,
         )
+
+    private fun loopOf(run: JudgingRun): RequestLoop = RequestLoop(
+        row = limits.models.getValue(run.judge),
+        ledger = run.ledger,
+        retryCount = run.retryCount,
+        defaultRetryWait = run.defaultRetryWait,
+        longestRetryWait = run.longestRetryWait,
+        clock = clock,
+        wait = wait,
+    )
 }
 
 private data class RowRequest(val drafts: List<Draft>, val request: VerdictRequest, val call: ModelCall)
@@ -142,9 +156,4 @@ private fun requestOn(run: JudgingRun, sharing: List<GatedDraft.Passed>): RowReq
             maxOutputTokens = run.parameters.maxCompletionTokens,
         ),
     )
-}
-
-private fun stoppingFailureOf(answer: RowAnswer): RunFailure? {
-    val failure: RunFailure = (answer.answer as? Outcome.Failure)?.failure ?: return null
-    return if (failure is RunFailure.AnswerOffSchema) null else failure
 }

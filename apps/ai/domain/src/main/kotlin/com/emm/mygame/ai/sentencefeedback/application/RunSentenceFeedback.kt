@@ -3,23 +3,20 @@ package com.emm.mygame.ai.sentencefeedback.application
 import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.run.domain.LimitTable
-import com.emm.mygame.ai.run.domain.MinutePacer
 import com.emm.mygame.ai.run.domain.ModelCall
-import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
-import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.TimedAnswer
 import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackEntry
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackExample
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecord
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecorder
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
-import java.time.Duration
-import java.time.Instant
 import java.time.InstantSource
 
 class RunSentenceFeedback(
@@ -49,10 +46,10 @@ class RunSentenceFeedback(
     }
 
     private fun entriesRecorded(run: SentenceFeedbackRun, header: RunHeader): Outcome<FeedbackRecord> {
-        val answers = ExampleAnswers(run = run, row = limits.models.getValue(run.candidate.model))
+        val loop: RequestLoop = loopOf(run)
         val entries: MutableList<FeedbackEntry> = mutableListOf()
         for (example: FeedbackExample in run.dataset.examples) {
-            val entry: FeedbackEntry = when (val answered = answers.entryOn(example)) {
+            val entry: FeedbackEntry = when (val answered = entryOn(example, run.candidate, loop)) {
                 is Outcome.Failure -> return ended(FeedbackRecord(header, entries, RunEnd.Stopped(answered.failure)))
                 is Outcome.Success -> answered.value
             }
@@ -78,71 +75,29 @@ class RunSentenceFeedback(
         candidateMost = candidateMost,
     )
 
-    private inner class ExampleAnswers(private val run: SentenceFeedbackRun, private val row: ModelLimits) {
-        private val pacer: MinutePacer = MinutePacer(row = row, clock = clock)
-
-        fun entryOn(example: FeedbackExample): Outcome<FeedbackEntry> {
-            var retriesLeft: Int = run.retryCount
-            while (true) {
-                val entry: FeedbackEntry = when (val attempted = attemptOn(example)) {
-                    is Outcome.Failure -> return attempted
-                    is Outcome.Success -> attempted.value
-                }
-                val retry: AfterAnswer.RetryAfter = when (val next: AfterAnswer = afterAnswer(entry, run)) {
-                    is AfterAnswer.Done -> return next.outcome
-                    is AfterAnswer.RetryAfter -> next
-                }
-                if (retriesLeft == 0) return Outcome.Failure(RunFailure.RetriesSpent(run.retryCount, retry.failure))
-                retriesLeft -= 1
-                wait.until(clock.instant().plus(retry.wait))
+    private fun entryOn(
+        example: FeedbackExample,
+        candidate: FeedbackCandidate,
+        loop: RequestLoop,
+    ): Outcome<FeedbackEntry> {
+        val call: ModelCall = candidate.callOn(example.sentence)
+        val answered: TimedAnswer<ModelFeedback> =
+            when (val sent = loop.answerOn(call) { answering.execute(candidate, example.sentence) }) {
+                is Outcome.Failure -> return sent
+                is Outcome.Success -> sent.value
             }
-        }
-
-        private fun attemptOn(example: FeedbackExample): Outcome<FeedbackEntry> {
-            val call: ModelCall = run.candidate.callOn(example.sentence)
-            val mostTokens: Long = row.mostOf(call).tokens
-            val reservation: SpendLedger.Reservation = when (val reserved = run.ledger.reserve(mostTokens)) {
-                is Outcome.Failure -> return reserved
-                is Outcome.Success -> reserved.value
-            }
-            val sendAt: Instant = when (val booked = pacer.book(call)) {
-                is Outcome.Failure -> return booked
-                is Outcome.Success -> booked.value
-            }
-            wait.until(sendAt)
-            val sentAt: Instant = clock.instant()
-            val answer: Outcome<ModelFeedback> = answering.execute(run.candidate, example.sentence)
-            val entry = FeedbackEntry(example.id, answer, Duration.between(sentAt, clock.instant()))
-            val settled: Outcome<Unit> = reservation.settle(usageOf(answer))
-            return if (settled is Outcome.Failure) settled else Outcome.Success(entry)
-        }
-    }
-}
-
-private fun usageOf(answer: Outcome<ModelFeedback>): RequestEnd = when (answer) {
-    is Outcome.Success -> answer.value.usage
-    is Outcome.Failure -> (answer.failure as? RunFailure.AnswerOffSchema)?.usage ?: RequestEnd.NoUsage
-}
-
-private sealed interface AfterAnswer {
-    data class Done(val outcome: Outcome<FeedbackEntry>) : AfterAnswer
-
-    data class RetryAfter(val wait: Duration, val failure: RunFailure) : AfterAnswer
-}
-
-private fun afterAnswer(entry: FeedbackEntry, run: SentenceFeedbackRun): AfterAnswer =
-    when (val answer = entry.answer) {
-        is Outcome.Success -> AfterAnswer.Done(Outcome.Success(entry))
-        is Outcome.Failure -> afterFailure(entry, answer.failure, run)
+        val stop: RunFailure? = answered.stoppingFailure
+        if (stop != null) return Outcome.Failure(stop)
+        return Outcome.Success(FeedbackEntry(example.id, answered.answer, answered.latency))
     }
 
-private fun afterFailure(entry: FeedbackEntry, failure: RunFailure, run: SentenceFeedbackRun): AfterAnswer {
-    if (failure is RunFailure.AnswerOffSchema) return AfterAnswer.Done(Outcome.Success(entry))
-    if (failure !is RunFailure.Retryable) return AfterAnswer.Done(Outcome.Failure(failure))
-    val wait: Duration = when (failure) {
-        is RunFailure.RateLimited -> failure.retryAfter ?: run.defaultRetryWait
-        is RunFailure.ModelUnreachable -> Duration.ZERO
-    }
-    if (wait <= run.longestRetryWait) return AfterAnswer.RetryAfter(wait = wait, failure = failure)
-    return AfterAnswer.Done(Outcome.Failure(RunFailure.RetryWaitPastLongest(failure.model, wait, run.longestRetryWait)))
+    private fun loopOf(run: SentenceFeedbackRun): RequestLoop = RequestLoop(
+        row = limits.models.getValue(run.candidate.model),
+        ledger = run.ledger,
+        retryCount = run.retryCount,
+        defaultRetryWait = run.defaultRetryWait,
+        longestRetryWait = run.longestRetryWait,
+        clock = clock,
+        wait = wait,
+    )
 }

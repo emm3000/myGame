@@ -12,19 +12,15 @@ import com.emm.mygame.ai.drafting.domain.DraftingRecord
 import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.LimitTable
-import com.emm.mygame.ai.run.domain.MinutePacer
 import com.emm.mygame.ai.run.domain.ModelCall
-import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
-import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.TimedAnswer
 import com.emm.mygame.ai.run.domain.Wait
-import java.time.Duration
-import java.time.Instant
 import java.time.InstantSource
 
 class DraftLaterFrames(
@@ -65,10 +61,10 @@ class DraftLaterFrames(
     }
 
     private fun entriesRecorded(run: DraftingRun, requests: List<BriefRequest>): Outcome<DraftingRecord> {
-        val answers = BriefAnswers(run = run, row = limits.models.getValue(run.candidate))
+        val loop: RequestLoop = loopOf(run)
         val entries: MutableList<DraftEntry> = mutableListOf()
         for (request: BriefRequest in requests) {
-            val entry: DraftEntry = when (val answered = answers.entryOn(request)) {
+            val entry: DraftEntry = when (val answered = entryOn(request, loop)) {
                 is Outcome.Failure -> return ended(DraftingRecord(entries, DraftingRunEnd.Stopped(answered.failure)))
                 is Outcome.Success -> answered.value
             }
@@ -95,54 +91,26 @@ class DraftLaterFrames(
             skipped = skipped,
         )
 
-    private inner class BriefAnswers(private val run: DraftingRun, private val row: ModelLimits) {
-        private val pacer: MinutePacer = MinutePacer(row = row, clock = clock)
-
-        fun entryOn(request: BriefRequest): Outcome<DraftEntry> {
-            var retriesLeft: Int = run.retryCount
-            while (true) {
-                val entry: DraftEntry = when (val attempted = attemptOn(request)) {
-                    is Outcome.Failure -> return attempted
-                    is Outcome.Success -> attempted.value
-                }
-                val retry: AfterAnswer.RetryAfter = when (val next: AfterAnswer = afterAnswer(entry, run)) {
-                    is AfterAnswer.Done -> return next.outcome
-                    is AfterAnswer.RetryAfter -> next
-                }
-                if (retriesLeft == 0) return Outcome.Failure(RunFailure.RetriesSpent(run.retryCount, retry.failure))
-                retriesLeft -= 1
-                wait.until(clock.instant().plus(retry.wait))
+    private fun entryOn(request: BriefRequest, loop: RequestLoop): Outcome<DraftEntry> {
+        val answered: TimedAnswer<ModelDrafts> =
+            when (val sent = loop.answerOn(request.call) { model.draftsOn(request.request) }) {
+                is Outcome.Failure -> return sent
+                is Outcome.Success -> sent.value
             }
-        }
-
-        private fun attemptOn(request: BriefRequest): Outcome<DraftEntry> {
-            val reservation: SpendLedger.Reservation = when (val reserved = run.ledger.reserve(mostTokensOf(request))) {
-                is Outcome.Failure -> return reserved
-                is Outcome.Success -> reserved.value
-            }
-            val sendAt: Instant = when (val booked = pacer.book(request.call)) {
-                is Outcome.Failure -> return booked
-                is Outcome.Success -> booked.value
-            }
-            return answeredUnder(reservation, sendAt, request)
-        }
-
-        private fun answeredUnder(
-            reservation: SpendLedger.Reservation,
-            sendAt: Instant,
-            request: BriefRequest,
-        ): Outcome<DraftEntry> {
-            wait.until(sendAt)
-            val sentAt: Instant = clock.instant()
-            val answer: Outcome<ModelDrafts> = model.draftsOn(request.request)
-            val latency: Duration = Duration.between(sentAt, clock.instant())
-            val settled: Outcome<Unit> = reservation.settle(usageOf(answer))
-            val entry = DraftEntry(brief = request.brief, answer = answer, latency = latency)
-            return if (settled is Outcome.Failure) settled else Outcome.Success(entry)
-        }
-
-        private fun mostTokensOf(request: BriefRequest): Long = row.mostOf(request.call).tokens
+        val stop: RunFailure? = answered.stoppingFailure
+        if (stop != null) return Outcome.Failure(stop)
+        return Outcome.Success(DraftEntry(request.brief, answered.answer, answered.latency))
     }
+
+    private fun loopOf(run: DraftingRun): RequestLoop = RequestLoop(
+        row = limits.models.getValue(run.candidate),
+        ledger = run.ledger,
+        retryCount = run.retryCount,
+        defaultRetryWait = run.defaultRetryWait,
+        longestRetryWait = run.longestRetryWait,
+        clock = clock,
+        wait = wait,
+    )
 }
 
 private data class BriefRequest(val brief: BriefKey, val request: DraftRequest, val call: ModelCall)
@@ -158,34 +126,4 @@ private fun requestOn(run: DraftingRun, brief: Brief): BriefRequest {
             maxOutputTokens = run.parameters.maxOutputTokens,
         ),
     )
-}
-
-private fun usageOf(answer: Outcome<ModelDrafts>): RequestEnd = when (answer) {
-    is Outcome.Success -> answer.value.usage
-    is Outcome.Failure -> (answer.failure as? RunFailure.AnswerOffSchema)?.usage ?: RequestEnd.NoUsage
-}
-
-private sealed interface AfterAnswer {
-    data class Done(val outcome: Outcome<DraftEntry>) : AfterAnswer
-
-    data class RetryAfter(val wait: Duration, val failure: RunFailure) : AfterAnswer
-}
-
-private fun afterAnswer(entry: DraftEntry, run: DraftingRun): AfterAnswer = when (val answer = entry.answer) {
-    is Outcome.Success -> AfterAnswer.Done(Outcome.Success(entry))
-    is Outcome.Failure -> afterFailure(entry, answer.failure, run)
-}
-
-private fun afterFailure(entry: DraftEntry, failure: RunFailure, run: DraftingRun): AfterAnswer {
-    if (failure is RunFailure.AnswerOffSchema) return AfterAnswer.Done(Outcome.Success(entry))
-    if (failure !is RunFailure.Retryable) return AfterAnswer.Done(Outcome.Failure(failure))
-    val wait: Duration = waitBefore(failure, run)
-    if (wait <= run.longestRetryWait) return AfterAnswer.RetryAfter(wait = wait, failure = failure)
-    val pastLongest = RunFailure.RetryWaitPastLongest(failure.model, wait, run.longestRetryWait)
-    return AfterAnswer.Done(Outcome.Failure(pastLongest))
-}
-
-private fun waitBefore(retryable: RunFailure.Retryable, run: DraftingRun): Duration = when (retryable) {
-    is RunFailure.RateLimited -> retryable.retryAfter ?: run.defaultRetryWait
-    is RunFailure.ModelUnreachable -> Duration.ZERO
 }
