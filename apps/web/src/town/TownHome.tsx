@@ -1,15 +1,8 @@
-import {
-  type BuildingKind,
-  BuildingKindSchema,
-  type StopBuildingWork,
-  type TipKind,
-} from '@mygame/contracts'
+import { type BuildingKind, BuildingKindSchema, type TipKind } from '@mygame/contracts'
 import { type ReactElement, useId } from 'react'
-import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { BuildSlot, type BuildSlotState } from '../design-system/BuildSlot'
+import { BuildSlot } from '../design-system/BuildSlot'
 import { ButtonLink } from '../design-system/ButtonLink'
-import type { CancelAction } from '../design-system/CancelAction'
 import { FormAlert } from '../design-system/FormAlert'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
@@ -21,6 +14,7 @@ import { MapRow } from '../map/MapRow'
 import { PlacementOffer } from '../placement/PlacementOffer'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
 import { refusalLineOf } from '../refusals/refusalLineOf'
+import { waitingWorkOf, workSlotStateOf } from './buildingWorkOf'
 import { finishTimeOf } from './finishTimeOf'
 import type { LiveTown } from './liveTown'
 import { OfficeSection } from './OfficeSection'
@@ -48,59 +42,6 @@ const placesInOrder: ReadonlyArray<BuildingKind> = [
   ...BuildingKindSchema.exclude(['school']).options,
 ]
 
-interface WorkStop {
-  readonly work: TownWork
-  readonly onStopped: () => void
-}
-
-function stopActionOf(
-  copy: PlayerCopy,
-  { work, onStopped }: WorkStop,
-  target: StopBuildingWork,
-): CancelAction {
-  const stopOf = copy.chrome((catalog) =>
-    catalog.townWorkStopOf({ place: placeNameOf(catalog, target.building), level: target.level }),
-  )
-  return {
-    label: copy.chrome((catalog) => catalog.townWorkStop()),
-    accessibleName: stopOf,
-    isWaiting: work.isStopping,
-    workingLine: copy.chrome((catalog) => catalog.shellSending()),
-    onCancel: () => work.stop(target, onStopped),
-  }
-}
-
-function slotStateOf(copy: PlayerCopy, town: LiveTown, stop: WorkStop): BuildSlotState {
-  const { slot } = town
-  const title = copy.chrome((catalog) => catalog.townWorkTitle())
-  if (slot === null) {
-    return { kind: 'idle', title, invitation: copy.chrome((catalog) => catalog.townWorkIdle()) }
-  }
-  const place = {
-    buildingName: copy.chrome((catalog) => placeNameOf(catalog, slot.building)),
-    levelLabel: copy.chrome((catalog) => catalog.townLevel({ level: slot.level })),
-  }
-  if (slot.remainingSeconds <= 0) {
-    return {
-      kind: 'justFinished',
-      title,
-      message: copy.chrome((catalog) => catalog.townWorkDone()),
-      ...place,
-    }
-  }
-  return {
-    kind: 'busy',
-    title,
-    remainingSeconds: slot.remainingSeconds,
-    time: finishTimeOf(copy, slot.remainingSeconds, town.at),
-    totalSeconds: slot.totalSeconds,
-    finishedLabel: copy.chrome((catalog) => catalog.townWorkReady()),
-    cancel: stopActionOf(copy, stop, { building: slot.building, level: slot.level }),
-    refund: copy.chrome((catalog) => catalog.townWorkRefund()),
-    ...place,
-  }
-}
-
 function WaitingList({
   town,
   work,
@@ -115,19 +56,11 @@ function WaitingList({
   if (last === undefined) {
     return null
   }
-  const entries = town.waitingList.map(({ building, level, remainingSeconds }) => ({
-    buildingName: copy.chrome((catalog) => placeNameOf(catalog, building)),
-    levelLabel: copy.chrome((catalog) => catalog.townLevel({ level })),
-    remainingSeconds,
-    time: finishTimeOf(copy, remainingSeconds, town.at),
-    cancel: stopActionOf(copy, { work, onStopped }, { building, level }),
-    refund: copy.chrome((catalog) => catalog.townWorkRefund()),
-  }))
   return (
     <WaitingUpgrades
       title={copy.chrome((catalog) => catalog.townWorkWaitingList())}
       emptiesAt={finishTimeOf(copy, last.remainingSeconds, town.at)}
-      upgrades={entries}
+      upgrades={waitingWorkOf(copy, town, { work, onStopped })}
       finishedLabel={copy.chrome((catalog) => catalog.townWorkReady())}
     />
   )
@@ -228,7 +161,7 @@ export function TownHome({
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:row-span-2">
         <BuildSlot
-          state={slotStateOf(copy, town, { work, onStopped: slotTitle.focus })}
+          state={workSlotStateOf(copy, town, { work, onStopped: slotTitle.focus })}
           titleRef={slotTitle.ref}
         />
         {stopRefused !== undefined && (

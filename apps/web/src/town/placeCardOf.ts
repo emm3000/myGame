@@ -10,6 +10,7 @@ import type { LiveTown } from './liveTown'
 import { placeNameOf } from './placeNameOf'
 import { readyLineOf, readySecondsOf } from './readyLineOf'
 import { shortfallLineOf, shortfallsOf } from './shortfallLineOf'
+import { type WordsNeeded, wordNeedLineOf } from './wordNeedLineOf'
 
 export interface PlaceAction {
   readonly label: Label
@@ -27,29 +28,7 @@ export interface PlaceCardContent {
 
 type NextLevel = NonNullable<LiveTown['overview']['buildings'][BuildingKind]['nextLevel']>
 
-type WordsNeeded = NonNullable<NextLevel['wordsNeeded']>
-
-const heldWordsOf = (
-  standing: WordsNeeded['standing'],
-  { stableWordCount, retainedWordCount }: LiveTown['overview'],
-): number => (standing === 'stable' ? stableWordCount : retainedWordCount)
-
-function wordNeedLineOf(
-  copy: PlayerCopy,
-  { count, standing }: WordsNeeded,
-  overview: LiveTown['overview'],
-): Label {
-  const held = heldWordsOf(standing, overview)
-  return chromeWithFiguresOf(copy, (catalog, figure) =>
-    catalog.townWordsNeeded({
-      standing,
-      needed: figure(String(count)),
-      held: figure(String(held)),
-    }),
-  )
-}
-
-export const wordsLineOf = (
+const wordsLineOf = (
   copy: PlayerCopy,
   { wordsNeeded }: NextLevel,
   overview: LiveTown['overview'],
