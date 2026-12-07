@@ -173,7 +173,6 @@ export const refusalWeakPassword = (): string => `Your password needs at least 8
 export const refusalWordNotHeld = (): string => `That word is not in your lessons. Go back to your reviews.`
 export const refusalHiringNotEnoughPeople = ({ freePeople, requiredPeople }: { readonly freePeople: string | number; readonly requiredPeople: string | number }): string => `This hire needs ${String(requiredPeople)} of your free people and you have ${String(freePeople)}. Build the next level of your homes.`
 export const refusalHiringNotEnoughResources = (): string => `You do not have what you need to pay for this hire. Wait and try again.`
-export const reportLoading = (): string => `Reading your Report…`
 export const reportNewsAll = (): string => `Read all the news`
 export const reportNewsBecameCity = (): string => `Your town is now a city.`
 export const reportNewsBuildingWorkFinished = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}: now level ${String(level)}.`

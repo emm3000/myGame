@@ -173,7 +173,6 @@ export const refusalWeakPassword = (): string => `Tu contraseña necesita al men
 export const refusalWordNotHeld = (): string => `Esa palabra no está en tus lecciones. Vuelve al repaso.`
 export const refusalHiringNotEnoughPeople = ({ freePeople, requiredPeople }: { readonly freePeople: string | number; readonly requiredPeople: number }): string => `Esta contratación necesita ${requiredPeople === 1 ? `1 persona libre` : `${String(requiredPeople)} personas libres`} y tienes ${String(freePeople)}. Sube el nivel de tus hogares.`
 export const refusalHiringNotEnoughResources = (): string => `No tienes recursos suficientes para esta contratación. Espera a que crezcan tus reservas.`
-export const reportLoading = (): string => `Estamos leyendo tu informe…`
 export const reportNewsAll = (): string => `Leer todas las noticias`
 export const reportNewsBecameCity = (): string => `Tu pueblo ahora es una ciudad.`
 export const reportNewsBuildingWorkFinished = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}: ahora en nivel ${String(level)}.`

@@ -746,7 +746,6 @@
   "refusal.WordNotHeld": "That word is not in your lessons. Go back to your reviews.",
   "refusal.hiring.NotEnoughPeople": "This hire needs {requiredPeople} of your free people and you have {freePeople}. Build the next level of your homes.",
   "refusal.hiring.NotEnoughResources": "You do not have what you need to pay for this hire. Wait and try again.",
-  "report.loading": "Reading your Report…",
   "report.news.all": "Read all the news",
   "report.news.becameCity": "Your town is now a city.",
   "report.news.buildingWorkFinished": "{place}: now level {level}.",
