@@ -32,3 +32,4 @@ runs.
 - Deploys are coupled by default; when that hurts, CI filters by changed path
   before this decision is revisited.
 - The repo grows; `pnpm --filter` keeps local commands scoped.
+
