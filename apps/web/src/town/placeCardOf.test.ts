@@ -91,3 +91,48 @@ it('names no minute when the waiting list is full', () => {
 
   expect(readyOf(town)).toBeUndefined()
 })
+
+const farmShortOfWords = (town: TownOverview): TownOverview => ({
+  ...town,
+  stableWordCount: 7,
+  buildings: {
+    ...town.buildings,
+    farm: {
+      level: 2,
+      nextLevel: {
+        level: 3,
+        cost: { money: 60, food: 0, power: 0, material: 80 },
+        durationSeconds: 60,
+        people: 2,
+        wordsNeeded: { count: 10, standing: 'stable' },
+      },
+    },
+  },
+})
+
+const needLine = es.townWordsNeeded({ standing: 'stable', needed: 10, held: 7 })
+
+const farmLinesOf = (
+  town: TownOverview,
+): { readonly reason: string | undefined; readonly wordsLine: string | undefined } => {
+  const { action, wordsLine } = placeCardOf(spanishCopy, 'farm', liveTownAt(town, 0))
+  return {
+    reason: action?.state.kind === 'blocked' ? action.state.reason.text : undefined,
+    wordsLine: wordsLine?.text,
+  }
+}
+
+it('blocks a level on the words it needs before the resources it is short of', () => {
+  const town = farmShortOfWords(townWith({ material: stockOf(0, 90) }))
+
+  expect(farmLinesOf(town)).toEqual({ reason: needLine, wordsLine: undefined })
+})
+
+it('keeps the words line beside a level short of people', () => {
+  const town = { ...farmShortOfWords(knownTown), people: { ...knownTown.people, free: 1 } }
+
+  expect(farmLinesOf(town)).toEqual({
+    reason: es.townPeopleShort({ needed: 2, free: 1 }),
+    wordsLine: needLine,
+  })
+})

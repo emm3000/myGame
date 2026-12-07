@@ -583,14 +583,12 @@ it('draws the people a place puts to work as the whole text of its own tabular e
   expect(tabularFiguresOf(peopleAtWorkLine())).toEqual(['2'])
 })
 
-it('keeps tabular figures off the paragraphs of a place card', async () => {
+it('keeps tabular figures off the lines of a place card', async () => {
   await showTown(serving(townWithWords(farmNeeding({ count: 10, standing: 'stable' }))))
 
   expect(
-    [stableNeedLine(), peopleAtWorkLine()].map((line) =>
-      line.closest('p')?.classList.contains('tabular-nums'),
-    ),
-  ).toEqual([false, false])
+    [stableNeedLine(), peopleAtWorkLine()].map((line) => line.closest('.tabular-nums')),
+  ).toEqual([null, null])
 })
 
 it('draws no need below level 3', async () => {
