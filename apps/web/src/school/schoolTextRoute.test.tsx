@@ -188,7 +188,7 @@ it('says there is nothing to read for a text the stage has not reached', async (
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
 })
 
-it('sends a player with no town to the town home', async () => {
+it('sends a player with no town to the naming', async () => {
   const router = await showText('text-1', async () => ({ ok: false, refusal: 'TownNotFound' }))
 
   expect(router.state.location.pathname).toBe('/')

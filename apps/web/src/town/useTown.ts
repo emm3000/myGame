@@ -22,6 +22,8 @@ export type TownState =
 
 export interface TownHandle {
   readonly state: TownState
+  readonly away: TownOverview['away']
+  readonly forgetAway: () => void
   readonly adopt: (overview: TownOverview) => void
   readonly reread: () => void
   readonly hireEntries: HireEntries
@@ -127,6 +129,7 @@ function useDisplayClock(lastRead: LastRead | undefined, hireEntries: HireEntrie
 export function useTown(apiClient: ApiClient): TownHandle {
   const [lastRead, setLastRead] = useState<LastRead>()
   const [refusal, setRefusal] = useState<ApiRefusal>()
+  const [away, setAway] = useState<TownOverview['away']>(null)
   const [hireEntries, setHireEntries] = useState(firstHireEntries)
   const isReading = useRef(false)
 
@@ -139,6 +142,7 @@ export function useTown(apiClient: ApiClient): TownHandle {
         held === undefined ? nothingRegistered : registeredBetween(held.overview, overview),
       readSequence: (held?.readSequence ?? 0) + 1,
     }))
+    setAway((held) => overview.away ?? held)
     setRefusal(undefined)
   }, [])
 
@@ -167,10 +171,11 @@ export function useTown(apiClient: ApiClient): TownHandle {
   const enterHire = useCallback((hire: HireKind, entry: string): void => {
     setHireEntries((held) => ({ ...held, [hire]: entry }))
   }, [])
-  const actions = { adopt, reread, hireEntries, enterHire }
+  const forgetAway = useCallback((): void => setAway(null), [])
+  const handle = { away, forgetAway, adopt, reread, hireEntries, enterHire }
 
   if (refusal === 'TownNotFound') {
-    return { state: { kind: 'noTown' }, ...actions }
+    return { state: { kind: 'noTown' }, ...handle }
   }
   if (lastRead !== undefined) {
     const elapsedSeconds = elapsedSecondsSince(lastRead.receivedAtMs, nowMs)
@@ -181,11 +186,11 @@ export function useTown(apiClient: ApiClient): TownHandle {
         registered: lastRead.registered,
         readSequence: lastRead.readSequence,
       },
-      ...actions,
+      ...handle,
     }
   }
   return {
     state: refusal === undefined ? { kind: 'loading' } : { kind: 'refused', refusal },
-    ...actions,
+    ...handle,
   }
 }

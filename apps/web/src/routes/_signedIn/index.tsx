@@ -9,6 +9,7 @@ import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { useSchoolLessons } from '../../school/useSchoolLessons'
 import { TodayScreen } from '../../today/TodayScreen'
 import { useKeepGoingFrames } from '../../today/useKeepGoingFrames'
+import { useUnclosedNews } from '../../today/useUnclosedNews'
 import type { LiveTown } from '../../town/liveTown'
 import { NameTownScreen } from '../../town/NameTownScreen'
 import { TownReadFailed } from '../../town/TownReadFailed'
@@ -43,14 +44,17 @@ const offersFrames = (step: NextStep): boolean => step.kind === 'caughtUp' && st
 function TodayPage({
   apiClient,
   town,
+  away,
   readSequence,
   adopt,
 }: {
   readonly apiClient: ApiClient
   readonly town: LiveTown
+  readonly away: TownHandle['away']
   readonly readSequence: number
   readonly adopt: TownHandle['adopt']
 }): ReactElement {
+  const news = useUnclosedNews(apiClient, town.overview)
   const lessons = useSchoolLessons(apiClient, adopt, town.overview.readAt)
   const guidance = useTownGuidance(apiClient, town.overview, readSequence)
   const buildStart = useBuildStart(apiClient, adopt, town.overview.readAt)
@@ -59,6 +63,8 @@ function TodayPage({
   return (
     <TodayScreen
       town={town}
+      away={away}
+      news={news}
       lessons={lessons}
       guidance={guidance}
       buildStart={buildStart}
@@ -93,6 +99,7 @@ function TodayAnswer({
         <TodayPage
           apiClient={apiClient}
           town={town.state.town}
+          away={town.away}
           readSequence={town.state.readSequence}
           adopt={town.adopt}
         />

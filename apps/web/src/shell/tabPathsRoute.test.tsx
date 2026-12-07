@@ -15,6 +15,7 @@ it.each([
   'news',
   'map',
   'map/3',
+  'report',
 ])('answers the old path %s with the not-found screen, never a redirect', async (oldPath) => {
   const router = renderAppAt(`/${oldPath}`, signedInClient)
 
@@ -23,11 +24,8 @@ it.each([
 })
 
 it.each([
-  { from: '/', link: es.shellNavigationReport(), to: '/report' },
   { from: '/town/school', link: es.townGoToSchool(), to: '/learn' },
   { from: '/town/office', link: es.mapRowLink(), to: '/town/map' },
-  { from: '/report', link: es.settingsTitle(), to: '/me' },
-  { from: '/report', link: es.reportNewsAll(), to: '/town/news' },
   { from: '/learn/check/1/8', link: es.townGoToSchool(), to: '/learn' },
   { from: '/learn/texts/text-1', link: es.townGoToSchool(), to: '/learn' },
   { from: '/town/map/zero', link: es.mapBackToOwnArea(), to: '/town/map' },

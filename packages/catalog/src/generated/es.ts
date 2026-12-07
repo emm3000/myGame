@@ -181,7 +181,6 @@ export const reportNewsBuildingWorkStopped = ({ level, place }: { readonly level
 export const reportNewsCleanUpDone = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Tu equipo limpió los residuos de la región ${String(region)}, zona ${String(area)}, sitio ${String(site)}.`
 export const reportNewsCleanUpFailed = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Tu equipo no pudo limpiar los residuos de la región ${String(region)}, zona ${String(area)}, sitio ${String(site)}.`
 export const reportNewsClose = (): string => `Cerrar las noticias`
-export const reportNewsClosed = (): string => `Cerraste las noticias.`
 export const reportNewsHiringDeliveredTruck = ({ count }: { readonly count: number }): string => `${count === 1 ? `Contrataste 1 camión.` : `Contrataste ${String(count)} camiones.`}`
 export const reportNewsHiringDeliveredWorker = ({ count }: { readonly count: number }): string => `${count === 1 ? `Contrataste 1 trabajador.` : `Contrataste ${String(count)} trabajadores.`}`
 export const reportNewsHiringStoppedTruck = ({ count, delivered }: { readonly count: string | number; readonly delivered: number }): string => `Paraste la contratación de camiones: ${delivered === 1 ? `llegó 1` : `llegaron ${String(delivered)}`} de ${String(count)}.`
@@ -190,7 +189,6 @@ export const reportNewsJobBack = ({ area, region, site }: { readonly area: strin
 export const reportNewsJobCalledBack = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Llamaste de vuelta a tu equipo de la región ${String(region)}, zona ${String(area)}, sitio ${String(site)}.`
 export const reportNewsLessonStopped = (): string => `Paraste el estudio de una lección.`
 export const reportNewsLessonStudied = (): string => `Estudiaste una lección.`
-export const reportNewsNone = (): string => `No hay noticias.`
 export const reportNewsPay = ({ amounts }: { readonly amounts: string | number }): string => `Pago: ${String(amounts)}`
 export const reportNewsRefund = ({ amounts }: { readonly amounts: string | number }): string => `Recuperaste: ${String(amounts)}`
 export const reportNewsSkillEarned = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `Ganaste una habilidad de ${String(resource)}: +${String(percent)} % de ${String(resource)}.`
@@ -198,7 +196,6 @@ export const reportNewsTitle = (): string => `Noticias del pueblo`
 export const reportNoReviewsDue = (): string => `No tienes repasos pendientes ahora.`
 export const reportReviewsDue = ({ count }: { readonly count: string | number }): string => `Repasos pendientes: ${String(count)}`
 export const reportStartReviews = (): string => `Empezar los repasos`
-export const reportTitle = (): string => `Informe`
 export const reviewAnswerField = (): string => `Tu respuesta en inglés`
 export const reviewAskHint = (): string => `Pedir una pista`
 export const reviewBackToTown = (): string => `Volver a tu pueblo`
@@ -287,7 +284,6 @@ export const shellLessonFinishLine = ({ number }: { readonly number: string | nu
 export const shellLessonFinishReleased = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Las palabras que vuelven de la banda ${String(band)}, grupo ${String(number)} terminaron.`
 export const shellNavigationLearn = (): string => `Aprender`
 export const shellNavigationMe = (): string => `Yo`
-export const shellNavigationReport = (): string => `Informe`
 export const shellNavigationToday = (): string => `Hoy`
 export const shellNavigationTown = (): string => `Pueblo`
 export const shellRetainedWords = ({ count, total }: { readonly count: string | number; readonly total: number }): string => `${String(count)} de ${total === 1 ? `1 palabra aprendida` : `${String(total)} palabras aprendidas`}`
@@ -298,6 +294,7 @@ export const statusTomorrow = ({ time }: { readonly time: string | number }): st
 export const timeToday = ({ time }: { readonly time: string | number }): string => `Hoy, ${String(time)}`
 export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Construir por ${String(cost)}`
 export const todayCanDoNow = (): string => `Puedes hacer ahora`
+export const todayGained = (): string => `Lo que ganó tu pueblo`
 export const todayHiringReadyIn = ({ count, delivered, hires }: { readonly count: string | number; readonly delivered: string | number; readonly hires: string | number }): string => `${String(hires)}, ${String(delivered)} de ${String(count)} contratados, listos en`
 export const todayInProgress = (): string => `En curso`
 export const todayJobComingBack = (): string => `Tu equipo está volviendo, llega en`

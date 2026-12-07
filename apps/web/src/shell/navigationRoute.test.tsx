@@ -48,7 +48,7 @@ it('writes the name of the town once on Town', async () => {
 })
 
 it('gives the back link and a link that sends control height', async () => {
-  const router = renderAppAt('/report', signedInClient)
+  const router = renderAppAt('/town/news', signedInClient)
   const back = await backLink()
   await act(() => router.navigate({ to: '/me' }))
   const signOut = await screen.findByRole('button', { name: es.shellSignOut() })
@@ -71,14 +71,13 @@ it("keeps Townword off the signed-in header and in the browser's title", async (
   await townHeading()
   expect(within(await shellHeader()).queryByText(es.shellTitle())).toBeNull()
 
-  await act(() => router.navigate({ to: '/report' }))
+  await act(() => router.navigate({ to: '/town/news' }))
 
   expect(within(await shellHeader()).queryByText(es.shellTitle())).toBeNull()
   expect(document.title).toBe(es.shellTitle())
 })
 
 it.each([
-  ['/report', es.shellNavigationToday(), '/'],
   ['/town/news', es.shellNavigationTown(), '/town'],
   ['/town/map', es.shellNavigationTown(), '/town'],
   ['/learn/texts/text-1', es.shellNavigationLearn(), '/learn'],

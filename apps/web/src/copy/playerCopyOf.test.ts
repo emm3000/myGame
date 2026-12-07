@@ -2,36 +2,36 @@ import { es } from '@mygame/catalog'
 import { expect, it } from 'vitest'
 import { playerCopyOf } from './playerCopyOf'
 
-const report = (copy: ReturnType<typeof playerCopyOf>): ReturnType<typeof copy.chrome> =>
-  copy.chrome((catalog) => catalog.shellNavigationReport())
+const todayTab = (copy: ReturnType<typeof playerCopyOf>): ReturnType<typeof copy.chrome> =>
+  copy.chrome((catalog) => catalog.shellNavigationToday())
 
 it('draws the chrome in Spanish alone in the scaffold phase', () => {
-  expect(report(playerCopyOf({ scaffold: 'es', chromePhase: 'scaffold' }))).toEqual({
-    text: 'Informe',
+  expect(todayTab(playerCopyOf({ scaffold: 'es', chromePhase: 'scaffold' }))).toEqual({
+    text: 'Hoy',
     language: 'es',
     translation: null,
   })
 })
 
 it('draws the chrome in English over Spanish in the both phase', () => {
-  expect(report(playerCopyOf({ scaffold: 'es', chromePhase: 'both' }))).toEqual({
-    text: 'Report',
+  expect(todayTab(playerCopyOf({ scaffold: 'es', chromePhase: 'both' }))).toEqual({
+    text: 'Today',
     language: 'en',
-    translation: { text: 'Informe', language: 'es' },
+    translation: { text: 'Hoy', language: 'es' },
   })
 })
 
 it('draws the chrome in English alone in the English phase', () => {
-  expect(report(playerCopyOf({ scaffold: 'es', chromePhase: 'english' }))).toEqual({
-    text: 'Report',
+  expect(todayTab(playerCopyOf({ scaffold: 'es', chromePhase: 'english' }))).toEqual({
+    text: 'Today',
     language: 'en',
     translation: null,
   })
 })
 
 it('draws the chrome in English alone under none', () => {
-  expect(report(playerCopyOf({ scaffold: 'none', chromePhase: 'english' }))).toEqual({
-    text: 'Report',
+  expect(todayTab(playerCopyOf({ scaffold: 'none', chromePhase: 'english' }))).toEqual({
+    text: 'Today',
     language: 'en',
     translation: null,
   })
@@ -83,8 +83,8 @@ it('refuses a fixed-copy line as chrome', () => {
 it('refuses a chrome line as fixed copy', () => {
   const copy = playerCopyOf({ scaffold: 'es', chromePhase: 'both' })
 
-  // @ts-expect-error shell.navigation.report is chrome, which follows the chrome phase
-  expect(copy.fixedCopy((catalog) => catalog.shellNavigationReport()).text).toBe('Informe')
+  // @ts-expect-error shell.navigation.today is chrome, which follows the chrome phase
+  expect(copy.fixedCopy((catalog) => catalog.shellNavigationToday()).text).toBe('Hoy')
 })
 
 it('hands a fixed-copy line the pieces of the scaffold in the English phase', () => {

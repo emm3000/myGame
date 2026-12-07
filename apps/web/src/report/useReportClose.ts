@@ -2,16 +2,14 @@ import { useCallback, useRef, useState } from 'react'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 
 export interface ReportClose {
-  readonly isClosed: boolean
-  readonly isWaiting: boolean
-  readonly refusal: ApiRefusal | undefined
+  readonly isClosing: boolean
+  readonly closeRefusal: ApiRefusal | undefined
   readonly close: (onClosed: () => void) => void
 }
 
-export function useReportClose(apiClient: ApiClient): ReportClose {
-  const [isClosed, setIsClosed] = useState(false)
-  const [isWaiting, setIsWaiting] = useState(false)
-  const [refusal, setRefusal] = useState<ApiRefusal | undefined>(undefined)
+export function useReportClose(apiClient: ApiClient, dropClosed: () => void): ReportClose {
+  const [isClosing, setIsClosing] = useState(false)
+  const [closeRefusal, setCloseRefusal] = useState<ApiRefusal | undefined>(undefined)
   const isInFlight = useRef(false)
 
   const close = useCallback(
@@ -20,20 +18,20 @@ export function useReportClose(apiClient: ApiClient): ReportClose {
         return
       }
       isInFlight.current = true
-      setIsWaiting(true)
-      setRefusal(undefined)
-      void apiClient.closeReport().then((answer) => {
+      setIsClosing(true)
+      setCloseRefusal(undefined)
+      void apiClient.closeReport().then((refusal) => {
         isInFlight.current = false
-        setIsWaiting(false)
-        setRefusal(answer)
-        if (answer === undefined) {
-          setIsClosed(true)
+        setIsClosing(false)
+        setCloseRefusal(refusal)
+        if (refusal === undefined) {
+          dropClosed()
           onClosed()
         }
       })
     },
-    [apiClient],
+    [apiClient, dropClosed],
   )
 
-  return { isClosed, isWaiting, refusal, close }
+  return { isClosing, closeRefusal, close }
 }

@@ -47,7 +47,6 @@ it('draws the bar as a nav of four anchors', async () => {
 
 it.each([
   ['/', 'Hoy'],
-  ['/report', 'Hoy'],
   ['/town', 'Pueblo'],
   ['/town/news', 'Pueblo'],
   ['/town/map', 'Pueblo'],

@@ -181,7 +181,6 @@ export const reportNewsBuildingWorkStopped = ({ level, place }: { readonly level
 export const reportNewsCleanUpDone = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Your team cleaned the waste at region ${String(region)}, area ${String(area)}, site ${String(site)}.`
 export const reportNewsCleanUpFailed = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Your team could not clean the waste at region ${String(region)}, area ${String(area)}, site ${String(site)}.`
 export const reportNewsClose = (): string => `Close the news`
-export const reportNewsClosed = (): string => `You closed the news.`
 export const reportNewsHiringDeliveredTruck = ({ count }: { readonly count: number }): string => `${count === 1 ? `You hired 1 truck.` : `You hired ${String(count)} trucks.`}`
 export const reportNewsHiringDeliveredWorker = ({ count }: { readonly count: number }): string => `${count === 1 ? `You hired 1 worker.` : `You hired ${String(count)} workers.`}`
 export const reportNewsHiringStoppedTruck = ({ count, delivered }: { readonly count: string | number; readonly delivered: string | number }): string => `You stopped hiring trucks: ${String(delivered)} of ${String(count)} came.`
@@ -190,7 +189,6 @@ export const reportNewsJobBack = ({ area, region, site }: { readonly area: strin
 export const reportNewsJobCalledBack = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `You called your team back from region ${String(region)}, area ${String(area)}, site ${String(site)}.`
 export const reportNewsLessonStopped = (): string => `You stopped studying a lesson.`
 export const reportNewsLessonStudied = (): string => `You studied a lesson.`
-export const reportNewsNone = (): string => `No news.`
 export const reportNewsPay = ({ amounts }: { readonly amounts: string | number }): string => `Pay: ${String(amounts)}`
 export const reportNewsRefund = ({ amounts }: { readonly amounts: string | number }): string => `Back to you: ${String(amounts)}`
 export const reportNewsSkillEarned = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `You earned a ${String(resource)} skill: +${String(percent)} % ${String(resource)}.`
@@ -198,7 +196,6 @@ export const reportNewsTitle = (): string => `Town News`
 export const reportNoReviewsDue = (): string => `No reviews due now.`
 export const reportReviewsDue = ({ count }: { readonly count: string | number }): string => `Reviews due: ${String(count)}`
 export const reportStartReviews = (): string => `Start the reviews`
-export const reportTitle = (): string => `Report`
 export const reviewAnswerField = (): string => `Your answer in English`
 export const reviewAskHint = (): string => `Ask for a hint`
 export const reviewBackToTown = (): string => `Back to your town`
@@ -287,7 +284,6 @@ export const shellLessonFinishLine = ({ number }: { readonly number: string | nu
 export const shellLessonFinishReleased = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `The returning words of band ${String(band)}, set ${String(number)} are done.`
 export const shellNavigationLearn = (): string => `Learn`
 export const shellNavigationMe = (): string => `Me`
-export const shellNavigationReport = (): string => `Report`
 export const shellNavigationToday = (): string => `Today`
 export const shellNavigationTown = (): string => `Town`
 export const shellRetainedWords = ({ count, total }: { readonly count: string | number; readonly total: number }): string => `${String(count)} of ${total === 1 ? `1 word` : `${String(total)} words`} learned`
@@ -298,6 +294,7 @@ export const statusTomorrow = ({ time }: { readonly time: string | number }): st
 export const timeToday = ({ time }: { readonly time: string | number }): string => `Today, ${String(time)}`
 export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Build for ${String(cost)}`
 export const todayCanDoNow = (): string => `You can do now`
+export const todayGained = (): string => `What your town earned`
 export const todayHiringReadyIn = ({ count, delivered, hires }: { readonly count: string | number; readonly delivered: string | number; readonly hires: string | number }): string => `${String(hires)}, ${String(delivered)} of ${String(count)} hired, ready in`
 export const todayInProgress = (): string => `In progress`
 export const todayJobComingBack = (): string => `Your team is coming back, home in`

@@ -1,6 +1,6 @@
 import { en, es } from '@mygame/catalog'
 import type { TownOverview } from '@mygame/contracts'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
@@ -88,10 +88,42 @@ it('marks the newest text title as English in the Spanish phase', async () => {
   expect((await screen.findByText('The New Shop')).getAttribute('lang')).toBe('en')
 })
 
-it('opens the report by an English door under none', async () => {
-  renderAppAt('/', servingTownIn(noScaffold))
+const farmBuilt: ApiClient['report'] = async () => ({
+  ok: true,
+  value: {
+    dueCount: 0,
+    due: [],
+    readFirst: [],
+    nextDueAt: null,
+    readAt: knownTown.readAt,
+    news: [
+      {
+        kind: 'buildingWorkFinished',
+        params: { building: 'farm', level: 2 },
+        occurredAt: knownTown.readAt,
+      },
+    ],
+  },
+})
 
-  expect(await screen.findByRole('link', { name: en.shellNavigationReport() })).toBeDefined()
+it('names the news, its close and its door in English alone in the English phase', async () => {
+  renderAppAt('/', { ...servingTownIn(englishPhase), report: farmBuilt })
+
+  expect(await screen.findByRole('region', { name: en.reportNewsTitle() })).toBeDefined()
+  expect(screen.getByRole('button', { name: en.reportNewsClose() })).toBeDefined()
+  expect(screen.getByRole('link', { name: en.reportNewsAll() })).toBeDefined()
+})
+
+it('refuses the close of the news in English under none', async () => {
+  renderAppAt('/', {
+    ...servingTownIn(noScaffold),
+    report: farmBuilt,
+    closeReport: async () => 'Unexpected',
+  })
+
+  fireEvent.click(await screen.findByRole('button', { name: en.reportNewsClose() }))
+
+  expect(await screen.findByText(en.refusalUnexpected())).toBeDefined()
 })
 
 it('writes the goal and its state in English in the English phase', async () => {
