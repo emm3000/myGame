@@ -24,13 +24,15 @@ export function CountdownLine({
 }: SlotCountdown & { readonly ground?: CountdownGround }): ReactElement {
   const { line, time: timeClass } = groundClass[ground]
   return (
-    <span role="timer" className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-sans ${line}`}>
-      <ClockIcon sizeClass="size-icon" />
-      <span className="text-caption">
-        <LabelText label={words} />
-      </span>
-      <span className={`text-heading tabular-nums ${timeClass}`}>
-        <LabelText label={time} />
+    <span role="timer" className={`flex items-center gap-2 font-sans ${line}`}>
+      <ClockIcon sizeClass="size-icon shrink-0" />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-caption">
+          <LabelText label={words} />
+        </span>
+        <span className={`text-heading tabular-nums ${timeClass}`}>
+          <LabelText label={time} />
+        </span>
       </span>
     </span>
   )
