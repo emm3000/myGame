@@ -820,6 +820,8 @@
   "school.lesson.study": "Study lesson {number}",
   "school.lesson.studying": "Studying",
   "school.lesson.title": "Lesson {number}",
+  "school.lesson.word.listen": "Listen",
+  "school.lesson.word.listenBlocked": "Your browser has no US English voice that works offline.",
   "school.lesson.word.next": "Next word",
   "school.lesson.word.position": "Word {number} of {count}",
   "school.lesson.word.then": "When the lesson ends, the reviews start.",

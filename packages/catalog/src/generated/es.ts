@@ -247,6 +247,8 @@ export const schoolLessonStudied = (): string => `Estudiada`
 export const schoolLessonStudy = ({ number }: { readonly number: string | number }): string => `Estudiar la lección ${String(number)}`
 export const schoolLessonStudying = (): string => `En estudio`
 export const schoolLessonTitle = ({ number }: { readonly number: string | number }): string => `Lección ${String(number)}`
+export const schoolLessonWordListen = (): string => `Escuchar`
+export const schoolLessonWordListenBlocked = (): string => `Tu navegador no tiene una voz de inglés de Estados Unidos que funcione sin conexión.`
 export const schoolLessonWordNext = (): string => `Siguiente palabra`
 export const schoolLessonWordPosition = ({ count, number }: { readonly count: string | number; readonly number: string | number }): string => `Palabra ${String(number)} de ${String(count)}`
 export const schoolLessonWordThen = (): string => `Cuando termine la lección, empiezan los repasos.`

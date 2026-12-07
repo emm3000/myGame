@@ -820,6 +820,8 @@
   "school.lesson.study": "Estudiar la lección {number}",
   "school.lesson.studying": "En estudio",
   "school.lesson.title": "Lección {number}",
+  "school.lesson.word.listen": "Escuchar",
+  "school.lesson.word.listenBlocked": "Tu navegador no tiene una voz de inglés de Estados Unidos que funcione sin conexión.",
   "school.lesson.word.next": "Siguiente palabra",
   "school.lesson.word.position": "Palabra {number} de {count}",
   "school.lesson.word.then": "Cuando termine la lección, empiezan los repasos.",

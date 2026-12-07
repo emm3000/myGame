@@ -1,0 +1,5 @@
+export interface BrowserVoice {
+  readonly canSpeak: () => boolean
+  readonly onVoicesChanged: (listener: () => void) => () => void
+  readonly say: (lines: ReadonlyArray<string>) => void
+}

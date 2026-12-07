@@ -380,6 +380,8 @@ const fixedCopyKeyList = [
   'school.holdoutCheck.open',
   'school.holdoutCheck.row',
   'school.holdoutNote',
+  'school.lesson.word.listen',
+  'school.lesson.word.listenBlocked',
   'school.released.slotBusy',
   'school.released.stopOf',
   'school.released.study',
