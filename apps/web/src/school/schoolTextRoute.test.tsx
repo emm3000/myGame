@@ -147,7 +147,7 @@ it('shows the skeleton under the school title while the text read waits', async 
 
   await passSeconds(revealSeconds)
 
-  expect(screen.getByRole('heading', { level: 1, name: es.namesPlacesSchool() })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
   expect(skeletonBlocks().length).toBeGreaterThan(0)
 })
 

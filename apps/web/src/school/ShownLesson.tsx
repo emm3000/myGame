@@ -1,13 +1,12 @@
 import { type ReactElement, type Ref, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Block } from '../design-system/Block'
-import { ButtonLink } from '../design-system/ButtonLink'
 import { CardAction } from '../design-system/CardAction'
 import { FormAlert } from '../design-system/FormAlert'
-import { blockFocusTargetClass } from '../design-system/focusTargetClass'
+import { focusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
+import { WorkingDots } from '../design-system/WorkingDots'
 import type { LiveTown } from '../town/liveTown'
-import { type LessonCardContent, readWordsLabelOf } from './lessonCardOf'
+import type { LessonCardContent } from './lessonCardOf'
 import { lessonRefusalLineOf } from './lessonRefusalLineOf'
 import type { SchoolLessons } from './useSchoolLessons'
 
@@ -20,33 +19,33 @@ export interface ShownLessonProps {
 
 export function ShownLesson({ card, town, lessons, titleRef }: ShownLessonProps): ReactElement {
   const titleId = useId()
-  const copy = usePlayerCopy()
-  const { chrome, fixedCopy } = copy
-  const { lessonSlot } = town
+  const { chrome, fixedCopy } = usePlayerCopy()
   const refused = lessons.startRefused?.subject === card.lessonId ? lessons.startRefused : undefined
   return (
-    <div className="flex flex-col gap-5">
-      <Block hue={card.hue} labelledBy={titleId}>
-        <h2
-          id={titleId}
-          ref={titleRef}
-          tabIndex={-1}
-          className={`m-0 rounded-sm text-display ${blockFocusTargetClass}`}
-        >
-          <LabelText label={card.title} />
-        </h2>
-        <p lang="en" className="m-0 text-reading wrap-anywhere">
-          {card.theme}
+    <section
+      aria-labelledby={titleId}
+      className="flex flex-col gap-3 rounded-md bg-surface-raised p-5 font-sans text-ink"
+    >
+      <h2
+        id={titleId}
+        ref={titleRef}
+        tabIndex={-1}
+        className={`m-0 rounded-sm text-display ${focusTargetClass}`}
+      >
+        <LabelText label={card.title} />
+      </h2>
+      <p lang="en" className="m-0 text-reading wrap-anywhere">
+        {card.theme}
+      </p>
+      <p className="m-0 text-caption text-ink-muted">
+        <LabelText label={card.detailLine} />
+      </p>
+      {card.state.kind === 'studying' && (
+        <p className="m-0 flex items-center gap-2 text-label">
+          <WorkingDots />
+          <LabelText label={chrome((catalog) => catalog.schoolLessonStudying())} />
         </p>
-        <p className="m-0 text-caption text-on-block-muted">
-          <LabelText label={card.detailLine} />
-        </p>
-        {card.state.kind === 'studying' && (
-          <p className="m-0 text-label">
-            <LabelText label={chrome((catalog) => catalog.schoolLessonStudying())} />
-          </p>
-        )}
-      </Block>
+      )}
       {card.state.kind === 'open' && (
         <CardAction
           type="button"
@@ -54,24 +53,13 @@ export function ShownLesson({ card, town, lessons, titleRef }: ShownLessonProps)
           state={card.state.action}
           isWaiting={lessons.isStarting}
           workingLine={chrome((catalog) => catalog.shellSending())}
-          tone={lessonSlot === null ? 'go' : 'goOutlined'}
+          tone="goOutlined"
           onAction={() => lessons.start(card.lessonId)}
         />
-      )}
-      {lessonSlot !== null && (
-        <ButtonLink
-          to="/learn/lessons/$lessonId"
-          params={{ lessonId: lessonSlot.lessonId }}
-          tone="go"
-        >
-          <LabelText
-            label={readWordsLabelOf(lessonSlot.lessonId, card.lessonId, town.overview, copy)}
-          />
-        </ButtonLink>
       )}
       {refused !== undefined && (
         <FormAlert message={lessonRefusalLineOf(refused, town, fixedCopy)} />
       )}
-    </div>
+    </section>
   )
 }

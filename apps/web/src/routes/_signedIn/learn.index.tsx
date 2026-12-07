@@ -1,15 +1,19 @@
 import { createFileRoute, Navigate } from '@tanstack/react-router'
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement } from 'react'
 import type { ApiClient } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
+import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { SchoolScreen } from '../../school/SchoolScreen'
-import { SchoolTitled } from '../../school/SchoolTitled'
 import { useSchoolLessons } from '../../school/useSchoolLessons'
 import type { LiveTown } from '../../town/liveTown'
 import { TownReadFailed } from '../../town/TownReadFailed'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle } from '../../town/useTown'
+
+interface LearnSearch {
+  readonly lesson?: string
+}
 
 function SchoolPage({
   apiClient,
@@ -21,7 +25,16 @@ function SchoolPage({
   readonly adopt: TownHandle['adopt']
 }): ReactElement {
   const lessons = useSchoolLessons(apiClient, adopt, town.overview.readAt)
-  return <SchoolScreen town={town} lessons={lessons} />
+  const placementOffer = usePlacementOffer(apiClient)
+  const { lesson } = Route.useSearch()
+  return (
+    <SchoolScreen
+      town={town}
+      lessons={lessons}
+      placementOffer={placementOffer}
+      selectedId={lesson}
+    />
+  )
 }
 
 const schoolSkeletonGroups: LoadingSkeletonProps['groups'] = [
@@ -42,11 +55,7 @@ function SchoolAnswer({
     case 'noTown':
       return <Navigate to="/" />
     case 'refused':
-      return (
-        <SchoolTitled>
-          <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
-        </SchoolTitled>
-      )
+      return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
     case 'live':
       return <SchoolPage apiClient={apiClient} town={town.state.town} adopt={town.adopt} />
     default: {
@@ -65,7 +74,7 @@ function SchoolRoute(): ReactElement {
       isLoading={town.state.kind === 'loading'}
       line={copy.chrome((catalog) => catalog.townLoading())}
       groups={schoolSkeletonGroups}
-      Frame={SchoolTitled}
+      Frame={Fragment}
     >
       <SchoolAnswer apiClient={apiClient} town={town} />
     </LoadingSkeleton>
@@ -73,5 +82,7 @@ function SchoolRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/_signedIn/learn/')({
+  validateSearch: ({ lesson }: Record<string, unknown>): LearnSearch =>
+    typeof lesson === 'string' ? { lesson } : {},
   component: SchoolRoute,
 })

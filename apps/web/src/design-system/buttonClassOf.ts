@@ -3,9 +3,9 @@ import { blockFocusTargetClass, focusTargetClass } from './focusTargetClass'
 
 export type ActionTone = 'go' | 'outlined' | 'goOutlined'
 
-export type PlainTone = 'readingWord' | 'row'
+export type PlainTone = 'readingWord'
 
-export type ButtonTone = ActionTone | 'link' | PlainTone
+export type ButtonTone = ActionTone | 'link' | 'row' | PlainTone
 
 const centeredClass = 'inline-flex items-center justify-center'
 

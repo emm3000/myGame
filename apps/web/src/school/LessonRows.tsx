@@ -1,9 +1,9 @@
 import { type ReactElement, useId } from 'react'
 import type { ChromeCatalog } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Button } from '../design-system/Button'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
+import { NavRow } from '../design-system/NavRow'
 import { rowLayoutClass } from '../design-system/rowLayoutClass'
 import { spokenLineOf } from '../design-system/spokenLineOf'
 import type { LiveTown } from '../town/liveTown'
@@ -67,19 +67,13 @@ function RowContent({ card }: { readonly card: LessonCardContent }): ReactElemen
 
 const rowItemClass = 'flex flex-col gap-2 border-line border-t pb-3 first:border-t-0'
 
-function LessonRow({
-  card,
-  onSelect,
-}: {
-  readonly card: LessonCardContent
-  readonly onSelect: (lessonId: string) => void
-}): ReactElement {
+function LessonRow({ card }: { readonly card: LessonCardContent }): ReactElement {
   return (
     <li aria-label={spokenLineOf(card.title)} className={rowItemClass}>
       {card.state.kind !== 'studied' ? (
-        <Button type="button" tone="row" onClick={() => onSelect(card.lessonId)}>
+        <NavRow to="/learn" search={{ lesson: card.lessonId }}>
           <RowContent card={card} />
-        </Button>
+        </NavRow>
       ) : (
         <div className={rowLayoutClass}>
           <RowContent card={card} />
@@ -108,7 +102,7 @@ function ReleasedLessonRow({
         </span>
       </div>
       <SchoolPath standings={card.standings} />
-      <ReleasedStudy card={card} town={town} lessons={lessons} tone="goOutlined" />
+      <ReleasedStudy card={card} town={town} lessons={lessons} />
     </li>
   )
 }
@@ -118,7 +112,6 @@ export interface LessonRowsProps {
   readonly releasedCards: ReadonlyArray<ReleasedRowContent>
   readonly town: LiveTown
   readonly lessons: SchoolLessons
-  readonly onSelect: (lessonId: string) => void
 }
 
 export function LessonRows({
@@ -126,7 +119,6 @@ export function LessonRows({
   releasedCards,
   town,
   lessons,
-  onSelect,
 }: LessonRowsProps): ReactElement | null {
   const titleId = useId()
   const { chrome } = usePlayerCopy()
@@ -140,7 +132,7 @@ export function LessonRows({
       </h2>
       <ul className="m-0 flex list-none flex-col p-0">
         {cards.map((card) => (
-          <LessonRow key={card.lessonId} card={card} onSelect={onSelect} />
+          <LessonRow key={card.lessonId} card={card} />
         ))}
         {releasedCards.map((card) => (
           <ReleasedLessonRow key={card.lessonId} card={card} town={town} lessons={lessons} />

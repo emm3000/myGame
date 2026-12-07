@@ -7,7 +7,7 @@ export function SchoolTitled({ children }: { readonly children: ReactNode }): Re
   return (
     <div className="flex flex-col gap-4">
       <h1 className="m-0 font-sans text-display text-ink">
-        <LabelText label={chrome((catalog) => catalog.namesPlacesSchool())} />
+        <LabelText label={chrome((catalog) => catalog.shellNavigationLearn())} />
       </h1>
       {children}
     </div>

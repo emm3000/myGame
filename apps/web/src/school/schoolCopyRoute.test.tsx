@@ -54,25 +54,27 @@ const sectionNamed = async (name: string): Promise<HTMLElement> =>
 it('titles the school in Spanish alone in the Spanish phase', async () => {
   renderAppAt('/learn', servingSchoolIn(spanishPhase))
 
-  expect(await schoolTitled(es.namesPlacesSchool())).toBeDefined()
+  expect(await schoolTitled(es.shellNavigationLearn())).toBeDefined()
 })
 
 it('titles the school in English over Spanish in the both phase', async () => {
   renderAppAt('/learn', servingSchoolIn(bothPhase))
 
-  expect(await schoolTitled(`${en.namesPlacesSchool()} ${es.namesPlacesSchool()}`)).toBeDefined()
+  expect(
+    await schoolTitled(`${en.shellNavigationLearn()} ${es.shellNavigationLearn()}`),
+  ).toBeDefined()
 })
 
 it('titles the school in English alone in the English phase', async () => {
   renderAppAt('/learn', servingSchoolIn(englishPhase))
 
-  expect(await schoolTitled(en.namesPlacesSchool())).toBeDefined()
+  expect(await schoolTitled(en.shellNavigationLearn())).toBeDefined()
 })
 
 it('titles the school in English under none', async () => {
   renderAppAt('/learn', servingSchoolIn(noScaffold))
 
-  expect(await schoolTitled(en.namesPlacesSchool())).toBeDefined()
+  expect(await schoolTitled(en.shellNavigationLearn())).toBeDefined()
 })
 
 it('heads the lessons in English over Spanish in the both phase', async () => {
@@ -282,12 +284,7 @@ it('marks a released title in Spanish inside an English read line in the English
     '/learn',
     servingSchoolIn(englishPhase, {
       releasedLessons: [releasedSetOne],
-      lessonSlot: {
-        lessonId: releasedSetOne.id,
-        startedAt: knownTown.readAt,
-        finishesAt: '2100-01-01T00:00:00.000Z',
-      },
-      nextStep: { kind: 'lessonRunning', goal: null, text: null },
+      nextStep: { kind: 'reviews', count: 2, readFirst: [releasedSetOne.id] },
     }),
   )
 

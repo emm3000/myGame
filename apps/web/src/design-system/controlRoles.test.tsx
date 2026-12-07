@@ -9,14 +9,14 @@ import type { ReactElement } from 'react'
 import { expect, it } from 'vitest'
 import { Button } from './Button'
 import { ButtonLink } from './ButtonLink'
-import type { ButtonTone } from './buttonClassOf'
+import type { ActionTone } from './buttonClassOf'
 import { NavRow } from './NavRow'
 import { Panel } from './Panel'
 import { TextLink } from './TextLink'
 
 const classesOf = (control: HTMLElement): ReadonlyArray<string> => control.className.split(' ')
 
-const buttonClassesOf = (tone: ButtonTone): ReadonlyArray<string> => {
+const buttonClassesOf = (tone: ActionTone | 'link'): ReadonlyArray<string> => {
   render(
     <Button type="button" tone={tone}>
       Build
@@ -141,8 +141,8 @@ it.each([
 it('draws a nav row with no closed frame at the secondary height', async () => {
   const classes = classesOf(await showLink(navRow))
 
-  expect(classes).toContain('min-h-secondary')
-  expect(classes.filter((name) => /^border(-control|-2)?$/.test(name))).toEqual([])
+  expect(classes).toEqual(expect.arrayContaining(['w-full', 'text-left', 'min-h-secondary']))
+  expect(classes.filter((name) => /^(border(-control|-2)?|py-2|bg-go)$/.test(name))).toEqual([])
 })
 
 it('draws a link as an underlined label in ink', async () => {
@@ -162,7 +162,7 @@ const ringOutsideTheEdge = [
   'focus-visible:outline-focus',
 ]
 
-it.each<ButtonTone>(['go', 'outlined', 'goOutlined', 'link', 'row'])(
+it.each<ActionTone | 'link'>(['go', 'outlined', 'goOutlined', 'link'])(
   'keeps the shape of a %s button under the pointer and the focus, its ring outside the edge',
   (tone) => {
     const classes = buttonClassesOf(tone)

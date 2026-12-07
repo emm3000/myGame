@@ -247,7 +247,7 @@ export const schoolLessonNext = (): string => `Siguiente lección`
 export const schoolLessonNothingToRead = (): string => `Ahora no hay palabras para leer.`
 export const schoolLessonReadWords = (): string => `Leer las palabras`
 export const schoolLessonReward = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `Habilidad: ${String(resource)} +${String(percent)} %`
-export const schoolLessonSlotBusy = ({ number }: { readonly number: string | number }): string => `La escuela está estudiando la lección ${String(number)}.`
+export const schoolLessonSlotBusy = ({ number, timeLeft }: { readonly number: string | number; readonly timeLeft: string | number }): string => `La escuela está estudiando la lección ${String(number)}. Queda libre en ${String(timeLeft)}.`
 export const schoolLessonStudied = (): string => `Estudiada`
 export const schoolLessonStudy = ({ number }: { readonly number: string | number }): string => `Estudiar la lección ${String(number)}`
 export const schoolLessonStudying = (): string => `En estudio`
@@ -260,9 +260,9 @@ export const schoolLessons = (): string => `Lecciones`
 export const schoolPathCount = ({ count, total }: { readonly count: string | number; readonly total: string | number }): string => `${String(count)} de ${String(total)}`
 export const schoolPathLearned = (): string => `Aprendidas`
 export const schoolPathRead = (): string => `Puedes leer`
-export const schoolPathReviewed = (): string => `Repasadas`
+export const schoolPathReviewed = (): string => `Puedes nombrar`
 export const schoolPathStudied = (): string => `Estudiadas`
-export const schoolReleasedSlotBusy = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `La escuela está estudiando las palabras que vuelven de la banda ${String(band)}, grupo ${String(number)}.`
+export const schoolReleasedSlotBusy = ({ band, number, timeLeft }: { readonly band: string | number; readonly number: string | number; readonly timeLeft: string | number }): string => `La escuela está estudiando las palabras que vuelven de la banda ${String(band)}, grupo ${String(number)}. Queda libre en ${String(timeLeft)}.`
 export const schoolReleasedStopOf = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Parar el estudio de las palabras que vuelven de la banda ${String(band)}, grupo ${String(number)}`
 export const schoolReleasedStudy = (): string => `Estudiar las palabras que vuelven`
 export const schoolReleasedTitle = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Palabras que vuelven: banda ${String(band)}, grupo ${String(number)}`
@@ -271,7 +271,6 @@ export const schoolSkillRate = ({ percent, resource }: { readonly percent: strin
 export const schoolSkills = (): string => `Tus habilidades`
 export const schoolSkillsNone = (): string => `Aún no tienes habilidades.`
 export const schoolSlotDone = (): string => `La lección está lista. Estamos leyendo tu pueblo otra vez…`
-export const schoolSlotIdle = (): string => `Ahora no hay ninguna lección en estudio.`
 export const schoolSlotRefund = (): string => `Si lo paras, la lección queda por estudiar y puedes volver a empezarla.`
 export const schoolSlotStop = (): string => `Parar el estudio`
 export const schoolSlotStopOf = ({ number }: { readonly number: string | number }): string => `Parar el estudio de la lección ${String(number)}`
