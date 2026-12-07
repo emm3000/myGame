@@ -58,15 +58,18 @@ fun draftParameters(): DraftParameters = DraftParameters(
     topP = 0.95,
 )
 
-class ScriptedDraftModel(private val answers: List<Outcome<ModelDrafts>>, private val clock: MovableClock) :
-    DraftModel {
+class ScriptedDraftModel(
+    private val answers: List<Outcome<ModelDrafts>>,
+    private val clock: MovableClock,
+    private val answerTime: Duration,
+) : DraftModel {
     override val vendor: Vendor = GOOGLE
     private val _requests: MutableList<DraftRequest> = mutableListOf()
     val requests: List<DraftRequest> get() = _requests
 
     override fun draftsOn(request: DraftRequest): Outcome<ModelDrafts> {
         _requests += request
-        clock.advanceBy(DRAFT_ANSWER_TIME)
+        clock.advanceBy(answerTime)
         return answers[_requests.size - 1]
     }
 }
@@ -92,10 +95,10 @@ class MemoryDraftRecorder : DraftRecorder {
     }
 }
 
-class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList()) {
+class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList(), answerTime: Duration = DRAFT_ANSWER_TIME) {
     val clock: MovableClock = MovableClock(DRAFTING_START)
     val wait: ClockWait = ClockWait(clock)
-    val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock)
+    val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock, answerTime)
     val recorder: MemoryDraftRecorder = MemoryDraftRecorder()
 
     fun execute(run: DraftingRun): Outcome<DraftingRunEnd> {

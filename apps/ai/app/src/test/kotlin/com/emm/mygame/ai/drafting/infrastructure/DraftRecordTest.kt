@@ -19,6 +19,7 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import java.time.Duration
 import java.time.Instant
 
@@ -135,13 +136,37 @@ class DraftRecordTest {
     }
 
     @Test
-    fun `a drafting record with a line that is not JSON is unreadable, naming the file`() {
+    fun `a record whose last line is not JSON is read without that line`() {
         recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), drafted(give, "Give it."))
         val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
-        Files.writeString(file, Files.readString(file) + "{\"line\":\"ent")
+        Files.writeString(file, "{\"line\":\"ent", StandardOpenOption.APPEND)
 
         val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
 
-        assertEquals(Outcome.Failure(DraftingFailure.RecordUnreadable(file.toString(), "line 4 is not JSON")), outcome)
+        assertEquals(Outcome.Success(setOf(give)), outcome)
+    }
+
+    @Test
+    fun `a record cut off inside a character is read without its last line`() {
+        recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), drafted(give, "Give it."))
+        val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
+        val upToTheAccent: ByteArray = "{\"line\":\"entry\",\"drafts\":[\"Café".toByteArray()
+        Files.write(file, upToTheAccent.copyOf(upToTheAccent.size - 1), StandardOpenOption.APPEND)
+
+        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+
+        assertEquals(Outcome.Success(setOf(give)), outcome)
+    }
+
+    @Test
+    fun `a line that is not JSON before a record's last is unreadable, naming the file and the line`() {
+        recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), drafted(give, "Give it."))
+        val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
+        val (header: String, entry: String, end: String) = Files.readAllLines(file)
+        Files.write(file, listOf(header, entry.dropLast(1), end))
+
+        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+
+        assertEquals(Outcome.Failure(DraftingFailure.RecordUnreadable(file.toString(), "line 2 is not JSON")), outcome)
     }
 }

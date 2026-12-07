@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.drafting.application
 
 import com.emm.mygame.ai.contentreview.application.ANSWER_TIME
+import com.emm.mygame.ai.contentreview.application.CLOCK_STEP_BACK
 import com.emm.mygame.ai.contentreview.application.TEN_O_CLOCK
 import com.emm.mygame.ai.contentreview.application.failed
 import com.emm.mygame.ai.contentreview.application.ledgerOf
@@ -209,5 +210,15 @@ class JudgeGatedDraftsTest {
         assertEquals(listOf(expected), scene.recorder.entries)
         assertEquals(DraftingRunEnd.Stopped(pastLongest), record.end)
         assertEquals(1, scene.model.requests.size)
+    }
+
+    @Test
+    fun `a clock that steps back between a request and its answer records a zero latency`() {
+        val scene = JudgingScene(listOf(okAnswer()), answerTime = CLOCK_STEP_BACK)
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give))))
+
+        assertEquals(DraftingRunEnd.Complete, record.end)
+        assertEquals(listOf(JudgeEntry.Judged(give, okAnswer(), Duration.ZERO)), scene.recorder.entries)
     }
 }

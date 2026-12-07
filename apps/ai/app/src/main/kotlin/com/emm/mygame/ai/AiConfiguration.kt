@@ -10,14 +10,15 @@ import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.domain.DraftModel
+import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.infrastructure.BriefReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftPromptReader
+import com.emm.mygame.ai.drafting.infrastructure.DraftRecording
 import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
 import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
 import com.emm.mygame.ai.drafting.infrastructure.GeminiDraftModel
-import com.emm.mygame.ai.drafting.infrastructure.JsonLinesDraftRecorder
 import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
@@ -109,14 +110,8 @@ class AiConfiguration {
             drafted = DraftedBriefsReader(json),
         ),
         runs = recordRoot.toAbsolutePath(),
-        drafting = DraftLaterFrames(
-            limits = limitTable,
-            clock = clock,
-            model = draftModel,
-            wait = wait,
-            recorder = JsonLinesDraftRecorder(recordRoot.toAbsolutePath(), json),
-        ),
-        draftsFile = DraftsFile(json),
+        draftingWith = { recorder: DraftRecorder -> DraftLaterFrames(limitTable, clock, draftModel, wait, recorder) },
+        recording = DraftRecording(json, DraftsFile(json)),
         waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
         output = System.out,
         errors = System.err,

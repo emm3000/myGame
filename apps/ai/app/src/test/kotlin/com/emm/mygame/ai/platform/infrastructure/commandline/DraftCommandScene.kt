@@ -4,13 +4,14 @@ import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.domain.DraftModel
+import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.infrastructure.BriefReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftPromptReader
+import com.emm.mygame.ai.drafting.infrastructure.DraftRecording
 import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
 import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
-import com.emm.mygame.ai.drafting.infrastructure.JsonLinesDraftRecorder
 import com.emm.mygame.ai.drafting.infrastructure.briefJson
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
@@ -29,6 +30,7 @@ const val DRAFTER: String = "gemini-4-hydrogen"
 class ScriptedDraftModel(
     private val answers: List<Outcome<ModelDrafts>>,
     private val clock: MovableClock,
+    private val onRequest: (Int) -> Unit,
     private val printedSoFar: () -> String,
 ) : DraftModel {
     override val vendor: Vendor = Vendor("Google")
@@ -39,6 +41,7 @@ class ScriptedDraftModel(
     override fun draftsOn(request: DraftRequest): Outcome<ModelDrafts> {
         if (requests.isEmpty()) printedBeforeFirstCall = printedSoFar()
         requests += request
+        onRequest(requests.size)
         clock.moveTo(clock.instant().plusSeconds(3))
         return answers[requests.size - 1]
     }
@@ -47,13 +50,17 @@ class ScriptedDraftModel(
 fun drafting(vararg sentences: String): Outcome<ModelDrafts> =
     Outcome.Success(ModelDrafts(sentences.toList(), ModelId(DRAFTER), RequestEnd.WithUsage(tokens = 400)))
 
-class DraftCommandScene(root: Path, answers: List<Outcome<ModelDrafts>> = emptyList()) {
+class DraftCommandScene(
+    root: Path,
+    answers: List<Outcome<ModelDrafts>> = emptyList(),
+    onRequest: (Int) -> Unit = {},
+) {
     private val printedOut: ByteArrayOutputStream = ByteArrayOutputStream()
     private val printedErrors: ByteArrayOutputStream = ByteArrayOutputStream()
     private val clock: MovableClock = MovableClock(Instant.parse("2026-12-04T09:00:00Z"))
     private val prompts: Path = Files.createDirectories(root.resolve("classpath/prompts"))
 
-    val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock) { output }
+    val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock, onRequest) { output }
     val checkout: Path = Files.createDirectories(root.resolve("checkout"))
     val runs: Path = checkout.resolve("apps/ai/runs")
     val briefs: Path = root.resolve("briefs.json")
@@ -83,8 +90,10 @@ class DraftCommandScene(root: Path, answers: List<Outcome<ModelDrafts>> = emptyL
                         drafted = DraftedBriefsReader(json),
                     ),
                     runs = runs,
-                    drafting = DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, JsonLinesDraftRecorder(runs, json)),
-                    draftsFile = DraftsFile(json),
+                    draftingWith = { recorder: DraftRecorder ->
+                        DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, recorder)
+                    },
+                    recording = DraftRecording(json, DraftsFile(json)),
                     waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
                     output = PrintStream(printedOut, true, Charsets.UTF_8),
                     errors = PrintStream(printedErrors, true, Charsets.UTF_8),

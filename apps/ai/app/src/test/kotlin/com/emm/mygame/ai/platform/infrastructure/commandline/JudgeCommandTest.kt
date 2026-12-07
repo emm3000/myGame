@@ -174,4 +174,33 @@ class JudgeCommandTest {
             .map { entry -> entry.path("frame").asString() }
         assertEquals(listOf("Keep the change."), framesRecorded)
     }
+
+    @Test
+    fun `a record whose last line is cut off is read without it, so the judge asks that line's row alone`() {
+        val scene = JudgeCommandScene(root, List(3) { answering(Verdict.Ok) })
+        scene.judge("--kept-to" to scene.runs.resolve("first.json").toString())
+        val record: Path = scene.runs.listDirectoryEntries("*.jsonl").single()
+        val lines: List<String> = Files.readAllLines(record)
+        val takeLine: Int = lines.indexOfFirst { line: String -> line.contains("Take a seat.") }
+        Files.write(record, lines.take(takeLine) + lines[takeLine].dropLast(1))
+
+        val status: Int = scene.judge("--kept-to" to scene.runs.resolve("second.json").toString())
+
+        assertEquals(0, status, scene.errors)
+        val sent: List<String> = listOf("Review Give it back..", "Review Take a seat..", "Review Take a seat..")
+        assertEquals(sent, promptsSent(scene))
+    }
+
+    @Test
+    fun `a line that is not JSON before a record's last refuses the judge, naming the file and the line`() {
+        val scene = JudgeCommandScene(root)
+        Files.createDirectories(scene.runs)
+        val record: Path = Files.write(scene.runs.resolve("broken.jsonl"), listOf("{}", "{\"line\":\"ent", "{}"))
+
+        val status: Int = scene.judge()
+
+        assertEquals(1, status)
+        assertTrue(scene.errors.contains("RecordUnreadable(file=$record, reason=line 2 is not JSON)"), scene.errors)
+        assertEquals(0, scene.model.requests.size)
+    }
 }

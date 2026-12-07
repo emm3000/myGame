@@ -7,7 +7,6 @@ import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
-import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
@@ -18,6 +17,8 @@ import kotlin.io.path.listDirectoryEntries
 data class JudgeIdentity(val prompt: PromptId, val judge: ModelId, val parameters: ModelParameters)
 
 class JudgedRowsReader(private val json: JsonMapper) {
+    private val recordLines = RecordLines(json)
+
     fun read(directory: Path, identity: JudgeIdentity): Outcome<List<JudgedBefore>> {
         if (Files.notExists(directory)) return Outcome.Success(emptyList())
         val files: List<Path> = try {
@@ -37,13 +38,13 @@ class JudgedRowsReader(private val json: JsonMapper) {
     }
 
     private fun judgedIn(file: Path, identity: JudgeIdentity): Outcome<List<JudgedBefore>> {
-        val lines: List<String> = linesOf(file) ?: return unreadable(file, "cannot read the file")
-        val nodes: List<JsonNode?> = lines.map(::treeOrNull)
-        val unparsable: Int = nodes.indexOf(null)
-        if (unparsable >= 0) return unreadable(file, "line ${unparsable + 1} is not JSON")
+        val nodes: List<JsonNode> = when (val read: Outcome<List<JsonNode>> = recordLines.read(file)) {
+            is Outcome.Failure -> return read
+            is Outcome.Success -> read.value
+        }
         val header: JsonNode? = nodes.firstOrNull()
         if (header == null || !isJudgeHeaderOf(header, identity)) return Outcome.Success(emptyList())
-        return Outcome.Success(nodes.drop(1).filterNotNull().mapNotNull(::judgedBeforeOf))
+        return Outcome.Success(nodes.drop(1).mapNotNull(::judgedBeforeOf))
     }
 
     private fun isJudgeHeaderOf(header: JsonNode, identity: JudgeIdentity): Boolean =
@@ -55,18 +56,6 @@ class JudgedRowsReader(private val json: JsonMapper) {
 
     private fun recordedParametersOf(identity: JudgeIdentity): JsonNode =
         json.readTree(json.writeValueAsString(judgeParametersNodeOf(json, identity.parameters)))
-
-    private fun treeOrNull(line: String): JsonNode? = try {
-        json.readTree(line)
-    } catch (ignored: JacksonException) {
-        null
-    }
-}
-
-private fun linesOf(file: Path): List<String>? = try {
-    Files.readAllLines(file)
-} catch (ignored: IOException) {
-    null
 }
 
 private fun judgedBeforeOf(entry: JsonNode): JudgedBefore? {

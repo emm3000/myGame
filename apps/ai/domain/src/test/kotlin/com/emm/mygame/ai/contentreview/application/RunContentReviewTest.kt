@@ -130,4 +130,14 @@ class RunContentReviewTest {
 
         assertEquals(Outcome.Failure(diskFull()), end)
     }
+
+    @Test
+    fun `a clock that steps back between a request and its answer records a zero latency`() {
+        val scene = RunScene(answerTime = CLOCK_STEP_BACK)
+
+        val outcome: Outcome<RunEnd> = scene.execute(reviewRun(exampleCount = 2))
+
+        assertEquals(Outcome.Success(RunEnd.Complete), outcome)
+        assertEquals(listOf(Duration.ZERO, Duration.ZERO), scene.recorder.entries.map(RunEntry::latency))
+    }
 }

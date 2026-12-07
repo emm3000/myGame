@@ -43,6 +43,8 @@ val LONGEST_RETRY_WAIT: Duration = Duration.ofMinutes(5)
 
 val ANSWER_TIME: Duration = Duration.ofMillis(1_200)
 
+val CLOCK_STEP_BACK: Duration = Duration.ofSeconds(-2)
+
 class MovableClock(private var now: Instant) : InstantSource {
     override fun instant(): Instant = now
 
@@ -78,6 +80,7 @@ class ScriptedVerdictModel(
     private val clock: MovableClock,
     private val journal: Journal,
     answers: List<Outcome<ModelVerdict>>,
+    private val answerTime: Duration,
 ) : VerdictModel {
     override val vendor: Vendor = GROQ
     private val answersLeft: ArrayDeque<Outcome<ModelVerdict>> = ArrayDeque(answers)
@@ -90,7 +93,7 @@ class ScriptedVerdictModel(
         journal.note("call")
         _sentAt += clock.instant()
         _requests += request
-        clock.advanceBy(ANSWER_TIME)
+        clock.advanceBy(answerTime)
         return answersLeft.removeFirstOrNull() ?: okAnswer()
     }
 }
@@ -141,10 +144,10 @@ class UnwritableRecorder(private val failure: RunFailure, private val from: Reco
 
 fun diskFull(): RunFailure = ContentReviewFailure.RecordUnwritable(file = "record.jsonl", reason = "disk full")
 
-class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList()) {
+class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList(), answerTime: Duration = ANSWER_TIME) {
     val clock: MovableClock = MovableClock(TEN_O_CLOCK)
     val journal: Journal = Journal()
-    val model: ScriptedVerdictModel = ScriptedVerdictModel(clock, journal, answers)
+    val model: ScriptedVerdictModel = ScriptedVerdictModel(clock, journal, answers, answerTime)
     val wait: ClockWait = ClockWait(clock)
     val recorder: MemoryRecorder = MemoryRecorder(journal)
 

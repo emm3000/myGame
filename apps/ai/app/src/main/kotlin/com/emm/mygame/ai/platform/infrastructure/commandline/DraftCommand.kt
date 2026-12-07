@@ -1,15 +1,18 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.application.DraftingRun
 import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftPrompt
 import com.emm.mygame.ai.drafting.domain.DraftHeader
+import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
 import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
-import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
+import com.emm.mygame.ai.drafting.infrastructure.DraftRecording
+import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
@@ -23,8 +26,8 @@ private const val EXIT_NOT_COMPLETE: Int = 1
 class DraftCommand(
     private val sources: DraftSources,
     private val runs: Path,
-    private val drafting: DraftLaterFrames,
-    private val draftsFile: DraftsFile,
+    private val draftingWith: (DraftRecorder) -> DraftLaterFrames,
+    private val recording: DraftRecording,
     private val waits: RunWaits,
     private val output: PrintStream,
     private val errors: PrintStream,
@@ -75,24 +78,32 @@ class DraftCommand(
     }
 
     private fun executed(run: DraftingRun, draftsTo: Path): Int {
+        val drafting: DraftLaterFrames = draftingWith(recording.to(runs, draftsTo))
         val record: DraftingRecord = when (val executed: Outcome<DraftingRecord> = drafting.execute(run, ::printPlan)) {
-            is Outcome.Failure -> return failed(executed.failure)
+            is Outcome.Failure -> return notDrafted(run, executed.failure)
             is Outcome.Success -> executed.value
         }
-        val written: Outcome<Unit> = draftsFile.write(draftsTo, record.drafts)
-        if (written is Outcome.Failure) return failed(written.failure)
         output.println("wrote ${record.drafts.size} drafts to $draftsTo")
         return ended(record.end)
     }
 
+    private fun notDrafted(run: DraftingRun, failure: RunFailure): Int {
+        if (failure is DraftingFailure.NoBriefLeft) printSkipped(failure.skipped, run.prompt.id, run.candidate)
+        return failed(failure)
+    }
+
     private fun printPlan(header: DraftHeader) {
-        header.skipped.forEach { key: BriefKey ->
+        printSkipped(header.skipped, header.prompt, header.candidate)
+        planTextOf(header.candidate, header.candidateMost, header.candidateCap).forEach(output::println)
+    }
+
+    private fun printSkipped(skipped: List<BriefKey>, prompt: PromptId, candidate: ModelId) {
+        skipped.forEach { key: BriefKey ->
             output.println(
                 "skipped ${key.wordId} for ${key.fromLessonId}: drafted before " +
-                    "with ${header.prompt.value} on ${header.candidate.value}",
+                    "with ${prompt.value} on ${candidate.value}",
             )
         }
-        planTextOf(header.candidate, header.candidateMost, header.candidateCap).forEach(output::println)
     }
 
     private fun ended(end: DraftingRunEnd): Int = when (end) {

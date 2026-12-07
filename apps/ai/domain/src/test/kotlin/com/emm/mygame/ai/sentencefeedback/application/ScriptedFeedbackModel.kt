@@ -7,7 +7,8 @@ import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
 
-class ScriptedFeedbackModel(answers: List<Outcome<ModelFeedback>>) : FeedbackModel {
+class ScriptedFeedbackModel(answers: List<Outcome<ModelFeedback>>, private val onRequest: () -> Unit = {}) :
+    FeedbackModel {
     private val remaining: ArrayDeque<Outcome<ModelFeedback>> = ArrayDeque(answers)
     private val _prompts: MutableList<String> = mutableListOf()
     val prompts: List<String> get() = _prompts
@@ -16,6 +17,7 @@ class ScriptedFeedbackModel(answers: List<Outcome<ModelFeedback>>) : FeedbackMod
 
     override fun feedbackOn(request: FeedbackRequest): Outcome<ModelFeedback> {
         _prompts += request.prompt
+        onRequest()
         return remaining.removeFirst()
     }
 }
