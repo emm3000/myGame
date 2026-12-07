@@ -1,5 +1,5 @@
 import { en, es } from '@mygame/catalog'
-import type { OpenText, Report, TownOverview } from '@mygame/contracts'
+import type { OpenText, Reviews, TownOverview } from '@mygame/contracts'
 import { screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -40,13 +40,11 @@ const oneWord = lessonOf([readableWord('home')])
 
 const nothingToRead = lessonOf([{ ...readableWord('home'), reading: null }])
 
-const noReviewsAhead: Report = {
-  dueCount: 0,
+const noReviewsAhead: Reviews = {
   due: [],
   readFirst: [],
   nextDueAt: null,
   readAt: knownTown.readAt,
-  news: [],
 }
 
 const openText: OpenText = {
@@ -59,7 +57,7 @@ const servingLessonIn = (language: CopyLanguage, lesson: Lesson): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
     town: async () => ({ ok: true, value: { ...knownTown, ...language, lessons: [lesson] } }),
-    report: async () => ({ ok: true, value: noReviewsAhead }),
+    reviews: async () => ({ ok: true, value: noReviewsAhead }),
     text: async () => ({ ok: true, value: { kind: 'open', text: openText } }),
   })
 
@@ -101,7 +99,7 @@ it('keeps a released lesson title in Spanish for an es player in the English pha
         ok: true,
         value: { ...knownTown, ...englishPhase, lessons: [oneWord], releasedLessons: [released] },
       }),
-      report: async () => ({ ok: true, value: noReviewsAhead }),
+      reviews: async () => ({ ok: true, value: noReviewsAhead }),
     }),
   )
 

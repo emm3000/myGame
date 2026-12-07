@@ -1,4 +1,4 @@
-import type { Report, TownOverview } from '@mygame/contracts'
+import type { Reviews, TownOverview } from '@mygame/contracts'
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -23,22 +23,31 @@ const passSeconds = async (seconds: number): Promise<void> => {
 const secondsAfterRead = (seconds: number): string =>
   new Date(readAt + seconds * 1000).toISOString()
 
-const reportReads = (overrides: Partial<Report>): ReturnType<typeof vi.fn<ApiClient['report']>> =>
-  vi.fn<ApiClient['report']>().mockResolvedValue({
+const dueReview: Reviews['due'][number] = {
+  wordId: 'word-1',
+  lessonId: 'lesson-1',
+  dueAt: secondsAfterRead(-60),
+  mode: 'recall',
+  gloss: 'río',
+  gappedFrame: [{ text: 'The ____ is cold.', support: null }],
+}
+
+const reviewsReads = (
+  overrides: Partial<Reviews>,
+): ReturnType<typeof vi.fn<ApiClient['reviews']>> =>
+  vi.fn<ApiClient['reviews']>().mockResolvedValue({
     ok: true,
     value: {
-      dueCount: 0,
       due: [],
       readFirst: [],
       nextDueAt: null,
       readAt: knownTown.readAt,
-      news: [],
       ...overrides,
     },
   })
 
 const showLessonWords = async (
-  report: ApiClient['report'],
+  reviews: ApiClient['reviews'],
   town: () => TownOverview = () => knownTown,
 ): Promise<AppRouter> => {
   const router = renderAppAt(
@@ -46,7 +55,7 @@ const showLessonWords = async (
     stubApiClient({
       currentPlayer: async () => knownPlayer,
       town: async () => ({ ok: true, value: town() }),
-      report,
+      reviews,
     }),
   )
   await passSeconds(0)
@@ -58,38 +67,38 @@ it.each([
   ['ahead of', 3000],
 ])('re-reads at the next review on a device clock %s the server', async (_clock, skewMs) => {
   vi.setSystemTime(readAt + skewMs)
-  const report = reportReads({ nextDueAt: secondsAfterRead(30) })
-  await showLessonWords(report)
+  const reviews = reviewsReads({ nextDueAt: secondsAfterRead(30) })
+  await showLessonWords(reviews)
   await passSeconds(29)
-  const readsBefore = report.mock.calls.length
+  const readsBefore = reviews.mock.calls.length
 
   await passSeconds(1)
 
-  expect([readsBefore, report.mock.calls.length]).toEqual([1, 2])
+  expect([readsBefore, reviews.mock.calls.length]).toEqual([1, 2])
 })
 
 it('cancels the re-read at the next review when the player leaves the words', async () => {
-  const report = reportReads({ nextDueAt: secondsAfterRead(30) })
-  const router = await showLessonWords(report)
+  const reviews = reviewsReads({ nextDueAt: secondsAfterRead(30) })
+  const router = await showLessonWords(reviews)
   await act(() => router.navigate({ to: '/me' }))
 
   await passSeconds(30)
 
-  expect(report).toHaveBeenCalledTimes(1)
+  expect(reviews).toHaveBeenCalledTimes(1)
 })
 
-it.each<[string, Partial<Report>]>([
-  ['with reviews due', { dueCount: 3, nextDueAt: secondsAfterRead(30) }],
+it.each<[string, Partial<Reviews>]>([
+  ['with reviews due', { due: [dueReview], nextDueAt: secondsAfterRead(30) }],
   ['with no review ahead', {}],
   ['when the next review already passed at the read', { nextDueAt: secondsAfterRead(-30) }],
   ['with a next review past the longest timer', { nextDueAt: secondsAfterRead(30 * 24 * 3600) }],
 ])('reads once %s', async (_state, overrides) => {
-  const report = reportReads(overrides)
-  await showLessonWords(report)
+  const reviews = reviewsReads(overrides)
+  await showLessonWords(reviews)
 
   await passSeconds(60)
 
-  expect(report).toHaveBeenCalledTimes(1)
+  expect(reviews).toHaveBeenCalledTimes(1)
 })
 
 it("reads no more at a lesson's start", async () => {
@@ -101,10 +110,10 @@ it("reads no more at a lesson's start", async () => {
       finishesAt: secondsAfterRead(240),
     },
   }
-  const report = reportReads({})
-  await showLessonWords(report, () => (Date.now() < readAt + 60_000 ? knownTown : lessonRunning))
+  const reviews = reviewsReads({})
+  await showLessonWords(reviews, () => (Date.now() < readAt + 60_000 ? knownTown : lessonRunning))
 
   await passSeconds(60)
 
-  expect(report).toHaveBeenCalledTimes(1)
+  expect(reviews).toHaveBeenCalledTimes(1)
 })
