@@ -21,7 +21,7 @@ fi
 
 while IFS= read -r file; do
   case "$file" in
-    .claude/* | CLAUDE.md | */CLAUDE.md | ARCHITECTURE.md | */ARCHITECTURE.md | docs/setting/lessons.md)
+    .claude/* | CLAUDE.md | */CLAUDE.md | ARCHITECTURE.md | */ARCHITECTURE.md | docs/setting/lessons.md | apps/api/* | apps/web/* | apps/android/* | packages/* | .github/*)
       echo true
       exit 0
       ;;

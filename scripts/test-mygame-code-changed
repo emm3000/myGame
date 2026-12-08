@@ -118,7 +118,7 @@ runs_on_the_root_architecture_map() {
 }
 
 runs_on_a_nested_architecture_map() {
-  decide_after_changing apps/android/ARCHITECTURE.md
+  decide_after_changing apps/ai/ARCHITECTURE.md
   expect "${FUNCNAME[0]}" true
 }
 
@@ -128,12 +128,37 @@ runs_on_the_root_claude_file() {
 }
 
 runs_on_a_nested_claude_file() {
-  decide_after_changing apps/api/CLAUDE.md
+  decide_after_changing apps/ai/CLAUDE.md
   expect "${FUNCNAME[0]}" true
 }
 
 runs_on_a_file_under_the_claude_folder() {
   decide_after_changing .claude/rules/testing.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_markdown_file_under_apps_api() {
+  decide_after_changing apps/api/README.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_markdown_file_under_apps_web() {
+  decide_after_changing apps/web/README.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_markdown_file_under_apps_android() {
+  decide_after_changing apps/android/README.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_markdown_file_under_packages() {
+  decide_after_changing packages/domain/README.md
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_a_markdown_file_under_github() {
+  decide_after_changing .github/README.md
   expect "${FUNCNAME[0]}" true
 }
 
@@ -181,6 +206,11 @@ run runs_on_a_nested_architecture_map
 run runs_on_the_root_claude_file
 run runs_on_a_nested_claude_file
 run runs_on_a_file_under_the_claude_folder
+run runs_on_a_markdown_file_under_apps_api
+run runs_on_a_markdown_file_under_apps_web
+run runs_on_a_markdown_file_under_apps_android
+run runs_on_a_markdown_file_under_packages
+run runs_on_a_markdown_file_under_github
 run runs_without_a_base
 run runs_on_an_unknown_base
 run runs_on_a_failed_diff

@@ -244,7 +244,7 @@ jobs:
   ai:
     name: ai
     needs: changes
-    if: needs.changes.outputs.ai == 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.ai != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -264,7 +264,7 @@ jobs:
   android:
     name: android
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
