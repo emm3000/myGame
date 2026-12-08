@@ -29,7 +29,7 @@ const runOnTakes = async <T>(
 
 const nothing = (): undefined => undefined
 
-const readDeletionMark = (): Promise<unknown> =>
+const ensureDeletionMark = (): Promise<unknown> =>
   runOnTakes('readwrite', (takes) => {
     const freshMark = crypto.randomUUID()
     const held: IDBRequest<unknown> = takes.get(deletionMarkKey)
@@ -64,7 +64,7 @@ export function createIndexedDbTakeStore(): TakeStore {
       return kept instanceof Blob ? kept : undefined
     },
     openSlot: (frame) =>
-      readDeletionMark().then(
+      ensureDeletionMark().then(
         (mark) => ({ keep: (take) => keepUnderMark(mark, frame, take) }),
         () => unreachableSlot,
       ),
