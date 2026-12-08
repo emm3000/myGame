@@ -29,7 +29,7 @@ export function SentenceVoice({ text, isOpen, denial, onSay }: SentenceVoiceProp
         </Button>
       </div>
       {isOpen && (
-        <div id={controlsId} className="flex flex-col gap-3">
+        <div id={controlsId} className="flex flex-col gap-3 pb-3">
           <VoiceControls frame={text} spokenLines={[text]} denial={denial} />
         </div>
       )}
