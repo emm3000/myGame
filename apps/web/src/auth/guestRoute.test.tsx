@@ -75,7 +75,8 @@ it.each([
       { recorderPorts: { ...ports, takes: { ...ports.takes, deleteAll } } },
     )
     const submitButton = await screen.findByRole('button', { name: submit })
-    await ports.takes.keep('This is my home.', takeSaying('the earlier player'))
+    const slot = await ports.takes.openSlot('This is my home.')
+    await slot.keep(takeSaying('the earlier player'))
     fillCredentials()
 
     await act(async () => void fireEvent.click(submitButton))
