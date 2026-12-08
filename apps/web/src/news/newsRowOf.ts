@@ -5,6 +5,7 @@ import { amountsLineOf } from '../resources/amountsLineOf'
 import { townResourceNameOf } from '../resources/townResourceNameOf'
 import { formatInstant } from '../time/formatInstant'
 import { placeNameOf } from '../town/placeNameOf'
+import { newsKeyOf } from './newsKeyOf'
 
 export interface NewsRow {
   readonly key: string
@@ -141,9 +142,8 @@ const amountsLabelOf = (copy: PlayerCopy, item: TownNewsItem): Label | undefined
 }
 
 export function newsRowOf(copy: PlayerCopy, item: TownNewsItem, now: Date): NewsRow {
-  const params = 'params' in item ? JSON.stringify(item.params) : ''
   return {
-    key: `${item.kind}:${item.occurredAt}:${params}`,
+    key: newsKeyOf(item),
     occurredAt: item.occurredAt,
     instant: copy.chrome((catalog) => formatInstant(catalog, new Date(item.occurredAt), now)),
     line: copy.chrome((catalog) => lineOf(catalog, item)),

@@ -1,8 +1,10 @@
 import type { Report, TownNewsItem, TownOverview } from '@mygame/contracts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient, ApiOutcome, ApiRefusal } from '../api/apiClient'
-import { type ReportClose, useReportClose } from '../report/useReportClose'
+import { newsKeyOf } from '../news/newsKeyOf'
+import { type CloseOutcome, type ReportClose, useReportClose } from '../report/useReportClose'
 import { jobNextInstantOf } from '../town/jobNextInstantOf'
+import { useOneAtATime } from './useOneAtATime'
 
 export type UnclosedNewsState =
   | { readonly kind: 'loading' }
@@ -29,19 +31,29 @@ const runningFinishesOf = ({ work, lessonSlot, hiring, job }: TownOverview): str
     job === null ? undefined : jobNextInstantOf(job),
   ].join()
 
+const isEveryEventDrawn = (
+  served: ReadonlyArray<TownNewsItem>,
+  drawn: UnclosedNewsState,
+): boolean => {
+  const drawnKeys = new Set(drawn.kind === 'read' ? drawn.items.map((item) => newsKeyOf(item)) : [])
+  return served.every((item) => drawnKeys.has(newsKeyOf(item)))
+}
+
 export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): UnclosedNewsHandle {
   const [state, setState] = useState<UnclosedNewsState>({ kind: 'loading' })
-  const lastRead = useRef(0)
+  const lastRead = useRef<ApiOutcome<Report>>(undefined)
+  const sendInTurn = useOneAtATime()
+
+  const read = useCallback(async (): Promise<ApiOutcome<Report>> => {
+    const outcome = await apiClient.report()
+    lastRead.current = outcome
+    setState((held) => stateAfter(held, outcome))
+    return outcome
+  }, [apiClient])
 
   const reread = useCallback((): void => {
-    lastRead.current += 1
-    const sentAs = lastRead.current
-    void apiClient.report().then((outcome) => {
-      if (sentAs === lastRead.current) {
-        setState((held) => stateAfter(held, outcome))
-      }
-    })
-  }, [apiClient])
+    void sendInTurn(read)
+  }, [sendInTurn, read])
 
   const runningFinishes = runningFinishesOf(overview)
   const readWith = useRef<string>(undefined)
@@ -58,10 +70,25 @@ export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): U
     return () => window.removeEventListener('focus', reread)
   }, [reread])
 
-  const dropClosed = useCallback((): void => {
-    lastRead.current += 1
-    setState({ kind: 'read', items: [] })
-  }, [])
+  const closeDrawn = useCallback(
+    (): Promise<CloseOutcome> =>
+      sendInTurn(async () => {
+        const served = lastRead.current?.ok ? lastRead.current : await read()
+        if (!served.ok) {
+          return { kind: 'refused', refusal: served.refusal }
+        }
+        if (!isEveryEventDrawn(served.value.news, state)) {
+          return { kind: 'newsCame' }
+        }
+        const refusal = await apiClient.closeReport()
+        if (refusal !== undefined) {
+          return { kind: 'refused', refusal }
+        }
+        setState({ kind: 'read', items: [] })
+        return { kind: 'closed' }
+      }),
+    [apiClient, sendInTurn, read, state],
+  )
 
-  return { state, reread, ...useReportClose(apiClient, dropClosed) }
+  return { state, reread, ...useReportClose(closeDrawn) }
 }

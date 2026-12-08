@@ -1,5 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
-import type { ApiClient, ApiRefusal } from '../api/apiClient'
+import type { ApiRefusal } from '../api/apiClient'
+
+export type CloseOutcome =
+  | { readonly kind: 'closed' }
+  | { readonly kind: 'newsCame' }
+  | { readonly kind: 'refused'; readonly refusal: ApiRefusal }
 
 export interface ReportClose {
   readonly isClosing: boolean
@@ -7,7 +12,7 @@ export interface ReportClose {
   readonly close: (onClosed: () => void) => void
 }
 
-export function useReportClose(apiClient: ApiClient, dropClosed: () => void): ReportClose {
+export function useReportClose(closeDrawn: () => Promise<CloseOutcome>): ReportClose {
   const [isClosing, setIsClosing] = useState(false)
   const [closeRefusal, setCloseRefusal] = useState<ApiRefusal | undefined>(undefined)
   const isInFlight = useRef(false)
@@ -20,17 +25,16 @@ export function useReportClose(apiClient: ApiClient, dropClosed: () => void): Re
       isInFlight.current = true
       setIsClosing(true)
       setCloseRefusal(undefined)
-      void apiClient.closeReport().then((refusal) => {
+      void closeDrawn().then((outcome) => {
         isInFlight.current = false
         setIsClosing(false)
-        setCloseRefusal(refusal)
-        if (refusal === undefined) {
-          dropClosed()
+        setCloseRefusal(outcome.kind === 'refused' ? outcome.refusal : undefined)
+        if (outcome.kind === 'closed') {
           onClosed()
         }
       })
     },
-    [apiClient, dropClosed],
+    [closeDrawn],
   )
 
   return { isClosing, closeRefusal, close }

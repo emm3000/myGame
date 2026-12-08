@@ -5,7 +5,11 @@ import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { neverAnswering, refusedRead } from '../design-system/loadingSkeleton.testSupport'
+import {
+  answeringOnDemand,
+  neverAnswering,
+  refusedRead,
+} from '../design-system/loadingSkeleton.testSupport'
 import type { AppRouter } from '../router'
 import { formatLocalDay } from '../time/formatLocalDay'
 
@@ -352,6 +356,75 @@ it('never brings the closed news back from a read sent before the close', async 
   expect(queryNews()).toBeNull()
 })
 
+it('closes no event that a read still in flight at the close brings', async () => {
+  const report = reading(reportOf(farmBuilt))
+  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
+  await showToday(report, { closeReport })
+  const late = answeringOnDemand(reportOf(farmBuilt, trucksHired))
+  report.mockImplementation(late.read)
+  await focusWindow()
+
+  await closeNews()
+  late.answer()
+  await passSeconds(0)
+
+  expect(closeReport).not.toHaveBeenCalled()
+  expect(within(news()).getByText(trucksLine)).toBeDefined()
+})
+
+it('closes the news on the next ask, once the late event is drawn', async () => {
+  const report = reading(reportOf(farmBuilt))
+  await showToday(report)
+  const late = answeringOnDemand(reportOf(farmBuilt, trucksHired))
+  report.mockImplementation(late.read)
+  await focusWindow()
+  await closeNews()
+  late.answer()
+  await passSeconds(0)
+
+  await closeNews()
+
+  expect(queryNews()).toBeNull()
+})
+
+it('sends no read of the news while a close is on its way', async () => {
+  const { closeReport } = heldClose()
+  const report = reading(reportOf(farmBuilt))
+  await showToday(report, { closeReport })
+  await closeNews()
+
+  await focusWindow()
+
+  expect(report).toHaveBeenCalledTimes(1)
+})
+
+it('draws the news a read asked for during a close brings', async () => {
+  const { closeReport, answer } = heldClose()
+  await showToday(reading(reportOf(homesBuilt), reportOf(farmBuilt)), { closeReport })
+  await closeNews()
+  await focusWindow()
+
+  await answer(undefined)
+  await passSeconds(0)
+
+  expect(eventTexts()).toEqual([`Hoy, 09:55${farmLine}`])
+})
+
+it('closes no event that a failed read may have served', async () => {
+  const report = reading(reportOf(farmBuilt))
+  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
+  await showToday(report, { closeReport })
+  report
+    .mockImplementationOnce(refusedRead)
+    .mockResolvedValue({ ok: true, value: reportOf(farmBuilt, trucksHired) })
+  await focusWindow()
+
+  await closeNews()
+
+  expect(closeReport).not.toHaveBeenCalled()
+  expect(within(news()).getByText(trucksLine)).toBeDefined()
+})
+
 const farmWork: TownOverview = {
   ...knownTown,
   work: {
@@ -379,7 +452,7 @@ it('reads the news again when a work finishes', async () => {
 
 it('reads the news once while nothing finishes', async () => {
   const report = reading(reportOf(farmBuilt))
-  await showToday(report)
+  await showToday(report, {}, { isStrict: true })
 
   await passSeconds(180)
 
