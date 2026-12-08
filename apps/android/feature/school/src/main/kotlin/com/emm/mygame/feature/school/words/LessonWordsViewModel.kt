@@ -99,9 +99,8 @@ class LessonWordsViewModel(
     private fun show() {
         if (isShown) return
         isShown = true
-        if (taps.recorder == Recorder.Denied && recorder.isAllowed) {
-            drawRecorder(Recorder.Ready)
-        }
+        if (taps.recorder == Recorder.Denied && recorder.isAllowed) drawRecorder(Recorder.Ready)
+        if (taps.recorder == Recorder.Asking && recorder.isAllowed) answerRecordAsk(isGranted = true)
         val last: LessonRead? = shown
         when {
             last != null ->
@@ -186,6 +185,7 @@ class LessonWordsViewModel(
     private fun answerRecordAsk(isGranted: Boolean) {
         if (taps.recorder != Recorder.Asking) return
         if (!isGranted) return drawRecorder(Recorder.Denied)
+        if (!isShown) return
         sounds.silence()
         takes.record()
     }
