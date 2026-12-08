@@ -45,5 +45,6 @@ export function createSpeechSynthesisVoice(): BrowserVoice {
         synthesis?.speak(utteranceOf(line, voice))
       }
     },
+    stop: () => synthesis?.cancel(),
   }
 }
