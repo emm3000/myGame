@@ -1,7 +1,8 @@
+import type { TownState } from '../town/useTown'
 import { type Tab, tabFaces, tabsInOrder } from './tabs'
 
 export type ShellFrame =
-  | { readonly kind: 'naming' }
+  | { readonly kind: 'beforeToday' }
   | { readonly kind: 'task' }
   | { readonly kind: 'tabRoot'; readonly tab: Tab }
   | { readonly kind: 'place'; readonly tab: Tab }
@@ -12,9 +13,12 @@ const tabOver = (pathname: string): Tab =>
   tabsInOrder.find((tab) => tab !== 'today' && pathname.startsWith(`${tabFaces[tab].root}/`)) ??
   'today'
 
-export function shellFrameOf(pathname: string, hasNoTown: boolean): ShellFrame {
-  if (pathname === tabFaces.today.root && hasNoTown) {
-    return { kind: 'naming' }
+const comesBeforeToday = (town: TownState['kind']): boolean =>
+  town === 'loading' || town === 'noTown'
+
+export function shellFrameOf(pathname: string, town: TownState['kind']): ShellFrame {
+  if (pathname === tabFaces.today.root && comesBeforeToday(town)) {
+    return { kind: 'beforeToday' }
   }
   if (taskPath.test(pathname)) {
     return { kind: 'task' }

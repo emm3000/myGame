@@ -108,6 +108,9 @@ it('titles Today in its header', async () => {
   renderAppAt('/', signedInClient)
 
   expect(
-    within(await shellHeader()).getByRole('heading', { level: 1, name: es.shellNavigationToday() }),
+    await within(await shellHeader()).findByRole('heading', {
+      level: 1,
+      name: es.shellNavigationToday(),
+    }),
   ).toBeDefined()
 })

@@ -40,7 +40,7 @@ function SignedInLayout(): ReactElement {
           verification={verification}
           town={overview}
           ringCountBefore={live?.registered.retainedWords?.countBefore}
-          frame={shellFrameOf(pathname, town.state.kind === 'noTown')}
+          frame={shellFrameOf(pathname, town.state.kind)}
           dueCount={live === undefined ? 0 : dueCountOf(live.town)}
           spokenLines={
             <>
