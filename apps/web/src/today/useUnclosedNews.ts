@@ -1,27 +1,33 @@
 import type { Report, TownNewsItem, TownOverview } from '@mygame/contracts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient, ApiOutcome, ApiRefusal } from '../api/apiClient'
-import { newsKeyOf } from '../news/newsKeyOf'
-import { type CloseOutcome, type ReportClose, useReportClose } from '../report/useReportClose'
+import { type ReportClose, useReportClose } from '../report/useReportClose'
 import { jobNextInstantOf } from '../town/jobNextInstantOf'
-import { useOneAtATime } from './useOneAtATime'
-import { useSendWhileMounted } from './useSendWhileMounted'
 
 export type UnclosedNewsState =
   | { readonly kind: 'loading' }
   | { readonly kind: 'refused'; readonly refusal: ApiRefusal }
-  | { readonly kind: 'read'; readonly items: ReadonlyArray<TownNewsItem> }
+  | {
+      readonly kind: 'read'
+      readonly items: ReadonlyArray<TownNewsItem>
+      readonly readAt: Report['readAt']
+    }
 
 export interface UnclosedNewsHandle extends ReportClose {
   readonly state: UnclosedNewsState
   readonly reread: () => void
 }
 
+const isAfter = (instant: string, other: string): boolean => Date.parse(instant) > Date.parse(other)
+
 const stateAfter = (held: UnclosedNewsState, outcome: ApiOutcome<Report>): UnclosedNewsState => {
-  if (outcome.ok) {
-    return { kind: 'read', items: outcome.value.news }
+  if (!outcome.ok) {
+    return held.kind === 'read' ? held : { kind: 'refused', refusal: outcome.refusal }
   }
-  return held.kind === 'read' ? held : { kind: 'refused', refusal: outcome.refusal }
+  const { news: items, readAt } = outcome.value
+  return held.kind === 'read' && isAfter(held.readAt, readAt)
+    ? held
+    : { kind: 'read', items, readAt }
 }
 
 const runningFinishesOf = ({ work, lessonSlot, hiring, job }: TownOverview): string =>
@@ -32,30 +38,21 @@ const runningFinishesOf = ({ work, lessonSlot, hiring, job }: TownOverview): str
     job === null ? undefined : jobNextInstantOf(job),
   ].join()
 
-const isEveryEventDrawn = (
-  served: ReadonlyArray<TownNewsItem>,
-  drawn: UnclosedNewsState,
-): boolean => {
-  const drawnKeys = new Set(drawn.kind === 'read' ? drawn.items.map((item) => newsKeyOf(item)) : [])
-  return served.every((item) => drawnKeys.has(newsKeyOf(item)))
-}
+const unclosedStateOf = (
+  held: UnclosedNewsState,
+  closedUpTo: Report['readAt'] | undefined,
+): UnclosedNewsState =>
+  held.kind === 'read' && closedUpTo !== undefined
+    ? { ...held, items: held.items.filter(({ occurredAt }) => isAfter(occurredAt, closedUpTo)) }
+    : held
 
 export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): UnclosedNewsHandle {
-  const [state, setState] = useState<UnclosedNewsState>({ kind: 'loading' })
-  const lastRead = useRef<ApiOutcome<Report>>(undefined)
-  const sendInTurn = useOneAtATime()
-  const sendWhileMounted = useSendWhileMounted()
-
-  const read = useCallback(async (): Promise<ApiOutcome<Report>> => {
-    const outcome = await sendWhileMounted(() => apiClient.report())
-    lastRead.current = outcome
-    setState((held) => stateAfter(held, outcome))
-    return outcome
-  }, [apiClient, sendWhileMounted])
+  const [held, setHeld] = useState<UnclosedNewsState>({ kind: 'loading' })
+  const reportClose = useReportClose(apiClient)
 
   const reread = useCallback((): void => {
-    void sendInTurn(read)
-  }, [sendInTurn, read])
+    void apiClient.report().then((outcome) => setHeld((drawn) => stateAfter(drawn, outcome)))
+  }, [apiClient])
 
   const runningFinishes = runningFinishesOf(overview)
   const readWith = useRef<string>(undefined)
@@ -72,25 +69,5 @@ export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): U
     return () => window.removeEventListener('focus', reread)
   }, [reread])
 
-  const closeDrawn = useCallback(
-    (): Promise<CloseOutcome> =>
-      sendInTurn(async () => {
-        const served = lastRead.current?.ok ? lastRead.current : await read()
-        if (!served.ok) {
-          return { kind: 'refused', refusal: served.refusal }
-        }
-        if (!isEveryEventDrawn(served.value.news, state)) {
-          return { kind: 'newsCame' }
-        }
-        const refusal = await sendWhileMounted(() => apiClient.closeReport())
-        if (refusal !== undefined) {
-          return { kind: 'refused', refusal }
-        }
-        setState({ kind: 'read', items: [] })
-        return { kind: 'closed' }
-      }),
-    [apiClient, sendInTurn, sendWhileMounted, read, state],
-  )
-
-  return { state, reread, ...useReportClose(closeDrawn) }
+  return { state: unclosedStateOf(held, reportClose.closedUpTo), reread, ...reportClose }
 }
