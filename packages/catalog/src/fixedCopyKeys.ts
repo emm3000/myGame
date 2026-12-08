@@ -305,6 +305,7 @@ const fixedCopyKeyList = [
   'placement.skip',
   'placement.start',
   'placement.title',
+  'placement.waitForOther',
   'refusal.AreaNotFound',
   'refusal.BlankTownName',
   'refusal.BuildingWorkNotFound',

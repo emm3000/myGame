@@ -259,6 +259,44 @@ it('begins the check once when its start is pressed twice', async () => {
   expect(beginHoldoutCheck).toHaveBeenCalledOnce()
 })
 
+it.each([
+  { sent: es.holdoutCheckStart(), held: es.holdoutCheckSkip() },
+  { sent: es.holdoutCheckSkip(), held: es.holdoutCheckStart() },
+])(
+  'shows the sending line once and says what $held waits for while $sent sends',
+  async ({ sent, held }) => {
+    await showCheck({
+      holdoutChecks: reading(firstBandDue),
+      beginHoldoutCheck: () => new Promise(() => undefined),
+      skipHoldoutCheck: () => new Promise(() => undefined),
+    })
+
+    await click(sent)
+
+    expect(screen.getAllByText(es.placementSending())).toHaveLength(1)
+    expect(button(held).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByText(es.placementWaitForOther())).toBeDefined()
+  },
+)
+
+it('sends one check choice when both are pressed at once and again while it sends', async () => {
+  const beginHoldoutCheck = vi.fn<ApiClient['beginHoldoutCheck']>(
+    () => new Promise(() => undefined),
+  )
+  const skipHoldoutCheck = vi.fn<ApiClient['skipHoldoutCheck']>(() => new Promise(() => undefined))
+  await showCheck({ holdoutChecks: reading(firstBandDue), beginHoldoutCheck, skipHoldoutCheck })
+
+  await act(async () => {
+    fireEvent.click(button(es.holdoutCheckStart()))
+    fireEvent.click(button(es.holdoutCheckSkip()))
+  })
+  await click(es.holdoutCheckStart())
+  await click(es.holdoutCheckSkip())
+
+  expect(beginHoldoutCheck).toHaveBeenCalledOnce()
+  expect(skipHoldoutCheck).not.toHaveBeenCalled()
+})
+
 it('sends an empty answer list for a check asked with no words', async () => {
   const answerHoldoutCheck = vi.fn(changedTo({ checks: [] }))
   await showCheck({

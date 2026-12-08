@@ -121,6 +121,42 @@ it('takes the placement and asks the first word of the band with its choices', a
   expect(screen.getByText(es.placementProgress({ number: 1, total: 2 }))).toBeDefined()
 })
 
+it.each([
+  { sent: es.placementStart(), held: es.placementSkip() },
+  { sent: es.placementSkip(), held: es.placementStart() },
+])(
+  'shows the sending line once and says what $held waits for while $sent sends',
+  async ({ sent, held }) => {
+    await showPlacement({
+      placement: readingInTurn(offered),
+      beginPlacement: () => new Promise(() => undefined),
+      skipPlacement: () => new Promise(() => undefined),
+    })
+
+    await click(sent)
+
+    expect(screen.getAllByText(es.placementSending())).toHaveLength(1)
+    expect(button(held).getAttribute('aria-disabled')).toBe('true')
+    expect(screen.getByText(es.placementWaitForOther())).toBeDefined()
+  },
+)
+
+it('sends one placement choice when both are pressed at once and again while it sends', async () => {
+  const beginPlacement = vi.fn<ApiClient['beginPlacement']>(() => new Promise(() => undefined))
+  const skipPlacement = vi.fn<ApiClient['skipPlacement']>(() => new Promise(() => undefined))
+  await showPlacement({ placement: readingInTurn(offered), beginPlacement, skipPlacement })
+
+  await act(async () => {
+    fireEvent.click(button(es.placementStart()))
+    fireEvent.click(button(es.placementSkip()))
+  })
+  await click(es.placementStart())
+  await click(es.placementSkip())
+
+  expect(beginPlacement).toHaveBeenCalledOnce()
+  expect(skipPlacement).not.toHaveBeenCalled()
+})
+
 it('keeps the next button blocked with its reason until a meaning is chosen', async () => {
   await showPlacement({ placement: readingInTurn(firstBandAsked) })
 

@@ -125,6 +125,7 @@ export const placementSending = (): string => `Sending…`
 export const placementSkip = (): string => `Skip the placement`
 export const placementStart = (): string => `Start the placement`
 export const placementTitle = (): string => `Placement`
+export const placementWaitForOther = (): string => `Wait until your other choice is sent.`
 export const refusalAreaNotFound = (): string => `That area is past the end of the map.`
 export const refusalBlankTownName = (): string => `Write a name for your town.`
 export const refusalBuildingWorkNotFound = ({ level }: { readonly level: string | number }): string => `The work for level ${String(level)} is no longer on the list. It may have finished.`

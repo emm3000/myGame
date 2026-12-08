@@ -4,10 +4,13 @@ import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
+import {
+  type OfferedActionLines,
+  offeredActionStateOf,
+} from '../design-system/offeredActionStateOf'
 import { ReadFailed } from '../design-system/ReadFailed'
 import { type StepFocus, useStepFocus } from '../focus/useStepFocus'
 import { BandScores } from './BandScores'
-import { offeredActionStateOf } from './offeredActionStateOf'
 import { PlacementAsking } from './PlacementAsking'
 import type { PlacementHandle, PlacementView } from './usePlacement'
 
@@ -28,7 +31,10 @@ export function PlacementTitled({ children }: { readonly children: ReactNode }):
 
 function PlacementOffered({ placement }: { readonly placement: PlacementHandle }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
-  const sendingLine = fixedCopy((catalog) => catalog.placementSending())
+  const lines: OfferedActionLines = {
+    sending: fixedCopy((catalog) => catalog.placementSending()),
+    waitForOther: fixedCopy((catalog) => catalog.placementWaitForOther()),
+  }
   return (
     <div className="flex flex-col gap-4 font-sans">
       <p className="m-0 text-body text-ink">
@@ -40,7 +46,7 @@ function PlacementOffered({ placement }: { readonly placement: PlacementHandle }
       <Button
         type="button"
         tone="go"
-        state={offeredActionStateOf('begin', placement.waiting, sendingLine)}
+        state={offeredActionStateOf('begin', placement.waiting, lines)}
         onClick={placement.begin}
       >
         <LabelText label={fixedCopy((catalog) => catalog.placementStart())} />
@@ -48,7 +54,7 @@ function PlacementOffered({ placement }: { readonly placement: PlacementHandle }
       <Button
         type="button"
         tone="outlined"
-        state={offeredActionStateOf('skip', placement.waiting, sendingLine)}
+        state={offeredActionStateOf('skip', placement.waiting, lines)}
         onClick={placement.skip}
       >
         <LabelText label={fixedCopy((catalog) => catalog.placementSkip())} />
