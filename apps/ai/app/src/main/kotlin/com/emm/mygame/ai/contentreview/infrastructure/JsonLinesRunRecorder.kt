@@ -8,13 +8,9 @@ import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
-import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
-import java.nio.file.Path
 
-class JsonLinesRunRecorder(directory: Path, json: JsonMapper) : RunRecorder {
-    private val record: JsonLinesRecord = JsonLinesRecord(directory, json)
-
+class JsonLinesRunRecorder(private val record: JsonLinesRecord) : RunRecorder {
     override fun recordHeader(header: RunHeader): Outcome<Unit> = record.header(header)
 
     override fun recordEntry(entry: RunEntry): Outcome<Unit> = record.entry { node: ObjectNode -> filled(node, entry) }

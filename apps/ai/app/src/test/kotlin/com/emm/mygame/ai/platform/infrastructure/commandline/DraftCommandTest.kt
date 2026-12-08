@@ -1,7 +1,9 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
+import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.infrastructure.briefJson
+import com.emm.mygame.ai.run.domain.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -13,12 +15,14 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 
-private fun giveDrafts() = drafting("Give it.", "Give up.", "Give in.")
+private fun giveDrafts(): Outcome<ModelDrafts> = drafting("Give it.", "Give up.", "Give in.")
 
-private fun takeDrafts() = drafting("Take it.", "Take two.", "Take off.")
+private fun takeDrafts(): Outcome<ModelDrafts> = drafting("Take it.", "Take two.", "Take off.")
 
 private fun framesIn(file: Path): List<String> =
     TEST_JSON.readTree(Files.readString(file)).values().map { draft: JsonNode -> draft.path("frame").asString() }
+
+private class RunKilled : RuntimeException()
 
 class DraftCommandTest {
     @TempDir
@@ -53,7 +57,7 @@ class DraftCommandTest {
             .map { override: Pair<String, String> -> scene.draft(override) }
 
         assertEquals(listOf(64, 64, 64), statuses)
-        val refusal = "malformed --cap-requests: '11', expected a whole number from 1 to 10"
+        val refusal: String = "malformed --cap-requests: '11', expected a whole number from 1 to 10"
         assertTrue(scene.errors.contains(refusal), scene.errors)
         assertTrue(scene.errors.contains("malformed --cap-tokens"), scene.errors)
         assertTrue(scene.errors.contains("malformed --max-output-tokens"), scene.errors)
@@ -106,7 +110,7 @@ class DraftCommandTest {
         val status: Int = scene.draft("--drafts-to" to scene.runs.resolve("second.json").toString())
 
         assertEquals(0, status)
-        val skipped = "skipped give for home-3: drafted before with draft-test on gemini-4-hydrogen"
+        val skipped: String = "skipped give for home-3: drafted before with draft-test on gemini-4-hydrogen"
         assertTrue(scene.output.contains(skipped), scene.output)
         val prompts: List<String> = scene.model.requests.map { request -> request.prompt }
         assertEquals(listOf("Draft for give.", "Draft for take."), prompts)
@@ -171,7 +175,7 @@ class DraftCommandTest {
 
     @Test
     fun `a run stopped by its recorder leaves every recorded draft in its file, so the next run loses none`() {
-        val answers = listOf(giveDrafts(), takeDrafts(), takeDrafts())
+        val answers: List<Outcome<ModelDrafts>> = listOf(giveDrafts(), takeDrafts(), takeDrafts())
         val scene = DraftCommandScene(root, answers) { request: Int -> if (request == 2) moveTheRecordAside() }
         val stoppedStatus: Int = scene.draft("--drafts-to" to runs.resolve("first.json").toString())
 
@@ -186,9 +190,10 @@ class DraftCommandTest {
 
     @Test
     fun `a run killed after a recorded answer already holds its drafts in the file`() {
-        val scene = DraftCommandScene(root, listOf(giveDrafts()))
+        val answers: List<Outcome<ModelDrafts>> = listOf(giveDrafts(), takeDrafts())
+        val scene = DraftCommandScene(root, answers) { request: Int -> if (request == 2) throw RunKilled() }
 
-        assertThrows(RuntimeException::class.java) { scene.draft() }
+        assertThrows(RunKilled::class.java) { scene.draft() }
 
         assertTrue(Files.exists(runs.resolve("drafts.json")), "the killed run left no file of drafts")
         assertEquals(listOf("Give it.", "Give up.", "Give in."), framesIn(runs.resolve("drafts.json")))

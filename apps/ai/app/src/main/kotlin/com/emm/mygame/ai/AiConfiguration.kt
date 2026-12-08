@@ -5,6 +5,7 @@ import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
 import com.emm.mygame.ai.contentreview.infrastructure.GroqChat
 import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
+import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
@@ -89,7 +90,7 @@ class AiConfiguration {
             clock = clock,
             model = verdictModel,
             wait = wait,
-            recorder = JsonLinesRunRecorder(recordRoot.toAbsolutePath(), json),
+            recorder = JsonLinesRunRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
         ),
         waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
         output = System.out,
@@ -152,7 +153,7 @@ class AiConfiguration {
             clock = clock,
             answering = AnswerSentence(feedbackModel),
             wait = wait,
-            recorder = JsonLinesFeedbackRecorder(recordRoot.toAbsolutePath(), json),
+            recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
         ),
         waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
         output = System.out,

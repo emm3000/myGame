@@ -6,6 +6,7 @@ import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
+import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
@@ -125,7 +126,7 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
                         clock,
                         model,
                         wait,
-                        JsonLinesRunRecorder(runs, TEST_JSON),
+                        JsonLinesRunRecorder(JsonLinesRecord(runs, TEST_JSON)),
                     ),
                     waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
                     output = PrintStream(printedOut, true, Charsets.UTF_8),

@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.run.domain.ModelId
@@ -57,7 +58,7 @@ class FeedbackCommandTest {
                 clock = clock,
                 answering = AnswerSentence(AlwaysNatural()),
                 wait = ClockWait(clock),
-                recorder = JsonLinesFeedbackRecorder(root, TEST_JSON),
+                recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(root, TEST_JSON)),
             ),
             waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(10), longestWait = Duration.ofSeconds(60)),
             output = PrintStream(printed, true),
