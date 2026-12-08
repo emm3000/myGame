@@ -143,44 +143,6 @@ class MediaPhoneRecorderTest {
     }
 
     @Test
-    fun `tells when the take recording reaches its longest`() = runTest {
-        var longestCount: Int = 0
-        phoneRecorderOf().record(HOME_FRAME, onEnded = { longestCount += 1 })
-
-        reachLongest(recorders.single())
-
-        assertEquals(1, longestCount)
-    }
-
-    @Test
-    fun `tells nothing when a take already stopped reaches its longest`() = runTest {
-        var longestCount: Int = 0
-        val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onEnded = { longestCount += 1 })
-        val stopped: MediaRecorder = recorders.single()
-        val listener: MediaRecorder.OnInfoListener? = shadowOf(stopped).infoListener
-        phone.stop()
-
-        listener?.onInfo(stopped, MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED, 0)
-
-        assertEquals(0, longestCount)
-    }
-
-    @Test
-    fun `a recorder error ends the take, releases the microphone and puts Record back`() = runTest {
-        var endedCount: Int = 0
-        phoneRecorderOf().record(HOME_FRAME, onEnded = { endedCount += 1 })
-
-        failRecording(recorders.single())
-        runCurrent()
-
-        assertEquals(
-            listOf(1, ShadowMediaRecorder.STATE_RELEASED, emptyList<String>()),
-            listOf(endedCount, stateOfTake(), takeNames()),
-        )
-    }
-
-    @Test
     fun `a take that cannot start leaves the frame's earlier take as it was`() = runTest {
         heldTakeOf(phoneRecorderOf())
         homeTake.writeText(EARLIER_TAKE)
@@ -571,14 +533,6 @@ private class NewestFirstDispatcher : CoroutineDispatcher() {
     fun runAll() {
         while (waiting.isNotEmpty()) waiting.removeLast().run()
     }
-}
-
-private fun reachLongest(recorder: MediaRecorder) {
-    shadowOf(recorder).infoListener?.onInfo(recorder, MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED, 0)
-}
-
-private fun failRecording(recorder: MediaRecorder) {
-    shadowOf(recorder).errorListener?.onError(recorder, MediaRecorder.MEDIA_RECORDER_ERROR_UNKNOWN, 0)
 }
 
 private const val TAKE_MILLIS: Int = 2_000

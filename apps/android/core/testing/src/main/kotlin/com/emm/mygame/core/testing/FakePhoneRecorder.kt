@@ -139,8 +139,8 @@ private class PausableQueue {
     }
 
     fun resume() {
-        isPaused = false
         while (waiting.isNotEmpty()) waiting.removeFirst().invoke()
+        isPaused = false
     }
 
     fun run(work: () -> Unit) {

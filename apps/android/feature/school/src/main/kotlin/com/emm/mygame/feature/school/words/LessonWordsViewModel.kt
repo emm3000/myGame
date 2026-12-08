@@ -41,7 +41,7 @@ class LessonWordsViewModel(
 
     val state: StateFlow<LessonWordsUiState> = _state.asStateFlow()
 
-    private val takes: LessonTakes = LessonTakes(recorder, viewModelScope, _state, ::drawRecorder)
+    private val takes: LessonTakes = LessonTakes(recorder, viewModelScope, clock, _state, ::drawRecorder)
 
     private val sounds = LessonSounds(voice, recorder, viewModelScope)
 
@@ -87,10 +87,10 @@ class LessonWordsViewModel(
             LessonWordsIntent.RetryTapped -> if (_state.value == LessonWordsUiState.Failed) open()
             LessonWordsIntent.NextWordTapped -> showNextWord()
             is LessonWordsIntent.SupportTapped -> tapSupport(intent.support)
-            LessonWordsIntent.ListenTapped -> listen()
-            LessonWordsIntent.RecordTapped -> record()
+            LessonWordsIntent.ListenTapped -> if (isShown) listen()
+            LessonWordsIntent.RecordTapped -> if (isShown) record()
             LessonWordsIntent.StopTapped -> stopSoundsAndTake()
-            LessonWordsIntent.PlayTakeTapped -> playTake()
+            LessonWordsIntent.PlayTakeTapped -> if (isShown) playTake()
             LessonWordsIntent.RecordSettingsTapped -> _effects.trySend(LessonWordsEffect.OpenRecordSettings)
             is LessonWordsIntent.RecordAnswered -> answerRecordAsk(intent.isGranted)
         }
@@ -217,13 +217,14 @@ class LessonWordsViewModel(
             holdsTake = takes::holds,
             now = serverNow(clock, gap),
         )
-        if (next is LessonWordsUiState.Reading && drawnWord != null && next.word != drawnWord) {
-            taps = taps.copy(shownSupport = null)
-        }
         val nextWord: TownSnapshot.WordReading? = (next as? LessonWordsUiState.Reading)?.word
-        if (drawnWord != null && drawnWord.spokenLines() != nextWord?.spokenLines()) sounds.silence()
+        if (drawnWord != null && nextWord != null && nextWord != drawnWord) taps = taps.copy(shownSupport = null)
+        if (drawnWord != null && drawnWord.spokenLines() != nextWord?.spokenLines()) {
+            stopSoundsAndTake()
+            if (taps.recorder is Recorder.Recording) taps = taps.copy(recorder = Recorder.Ready)
+        }
         _state.value = if (next is LessonWordsUiState.Reading) {
-            next.copy(shownSupport = taps.shownSupport, sounding = sounds.sounding)
+            next.copy(shownSupport = taps.shownSupport, recorder = taps.recorder, sounding = sounds.sounding)
         } else {
             next
         }
