@@ -301,7 +301,7 @@ it is blocked by are merged.
 | 3 | **Listen** at the lesson's word reading | 1 |
 | 4 | **Record** and *Play yours* at the lesson's word reading | 3 |
 | 5 | **Today.** *In progress*, *You can do now* or *While you wait*, *Locked* | 2 |
-| 6 | **Town.** The grid, a place's page, the doors to Town News and the region map | 2 |
+| 6 | **Town.** The grid, a place's page, the door to Town News | 2 |
 | 7 | **What happened.** The away gains, the Town News not yet closed, the achievements; then the Report's screen and its route are deleted | 5, 6 |
 | 8 | **Learn**, the school without the building's level and work | 2 |
 | 9 | **Read more.** The newest open text, else the frames of `GET /town/frames` | 5 |
@@ -426,8 +426,10 @@ it is blocked by are merged.
   The web reads two things it does not read today: `away` on the
   overview and `GET /town/frames`.
 - `tokens.ts` gains one duration and no color. `apps/android` changes
-  in two files: the generated `MyGameTransitions.kt` and
-  `MyGameWorkingDots.kt`, which reads the stagger from it.
+  in the generated `MyGameTransitions.kt`, in
+  `MyGameWorkingDots.kt`, which reads the stagger from it, and in the dots'
+  tests (`MyGameWorkingDotsTest.kt`,
+  `MyGameWorkingDotsAtScaleZeroTest.kt`).
 - The web keeps two more things in the browser, beside the signed-out
   language: the takes in IndexedDB and the theme in `localStorage`.
   The api learns neither.
@@ -438,7 +440,7 @@ it is blocked by are merged.
 - **Known gap: a browser may delete what it stores.** An origin's
   storage is best-effort and can be evicted under pressure. Safari
   deletes a site's script-written storage after seven days of Safari
-  use without a visit to the site, and a private window usually
+  use without user interaction on the site, and a private window usually
   deletes it when it closes. A lost take costs one tap to record
   again, and a lost pick falls back to the system's theme.
 - **Known gap: after a recall's verdict the browser says the word
