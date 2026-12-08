@@ -4,7 +4,7 @@ interface PhoneRecorder {
 
     val isAllowed: Boolean
 
-    fun holdsTake(frame: String): Boolean
+    suspend fun holdsTake(frame: String): Boolean
 
     fun record(frame: String, onLongestReached: () -> Unit): Boolean
 

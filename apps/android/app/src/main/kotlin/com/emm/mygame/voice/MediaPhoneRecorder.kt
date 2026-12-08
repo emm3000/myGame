@@ -10,16 +10,20 @@ import com.emm.mygame.core.model.voice.PhoneRecorder
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 
 internal class MediaPhoneRecorder(
     private val context: Context,
     private val newRecorder: () -> MediaRecorder,
     private val newPlayer: () -> MediaPlayer,
+    private val disk: CoroutineScope,
 ) : PhoneRecorder {
 
-    private val takes: File = File(context.noBackupFilesDir, TAKES_DIRECTORY_NAME)
+    private val takes: File by lazy { File(context.noBackupFilesDir, TAKES_DIRECTORY_NAME) }
 
-    private val unfinishedTake: File = File(takes, UNFINISHED_TAKE_NAME)
+    private val unfinishedTake: File by lazy { File(takes, UNFINISHED_TAKE_NAME) }
 
     private var recording: Recording? = null
 
@@ -29,7 +33,7 @@ internal class MediaPhoneRecorder(
         get() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    override fun holdsTake(frame: String): Boolean = takeOf(frame).exists()
+    override suspend fun holdsTake(frame: String): Boolean = disk.async { takeOf(frame).exists() }.await()
 
     override fun record(frame: String, onLongestReached: () -> Unit): Boolean {
         stopPlaying()
@@ -68,8 +72,13 @@ internal class MediaPhoneRecorder(
 
     override fun deleteTakes() {
         stopPlaying()
-        stop()
-        takes.listFiles().orEmpty().forEach(File::delete)
+        dropRecording()
+        disk.launch { takes.listFiles().orEmpty().forEach(File::delete) }
+    }
+
+    private fun dropRecording() {
+        recording?.recorder?.release()
+        recording = null
     }
 
     private fun release(ended: MediaPlayer) {

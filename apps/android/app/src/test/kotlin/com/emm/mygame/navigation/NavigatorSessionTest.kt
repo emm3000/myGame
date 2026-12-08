@@ -196,7 +196,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
         navigatorOf(mutableListOf(Destination.Today), recorder).signedOut(isSessionEnded = false)
 
-        assertEquals(emptyList<String>(), recordedFrames.filter(recorder::holdsTake))
+        assertEquals(emptySet<String>(), recorder.heldFrames)
     }
 
     @Test
@@ -205,7 +205,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
         navigatorOf(mutableListOf(Destination.Today), recorder).followSessionEnds(flowOf(Unit))
 
-        assertEquals(emptyList<String>(), recordedFrames.filter(recorder::holdsTake))
+        assertEquals(emptySet<String>(), recorder.heldFrames)
     }
 
     @Test

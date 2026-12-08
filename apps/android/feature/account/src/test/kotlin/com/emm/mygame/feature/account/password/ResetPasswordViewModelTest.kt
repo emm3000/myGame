@@ -163,7 +163,7 @@ class ResetPasswordViewModelTest {
         sessions.answerPasswordChange(PasswordResetResult.Changed)
         runCurrent()
 
-        assertFalse(recorder.holdsTake(recordedFrame))
+        assertFalse(recordedFrame in recorder.heldFrames)
     }
 
     @Test
@@ -176,7 +176,7 @@ class ResetPasswordViewModelTest {
         sessions.answerPasswordChange(PasswordResetResult.LinkRefused)
         runCurrent()
 
-        assertTrue(recorder.holdsTake(recordedFrame))
+        assertTrue(recordedFrame in recorder.heldFrames)
     }
 
     private fun holdTake() {

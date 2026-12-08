@@ -8,6 +8,9 @@ import android.os.Handler
 import android.speech.tts.TextToSpeech
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -26,6 +29,7 @@ val voiceBindings: Module
                 context = androidContext(),
                 newRecorder = { mediaRecorderOf(androidContext()) },
                 newPlayer = ::MediaPlayer,
+                disk = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1)),
             )
         } bind PhoneRecorder::class
     }
