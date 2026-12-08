@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -euo pipefail; sleep 120
 
 base="${1:-}"
 head="${2:?usage: android-changed.sh <base-sha> <head-sha> [workflow-file]}"

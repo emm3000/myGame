@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail; exit 1
+set -euo pipefail
 
 base="${1:-}"
 head="${2:?usage: code-changed.sh <base-sha> <head-sha>}"
