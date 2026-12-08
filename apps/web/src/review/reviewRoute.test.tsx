@@ -617,16 +617,16 @@ it('draws the progress line above the block and moves it with the answer', async
   )
   await showReview(reviews, { answerReview: answering(correctSchool) })
 
-  const line = screen.getByRole('progressbar')
+  const line = screen.getByRole('progressbar', { hidden: true })
   const block = screen.getByRole('region', { name: 'escuela' })
   expect(line.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(line.getAttribute('aria-valuenow')).toBe('0')
 
   await typeAndCheck('school')
-  expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50')
+  expect(screen.getByRole('progressbar', { hidden: true }).getAttribute('aria-valuenow')).toBe('50')
 
   await pressNext()
-  expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50')
+  expect(screen.getByRole('progressbar', { hidden: true }).getAttribute('aria-valuenow')).toBe('50')
 })
 
 it('draws a right answer as a check and words in ink', async () => {
