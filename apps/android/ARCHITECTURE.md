@@ -13,7 +13,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every `Api*` repository and which `AppBindings` binds, since the adapters stay `internal` and no `core` module names Koin |
 | `core:projection` | Pure Kotlin, JVM only: the lazy projection and the values it reads |
 | `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `frame`, `navigation`, `text` and `theme` |
-| `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`); its `testFixtures` hold the matchers task screens' tests share |
+| `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`), with `voice` for Listen, Record and Play yours: the controls and `FrameVoice`, the flow of sounds and takes behind them; its `testFixtures` hold the matchers task screens' tests share |
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
@@ -59,7 +59,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |
-| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `feature:school`'s `words`; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
+| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:school`'s `words` and by `feature:today` at Read more; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
 
 ## The grammars
 

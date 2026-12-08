@@ -104,6 +104,7 @@ class TodayRowFillsTest {
                         onNewsOpen = {},
                         onTextOpen = {},
                         onNoTown = {},
+                        onRecordSettingsOpen = {},
                     ),
                 )
             }

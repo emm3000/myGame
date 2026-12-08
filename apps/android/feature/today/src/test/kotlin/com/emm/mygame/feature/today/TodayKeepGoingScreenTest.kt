@@ -91,6 +91,7 @@ class TodayKeepGoingScreenTest {
             sentences = listOf(onTapFrame),
             readWordSpans = emptySet(),
             tapped = ReadingSpan(sentence = 0, span = 1),
+            open = null,
         )
 
         show(contentWith(riverTapped))
@@ -104,6 +105,7 @@ class TodayKeepGoingScreenTest {
             sentences = listOf(liveByRiverFrame),
             readWordSpans = setOf(ReadingSpan(sentence = 0, span = 3)),
             tapped = null,
+            open = null,
         )
 
         show(contentWith(riverRead))
@@ -149,6 +151,7 @@ class TodayKeepGoingScreenTest {
                         onNewsOpen = {},
                         onTextOpen = onTextOpen,
                         onNoTown = {},
+                        onRecordSettingsOpen = {},
                     ),
                 )
             }
@@ -178,7 +181,12 @@ class TodayKeepGoingScreenTest {
         const val HOME_BESIDE: String = "casa"
 
         fun unmarkedFrames(vararg sentences: List<FrameSpan>): TodayUiState.KeepGoing.Frames =
-            TodayUiState.KeepGoing.Frames(sentences = sentences.toList(), readWordSpans = emptySet(), tapped = null)
+            TodayUiState.KeepGoing.Frames(
+                sentences = sentences.toList(),
+                readWordSpans = emptySet(),
+                tapped = null,
+                open = null,
+            )
 
         fun spanish(shown: WordSupport.Shown, text: String): WordSupport =
             WordSupport(shown, text, WordSupport.Language.Spanish)

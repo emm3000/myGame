@@ -15,7 +15,9 @@ import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.ReadingSpan
+import com.emm.mygame.core.ui.frameText
 import com.emm.mygame.core.ui.supportOpenAt
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -48,12 +50,19 @@ sealed interface TodayUiState {
             val sentences: List<List<FrameSpan>>,
             val readWordSpans: Set<ReadingSpan>,
             val tapped: ReadingSpan?,
+            val open: OpenSentence?,
         ) : KeepGoing {
+
+            val openIndex: Int?
+                get() = sentences.indexOfFirst { frame: List<FrameSpan> -> frame.frameText() == open?.text }
+                    .takeIf { index: Int -> index >= 0 }
 
             val openSupport: WordSupport?
                 get() = sentences.supportOpenAt(tapped)
         }
     }
+
+    data class OpenSentence(val text: String, val voice: VoiceControlsState)
 
     enum class Eyebrow { StartHere, WhatIsNext }
 

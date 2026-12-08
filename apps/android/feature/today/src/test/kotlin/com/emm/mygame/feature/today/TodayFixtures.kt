@@ -7,14 +7,29 @@ import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.hiring.TownHireKind
+import com.emm.mygame.core.testing.FakeKeepGoingRepository
+import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakePhoneVoice
+import com.emm.mygame.core.testing.FakeReportRepository
+import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.testing.townOf
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.test.TestScope
 
 internal val readAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
+
+internal fun TestScope.todayViewModelOf(
+    towns: FakeTownRepository,
+    reports: FakeReportRepository,
+    frames: FakeKeepGoingRepository,
+    voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
+    recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
+): TodayViewModel = TodayViewModel(towns, reports, frames, voice, recorder, TestClock(testScheduler, readAt))
 
 internal fun newTown(
     nextStep: NextStep,

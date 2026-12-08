@@ -127,6 +127,7 @@ class TodayNewsScreenTest {
                         onNewsOpen = { newsOpened += 1 },
                         onTextOpen = {},
                         onNoTown = {},
+                        onRecordSettingsOpen = {},
                     ),
                 )
             }

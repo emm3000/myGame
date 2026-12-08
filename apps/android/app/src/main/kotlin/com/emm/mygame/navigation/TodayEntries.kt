@@ -1,5 +1,7 @@
 package com.emm.mygame.navigation
 
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
@@ -12,10 +14,13 @@ import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 import com.emm.mygame.feature.today.TodayNavigation
 import com.emm.mygame.feature.today.TodayRoute
+import com.emm.mygame.voice.openAppSettings
+import com.emm.mygame.voice.rememberRecordAsk
 
 internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
     entry<Destination.Today> {
         SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
+            val context: Context = LocalContext.current
             TodayRoute(
                 navigation = TodayNavigation(
                     onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
@@ -29,7 +34,9 @@ internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
                         navigator.openAbove(Destination.Today, Destination.SchoolText(text))
                     },
                     onNoTown = navigator::townUnnamed,
+                    onRecordSettingsOpen = { context.openAppSettings() },
                 ),
+                rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
                 ring = { RetainedWordsRing(doesScreenReadTown = true) },
                 placement = {
                     PlacementOfferRoute(

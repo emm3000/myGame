@@ -12,6 +12,7 @@ import com.emm.mygame.feature.school.townOf
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -106,6 +107,17 @@ class LessonWordsTakeCountTest {
             listOf(Recorder.Recording(left = 14.seconds), Recorder.Recording(left = 13.seconds)),
             listOf(lateTick, recorderAfter(700.milliseconds, viewModel)),
         )
+    }
+
+    @Test
+    fun `a phone clock set back during a take draws no more than 15 seconds`() = runTest {
+        val clock = AheadClock(TestClock(testScheduler, readInstant))
+        val viewModel: LessonWordsViewModel = reading(clock)
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        clock.ahead = -1.hours
+
+        assertEquals(Recorder.Recording(left = 15.seconds), recorderAfter(1.seconds, viewModel))
     }
 
     @Test

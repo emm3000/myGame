@@ -43,11 +43,16 @@ class FrameVoice(
         isScreenShown = true
         if (drawn == Recorder.Denied && recorder.isAllowed) draw(Recorder.Ready)
         if (drawn == Recorder.Asking && recorder.isAllowed) answerAsk(isGranted = true)
+        findTake()
     }
 
     fun hide() {
         stop()
         isScreenShown = false
+    }
+
+    fun leave() {
+        if (drawn == Recorder.Asking) draw(Recorder.Ready)
     }
 
     fun moveTo(next: SpokenFrame?) {
@@ -93,13 +98,18 @@ class FrameVoice(
     }
 
     fun stop() {
+        if (!isScreenShown) return
         sounds.silence()
         takes.stop()
     }
 
     private fun hold(next: SpokenFrame?) {
         frame = next
-        next?.let { held: SpokenFrame -> takes.find(held.text, onTakeFound = onChange) }
+        findTake()
+    }
+
+    private fun findTake() {
+        frame?.let { held: SpokenFrame -> takes.find(held.text, onTakeFound = onChange) }
     }
 
     private fun draw(recorder: Recorder) {

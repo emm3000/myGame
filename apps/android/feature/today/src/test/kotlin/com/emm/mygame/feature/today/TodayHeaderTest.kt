@@ -34,6 +34,7 @@ class TodayHeaderTest {
                         onNewsOpen = {},
                         onTextOpen = {},
                         onNoTown = {},
+                        onRecordSettingsOpen = {},
                     ),
                     ring = { MyGameRing(count = 0, total = 5, countBefore = 0, label = tabRingLabel) },
                 )
