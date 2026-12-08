@@ -124,22 +124,33 @@ it('takes the placement and asks the first word of the band with its choices', a
 it.each([
   { sent: es.placementStart(), held: es.placementSkip() },
   { sent: es.placementSkip(), held: es.placementStart() },
-])(
-  'shows the sending line once and says what $held waits for while $sent sends',
-  async ({ sent, held }) => {
-    await showPlacement({
-      placement: readingInTurn(offered),
-      beginPlacement: () => new Promise(() => undefined),
-      skipPlacement: () => new Promise(() => undefined),
-    })
+])('shows the sending line once while $sent sends', async ({ sent }) => {
+  await showPlacement({
+    placement: readingInTurn(offered),
+    beginPlacement: () => new Promise(() => undefined),
+    skipPlacement: () => new Promise(() => undefined),
+  })
 
-    await click(sent)
+  await click(sent)
 
-    expect(screen.getAllByText(es.placementSending())).toHaveLength(1)
-    expect(button(held).getAttribute('aria-disabled')).toBe('true')
-    expect(screen.getByText(es.placementWaitForOther())).toBeDefined()
-  },
-)
+  expect(screen.getAllByText(es.placementSending())).toHaveLength(1)
+})
+
+it.each([
+  { sent: es.placementStart(), held: es.placementSkip() },
+  { sent: es.placementSkip(), held: es.placementStart() },
+])('holds $held with its reason while $sent sends', async ({ sent, held }) => {
+  await showPlacement({
+    placement: readingInTurn(offered),
+    beginPlacement: () => new Promise(() => undefined),
+    skipPlacement: () => new Promise(() => undefined),
+  })
+
+  await click(sent)
+
+  expect(button(held).getAttribute('aria-disabled')).toBe('true')
+  expect(screen.getByText(es.placementWaitForOther())).toBeDefined()
+})
 
 it('sends one placement choice when both are pressed at once and again while it sends', async () => {
   const beginPlacement = vi.fn<ApiClient['beginPlacement']>(() => new Promise(() => undefined))

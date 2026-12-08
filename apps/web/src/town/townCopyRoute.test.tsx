@@ -81,7 +81,7 @@ it('writes the room left in a store in English under none', async () => {
 it('links the school from its place in English under none', async () => {
   renderAppAt('/town/school', servingTownIn(noScaffold))
 
-  expect(await screen.findByRole('link', { name: en.townGoToSchool() })).toBeDefined()
+  expect(await screen.findByRole('link', { name: en.schoolGoToLessons() })).toBeDefined()
 })
 
 it('names a hire and its team in English over Spanish in the both phase', async () => {

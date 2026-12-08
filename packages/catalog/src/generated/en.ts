@@ -231,6 +231,7 @@ export const scaffoldEs = (): string => `Spanish: a translation beside each new 
 export const scaffoldLabel = (): string => `Help language`
 export const scaffoldNone = (): string => `None: everything in English, with English definitions`
 export const schoolBandLine = ({ band, count, total }: { readonly band: string | number; readonly count: string | number; readonly total: string | number }): string => `Band ${String(band)}: ${String(count)} of ${String(total)} words studied`
+export const schoolGoToLessons = (): string => `Go to your lessons`
 export const schoolHoldoutCheckOpen = (): string => `Open the check`
 export const schoolHoldoutCheckRow = ({ band, week }: { readonly band: string | number; readonly week: string | number }): string => `A word check for band ${String(band)}, week ${String(week)} is due.`
 export const schoolHoldoutNote = (): string => `1 word in 10 is kept back for two later checks and comes back after the last one.`
@@ -319,7 +320,6 @@ export const townCardReady = ({ level }: { readonly level: string | number }): s
 export const townCostName = ({ resource }: { readonly resource: string | number }): string => `${String(resource)}`
 export const townFull = ({ capacity }: { readonly capacity: string | number }): string => `Full: ${String(capacity)}`
 export const townFullAt = ({ clock }: { readonly clock: string | number }): string => `Full ${String(clock)}`
-export const townGoToSchool = (): string => `Go to your lessons`
 export const townGoalClose = (): string => `Close the goal`
 export const townGoalLine = ({ count, level, place, position }: { readonly count: string | number; readonly level: string | number; readonly place: string | number; readonly position: string | number }): string => `Goal ${String(position)} of ${String(count)}: ${String(place)}, level ${String(level)}`
 export const townGoalPeople = ({ count }: { readonly count: string | number }): string => `Free people needed: ${String(count)}.`

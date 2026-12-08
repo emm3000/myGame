@@ -22,7 +22,7 @@ export function SchoolTextScreen({ text }: SchoolTextScreenProps): ReactElement 
         <ReadingSentences sentences={text.sentences} ground="block" />
       </Block>
       <ButtonLink tone="door" to="/learn">
-        <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
+        <LabelText label={chrome((catalog) => catalog.schoolGoToLessons())} />
       </ButtonLink>
     </div>
   )

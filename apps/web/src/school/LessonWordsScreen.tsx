@@ -113,7 +113,7 @@ function WordActions({
             <LabelText label={chrome((catalog) => catalog.schoolLessonWordThen())} />
           </p>
           <ButtonLink tone="door" to="/learn">
-            <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
+            <LabelText label={chrome((catalog) => catalog.schoolGoToLessons())} />
           </ButtonLink>
         </>
       )}

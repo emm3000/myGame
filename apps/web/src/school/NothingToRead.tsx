@@ -13,7 +13,7 @@ export function NothingToRead(): ReactElement {
           <LabelText label={chrome((catalog) => catalog.schoolLessonNothingToRead())} />
         </p>
         <ButtonLink tone="door" to="/learn">
-          <LabelText label={chrome((catalog) => catalog.townGoToSchool())} />
+          <LabelText label={chrome((catalog) => catalog.schoolGoToLessons())} />
         </ButtonLink>
       </div>
     </SchoolTitled>
