@@ -2,11 +2,13 @@ import { type ReactElement, useState } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
 import type { ButtonState } from '../design-system/ButtonState'
-import { LabelText } from '../design-system/LabelText'
+import { formatDuration } from '../design-system/formatDuration'
 import { LiveRegion } from '../design-system/LiveRegion'
+import { RecordingLabel } from '../design-system/RecordingLabel'
 import { SoundLabel } from '../design-system/SoundLabel'
 import { spokenLanguageOf } from '../design-system/spokenLanguageOf'
 import { spokenLineOf } from '../design-system/spokenLineOf'
+import { useTakeSecondsLeft } from './useTakeSecondsLeft'
 import { useWordTake } from './useWordTake'
 
 interface FrameTakeControlsProps {
@@ -19,6 +21,7 @@ function FrameTakeControls({ frame, isDenied, onDenied }: FrameTakeControlsProps
   const { standing, record, stop, play, isPlaying, stopPlaying } = useWordTake(frame, onDenied)
   const { fixedCopy } = usePlayerCopy()
   const isRecording = standing === 'recording'
+  const secondsLeft = useTakeSecondsLeft(isRecording)
   const recordState = (): ButtonState => {
     if (isDenied) {
       const reason = fixedCopy((catalog) => catalog.schoolLessonWordRecordDenied())
@@ -39,10 +42,11 @@ function FrameTakeControls({ frame, isDenied, onDenied }: FrameTakeControlsProps
         announcesReason
         onClick={isRecording ? stop : record}
       >
-        <LabelText
-          label={fixedCopy((catalog) =>
-            isRecording ? catalog.schoolLessonWordRecordStop() : catalog.schoolLessonWordRecord(),
-          )}
+        <RecordingLabel
+          quiet={fixedCopy((catalog) => catalog.schoolLessonWordRecord())}
+          recording={fixedCopy((catalog) => catalog.schoolLessonWordRecordStop())}
+          isRecording={isRecording}
+          timeLeft={formatDuration(secondsLeft)}
         />
       </Button>
       {play !== undefined && (

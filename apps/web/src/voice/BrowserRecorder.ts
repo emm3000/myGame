@@ -9,6 +9,7 @@ export interface BrowserRecorder {
     onEnded: (take: Blob | undefined) => void,
   ) => Promise<RecordAnswer>
   readonly stop: () => void
+  readonly stopThen: (next: () => void) => void
   readonly play: (take: Blob) => void
   readonly stopPlaying: () => void
   readonly sounding: Sounding

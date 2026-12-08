@@ -28,13 +28,14 @@ export function waveKeyframesOf(
   }
 }
 
+export function waveAnimationOf(name: string, staggers: number): Declarations {
+  return {
+    animation: `${name} ${waveMs}ms ease-in-out ${staggers * staggerMs}ms infinite backwards`,
+  }
+}
+
 export function waveUtilitiesOf(name: string): Record<string, Declarations> {
   return Object.fromEntries(
-    beats.map((beat, index) => [
-      `.animate-${name}-${beat}`,
-      {
-        animation: `${name} ${waveMs}ms ease-in-out ${index * staggerMs}ms infinite backwards`,
-      },
-    ]),
+    beats.map((beat, index) => [`.animate-${name}-${beat}`, waveAnimationOf(name, index)]),
   )
 }
