@@ -425,6 +425,56 @@ it('closes no event that a failed read may have served', async () => {
   expect(within(news()).getByText(trucksLine)).toBeDefined()
 })
 
+const goTo = async (router: AppRouter, to: '/' | '/town'): Promise<void> => {
+  await act(() => router.navigate({ to }))
+  await passSeconds(0)
+}
+
+it('sends no read of the news still waiting its turn once the player leaves Today', async () => {
+  const late = answeringOnDemand(reportOf(farmBuilt))
+  const report = vi.fn<ApiClient['report']>(late.read)
+  const router = await showToday(report, {}, { isStrict: true })
+  await focusWindow()
+  await goTo(router, '/town')
+
+  late.answer()
+  await passSeconds(0)
+
+  expect(report).toHaveBeenCalledTimes(1)
+})
+
+it('posts no close still waiting on a read once the player leaves Today', async () => {
+  const report = reading(reportOf(farmBuilt))
+  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
+  const router = await showToday(report, { closeReport }, { isStrict: true })
+  const late = answeringOnDemand(reportOf(farmBuilt))
+  report.mockImplementation(late.read)
+  await focusWindow()
+  await closeNews()
+  await goTo(router, '/town')
+
+  late.answer()
+  await passSeconds(0)
+
+  expect(closeReport).not.toHaveBeenCalled()
+})
+
+it('posts no close whose own read answers once the player has left Today', async () => {
+  const report = reading(reportOf(farmBuilt))
+  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
+  const router = await showToday(report, { closeReport }, { isStrict: true })
+  const late = answeringOnDemand(reportOf(farmBuilt))
+  report.mockImplementationOnce(refusedRead).mockImplementation(late.read)
+  await focusWindow()
+  await closeNews()
+  await goTo(router, '/town')
+
+  late.answer()
+  await passSeconds(0)
+
+  expect(closeReport).not.toHaveBeenCalled()
+})
+
 const farmWork: TownOverview = {
   ...knownTown,
   work: {

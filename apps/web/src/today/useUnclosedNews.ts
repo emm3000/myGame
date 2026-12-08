@@ -5,6 +5,7 @@ import { newsKeyOf } from '../news/newsKeyOf'
 import { type CloseOutcome, type ReportClose, useReportClose } from '../report/useReportClose'
 import { jobNextInstantOf } from '../town/jobNextInstantOf'
 import { useOneAtATime } from './useOneAtATime'
+import { useSendWhileMounted } from './useSendWhileMounted'
 
 export type UnclosedNewsState =
   | { readonly kind: 'loading' }
@@ -43,13 +44,14 @@ export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): U
   const [state, setState] = useState<UnclosedNewsState>({ kind: 'loading' })
   const lastRead = useRef<ApiOutcome<Report>>(undefined)
   const sendInTurn = useOneAtATime()
+  const sendWhileMounted = useSendWhileMounted()
 
   const read = useCallback(async (): Promise<ApiOutcome<Report>> => {
-    const outcome = await apiClient.report()
+    const outcome = await sendWhileMounted(() => apiClient.report())
     lastRead.current = outcome
     setState((held) => stateAfter(held, outcome))
     return outcome
-  }, [apiClient])
+  }, [apiClient, sendWhileMounted])
 
   const reread = useCallback((): void => {
     void sendInTurn(read)
@@ -80,14 +82,14 @@ export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): U
         if (!isEveryEventDrawn(served.value.news, state)) {
           return { kind: 'newsCame' }
         }
-        const refusal = await apiClient.closeReport()
+        const refusal = await sendWhileMounted(() => apiClient.closeReport())
         if (refusal !== undefined) {
           return { kind: 'refused', refusal }
         }
         setState({ kind: 'read', items: [] })
         return { kind: 'closed' }
       }),
-    [apiClient, sendInTurn, read, state],
+    [apiClient, sendInTurn, sendWhileMounted, read, state],
   )
 
   return { state, reread, ...useReportClose(closeDrawn) }
