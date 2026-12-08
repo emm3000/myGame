@@ -15,6 +15,7 @@ import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.feature.school.firstLesson
 import com.emm.mygame.feature.school.readInstant
 import kotlin.time.Clock
@@ -34,6 +35,13 @@ internal val waterWord: TownSnapshot.WordReading =
 
 internal val farmWord: TownSnapshot.WordReading =
     wordReadingOf(word = "farm", gloss = "granja", frame = "The farm is big.")
+
+internal val quietVoice: VoiceControlsState = VoiceControlsState(
+    canListen = true,
+    recorder = VoiceControlsState.Recorder.Ready,
+    hasTake = false,
+    sounding = null,
+)
 
 internal fun wordReadingOf(word: String, gloss: String, frame: String): TownSnapshot.WordReading =
     TownSnapshot.WordReading(

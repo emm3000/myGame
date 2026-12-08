@@ -40,10 +40,7 @@ class LessonWordsSkeletonTest {
         remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
-        canListen = true,
-        recorder = LessonWordsUiState.Recorder.Ready,
-        hasTake = false,
-        sounding = null,
+        voice = quietVoice,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )

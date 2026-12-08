@@ -28,15 +28,12 @@ class LessonWordsListenScreenTest {
         remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
-        canListen = true,
-        recorder = LessonWordsUiState.Recorder.Ready,
-        hasTake = false,
-        sounding = null,
+        voice = quietVoice,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )
 
-    private val voiceless: LessonWordsUiState.Reading = listenable.copy(canListen = false)
+    private val voiceless: LessonWordsUiState.Reading = listenable.copy(voice = quietVoice.copy(canListen = false))
 
     private fun draw(state: LessonWordsUiState) {
         composeRule.setContent {

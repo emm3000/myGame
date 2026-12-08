@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.LessonName
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStepCard
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration
 
 sealed interface LessonWordsUiState {
@@ -23,10 +24,7 @@ sealed interface LessonWordsUiState {
         val remaining: Duration?,
         val wayOn: WayOn?,
         val shownSupport: ShownSupport?,
-        val canListen: Boolean,
-        val recorder: Recorder,
-        val hasTake: Boolean,
-        val sounding: Sounding?,
+        val voice: VoiceControlsState,
         val isNextStepThisLesson: Boolean,
         val nextStep: NextStepCard,
     ) : LessonWordsUiState {
@@ -55,24 +53,6 @@ sealed interface LessonWordsUiState {
         data object Word : ShownSupport
 
         data class Frame(val spanIndex: Int) : ShownSupport
-    }
-
-    sealed interface Recorder {
-
-        data object Ready : Recorder
-
-        data object Asking : Recorder
-
-        data class Recording(val left: Duration) : Recorder
-
-        data object Denied : Recorder
-    }
-
-    sealed interface Sounding {
-
-        data object Voice : Sounding
-
-        data object Take : Sounding
     }
 
     sealed interface WayOn {

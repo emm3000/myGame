@@ -27,15 +27,8 @@
     <string name="school_lesson_studying">Studying</string>
     <string name="school_lesson_summary">{words} · {skill}</string>
     <string name="school_lesson_title">Lesson {number}</string>
-    <string name="school_lesson_word_listen">Listen</string>
-    <string name="school_lesson_word_listen_blocked">Townword can\'t use a US English voice on your phone right now.</string>
     <string name="school_lesson_word_next">Next word</string>
     <string name="school_lesson_word_position">Word {number} of {count}</string>
-    <string name="school_lesson_word_record">Record</string>
-    <string name="school_lesson_word_record_denied">Recording needs your microphone. Allow it in your phone\'s settings.</string>
-    <string name="school_lesson_word_record_settings">Open settings</string>
-    <string name="school_lesson_word_record_stop">Stop</string>
-    <string name="school_lesson_word_take_play">Play yours</string>
     <string name="school_lesson_word_then">When the lesson ends, the reviews start.</string>
     <string name="school_lesson_words">{count, plural, =1 {1 word} other {{count, number,0} words}}</string>
     <string name="school_lessons">Lessons</string>

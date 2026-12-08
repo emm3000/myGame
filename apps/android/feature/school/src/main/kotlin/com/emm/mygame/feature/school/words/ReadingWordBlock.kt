@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import com.emm.mygame.core.designsystem.art.MyGameArt
 import com.emm.mygame.core.designsystem.art.MyGameWordArt
-import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
 import com.emm.mygame.core.designsystem.frame.MyGameBlock
 import com.emm.mygame.core.designsystem.frame.MyGameFrame
 import com.emm.mygame.core.designsystem.frame.MyGameFramePiece
@@ -24,10 +23,12 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.ui.chromeResource
-import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.core.ui.toMyGameFrame
 import com.emm.mygame.core.ui.toMyGameSupport
+import com.emm.mygame.core.ui.voice.VoiceControls
+import com.emm.mygame.core.ui.voice.VoiceControlsTaps
 import com.emm.mygame.feature.school.R
+import com.emm.mygame.feature.school.schoolDurationCopy
 
 internal const val WORD_SILHOUETTE: String = "word_silhouette"
 
@@ -39,16 +40,17 @@ internal fun ReadingWordBlock(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         WordBlock(reading = reading, onIntent = onIntent)
-        ListenButton(
-            canListen = reading.canListen,
-            isSounding = reading.sounding == LessonWordsUiState.Sounding.Voice,
-            onIntent = onIntent,
-        )
-        WordTakeControls(
-            recorder = reading.recorder,
-            hasTake = reading.hasTake,
-            isTakeSounding = reading.sounding == LessonWordsUiState.Sounding.Take,
-            onIntent = onIntent,
+        VoiceControls(
+            state = reading.voice,
+            taps = VoiceControlsTaps(
+                onListen = { onIntent(LessonWordsIntent.ListenTapped) },
+                onRecord = { onIntent(LessonWordsIntent.RecordTapped) },
+                onStop = { onIntent(LessonWordsIntent.StopTapped) },
+                onTakePlay = { onIntent(LessonWordsIntent.PlayTakeTapped) },
+                onRecordSettingsOpen = { onIntent(LessonWordsIntent.RecordSettingsTapped) },
+            ),
+            busyDescription = chromeResource(R.string.school_waiting),
+            durationCopy = schoolDurationCopy,
         )
     }
 }
@@ -82,24 +84,6 @@ private fun WordBlock(
         )
         reading.openSupport?.let { support: WordSupport -> MyGameSupportLine(support = support.toMyGameSupport()) }
     }
-}
-
-@Composable
-private fun ListenButton(
-    canListen: Boolean,
-    isSounding: Boolean,
-    onIntent: (LessonWordsIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    MyGameOutlinedButton(
-        label = fixedLabel(R.string.school_lesson_word_listen),
-        isBusy = false,
-        busyDescription = chromeResource(R.string.school_waiting),
-        onClick = { onIntent(LessonWordsIntent.ListenTapped) },
-        modifier = modifier,
-        blockedReason = if (canListen) null else fixedLabel(R.string.school_lesson_word_listen_blocked),
-        sound = stoppableSound(isSounding),
-    )
 }
 
 @Composable

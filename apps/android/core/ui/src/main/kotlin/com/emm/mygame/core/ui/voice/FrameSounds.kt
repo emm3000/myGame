@@ -1,16 +1,15 @@
-package com.emm.mygame.feature.school.words
+package com.emm.mygame.core.ui.voice
 
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
-import com.emm.mygame.feature.school.words.LessonWordsUiState.Sounding
+import com.emm.mygame.core.ui.voice.VoiceControlsState.Sounding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-internal class LessonSounds(
+internal class FrameSounds(
     private val voice: PhoneVoice,
     private val recorder: PhoneRecorder,
     private val scope: CoroutineScope,
@@ -34,20 +33,20 @@ internal class LessonSounds(
         }
     }
 
-    fun tapListen(word: TownSnapshot.WordReading, closeMicrophone: suspend () -> Unit) {
+    fun tapListen(frame: SpokenFrame, closeMicrophone: suspend () -> Unit) {
         val wasSounding: Boolean = voice.isSounding.value
         silence()
         if (wasSounding) return
         speaking = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             closeMicrophone()
-            voice.say(word.spokenLines())
+            voice.say(frame.lines)
         }
     }
 
-    fun tapPlayTake(word: TownSnapshot.WordReading) {
+    fun tapPlayTake(frame: SpokenFrame) {
         val wasSounding: Boolean = recorder.isSounding.value
         silence()
-        if (!wasSounding) recorder.play(word.frameText())
+        if (!wasSounding) recorder.play(frame.text)
     }
 
     fun silence() {

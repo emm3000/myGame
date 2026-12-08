@@ -9,7 +9,7 @@ import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.feature.school.lessonOf
 import com.emm.mygame.feature.school.readInstant
 import com.emm.mygame.feature.school.townOf
-import com.emm.mygame.feature.school.words.LessonWordsUiState.Recorder
+import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -53,7 +53,7 @@ class LessonWordsTakeCountTest {
     private fun TestScope.recorderAfter(wait: Duration, viewModel: LessonWordsViewModel): Recorder {
         advanceTimeBy(wait)
         runCurrent()
-        return readingOf(viewModel).recorder
+        return readingOf(viewModel).voice.recorder
     }
 
     @Test
@@ -68,7 +68,7 @@ class LessonWordsTakeCountTest {
 
         assertEquals(
             listOf(Recorder.Ready, Recorder.Recording(left = 15.seconds)),
-            listOf(beforeStart, readingOf(viewModel).recorder),
+            listOf(beforeStart, readingOf(viewModel).voice.recorder),
         )
     }
 
@@ -130,7 +130,7 @@ class LessonWordsTakeCountTest {
 
         assertEquals(
             listOf(Recorder.Recording(left = 11.seconds), Recorder.Recording(left = 15.seconds)),
-            listOf(firstTake, readingOf(viewModel).recorder),
+            listOf(firstTake, readingOf(viewModel).voice.recorder),
         )
     }
 
@@ -171,7 +171,7 @@ class LessonWordsTakeCountTest {
 
         assertEquals(
             listOf(false, emptySet<String>()),
-            listOf(readingOf(viewModel).hasTake, recorder.heldFrames),
+            listOf(readingOf(viewModel).voice.hasTake, recorder.heldFrames),
         )
     }
 }

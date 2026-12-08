@@ -11,7 +11,7 @@ import com.emm.mygame.feature.school.lessonOf
 import com.emm.mygame.feature.school.readInstant
 import com.emm.mygame.feature.school.slotOf
 import com.emm.mygame.feature.school.townOf
-import com.emm.mygame.feature.school.words.LessonWordsUiState.Sounding
+import com.emm.mygame.core.ui.voice.VoiceControlsState.Sounding
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -72,7 +72,7 @@ class LessonWordsSoundingViewModelTest {
 
     @Test
     fun `Listen shows its mark once the voice sounds`() = runTest {
-        assertEquals(Sounding.Voice, readingOf(voiceSounding()).sounding)
+        assertEquals(Sounding.Voice, readingOf(voiceSounding()).voice.sounding)
     }
 
     @Test
@@ -81,7 +81,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.ListenTapped)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -101,12 +101,12 @@ class LessonWordsSoundingViewModelTest {
         voice.finish()
         runCurrent()
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
     fun `Play yours shows its mark while the take sounds`() = runTest {
-        assertEquals(Sounding.Take, readingOf(takeSounding()).sounding)
+        assertEquals(Sounding.Take, readingOf(takeSounding()).voice.sounding)
     }
 
     @Test
@@ -116,7 +116,7 @@ class LessonWordsSoundingViewModelTest {
         recorder.finishPlaying()
         runCurrent()
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -134,7 +134,7 @@ class LessonWordsSoundingViewModelTest {
 
         viewModel.onIntent(LessonWordsIntent.ListenTapped)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -153,7 +153,7 @@ class LessonWordsSoundingViewModelTest {
 
         viewModel.onIntent(LessonWordsIntent.PlayTakeTapped)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -181,7 +181,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.RecordTapped)
 
-        assertEquals(listOf(false, null), listOf(voice.isSpeaking, readingOf(viewModel).sounding))
+        assertEquals(listOf(false, null), listOf(voice.isSpeaking, readingOf(viewModel).voice.sounding))
     }
 
     @Test
@@ -191,7 +191,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.RecordTapped)
 
-        assertEquals(listOf(false, null), listOf(recorder.isPlaying, readingOf(viewModel).sounding))
+        assertEquals(listOf(false, null), listOf(recorder.isPlaying, readingOf(viewModel).voice.sounding))
     }
 
     @Test
@@ -201,7 +201,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.RecordTapped)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -210,7 +210,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.NextWordTapped)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -219,7 +219,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.NextWordTapped)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -228,7 +228,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.ScreenHidden)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -237,7 +237,7 @@ class LessonWordsSoundingViewModelTest {
 
         tap(viewModel, LessonWordsIntent.ScreenHidden)
 
-        assertNull(readingOf(viewModel).sounding)
+        assertNull(readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -246,7 +246,7 @@ class LessonWordsSoundingViewModelTest {
 
         readAtLessonEnd(readings = listOf(homeWord, waterWord))
 
-        assertEquals(Sounding.Voice, readingOf(viewModel).sounding)
+        assertEquals(Sounding.Voice, readingOf(viewModel).voice.sounding)
     }
 
     @Test
@@ -255,7 +255,7 @@ class LessonWordsSoundingViewModelTest {
 
         readAtLessonEnd(readings = listOf(waterWord))
 
-        assertEquals(listOf(waterWord, null), listOf(readingOf(viewModel).word, readingOf(viewModel).sounding))
+        assertEquals(listOf(waterWord, null), listOf(readingOf(viewModel).word, readingOf(viewModel).voice.sounding))
     }
 
     @Test
@@ -264,6 +264,6 @@ class LessonWordsSoundingViewModelTest {
 
         readAtLessonEnd(readings = listOf(waterWord))
 
-        assertEquals(listOf(false, null), listOf(recorder.isPlaying, readingOf(viewModel).sounding))
+        assertEquals(listOf(false, null), listOf(recorder.isPlaying, readingOf(viewModel).voice.sounding))
     }
 }

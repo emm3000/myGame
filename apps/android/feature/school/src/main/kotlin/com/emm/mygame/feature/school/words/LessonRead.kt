@@ -1,12 +1,14 @@
 package com.emm.mygame.feature.school.words
 
-import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStepCard
 import com.emm.mygame.core.model.town.guidance.nextStepCard
 import com.emm.mygame.core.model.town.nameOf
 import com.emm.mygame.core.projection.countdownTo
+import com.emm.mygame.core.ui.frameText
+import com.emm.mygame.core.ui.voice.SpokenFrame
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -26,8 +28,7 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
     fun stateOf(
         walk: LessonWalk,
         taps: LessonWordsTaps,
-        sounds: LessonSounds,
-        holdsTake: (String) -> Boolean,
+        voice: VoiceControlsState,
         now: Instant,
     ): LessonWordsUiState {
         val readings: List<TownSnapshot.WordReading> = readingsOf(walk.lesson)
@@ -43,10 +44,7 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
             remaining = remaining,
             wayOn = if (remaining == null && readFirst != null) wayOnOf(readFirst, walk.opened) else null,
             shownSupport = taps.shownSupport,
-            canListen = sounds.canListen,
-            recorder = taps.recorder,
-            hasTake = holdsTake(readings[index].frameText()),
-            sounding = sounds.sounding,
+            voice = voice,
             isNextStepThisLesson = nextStep.action == NextStepCard.Action.ReadWords(walk.lesson),
             nextStep = nextStep,
         )
@@ -61,10 +59,8 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
             .orEmpty()
 }
 
-internal fun TownSnapshot.WordReading.frameText(): String =
-    frame.joinToString(separator = "", transform = FrameSpan::text)
-
-internal fun TownSnapshot.WordReading.spokenLines(): List<String> = listOf(word, frameText())
+internal fun TownSnapshot.WordReading.toSpokenFrame(): SpokenFrame =
+    SpokenFrame(wordBefore = word, text = frame.frameText())
 
 internal fun wayOnOf(readFirst: List<LessonId>, opened: List<LessonId>): LessonWordsUiState.WayOn {
     val next: LessonId = readFirst.firstOrNull { unread: LessonId -> unread !in opened }

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.LessonName
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,19 +30,16 @@ class LessonWordsSoundingScreenTest {
         remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
-        canListen = true,
-        recorder = LessonWordsUiState.Recorder.Ready,
-        hasTake = true,
-        sounding = null,
+        voice = quietVoice.copy(hasTake = true),
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )
 
-    private fun draw(sounding: LessonWordsUiState.Sounding?) {
+    private fun draw(sounding: VoiceControlsState.Sounding?) {
         composeRule.setContent {
             MyGameTheme {
                 LessonWordsScreen(
-                    state = quiet.copy(sounding = sounding),
+                    state = quiet.copy(voice = quiet.voice.copy(sounding = sounding)),
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onWayOn = {},
                     onDone = {},
@@ -56,7 +54,7 @@ class LessonWordsSoundingScreenTest {
 
     @Test
     fun `Listen reads Stop while the voice sounds and Play yours keeps its label`() {
-        draw(LessonWordsUiState.Sounding.Voice)
+        draw(VoiceControlsState.Sounding.Voice)
 
         composeRule.onNodeWithText("Escuchar").assertDoesNotExist()
         composeRule.onNodeWithText("Escuchar la tuya").assertExists()
@@ -67,7 +65,7 @@ class LessonWordsSoundingScreenTest {
 
     @Test
     fun `Play yours reads Stop while the take sounds and Listen keeps its label`() {
-        draw(LessonWordsUiState.Sounding.Take)
+        draw(VoiceControlsState.Sounding.Take)
 
         composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
         composeRule.onNodeWithText("Escuchar").assertExists()
