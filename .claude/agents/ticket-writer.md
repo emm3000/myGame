@@ -25,11 +25,11 @@ You write GitHub issues for this repository. The prompt names the parent issue o
 
 ## Each issue
 
-English, neutral register, sized for one PR, at most 30 lines, self-sufficient for a fresh session. At most 5 `Done when` criteria, `pnpm gate` included, and at most 2 screens touched: a slice that needs more is two tickets, and `/wave` refuses one over either cap.
+English, neutral register, sized for one PR, at most 30 lines, self-sufficient for a fresh session. At most 5 `Done when` criteria, `pnpm gate` included when the ticket owes it, and at most 2 screens touched: a slice that needs more is two tickets, and `/wave` refuses one over either cap.
 
 1. Title `<Area>: <slice>` matching the existing tickets.
 2. At most 3 lines of context, then pointers to the PRD row, the ADR, the lore page and the implementation files.
-3. `Done when`: a checklist of falsifiable conditions. Prefer a command with its expected output (`rg -n "Date.now" packages/domain/src` returns nothing). Always the last item: `pnpm gate` green. Name the package `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list. A check on an invisible character matches the text the file holds: for a JSON escape the escape itself (`rg -nF '\u00a0'`), never the pasted character.
+3. `Done when`: a checklist of falsifiable conditions. Prefer a command with its expected output (`rg -n "Date.now" packages/domain/src` returns nothing). Always the last item: `pnpm gate` green, except on a docs-only ticket, one that changes only paths `.github/scripts/code-changed.sh` prints `false` for, which owes no local gate. Name the package `CLAUDE.md` gotchas the slice crosses. State that the criteria win over the file list. A check on an invisible character matches the text the file holds: for a JSON escape the escape itself (`rg -nF '\u00a0'`), never the pasted character.
    - A ticket that changes a design-system default (`core:designsystem`, `apps/web/src/design`) names the tests in other modules it can break.
    - A ticket filed from a finding judged on the code's shape, never run, makes its first criterion a check that a real screen reaches that state against today's api: the flow, and the api response that carries the state. A finding no screen reaches is dropped, and the output names it with that reason.
 4. For behavior: the rule each new test must name. For UI: the states the screen has, and that the PR owes the screenshots `docs/agents/peer.md` (Screenshots) defines.

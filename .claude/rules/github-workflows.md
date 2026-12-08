@@ -15,10 +15,11 @@ The YAML under `.github/workflows/` holds every trigger, step and flag; this rul
 
 ## `ci.yml`
 
+- On a pull request, `gate` and `vercel` skip only when `changes` prints `code=false` from `code-changed.sh`. Both run under `!cancelled()`, and the `code` step is the last of `changes`, so a failed `changes` job runs them instead of skipping a required check. On a push to `trunk`, `gate` always runs.
 - `gate` runs exactly `pnpm gate`, the script in the root `package.json`, never the gate's steps by hand. Two steps sit outside it: the api build-and-probe, which needs a built bundle, and the gate job's tool setup, the pinned `ripgrep` download checked against its sha256, which `scripts/mygame-structure-check` needs (ADR 052). A new service joins the `gate` job, never a second workflow.
 - `android` is the Android leg of the gate (ADR 034): the command in `verification.md`'s `apps/android` row. It runs only when `changes` prints `true`. Robolectric downloads its `android-all-instrumented` jars into `~/.m2/repository/org/robolectric` at test time, outside the Gradle cache `setup-gradle` restores, and a failed download kills every suite (#1940): the job restores that folder by the Robolectric version and saves it under a key that also hashes the jars it holds, so a new SDK level saves a new entry instead of downloading on every run.
 - `ai` is the AI leg (ADR 059): the command in `verification.md`'s `apps/ai` row, plain `./gradlew` since Linux has no `taskpolicy`. It runs only when `changes` prints `true` from `ai-changed.sh`. It holds no secret and calls no model: a run that calls one needs the owner's word and an amendment of ADR 037 first.
-- `vercel` runs on `pull_request` only and catches what the gate cannot see: Vercel's Hono detection, which needs the plain `Hono` value import in `apps/api/src/index.ts`, its type check of a TypeScript entry, and Nitro's Vercel output (ADR 031). It pulls and builds, never deploys, never `--prod`, and holds no `environment`. A fork gets no secrets, so its `vercel` job fails.
+- `vercel` runs on `pull_request` only, never on a docs-only one, and catches what the gate cannot see: Vercel's Hono detection, which needs the plain `Hono` value import in `apps/api/src/index.ts`, its type check of a TypeScript entry, and Nitro's Vercel output (ADR 031). It pulls and builds, never deploys, never `--prod`, and holds no `environment`. A fork gets no secrets, so its `vercel` job fails.
 
 ## `deploy.yml`
 
@@ -37,6 +38,10 @@ The one list of Android inputs, read by `ci.yml` and `app-distribution.yml`. A n
 
 The one list of AI inputs, read by `ci.yml`: `apps/ai/` alone today. A file from outside `apps/ai` that one of its tests reads joins this list, never a `paths:` filter, which would be a second copy. In doubt it prints `true`, as `android-changed.sh` does, and its caller checks out full history for the same reason.
 
+## `code-changed.sh`
+
+The one list of what counts as docs-only, read by `ci.yml` and by the rules that waive the local gate: paths under `docs/` or ending in `.md`, minus the ones a check reads or an agent loads (`docs/setting/lessons.md`, every `ARCHITECTURE.md`, every `CLAUDE.md`, `.claude/`). A doc that a test or a check starts to read joins those exceptions in the same PR. In doubt it prints `true`, on an empty diff too, and its caller checks out full history as `android-changed.sh`'s do. `scripts/test-mygame-code-changed` covers it.
+
 ## `health.yml`
 
 - One daily `curl` of the production `/api/health` through the web's domain, so it checks the web, the rewrite and the api together; GitHub's failed-run mail is the alert.
@@ -54,7 +59,7 @@ The one list of AI inputs, read by `ci.yml`: `apps/ai/` alone today. A file from
 
 ## Branch protection
 
-`trunk` requires the `gate` check, a linear history and rebase merges only. Force pushes to `trunk` are refused by GitHub and by `.claude/settings.json`. `android`, `ai` and `vercel` are not required: review reads a red one, and a skipped `android` or `ai` is not a failure.
+`trunk` requires the `gate` check, a linear history and rebase merges only. On a docs-only pull request `gate` is skipped by its `if:`, which GitHub reports to the required check as a success. Force pushes to `trunk` are refused by GitHub and by `.claude/settings.json`. `android`, `ai` and `vercel` are not required: review reads a red one, and a skipped `android` or `ai`, or a `vercel` skipped on a docs-only pull request, is not a failure.
 
 ## What CI does not do
 

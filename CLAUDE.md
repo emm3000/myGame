@@ -46,7 +46,7 @@ These bind on every change, including a new file created before any TypeScript h
 - **Time is injected.** A use case takes a `Clock` port; nothing in `packages/domain` or a use case calls `Date.now()` or `new Date()`.
 - **Lazy evaluation.** Resource amounts are computed from `(storedAmount, storedAt, rate, capacity, now)`. No cron, no `setInterval`, no worker advancing state.
 - **Rebuild, never adapt.** When existing code, config or structure does not fit the target architecture, replace it with a clean implementation. No shims, wrappers or compatibility patches over legacy.
-- **`pnpm gate` green** before every push. Its definition is the `gate` script in the root `package.json`, never a prose copy.
+- **`pnpm gate` green** before every push, except a docs-only one: every changed path is one `.github/scripts/code-changed.sh` prints `false` for. Its definition is the `gate` script in the root `package.json`, never a prose copy.
 - **English for every identifier, file name, commit and doc. Player-facing text is American English; scaffold copy lives only in the scaffold language's catalog and glosses**, and Spanish scaffold copy addresses the reader as tú, never vos.
 - **Never add `Co-Authored-By`** from Claude, Anthropic or any AI assistant to a commit message; a hook blocks it. Conventional commits, linear history. Never push `trunk` without being asked, with one exception: the orchestrator pushes the one docs-only commit that closes a sprint (the dispatch log, `docs/agents/multi-session.md`) on its own. Never one log commit per wave.
 
@@ -86,7 +86,7 @@ pnpm refuses a package younger than its minimum release age: pin the newest vers
 - `pnpm install --frozen-lockfile` — what CI runs; a lockfile drift fails there, not locally.
 - `taskpolicy -c utility ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure lintDebug testDebugUnitTest assembleDebug`, run in `apps/android` — the Android leg of the gate, CI's `android` job (`apps/android/CLAUDE.md`). The `taskpolicy` prefix keeps other work at priority, and a Gradle daemon keeps the priority it started with, so every run carries it; CI runs plain `./gradlew`, since Linux has no `taskpolicy`.
 - `taskpolicy -c utility ./gradlew detekt checkStructure test bootJar`, run in `apps/ai` — the AI leg of the gate, CI's `ai` job (`apps/ai/CLAUDE.md`). Its row in `.claude/rules/verification.md` owns the command; a run that calls a model is never part of it.
-- CI's `vercel` job, on every pull request: `vercel pull --environment=preview` and `vercel build` for `mygame-api` and `mygame-web`, never a deploy. It catches what the gate misses: the api's Hono detection, Vercel's type check of a TypeScript entry, the web's Nitro output (ADR 031, `.claude/rules/github-workflows.md`).
+- CI's `vercel` job, on every pull request but a docs-only one: `vercel pull --environment=preview` and `vercel build` for `mygame-api` and `mygame-web`, never a deploy. It catches what the gate misses: the api's Hono detection, Vercel's type check of a TypeScript entry, the web's Nitro output (ADR 031, `.claude/rules/github-workflows.md`).
 
 ## Test stack
 
