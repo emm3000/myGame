@@ -4,6 +4,8 @@ const usEnglish = 'en-US'
 
 const macosPlainVoiceName = 'Samantha'
 
+const learnerSpeechRate = 0.8
+
 const localUsEnglishVoiceOf = (
   voices: ReadonlyArray<SpeechSynthesisVoice>,
 ): SpeechSynthesisVoice | undefined => {
@@ -19,6 +21,7 @@ const utteranceOf = (line: string, voice: SpeechSynthesisVoice): SpeechSynthesis
   const utterance = new SpeechSynthesisUtterance(line)
   utterance.voice = voice
   utterance.lang = voice.lang
+  utterance.rate = learnerSpeechRate
   return utterance
 }
 
