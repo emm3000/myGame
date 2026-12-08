@@ -17,6 +17,7 @@ import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.feature.school.firstLesson
 import com.emm.mygame.feature.school.readInstant
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -55,8 +56,8 @@ internal fun TestScope.lessonWordsViewModelOf(
     start: Instant = readInstant,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    clock: Clock = TestClock(testScheduler, start),
 ): LessonWordsViewModel {
-    val clock: TestClock = TestClock(testScheduler, start)
     val viewModel: LessonWordsViewModel =
         LessonWordsViewModel(LessonWalk(lesson, walked), towns, learning, voice, recorder, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -77,11 +78,12 @@ internal fun TestScope.lessonWordsReadingFrom(
     walked: List<LessonId> = emptyList(),
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    clock: Clock = TestClock(testScheduler, readInstant),
 ): LessonWordsViewModel {
     towns.answerRead(TownReadResult.Read(town))
     learning.answerRead(readReviewsOf(readFirst))
     val viewModel: LessonWordsViewModel =
-        lessonWordsViewModelOf(towns, learning, walked = walked, voice = voice, recorder = recorder)
+        lessonWordsViewModelOf(towns, learning, walked = walked, voice = voice, recorder = recorder, clock = clock)
     runCurrent()
     return viewModel
 }

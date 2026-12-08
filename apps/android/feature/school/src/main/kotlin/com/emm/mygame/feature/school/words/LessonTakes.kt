@@ -1,9 +1,12 @@
 package com.emm.mygame.feature.school.words
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.ui.wholeSecondsOf
 import com.emm.mygame.feature.school.words.LessonWordsUiState.Recorder
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -18,6 +21,7 @@ import kotlinx.coroutines.launch
 internal class LessonTakes(
     private val recorder: PhoneRecorder,
     private val scope: CoroutineScope,
+    private val clock: Clock,
     private val state: StateFlow<LessonWordsUiState>,
     private val draw: (Recorder) -> Unit,
 ) {
@@ -27,7 +31,7 @@ internal class LessonTakes(
     private var take: Take? = null
 
     val isStarting: Boolean
-        get() = take is Take.Starting
+        get() = take?.isStarting == true
 
     fun holds(frame: String): Boolean = frame in heldFrames
 
@@ -42,19 +46,17 @@ internal class LessonTakes(
     fun record() {
         if (isStarting) return
         val frame: String = shownFrameOf(state.value) ?: return draw(Recorder.Ready)
-        val starting = Take.Starting(frame)
-        take = starting
+        val started = Take(frame)
+        take = started
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val isRecording: Boolean = recorder.record(frame, onEnded = ::stop)
-            if (take === starting) answerStart(starting, isRecording)
+            val isRecording: Boolean = recorder.record(frame, onEnded = { if (take === started) stop() })
+            if (take === started) answerStart(started, isRecording)
         }
     }
 
     fun stop() {
-        when (val ended: Take = take ?: return) {
-            is Take.Starting -> drop()
-            is Take.Recording -> keep(ended)
-        }
+        val ended: Take = take ?: return
+        if (ended.isStarting) drop() else keep(ended)
     }
 
     suspend fun closeMicrophone() {
@@ -62,24 +64,25 @@ internal class LessonTakes(
         recorder.dropTake()
     }
 
-    private fun answerStart(starting: Take.Starting, isRecording: Boolean) {
-        if (starting.frame != shownFrameOf(state.value)) return drop()
+    private fun answerStart(started: Take, isRecording: Boolean) {
+        if (started.frame != shownFrameOf(state.value)) return drop()
         if (!isRecording) {
             take = null
             return draw(Recorder.Ready)
         }
-        val counting: Job = scope.launch(start = CoroutineStart.UNDISPATCHED) { countDown() }
-        take = Take.Recording(starting.frame, counting)
+        started.counting = scope.launch(start = CoroutineStart.UNDISPATCHED) { countDown() }
     }
 
     private suspend fun countDown() {
+        val endsAt: Instant = clock.now() + PhoneRecorder.longestTake
         var left: Duration = PhoneRecorder.longestTake
-        draw(Recorder.Recording(left))
         while (left > Duration.ZERO) {
-            delay(1.seconds)
-            left -= 1.seconds
-            draw(Recorder.Recording(left))
+            val drawn: Duration = wholeSecondsOf(left).seconds
+            draw(Recorder.Recording(drawn))
+            delay(left - drawn + 1.seconds)
+            left = (endsAt - clock.now()).coerceIn(Duration.ZERO, PhoneRecorder.longestTake)
         }
+        draw(Recorder.Recording(Duration.ZERO))
     }
 
     private fun drop() {
@@ -88,20 +91,21 @@ internal class LessonTakes(
         draw(Recorder.Ready)
     }
 
-    private fun keep(ended: Take.Recording) {
+    private fun keep(ended: Take) {
         take = null
-        ended.counting.cancel()
+        ended.counting?.cancel()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             if (recorder.stop()) heldFrames += ended.frame
             draw(Recorder.Ready)
         }
     }
 
-    private sealed interface Take {
+    private class Take(val frame: String) {
 
-        class Starting(val frame: String) : Take
+        var counting: Job? = null
 
-        class Recording(val frame: String, val counting: Job) : Take
+        val isStarting: Boolean
+            get() = counting == null
     }
 }
 

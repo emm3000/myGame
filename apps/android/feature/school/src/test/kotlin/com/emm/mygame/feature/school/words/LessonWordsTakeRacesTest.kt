@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -46,6 +47,18 @@ class LessonWordsTakeRacesTest {
 
     private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
         intents.forEach(viewModel::onIntent)
+        runCurrent()
+    }
+
+    private fun TestScope.readingWithReadAhead(): LessonWordsViewModel {
+        val viewModel: LessonWordsViewModel = reading()
+        tap(viewModel, LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown)
+        return viewModel
+    }
+
+    private fun TestScope.answerReadWith(vararg readings: TownSnapshot.WordReading) {
+        towns.answerRead(TownReadResult.Read(townOf(lessons = listOf(lessonOf(readings = readings.toList())))))
+        learning.answerRead(readReviewsOf())
         runCurrent()
     }
 
@@ -92,14 +105,11 @@ class LessonWordsTakeRacesTest {
 
     @Test
     fun `a start that answers after a read took its word is dropped`() = runTest {
-        val viewModel: LessonWordsViewModel = reading()
-        tap(viewModel, LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown)
+        val viewModel: LessonWordsViewModel = readingWithReadAhead()
         recorder.pauseQueue()
         tap(viewModel, LessonWordsIntent.RecordTapped)
 
-        towns.answerRead(TownReadResult.Read(townOf(lessons = listOf(lessonOf(readings = listOf(waterWord))))))
-        learning.answerRead(readReviewsOf())
-        runCurrent()
+        answerReadWith(waterWord)
         answerQueue()
 
         assertEquals(
@@ -111,6 +121,87 @@ class LessonWordsTakeRacesTest {
                 readingOf(viewModel).recorder,
             ),
         )
+    }
+
+    @Test
+    fun `a take that reaches its longest while it stops leaves the next take starting`() = runTest {
+        val viewModel: LessonWordsViewModel = recording()
+        recorder.pauseQueue()
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.RecordTapped)
+
+        recorder.reachLongest()
+        answerQueue()
+
+        assertEquals(
+            listOf(true, LessonWordsUiState.Recorder.Recording(left = 15.seconds)),
+            listOf(recorder.isRecording, readingOf(viewModel).recorder),
+        )
+    }
+
+    @Test
+    fun `a take the recorder failed while it stops leaves the next take starting`() = runTest {
+        val viewModel: LessonWordsViewModel = recording()
+        recorder.pauseQueue()
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.RecordTapped)
+
+        recorder.fail()
+        answerQueue()
+
+        assertEquals(
+            listOf(true, LessonWordsUiState.Recorder.Recording(left = 15.seconds)),
+            listOf(recorder.isRecording, readingOf(viewModel).recorder),
+        )
+    }
+
+    @Test
+    fun `a read that changes the word shown ends the running take, kept for its own frame`() = runTest {
+        val viewModel: LessonWordsViewModel = readingWithReadAhead()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        answerReadWith(waterWord)
+
+        assertEquals(
+            listOf(waterWord, false, setOf("This is my home."), false),
+            listOf(
+                readingOf(viewModel).word,
+                recorder.isRecording,
+                recorder.heldFrames,
+                readingOf(viewModel).hasTake,
+            ),
+        )
+    }
+
+    @Test
+    fun `a read that changes the word shown draws Record before the recorder answers`() = runTest {
+        val viewModel: LessonWordsViewModel = readingWithReadAhead()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+        recorder.pauseQueue()
+
+        answerReadWith(waterWord)
+
+        assertEquals(LessonWordsUiState.Recorder.Ready, readingOf(viewModel).recorder)
+    }
+
+    @Test
+    fun `a read that keeps the word shown leaves its take recording`() = runTest {
+        val viewModel: LessonWordsViewModel = readingWithReadAhead()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        answerReadWith(homeWord)
+
+        assertTrue("the take ended", recorder.isRecording)
+    }
+
+    @Test
+    fun `a microphone granted after a read changed the word shown starts the take`() = runTest {
+        recorder.allow(isAllowed = false)
+        val viewModel: LessonWordsViewModel = readingWithReadAhead()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        answerReadWith(waterWord)
+        tap(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))
+
+        assertTrue("the microphone is closed", recorder.isRecording)
     }
 
     @Test

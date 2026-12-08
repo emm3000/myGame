@@ -5,12 +5,16 @@ import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.feature.school.lessonOf
+import com.emm.mygame.feature.school.readInstant
 import com.emm.mygame.feature.school.townOf
 import com.emm.mygame.feature.school.words.LessonWordsUiState.Recorder
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -32,8 +36,8 @@ class LessonWordsTakeCountTest {
 
     private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
 
-    private fun TestScope.reading(): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town, recorder = recorder)
+    private fun TestScope.reading(clock: Clock = TestClock(testScheduler, readInstant)): LessonWordsViewModel =
+        lessonWordsReadingFrom(towns, learning, town, recorder = recorder, clock = clock)
 
     private fun TestScope.recording(): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = reading()
@@ -75,6 +79,32 @@ class LessonWordsTakeCountTest {
         assertEquals(
             listOf(Recorder.Recording(left = 15.seconds), Recorder.Recording(left = 14.seconds)),
             listOf(recorderAfter(999.milliseconds, viewModel), recorderAfter(1.milliseconds, viewModel)),
+        )
+    }
+
+    @Test
+    fun `a tick that comes late draws the time the take has left`() = runTest {
+        val clock = AheadClock(TestClock(testScheduler, readInstant))
+        val viewModel: LessonWordsViewModel = reading(clock)
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        clock.ahead = 2.seconds
+
+        assertEquals(Recorder.Recording(left = 12.seconds), recorderAfter(1.seconds, viewModel))
+    }
+
+    @Test
+    fun `the tick after a late one comes at the take's whole second`() = runTest {
+        val clock = AheadClock(TestClock(testScheduler, readInstant))
+        val viewModel: LessonWordsViewModel = reading(clock)
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        clock.ahead = 300.milliseconds
+        val lateTick: Recorder = recorderAfter(1.seconds, viewModel)
+
+        assertEquals(
+            listOf(Recorder.Recording(left = 14.seconds), Recorder.Recording(left = 13.seconds)),
+            listOf(lateTick, recorderAfter(700.milliseconds, viewModel)),
         )
     }
 
@@ -144,4 +174,11 @@ class LessonWordsTakeCountTest {
             listOf(readingOf(viewModel).hasTake, recorder.heldFrames),
         )
     }
+}
+
+private class AheadClock(private val clock: Clock) : Clock {
+
+    var ahead: Duration = Duration.ZERO
+
+    override fun now(): Instant = clock.now() + ahead
 }
