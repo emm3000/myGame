@@ -93,6 +93,10 @@ internal class TextToSpeechPhoneVoice(
             handler.post { if (utteranceId == askedIds.lastOrNull()) _isSounding.value = false }
         }
 
+        override fun onStop(utteranceId: String, interrupted: Boolean) {
+            handler.post { if (utteranceId in askedIds) _isSounding.value = false }
+        }
+
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String) {
             handler.post { if (utteranceId in askedIds) _isSounding.value = false }
