@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the pick of the browser's voice and its rate amended 2026-12-08
 date: 2026-12-03
 ---
 # The web takes Android's shell and look
@@ -517,3 +517,14 @@ here.
     https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria
   - WebKit, the seven-day cap on script-writable storage:
     https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/
+
+## Amendment (2026-12-08): which browser voice speaks, and how fast
+
+*The voice* says which voices are allowed and not which of them
+speaks. `createSpeechSynthesisVoice.ts` holds both answers.
+
+- **Among the allowed voices, the browser's default one speaks, else
+  the one named `Samantha`, else the first listed.** The reason for
+  `Samantha`: macOS lists its novelty voices first, so the first listed
+  would be one of them.
+- **Every line is said at a rate of 0.8,** a learner's pace.
