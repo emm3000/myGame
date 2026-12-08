@@ -8,6 +8,7 @@ import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.feature.school.lessonOf
 import com.emm.mygame.feature.school.townOf
 import kotlin.time.Duration.Companion.seconds
@@ -87,8 +88,8 @@ class LessonWordsTakeRacesTest {
         answerQueue()
 
         assertEquals(
-            listOf(false, emptySet<String>(), LessonWordsUiState.Recorder.Ready),
-            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).recorder),
+            listOf(false, emptySet<String>(), VoiceControlsState.Recorder.Ready),
+            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).voice.recorder),
         )
     }
 
@@ -113,12 +114,12 @@ class LessonWordsTakeRacesTest {
         answerQueue()
 
         assertEquals(
-            listOf(waterWord, false, emptySet<String>(), LessonWordsUiState.Recorder.Ready),
+            listOf(waterWord, false, emptySet<String>(), VoiceControlsState.Recorder.Ready),
             listOf(
                 readingOf(viewModel).word,
                 recorder.isRecording,
                 recorder.heldFrames,
-                readingOf(viewModel).recorder,
+                readingOf(viewModel).voice.recorder,
             ),
         )
     }
@@ -133,8 +134,8 @@ class LessonWordsTakeRacesTest {
         answerQueue()
 
         assertEquals(
-            listOf(true, LessonWordsUiState.Recorder.Recording(left = 15.seconds)),
-            listOf(recorder.isRecording, readingOf(viewModel).recorder),
+            listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
+            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
         )
     }
 
@@ -148,8 +149,8 @@ class LessonWordsTakeRacesTest {
         answerQueue()
 
         assertEquals(
-            listOf(true, LessonWordsUiState.Recorder.Recording(left = 15.seconds)),
-            listOf(recorder.isRecording, readingOf(viewModel).recorder),
+            listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
+            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
         )
     }
 
@@ -166,7 +167,7 @@ class LessonWordsTakeRacesTest {
                 readingOf(viewModel).word,
                 recorder.isRecording,
                 recorder.heldFrames,
-                readingOf(viewModel).hasTake,
+                readingOf(viewModel).voice.hasTake,
             ),
         )
     }
@@ -179,7 +180,7 @@ class LessonWordsTakeRacesTest {
 
         answerReadWith(waterWord)
 
-        assertEquals(LessonWordsUiState.Recorder.Ready, readingOf(viewModel).recorder)
+        assertEquals(VoiceControlsState.Recorder.Ready, readingOf(viewModel).voice.recorder)
     }
 
     @Test
@@ -223,7 +224,7 @@ class LessonWordsTakeRacesTest {
 
         tap(viewModel, LessonWordsIntent.StopTapped)
 
-        assertEquals(LessonWordsUiState.Recorder.Recording(left = 15.seconds), readingOf(viewModel).recorder)
+        assertEquals(VoiceControlsState.Recorder.Recording(left = 15.seconds), readingOf(viewModel).voice.recorder)
     }
 
     @Test

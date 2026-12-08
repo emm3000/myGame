@@ -1,8 +1,8 @@
-package com.emm.mygame.feature.school.words
+package com.emm.mygame.core.ui.voice
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import com.emm.mygame.core.ui.wholeSecondsOf
-import com.emm.mygame.feature.school.words.LessonWordsUiState.Recorder
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -11,18 +11,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-internal class LessonTakes(
+internal class FrameTakes(
     private val recorder: PhoneRecorder,
     private val scope: CoroutineScope,
     private val clock: Clock,
-    private val state: StateFlow<LessonWordsUiState>,
     private val draw: (Recorder) -> Unit,
 ) {
 
@@ -35,17 +29,16 @@ internal class LessonTakes(
 
     fun holds(frame: String): Boolean = frame in heldFrames
 
-    suspend fun readShown(onTakeFound: () -> Unit) {
-        state.map(::shownFrameOf).distinctUntilChanged().filterNotNull().collectLatest { frame: String ->
-            if (!recorder.holdsTake(frame)) return@collectLatest
+    fun find(frame: String, onTakeFound: () -> Unit) {
+        scope.launch {
+            if (!recorder.holdsTake(frame)) return@launch
             heldFrames += frame
             onTakeFound()
         }
     }
 
-    fun record() {
+    fun record(frame: String) {
         if (isStarting) return
-        val frame: String = shownFrameOf(state.value) ?: return draw(Recorder.Ready)
         val started = Take(frame)
         take = started
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -79,7 +72,7 @@ internal class LessonTakes(
             val drawn: Duration = wholeSecondsOf(left).seconds
             draw(Recorder.Recording(drawn))
             delay(left - drawn + 1.seconds)
-            left = (endsAt - clock.now()).coerceIn(Duration.ZERO, PhoneRecorder.longestTake)
+            left = (endsAt - clock.now()).coerceAtMost(PhoneRecorder.longestTake)
         }
         draw(Recorder.Recording(Duration.ZERO))
     }
@@ -107,5 +100,3 @@ internal class LessonTakes(
             get() = counting == null
     }
 }
-
-private fun shownFrameOf(state: LessonWordsUiState): String? = (state as? LessonWordsUiState.Reading)?.word?.frameText()

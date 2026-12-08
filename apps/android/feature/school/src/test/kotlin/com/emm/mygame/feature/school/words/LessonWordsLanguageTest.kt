@@ -49,10 +49,7 @@ class LessonWordsLanguageTest {
         remaining = 3.minutes,
         wayOn = null,
         shownSupport = null,
-        canListen = true,
-        recorder = LessonWordsUiState.Recorder.Ready,
-        hasTake = false,
-        sounding = null,
+        voice = quietVoice,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )

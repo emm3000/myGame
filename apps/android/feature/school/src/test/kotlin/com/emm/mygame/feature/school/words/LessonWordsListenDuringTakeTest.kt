@@ -6,6 +6,7 @@ import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.feature.school.lessonOf
 import com.emm.mygame.feature.school.townOf
 import kotlinx.coroutines.test.TestScope
@@ -113,8 +114,8 @@ class LessonWordsListenDuringTakeTest {
         runCurrent()
 
         assertEquals(
-            listOf(false, emptySet<String>(), LessonWordsUiState.Recorder.Ready),
-            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).recorder),
+            listOf(false, emptySet<String>(), VoiceControlsState.Recorder.Ready),
+            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).voice.recorder),
         )
     }
 

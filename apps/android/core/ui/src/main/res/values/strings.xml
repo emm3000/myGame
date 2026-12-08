@@ -30,4 +30,11 @@
     <string name="ui_news_resource_power">power</string>
     <string name="ui_news_skill_earned" formatted="false">You earned a {resource} skill: +{percent} % {resource}.</string>
     <string name="ui_news_today">Today, {time}</string>
+    <string name="ui_voice_listen">Listen</string>
+    <string name="ui_voice_listen_blocked">Townword can\'t use a US English voice on your phone right now.</string>
+    <string name="ui_voice_record">Record</string>
+    <string name="ui_voice_record_denied">Recording needs your microphone. Allow it in your phone\'s settings.</string>
+    <string name="ui_voice_record_settings">Open settings</string>
+    <string name="ui_voice_record_stop">Stop</string>
+    <string name="ui_voice_take_play">Play yours</string>
 </resources>

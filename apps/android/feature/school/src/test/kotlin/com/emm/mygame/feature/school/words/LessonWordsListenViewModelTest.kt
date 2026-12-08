@@ -95,7 +95,7 @@ class LessonWordsListenViewModelTest {
         val viewModel: LessonWordsViewModel =
             lessonWordsReadingFrom(towns, learning, town, voice = FakePhoneVoice(canSpeak = true))
 
-        assertTrue(readingOf(viewModel).canListen)
+        assertTrue(readingOf(viewModel).voice.canListen)
     }
 
     @Test
@@ -103,7 +103,7 @@ class LessonWordsListenViewModelTest {
         val viewModel: LessonWordsViewModel =
             lessonWordsReadingFrom(towns, learning, town, voice = FakePhoneVoice(canSpeak = false))
 
-        assertFalse(readingOf(viewModel).canListen)
+        assertFalse(readingOf(viewModel).voice.canListen)
     }
 
     @Test
@@ -114,7 +114,7 @@ class LessonWordsListenViewModelTest {
         voice.hold(canSpeak = false)
         runCurrent()
 
-        assertFalse(readingOf(viewModel).canListen)
+        assertFalse(readingOf(viewModel).voice.canListen)
     }
 
     @Test

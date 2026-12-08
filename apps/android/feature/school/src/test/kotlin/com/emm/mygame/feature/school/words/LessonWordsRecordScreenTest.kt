@@ -13,6 +13,7 @@ import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT
 import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT_TEXT
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.LessonName
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -36,19 +37,16 @@ class LessonWordsRecordScreenTest {
         remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
-        canListen = true,
-        recorder = LessonWordsUiState.Recorder.Ready,
-        hasTake = false,
-        sounding = null,
+        voice = quietVoice,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )
 
-    private fun draw(recorder: LessonWordsUiState.Recorder, hasTake: Boolean = false) {
+    private fun draw(recorder: VoiceControlsState.Recorder, hasTake: Boolean = false) {
         composeRule.setContent {
             MyGameTheme {
                 LessonWordsScreen(
-                    state = ready.copy(recorder = recorder, hasTake = hasTake),
+                    state = ready.copy(voice = quietVoice.copy(recorder = recorder, hasTake = hasTake)),
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onWayOn = {},
                     onDone = {},
@@ -63,7 +61,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `tapping Record asks to record the frame`() {
-        draw(LessonWordsUiState.Recorder.Ready)
+        draw(VoiceControlsState.Recorder.Ready)
 
         tap("Grabar")
 
@@ -72,7 +70,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `tapping Stop while recording ends the take`() {
-        draw(LessonWordsUiState.Recorder.Recording(left = 12.seconds))
+        draw(VoiceControlsState.Recorder.Recording(left = 12.seconds))
 
         tap("Detener")
 
@@ -81,7 +79,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `a running take draws its time left`() {
-        draw(LessonWordsUiState.Recorder.Recording(left = 9.seconds))
+        draw(VoiceControlsState.Recorder.Recording(left = 9.seconds))
 
         composeRule
             .onNodeWithTag(RECORDING_TIME_LEFT, useUnmergedTree = true)
@@ -90,14 +88,14 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `a running take draws its recording mark`() {
-        draw(LessonWordsUiState.Recorder.Recording(left = 9.seconds))
+        draw(VoiceControlsState.Recorder.Recording(left = 9.seconds))
 
         composeRule.onNodeWithTag(RECORDING_CIRCLE, useUnmergedTree = true).assertExists()
     }
 
     @Test
     fun `tapping Play yours with a take held plays it`() {
-        draw(LessonWordsUiState.Recorder.Ready, hasTake = true)
+        draw(VoiceControlsState.Recorder.Ready, hasTake = true)
 
         tap("Escuchar la tuya")
 
@@ -106,28 +104,28 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `draws Play yours only once a take is held`() {
-        draw(LessonWordsUiState.Recorder.Ready)
+        draw(VoiceControlsState.Recorder.Ready)
 
         composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
     }
 
     @Test
     fun `draws no Play yours while the next take records`() {
-        draw(LessonWordsUiState.Recorder.Recording(left = 12.seconds), hasTake = true)
+        draw(VoiceControlsState.Recorder.Recording(left = 12.seconds), hasTake = true)
 
         composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
     }
 
     @Test
     fun `keeps Play yours beside a refused microphone`() {
-        draw(LessonWordsUiState.Recorder.Denied, hasTake = true)
+        draw(VoiceControlsState.Recorder.Denied, hasTake = true)
 
         composeRule.onNodeWithText("Escuchar la tuya").assertExists()
     }
 
     @Test
     fun `draws why Record is blocked when the microphone was refused`() {
-        draw(LessonWordsUiState.Recorder.Denied)
+        draw(VoiceControlsState.Recorder.Denied)
 
         composeRule
             .onNodeWithText("Para grabar hace falta el micrófono. Permítelo en los ajustes de tu teléfono.")
@@ -136,7 +134,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `tapping the settings button of a refused microphone opens the phone's settings`() {
-        draw(LessonWordsUiState.Recorder.Denied)
+        draw(VoiceControlsState.Recorder.Denied)
 
         tap("Abrir los ajustes")
 
@@ -145,7 +143,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `a refused microphone draws no settings button while Record is ready`() {
-        draw(LessonWordsUiState.Recorder.Ready)
+        draw(VoiceControlsState.Recorder.Ready)
 
         composeRule.onNodeWithText("Abrir los ajustes").assertDoesNotExist()
     }

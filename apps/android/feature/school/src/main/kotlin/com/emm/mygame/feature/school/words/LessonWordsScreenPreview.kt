@@ -16,6 +16,7 @@ import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.school.SchoolLanguages
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration.Companion.minutes
 
 private val previewNextStep: NextStepCard = NextStepCard(
@@ -52,10 +53,12 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
     remaining = 3.minutes,
     wayOn = null,
     shownSupport = null,
-    canListen = true,
-    recorder = LessonWordsUiState.Recorder.Ready,
-    hasTake = false,
-    sounding = null,
+    voice = VoiceControlsState(
+        canListen = true,
+        recorder = VoiceControlsState.Recorder.Ready,
+        hasTake = false,
+        sounding = null,
+    ),
     isNextStepThisLesson = false,
     nextStep = previewNextStep,
 )

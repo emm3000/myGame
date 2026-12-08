@@ -14,3 +14,5 @@ private fun toFramePiece(span: FrameSpan, isMarked: Boolean): MyGameFramePiece =
 
 fun WordSupport.toMyGameSupport(): MyGameWordSupport =
     MyGameWordSupport(isOnTap = shown == WordSupport.Shown.OnTap, text = text, languageTag = language.tag)
+
+fun List<FrameSpan>.frameText(): String = joinToString(separator = "", transform = FrameSpan::text)
