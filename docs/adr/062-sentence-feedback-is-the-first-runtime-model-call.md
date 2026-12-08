@@ -427,7 +427,7 @@ holds four people's corrections of each learner's sentence.
   available. The owner sets the key only after a comment on the bar's
   ticket shows the three counts cleared.
 
-### 5. The waits, the budget and the two refusals
+### 5. The waits, the budget and the three refusals
 
 **Each wait outlasts the one under it, so a failure names its nearest
 cause.**
@@ -492,7 +492,7 @@ process resets a counter (ADR 005).
 |---|---|---|---|
 | `SentenceFeedbackUnavailable` | the service is unreachable, slow past the api's wait, without its key, or answers any failure: Groq's 429, a model that is gone, an answer off the schema, another model served | 503, a kind alone, as `MailNotSent` | the check is not available now, the sentence was not checked, try later |
 | `FeedbackBudgetSpent`, with `nextAt` | the player's 20 or the game's 30 are spent | 429, with `nextAt` as `HiringOrderNotFound` sends `startedAt` | no more checks until the time the phone draws from `nextAt` |
-| `OwnSentenceRefused`, with its `fault`: `blank`, `tooLong`, `noLetter` or `notLatin` | code refuses the sentence before anything is counted or sent | 422, with the `fault` | fixed copy, its keys settled by slice 5 (#2424) |
+| `OwnSentenceRefused`, with its `fault`: `blank`, `tooLong`, `noLetter` or `notLatin` | code refuses the sentence before anything is counted or sent | 422, with the `fault` | fixed copy, `refusal.OwnSentenceRefused` in the catalog, by `fault`; slice 5 (#2424) draws it on the phone |
 
 - **None changes anything else.** The lesson runs on, the reading,
   the voice and the recording work, and the field keeps the sentence.
@@ -719,7 +719,7 @@ In the order they can land. 1 and 4 start at once, in parallel.
 5. **The phone.** After 4. The own sentence under the word's controls
    at the lesson's word reading, the field of more than one line, the
    notice in the wording slice 2's first step fixes, the three kinds
-   and the two refusals, the copy in the
+   and the three refusals, the copy in the
    catalog, the call's own timeouts, and the flow on an emulator
    against the real api.
 6. **The owner's release.** After 2 cleared, 3 and 5. The Groq project
@@ -887,8 +887,8 @@ The order:
   reading against the one table of section 4. Neither reads the
   other's files, and slices 1 and 4 stay parallel.
 - **A stored answer serves every player**, so an instant answer while
-  the budget is spent tells a player that someone
-  wrote that exact sentence before.
+  the budget is spent tells a player that someone wrote that
+  exact sentence before.
 - **The api depends on a second service**, and the game stays whole
   without it: only the check is refused.
 - **Production gains a third project, on a beta.** Vercel may change

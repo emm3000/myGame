@@ -131,7 +131,7 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1518 (#1002): the News screen and the Report's news name a stopped build's or hire's refund (*Recuperaste: ...*); an all-zero refund draws nothing.
 - [ ] #1524 (#1521, pending CI): the town home's stable and retained word counts, and a place card's *n of m words* need; none at top level.
 - [ ] #1516 (#1281, pending CI): the web school lists the texts reached, newest first; a text opens on its own read; a word under 7 days shows its gloss beside it, a stable word on tap, a second tap closes it; a text not reached reads *nothing to read*.
-- [ ] #1526 (#1090, pending CI): on the web town home, a running released lesson reads by band and set with its countdown, never *Lesson 0*; its finish notice too; the card goes to /school.
+- [ ] #1526 (#1090, pending CI): on the web town home, a running released lesson reads by band and set with its countdown, never *Lesson 0*; its finish notice too; the card goes to /learn.
 - [ ] #1529 (#1522, pending CI): after a correct review that opens a building level, the web verdict reads *Ya tienes ... nivel N*; none on a wrong answer.
 - [ ] #1523 (#1064): the web settings screen changes the scaffold (es / none), shows *Saving...* then *Saved.*; a refusal and an unreachable api each restore the stored value. `ScaffoldChoice` moved to the design system and its keys were renamed to `scaffold.*`: recheck sign-up's picker too.
 - [ ] #1533 (#1282, pending CI): the web town home names the newest text on caught-up and on a running lesson (beside the goal) and opens it; the web school shows *Banda N: x de y* per started band, none before.
@@ -148,15 +148,15 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1553 (#1549 E2, fixes #1514): before sign-in the account screens follow the browser (`es*` Spanish, else English), with a visible switch that is remembered; sign-up's preselected scaffold matches; html lang follows. Check with an English browser and with a Spanish one, and with storage blocked (private window).
 - [ ] #1554 (#1550 E3): no visible change is expected; the catalog no longer exports flat functions. Smoke any signed-in and signed-out screen in Spanish.
 - [ ] #1564 (#1558): under none, a recognition's choices and its verdict's right answer are the English definitions, marked `lang="en"`; under es, the Spanish glosses.
-- [ ] #1565 (#1555): on /school, when the next step is a released lesson or a holdout check, the block shows that step ahead of the shelf; it starts the lesson or opens the check, never links back to /school; a refused start shows inside the block.
+- [ ] #1565 (#1555): on /learn, when the next step is a released lesson or a holdout check, the block shows that step ahead of the shelf; it starts the lesson or opens the check, never links back to /learn; a refused start shows inside the block.
 - [ ] #1566 (#1559): Settings keeps focus on the picked radio while saving; sign-up shows *You can change it at any time in Settings.*; a pick during sign-up submit is ignored.
 - [ ] #1569 (#1568): under none the recall cue is the English definition, marked `lang="en"`; under es, the Spanish gloss marked `lang="es"`.
 - [ ] #1567 (#1560): on the town home, a season ending within a minute and a card whose resources arrive within a minute count down every second. Type a hire count of 3 and watch the ready line tick. A typed count now survives leaving the town home.
 - [ ] #1570 (#1556): once a band starts, the web school shows the holdout note under the band lines (*1 word in 10 is kept back…*); none before.
 - [ ] #1572 (#1557): in the web holdout check and placement walks, focus moves to the new word or end line after each step. Under none the choices are marked `lang="en"`, under es `lang="es"`. Try it with a keyboard and a screen reader.
 - [ ] #1571 (#1561): on the town home the newest text's English title is marked `lang="en"` inside its Spanish line; on the school a released lesson's Spanish title is marked `lang="es"` inside an English line.
-- [ ] #1582 (#1577): with a released lesson running, the web school's slot opens its words on `/school/released-<band>-<set>`, titled by band and set, with no *Lesson 0*.
-- [ ] #1589 (#1578): on the web town home and on the school, a running released lesson's next step opens `/school/released-<band>-<set>`.
+- [ ] #1582 (#1577): with a released lesson running, the web school's slot opens its words on `/learn/lessons/released-<band>-<set>`, titled by band and set, with no *Lesson 0*.
+- [ ] #1589 (#1578): on the web town home and on the school, a running released lesson's next step opens `/learn/lessons/released-<band>-<set>`.
 - [ ] #1590 (#854): with the device clock set 3+ s ahead, the web Report re-reads at `nextDueAt`, timed from the server's `readAt`. Screenshot waived.
 - [ ] #1609 (#1596): on the web town home, in a countdown's last minute, type in the office form faster than once a second; every countdown keeps ticking. Check at 360 px and 1280 px (screenshots waived).
 - [ ] #1611 (#1595): web school text page. Check four states: loading, before a tap, the Spanish gloss open, and the English definition open. The support region announces on a tap (screen reader). Screenshots waived.

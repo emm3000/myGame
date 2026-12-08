@@ -1548,8 +1548,8 @@ The owner is learning English and cannot judge a frame's English, so
 for `first-v1` alone an opus:high session builds and labels the
 dataset (#2360, the owner's comment of 2026-12-03). This is an
 exception to Consequences, *The labels are the owner's hours*, for
-this dataset only. It also overrides *The words*, **Label** ("A
-model's mark is never a label"), for this dataset alone. Its seeded
+this dataset only. It also overrides *Decision*'s *The words*,
+**Label** ("A model's mark is never a label"), for this dataset alone. Its seeded
 examples are labelled by construction; its shipped examples carry
 silver labels, so the first run measures agreement with Opus, not
 with a human, and its write-up says so. `first-v2` replaces the
