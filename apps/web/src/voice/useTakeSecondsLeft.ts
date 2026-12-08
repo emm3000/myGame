@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { elapsedMsSince } from '../time/elapsedMsSince'
-import { longestTakeMilliseconds } from '../voice/longestTakeMilliseconds'
+import { longestTakeMilliseconds } from './longestTakeMilliseconds'
 
 const longestTakeSeconds = longestTakeMilliseconds / 1000
 

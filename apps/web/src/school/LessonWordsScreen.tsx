@@ -10,12 +10,13 @@ import { PlaceArt } from '../design-system/PlaceArt'
 import { Track } from '../design-system/Track'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { formatFinish } from '../time/formatFinish'
-import { ListenButton } from './ListenButton'
+import { MicrophoneDenialRegion } from '../voice/MicrophoneDenialRegion'
+import { useMicrophoneDenial } from '../voice/useMicrophoneDenial'
+import { VoiceControls } from '../voice/VoiceControls'
 import { lessonLinesOf } from './lessonLinesOf'
 import type { LessonWord, LessonWords, RunningLesson } from './lessonWordsOf'
 import { SupportedWord } from './SupportedWord'
 import { useWordWalk } from './useWordWalk'
-import { WordTakeControls } from './WordTakeControls'
 import type { WayOn } from './wayOnOf'
 
 function RunningTime({ running }: { readonly running: RunningLesson }): ReactElement {
@@ -134,6 +135,7 @@ export function LessonWordsScreen({
 }: LessonWordsScreenProps): ReactElement {
   const { wordIndex, walked, walkOn } = useWordWalk(lessonId)
   const wordHeading = useFocusTarget<HTMLHeadingElement>()
+  const denial = useMicrophoneDenial()
   const copy = usePlayerCopy()
   const { words, running } = lesson
   const lastIndex = words.length - 1
@@ -164,8 +166,8 @@ export function LessonWordsScreen({
         walked={walked}
         headingRef={wordHeading.ref}
       />
-      <ListenButton word={word} />
-      <WordTakeControls frame={word.frame} />
+      <VoiceControls frame={word.frame} spokenLines={[word.word, word.frame]} denial={denial} />
+      <MicrophoneDenialRegion denial={denial} />
       <WordActions
         isLastWord={shownIndex === lastIndex}
         isRunning={running !== null}

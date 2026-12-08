@@ -4,11 +4,14 @@ import { Button } from '../design-system/Button'
 import type { ButtonState } from '../design-system/ButtonState'
 import { LabelText } from '../design-system/LabelText'
 import { SoundLabel } from '../design-system/SoundLabel'
-import { useBrowserRecorder } from '../voice/useBrowserRecorder'
-import { useBrowserVoice } from '../voice/useBrowserVoice'
-import type { LessonWord } from './lessonWordsOf'
+import { useBrowserRecorder } from './useBrowserRecorder'
+import { useBrowserVoice } from './useBrowserVoice'
 
-function FrameListenButton({ word }: { readonly word: LessonWord }): ReactElement {
+export function ListenButton({
+  spokenLines,
+}: {
+  readonly spokenLines: ReadonlyArray<string>
+}): ReactElement {
   const { canSpeak, isSounding, say, stop } = useBrowserVoice()
   const { stopPlaying, stopThen } = useBrowserRecorder()
   useEffect(() => stop, [stop])
@@ -22,7 +25,7 @@ function FrameListenButton({ word }: { readonly word: LessonWord }): ReactElemen
   const listenLabel = fixedCopy((catalog) => catalog.schoolLessonWordListen())
   const listen = (): void => {
     stopPlaying()
-    stopThen(() => say([word.word, word.frame]))
+    stopThen(() => say(spokenLines))
   }
   return (
     <Button type="button" tone="outlined" state={state} onClick={isSounding ? stop : listen}>
@@ -37,8 +40,4 @@ function FrameListenButton({ word }: { readonly word: LessonWord }): ReactElemen
       )}
     </Button>
   )
-}
-
-export function ListenButton({ word }: { readonly word: LessonWord }): ReactElement {
-  return <FrameListenButton key={word.frame} word={word} />
 }
