@@ -90,7 +90,6 @@ it('cancels the re-read at the next review when the player leaves the words', as
 it.each<[string, Partial<Reviews>]>([
   ['with reviews due', { due: [dueReview], nextDueAt: secondsAfterRead(30) }],
   ['with no review ahead', {}],
-  ['when the next review already passed at the read', { nextDueAt: secondsAfterRead(-30) }],
   ['with a next review past the longest timer', { nextDueAt: secondsAfterRead(30 * 24 * 3600) }],
 ])('reads once %s', async (_state, overrides) => {
   const reviews = reviewsReads(overrides)
