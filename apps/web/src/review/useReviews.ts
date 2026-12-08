@@ -2,6 +2,7 @@ import type { Reviews } from '@mygame/contracts'
 import { useCallback, useEffect, useState } from 'react'
 import type { ApiClient } from '../api/apiClient'
 import { elapsedMsSince } from '../time/elapsedMsSince'
+import { nextReviewDelayMsOf } from './nextReviewDelayMsOf'
 
 export type ReviewsState =
   | { readonly kind: 'loading' }
@@ -24,11 +25,6 @@ interface LastRead {
 }
 
 const repaintMs = 60_000
-
-const nextReviewDelayMsOf = ({ due, nextDueAt, readAt }: Reviews): number | undefined =>
-  due.length > 0 || nextDueAt === null
-    ? undefined
-    : Math.max(0, Date.parse(nextDueAt) - Date.parse(readAt))
 
 function useNextReviewRead(lastRead: LastRead | undefined, reread: () => Promise<void>): void {
   useEffect(() => {
