@@ -328,14 +328,35 @@ it('moves a level out of Locked once its resources arrive between reads', async 
   expect(rowNamesIn(es.todayCanDoNow())).toEqual([levelTwoOf(es.namesPlacesFarm())])
 })
 
+const offeringPlacement: Partial<ApiClient> = {
+  placement: async () => ({ ok: true, value: { kind: 'offered' } }),
+}
+
 it('offers the placement inside You can do now while the server offers it', async () => {
-  await showToday(placesOf({}), {
-    placement: async () => ({ ok: true, value: { kind: 'offered' } }),
-  })
+  await showToday(placesOf({}), offeringPlacement)
 
   const offer = within(section(es.todayCanDoNow())).getByRole('link', {
     name: es.placementOfferLink(),
   })
 
   expect(offer.getAttribute('href')).toBe('/placement')
+})
+
+it('adds no heading to You can do now for the placement offer', async () => {
+  await showToday(placesOf({}), offeringPlacement)
+
+  const headings = within(section(es.todayCanDoNow())).getAllByRole('heading')
+
+  expect(headings.map(({ textContent }) => textContent)).toEqual([es.todayCanDoNow()])
+})
+
+it('draws the placement offer as the last row of the levels the town can build', async () => {
+  await showToday(placesOf({ farm: placeNeeding() }), offeringPlacement)
+
+  const rows = within(within(section(es.todayCanDoNow())).getByRole('list'))
+
+  expect(rows.getAllByRole('listitem')).toEqual([
+    rows.getByRole('listitem', { name: levelTwoOf(es.namesPlacesFarm()) }),
+    rows.getByRole('listitem', { name: es.placementTitle() }),
+  ])
 })

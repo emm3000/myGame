@@ -56,7 +56,7 @@ it('keeps the loading line in a status region while the town loads', async () =>
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
-it('never draws the loading line on the screen', async () => {
+it('keeps the loading line visually hidden before the reveal delay', async () => {
   await showTown(serving(knownTown, { town: () => new Promise(() => undefined) }))
 
   expect(screen.getByRole('status').className.split(' ')).toContain('sr-only')

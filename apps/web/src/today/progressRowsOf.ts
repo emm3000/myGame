@@ -3,8 +3,8 @@ import type { SlotCountdown } from '../design-system/CountdownLine'
 import type { Label } from '../design-system/Label'
 import { finishTimeOf } from '../town/finishTimeOf'
 import { hireWordsOf } from '../town/hireWordsOf'
+import { lessonCountdownOf } from '../town/lessonCountdownOf'
 import type { LiveJob, LiveTown } from '../town/liveTown'
-import { lessonCountdownOf } from '../town/nextStepCardOf'
 import { placeNameOf } from '../town/placeNameOf'
 
 export type ProgressRow =
@@ -12,11 +12,15 @@ export type ProgressRow =
   | { readonly kind: 'work' | 'hiring' | 'job'; readonly countdown: SlotCountdown }
 
 function lessonRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
-  const countdown = lessonCountdownOf(copy, town)
+  const { lessonSlot } = town
   const isFirstCard = town.overview.nextStep.kind === 'lessonRunning'
-  return town.lessonSlot === null || countdown === undefined || isFirstCard
+  return lessonSlot === null || isFirstCard
     ? undefined
-    : { kind: 'lesson', countdown, lessonId: town.lessonSlot.lessonId }
+    : {
+        kind: 'lesson',
+        countdown: lessonCountdownOf(copy, lessonSlot, town),
+        lessonId: lessonSlot.lessonId,
+      }
 }
 
 const countdownOf = (

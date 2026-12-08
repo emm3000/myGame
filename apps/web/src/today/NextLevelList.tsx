@@ -1,4 +1,4 @@
-import { type ReactElement, useId } from 'react'
+import { type ReactElement, type ReactNode, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { CardAction } from '../design-system/CardAction'
 import { FormAlert } from '../design-system/FormAlert'
@@ -46,17 +46,16 @@ function NextLevelItem({
 export interface NextLevelListProps {
   readonly rows: ReadonlyArray<NextLevelRow>
   readonly buildStart: BuildStart
+  readonly children?: ReactNode
 }
 
-export function NextLevelList({ rows, buildStart }: NextLevelListProps): ReactElement | null {
-  if (rows.length === 0) {
-    return null
-  }
+export function NextLevelList({ rows, buildStart, children }: NextLevelListProps): ReactElement {
   return (
     <ul className="m-0 flex list-none flex-col p-0">
       {rows.map((row) => (
         <NextLevelItem key={row.building} row={row} buildStart={buildStart} />
       ))}
+      {children}
     </ul>
   )
 }

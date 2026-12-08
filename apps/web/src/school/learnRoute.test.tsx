@@ -221,6 +221,14 @@ it.each<[string, 'offered' | 'asking', () => string]>([
   expect(screen.getByRole('link', { name: label() }).getAttribute('href')).toBe('/placement')
 })
 
+it('keeps the heading of the placement offer on Learn', async () => {
+  await showLearn({}, { placement: async () => ({ ok: true, value: { kind: 'offered' } }) })
+
+  const offer = within(screen.getByRole('region', { name: es.placementTitle() }))
+
+  expect(offer.getByRole('heading', { level: 2 }).textContent).toBe(es.placementTitle())
+})
+
 it('draws no placement row once the placement is closed', async () => {
   await showLearn({})
 

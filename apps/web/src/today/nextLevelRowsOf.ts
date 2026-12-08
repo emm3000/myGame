@@ -4,7 +4,7 @@ import type { CardActionState } from '../design-system/CardAction'
 import type { Label } from '../design-system/Label'
 import { buildForLabelOf } from '../town/buildForLabelOf'
 import type { LiveTown } from '../town/liveTown'
-import { placeCardOf } from '../town/placeCardOf'
+import { nextLevelStateOf } from '../town/placeCardOf'
 import { placeNameOf } from '../town/placeNameOf'
 
 export interface NextLevelRow {
@@ -20,8 +20,7 @@ function nextLevelRowOf(
   town: LiveTown,
 ): NextLevelRow | undefined {
   const { nextLevel } = town.overview.buildings[building]
-  const { action } = placeCardOf(copy, building, town)
-  if (nextLevel === null || action === null) {
+  if (nextLevel === null) {
     return undefined
   }
   const { level, cost } = nextLevel
@@ -31,7 +30,7 @@ function nextLevelRowOf(
       catalog.todayNextLevel({ place: placeNameOf(catalog, building), level }),
     ),
     build: buildForLabelOf(copy, cost),
-    state: action.state,
+    state: nextLevelStateOf(copy, nextLevel, town),
   }
 }
 

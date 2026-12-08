@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
-import type { Step } from '../town/nextStepCardOf'
+import type { Step } from '../town/Step'
 
 export function HoldoutCheckLink({ step }: { readonly step: Step<'holdoutCheck'> }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
