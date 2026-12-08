@@ -9,9 +9,13 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
 
     private val _canSpeak: MutableStateFlow<Boolean> = MutableStateFlow(canSpeak)
 
+    private val _isSounding: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
     private val _said: MutableList<List<String>> = mutableListOf()
 
     override val canSpeak: StateFlow<Boolean> = _canSpeak.asStateFlow()
+
+    override val isSounding: StateFlow<Boolean> = _isSounding.asStateFlow()
 
     val said: List<List<String>>
         get() = _said.toList()
@@ -23,12 +27,22 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
         _canSpeak.value = canSpeak
     }
 
+    fun startSounding() {
+        _isSounding.value = isSpeaking
+    }
+
+    fun finish() {
+        isSpeaking = false
+        _isSounding.value = false
+    }
+
     override fun say(lines: List<String>) {
         _said += lines
+        _isSounding.value = false
         isSpeaking = true
     }
 
     override fun stop() {
-        isSpeaking = false
+        finish()
     }
 }

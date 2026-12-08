@@ -71,6 +71,7 @@ class LessonWordsScreenTest {
         canListen = true,
         recorder = LessonWordsUiState.Recorder.Ready,
         hasTake = false,
+        sounding = null,
         isNextStepThisLesson = false,
         nextStep = studyLessonTwo,
     )

@@ -26,7 +26,7 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
     fun stateOf(
         walk: LessonWalk,
         taps: LessonWordsTaps,
-        canListen: Boolean,
+        sounds: LessonSounds,
         holdsTake: (String) -> Boolean,
         now: Instant,
     ): LessonWordsUiState {
@@ -43,9 +43,10 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
             remaining = remaining,
             wayOn = if (remaining == null && readFirst != null) wayOnOf(readFirst, walk.opened) else null,
             shownSupport = taps.shownSupport,
-            canListen = canListen,
+            canListen = sounds.canListen,
             recorder = taps.recorder,
             hasTake = holdsTake(readings[index].frameText()),
+            sounding = sounds.sounding,
             isNextStepThisLesson = nextStep.action == NextStepCard.Action.ReadWords(walk.lesson),
             nextStep = nextStep,
         )

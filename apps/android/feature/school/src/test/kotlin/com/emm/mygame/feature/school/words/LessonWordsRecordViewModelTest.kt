@@ -280,6 +280,7 @@ class LessonWordsRecordViewModelTest {
         tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
         tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped)
         tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
+        tap(left, LessonWordsIntent.ScreenHidden)
 
         val reopened: LessonWordsViewModel = readingWith(recorder)
         tap(reopened, LessonWordsIntent.PlayTakeTapped)

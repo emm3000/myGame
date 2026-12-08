@@ -2,6 +2,9 @@ package com.emm.mygame.core.testing
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
@@ -17,8 +20,12 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     private val _played: MutableList<Int> = mutableListOf()
 
+    private val _isSounding: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
     override val isAllowed: Boolean
         get() = allowed
+
+    override val isSounding: StateFlow<Boolean> = _isSounding.asStateFlow()
 
     var takeCount: Int = 0
         private set
@@ -63,7 +70,7 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     override suspend fun holdsTake(frame: String): Boolean = queue.answerOf { frame in takes }
 
     override suspend fun record(frame: String, onLongestReached: () -> Unit): Boolean = queue.answerOf {
-        isPlaying = false
+        finishPlaying()
         if (microphone == Microphone.Busy) return@answerOf false
         takeCount += 1
         recording = Recording(frame, takeCount, onLongestReached)
@@ -82,21 +89,29 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         queue.run { recording = null }
     }
 
+    fun finishPlaying() {
+        isPlaying = false
+        _isSounding.value = false
+    }
+
     override fun play(frame: String) {
+        _isSounding.value = false
         queue.run {
             val take: Int = takes[frame] ?: return@run
             _played += take
             isPlaying = true
+            _isSounding.value = true
         }
     }
 
     override fun stopPlaying() {
-        queue.run { isPlaying = false }
+        _isSounding.value = false
+        queue.run(::finishPlaying)
     }
 
     override fun deleteTakes() {
         queue.run {
-            isPlaying = false
+            finishPlaying()
             recording = null
             takes.clear()
         }

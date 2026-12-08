@@ -7,4 +7,5 @@ internal data class MyGamePillText(
     val label: MyGameLabel,
     val caption: MyGameLabel?,
     val labelLineOf: (String) -> AnnotatedString,
+    val sound: MyGameButtonSound?,
 )

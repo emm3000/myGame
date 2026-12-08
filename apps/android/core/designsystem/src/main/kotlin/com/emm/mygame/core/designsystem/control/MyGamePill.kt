@@ -65,6 +65,7 @@ internal fun MyGamePill(
     badge: String? = null,
     labelLineOf: (String) -> AnnotatedString = ::AnnotatedString,
     caption: MyGameLabel? = null,
+    sound: MyGameButtonSound? = null,
 ) {
     val state: PillState = when {
         isBusy -> PillState.Working(busyDescription)
@@ -74,7 +75,12 @@ internal fun MyGamePill(
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2), modifier = modifier.fillMaxWidth()) {
         PillFace(
             look = look,
-            text = MyGamePillText(label = label, caption = caption, labelLineOf = labelLineOf),
+            text = MyGamePillText(
+                label = label,
+                caption = caption,
+                labelLineOf = labelLineOf,
+                sound = sound?.takeIf { state == PillState.Can },
+            ),
             state = state,
             onClick = onClick,
             accessibleName = accessibleName,
