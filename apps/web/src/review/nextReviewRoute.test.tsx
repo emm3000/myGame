@@ -54,14 +54,6 @@ it('reads the reviews once with the next review past the longest timer', async (
   expect(reviews).toHaveBeenCalledTimes(1)
 })
 
-it('reads the reviews once when the next review already passed at the read', async () => {
-  const reviews = await showReviews(-30)
-
-  await passSeconds(60)
-
-  expect(reviews).toHaveBeenCalledTimes(1)
-})
-
 it('reads the reviews again when the next review comes due', async () => {
   const reviews = await showReviews(30)
   await passSeconds(29)

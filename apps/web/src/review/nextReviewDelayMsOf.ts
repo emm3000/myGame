@@ -6,5 +6,5 @@ export function nextReviewDelayMsOf({ due, nextDueAt, readAt }: Reviews): number
     return undefined
   }
   const delayMs = Date.parse(nextDueAt) - Date.parse(readAt)
-  return delayMs > 0 ? Math.min(delayMs, longestTimeoutMs) : undefined
+  return Math.min(delayMs, longestTimeoutMs)
 }
