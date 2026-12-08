@@ -1,5 +1,5 @@
 import type { KeepGoingFrames, KeepGoingWord } from '@mygame/contracts'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient, ApiOutcome, ApiRefusal } from '../api/apiClient'
 
 export type KeepGoingFramesState =
@@ -28,11 +28,22 @@ export function useKeepGoingFrames(
 ): KeepGoingFramesHandle {
   const [state, setState] = useState<KeepGoingFramesState>({ kind: 'loading' })
 
+  const lastRead = useRef(0)
+
   const reread = useCallback((): void => {
+    lastRead.current += 1
+    const sentAs = lastRead.current
     void apiClient.keepGoingFrames().then((outcome) => {
-      setState((held) => stateAfter(held, outcome))
+      if (sentAs === lastRead.current) {
+        setState((held) => stateAfter(held, outcome))
+      }
     })
   }, [apiClient])
+
+  const withdraw = useCallback((): void => {
+    lastRead.current += 1
+    setState({ kind: 'loading' })
+  }, [])
 
   useEffect(() => {
     if (!isOffered) {
@@ -40,8 +51,11 @@ export function useKeepGoingFrames(
     }
     reread()
     window.addEventListener('focus', reread)
-    return () => window.removeEventListener('focus', reread)
-  }, [isOffered, reread])
+    return () => {
+      window.removeEventListener('focus', reread)
+      withdraw()
+    }
+  }, [isOffered, reread, withdraw])
 
   return { state, reread }
 }
