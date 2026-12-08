@@ -10,6 +10,7 @@ import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.school.lessonOf
 import com.emm.mygame.feature.school.townOf
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -46,7 +47,7 @@ class LessonWordsRecordViewModelTest {
         tap(viewModel, LessonWordsIntent.RecordTapped)
 
         assertEquals(
-            listOf(true, LessonWordsUiState.Recorder.Recording),
+            listOf(true, LessonWordsUiState.Recorder.Recording(left = 15.seconds)),
             listOf(recorder.isRecording, readingOf(viewModel).recorder),
         )
     }
@@ -396,8 +397,8 @@ private class VoiceHearingRecorder(
     val voiceHeardAtStarts: List<Boolean>
         get() = _voiceHeardAtStarts.toList()
 
-    override suspend fun record(frame: String, onLongestReached: () -> Unit): Boolean {
+    override suspend fun record(frame: String, onEnded: () -> Unit): Boolean {
         _voiceHeardAtStarts += voice.isSpeaking
-        return recorder.record(frame, onLongestReached)
+        return recorder.record(frame, onEnded)
     }
 }

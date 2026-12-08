@@ -2,8 +2,12 @@ package com.emm.mygame.feature.school.words
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.feature.school.words.LessonWordsUiState.Recorder
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -41,7 +45,7 @@ internal class LessonTakes(
         val starting = Take.Starting(frame)
         take = starting
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val isRecording: Boolean = recorder.record(frame, onLongestReached = ::stop)
+            val isRecording: Boolean = recorder.record(frame, onEnded = ::stop)
             if (take === starting) answerStart(starting, isRecording)
         }
     }
@@ -53,20 +57,40 @@ internal class LessonTakes(
         }
     }
 
+    suspend fun closeMicrophone() {
+        stop()
+        recorder.dropTake()
+    }
+
     private fun answerStart(starting: Take.Starting, isRecording: Boolean) {
         if (starting.frame != shownFrameOf(state.value)) return drop()
-        take = if (isRecording) Take.Recording(starting.frame) else null
-        draw(if (isRecording) Recorder.Recording else Recorder.Ready)
+        if (!isRecording) {
+            take = null
+            return draw(Recorder.Ready)
+        }
+        val counting: Job = scope.launch(start = CoroutineStart.UNDISPATCHED) { countDown() }
+        take = Take.Recording(starting.frame, counting)
+    }
+
+    private suspend fun countDown() {
+        var left: Duration = PhoneRecorder.longestTake
+        draw(Recorder.Recording(left))
+        while (left > Duration.ZERO) {
+            delay(1.seconds)
+            left -= 1.seconds
+            draw(Recorder.Recording(left))
+        }
     }
 
     private fun drop() {
         take = null
-        recorder.dropTake()
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { recorder.dropTake() }
         draw(Recorder.Ready)
     }
 
     private fun keep(ended: Take.Recording) {
         take = null
+        ended.counting.cancel()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             if (recorder.stop()) heldFrames += ended.frame
             draw(Recorder.Ready)
@@ -77,7 +101,7 @@ internal class LessonTakes(
 
         class Starting(val frame: String) : Take
 
-        class Recording(val frame: String) : Take
+        class Recording(val frame: String, val counting: Job) : Take
     }
 }
 

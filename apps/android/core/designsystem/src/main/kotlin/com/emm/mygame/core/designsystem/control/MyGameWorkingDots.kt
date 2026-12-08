@@ -41,7 +41,7 @@ internal const val WORKING_DOT_STAGGER_MILLIS: Int = MyGameTransitions.STAGGER_M
 
 internal const val WORKING_DOT_PEAK_MILLIS: Int = MyGameTransitions.CALM_MILLIS
 
-private const val DOT_COUNT: Int = 3
+internal const val WORKING_DOT_COUNT: Int = 3
 
 private const val VIEWPORT: Float = 24f
 
@@ -64,9 +64,9 @@ private val peakRise: Dp = 3.dp
 private class DotPoses(val offsets: List<Dp>, val scales: List<Float>, val alphas: List<Float>)
 
 private val stillPoses: DotPoses = DotPoses(
-    offsets = List(DOT_COUNT) { 0.dp },
-    scales = List(DOT_COUNT) { RESTING_SCALE },
-    alphas = List(DOT_COUNT) { PEAK_ALPHA },
+    offsets = List(WORKING_DOT_COUNT) { 0.dp },
+    scales = List(WORKING_DOT_COUNT) { RESTING_SCALE },
+    alphas = List(WORKING_DOT_COUNT) { PEAK_ALPHA },
 )
 
 @Composable
@@ -97,7 +97,7 @@ fun MyGameWorkingDots(tint: Color, modifier: Modifier = Modifier) {
 
 @Composable
 private fun rememberDotPoses(): DotPoses {
-    val swells: List<Float> = rememberWaveSwells(DOT_COUNT) ?: return stillPoses
+    val swells: List<Float> = rememberWaveSwells(WORKING_DOT_COUNT) ?: return stillPoses
     return DotPoses(
         offsets = swells.map { swell: Float -> -peakRise * swell },
         scales = swells.map { swell: Float -> RESTING_SCALE + (PEAK_SCALE - RESTING_SCALE) * swell },

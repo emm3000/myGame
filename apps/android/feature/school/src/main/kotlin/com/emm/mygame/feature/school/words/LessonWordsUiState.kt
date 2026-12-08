@@ -63,7 +63,7 @@ sealed interface LessonWordsUiState {
 
         data object Asking : Recorder
 
-        data object Recording : Recorder
+        data class Recording(val left: Duration) : Recorder
 
         data object Denied : Recorder
     }

@@ -19,15 +19,25 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.text.withTabularFigures
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
+
+const val RECORDING_TIME_LEFT: String = "RECORDING_TIME_LEFT"
+
+val RECORDING_TIME_LEFT_TEXT: SemanticsPropertyKey<String> = SemanticsPropertyKey("RECORDING_TIME_LEFT_TEXT")
+
+private var SemanticsPropertyReceiver.recordingTimeLeft: String by RECORDING_TIME_LEFT_TEXT
 
 internal const val HALF: Int = 2
 
@@ -62,15 +72,45 @@ private fun PillSoundLines(look: MyGamePillLook, text: MyGamePillText, ink: Colo
         return
     }
     Box(contentAlignment = Alignment.Center, modifier = modifier) {
-        PillLines(look = look, text = text, ink = ink, modifier = Modifier.shownOnlyWhen(!sound.isSounding))
+        PillLines(look = look, text = text, ink = ink, modifier = Modifier.shownOnlyWhen(!sound.isRunning))
         Row(
             horizontalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.shownOnlyWhen(sound.isSounding),
+            modifier = Modifier.shownOnlyWhen(sound.isRunning),
         ) {
-            if (sound.isSounding) MyGameSoundingBars(tint = ink) else Spacer(Modifier.size(MyGameSizes.icon))
-            PillLabelLine(look = look, text = text.copy(label = sound.label), ink = ink)
+            PillSoundMark(sound = sound, ink = ink)
+            PillLabelLine(
+                look = look,
+                text = text.copy(label = sound.label),
+                ink = ink,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (sound.mark is MyGameButtonSound.Mark.Recording) {
+                PillTimeLeft(look = look, timeLeft = sound.mark.timeLeft, ink = ink)
+            }
         }
+    }
+}
+
+@Composable
+private fun PillTimeLeft(look: MyGamePillLook, timeLeft: String, ink: Color) {
+    MyGameText(
+        text = timeLeft,
+        style = look.style.withTabularFigures(),
+        color = ink,
+        modifier = Modifier.clearAndSetSemantics {
+            testTag = RECORDING_TIME_LEFT
+            recordingTimeLeft = timeLeft
+        },
+    )
+}
+
+@Composable
+private fun PillSoundMark(sound: MyGameButtonSound, ink: Color) {
+    if (!sound.isRunning) return Spacer(Modifier.size(MyGameSizes.icon))
+    when (sound.mark) {
+        MyGameButtonSound.Mark.Sounding -> MyGameSoundingBars(tint = ink)
+        is MyGameButtonSound.Mark.Recording -> MyGameRecordingCircle(tint = ink)
     }
 }
 

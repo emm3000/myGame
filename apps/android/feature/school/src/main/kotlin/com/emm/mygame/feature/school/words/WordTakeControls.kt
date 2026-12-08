@@ -20,12 +20,8 @@ internal fun WordTakeControls(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
-        if (recorder == LessonWordsUiState.Recorder.Recording) {
-            StopTakeButton(onIntent = onIntent)
-        } else {
-            RecordButton(recorder = recorder, onIntent = onIntent)
-        }
-        if (hasTake && recorder != LessonWordsUiState.Recorder.Recording) {
+        RecordButton(recorder = recorder, onIntent = onIntent)
+        if (hasTake && recorder !is LessonWordsUiState.Recorder.Recording) {
             PlayTakeButton(isSounding = isTakeSounding, onIntent = onIntent)
         }
         if (recorder == LessonWordsUiState.Recorder.Denied) {
@@ -43,28 +39,21 @@ private fun RecordButton(
     onIntent: (LessonWordsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val recording: LessonWordsUiState.Recorder.Recording? = recorder as? LessonWordsUiState.Recorder.Recording
+    val tapped: LessonWordsIntent =
+        if (recording == null) LessonWordsIntent.RecordTapped else LessonWordsIntent.StopTapped
     MyGameOutlinedButton(
         label = fixedLabel(R.string.school_lesson_word_record),
         isBusy = recorder == LessonWordsUiState.Recorder.Asking,
         busyDescription = chromeResource(R.string.school_waiting),
-        onClick = { onIntent(LessonWordsIntent.RecordTapped) },
+        onClick = { onIntent(tapped) },
         modifier = modifier,
         blockedReason = if (recorder == LessonWordsUiState.Recorder.Denied) {
             fixedLabel(R.string.school_lesson_word_record_denied)
         } else {
             null
         },
-    )
-}
-
-@Composable
-private fun StopTakeButton(onIntent: (LessonWordsIntent) -> Unit, modifier: Modifier = Modifier) {
-    MyGameOutlinedButton(
-        label = fixedLabel(R.string.school_lesson_word_record_stop),
-        isBusy = false,
-        busyDescription = chromeResource(R.string.school_waiting),
-        onClick = { onIntent(LessonWordsIntent.StopTapped) },
-        modifier = modifier,
+        sound = recordingSound(recording?.left),
     )
 }
 

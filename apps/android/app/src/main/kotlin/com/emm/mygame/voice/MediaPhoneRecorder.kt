@@ -45,16 +45,13 @@ internal class MediaPhoneRecorder(
 
     override suspend fun holdsTake(frame: String): Boolean = answerOf { takeOf(frame).exists() }
 
-    override suspend fun record(frame: String, onLongestReached: () -> Unit): Boolean =
-        answerOf { hasStartedTake(frame, onLongestReached) }
+    override suspend fun record(frame: String, onEnded: () -> Unit): Boolean =
+        answerOf { hasStartedTake(frame, onEnded) }
 
     override suspend fun stop(): Boolean = answerOf(::hasKeptTake)
 
-    override fun dropTake() {
-        queue.launch {
-            dropRecording()
-            unfinishedTake.delete()
-        }
+    override suspend fun dropTake() {
+        answerOf(::dropUnfinishedTake)
     }
 
     override fun play(frame: String) {
@@ -75,22 +72,27 @@ internal class MediaPhoneRecorder(
         }
     }
 
-    private suspend fun answerOf(work: () -> Boolean): Boolean = queue.async { work() }.await()
+    private suspend fun <T> answerOf(work: () -> T): T = queue.async { work() }.await()
 
-    private fun hasStartedTake(frame: String, onLongestReached: () -> Unit): Boolean {
+    private fun hasStartedTake(frame: String, onEnded: () -> Unit): Boolean {
         dropPlaying()
         takes.mkdirs()
         val started: MediaRecorder = newRecorder()
-        val tellLongest: (MediaRecorder) -> Unit = { ended: MediaRecorder ->
-            if (recording?.recorder === ended) onLongestReached()
-        }
-        if (!started.hasStartedInto(unfinishedTake, tellLongest)) {
-            started.release()
-            return false
-        }
+        val tellEnded: (MediaRecorder) -> Unit = { ended: MediaRecorder -> if (isRecordingWith(ended)) onEnded() }
+        val dropFailed: (MediaRecorder) -> Unit = { failed: MediaRecorder -> dropFailedTake(failed, onEnded) }
         recording = Recording(started, takeOf(frame))
-        return true
+        if (started.hasStartedInto(unfinishedTake, onLongestReached = tellEnded, onError = dropFailed)) return true
+        dropRecording()
+        return false
     }
+
+    private fun dropFailedTake(failed: MediaRecorder, onEnded: () -> Unit) {
+        if (!isRecordingWith(failed)) return
+        queue.launch { if (isRecordingWith(failed)) dropUnfinishedTake() }
+        onEnded()
+    }
+
+    private fun isRecordingWith(recorder: MediaRecorder): Boolean = recording?.recorder === recorder
 
     private fun hasKeptTake(): Boolean {
         val stopped: Recording = recording ?: return false
@@ -98,6 +100,11 @@ internal class MediaPhoneRecorder(
         val isTakeHeard: Boolean = stopped.recorder.hasHeardTake()
         stopped.recorder.release()
         return isTakeHeard && unfinishedTake.renameTo(stopped.take)
+    }
+
+    private fun dropUnfinishedTake() {
+        dropRecording()
+        unfinishedTake.delete()
     }
 
     private fun dropRecording() {
@@ -138,16 +145,21 @@ private fun sha256Of(frame: String): String =
 
 // MediaRecorder.setAudioSource() and start() throw a bare RuntimeException when another app holds the microphone
 @Suppress("TooGenericExceptionCaught")
-private fun MediaRecorder.hasStartedInto(take: File, onLongestReached: (MediaRecorder) -> Unit): Boolean = try {
+private fun MediaRecorder.hasStartedInto(
+    take: File,
+    onLongestReached: (MediaRecorder) -> Unit,
+    onError: (MediaRecorder) -> Unit,
+): Boolean = try {
     setAudioSource(MediaRecorder.AudioSource.MIC)
     setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
     setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
     setAudioSamplingRate(SAMPLES_PER_SECOND)
     setAudioEncodingBitRate(BITS_PER_SECOND)
-    setMaxDuration(LONGEST_TAKE_MILLIS)
+    setMaxDuration(PhoneRecorder.longestTake.inWholeMilliseconds.toInt())
     setOnInfoListener { told: MediaRecorder, what: Int, _: Int ->
         if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) onLongestReached(told)
     }
+    setOnErrorListener { failed: MediaRecorder, _: Int, _: Int -> onError(failed) }
     setOutputFile(take.path)
     prepare()
     start()
@@ -190,5 +202,3 @@ private const val UNFINISHED_TAKE_NAME: String = "unfinished.m4a"
 private const val SAMPLES_PER_SECOND: Int = 44_100
 
 private const val BITS_PER_SECOND: Int = 64_000
-
-private const val LONGEST_TAKE_MILLIS: Int = 15_000
