@@ -40,7 +40,7 @@ export WEB_URL=http://localhost:3233
 
 - `MP_SMTP_DISABLE_RDNS=true` stops Mailpit's reverse DNS lookup of the client, which it runs before its `220` greeting: a lookup that stalls passes `SmtpMailer`'s 2 s greeting timeout, the send answers `failed`, and a test reads no mail (#1099).
 - `SMTP_URL` names `127.0.0.1`, never `localhost`: nodemailer resolves a host name through DNS before it falls back to `dns.lookup`, and on macOS that query for `localhost` can stall the first send for about 5 s, past Vitest's timeout.
-- `pnpm gate` reads only `SMTP_URL` and `MAILPIT_URL` from the shell; the tests take `MAIL_FROM`, `WEB_URL`, `AI_SERVICE_URL` and `AI_SERVICE_TOKEN` from `serviceEnvironment` in `src/composeServer.testSupport.ts`. `dev` and `openapi:write` need `SMTP_URL`, `MAIL_FROM` and `WEB_URL`, or `composeServer` refuses to compose.
+- `pnpm gate` reads only `SMTP_URL` and `MAILPIT_URL` from the shell; the tests take `MAIL_FROM`, `WEB_URL`, `AI_SERVICE_URL` and `AI_SERVICE_TOKEN` from `serviceEnvironment` in `src/composeServer.testSupport.ts`. `dev` and `openapi:write` need `SMTP_URL`, `MAIL_FROM`, `WEB_URL`, `AI_SERVICE_URL` and `AI_SERVICE_TOKEN`, or `composeServer` refuses to compose.
 
 ## Local AI service
 

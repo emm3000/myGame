@@ -14,7 +14,7 @@ const leave = entryOf('word-1', 'leave', 'We leave home.', { partOfSpeech: 'verb
 
 const newAtHome = entryOf('word-2', 'new', 'My home is new.', { partOfSpeech: 'adjective' })
 
-const workOn = entryOf('unit-1', 'work on', 'We work on the food.', {
+const unitAtLessonFour = entryOf('unit-1', 'work on', 'We work on the food.', {
   partOfSpeech: 'verb',
   source: 'phave',
   gappedFrame: 'We ____ ____ the food.',
@@ -108,7 +108,7 @@ describe('draftVerdictsOf', () => {
   ])('gives a draft that names %s that failure and no row', (_, fromLessonId, reason) => {
     const draft = homeDraft('Do you have food at home?', fromLessonId)
 
-    expect(draftVerdictsOf(contentWithHome(homeWith(), workOn), [draft])).toEqual([
+    expect(draftVerdictsOf(contentWithHome(homeWith(), unitAtLessonFour), [draft])).toEqual([
       { draft, failures: [`lesson-1-1: later frame names ${fromLessonId}${reason}`] },
     ])
   })
