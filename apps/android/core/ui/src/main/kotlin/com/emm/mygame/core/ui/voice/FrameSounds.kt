@@ -1,6 +1,7 @@
 package com.emm.mygame.core.ui.voice
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Sounding
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,8 @@ internal class FrameSounds(
 ) {
 
     private var speaking: Job? = null
+
+    private var started: PhoneSound? = null
 
     val canListen: Boolean
         get() = voice.canSpeak.value
@@ -39,14 +42,19 @@ internal class FrameSounds(
         if (wasSounding) return
         speaking = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             closeMicrophone()
-            voice.say(frame.lines)
+            started = voice.say(frame.lines)
         }
     }
 
     fun tapPlayTake(frame: SpokenFrame) {
         val wasSounding: Boolean = recorder.isSounding.value
         silence()
-        if (!wasSounding) recorder.play(frame.text)
+        if (!wasSounding) started = recorder.play(frame.text)
+    }
+
+    fun silenceOwn() {
+        speaking?.cancel()
+        started?.stopIfLatest()
     }
 
     fun silence() {

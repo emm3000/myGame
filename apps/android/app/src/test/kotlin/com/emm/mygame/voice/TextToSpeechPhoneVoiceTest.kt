@@ -7,6 +7,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import com.emm.mygame.core.model.voice.PhoneSound
 import java.time.Duration
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -111,6 +112,28 @@ class TextToSpeechPhoneVoiceTest {
 
         voice.say(homeLines)
         engines.single().start(TextToSpeech.SUCCESS)
+
+        assertEquals(homeLines, engines.single().spoken)
+    }
+
+    @Test
+    fun `a sound that is still the latest stops the engine`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        val latest: PhoneSound = voice.say(homeLines)
+
+        latest.stopIfLatest()
+
+        assertEquals(emptyList<String>(), engines.single().spoken)
+    }
+
+    @Test
+    fun `a sound another one followed leaves the engine speaking`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        engines.single().start(TextToSpeech.SUCCESS)
+        val earlier: PhoneSound = voice.say(homeLines)
+        voice.say(homeLines)
+
+        earlier.stopIfLatest()
 
         assertEquals(homeLines, engines.single().spoken)
     }

@@ -5,6 +5,7 @@ import android.app.Application
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.navigation.NavigationLinks
 import com.emm.mygame.navigation.Navigator
 import java.io.File
@@ -396,6 +397,31 @@ class MediaPhoneRecorderTest {
         runCurrent()
 
         assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.single()).state)
+    }
+
+    @Test
+    fun `a playback that is still the latest stops`() = runTest {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf())
+        val latest: PhoneSound = phone.play(HOME_FRAME)
+        runCurrent()
+
+        latest.stopIfLatest()
+        runCurrent()
+
+        assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.single()).state)
+    }
+
+    @Test
+    fun `a playback another one followed leaves the later one playing`() = runTest {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf())
+        val earlier: PhoneSound = phone.play(HOME_FRAME)
+        phone.play(HOME_FRAME)
+        runCurrent()
+
+        earlier.stopIfLatest()
+        runCurrent()
+
+        assertEquals(ShadowMediaPlayer.State.STARTED, shadowOf(players.last()).state)
     }
 
     @Test

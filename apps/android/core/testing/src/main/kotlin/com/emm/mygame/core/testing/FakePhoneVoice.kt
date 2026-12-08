@@ -1,5 +1,6 @@
 package com.emm.mygame.core.testing
 
+import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,10 +37,12 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
         _isSounding.value = false
     }
 
-    override fun say(lines: List<String>) {
+    override fun say(lines: List<String>): PhoneSound {
         _said += lines
         _isSounding.value = false
         isSpeaking = true
+        val asked: Int = _said.size
+        return PhoneSound { if (asked == _said.size) stop() }
     }
 
     override fun stop() {

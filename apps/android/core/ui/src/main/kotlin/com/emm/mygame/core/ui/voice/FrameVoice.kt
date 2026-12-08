@@ -98,8 +98,7 @@ class FrameVoice(
     }
 
     fun stop() {
-        if (!isScreenShown) return
-        sounds.silence()
+        sounds.silenceOwn()
         takes.stop()
     }
 

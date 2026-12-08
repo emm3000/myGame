@@ -7,6 +7,7 @@ import android.media.MediaPlayer
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.model.voice.PhoneSound
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -54,9 +55,10 @@ internal class MediaPhoneRecorder(
         answerOf(::dropUnfinishedTake)
     }
 
-    override fun play(frame: String) {
+    override fun play(frame: String): PhoneSound {
         val request: Int = mark.newRequest()
         queue.launch { startPlaying(frame, request) }
+        return PhoneSound { if (mark.isLatest(request)) stopPlaying() }
     }
 
     override fun stopPlaying() {
