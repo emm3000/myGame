@@ -1,0 +1,194 @@
+package com.emm.mygame.feature.school.words
+
+import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.town.TownReadResult
+import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakePhoneVoice
+import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.feature.school.lessonOf
+import com.emm.mygame.feature.school.townOf
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+
+class LessonWordsTakeRacesTest {
+
+    @get:Rule
+    val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
+
+    private val towns: FakeTownRepository = FakeTownRepository()
+
+    private val learning: FakeLearningRepository = FakeLearningRepository()
+
+    private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+
+    private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
+
+    private fun TestScope.reading(): LessonWordsViewModel =
+        lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+
+    private fun TestScope.recording(): LessonWordsViewModel {
+        val viewModel: LessonWordsViewModel = reading()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+        return viewModel
+    }
+
+    private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
+        intents.forEach(viewModel::onIntent)
+        runCurrent()
+    }
+
+    private fun TestScope.answerQueue() {
+        recorder.resumeQueue()
+        runCurrent()
+    }
+
+    @Test
+    fun `a second tap on Record before the first starts opens one microphone`() = runTest {
+        val viewModel: LessonWordsViewModel = reading()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.RecordTapped)
+        answerQueue()
+
+        assertEquals(1, recorder.takeCount)
+    }
+
+    @Test
+    fun `a start that answers after Next word is dropped`() = runTest {
+        val viewModel: LessonWordsViewModel = reading()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+        answerQueue()
+
+        assertEquals(
+            listOf(false, emptySet<String>(), LessonWordsUiState.Recorder.Ready),
+            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).recorder),
+        )
+    }
+
+    @Test
+    fun `a start that answers after the screen left is dropped`() = runTest {
+        val viewModel: LessonWordsViewModel = reading()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ScreenHidden)
+        answerQueue()
+
+        assertEquals(listOf(false, emptySet<String>()), listOf(recorder.isRecording, recorder.heldFrames))
+    }
+
+    @Test
+    fun `a start that answers after a read took its word is dropped`() = runTest {
+        val viewModel: LessonWordsViewModel = reading()
+        tap(viewModel, LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown)
+        recorder.pauseQueue()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        towns.answerRead(TownReadResult.Read(townOf(lessons = listOf(lessonOf(readings = listOf(waterWord))))))
+        learning.answerRead(readReviewsOf())
+        runCurrent()
+        answerQueue()
+
+        assertEquals(
+            listOf(waterWord, false, emptySet<String>(), LessonWordsUiState.Recorder.Ready),
+            listOf(
+                readingOf(viewModel).word,
+                recorder.isRecording,
+                recorder.heldFrames,
+                readingOf(viewModel).recorder,
+            ),
+        )
+    }
+
+    @Test
+    fun `a tap on Listen while a take starts leaves the voice silent`() = runTest {
+        val viewModel: LessonWordsViewModel = reading()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ListenTapped)
+
+        assertFalse("the voice speaks into the take", voice.isSpeaking)
+    }
+
+    @Test
+    fun `a tap on Play yours while a take starts plays nothing`() = runTest {
+        recorder.holdTake("This is my home.")
+        val viewModel: LessonWordsViewModel = reading()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.PlayTakeTapped)
+        answerQueue()
+
+        assertEquals(emptyList<Int>(), recorder.played)
+    }
+
+    @Test
+    fun `Stop stays drawn until the recorder answers`() = runTest {
+        val viewModel: LessonWordsViewModel = recording()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.StopTapped)
+
+        assertEquals(LessonWordsUiState.Recorder.Recording, readingOf(viewModel).recorder)
+    }
+
+    @Test
+    fun `a take ended by Next word is kept when the view model is cleared before its file is written`() = runTest {
+        val viewModel: LessonWordsViewModel = recording()
+        recorder.pauseQueue()
+
+        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        viewModel.viewModelScope.cancel()
+        answerQueue()
+
+        assertEquals(setOf("This is my home."), recorder.heldFrames)
+    }
+
+    @Test
+    fun `a take ended by leaving the screen is kept when the view model is cleared before its file is written`() =
+        runTest {
+            val viewModel: LessonWordsViewModel = recording()
+            recorder.pauseQueue()
+
+            tap(viewModel, LessonWordsIntent.ScreenHidden)
+            viewModel.viewModelScope.cancel()
+            answerQueue()
+
+            assertEquals(setOf("This is my home."), recorder.heldFrames)
+        }
+
+    @Test
+    fun `a take is kept when the view model is cleared before the screen tells it left`() = runTest {
+        val viewModel: LessonWordsViewModel = recording()
+
+        viewModel.viewModelScope.cancel()
+        tap(viewModel, LessonWordsIntent.ScreenHidden)
+
+        assertEquals(setOf("This is my home."), recorder.heldFrames)
+    }
+
+    @Test
+    fun `a start is dropped when the view model is cleared before the screen tells it left`() = runTest {
+        val viewModel: LessonWordsViewModel = reading()
+        recorder.pauseQueue()
+        tap(viewModel, LessonWordsIntent.RecordTapped)
+
+        viewModel.viewModelScope.cancel()
+        tap(viewModel, LessonWordsIntent.ScreenHidden)
+        answerQueue()
+
+        assertFalse("the microphone is still open", recorder.isRecording)
+    }
+}

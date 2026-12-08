@@ -6,9 +6,11 @@ interface PhoneRecorder {
 
     suspend fun holdsTake(frame: String): Boolean
 
-    fun record(frame: String, onLongestReached: () -> Unit): Boolean
+    suspend fun record(frame: String, onLongestReached: () -> Unit): Boolean
 
-    fun stop(): Boolean
+    suspend fun stop(): Boolean
+
+    fun dropTake()
 
     fun play(frame: String)
 
