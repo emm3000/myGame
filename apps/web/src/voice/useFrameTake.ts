@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import type { RecordAnswer } from '../voice/BrowserRecorder'
-import { useBrowserRecorder } from '../voice/useBrowserRecorder'
-import { useBrowserVoice } from '../voice/useBrowserVoice'
-import { useSounding } from '../voice/useSounding'
+import type { RecordAnswer } from './BrowserRecorder'
+import { useBrowserRecorder } from './useBrowserRecorder'
+import { useBrowserVoice } from './useBrowserVoice'
+import { useSounding } from './useSounding'
 
 type TakeStanding = 'ready' | 'recording' | 'unreachable'
 
-export interface WordTakeHandle {
+export interface FrameTakeHandle {
   readonly standing: TakeStanding
   readonly record: () => Promise<void>
   readonly stop: () => void
@@ -15,7 +15,7 @@ export interface WordTakeHandle {
   readonly stopPlaying: () => void
 }
 
-export function useWordTake(frame: string, onDenied: () => void): WordTakeHandle {
+export function useFrameTake(frame: string, onDenied: () => void): FrameTakeHandle {
   const recorder = useBrowserRecorder()
   const voice = useBrowserVoice()
   const isPlaying = useSounding(recorder.sounding)
