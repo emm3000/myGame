@@ -637,7 +637,8 @@ it('sets the word and its frame in one block', async () => {
 it('draws the progress line above the word', async () => {
   await showLesson('/learn/lessons/lesson-1', townOf({ lessonSlot: running('lesson-1') }))
 
-  const progress = (): HTMLElement => within(screen.getByRole('main')).getByRole('progressbar')
+  const progress = (): HTMLElement =>
+    within(screen.getByRole('main')).getByRole('progressbar', { hidden: true })
   expect(isBefore(progress(), wordBlock('first1'))).toBe(true)
   expect(progress().getAttribute('aria-valuenow')).toBe('50')
 

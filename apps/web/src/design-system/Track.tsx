@@ -19,6 +19,7 @@ export function Track({ value, total, fillClass, marks = [] }: TrackProps): Reac
   return (
     <svg
       role="progressbar"
+      aria-hidden="true"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
