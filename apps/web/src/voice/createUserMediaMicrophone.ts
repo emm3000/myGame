@@ -6,7 +6,7 @@ const release = (stream: MediaStream): void => {
   }
 }
 
-const recordingOf = (stream: MediaStream): OpenMicrophone => {
+const startRecording = (stream: MediaStream): OpenMicrophone => {
   const recorder = new MediaRecorder(stream)
   const heard: Blob[] = []
   recorder.addEventListener('dataavailable', ({ data }) => heard.push(data))
@@ -25,9 +25,9 @@ const recordingOf = (stream: MediaStream): OpenMicrophone => {
   }
 }
 
-const answerOf = (stream: MediaStream): MicrophoneAnswer => {
+const openStream = (stream: MediaStream): MicrophoneAnswer => {
   try {
-    return { kind: 'open', microphone: recordingOf(stream) }
+    return { kind: 'open', microphone: startRecording(stream) }
   } catch {
     release(stream)
     return { kind: 'unreachable' }
@@ -45,7 +45,7 @@ export function createUserMediaMicrophone(): Microphone {
       const devices: MediaDevices | undefined = navigator.mediaDevices
       return devices === undefined
         ? { kind: 'unreachable' }
-        : devices.getUserMedia({ audio: true }).then(answerOf, refusalOf)
+        : devices.getUserMedia({ audio: true }).then(openStream, refusalOf)
     },
   }
 }

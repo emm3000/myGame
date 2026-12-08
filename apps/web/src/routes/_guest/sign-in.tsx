@@ -6,7 +6,7 @@ import { SignInScreen } from '../../auth/SignInScreen'
 import { useSignedOutCopy } from '../../auth/useSignedOutCopy'
 
 function SignInRoute(): ReactElement {
-  const { apiClient } = Route.useRouteContext()
+  const { apiClient, browserRecorder } = Route.useRouteContext()
   const navigate = useNavigate()
   const copy = useSignedOutCopy()
   const [refusal, setRefusal] = useState<ApiRefusal | undefined>(undefined)
@@ -21,6 +21,7 @@ function SignInRoute(): ReactElement {
       setRefusal(outcome.refusal)
       return
     }
+    await browserRecorder.deleteTakes()
     await navigate({ to: '/' })
   }
 
