@@ -63,6 +63,13 @@ class GatedDraftReaderTest {
     }
 
     @Test
+    fun `refuses a failed draft that names no failure`() {
+        val unnamed = gateFailedJson("keep", "home-3", "Keep the change.")
+
+        assertEquals("element 0: failures is empty", refusalOf(gatedDraftsJson(unnamed)))
+    }
+
+    @Test
     fun `refuses a file that holds no gated draft`() {
         assertEquals("no gated draft", refusalOf("[]"))
     }

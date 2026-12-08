@@ -27,7 +27,7 @@ private val json: JsonMapper = JsonMapper.builder().build()
 
 private val request = FeedbackRequest(
     model = GPT_OSS_120B,
-    prompt = "Check the sentence.\nSentence:\nThere are several reason.",
+    prompt = "Check the sentence.\nSentence:\nI need two ticket.",
     parameters = ModelParameters(
         maxCompletionTokens = 512,
         reasoningEffort = ReasoningEffort.Low,
@@ -40,12 +40,12 @@ private val request = FeedbackRequest(
 class GroqFeedbackModelTest {
     @Test
     fun `a corrected answer names its correction, the model served, the usage and the cached tokens`() {
-        val content = """{\"kind\": \"corrected\", \"correction\": \"There are several reasons.\"}"""
+        val content = """{\"kind\": \"corrected\", \"correction\": \"I need two tickets.\"}"""
 
         val (answer: Outcome<ModelFeedback>, _) = answerTo(completionNaming("openai/gpt-oss-120b", content))
 
         val expected = ModelFeedback(
-            feedback = SentenceFeedback.Corrected("There are several reasons."),
+            feedback = SentenceFeedback.Corrected("I need two tickets."),
             servedModel = GPT_OSS_120B,
             usage = RequestEnd.WithUsage(tokens = 1_026),
             cachedTokens = 512,
@@ -65,7 +65,7 @@ class GroqFeedbackModelTest {
     @Test
     fun `a correction missing from a corrected answer, or given with a natural one, is off the schema`() {
         val correctedWithout = """{\"kind\": \"corrected\", \"correction\": null}"""
-        val naturalWith = """{\"kind\": \"natural\", \"correction\": \"There are several reasons.\"}"""
+        val naturalWith = """{\"kind\": \"natural\", \"correction\": \"I need two tickets.\"}"""
         val offSchema: Outcome<ModelFeedback> =
             Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(tokens = 1_026)))
 
