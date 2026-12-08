@@ -311,6 +311,7 @@ export const todayJobWorking = (): string => `Your team is working, done in`
 export const todayKeepGoing = (): string => `Read more`
 export const todayLocked = (): string => `Locked`
 export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}`
+export const todaySentenceSay = (): string => `Say it`
 export const todayStartHere = (): string => `Start here`
 export const todayWhileYouWait = (): string => `While you wait`
 export const todayWorkReadyIn = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}, ready in`

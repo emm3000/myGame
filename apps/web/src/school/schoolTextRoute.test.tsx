@@ -206,3 +206,10 @@ it('reads the text again from the retry after a failed read', async () => {
 
   expect(screen.getByRole('heading', { level: 1, name: 'A New Course' })).toBeDefined()
 })
+
+it("offers no Say it under a text's sentence", async () => {
+  await showText('text-1')
+
+  expect(screen.getByText(/by the river\./)).toBeDefined()
+  expect(screen.queryByRole('button', { name: es.todaySentenceSay() })).toBeNull()
+})
