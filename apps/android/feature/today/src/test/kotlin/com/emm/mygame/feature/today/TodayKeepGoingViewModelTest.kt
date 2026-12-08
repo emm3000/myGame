@@ -17,7 +17,6 @@ import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.ReadingSpan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -58,6 +57,7 @@ class TodayKeepGoingViewModelTest {
                 sentences = listOf(riverFrame),
                 readWordSpans = setOf(ReadingSpan(sentence = 0, span = 1)),
                 tapped = null,
+                open = null,
             ),
             contentOf(viewModel).keepGoing,
         )
@@ -139,8 +139,7 @@ class TodayKeepGoingViewModelTest {
 
     private fun TestScope.shownOn(town: TownSnapshot): TodayViewModel {
         towns.answerRead(TownReadResult.Read(town))
-        val viewModel: TodayViewModel =
-            TodayViewModel(towns, FakeReportRepository(), frames, TestClock(testScheduler, readAt))
+        val viewModel: TodayViewModel = todayViewModelOf(towns, FakeReportRepository(), frames)
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

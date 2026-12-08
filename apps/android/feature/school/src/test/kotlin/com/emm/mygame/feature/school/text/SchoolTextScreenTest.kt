@@ -76,6 +76,13 @@ class SchoolTextScreenTest {
     }
 
     @Test
+    fun `offers no Say it under a text's sentence`() {
+        draw(SchoolTextUiState.Reading(courseText, tapped = null))
+
+        composeRule.onNodeWithText("Dilo").assertDoesNotExist()
+    }
+
+    @Test
     fun `offers a retry when the text cannot be read`() {
         draw(SchoolTextUiState.Failed)
 

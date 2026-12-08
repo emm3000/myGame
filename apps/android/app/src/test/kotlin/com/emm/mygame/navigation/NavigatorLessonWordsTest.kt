@@ -97,6 +97,31 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     }
 
     @Test
+    fun `no way on from a lesson's words keeps them under the next screen`() {
+        val waysOn: List<Navigator.() -> Unit> = listOf(
+            { openLesson(secondLesson, walked = listOf(firstLesson)) },
+            { openReviews() },
+            { openHoldoutCheck(firstBandEighthWeek.band, firstBandEighthWeek.week) },
+            { openAbove(Destination.Today, Destination.News) },
+            { openOnTab(Destination.Placement) },
+            { openReminder() },
+            { openTown() },
+            { openTab(Tab.Today) },
+            { openMailedLink(Destination.ResetPassword(token = null)) },
+            { townUnnamed() },
+            { signedOut(isSessionEnded = true) },
+        )
+
+        val keptUnder: List<Boolean> = waysOn.map { goOn: Navigator.() -> Unit ->
+            val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, firstWords)
+            navigatorOf(backStack).goOn()
+            firstWords in backStack.dropLast(1)
+        }
+
+        assertEquals(waysOn.map { false }, keptUnder)
+    }
+
+    @Test
     fun `returns to the town from a lesson's words`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,

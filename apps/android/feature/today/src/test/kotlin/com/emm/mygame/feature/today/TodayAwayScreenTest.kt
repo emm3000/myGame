@@ -77,6 +77,7 @@ class TodayAwayScreenTest {
                         onNewsOpen = {},
                         onTextOpen = {},
                         onNoTown = {},
+                        onRecordSettingsOpen = {},
                     ),
                 )
             }

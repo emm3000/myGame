@@ -11,7 +11,6 @@ import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.core.testing.TestClock
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -91,8 +90,7 @@ class TodayAwayViewModelTest {
     private fun TestScope.shownOn(town: TownSnapshot): TodayViewModel {
         towns.answerRead(TownReadResult.Read(town))
         reports.answerRead(ReportReadResult.Read(noNews))
-        val viewModel: TodayViewModel =
-            TodayViewModel(towns, reports, FakeKeepGoingRepository(), TestClock(testScheduler, readAt))
+        val viewModel: TodayViewModel = todayViewModelOf(towns, reports, FakeKeepGoingRepository())
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

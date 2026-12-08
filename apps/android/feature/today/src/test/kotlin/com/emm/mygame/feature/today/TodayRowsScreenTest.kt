@@ -323,6 +323,7 @@ class TodayRowsScreenTest {
             onNewsOpen = {},
             onTextOpen = {},
             onNoTown = {},
+            onRecordSettingsOpen = {},
         )
     }
 }

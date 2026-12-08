@@ -17,18 +17,25 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun TodayRoute(
     navigation: TodayNavigation,
+    rememberRecordAsk: @Composable (onAnswer: (Boolean) -> Unit) -> () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = koinViewModel(),
     ring: @Composable () -> Unit = {},
     placement: @Composable () -> Unit = {},
 ) {
     val state: TodayUiState by viewModel.state.collectAsStateWithLifecycle()
+    val askToRecord: () -> Unit = rememberRecordAsk { isGranted: Boolean ->
+        viewModel.onIntent(TodayIntent.RecordAnswered(isGranted))
+    }
+    val currentAsk: () -> Unit by rememberUpdatedState(askToRecord)
     val currentNavigation: TodayNavigation by rememberUpdatedState(navigation)
     LaunchedEffect(viewModel) {
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: TodayEffect ->
                 when (effect) {
                     TodayEffect.NoTown -> currentNavigation.onNoTown()
+                    TodayEffect.AskToRecord -> currentAsk()
+                    TodayEffect.OpenRecordSettings -> currentNavigation.onRecordSettingsOpen()
                 }
             }
         }

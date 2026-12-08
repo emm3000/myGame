@@ -1,5 +1,5 @@
 ---
-status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03, one sound at a time and its moving mark added 2026-12-08
+status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03, one sound at a time and its moving mark added 2026-12-08, one sentence at a time at Read more added 2026-12-08
 date: 2026-12-03
 ---
 # The phone's voice and the player's recording
@@ -173,3 +173,8 @@ changes.
 On both clients one sound runs at a time; the button that sounds or
 records shows a moving mark and stops it, a take shows its time left,
 and Listen ends and keeps a running take before it speaks.
+
+## Amendment (2026-12-08): one sentence at a time at Read more
+
+At *Read more* one sentence at a time holds the voice controls, opened
+and closed by the link under it, on both clients.

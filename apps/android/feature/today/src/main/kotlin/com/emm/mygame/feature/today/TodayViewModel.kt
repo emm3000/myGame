@@ -15,9 +15,12 @@ import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkResult
 import com.emm.mygame.core.model.town.school.TownLessonResult
 import com.emm.mygame.core.model.town.serverNow
+import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.repaintDelay
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.StartStatus
+import com.emm.mygame.core.ui.voice.FrameVoice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +37,8 @@ class TodayViewModel(
     private val towns: TownRepository,
     private val reports: ReportRepository,
     private val frames: KeepGoingRepository,
+    voice: PhoneVoice,
+    recorder: PhoneRecorder,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -47,8 +52,17 @@ class TodayViewModel(
 
     private val news: TodayNews = TodayNews(reports, viewModelScope, clock, ::draw)
 
+    private val frameVoice = FrameVoice(
+        voice = voice,
+        recorder = recorder,
+        scope = viewModelScope,
+        clock = clock,
+        onAskToRecord = { _effects.trySend(TodayEffect.AskToRecord) },
+        onChange = ::draw,
+    )
+
     private val keepGoing: TodayFrames =
-        TodayFrames(frames, viewModelScope, ::draw) { _effects.send(TodayEffect.NoTown) }
+        TodayFrames(frames, frameVoice, viewModelScope, ::draw) { _effects.send(TodayEffect.NoTown) }
 
     private var held: HeldTown? = null
 
@@ -83,6 +97,7 @@ class TodayViewModel(
 
     init {
         viewModelScope.launch { towns.town.collect(::hold) }
+        frameVoice.followSounds()
     }
 
     fun onIntent(intent: TodayIntent) {
@@ -95,25 +110,41 @@ class TodayViewModel(
             is TodayIntent.BuildTapped -> build(intent.building)
             TodayIntent.NewsCloseTapped -> news.close()
             is TodayIntent.FrameWordTapped -> keepGoing.tap(intent.at)
+            is TodayIntent.SayTapped -> keepGoing.say(intent.sentence)
+            is TodayIntent.RecordAnswered -> frameVoice.answerAsk(intent.isGranted)
+            is TodayIntent.Voice -> tapVoice(intent)
+        }
+    }
+
+    private fun tapVoice(intent: TodayIntent.Voice) {
+        when (intent) {
+            TodayIntent.ListenTapped -> frameVoice.listen()
+            TodayIntent.RecordTapped -> frameVoice.record()
+            TodayIntent.StopTapped -> frameVoice.stop()
+            TodayIntent.PlayTakeTapped -> frameVoice.playTake()
+            TodayIntent.RecordSettingsTapped -> _effects.trySend(TodayEffect.OpenRecordSettings)
         }
     }
 
     private fun show() {
         visit = visit.copy(isShown = true)
+        frameVoice.show()
         keepGoing.expire()
         read()
         news.read()
-        held?.let { shown: HeldTown -> keepGoing.read(shown.town.nextStep) }
+        held?.let { shown: HeldTown -> keepGoing.follow(shown.town.nextStep) }
         follow()
     }
 
     private fun hide() {
         visit = visit.copy(isShown = false)
         following?.cancel()
+        frameVoice.hide()
     }
 
     private fun leave() {
         visit = visit.copy(away = null)
+        frameVoice.leave()
         draw()
     }
 
@@ -178,7 +209,7 @@ class TodayViewModel(
             build = requests.build.takeIf { build: StartStatus -> build is StartStatus.Waiting } ?: StartStatus.Idle,
         )
         draw()
-        next?.let { shown: HeldTown -> keepGoing.read(shown.town.nextStep) }
+        next?.let { shown: HeldTown -> keepGoing.follow(shown.town.nextStep) }
         follow()
     }
 

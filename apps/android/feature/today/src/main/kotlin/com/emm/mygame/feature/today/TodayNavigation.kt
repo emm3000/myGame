@@ -13,4 +13,5 @@ data class TodayNavigation(
     val onNewsOpen: () -> Unit,
     val onTextOpen: (TextId) -> Unit,
     val onNoTown: () -> Unit,
+    val onRecordSettingsOpen: () -> Unit,
 )

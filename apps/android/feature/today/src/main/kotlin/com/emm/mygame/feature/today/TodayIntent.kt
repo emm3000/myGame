@@ -21,4 +21,20 @@ sealed interface TodayIntent {
     data class BuildTapped(val building: TownBuildingKind) : TodayIntent
 
     data class FrameWordTapped(val at: ReadingSpan) : TodayIntent
+
+    data class SayTapped(val sentence: String) : TodayIntent
+
+    data class RecordAnswered(val isGranted: Boolean) : TodayIntent
+
+    sealed interface Voice : TodayIntent
+
+    data object ListenTapped : Voice
+
+    data object RecordTapped : Voice
+
+    data object StopTapped : Voice
+
+    data object PlayTakeTapped : Voice
+
+    data object RecordSettingsTapped : Voice
 }
