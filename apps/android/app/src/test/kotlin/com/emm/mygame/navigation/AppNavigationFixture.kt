@@ -38,6 +38,7 @@ import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.school.RetainedWords
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
@@ -83,6 +84,8 @@ abstract class AppNavigationFixture {
 
     protected val placements: FakePlacementRepository = FakePlacementRepository()
 
+    protected val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+
     protected val movableClock: MovableClock = MovableClock()
 
     protected val app: FakeAppGraph = FakeAppGraph(
@@ -93,6 +96,7 @@ abstract class AppNavigationFixture {
             learning = learning,
             reports = reports,
             placements = placements,
+            voice = voice,
         ),
     )
 

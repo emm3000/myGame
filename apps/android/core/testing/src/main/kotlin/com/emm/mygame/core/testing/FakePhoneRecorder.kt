@@ -1,6 +1,7 @@
 package com.emm.mygame.core.testing
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.model.voice.PhoneSound
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,8 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     private var recording: Recording? = null
 
     private val takes: MutableMap<String, Int> = mutableMapOf()
+
+    private var playRequests: Int = 0
 
     private val _played: MutableList<Int> = mutableListOf()
 
@@ -100,7 +103,9 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         _isSounding.value = false
     }
 
-    override fun play(frame: String) {
+    override fun play(frame: String): PhoneSound {
+        playRequests += 1
+        val request: Int = playRequests
         _isSounding.value = false
         queue.run {
             val take: Int = takes[frame] ?: return@run
@@ -108,6 +113,7 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
             isPlaying = true
             _isSounding.value = true
         }
+        return PhoneSound { if (request == playRequests) stopPlaying() }
     }
 
     override fun stopPlaying() {

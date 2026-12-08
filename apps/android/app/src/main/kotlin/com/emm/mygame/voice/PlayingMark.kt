@@ -20,6 +20,9 @@ internal class PlayingMark {
     }
 
     @Synchronized
+    fun isLatest(request: Int): Boolean = request == lastRequest
+
+    @Synchronized
     fun started(request: Int) {
         if (request == lastRequest) _isSounding.value = true
     }

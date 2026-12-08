@@ -275,6 +275,39 @@ class TodaySentenceVoiceViewModelTest {
     }
 
     @Test
+    fun `hiding Today leaves the voice another screen started after Today's`() = runTest {
+        val viewModel: TodayViewModel = openOn(RIVER)
+        send(viewModel, TodayIntent.ListenTapped)
+        voice.say(listOf("home", HOME))
+
+        send(viewModel, TodayIntent.ScreenHidden)
+
+        assertTrue("the voice stopped", voice.isSpeaking)
+    }
+
+    @Test
+    fun `hiding Today leaves the take another screen started playing after Today's`() = runTest {
+        recorder.holdTake(RIVER)
+        val viewModel: TodayViewModel = openOn(RIVER)
+        send(viewModel, TodayIntent.PlayTakeTapped)
+        recorder.play(RIVER)
+
+        send(viewModel, TodayIntent.ScreenHidden)
+
+        assertTrue("the take stopped", recorder.isPlaying)
+    }
+
+    @Test
+    fun `losing Read more leaves another screen's voice speaking`() = runTest {
+        openOn(RIVER)
+        voice.say(listOf("home", HOME))
+
+        holdTownWith(lessonToStudy)
+
+        assertTrue("the voice stopped", voice.isSpeaking)
+    }
+
+    @Test
     fun `Record asks for the microphone the phone has not allowed`() = runTest {
         recorder.allow(isAllowed = false)
         val viewModel: TodayViewModel = openOn(RIVER)

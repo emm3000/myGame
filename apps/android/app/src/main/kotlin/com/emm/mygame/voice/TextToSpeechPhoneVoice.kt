@@ -4,6 +4,7 @@ import android.os.Handler
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
 import java.util.Locale
 import java.util.UUID
@@ -28,6 +29,8 @@ internal class TextToSpeechPhoneVoice(
 
     private var waitingLines: List<String> = emptyList()
 
+    private var sayRequests: Int = 0
+
     private var askedIds: List<String> = emptyList()
 
     private val engine: TextToSpeech = newEngine(::onStarted)
@@ -37,13 +40,15 @@ internal class TextToSpeechPhoneVoice(
         handler.postDelayed(::giveUpStarting, START_TIMEOUT_MILLIS)
     }
 
-    override fun say(lines: List<String>) {
-        if (!_canSpeak.value) return
-        if (!isStarted) {
-            waitingLines = lines
-            return
+    override fun say(lines: List<String>): PhoneSound {
+        sayRequests += 1
+        val request: Int = sayRequests
+        when {
+            !_canSpeak.value -> Unit
+            isStarted -> speak(lines)
+            else -> waitingLines = lines
         }
-        speak(lines)
+        return PhoneSound { if (request == sayRequests) stop() }
     }
 
     override fun stop() {

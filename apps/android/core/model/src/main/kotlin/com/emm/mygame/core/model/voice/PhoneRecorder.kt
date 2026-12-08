@@ -18,7 +18,7 @@ interface PhoneRecorder {
 
     suspend fun dropTake()
 
-    fun play(frame: String)
+    fun play(frame: String): PhoneSound
 
     fun stopPlaying()
 
