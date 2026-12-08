@@ -17,11 +17,13 @@ interface Spoken {
 class StubUtterance {
   voice: ListedVoice | null = null
   lang = ''
+  rate = 1
   constructor(readonly text: string) {}
 }
 
 class StubSpeechSynthesis extends EventTarget {
   queue: ReadonlyArray<Spoken> = []
+  rates: ReadonlyArray<number> = []
 
   constructor(private voices: ReadonlyArray<ListedVoice>) {
     super()
@@ -36,8 +38,9 @@ class StubSpeechSynthesis extends EventTarget {
     this.dispatchEvent(new Event('voiceschanged'))
   }
 
-  speak({ text, voice, lang }: StubUtterance): void {
+  speak({ text, voice, lang, rate }: StubUtterance): void {
     this.queue = [...this.queue, { text, voice: voice?.name, lang }]
+    this.rates = [...this.rates, rate]
   }
 
   cancel(): void {
@@ -80,6 +83,14 @@ it('says each line in turn in the local US English voice', () => {
     { text: 'home', voice: 'Local US', lang: 'en-US' },
     { text: 'This is my home.', voice: 'Local US', lang: 'en-US' },
   ])
+})
+
+it("says each line at four fifths of the voice's normal speed", () => {
+  const synthesis = browserListing(localUsVoice)
+
+  createSpeechSynthesisVoice().say(homeLines)
+
+  expect(synthesis.rates).toEqual([0.8, 0.8])
 })
 
 it.each([
