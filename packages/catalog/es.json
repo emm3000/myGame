@@ -698,6 +698,7 @@
   "placement.skip": "Saltar la prueba",
   "placement.start": "Empezar la prueba",
   "placement.title": "Prueba de nivel",
+  "placement.waitForOther": "Espera a que se envíe tu otra elección.",
   "refusal.AreaNotFound": "Esa zona está más allá del final del mapa.",
   "refusal.BlankTownName": "Escribe un nombre para tu pueblo.",
   "refusal.BuildingWorkNotFound": "La obra del nivel {level} ya no está en la lista. Quizá ya terminó.",

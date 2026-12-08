@@ -9,9 +9,12 @@ import { FormAlert } from '../design-system/FormAlert'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
+import {
+  type OfferedActionLines,
+  offeredActionStateOf,
+} from '../design-system/offeredActionStateOf'
 import { ReadFailed } from '../design-system/ReadFailed'
 import { type StepFocus, useStepFocus } from '../focus/useStepFocus'
-import { offeredActionStateOf } from '../placement/offeredActionStateOf'
 import type { HoldoutCheckAlert, HoldoutCheckHandle, HoldoutCheckView } from './useHoldoutCheck'
 
 type AskingView = Extract<HoldoutCheckView, { readonly kind: 'asking' }>
@@ -52,7 +55,10 @@ function CheckDue({
   readonly handle: HoldoutCheckHandle
 }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
-  const sendingLine = fixedCopy((catalog) => catalog.placementSending())
+  const lines: OfferedActionLines = {
+    sending: fixedCopy((catalog) => catalog.placementSending()),
+    waitForOther: fixedCopy((catalog) => catalog.placementWaitForOther()),
+  }
   return (
     <div className="flex flex-col gap-4 font-sans">
       <p className="m-0 text-body text-ink">
@@ -65,7 +71,7 @@ function CheckDue({
       <Button
         type="button"
         tone="go"
-        state={offeredActionStateOf('begin', handle.waiting, sendingLine)}
+        state={offeredActionStateOf('begin', handle.waiting, lines)}
         onClick={handle.begin}
       >
         <LabelText label={fixedCopy((catalog) => catalog.holdoutCheckStart())} />
@@ -73,7 +79,7 @@ function CheckDue({
       <Button
         type="button"
         tone="outlined"
-        state={offeredActionStateOf('skip', handle.waiting, sendingLine)}
+        state={offeredActionStateOf('skip', handle.waiting, lines)}
         onClick={handle.skip}
       >
         <LabelText label={fixedCopy((catalog) => catalog.holdoutCheckSkip())} />

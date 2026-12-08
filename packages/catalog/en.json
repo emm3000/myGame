@@ -698,6 +698,7 @@
   "placement.skip": "Skip the placement",
   "placement.start": "Start the placement",
   "placement.title": "Placement",
+  "placement.waitForOther": "Wait until your other choice is sent.",
   "refusal.AreaNotFound": "That area is past the end of the map.",
   "refusal.BlankTownName": "Write a name for your town.",
   "refusal.BuildingWorkNotFound": "The work for level {level} is no longer on the list. It may have finished.",
