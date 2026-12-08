@@ -6,6 +6,7 @@ import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { playerCopyOf } from '../copy/playerCopyOf'
+import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
 import { skillRatesLineOf } from '../review/skillRatesLineOf'
 import { isDrawnAlone } from './lineDrawnAlone.testSupport'
 
@@ -152,14 +153,13 @@ it('lands each row at once under reduced motion', async () => {
   expect(motionClasses.filter((name) => !name.startsWith('motion-safe:'))).toEqual([])
 })
 
+const skilled: TownOverview = {
+  ...withRetained(2, withLevels({ homes: 3 }, heldTown)),
+  stocks: { ...heldTown.stocks, food: { ...heldTown.stocks.food, ratePerHour: 126 } },
+  skills: [{ lessonId: 'lesson-1', resource: 'food', ratePercent: 5, earnedAt: instantAfter(30) }],
+}
+
 it('speaks each row once', async () => {
-  const skilled: TownOverview = {
-    ...withRetained(2, withLevels({ homes: 3 }, heldTown)),
-    stocks: { ...heldTown.stocks, food: { ...heldTown.stocks.food, ratePerHour: 126 } },
-    skills: [
-      { lessonId: 'lesson-1', resource: 'food', ratePercent: 5, earnedAt: instantAfter(30) },
-    ],
-  }
   await showTown(servingThen(heldTown, reread(skilled)))
 
   await passSeconds(60)
@@ -174,6 +174,32 @@ it('speaks each row once', async () => {
 
   await passSeconds(60)
   expect(registeredRegion().textContent).toBe('')
+})
+
+it('marks each registered line as Spanish in the Spanish phase', async () => {
+  await showTown(servingThen(heldTown, reread(skilled)))
+
+  await passSeconds(60)
+
+  expect(markedLinesOf(registeredRegion())).toEqual([
+    ['es', 'Hogares: ahora en nivel 3.'],
+    ['es', '2 de 5 palabras aprendidas'],
+    ['es', skillRatesLineOf(playerCopyOf(knownPlayer), 'food', 120, 126).text],
+  ])
+})
+
+it('marks each language of a registered line in the both phase', async () => {
+  await showTown(servingThen(heldTown, reread({ ...skilled, chromePhase: 'both' })))
+
+  await passSeconds(60)
+
+  expect(markedLinesOf(registeredRegion())).toEqual([
+    ['en', 'Homes: now level 3.'],
+    ['es', 'Hogares: ahora en nivel 3.'],
+    ['en', '2 of 5 words learned'],
+    ['es', '2 de 5 palabras aprendidas'],
+    ['es', skillRatesLineOf(playerCopyOf(knownPlayer), 'food', 120, 126).text],
+  ])
 })
 
 it('advances nothing between two reads', async () => {
