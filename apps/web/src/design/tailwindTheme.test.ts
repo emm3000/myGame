@@ -203,6 +203,18 @@ it('exposes a Tailwind max-width utility for every max-width token', async () =>
   expect(names.filter((name) => !css.includes(`.max-w-${name} {`))).toEqual([])
 })
 
+it("keeps the tallest foot of the both phase and a control's ring clear of the page's end", async () => {
+  const stylesheet = await compileStylesheet()
+  const tallestFootAt320Px = 174.5
+  const ringPx = 5
+
+  const rule = ruleOf(stylesheet.build(['scroll-pb-foot']), '.scroll-pb-foot')
+
+  expect(Number(/scroll-padding-bottom: (\d+)px/.exec(rule)?.[1])).toBeGreaterThanOrEqual(
+    tallestFootAt320Px + ringPx,
+  )
+})
+
 it('sets every type style, never a colour, through its text utility', async () => {
   const stylesheet = await compileStylesheet()
   const entries = Object.entries(typeScale)

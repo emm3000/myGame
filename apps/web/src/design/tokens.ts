@@ -109,18 +109,10 @@ export const breakpoints: Readonly<Record<Breakpoint, string>> = {
   lg: '64rem',
 }
 
-export const statusBlockHeightProperty = '--status-block-height'
-
-export type ScrollMargin = 'status'
-
-export const scrollMargins: Readonly<Record<ScrollMargin, string>> = {
-  status: `calc(var(${statusBlockHeightProperty}) + 1px)`,
-}
-
 export type ScrollPadding = 'foot'
 
 export const scrollPaddings: Readonly<Record<ScrollPadding, string>> = {
-  foot: '144px',
+  foot: '180px',
 }
 
 export type Size = 'icon' | 'icon-small' | 'thumbnail' | 'place-card' | 'dash'

@@ -91,6 +91,24 @@ it("draws no bar on the town's naming", async () => {
   expect(screen.queryByRole('navigation', { name: 'Townword' })).toBeNull()
 })
 
+it('draws neither the bar nor Today at / until the town read answers', async () => {
+  renderAppAt('/', signedIn({ town: () => new Promise(() => {}) }))
+  await screen.findByText(es.townLoading())
+
+  expect(screen.queryByRole('navigation', { name: 'Townword' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Hoy' })).toBeNull()
+})
+
+it('draws the focus ring of a tab outside its edge', async () => {
+  renderAppAt('/', signedIn())
+
+  const rings = (await tabs()).map((tab) =>
+    tab.className.split(' ').filter((name) => name.includes('outline-offset')),
+  )
+
+  expect(rings).toEqual(Array(4).fill(['focus-visible:outline-offset-2']))
+})
+
 it('keeps the bar on Me for a player with no town', async () => {
   renderAppAt('/me', withNoTown)
 
