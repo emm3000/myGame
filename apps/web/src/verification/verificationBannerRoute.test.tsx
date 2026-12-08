@@ -23,6 +23,39 @@ it('shows the banner to a player whose email is not verified', async () => {
   expect(await resendButton()).toBeDefined()
 })
 
+const unverifiedReading = (town: ApiClient['town']): ApiClient =>
+  stubApiClient({ currentPlayer: async () => unverifiedPlayer, town })
+
+it('draws no banner at / until the town read answers', async () => {
+  renderAppAt(
+    '/',
+    unverifiedReading(() => new Promise(() => {})),
+  )
+  await screen.findByText(es.townLoading())
+
+  expect(screen.queryByRole('region', { name: es.verificationBannerLine() })).toBeNull()
+})
+
+it("draws the banner on the town's naming", async () => {
+  renderAppAt(
+    '/',
+    unverifiedReading(async () => ({ ok: false, refusal: 'TownNotFound', error: undefined })),
+  )
+  await screen.findByRole('textbox')
+
+  expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
+})
+
+it('draws the banner over a failed town read', async () => {
+  renderAppAt(
+    '/',
+    unverifiedReading(async () => ({ ok: false, refusal: 'Unexpected', error: undefined })),
+  )
+  await screen.findByRole('button', { name: es.townTryAgain() })
+
+  expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
+})
+
 it('draws the unconfirmed mail as one line at the foot', async () => {
   renderAppAt('/', stubApiClient({ currentPlayer: async () => unverifiedPlayer }))
 

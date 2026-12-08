@@ -69,7 +69,8 @@ function BackLink({ tab }: { readonly tab: Tab }): ReactElement {
 
 export function ShellHeaderStart({ frame, town }: ShellHeaderStartProps): ReactElement | null {
   switch (frame.kind) {
-    case 'beforeToday':
+    case 'loadingToday':
+    case 'naming':
       return null
     case 'tabRoot':
       return <TabRootTitle tab={frame.tab} town={town} />
