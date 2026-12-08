@@ -126,11 +126,11 @@ it('says there is nothing to read in English under none', async () => {
   renderAppAt('/learn/lessons/lesson-1', servingLessonIn(noScaffold, nothingToRead))
 
   expect(await screen.findByText(en.schoolLessonNothingToRead())).toBeDefined()
-  expect(screen.getByRole('link', { name: en.townGoToSchool() })).toBeDefined()
+  expect(screen.getByRole('link', { name: en.schoolGoToLessons() })).toBeDefined()
 })
 
 it('names the way back from a text to the school in English under none', async () => {
   renderAppAt('/learn/texts/text-1', servingLessonIn(noScaffold, twoWords))
 
-  expect(await screen.findByRole('link', { name: en.townGoToSchool() })).toBeDefined()
+  expect(await screen.findByRole('link', { name: en.schoolGoToLessons() })).toBeDefined()
 })

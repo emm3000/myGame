@@ -211,7 +211,7 @@ it('offers the way on only once the lesson has finished', async () => {
   await follow(nextWord())
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
   expect(screen.getByText(es.schoolLessonWordThen())).toBeDefined()
-  expect(screen.getByRole('link', { name: es.townGoToSchool() }).getAttribute('href')).toBe(
+  expect(screen.getByRole('link', { name: es.schoolGoToLessons() }).getAttribute('href')).toBe(
     '/learn',
   )
 })
@@ -333,7 +333,7 @@ it.each([
   await showLesson(path, townOf({ lessons }))
 
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
-  await follow(screen.getByRole('link', { name: es.townGoToSchool() }))
+  await follow(screen.getByRole('link', { name: es.schoolGoToLessons() }))
   expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
 })
 
@@ -444,7 +444,7 @@ it('keeps the town loading line in a status region while the way on reads', asyn
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
-it('never draws the loading line of the words on the screen', async () => {
+it('keeps the loading line of the words visually hidden before the reveal delay', async () => {
   await showLesson('/learn/lessons/lesson-1', townOf({}), { reviews: reviewsNeverAnswer })
 
   expect(screen.getByRole('status').className.split(' ')).toContain('sr-only')

@@ -24,10 +24,10 @@ it.each([
 })
 
 it.each([
-  { from: '/town/school', link: es.townGoToSchool(), to: '/learn' },
+  { from: '/town/school', link: es.schoolGoToLessons(), to: '/learn' },
   { from: '/town/office', link: es.mapRowLink(), to: '/town/map' },
-  { from: '/learn/check/1/8', link: es.townGoToSchool(), to: '/learn' },
-  { from: '/learn/texts/text-1', link: es.townGoToSchool(), to: '/learn' },
+  { from: '/learn/check/1/8', link: es.schoolGoToLessons(), to: '/learn' },
+  { from: '/learn/texts/text-1', link: es.schoolGoToLessons(), to: '/learn' },
   { from: '/town/map/zero', link: es.mapBackToOwnArea(), to: '/town/map' },
 ])('opens $to from the link "$link" on $from', async ({ from, link, to }) => {
   const router = renderAppAt(from, signedInClient)

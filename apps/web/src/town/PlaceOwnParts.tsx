@@ -21,7 +21,7 @@ export function PlaceOwnParts({
     case 'school':
       return (
         <ButtonLink tone="door" to="/learn">
-          <LabelText label={copy.chrome((catalog) => catalog.townGoToSchool())} />
+          <LabelText label={copy.chrome((catalog) => catalog.schoolGoToLessons())} />
         </ButtonLink>
       )
     case 'office':

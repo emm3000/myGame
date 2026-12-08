@@ -42,8 +42,8 @@ it('draws each line of the check alone in Spanish in the Spanish phase', async (
 it('draws the way back to the school alone in Spanish in the Spanish phase', async () => {
   renderAppAt('/learn/check/1/8', servingChecksIn(spanishPhase, otherBandDue))
 
-  expect(await screen.findByRole('link', { name: es.townGoToSchool() })).toBeDefined()
-  expect(shownLinesDrawnAlone(es.townGoToSchool(), 'es')).toHaveLength(1)
+  expect(await screen.findByRole('link', { name: es.schoolGoToLessons() })).toBeDefined()
+  expect(shownLinesDrawnAlone(es.schoolGoToLessons(), 'es')).toHaveLength(1)
 })
 
 it('keeps the check in Spanish for an es player in the English phase', async () => {
@@ -101,6 +101,8 @@ it('names the way back to the school in English over Spanish in the both phase',
   renderAppAt('/learn/check/1/8', servingChecksIn(bothPhase, otherBandDue))
 
   expect(
-    await screen.findByRole('link', { name: `${en.townGoToSchool()} ${es.townGoToSchool()}` }),
+    await screen.findByRole('link', {
+      name: `${en.schoolGoToLessons()} ${es.schoolGoToLessons()}`,
+    }),
   ).toBeDefined()
 })
