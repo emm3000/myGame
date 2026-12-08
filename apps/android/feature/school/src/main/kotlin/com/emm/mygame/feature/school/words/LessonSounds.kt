@@ -5,10 +5,18 @@ import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.feature.school.words.LessonWordsUiState.Sounding
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-internal class LessonSounds(private val voice: PhoneVoice, private val recorder: PhoneRecorder) {
+internal class LessonSounds(
+    private val voice: PhoneVoice,
+    private val recorder: PhoneRecorder,
+    private val scope: CoroutineScope,
+) {
+
+    private var speaking: Job? = null
 
     val canListen: Boolean
         get() = voice.canSpeak.value
@@ -20,16 +28,20 @@ internal class LessonSounds(private val voice: PhoneVoice, private val recorder:
             else -> null
         }
 
-    fun followIn(scope: CoroutineScope, draw: () -> Unit) {
+    fun follow(draw: () -> Unit) {
         listOf(voice.canSpeak, voice.isSounding, recorder.isSounding).forEach { heard: StateFlow<Boolean> ->
             scope.launch { heard.collect { draw() } }
         }
     }
 
-    fun tapListen(word: TownSnapshot.WordReading) {
+    fun tapListen(word: TownSnapshot.WordReading, closeMicrophone: suspend () -> Unit) {
         val wasSounding: Boolean = voice.isSounding.value
         silence()
-        if (!wasSounding) voice.say(word.spokenLines())
+        if (wasSounding) return
+        speaking = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            closeMicrophone()
+            voice.say(word.spokenLines())
+        }
     }
 
     fun tapPlayTake(word: TownSnapshot.WordReading) {
@@ -39,6 +51,7 @@ internal class LessonSounds(private val voice: PhoneVoice, private val recorder:
     }
 
     fun silence() {
+        speaking?.cancel()
         voice.stop()
         recorder.stopPlaying()
     }

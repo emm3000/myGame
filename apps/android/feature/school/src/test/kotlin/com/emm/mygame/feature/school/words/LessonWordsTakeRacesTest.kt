@@ -10,6 +10,7 @@ import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.school.lessonOf
 import com.emm.mygame.feature.school.townOf
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -141,7 +142,7 @@ class LessonWordsTakeRacesTest {
 
         tap(viewModel, LessonWordsIntent.StopTapped)
 
-        assertEquals(LessonWordsUiState.Recorder.Recording, readingOf(viewModel).recorder)
+        assertEquals(LessonWordsUiState.Recorder.Recording(left = 15.seconds), readingOf(viewModel).recorder)
     }
 
     @Test

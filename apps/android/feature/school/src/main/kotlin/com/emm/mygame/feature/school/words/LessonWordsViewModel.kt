@@ -43,7 +43,7 @@ class LessonWordsViewModel(
 
     private val takes: LessonTakes = LessonTakes(recorder, viewModelScope, _state, ::drawRecorder)
 
-    private val sounds = LessonSounds(voice, recorder)
+    private val sounds = LessonSounds(voice, recorder, viewModelScope)
 
     private val _effects: Channel<LessonWordsEffect> = Channel(Channel.BUFFERED)
 
@@ -76,7 +76,7 @@ class LessonWordsViewModel(
 
     init {
         open()
-        sounds.followIn(viewModelScope, ::drawSounds)
+        sounds.follow(::drawSounds)
         viewModelScope.launch { takes.readShown(onTakeFound = { drawRecorder(taps.recorder) }) }
     }
 
@@ -89,7 +89,7 @@ class LessonWordsViewModel(
             is LessonWordsIntent.SupportTapped -> tapSupport(intent.support)
             LessonWordsIntent.ListenTapped -> listen()
             LessonWordsIntent.RecordTapped -> record()
-            LessonWordsIntent.StopTapped -> takes.stop()
+            LessonWordsIntent.StopTapped -> stopSoundsAndTake()
             LessonWordsIntent.PlayTakeTapped -> playTake()
             LessonWordsIntent.RecordSettingsTapped -> _effects.trySend(LessonWordsEffect.OpenRecordSettings)
             is LessonWordsIntent.RecordAnswered -> answerRecordAsk(intent.isGranted)
@@ -113,6 +113,10 @@ class LessonWordsViewModel(
     private fun hide() {
         isShown = false
         following?.cancel()
+        stopSoundsAndTake()
+    }
+
+    private fun stopSoundsAndTake() {
         sounds.silence()
         takes.stop()
     }
@@ -143,8 +147,7 @@ class LessonWordsViewModel(
 
     private fun showNextWord() {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        sounds.silence()
-        takes.stop()
+        stopSoundsAndTake()
         val kept: Recorder = if (taps.recorder == Recorder.Denied) taps.recorder else Recorder.Ready
         taps = LessonWordsTaps(
             wordIndex = minOf(reading.index + 1, reading.words.lastIndex),
@@ -167,9 +170,9 @@ class LessonWordsViewModel(
     }
 
     private fun listen() {
-        if (takes.isStarting) return
+        if (!sounds.canListen) return
         val word: TownSnapshot.WordReading = (_state.value as? LessonWordsUiState.Reading)?.word ?: return
-        sounds.tapListen(word)
+        sounds.tapListen(word, closeMicrophone = takes::closeMicrophone)
     }
 
     private fun record() {
@@ -190,7 +193,7 @@ class LessonWordsViewModel(
     private fun playTake() {
         if (takes.isStarting) return
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        if (reading.hasTake && reading.recorder != Recorder.Recording) sounds.tapPlayTake(reading.word)
+        if (reading.hasTake && reading.recorder !is Recorder.Recording) sounds.tapPlayTake(reading.word)
     }
 
     private fun drawRecorder(drawn: Recorder) {

@@ -65,7 +65,7 @@ class MediaPhoneRecorderTest {
     )
 
     private suspend fun heldTakeOf(phone: MediaPhoneRecorder, frame: String = HOME_FRAME): MediaPhoneRecorder {
-        phone.record(frame, onLongestReached = {})
+        phone.record(frame, onEnded = {})
         phone.stop()
         return phone
     }
@@ -98,7 +98,7 @@ class MediaPhoneRecorderTest {
 
     @Test
     fun `records the microphone at 44100 Hz and 64000 bits per second`() = runTest {
-        phoneRecorderOf().record(HOME_FRAME, onLongestReached = {})
+        phoneRecorderOf().record(HOME_FRAME, onEnded = {})
 
         val recording: ShadowMediaRecorder = shadowOf(recorders.single())
         assertEquals(
@@ -137,7 +137,7 @@ class MediaPhoneRecorderTest {
 
     @Test
     fun `limits a take to 15 seconds`() = runTest {
-        phoneRecorderOf().record(HOME_FRAME, onLongestReached = {})
+        phoneRecorderOf().record(HOME_FRAME, onEnded = {})
 
         assertEquals(15_000, shadowOf(recorders.single()).maxDuration)
     }
@@ -145,7 +145,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `tells when the take recording reaches its longest`() = runTest {
         var longestCount: Int = 0
-        phoneRecorderOf().record(HOME_FRAME, onLongestReached = { longestCount += 1 })
+        phoneRecorderOf().record(HOME_FRAME, onEnded = { longestCount += 1 })
 
         reachLongest(recorders.single())
 
@@ -156,7 +156,7 @@ class MediaPhoneRecorderTest {
     fun `tells nothing when a take already stopped reaches its longest`() = runTest {
         var longestCount: Int = 0
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = { longestCount += 1 })
+        phone.record(HOME_FRAME, onEnded = { longestCount += 1 })
         val stopped: MediaRecorder = recorders.single()
         val listener: MediaRecorder.OnInfoListener? = shadowOf(stopped).infoListener
         phone.stop()
@@ -167,11 +167,25 @@ class MediaPhoneRecorderTest {
     }
 
     @Test
+    fun `a recorder error ends the take, releases the microphone and puts Record back`() = runTest {
+        var endedCount: Int = 0
+        phoneRecorderOf().record(HOME_FRAME, onEnded = { endedCount += 1 })
+
+        failRecording(recorders.single())
+        runCurrent()
+
+        assertEquals(
+            listOf(1, ShadowMediaRecorder.STATE_RELEASED, emptyList<String>()),
+            listOf(endedCount, stateOfTake(), takeNames()),
+        )
+    }
+
+    @Test
     fun `a take that cannot start leaves the frame's earlier take as it was`() = runTest {
         heldTakeOf(phoneRecorderOf())
         homeTake.writeText(EARLIER_TAKE)
 
-        phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) }).record(HOME_FRAME, onLongestReached = {})
+        phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) }).record(HOME_FRAME, onEnded = {})
 
         assertEquals(EARLIER_TAKE, homeTake.readText())
     }
@@ -209,7 +223,7 @@ class MediaPhoneRecorderTest {
     fun `starts no take on the caller's thread`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
 
-        asked { phone.record(HOME_FRAME, onLongestReached = {}) }
+        asked { phone.record(HOME_FRAME, onEnded = {}) }
 
         assertEquals(emptyList<MediaRecorder>(), recorders)
     }
@@ -217,7 +231,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `ends no take on the caller's thread`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         asked { phone.stop() }
 
@@ -258,7 +272,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `keeps a take whose caller is gone before its file is written`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         asked { phone.stop() }.cancel()
         runCurrent()
@@ -278,7 +292,7 @@ class MediaPhoneRecorderTest {
             phone.deleteTakes()
             parallel.runAll()
         }
-        asked { phone.record(HOME_FRAME, onLongestReached = {}) }
+        asked { phone.record(HOME_FRAME, onEnded = {}) }
         parallel.runAll()
 
         asked { phone.stop() }
@@ -290,7 +304,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `a dropped take releases the microphone`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         phone.dropTake()
         runCurrent()
@@ -301,7 +315,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `a dropped take leaves nothing on disk`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         phone.dropTake()
         runCurrent()
@@ -324,7 +338,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `deletes the take still recording with the others`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         phone.deleteTakes()
         runCurrent()
@@ -355,7 +369,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `holds a take once it is stopped`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         assertTrue(phone.stop())
     }
@@ -364,12 +378,12 @@ class MediaPhoneRecorderTest {
     fun `starts no take when the recorder cannot be prepared`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { UnpreparableRecorder(application) })
 
-        assertFalse(phone.record(HOME_FRAME, onLongestReached = {}))
+        assertFalse(phone.record(HOME_FRAME, onEnded = {}))
     }
 
     @Test
     fun `releases a recorder that cannot be prepared`() = runTest {
-        phoneRecorderOf(newRecorder = { UnpreparableRecorder(application) }).record(HOME_FRAME, onLongestReached = {})
+        phoneRecorderOf(newRecorder = { UnpreparableRecorder(application) }).record(HOME_FRAME, onEnded = {})
 
         assertEquals(ShadowMediaRecorder.STATE_RELEASED, shadowOf(recorders.single()).state)
     }
@@ -378,12 +392,12 @@ class MediaPhoneRecorderTest {
     fun `starts no take when another app holds the microphone`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) })
 
-        assertFalse(phone.record(HOME_FRAME, onLongestReached = {}))
+        assertFalse(phone.record(HOME_FRAME, onEnded = {}))
     }
 
     @Test
     fun `releases a recorder whose microphone another app holds`() = runTest {
-        phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) }).record(HOME_FRAME, onLongestReached = {})
+        phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) }).record(HOME_FRAME, onEnded = {})
 
         assertEquals(ShadowMediaRecorder.STATE_RELEASED, shadowOf(recorders.single()).state)
     }
@@ -391,7 +405,7 @@ class MediaPhoneRecorderTest {
     @Test
     fun `holds no take when the recorder heard nothing before Stop`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { SilentRecorder(application) })
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         assertFalse(phone.stop())
     }
@@ -428,7 +442,7 @@ class MediaPhoneRecorderTest {
         phone.play(HOME_FRAME)
         runCurrent()
 
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.single()).state)
     }
@@ -444,7 +458,7 @@ class MediaPhoneRecorderTest {
 
         earlier?.onCompletion(players.first())
         runCurrent()
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.last()).state)
     }
@@ -530,7 +544,7 @@ class MediaPhoneRecorderTest {
     fun `a new take turns the mark of the take playing off`() = runTest {
         val phone: MediaPhoneRecorder = playingHome()
 
-        phone.record(HOME_FRAME, onLongestReached = {})
+        phone.record(HOME_FRAME, onEnded = {})
 
         assertFalse("the mark is on", phone.isSounding.value)
     }
@@ -561,6 +575,10 @@ private class NewestFirstDispatcher : CoroutineDispatcher() {
 
 private fun reachLongest(recorder: MediaRecorder) {
     shadowOf(recorder).infoListener?.onInfo(recorder, MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED, 0)
+}
+
+private fun failRecording(recorder: MediaRecorder) {
+    shadowOf(recorder).errorListener?.onError(recorder, MediaRecorder.MEDIA_RECORDER_ERROR_UNKNOWN, 0)
 }
 
 private const val TAKE_MILLIS: Int = 2_000

@@ -31,14 +31,20 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.emm.mygame.core.designsystem.control.MyGameButtonSound
+import com.emm.mygame.core.designsystem.control.MyGameButtonSound.Mark
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
 import com.emm.mygame.core.designsystem.control.OUTLINED_PILL
+import com.emm.mygame.core.designsystem.control.RECORDING_CIRCLE
+import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT
 import com.emm.mygame.core.designsystem.control.SOUNDING_BARS
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,11 +62,11 @@ class MyGameButtonSoundTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private var isSounding: Boolean by mutableStateOf(false)
+    private var isRunning: Boolean by mutableStateOf(false)
 
     private var inputModes: InputModeManager? = null
 
-    private fun show(label: String, soundingLabel: String) {
+    private fun show(label: String, soundingLabel: String, mark: Mark = Mark.Sounding) {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             inputModes = LocalInputModeManager.current
@@ -69,7 +75,7 @@ class MyGameButtonSoundTest {
             val context: Context = LocalContext.current.createConfigurationContext(configuration)
             CompositionLocalProvider(LocalDensity provides Density(context)) {
                 MyGameTheme {
-                    Box(modifier = Modifier.width(buttonWidth)) { SoundButton(label, soundingLabel) }
+                    Box(modifier = Modifier.width(buttonWidth)) { SoundButton(label, soundingLabel, mark) }
                 }
             }
         }
@@ -77,13 +83,13 @@ class MyGameButtonSoundTest {
     }
 
     @Composable
-    private fun SoundButton(label: String, soundingLabel: String) {
+    private fun SoundButton(label: String, soundingLabel: String, mark: Mark) {
         MyGameOutlinedButton(
             label = labelOf(label),
             isBusy = false,
             busyDescription = labelOf("Waiting"),
             onClick = {},
-            sound = MyGameButtonSound(label = labelOf(soundingLabel), isSounding = isSounding),
+            sound = MyGameButtonSound(label = labelOf(soundingLabel), isRunning = isRunning, mark = mark),
         )
     }
 
@@ -96,7 +102,7 @@ class MyGameButtonSoundTest {
     }
 
     private fun turnSoundOn() {
-        isSounding = true
+        isRunning = true
         composeRule.waitForIdle()
         repeat(times = 3) { composeRule.mainClock.advanceTimeByFrame() }
     }
@@ -113,13 +119,14 @@ class MyGameButtonSoundTest {
         )
     }
 
-    private fun assertSameSize(label: String, soundingLabel: String) {
-        show(label, soundingLabel)
+    private fun assertSameSize(label: String, soundingLabel: String, mark: Mark = Mark.Sounding) {
+        show(label, soundingLabel, mark)
         val atRest: DpRect = boundsOfButton()
 
         turnSoundOn()
 
-        composeRule.onNodeWithTag(SOUNDING_BARS, useUnmergedTree = true).assertExists()
+        val markTag: String = if (mark == Mark.Sounding) SOUNDING_BARS else RECORDING_CIRCLE
+        composeRule.onNodeWithTag(markTag, useUnmergedTree = true).assertExists()
         assertEquals(atRest, boundsOfButton())
     }
 
@@ -144,6 +151,35 @@ class MyGameButtonSoundTest {
     }
 
     @Test
+    fun `Record keeps its size while it records at 320 dp and the largest font in English`() {
+        assertSameSize(label = "Record", soundingLabel = "Stop", mark = Mark.Recording(timeLeft = "0:15"))
+    }
+
+    @Test
+    fun `Record keeps its size while it records at 320 dp and the largest font in Spanish`() {
+        assertSameSize(label = "Grabar", soundingLabel = "Detener", mark = Mark.Recording(timeLeft = "0:15"))
+    }
+
+    @Test
+    fun `a label that wraps beside the time left keeps the button's size at rest`() {
+        assertSameSize(
+            label = "Record",
+            soundingLabel = "Stop the take now",
+            mark = Mark.Recording(timeLeft = "0:15"),
+        )
+    }
+
+    @Test
+    fun `the time left stays on one line beside a label that wraps`() {
+        show(label = "Record", soundingLabel = "Stop the take now", mark = Mark.Recording(timeLeft = "0:15"))
+
+        turnSoundOn()
+
+        val timeLeft: DpRect = composeRule.onNodeWithTag(RECORDING_TIME_LEFT, useUnmergedTree = true).getBoundsInRoot()
+        assertTrue("the time left is ${timeLeft.width} by ${timeLeft.height}", timeLeft.width > timeLeft.height)
+    }
+
+    @Test
     fun `a label that wraps at rest keeps the button's size while it sounds`() {
         assertSameSize(label = "Listen to the word and its frame", soundingLabel = "Stop")
     }
@@ -156,6 +192,15 @@ class MyGameButtonSoundTest {
     @Test
     fun `the screen reader hears the sounding label alone, never the mark`() {
         show(label = "Listen", soundingLabel = "Stop")
+
+        turnSoundOn()
+
+        assertEquals(listOf(listOf("Stop"), null, null, null), spokenOfButton())
+    }
+
+    @Test
+    fun `the screen reader hears Stop alone while it records, never the mark or the time left`() {
+        show(label = "Record", soundingLabel = "Stop", mark = Mark.Recording(timeLeft = "0:15"))
 
         turnSoundOn()
 

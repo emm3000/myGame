@@ -118,7 +118,29 @@ private fun MyGameOutlinedButtonSoundingPreview() {
             isBusy = false,
             busyDescription = MyGameLabel(text = "Waiting", translation = null),
             onClick = {},
-            sound = MyGameButtonSound(label = MyGameLabel(text = "Stop", translation = null), isSounding = true),
+            sound = MyGameButtonSound(
+                label = MyGameLabel(text = "Stop", translation = null),
+                isRunning = true,
+                mark = MyGameButtonSound.Mark.Sounding,
+            ),
+        )
+    }
+}
+
+@PreviewMyGame
+@Composable
+private fun MyGameOutlinedButtonRecordingPreview() {
+    MyGamePreviewSurface {
+        MyGameOutlinedButton(
+            label = MyGameLabel(text = "Record", translation = null),
+            isBusy = false,
+            busyDescription = MyGameLabel(text = "Waiting", translation = null),
+            onClick = {},
+            sound = MyGameButtonSound(
+                label = MyGameLabel(text = "Stop", translation = null),
+                isRunning = true,
+                mark = MyGameButtonSound.Mark.Recording(timeLeft = "0:12"),
+            ),
         )
     }
 }

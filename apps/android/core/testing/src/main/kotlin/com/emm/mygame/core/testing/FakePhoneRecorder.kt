@@ -56,7 +56,13 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     }
 
     fun reachLongest() {
-        recording?.onLongestReached?.invoke()
+        recording?.onEnded?.invoke()
+    }
+
+    fun fail() {
+        val failed: Recording = recording ?: return
+        recording = null
+        failed.onEnded()
     }
 
     fun pauseQueue() {
@@ -69,11 +75,11 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     override suspend fun holdsTake(frame: String): Boolean = queue.answerOf { frame in takes }
 
-    override suspend fun record(frame: String, onLongestReached: () -> Unit): Boolean = queue.answerOf {
+    override suspend fun record(frame: String, onEnded: () -> Unit): Boolean = queue.answerOf {
         finishPlaying()
         if (microphone == Microphone.Busy) return@answerOf false
         takeCount += 1
-        recording = Recording(frame, takeCount, onLongestReached)
+        recording = Recording(frame, takeCount, onEnded)
         true
     }
 
@@ -85,8 +91,8 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         true
     }
 
-    override fun dropTake() {
-        queue.run { recording = null }
+    override suspend fun dropTake() {
+        queue.answerOf { recording = null }
     }
 
     fun finishPlaying() {
@@ -119,7 +125,7 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     enum class Microphone { Hearing, Busy, Silent }
 
-    private data class Recording(val frame: String, val take: Int, val onLongestReached: () -> Unit)
+    private data class Recording(val frame: String, val take: Int, val onEnded: () -> Unit)
 }
 
 private class PausableQueue {

@@ -1,12 +1,19 @@
 package com.emm.mygame.feature.school.words
 
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.emm.mygame.core.designsystem.control.RECORDING_CIRCLE
+import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT
+import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT_TEXT
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.LessonName
+import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -65,11 +72,27 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `tapping Stop while recording ends the take`() {
-        draw(LessonWordsUiState.Recorder.Recording)
+        draw(LessonWordsUiState.Recorder.Recording(left = 12.seconds))
 
         tap("Detener")
 
         assertEquals(listOf(LessonWordsIntent.StopTapped), intents)
+    }
+
+    @Test
+    fun `a running take draws its time left`() {
+        draw(LessonWordsUiState.Recorder.Recording(left = 9.seconds))
+
+        composeRule
+            .onNodeWithTag(RECORDING_TIME_LEFT, useUnmergedTree = true)
+            .assert(SemanticsMatcher.expectValue(RECORDING_TIME_LEFT_TEXT, "0:09"))
+    }
+
+    @Test
+    fun `a running take draws its recording mark`() {
+        draw(LessonWordsUiState.Recorder.Recording(left = 9.seconds))
+
+        composeRule.onNodeWithTag(RECORDING_CIRCLE, useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -90,7 +113,7 @@ class LessonWordsRecordScreenTest {
 
     @Test
     fun `draws no Play yours while the next take records`() {
-        draw(LessonWordsUiState.Recorder.Recording, hasTake = true)
+        draw(LessonWordsUiState.Recorder.Recording(left = 12.seconds), hasTake = true)
 
         composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
     }
