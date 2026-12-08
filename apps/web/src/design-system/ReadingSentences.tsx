@@ -1,5 +1,5 @@
 import type { FrameSpan, WordSupport } from '@mygame/contracts'
-import { type ReactElement, type ReactNode, useId, useState } from 'react'
+import { type ReactElement, type ReactNode, type Ref, useId, useState } from 'react'
 import { Button } from './Button'
 import type { PlainTone } from './buttonClassOf'
 
@@ -9,9 +9,15 @@ export interface ReadingSpan extends FrameSpan {
   readonly isReadWord?: boolean
 }
 
+export interface SentenceFoot {
+  readonly content: ReactNode
+  readonly sentenceRef: Ref<HTMLDivElement> | undefined
+}
+
 export interface ReadingSentencesProps {
   readonly sentences: ReadonlyArray<ReadonlyArray<ReadingSpan>>
   readonly ground: ReadingGround
+  readonly footOf?: (sentence: ReadonlyArray<ReadingSpan>) => SentenceFoot
 }
 
 interface SpanAt {
@@ -105,16 +111,17 @@ const supportAt = (
   return support?.shown === 'onTap' ? support : null
 }
 
-export function ReadingSentences({ sentences, ground }: ReadingSentencesProps): ReactNode {
+export function ReadingSentences({ sentences, ground, footOf }: ReadingSentencesProps): ReactNode {
   const supportIdPrefix = useId()
   const [tapped, setTapped] = useState<SpanAt | null>(null)
   const openSupport = supportAt(sentences, tapped)
   const toggle = (at: SpanAt): void => setTapped((current) => (isSameSpan(current, at) ? null : at))
   return sentences.map((spans, sentence) => {
     const regionId = `${supportIdPrefix}-${sentence}`
+    const foot = footOf?.(spans)
     return (
       // biome-ignore lint/suspicious/noArrayIndexKey: a reading's sentences are content that never reorders
-      <div key={sentence} className="flex flex-col gap-1">
+      <div key={sentence} ref={foot?.sentenceRef} className="flex flex-col gap-1">
         <p lang="en" className="m-0 text-reading wrap-anywhere">
           {spans.map((span, index) => (
             <SpanPiece
@@ -133,6 +140,7 @@ export function ReadingSentences({ sentences, ground }: ReadingSentencesProps): 
             <SupportText support={openSupport} ground={ground} />
           )}
         </p>
+        {foot?.content}
       </div>
     )
   })

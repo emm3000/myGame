@@ -1,15 +1,13 @@
-import type { KeepGoingWord, NextStep, NextStepText } from '@mygame/contracts'
+import type { NextStep, NextStepText } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import type { ApiRefusal } from '../api/apiClient'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { ButtonLink } from '../design-system/ButtonLink'
-import { Panel } from '../design-system/Panel'
 import { ReadFailed } from '../design-system/ReadFailed'
-import { ReadingSentences } from '../design-system/ReadingSentences'
 import { refusalLineOf } from '../refusals/refusalLineOf'
-import { frameTextOf } from '../review/frameTextOf'
 import { TodaySection } from './TodaySection'
 import type { KeepGoingFramesHandle } from './useKeepGoingFrames'
+import { WordFrames } from './WordFrames'
 
 export interface KeepGoingProps {
   readonly nextStep: NextStep
@@ -21,20 +19,6 @@ function NewestTextDoor({ text }: { readonly text: NextStepText }): ReactElement
     <ButtonLink tone="door" to="/learn/texts/$textId" params={{ textId: text.id }}>
       <span lang="en">{text.title}</span>
     </ButtonLink>
-  )
-}
-
-function WordFrames({ words }: { readonly words: ReadonlyArray<KeepGoingWord> }): ReactElement {
-  const sentences = words.flatMap(({ frames }) => frames)
-  const shownText = sentences.map((frame) => frameTextOf(frame)).join(' ')
-  return (
-    <Panel
-      element="section"
-      toneClass="bg-surface-sunken font-sans text-ink"
-      spacingClass="gap-3 p-4"
-    >
-      <ReadingSentences key={shownText} sentences={sentences} ground="sunken" />
-    </Panel>
   )
 }
 

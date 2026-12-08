@@ -27,6 +27,7 @@ export function createBrowserRecorder({
   let running: RunningTake | undefined
   let lastAsk: symbol | undefined
   let deletions = 0
+  let lastKeeping = Promise.resolve()
   const end = (): RunningTake | undefined => {
     const ended = running
     running = undefined
@@ -35,11 +36,7 @@ export function createBrowserRecorder({
     clearTimeout(ended?.limit)
     return ended
   }
-  const stop = async (): Promise<void> => {
-    const ended = end()
-    if (ended === undefined) {
-      return
-    }
+  const keepTakeOf = async (ended: RunningTake): Promise<void> => {
     const deletionsBefore = deletions
     const take = await closer.close(ended.microphone)
     if (take.size === 0 || deletions !== deletionsBefore) {
@@ -49,8 +46,18 @@ export function createBrowserRecorder({
     const answer = await ended.slot.keep(take)
     ended.onEnded(answer === 'deleted' ? undefined : take)
   }
+  const stop = (): Promise<void> => {
+    const ended = end()
+    if (ended !== undefined) {
+      lastKeeping = keepTakeOf(ended)
+    }
+    return lastKeeping
+  }
   return {
-    readTake: takes.read,
+    readTake: async (frame) => {
+      await lastKeeping
+      return takes.read(frame)
+    },
     record: async (frame, onEnded) => {
       stop()
       const ask = Symbol(frame)

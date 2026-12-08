@@ -405,6 +405,7 @@ const fixedCopyKeyList = [
   'shell.signOut',
   'today.inProgress',
   'today.locked',
+  'today.sentenceSay',
   'today.startHere',
   'today.whileYouWait',
   'town.next.holdoutCheck',
