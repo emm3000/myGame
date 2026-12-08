@@ -29,6 +29,7 @@ export const fakeRecorderPorts = ({
   closing,
 }: FakeRecorderOptions = {}): FakeRecorderPorts => {
   const kept = new Map(keptTakes)
+  let deletionMark = Symbol('no deletion yet')
   const { sounding, turn } = createSoundingSwitch()
   const ahead = [...recordings]
   let asked = 0
@@ -64,10 +65,22 @@ export const fakeRecorderPorts = ({
     microphone: { open },
     takes: {
       read: async (frame) => kept.get(frame),
-      keep: async (frame, take) => {
-        kept.set(frame, take)
+      openSlot: async (frame) => {
+        const markAtOpening = deletionMark
+        return {
+          keep: async (take) => {
+            if (deletionMark !== markAtOpening) {
+              return 'deleted'
+            }
+            kept.set(frame, take)
+            return 'kept'
+          },
+        }
       },
-      deleteAll: async () => kept.clear(),
+      deleteAll: async () => {
+        deletionMark = Symbol('a deletion')
+        kept.clear()
+      },
     },
     player: {
       play: (take) => {

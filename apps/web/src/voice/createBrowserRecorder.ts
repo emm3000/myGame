@@ -3,7 +3,7 @@ import { createMicrophoneCloser } from './createMicrophoneCloser'
 import { longestTakeMilliseconds } from './longestTakeMilliseconds'
 import type { Microphone, OpenMicrophone } from './Microphone'
 import type { TakePlayer } from './TakePlayer'
-import type { TakeStore } from './TakeStore'
+import type { TakeSlot, TakeStore } from './TakeStore'
 
 export interface BrowserRecorderPorts {
   readonly microphone: Microphone
@@ -12,7 +12,7 @@ export interface BrowserRecorderPorts {
 }
 
 interface RunningTake {
-  readonly frame: string
+  readonly slot: TakeSlot
   readonly microphone: OpenMicrophone
   readonly limit: ReturnType<typeof setTimeout>
   readonly onEnded: (take: Blob | undefined) => void
@@ -46,8 +46,8 @@ export function createBrowserRecorder({
       ended.onEnded(undefined)
       return
     }
-    await takes.keep(ended.frame, take)
-    ended.onEnded(take)
+    const answer = await ended.slot.keep(take)
+    ended.onEnded(answer === 'deleted' ? undefined : take)
   }
   return {
     readTake: takes.read,
@@ -55,6 +55,10 @@ export function createBrowserRecorder({
       stop()
       const ask = Symbol(frame)
       lastAsk = ask
+      const slot = await takes.openSlot(frame)
+      if (lastAsk !== ask) {
+        return 'dropped'
+      }
       const answer = await microphone.open()
       if (answer.kind !== 'open') {
         return answer.kind
@@ -65,7 +69,7 @@ export function createBrowserRecorder({
       }
       player.stop()
       const limit = setTimeout(stop, longestTakeMilliseconds)
-      running = { frame, microphone: answer.microphone, limit, onEnded }
+      running = { slot, microphone: answer.microphone, limit, onEnded }
       return 'recording'
     },
     stop,
