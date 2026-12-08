@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private val ticketsExample: FeedbackExample = correctedExample(
+private val pluralSlip: FeedbackExample = correctedExample(
     id = "tickets",
     sentence = "I need two ticket.",
     references = listOf(
@@ -21,7 +21,7 @@ private val ticketsExample: FeedbackExample = correctedExample(
     ),
 )
 
-private val libraryExample: FeedbackExample = naturalExample(
+private val fineSentence: FeedbackExample = naturalExample(
     id = "library",
     sentence = "The library opens at nine on weekdays.",
 )
@@ -29,7 +29,7 @@ private val libraryExample: FeedbackExample = naturalExample(
 class FeedbackReportTest {
     @Test
     fun `a natural answer to a corrected example is missed`() {
-        val report: FeedbackReport = reportOf(mapOf(ticketsExample to answered(SentenceFeedback.Natural)))
+        val report: FeedbackReport = reportOf(mapOf(pluralSlip to answered(SentenceFeedback.Natural)))
 
         assertEquals(Counts(missed = 1, goodCorrections = 0, leftAlone = 0), report.counts())
     }
@@ -38,7 +38,7 @@ class FeedbackReportTest {
     fun `a correction closer to a reference than its sentence is a good correction`() {
         val closer: SentenceFeedback = SentenceFeedback.Corrected("I need two tickets.")
 
-        val report: FeedbackReport = reportOf(mapOf(ticketsExample to answered(closer)))
+        val report: FeedbackReport = reportOf(mapOf(pluralSlip to answered(closer)))
 
         assertEquals(Counts(missed = 0, goodCorrections = 1, leftAlone = 0), report.counts())
     }
@@ -47,7 +47,7 @@ class FeedbackReportTest {
     fun `a correction as many edits from every reference as its sentence is not good`() {
         val asFar: SentenceFeedback = SentenceFeedback.Corrected("I need two seat.")
 
-        val report: FeedbackReport = reportOf(mapOf(ticketsExample to answered(asFar)))
+        val report: FeedbackReport = reportOf(mapOf(pluralSlip to answered(asFar)))
 
         assertEquals(Counts(missed = 0, goodCorrections = 0, leftAlone = 0), report.counts())
     }
@@ -56,14 +56,14 @@ class FeedbackReportTest {
     fun `a natural answer to a natural example is left alone and a correction of it is not`() {
         val changed: SentenceFeedback = SentenceFeedback.Corrected("On weekdays, the library opens at nine.")
 
-        assertEquals(1, reportOf(mapOf(libraryExample to answered(SentenceFeedback.Natural))).counts().leftAlone)
-        assertEquals(0, reportOf(mapOf(libraryExample to answered(changed))).counts().leftAlone)
-        assertEquals(0, reportOf(mapOf(libraryExample to answered(SentenceFeedback.Unclear))).counts().leftAlone)
+        assertEquals(1, reportOf(mapOf(fineSentence to answered(SentenceFeedback.Natural))).counts().leftAlone)
+        assertEquals(0, reportOf(mapOf(fineSentence to answered(changed))).counts().leftAlone)
+        assertEquals(0, reportOf(mapOf(fineSentence to answered(SentenceFeedback.Unclear))).counts().leftAlone)
     }
 
     @Test
     fun `an unanswered example counts in no row's favor`() {
-        val report: FeedbackReport = reportOf(mapOf(ticketsExample to offSchema(), libraryExample to offSchema()))
+        val report: FeedbackReport = reportOf(mapOf(pluralSlip to offSchema(), fineSentence to offSchema()))
 
         assertEquals(Counts(missed = 1, goodCorrections = 0, leftAlone = 0), report.counts())
     }
@@ -102,7 +102,7 @@ private fun reportOf(answers: Map<FeedbackExample, Outcome<ModelFeedback>>): Fee
 
 private fun barReport(missed: Int, goodCorrections: Int, leftAlone: Int, end: RunEnd): FeedbackReport {
     val corrected: List<Pair<FeedbackExample, Outcome<ModelFeedback>>> = List(40) { index: Int ->
-        val example: FeedbackExample = ticketsExample.copy(id = ExampleId("corrected-$index"))
+        val example: FeedbackExample = pluralSlip.copy(id = ExampleId("corrected-$index"))
         val answer: SentenceFeedback = when {
             index < missed -> SentenceFeedback.Natural
             index < missed + goodCorrections -> SentenceFeedback.Corrected("I need two tickets.")
@@ -111,7 +111,7 @@ private fun barReport(missed: Int, goodCorrections: Int, leftAlone: Int, end: Ru
         example to answered(answer)
     }
     val natural: List<Pair<FeedbackExample, Outcome<ModelFeedback>>> = List(20) { index: Int ->
-        val example: FeedbackExample = libraryExample.copy(id = ExampleId("natural-$index"))
+        val example: FeedbackExample = fineSentence.copy(id = ExampleId("natural-$index"))
         example to answered(if (index < leftAlone) SentenceFeedback.Natural else SentenceFeedback.Unclear)
     }
     val answers: Map<FeedbackExample, Outcome<ModelFeedback>> = (corrected + natural).toMap()

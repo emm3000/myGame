@@ -2,12 +2,14 @@ package com.emm.mygame.ai.drafting.application
 
 import com.emm.mygame.ai.contentreview.application.CLOCK_STEP_BACK
 import com.emm.mygame.ai.contentreview.domain.PromptId
+import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
+import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.domain.briefFor
 import com.emm.mygame.ai.drafting.domain.draftsAnswer
 import com.emm.mygame.ai.run.domain.ModelId
@@ -21,13 +23,15 @@ import org.junit.jupiter.api.Test
 import java.time.Duration
 
 class DraftLaterFramesTest {
-    private val give = briefFor("give")
-    private val take = briefFor("take")
+    private val give: Brief = briefFor("give")
+    private val take: Brief = briefFor("take")
 
     @Test
     fun `each brief is sent once, rendered through the prompt, and recorded with the drafts its answer gave`() {
-        val giveAnswer = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "I'll give it back.")
-        val takeAnswer = draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
+        val giveAnswer: Outcome<ModelDrafts> =
+            draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "I'll give it back.")
+        val takeAnswer: Outcome<ModelDrafts> =
+            draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
         val scene = DraftingScene(listOf(giveAnswer, takeAnswer))
 
         val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take)))
@@ -105,7 +109,8 @@ class DraftLaterFramesTest {
     @Test
     fun `an answer off the schema is recorded as the brief's answer and the run goes on`() {
         val offSchema: Outcome.Failure = Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, RequestEnd.WithUsage(80)))
-        val takeAnswer = draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
+        val takeAnswer: Outcome<ModelDrafts> =
+            draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
         val scene = DraftingScene(listOf(offSchema, takeAnswer))
 
         val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take)))
@@ -117,7 +122,7 @@ class DraftLaterFramesTest {
     @Test
     fun `a rate limit waits its retry-after and asks again within the retry count`() {
         val rateLimited: Outcome.Failure = Outcome.Failure(RunFailure.RateLimited(HYDROGEN, Duration.ofSeconds(17)))
-        val giveAnswer = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
+        val giveAnswer: Outcome<ModelDrafts> = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
         val scene = DraftingScene(listOf(rateLimited, giveAnswer))
 
         val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give), retryCount = 1))
@@ -165,7 +170,7 @@ class DraftLaterFramesTest {
 
     @Test
     fun `a clock that steps back between a request and its answer records a zero latency`() {
-        val giveAnswer = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
+        val giveAnswer: Outcome<ModelDrafts> = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
         val scene = DraftingScene(listOf(giveAnswer), answerTime = CLOCK_STEP_BACK)
 
         val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give)))
