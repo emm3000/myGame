@@ -1,7 +1,7 @@
 import { es } from '@mygame/catalog'
 import type { TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
@@ -27,27 +27,26 @@ const homeLesson: TownOverview['lessons'][number] = {
       },
       support: { shown: 'beside', text: 'casa', language: 'es' },
     },
+    {
+      wordId: 'id-town',
+      standing: 'recognize',
+      reading: { word: 'town', frame: [{ text: 'I like this town.', support: null }] },
+      support: { shown: 'beside', text: 'pueblo', language: 'es' },
+    },
   ],
-  enteringWordCount: 1,
+  enteringWordCount: 2,
 }
 
 const servingHomeLesson = (overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: { ...knownTown, lessons: [homeLesson] } }),
-    report: async () => ({
-      ok: true,
-      value: {
-        dueCount: 0,
-        due: [],
-        readFirst: [],
-        nextDueAt: null,
-        readAt: knownTown.readAt,
-        news: [],
-      },
-    }),
     ...overrides,
   })
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 const listenButton = (): Promise<HTMLElement> =>
   screen.findByRole('button', { name: es.schoolLessonWordListen() })
@@ -101,4 +100,42 @@ it('asks the api nothing to speak', async () => {
 
   expect(browserVoice.saidLines).not.toEqual([])
   expect(asked).toEqual(askedToDraw)
+})
+
+it('stops the voice when Next word takes its frame off the screen', async () => {
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  renderAppAt('/learn/lessons/lesson-1', servingHomeLesson(), { browserVoice })
+  fireEvent.click(await listenButton())
+  const wasSpeaking = browserVoice.isSpeaking()
+
+  fireEvent.click(await screen.findByRole('button', { name: /Siguiente|Next/ }))
+  await screen.findByText('I like this town.')
+
+  expect([wasSpeaking, browserVoice.isSpeaking()]).toEqual([true, false])
+})
+
+it('stops the voice when the player leaves the screen', async () => {
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  const router = renderAppAt('/learn/lessons/lesson-1', servingHomeLesson(), { browserVoice })
+  fireEvent.click(await listenButton())
+  const wasSpeaking = browserVoice.isSpeaking()
+
+  await act(() => router.navigate({ href: '/learn' }))
+
+  expect(screen.queryByText('This is my home.')).toBeNull()
+  expect([wasSpeaking, browserVoice.isSpeaking()]).toEqual([true, false])
+})
+
+it('keeps speaking through a re-read that keeps the word', async () => {
+  vi.useFakeTimers()
+  const town = vi.fn(servingHomeLesson().town)
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  renderAppAt('/learn/lessons/lesson-1', servingHomeLesson({ town }), { browserVoice })
+  await act(() => vi.advanceTimersByTimeAsync(0))
+  fireEvent.click(screen.getByRole('button', { name: es.schoolLessonWordListen() }))
+
+  await act(() => vi.advanceTimersByTimeAsync(60_000))
+
+  expect(town).toHaveBeenCalledTimes(2)
+  expect(browserVoice.isSpeaking()).toBe(true)
 })

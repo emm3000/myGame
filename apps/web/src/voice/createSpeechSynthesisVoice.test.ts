@@ -117,6 +117,12 @@ it('cannot speak in a browser without speech', () => {
   expect(createSpeechSynthesisVoice().canSpeak()).toBe(false)
 })
 
+it('cannot speak before the voice list arrives', () => {
+  browserListing()
+
+  expect(createSpeechSynthesisVoice().canSpeak()).toBe(false)
+})
+
 it('tells a listener that the voice list arrived', () => {
   const synthesis = browserListing()
   const voice = createSpeechSynthesisVoice()
@@ -147,6 +153,22 @@ it('starts over when asked again before it finished', () => {
   voice.say(['town'])
 
   expect(synthesis.queue.map(({ text }) => text)).toEqual(['town'])
+})
+
+it('drops the line it is saying and the ones after it when stopped', () => {
+  const synthesis = browserListing(localUsVoice)
+  const voice = createSpeechSynthesisVoice()
+  voice.say(homeLines)
+
+  voice.stop()
+
+  expect(synthesis.queue).toEqual([])
+})
+
+it('has nothing to stop in a browser without speech', () => {
+  vi.stubGlobal('speechSynthesis', undefined)
+
+  expect(() => createSpeechSynthesisVoice().stop()).not.toThrow()
 })
 
 it("speaks in Samantha before macOS's novelty voices, which the list names first", () => {

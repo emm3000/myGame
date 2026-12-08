@@ -5,6 +5,7 @@ import { BrowserVoiceContext } from './BrowserVoiceContext'
 export interface BrowserVoiceHandle {
   readonly canSpeak: boolean
   readonly say: BrowserVoice['say']
+  readonly stop: BrowserVoice['stop']
 }
 
 const cannotSpeakOnServer = (): boolean => false
@@ -15,5 +16,5 @@ export function useBrowserVoice(): BrowserVoiceHandle {
     throw new Error('useBrowserVoice needs the app router above it')
   }
   const canSpeak = useSyncExternalStore(voice.onVoicesChanged, voice.canSpeak, cannotSpeakOnServer)
-  return { canSpeak, say: voice.say }
+  return { canSpeak, say: voice.say, stop: voice.stop }
 }

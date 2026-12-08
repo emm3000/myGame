@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import {
   type FakeRecorderPorts,
   fakeRecorderPorts,
@@ -39,17 +40,6 @@ const servingLesson = (): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: { ...knownTown, lessons: [homeAndTownLesson] } }),
-    report: async () => ({
-      ok: true,
-      value: {
-        dueCount: 0,
-        due: [],
-        readFirst: [],
-        nextDueAt: null,
-        readAt: knownTown.readAt,
-        news: [],
-      },
-    }),
   })
 
 afterEach(() => {
@@ -206,6 +196,28 @@ it('stops a playing take when a new one starts', async () => {
   expect(recorderPorts.playing()).toBeUndefined()
 })
 
+it('stops the voice before the microphone opens', async () => {
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  const ports = fakeRecorderPorts()
+  const heardAtOpening: boolean[] = []
+  const recorderPorts: FakeRecorderPorts = {
+    ...ports,
+    microphone: {
+      open: () => {
+        heardAtOpening.push(browserVoice.isSpeaking())
+        return ports.microphone.open()
+      },
+    },
+  }
+  renderAppAt(lessonPath, servingLesson(), { browserVoice, recorderPorts })
+  await tap(await screen.findByRole('button', { name: es.schoolLessonWordListen() }))
+  const wasSpeaking = browserVoice.isSpeaking()
+
+  await tap(await recordButton())
+
+  expect([wasSpeaking, ...heardAtOpening]).toEqual([true, false])
+})
+
 it('releases the microphone when the frame being recorded leaves the screen', async () => {
   const recorderPorts = fakeRecorderPorts()
   renderAppAt(lessonPath, servingLesson(), { recorderPorts })
@@ -251,8 +263,10 @@ it('leaves Record blocked after a denial, saying where the browser keeps the per
 
   await tap(await recordButton())
 
-  expect((await recordButton()).getAttribute('aria-disabled')).toBe('true')
-  expect(screen.getByText(/ajustes de tu navegador para este sitio/)).toBeDefined()
+  const record = await recordButton()
+  const description = document.getElementById(record.getAttribute('aria-describedby') ?? '')
+  expect(record.getAttribute('aria-disabled')).toBe('true')
+  expect(description?.textContent).toMatch(/ajustes de tu navegador para este sitio/)
 })
 
 it('keeps Record blocked at the next word after a denial', async () => {
@@ -263,6 +277,35 @@ it('keeps Record blocked at the next word after a denial', async () => {
   await showTownWord()
 
   expect((await recordButton()).getAttribute('aria-disabled')).toBe('true')
+})
+
+const denialsAnnounced = (): ReadonlyArray<Element> =>
+  [...document.querySelectorAll('main [aria-live="polite"] *')].filter(
+    ({ textContent }) => textContent === es.schoolLessonWordRecordDenied(),
+  )
+
+it('announces a denied microphone once, not again at the next word', async () => {
+  const recorderPorts = fakeRecorderPorts({ refusal: 'denied' })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  const announcedBefore = denialsAnnounced()
+  await tap(record)
+  const announcedAtDenial = denialsAnnounced()
+
+  await showTownWord()
+
+  expect([announcedBefore.length, announcedAtDenial.length]).toEqual([0, 1])
+  expect(denialsAnnounced()).toHaveLength(1)
+  expect(denialsAnnounced()[0]).toBe(announcedAtDenial[0])
+})
+
+it('announces the denial in the language it is written in', async () => {
+  const recorderPorts = fakeRecorderPorts({ refusal: 'denied' })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+
+  await tap(await recordButton())
+
+  expect(denialsAnnounced()[0]?.closest('[lang]')?.getAttribute('lang')).toBe('es')
 })
 
 it('says it reaches no microphone and leaves Record open to another tap', async () => {

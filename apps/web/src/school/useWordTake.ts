@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RecordAnswer } from '../voice/BrowserRecorder'
 import { useBrowserRecorder } from '../voice/useBrowserRecorder'
+import { useBrowserVoice } from '../voice/useBrowserVoice'
 
 type TakeStanding = 'ready' | 'recording' | 'unreachable'
 
@@ -13,6 +14,7 @@ export interface WordTakeHandle {
 
 export function useWordTake(frame: string, onDenied: () => void): WordTakeHandle {
   const recorder = useBrowserRecorder()
+  const voice = useBrowserVoice()
   const [standing, setStanding] = useState<TakeStanding>('ready')
   const [take, setTake] = useState<Blob>()
   useEffect(() => {
@@ -36,7 +38,10 @@ export function useWordTake(frame: string, onDenied: () => void): WordTakeHandle
   }
   return {
     standing,
-    record: async () => draw(await recorder.record(frame, endTake)),
+    record: async () => {
+      voice.stop()
+      draw(await recorder.record(frame, endTake))
+    },
     stop: recorder.stop,
     play: take === undefined || standing === 'recording' ? undefined : () => recorder.play(take),
   }
