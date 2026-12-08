@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.report.ReportCloseResult
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
+import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
 
 class FakeReportRepository : ReportRepository {
@@ -20,8 +21,10 @@ class FakeReportRepository : ReportRepository {
     var newsReadCount: Int = 0
         private set
 
-    var closeCount: Int = 0
-        private set
+    private val _closedReadAts: MutableList<Instant> = mutableListOf()
+
+    val closedReadAts: List<Instant>
+        get() = _closedReadAts.toList()
 
     fun answerRead(result: ReportReadResult) {
         readAnswers.trySend(result)
@@ -40,8 +43,8 @@ class FakeReportRepository : ReportRepository {
         return readAnswers.receive()
     }
 
-    override suspend fun close(): ReportCloseResult {
-        closeCount += 1
+    override suspend fun close(readAt: Instant): ReportCloseResult {
+        _closedReadAts += readAt
         return closeAnswers.receive()
     }
 

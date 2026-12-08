@@ -39,6 +39,8 @@ class ReportRepositoryTest {
 
     private val occurredAt: Instant = Instant.parse("2026-11-05T09:10:00Z")
 
+    private val drawnReadAt: Instant = Instant.parse("2026-11-05T10:00:00.120Z")
+
     private val firstSite: TownSite = TownSite(region = 1, area = 2, site = 3)
 
     private val refund: List<TownAmount> =
@@ -330,7 +332,7 @@ class ReportRepositoryTest {
     fun `closes the report at its path with the bearer`() = runTest {
         api.enqueue(MockResponse.Builder().code(204).build())
 
-        val answer: ReportCloseResult = reports().close()
+        val answer: ReportCloseResult = reports().close(drawnReadAt)
 
         val request: RecordedRequest = api.takeRequest()
         assertEquals(ReportCloseResult.Closed, answer)
@@ -340,10 +342,19 @@ class ReportRepositoryTest {
     }
 
     @Test
+    fun `the close sends readAt as a UTC instant with milliseconds`() = runTest {
+        api.enqueue(MockResponse.Builder().code(204).build())
+
+        reports().close(drawnReadAt)
+
+        assertEquals("2026-11-05T10:00:00.120Z", api.takeRequest().url.queryParameter("readAt"))
+    }
+
+    @Test
     fun `answers unreachable when the close fails`() = runTest {
         api.enqueue(json(500, "{}"))
 
-        assertEquals(ReportCloseResult.Unreachable, reports().close())
+        assertEquals(ReportCloseResult.Unreachable, reports().close(drawnReadAt))
     }
 
     @Test
@@ -351,7 +362,7 @@ class ReportRepositoryTest {
         val repository: ReportRepository = reports()
         api.close()
 
-        assertEquals(ReportCloseResult.Unreachable, repository.close())
+        assertEquals(ReportCloseResult.Unreachable, repository.close(drawnReadAt))
     }
 
     @Test

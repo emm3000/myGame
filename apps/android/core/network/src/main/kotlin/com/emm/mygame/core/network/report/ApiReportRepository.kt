@@ -8,10 +8,12 @@ import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.models.Report
 import com.emm.mygame.core.network.generated.models.TownNewsItems
+import com.emm.mygame.core.network.platform.toOffsetDateTime
 import com.emm.mygame.core.network.reminder.StudyAnswers
 import com.emm.mygame.core.network.reminder.StudyRequest
 import com.emm.mygame.core.network.town.news.toTownNews
 import java.io.IOException
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
@@ -34,9 +36,10 @@ internal class ApiReportRepository(
         }
     }
 
-    override suspend fun close(): ReportCloseResult = withContext(ioDispatcher) {
+    override suspend fun close(readAt: Instant): ReportCloseResult = withContext(ioDispatcher) {
         try {
-            if (api.reportClosePost().isSuccessful) ReportCloseResult.Closed else ReportCloseResult.Unreachable
+            val response: Response<Unit> = api.reportClosePost(readAt = readAt.toOffsetDateTime())
+            if (response.isSuccessful) ReportCloseResult.Closed else ReportCloseResult.Unreachable
         } catch (expectedOutage: IOException) {
             ReportCloseResult.Unreachable
         }
