@@ -50,13 +50,13 @@ function NavigationTab({
   const copy = usePlayerCopy()
   const { root, nameOf, Icon } = tabFaces[tab]
   return (
-    <div className="relative flex min-w-12 flex-1">
+    <div className="relative flex flex-1">
       {isOpen && <span aria-hidden="true" className="absolute inset-x-0 -top-2 h-track bg-ink" />}
       <Link
         to={root}
         activeOptions={{ exact: true }}
         aria-current={isOpen ? 'page' : undefined}
-        className={`flex min-h-secondary w-full flex-col items-center gap-1 py-1 font-sans no-underline ${focusTargetClass} ${isOpen ? 'text-ink' : 'text-ink-muted'}`}
+        className={`flex min-h-secondary w-full min-w-12 flex-col items-center gap-1 py-1 font-sans no-underline ${focusTargetClass} ${isOpen ? 'text-ink' : 'text-ink-muted'}`}
       >
         <span className="relative flex">
           <Icon sizeClass="size-icon" />
@@ -76,7 +76,7 @@ export function NavigationBar({ openTab, dueCount }: NavigationBarProps): ReactE
   const name = copy.chrome((catalog) => catalog.shellTitle())
   return (
     <nav aria-label={name.text} className="border-line border-t bg-surface-raised">
-      <div className="mx-auto flex max-w-form p-2">
+      <div className="mx-auto flex max-w-form py-2 before:basis-2 after:basis-2">
         {tabsInOrder.map((tab) => (
           <NavigationTab
             key={tab}
