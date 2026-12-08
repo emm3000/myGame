@@ -50,6 +50,7 @@ fun MyGameOutlinedButton(
     blockedReason: MyGameLabel? = null,
     accessibleName: String? = null,
     badge: String? = null,
+    sound: MyGameButtonSound? = null,
 ) {
     MyGamePill(
         look = outlinedPillLook(colors = MyGameTheme.colors, height = MyGameSizes.secondary),
@@ -61,6 +62,7 @@ fun MyGameOutlinedButton(
         blockedReason = blockedReason,
         accessibleName = accessibleName,
         badge = badge,
+        sound = sound,
     )
 }
 
@@ -103,6 +105,20 @@ private fun MyGameOutlinedButtonBadgePreview() {
             busyDescription = "Opening",
             onClick = {},
             badge = "3",
+        )
+    }
+}
+
+@PreviewMyGame
+@Composable
+private fun MyGameOutlinedButtonSoundingPreview() {
+    MyGamePreviewSurface {
+        MyGameOutlinedButton(
+            label = MyGameLabel(text = "Listen", translation = null),
+            isBusy = false,
+            busyDescription = MyGameLabel(text = "Waiting", translation = null),
+            onClick = {},
+            sound = MyGameButtonSound(label = MyGameLabel(text = "Stop", translation = null), isSounding = true),
         )
     }
 }

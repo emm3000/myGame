@@ -1,6 +1,5 @@
 package com.emm.mygame.feature.school.words
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -16,17 +15,18 @@ import com.emm.mygame.feature.school.R
 internal fun WordTakeControls(
     recorder: LessonWordsUiState.Recorder,
     hasTake: Boolean,
+    isTakeSounding: Boolean,
     onIntent: (LessonWordsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         if (recorder == LessonWordsUiState.Recorder.Recording) {
-            TakeButton(R.string.school_lesson_word_record_stop, LessonWordsIntent.StopTapped, onIntent)
+            StopTakeButton(onIntent = onIntent)
         } else {
             RecordButton(recorder = recorder, onIntent = onIntent)
         }
         if (hasTake && recorder != LessonWordsUiState.Recorder.Recording) {
-            TakeButton(R.string.school_lesson_word_take_play, LessonWordsIntent.PlayTakeTapped, onIntent)
+            PlayTakeButton(isSounding = isTakeSounding, onIntent = onIntent)
         }
         if (recorder == LessonWordsUiState.Recorder.Denied) {
             MyGameTextLink(
@@ -58,17 +58,28 @@ private fun RecordButton(
 }
 
 @Composable
-private fun TakeButton(
-    @StringRes label: Int,
-    intent: LessonWordsIntent,
+private fun StopTakeButton(onIntent: (LessonWordsIntent) -> Unit, modifier: Modifier = Modifier) {
+    MyGameOutlinedButton(
+        label = fixedLabel(R.string.school_lesson_word_record_stop),
+        isBusy = false,
+        busyDescription = chromeResource(R.string.school_waiting),
+        onClick = { onIntent(LessonWordsIntent.StopTapped) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun PlayTakeButton(
+    isSounding: Boolean,
     onIntent: (LessonWordsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MyGameOutlinedButton(
-        label = fixedLabel(label),
+        label = fixedLabel(R.string.school_lesson_word_take_play),
         isBusy = false,
         busyDescription = chromeResource(R.string.school_waiting),
-        onClick = { onIntent(intent) },
+        onClick = { onIntent(LessonWordsIntent.PlayTakeTapped) },
         modifier = modifier,
+        sound = stoppableSound(isSounding),
     )
 }

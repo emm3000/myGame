@@ -2,7 +2,6 @@ package com.emm.mygame.voice
 
 import android.Manifest
 import android.app.Application
-import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import com.emm.mygame.Destination
@@ -15,8 +14,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -66,6 +67,13 @@ class MediaPhoneRecorderTest {
     private suspend fun heldTakeOf(phone: MediaPhoneRecorder, frame: String = HOME_FRAME): MediaPhoneRecorder {
         phone.record(frame, onLongestReached = {})
         phone.stop()
+        return phone
+    }
+
+    private suspend fun TestScope.playingHome(): MediaPhoneRecorder {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf())
+        phone.play(HOME_FRAME)
+        runCurrent()
         return phone
     }
 
@@ -440,6 +448,102 @@ class MediaPhoneRecorderTest {
 
         assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.last()).state)
     }
+
+    @Test
+    fun `a take's start turns its mark on`() = runTest {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf())
+
+        phone.play(HOME_FRAME)
+        val isSoundingAtTap: Boolean = phone.isSounding.value
+        runCurrent()
+
+        assertEquals(listOf(false, true), listOf(isSoundingAtTap, phone.isSounding.value))
+    }
+
+    @Test
+    fun `a take's end turns its mark off`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+
+        shadowOf(players.single()).invokeCompletionListener()
+        runCurrent()
+
+        assertFalse("the mark is on", phone.isSounding.value)
+    }
+
+    @Test
+    fun `a take's error turns its mark off`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+
+        shadowOf(players.single()).invokeErrorListener(MediaPlayer.MEDIA_ERROR_UNKNOWN, 0)
+        runCurrent()
+
+        assertFalse("the mark is on", phone.isSounding.value)
+    }
+
+    @Test
+    fun `a take that fails to start turns the mark off`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+        ShadowMediaPlayer.addException(DataSource.toDataSource(homeTake.path), IOException("unreadable take"))
+
+        phone.play(HOME_FRAME)
+        runCurrent()
+
+        assertFalse("the mark is on", phone.isSounding.value)
+    }
+
+    @Test
+    fun `stopping the take turns its mark off before the queue runs`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+
+        phone.stopPlaying()
+
+        assertFalse("the mark is on", phone.isSounding.value)
+    }
+
+    @Test
+    fun `a take stopped before it starts never turns its mark on`() = runTest {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf())
+        val marks: MutableList<Boolean> = mutableListOf()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { phone.isSounding.collect(marks::add) }
+
+        phone.play(HOME_FRAME)
+        phone.stopPlaying()
+        runCurrent()
+
+        assertEquals(listOf(false), marks)
+    }
+
+    @Test
+    fun `a late end of an earlier playback leaves the mark of the take playing again`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+        val earlier: MediaPlayer.OnCompletionListener? = shadowOf(players.first()).onCompletionListener
+        phone.play(HOME_FRAME)
+        runCurrent()
+
+        earlier?.onCompletion(players.first())
+        runCurrent()
+
+        assertTrue("the mark is off", phone.isSounding.value)
+    }
+
+    @Test
+    fun `a new take turns the mark of the take playing off`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+
+        phone.record(HOME_FRAME, onLongestReached = {})
+
+        assertFalse("the mark is on", phone.isSounding.value)
+    }
+
+    @Test
+    fun `deleting the takes turns the mark of the take playing off`() = runTest {
+        val phone: MediaPhoneRecorder = playingHome()
+
+        phone.deleteTakes()
+        runCurrent()
+
+        assertFalse("the mark is on", phone.isSounding.value)
+    }
 }
 
 private class NewestFirstDispatcher : CoroutineDispatcher() {
@@ -457,52 +561,6 @@ private class NewestFirstDispatcher : CoroutineDispatcher() {
 
 private fun reachLongest(recorder: MediaRecorder) {
     shadowOf(recorder).infoListener?.onInfo(recorder, MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED, 0)
-}
-
-private open class HearingRecorder(context: Context) : MediaRecorder(context) {
-
-    override fun start() {
-        super.start()
-        File(shadowOf(this).outputPath).writeText("heard")
-    }
-}
-
-private class SlowlyFinishingRecorder(
-    context: Context,
-    private val whileFinishing: () -> Unit,
-) : HearingRecorder(context) {
-
-    override fun stop() {
-        val output = File(shadowOf(this).outputPath)
-        super.stop()
-        whileFinishing()
-        output.writeText("heard")
-    }
-}
-
-private class UnpreparableRecorder(context: Context) : MediaRecorder(context) {
-
-    override fun prepare() {
-        throw IOException("no microphone")
-    }
-}
-
-private class BusyMicrophoneRecorder(context: Context) : MediaRecorder(context) {
-
-    // MediaRecorder.start() throws a bare RuntimeException when another app holds the microphone
-    @Suppress("TooGenericExceptionThrown")
-    override fun start() {
-        throw RuntimeException("start failed")
-    }
-}
-
-private class SilentRecorder(context: Context) : HearingRecorder(context) {
-
-    // MediaRecorder.stop() throws a bare RuntimeException when no audio arrived before it
-    @Suppress("TooGenericExceptionThrown")
-    override fun stop() {
-        throw RuntimeException("stop failed")
-    }
 }
 
 private const val TAKE_MILLIS: Int = 2_000

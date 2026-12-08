@@ -1,8 +1,12 @@
 package com.emm.mygame.core.model.voice
 
+import kotlinx.coroutines.flow.StateFlow
+
 interface PhoneRecorder {
 
     val isAllowed: Boolean
+
+    val isSounding: StateFlow<Boolean>
 
     suspend fun holdsTake(frame: String): Boolean
 

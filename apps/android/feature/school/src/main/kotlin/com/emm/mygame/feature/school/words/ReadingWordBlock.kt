@@ -39,8 +39,17 @@ internal fun ReadingWordBlock(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         WordBlock(reading = reading, onIntent = onIntent)
-        ListenButton(canListen = reading.canListen, onIntent = onIntent)
-        WordTakeControls(recorder = reading.recorder, hasTake = reading.hasTake, onIntent = onIntent)
+        ListenButton(
+            canListen = reading.canListen,
+            isSounding = reading.sounding == LessonWordsUiState.Sounding.Voice,
+            onIntent = onIntent,
+        )
+        WordTakeControls(
+            recorder = reading.recorder,
+            hasTake = reading.hasTake,
+            isTakeSounding = reading.sounding == LessonWordsUiState.Sounding.Take,
+            onIntent = onIntent,
+        )
     }
 }
 
@@ -76,7 +85,12 @@ private fun WordBlock(
 }
 
 @Composable
-private fun ListenButton(canListen: Boolean, onIntent: (LessonWordsIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun ListenButton(
+    canListen: Boolean,
+    isSounding: Boolean,
+    onIntent: (LessonWordsIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     MyGameOutlinedButton(
         label = fixedLabel(R.string.school_lesson_word_listen),
         isBusy = false,
@@ -84,6 +98,7 @@ private fun ListenButton(canListen: Boolean, onIntent: (LessonWordsIntent) -> Un
         onClick = { onIntent(LessonWordsIntent.ListenTapped) },
         modifier = modifier,
         blockedReason = if (canListen) null else fixedLabel(R.string.school_lesson_word_listen_blocked),
+        sound = stoppableSound(isSounding),
     )
 }
 

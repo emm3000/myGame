@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 internal class MediaPhoneRecorder(
@@ -32,11 +33,15 @@ internal class MediaPhoneRecorder(
     @Volatile
     private var recording: Recording? = null
 
-    private var playing: MediaPlayer? = null
+    private var playing: Playing? = null
+
+    private val mark = PlayingMark()
 
     override val isAllowed: Boolean
         get() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
+
+    override val isSounding: StateFlow<Boolean> = mark.isSounding
 
     override suspend fun holdsTake(frame: String): Boolean = answerOf { takeOf(frame).exists() }
 
@@ -53,10 +58,12 @@ internal class MediaPhoneRecorder(
     }
 
     override fun play(frame: String) {
-        queue.launch { startPlaying(frame) }
+        val request: Int = mark.newRequest()
+        queue.launch { startPlaying(frame, request) }
     }
 
     override fun stopPlaying() {
+        mark.newRequest()
         queue.launch { dropPlaying() }
     }
 
@@ -98,27 +105,32 @@ internal class MediaPhoneRecorder(
         recording = null
     }
 
-    private fun startPlaying(frame: String) {
+    private fun startPlaying(frame: String, request: Int) {
         dropPlaying()
         val player: MediaPlayer = newPlayer()
         val releaseEnded: (MediaPlayer) -> Unit = { ended: MediaPlayer -> queue.launch { release(ended) } }
         if (!player.hasStartedFrom(takeOf(frame), onEnd = releaseEnded)) return player.release()
-        playing = player
+        playing = Playing(player, request)
+        mark.started(request)
     }
 
     private fun dropPlaying() {
-        playing?.release()
+        val dropped: Playing = playing ?: return
         playing = null
+        dropped.player.release()
+        mark.ended(dropped.request)
     }
 
     private fun release(ended: MediaPlayer) {
+        if (playing?.player === ended) return dropPlaying()
         ended.release()
-        if (playing === ended) playing = null
     }
 
     private fun takeOf(frame: String): File = File(takes, "${sha256Of(frame)}.m4a")
 
     private class Recording(val recorder: MediaRecorder, val take: File)
+
+    private class Playing(val player: MediaPlayer, val request: Int)
 }
 
 private fun sha256Of(frame: String): String =

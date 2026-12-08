@@ -5,9 +5,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import java.time.Duration
 import java.util.Locale
+import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,6 +50,24 @@ class TextToSpeechPhoneVoiceTest {
         },
         handler = Handler(Looper.getMainLooper()),
     )
+
+    private fun sayingHome(): TextToSpeechPhoneVoice {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        engines.single().start(TextToSpeech.SUCCESS)
+        voice.say(homeLines)
+        return voice
+    }
+
+    private fun tell(event: UtteranceProgressListener.() -> Unit) {
+        tellOffMainThread(event)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun tellOffMainThread(event: UtteranceProgressListener.() -> Unit) {
+        thread { engines.single().listener?.event() }.join()
+    }
+
+    private fun idOf(request: Int, line: Int): String = engines.single().ids[request * homeLines.size + line]
 
     @Test
     fun `blocks Listen when the engine fails to start`() {
@@ -179,6 +199,134 @@ class TextToSpeechPhoneVoiceTest {
 
         assertEquals(emptyList<String>(), engines.single().spoken)
     }
+
+    @Test
+    fun `is quiet until a line starts`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+
+        assertFalse("the mark is on before the sound", voice.isSounding.value)
+    }
+
+    @Test
+    fun `the first line's start turns the mark on`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        assertTrue("the mark is off", voice.isSounding.value)
+    }
+
+    @Test
+    fun `the last line's start turns the mark on when the first failed`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onError(idOf(request = 0, line = 0), TextToSpeech.ERROR_SYNTHESIS) }
+
+        tell { onStart(idOf(request = 0, line = 1)) }
+
+        assertTrue("the mark is off", voice.isSounding.value)
+    }
+
+    @Test
+    fun `the first line's end leaves the mark on`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        tell { onDone(idOf(request = 0, line = 0)) }
+
+        assertTrue("the mark is off", voice.isSounding.value)
+    }
+
+    @Test
+    fun `the last line's end turns the mark off`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onStart(idOf(request = 0, line = 1)) }
+
+        tell { onDone(idOf(request = 0, line = 1)) }
+
+        assertFalse("the mark is on", voice.isSounding.value)
+    }
+
+    @Test
+    fun `an error of the first line turns the mark off`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        tell { onError(idOf(request = 0, line = 0), TextToSpeech.ERROR_SYNTHESIS) }
+
+        assertFalse("the mark is on", voice.isSounding.value)
+    }
+
+    @Test
+    fun `stopping turns the mark off at once`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        voice.stop()
+
+        assertFalse("the mark is on", voice.isSounding.value)
+    }
+
+    @Test
+    fun `a line that starts after the stop leaves the mark off`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        voice.stop()
+
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        assertFalse("the mark is on", voice.isSounding.value)
+    }
+
+    @Test
+    fun `a start of an earlier request leaves the mark off`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        voice.say(homeLines)
+
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        assertFalse("the mark is on", voice.isSounding.value)
+    }
+
+    @Test
+    fun `an end of an earlier request leaves the mark on`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        voice.say(homeLines)
+        tell { onStart(idOf(request = 1, line = 0)) }
+
+        tell { onDone(idOf(request = 0, line = 1)) }
+
+        assertTrue("the mark is off", voice.isSounding.value)
+    }
+
+    @Test
+    fun `an error of an earlier request leaves the mark on`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        voice.say(homeLines)
+        tell { onStart(idOf(request = 1, line = 0)) }
+
+        tell { onError(idOf(request = 0, line = 0), TextToSpeech.ERROR_SYNTHESIS) }
+
+        assertTrue("the mark is off", voice.isSounding.value)
+    }
+
+    @Test
+    fun `gives every line of every request its own id`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+
+        voice.say(homeLines)
+
+        assertEquals(4, engines.single().ids.toSet().size)
+    }
+
+    @Test
+    fun `a line's start reaches the mark on the main thread`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+
+        tellOffMainThread { onStart(idOf(request = 0, line = 0)) }
+        val isSoundingBeforeMain: Boolean = voice.isSounding.value
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf(false, true), listOf(isSoundingBeforeMain, voice.isSounding.value))
+    }
 }
 
 private fun voiceOf(
@@ -200,6 +348,14 @@ private class FakeEngine(
     val spoken: List<String>
         get() = _spoken.toList()
 
+    private val _ids: MutableList<String> = mutableListOf()
+
+    val ids: List<String>
+        get() = _ids.toList()
+
+    var listener: UtteranceProgressListener? = null
+        private set
+
     var pickedVoice: Voice? = null
         private set
 
@@ -217,6 +373,12 @@ private class FakeEngine(
     override fun speak(text: CharSequence, queueMode: Int, params: Bundle?, utteranceId: String?): Int {
         if (queueMode == QUEUE_FLUSH) _spoken.clear()
         _spoken += text.toString()
+        _ids += utteranceId.orEmpty()
+        return SUCCESS
+    }
+
+    override fun setOnUtteranceProgressListener(listener: UtteranceProgressListener?): Int {
+        this.listener = listener
         return SUCCESS
     }
 

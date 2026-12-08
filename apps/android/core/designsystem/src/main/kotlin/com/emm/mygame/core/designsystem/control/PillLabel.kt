@@ -1,9 +1,15 @@
 package com.emm.mygame.core.designsystem.control
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -18,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
@@ -33,7 +40,7 @@ internal fun PillLabel(
     badge: String?,
 ) {
     val lines: @Composable () -> Unit = {
-        PillLines(
+        PillSoundLines(
             look = look,
             text = text,
             ink = ink,
@@ -46,6 +53,29 @@ internal fun PillLabel(
     }
     Layout(contents = listOf(lines, { PillBadge(figure = badge, look = look) }), measurePolicy = LabelAndCount)
 }
+
+@Composable
+private fun PillSoundLines(look: MyGamePillLook, text: MyGamePillText, ink: Color, modifier: Modifier = Modifier) {
+    val sound: MyGameButtonSound? = text.sound
+    if (sound == null) {
+        PillLines(look = look, text = text, ink = ink, modifier = modifier)
+        return
+    }
+    Box(contentAlignment = Alignment.Center, modifier = modifier) {
+        PillLines(look = look, text = text, ink = ink, modifier = Modifier.shownOnlyWhen(!sound.isSounding))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.shownOnlyWhen(sound.isSounding),
+        ) {
+            if (sound.isSounding) MyGameSoundingBars(tint = ink) else Spacer(Modifier.size(MyGameSizes.icon))
+            PillLabelLine(look = look, text = text.copy(label = sound.label), ink = ink)
+        }
+    }
+}
+
+private fun Modifier.shownOnlyWhen(isShown: Boolean): Modifier =
+    if (isShown) this else clearAndSetSemantics { }.drawWithContent { }
 
 @Composable
 private fun PillLines(look: MyGamePillLook, text: MyGamePillText, ink: Color, modifier: Modifier = Modifier) {
