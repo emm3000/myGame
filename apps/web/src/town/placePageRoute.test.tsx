@@ -1,11 +1,14 @@
 import { es } from '@mygame/catalog'
 import type { BuildingKind, BuildingWork, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { accessibleDescriptionOf } from '../design-system/accessibleDescriptionOf.testSupport'
+import { PlaceArt } from '../design-system/PlaceArt'
+import { raisedPlaceArtOf } from '../design-system/placeArtOf'
 import { tabularFiguresOf } from '../design-system/tabularFiguresOf.testSupport'
 import type { AppRouter } from '../router'
 import { isDrawnAlone } from './lineDrawnAlone.testSupport'
@@ -50,12 +53,6 @@ const withPlace = (place: BuildingKind, state: Partial<PlaceState>): TownOvervie
 
 const page = (): ReturnType<typeof within> => within(screen.getByRole('main'))
 
-const drawnArt = (): ReadonlyArray<string> =>
-  [...(screen.getByRole('main').querySelector('svg')?.children ?? [])].map(
-    (shape) =>
-      shape.getAttribute('points') ?? shape.getAttribute('cx') ?? shape.getAttribute('y') ?? '',
-  )
-
 it("titles a place's page with the place's name", async () => {
   await showPath('/town/farm')
 
@@ -71,8 +68,8 @@ it('answers an unknown building with the not-found screen', async () => {
 it("draws the place's art with a window lit per level", async () => {
   await showPath('/town/farm', withPlace('farm', { level: 2 }))
 
-  const farmSilhouette = ['10,140 10,96 22,76 44,64 66,76 78,96 78,140', '70', '89']
-  expect(drawnArt()).toEqual([...farmSilhouette, '84', '102'])
+  const farmAtLevelTwo = renderToStaticMarkup(<PlaceArt shapes={raisedPlaceArtOf('farm', 2, 2)} />)
+  expect(screen.getByRole('main').innerHTML).toContain(farmAtLevelTwo)
 })
 
 it("says the place's level under its name", async () => {
@@ -104,11 +101,13 @@ const farmShortOfWords: TownOverview = {
 it('draws the words the next level needs under the level', async () => {
   await showPath('/town/farm', farmShortOfWords)
 
-  const needLine = page().getByText(
-    isDrawnAlone('Necesita 10 palabras fuera de aprendizaje: 7 de 10', 'es'),
-    { selector: 'p *' },
-  )
-  expect(needLine).toBeDefined()
+  const lines = page()
+    .getAllByRole('paragraph')
+    .map((line: HTMLElement) => line.textContent)
+  expect(lines.slice(0, 2)).toEqual([
+    'Nivel 2',
+    'Necesita 10 palabras fuera de aprendizaje: 7 de 10',
+  ])
 })
 
 const instantAfter = (seconds: number): string => new Date(readAt + seconds * 1000).toISOString()

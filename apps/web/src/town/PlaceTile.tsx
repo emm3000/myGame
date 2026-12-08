@@ -8,6 +8,8 @@ import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { PlaceArt } from '../design-system/PlaceArt'
 import { raisedPlaceArtOf } from '../design-system/placeArtOf'
+import { useFocusHandover } from '../focus/useFocusHandover'
+import { useFocusTarget } from '../focus/useFocusTarget'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import type { LiveTown } from './liveTown'
 import { placeTileOf } from './placeTileOf'
@@ -20,14 +22,47 @@ export interface PlaceTileProps {
   readonly buildStart: BuildStart
 }
 
+function TileBuildButton({
+  place,
+  build,
+  buildStart,
+  focusDoor,
+}: {
+  readonly place: BuildingKind
+  readonly build: Label
+  readonly buildStart: BuildStart
+  readonly focusDoor: () => void
+}): ReactElement {
+  const copy = usePlayerCopy()
+  const ref = useFocusHandover<HTMLDivElement>(focusDoor)
+  return (
+    <div ref={ref} className="flex flex-col">
+      <Button
+        type="button"
+        tone="goOutlined"
+        state={
+          buildStart.startingBuilding === place
+            ? { kind: 'working', line: copy.chrome((catalog) => catalog.shellSending()) }
+            : { kind: 'can' }
+        }
+        onClick={() => buildStart.start(place)}
+      >
+        <LabelText label={build} />
+      </Button>
+    </div>
+  )
+}
+
 function TileStart({
   place,
   build,
   buildStart,
+  focusDoor,
 }: {
   readonly place: BuildingKind
   readonly build: Label | null
   readonly buildStart: BuildStart
+  readonly focusDoor: () => void
 }): ReactElement | null {
   const copy = usePlayerCopy()
   const refused = buildStart.refused?.subject === place ? buildStart.refused : undefined
@@ -37,18 +72,12 @@ function TileStart({
   return (
     <div className="relative flex flex-col gap-2">
       {build !== null && (
-        <Button
-          type="button"
-          tone="goOutlined"
-          state={
-            buildStart.startingBuilding === place
-              ? { kind: 'working', line: copy.chrome((catalog) => catalog.shellSending()) }
-              : { kind: 'can' }
-          }
-          onClick={() => buildStart.start(place)}
-        >
-          <LabelText label={build} />
-        </Button>
+        <TileBuildButton
+          place={place}
+          build={build}
+          buildStart={buildStart}
+          focusDoor={focusDoor}
+        />
       )}
       {refused !== undefined && (
         <FormAlert
@@ -64,6 +93,7 @@ function TileStart({
 export function PlaceTile({ place, town, levelBefore, buildStart }: PlaceTileProps): ReactElement {
   const copy = usePlayerCopy()
   const nameId = useId()
+  const door = useFocusTarget<HTMLAnchorElement>()
   const { name, level, stateLines, build } = placeTileOf(copy, place, town)
   return (
     <li
@@ -76,7 +106,7 @@ export function PlaceTile({ place, town, levelBefore, buildStart }: PlaceTilePro
       />
       <div className="flex flex-col gap-1 font-sans">
         <h2 id={nameId} className="m-0 text-ink text-title">
-          <CardDoor to="/town/$building" params={{ building: place }}>
+          <CardDoor ref={door.ref} to="/town/$building" params={{ building: place }}>
             <LabelText label={name} />
           </CardDoor>
         </h2>
@@ -89,7 +119,7 @@ export function PlaceTile({ place, town, levelBefore, buildStart }: PlaceTilePro
           </p>
         ))}
       </div>
-      <TileStart place={place} build={build} buildStart={buildStart} />
+      <TileStart place={place} build={build} buildStart={buildStart} focusDoor={door.focus} />
     </li>
   )
 }

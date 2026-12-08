@@ -207,6 +207,47 @@ it('starts the work from its card and draws the town the api returned', async ()
   expect(farmCard().getByText(es.townInWork())).toBeDefined()
 })
 
+const answeringStartWith = (work: TownOverview['work']): Partial<ApiClient> => ({
+  startBuildingWork: async () => ({ ok: true, value: { ...farmNeeding({}), work } }),
+})
+
+const fullWaitingList: TownOverview['work'] = { ...farmInWork, cap: 1 }
+
+it("moves the focus to the card's door once a start removes its button", async () => {
+  await showTown(farmNeeding({}), answeringStartWith(fullWaitingList))
+
+  buildButton().focus()
+  fireEvent.click(buildButton())
+  await passSeconds(0)
+
+  expect(farmCard().queryByRole('button')).toBeNull()
+  expect(document.activeElement).toBe(farmCard().getByRole('link', { name: es.namesPlacesFarm() }))
+})
+
+it('keeps the focus on the build button a start leaves on the card', async () => {
+  await showTown(farmNeeding({}), answeringStartWith(farmInWork))
+
+  buildButton().focus()
+  fireEvent.click(buildButton())
+  await passSeconds(0)
+
+  expect(farmCard().getByText(es.townInWork())).toBeDefined()
+  expect(document.activeElement).toBe(buildButton())
+})
+
+it('leaves the focus where the player moved it while the start was sent', async () => {
+  await showTown(farmNeeding({}), answeringStartWith(fullWaitingList))
+  const homesDoor = placeCard(es.namesPlacesHomes()).getByRole('link')
+
+  buildButton().focus()
+  fireEvent.click(buildButton())
+  homesDoor.focus()
+  await passSeconds(0)
+
+  expect(farmCard().queryByRole('button')).toBeNull()
+  expect(document.activeElement).toBe(homesDoor)
+})
+
 it('marks only the tapped card as working while it sends', async () => {
   await showTown(farmNeeding({}), { startBuildingWork: () => new Promise(() => undefined) })
 
