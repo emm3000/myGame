@@ -100,7 +100,7 @@ export interface ApiClient {
     answers: HoldoutCheckAnswers,
   ): Promise<HoldoutCheckChange>
   report(): Promise<ApiOutcome<Report>>
-  closeReport(): Promise<ApiRefusal | undefined>
+  closeReport(readAt: Report['readAt']): Promise<ApiRefusal | undefined>
   markTipSeen(tip: TipKind): Promise<ApiRefusal | undefined>
   dismissGuidance(): Promise<ApiRefusal | undefined>
   verifyEmail(token: string): Promise<ApiRefusal | undefined>
@@ -356,7 +356,10 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       const response = await send('/report', { method: 'GET' })
       return response === undefined ? unexpected : bodyOf(response, ReportSchema)
     },
-    closeReport: async () => refusalOrNothing(await send('/report/close', { method: 'POST' })),
+    closeReport: async (readAt) =>
+      refusalOrNothing(
+        await send(`/report/close?readAt=${encodeURIComponent(readAt)}`, { method: 'POST' }),
+      ),
     markTipSeen: async (tip) => {
       const request: MarkTipSeen = { tip }
       return refusalOrNothing(await send(`/town/tips/${request.tip}`, { method: 'POST' }))

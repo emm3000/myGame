@@ -1,4 +1,4 @@
-import type { TownNewsItem } from '@mygame/contracts'
+import type { Report, TownNewsItem } from '@mygame/contracts'
 import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
@@ -57,7 +57,11 @@ function Events({
   )
 }
 
-function CloseNews({ news, onClosed }: Omit<UnclosedNewsProps, 'now'>): ReactElement {
+function CloseNews({
+  news,
+  readAt,
+  onClosed,
+}: Omit<UnclosedNewsProps, 'now'> & { readonly readAt: Report['readAt'] }): ReactElement {
   const { chrome, fixedCopy } = usePlayerCopy()
   const { closeRefusal } = news
   return (
@@ -72,7 +76,7 @@ function CloseNews({ news, onClosed }: Omit<UnclosedNewsProps, 'now'>): ReactEle
           news.isClosing,
           chrome((catalog) => catalog.shellSending()),
         )}
-        onClick={() => news.close(onClosed)}
+        onClick={() => news.close(readAt, onClosed)}
       >
         <LabelText label={chrome((catalog) => catalog.reportNewsClose())} />
       </Button>
@@ -101,7 +105,7 @@ const bodyOf = (
       return state.items.length === 0 ? null : (
         <>
           <Events items={state.items} now={now} />
-          <CloseNews news={news} onClosed={onClosed} />
+          <CloseNews news={news} readAt={state.readAt} onClosed={onClosed} />
           <ButtonLink tone="door" to="/town/news">
             <LabelText label={chrome((catalog) => catalog.reportNewsAll())} />
           </ButtonLink>

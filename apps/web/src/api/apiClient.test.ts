@@ -23,13 +23,13 @@ it('answers a refusal that still carries a message as unexpected', async () => {
 it('answers a refused close as unexpected when the body names no kind', async () => {
   answeringFetch(401, { error: 'unauthorized' })
 
-  expect(await createApiClient('/api').closeReport()).toBe('Unexpected')
+  expect(await createApiClient('/api').closeReport('2026-11-10T09:00:00.000Z')).toBe('Unexpected')
 })
 
 it('answers a refused close by its kind', async () => {
   answeringFetch(404, { kind: 'TownNotFound' })
 
-  expect(await createApiClient('/api').closeReport()).toBe('TownNotFound')
+  expect(await createApiClient('/api').closeReport('2026-11-10T09:00:00.000Z')).toBe('TownNotFound')
 })
 
 it("reads the due reviews from the player's reviews", async () => {
@@ -319,15 +319,15 @@ it('reads the news of a player with no town as its refusal', async () => {
   })
 })
 
-it('posts the close of the Report', async () => {
+it('posts the close of the Report up to the readAt it is given', async () => {
   const fetch = vi.fn(
     async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }),
   )
   vi.stubGlobal('fetch', fetch)
 
-  expect(await createApiClient('/api').closeReport()).toBeUndefined()
+  expect(await createApiClient('/api').closeReport('2026-11-10T09:00:00.000Z')).toBeUndefined()
   const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/report/close')
+  expect(url).toBe('/api/report/close?readAt=2026-11-10T09%3A00%3A00.000Z')
   expect(init?.method).toBe('POST')
 })
 

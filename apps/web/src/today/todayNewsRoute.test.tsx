@@ -69,6 +69,11 @@ const reportOf = (...news: ReadonlyArray<TownNewsItem>): Report => ({
   news: [...news],
 })
 
+const servedAt = (at: string, ...news: ReadonlyArray<TownNewsItem>): Report => ({
+  ...reportOf(...news),
+  readAt: at,
+})
+
 const reading = (
   ...reports: ReadonlyArray<Report>
 ): ReturnType<typeof vi.fn<ApiClient['report']>> => {
@@ -290,6 +295,22 @@ it('posts the close once on a double click', async () => {
   expect(closeReport).toHaveBeenCalledTimes(1)
 })
 
+it('closes up to the readAt of the Report drawn at the click', async () => {
+  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
+  await showToday(
+    reading(
+      servedAt(minutesAgo(25), homesBuilt),
+      servedAt(minutesAgo(15), trucksHired, homesBuilt),
+    ),
+    { closeReport },
+  )
+  await focusWindow()
+
+  await closeNews()
+
+  expect(closeReport.mock.calls).toEqual([[minutesAgo(15)]])
+})
+
 it('posts no close before the player asks for it', async () => {
   const { closeReport } = heldClose()
 
@@ -330,7 +351,7 @@ it('drops the refusal of a close while the next one is on its way', async () => 
 })
 
 it('draws the news that came after the last close', async () => {
-  await showToday(reading(reportOf(homesBuilt), reportOf(farmBuilt)))
+  await showToday(reading(servedAt(minutesAgo(25), homesBuilt), reportOf(farmBuilt)))
   await closeNews()
 
   await focusWindow()
@@ -339,28 +360,9 @@ it('draws the news that came after the last close', async () => {
 })
 
 it('never brings the closed news back from a read sent before the close', async () => {
-  let answerLate: () => void = () => undefined
-  const report = reading(reportOf(farmBuilt))
+  const report = reading(servedAt(minutesAgo(3), farmBuilt))
   await showToday(report)
-  report.mockImplementation(
-    () =>
-      new Promise((resolve) => {
-        answerLate = () => resolve({ ok: true, value: reportOf(farmBuilt) })
-      }),
-  )
-  await focusWindow()
-
-  await closeNews()
-  await act(async () => answerLate())
-
-  expect(queryNews()).toBeNull()
-})
-
-it('closes no event that a read still in flight at the close brings', async () => {
-  const report = reading(reportOf(farmBuilt))
-  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
-  await showToday(report, { closeReport })
-  const late = answeringOnDemand(reportOf(farmBuilt, trucksHired))
+  const late = answeringOnDemand(servedAt(minutesAgo(2), farmBuilt))
   report.mockImplementation(late.read)
   await focusWindow()
 
@@ -368,61 +370,101 @@ it('closes no event that a read still in flight at the close brings', async () =
   late.answer()
   await passSeconds(0)
 
-  expect(closeReport).not.toHaveBeenCalled()
-  expect(within(news()).getByText(trucksLine)).toBeDefined()
-})
-
-it('closes the news on the next ask, once the late event is drawn', async () => {
-  const report = reading(reportOf(farmBuilt))
-  await showToday(report)
-  const late = answeringOnDemand(reportOf(farmBuilt, trucksHired))
-  report.mockImplementation(late.read)
-  await focusWindow()
-  await closeNews()
-  late.answer()
-  await passSeconds(0)
-
-  await closeNews()
-
   expect(queryNews()).toBeNull()
 })
 
-it('sends no read of the news while a close is on its way', async () => {
-  const { closeReport } = heldClose()
-  const report = reading(reportOf(farmBuilt))
-  await showToday(report, { closeReport })
-  await closeNews()
-
-  await focusWindow()
-
-  expect(report).toHaveBeenCalledTimes(1)
-})
-
-it('draws the news a read asked for during a close brings', async () => {
+it('never brings the closed news back from a read answered during the close', async () => {
   const { closeReport, answer } = heldClose()
-  await showToday(reading(reportOf(homesBuilt), reportOf(farmBuilt)), { closeReport })
+  await showToday(reading(servedAt(minutesAgo(3), farmBuilt), servedAt(minutesAgo(2), farmBuilt)), {
+    closeReport,
+  })
   await closeNews()
   await focusWindow()
 
   await answer(undefined)
+
+  expect(queryNews()).toBeNull()
+})
+
+it('posts the close while a read of the news hangs', async () => {
+  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
+  const report = reading(reportOf(farmBuilt))
+  await showToday(report, { closeReport })
+  report.mockImplementation(neverAnswering)
+  await focusWindow()
+
+  await closeNews()
+
+  expect(closeReport).toHaveBeenCalledTimes(1)
+  expect(queryNews()).toBeNull()
+})
+
+it('draws the news of a focus read while an earlier read hangs', async () => {
+  const report = vi
+    .fn<ApiClient['report']>()
+    .mockImplementationOnce(neverAnswering)
+    .mockResolvedValue({ ok: true, value: reportOf(farmBuilt) })
+  await showToday(report)
+
+  await focusWindow()
+
+  expect(within(news()).getByText(farmLine)).toBeDefined()
+})
+
+it('draws only the event that came after the drawn Report from a read answered after the close', async () => {
+  const report = reading(servedAt(minutesAgo(15), trucksHired))
+  await showToday(report)
+  const late = answeringOnDemand(reportOf(farmBuilt, trucksHired))
+  report.mockImplementation(late.read)
+  await focusWindow()
+  await closeNews()
+
+  late.answer()
   await passSeconds(0)
 
   expect(eventTexts()).toEqual([`Hoy, 09:55${farmLine}`])
 })
 
-it('closes no event that a failed read may have served', async () => {
-  const report = reading(reportOf(farmBuilt))
+it('keeps the event that came after the Report drawn at the click once the close answers', async () => {
+  const { closeReport, answer } = heldClose()
+  await showToday(
+    reading(servedAt(minutesAgo(15), trucksHired), reportOf(farmBuilt, trucksHired)),
+    { closeReport },
+  )
+  await closeNews()
+  await focusWindow()
+
+  await answer(undefined)
+
+  expect(closeReport.mock.calls).toEqual([[minutesAgo(15)]])
+  expect(eventTexts()).toEqual([`Hoy, 09:55${farmLine}`])
+})
+
+it('closes the event that came after the last close on the next ask', async () => {
   const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
-  await showToday(report, { closeReport })
-  report
-    .mockImplementationOnce(refusedRead)
-    .mockResolvedValue({ ok: true, value: reportOf(farmBuilt, trucksHired) })
+  await showToday(
+    reading(servedAt(minutesAgo(15), trucksHired), servedAt(minutesAgo(2), farmBuilt)),
+    { closeReport },
+  )
+  await closeNews()
   await focusWindow()
 
   await closeNews()
 
-  expect(closeReport).not.toHaveBeenCalled()
-  expect(within(news()).getByText(trucksLine)).toBeDefined()
+  expect(closeReport.mock.calls).toEqual([[minutesAgo(15)], [minutesAgo(2)]])
+  expect(queryNews()).toBeNull()
+})
+
+it('drops a Report older than the one drawn', async () => {
+  const late = answeringOnDemand(servedAt(minutesAgo(15), trucksHired))
+  const report = reading(reportOf(farmBuilt, trucksHired)).mockImplementationOnce(late.read)
+  await showToday(report)
+  await focusWindow()
+
+  late.answer()
+  await passSeconds(0)
+
+  expect(within(news()).getByText(farmLine)).toBeDefined()
 })
 
 const goTo = async (router: AppRouter, to: '/' | '/town'): Promise<void> => {
@@ -430,20 +472,21 @@ const goTo = async (router: AppRouter, to: '/' | '/town'): Promise<void> => {
   await passSeconds(0)
 }
 
-it('sends no read of the news still waiting its turn once the player leaves Today', async () => {
+it('sends no read of the news once the player leaves Today', async () => {
   const late = answeringOnDemand(reportOf(farmBuilt))
   const report = vi.fn<ApiClient['report']>(late.read)
   const router = await showToday(report, {}, { isStrict: true })
   await focusWindow()
   await goTo(router, '/town')
+  report.mockClear()
 
   late.answer()
-  await passSeconds(0)
+  await focusWindow()
 
-  expect(report).toHaveBeenCalledTimes(1)
+  expect(report).not.toHaveBeenCalled()
 })
 
-it('posts no close still waiting on a read once the player leaves Today', async () => {
+it('posts no close once the player leaves Today', async () => {
   const report = reading(reportOf(farmBuilt))
   const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
   const router = await showToday(report, { closeReport }, { isStrict: true })
@@ -452,22 +495,7 @@ it('posts no close still waiting on a read once the player leaves Today', async 
   await focusWindow()
   await closeNews()
   await goTo(router, '/town')
-
-  late.answer()
-  await passSeconds(0)
-
-  expect(closeReport).not.toHaveBeenCalled()
-})
-
-it('posts no close whose own read answers once the player has left Today', async () => {
-  const report = reading(reportOf(farmBuilt))
-  const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
-  const router = await showToday(report, { closeReport }, { isStrict: true })
-  const late = answeringOnDemand(reportOf(farmBuilt))
-  report.mockImplementationOnce(refusedRead).mockImplementation(late.read)
-  await focusWindow()
-  await closeNews()
-  await goTo(router, '/town')
+  closeReport.mockClear()
 
   late.answer()
   await passSeconds(0)
