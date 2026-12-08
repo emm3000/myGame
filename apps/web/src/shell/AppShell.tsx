@@ -51,7 +51,9 @@ export function AppShell({
         <div className={columnClass}>{children}</div>
       </main>
       <div className="sticky bottom-0">
-        {!player.emailVerified && <VerificationBanner {...verification} />}
+        {!player.emailVerified && frame.kind !== 'loadingToday' && (
+          <VerificationBanner {...verification} />
+        )}
         {(frame.kind === 'tabRoot' || frame.kind === 'place') && (
           <NavigationBar openTab={frame.tab} dueCount={dueCount} />
         )}

@@ -103,10 +103,12 @@ it('draws the focus ring of a tab outside its edge', async () => {
   renderAppAt('/', signedIn())
 
   const rings = (await tabs()).map((tab) =>
-    tab.className.split(' ').filter((name) => name.includes('outline-offset')),
+    [...tab.querySelectorAll('span')]
+      .flatMap((part) => [...part.classList])
+      .filter((name) => name.includes('outline-offset')),
   )
 
-  expect(rings).toEqual(Array(4).fill(['focus-visible:outline-offset-2']))
+  expect(rings).toEqual(Array(4).fill(['group-focus-visible:outline-offset-2']))
 })
 
 it('keeps the bar on Me for a player with no town', async () => {
