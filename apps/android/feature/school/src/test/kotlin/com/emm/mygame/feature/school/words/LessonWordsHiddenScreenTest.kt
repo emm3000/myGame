@@ -27,7 +27,7 @@ class LessonWordsHiddenScreenTest {
 
     private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord))))
 
-    private fun TestScope.readingAfter(vararg intents: LessonWordsIntent) {
+    private fun TestScope.readingAfter(vararg intents: LessonWordsIntent): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(
             FakeTownRepository(),
             FakeLearningRepository(),
@@ -35,10 +35,13 @@ class LessonWordsHiddenScreenTest {
             voice = voice,
             recorder = recorder,
         )
-        intents.forEach { intent: LessonWordsIntent ->
-            viewModel.onIntent(intent)
-            runCurrent()
-        }
+        intents.forEach { intent: LessonWordsIntent -> send(viewModel, intent) }
+        return viewModel
+    }
+
+    private fun TestScope.send(viewModel: LessonWordsViewModel, intent: LessonWordsIntent) {
+        viewModel.onIntent(intent)
+        runCurrent()
     }
 
     @Test
@@ -88,15 +91,33 @@ class LessonWordsHiddenScreenTest {
     }
 
     @Test
-    fun `a microphone granted before the screen is shown again starts the take`() = runTest {
+    fun `a microphone granted while the screen is hidden starts the take only once it is shown`() = runTest {
         recorder.allow(isAllowed = false)
+        val viewModel: LessonWordsViewModel =
+            readingAfter(LessonWordsIntent.RecordTapped, LessonWordsIntent.ScreenHidden)
 
-        readingAfter(
-            LessonWordsIntent.RecordTapped,
-            LessonWordsIntent.ScreenHidden,
-            LessonWordsIntent.RecordAnswered(isGranted = true),
-        )
+        recorder.allow(isAllowed = true)
+        send(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))
+        val isRecordingWhileHidden: Boolean = recorder.isRecording
+        send(viewModel, LessonWordsIntent.ScreenShown)
 
-        assertTrue("the microphone is closed", recorder.isRecording)
+        assertEquals(listOf(false, true), listOf(isRecordingWhileHidden, recorder.isRecording))
     }
+
+    @Test
+    fun `a microphone granted while the screen is hidden opens once when the answer comes after it is shown`() =
+        runTest {
+            recorder.allow(isAllowed = false)
+            val viewModel: LessonWordsViewModel =
+                readingAfter(LessonWordsIntent.RecordTapped, LessonWordsIntent.ScreenHidden)
+            recorder.allow(isAllowed = true)
+            recorder.pauseQueue()
+
+            send(viewModel, LessonWordsIntent.ScreenShown)
+            send(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))
+            recorder.resumeQueue()
+            runCurrent()
+
+            assertEquals(1, recorder.takeCount)
+        }
 }

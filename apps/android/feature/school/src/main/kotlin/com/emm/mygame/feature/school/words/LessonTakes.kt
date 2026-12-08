@@ -65,7 +65,6 @@ internal class LessonTakes(
     }
 
     private fun answerStart(started: Take, isRecording: Boolean) {
-        if (started.frame != shownFrameOf(state.value)) return drop()
         if (!isRecording) {
             take = null
             return draw(Recorder.Ready)
