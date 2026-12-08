@@ -157,7 +157,7 @@ class ResetPasswordViewModelTest {
     fun `deletes every take once the password is changed`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
-        holdTake()
+        recorder.holdTake(recordedFrame)
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         sessions.answerPasswordChange(PasswordResetResult.Changed)
@@ -170,18 +170,13 @@ class ResetPasswordViewModelTest {
     fun `keeps the takes when the link is refused`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
-        holdTake()
+        recorder.holdTake(recordedFrame)
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         sessions.answerPasswordChange(PasswordResetResult.LinkRefused)
         runCurrent()
 
         assertTrue(recordedFrame in recorder.heldFrames)
-    }
-
-    private fun holdTake() {
-        recorder.record(recordedFrame, onLongestReached = {})
-        recorder.stop()
     }
 
     private fun typeAndSubmit(viewModel: ResetPasswordViewModel, password: String) {

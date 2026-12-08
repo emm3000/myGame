@@ -10,7 +10,9 @@ import com.emm.mygame.core.model.voice.PhoneRecorder
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -18,13 +20,16 @@ internal class MediaPhoneRecorder(
     private val context: Context,
     private val newRecorder: () -> MediaRecorder,
     private val newPlayer: () -> MediaPlayer,
-    private val disk: CoroutineScope,
+    dispatcher: CoroutineDispatcher,
 ) : PhoneRecorder {
+
+    private val queue: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher.limitedParallelism(1))
 
     private val takes: File by lazy { File(context.noBackupFilesDir, TAKES_DIRECTORY_NAME) }
 
     private val unfinishedTake: File by lazy { File(takes, UNFINISHED_TAKE_NAME) }
 
+    @Volatile
     private var recording: Recording? = null
 
     private var playing: MediaPlayer? = null
@@ -33,10 +38,40 @@ internal class MediaPhoneRecorder(
         get() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    override suspend fun holdsTake(frame: String): Boolean = disk.async { takeOf(frame).exists() }.await()
+    override suspend fun holdsTake(frame: String): Boolean = answerOf { takeOf(frame).exists() }
 
-    override fun record(frame: String, onLongestReached: () -> Unit): Boolean {
-        stopPlaying()
+    override suspend fun record(frame: String, onLongestReached: () -> Unit): Boolean =
+        answerOf { hasStartedTake(frame, onLongestReached) }
+
+    override suspend fun stop(): Boolean = answerOf(::hasKeptTake)
+
+    override fun dropTake() {
+        queue.launch {
+            dropRecording()
+            unfinishedTake.delete()
+        }
+    }
+
+    override fun play(frame: String) {
+        queue.launch { startPlaying(frame) }
+    }
+
+    override fun stopPlaying() {
+        queue.launch { dropPlaying() }
+    }
+
+    override fun deleteTakes() {
+        queue.launch {
+            dropPlaying()
+            dropRecording()
+            takes.listFiles().orEmpty().forEach(File::delete)
+        }
+    }
+
+    private suspend fun answerOf(work: () -> Boolean): Boolean = queue.async { work() }.await()
+
+    private fun hasStartedTake(frame: String, onLongestReached: () -> Unit): Boolean {
+        dropPlaying()
         takes.mkdirs()
         val started: MediaRecorder = newRecorder()
         val tellLongest: (MediaRecorder) -> Unit = { ended: MediaRecorder ->
@@ -50,7 +85,7 @@ internal class MediaPhoneRecorder(
         return true
     }
 
-    override fun stop(): Boolean {
+    private fun hasKeptTake(): Boolean {
         val stopped: Recording = recording ?: return false
         recording = null
         val isTakeHeard: Boolean = stopped.recorder.hasHeardTake()
@@ -58,27 +93,22 @@ internal class MediaPhoneRecorder(
         return isTakeHeard && unfinishedTake.renameTo(stopped.take)
     }
 
-    override fun play(frame: String) {
-        stopPlaying()
-        val player: MediaPlayer = newPlayer()
-        if (!player.hasStartedFrom(takeOf(frame), onEnd = ::release)) return player.release()
-        playing = player
-    }
-
-    override fun stopPlaying() {
-        playing?.release()
-        playing = null
-    }
-
-    override fun deleteTakes() {
-        stopPlaying()
-        dropRecording()
-        disk.launch { takes.listFiles().orEmpty().forEach(File::delete) }
-    }
-
     private fun dropRecording() {
         recording?.recorder?.release()
         recording = null
+    }
+
+    private fun startPlaying(frame: String) {
+        dropPlaying()
+        val player: MediaPlayer = newPlayer()
+        val releaseEnded: (MediaPlayer) -> Unit = { ended: MediaPlayer -> queue.launch { release(ended) } }
+        if (!player.hasStartedFrom(takeOf(frame), onEnd = releaseEnded)) return player.release()
+        playing = player
+    }
+
+    private fun dropPlaying() {
+        playing?.release()
+        playing = null
     }
 
     private fun release(ended: MediaPlayer) {

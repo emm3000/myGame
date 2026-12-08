@@ -17,10 +17,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     private fun recorderHoldingTakes(): FakePhoneRecorder {
         val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
-        recordedFrames.forEach { frame: String ->
-            recorder.record(frame, onLongestReached = {})
-            recorder.stop()
-        }
+        recordedFrames.forEach(recorder::holdTake)
         return recorder
     }
 

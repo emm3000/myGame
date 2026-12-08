@@ -41,7 +41,7 @@ class LessonWordsViewModel(
 
     val state: StateFlow<LessonWordsUiState> = _state.asStateFlow()
 
-    private val takes: LessonTakes = LessonTakes(recorder)
+    private val takes: LessonTakes = LessonTakes(recorder, viewModelScope, _state, ::drawRecorder)
 
     private val _effects: Channel<LessonWordsEffect> = Channel(Channel.BUFFERED)
 
@@ -75,7 +75,7 @@ class LessonWordsViewModel(
     init {
         open()
         viewModelScope.launch { voice.canSpeak.collect(::drawListen) }
-        viewModelScope.launch { takes.readShown(_state, onTakeFound = { drawRecorder(taps.recorder) }) }
+        viewModelScope.launch { takes.readShown(onTakeFound = { drawRecorder(taps.recorder) }) }
     }
 
     fun onIntent(intent: LessonWordsIntent) {
@@ -87,7 +87,7 @@ class LessonWordsViewModel(
             is LessonWordsIntent.SupportTapped -> tapSupport(intent.support)
             LessonWordsIntent.ListenTapped -> listen()
             LessonWordsIntent.RecordTapped -> record()
-            LessonWordsIntent.StopTapped -> stopRecording()
+            LessonWordsIntent.StopTapped -> takes.stop()
             LessonWordsIntent.PlayTakeTapped -> playTake()
             LessonWordsIntent.RecordSettingsTapped -> _effects.trySend(LessonWordsEffect.OpenRecordSettings)
             is LessonWordsIntent.RecordAnswered -> answerRecordAsk(intent.isGranted)
@@ -112,7 +112,7 @@ class LessonWordsViewModel(
         isShown = false
         following?.cancel()
         voice.stop()
-        stopRecording()
+        takes.stop()
         recorder.stopPlaying()
     }
 
@@ -166,6 +166,7 @@ class LessonWordsViewModel(
     }
 
     private fun listen() {
+        if (takes.isStarting) return
         val word: TownSnapshot.WordReading = (_state.value as? LessonWordsUiState.Reading)?.word ?: return
         voice.say(word.spokenLines())
     }
@@ -185,18 +186,11 @@ class LessonWordsViewModel(
 
     private fun startTake() {
         voice.stop()
-        val word: TownSnapshot.WordReading? = (_state.value as? LessonWordsUiState.Reading)?.word
-        val isRecording: Boolean = word != null && takes.record(word.frameText(), ::stopRecording)
-        drawRecorder(if (isRecording) Recorder.Recording else Recorder.Ready)
-    }
-
-    private fun stopRecording() {
-        if (taps.recorder != Recorder.Recording) return
-        takes.stop()
-        drawRecorder(Recorder.Ready)
+        takes.record()
     }
 
     private fun playTake() {
+        if (takes.isStarting) return
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
         if (reading.hasTake && reading.recorder != Recorder.Recording) recorder.play(reading.word.frameText())
     }
