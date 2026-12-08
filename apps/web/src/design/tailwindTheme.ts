@@ -1,4 +1,5 @@
 import plugin from 'tailwindcss/plugin'
+import { soundingBarKeyframes, soundingBarUtilities } from './soundingBarMotion'
 import {
   breakpoints,
   type ColorToken,
@@ -110,6 +111,8 @@ export default plugin(
     })
     addBase(workingDotKeyframes)
     addUtilities(workingDotUtilities)
+    addBase(soundingBarKeyframes)
+    addUtilities(soundingBarUtilities)
   },
   {
     theme: {

@@ -69,6 +69,7 @@ export function createBrowserRecorder({
     stop,
     play: player.play,
     stopPlaying: player.stop,
+    sounding: player.sounding,
     deleteTakes: () => {
       deletions += 1
       const dropped = end()

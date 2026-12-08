@@ -1,4 +1,5 @@
 import type { BrowserVoice } from './BrowserVoice'
+import { createSpeechMark } from './createSpeechMark'
 
 const usEnglish = 'en-US'
 
@@ -27,8 +28,28 @@ const utteranceOf = (line: string, voice: SpeechSynthesisVoice): SpeechSynthesis
 
 export function createSpeechSynthesisVoice(): BrowserVoice {
   const synthesis: SpeechSynthesis | undefined = globalThis.speechSynthesis
+  const mark = createSpeechMark(synthesis)
+  let asked: ReadonlyArray<SpeechSynthesisUtterance> = []
   const chosenVoice = (): SpeechSynthesisVoice | undefined =>
     localUsEnglishVoiceOf(synthesis?.getVoices() ?? [])
+  const stop = (): void => {
+    asked = []
+    synthesis?.cancel()
+    mark.turnOff()
+  }
+  const speak = (utterance: SpeechSynthesisUtterance): void => {
+    const whileAsked = (change: () => void) => (): void => {
+      if (asked.includes(utterance)) {
+        change()
+      }
+    }
+    utterance.addEventListener('start', whileAsked(mark.turnOn))
+    utterance.addEventListener('error', whileAsked(mark.turnOff))
+    if (utterance === asked.at(-1)) {
+      utterance.addEventListener('end', whileAsked(mark.turnOff))
+    }
+    synthesis?.speak(utterance)
+  }
   return {
     canSpeak: () => chosenVoice() !== undefined,
     onVoicesChanged: (listener) => {
@@ -40,11 +61,13 @@ export function createSpeechSynthesisVoice(): BrowserVoice {
       if (voice === undefined) {
         return
       }
-      synthesis?.cancel()
-      for (const line of lines) {
-        synthesis?.speak(utteranceOf(line, voice))
+      stop()
+      asked = lines.map((line) => utteranceOf(line, voice))
+      for (const utterance of asked) {
+        speak(utterance)
       }
     },
-    stop: () => synthesis?.cancel(),
+    stop,
+    sounding: mark.sounding,
   }
 }
