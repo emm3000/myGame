@@ -4,6 +4,7 @@ import type { ApiClient } from '../api/apiClient'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
 import { LabelText } from '../design-system/LabelText'
+import { useBrowserRecorder } from '../voice/useBrowserRecorder'
 
 interface SignOutColumnProps {
   readonly apiClient: ApiClient
@@ -12,9 +13,10 @@ interface SignOutColumnProps {
 
 export function SignOutColumn({ apiClient, children }: SignOutColumnProps): ReactElement {
   const navigate = useNavigate()
+  const { deleteTakes } = useBrowserRecorder()
   const { fixedCopy } = usePlayerCopy()
   const signOut = async (): Promise<void> => {
-    await apiClient.signOut()
+    await Promise.all([deleteTakes(), apiClient.signOut()])
     await navigate({ to: '/sign-in' })
   }
   return (

@@ -11,6 +11,7 @@ import { DocumentLanguageContext } from '../copy/DocumentLanguageContext'
 import type { LineLanguage } from '../design-system/Label'
 import { firstPaintThemeScript } from '../settings/firstPaintThemeScript'
 import stylesheet from '../styles.css?url'
+import type { BrowserRecorder } from '../voice/BrowserRecorder'
 
 function RootDocument({ children }: { readonly children: ReactNode }): ReactElement {
   const [language, setLanguage] = useState<LineLanguage>('en')
@@ -30,6 +31,7 @@ function RootDocument({ children }: { readonly children: ReactNode }): ReactElem
 
 export interface RouterContext {
   readonly apiClient: ApiClient
+  readonly browserRecorder: BrowserRecorder
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({

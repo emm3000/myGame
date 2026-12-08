@@ -252,6 +252,11 @@ export const schoolLessonWordListen = (): string => `Listen`
 export const schoolLessonWordListenBlocked = (): string => `Your browser has no US English voice that works offline.`
 export const schoolLessonWordNext = (): string => `Next word`
 export const schoolLessonWordPosition = ({ count, number }: { readonly count: string | number; readonly number: string | number }): string => `Word ${String(number)} of ${String(count)}`
+export const schoolLessonWordRecord = (): string => `Record`
+export const schoolLessonWordRecordDenied = (): string => `Recording needs your microphone. Allow it in your browser's settings for this site, then reload the page.`
+export const schoolLessonWordRecordStop = (): string => `Stop`
+export const schoolLessonWordRecordUnreachable = (): string => `Townword can't reach a microphone right now.`
+export const schoolLessonWordTakePlay = (): string => `Play yours`
 export const schoolLessonWordThen = (): string => `When the lesson ends, the reviews start.`
 export const schoolLessonWords = ({ count }: { readonly count: number }): string => `${count === 1 ? `1 word` : `${String(count)} words`}`
 export const schoolLessons = (): string => `Lessons`

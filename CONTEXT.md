@@ -119,7 +119,7 @@ The clients' own words: each names how a client draws or holds what the api answ
 - **Picked theme** — the look a player picks on one device: the system's, light or dark. It is kept on that device, the phone or the browser, and the api never learns it (ADR 061). Not the lesson's theme, which groups its words.
 - **Phone's voice** — the phone saying aloud English the api sent and the screen already shows: a word, a frame or a text's sentence, never a gloss, and in a review only after its rated verdict. The phone writes none of what it says, and hearing it changes no card (ADR 060).
 - **Browser's voice** — the phone's voice on the web, under the same rules: the browser speaks from an American English voice it lists as local (ADR 061).
-- **Recording** — the player's own voice saying a frame, taken on the phone and played back beside the phone's voice. One is kept per frame, heard again only where the frame is shown, and all are deleted at sign-out. It stays on the device that took it, nothing rates it, and it changes no card and no review log line (ADR 060). The web is to record the same way, in the browser, and records nothing yet (ADR 061).
+- **Recording** — the player's own voice saying a frame, taken on the phone and played back beside the phone's voice. One is kept per frame, heard again only where the frame is shown, and all are deleted at sign-out. It stays on the device that took it, nothing rates it, and it changes no card and no review log line (ADR 060). The web records the same way, in the browser, beside the browser's voice, and also deletes every recording at a load that finds no session (ADR 061).
 
 ## The AI service
 

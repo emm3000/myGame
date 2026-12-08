@@ -1,0 +1,297 @@
+import { es } from '@mygame/catalog'
+import type { TownOverview } from '@mygame/contracts'
+import { act, fireEvent, screen } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import type { ApiClient } from '../api/apiClient'
+import { renderAppAt } from '../auth/renderAppAt.testSupport'
+import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  type FakeRecorderPorts,
+  fakeRecorderPorts,
+  takeSaying,
+} from '../voice/fakeRecorderPorts.testSupport'
+
+type LessonWord = TownOverview['lessons'][number]['words'][number]
+
+const homeFrame = 'This is my home.'
+
+const townFrame = 'I like this town.'
+
+const wordReading = (word: string, frame: string): LessonWord => ({
+  wordId: `id-${word}`,
+  standing: 'recognize',
+  reading: { word, frame: [{ text: frame, support: null }] },
+  support: { shown: 'beside', text: 'glosa', language: 'es' },
+})
+
+const homeAndTownLesson: TownOverview['lessons'][number] = {
+  id: 'lesson-1',
+  theme: 'Home',
+  durationSeconds: 300,
+  requiredSchoolLevel: 1,
+  skill: { resource: 'food', ratePercent: 5 },
+  isStudied: true,
+  words: [wordReading('home', homeFrame), wordReading('town', townFrame)],
+  enteringWordCount: 2,
+}
+
+const servingLesson = (): ApiClient =>
+  stubApiClient({
+    currentPlayer: async () => knownPlayer,
+    town: async () => ({ ok: true, value: { ...knownTown, lessons: [homeAndTownLesson] } }),
+    report: async () => ({
+      ok: true,
+      value: {
+        dueCount: 0,
+        due: [],
+        readFirst: [],
+        nextDueAt: null,
+        readAt: knownTown.readAt,
+        news: [],
+      },
+    }),
+  })
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+const heldPromise = (): { readonly promise: Promise<void>; readonly resolve: () => void } => {
+  let resolve = (): void => undefined
+  const promise = new Promise<void>((settle) => {
+    resolve = settle
+  })
+  return { promise, resolve }
+}
+
+const lessonPath = '/learn/lessons/lesson-1'
+
+const recordButton = (): Promise<HTMLElement> =>
+  screen.findByRole('button', { name: es.schoolLessonWordRecord() })
+
+const tap = (button: HTMLElement): Promise<void> => act(async () => void fireEvent.click(button))
+
+it('asks for the microphone at the first tap on Record, never at the load', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  const askedAtLoad = recorderPorts.asked()
+
+  await tap(record)
+
+  expect([askedAtLoad, recorderPorts.asked()]).toEqual([0, 1])
+})
+
+const stopButton = (): Promise<HTMLElement> =>
+  screen.findByRole('button', { name: es.schoolLessonWordRecordStop() })
+
+it('releases the microphone when Stop ends the take', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+  const heldWhileRecording = recorderPorts.isMicrophoneHeld()
+
+  await tap(await stopButton())
+
+  expect([heldWhileRecording, recorderPorts.isMicrophoneHeld()]).toEqual([true, false])
+})
+
+it('ends a take at 15 seconds', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  vi.useFakeTimers()
+  await tap(record)
+
+  await act(() => vi.advanceTimersByTimeAsync(14_999))
+  const heldBeforeTheLimit = recorderPorts.isMicrophoneHeld()
+  await act(() => vi.advanceTimersByTimeAsync(1))
+
+  expect([heldBeforeTheLimit, recorderPorts.isMicrophoneHeld()]).toEqual([true, false])
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordRecordStop() })).toBeNull()
+})
+
+const playButton = (): Promise<HTMLElement> =>
+  screen.findByRole('button', { name: es.schoolLessonWordTakePlay() })
+
+const recordTake = async (): Promise<void> => {
+  await tap(await recordButton())
+  await tap(await stopButton())
+}
+
+const keptEntriesOf = ({ keptTakes }: FakeRecorderPorts): Promise<ReadonlyArray<string>> =>
+  Promise.all([...keptTakes].map(async ([frame, take]) => `${frame} ${await take.text()}`))
+
+it('keeps one take per frame, replaced by its next', async () => {
+  const recorderPorts = fakeRecorderPorts({
+    recordings: [takeSaying('first'), takeSaying('second')],
+  })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+
+  await recordTake()
+  await recordTake()
+
+  expect(await keptEntriesOf(recorderPorts)).toEqual(['This is my home. second'])
+})
+
+it('plays the take just made, not the one it replaced', async () => {
+  const second = takeSaying('second')
+  const recorderPorts = fakeRecorderPorts({ recordings: [takeSaying('first'), second] })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await recordTake()
+  await recordTake()
+
+  await tap(await playButton())
+
+  expect(recorderPorts.playing()).toBe(second)
+})
+
+it('plays a take kept on an earlier visit', async () => {
+  const kept = takeSaying('kept')
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[homeFrame, kept]] })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+
+  await tap(await playButton())
+
+  expect(recorderPorts.playing()).toBe(kept)
+})
+
+it('keeps the earlier take when the next one holds no sound', async () => {
+  const recorderPorts = fakeRecorderPorts({
+    keptTakes: [[homeFrame, takeSaying('kept')]],
+    recordings: [new Blob([])],
+  })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+
+  await recordTake()
+
+  expect(await keptEntriesOf(recorderPorts)).toEqual(['This is my home. kept'])
+})
+
+const nextWordButton = (): Promise<HTMLElement> =>
+  screen.findByRole('button', { name: /Siguiente|Next/ })
+
+const showTownWord = async (): Promise<void> => {
+  await tap(await nextWordButton())
+  await screen.findByText(townFrame)
+}
+
+it('shows Play yours only where the frame it says is on the screen', async () => {
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[homeFrame, takeSaying('kept')]] })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await playButton()
+
+  await showTownWord()
+
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordTakePlay() })).toBeNull()
+})
+
+it('stops a playing take when its frame leaves the screen', async () => {
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[homeFrame, takeSaying('kept')]] })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await playButton())
+
+  await showTownWord()
+
+  expect(recorderPorts.playing()).toBeUndefined()
+})
+
+it('stops a playing take when a new one starts', async () => {
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[homeFrame, takeSaying('kept')]] })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await playButton())
+
+  await tap(await recordButton())
+
+  expect(recorderPorts.playing()).toBeUndefined()
+})
+
+it('releases the microphone when the frame being recorded leaves the screen', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+
+  await showTownWord()
+
+  expect(recorderPorts.isMicrophoneHeld()).toBe(false)
+})
+
+it('records nothing when the microphone is allowed after its frame left the screen', async () => {
+  const { promise: permission, resolve: allow } = heldPromise()
+  const recorderPorts = fakeRecorderPorts({ permission })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+  await showTownWord()
+
+  await act(async () => allow())
+
+  expect(recorderPorts.isMicrophoneHeld()).toBe(false)
+  expect(recorderPorts.keptTakes.size).toBe(0)
+})
+
+it('holds one microphone when Record is tapped twice before the browser answers', async () => {
+  const { promise: permission, resolve: allow } = heldPromise()
+  const recorderPorts = fakeRecorderPorts({ permission })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  await act(async () => {
+    fireEvent.click(record)
+    fireEvent.click(record)
+  })
+  await act(async () => allow())
+
+  await tap(await stopButton())
+
+  expect(recorderPorts.isMicrophoneHeld()).toBe(false)
+})
+
+it('leaves Record blocked after a denial, saying where the browser keeps the permission', async () => {
+  const recorderPorts = fakeRecorderPorts({ refusal: 'denied' })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+
+  await tap(await recordButton())
+
+  expect((await recordButton()).getAttribute('aria-disabled')).toBe('true')
+  expect(screen.getByText(/ajustes de tu navegador para este sitio/)).toBeDefined()
+})
+
+it('keeps Record blocked at the next word after a denial', async () => {
+  const recorderPorts = fakeRecorderPorts({ refusal: 'denied' })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+
+  await showTownWord()
+
+  expect((await recordButton()).getAttribute('aria-disabled')).toBe('true')
+})
+
+it('says it reaches no microphone and leaves Record open to another tap', async () => {
+  const recorderPorts = fakeRecorderPorts({ refusal: 'unreachable' })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+  expect(screen.getByText(es.schoolLessonWordRecordUnreachable())).toBeDefined()
+
+  await tap(await recordButton())
+
+  expect(recorderPorts.asked()).toBe(2)
+})
+
+it('asks the api nothing to record and play a take', async () => {
+  const asked: string[] = []
+  const recordingClient = new Proxy(servingLesson(), {
+    get: (client, name, receiver) => {
+      asked.push(String(name))
+      return Reflect.get(client, name, receiver)
+    },
+  })
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, recordingClient, { recorderPorts })
+  await recordButton()
+  const askedToDraw = [...asked]
+
+  await recordTake()
+  await tap(await playButton())
+
+  expect(recorderPorts.playing()).toBeDefined()
+  expect(asked).toEqual(askedToDraw)
+})

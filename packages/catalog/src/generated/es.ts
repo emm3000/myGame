@@ -252,6 +252,11 @@ export const schoolLessonWordListen = (): string => `Escuchar`
 export const schoolLessonWordListenBlocked = (): string => `Tu navegador no tiene una voz de inglés de Estados Unidos que funcione sin conexión.`
 export const schoolLessonWordNext = (): string => `Siguiente palabra`
 export const schoolLessonWordPosition = ({ count, number }: { readonly count: string | number; readonly number: string | number }): string => `Palabra ${String(number)} de ${String(count)}`
+export const schoolLessonWordRecord = (): string => `Grabar`
+export const schoolLessonWordRecordDenied = (): string => `Para grabar hace falta el micrófono. Permítelo en los ajustes de tu navegador para este sitio y recarga la página.`
+export const schoolLessonWordRecordStop = (): string => `Detener`
+export const schoolLessonWordRecordUnreachable = (): string => `Townword no puede usar un micrófono ahora mismo.`
+export const schoolLessonWordTakePlay = (): string => `Escuchar la tuya`
 export const schoolLessonWordThen = (): string => `Cuando termine la lección, empiezan los repasos.`
 export const schoolLessonWords = ({ count }: { readonly count: number }): string => `${count === 1 ? `1 palabra` : `${String(count)} palabras`}`
 export const schoolLessons = (): string => `Lecciones`
