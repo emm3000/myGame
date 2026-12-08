@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { DueReview, ReviewAnswer, Reviews } from '@mygame/contracts'
+import type { DueReview, ReviewAnswer, Reviews, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -7,6 +7,7 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { playerCopyOf } from '../copy/playerCopyOf'
 import { formatQuantity } from '../design-system/formatQuantity'
+import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
 import { skillRatesLineOf } from './skillRatesLineOf'
 
 const readAt = knownTown.readAt
@@ -72,11 +73,12 @@ const showReview = async (
   before: Reviews,
   after: Reviews,
   verdict: ReviewAnswer['verdict'],
+  town: TownOverview = knownTown,
 ): Promise<void> => {
   let isAnswered = false
   const apiClient: ApiClient = stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: knownTown }),
+    town: async () => ({ ok: true, value: town }),
     reviews: async () => ({ ok: true, value: isAnswered ? after : before }),
     answerReview: async () => {
       isAnswered = true
@@ -158,6 +160,28 @@ it('speaks the due count when it deals the next card', async () => {
   await pressNext()
 
   expect(reviewLiveRegion()?.textContent).toBe(es.reviewDueCount({ count: formatQuantity(1) }))
+})
+
+it('marks the spoken due count as Spanish in the Spanish phase', async () => {
+  await showReview(dueOf(home, school), dueOf(school), correctHome)
+
+  await answerHome()
+  await pressNext()
+
+  expect(markedLinesOf(reviewLiveRegion())).toEqual([['es', 'Por repasar: 1']])
+})
+
+it('marks each language of the spoken due count in the both phase', async () => {
+  const bilingualTown: TownOverview = { ...knownTown, chromePhase: 'both' }
+  await showReview(dueOf(home, school), dueOf(school), correctHome, bilingualTown)
+
+  await answerHome()
+  await pressNext()
+
+  expect(markedLinesOf(reviewLiveRegion())).toEqual([
+    ['en', 'Reviews due: 1'],
+    ['es', 'Por repasar: 1'],
+  ])
 })
 
 const correctHomeEarningFood: ReviewAnswer['verdict'] = {

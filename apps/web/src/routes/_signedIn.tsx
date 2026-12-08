@@ -3,12 +3,11 @@ import { type ReactElement, useMemo } from 'react'
 import { PlayerCopyContext } from '../copy/PlayerCopyContext'
 import { playerCopyOf } from '../copy/playerCopyOf'
 import { LiveRegion } from '../design-system/LiveRegion'
-import { spokenLineOf } from '../design-system/spokenLineOf'
 import { AppShell } from '../shell/AppShell'
 import { shellFrameOf } from '../shell/shellFrameOf'
 import { dueCountOf } from '../town/dueCountOf'
 import { lessonFinishLineOf } from '../town/lessonFinishLineOf'
-import { registeredLineOf } from '../town/registeredLineOf'
+import { registeredLabelsOf } from '../town/registeredLabelsOf'
 import { TownContext } from '../town/TownContext'
 import { useForgetAwayOnLeavingToday } from '../town/useForgetAwayOnLeavingToday'
 import { useLessonFinish } from '../town/useLessonFinish'
@@ -27,10 +26,10 @@ function SignedInLayout(): ReactElement {
   const { scaffold, chromePhase } = overview ?? player
   const copy = useMemo(() => playerCopyOf({ scaffold, chromePhase }), [scaffold, chromePhase])
 
-  const finishLine =
+  const finishLabels =
     overview === undefined || finish.lessonId === undefined
-      ? ''
-      : spokenLineOf(lessonFinishLineOf(copy, overview, finish.lessonId))
+      ? []
+      : [lessonFinishLineOf(copy, overview, finish.lessonId)]
 
   return (
     <TownContext value={town}>
@@ -44,9 +43,9 @@ function SignedInLayout(): ReactElement {
           dueCount={live === undefined ? 0 : dueCountOf(live.town)}
           spokenLines={
             <>
-              <LiveRegion line={finishLine} sequence={finish.sequence} />
+              <LiveRegion labels={finishLabels} sequence={finish.sequence} />
               <LiveRegion
-                line={live === undefined ? '' : registeredLineOf(copy, live.registered)}
+                labels={live === undefined ? [] : registeredLabelsOf(copy, live.registered)}
                 sequence={live?.readSequence ?? 0}
               />
             </>

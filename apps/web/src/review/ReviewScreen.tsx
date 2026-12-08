@@ -9,7 +9,6 @@ import { LabelText } from '../design-system/LabelText'
 import { LiveRegion } from '../design-system/LiveRegion'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../design-system/LoadingSkeleton'
 import { ReadFailed } from '../design-system/ReadFailed'
-import { spokenLineOf } from '../design-system/spokenLineOf'
 import { Track } from '../design-system/Track'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { refusalLineOf } from '../refusals/refusalLineOf'
@@ -96,7 +95,7 @@ function DueCard({
         fillClass="fill-action"
       />
       <CardOfMode card={card} review={review} verdictRef={verdictRef} />
-      <LiveRegion line={review.isDealt ? spokenLineOf(dueLine) : ''} sequence={review.walked} />
+      <LiveRegion labels={review.isDealt ? [dueLine] : []} sequence={review.walked} />
       {refusal !== undefined && (
         <FormAlert message={fixedCopy((catalog) => refusalLineOf(catalog, refusal))} />
       )}

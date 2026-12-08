@@ -1,10 +1,11 @@
-import { es } from '@mygame/catalog'
+import { en, es } from '@mygame/catalog'
 import type { Reviews, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
 
@@ -167,6 +168,29 @@ it("announces a lesson's finish once", async () => {
 
   await passSeconds(120)
   expect(shellLiveRegion().firstElementChild).toBe(announced)
+})
+
+it("marks a lesson's spoken finish as Spanish in the Spanish phase", async () => {
+  renderAppAt('/me', finishingClient(lessonTwoFinished([])))
+  await passSeconds(0)
+
+  await passSeconds(240)
+
+  expect(markedLinesOf(shellLiveRegion())).toEqual([
+    ['es', es.shellLessonFinishLine({ number: 2 })],
+  ])
+})
+
+it("marks each language of a lesson's spoken finish in the both phase", async () => {
+  renderAppAt('/me', finishingClient({ ...lessonTwoFinished([]), chromePhase: 'both' }))
+  await passSeconds(0)
+
+  await passSeconds(240)
+
+  expect(markedLinesOf(shellLiveRegion())).toEqual([
+    ['en', en.shellLessonFinishLine({ number: 2 })],
+    ['es', es.shellLessonFinishLine({ number: 2 })],
+  ])
 })
 
 it('announces a finish with no review due', async () => {

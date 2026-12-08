@@ -3,29 +3,27 @@ import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
 import type { ButtonState } from '../design-system/ButtonState'
 import { formatDuration } from '../design-system/formatDuration'
+import type { Label } from '../design-system/Label'
 import { LiveRegion } from '../design-system/LiveRegion'
 import { RecordingLabel } from '../design-system/RecordingLabel'
 import { SoundLabel } from '../design-system/SoundLabel'
-import { spokenLanguageOf } from '../design-system/spokenLanguageOf'
-import { spokenLineOf } from '../design-system/spokenLineOf'
 import { useTakeSecondsLeft } from './useTakeSecondsLeft'
 import { useWordTake } from './useWordTake'
 
 interface FrameTakeControlsProps {
   readonly frame: string
-  readonly isDenied: boolean
+  readonly denied: Label | undefined
   readonly onDenied: () => void
 }
 
-function FrameTakeControls({ frame, isDenied, onDenied }: FrameTakeControlsProps): ReactElement {
+function FrameTakeControls({ frame, denied, onDenied }: FrameTakeControlsProps): ReactElement {
   const { standing, record, stop, play, isPlaying, stopPlaying } = useWordTake(frame, onDenied)
   const { fixedCopy } = usePlayerCopy()
   const isRecording = standing === 'recording'
   const secondsLeft = useTakeSecondsLeft(isRecording)
   const recordState = (): ButtonState => {
-    if (isDenied) {
-      const reason = fixedCopy((catalog) => catalog.schoolLessonWordRecordDenied())
-      return { kind: 'blocked', reason }
+    if (denied !== undefined) {
+      return { kind: 'blocked', reason: denied }
     }
     if (standing === 'unreachable') {
       const reason = fixedCopy((catalog) => catalog.schoolLessonWordRecordUnreachable())
@@ -65,18 +63,18 @@ function FrameTakeControls({ frame, isDenied, onDenied }: FrameTakeControlsProps
 export function WordTakeControls({ frame }: { readonly frame: string }): ReactElement {
   const [isDenied, setDenied] = useState(false)
   const { fixedCopy } = usePlayerCopy()
-  const denied = fixedCopy((catalog) => catalog.schoolLessonWordRecordDenied())
+  const denied = isDenied
+    ? fixedCopy((catalog) => catalog.schoolLessonWordRecordDenied())
+    : undefined
   return (
     <>
       <FrameTakeControls
         key={frame}
         frame={frame}
-        isDenied={isDenied}
+        denied={denied}
         onDenied={() => setDenied(true)}
       />
-      <div lang={spokenLanguageOf(denied)} className="contents">
-        <LiveRegion line={isDenied ? spokenLineOf(denied) : ''} sequence={0} />
-      </div>
+      <LiveRegion labels={denied === undefined ? [] : [denied]} sequence={0} />
     </>
   )
 }

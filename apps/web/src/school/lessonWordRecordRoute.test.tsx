@@ -280,7 +280,7 @@ it('keeps Record blocked at the next word after a denial', async () => {
 })
 
 const denialsAnnounced = (): ReadonlyArray<Element> =>
-  [...document.querySelectorAll('main [aria-live="polite"] *')].filter(
+  [...document.querySelectorAll('main [aria-live="polite"] [lang]')].filter(
     ({ textContent }) => textContent === es.schoolLessonWordRecordDenied(),
   )
 
