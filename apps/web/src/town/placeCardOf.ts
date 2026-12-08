@@ -52,7 +52,11 @@ function placeBlockOf(nextLevel: NextLevel, town: LiveTown): PlaceBlock | null {
   return shortfallsOf(nextLevel.cost, town.stocks).length === 0 ? null : { kind: 'resources' }
 }
 
-function stateOf(copy: PlayerCopy, nextLevel: NextLevel, town: LiveTown): CardActionState {
+export function nextLevelStateOf(
+  copy: PlayerCopy,
+  nextLevel: NextLevel,
+  town: LiveTown,
+): CardActionState {
   const { overview } = town
   const block = placeBlockOf(nextLevel, town)
   switch (block?.kind) {
@@ -98,7 +102,7 @@ function placeActionOf(copy: PlayerCopy, nextLevel: NextLevel, town: LiveTown): 
     label: copy.chrome(
       (catalog) => `${catalog.townBuild({ level: nextLevel.level })} · ${duration}`,
     ),
-    state: stateOf(copy, nextLevel, town),
+    state: nextLevelStateOf(copy, nextLevel, town),
     costs: cardCostsOf(copy, nextLevel.cost, town.stocks),
     peopleAtWork: chromeWithFiguresOf(copy, (catalog, figure) =>
       catalog.townPeopleAtWork({ people: figure(String(nextLevel.people)) }),

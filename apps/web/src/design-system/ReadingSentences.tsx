@@ -1,13 +1,11 @@
-import type { FrameSpan, WordSupport } from '@mygame/contracts'
+import type { FrameSpan, KeepGoingSpan, WordSupport } from '@mygame/contracts'
 import { type ReactElement, type ReactNode, type Ref, useId, useState } from 'react'
 import { Button } from './Button'
 import type { PlainTone } from './buttonClassOf'
 
 export type ReadingGround = 'block' | 'sunken'
 
-export interface ReadingSpan extends FrameSpan {
-  readonly isReadWord?: boolean
-}
+type SentenceSpan = FrameSpan | KeepGoingSpan
 
 export interface SentenceFoot {
   readonly content: ReactNode
@@ -15,9 +13,9 @@ export interface SentenceFoot {
 }
 
 export interface ReadingSentencesProps {
-  readonly sentences: ReadonlyArray<ReadonlyArray<ReadingSpan>>
+  readonly sentences: ReadonlyArray<ReadonlyArray<SentenceSpan>>
   readonly ground: ReadingGround
-  readonly footOf?: (sentence: ReadonlyArray<ReadingSpan>) => SentenceFoot
+  readonly footOf?: (sentence: ReadonlyArray<SentenceSpan>) => SentenceFoot
 }
 
 interface SpanAt {
@@ -35,6 +33,8 @@ const supportClasses: Readonly<Record<ReadingGround, string>> = {
   sunken: 'text-ink-muted',
 }
 
+const isReadWord = (span: SentenceSpan): boolean => 'isReadWord' in span && span.isReadWord
+
 function SupportText({
   support,
   ground,
@@ -49,8 +49,8 @@ function SupportText({
   )
 }
 
-function StaticWord({ span }: { readonly span: ReadingSpan }): ReactNode {
-  return span.isReadWord === true ? (
+function StaticWord({ span }: { readonly span: SentenceSpan }): ReactNode {
+  return isReadWord(span) ? (
     <strong className="font-semibold underline decoration-dotted underline-offset-4">
       {span.text}
     </strong>
@@ -66,7 +66,7 @@ function SpanPiece({
   regionId,
   onTap,
 }: {
-  readonly span: ReadingSpan
+  readonly span: SentenceSpan
   readonly ground: ReadingGround
   readonly isOpen: boolean
   readonly regionId: string
@@ -91,11 +91,7 @@ function SpanPiece({
       controls={regionId}
       onClick={onTap}
     >
-      {span.isReadWord === true ? (
-        <strong className="font-semibold">{span.text}</strong>
-      ) : (
-        span.text
-      )}
+      {isReadWord(span) ? <strong className="font-semibold">{span.text}</strong> : span.text}
     </Button>
   )
 }

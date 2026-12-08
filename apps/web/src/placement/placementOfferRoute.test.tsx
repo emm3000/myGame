@@ -48,6 +48,6 @@ it('links a placement in progress from Today to go on with it', async () => {
 it('shows no placement on Today once it is closed', async () => {
   await showTodayWith({ kind: 'closed', scores: [] })
 
-  expect(screen.queryByRole('heading', { name: es.placementTitle() })).toBeNull()
+  expect(screen.queryByRole('listitem', { name: es.placementTitle() })).toBeNull()
   expect(screen.queryByRole('link', { name: es.placementOfferLink() })).toBeNull()
 })

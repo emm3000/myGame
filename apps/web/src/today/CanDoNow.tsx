@@ -2,12 +2,12 @@ import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import type { Label } from '../design-system/Label'
-import { PlacementOffer } from '../placement/PlacementOffer'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
 import type { LiveTown } from '../town/liveTown'
 import type { BuildStart } from '../town/useBuildStart'
 import { NextLevelList } from './NextLevelList'
 import { nextLevelRowsOf } from './nextLevelRowsOf'
+import { PlacementRow } from './PlacementRow'
 import { TodaySection } from './TodaySection'
 
 export interface CanDoNowProps {
@@ -29,8 +29,9 @@ export function CanDoNow({ town, buildStart, placementOffer }: CanDoNowProps): R
   }
   return (
     <TodaySection title={titleOf(copy, town)}>
-      <NextLevelList rows={rows} buildStart={buildStart} />
-      <PlacementOffer offer={placementOffer} />
+      <NextLevelList rows={rows} buildStart={buildStart}>
+        {placementOffer !== 'hidden' && <PlacementRow offer={placementOffer} />}
+      </NextLevelList>
     </TodaySection>
   )
 }

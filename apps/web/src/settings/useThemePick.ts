@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { applyThemePick, themePickOnRoot } from './rootTheme'
+import { applyThemePick } from './applyThemePick'
 import type { ThemePick } from './ThemePick'
+import { themePickOnRoot } from './themePickOnRoot'
 
 export interface ThemeSetting {
   readonly picked: ThemePick

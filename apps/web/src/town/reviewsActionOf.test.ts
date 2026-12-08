@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { playerCopyOf } from '../copy/playerCopyOf'
-import { reviewsActionOf } from './nextStepCardOf'
+import { reviewsActionOf } from './reviewsActionOf'
 
 const noScaffold = playerCopyOf({ scaffold: 'none', chromePhase: 'english' })
 

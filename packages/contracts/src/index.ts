@@ -33,6 +33,7 @@ export { type HoldoutCheckWeek, HoldoutCheckWeekSchema } from './holdout/Holdout
 export { type DueReview, DueReviewSchema } from './learning/DueReview'
 export { type FrameSpan, FrameSpanSchema } from './learning/FrameSpan'
 export { type KeepGoingFrames, KeepGoingFramesSchema } from './learning/KeepGoingFrames'
+export { type KeepGoingSpan, KeepGoingSpanSchema } from './learning/KeepGoingSpan'
 export { type KeepGoingWord, KeepGoingWordSchema } from './learning/KeepGoingWord'
 export { type OpenText, OpenTextSchema } from './learning/OpenText'
 export { type ReadTextRequest, ReadTextRequestSchema } from './learning/ReadTextRequest'

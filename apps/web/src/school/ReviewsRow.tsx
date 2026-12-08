@@ -6,7 +6,9 @@ import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import type { LiveTown } from '../town/liveTown'
 import { NextStepLink } from '../town/NextStepLink'
-import { nextReviewCountdownOf, reviewsActionOf, type Step } from '../town/nextStepCardOf'
+import { nextReviewCountdownOf } from '../town/nextReviewCountdownOf'
+import { reviewsActionOf } from '../town/reviewsActionOf'
+import type { Step } from '../town/Step'
 import { readWordsLabelOf } from './readWordsLabelOf'
 
 function ReviewsCard({
