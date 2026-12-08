@@ -533,7 +533,13 @@ What trunk holds, checked at `1f0b1c41`:
 
 ## Amendment (2026-11-20)
 
-Closing the Report marks read what the last served Report showed, never more (#815, #1650). `GET /report` stores the instant of the Report it answers in `players.report_served_at`, keeping the later of the stored and the new one, and `POST /report/close` moves `report_read_at` to that instant, never to the clock. Building work that finishes between the read and the close is recorded at an instant after the served one, so the next Report shows it; a close with no Report served since leaves `report_read_at` as it was. The read resolves the town as `GET /town` does, taking the town lock only when work or a lesson is due. Its reviews and its news are read under the player lock, which every town mutation and review answer takes, so news a concurrent request commits before the Report's instant is shown, never marked read unseen; news dated after that instant waits for the next Report. Two devices: a close on one marks read what the other's later Report showed, which the player saw.
+Closing the Report marks read what the last served Report showed, never more (#815, #1650). `GET /report` stores the instant of the Report it answers in `players.report_served_at`, keeping the later of the stored and the new one, and `POST /report/close` moves `report_read_at` to that instant, never to the clock. Building work that finishes between the read and the close is recorded at an instant after the served one, so the next Report shows it; a close with no Report served since leaves `report_read_at` as it was. The read resolves the town as `GET /town` does, taking the town lock only when work or a lesson is due. Its reviews and its news are read under the player lock, which every town mutation and review answer takes, so news a concurrent request commits before the Report's instant is shown, never marked read unseen; news dated after that instant waits for the next Report. Two clients: see the amendment of 2026-12-08.
+
+## Amendment (2026-12-08): a close names the Report the player saw
+
+`POST /report/close` takes an optional `readAt` in its query, the `readAt` of the Report the client drew (#2522). It moves `report_read_at` to the earlier of that instant and `report_served_at`, and never back, so a close on one client leaves unclosed the news only another client was served. The last served Report stays the limit: a later `readAt` closes no further, and with no Report served a close changes nothing. Being served is not being seen: Android's settings read the Report for the study reminder and draw no news.
+
+A close with no `readAt` closes up to the last Report served, whichever client it was served to, so an installed app that sends none keeps working. It is a query parameter, not a body, because the generated Android call then keeps compiling and sending nothing, while Retrofit throws on a null `@Body`.
 
 ## References
 

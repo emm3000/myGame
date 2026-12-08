@@ -4837,9 +4837,23 @@
             "sessionBearer": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "readAt",
+            "in": "query"
+          }
+        ],
         "responses": {
           "204": {
-            "description": "The Report is closed at the clock instant."
+            "description": "The Report is closed up to readAt, the instant of the Report the player saw, and never past the last Report served; with no readAt, up to the last Report served."
+          },
+          "400": {
+            "description": "A malformed readAt. Empty body."
           },
           "401": {
             "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
