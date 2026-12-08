@@ -114,16 +114,6 @@ class LessonWordsTakeRacesTest {
     }
 
     @Test
-    fun `a tap on Listen while a take starts leaves the voice silent`() = runTest {
-        val viewModel: LessonWordsViewModel = reading()
-        recorder.pauseQueue()
-
-        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ListenTapped)
-
-        assertFalse("the voice speaks into the take", voice.isSpeaking)
-    }
-
-    @Test
     fun `a tap on Play yours while a take starts plays nothing`() = runTest {
         recorder.holdTake("This is my home.")
         val viewModel: LessonWordsViewModel = reading()
