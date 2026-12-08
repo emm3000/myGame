@@ -338,3 +338,140 @@ it('asks the api nothing to record and play a take', async () => {
   expect(recorderPorts.playing()).toBeDefined()
   expect(asked).toEqual(askedToDraw)
 })
+
+const listenButton = (): Promise<HTMLElement> =>
+  screen.findByRole('button', { name: es.schoolLessonWordListen() })
+
+it('speaks only after the microphone closed when Listen ends a take', async () => {
+  const { promise: closing, resolve: close } = heldPromise()
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  const recorderPorts = fakeRecorderPorts({ closing })
+  renderAppAt(lessonPath, servingLesson(), { browserVoice, recorderPorts })
+  await tap(await recordButton())
+  await tap(await listenButton())
+  const saidWhileClosing = [...browserVoice.saidLines]
+
+  await act(async () => close())
+
+  expect([saidWhileClosing, browserVoice.saidLines]).toEqual([[], ['home', homeFrame]])
+})
+
+it('keeps the take Listen ends, in place of the older one', async () => {
+  const recorderPorts = fakeRecorderPorts({
+    keptTakes: [[homeFrame, takeSaying('older')]],
+    recordings: [takeSaying('cut')],
+  })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+
+  await tap(await listenButton())
+
+  expect(await keptEntriesOf(recorderPorts)).toEqual(['This is my home. cut'])
+})
+
+it('speaks at once when Listen is tapped while the permission prompt is open', async () => {
+  const neverAnswered = new Promise<void>(() => undefined)
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  const recorderPorts = fakeRecorderPorts({ permission: neverAnswered })
+  renderAppAt(lessonPath, servingLesson(), { browserVoice, recorderPorts })
+  await tap(await recordButton())
+
+  fireEvent.click(await listenButton())
+
+  expect(browserVoice.saidLines).toEqual(['home', homeFrame])
+})
+
+it('starts no take when the microphone is allowed after Listen was tapped', async () => {
+  const { promise: permission, resolve: allow } = heldPromise()
+  const recorderPorts = fakeRecorderPorts({ permission })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+  await tap(await listenButton())
+
+  await act(async () => allow())
+
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordRecordStop() })).toBeNull()
+  expect([recorderPorts.isMicrophoneHeld(), recorderPorts.keptTakes.size]).toEqual([false, 0])
+})
+
+it.each([
+  ['Next word is', nextWordButton],
+  ['Stop is', stopButton],
+])('says nothing when %s tapped before the microphone closed', async (_, nextTapped) => {
+  const { promise: closing, resolve: close } = heldPromise()
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  const recorderPorts = fakeRecorderPorts({ closing })
+  renderAppAt(lessonPath, servingLesson(), { browserVoice, recorderPorts })
+  await tap(await recordButton())
+  await tap(await listenButton())
+  await tap(await nextTapped())
+
+  await act(async () => close())
+
+  expect(recorderPorts.isMicrophoneHeld()).toBe(false)
+  expect(browserVoice.saidLines).toEqual([])
+})
+
+const timeLeftShown = (): string | undefined =>
+  screen
+    .queryByRole('button', { name: es.schoolLessonWordRecordStop() })
+    ?.textContent?.match(/\d:\d\d/)?.[0]
+
+const passTime = (milliseconds: number): Promise<unknown> =>
+  act(() => vi.advanceTimersByTimeAsync(milliseconds))
+
+it('counts from 0:15 once the recorder answers, never from the tap', async () => {
+  const { promise: permission, resolve: allow } = heldPromise()
+  const recorderPorts = fakeRecorderPorts({ permission })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  vi.useFakeTimers()
+  await tap(record)
+  await passTime(5_000)
+  const shownBeforeTheAnswer = timeLeftShown()
+
+  await act(async () => allow())
+
+  expect([shownBeforeTheAnswer, timeLeftShown()]).toEqual([undefined, '0:15'])
+})
+
+it('rounds the time left up to the whole second', async () => {
+  renderAppAt(lessonPath, servingLesson())
+  const record = await recordButton()
+  vi.useFakeTimers()
+  await tap(record)
+
+  await passTime(750)
+  const shownWithinTheFirstSecond = timeLeftShown()
+  await passTime(250)
+
+  expect([shownWithinTheFirstSecond, timeLeftShown()]).toEqual(['0:15', '0:14'])
+})
+
+it('goes on recording when the count reads 0:00 before the recorder ends the take', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  vi.useFakeTimers()
+  await tap(record)
+  vi.setSystemTime(Date.now() + 20_000)
+
+  await passTime(1_000)
+
+  expect([timeLeftShown(), recorderPorts.isMicrophoneHeld()]).toEqual(['0:00', true])
+})
+
+it('counts the next take from 0:15 again', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  const record = await recordButton()
+  vi.useFakeTimers()
+  await tap(record)
+  await passTime(3_000)
+  const shownInTheFirstTake = timeLeftShown()
+  await tap(record)
+
+  await tap(record)
+
+  expect([shownInTheFirstTake, timeLeftShown()]).toEqual(['0:12', '0:15'])
+})

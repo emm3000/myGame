@@ -16,6 +16,7 @@ export interface FakeRecorderOptions {
   readonly keptTakes?: ReadonlyArray<readonly [frame: string, take: Blob]>
   readonly refusal?: 'denied' | 'unreachable'
   readonly permission?: Promise<void>
+  readonly closing?: Promise<void>
 }
 
 export const takeSaying = (words: string): Blob => new Blob([words], { type: 'audio/webm' })
@@ -25,6 +26,7 @@ export const fakeRecorderPorts = ({
   keptTakes = [],
   refusal,
   permission = Promise.resolve(),
+  closing,
 }: FakeRecorderOptions = {}): FakeRecorderPorts => {
   const kept = new Map(keptTakes)
   const { sounding, turn } = createSoundingSwitch()
@@ -43,6 +45,9 @@ export const fakeRecorderPorts = ({
       kind: 'open',
       microphone: {
         finish: async () => {
+          if (closing !== undefined) {
+            await closing
+          }
           held -= 1
           return ahead.shift() ?? new Blob([])
         },

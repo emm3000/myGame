@@ -1,4 +1,5 @@
 import plugin from 'tailwindcss/plugin'
+import { recordingCircleKeyframes, recordingCircleUtilities } from './recordingCircleMotion'
 import { soundingBarKeyframes, soundingBarUtilities } from './soundingBarMotion'
 import {
   breakpoints,
@@ -112,6 +113,8 @@ export default plugin(
     addUtilities(workingDotUtilities)
     addBase(soundingBarKeyframes)
     addUtilities(soundingBarUtilities)
+    addBase(recordingCircleKeyframes)
+    addUtilities(recordingCircleUtilities)
   },
   {
     theme: {

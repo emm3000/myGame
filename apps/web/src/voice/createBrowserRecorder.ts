@@ -1,4 +1,6 @@
 import type { BrowserRecorder } from './BrowserRecorder'
+import { createMicrophoneCloser } from './createMicrophoneCloser'
+import { longestTakeMilliseconds } from './longestTakeMilliseconds'
 import type { Microphone, OpenMicrophone } from './Microphone'
 import type { TakePlayer } from './TakePlayer'
 import type { TakeStore } from './TakeStore'
@@ -8,8 +10,6 @@ export interface BrowserRecorderPorts {
   readonly takes: TakeStore
   readonly player: TakePlayer
 }
-
-const longestTakeMilliseconds = 15_000
 
 interface RunningTake {
   readonly frame: string
@@ -23,6 +23,7 @@ export function createBrowserRecorder({
   takes,
   player,
 }: BrowserRecorderPorts): BrowserRecorder {
+  const closer = createMicrophoneCloser()
   let running: RunningTake | undefined
   let lastAsk: symbol | undefined
   let deletions = 0
@@ -30,6 +31,7 @@ export function createBrowserRecorder({
     const ended = running
     running = undefined
     lastAsk = undefined
+    closer.dropNext()
     clearTimeout(ended?.limit)
     return ended
   }
@@ -39,7 +41,7 @@ export function createBrowserRecorder({
       return
     }
     const deletionsBefore = deletions
-    const take = await ended.microphone.finish()
+    const take = await closer.close(ended.microphone)
     if (take.size === 0 || deletions !== deletionsBefore) {
       ended.onEnded(undefined)
       return
@@ -58,7 +60,7 @@ export function createBrowserRecorder({
         return answer.kind
       }
       if (lastAsk !== ask) {
-        await answer.microphone.finish()
+        await closer.close(answer.microphone)
         return 'dropped'
       }
       player.stop()
@@ -67,13 +69,19 @@ export function createBrowserRecorder({
       return 'recording'
     },
     stop,
+    stopThen: (next) => {
+      stop()
+      closer.onceClosed(next)
+    },
     play: player.play,
     stopPlaying: player.stop,
     sounding: player.sounding,
     deleteTakes: () => {
       deletions += 1
       const dropped = end()
-      dropped?.microphone.finish().then(() => dropped.onEnded(undefined))
+      if (dropped !== undefined) {
+        closer.close(dropped.microphone).then(() => dropped.onEnded(undefined))
+      }
       player.stop()
       return takes.deleteAll()
     },
