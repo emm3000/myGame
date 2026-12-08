@@ -309,6 +309,27 @@ class TextToSpeechPhoneVoiceTest {
     }
 
     @Test
+    fun `a flush by another app turns the mark off`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onStart(idOf(request = 0, line = 0)) }
+
+        tell { onStop(idOf(request = 0, line = 0), true) }
+
+        assertFalse("the mark is on", voice.isSounding.value)
+    }
+
+    @Test
+    fun `a late stop of an earlier request leaves the mark on`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        voice.say(homeLines)
+        tell { onStart(idOf(request = 1, line = 0)) }
+
+        tell { onStop(idOf(request = 0, line = 0), true) }
+
+        assertTrue("the mark is off", voice.isSounding.value)
+    }
+
+    @Test
     fun `gives every line of every request its own id`() {
         val voice: TextToSpeechPhoneVoice = sayingHome()
 
