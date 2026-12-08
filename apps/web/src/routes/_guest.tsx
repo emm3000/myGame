@@ -6,6 +6,7 @@ export const Route = createFileRoute('/_guest')({
     if ((await context.apiClient.currentPlayer()) !== undefined) {
       throw redirect({ to: '/' })
     }
+    await context.browserRecorder.deleteTakes()
   },
   component: Outlet,
 })

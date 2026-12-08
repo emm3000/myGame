@@ -15,6 +15,7 @@ import { lessonLinesOf } from './lessonLinesOf'
 import type { LessonWord, LessonWords, RunningLesson } from './lessonWordsOf'
 import { SupportedWord } from './SupportedWord'
 import { useWordWalk } from './useWordWalk'
+import { WordTakeControls } from './WordTakeControls'
 import type { WayOn } from './wayOnOf'
 
 function RunningTime({ running }: { readonly running: RunningLesson }): ReactElement {
@@ -164,6 +165,7 @@ export function LessonWordsScreen({
         headingRef={wordHeading.ref}
       />
       <ListenButton word={word} />
+      <WordTakeControls frame={word.frame} />
       <WordActions
         isLastWord={shownIndex === lastIndex}
         isRunning={running !== null}
