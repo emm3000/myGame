@@ -39,9 +39,12 @@ class TextToSpeechPhoneVoiceTest {
 
     private val engines: MutableList<FakeEngine> = mutableListOf()
 
-    private fun phoneVoiceOf(vararg voices: Voice): TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(
+    private fun phoneVoiceOf(
+        vararg voices: Voice,
+        voiceAnswer: Int = TextToSpeech.SUCCESS,
+    ): TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(
         newEngine = { onStarted: TextToSpeech.OnInitListener ->
-            FakeEngine(application, onStarted, voices.toSet()).also(engines::add)
+            FakeEngine(application, onStarted, voices.toSet(), voiceAnswer).also(engines::add)
         },
         handler = Handler(Looper.getMainLooper()),
     )
@@ -67,6 +70,15 @@ class TextToSpeechPhoneVoiceTest {
     @Test
     fun `blocks Listen when no installed offline US English voice exists`() {
         val voice: TextToSpeechPhoneVoice = phoneVoiceOf(networkUsVoice, offlineUkVoice, uninstalledUsVoice)
+
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        assertFalse("Listen is not blocked", voice.canSpeak.value)
+    }
+
+    @Test
+    fun `blocks Listen when the engine refuses the offline US English voice`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice, voiceAnswer = TextToSpeech.ERROR)
 
         engines.single().start(TextToSpeech.SUCCESS)
 
@@ -158,6 +170,7 @@ private class FakeEngine(
     application: Application,
     private val onStarted: TextToSpeech.OnInitListener,
     private val installedVoices: Set<Voice>,
+    private val voiceAnswer: Int,
 ) : TextToSpeech(application, {}) {
 
     private val _spoken: MutableList<String> = mutableListOf()
@@ -176,7 +189,7 @@ private class FakeEngine(
 
     override fun setVoice(voice: Voice): Int {
         pickedVoice = voice
-        return SUCCESS
+        return voiceAnswer
     }
 
     override fun speak(text: CharSequence, queueMode: Int, params: Bundle?, utteranceId: String?): Int {

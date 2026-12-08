@@ -5,8 +5,20 @@ import android.app.Application
 import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import com.emm.mygame.Destination
+import com.emm.mygame.navigation.NavigationLinks
+import com.emm.mygame.navigation.Navigator
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -43,10 +55,12 @@ class MediaPhoneRecorderTest {
 
     private fun phoneRecorderOf(
         newRecorder: () -> MediaRecorder = { HearingRecorder(application) },
+        diskDispatcher: TestDispatcher = UnconfinedTestDispatcher(),
     ): MediaPhoneRecorder = MediaPhoneRecorder(
         context = application,
         newRecorder = { newRecorder().also(recorders::add) },
         newPlayer = { MediaPlayer().also(players::add) },
+        disk = CoroutineScope(diskDispatcher),
     )
 
     private fun heldTakeOf(phone: MediaPhoneRecorder, frame: String = HOME_FRAME): MediaPhoneRecorder {
@@ -95,14 +109,14 @@ class MediaPhoneRecorderTest {
     }
 
     @Test
-    fun `holds a take only for the frame it was recorded on`() {
+    fun `holds a take only for the frame it was recorded on`() = runTest {
         val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf())
 
-        assertEquals(listOf(true, false), listOf(HOME_FRAME, WATER_FRAME).map(phone::holdsTake))
+        assertEquals(listOf(true, false), listOf(phone.holdsTake(HOME_FRAME), phone.holdsTake(WATER_FRAME)))
     }
 
     @Test
-    fun `holds its takes after the app is opened again`() {
+    fun `holds its takes after the app is opened again`() = runTest {
         heldTakeOf(phoneRecorderOf())
 
         assertTrue(phoneRecorderOf().holdsTake(HOME_FRAME))
@@ -164,6 +178,37 @@ class MediaPhoneRecorderTest {
         val phone: MediaPhoneRecorder = heldTakeOf(heldTakeOf(phoneRecorderOf()), WATER_FRAME)
 
         phone.deleteTakes()
+
+        assertEquals(emptyList<String>(), takeNames())
+    }
+
+    @Test
+    fun `reads no take on the caller's thread`() = runTest {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf(diskDispatcher = StandardTestDispatcher()))
+
+        val read: Deferred<Boolean> =
+            backgroundScope.async(start = CoroutineStart.UNDISPATCHED) { phone.holdsTake(HOME_FRAME) }
+
+        assertFalse("the take was read before the disk ran", read.isCompleted)
+    }
+
+    @Test
+    fun `deletes no take on the caller's thread`() {
+        val phone: MediaPhoneRecorder = heldTakeOf(phoneRecorderOf(diskDispatcher = StandardTestDispatcher()))
+
+        phone.deleteTakes()
+
+        assertEquals(listOf(HOME_TAKE_NAME), takeNames())
+    }
+
+    @Test
+    fun `signing out leaves no take on disk`() = runTest {
+        val phone: MediaPhoneRecorder =
+            heldTakeOf(phoneRecorderOf(diskDispatcher = StandardTestDispatcher(testScheduler)))
+        val navigator = Navigator(mutableListOf(Destination.Today), NavigationLinks(), phone)
+
+        navigator.signedOut(isSessionEnded = false)
+        runCurrent()
 
         assertEquals(emptyList<String>(), takeNames())
     }

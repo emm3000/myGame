@@ -1,6 +1,7 @@
 package com.emm.mygame.core.testing
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import kotlinx.coroutines.CompletableDeferred
 
 class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
@@ -11,6 +12,8 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     private var takeCount: Int = 0
 
     private var recording: Recording? = null
+
+    private var takeReads: CompletableDeferred<Unit> = CompletableDeferred(Unit)
 
     private val takes: MutableMap<String, Int> = mutableMapOf()
 
@@ -24,6 +27,9 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     var isPlaying: Boolean = false
         private set
+
+    val heldFrames: Set<String>
+        get() = takes.keys.toSet()
 
     val played: List<Int>
         get() = _played.toList()
@@ -40,7 +46,18 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         recording?.onLongestReached?.invoke()
     }
 
-    override fun holdsTake(frame: String): Boolean = frame in takes
+    fun pauseTakeReads() {
+        takeReads = CompletableDeferred()
+    }
+
+    fun resumeTakeReads() {
+        takeReads.complete(Unit)
+    }
+
+    override suspend fun holdsTake(frame: String): Boolean {
+        takeReads.await()
+        return frame in takes
+    }
 
     override fun record(frame: String, onLongestReached: () -> Unit): Boolean {
         stopPlaying()

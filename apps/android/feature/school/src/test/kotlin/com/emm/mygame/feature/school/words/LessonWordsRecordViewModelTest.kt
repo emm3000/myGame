@@ -211,6 +211,34 @@ class LessonWordsRecordViewModelTest {
     }
 
     @Test
+    fun `the reading draws a take's presence once it is read`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        recorder.holdTakeOf("This is my home.")
+        recorder.pauseTakeReads()
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+        val hadTakeBeforeRead: Boolean = readingOf(viewModel).hasTake
+
+        recorder.resumeTakeReads()
+        runCurrent()
+
+        assertEquals(listOf(false, true), listOf(hadTakeBeforeRead, readingOf(viewModel).hasTake))
+    }
+
+    @Test
+    fun `a take read after Next word draws nothing on the next word`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+        recorder.holdTakeOf("This is my home.")
+        recorder.pauseTakeReads()
+        val viewModel: LessonWordsViewModel = readingWith(recorder)
+
+        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        recorder.resumeTakeReads()
+        runCurrent()
+
+        assertFalse(readingOf(viewModel).hasTake)
+    }
+
+    @Test
     fun `a word whose frame holds a take opens with Play yours after Next word`() = runTest {
         val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
         recorder.holdTakeOf("I drink water.")
