@@ -34,11 +34,11 @@ private val dataset = FeedbackDataset(
     id = JFLEG_V1,
     examples = listOf(
         correctedExample(
-            id = "dev-10",
-            sentence = "There are several reason.",
-            references = listOf("There are reasons."),
+            id = "tickets",
+            sentence = "I need two ticket.",
+            references = listOf("I need tickets."),
         ),
-        naturalExample(id = "dev-44", sentence = "They try new things."),
+        naturalExample(id = "bakery", sentence = "The bakery is open today."),
     ),
 )
 
@@ -59,14 +59,14 @@ class RunSentenceFeedbackTest {
 
     @Test
     fun `records the header, each example's answer as it leaves the use case and a complete end`() {
-        val sameWords: SentenceFeedback = SentenceFeedback.Corrected("there are several reason .")
+        val sameWords: SentenceFeedback = SentenceFeedback.Corrected("i need two ticket .")
         val scene = Scene(ScriptedFeedbackModel(listOf(answered(sameWords), answered(SentenceFeedback.Natural))))
 
         val record: FeedbackRecord = (scene.execute(cap = roomyCap) as Outcome.Success).value
 
         assertEquals(listOf(answered(SentenceFeedback.Natural), answered(SentenceFeedback.Natural)), answersOf(record))
         assertEquals(RunEnd.Complete, record.end)
-        assertEquals(listOf("header", "entry dev-10", "entry dev-44", "end Complete"), scene.recorder.events)
+        assertEquals(listOf("header", "entry tickets", "entry bakery", "end Complete"), scene.recorder.events)
     }
 
     @Test

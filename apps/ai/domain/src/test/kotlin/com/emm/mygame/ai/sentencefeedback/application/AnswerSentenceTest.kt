@@ -31,10 +31,10 @@ class AnswerSentenceTest {
 
     @Test
     fun `a correction that changes a word leaves as the model wrote it`() {
-        val oneWord: SentenceFeedback = SentenceFeedback.Corrected("There are several reasons.")
+        val oneWord: SentenceFeedback = SentenceFeedback.Corrected("I need two tickets.")
         val model = ScriptedFeedbackModel(listOf(answered(oneWord)))
 
-        val answer = AnswerSentence(model).execute(feedbackCandidate(), "There are several reason.")
+        val answer = AnswerSentence(model).execute(feedbackCandidate(), "I need two ticket.")
 
         assertEquals(answered(oneWord), answer)
     }

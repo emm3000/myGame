@@ -11,12 +11,12 @@ class SentenceEditsTest {
 
     @Test
     fun `a word replaced is one edit`() {
-        assertEquals(1, editsBetween("There are several reason.", "There are several reasons."))
+        assertEquals(1, editsBetween("I need two ticket.", "I need two tickets."))
     }
 
     @Test
     fun `a word replaced and a word inserted are two edits`() {
-        assertEquals(2, editsBetween("For not use car.", "For not using a car."))
+        assertEquals(2, editsBetween("Thanks for wait in lobby.", "Thanks for waiting in the lobby."))
     }
 
     @Test
