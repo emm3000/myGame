@@ -1,3 +1,5 @@
+import type { Sounding } from './Sounding'
+
 export type RecordAnswer = 'recording' | 'denied' | 'unreachable' | 'dropped'
 
 export interface BrowserRecorder {
@@ -9,5 +11,6 @@ export interface BrowserRecorder {
   readonly stop: () => void
   readonly play: (take: Blob) => void
   readonly stopPlaying: () => void
+  readonly sounding: Sounding
   readonly deleteTakes: () => Promise<void>
 }

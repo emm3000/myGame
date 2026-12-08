@@ -1,4 +1,5 @@
 import type { BrowserRecorderPorts } from './createBrowserRecorder'
+import { createSoundingSwitch } from './createSoundingSwitch'
 import type { MicrophoneAnswer } from './Microphone'
 
 export interface FakeRecorderPorts extends BrowserRecorderPorts {
@@ -6,6 +7,8 @@ export interface FakeRecorderPorts extends BrowserRecorderPorts {
   readonly isMicrophoneHeld: () => boolean
   readonly keptTakes: ReadonlyMap<string, Blob>
   readonly playing: () => Blob | undefined
+  readonly startSound: () => void
+  readonly endSound: () => void
 }
 
 export interface FakeRecorderOptions {
@@ -24,6 +27,7 @@ export const fakeRecorderPorts = ({
   permission = Promise.resolve(),
 }: FakeRecorderOptions = {}): FakeRecorderPorts => {
   const kept = new Map(keptTakes)
+  const { sounding, turn } = createSoundingSwitch()
   const ahead = [...recordings]
   let asked = 0
   let held = 0
@@ -50,6 +54,8 @@ export const fakeRecorderPorts = ({
     isMicrophoneHeld: () => held > 0,
     keptTakes: kept,
     playing: () => playing,
+    startSound: () => turn(true),
+    endSound: () => turn(false),
     microphone: { open },
     takes: {
       read: async (frame) => kept.get(frame),
@@ -64,7 +70,9 @@ export const fakeRecorderPorts = ({
       },
       stop: () => {
         playing = undefined
+        turn(false)
       },
+      sounding,
     },
   }
 }

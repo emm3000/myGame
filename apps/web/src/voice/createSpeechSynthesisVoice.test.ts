@@ -14,11 +14,13 @@ interface Spoken {
   readonly lang: string
 }
 
-class StubUtterance {
+class StubUtterance extends EventTarget {
   voice: ListedVoice | null = null
   lang = ''
   rate = 1
-  constructor(readonly text: string) {}
+  constructor(readonly text: string) {
+    super()
+  }
 }
 
 class StubSpeechSynthesis extends EventTarget {
