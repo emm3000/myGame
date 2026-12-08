@@ -65,6 +65,47 @@ export const reportClosingsContract = (
       expect(await closings.closedAt(ana)).toEqual(signedUpAt)
     })
 
+    it('moves the read to the readAt of an earlier Report', async () => {
+      const { closings, signUp } = await arrange()
+      await signUp(ana, signedUpAt)
+      await closings.serve(ana, hoursAfterSignUp(3))
+      await closings.serve(ana, hoursAfterSignUp(5))
+
+      await closings.close(ana, hoursAfterSignUp(3))
+
+      expect(await closings.closedAt(ana)).toEqual(hoursAfterSignUp(3))
+    })
+
+    it('never closes past the last Report served, whatever readAt says', async () => {
+      const { closings, signUp } = await arrange()
+      await signUp(ana, signedUpAt)
+      await closings.serve(ana, hoursAfterSignUp(5))
+
+      await closings.close(ana, hoursAfterSignUp(8))
+
+      expect(await closings.closedAt(ana)).toEqual(hoursAfterSignUp(5))
+    })
+
+    it('closes nothing on a readAt while no Report is served', async () => {
+      const { closings, signUp } = await arrange()
+      await signUp(ana, signedUpAt)
+
+      await closings.close(ana, hoursAfterSignUp(5))
+
+      expect(await closings.closedAt(ana)).toEqual(signedUpAt)
+    })
+
+    it('never moves the close back on an earlier readAt', async () => {
+      const { closings, signUp } = await arrange()
+      await signUp(ana, signedUpAt)
+      await closings.serve(ana, hoursAfterSignUp(5))
+      await closings.close(ana)
+
+      await closings.close(ana, hoursAfterSignUp(3))
+
+      expect(await closings.closedAt(ana)).toEqual(hoursAfterSignUp(5))
+    })
+
     it('keeps the close of one player from another', async () => {
       const { closings, signUp } = await arrange()
       await signUp(ana, signedUpAt)

@@ -1,5 +1,5 @@
 import { Instant, type PlayerId, type ReportClosings } from '@mygame/domain'
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, isNotNull, sql } from 'drizzle-orm'
 import { players } from '#account/infrastructure/persistence/accountTables'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 
@@ -15,11 +15,15 @@ export class DrizzleReportClosings implements ReportClosings {
       .where(eq(players.id, playerId))
   }
 
-  async close(playerId: PlayerId): Promise<void> {
+  async close(playerId: PlayerId, readAt?: Instant): Promise<void> {
+    const seenAt =
+      readAt === undefined
+        ? players.reportServedAt
+        : sql`least(${players.reportServedAt}, ${new Date(readAt.epochMilliseconds)})`
     await this.database
       .update(players)
-      .set({ reportReadAt: sql`greatest(${players.reportReadAt}, ${players.reportServedAt})` })
-      .where(eq(players.id, playerId))
+      .set({ reportReadAt: sql`greatest(${players.reportReadAt}, ${seenAt})` })
+      .where(and(eq(players.id, playerId), isNotNull(players.reportServedAt)))
   }
 
   async closedAt(playerId: PlayerId): Promise<Instant | undefined> {

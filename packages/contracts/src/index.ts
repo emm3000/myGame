@@ -54,6 +54,7 @@ export { type PlacementBand, PlacementBandSchema } from './placement/PlacementBa
 export { type ApiError, ApiErrorSchema } from './platform/ApiError'
 export { type ApiErrorKind, ApiErrorKindSchema } from './platform/ApiErrorKind'
 export { type HealthResponse, HealthResponseSchema } from './platform/HealthResponse'
+export { type CloseReport, CloseReportSchema } from './report/CloseReport'
 export { type Report, ReportSchema } from './report/Report'
 export { type BuildingKind, BuildingKindSchema } from './town/building/BuildingKind'
 export { type BuildingWork, BuildingWorkSchema } from './town/building/BuildingWork'

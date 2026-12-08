@@ -177,6 +177,9 @@ describe('the Report routes', () => {
   const closeReport = ({ cookie }: SignedUpPlayer): Promise<Response> =>
     send(cookie, 'POST', '/report/close')
 
+  const closeReportReadAt = ({ cookie }: SignedUpPlayer, readAt: string): Promise<Response> =>
+    send(cookie, 'POST', `/report/close?${new URLSearchParams({ readAt })}`)
+
   it('answers readFirst on the Report', async () => {
     const ana = await signUpWithATown()
     clock.setTo(lessonStartsAt)
@@ -307,6 +310,51 @@ describe('the Report routes', () => {
       },
     ])
   })
+
+  it('leaves unclosed the news a later Report served on a close with the readAt of an earlier one', async () => {
+    const ana = await signUpWithATown()
+    const farmDoneAt = await workFinishOf(ana, 'farm')
+    const earlierReport = await readReport(ana)
+    clock.setTo(firstWorkDoneAt)
+    await readReport(ana)
+
+    const response = await closeReportReadAt(ana, earlierReport.readAt)
+
+    expect(response.status).toBe(204)
+    expect((await readReport(ana)).news).toEqual([
+      {
+        kind: 'buildingWorkFinished',
+        params: { building: 'farm', level: 1 },
+        occurredAt: farmDoneAt,
+      },
+    ])
+  })
+
+  it('closes all the news of the last Report on a close with its own readAt', async () => {
+    const ana = await signUpWithATown()
+    clock.setTo('2026-11-10T08:10:00.123Z')
+    clock.setTo(await workFinishOf(ana, 'farm'))
+    const lastReport = await readReport(ana)
+
+    await closeReportReadAt(ana, lastReport.readAt)
+
+    expect([lastReport.news.length, (await readReport(ana)).news]).toEqual([1, []])
+  })
+
+  it.each(['', 'yesterday', '2026-11-10'])(
+    'closes nothing on the malformed readAt "%s"',
+    async (malformedReadAt) => {
+      const ana = await signUpWithATown()
+      await workFinishOf(ana, 'farm')
+      clock.setTo(firstWorkDoneAt)
+      const { news } = await readReport(ana)
+
+      const response = await closeReportReadAt(ana, malformedReadAt)
+
+      expect([response.status, await response.text()]).toEqual([400, ''])
+      expect([news.length, (await readReport(ana)).news]).toEqual([1, news])
+    },
+  )
 
   it('takes no town lock on a read with nothing due', async () => {
     const ana = await signUpWithATown()
