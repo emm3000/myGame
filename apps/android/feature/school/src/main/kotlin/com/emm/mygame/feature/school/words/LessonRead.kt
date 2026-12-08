@@ -63,6 +63,8 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
 internal fun TownSnapshot.WordReading.frameText(): String =
     frame.joinToString(separator = "", transform = FrameSpan::text)
 
+internal fun TownSnapshot.WordReading.spokenLines(): List<String> = listOf(word, frameText())
+
 internal fun wayOnOf(readFirst: List<LessonId>, opened: List<LessonId>): LessonWordsUiState.WayOn {
     val next: LessonId = readFirst.firstOrNull { unread: LessonId -> unread !in opened }
         ?: return LessonWordsUiState.WayOn.Reviews

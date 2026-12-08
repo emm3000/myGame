@@ -149,6 +149,28 @@ class TextToSpeechPhoneVoiceTest {
     }
 
     @Test
+    fun `stopping silences the engine`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        engines.single().start(TextToSpeech.SUCCESS)
+        voice.say(homeLines)
+
+        voice.stop()
+
+        assertEquals(emptyList<String>(), engines.single().spoken)
+    }
+
+    @Test
+    fun `stopping drops a line still waiting for the engine to start`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        voice.say(homeLines)
+
+        voice.stop()
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        assertEquals(emptyList<String>(), engines.single().spoken)
+    }
+
+    @Test
     fun `says nothing while Listen is blocked`() {
         val voice: TextToSpeechPhoneVoice = phoneVoiceOf(networkUsVoice)
         engines.single().start(TextToSpeech.SUCCESS)
@@ -195,6 +217,11 @@ private class FakeEngine(
     override fun speak(text: CharSequence, queueMode: Int, params: Bundle?, utteranceId: String?): Int {
         if (queueMode == QUEUE_FLUSH) _spoken.clear()
         _spoken += text.toString()
+        return SUCCESS
+    }
+
+    override fun stop(): Int {
+        _spoken.clear()
         return SUCCESS
     }
 }

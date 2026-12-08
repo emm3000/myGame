@@ -16,11 +16,19 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
     val said: List<List<String>>
         get() = _said.toList()
 
+    var isSpeaking: Boolean = false
+        private set
+
     fun hold(canSpeak: Boolean) {
         _canSpeak.value = canSpeak
     }
 
     override fun say(lines: List<String>) {
         _said += lines
+        isSpeaking = true
+    }
+
+    override fun stop() {
+        isSpeaking = false
     }
 }
