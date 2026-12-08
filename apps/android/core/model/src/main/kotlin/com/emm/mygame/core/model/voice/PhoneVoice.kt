@@ -7,4 +7,6 @@ interface PhoneVoice {
     val canSpeak: StateFlow<Boolean>
 
     fun say(lines: List<String>)
+
+    fun stop()
 }

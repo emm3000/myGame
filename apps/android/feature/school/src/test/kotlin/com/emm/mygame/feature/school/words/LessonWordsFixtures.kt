@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStepCard
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -53,7 +54,7 @@ internal fun TestScope.lessonWordsViewModelOf(
     walked: List<LessonId> = emptyList(),
     start: Instant = readInstant,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
-    recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
 ): LessonWordsViewModel {
     val clock: TestClock = TestClock(testScheduler, start)
     val viewModel: LessonWordsViewModel =
@@ -75,7 +76,7 @@ internal fun TestScope.lessonWordsReadingFrom(
     readFirst: List<LessonId> = emptyList(),
     walked: List<LessonId> = emptyList(),
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
-    recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
 ): LessonWordsViewModel {
     towns.answerRead(TownReadResult.Read(town))
     learning.answerRead(readReviewsOf(readFirst))

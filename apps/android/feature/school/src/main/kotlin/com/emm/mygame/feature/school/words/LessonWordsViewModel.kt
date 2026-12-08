@@ -111,6 +111,7 @@ class LessonWordsViewModel(
     private fun hide() {
         isShown = false
         following?.cancel()
+        voice.stop()
         stopRecording()
         recorder.stopPlaying()
     }
@@ -141,6 +142,7 @@ class LessonWordsViewModel(
 
     private fun showNextWord() {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
+        voice.stop()
         recorder.stopPlaying()
         takes.stop()
         val kept: Recorder = if (taps.recorder == Recorder.Denied) taps.recorder else Recorder.Ready
@@ -165,7 +167,7 @@ class LessonWordsViewModel(
 
     private fun listen() {
         val word: TownSnapshot.WordReading = (_state.value as? LessonWordsUiState.Reading)?.word ?: return
-        voice.say(listOf(word.word, word.frameText()))
+        voice.say(word.spokenLines())
     }
 
     private fun record() {
@@ -182,6 +184,7 @@ class LessonWordsViewModel(
     }
 
     private fun startTake() {
+        voice.stop()
         val word: TownSnapshot.WordReading? = (_state.value as? LessonWordsUiState.Reading)?.word
         val isRecording: Boolean = word != null && takes.record(word.frameText(), ::stopRecording)
         drawRecorder(if (isRecording) Recorder.Recording else Recorder.Ready)
@@ -222,6 +225,8 @@ class LessonWordsViewModel(
         if (next is LessonWordsUiState.Reading && drawnWord != null && next.word != drawnWord) {
             taps = taps.copy(shownSupport = null)
         }
+        val nextWord: TownSnapshot.WordReading? = (next as? LessonWordsUiState.Reading)?.word
+        if (drawnWord != null && drawnWord.spokenLines() != nextWord?.spokenLines()) voice.stop()
         _state.value = if (next is LessonWordsUiState.Reading) next.copy(shownSupport = taps.shownSupport) else next
     }
 

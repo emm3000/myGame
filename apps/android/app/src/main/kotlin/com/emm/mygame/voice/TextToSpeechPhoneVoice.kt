@@ -37,6 +37,11 @@ internal class TextToSpeechPhoneVoice(
         speak(lines)
     }
 
+    override fun stop() {
+        waitingLines = emptyList()
+        engine.stop()
+    }
+
     private fun onStarted(status: Int) {
         val voice: Voice? = if (status == TextToSpeech.SUCCESS) offlineUsEnglishOf(engine.voices.orEmpty()) else null
         if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {

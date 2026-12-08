@@ -2,8 +2,10 @@ package com.emm.mygame.feature.school.words
 
 import app.cash.turbine.test
 import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.school.lessonOf
@@ -355,6 +357,47 @@ class LessonWordsRecordViewModelTest {
         tap(viewModel, LessonWordsIntent.NextWordTapped)
 
         assertFalse(recorder.isPlaying)
+    }
+
+    @Test
+    fun `a take starts only after the voice stopped when the microphone is already allowed`() = runTest {
+        val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+        val recorder: VoiceHearingRecorder = VoiceHearingRecorder(voice, FakePhoneRecorder(isAllowed = true))
+        val viewModel: LessonWordsViewModel =
+            lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+
+        tap(viewModel, LessonWordsIntent.ListenTapped, LessonWordsIntent.RecordTapped)
+
+        assertEquals(listOf(false), recorder.voiceHeardAtStarts)
+    }
+
+    @Test
+    fun `a take starts only after the voice stopped when the microphone was just granted`() = runTest {
+        val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+        val recorder: VoiceHearingRecorder = VoiceHearingRecorder(voice, FakePhoneRecorder(isAllowed = false))
+        val viewModel: LessonWordsViewModel =
+            lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ListenTapped)
+        tap(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))
+
+        assertEquals(listOf(false), recorder.voiceHeardAtStarts)
+    }
+}
+
+private class VoiceHearingRecorder(
+    private val voice: FakePhoneVoice,
+    private val recorder: FakePhoneRecorder,
+) : PhoneRecorder by recorder {
+
+    private val _voiceHeardAtStarts: MutableList<Boolean> = mutableListOf()
+
+    val voiceHeardAtStarts: List<Boolean>
+        get() = _voiceHeardAtStarts.toList()
+
+    override fun record(frame: String, onLongestReached: () -> Unit): Boolean {
+        _voiceHeardAtStarts += voice.isSpeaking
+        return recorder.record(frame, onLongestReached)
     }
 }
 
