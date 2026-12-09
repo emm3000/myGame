@@ -189,16 +189,75 @@ it('leads to the sign-in screen once a retry finds no session', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: es.authSignInTitle() })).toBeDefined()
 })
 
+const retryIsWorking = (): string | null =>
+  screen.getByRole('button', { name: es.townTryAgain() }).getAttribute('aria-busy')
+
+const heldSessionRead = (): {
+  readonly read: Promise<SessionRead>
+  readonly answer: (session: SessionRead) => void
+} => {
+  let answer = (_: SessionRead): void => undefined
+  const read = new Promise<SessionRead>((resolve) => {
+    answer = resolve
+  })
+  return { read, answer }
+}
+
 it('keeps the failed read when a retry fails again', async () => {
-  const client = clientReadingSessions('unreachable', 'unreachable')
-  const router = renderAppAt('/learn', client)
-
+  const { read, answer } = heldSessionRead()
+  const router = renderAppAt('/learn', clientReadingSessions('unreachable', read))
   await tap(await retryButton())
-  await vi.waitFor(() => expect(client.currentPlayer).toHaveBeenCalledTimes(2))
-  await act(async () => undefined)
+  await waitFor(() => expect(retryIsWorking()).toBe('true'))
 
-  expect((await retryButton()).getAttribute('aria-disabled')).toBeNull()
+  await act(async () => answer('unreachable'))
+  await waitFor(() => expect(retryIsWorking()).toBeNull())
+
+  expect(screen.getByRole('alert').textContent).toBe(es.refusalUnexpected())
   expect(router.state.location.pathname).toBe('/learn')
+})
+
+it('keeps the focus on the retry through a retry that fails again', async () => {
+  const { read, answer } = heldSessionRead()
+  renderAppAt('/learn', clientReadingSessions('unreachable', read))
+  const retry = await retryButton()
+  retry.focus()
+  await tap(retry)
+  await waitFor(() => expect(retryIsWorking()).toBe('true'))
+  const focusedWhileUnanswered = document.activeElement
+
+  await act(async () => answer('unreachable'))
+  await waitFor(() => expect(retryIsWorking()).toBeNull())
+
+  expect(focusedWhileUnanswered === retry).toBe(true)
+  expect(document.activeElement === retry).toBe(true)
+})
+
+const alertsIn = (node: Node): number =>
+  node instanceof Element
+    ? node.querySelectorAll('[role="alert"]').length + Number(node.matches('[role="alert"]'))
+    : 0
+
+it('inserts no alert at a retry that reads the player', async () => {
+  const { read, answer } = heldSessionRead()
+  renderAppAt('/learn', clientReadingSessions('unreachable', read))
+  const retry = await retryButton()
+  let insertedAlerts = 0
+  const countAlerts = (records: ReadonlyArray<MutationRecord>): void => {
+    for (const node of records.flatMap((record) => [...record.addedNodes])) {
+      insertedAlerts += alertsIn(node)
+    }
+  }
+  const observer = new MutationObserver(countAlerts)
+  observer.observe(document, { childList: true, subtree: true })
+
+  await tap(retry)
+  await waitFor(() => expect(retryIsWorking()).toBe('true'))
+  await act(async () => answer(knownPlayer))
+  await screen.findByRole('heading', { level: 1, name: es.shellNavigationLearn() })
+  countAlerts(observer.takeRecords())
+  observer.disconnect()
+
+  expect(insertedAlerts).toBe(0)
 })
 
 it('keeps the failed read drawn, its button working, while a retry is unanswered', async () => {
