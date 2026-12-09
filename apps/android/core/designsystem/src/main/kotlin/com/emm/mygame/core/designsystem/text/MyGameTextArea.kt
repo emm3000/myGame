@@ -32,6 +32,7 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 
 private const val TEXT_AREA_MIN_LINES: Int = 3
 
+// BasicTextField's String overload is deprecated for TextFieldState; the text lives in the screen's UiState (MVI).
 @Suppress("DEPRECATION")
 @Composable
 fun MyGameTextArea(

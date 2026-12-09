@@ -212,7 +212,13 @@ private fun ApiEndpoint.bearerClient(bearer: BearerInterceptor, callTimeout: Dur
     newHttpClientBuilder()
         .addInterceptor(bearer)
         .callTimeout(callTimeout.toJavaDuration())
+        .boundedByCall(callTimeout)
         .build()
+
+private fun OkHttpClient.Builder.boundedByCall(callTimeout: Duration): OkHttpClient.Builder {
+    if (callTimeout == Duration.ZERO) return this
+    return readTimeout(Duration.ZERO.toJavaDuration()).writeTimeout(Duration.ZERO.toJavaDuration())
+}
 
 private fun ApiEndpoint.defaultApi(client: OkHttpClient): DefaultApi {
     val json: Json = Serializer.kotlinxSerializationJson

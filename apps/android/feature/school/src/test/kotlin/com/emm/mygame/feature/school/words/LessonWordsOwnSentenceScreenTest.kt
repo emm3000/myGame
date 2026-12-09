@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.school.words
 
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -21,6 +22,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,7 +83,10 @@ class LessonWordsOwnSentenceScreenTest {
         draw(OwnSentence.empty)
 
         composeRule.onNodeWithContentDescription(FIELD).performScrollTo().assertTextEquals("")
-        assertDrawn(NOTICE)
+        val notice: SemanticsNode = composeRule.onNodeWithText(NOTICE).fetchSemanticsNode()
+        val noticeBottom: Float = notice.positionInRoot.y + notice.size.height
+        val fieldTop: Float = composeRule.onNodeWithContentDescription(FIELD).fetchSemanticsNode().positionInRoot.y
+        assertTrue("the notice ends at $noticeBottom px, the field starts at $fieldTop px", noticeBottom <= fieldTop)
     }
 
     @Test
