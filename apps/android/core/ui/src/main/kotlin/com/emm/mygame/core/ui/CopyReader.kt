@@ -25,6 +25,8 @@ private const val TWO_DIGIT_TWENTY_FOUR_HOUR: String = "HHmm"
 
 private const val TWENTY_FOUR_HOUR_FIELD: Char = 'H'
 
+private const val HOURS_ON_A_TWELVE_HOUR_FACE: Int = 12
+
 class CopyReader internal constructor(private val resources: Resources, val locale: Locale) {
 
     private val patterns: DateTimePatternGenerator by lazy { DateTimePatternGenerator.getInstance(locale) }
@@ -36,6 +38,8 @@ class CopyReader internal constructor(private val resources: Resources, val loca
     }
 
     private val clockFormat: SimpleDateFormat by lazy { wallClockFormatOf(clockPattern()) }
+
+    private val isTwentyFourHourClock: Boolean by lazy { clockPattern().contains(TWENTY_FOUR_HOUR_FIELD) }
 
     private val listFormat: ListFormatter by lazy { ListFormatter.getInstance(locale) }
 
@@ -49,6 +53,8 @@ class CopyReader internal constructor(private val resources: Resources, val loca
     fun dayWithYearOf(at: LocalDateTime): String = dayWithYearFormat.format(at.sameWallClockInGmt())
 
     fun timeOf(at: LocalDateTime): String = clockFormat.format(at.sameWallClockInGmt())
+
+    fun hourKeyOf(at: LocalDateTime): String = if (faceHourOf(at.hour) == 1) "one" else "other"
 
     fun clockLabelOf(finish: FinishClock, @StringRes tomorrow: Int, @StringRes later: Int): String {
         val time: String = timeOf(finish.at)
@@ -65,6 +71,9 @@ class CopyReader internal constructor(private val resources: Resources, val loca
         if (!isTwentyFourHour) return preferred
         return patterns.getBestPattern(TWO_DIGIT_TWENTY_FOUR_HOUR, DateTimePatternGenerator.MATCH_HOUR_FIELD_LENGTH)
     }
+
+    private fun faceHourOf(hour: Int): Int =
+        if (isTwentyFourHourClock) hour else (hour + HOURS_ON_A_TWELVE_HOUR_FACE - 1) % HOURS_ON_A_TWELVE_HOUR_FACE + 1
 
     private fun wallClockFormatOf(pattern: String): SimpleDateFormat {
         val format: SimpleDateFormat = SimpleDateFormat(pattern, locale)

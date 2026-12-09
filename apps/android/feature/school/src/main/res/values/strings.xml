@@ -59,7 +59,7 @@
     <string name="school_resource_power">power</string>
     <string name="school_reviews_due">Reviews due: {count}</string>
     <string name="school_season_study_mark" formatted="false">{season, select, spring {Spring} summer {Summer} fall {Fall} winter {Winter} other {Winter}}: {percent} % of the hours for lessons</string>
-    <string name="school_sentence_budget_spent">Today\'s sentence checks are used up. The next one opens {day, select, tomorrow {tomorrow at {time}} other {at {time}}}.</string>
+    <string name="school_sentence_budget_spent">Today\'s sentence checks are used up. The next one opens {day, select, tomorrow {tomorrow {hour, select, other {at {time}}}} other {{hour, select, other {at {time}}}}}.</string>
     <string name="school_sentence_check">Check my sentence</string>
     <string name="school_sentence_checking">Checking…</string>
     <string name="school_sentence_corrected">A fluent speaker would say:</string>

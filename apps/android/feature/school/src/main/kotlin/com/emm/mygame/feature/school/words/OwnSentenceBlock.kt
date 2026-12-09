@@ -102,7 +102,12 @@ private fun fixedLabelOf(line: String): MyGameLabel = MyGameLabel(text = line, t
 private fun PlayerCopy.budgetSpentLineOf(nextAt: Instant, answeredAt: Instant): String {
     val opens: FinishClock = finishClockOf(nextAt, nextAt - answeredAt, ZoneId.systemDefault())
     return fixedCopy {
-        text(R.string.school_sentence_budget_spent, "day" to dayKeyOf(opens.day), "time" to timeOf(opens.at))
+        text(
+            R.string.school_sentence_budget_spent,
+            "day" to dayKeyOf(opens.day),
+            "hour" to hourKeyOf(opens.at),
+            "time" to timeOf(opens.at),
+        )
     }
 }
 
