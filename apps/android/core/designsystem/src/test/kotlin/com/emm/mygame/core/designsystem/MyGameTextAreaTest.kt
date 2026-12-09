@@ -13,7 +13,6 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.height
@@ -21,7 +20,6 @@ import com.emm.mygame.core.designsystem.control.MyGameTextField
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameTextArea
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -33,8 +31,11 @@ private const val SENTENCE_LABEL: String = "Your sentence"
 
 private const val ONE_LINE_LABEL: String = "Your answer"
 
+private const val LONG_LABEL: String = "Your long sentence"
+
 private const val LONG_SENTENCE: String =
-    "On Sundays I walk to the old harbor with my sister, and we watch the boats come home before dinner."
+    "On Sundays I walk to the old harbor with my sister, and we watch the boats come home before dinner. " +
+        "Then we buy bread at the corner bakery and carry it home through the park while the lights come on."
 
 @RunWith(RobolectricTestRunner::class)
 class MyGameTextAreaTest {
@@ -84,17 +85,29 @@ class MyGameTextAreaTest {
     }
 
     @Test
-    fun `an empty text area draws its frame under its label`() {
-        show(value = "")
+    fun `a sentence longer than its three lines grows the area`() {
+        composeRule.setContent {
+            MyGameTheme {
+                Column {
+                    MyGameTextArea(
+                        value = "",
+                        label = MyGameLabel(text = SENTENCE_LABEL, translation = null),
+                        isReadOnly = false,
+                        onValueChange = {},
+                    )
+                    MyGameTextArea(
+                        value = LONG_SENTENCE,
+                        label = MyGameLabel(text = LONG_LABEL, translation = null),
+                        isReadOnly = false,
+                        onValueChange = {},
+                    )
+                }
+            }
+        }
 
-        composeRule.onRoot().captureRoboImage()
-    }
-
-    @Test
-    fun `a long sentence wraps onto more lines`() {
-        show(value = LONG_SENTENCE)
-
-        composeRule.onRoot().captureRoboImage()
+        val emptyHeight: Dp = composeRule.onNodeWithContentDescription(SENTENCE_LABEL).getBoundsInRoot().height
+        val longHeight: Dp = composeRule.onNodeWithContentDescription(LONG_LABEL).getBoundsInRoot().height
+        assertTrue("the long area is $longHeight tall, the empty one $emptyHeight", longHeight > emptyHeight)
     }
 
     @Test
