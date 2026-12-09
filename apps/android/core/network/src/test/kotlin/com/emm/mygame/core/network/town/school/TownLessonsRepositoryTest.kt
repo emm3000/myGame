@@ -3,6 +3,7 @@ package com.emm.mygame.core.network.town.school
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.TownReadResult
@@ -45,6 +46,7 @@ class TownLessonsRepositoryTest : TownRepositoryFixture() {
                     enteringWordCount = 1,
                     readings = listOf(
                         TownSnapshot.WordReading(
+                            id = WordId("word-1"),
                             word = "home",
                             frame = listOf(FrameSpan(text = "This is my home.", support = null)),
                             support = WordSupport(
@@ -336,6 +338,7 @@ class TownLessonsRepositoryTest : TownRepositoryFixture() {
         assertEquals(
             listOf(
                 TownSnapshot.WordReading(
+                    id = WordId("word-1"),
                     word = "ticket",
                     frame = listOf(
                         FrameSpan(text = "I buy a ", support = null),

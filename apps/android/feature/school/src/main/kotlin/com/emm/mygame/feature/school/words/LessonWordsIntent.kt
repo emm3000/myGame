@@ -22,5 +22,9 @@ sealed interface LessonWordsIntent {
 
     data class RecordAnswered(val isGranted: Boolean) : LessonWordsIntent
 
+    data class OwnSentenceChanged(val text: String) : LessonWordsIntent
+
+    data object CheckSentenceTapped : LessonWordsIntent
+
     data class SupportTapped(val support: LessonWordsUiState.ShownSupport) : LessonWordsIntent
 }

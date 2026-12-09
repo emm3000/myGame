@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.school.words
 
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.TownSnapshot
 
@@ -17,6 +18,7 @@ internal val beberOnTap: WordSupport =
     WordSupport(shown = WordSupport.Shown.OnTap, text = "beber", language = WordSupport.Language.Spanish)
 
 internal fun drinkWaterWord(ownSupport: WordSupport?): TownSnapshot.WordReading = TownSnapshot.WordReading(
+    id = WordId("word-water"),
     word = "water",
     frame = listOf(
         FrameSpan(text = "I ", support = null),

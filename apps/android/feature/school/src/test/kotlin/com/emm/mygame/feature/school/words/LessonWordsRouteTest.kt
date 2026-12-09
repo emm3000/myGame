@@ -13,6 +13,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LearningRepository
+import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownReader
@@ -20,6 +21,7 @@ import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownRepository
@@ -66,6 +68,7 @@ class LessonWordsRouteTest {
             module {
                 single<TownReader> { towns }
                 single<LearningRepository> { learning }
+                single<SentenceFeedbackRepository> { FakeSentenceFeedbackRepository() }
                 single<Clock> { Clock.System }
                 single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
                 single<PhoneRecorder> { FakePhoneRecorder(isAllowed = true) }

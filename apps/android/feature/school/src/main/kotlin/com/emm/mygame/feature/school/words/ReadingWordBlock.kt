@@ -52,6 +52,7 @@ internal fun ReadingWordBlock(
             busyDescription = chromeResource(R.string.school_waiting),
             durationCopy = schoolDurationCopy,
         )
+        OwnSentenceBlock(sentence = reading.ownSentence, onIntent = onIntent)
     }
 }
 

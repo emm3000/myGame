@@ -6,6 +6,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.SentenceFeedbackResult
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.LessonName
@@ -18,6 +20,7 @@ import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.school.SchoolLanguages
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 private val previewNextStep: NextStepCard = NextStepCard(
     line = NextStepCard.Line.Lesson(number = 2),
@@ -31,6 +34,7 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
     theme = "A day in town",
     words = listOf(
         TownSnapshot.WordReading(
+            id = WordId("word-home"),
             word = "home",
             frame = listOf(
                 FrameSpan(text = "This ", support = null),
@@ -40,6 +44,7 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
             support = previewSupport(WordSupport.Shown.Beside, "hogar"),
         ),
         TownSnapshot.WordReading(
+            id = WordId("word-water"),
             word = "water",
             frame = listOf(
                 FrameSpan(text = "I ", support = null),
@@ -88,6 +93,16 @@ private class LessonWordsUiStates : PreviewParameterProvider<LessonWordsUiState>
         previewReading.copy(name = LessonName.Released(PlacementBand.Second, set = 1), theme = null),
         LessonWordsUiState.NothingToRead(previewNextStep),
         previewReading.copy(index = 1),
+        previewReading.copy(ownSentence = OwnSentence("I go home after work.", OwnSentence.Check.Sending)),
+        previewReading.copy(
+            ownSentence = OwnSentence(
+                text = "I goes home after work.",
+                check = OwnSentence.Check.Answered(
+                    result = SentenceFeedbackResult.Corrected("I go home after work."),
+                    answeredAt = Instant.parse("2026-12-09T14:00:00Z"),
+                ),
+            ),
+        ),
         LessonWordsUiState.Loading,
         LessonWordsUiState.Failed,
     )

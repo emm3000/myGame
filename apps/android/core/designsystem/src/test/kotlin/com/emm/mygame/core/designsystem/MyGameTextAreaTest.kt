@@ -1,0 +1,130 @@
+package com.emm.mygame.core.designsystem
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.height
+import com.emm.mygame.core.designsystem.control.MyGameTextField
+import com.emm.mygame.core.designsystem.text.MyGameLabel
+import com.emm.mygame.core.designsystem.text.MyGameTextArea
+import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+private const val SENTENCE_LABEL: String = "Your sentence"
+
+private const val ONE_LINE_LABEL: String = "Your answer"
+
+private const val LONG_SENTENCE: String =
+    "On Sundays I walk to the old harbor with my sister, and we watch the boats come home before dinner."
+
+@RunWith(RobolectricTestRunner::class)
+class MyGameTextAreaTest {
+
+    @get:Rule
+    val composeRule: ComposeContentTestRule = createComposeRule()
+
+    private fun show(value: String, isReadOnly: Boolean = false, onValueChange: (String) -> Unit = {}) {
+        composeRule.setContent {
+            MyGameTheme {
+                MyGameTextArea(
+                    value = value,
+                    label = MyGameLabel(text = SENTENCE_LABEL, translation = null),
+                    isReadOnly = isReadOnly,
+                    onValueChange = onValueChange,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `an empty text area stands taller than a one-line field`() {
+        composeRule.setContent {
+            MyGameTheme {
+                Column {
+                    MyGameTextArea(
+                        value = "",
+                        label = MyGameLabel(text = SENTENCE_LABEL, translation = null),
+                        isReadOnly = false,
+                        onValueChange = {},
+                    )
+                    MyGameTextField(
+                        value = "",
+                        label = ONE_LINE_LABEL,
+                        isSecret = false,
+                        isReadOnly = false,
+                        keyboardOptions = KeyboardOptions.Default,
+                        onValueChange = {},
+                    )
+                }
+            }
+        }
+
+        val areaHeight: Dp = composeRule.onNodeWithContentDescription(SENTENCE_LABEL).getBoundsInRoot().height
+        val fieldHeight: Dp = composeRule.onNodeWithContentDescription(ONE_LINE_LABEL).getBoundsInRoot().height
+        assertTrue("the area is $areaHeight tall, a one-line field $fieldHeight", areaHeight > fieldHeight)
+    }
+
+    @Test
+    fun `an empty text area draws its frame under its label`() {
+        show(value = "")
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `a long sentence wraps onto more lines`() {
+        show(value = LONG_SENTENCE)
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `typing hands the written text to its owner`() {
+        var written: String = ""
+        composeRule.setContent {
+            var value: String by remember { mutableStateOf("") }
+            MyGameTheme {
+                MyGameTextArea(
+                    value = value,
+                    label = MyGameLabel(text = SENTENCE_LABEL, translation = null),
+                    isReadOnly = false,
+                    onValueChange = { next: String ->
+                        value = next
+                        written = next
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(SENTENCE_LABEL).performTextInput("I go home.")
+
+        assertEquals("I go home.", written)
+    }
+
+    @Test
+    fun `a read-only text area is announced as not editable`() {
+        show(value = "I go home.", isReadOnly = true)
+
+        composeRule.onNodeWithContentDescription(SENTENCE_LABEL)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.IsEditable, false))
+    }
+}

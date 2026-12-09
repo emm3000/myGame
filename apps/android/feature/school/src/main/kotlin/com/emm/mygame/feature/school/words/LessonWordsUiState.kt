@@ -27,6 +27,7 @@ sealed interface LessonWordsUiState {
         val voice: VoiceControlsState,
         val isNextStepThisLesson: Boolean,
         val nextStep: NextStepCard,
+        val ownSentence: OwnSentence = OwnSentence.empty,
     ) : LessonWordsUiState {
 
         val word: TownSnapshot.WordReading

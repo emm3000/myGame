@@ -4,6 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.OwnSentenceFault
+import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.SentenceFeedbackResult
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.ReadAnswer
 import com.emm.mygame.core.model.town.ReadFollower
@@ -32,6 +36,7 @@ class LessonWordsViewModel(
     private val walk: LessonWalk,
     private val towns: TownReader,
     private val learning: LearningRepository,
+    private val feedback: SentenceFeedbackRepository,
     voice: PhoneVoice,
     recorder: PhoneRecorder,
     private val clock: Clock,
@@ -97,6 +102,8 @@ class LessonWordsViewModel(
             LessonWordsIntent.PlayTakeTapped -> frameVoice.playTake()
             LessonWordsIntent.RecordSettingsTapped -> _effects.trySend(LessonWordsEffect.OpenRecordSettings)
             is LessonWordsIntent.RecordAnswered -> frameVoice.answerAsk(intent.isGranted)
+            is LessonWordsIntent.OwnSentenceChanged -> writeSentence(intent.text)
+            LessonWordsIntent.CheckSentenceTapped -> checkSentence()
         }
     }
 
@@ -144,9 +151,44 @@ class LessonWordsViewModel(
 
     private fun showNextWord() {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        taps = LessonWordsTaps(wordIndex = minOf(reading.index + 1, reading.words.lastIndex), shownSupport = null)
+        taps = LessonWordsTaps.none.copy(wordIndex = minOf(reading.index + 1, reading.words.lastIndex))
         frameVoice.moveTo(reading.words[taps.wordIndex].toSpokenFrame())
-        _state.value = reading.copy(index = taps.wordIndex, shownSupport = null, voice = frameVoice.state)
+        _state.value = reading.copy(
+            index = taps.wordIndex,
+            shownSupport = null,
+            voice = frameVoice.state,
+            ownSentence = taps.ownSentence,
+        )
+    }
+
+    private fun writeSentence(text: String) {
+        if (taps.ownSentence.check == OwnSentence.Check.Sending) return
+        drawSentence(OwnSentence(text = text, check = OwnSentence.Check.Unasked))
+    }
+
+    private fun checkSentence() {
+        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
+        val sentence: OwnSentence = taps.ownSentence
+        if (sentence.check == OwnSentence.Check.Sending) return
+        if (sentence.isTooLong) return answerSentence(SentenceFeedbackResult.Refused(OwnSentenceFault.TooLong))
+        val word: WordId = reading.word.id
+        drawSentence(sentence.copy(check = OwnSentence.Check.Sending))
+        viewModelScope.launch {
+            val result: SentenceFeedbackResult = feedback.check(word, sentence.text)
+            val shownWord: WordId? = (_state.value as? LessonWordsUiState.Reading)?.word?.id
+            if (shownWord == word) answerSentence(result)
+        }
+    }
+
+    private fun answerSentence(result: SentenceFeedbackResult) {
+        val answered: OwnSentence.Check = OwnSentence.Check.Answered(result, answeredAt = serverNow(clock, gap))
+        drawSentence(taps.ownSentence.copy(check = answered))
+    }
+
+    private fun drawSentence(sentence: OwnSentence) {
+        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
+        taps = taps.copy(ownSentence = sentence)
+        _state.value = reading.copy(ownSentence = sentence)
     }
 
     private fun tapSupport(support: LessonWordsUiState.ShownSupport) {

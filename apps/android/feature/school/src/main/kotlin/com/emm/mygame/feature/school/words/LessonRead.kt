@@ -47,6 +47,7 @@ internal data class LessonRead(val town: TownSnapshot, val readFirst: List<Lesso
             voice = voice,
             isNextStepThisLesson = nextStep.action == NextStepCard.Action.ReadWords(walk.lesson),
             nextStep = nextStep,
+            ownSentence = taps.ownSentence,
         )
     }
 

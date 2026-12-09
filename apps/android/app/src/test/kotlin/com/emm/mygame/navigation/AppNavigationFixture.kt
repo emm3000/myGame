@@ -30,6 +30,7 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
@@ -274,6 +275,7 @@ class MovableClock : Clock {
 
 internal fun wordReadingOf(word: String, gloss: String, frame: String): TownSnapshot.WordReading =
     TownSnapshot.WordReading(
+        id = WordId("word-$word"),
         word = word,
         frame = listOf(FrameSpan(text = frame, support = null)),
         support = WordSupport(
