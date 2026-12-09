@@ -1,6 +1,7 @@
 package com.emm.mygame
 
 import androidx.navigation3.runtime.NavKey
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.shell.bar.Tab
 import com.emm.mygame.navigation.Navigator
@@ -39,6 +40,33 @@ class NavigatorTextTest {
         navigatorOf(backStack).openTab(Tab.Learn)
 
         assertEquals(listOf(Destination.Today, Destination.School), backStack)
+    }
+
+    @Test
+    fun `no way on from a text keeps it under the next screen`() {
+        val lesson = LessonId("lesson-1")
+        val waysOn: List<Navigator.() -> Unit> = listOf(
+            { back() },
+            { openLesson(lesson, walked = emptyList()) },
+            { openReviews() },
+            { openAbove(Destination.School, Destination.SchoolText(TextId("text-2"))) },
+            { openAbove(Destination.Today, Destination.News) },
+            { openOnTab(Destination.Placement) },
+            { openReminder() },
+            { openTown() },
+            { openTab(Tab.Learn) },
+            { openMailedLink(Destination.ResetPassword(token = null)) },
+            { townUnnamed() },
+            { signedOut(isSessionEnded = true) },
+        )
+
+        val keptUnder: List<Boolean> = waysOn.map { goOn: Navigator.() -> Unit ->
+            val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, courseText)
+            navigatorOf(backStack).goOn()
+            courseText in backStack.dropLast(1)
+        }
+
+        assertEquals(waysOn.map { false }, keptUnder)
     }
 
     @Test

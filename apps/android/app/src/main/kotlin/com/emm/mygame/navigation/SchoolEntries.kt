@@ -14,6 +14,7 @@ import com.emm.mygame.feature.school.words.LessonWalk
 import com.emm.mygame.feature.school.words.LessonWordsNavigation
 import com.emm.mygame.feature.school.words.LessonWordsRoute
 import com.emm.mygame.feature.school.SchoolRoute
+import com.emm.mygame.feature.school.text.SchoolTextNavigation
 import com.emm.mygame.feature.school.text.SchoolTextRoute
 import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.bar.Tab
@@ -71,10 +72,15 @@ internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
 internal fun EntryProviderScope<NavKey>.schoolTextEntry(navigator: Navigator) {
     entry<Destination.SchoolText> { shown: Destination.SchoolText ->
         SignedInFrame(kind = FrameKind.Door, navigator = navigator) {
+            val context: Context = LocalContext.current
             SchoolTextRoute(
                 text = shown.text,
-                onNoTown = navigator::townUnnamed,
-                onSchoolOpen = { navigator.openTab(Tab.Learn) },
+                navigation = SchoolTextNavigation(
+                    onNoTown = navigator::townUnnamed,
+                    onSchoolOpen = { navigator.openTab(Tab.Learn) },
+                    onRecordSettingsOpen = { context.openAppSettings() },
+                ),
+                rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
             )
         }
     }

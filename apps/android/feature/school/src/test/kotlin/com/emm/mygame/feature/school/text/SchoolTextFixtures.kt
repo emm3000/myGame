@@ -5,8 +5,12 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.OpenText
 import com.emm.mygame.core.model.town.TownTextResult
+import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeTownTextRepository
+import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.ReadingSpan
+import com.emm.mygame.feature.school.readInstant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 
@@ -35,8 +39,12 @@ internal val houseTap: ReadingSpan = ReadingSpan(sentence = 1, span = 1)
 
 internal val fieldTap: ReadingSpan = ReadingSpan(sentence = 2, span = 1)
 
-internal fun TestScope.schoolTextViewModelOf(texts: FakeTownTextRepository): SchoolTextViewModel {
-    val viewModel: SchoolTextViewModel = SchoolTextViewModel(courseTextId, texts)
+internal fun TestScope.schoolTextViewModelOf(
+    texts: FakeTownTextRepository,
+    voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
+    recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
+): SchoolTextViewModel {
+    val viewModel = SchoolTextViewModel(courseTextId, texts, voice, recorder, TestClock(testScheduler, readInstant))
     runCurrent()
     return viewModel
 }
@@ -45,3 +53,7 @@ internal fun TestScope.schoolTextReadingFrom(texts: FakeTownTextRepository, text
     texts.answerText(TownTextResult.Read(text))
     return schoolTextViewModelOf(texts)
 }
+
+internal const val RIVER_SENTENCE: String = "I live by the river."
+
+internal const val HOUSE_SENTENCE: String = "The house is my own."

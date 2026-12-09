@@ -23,7 +23,7 @@ class SchoolTextViewModelTest {
     fun `draws the text the school opened`() = runTest {
         val viewModel: SchoolTextViewModel = schoolTextReadingFrom(texts, courseText)
 
-        assertEquals(SchoolTextUiState.Reading(courseText, tapped = null), viewModel.state.value)
+        assertEquals(SchoolTextUiState.Reading(courseText, tapped = null, open = null), viewModel.state.value)
     }
 
     @Test
@@ -60,7 +60,7 @@ class SchoolTextViewModelTest {
         viewModel.onIntent(SchoolTextIntent.RetryTapped)
         runCurrent()
 
-        assertEquals(SchoolTextUiState.Reading(courseText, tapped = null), viewModel.state.value)
+        assertEquals(SchoolTextUiState.Reading(courseText, tapped = null, open = null), viewModel.state.value)
     }
 
     @Test
@@ -76,7 +76,7 @@ class SchoolTextViewModelTest {
     @Test
     fun `leaves for the town when the player holds none`() = runTest {
         texts.answerText(TownTextResult.NoTown)
-        val viewModel: SchoolTextViewModel = SchoolTextViewModel(courseTextId, texts)
+        val viewModel: SchoolTextViewModel = schoolTextViewModelOf(texts)
 
         viewModel.effects.test {
             assertEquals(SchoolTextEffect.NoTown, awaitItem())

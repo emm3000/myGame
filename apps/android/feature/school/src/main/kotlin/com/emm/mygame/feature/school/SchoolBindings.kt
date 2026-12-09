@@ -12,7 +12,9 @@ import org.koin.dsl.module
 val schoolBindings: Module
     get() = module {
         viewModelOf(::SchoolViewModel)
-        viewModel { (text: TextId) -> SchoolTextViewModel(text = text, texts = get()) }
+        viewModel { (text: TextId) ->
+            SchoolTextViewModel(text = text, texts = get(), voice = get(), recorder = get(), clock = get())
+        }
         viewModel { (walk: LessonWalk) ->
             LessonWordsViewModel(
                 walk = walk,

@@ -36,5 +36,6 @@
     <string name="ui_voice_record_denied">Recording needs your microphone. Allow it in your phone\'s settings.</string>
     <string name="ui_voice_record_settings">Open settings</string>
     <string name="ui_voice_record_stop">Stop</string>
+    <string name="ui_voice_sentence_say">Say it</string>
     <string name="ui_voice_take_play">Play yours</string>
 </resources>

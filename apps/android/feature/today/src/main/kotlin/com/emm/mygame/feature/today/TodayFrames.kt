@@ -10,6 +10,7 @@ import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.afterTapOn
 import com.emm.mygame.core.ui.frameText
 import com.emm.mygame.core.ui.voice.FrameVoice
+import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.SpokenFrame
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -67,7 +68,7 @@ internal class TodayFrames(
             sentences = held.map { frame: List<KeepGoingSpan> -> frame.map(KeepGoingSpan::span) },
             readWordSpans = readWordSpansOf(held),
             tapped = tapped,
-            open = voice.frame?.let { frame: SpokenFrame -> TodayUiState.OpenSentence(frame.text, voice.state) },
+            open = voice.frame?.let { frame: SpokenFrame -> OpenSentence(frame.text, voice.state) },
         )
     }
 

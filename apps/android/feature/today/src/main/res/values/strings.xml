@@ -59,7 +59,6 @@
     <string name="today_resource_money">money</string>
     <string name="today_resource_power">power</string>
     <string name="today_reviews_due">Reviews due: {count}</string>
-    <string name="today_sentence_say">Say it</string>
     <string name="today_shortfall">You need {missing} more.</string>
     <string name="today_start_here">Start here</string>
     <string name="today_start_reviews">Start the reviews</string>

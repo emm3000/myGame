@@ -33,53 +33,46 @@ class SchoolTextScreenTest {
 
     @Test
     fun `shows the text's title as a heading`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = null))
+        draw(SchoolTextUiState.Reading(courseText, tapped = null, open = null))
 
         composeRule.onNode(isHeading() and hasText("A New Course")).assertExists()
     }
 
     @Test
     fun `shows a word under 7 days with its gloss beside it`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = null))
+        draw(SchoolTextUiState.Reading(courseText, tapped = null, open = null))
 
         composeRule.onNode(hasText("river río", substring = true)).assertExists()
     }
 
     @Test
     fun `hides a stable word's gloss until the word is tapped`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = null))
+        draw(SchoolTextUiState.Reading(courseText, tapped = null, open = null))
 
         composeRule.onAllNodesWithText("casa", substring = true).assertCountEquals(0)
     }
 
     @Test
     fun `shows a stable word's gloss on tap`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = houseTap))
+        draw(SchoolTextUiState.Reading(courseText, tapped = houseTap, open = null))
 
         assertEquals(LocaleList("es"), localeOf("casa"))
     }
 
     @Test
     fun `shows a word's definition on tap from 30 days`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = fieldTap))
+        draw(SchoolTextUiState.Reading(courseText, tapped = fieldTap, open = null))
 
         assertEquals(LocaleList("en"), localeOf("open land"))
     }
 
     @Test
     fun `asks for the support of the tapped word`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = null))
+        draw(SchoolTextUiState.Reading(courseText, tapped = null, open = null))
 
         composeRule.onNodeWithText("house").performScrollTo().performClick()
 
         assertEquals(listOf<SchoolTextIntent>(SchoolTextIntent.WordTapped(houseTap)), intents)
-    }
-
-    @Test
-    fun `offers no Say it under a text's sentence`() {
-        draw(SchoolTextUiState.Reading(courseText, tapped = null))
-
-        composeRule.onNodeWithText("Dilo").assertDoesNotExist()
     }
 
     @Test
