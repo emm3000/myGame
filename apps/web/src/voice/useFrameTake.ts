@@ -43,6 +43,10 @@ export function useFrameTake(frame: string, onDenied: () => void): FrameTakeHand
   }
   const playTake = (made: Blob): void => {
     voice.stop()
+    if (standing === 'recording') {
+      recorder.stopThenPlay(made)
+      return
+    }
     recorder.play(made)
   }
   return {
@@ -53,7 +57,7 @@ export function useFrameTake(frame: string, onDenied: () => void): FrameTakeHand
       draw(await recorder.record(frame, endTake))
     },
     stop: recorder.stop,
-    play: take === undefined || standing === 'recording' ? undefined : () => playTake(take),
+    play: take === undefined ? undefined : () => playTake(take),
     isPlaying,
     stopPlaying: recorder.stopPlaying,
   }

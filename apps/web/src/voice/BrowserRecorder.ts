@@ -10,6 +10,7 @@ export interface BrowserRecorder {
   ) => Promise<RecordAnswer>
   readonly stop: () => void
   readonly stopThen: (next: () => void) => void
+  readonly stopThenPlay: (olderTake: Blob) => Promise<void>
   readonly play: (take: Blob) => void
   readonly stopPlaying: () => void
   readonly sounding: Sounding

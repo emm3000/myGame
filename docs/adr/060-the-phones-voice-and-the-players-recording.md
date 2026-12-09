@@ -171,8 +171,9 @@ changes.
 ## Amendment (2026-12-08): one sound at a time, and the button that makes it
 
 On both clients one sound runs at a time; the button that sounds or
-records shows a moving mark and stops it, a take shows its time left,
-and Listen ends and keeps a running take before it speaks.
+records shows a moving mark and stops it, and a take shows its time
+left. *Listen* and *Play yours* each end and keep a running take before
+they sound; *Play yours* stays drawn while a take records.
 
 ## Amendment (2026-12-08): one sentence at a time at Read more
 

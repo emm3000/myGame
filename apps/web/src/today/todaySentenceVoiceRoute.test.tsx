@@ -442,17 +442,14 @@ it('brings the open sentence into view again when its first take ends', async ()
   expect(shown).toEqual([boatText, boatText])
 })
 
-it('brings the open sentence into view again when a later take ends', async () => {
+it('brings the open sentence into view again when the microphone is denied', async () => {
   const shown = sentencesBroughtIntoView()
-  await openToday({
-    recorderPorts: fakeRecorderPorts({ recordings: [takeSaying('one'), takeSaying('two')] }),
-  })
+  await openToday({ recorderPorts: fakeRecorderPorts({ refusal: 'denied' }) })
   await tapSay(boatText)
-  await recordUnder(boatText)
 
-  await recordUnder(boatText)
+  await tapUnder(boatText, es.schoolLessonWordRecord())
 
-  expect(shown).toEqual([boatText, boatText, boatText])
+  expect(shown).toEqual([boatText, boatText])
 })
 
 it.each([
@@ -488,6 +485,28 @@ it('scrolls nothing when the take of a closed sentence is kept', async () => {
 
   expect([...recorderPorts.keptTakes.keys()]).toEqual([boatText])
   expect(shown).toEqual([boatText])
+})
+
+it.each<[string, (router: AppRouter) => Promise<void>]>([
+  ['closes the sentence', () => tapSay(riverText)],
+  ['opens a second sentence', () => tapSay(boatText)],
+  ['leaves Today', (router) => act(() => router.navigate({ href: '/me' }))],
+])('plays nothing when the player %s while Play yours closes the take', async (_, goOn) => {
+  let close = (): void => undefined
+  const closing = new Promise<void>((settle) => {
+    close = settle
+  })
+  const keptTakes = [[riverText, takeSaying('older')]] as const
+  const recorderPorts = fakeRecorderPorts({ closing, keptTakes })
+  const router = await openToday({ recorderPorts })
+  await tapSay(riverText)
+  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.schoolLessonWordTakePlay())
+  await goOn(router)
+
+  await act(async () => close())
+
+  expect([recorderPorts.isMicrophoneHeld(), recorderPorts.playing()]).toEqual([false, undefined])
 })
 
 it('scrolls nothing when another tab deletes the takes', async () => {

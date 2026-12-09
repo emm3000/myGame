@@ -12,7 +12,10 @@ export interface OpenSentence {
   readonly offerPlay: (text: string, isPlayOffered: boolean) => void
 }
 
-export function useOpenSentence(listedTexts: ReadonlyArray<string>): OpenSentence {
+export function useOpenSentence(
+  listedTexts: ReadonlyArray<string>,
+  isMicrophoneDenied: boolean,
+): OpenSentence {
   const ref = useRef<HTMLDivElement>(null)
   const [opening, setOpening] = useState<Opening | null>(null)
   if (opening !== null && !listedTexts.includes(opening.text)) {
@@ -30,6 +33,11 @@ export function useOpenSentence(listedTexts: ReadonlyArray<string>): OpenSentenc
       ref.current?.scrollIntoView({ block: 'nearest' })
     }
   }, [isPlayOffered])
+  useEffect(() => {
+    if (isMicrophoneDenied) {
+      ref.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [isMicrophoneDenied])
   return {
     text,
     ref,
