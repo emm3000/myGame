@@ -18,7 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.emm.mygame.core.designsystem.control.MyGameButton
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
-import com.emm.mygame.core.designsystem.control.MyGameTextField
+import com.emm.mygame.core.designsystem.field.MyGameTextField
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme

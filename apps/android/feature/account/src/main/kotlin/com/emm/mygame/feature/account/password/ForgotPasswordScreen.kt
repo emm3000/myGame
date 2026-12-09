@@ -20,7 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.emm.mygame.core.designsystem.control.MyGameButton
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
-import com.emm.mygame.core.designsystem.control.MyGameTextField
+import com.emm.mygame.core.designsystem.field.MyGameTextField
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing

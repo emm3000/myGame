@@ -22,7 +22,7 @@ import com.emm.mygame.core.designsystem.art.MyGameIcon
 import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.control.BLOCKED_LOCK
 import com.emm.mygame.core.designsystem.control.MyGameGoOutlinedButton
-import com.emm.mygame.core.designsystem.control.MyGameTextField
+import com.emm.mygame.core.designsystem.field.MyGameTextField
 import com.emm.mygame.core.designsystem.frame.dashedFrame
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText

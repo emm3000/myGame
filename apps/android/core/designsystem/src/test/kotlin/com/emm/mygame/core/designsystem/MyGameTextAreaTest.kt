@@ -16,9 +16,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.height
-import com.emm.mygame.core.designsystem.control.MyGameTextField
+import com.emm.mygame.core.designsystem.field.MyGameTextField
 import com.emm.mygame.core.designsystem.text.MyGameLabel
-import com.emm.mygame.core.designsystem.text.MyGameTextArea
+import com.emm.mygame.core.designsystem.field.MyGameTextArea
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
