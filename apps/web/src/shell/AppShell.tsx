@@ -51,7 +51,7 @@ export function AppShell({
         <div className={columnClass}>{children}</div>
       </main>
       <div className="sticky bottom-0">
-        {!player.emailVerified && frame.kind !== 'loadingToday' && (
+        {!player.emailVerified && frame.kind !== 'loadingToday' && frame.kind !== 'task' && (
           <VerificationBanner {...verification} />
         )}
         {(frame.kind === 'tabRoot' || frame.kind === 'place') && (

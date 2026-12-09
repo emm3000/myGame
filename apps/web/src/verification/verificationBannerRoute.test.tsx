@@ -56,6 +56,43 @@ it('draws the banner over a failed town read', async () => {
   expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
 })
 
+it.each(['/reviews', '/learn/lessons/lesson-1', '/placement', '/learn/check/1/8'])(
+  'draws no banner on the task screen %s',
+  async (path) => {
+    renderAppAt(path, stubApiClient({ currentPlayer: async () => unverifiedPlayer }))
+    await screen.findByRole('main')
+
+    expect(screen.queryByRole('region', { name: es.verificationBannerLine() })).toBeNull()
+  },
+)
+
+it.each(['/reviews', '/learn/lessons/lesson-1'])(
+  'draws the banner again on a tab opened from %s',
+  async (path) => {
+    const router = renderAppAt(path, stubApiClient({ currentPlayer: async () => unverifiedPlayer }))
+    await screen.findByRole('main')
+
+    await act(() => router.navigate({ to: '/learn' }))
+
+    expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
+  },
+)
+
+it('still reads a resend as sent after a task', async () => {
+  const router = renderAppAt(
+    '/',
+    unverifiedClientResending(async () => undefined),
+  )
+  fireEvent.click(await resendButton())
+  await screen.findByText(es.verificationBannerSent())
+
+  await act(() => router.navigate({ to: '/reviews' }))
+  expect(screen.queryByText(es.verificationBannerSent())).toBeNull()
+  await act(() => router.navigate({ to: '/' }))
+
+  expect(screen.getByText(es.verificationBannerSent())).toBeDefined()
+})
+
 it('draws the unconfirmed mail as one line at the foot', async () => {
   renderAppAt('/', stubApiClient({ currentPlayer: async () => unverifiedPlayer }))
 
