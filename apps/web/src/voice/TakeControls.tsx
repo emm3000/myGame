@@ -7,16 +7,19 @@ import { RecordingLabel } from '../design-system/RecordingLabel'
 import { SoundLabel } from '../design-system/SoundLabel'
 import { useFrameTake } from './useFrameTake'
 import type { MicrophoneDenial } from './useMicrophoneDenial'
+import { type ReportPlayOffer, usePlayOfferReport } from './usePlayOfferReport'
 import { useTakeSecondsLeft } from './useTakeSecondsLeft'
 
 export interface TakeControlsProps {
   readonly frame: string
   readonly denial: MicrophoneDenial
+  readonly onPlayOffer?: ReportPlayOffer | undefined
 }
 
-export function TakeControls({ frame, denial }: TakeControlsProps): ReactElement {
+export function TakeControls({ frame, denial, onPlayOffer }: TakeControlsProps): ReactElement {
   const { standing, record, stop, play, isPlaying, stopPlaying } = useFrameTake(frame, denial.deny)
   const { fixedCopy } = usePlayerCopy()
+  usePlayOfferReport(play !== undefined, onPlayOffer)
   const isRecording = standing === 'recording'
   const secondsLeft = useTakeSecondsLeft(isRecording)
   const recordState = (): ButtonState => {
