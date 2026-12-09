@@ -58,6 +58,10 @@ class LessonWordsOwnSentenceScreenTest {
 
     private val eveningOpening: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 18, 30))
 
+    private val hourOneOpening: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 1, 5))
+
+    private val hourTwoOpening: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 2, 5))
+
     private fun draw(sentence: OwnSentence) {
         composeRule.setContent {
             MyGameTheme {
@@ -183,6 +187,42 @@ class LessonWordsOwnSentenceScreenTest {
         draw(answered(SentenceFeedbackResult.BudgetSpent(eveningOpening), at = lateNight))
 
         assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a las 18:30.")
+    }
+
+    @Test
+    fun `a spent budget says a la before an opening the clock shows at hour 1 today`() {
+        val pastMidnight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 0, 30))
+
+        draw(answered(SentenceFeedbackResult.BudgetSpent(hourOneOpening), at = pastMidnight))
+
+        assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible a la 01:05.")
+    }
+
+    @Test
+    fun `a spent budget says a las before an opening the clock shows at hour 2 today`() {
+        val pastMidnight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 0, 30))
+
+        draw(answered(SentenceFeedbackResult.BudgetSpent(hourTwoOpening), at = pastMidnight))
+
+        assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible a las 02:05.")
+    }
+
+    @Test
+    fun `a spent budget says a la before an opening the clock shows at hour 1 tomorrow`() {
+        val lateNight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 8, 22, 0))
+
+        draw(answered(SentenceFeedbackResult.BudgetSpent(hourOneOpening), at = lateNight))
+
+        assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a la 01:05.")
+    }
+
+    @Test
+    fun `a spent budget says a las before an opening the clock shows at hour 2 tomorrow`() {
+        val lateNight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 8, 22, 0))
+
+        draw(answered(SentenceFeedbackResult.BudgetSpent(hourTwoOpening), at = lateNight))
+
+        assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a las 02:05.")
     }
 
     @Test

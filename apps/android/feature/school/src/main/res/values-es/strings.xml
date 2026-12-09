@@ -59,7 +59,7 @@
     <string name="school_resource_power">energía</string>
     <string name="school_reviews_due">Repasos pendientes: {count}</string>
     <string name="school_season_study_mark" formatted="false">{season, select, spring {Primavera} summer {Verano} fall {Otoño} winter {Invierno} other {Invierno}}: las lecciones tardan el {percent} % del tiempo</string>
-    <string name="school_sentence_budget_spent">Las revisiones de frases de hoy se agotaron. La próxima estará disponible {day, select, tomorrow {mañana a las {time}} other {a las {time}}}.</string>
+    <string name="school_sentence_budget_spent">Las revisiones de frases de hoy se agotaron. La próxima estará disponible {day, select, tomorrow {mañana {hour, select, one {a la {time}} other {a las {time}}}} other {{hour, select, one {a la {time}} other {a las {time}}}}}.</string>
     <string name="school_sentence_check">Revisar mi frase</string>
     <string name="school_sentence_checking">Revisando…</string>
     <string name="school_sentence_corrected">Alguien que habla inglés con fluidez diría:</string>

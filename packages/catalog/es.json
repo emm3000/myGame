@@ -319,7 +319,7 @@
   "android.school.school_resource_power": "energía",
   "android.school.school_reviews_due": "Repasos pendientes: {count}",
   "android.school.school_season_study_mark": "{season, select, spring {Primavera} summer {Verano} fall {Otoño} winter {Invierno} other {Invierno}}: las lecciones tardan el {percent} % del tiempo",
-  "android.school.school_sentence_budget_spent": "Las revisiones de frases de hoy se agotaron. La próxima estará disponible {day, select, tomorrow {mañana a las {time}} other {a las {time}}}.",
+  "android.school.school_sentence_budget_spent": "Las revisiones de frases de hoy se agotaron. La próxima estará disponible {day, select, tomorrow {mañana {hour, select, one {a la {time}} other {a las {time}}}} other {{hour, select, one {a la {time}} other {a las {time}}}}}.",
   "android.school.school_sentence_check": "Revisar mi frase",
   "android.school.school_sentence_checking": "Revisando…",
   "android.school.school_sentence_corrected": "Alguien que habla inglés con fluidez diría:",

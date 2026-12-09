@@ -19,6 +19,14 @@ class CopyReaderFormatTest {
 
     private val afternoon: LocalDateTime = LocalDateTime.of(2026, 11, 8, 15, 5)
 
+    private val oneInTheMorning: LocalDateTime = LocalDateTime.of(2026, 11, 8, 1, 5)
+
+    private val fiveAfterNoon: LocalDateTime = LocalDateTime.of(2026, 11, 8, 12, 5)
+
+    private val oneInTheAfternoon: LocalDateTime = LocalDateTime.of(2026, 11, 8, 13, 5)
+
+    private val twoInTheAfternoon: LocalDateTime = LocalDateTime.of(2026, 11, 8, 14, 5)
+
     private fun copyIn(scaffold: ScaffoldLanguage, phase: ChromePhase): PlayerCopy =
         PlayerCopy(RuntimeEnvironment.getApplication(), CopyLanguage(scaffold, phase))
 
@@ -72,6 +80,31 @@ class CopyReaderFormatTest {
     @Test
     fun `writes a morning hour with two digits on the Spanish clock`() {
         assertEquals("09:05", inSpanish { timeOf(morning) })
+    }
+
+    @Test
+    fun `answers one for an hour the American clock shows as 1`() {
+        assertEquals("one", inEnglish { hourKeyOf(oneInTheAfternoon) })
+    }
+
+    @Test
+    fun `answers one for an hour the Spanish clock shows as 01`() {
+        assertEquals("one", inSpanish { hourKeyOf(oneInTheMorning) })
+    }
+
+    @Test
+    fun `answers other for an hour the American clock shows as 2`() {
+        assertEquals("other", inEnglish { hourKeyOf(twoInTheAfternoon) })
+    }
+
+    @Test
+    fun `answers other for an hour the American clock shows as 12`() {
+        assertEquals("other", inEnglish { hourKeyOf(fiveAfterNoon) })
+    }
+
+    @Test
+    fun `answers other for an hour the Spanish clock shows as 13`() {
+        assertEquals("other", inSpanish { hourKeyOf(oneInTheAfternoon) })
     }
 
     @Test
