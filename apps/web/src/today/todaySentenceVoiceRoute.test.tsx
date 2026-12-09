@@ -1,13 +1,17 @@
 import { es } from '@mygame/catalog'
 import type { KeepGoingFrames, NextStep } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { expect, it, vi } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { AppRouter } from '../router'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
-import { fakeRecorderPorts, takeSaying } from '../voice/fakeRecorderPorts.testSupport'
+import {
+  anotherOpenTab,
+  fakeRecorderPorts,
+  takeSaying,
+} from '../voice/fakeRecorderPorts.testSupport'
 
 const riverText = 'I live by the river.'
 
@@ -393,19 +397,110 @@ it('announces a denied microphone once, not again at the next sentence', async (
   expect(denialsAnnounced()[0]).toBe(announcedAtDenial[0])
 })
 
-it('brings the sentence that opens into view', async () => {
+const sentencesBroughtIntoView = (): ReadonlyArray<string | null> => {
   const shown: Array<string | null> = []
   const scrollIntoView = vi
     .spyOn(HTMLElement.prototype, 'scrollIntoView')
     .mockImplementation(function (this: HTMLElement) {
       shown.push(within(this).getAllByRole('paragraph')[0]?.textContent ?? null)
     })
+  onTestFinished(() => scrollIntoView.mockRestore())
+  return shown
+}
+
+it('brings the sentence that opens into view', async () => {
+  const shown = sentencesBroughtIntoView()
   await openToday()
 
   await tapSay(boatText)
 
-  scrollIntoView.mockRestore()
   expect(shown).toEqual([boatText])
+})
+
+it('brings the open sentence into view again when its kept take arrives', async () => {
+  const shown = sentencesBroughtIntoView()
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[boatText, takeSaying('boat')]] })
+  await openToday({ recorderPorts })
+
+  await tapSay(boatText)
+
+  expect(shown).toEqual([boatText, boatText])
+})
+
+const recordUnder = async (text: string): Promise<void> => {
+  await tapUnder(text, es.schoolLessonWordRecord())
+  await tapUnder(text, es.schoolLessonWordRecordStop())
+}
+
+it('brings the open sentence into view again when its first take ends', async () => {
+  const shown = sentencesBroughtIntoView()
+  await openToday()
+  await tapSay(boatText)
+
+  await recordUnder(boatText)
+
+  expect(shown).toEqual([boatText, boatText])
+})
+
+it('brings the open sentence into view again when a later take ends', async () => {
+  const shown = sentencesBroughtIntoView()
+  await openToday({
+    recorderPorts: fakeRecorderPorts({ recordings: [takeSaying('one'), takeSaying('two')] }),
+  })
+  await tapSay(boatText)
+  await recordUnder(boatText)
+
+  await recordUnder(boatText)
+
+  expect(shown).toEqual([boatText, boatText, boatText])
+})
+
+it.each([
+  ['changes nothing', framesOf(riverFrame, boatFrame)],
+  ['lists the open sentence at another place', framesOf(boatFrame, riverFrame)],
+])('scrolls nothing when a reread %s', async (_, reread) => {
+  const shown = sentencesBroughtIntoView()
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[boatText, takeSaying('boat')]] })
+  const { apiClient, rereadAs } = servingFrames(framesOf(riverFrame, boatFrame))
+  await openToday({ recorderPorts }, apiClient)
+  await tapSay(boatText)
+  const shownAtOpening = [...shown]
+
+  await rereadAs(reread)
+
+  expect(controlsUnder(boatText)).toContain(es.schoolLessonWordTakePlay())
+  expect(shown).toEqual(shownAtOpening)
+})
+
+it('scrolls nothing when the take of a closed sentence is kept', async () => {
+  const shown = sentencesBroughtIntoView()
+  let close = (): void => undefined
+  const closing = new Promise<void>((settle) => {
+    close = settle
+  })
+  const recorderPorts = fakeRecorderPorts({ closing })
+  await openToday({ recorderPorts })
+  await tapSay(boatText)
+  await recordUnder(boatText)
+  await tapSay(boatText)
+
+  await act(async () => close())
+
+  expect([...recorderPorts.keptTakes.keys()]).toEqual([boatText])
+  expect(shown).toEqual([boatText])
+})
+
+it('scrolls nothing when another tab deletes the takes', async () => {
+  const shown = sentencesBroughtIntoView()
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[boatText, takeSaying('boat')]] })
+  await openToday({ recorderPorts })
+  await tapSay(boatText)
+  const shownAtOpening = [...shown]
+
+  await act(async () => anotherOpenTab(recorderPorts).otherTabs.tellTakesDeleted())
+
+  expect(controlsUnder(boatText)).toEqual(listenAndRecord)
+  expect(shown).toEqual(shownAtOpening)
 })
 
 it('asks the api nothing to listen, record or play', async () => {

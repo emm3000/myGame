@@ -26,6 +26,7 @@ export function WordFrames({ words }: WordFramesProps): ReactElement {
           isOpen={isOpen}
           denial={denial}
           onSay={() => open.toggle(text)}
+          onPlayOffer={(isOffered) => open.offerPlay(text, isOffered)}
         />
       ),
       sentenceRef: isOpen ? open.ref : undefined,
