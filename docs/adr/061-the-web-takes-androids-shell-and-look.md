@@ -244,8 +244,10 @@ The browser stands where the phone stands:
 - **Every take is deleted at sign-out, tapped or ended.** A load that
   finds no session deletes them before it draws a sign-in form, so a
   session that ended with the browser closed leaves no voice behind
-  for the next player on that browser. A sign-out in one tab takes the
-  takes out of every open tab.
+  for the next player on that browser. A load that cannot read the
+  session deletes nothing and, at a signed-in address, draws the failed
+  read with its retry, never the sign-in form. A sign-out in one tab
+  takes the takes out of every open tab.
 - **The microphone is asked for at the first tap on Record**, never at
   a load, and held only while a take runs. A denial leaves the control
   blocked with its reason. The line says where the browser keeps the

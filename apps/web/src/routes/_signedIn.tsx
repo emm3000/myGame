@@ -1,5 +1,16 @@
-import { createFileRoute, Outlet, redirect, useLocation } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+  Outlet,
+  redirect,
+  useLocation,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
 import { type ReactElement, useMemo } from 'react'
+import { SessionReadFailedScreen } from '../auth/SessionReadFailedScreen'
+import { SessionUnreachable } from '../auth/SessionUnreachable'
+import { useSignedOutCopy } from '../auth/useSignedOutCopy'
 import { PlayerCopyContext } from '../copy/PlayerCopyContext'
 import { playerCopyOf } from '../copy/playerCopyOf'
 import { LiveRegion } from '../design-system/LiveRegion'
@@ -58,14 +69,39 @@ function SignedInLayout(): ReactElement {
   )
 }
 
+function SessionReadFailed(): ReactElement {
+  const router = useRouter()
+  const isRetrying = useRouterState({ select: (state) => state.isLoading })
+  const copy = useSignedOutCopy()
+  return (
+    <SessionReadFailedScreen
+      copy={copy}
+      isRetrying={isRetrying}
+      onRetry={() => router.invalidate()}
+    />
+  )
+}
+
+function SignedInFailure({ error }: ErrorComponentProps): ReactElement {
+  if (!(error instanceof SessionUnreachable)) {
+    throw error
+  }
+  return <SessionReadFailed />
+}
+
 export const Route = createFileRoute('/_signedIn')({
   ssr: false,
+  codeSplitGroupings: [['component']],
   beforeLoad: async ({ context }) => {
     const player = await context.apiClient.currentPlayer()
-    if (player === undefined || player === 'unreachable') {
+    if (player === 'unreachable') {
+      throw new SessionUnreachable()
+    }
+    if (player === undefined) {
       throw redirect({ to: '/sign-in' })
     }
     return { player }
   },
   component: SignedInLayout,
+  errorComponent: SignedInFailure,
 })
