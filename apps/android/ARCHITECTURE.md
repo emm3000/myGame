@@ -12,7 +12,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:model` | Pure Kotlin, JVM only: one package per feature, holding its types, the `*Result` and `*Refusal` an api answer is read into, and its ports (`TownRepository`, `ReportRepository`) |
 | `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every `Api*` repository and which `AppBindings` binds, since the adapters stay `internal` and no `core` module names Koin |
 | `core:projection` | Pure Kotlin, JVM only: the lazy projection and the values it reads |
-| `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `frame`, `navigation`, `text` and `theme` |
+| `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `field`, `frame`, `navigation`, `text` and `theme` |
 | `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`), with `voice` for Listen, Record and Play yours: the controls and `FrameVoice`, the flow of sounds and takes behind them; its `testFixtures` hold the matchers task screens' tests share |
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
