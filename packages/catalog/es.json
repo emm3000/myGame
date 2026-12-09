@@ -877,7 +877,6 @@
   "today.buildFor": "Construir por {cost}",
   "today.canDoNow": "Puedes hacer ahora",
   "today.gained": "Lo que ganó tu pueblo",
-  "today.hiringReadyIn": "{hires}, {delivered} de {count} contratados, listos en",
   "today.inProgress": "En curso",
   "today.job.comingBack": "Tu equipo está volviendo, llega en",
   "today.job.onTheWay": "Tu equipo va en camino, llega en",

@@ -303,7 +303,6 @@ export const timeToday = ({ time }: { readonly time: string | number }): string 
 export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Build for ${String(cost)}`
 export const todayCanDoNow = (): string => `You can do now`
 export const todayGained = (): string => `What your town earned`
-export const todayHiringReadyIn = ({ count, delivered, hires }: { readonly count: string | number; readonly delivered: string | number; readonly hires: string | number }): string => `${String(hires)}, ${String(delivered)} of ${String(count)} hired, ready in`
 export const todayInProgress = (): string => `In progress`
 export const todayJobComingBack = (): string => `Your team is coming back, home in`
 export const todayJobOnTheWay = (): string => `Your team is on the way, at work in`
