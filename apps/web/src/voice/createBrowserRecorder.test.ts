@@ -1,11 +1,13 @@
-import { expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createBrowserRecorder } from './createBrowserRecorder'
 import {
+  anotherOpenTab,
   type FakeRecorderPorts,
   fakeRecorderPorts,
+  portsOverFailingIndexedDb,
   takeSaying,
 } from './fakeRecorderPorts.testSupport'
-import type { TakeSlot } from './TakeStore'
+import type { KeepAnswer, TakeSlot } from './TakeStore'
 
 const homeFrame = 'This is my home.'
 
@@ -177,4 +179,115 @@ it('keeps no take still finishing when the deletion its own tab asked for fails'
   await stopped
 
   expect(ports.keptTakes.size).toBe(0)
+})
+
+describe.each([
+  ['over a working IndexedDB', fakeRecorderPorts],
+  ['over a failing IndexedDB', portsOverFailingIndexedDb],
+])('a deletion in another open tab, %s', (_, openTab) => {
+  const deleteInAnotherOpenTab = (ports: FakeRecorderPorts): Promise<void> =>
+    createBrowserRecorder(anotherOpenTab(ports)).deleteTakes()
+
+  it('stops a take that sounds', async () => {
+    const ports = openTab()
+    createBrowserRecorder(ports).play(takeSaying('home'))
+
+    await deleteInAnotherOpenTab(ports)
+
+    expect(ports.playing()).toBeUndefined()
+  })
+
+  it('closes the microphone of a running take', async () => {
+    const ports = openTab()
+    await createBrowserRecorder(ports).record(homeFrame, ignoreEnd)
+
+    await deleteInAnotherOpenTab(ports)
+
+    expect(ports.isMicrophoneHeld()).toBe(false)
+  })
+
+  it('ends a running take without handing it back', async () => {
+    const ports = openTab()
+    const onEnded = vi.fn()
+    await createBrowserRecorder(ports).record(homeFrame, onEnded)
+
+    await deleteInAnotherOpenTab(ports)
+
+    await vi.waitFor(() => expect(onEnded.mock.calls).toEqual([[undefined]]))
+  })
+
+  it('starts no take when the microphone is allowed afterwards', async () => {
+    let allow = (): void => undefined
+    const permission = new Promise<void>((resolve) => {
+      allow = resolve
+    })
+    const ports = openTab({ permission })
+    const answer = createBrowserRecorder(ports).record(homeFrame, ignoreEnd)
+    await vi.waitFor(() => expect(ports.asked()).toBe(1))
+
+    await deleteInAnotherOpenTab(ports)
+    allow()
+
+    expect([await answer, ports.isMicrophoneHeld()]).toEqual(['dropped', false])
+  })
+
+  it('hands back no take whose Stop was still storing it', async () => {
+    let answerKeep = (): void => undefined
+    const keeping = new Promise<void>((resolve) => {
+      answerKeep = resolve
+    })
+    const keep = vi.fn(() => keeping.then((): KeepAnswer => 'unreachable'))
+    const ports = openTab()
+    const recorder = createBrowserRecorder({
+      ...ports,
+      takes: { ...ports.takes, openSlot: async () => ({ keep }) },
+    })
+    const onEnded = vi.fn()
+    await recorder.record(homeFrame, onEnded)
+    const stopped = recorder.stop()
+    await vi.waitFor(() => expect(keep).toHaveBeenCalled())
+
+    await deleteInAnotherOpenTab(ports)
+    answerKeep()
+    await stopped
+
+    expect(onEnded.mock.calls).toEqual([[undefined]])
+  })
+
+  it('answers no stored take it read before the deletion', async () => {
+    let answerRead = (): void => undefined
+    const reading = new Promise<void>((resolve) => {
+      answerRead = resolve
+    })
+    const read = vi.fn(() => reading.then(() => takeSaying('read before')))
+    const ports = openTab()
+    const recorder = createBrowserRecorder({ ...ports, takes: { ...ports.takes, read } })
+    const answer = recorder.readTake(homeFrame)
+    await vi.waitFor(() => expect(read).toHaveBeenCalled())
+
+    await deleteInAnotherOpenTab(ports)
+    answerRead()
+
+    expect(await answer).toBeUndefined()
+  })
+
+  it('is never sent on', async () => {
+    const ports = openTab()
+    const tellTakesDeleted = vi.fn()
+    createBrowserRecorder({ ...ports, otherTabs: { ...ports.otherTabs, tellTakesDeleted } })
+
+    await deleteInAnotherOpenTab(ports)
+
+    expect(tellTakesDeleted).not.toHaveBeenCalled()
+  })
+})
+
+it('tells the other tabs only once the store holds no take', async () => {
+  const ports = fakeRecorderPorts({ keptTakes: [[homeFrame, takeSaying('home')]] })
+  const heldWhenTold: number[] = []
+  ports.openTabs.add(() => heldWhenTold.push(ports.keptTakes.size))
+
+  await createBrowserRecorder(ports).deleteTakes()
+
+  expect(heldWhenTold).toEqual([0])
 })
