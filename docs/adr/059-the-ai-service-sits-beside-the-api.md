@@ -1630,3 +1630,11 @@ What stands and what ADR 062 replaces:
   (2026-03-04, 1 000 and more posts),
   https://dev.to/gnana_6392e836fd500a957dc/ai-engineer-skills-companies-want-in-2026-3449-posting-analysis-5f9l
   (2026-05-12, 3 449 posts).
+
+## Note (2026-12-09): the Groq row is measured at 2 bytes a token
+
+PR #2568 set the Groq `openai/gpt-oss-120b` row of `AiConfiguration.limitTable` to `BytesPerToken.Measured(bytes = 2)`, from #2361's record; #2565 holds the arithmetic, at least 2.106 bytes a token. The Hydrogen row, `gemini-4-hydrogen`, stays `BytesPerToken.Unmeasured`, one token a byte.
+
+This supersedes one passage. *What trunk holds, checked at `b512b28bf`* says **Both rows of the limit table are unmeasured**, one token a byte (A3). Only the Hydrogen row is unmeasured now. That list is a dated fact and stays as written.
+
+A3's rule is unchanged: a measured row holds a dated number of bytes per token, set under the least the model's `usage` has shown, and a row with no measurement holds 1. `BytesPerToken.Measured` holds no date, so this Note carries it. Nothing else here changes.

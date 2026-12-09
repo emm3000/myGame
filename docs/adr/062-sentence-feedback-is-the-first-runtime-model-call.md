@@ -997,3 +997,22 @@ Each needs its own ADR or amendment before a ticket:
 ## Amendment (2026-12-05)
 
 Section 5's *a request at its most*, while the Groq row is unmeasured (`BytesPerToken.Unmeasured`, one token a byte), is read with 200 one-byte characters: `serve` refuses to start when the prompt with a sentence of 200 one-byte characters, at the row's bytes per token, and the output cap pass 1 500 tokens. With `sentence-feedback-1` and 512 that is 1 368. A sentence of multi-byte characters may pass 1 500 at one token a byte, `"é".repeat(200)` makes 1 568, and it is sent: no refusal is added to section 2's 422, which stays a blank sentence or one over 200 characters. Such a request is still reserved at its bytes before it is sent and settled with its usage under `serve`'s cap of 45 000 tokens, as section 9 foresees. The service counts a sentence's characters as code points, as the api does. Once #2361 measures the row, the same check reads the row's measured bytes per token. Nothing else here changes.
+
+## Note (2026-12-09): the Groq row is measured at 2 bytes a token
+
+PR #2568 set the Groq `openai/gpt-oss-120b` row of `AiConfiguration.limitTable` to `BytesPerToken.Measured(bytes = 2)`, from #2361's record; #2565 holds the arithmetic, at least 2.106 bytes a token. The Hydrogen row, `gemini-4-hydrogen`, stays `BytesPerToken.Unmeasured`, one token a byte.
+
+This supersedes three passages, each a dated fact that stays as written:
+
+- *What trunk holds, checked at `ea64d3dd2`*: **Both rows of the limit table are unmeasured** (`BytesPerToken.Unmeasured`, one token a byte). Only the Hydrogen row is.
+- Section 9, *While the row holds one token a byte, a request at its most may pass that, and `serve`'s 1 500.* The Groq row no longer holds one token a byte, and a request at its most no longer passes 1 500 (below).
+- The Amendment (2026-12-05)'s 1 368, and its *Once #2361 measures the row, the same check reads the row's measured bytes per token*, which now holds.
+
+The Amendment's request at its most is `sentence-feedback-1` with a sentence of 200 one-byte characters and an output cap of 512 (`--max-completion-tokens`, `apps/ai/Dockerfile`). `ModelLimits.mostOf` returns one request and `bytesPerToken.tokensIn(prompt) + maxOutputTokens`, and `BytesPerToken.Measured.tokensIn` is the prompt's bytes divided by `bytes`, rounded up:
+
+- The template is 668 bytes. `{{sentence}}` is 12 of them, so the prompt is 656 + 200 = 856 bytes.
+- At one token a byte: 856 + 512 = 1 368, the Amendment's figure.
+- At 2 bytes a token: 856 / 2 = 428, with no remainder, and 428 + 512 = **940** tokens, under `serve`'s 1 500 (`MOST_REQUEST_TOKENS`).
+- A sentence of 200 characters of two bytes, `"é".repeat(200)`, makes a prompt of 656 + 400 = 1 056 bytes: 1 056 / 2 + 512 = 1 040 tokens at 2 bytes, where it made 1 568 at one.
+
+Everything else the Amendment says stands, among it that `serve` refuses a request over 1 500 at its start and that a sentence of multi-byte characters is sent, reserved at its bytes. `serve`'s cap of 45 000 tokens does not change.
