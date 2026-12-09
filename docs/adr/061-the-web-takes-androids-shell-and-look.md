@@ -238,9 +238,10 @@ The browser stands where the phone stands:
   voice. Until the list arrives the control is blocked, and a list
   that arrives late opens it.
 - **A take is recorded with `MediaRecorder` and stays in the
-  browser.** One take per frame, in the browser's IndexedDB, replaced
-  by the next take of that frame. It is never sent, to the api or
-  anywhere else. A take ends at 15 seconds.
+  browser.** One take for each frame or text's sentence, in the
+  browser's IndexedDB, replaced by the next take of that frame or
+  sentence. It is never sent, to the api or anywhere else. A take ends
+  at 15 seconds.
 - **Every take is deleted at sign-out, tapped or ended.** A load that
   finds no session deletes them before it draws a sign-in form, so a
   session that ended with the browser closed leaves no voice behind
@@ -252,14 +253,14 @@ The browser stands where the phone stands:
   a load, and held only while a take runs. A denial leaves the control
   blocked with its reason. The line says where the browser keeps the
   permission, since no page can open that setting.
-- **A take is played only where its frame is on the screen**, and the
-  take made at a lesson's word reading is the one *Read more* plays
-  for that frame. No screen lists takes.
+- **A take is played only where its frame or sentence is on the
+  screen**, and the take made at a lesson's word reading is the one
+  *Read more* plays for that frame. No screen lists takes.
 - **The controls are drawn where Android draws them.** That is the
-  lesson's word reading today, and *Read more* once #2412 settles
-  where its controls sit. A new place for the voice comes to both
+  lesson's word reading, *Read more* and a text's screen (ADR 060,
+  amendment of 2026-12-08). A new place for the voice comes to both
   clients by one decision.
-- **The web ships a take per frame from its first Record.** It follows
+- **The web ships a take for each frame from its first Record.** It follows
   ADR 060 as amended, never trunk's one file for every frame.
 - **The copy is fixed copy**, as ADR 060 rules, under the web's own
   keys in `fixedCopyKeys.ts`. The Listen slice amends N6 by row id:

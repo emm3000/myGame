@@ -155,8 +155,9 @@ web both halves under the same rules, and holds what the browser
 changes.
 
 - **What is said, where, and when in a review are one rule for both
-  clients.** So are one take per frame, 15 seconds, no list of takes,
-  never sent, and deleted at sign-out, tapped or ended.
+  clients.** So are one take for each frame or text's sentence, 15
+  seconds, no list of takes, never sent, and deleted at sign-out,
+  tapped or ended.
 - **The engine, the manifest and the files above are the phone's.**
   The web's are ADR 061's: a `speechSynthesis` voice that is `en-US`
   and local, `MediaRecorder`, and the browser's own storage.

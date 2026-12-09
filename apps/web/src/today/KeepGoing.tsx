@@ -5,9 +5,9 @@ import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { ButtonLink } from '../design-system/ButtonLink'
 import { ReadFailed } from '../design-system/ReadFailed'
 import { refusalLineOf } from '../refusals/refusalLineOf'
+import { VoicedSentences } from '../voice/VoicedSentences'
 import { TodaySection } from './TodaySection'
 import type { KeepGoingFramesHandle } from './useKeepGoingFrames'
-import { WordFrames } from './WordFrames'
 
 export interface KeepGoingProps {
   readonly nextStep: NextStep
@@ -53,7 +53,9 @@ const offerOf = ({ nextStep, frames: { state, reread } }: KeepGoingProps): React
     case 'refused':
       return <FramesFailed refusal={state.refusal} onRetry={reread} />
     case 'read':
-      return state.words.length === 0 ? null : <WordFrames words={state.words} />
+      return state.words.length === 0 ? null : (
+        <VoicedSentences sentences={state.words.flatMap(({ frames }) => frames)} />
+      )
   }
 }
 
