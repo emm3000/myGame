@@ -36,7 +36,6 @@ export type ButtonProps = ActionButtonProps | LinkButtonProps | PlainButtonProps
 type StatedButtonProps = ActionButtonProps | LinkButtonProps
 
 const plainTones = {
-  readingWord: true,
   sunkenReadingWord: true,
   blockWord: true,
 } satisfies Record<PlainTone, true>

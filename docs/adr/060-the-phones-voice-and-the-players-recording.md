@@ -1,5 +1,5 @@
 ---
-status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03, one sound at a time and its moving mark added 2026-12-08, one sentence at a time at Read more added 2026-12-08
+status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03, one sound at a time and its moving mark added 2026-12-08, one sentence at a time at Read more and on a text's screen added 2026-12-08
 date: 2026-12-03
 ---
 # The phone's voice and the player's recording
@@ -59,15 +59,15 @@ sentence as spans of `text` (`packages/contracts/src/learning/`):
 
 ### The player's recording
 
-- **The player records a frame the phone can say, and plays it back
-  beside the phone's voice.** The player judges by ear. Nothing rates,
-  transcribes or compares the recording.
-- **It stays on the phone.** One take per frame, in the app's
-  no-backup files directory, replaced by the next take of that frame
+- **The player records a frame or a text's sentence the phone can say,
+  and plays it back beside the phone's voice.** The player judges by
+  ear. Nothing rates, transcribes or compares the recording.
+- **It stays on the phone.** One take for each, in the app's no-backup
+  files directory, replaced by the next take of that frame or sentence
   and all deleted at sign-out, tapped or ended. It is never sent, to
   the api or anywhere else. A take ends at 15 seconds.
-- **A take is played only where its frame is on the screen**, as the
-  phone's voice is. No screen lists takes.
+- **A take is played only where its frame or sentence is on the
+  screen**, as the phone's voice is. No screen lists takes.
 - **It changes no card and no review log line.** It is practice, as a
   word reading is (ADR 042, *Reading changes nothing*), and the api
   never learns of it.
@@ -175,7 +175,7 @@ records shows a moving mark and stops it, and a take shows its time
 left. *Listen* and *Play yours* each end and keep a running take before
 they sound; *Play yours* stays drawn while a take records.
 
-## Amendment (2026-12-08): one sentence at a time at Read more
+## Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen
 
-At *Read more* one sentence at a time holds the voice controls, opened
-and closed by the link under it, on both clients.
+At *Read more* and on a text's screen, one sentence at a time holds the
+voice controls, opened and closed by the link under it, on both clients.

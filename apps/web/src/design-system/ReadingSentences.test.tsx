@@ -12,7 +12,6 @@ const showReadWord = (shown: WordSupport['shown']): HTMLElement => {
           { text: 'river', support: { shown, text: 'río', language: 'es' }, isReadWord: true },
         ],
       ]}
-      ground="sunken"
     />,
   )
   return screen.getByRole('strong')

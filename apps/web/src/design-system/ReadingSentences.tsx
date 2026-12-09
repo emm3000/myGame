@@ -1,9 +1,6 @@
 import type { FrameSpan, KeepGoingSpan, WordSupport } from '@mygame/contracts'
 import { type ReactElement, type ReactNode, type Ref, useId, useState } from 'react'
 import { Button } from './Button'
-import type { PlainTone } from './buttonClassOf'
-
-export type ReadingGround = 'block' | 'sunken'
 
 type SentenceSpan = FrameSpan | KeepGoingSpan
 
@@ -14,7 +11,6 @@ export interface SentenceFoot {
 
 export interface ReadingSentencesProps {
   readonly sentences: ReadonlyArray<ReadonlyArray<SentenceSpan>>
-  readonly ground: ReadingGround
   readonly footOf?: (sentence: ReadonlyArray<SentenceSpan>) => SentenceFoot
 }
 
@@ -23,27 +19,11 @@ interface SpanAt {
   readonly span: number
 }
 
-const wordTones: Readonly<Record<ReadingGround, PlainTone>> = {
-  block: 'readingWord',
-  sunken: 'sunkenReadingWord',
-}
-
-const supportClasses: Readonly<Record<ReadingGround, string>> = {
-  block: 'text-on-block-muted',
-  sunken: 'text-ink-muted',
-}
-
 const isReadWord = (span: SentenceSpan): boolean => 'isReadWord' in span && span.isReadWord
 
-function SupportText({
-  support,
-  ground,
-}: {
-  readonly support: WordSupport
-  readonly ground: ReadingGround
-}): ReactElement {
+function SupportText({ support }: { readonly support: WordSupport }): ReactElement {
   return (
-    <span lang={support.language} className={`text-gloss ${supportClasses[ground]}`}>
+    <span lang={support.language} className="text-gloss text-ink-muted">
       {support.text}
     </span>
   )
@@ -61,13 +41,11 @@ function StaticWord({ span }: { readonly span: SentenceSpan }): ReactNode {
 
 function SpanPiece({
   span,
-  ground,
   isOpen,
   regionId,
   onTap,
 }: {
   readonly span: SentenceSpan
-  readonly ground: ReadingGround
   readonly isOpen: boolean
   readonly regionId: string
   readonly onTap: () => void
@@ -79,14 +57,14 @@ function SpanPiece({
   if (support.shown === 'beside') {
     return (
       <>
-        <StaticWord span={span} /> <SupportText support={support} ground={ground} />
+        <StaticWord span={span} /> <SupportText support={support} />
       </>
     )
   }
   return (
     <Button
       type="button"
-      tone={wordTones[ground]}
+      tone="sunkenReadingWord"
       isExpanded={isOpen}
       controls={regionId}
       onClick={onTap}
@@ -107,7 +85,7 @@ const supportAt = (
   return support?.shown === 'onTap' ? support : null
 }
 
-export function ReadingSentences({ sentences, ground, footOf }: ReadingSentencesProps): ReactNode {
+export function ReadingSentences({ sentences, footOf }: ReadingSentencesProps): ReactNode {
   const supportIdPrefix = useId()
   const [tapped, setTapped] = useState<SpanAt | null>(null)
   const openSupport = supportAt(sentences, tapped)
@@ -124,7 +102,6 @@ export function ReadingSentences({ sentences, ground, footOf }: ReadingSentences
               // biome-ignore lint/suspicious/noArrayIndexKey: a sentence's spans are content that never reorders
               key={index}
               span={span}
-              ground={ground}
               isOpen={isSameSpan(tapped, { sentence, span: index })}
               regionId={regionId}
               onTap={() => toggle({ sentence, span: index })}
@@ -133,7 +110,7 @@ export function ReadingSentences({ sentences, ground, footOf }: ReadingSentences
         </p>
         <p id={regionId} role="status" aria-live="polite" className="m-0 empty:absolute">
           {openSupport !== null && tapped?.sentence === sentence && (
-            <SupportText support={openSupport} ground={ground} />
+            <SupportText support={openSupport} />
           )}
         </p>
         {foot?.content}

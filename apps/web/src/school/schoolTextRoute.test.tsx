@@ -1,9 +1,9 @@
 import { es } from '@mygame/catalog'
 import type { OpenText } from '@mygame/contracts'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
-import { renderAppAt } from '../auth/renderAppAt.testSupport'
+import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import {
   neverAnswering,
@@ -11,6 +11,8 @@ import {
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
 import type { AppRouter } from '../router'
+import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
+import { fakeRecorderPorts } from '../voice/fakeRecorderPorts.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
 
@@ -71,8 +73,9 @@ const clientWith = (text: ApiClient['text']): ApiClient =>
 const showText = async (
   textId: string,
   text: ApiClient['text'] = answeringText,
+  options: RenderOptions = {},
 ): Promise<AppRouter> => {
-  const router = renderAppAt(`/learn/texts/${textId}`, clientWith(text))
+  const router = renderAppAt(`/learn/texts/${textId}`, clientWith(text), options)
   await passSeconds(0)
   return router
 }
@@ -207,9 +210,125 @@ it('reads the text again from the retry after a failed read', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'A New Course' })).toBeDefined()
 })
 
-it("offers no Say it under a text's sentence", async () => {
+const houseText = 'I live in a little old house casa by the river.'
+
+const courseText = 'This fall I started a course at the school.'
+
+const newsText = 'We read the news together.'
+
+const drawnTexts = [houseText, courseText, newsText]
+
+const sentenceOf = (text: string): HTMLElement => {
+  const paragraph = screen
+    .getAllByRole('paragraph')
+    .find(({ lang, textContent }) => lang === 'en' && textContent === text)
+  if (paragraph?.parentElement == null) {
+    throw new Error(`The text does not draw "${text}"`)
+  }
+  return paragraph.parentElement
+}
+
+const tapUnder = async (text: string, name: string): Promise<void> => {
+  fireEvent.click(within(sentenceOf(text)).getByRole('button', { name }))
+  await passSeconds(0)
+}
+
+const tapSay = (text: string): Promise<void> => tapUnder(text, es.todaySentenceSay())
+
+const voiceButtonNames = [
+  es.schoolLessonWordListen(),
+  es.schoolLessonWordRecord(),
+  es.schoolLessonWordRecordStop(),
+  es.schoolLessonWordTakePlay(),
+]
+
+const controlsUnder = (text: string): ReadonlyArray<string> =>
+  voiceButtonNames.filter(
+    (name) => within(sentenceOf(text)).queryByRole('button', { name }) !== null,
+  )
+
+const listenAndRecord = [es.schoolLessonWordListen(), es.schoolLessonWordRecord()]
+
+it('draws a Say it under each sentence, with no control open', async () => {
   await showText('text-1')
 
-  expect(screen.getByText(/by the river\./)).toBeDefined()
-  expect(screen.queryByRole('button', { name: es.todaySentenceSay() })).toBeNull()
+  const sayLinksUnder = drawnTexts.map(
+    (text) =>
+      within(sentenceOf(text)).queryAllByRole('button', { name: es.todaySentenceSay() }).length,
+  )
+  expect(sayLinksUnder).toEqual([1, 1, 1])
+  expect(drawnTexts.map((text) => controlsUnder(text))).toEqual([[], [], []])
+})
+
+it('closes the first sentence when a second one opens', async () => {
+  await showText('text-1')
+  await tapSay(courseText)
+
+  await tapSay(newsText)
+
+  expect(drawnTexts.map((text) => controlsUnder(text))).toEqual([[], [], listenAndRecord])
+})
+
+it('says the sentence alone at Listen, without the gloss beside its word', async () => {
+  const browserVoice = fakeBrowserVoice({ canSpeak: true })
+  await showText('text-1', answeringText, { browserVoice })
+  await tapSay(houseText)
+
+  await tapUnder(houseText, es.schoolLessonWordListen())
+
+  expect(browserVoice.saidLines).toEqual(['I live in a little old house by the river.'])
+})
+
+it('leaves a running take recording at a word tap', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  await showText('text-1', answeringText, { recorderPorts })
+  await tapSay(courseText)
+  await tapUnder(courseText, es.schoolLessonWordRecord())
+
+  await tapUnder(courseText, 'course')
+
+  expect(screen.getByText('curso')).toBeDefined()
+  expect(recorderPorts.isMicrophoneHeld()).toBe(true)
+})
+
+const secondText: OpenText = {
+  id: 'text-2',
+  title: 'The Boat',
+  sentences: [[{ text: 'The boat is here.', support: null }]],
+}
+
+const answeringTextById: ApiClient['text'] = async (textId) => ({
+  ok: true,
+  value: { kind: 'open', text: textId === secondText.id ? secondText : firstText },
+})
+
+it.each([
+  ['the player leaves the text', '/me'],
+  ['another text takes its place', '/learn/texts/text-2'],
+])('keeps the running take when %s', async (_, href) => {
+  const recorderPorts = fakeRecorderPorts()
+  const router = await showText('text-1', answeringTextById, { recorderPorts })
+  await tapSay(courseText)
+  await tapUnder(courseText, es.schoolLessonWordRecord())
+  const wasRecording = recorderPorts.isMicrophoneHeld()
+
+  await act(() => router.navigate({ href }))
+  await passSeconds(0)
+
+  expect([wasRecording, recorderPorts.isMicrophoneHeld()]).toEqual([true, false])
+  expect([...recorderPorts.keptTakes.keys()]).toEqual([courseText])
+})
+
+it('offers Play yours for a kept take when the text is opened again', async () => {
+  const router = await showText('text-1')
+  await tapSay(courseText)
+  await tapUnder(courseText, es.schoolLessonWordRecord())
+  await tapUnder(courseText, es.schoolLessonWordRecordStop())
+  await act(() => router.navigate({ href: '/me' }))
+  await act(() => router.navigate({ href: '/learn/texts/text-1' }))
+  await passSeconds(0)
+
+  await tapSay(courseText)
+
+  expect(controlsUnder(courseText)).toEqual([...listenAndRecord, es.schoolLessonWordTakePlay()])
 })

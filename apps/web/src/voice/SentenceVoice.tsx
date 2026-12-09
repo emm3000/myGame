@@ -2,9 +2,9 @@ import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
 import { LabelText } from '../design-system/LabelText'
-import type { MicrophoneDenial } from '../voice/useMicrophoneDenial'
-import type { ReportPlayOffer } from '../voice/usePlayOfferReport'
-import { VoiceControls } from '../voice/VoiceControls'
+import type { MicrophoneDenial } from './useMicrophoneDenial'
+import type { ReportPlayOffer } from './usePlayOfferReport'
+import { VoiceControls } from './VoiceControls'
 
 export interface SentenceVoiceProps {
   readonly text: string

@@ -151,14 +151,14 @@ it('marks no language on a name read in two languages', () => {
 
 const readingWordClasses = (): ReadonlyArray<string> => {
   render(
-    <Button type="button" tone="readingWord">
+    <Button type="button" tone="sunkenReadingWord">
       home
     </Button>,
   )
   return screen.getByRole('button', { name: 'home' }).className.split(' ')
 }
 
-it('draws a reading word inline on the reading line in on-block ink at the touch target', () => {
+it('draws a reading word inline on the reading line in ink at the touch target', () => {
   expect(readingWordClasses()).toEqual(
     expect.arrayContaining([
       'inline-flex',
@@ -166,18 +166,18 @@ it('draws a reading word inline on the reading line in on-block ink at the touch
       'border-0',
       'p-0',
       'text-reading',
-      'text-on-block',
+      'text-ink',
       'underline',
       'min-h-control',
       'min-w-12',
-      'focus-visible:outline-on-block',
+      'focus-visible:outline-focus',
     ]),
   )
 })
 
-it('draws a reading word without the border, padding and focus color of an action', () => {
+it('draws a reading word without the border and padding of an action', () => {
   expect(readingWordClasses()).not.toEqual(
-    expect.arrayContaining([expect.stringMatching(/^(border|py-2|focus-visible:outline-focus)$/)]),
+    expect.arrayContaining([expect.stringMatching(/^(border|py-2)$/)]),
   )
 })
 

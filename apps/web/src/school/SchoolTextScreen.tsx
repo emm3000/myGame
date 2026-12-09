@@ -1,10 +1,9 @@
 import type { OpenText } from '@mygame/contracts'
 import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Block } from '../design-system/Block'
 import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
-import { ReadingSentences } from '../design-system/ReadingSentences'
+import { VoicedSentences } from '../voice/VoicedSentences'
 
 export interface SchoolTextScreenProps {
   readonly text: OpenText
@@ -18,9 +17,7 @@ export function SchoolTextScreen({ text }: SchoolTextScreenProps): ReactElement 
       <h1 id={titleId} lang="en" className="m-0 font-sans text-title text-ink">
         {text.title}
       </h1>
-      <Block hue="peach" labelledBy={titleId}>
-        <ReadingSentences sentences={text.sentences} ground="block" />
-      </Block>
+      <VoicedSentences sentences={text.sentences} labelledBy={titleId} />
       <ButtonLink tone="door" to="/learn">
         <LabelText label={chrome((catalog) => catalog.schoolGoToLessons())} />
       </ButtonLink>
