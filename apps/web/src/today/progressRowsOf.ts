@@ -2,14 +2,13 @@ import type { ChromeCatalog, PlayerCopy } from '../copy/PlayerCopy'
 import type { SlotCountdown } from '../design-system/CountdownLine'
 import type { Label } from '../design-system/Label'
 import { finishTimeOf } from '../town/finishTimeOf'
-import { hireWordsOf } from '../town/hireWordsOf'
 import { lessonCountdownOf } from '../town/lessonCountdownOf'
 import type { LiveJob, LiveTown } from '../town/liveTown'
 import { placeNameOf } from '../town/placeNameOf'
 
 export type ProgressRow =
   | { readonly kind: 'lesson'; readonly countdown: SlotCountdown; readonly lessonId: string }
-  | { readonly kind: 'work' | 'hiring' | 'job'; readonly countdown: SlotCountdown }
+  | { readonly kind: 'work' | 'job'; readonly countdown: SlotCountdown }
 
 function lessonRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
   const { lessonSlot } = town
@@ -41,18 +40,6 @@ function workRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
   return { kind: 'work', countdown: countdownOf(copy, words, slot.remainingSeconds, town) }
 }
 
-function hiringRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
-  const { hiringOrder } = town
-  if (hiringOrder === null) {
-    return undefined
-  }
-  const { hire, delivered, count, remainingSeconds } = hiringOrder
-  const words = copy.chrome((catalog) =>
-    catalog.todayHiringReadyIn({ hires: hireWordsOf(hire).name(catalog), delivered, count }),
-  )
-  return { kind: 'hiring', countdown: countdownOf(copy, words, remainingSeconds, town) }
-}
-
 const jobWords: Readonly<Record<LiveJob['phase'], (catalog: ChromeCatalog) => string>> = {
   outbound: (catalog) => catalog.todayJobOnTheWay(),
   working: (catalog) => catalog.todayJobWorking(),
@@ -69,9 +56,6 @@ function jobRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
 }
 
 export const progressRowsOf = (copy: PlayerCopy, town: LiveTown): ReadonlyArray<ProgressRow> =>
-  [
-    lessonRowOf(copy, town),
-    workRowOf(copy, town),
-    hiringRowOf(copy, town),
-    jobRowOf(copy, town),
-  ].filter((row) => row !== undefined)
+  [lessonRowOf(copy, town), workRowOf(copy, town), jobRowOf(copy, town)].filter(
+    (row) => row !== undefined,
+  )

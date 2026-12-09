@@ -150,16 +150,16 @@ it('keeps the running lesson out of In progress while it is the first card', asy
   expect(countdowns()).toEqual([`${farmReadyIn}5 min`])
 })
 
-it('counts the hiring down in In progress', async () => {
+it('draws no row of In progress for a hiring order', async () => {
+  await showToday(reviewsStep, { ...farmWorkEndingIn(300), ...hiringTwoOfThreeTrucks })
+
+  expect(countdowns()).toEqual([`${farmReadyIn}5 min`])
+})
+
+it('draws no In progress while only a hiring order runs', async () => {
   await showToday(reviewsStep, hiringTwoOfThreeTrucks)
 
-  const trucksReadyIn = es.todayHiringReadyIn({
-    hires: es.namesHiresTruck(),
-    delivered: 2,
-    count: 3,
-  })
-
-  expect(countdowns()).toEqual([`${trucksReadyIn}2 min`])
+  expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
 })
 
 it.each<[NonNullable<TownOverview['job']>['phase'], string]>([
