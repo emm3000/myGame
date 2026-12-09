@@ -12,6 +12,7 @@ const showReadWord = (shown: WordSupport['shown']): HTMLElement => {
           { text: 'river', support: { shown, text: 'río', language: 'es' }, isReadWord: true },
         ],
       ]}
+      footOf={() => ({ content: null, sentenceRef: undefined })}
     />,
   )
   return screen.getByRole('strong')

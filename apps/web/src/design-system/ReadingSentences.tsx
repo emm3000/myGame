@@ -11,7 +11,7 @@ export interface SentenceFoot {
 
 export interface ReadingSentencesProps {
   readonly sentences: ReadonlyArray<ReadonlyArray<SentenceSpan>>
-  readonly footOf?: (sentence: ReadonlyArray<SentenceSpan>) => SentenceFoot
+  readonly footOf: (sentence: ReadonlyArray<SentenceSpan>) => SentenceFoot
 }
 
 interface SpanAt {
@@ -92,10 +92,10 @@ export function ReadingSentences({ sentences, footOf }: ReadingSentencesProps): 
   const toggle = (at: SpanAt): void => setTapped((current) => (isSameSpan(current, at) ? null : at))
   return sentences.map((spans, sentence) => {
     const regionId = `${supportIdPrefix}-${sentence}`
-    const foot = footOf?.(spans)
+    const foot = footOf(spans)
     return (
       // biome-ignore lint/suspicious/noArrayIndexKey: a reading's sentences are content that never reorders
-      <div key={sentence} ref={foot?.sentenceRef} className="flex flex-col gap-1">
+      <div key={sentence} ref={foot.sentenceRef} className="flex flex-col gap-1">
         <p lang="en" className="m-0 text-reading wrap-anywhere">
           {spans.map((span, index) => (
             <SpanPiece
@@ -113,7 +113,7 @@ export function ReadingSentences({ sentences, footOf }: ReadingSentencesProps): 
             <SupportText support={openSupport} />
           )}
         </p>
-        {foot?.content}
+        {foot.content}
       </div>
     )
   })
