@@ -113,6 +113,16 @@ class TodaySentenceVoiceScreenTest {
     }
 
     @Test
+    fun `Play yours stays tappable while the next take records`() {
+        open = openOn(RIVER, recorder = Recorder.Recording(left = 12.seconds), hasTake = true)
+        show(RIVER)
+
+        tap(PLAY_YOURS)
+
+        assertEquals(listOf(TodayIntent.PlayTakeTapped), intents)
+    }
+
+    @Test
     fun `a refused microphone draws its reason`() {
         open = openOn(RIVER, recorder = Recorder.Denied)
 

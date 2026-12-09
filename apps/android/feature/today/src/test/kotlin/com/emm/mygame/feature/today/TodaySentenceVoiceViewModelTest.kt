@@ -131,6 +131,30 @@ class TodaySentenceVoiceViewModelTest {
     }
 
     @Test
+    fun `Play yours during a take plays the new take`() = runTest {
+        recorder.holdTake(RIVER)
+        val viewModel: TodayViewModel = recordingOn(RIVER)
+
+        send(viewModel, TodayIntent.PlayTakeTapped)
+
+        assertEquals(listOf(2), recorder.played)
+    }
+
+    @Test
+    fun `opening a second sentence before the microphone closed drops the take Play yours asked for`() = runTest {
+        recorder.holdTake(RIVER)
+        val viewModel: TodayViewModel = recordingOn(RIVER)
+        recorder.pauseQueue()
+
+        send(viewModel, TodayIntent.PlayTakeTapped)
+        send(viewModel, TodayIntent.SayTapped(HOME))
+        recorder.resumeQueue()
+        runCurrent()
+
+        assertEquals(emptyList<Int>(), recorder.played)
+    }
+
+    @Test
     fun `a word tap leaves the open sentence open`() = runTest {
         val viewModel: TodayViewModel = openOn(RIVER)
 

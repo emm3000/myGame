@@ -110,8 +110,17 @@ class LessonWordsRecordScreenTest {
     }
 
     @Test
-    fun `draws no Play yours while the next take records`() {
+    fun `tapping Play yours while the next take records asks to play`() {
         draw(VoiceControlsState.Recorder.Recording(left = 12.seconds), hasTake = true)
+
+        tap("Escuchar la tuya")
+
+        assertEquals(listOf(LessonWordsIntent.PlayTakeTapped), intents)
+    }
+
+    @Test
+    fun `draws no Play yours while a first take records`() {
+        draw(VoiceControlsState.Recorder.Recording(left = 12.seconds))
 
         composeRule.onNodeWithText("Escuchar la tuya").assertDoesNotExist()
     }

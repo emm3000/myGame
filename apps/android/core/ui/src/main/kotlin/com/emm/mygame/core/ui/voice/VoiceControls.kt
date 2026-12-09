@@ -42,7 +42,7 @@ fun VoiceControls(
             busyDescription = busyDescription,
             durationCopy = durationCopy,
         )
-        if (state.hasTake && state.recorder !is Recorder.Recording) {
+        if (state.hasTake) {
             MyGameOutlinedButton(
                 label = fixedLabel(R.string.ui_voice_take_play),
                 isBusy = false,
