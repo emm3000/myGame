@@ -5,10 +5,13 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { createBrowserRecorder } from '../voice/createBrowserRecorder'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import {
+  anotherOpenTab,
   type FakeRecorderPorts,
   fakeRecorderPorts,
+  portsOverFailingIndexedDb,
   takeSaying,
 } from '../voice/fakeRecorderPorts.testSupport'
 
@@ -246,15 +249,14 @@ it('holds one microphone when Record is tapped twice before the browser answers'
   const recorderPorts = fakeRecorderPorts({ permission })
   renderAppAt(lessonPath, servingLesson(), { recorderPorts })
   const record = await recordButton()
-  await act(async () => {
-    fireEvent.click(record)
-    fireEvent.click(record)
-  })
+  await tap(record)
+  await tap(record)
+  const promptsPending = recorderPorts.asked()
   await act(async () => allow())
 
   await tap(await stopButton())
 
-  expect(recorderPorts.isMicrophoneHeld()).toBe(false)
+  expect([promptsPending, recorderPorts.isMicrophoneHeld()]).toEqual([2, false])
 })
 
 it('leaves Record blocked after a denial, saying where the browser keeps the permission', async () => {
@@ -474,4 +476,55 @@ it('counts the next take from 0:15 again', async () => {
   await tap(record)
 
   expect([shownInTheFirstTake, timeLeftShown()]).toEqual(['0:12', '0:15'])
+})
+
+const deleteTakesInAnotherTab = (ports: FakeRecorderPorts): Promise<void> =>
+  act(() => createBrowserRecorder(anotherOpenTab(ports)).deleteTakes())
+
+it('offers no Play yours once another tab deleted the takes', async () => {
+  const recorderPorts = fakeRecorderPorts({ keptTakes: [[homeFrame, takeSaying('kept')]] })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await playButton()
+
+  await deleteTakesInAnotherTab(recorderPorts)
+
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordTakePlay() })).toBeNull()
+})
+
+it('offers no Play yours once another tab deleted the takes when IndexedDB fails', async () => {
+  const recorderPorts = portsOverFailingIndexedDb()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await recordTake()
+  await playButton()
+
+  await deleteTakesInAnotherTab(recorderPorts)
+
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordTakePlay() })).toBeNull()
+})
+
+it('offers a take recorded after another tab deleted the takes', async () => {
+  const afterwards = takeSaying('afterwards')
+  const recorderPorts = fakeRecorderPorts({
+    keptTakes: [[homeFrame, takeSaying('kept')]],
+    recordings: [afterwards],
+  })
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await playButton()
+  await deleteTakesInAnotherTab(recorderPorts)
+
+  await recordTake()
+  await tap(await playButton())
+
+  expect(recorderPorts.playing()).toBe(afterwards)
+})
+
+it('offers Record again once another tab deleted the running take', async () => {
+  const recorderPorts = fakeRecorderPorts()
+  renderAppAt(lessonPath, servingLesson(), { recorderPorts })
+  await tap(await recordButton())
+
+  await deleteTakesInAnotherTab(recorderPorts)
+
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordRecordStop() })).toBeNull()
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordTakePlay() })).toBeNull()
 })

@@ -6,6 +6,7 @@ import { BrowserRecorderContext } from './voice/BrowserRecorderContext'
 import type { BrowserVoice } from './voice/BrowserVoice'
 import { BrowserVoiceContext } from './voice/BrowserVoiceContext'
 import { createAudioTakePlayer } from './voice/createAudioTakePlayer'
+import { createBroadcastChannelTabs } from './voice/createBroadcastChannelTabs'
 import { createBrowserRecorder } from './voice/createBrowserRecorder'
 import { createIndexedDbTakeStore } from './voice/createIndexedDbTakeStore'
 import { createSpeechSynthesisVoice } from './voice/createSpeechSynthesisVoice'
@@ -47,6 +48,7 @@ export function getRouter(): AppRouter {
       microphone: createUserMediaMicrophone(),
       takes: createIndexedDbTakeStore(),
       player: createAudioTakePlayer(),
+      otherTabs: createBroadcastChannelTabs(),
     }),
   })
 }

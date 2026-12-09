@@ -13,5 +13,6 @@ export interface BrowserRecorder {
   readonly play: (take: Blob) => void
   readonly stopPlaying: () => void
   readonly sounding: Sounding
+  readonly onTakesDeleted: (listener: () => void) => () => void
   readonly deleteTakes: () => Promise<void>
 }

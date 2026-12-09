@@ -21,6 +21,7 @@ export function useFrameTake(frame: string, onDenied: () => void): FrameTakeHand
   const isPlaying = useSounding(recorder.sounding)
   const [standing, setStanding] = useState<TakeStanding>('ready')
   const [take, setTake] = useState<Blob>()
+  useEffect(() => recorder.onTakesDeleted(() => setTake(undefined)), [recorder])
   useEffect(() => {
     recorder.readTake(frame).then((kept) => setTake((made) => made ?? kept))
     return () => {

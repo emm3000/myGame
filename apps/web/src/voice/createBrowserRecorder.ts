@@ -2,6 +2,7 @@ import type { BrowserRecorder } from './BrowserRecorder'
 import { createMicrophoneCloser } from './createMicrophoneCloser'
 import { longestTakeMilliseconds } from './longestTakeMilliseconds'
 import type { Microphone, OpenMicrophone } from './Microphone'
+import type { OtherTabs } from './OtherTabs'
 import type { TakePlayer } from './TakePlayer'
 import type { TakeSlot, TakeStore } from './TakeStore'
 
@@ -9,6 +10,7 @@ export interface BrowserRecorderPorts {
   readonly microphone: Microphone
   readonly takes: TakeStore
   readonly player: TakePlayer
+  readonly otherTabs: OtherTabs
 }
 
 interface RunningTake {
@@ -22,8 +24,10 @@ export function createBrowserRecorder({
   microphone,
   takes,
   player,
+  otherTabs,
 }: BrowserRecorderPorts): BrowserRecorder {
   const closer = createMicrophoneCloser()
+  const deletionListeners = new Set<() => void>()
   let running: RunningTake | undefined
   let lastAsk: symbol | undefined
   let deletions = 0
@@ -44,7 +48,8 @@ export function createBrowserRecorder({
       return
     }
     const answer = await ended.slot.keep(take)
-    ended.onEnded(answer === 'deleted' ? undefined : take)
+    const isDeleted = answer === 'deleted' || deletions !== deletionsBefore
+    ended.onEnded(isDeleted ? undefined : take)
   }
   const stop = (): Promise<void> => {
     const ended = end()
@@ -53,10 +58,24 @@ export function createBrowserRecorder({
     }
     return lastKeeping
   }
+  const dropTakes = (): void => {
+    deletions += 1
+    const dropped = end()
+    if (dropped !== undefined) {
+      closer.close(dropped.microphone).then(() => dropped.onEnded(undefined))
+    }
+    player.stop()
+    for (const listener of deletionListeners) {
+      listener()
+    }
+  }
+  otherTabs.onTakesDeleted(dropTakes)
   return {
     readTake: async (frame) => {
+      const deletionsBefore = deletions
       await lastKeeping
-      return takes.read(frame)
+      const kept = await takes.read(frame)
+      return deletions === deletionsBefore ? kept : undefined
     },
     record: async (frame, onEnded) => {
       stop()
@@ -87,14 +106,14 @@ export function createBrowserRecorder({
     play: player.play,
     stopPlaying: player.stop,
     sounding: player.sounding,
-    deleteTakes: () => {
-      deletions += 1
-      const dropped = end()
-      if (dropped !== undefined) {
-        closer.close(dropped.microphone).then(() => dropped.onEnded(undefined))
-      }
-      player.stop()
-      return takes.deleteAll()
+    onTakesDeleted: (listener) => {
+      deletionListeners.add(listener)
+      return () => deletionListeners.delete(listener)
+    },
+    deleteTakes: async () => {
+      dropTakes()
+      await takes.deleteAll()
+      otherTabs.tellTakesDeleted()
     },
   }
 }
