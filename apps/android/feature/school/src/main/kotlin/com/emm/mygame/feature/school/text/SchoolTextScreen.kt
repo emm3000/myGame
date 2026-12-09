@@ -27,7 +27,11 @@ import com.emm.mygame.core.ui.ReadingSentences
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.frameText
+import com.emm.mygame.core.ui.voice.SayIt
+import com.emm.mygame.core.ui.voice.VoiceControlsTaps
 import com.emm.mygame.feature.school.R
+import com.emm.mygame.feature.school.schoolDurationCopy
 
 @Composable
 internal fun SchoolTextScreen(
@@ -103,10 +107,28 @@ private fun TextReading(
         ReadingBlock(
             sentences = ReadingSentences(reading.text.sentences),
             tapped = reading.tapped,
+            openSentence = reading.openIndex,
             onSpanTap = { at: ReadingSpan -> onIntent(SchoolTextIntent.WordTapped(at)) },
+            underSentence = { sentence: Int ->
+                SayIt(
+                    open = reading.open.takeIf { sentence == reading.openIndex },
+                    onSay = { onIntent(SchoolTextIntent.SayTapped(reading.text.sentences[sentence].frameText())) },
+                    taps = voiceTapsOf(onIntent),
+                    busyDescription = chromeResource(R.string.school_waiting),
+                    durationCopy = schoolDurationCopy,
+                )
+            },
         )
     }
 }
+
+private fun voiceTapsOf(onIntent: (SchoolTextIntent) -> Unit): VoiceControlsTaps = VoiceControlsTaps(
+    onListen = { onIntent(SchoolTextIntent.ListenTapped) },
+    onRecord = { onIntent(SchoolTextIntent.RecordTapped) },
+    onStop = { onIntent(SchoolTextIntent.StopTapped) },
+    onTakePlay = { onIntent(SchoolTextIntent.PlayTakeTapped) },
+    onRecordSettingsOpen = { onIntent(SchoolTextIntent.RecordSettingsTapped) },
+)
 
 @Composable
 private fun LessonsLink(onSchoolOpen: () -> Unit, modifier: Modifier = Modifier) {

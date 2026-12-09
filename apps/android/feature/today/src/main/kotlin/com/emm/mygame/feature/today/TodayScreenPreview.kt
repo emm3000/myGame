@@ -19,6 +19,7 @@ import com.emm.mygame.core.projection.town.building.CostLine
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.ReadingSpan
+import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -67,7 +68,7 @@ private val previewNavigation: TodayNavigation = TodayNavigation(
     onRecordSettingsOpen = {},
 )
 
-private val previewOpenSentence: TodayUiState.OpenSentence = TodayUiState.OpenSentence(
+private val previewOpenSentence: OpenSentence = OpenSentence(
     text = "I live by the river.",
     voice = VoiceControlsState(
         canListen = true,

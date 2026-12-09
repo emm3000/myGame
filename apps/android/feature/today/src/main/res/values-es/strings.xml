@@ -59,7 +59,6 @@
     <string name="today_resource_money">dinero</string>
     <string name="today_resource_power">energía</string>
     <string name="today_reviews_due">Repasos pendientes: {count}</string>
-    <string name="today_sentence_say">Dilo</string>
     <string name="today_shortfall">Necesitas {missing} más.</string>
     <string name="today_start_here">Empieza aquí</string>
     <string name="today_start_reviews">Empezar los repasos</string>

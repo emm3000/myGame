@@ -36,5 +36,6 @@
     <string name="ui_voice_record_denied">Para grabar hace falta el micrófono. Permítelo en los ajustes de tu teléfono.</string>
     <string name="ui_voice_record_settings">Abrir los ajustes</string>
     <string name="ui_voice_record_stop">Detener</string>
+    <string name="ui_voice_sentence_say">Dilo</string>
     <string name="ui_voice_take_play">Escuchar la tuya</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.projection.town.building.StartStatus
+import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import kotlin.time.Duration.Companion.seconds
@@ -37,7 +38,7 @@ class TodaySentenceVoiceScreenTest {
 
     private val intents: MutableList<TodayIntent> = mutableListOf()
 
-    private var open: TodayUiState.OpenSentence? by mutableStateOf(null)
+    private var open: OpenSentence? by mutableStateOf(null)
 
     @Test
     fun `each sentence has its own Say it`() {
@@ -165,7 +166,7 @@ class TodaySentenceVoiceScreenTest {
         sentence: String,
         recorder: Recorder = Recorder.Ready,
         hasTake: Boolean = false,
-    ): TodayUiState.OpenSentence = TodayUiState.OpenSentence(
+    ): OpenSentence = OpenSentence(
         text = sentence,
         voice = VoiceControlsState(canListen = true, recorder = recorder, hasTake = hasTake, sounding = null),
     )

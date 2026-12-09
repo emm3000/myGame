@@ -58,7 +58,7 @@ class SchoolTextTitleLanguageTest {
         composeRule.setContent {
             MyGameTheme {
                 SchoolTextScreen(
-                    state = SchoolTextUiState.Reading(courseText, tapped = null),
+                    state = SchoolTextUiState.Reading(courseText, tapped = null, open = null),
                     onIntent = {},
                     onSchoolOpen = {},
                 )

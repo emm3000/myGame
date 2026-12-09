@@ -10,6 +10,8 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.OpenText
 import com.emm.mygame.core.ui.ReadingSpan
+import com.emm.mygame.core.ui.voice.OpenSentence
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 
 private fun previewSupport(shown: WordSupport.Shown, text: String, language: WordSupport.Language): WordSupport =
     WordSupport(shown = shown, text = text, language = language)
@@ -45,12 +47,23 @@ private val previewText: OpenText = OpenText(
     ),
 )
 
+private val previewOpenSentence: OpenSentence = OpenSentence(
+    text = "This fall I started a course at the school.",
+    voice = VoiceControlsState(
+        canListen = true,
+        recorder = VoiceControlsState.Recorder.Ready,
+        hasTake = true,
+        sounding = null,
+    ),
+)
+
 private class SchoolTextUiStates : PreviewParameterProvider<SchoolTextUiState> {
 
     override val values: Sequence<SchoolTextUiState> = sequenceOf(
-        SchoolTextUiState.Reading(previewText, tapped = null),
-        SchoolTextUiState.Reading(previewText, tapped = ReadingSpan(sentence = 1, span = 1)),
-        SchoolTextUiState.Reading(previewText, tapped = ReadingSpan(sentence = 2, span = 1)),
+        SchoolTextUiState.Reading(previewText, tapped = null, open = null),
+        SchoolTextUiState.Reading(previewText, tapped = ReadingSpan(sentence = 1, span = 1), open = null),
+        SchoolTextUiState.Reading(previewText, tapped = ReadingSpan(sentence = 2, span = 1), open = null),
+        SchoolTextUiState.Reading(previewText, tapped = null, open = previewOpenSentence),
         SchoolTextUiState.NotOpen,
         SchoolTextUiState.Loading,
         SchoolTextUiState.Failed,
