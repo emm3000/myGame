@@ -10,6 +10,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun VerificationBannerRoute(
     isSessionOpen: Boolean,
+    isDrawn: Boolean,
     modifier: Modifier = Modifier,
     viewModel: VerificationBannerViewModel = koinViewModel(),
 ) {
@@ -20,5 +21,6 @@ fun VerificationBannerRoute(
         viewModel.onIntent(shown)
         onStopOrDispose { viewModel.onIntent(VerificationBannerIntent.ScreenHidden) }
     }
+    if (!isDrawn) return
     VerificationBannerScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
 }
