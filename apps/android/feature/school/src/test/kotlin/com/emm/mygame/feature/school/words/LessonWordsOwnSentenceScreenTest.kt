@@ -31,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 private const val FIELD: String = "Tu frase con esta palabra"
 
 private const val NOTICE: String = "Un modelo revisa tu frase y puede equivocarse. Tu frase va a Groq, " +
-    "una empresa de Estados Unidos, que no guarda nada de ella. No escribas nada privado."
+    "una empresa de Estados Unidos, y Groq no la guarda. No escribas nada privado."
 
 private const val HOME_SENTENCE: String = "I go home after work."
 
@@ -129,14 +129,14 @@ class LessonWordsOwnSentenceScreenTest {
     fun `a natural answer draws its fixed copy`() {
         draw(answered(SentenceFeedbackResult.Natural))
 
-        assertDrawn("Una persona con fluidez lo diría así.")
+        assertDrawn("Alguien que habla inglés con fluidez lo diría tal como lo escribiste.")
     }
 
     @Test
     fun `a corrected answer draws its fixed copy`() {
         draw(answered(SentenceFeedbackResult.Corrected("I go home after my work.")))
 
-        assertDrawn("Una persona con fluidez diría:")
+        assertDrawn("Alguien que habla inglés con fluidez diría:")
     }
 
     @Test
@@ -173,7 +173,7 @@ class LessonWordsOwnSentenceScreenTest {
 
         draw(answered(SentenceFeedbackResult.BudgetSpent(eveningOpening), at = afternoon))
 
-        assertDrawn("Ya usaste las revisiones de frases de hoy. La próxima se abre a las 18:30.")
+        assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible a las 18:30.")
     }
 
     @Test
@@ -182,7 +182,7 @@ class LessonWordsOwnSentenceScreenTest {
 
         draw(answered(SentenceFeedbackResult.BudgetSpent(eveningOpening), at = lateNight))
 
-        assertDrawn("Ya usaste las revisiones de frases de hoy. La próxima se abre mañana a las 18:30.")
+        assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a las 18:30.")
     }
 
     @Test
