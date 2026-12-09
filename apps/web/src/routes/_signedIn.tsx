@@ -1,6 +1,6 @@
+import type { Player } from '@mygame/contracts'
 import {
   createFileRoute,
-  type ErrorComponentProps,
   Outlet,
   redirect,
   useLocation,
@@ -8,8 +8,8 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { type ReactElement, useMemo } from 'react'
+import { PlayerContext } from '../auth/PlayerContext'
 import { SessionReadFailedScreen } from '../auth/SessionReadFailedScreen'
-import { SessionUnreachable } from '../auth/SessionUnreachable'
 import { useSignedOutCopy } from '../auth/useSignedOutCopy'
 import { PlayerCopyContext } from '../copy/PlayerCopyContext'
 import { playerCopyOf } from '../copy/playerCopyOf'
@@ -25,8 +25,8 @@ import { useLessonFinish } from '../town/useLessonFinish'
 import { useTown } from '../town/useTown'
 import { useResendVerification } from '../verification/useResendVerification'
 
-function SignedInLayout(): ReactElement {
-  const { apiClient, player } = Route.useRouteContext()
+function SignedInTown({ player }: { readonly player: Player }): ReactElement {
+  const { apiClient } = Route.useRouteContext()
   const verification = useResendVerification(apiClient)
   const town = useTown(apiClient)
   const live = town.state.kind === 'live' ? town.state : undefined
@@ -82,26 +82,25 @@ function SessionReadFailed(): ReactElement {
   )
 }
 
-function SignedInFailure({ error }: ErrorComponentProps): ReactElement {
-  if (!(error instanceof SessionUnreachable)) {
-    throw error
-  }
-  return <SessionReadFailed />
+function SignedInLayout(): ReactElement {
+  const { session } = Route.useRouteContext()
+  return session === 'unreachable' ? (
+    <SessionReadFailed />
+  ) : (
+    <PlayerContext value={session}>
+      <SignedInTown player={session} />
+    </PlayerContext>
+  )
 }
 
 export const Route = createFileRoute('/_signedIn')({
   ssr: false,
-  codeSplitGroupings: [['component']],
   beforeLoad: async ({ context }) => {
-    const player = await context.apiClient.currentPlayer()
-    if (player === 'unreachable') {
-      throw new SessionUnreachable()
-    }
-    if (player === undefined) {
+    const session = await context.apiClient.currentPlayer()
+    if (session === undefined) {
       throw redirect({ to: '/sign-in' })
     }
-    return { player }
+    return { session }
   },
   component: SignedInLayout,
-  errorComponent: SignedInFailure,
 })
