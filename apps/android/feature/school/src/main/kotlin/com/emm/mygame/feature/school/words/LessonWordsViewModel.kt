@@ -208,9 +208,12 @@ class LessonWordsViewModel(
         val next: LessonWordsUiState = read.stateOf(walk, taps, frameVoice.state, now = serverNow(clock, gap))
         val nextWord: TownSnapshot.WordReading? = (next as? LessonWordsUiState.Reading)?.word
         if (drawnWord != null && nextWord != null && nextWord != drawnWord) taps = taps.copy(shownSupport = null)
+        if (drawnWord != null && nextWord != null && nextWord.id != drawnWord.id) {
+            taps = taps.copy(ownSentence = OwnSentence.empty)
+        }
         frameVoice.followRead(nextWord?.toSpokenFrame())
         _state.value = if (next is LessonWordsUiState.Reading) {
-            next.copy(shownSupport = taps.shownSupport, voice = frameVoice.state)
+            next.copy(shownSupport = taps.shownSupport, voice = frameVoice.state, ownSentence = taps.ownSentence)
         } else {
             next
         }

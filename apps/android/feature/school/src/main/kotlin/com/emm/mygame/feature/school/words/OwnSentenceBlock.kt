@@ -38,16 +38,16 @@ internal fun OwnSentenceBlock(
     val isSending: Boolean = sentence.check == OwnSentence.Check.Sending
     val focus: FocusManager = LocalFocusManager.current
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
+        MyGameText(
+            text = copy.fixedCopy(R.string.school_sentence_notice),
+            style = MyGameTypography.caption,
+            color = MyGameTheme.colors.inkMuted,
+        )
         MyGameTextArea(
             value = sentence.text,
             label = fixedLabelOf(copy.fixedCopy(R.string.school_sentence_field)),
             isReadOnly = isSending,
             onValueChange = { text: String -> onIntent(LessonWordsIntent.OwnSentenceChanged(text)) },
-        )
-        MyGameText(
-            text = copy.fixedCopy(R.string.school_sentence_notice),
-            style = MyGameTypography.caption,
-            color = MyGameTheme.colors.inkMuted,
         )
         MyGameOutlinedButton(
             label = fixedLabelOf(copy.fixedCopy(R.string.school_sentence_check)),

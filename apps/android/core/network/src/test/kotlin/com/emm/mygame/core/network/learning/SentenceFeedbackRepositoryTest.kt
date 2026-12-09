@@ -143,6 +143,15 @@ class SentenceFeedbackRepositoryTest {
     }
 
     @Test
+    fun `reads and writes for as long as the 30 second check may last`() = runTest {
+        val builders: BuilderRecord = BuilderRecord(api.url("/api/").toString())
+
+        apiRepositories(endpoint = builders.endpoint, tokenStore = signedIn()).sentenceFeedback
+
+        assertEquals(listOf(0 to 0), builders.readAndWriteTimeoutsMillis())
+    }
+
+    @Test
     fun `keeps no call timeout on the other signed-in calls`() = runTest {
         val builders: BuilderRecord = BuilderRecord(api.url("/api/").toString())
 
@@ -170,4 +179,10 @@ private class BuilderRecord(baseUrl: String) {
 
     fun callTimeoutsMillis(): List<Int> =
         builders.map { builder: OkHttpClient.Builder -> builder.build().callTimeoutMillis }
+
+    fun readAndWriteTimeoutsMillis(): List<Pair<Int, Int>> =
+        builders.map { builder: OkHttpClient.Builder ->
+            val client: OkHttpClient = builder.build()
+            client.readTimeoutMillis to client.writeTimeoutMillis
+        }
 }
