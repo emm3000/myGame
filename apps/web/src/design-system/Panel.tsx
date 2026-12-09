@@ -4,7 +4,7 @@ export interface PanelProps {
   readonly element: 'article' | 'section'
   readonly toneClass: string
   readonly spacingClass: string
-  readonly labelledBy?: string
+  readonly labelledBy?: string | undefined
   readonly children: ReactNode
 }
 
