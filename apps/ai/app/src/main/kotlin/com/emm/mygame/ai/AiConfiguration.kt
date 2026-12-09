@@ -202,7 +202,7 @@ class AiConfiguration {
                 vendor = Vendor("Groq"),
                 perMinute = WindowLimits(requests = Limit.Of(count = 30), tokens = Limit.Of(count = 8_000)),
                 perDay = WindowLimits(requests = Limit.Of(count = 1_000), tokens = Limit.Of(count = 200_000)),
-                bytesPerToken = BytesPerToken.Unmeasured,
+                bytesPerToken = BytesPerToken.Measured(bytes = 2),
             ),
             ModelId("gemini-4-hydrogen") to ModelLimits(
                 vendor = Vendor("Google"),
