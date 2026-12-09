@@ -38,7 +38,7 @@ class AiConfigurationTest {
                     vendor = Vendor("Groq"),
                     perMinute = WindowLimits(requests = Limit.Of(30), tokens = Limit.Of(8_000)),
                     perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.Of(200_000)),
-                    bytesPerToken = BytesPerToken.Unmeasured,
+                    bytesPerToken = BytesPerToken.Measured(bytes = 2),
                 ),
                 ModelId("gemini-4-hydrogen") to ModelLimits(
                     vendor = Vendor("Google"),
@@ -50,6 +50,25 @@ class AiConfigurationTest {
         )
 
         assertEquals(a1Table, productionTable)
+    }
+
+    @Test
+    fun `the Groq row counts a 1 651-byte prompt as 826 tokens, 2 bytes a token`() {
+        val groq: ModelId = ModelId("openai/gpt-oss-120b")
+        val call = ModelCall(model = groq, prompt = PromptBytes(1_651), maxOutputTokens = 1)
+
+        val most: RequestsAndTokens = productionTable.models.getValue(groq).mostOf(call)
+
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 827), most)
+    }
+
+    @Test
+    fun `the Hydrogen row counts a 1 651-byte prompt as 1 651 tokens, unmeasured at one token a byte`() {
+        val call = ModelCall(model = hydrogen, prompt = PromptBytes(1_651), maxOutputTokens = 1)
+
+        val most: RequestsAndTokens = productionTable.models.getValue(hydrogen).mostOf(call)
+
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 1_652), most)
     }
 
     @Test
