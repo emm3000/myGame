@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
+import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
@@ -28,6 +29,7 @@ import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeReportRepository
+import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
 import com.emm.mygame.core.testing.FakeThemeSettings
@@ -47,6 +49,7 @@ fun fakePortBindings(
     texts: TownTextRepository = FakeTownTextRepository(),
     keepGoing: KeepGoingRepository = FakeKeepGoingRepository(),
     learning: LearningRepository = FakeLearningRepository(),
+    sentenceFeedback: SentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     reports: ReportRepository = FakeReportRepository(),
     placements: PlacementRepository = FakePlacementRepository(),
     holdoutChecks: HoldoutCheckRepository = FakeHoldoutCheckRepository(),
@@ -64,6 +67,7 @@ fun fakePortBindings(
     single { texts }
     single { keepGoing }
     single { learning }
+    single { sentenceFeedback }
     single { reports }
     single { placements }
     single { holdoutChecks }

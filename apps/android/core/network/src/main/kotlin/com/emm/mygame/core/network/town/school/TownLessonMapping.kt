@@ -2,6 +2,7 @@ package com.emm.mygame.core.network.town.school
 
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
@@ -75,6 +76,7 @@ private fun TownOverviewLessonsInnerWordsInner.Standing.toWordStanding(): WordSt
 private fun TownOverviewLessonsInnerWordsInner.toWordReading(): TownSnapshot.WordReading? {
     val shown: TownOverviewLessonsInnerWordsInnerReading = reading ?: return null
     return TownSnapshot.WordReading(
+        id = WordId(wordId),
         word = shown.word,
         frame = shown.frame.toFrameSpans(),
         support = support?.toWordSupport(),

@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.building.NeededWordKind
@@ -113,7 +114,12 @@ data class TownSnapshot(
 
     data class BandLine(val band: PlacementBand, val count: Int, val total: Int)
 
-    data class WordReading(val word: String, val frame: List<FrameSpan>, val support: WordSupport?)
+    data class WordReading(
+        val id: WordId,
+        val word: String,
+        val frame: List<FrameSpan>,
+        val support: WordSupport?,
+    )
 
     data class LessonSkill(val resource: TownResourceKind, val ratePercent: Int)
 

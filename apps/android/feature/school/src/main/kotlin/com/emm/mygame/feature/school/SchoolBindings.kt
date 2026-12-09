@@ -20,6 +20,7 @@ val schoolBindings: Module
                 walk = walk,
                 towns = get(),
                 learning = get(),
+                feedback = get(),
                 voice = get(),
                 recorder = get(),
                 clock = get(),

@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
+import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.town.TownRepository
@@ -15,6 +16,7 @@ import com.emm.mygame.core.network.generated.infrastructure.Serializer
 import com.emm.mygame.core.network.holdout.ApiHoldoutCheckRepository
 import com.emm.mygame.core.network.learning.ApiKeepGoingRepository
 import com.emm.mygame.core.network.learning.ApiLearningRepository
+import com.emm.mygame.core.network.learning.ApiSentenceFeedbackRepository
 import com.emm.mygame.core.network.placement.ApiPlacementRepository
 import com.emm.mygame.core.network.reminder.StudyAnswers
 import com.emm.mygame.core.network.report.ApiReportRepository
@@ -118,6 +120,17 @@ class ApiRepositories internal constructor(
         )
     }
 
+    val sentenceFeedback: SentenceFeedbackRepository by lazy {
+        ApiSentenceFeedbackRepository(
+            api = endpoint.sentOnceSignedInApi(
+                tokenStore = tokenStore,
+                sessionEnds = sessionEnds,
+                callTimeout = sentenceFeedbackTimeout,
+            ),
+            ioDispatcher = ioDispatcher,
+        )
+    }
+
     val reports: ReportRepository by lazy {
         ApiReportRepository(
             api = newSignedInApi(),
@@ -145,18 +158,27 @@ class ApiRepositories internal constructor(
         endpoint.signedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds)
 
     private fun newSentOnceSignedInApi(): DefaultApi =
-        endpoint.sentOnceSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds)
+        endpoint.sentOnceSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds, callTimeout = Duration.ZERO)
 }
 
 private val signOutTimeout: Duration = 5.seconds
 
+private val sentenceFeedbackTimeout: Duration = 30.seconds
+
 private val okHttpDefaults: () -> OkHttpClient.Builder = OkHttpClient::Builder
 
 private fun ApiEndpoint.signedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi =
-    defaultApi(client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds))
+    defaultApi(client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds, callTimeout = Duration.ZERO))
 
-private fun ApiEndpoint.sentOnceSignedInApi(tokenStore: TokenStore, sessionEnds: SessionEnds): DefaultApi =
-    defaultApi(client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds).sendingOnce())
+private fun ApiEndpoint.sentOnceSignedInApi(
+    tokenStore: TokenStore,
+    sessionEnds: SessionEnds,
+    callTimeout: Duration,
+): DefaultApi =
+    defaultApi(
+        client = signedInClient(tokenStore = tokenStore, sessionEnds = sessionEnds, callTimeout = callTimeout)
+            .sendingOnce(),
+    )
 
 private fun ApiEndpoint.sentOnceAccountApi(): DefaultApi =
     defaultApi(client = newHttpClientBuilder().build().sendingOnce())
@@ -170,11 +192,15 @@ private fun OkHttpClient.sendingOnce(): OkHttpClient =
 private fun noIdleConnections(): ConnectionPool =
     ConnectionPool(maxIdleConnections = 0, keepAliveDuration = 1, timeUnit = TimeUnit.SECONDS)
 
-private fun ApiEndpoint.signedInClient(tokenStore: TokenStore, sessionEnds: SessionEnds): OkHttpClient {
+private fun ApiEndpoint.signedInClient(
+    tokenStore: TokenStore,
+    sessionEnds: SessionEnds,
+    callTimeout: Duration,
+): OkHttpClient {
     val bearer: BearerInterceptor = BearerInterceptor(tokenStore = tokenStore) { refusedToken: String ->
         if (tokenStore.clearIfHolding(refusedToken)) sessionEnds.report()
     }
-    return bearerClient(bearer = bearer, callTimeout = Duration.ZERO)
+    return bearerClient(bearer = bearer, callTimeout = callTimeout)
 }
 
 private fun ApiEndpoint.signOutApi(tokenStore: TokenStore, callTimeout: Duration): DefaultApi {
