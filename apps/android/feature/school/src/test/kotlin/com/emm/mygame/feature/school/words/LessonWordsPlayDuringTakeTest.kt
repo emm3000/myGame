@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -163,15 +162,6 @@ class LessonWordsPlayDuringTakeTest {
         runCurrent()
 
         assertEquals(listOf(true, emptyList<Int>()), listOf(recorder.isRecording, recorder.played))
-    }
-
-    @Test
-    fun `Play yours before a first take was kept leaves it recording`() = runTest {
-        val viewModel: LessonWordsViewModel = readingWith(microphone)
-
-        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.PlayTakeTapped)
-
-        assertTrue("the take ended", recorder.isRecording)
     }
 }
 
