@@ -62,7 +62,7 @@ export const Route = createFileRoute('/_signedIn')({
   ssr: false,
   beforeLoad: async ({ context }) => {
     const player = await context.apiClient.currentPlayer()
-    if (player === undefined) {
+    if (player === undefined || player === 'unreachable') {
       throw redirect({ to: '/sign-in' })
     }
     return { player }

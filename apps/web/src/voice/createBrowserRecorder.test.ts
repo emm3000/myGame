@@ -72,7 +72,7 @@ it('stops a playing take when the takes are deleted', async () => {
   expect(ports.playing()).toBeUndefined()
 })
 
-const anotherTabOver = ({ takes }: FakeRecorderPorts): FakeRecorderPorts => ({
+const tabWhoseDeletionIsNeverHeard = ({ takes }: FakeRecorderPorts): FakeRecorderPorts => ({
   ...fakeRecorderPorts(),
   takes,
 })
@@ -82,7 +82,7 @@ it('keeps no take that was still running when another tab deleted the takes', as
   const recorder = createBrowserRecorder(ports)
   await recorder.record(homeFrame, ignoreEnd)
 
-  await createBrowserRecorder(anotherTabOver(ports)).deleteTakes()
+  await createBrowserRecorder(tabWhoseDeletionIsNeverHeard(ports)).deleteTakes()
   await recorder.stop()
 
   expect(ports.keptTakes.size).toBe(0)
@@ -98,7 +98,7 @@ it('keeps no take whose Stop was still finishing when another tab deleted the ta
   await recorder.record(homeFrame, ignoreEnd)
   const stopped = recorder.stop()
 
-  await createBrowserRecorder(anotherTabOver(ports)).deleteTakes()
+  await createBrowserRecorder(tabWhoseDeletionIsNeverHeard(ports)).deleteTakes()
   close()
   await stopped
 
@@ -115,7 +115,7 @@ it('keeps no take whose microphone was still asked for when another tab deleted 
   const answer = recorder.record(homeFrame, ignoreEnd)
   await vi.waitFor(() => expect(ports.asked()).toBe(1))
 
-  await createBrowserRecorder(anotherTabOver(ports)).deleteTakes()
+  await createBrowserRecorder(tabWhoseDeletionIsNeverHeard(ports)).deleteTakes()
   allow()
   await answer
   await recorder.stop()
@@ -129,7 +129,7 @@ it('hands back no take that another tab deleted', async () => {
   const onEnded = vi.fn()
   await recorder.record(homeFrame, onEnded)
 
-  await createBrowserRecorder(anotherTabOver(ports)).deleteTakes()
+  await createBrowserRecorder(tabWhoseDeletionIsNeverHeard(ports)).deleteTakes()
   await recorder.stop()
 
   expect(onEnded.mock.calls).toEqual([[undefined]])
@@ -138,7 +138,7 @@ it('hands back no take that another tab deleted', async () => {
 it('keeps a take recorded after another tab deleted the takes', async () => {
   const ports = fakeRecorderPorts()
   const recorder = createBrowserRecorder(ports)
-  await createBrowserRecorder(anotherTabOver(ports)).deleteTakes()
+  await createBrowserRecorder(tabWhoseDeletionIsNeverHeard(ports)).deleteTakes()
 
   await recorder.record(homeFrame, ignoreEnd)
   await recorder.stop()

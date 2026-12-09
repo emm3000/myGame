@@ -66,7 +66,7 @@ export interface ApiClient {
   signUp(request: SignUpRequest): Promise<ApiOutcome<Player>>
   signIn(request: SignInRequest): Promise<ApiOutcome<Player>>
   signOut(): Promise<ApiOutcome<undefined>>
-  currentPlayer(): Promise<Player | undefined>
+  currentPlayer(): Promise<Player | 'unreachable' | undefined>
   changeScaffold(scaffold: Scaffold): Promise<ApiOutcome<Player>>
   town(): Promise<ApiOutcome<TownOverview>>
   townNews(): Promise<ApiOutcome<TownNewsItems>>
@@ -219,10 +219,13 @@ export const createApiClient = (baseUrl: string): ApiClient => {
     currentPlayer: async () => {
       const response = await send('/auth/session', { method: 'GET' })
       if (response === undefined) {
+        return 'unreachable'
+      }
+      if (response.status === 401) {
         return undefined
       }
       const outcome = await playerOf(response)
-      return outcome.ok ? outcome.value : undefined
+      return outcome.ok ? outcome.value : 'unreachable'
     },
     changeScaffold: async (scaffold) => {
       const request: ScaffoldChange = { scaffold }
