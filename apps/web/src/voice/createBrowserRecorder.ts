@@ -20,6 +20,8 @@ interface RunningTake {
   readonly onEnded: (take: Blob | undefined) => void
 }
 
+type TakeOutcome = Blob | 'empty' | 'deleted'
+
 export function createBrowserRecorder({
   microphone,
   takes,
@@ -31,7 +33,7 @@ export function createBrowserRecorder({
   let running: RunningTake | undefined
   let lastAsk: symbol | undefined
   let deletions = 0
-  let lastKeeping = Promise.resolve()
+  let lastKeeping: Promise<TakeOutcome> = Promise.resolve('empty')
   const end = (): RunningTake | undefined => {
     const ended = running
     running = undefined
@@ -40,18 +42,24 @@ export function createBrowserRecorder({
     clearTimeout(ended?.limit)
     return ended
   }
-  const keepTakeOf = async (ended: RunningTake): Promise<void> => {
+  const storeTakeOf = async (ended: RunningTake): Promise<TakeOutcome> => {
     const deletionsBefore = deletions
     const take = await closer.close(ended.microphone)
-    if (take.size === 0 || deletions !== deletionsBefore) {
-      ended.onEnded(undefined)
-      return
+    if (deletions !== deletionsBefore) {
+      return 'deleted'
+    }
+    if (take.size === 0) {
+      return 'empty'
     }
     const answer = await ended.slot.keep(take)
-    const isDeleted = answer === 'deleted' || deletions !== deletionsBefore
-    ended.onEnded(isDeleted ? undefined : take)
+    return answer === 'deleted' || deletions !== deletionsBefore ? 'deleted' : take
   }
-  const stop = (): Promise<void> => {
+  const keepTakeOf = async (ended: RunningTake): Promise<TakeOutcome> => {
+    const outcome = await storeTakeOf(ended)
+    ended.onEnded(outcome instanceof Blob ? outcome : undefined)
+    return outcome
+  }
+  const stop = (): Promise<TakeOutcome> => {
     const ended = end()
     if (ended !== undefined) {
       lastKeeping = keepTakeOf(ended)
@@ -102,6 +110,16 @@ export function createBrowserRecorder({
     stopThen: (next) => {
       stop()
       closer.onceClosed(next)
+    },
+    stopThenPlay: async (olderTake) => {
+      const keeping = stop()
+      const ask = Symbol('play')
+      lastAsk = ask
+      const outcome = await keeping
+      if (lastAsk !== ask || outcome === 'deleted') {
+        return
+      }
+      player.play(outcome === 'empty' ? olderTake : outcome)
     },
     play: player.play,
     stopPlaying: player.stop,

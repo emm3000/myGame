@@ -15,8 +15,8 @@ export interface WordFramesProps {
 export function WordFrames({ words }: WordFramesProps): ReactElement {
   const sentences = words.flatMap(({ frames }) => frames)
   const texts = sentences.map((frame) => frameTextOf(frame))
-  const open = useOpenSentence(texts)
   const denial = useMicrophoneDenial()
+  const open = useOpenSentence(texts, denial.reason !== undefined)
   const voiceUnder = (text: string): SentenceFoot => {
     const isOpen = text === open.text
     return {
