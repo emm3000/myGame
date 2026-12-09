@@ -100,26 +100,26 @@ const earlierPlayersTake = (): FakeRecorderPorts =>
 
 const failedSessionRead = async (): Promise<'unreachable'> => 'unreachable'
 
-it.each(['/', '/sign-in'])(
-  'draws the sign-in form when a load of %s fails to read the session',
-  async (path) => {
-    renderAppAt(path, stubApiClient({ currentPlayer: failedSessionRead }))
+it.each([
+  ['the failed read', '/', es.shellTitle()],
+  ['the sign-in form', '/sign-in', es.authSignInTitle()],
+])('draws %s when a load of %s fails to read the session', async (_, path, title) => {
+  renderAppAt(path, stubApiClient({ currentPlayer: failedSessionRead }))
 
-    expect(await screen.findByRole('heading', { name: es.authSignInTitle() })).toBeDefined()
-  },
-)
+  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined()
+})
 
-it.each(['/', '/sign-in'])(
-  'keeps the takes when a load of %s fails to read the session',
-  async (path) => {
-    const recorderPorts = earlierPlayersTake()
-    renderAppAt(path, stubApiClient({ currentPlayer: failedSessionRead }), { recorderPorts })
+it.each([
+  ['/', es.shellTitle()],
+  ['/sign-in', es.authSignInTitle()],
+])('keeps the takes when a load of %s fails to read the session', async (path, title) => {
+  const recorderPorts = earlierPlayersTake()
+  renderAppAt(path, stubApiClient({ currentPlayer: failedSessionRead }), { recorderPorts })
 
-    await screen.findByRole('heading', { name: es.authSignInTitle() })
+  await screen.findByRole('heading', { level: 1, name: title })
 
-    expect([...recorderPorts.keptTakes.keys()]).toEqual(['This is my home.'])
-  },
-)
+  expect([...recorderPorts.keptTakes.keys()]).toEqual(['This is my home.'])
+})
 
 const formsThatOpenASession: ReadonlyArray<[string, string, string]> = [
   ['sign-in', '/sign-in', es.authSignInSubmit()],

@@ -1,12 +1,20 @@
 import { es } from '@mygame/catalog'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import type { TownOverview } from '@mygame/contracts'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, type Mock, vi } from 'vitest'
+import type { ApiClient, ApiOutcome } from '../api/apiClient'
+import type { BrowserVoice } from '../voice/BrowserVoice'
+import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import { fakeRecorderPorts, takeSaying } from '../voice/fakeRecorderPorts.testSupport'
 import { renderAppAt } from './renderAppAt.testSupport'
-import { knownPlayer, stubApiClient } from './stubApiClient.testSupport'
+import { knownPlayer, knownTown, stubApiClient } from './stubApiClient.testSupport'
 
 beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-ES')
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 it('sends a signed-out visitor to the sign-in screen', async () => {
@@ -64,4 +72,167 @@ it('keeps the takes at a load that finds a session', async () => {
   await screen.findByRole('button', { name: es.shellSignOut() })
 
   expect(recorderPorts.keptTakes.size).toBe(1)
+})
+
+it('draws the failed read at a signed-in address whose session read fails', async () => {
+  renderAppAt('/learn', stubApiClient({ currentPlayer: async () => 'unreachable' }))
+
+  expect(await screen.findByRole('heading', { level: 1, name: es.shellTitle() })).toBeDefined()
+  expect(screen.getByRole('alert').textContent).toBe(es.refusalUnexpected())
+  expect(screen.getByRole('button', { name: es.townTryAgain() })).toBeDefined()
+})
+
+const homeLesson: TownOverview['lessons'][number] = {
+  id: 'lesson-1',
+  theme: 'Home',
+  durationSeconds: 300,
+  requiredSchoolLevel: 1,
+  skill: { resource: 'food', ratePercent: 5 },
+  isStudied: true,
+  words: [
+    {
+      wordId: 'lesson-1-1',
+      standing: 'recognize',
+      reading: { word: 'home', frame: [{ text: 'This is my home.', support: null }] },
+      support: { shown: 'beside', text: 'hogar', language: 'es' },
+    },
+  ],
+  enteringWordCount: 1,
+}
+
+const townWithHomeLesson = async (): Promise<ApiOutcome<TownOverview>> => ({
+  ok: true,
+  value: { ...knownTown, lessons: [homeLesson] },
+})
+
+it('leaves an error a signed-in screen throws to the app, never to the failed read', async () => {
+  const brokenVoice: BrowserVoice = {
+    ...fakeBrowserVoice({ canSpeak: true }),
+    canSpeak: () => {
+      throw new Error('The voice broke')
+    },
+  }
+  renderAppAt(
+    '/learn/lessons/lesson-1',
+    stubApiClient({ currentPlayer: async () => knownPlayer, town: townWithHomeLesson }),
+    { browserVoice: brokenVoice },
+  )
+
+  expect(await screen.findByText('Something went wrong!')).toBeDefined()
+  expect(screen.queryByRole('button', { name: es.townTryAgain() })).toBeNull()
+})
+
+type SessionRead = Awaited<ReturnType<ApiClient['currentPlayer']>>
+
+const clientReadingSessions = (
+  ...answers: ReadonlyArray<SessionRead | Promise<SessionRead>>
+): ApiClient & { readonly currentPlayer: Mock<ApiClient['currentPlayer']> } => {
+  const ahead = [...answers]
+  const currentPlayer = vi.fn(async () => ahead.shift())
+  return { ...stubApiClient(), currentPlayer }
+}
+
+const retryButton = (): Promise<HTMLElement> =>
+  screen.findByRole('button', { name: es.townTryAgain() })
+
+const tap = (control: HTMLElement): Promise<void> => act(async () => void fireEvent.click(control))
+
+it('draws no sign-in form at a failed session read', async () => {
+  renderAppAt('/learn', clientReadingSessions('unreachable'))
+
+  await retryButton()
+
+  expect(screen.queryByLabelText(es.authPassword())).toBeNull()
+})
+
+it('draws no navigation bar at a failed session read', async () => {
+  renderAppAt('/learn', clientReadingSessions('unreachable'))
+
+  await retryButton()
+
+  expect(screen.queryByRole('navigation')).toBeNull()
+})
+
+it('keeps the address whose session read failed', async () => {
+  const router = renderAppAt('/learn', clientReadingSessions('unreachable'))
+
+  await retryButton()
+
+  expect(router.state.location.pathname).toBe('/learn')
+})
+
+it('keeps the address of the tab tapped when its session read fails', async () => {
+  const router = renderAppAt('/', clientReadingSessions(knownPlayer, 'unreachable'))
+  const bar = within(await screen.findByRole('navigation', { name: es.shellTitle() }))
+
+  await tap(bar.getByRole('link', { name: es.shellNavigationLearn() }))
+  await retryButton()
+
+  expect(router.state.location.pathname).toBe('/learn')
+})
+
+it('opens the screen asked for once a retry reads the player', async () => {
+  renderAppAt('/learn', clientReadingSessions('unreachable', knownPlayer))
+
+  await tap(await retryButton())
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: es.shellNavigationLearn() }),
+  ).toBeDefined()
+})
+
+it('leads to the sign-in screen once a retry finds no session', async () => {
+  renderAppAt('/learn', clientReadingSessions('unreachable', undefined, undefined))
+
+  await tap(await retryButton())
+
+  expect(await screen.findByRole('heading', { level: 1, name: es.authSignInTitle() })).toBeDefined()
+})
+
+it('keeps the failed read when a retry fails again', async () => {
+  const client = clientReadingSessions('unreachable', 'unreachable')
+  const router = renderAppAt('/learn', client)
+
+  await tap(await retryButton())
+  await vi.waitFor(() => expect(client.currentPlayer).toHaveBeenCalledTimes(2))
+  await act(async () => undefined)
+
+  expect((await retryButton()).getAttribute('aria-disabled')).toBeNull()
+  expect(router.state.location.pathname).toBe('/learn')
+})
+
+it('keeps the failed read drawn, its button working, while a retry is unanswered', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const unanswered = new Promise<never>(() => undefined)
+  renderAppAt('/learn', clientReadingSessions('unreachable', unanswered))
+
+  await tap(await retryButton())
+  await act(() => vi.advanceTimersByTimeAsync(5000))
+
+  expect(screen.getByRole('button', { name: es.townTryAgain() }).getAttribute('aria-busy')).toBe(
+    'true',
+  )
+})
+
+it('reads the session again only at a tap on the retry', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const client = clientReadingSessions('unreachable')
+  renderAppAt('/learn', client)
+  await retryButton()
+
+  await act(async () => {
+    window.dispatchEvent(new Event('focus'))
+    await vi.advanceTimersByTimeAsync(120_000)
+  })
+
+  expect(client.currentPlayer).toHaveBeenCalledTimes(1)
+})
+
+it('reads nothing of the town at a failed session read', async () => {
+  const town = vi.fn(townWithHomeLesson)
+  renderAppAt('/learn', { ...clientReadingSessions('unreachable'), town })
+
+  await retryButton()
+
+  expect(town).not.toHaveBeenCalled()
 })
