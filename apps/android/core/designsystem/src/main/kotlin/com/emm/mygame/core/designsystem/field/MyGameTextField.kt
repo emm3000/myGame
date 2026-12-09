@@ -1,4 +1,4 @@
-package com.emm.mygame.core.designsystem.control
+package com.emm.mygame.core.designsystem.field
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

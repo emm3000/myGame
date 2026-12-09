@@ -35,7 +35,7 @@ import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.control.MyGameButton
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
-import com.emm.mygame.core.designsystem.control.MyGameTextField
+import com.emm.mygame.core.designsystem.field.MyGameTextField
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.control.OUTLINED_PILL
 import com.emm.mygame.core.designsystem.navigation.MyGameBackLink
