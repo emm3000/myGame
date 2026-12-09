@@ -93,8 +93,8 @@ class FrameVoice(
 
     fun playTake() {
         val played: SpokenFrame = frame ?: return
-        if (!isScreenShown || takes.isStarting || drawn is Recorder.Recording) return
-        if (takes.holds(played.text)) sounds.tapPlayTake(played)
+        if (!isScreenShown || takes.isStarting || !takes.holds(played.text)) return
+        sounds.tapPlayTake(played, closeMicrophone = takes::closeMicrophone)
     }
 
     fun stop() {

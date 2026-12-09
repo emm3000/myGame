@@ -16,7 +16,7 @@ internal class FrameSounds(
     private val scope: CoroutineScope,
 ) {
 
-    private var speaking: Job? = null
+    private var starting: Job? = null
 
     private var started: PhoneSound? = null
 
@@ -37,29 +37,30 @@ internal class FrameSounds(
     }
 
     fun tapListen(frame: SpokenFrame, closeMicrophone: suspend () -> Unit) {
-        val wasSounding: Boolean = voice.isSounding.value
-        silence()
-        if (wasSounding) return
-        speaking = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            closeMicrophone()
-            started = voice.say(frame.lines)
-        }
+        startOrStop(voice.isSounding.value, closeMicrophone) { voice.say(frame.lines) }
     }
 
-    fun tapPlayTake(frame: SpokenFrame) {
-        val wasSounding: Boolean = recorder.isSounding.value
-        silence()
-        if (!wasSounding) started = recorder.play(frame.text)
+    fun tapPlayTake(frame: SpokenFrame, closeMicrophone: suspend () -> Unit) {
+        startOrStop(recorder.isSounding.value, closeMicrophone) { recorder.play(frame.text) }
     }
 
     fun silenceOwn() {
-        speaking?.cancel()
+        starting?.cancel()
         started?.stopIfLatest()
     }
 
     fun silence() {
-        speaking?.cancel()
+        starting?.cancel()
         voice.stop()
         recorder.stopPlaying()
+    }
+
+    private fun startOrStop(wasSounding: Boolean, closeMicrophone: suspend () -> Unit, start: () -> PhoneSound) {
+        silence()
+        if (wasSounding) return
+        starting = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            closeMicrophone()
+            started = start()
+        }
     }
 }
