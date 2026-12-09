@@ -12,6 +12,22 @@ const answeringFetch = (status: number, body: unknown) => {
   return fetch
 }
 
+it('answers a session read the api answers with a 401 as no session', async () => {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 401 }))
+
+  expect(await createApiClient('/api').currentPlayer()).toBeUndefined()
+})
+
+it.each([
+  ['a 500', async () => new Response(null, { status: 500 })],
+  ['a network failure', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ['a 200 it cannot read', async () => new Response('<html></html>', { status: 200 })],
+])('answers a session read that meets %s as unreachable', async (_, fetch) => {
+  vi.stubGlobal('fetch', fetch)
+
+  expect(await createApiClient('/api').currentPlayer()).toBe('unreachable')
+})
+
 it('answers a refusal that still carries a message as unexpected', async () => {
   answeringFetch(409, { kind: 'TownNotFound', message: 'No town here.' })
 

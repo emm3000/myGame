@@ -525,6 +525,7 @@ it('offers Record again once another tab deleted the running take', async () => 
 
   await deleteTakesInAnotherTab(recorderPorts)
 
+  expect(screen.queryByRole('button', { name: es.schoolLessonWordRecord() })).not.toBeNull()
   expect(screen.queryByRole('button', { name: es.schoolLessonWordRecordStop() })).toBeNull()
   expect(screen.queryByRole('button', { name: es.schoolLessonWordTakePlay() })).toBeNull()
 })

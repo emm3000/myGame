@@ -3,7 +3,11 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 export const Route = createFileRoute('/_guest')({
   ssr: false,
   beforeLoad: async ({ context }) => {
-    if ((await context.apiClient.currentPlayer()) !== undefined) {
+    const player = await context.apiClient.currentPlayer()
+    if (player === 'unreachable') {
+      return
+    }
+    if (player !== undefined) {
       throw redirect({ to: '/' })
     }
     await context.browserRecorder.deleteTakes()

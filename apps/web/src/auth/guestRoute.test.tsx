@@ -1,7 +1,13 @@
 import { es } from '@mygame/catalog'
+import type { Player } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { fakeRecorderPorts, takeSaying } from '../voice/fakeRecorderPorts.testSupport'
+import type { ApiOutcome, ApiRefusal } from '../api/apiClient'
+import {
+  type FakeRecorderPorts,
+  fakeRecorderPorts,
+  takeSaying,
+} from '../voice/fakeRecorderPorts.testSupport'
 import { renderAppAt } from './renderAppAt.testSupport'
 import { knownPlayer, stubApiClient } from './stubApiClient.testSupport'
 
@@ -86,5 +92,112 @@ it.each([
 
     expect([...ports.keptTakes.keys()]).toEqual([])
     expect(formWhileDeleting).not.toBeNull()
+  },
+)
+
+const earlierPlayersTake = (): FakeRecorderPorts =>
+  fakeRecorderPorts({ keptTakes: [['This is my home.', takeSaying('the earlier player')]] })
+
+const failedSessionRead = async (): Promise<'unreachable'> => 'unreachable'
+
+it.each(['/', '/sign-in'])(
+  'draws the sign-in form when a load of %s fails to read the session',
+  async (path) => {
+    renderAppAt(path, stubApiClient({ currentPlayer: failedSessionRead }))
+
+    expect(await screen.findByRole('heading', { name: es.authSignInTitle() })).toBeDefined()
+  },
+)
+
+it.each(['/', '/sign-in'])(
+  'keeps the takes when a load of %s fails to read the session',
+  async (path) => {
+    const recorderPorts = earlierPlayersTake()
+    renderAppAt(path, stubApiClient({ currentPlayer: failedSessionRead }), { recorderPorts })
+
+    await screen.findByRole('heading', { name: es.authSignInTitle() })
+
+    expect([...recorderPorts.keptTakes.keys()]).toEqual(['This is my home.'])
+  },
+)
+
+const formsThatOpenASession: ReadonlyArray<[string, string, string]> = [
+  ['sign-in', '/sign-in', es.authSignInSubmit()],
+  ['sign-up', '/sign-up', es.authSignUpSubmit()],
+]
+
+it.each(formsThatOpenASession)(
+  'deletes the takes a failed session read kept at a %s, before the next player is let in',
+  async (_, path, submit) => {
+    let isSignedIn = false
+    let finishDeletion = (): void => undefined
+    const deletion = new Promise<void>((resolve) => {
+      finishDeletion = resolve
+    })
+    const ports = earlierPlayersTake()
+    const deleteAll = async (): Promise<void> => {
+      await deletion
+      await ports.takes.deleteAll()
+    }
+    const letIn = async (): Promise<ApiOutcome<Player>> => {
+      isSignedIn = true
+      return { ok: true, value: knownPlayer }
+    }
+    renderAppAt(
+      path,
+      stubApiClient({
+        currentPlayer: async () => (isSignedIn ? knownPlayer : 'unreachable'),
+        signIn: letIn,
+        signUp: letIn,
+      }),
+      { recorderPorts: { ...ports, takes: { ...ports.takes, deleteAll } } },
+    )
+    const submitButton = await screen.findByRole('button', { name: submit })
+    fillCredentials()
+
+    await act(async () => void fireEvent.click(submitButton))
+    const formWhileDeleting = screen.queryByRole('button', { name: submit })
+    await act(async () => finishDeletion())
+    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() })
+
+    expect([...ports.keptTakes.keys()]).toEqual([])
+    expect(formWhileDeleting).not.toBeNull()
+  },
+)
+
+const submitRefusedWith = async (
+  refusal: ApiRefusal,
+  path: string,
+  submit: string,
+): Promise<ReadonlyArray<string>> => {
+  const recorderPorts = earlierPlayersTake()
+  const refuse = async (): Promise<ApiOutcome<Player>> => ({ ok: false, refusal })
+  renderAppAt(
+    path,
+    stubApiClient({ currentPlayer: failedSessionRead, signIn: refuse, signUp: refuse }),
+    { recorderPorts },
+  )
+  const submitButton = await screen.findByRole('button', { name: submit })
+  fillCredentials()
+
+  await act(async () => void fireEvent.click(submitButton))
+  await screen.findByRole('alert')
+
+  return [...recorderPorts.keptTakes.keys()]
+}
+
+it.each(formsThatOpenASession)(
+  'deletes the takes at a %s whose answer is lost, since it may have opened a session',
+  async (_, path, submit) => {
+    expect(await submitRefusedWith('Unexpected', path, submit)).toEqual([])
+  },
+)
+
+it.each(formsThatOpenASession)(
+  'keeps the takes at a %s the api refuses',
+  async (_, path, submit) => {
+    expect(await submitRefusedWith('InvalidCredentials', path, submit)).toEqual([
+      'This is my home.',
+    ])
   },
 )
