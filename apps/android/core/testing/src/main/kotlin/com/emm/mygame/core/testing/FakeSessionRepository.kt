@@ -46,6 +46,9 @@ class FakeSessionRepository : SessionRepository {
 
     private val verifiedTokens: MutableList<EmailVerificationToken> = mutableListOf()
 
+    var restoreCount: Int = 0
+        private set
+
     var resendCount: Int = 0
         private set
 
@@ -106,7 +109,10 @@ class FakeSessionRepository : SessionRepository {
         signOutAnswers.trySend(Unit)
     }
 
-    override suspend fun restore(): RestoreResult = restoreAnswers.receive()
+    override suspend fun restore(): RestoreResult {
+        restoreCount += 1
+        return restoreAnswers.receive()
+    }
 
     override suspend fun signIn(email: String, password: String): SignInResult {
         attempts += SignInAttempt(email = email, password = password)

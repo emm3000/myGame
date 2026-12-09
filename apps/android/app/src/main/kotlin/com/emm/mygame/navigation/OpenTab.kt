@@ -13,9 +13,11 @@ internal val Tab.root: Destination
     }
 
 internal fun List<NavKey>.openTab(): Tab? {
-    if (firstOrNull() != Destination.Today || lastOrNull().isTask()) return null
+    if (firstOrNull() != Destination.Today || isOnTask()) return null
     return tabUnder()
 }
+
+internal fun List<NavKey>.isOnTask(): Boolean = lastOrNull().isTask()
 
 internal fun List<NavKey>.tabUnder(): Tab =
     Tab.entries.firstOrNull { tab: Tab -> tab != Tab.Today && getOrNull(1) == tab.root } ?: Tab.Today

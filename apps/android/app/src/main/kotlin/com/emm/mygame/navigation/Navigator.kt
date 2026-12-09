@@ -24,6 +24,9 @@ internal class Navigator(
     val isOnTabRoot: Boolean
         get() = backStack.isOnTabRoot()
 
+    val isOnTask: Boolean
+        get() = backStack.isOnTask()
+
     val tabUnder: Tab
         get() = backStack.tabUnder()
 

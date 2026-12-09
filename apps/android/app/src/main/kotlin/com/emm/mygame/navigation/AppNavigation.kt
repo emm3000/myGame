@@ -95,7 +95,7 @@ internal fun AppNavigation(
             navigator.openTab?.let { open: Tab ->
                 AppNavigationBar(open = open, town = held.value?.town, onTabOpen = navigator::openTab)
             }
-            VerificationBannerRoute(isSessionOpen = isSessionOpen)
+            VerificationBannerRoute(isSessionOpen = isSessionOpen, isDrawn = !navigator.isOnTask)
         }
     }
 }
