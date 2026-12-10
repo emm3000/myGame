@@ -19,17 +19,13 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 | sonnet:medium | 7 | 5 | 0 | 2 | 0 |
 | sonnet:high | 3 | 0 | 0 | 2 | 1 |
 | opus:medium | 108 | 80 | 11 | 14 | 3 |
-| opus:high | 872 | 595 | 107 | 111 | 58 |
+| opus:high | 876 | 599 | 107 | 111 | 58 |
 | fable:high | 91 | 66 | 2 | 17 | 6 |
 
 ## Recent
 
 | PR | Model:effort | First review | Cause | Rounds | Lines +/- |
 |---|---|---|---|---|---|
-| #2543 | opus:high | MERGE |  | 1 | +328/-18 |
-| #2545 | opus:high | MERGE |  | 1 | +161/-13 |
-| #2546 | opus:high | MERGE |  | 1 | +167/-15 |
-| #2547 | opus:high | MERGE |  | 1 | +215/-134 |
 | #2557 | opus:high | MERGE |  | 1 | +12/-33 |
 | #2559 | opus:high | MERGE |  | 1 | +38/-1 |
 | #2558 | opus:high | FIX FIRST | judgment | 2 | +349/-29 |
@@ -46,3 +42,7 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 | #2575 | opus:high | MERGE |  | 1 | +92/-5 |
 | #2576 | opus:high | MERGE |  | 1 | +7/-0 |
 | #2579 | sonnet:low | MERGE |  | 1 | +17/-15 |
+| #2580 | opus:high | MERGE |  | 1 | +9/-15 |
+| #2582 | fable:high | MERGE |  | 1 | +330/-0 |
+| #2587 | sonnet:low | MERGE |  | 1 | +13/-0 |
+| #2588 | opus:high | MERGE |  | 1 | +743/-16 |
