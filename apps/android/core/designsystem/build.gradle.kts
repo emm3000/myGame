@@ -13,7 +13,7 @@ roborazzi {
 
 tasks.withType<Test>().configureEach {
     val roborazziIntermediateDir: Provider<Directory> = layout.buildDirectory.dir("intermediates/roborazzi")
-    doFirst("dropRoborazziCopiesOfDeletedGoldens") {
+    doFirst("dropRoborazziIntermediateCopies") {
         roborazziIntermediateDir.get().asFile.deleteRecursively()
     }
 }
