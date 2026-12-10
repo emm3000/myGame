@@ -1,0 +1,644 @@
+{
+  "name": "jfleg",
+  "version": 2,
+  "examples": [
+    {
+      "id": "dev-54",
+      "sentence": "and about the new information there is editors.",
+      "references": [
+        "There are editors to review the new information.",
+        "And about the new information there are editors.",
+        "And as for the new information, there are editors.",
+        "And about the new information, there are editors."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-55",
+      "sentence": "If we conseder an idea as a totally autonomous concept within the individual process of defining reality, I will state that ideas are useless, not being based on experience.",
+      "references": [
+        "If we consider an idea as a totally autonomous concept within the individual process of defining reality, I think the ideas are useless, and not based on experience.",
+        "If we consider an idea as a totally autonomous concept within the individual process of defining reality, I believe that ideas are useless, because they are not based on experience.",
+        "If we think of an idea as a totally autonomous concept within the individual's process of defining reality, I will state that ideas are useless, given that they are not based on experience.",
+        "If we consider an idea as a totally autonomous concept within the individual process of defining reality, I would state that ideas are useless, if not based on experience."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-57",
+      "sentence": "It so expensive that only those people can do this besides of their allday living.",
+      "references": [
+        "It so expensive that only those people can do this, factoring in their daily living expenses.",
+        "It is so expensive that it is the only thing those people can do besides their daily living.",
+        "It's so expensive that only those people can do this besides their everyday living.",
+        "It is so expensive that only those people can do this outside of their normal lives."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-58",
+      "sentence": "They make very high profits year after yaer and the numbers also increase year after year.",
+      "references": [
+        "They make very high profits year after year and the numbers also increase year after year.",
+        "They make very high profits year after year and their numbers also increase year after year.",
+        "They make very high profits year after year and the numbers also increase year after year.",
+        "They make very high profits year after year and the numbers also increase year after year."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-59",
+      "sentence": "For this reason, the number of cars would be decrease in the future.",
+      "references": [
+        "For this reason, the number of cars would decrease in the future.",
+        "For this reason, the number of cars will decrease in the future.",
+        "For this reason, the number of cars would decrease in the future.",
+        "For this reason, the number of cars would be decreased in the future."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-60",
+      "sentence": "So he took upon himself to narrow his research on this subject which was a mystery to the world.",
+      "references": [
+        "So he took it upon himself to narrow his research on this subject, which was a mystery to the world.",
+        "So he took it upon himself to narrow his research to a subject which was a mystery to the world.",
+        "So he took it upon himself to narrow his research on this subject, which was a mystery to the world.",
+        "So, he took it upon himself to narrow his research on the subject, which was a mystery to the world."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-61",
+      "sentence": "Others who don't have this concept they will sell uncerfied wood.",
+      "references": [
+        "Others who don't understand this concept sell uncertified wood.",
+        "Others who don't understand this concept will sell uncertified wood.",
+        "Others who don't understand this concept will sell uncertified wood.",
+        "Others don't have this concept and they will sell uncertified wood."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-63",
+      "sentence": "If there are specialized docters, the docter has done the operation very often before, so he is really talented in his job.",
+      "references": [
+        "If there are specialized doctors that have done the operation often, he becomes talented in his job.",
+        "If there are specialized doctors, it means that the doctor has done the operation many times before and is very talented at his job.",
+        "If they are specialized doctors, the doctor has done the operation very often before, so he is really talented in his job.",
+        "If there are specialized doctors that have done the operation many times before, they are really talented in their jobs."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-64",
+      "sentence": "So It will be good situstion.",
+      "references": [
+        "It will be good situation.",
+        "So it will be a good situation.",
+        "So it will be a good situation.",
+        "So, it will be a good situation."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-67",
+      "sentence": "so this test is very important with theirs.",
+      "references": [
+        "This test is very important to them.",
+        "So this test is very important to them.",
+        "So, this test is very important along with theirs.",
+        "So this test is very important among them."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-69",
+      "sentence": "Otherwise, it will be a problem for us to understand certain thing in life.",
+      "references": [
+        "Otherwise, it will be a problem for us to understand certain things in life.",
+        "Otherwise, it will be a problem for us to understand certain things in life.",
+        "Otherwise, it will be hard for us to understand certain things in life.",
+        "Otherwise, it will be a problem for us to understand certain things in life."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-70",
+      "sentence": "I myself like to participate in kind of activities and meet many people who would like to do.",
+      "references": [
+        "I myself like to participate in these kinds of activities and meet many people who like to do the same thing.",
+        "I personally like to participate in all kinds of activities and meet many people like to as well.",
+        "I myself like to participate in this kind of activities and meet many people who would like to do them.",
+        "I myself like to participate in these kinds of activities and meet many people who would also like to do this."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-71",
+      "sentence": "Second the amount of treasure locations are implausibly large.",
+      "references": [
+        "Second, the amount of treasure locations is implausibly large.",
+        "Second, the number of treasure locations are implausibly large.",
+        "Second, the number of treasure locations is unbelievably large.",
+        "Second, the amount of treasure locations are implausibly large."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-72",
+      "sentence": "He mainly concetrate on the questions asked him at the time of interview.",
+      "references": [
+        "He mainly concentrated on the questions that were asked of him at the time of the interview.",
+        "He mainly concentrated on the questions that he was asked at the time of the interview.",
+        "He mainly concentrates on the questions asked him at the time of the interview.",
+        "He mainly concentrated on the questions asked of him at the time of the interview."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-73",
+      "sentence": "becaese when we learn about some subjects we should have more information about what we study so that the student will get the information more easier and more better and this is my first reason.",
+      "references": [
+        "My first reason is that when we learn about some subjects we should have more information about what we study so that we will learn easier and more effectively.",
+        "First, when we learn about some subjects we should have more information about what we study, and students will get information more easily and proficiently.",
+        "My first reason is that when we learn about certain subjects we should have more information about what we are studying so that students will get the information more easily and in a better way.",
+        "Because when we learn about some subjects we should have more information about what we study so that the students will get the information easier and better and this is my first reason."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-74",
+      "sentence": "In a market economy the price must reflect costs of the product and consumer's willingness to buy the product.",
+      "references": [
+        "In a market economy, the price must reflect the cost of the product and the consumer's willingness to buy the product.",
+        "In a market economy the price must reflect the cost of the product and the consumer's willingness to buy it.",
+        "In a market economy, the price must reflect costs of the product and consumer's willingness to buy the product.",
+        "In a market economy, the price must reflect costs of the product and consumers' willingness to buy the product."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-76",
+      "sentence": "Because the fashional culture has been changed.",
+      "references": [
+        "Because the fashion culture has changed.",
+        "Because the fashion culture has changed.",
+        "Because the fashion culture has changed.",
+        "Because the fashion culture has been changed."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-77",
+      "sentence": "actually that was so unstable trip.",
+      "references": [
+        "Actually, that was an unstable trip.",
+        "Actually, that was an unstable trip.",
+        "Actually, that was an unstable trip.",
+        "Actually that was an unstable trip."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-78",
+      "sentence": "It is obvious that after returning i was tired and the night is meant to sleep!.",
+      "references": [
+        "It was obvious after returning that I was tired, and the night is meant to sleep!",
+        "It is obvious that after returning I was tired and the night is meant for sleeping!.",
+        "It was obvious that I was tired after returning, and the night is meant for sleep!",
+        "It is obvious that after returning, I was tired and the night is meant for sleep!"
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-79",
+      "sentence": "Nowadays, we need a person who are capable of all sorts of works.",
+      "references": [
+        "Nowadays, we need a person who is capable of all sorts of work.",
+        "Nowadays, we need a person who is capable of all sorts of works.",
+        "Nowadays, we need a person who is capable of all sorts of works.",
+        "Nowadays, we need a person who is capable of all sorts of works."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-80",
+      "sentence": "Finally, fish farming relates to long term wastefulness whcih can pollute the sea.",
+      "references": [
+        "Finally, fish farming relates to long-term wastefulness, which can pollute the sea.",
+        "Finally, fish farming is related to long term wastefulness which can pollute the sea.",
+        "Finally, fish farming relates to long term wastefulness, which can pollute the sea.",
+        "Finally, fish farming relates to long-term wastefulness which can pollute the sea."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-84",
+      "sentence": "Furthermore, my friends who are nineteen years old, drive their own car, and they would like to buy always another one.",
+      "references": [
+        "Furthermore, my friends who are nineteen years old and drive their own car. they would still like to buy another one.",
+        "Furthermore, my nineteen-year-old friends drive their own cars, and they would always like to buy another one.",
+        "Furthermore, my friends who are nineteen years old drive their own cars, and they always want to buy another one.",
+        "Furthermore, my friends who are nineteen years old, drive their own car, but they always would like to buy another one."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-85",
+      "sentence": "As the cities were smallers, it was less violence, noise, traffic ...",
+      "references": [
+        "As the cities were smaller, there was less violence, noise, traffic, etc.",
+        "As the cities were smaller, there was less violence, noise, traffic ...",
+        "As the cities were smaller, there was less violence, noise, traffic ...",
+        "As the cities were smaller, there was less violence, noise, traffic ..."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-86",
+      "sentence": "There can not be no bothering and no hazzle.",
+      "references": [
+        "There cannot be any bothering and hassle.",
+        "There can be no bothering and no hassle.",
+        "There can not be any bother or hassle.",
+        "There cannot be bothered or hassled."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-87",
+      "sentence": "Even though he knows the advertisement is unreal or looks to pretty he is going to buy the product.",
+      "references": [
+        "Even though he knows the advertisement is not real, or looks too pretty, he is going to buy the product.",
+        "Even though he knows the advertisement is unrealistic and looks too pretty, he is going to buy the product.",
+        "Even though he knows the advertisement is unrealistic and looks too pretty, he is going to buy the product.",
+        "Even though he knows the advertisement is unreal and looks too pretty he is going to buy the product anyway."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-88",
+      "sentence": "These are several opposing points I observed between lecture and passage.",
+      "references": [
+        "These are several opposing points I observed between the lecture and the passage.",
+        "These are several opposing viewpoints I observed between the lecture and the passage.",
+        "There are several opposing points I observed between the lecture and passage.",
+        "These are several opposing points that I observed between lecture and passage."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-89",
+      "sentence": "Even though she does not have job, she also need car to use pick up her kids or go shopping.",
+      "references": [
+        "Even though she does not have a job, she also needs a car to pick up her kids or go shopping.",
+        "Even though she does not have job, she also needs a car to use to pick up her kids or go shopping.",
+        "Even though she does not have a job, she also needs a car to pick up her kids or go shopping.",
+        "Even though she does not have a job, she also needs a car to use to pick up her kids or go shopping."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-90",
+      "sentence": "In early industry, a lot of warker worked together.",
+      "references": [
+        "In early industry, a lot of workers worked together.",
+        "Early in the industry, many of the workers worked together.",
+        "In early industry, a lot of workers worked together.",
+        "In early industry, a lot of workers worked together."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-91",
+      "sentence": "It kept Anasazi from living in American Southwest by very high temparture; it caused droughts.",
+      "references": [
+        "It kept Anasazi from living in the American southwest with very high temperatures and caused droughts.",
+        "Asasazi were kept from living in the American Southwest by very high temperatures, which often caused droughts.",
+        "High temperatures kept Anasazi from living in the American Southwest; there were droughts.",
+        "It kept Anasazi from living in American Southwest because of very high temperatures which caused droughts."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-92",
+      "sentence": "I have several reason to support my choice.",
+      "references": [
+        "I have several reasons that support my choice.",
+        "I have several reasons that support my choice.",
+        "I have several reasons that support my choice.",
+        "I have several reasons to support my choice."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-93",
+      "sentence": "Because one time you get success and next time will why not?",
+      "references": [
+        "Once you get success why would you not get it next time?",
+        "Because if one time you are successful, then the next time -- well, why not?",
+        "Because one time you get success and next time you won't.",
+        "Because one time you get success and the next time will why not?"
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-96",
+      "sentence": "Both of these men have dealed with situations in an unconventional manner and the results are with everyone to see.",
+      "references": [
+        "Both of these men have dealt with situations in an unconventional manner and the results are plain to see.",
+        "Both of these men have dealt with situations in an unconventional manner and the results are for everyone to see.",
+        "Both of these men have dealt with situations in an unconventional manner, and the results are visible for everyone to see.",
+        "Both of these men have dealt with situations in an unconventional manner and the results are for everyone to see."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-97",
+      "sentence": "this shall effect in exams.",
+      "references": [
+        "This will affect exams.",
+        "This shall affect the exams.",
+        "This shall affect exams.",
+        "This shall effect the exams."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-98",
+      "sentence": "Moreover, take risks teaches you to accept both winning and losing, that is the most important lesson one should learn in order to achieve any kind of objective.",
+      "references": [
+        "Moreover, taking risks teaches you to accept both winning and losing, and that is the most important lesson one should learn in order to achieve any kind of objective.",
+        "Moreover, taking risks teaches you to accept both winning and losing, and that is the most important lesson one can learn to achieve any kind of objective.",
+        "Besides, taking risks teaches you to accept both winning and losing, which is the most important lesson one should learn in order to achieve any kind of objective.",
+        "Moreover, taking risks teaches you to accept both winning and losing, and that is the most important lesson one should learn in order to achieve any kind of objective."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-99",
+      "sentence": "I would like to initiate, myself, whatever I do on my trip to get much out of my trip.",
+      "references": [
+        "I would like to initiate whatever I do in order to get more out of my trip.",
+        "I would like to be the one to initiate whatever I do on my trip to get the most out of my trip.",
+        "I would like to decide, myself, whatever I do on my trip to get the most out of it.",
+        "I would like to initiate myself and whatever I choose do on the trip to get the most out of it."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-101",
+      "sentence": "It's normal: propose something to the client and construct something different, is the best way ( and it's legal!!!!!!!!!)",
+      "references": [
+        "It's normal, propose something to the client and make something different, it's the best way and it's legal!",
+        "It's normal: proposing something to the client and constructing something differently is the best way ( and it's legal!).",
+        "It's normal: propose something to the client and construct something different, it is the best way and it is legal.",
+        "It's normal: propose something to the client and construct something different, it is the best way ( and it's legal!!!!!!!!!)."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-102",
+      "sentence": "this is how we are transforming our society at the present days The actual fact of being against this statement is that we are looking what we want at the moment in order to have a great time.",
+      "references": [
+        "This is how we are transforming our society in the present day. The consequence of disagreeing with this statement is that we are looking at what we want in the moment in order to have a great time.",
+        "This is how we are transforming our society in present days. The actual fact of being against this statement is that we are looking at what we want at the moment, in order to have a great time.",
+        "This is how we are transforming our society at the present; the actual fact of being against this statement is that we are looking for what we want at the moment in order to have a great time.",
+        "This is how we are transforming our society in the present day; the fact going against this statement is that we are looking for what we want at the moment in order to have a great time."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-103",
+      "sentence": "Not only this, without a clear understanding of what is being taught, the student would not be able to perform well in the tests.",
+      "references": [
+        "Not only this,but without a clear understanding of what is being taught, the student would not be able to perform well on the tests.",
+        "Not only this, but without a clear understanding of what is being taught, the student would not be able to perform well on the tests.",
+        "Not only this, but without a clear understanding of what is being taught, the student will not be able to perform well on the tests.",
+        "Not only that, but without a clear understanding of what is being taught, the student would not be able to perform well in the tests."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-104",
+      "sentence": "for example: a man whose hobbies is playing football, he must want to play the ball day until night and night until day again.",
+      "references": [
+        "For example: a man whose hobby is playing football, must want to play football day until night and night until day again.",
+        "For example, if a man's hobby is playing football, he must want to play from day to night and from night to day.",
+        "For example, a man whose hobbies is playing football must want to play day until night and night until day again.",
+        "For example, a man whose hobby is playing football must want to play the ball day until night, and night until day again."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-107",
+      "sentence": "And like the citizens of the developed countries, these people want to possess cars themselves.",
+      "references": [
+        "Like the citizens of developed countries, these people want to possess cars themselves.",
+        "And like the citizens of developed countries, these people want to own cars themselves.",
+        "And like the citizens of developed countries, these people want to own cars themselves.",
+        "And like the citizens of developed countries, these people want to possess cars themselves."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-404",
+      "sentence": "My wife and I always go to Tokyo around December.",
+      "references": [
+        "My wife and I always go to Tokyo around December.",
+        "My wife and I always go to Tokyo around December.",
+        "My wife and I always go to Tokyo around December.",
+        "My wife and I always go to Tokyo around December."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-411",
+      "sentence": "High cost produces high quality medicine.",
+      "references": [
+        "High cost produces high quality medicine.",
+        "High cost produces high quality medicine.",
+        "High cost produces high quality medicine.",
+        "High cost produces high quality medicine."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-461",
+      "sentence": "So only time will tell what actually happens.",
+      "references": [
+        "So only time will tell what actually happens.",
+        "So only time will tell what actually happens.",
+        "So only time will tell what actually happens.",
+        "So only time will tell what actually happens."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-470",
+      "sentence": "As a result, it will be easier for you to learn many things.",
+      "references": [
+        "As a result, it will be easier for you to learn many things.",
+        "As a result, it will be easier for you to learn many things.",
+        "As a result, it will be easier for you to learn many things.",
+        "As a result, it will be easier for you to learn many things."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-471",
+      "sentence": "In short, these were critical parts that contradicted the reading materials.",
+      "references": [
+        "In short, these were critical parts that contradicted the reading materials.",
+        "In short, these were critical parts that contradicted the reading materials.",
+        "In short, these were critical parts that contradicted the reading materials.",
+        "In short, these were critical parts that contradicted the reading materials."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-498",
+      "sentence": "Of course, things are new and very risky.",
+      "references": [
+        "Of course, things are new and very risky.",
+        "Of course, things are new and very risky.",
+        "Of course, things are new and very risky.",
+        "Of course, things are new and very risky."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-504",
+      "sentence": "I ordered them and was promised that they would be delivered to my house in a few days.",
+      "references": [
+        "I ordered them and was promised that they would be delivered to my house in a few days.",
+        "I ordered them and was promised that they would be delivered to my house in a few days.",
+        "I ordered them and was promised that they would be delivered to my house in a few days.",
+        "I ordered them and was promised that they would be delivered to my house in a few days."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-533",
+      "sentence": "One of them is the long term wastefulness of the process.",
+      "references": [
+        "One of them is the long term wastefulness of the process.",
+        "One of them is the long term wastefulness of the process.",
+        "One of them is the long term wastefulness of the process.",
+        "One of them is the long term wastefulness of the process."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-538",
+      "sentence": "That will never cause the economic problem.",
+      "references": [
+        "That will never cause the economic problem.",
+        "That will never cause the economic problem.",
+        "That will never cause the economic problem.",
+        "That will never cause the economic problem."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-544",
+      "sentence": "Every beginning has its end.",
+      "references": [
+        "Every beginning has its end.",
+        "Every beginning has its end.",
+        "Every beginning has its end.",
+        "Every beginning has its end."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-551",
+      "sentence": "You often find people investing money in inventions only to sustain their own business.",
+      "references": [
+        "You often find people investing money in inventions only to sustain their own business.",
+        "You often find people investing money in inventions only to sustain their own business.",
+        "You often find people investing money in inventions only to sustain their own business.",
+        "You often find people investing money in inventions only to sustain their own business."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-575",
+      "sentence": "In extreme cases, some even gain weight because of this.",
+      "references": [
+        "In extreme cases, some even gain weight because of this.",
+        "In extreme cases, some even gain weight because of this.",
+        "In extreme cases, some even gain weight because of this.",
+        "In extreme cases, some even gain weight because of this."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-600",
+      "sentence": "Some people dislike traveling in groups, having to follow strict time schedules, and following rules.",
+      "references": [
+        "Some people dislike traveling in groups, having to follow strict time schedules, and following rules.",
+        "Some people dislike traveling in groups, having to follow strict time schedules, and following rules.",
+        "Some people dislike traveling in groups, having to follow strict time schedules, and following rules.",
+        "Some people dislike traveling in groups, having to follow strict time schedules, and following rules."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-620",
+      "sentence": "And to do that we need to move.",
+      "references": [
+        "And to do that we need to move.",
+        "And to do that we need to move.",
+        "And to do that we need to move.",
+        "And to do that we need to move."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-663",
+      "sentence": "You can benefit from this knowledge in many situations.",
+      "references": [
+        "You can benefit from this knowledge in many situations.",
+        "You can benefit from this knowledge in many situations.",
+        "You can benefit from this knowledge in many situations.",
+        "You can benefit from this knowledge in many situations."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-684",
+      "sentence": "I was upset and depressed.",
+      "references": [
+        "I was upset and depressed.",
+        "I was upset and depressed.",
+        "I was upset and depressed.",
+        "I was upset and depressed."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-689",
+      "sentence": "The product is always presented in a perfect way.",
+      "references": [
+        "The product is always presented in a perfect way.",
+        "The product is always presented in a perfect way.",
+        "The product is always presented in a perfect way.",
+        "The product is always presented in a perfect way."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "dev-735",
+      "sentence": "Like disking would stop an advancing fire.",
+      "references": [
+        "Like disking would stop an advancing fire.",
+        "Like disking would stop an advancing fire.",
+        "Like disking would stop an advancing fire.",
+        "Like disking would stop an advancing fire."
+      ],
+      "label": "natural"
+    }
+  ]
+}

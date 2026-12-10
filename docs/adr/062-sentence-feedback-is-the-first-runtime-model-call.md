@@ -1016,3 +1016,30 @@ The Amendment's request at its most is `sentence-feedback-1` with a sentence of 
 - A sentence of 200 characters of two bytes, `"é".repeat(200)`, makes a prompt of 656 + 400 = 1 056 bytes: 1 056 / 2 + 512 = 1 040 tokens at 2 bytes, where it made 1 568 at one.
 
 Everything else the Amendment says stands, among it that `serve` refuses a request over 1 500 at its start and that a sentence of multi-byte characters is sent, reserved at its bytes. `serve`'s cap of 45 000 tokens does not change.
+
+## Note (2026-12-10): `jfleg-v2` holds 58 examples, and the bar keeps its three counts
+
+`sentence-feedback-1` did not clear the bar over `jfleg-v1` (#2422: 0 missed, 17 good corrections, 19 left alone), and `sentence-feedback-2` was written after its 60 answers were read (`docs/ai/3-sentence-feedback.md`). The owner chose (2026-12-10) to measure it on sentences no candidate has answered: `sentence-feedback/jfleg-v2`. #2585 holds the decision.
+
+`jfleg-v2` is built as section 4 builds `jfleg-v1`, from the dev split, in the file's order, each sentence 200 characters or shorter, and shares no id and no sentence with it:
+
+- the next 40 sentences that all four references change, `dev-54` to `dev-107`, labelled `corrected`;
+- the 18 sentences left that none changes, `dev-404` to `dev-735`, labelled `natural`. The dev split holds 38 such sentences (Context), and `jfleg-v1` took the first 20.
+
+It holds 58 examples, not 60. No sentence is added from `jfleg-v1`, from the test split or from another source: a `jfleg-v1` sentence is one whose answer was read, the test split stays unread as section 4 leaves it, and another source is not built by section 4's method.
+
+The bar over `jfleg-v2`, stated before its run (ADR 059, A1):
+
+| Count | The bar |
+|---|---|
+| **Missed** | at most 4 of the 40 |
+| **Good corrections** | at least 28 of the 40 |
+| **Left alone** | at least 14 of the 18 |
+
+The three numbers are section 4's, and `FeedbackReport` reads them unchanged. The third is harder to clear than over 20: a candidate that leaves half of the right sentences alone clears it about 1.5 % of the time, where section 4 says about 6 %. At least 13 of the 18 would hold section 4's figure, at about 5 %, and is not taken: the grader stays as it graded `sentence-feedback-1`, and the count errs against the candidate, never for it. Section 4's first two coarseness figures stand, since the 40 `corrected` examples stay 40.
+
+The run's most with `sentence-feedback-2`, 743 bytes, and 512 completion tokens is 58 requests and 53 158 tokens at the Groq row's 2 bytes a token, under section 5's 55 000. `CommittedSentenceFeedbackTest` admits that run under a cap of 55 000 and pins the most.
+
+Every sentence of the dev split that no reference changes under the reading is now in `jfleg-v1` or `jfleg-v2`, so the dev split has no unread `natural` sentence left. A dataset after `jfleg-v2` needs the test split or a new decision, and this note makes neither.
+
+This supersedes, for the run over `jfleg-v2` alone, section 4's *60 examples* and *at least 14 of the 20*. Everything else of section 4 stands, and `jfleg-v1` and its bar are unchanged.
