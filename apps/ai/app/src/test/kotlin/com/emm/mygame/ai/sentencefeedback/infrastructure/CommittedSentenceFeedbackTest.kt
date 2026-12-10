@@ -21,6 +21,7 @@ import com.emm.mygame.ai.sentencefeedback.domain.SentenceReading
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.fail
 import java.nio.file.Path
 import kotlin.io.path.readText
 
@@ -29,6 +30,8 @@ private const val MOST_SENTENCE_CHARACTERS: Int = 200
 private val folder: Path = Path.of(System.getProperty("mygame.ai.datasets")).resolve("sentence-feedback")
 
 private val groqModel = ModelId("openai/gpt-oss-120b")
+
+private val promptReader = FeedbackPromptReader(PromptReader(CommittedSentenceFeedbackTest::class.java.classLoader))
 
 private val statedParameters = ModelParameters(
     maxCompletionTokens = 512,
@@ -39,13 +42,11 @@ private val statedParameters = ModelParameters(
 )
 
 class CommittedSentenceFeedbackTest {
-    private val dataset: FeedbackDataset =
-        (FeedbackDatasetReader(TEST_JSON).read(folder.resolve("jfleg-v1.json")) as Outcome.Success).value
+    private val jflegV1: FeedbackDataset by lazy { datasetIn("jfleg-v1.json") }
 
-    private val prompt: FeedbackPrompt = (
-        FeedbackPromptReader(PromptReader(javaClass.classLoader))
-            .read(PromptId("sentence-feedback-1")) as Outcome.Success
-        ).value
+    private val jflegV2: FeedbackDataset by lazy { datasetIn("jfleg-v2.json") }
+
+    private val prompt: FeedbackPrompt = promptOf("sentence-feedback-1")
 
     private val limits: LimitTable = AiConfiguration().limitTable()
 
@@ -53,18 +54,20 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `jfleg-v1 holds 40 corrected and 20 natural examples`() {
-        val labels: Map<FeedbackLabel, Int> = dataset.examples.groupingBy(FeedbackExample::label).eachCount()
+        assertEquals(mapOf(FeedbackLabel.Corrected to 40, FeedbackLabel.Natural to 20), labelCountsOf(jflegV1))
+    }
 
-        assertEquals(mapOf(FeedbackLabel.Corrected to 40, FeedbackLabel.Natural to 20), labels)
+    @Test
+    fun `jfleg-v2 holds 40 corrected and 18 natural examples`() {
+        assertEquals(mapOf(FeedbackLabel.Corrected to 40, FeedbackLabel.Natural to 18), labelCountsOf(jflegV2))
     }
 
     @Test
     fun `each sentence is 200 characters or shorter and holds four references`() {
-        val long: List<String> = dataset.examples
-            .filter { example -> example.sentence.length > MOST_SENTENCE_CHARACTERS }
-            .map { example -> example.id.value }
-        val notFour: List<String> = dataset.examples.filter { example -> example.references.size != 4 }
-            .map { example -> example.id.value }
+        val datasets: List<FeedbackDataset> = listOf(jflegV1, jflegV2)
+
+        val long: List<String> = datasets.idsWhere { example -> example.sentence.length > MOST_SENTENCE_CHARACTERS }
+        val notFour: List<String> = datasets.idsWhere { example -> example.references.size != 4 }
 
         assertEquals(emptyList<String>(), long)
         assertEquals(emptyList<String>(), notFour)
@@ -72,7 +75,7 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `each example sits in its group under the reading, every reference changing it or none`() {
-        val outOfGroup: List<String> = dataset.examples.filter { example: FeedbackExample ->
+        val outOfGroup: List<String> = listOf(jflegV1, jflegV2).idsWhere { example: FeedbackExample ->
             val changes: List<Boolean> = example.references.map { reference: String ->
                 SentenceReading.of(reference) != SentenceReading.of(example.sentence)
             }
@@ -80,9 +83,21 @@ class CommittedSentenceFeedbackTest {
                 FeedbackLabel.Corrected -> !changes.all { change -> change }
                 FeedbackLabel.Natural -> changes.any { change -> change }
             }
-        }.map { example -> example.id.value }
+        }
 
         assertEquals(emptyList<String>(), outOfGroup)
+    }
+
+    @Test
+    fun `jfleg-v2 shares no id and no sentence with jfleg-v1`() {
+        val v1Ids: Set<String> = jflegV1.examples.map { example -> example.id.value }.toSet()
+        val v1Sentences: Set<String> = jflegV1.examples.map(FeedbackExample::sentence).toSet()
+
+        val sharedIds: List<String> = listOf(jflegV2).idsWhere { example -> example.id.value in v1Ids }
+        val sharedSentences: List<String> = listOf(jflegV2).idsWhere { example -> example.sentence in v1Sentences }
+
+        assertEquals(emptyList<String>(), sharedIds)
+        assertEquals(emptyList<String>(), sharedSentences)
     }
 
     @Test
@@ -97,12 +112,30 @@ class CommittedSentenceFeedbackTest {
     @Test
     fun `the run over jfleg-v1 at 512 completion tokens fits 100 000 tokens at the Groq row`() {
         val plan = RunPlan(
-            candidateCalls = dataset.examples.map { example -> candidate.callOn(example.sentence) },
+            candidateCalls = jflegV1.examples.map { example -> candidate.callOn(example.sentence) },
             retryCount = 0,
             candidateCap = RequestsAndTokens(requests = 60, tokens = 100_000),
         )
 
         assertTrue(plan.admit(limits, Vendor("Groq")) is Outcome.Success, "the plan is admitted under the cap")
+    }
+
+    @Test
+    fun `the run of sentence-feedback-2 over jfleg-v2 at 512 completion tokens fits 55 000 tokens at the Groq row`() {
+        val secondCandidate = FeedbackCandidate(
+            model = groqModel,
+            prompt = promptOf("sentence-feedback-2"),
+            parameters = statedParameters,
+        )
+        val plan = RunPlan(
+            candidateCalls = jflegV2.examples.map { example -> secondCandidate.callOn(example.sentence) },
+            retryCount = 0,
+            candidateCap = RequestsAndTokens(requests = 58, tokens = 55_000),
+        )
+
+        val admitted: Outcome<RequestsAndTokens> = plan.admit(limits, Vendor("Groq"))
+
+        assertEquals(Outcome.Success(RequestsAndTokens(requests = 58, tokens = 53_158)), admitted)
     }
 
     @Test
@@ -122,3 +155,24 @@ class CommittedSentenceFeedbackTest {
         assertEquals("{{sentence}}", template.trimEnd().takeLast("{{sentence}}".length))
     }
 }
+
+private fun promptOf(id: String): FeedbackPrompt =
+    when (val read: Outcome<FeedbackPrompt> = promptReader.read(PromptId(id))) {
+        is Outcome.Success -> read.value
+        is Outcome.Failure -> fail("the prompt $id is unreadable: ${read.failure}")
+    }
+
+private fun datasetIn(fileName: String): FeedbackDataset =
+    when (val read: Outcome<FeedbackDataset> = FeedbackDatasetReader(TEST_JSON).read(folder.resolve(fileName))) {
+        is Outcome.Success -> read.value
+        is Outcome.Failure -> fail("$fileName is unreadable: ${read.failure}")
+    }
+
+private fun labelCountsOf(dataset: FeedbackDataset): Map<FeedbackLabel, Int> =
+    dataset.examples.groupingBy(FeedbackExample::label).eachCount()
+
+private fun List<FeedbackDataset>.idsWhere(isFound: (FeedbackExample) -> Boolean): List<String> =
+    flatMap { dataset: FeedbackDataset ->
+        val name: String = "${dataset.id.name}-v${dataset.id.version}"
+        dataset.examples.filter(isFound).map { example -> "$name/${example.id.value}" }
+    }

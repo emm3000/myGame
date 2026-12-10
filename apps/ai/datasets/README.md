@@ -55,4 +55,6 @@ JFLEG's text is tokenized, a space before each punctuation mark. One rule joins 
 
 `jfleg-v1` holds, in the file's order, the first 40 sentences of the dev split that all four references change and the first 20 that none changes, each 200 characters or shorter once joined; a sentence that some references change and others leave alone is in neither group.
 
+`jfleg-v2` holds, in the file's order, the next 40 sentences of the dev split that all four references change, `dev-54` to `dev-107`, and the 18 left that none changes, `dev-404` to `dev-735`, each 200 characters or shorter once joined: 58 examples, none of them in `jfleg-v1` (ADR 062, note of 2026-12-10).
+
 The folder is shared under CC BY-NC-SA 4.0: `sentence-feedback/LICENSE.md`.
