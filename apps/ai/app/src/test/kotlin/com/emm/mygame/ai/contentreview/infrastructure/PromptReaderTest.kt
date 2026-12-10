@@ -20,6 +20,7 @@ class PromptReaderTest {
         "content-review-2" to "3fe6324b82ab5d06a4e659b2ac19e6534af4d93dfe9aa3dd862182154d180ad0",
         "draft-later-frame-1" to "42b5c0571c1f3bcfac3208752dc2c9ee7e00d69c06fcb2ae159a2bb92df3a568",
         "sentence-feedback-1" to "cb65cc531809c142489a9bba4e27f167117564393585c8b48194e25e9835c589",
+        "sentence-feedback-2" to "7de254af96eb21731181abad28d9dd14178b4893b2b0a61c7becb81c35a99906",
     )
 
     private fun templateOf(id: String): String? = (reader.read(PromptId(id)) as? Outcome.Success)?.value?.template
