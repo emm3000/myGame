@@ -62,6 +62,10 @@ class LessonWordsOwnSentenceScreenTest {
 
     private val hourTwoOpening: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 2, 5))
 
+    private val pastMidnight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 0, 30))
+
+    private val lateNight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 8, 22, 0))
+
     private fun draw(sentence: OwnSentence) {
         composeRule.setContent {
             MyGameTheme {
@@ -182,8 +186,6 @@ class LessonWordsOwnSentenceScreenTest {
 
     @Test
     fun `a spent budget draws tomorrow when the next check opens after midnight`() {
-        val lateNight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 8, 22, 0))
-
         draw(answered(SentenceFeedbackResult.BudgetSpent(eveningOpening), at = lateNight))
 
         assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a las 18:30.")
@@ -191,8 +193,6 @@ class LessonWordsOwnSentenceScreenTest {
 
     @Test
     fun `a spent budget says a la before an opening the clock shows at hour 1 today`() {
-        val pastMidnight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 0, 30))
-
         draw(answered(SentenceFeedbackResult.BudgetSpent(hourOneOpening), at = pastMidnight))
 
         assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible a la 01:05.")
@@ -200,8 +200,6 @@ class LessonWordsOwnSentenceScreenTest {
 
     @Test
     fun `a spent budget says a las before an opening the clock shows at hour 2 today`() {
-        val pastMidnight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 0, 30))
-
         draw(answered(SentenceFeedbackResult.BudgetSpent(hourTwoOpening), at = pastMidnight))
 
         assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible a las 02:05.")
@@ -209,8 +207,6 @@ class LessonWordsOwnSentenceScreenTest {
 
     @Test
     fun `a spent budget says a la before an opening the clock shows at hour 1 tomorrow`() {
-        val lateNight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 8, 22, 0))
-
         draw(answered(SentenceFeedbackResult.BudgetSpent(hourOneOpening), at = lateNight))
 
         assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a la 01:05.")
@@ -218,8 +214,6 @@ class LessonWordsOwnSentenceScreenTest {
 
     @Test
     fun `a spent budget says a las before an opening the clock shows at hour 2 tomorrow`() {
-        val lateNight: Instant = localInstantOf(LocalDateTime.of(2026, 12, 8, 22, 0))
-
         draw(answered(SentenceFeedbackResult.BudgetSpent(hourTwoOpening), at = lateNight))
 
         assertDrawn("Las revisiones de frases de hoy se agotaron. La próxima estará disponible mañana a las 02:05.")

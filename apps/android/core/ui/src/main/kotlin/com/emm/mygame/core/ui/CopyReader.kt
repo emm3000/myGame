@@ -39,7 +39,9 @@ class CopyReader internal constructor(private val resources: Resources, val loca
 
     private val clockFormat: SimpleDateFormat by lazy { wallClockFormatOf(clockPattern()) }
 
-    private val isTwentyFourHourClock: Boolean by lazy { clockPattern().contains(TWENTY_FOUR_HOUR_FIELD) }
+    private val preferredClockPattern: String by lazy { patterns.getBestPattern(PREFERRED_HOUR_AND_MINUTE) }
+
+    private val isTwentyFourHourClock: Boolean by lazy { preferredClockPattern.contains(TWENTY_FOUR_HOUR_FIELD) }
 
     private val listFormat: ListFormatter by lazy { ListFormatter.getInstance(locale) }
 
@@ -66,9 +68,7 @@ class CopyReader internal constructor(private val resources: Resources, val loca
     }
 
     private fun clockPattern(): String {
-        val preferred: String = patterns.getBestPattern(PREFERRED_HOUR_AND_MINUTE)
-        val isTwentyFourHour: Boolean = preferred.contains(TWENTY_FOUR_HOUR_FIELD)
-        if (!isTwentyFourHour) return preferred
+        if (!isTwentyFourHourClock) return preferredClockPattern
         return patterns.getBestPattern(TWO_DIGIT_TWENTY_FOUR_HOUR, DateTimePatternGenerator.MATCH_HOUR_FIELD_LENGTH)
     }
 
