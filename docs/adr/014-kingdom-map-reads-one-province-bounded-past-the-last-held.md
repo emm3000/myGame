@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: superseded by ADR 063
 date: 2026-09-28
 ---
 # The kingdom map reads one province, bounded one past the last held

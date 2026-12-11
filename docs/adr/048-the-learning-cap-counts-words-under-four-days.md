@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the cap's source amended by ADR 063 to the curriculum's 15, not the school's level
 date: 2026-11-18
 ---
 # The learning cap counts words under 4 days

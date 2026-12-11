@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the building files deleted and the port kept for the lessons by ADR 063
 date: 2026-09-22
 ---
 # Building content is JSON in the api, read by the domain through a port

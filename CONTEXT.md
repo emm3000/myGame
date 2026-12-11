@@ -2,11 +2,11 @@
 
 Glossary of the game's domain. One line per term, the term as code and docs use it, and the OGame concept it replaces where one exists. Names a player sees come from `docs/setting/` and enter here second. Decisions behind the terms: `docs/adr/`.
 
-The game is Townword, a present-day town the player grows into a city (ADR 035). This file holds one vocabulary, the town's. A term that names something the code does not do yet says so in its entry; ADR 041 orders what ships after the cutover.
+Townword is a trainer of the American English its learner uses every day: work talk, messages, phrasal verbs and speaking (ADR 063). It was built as a game, a present-day town the player grows into a city (ADR 035), and the code is that game until ADR 063's three steps delete it. Until then this file holds one vocabulary, the town's, and the step that deletes a term's code deletes its entry. A term that names something the code does not do yet says so in its entry; ADR 041 orders what ships after the cutover.
 
 ## Holdings
 
-- **Player** — an account; holds one town. Identified by `PlayerId`.
+- **Player** — an account; holds one town. Identified by `PlayerId`. A **learner** is a player as learning reads them: their cards, the bands they placed out of and their scaffold.
 - **Town** — the one holding a player develops, named by the player on the first signed-in visit and founded at the lowest free site; labelled **city** once its supplied people reach the content's count. Replaces *planet* (ADR 035, ADR 040).
 - **Address** — `region:area:site`, the town's place on the map. A town takes the lowest site of the first region that no town holds (ADR 040).
 - **Region** — the great area a town lies in, a number in the data. Areas and sites inside it are numbered. Replaces *galaxy*.
@@ -87,6 +87,8 @@ The game is Townword, a present-day town the player grows into a city (ADR 035).
 - **Holdout** — the 10 % of a band's card words, outside the chrome lessons, drawn and stored per player when the player starts the band, skipping any word an entered unit card holds (ADR 044), never entered as cards and tested in the band's external check 8 and 24 weeks after its start against practised words of the same lessons, so practised against withheld is a comparison within one player; released after that band's 24-week check (ADR 035, ADR 037).
 - **Stable word** — a card whose stability is 7 days or more: counted on read from the player's cards, a unit as a word; a lapse takes it out, a day away never does. Building levels 3 to 6 need them (ADR 045).
 - **Retained word** — a stable word whose recall 7 days after the review before it proved it, the school path's *retained*: counted on read, as a stable word is. Building levels 7 to 10 need them (ADR 045).
+- **Retained lesson** — a lesson at the review after which every word of it the learner holds a card for, and at least one, is a retained word; stored with that instant and never taken back. It replaces the skill, without its resource. Not built yet (ADR 063).
+- **Owed word** — a word with no card in a lesson the learner holds another card of; the lesson is offered again and its start enters that word alone. Not built yet (ADR 063).
 - **In learning** — a card whose stability is under 4 days (ADR 048); not the card's FSRS learning state, which lasts minutes. The **learning cap**, set by the school's level, bounds how many cards are in learning once a lesson's words enter, so a lesson start past it is refused (ADR 040).
 - **Word reading** — a word shown with its gloss and frame, from its lesson's start until its first review, never for a held-out word. After its first review a word is read again only in *Read more*, a day or more before its next review, in its anchor frame and the later frames the stage admits, never the one its next recall shows; there, unlike in a review or the lesson's word reading, the read word's own token carries its support, a unit's words excepted. It teaches the word, and changes no card (ADR 042, ADR 057).
 - **Own sentence** — a sentence the player writes with a word at its lesson's word reading, at most 200 characters. It is practice, as a word reading is: it changes no card and no review log line. Not built yet (ADR 062).

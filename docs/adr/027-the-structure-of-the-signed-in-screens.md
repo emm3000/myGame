@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: amended by ADR 035, the live read made the learner's and the Report, the goal and the tips deleted by ADR 063
 date: 2026-10-06
 ---
 # The structure of the signed-in screens

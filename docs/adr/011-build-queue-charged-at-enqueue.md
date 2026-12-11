@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 063
 date: 2026-09-25
 ---
 # The build queue is charged at the enqueue and fixed per entry

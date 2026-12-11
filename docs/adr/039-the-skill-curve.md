@@ -1,5 +1,5 @@
 ---
-status: proposed, rule 6 and the chrome count amended by ADR 040, the lesson counts widened by ADR 044's unit lessons, rules 2, 3 and 6 and check 10 amended by ADR 045
+status: superseded by ADR 063
 date: 2026-11-04
 ---
 # The skill curve

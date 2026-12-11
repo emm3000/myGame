@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: superseded by ADR 063
 date: 2026-09-28
 ---
 # Arts are studied in a study slot of their own on the library

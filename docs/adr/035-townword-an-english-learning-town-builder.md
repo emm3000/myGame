@@ -1,5 +1,5 @@
 ---
-status: accepted, holdout narrowed by ADR 037, reset shaped by ADR 040, PRD rows amended by ADR 041, the visual direction by ADR 043
+status: accepted, holdout narrowed by ADR 037, reset shaped by ADR 040, PRD rows amended by ADR 041, the visual direction by ADR 043, the game premise superseded by ADR 063, with the town, its names, skills that raise a rate and the holdout
 date: 2026-11-04
 ---
 # Townword, an English-learning town builder

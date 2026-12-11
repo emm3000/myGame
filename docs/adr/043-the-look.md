@@ -1,5 +1,5 @@
 ---
-status: proposed, the next step on the home amended by ADR 057: on Android it is Today's first card, paper, not a block, and on the four tabs peach means an achievement, the achievement block; the web's town home replaced by Town's grid by ADR 061's slice 6 on 2026-12-06
+status: proposed, the next step on the home amended by ADR 057: on Android it is Today's first card, paper, not a block, and on the four tabs peach means an achievement, the achievement block; the web's town home replaced by Town's grid by ADR 061's slice 6 on 2026-12-06, places and resources removed by ADR 063
 date: 2026-11-06
 ---
 # The look

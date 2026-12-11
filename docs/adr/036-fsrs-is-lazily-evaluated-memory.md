@@ -1,5 +1,5 @@
 ---
-status: proposed, rule 7 amended by ADR 037 and ADR 039, rules 1, 6 and 7 read the town and the school from ADR 040, rules 4 and 8 and the pending review amended for units and frames by ADR 044, rule 7's resource by ADR 045
+status: proposed, rule 7 amended by ADR 037 and ADR 039, rules 1, 6 and 7 read the town and the school from ADR 040, rules 4 and 8 and the pending review amended for units and frames by ADR 044, rule 7's resource by ADR 045, rules 1, 6 and 7 amended by ADR 063 to the player's lock alone, a start with no slot and no timer, and a retained lesson in place of a skill
 date: 2026-11-04
 ---
 # FSRS is lazily evaluated memory

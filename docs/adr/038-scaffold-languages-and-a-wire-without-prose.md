@@ -1,5 +1,5 @@
 ---
-status: proposed, fixed copy widened to the review card by ADR 040, a frame's support settled by its amendment of 2026-11-12, fixed copy widened to the placement and the holdout check by its amendment of 2026-11-20
+status: proposed, fixed copy widened to the review card by ADR 040, a frame's support settled by its amendment of 2026-11-12, fixed copy widened to the placement and the holdout check by its amendment of 2026-11-20, the chrome's third phase amended by ADR 063 to read retained lessons
 date: 2026-11-04
 ---
 # Scaffold languages and a wire without prose

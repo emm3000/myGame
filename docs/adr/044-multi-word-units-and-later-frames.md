@@ -1,5 +1,5 @@
 ---
-status: accepted, the order among ready PHRASE units amended 2026-11-25: Spoken general stars first, never one rare in speech
+status: accepted, the order among ready PHRASE units amended 2026-11-25: Spoken general stars first, never one rare in speech, its holdout clauses removed by ADR 063, a unit kept back being an owed word
 date: 2026-11-12
 ---
 # Multi-word units and later frames

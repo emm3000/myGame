@@ -4,9 +4,9 @@ Operating manifest for this repo. Loaded in every session.
 
 ## Mandatory state
 
-The product is **Townword**, a **server-authoritative** persistent browser game for learning American English, built on OGame's mechanics (ADR 035): a present-day town the player grows into a city, where the words the player retains earn the skills that raise production. The server is the only source of truth for every resource, queue, timer and review; the browser renders and asks. Resources and memory are derived by **lazy evaluation** (ADR 005): state is derived on read from stored timestamps and rates, never advanced by a background timer. The repo, the packages and every identifier keep `myGame`.
+The product is **Townword**, a **server-authoritative** trainer of the American English its learner uses every day: work talk, messages, phrasal verbs and speaking. The owner dropped the game on 2026-12-11 (ADR 063). The code is still that game, a present-day town on OGame's mechanics whose skills raise production (ADR 035), until ADR 063's three steps delete it. The server is the only source of truth for every card, lesson and review, and for every resource, queue and timer the town still holds; the clients render and ask. Memory and the town's resources are derived by **lazy evaluation** (ADR 005, ADR 036): state is derived on read from stored timestamps and rates, never advanced by a background timer. The repo, the packages and every identifier keep `myGame`.
 
-No third-party users yet, but the author runs the game from day one, so a schema change is a migration and never a reset, with one signed exception, already spent: the one-time reset of the game state for the Townword pivot, accounts kept, which migration `0035_the_reset.sql` ran (ADR 035).
+No third-party users yet, but the author uses it from day one, so a schema change is a migration and never a reset, with one signed exception, already spent: the one-time reset of the game state for the Townword pivot, accounts kept, which migration `0035_the_reset.sql` ran (ADR 035). ADR 063 opens no second one: the learner's state survives each step by migration, and the town's state is deleted with its tables.
 
 ## Workspace
 
@@ -34,7 +34,7 @@ Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the
 
 ## Product
 
-One town per player. Every player-facing text is American English; the player picks a scaffold language, `es` or `none` at launch, which fades per word. The code is the town: the medieval game was deleted at the cutover (ADR 040, #753), and `CONTEXT.md` holds the town's one vocabulary. The PRD's M and S rows describe the town and mark each row whose slice has not shipped *not yet shipped (ADR 041)*; the slice that ships it removes the mark. The Won't-have rows, the NFRs and the acceptance criterion: `docs/PRODUCT_REQUIREMENTS.md`. Learning content and town names come from `docs/setting/`.
+A learner studies lessons of words and multi-word units, reviews them on FSRS's schedule and reads them in frames and texts. Every player-facing text is American English; the player picks a scaffold language, `es` or `none` at launch, which fades per word. The town is deleted in ADR 063's order: what learning never reads, then what learning reads, each part with its replacement, then the town. Read ADR 063 before a ticket that touches the town: every change to the town deletes. Until a step ships, its code is the town, one per player, `CONTEXT.md` holds the town's vocabulary, and the PRD's M and S rows describe the town and mark each row whose slice has not shipped *not yet shipped (ADR 041)*; the slice that ships it removes the mark. The Won't-have rows, the NFRs and the acceptance criterion: `docs/PRODUCT_REQUIREMENTS.md`. Learning content and town names come from `docs/setting/`.
 
 ## Non-negotiable rules
 

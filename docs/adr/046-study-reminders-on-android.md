@@ -1,5 +1,5 @@
 ---
-status: accepted, the offer and the tap amended by ADR 057: the offer is on Me and a tap opens Today, the boot receiver kept enabled by the amendment of 2026-12-01, the web's own decision taken by ADR 061 on 2026-12-03: it has no reminder
+status: accepted, the offer and the tap amended by ADR 057: the offer is on Me and a tap opens Today, the boot receiver kept enabled by the amendment of 2026-12-01, the web's own decision taken by ADR 061 on 2026-12-03: it has no reminder, the reminder's reads amended by ADR 063 to the learner read, with no lesson finishing and no holdout check
 date: 2026-11-16
 ---
 # Study reminders on Android
