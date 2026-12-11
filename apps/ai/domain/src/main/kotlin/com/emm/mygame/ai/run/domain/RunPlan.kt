@@ -10,7 +10,7 @@ data class RunPlan(val candidateCalls: List<ModelCall>, val retryCount: Int, val
 
     private val candidate: ModelId = candidateCalls.first().model
 
-    fun admit(limits: LimitTable, wired: Vendor): Outcome<RequestsAndTokens> {
+    fun admit(limits: LimitTable, wired: Vendor): Outcome<Admitted> {
         val row: ModelLimits = limits.models[candidate]
             ?: return Outcome.Failure(RunFailure.ModelNotInLimitTable(candidate))
         val requests: List<RequestsAndTokens> = candidateCalls.map(row::mostOf)
@@ -24,6 +24,8 @@ data class RunPlan(val candidateCalls: List<ModelCall>, val retryCount: Int, val
             row.vendor != wired -> RunFailure.VendorNotWired(candidate, row.vendor)
             else -> null
         }
-        return if (refusal == null) Outcome.Success(most) else Outcome.Failure(refusal)
+        return if (refusal == null) Outcome.Success(Admitted(row, most)) else Outcome.Failure(refusal)
     }
+
+    data class Admitted(val row: ModelLimits, val most: RequestsAndTokens)
 }

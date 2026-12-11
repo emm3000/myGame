@@ -18,6 +18,7 @@ import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.GROQ
 import com.emm.mygame.ai.run.domain.Journal
 import com.emm.mygame.ai.run.domain.LONGEST_RETRY_WAIT
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
@@ -52,7 +53,7 @@ class ScriptedVerdictModel(
     val sentAt: List<Instant> get() = _sentAt
     val requests: List<VerdictRequest> get() = _requests
 
-    override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
+    override fun verdictOn(request: VerdictRequest, limits: ModelLimits): Outcome<ModelVerdict> {
         journal.note("call")
         _sentAt += clock.instant()
         _requests += request

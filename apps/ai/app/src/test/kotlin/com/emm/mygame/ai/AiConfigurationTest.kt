@@ -22,6 +22,9 @@ class AiConfigurationTest {
     private val hydrogen: ModelId = ModelId("gemini-4-hydrogen")
     private val google: Vendor = Vendor("Google")
 
+    private fun hydrogenAdmitted(most: RequestsAndTokens): Outcome<RunPlan.Admitted> =
+        Outcome.Success(RunPlan.Admitted(row = productionTable.models.getValue(hydrogen), most = most))
+
     private fun plan(candidate: ModelId, cap: RequestsAndTokens): RunPlan = RunPlan(
         candidateCalls = List(10) {
             ModelCall(model = candidate, prompt = PromptBytes(2_000), maxOutputTokens = 500)
@@ -73,17 +76,17 @@ class AiConfigurationTest {
 
     @Test
     fun `a Hydrogen plan whose cap is inside its day is admitted`() {
-        val outcome: Outcome<RequestsAndTokens> =
+        val outcome: Outcome<RunPlan.Admitted> =
             plan(hydrogen, RequestsAndTokens(requests = 20, tokens = 50_000)).admit(productionTable, google)
 
-        assertEquals(Outcome.Success(RequestsAndTokens(requests = 10, tokens = 25_000)), outcome)
+        assertEquals(hydrogenAdmitted(RequestsAndTokens(requests = 10, tokens = 25_000)), outcome)
     }
 
     @Test
     fun `a cap of 21 requests is refused for passing Hydrogen's 20 a day`() {
         val cap = RequestsAndTokens(requests = 21, tokens = 50_000)
 
-        val outcome: Outcome<RequestsAndTokens> = plan(hydrogen, cap).admit(productionTable, google)
+        val outcome: Outcome<RunPlan.Admitted> = plan(hydrogen, cap).admit(productionTable, google)
 
         assertEquals(
             Outcome.Failure(
@@ -101,7 +104,7 @@ class AiConfigurationTest {
     fun `an alias the table lacks is refused as a model not in the table`() {
         val alias: ModelId = ModelId("gemini-flash-latest")
 
-        val outcome: Outcome<RequestsAndTokens> =
+        val outcome: Outcome<RunPlan.Admitted> =
             plan(alias, RequestsAndTokens(requests = 20, tokens = 50_000)).admit(productionTable, google)
 
         assertEquals(Outcome.Failure(RunFailure.ModelNotInLimitTable(alias)), outcome)
@@ -109,9 +112,9 @@ class AiConfigurationTest {
 
     @Test
     fun `a cap of any number of tokens passes Hydrogen's day, which states none`() {
-        val outcome: Outcome<RequestsAndTokens> =
+        val outcome: Outcome<RunPlan.Admitted> =
             plan(hydrogen, RequestsAndTokens(requests = 20, tokens = Long.MAX_VALUE)).admit(productionTable, google)
 
-        assertEquals(Outcome.Success(RequestsAndTokens(requests = 10, tokens = 25_000)), outcome)
+        assertEquals(hydrogenAdmitted(RequestsAndTokens(requests = 10, tokens = 25_000)), outcome)
     }
 }

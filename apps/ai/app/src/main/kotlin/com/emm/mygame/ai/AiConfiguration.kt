@@ -172,7 +172,7 @@ class AiConfiguration {
     fun serveCommand(json: JsonMapper, limitTable: LimitTable): ServeCommand = ServeCommand(
         prompts = FeedbackPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
         admitting = { candidate: FeedbackCandidate, cap: RequestsAndTokens ->
-            ServeSentenceFeedback.admitted(candidate, cap, limitTable, servedAnswering(json, limitTable))
+            ServeSentenceFeedback.admitted(candidate, cap, limitTable, servedAnswering(json))
         },
         json = json,
         environment = System::getenv,
@@ -218,11 +218,10 @@ class AiConfiguration {
     )
 
     @Bean
-    fun groqChat(json: JsonMapper, limitTable: LimitTable): GroqChat = GroqChat(
+    fun groqChat(json: JsonMapper): GroqChat = GroqChat(
         client = vendorRestClient(groqBaseUrl, groqReadTimeout),
         json = json,
         environment = System::getenv,
-        limits = limitTable,
     )
 
     @Bean
@@ -231,9 +230,9 @@ class AiConfiguration {
     @Bean
     fun feedbackModel(groqChat: GroqChat, json: JsonMapper): FeedbackModel = GroqFeedbackModel(groqChat, json)
 
-    private fun servedAnswering(json: JsonMapper, limitTable: LimitTable): AnswerSentence {
+    private fun servedAnswering(json: JsonMapper): AnswerSentence {
         val client: RestClient = vendorRestClient(groqBaseUrl, servedGroqConnectAndReadWait)
-        val chat = GroqChat(client = client, json = json, environment = System::getenv, limits = limitTable)
+        val chat = GroqChat(client = client, json = json, environment = System::getenv)
         return AnswerSentence(GroqFeedbackModel(chat, json))
     }
 

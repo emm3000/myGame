@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RetryPolicy
@@ -33,7 +34,7 @@ private val committedDataset: Path =
 private class AlwaysNatural : FeedbackModel {
     override val vendor: Vendor = Vendor("Groq")
 
-    override fun feedbackOn(request: FeedbackRequest): Outcome<ModelFeedback> = Outcome.Success(
+    override fun feedbackOn(request: FeedbackRequest, limits: ModelLimits): Outcome<ModelFeedback> = Outcome.Success(
         ModelFeedback(
             feedback = SentenceFeedback.Natural,
             servedModel = ModelId(CANDIDATE),

@@ -105,6 +105,23 @@ class JudgeGatedDraftsTest {
     }
 
     @Test
+    fun `the judge goes on past an answer off the schema and stops at the first failure that stops the run`() {
+        val offSchema = RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(80))
+        val gone = RunFailure.ModelGone(GPT_OSS_120B)
+        val scene = JudgingScene(listOf(failed(offSchema), failed(gone), okAnswer()))
+
+        val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(take), passed(keep))))
+
+        val judged: List<JudgeEntry> = listOf(
+            JudgeEntry.Judged(give, Outcome.Failure(offSchema), ANSWER_TIME),
+            JudgeEntry.Judged(take, Outcome.Failure(gone), ANSWER_TIME),
+        )
+        assertEquals(judged, scene.recorder.entries)
+        assertEquals(RunEnd.Stopped(gone), record.end)
+        assertEquals(2, scene.model.requests.size)
+    }
+
+    @Test
     fun `two drafts with one word id and one frame are sent once and both carry its verdict`() {
         val giveLater = draftOf("give", "Give it back.", fromLessonId = "home-5")
         val scene = JudgingScene(listOf(okAnswer()))

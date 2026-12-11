@@ -23,7 +23,7 @@ internal class RequestLoop(
 ) {
     private val pacer: MinutePacer = MinutePacer(row = row, clock = clock)
 
-    fun <T : ModelAnswer> answerOn(call: ModelCall, send: () -> Outcome<T>): Outcome<TimedAnswer<T>> {
+    fun <T : ModelAnswer> answerOn(call: ModelCall, send: (ModelLimits) -> Outcome<T>): Outcome<TimedAnswer<T>> {
         var retriesLeft: Int = retries.count
         while (true) {
             val attempt: TimedAnswer<T> = when (val attempted = attemptOn(call, send)) {
@@ -45,7 +45,10 @@ internal class RequestLoop(
         }
     }
 
-    private fun <T : ModelAnswer> attemptOn(call: ModelCall, send: () -> Outcome<T>): Outcome<TimedAnswer<T>> {
+    private fun <T : ModelAnswer> attemptOn(
+        call: ModelCall,
+        send: (ModelLimits) -> Outcome<T>,
+    ): Outcome<TimedAnswer<T>> {
         val reservation: SpendLedger.Reservation = when (val reserved = ledger.reserve(row.mostOf(call).tokens)) {
             is Outcome.Failure -> return reserved
             is Outcome.Success -> reserved.value
@@ -56,7 +59,7 @@ internal class RequestLoop(
         }
         wait.until(sendAt)
         val sentAt: Instant = clock.instant()
-        val answer: Outcome<T> = send()
+        val answer: Outcome<T> = send(row)
         val latency: Duration = maxOf(Duration.between(sentAt, clock.instant()), Duration.ZERO)
         val settled: Outcome<Unit> = reservation.settle(usageOf(answer))
         val settledAnswer: Outcome<T> = if (settled is Outcome.Failure) settled else answer

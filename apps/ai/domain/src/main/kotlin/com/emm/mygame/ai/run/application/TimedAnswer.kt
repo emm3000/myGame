@@ -6,6 +6,9 @@ import com.emm.mygame.ai.run.domain.RunFailure
 import java.time.Duration
 
 internal data class TimedAnswer<out T : ModelAnswer>(val answer: Outcome<T>, val latency: Duration) {
-    val stoppingFailure: RunFailure?
-        get() = (answer as? Outcome.Failure)?.failure?.takeIf { it !is RunFailure.AnswerOffSchema }
+    val step: RunStep
+        get() {
+            val failure: RunFailure = (answer as? Outcome.Failure)?.failure ?: return RunStep.Continue
+            return if (failure is RunFailure.AnswerOffSchema) RunStep.Continue else RunStep.Stop(failure)
+        }
 }

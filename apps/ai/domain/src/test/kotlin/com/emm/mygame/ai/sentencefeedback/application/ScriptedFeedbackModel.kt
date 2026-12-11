@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.sentencefeedback.application
 
 import com.emm.mygame.ai.run.domain.GROQ
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
@@ -15,7 +16,7 @@ class ScriptedFeedbackModel(answers: List<Outcome<ModelFeedback>>, private val o
 
     override val vendor: Vendor = GROQ
 
-    override fun feedbackOn(request: FeedbackRequest): Outcome<ModelFeedback> {
+    override fun feedbackOn(request: FeedbackRequest, limits: ModelLimits): Outcome<ModelFeedback> {
         _prompts += request.prompt
         onRequest()
         return remaining.removeFirst()

@@ -35,7 +35,7 @@ class ServeSentenceFeedback private constructor(
             is Outcome.Failure -> return reserved
             is Outcome.Success -> reserved.value
         }
-        val answer: Outcome<ModelFeedback> = answering.execute(candidate, sentence)
+        val answer: Outcome<ModelFeedback> = answering.execute(candidate, sentence, row)
         val settled: Outcome<Unit> = spending.withLock { reservation.settle(usageOf(answer)) }
         if (settled is Outcome.Failure) return settled
         return when (answer) {
@@ -90,19 +90,19 @@ class ServeSentenceFeedback private constructor(
                 retryCount = 0,
                 candidateCap = cap,
             )
-            val most: RequestsAndTokens = when (val admitted = plan.admit(limits, answering.vendor)) {
-                is Outcome.Failure -> return admitted
-                is Outcome.Success -> admitted.value
+            val admitted: RunPlan.Admitted = when (val admission = plan.admit(limits, answering.vendor)) {
+                is Outcome.Failure -> return admission
+                is Outcome.Success -> admission.value
             }
-            if (most.tokens > MOST_REQUEST_TOKENS) {
-                return Outcome.Failure(SentenceFeedbackFailure.LongestRequestPastMost(most.tokens, MOST_REQUEST_TOKENS))
+            val mostTokens: Long = admitted.most.tokens
+            if (mostTokens > MOST_REQUEST_TOKENS) {
+                return Outcome.Failure(SentenceFeedbackFailure.LongestRequestPastMost(mostTokens, MOST_REQUEST_TOKENS))
             }
-            val row: ModelLimits = limits.models.getValue(candidate.model)
             val serve = ServeSentenceFeedback(
                 candidate = candidate,
                 cap = cap,
-                oneByteLongestRequestTokens = most.tokens,
-                row = row,
+                oneByteLongestRequestTokens = mostTokens,
+                row = admitted.row,
                 ledger = SpendLedger(cap),
                 answering = answering,
             )

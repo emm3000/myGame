@@ -13,16 +13,14 @@ val GPT_OSS_120B: ModelId = ModelId("openai/gpt-oss-120b")
 val GROQ_FREE_PLAN_LIMITS: Map<String, String> =
     mapOf("x-ratelimit-limit-requests" to "1000", "x-ratelimit-limit-tokens" to "8000")
 
-fun groqLimitTable(): LimitTable = LimitTable(
-    models = mapOf(
-        GPT_OSS_120B to ModelLimits(
-            vendor = Vendor("Groq"),
-            perMinute = WindowLimits(requests = Limit.Of(30), tokens = Limit.Of(8_000)),
-            perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.Of(200_000)),
-            bytesPerToken = BytesPerToken.Unmeasured,
-        ),
-    ),
+fun groqFreePlanRow(): ModelLimits = ModelLimits(
+    vendor = Vendor("Groq"),
+    perMinute = WindowLimits(requests = Limit.Of(30), tokens = Limit.Of(8_000)),
+    perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.Of(200_000)),
+    bytesPerToken = BytesPerToken.Unmeasured,
 )
+
+fun groqLimitTable(): LimitTable = LimitTable(models = mapOf(GPT_OSS_120B to groqFreePlanRow()))
 
 fun completionNaming(model: String, content: String): String = """
     {

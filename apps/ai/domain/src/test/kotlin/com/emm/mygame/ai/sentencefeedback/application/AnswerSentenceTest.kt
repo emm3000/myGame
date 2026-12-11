@@ -3,6 +3,7 @@ package com.emm.mygame.ai.sentencefeedback.application
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.groqFreePlanRow
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.answered
 import com.emm.mygame.ai.sentencefeedback.domain.feedbackCandidate
@@ -14,7 +15,7 @@ class AnswerSentenceTest {
     fun `sends the sentence inside the candidate's prompt`() {
         val model = ScriptedFeedbackModel(listOf(answered(SentenceFeedback.Natural)))
 
-        AnswerSentence(model).execute(feedbackCandidate(), "I like coffee.")
+        AnswerSentence(model).execute(feedbackCandidate(), "I like coffee.", groqFreePlanRow())
 
         assertEquals(listOf("Check the sentence.\nSentence:\nI like coffee.\n"), model.prompts)
     }
@@ -24,7 +25,7 @@ class AnswerSentenceTest {
         val sameWords: SentenceFeedback = SentenceFeedback.Corrected("i study english on monday .")
         val model = ScriptedFeedbackModel(listOf(answered(sameWords)))
 
-        val answer = AnswerSentence(model).execute(feedbackCandidate(), "I study English on Monday.")
+        val answer = AnswerSentence(model).execute(feedbackCandidate(), "I study English on Monday.", groqFreePlanRow())
 
         assertEquals(answered(SentenceFeedback.Natural), answer)
     }
@@ -34,7 +35,7 @@ class AnswerSentenceTest {
         val oneWord: SentenceFeedback = SentenceFeedback.Corrected("I need two tickets.")
         val model = ScriptedFeedbackModel(listOf(answered(oneWord)))
 
-        val answer = AnswerSentence(model).execute(feedbackCandidate(), "I need two ticket.")
+        val answer = AnswerSentence(model).execute(feedbackCandidate(), "I need two ticket.", groqFreePlanRow())
 
         assertEquals(answered(oneWord), answer)
     }
@@ -44,6 +45,8 @@ class AnswerSentenceTest {
         val unreachable: Outcome.Failure = Outcome.Failure(RunFailure.ModelUnreachable(GPT_OSS_120B))
         val model = ScriptedFeedbackModel(listOf(unreachable))
 
-        assertEquals(unreachable, AnswerSentence(model).execute(feedbackCandidate(), "I like coffee."))
+        val answer = AnswerSentence(model).execute(feedbackCandidate(), "I like coffee.", groqFreePlanRow())
+
+        assertEquals(unreachable, answer)
     }
 }
