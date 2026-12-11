@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: superseded by ADR 063
 date: 2026-09-22
 ---
 # Peasants are a derived number and food is a plain stock

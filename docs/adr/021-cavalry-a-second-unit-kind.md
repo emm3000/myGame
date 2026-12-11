@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: superseded by ADR 063
 date: 2026-10-01
 ---
 # Cavalry, a second unit kind

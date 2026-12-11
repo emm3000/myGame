@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: superseded by ADR 063
 date: 2026-09-29
 ---
 # Infantry forage a free plot on a march

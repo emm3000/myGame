@@ -1,5 +1,5 @@
 ---
-status: accepted, the titles drawn in What happened amended to Town News and What your town earned by the first amendment of 2026-11-26, the running lesson made Today's first card by the second amendment of 2026-11-26, and the web given this shell by ADR 061 on 2026-12-03
+status: accepted, the titles drawn in What happened amended to Town News and What your town earned by the first amendment of 2026-11-26, the running lesson made Today's first card by the second amendment of 2026-11-26, and the web given this shell by ADR 061 on 2026-12-03, the Town tab, What happened and While you were away removed by ADR 063
 date: 2026-11-25
 ---
 # Today and the navigation bar

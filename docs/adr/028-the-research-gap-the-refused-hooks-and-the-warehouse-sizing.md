@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the store sizing deleted and the refused hooks kept by ADR 063
 date: 2026-10-07
 ---
 # The research gap, the refused hooks and the warehouse sizing

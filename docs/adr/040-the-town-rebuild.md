@@ -1,5 +1,5 @@
 ---
-status: proposed, order amended by ADR 041, food, the lesson slot, the review door and the goals by ADR 042, the design, the navigation and the images by ADR 043, the learning cap's line by ADR 048
+status: superseded by ADR 063
 date: 2026-11-04
 ---
 # The town rebuild

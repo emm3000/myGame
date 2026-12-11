@@ -1,5 +1,5 @@
 ---
-status: amended by ADR 035
+status: superseded by ADR 063
 date: 2026-09-29
 ---
 # Units are recruited in a barracks slot and occupy peasants

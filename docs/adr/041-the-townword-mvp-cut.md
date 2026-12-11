@@ -1,5 +1,5 @@
 ---
-status: proposed, the review door amended by ADR 042, the navigation by ADR 043
+status: proposed, the review door amended by ADR 042, the navigation by ADR 043, its town waves superseded by ADR 063
 date: 2026-11-04
 ---
 # The Townword MVP cut
