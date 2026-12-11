@@ -111,7 +111,7 @@ it('signs up without founding anything', async () => {
   ])
 })
 
-it('opens Name your town after sign-up', async () => {
+it('opens Today after sign-up', async () => {
   let isSignedIn = false
   renderAppAt(
     '/sign-up',
@@ -127,7 +127,7 @@ it('opens Name your town after sign-up', async () => {
 
   await fillSignUp(newcomer)
 
-  expect(await screen.findByRole('heading', { level: 2, name: es.townNamingTitle() })).toBeDefined()
+  expect(await screen.findByRole('region', { name: es.todayStartHere() })).toBeDefined()
 })
 
 it('sends the picked scaffold', async () => {

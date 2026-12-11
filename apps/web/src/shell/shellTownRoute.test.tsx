@@ -92,11 +92,6 @@ const shellLiveRegion = (): Element => {
   return region
 }
 
-const lessonTimers = (): ReadonlyArray<HTMLElement> =>
-  screen
-    .queryAllByRole('timer')
-    .filter((timer) => timer.textContent?.startsWith(es.townNextLessonReadyIn({ number: 2 })))
-
 it('reads the town once for the layout and the screen', async () => {
   const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
   const router = renderAppAt('/', signedInClient({ town }))
@@ -109,20 +104,6 @@ it('reads the town once for the layout and the screen', async () => {
 
   expect(town).toHaveBeenCalledTimes(1)
 })
-
-it.each([
-  ['ahead of', 3_600_000],
-  ['behind', -3_600_000],
-])(
-  "counts a running lesson down on the server's clock with the device %s it",
-  async (_, skewMs) => {
-    vi.setSystemTime(readAt + skewMs)
-    renderAppAt('/', signedInClient(servingTown(lessonTwoRunning)))
-    await passSeconds(0)
-
-    expect(lessonTimers()[0]?.textContent).toBe(`${es.townNextLessonReadyIn({ number: 2 })}4 min`)
-  },
-)
 
 it('lowers the due count once a review is answered', async () => {
   const dueReview: Reviews['due'][number] = {
@@ -317,36 +298,6 @@ it('announces nothing with no town', async () => {
   await passSeconds(0)
 
   expect(shellLiveRegion().textContent).toBe('')
-})
-
-it('shows no running lesson when the first read fails', async () => {
-  renderAppAt(
-    '/',
-    signedInClient({ town: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }) }),
-  )
-  await passSeconds(0)
-
-  expect(lessonTimers()).toEqual([])
-})
-
-it('keeps the running lesson on Today when a later read fails', async () => {
-  let reads = 0
-  renderAppAt(
-    '/',
-    signedInClient({
-      town: async () => {
-        reads += 1
-        return reads === 1
-          ? { ok: true, value: lessonTwoRunning }
-          : { ok: false, refusal: 'Unexpected', error: undefined }
-      },
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(60)
-
-  expect(lessonTimers()).toHaveLength(1)
 })
 
 it('announces the finish a failed read held back', async () => {

@@ -1,13 +1,23 @@
 import { en, es } from '@mygame/catalog'
-import type { DueReview, ReviewAnswer, Reviews } from '@mygame/contracts'
+import type {
+  DueReview,
+  LearnerOverview,
+  ReviewAnswer,
+  Reviews,
+  ReviewVerdict,
+} from '@mygame/contracts'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
-import { capitalize } from '../design-system/capitalize'
 import { CheckIcon } from '../design-system/icons/CheckIcon'
 import { CrossIcon } from '../design-system/icons/CrossIcon'
 import {
@@ -18,8 +28,8 @@ import {
   revealSeconds,
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
-import { townResourceNameOf } from '../resources/townResourceNameOf'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
+import { shownLinesDrawnAlone, shownLinesHolding } from '../town/lineDrawnAlone.testSupport'
+import { correctVerdictOf, wrongVerdictOf } from './verdicts.testSupport'
 
 const readInstant = '2026-09-22T12:00:00.000Z'
 
@@ -104,7 +114,7 @@ const showReview = async (
   await passSeconds(0)
 }
 
-const answering = (verdict: ReviewAnswer['verdict']) =>
+const answering = (verdict: ReviewVerdict) =>
   vi.fn(async () => ({ ok: true as const, value: { verdict } }))
 
 const reviewRegion = (): HTMLElement => screen.getByRole('region', { name: es.reviewTitle() })
@@ -202,17 +212,16 @@ it('marks the English item and its es glosses with their languages', async () =>
 })
 
 it('sends the chosen meaning by its choice id', async () => {
-  const answerReview = answering({
-    kind: 'correct',
-    word: 'home',
-    gloss: 'hogar',
-    dueAt: readInstant,
-    stableWordCount: 0,
-    retainedWordCount: 0,
-    openedLevel: null,
-    retainedLesson: null,
-    earnedSkill: null,
-  })
+  const answerReview = answering(
+    correctVerdictOf({
+      word: 'home',
+      gloss: 'hogar',
+      dueAt: readInstant,
+      stableWordCount: 0,
+      retainedWordCount: 0,
+      retainedLesson: null,
+    }),
+  )
   await showReview(withReviews([homeRecognition], null), { answerReview })
 
   fireEvent.click(screen.getByRole('radio', { name: 'hogar' }))
@@ -283,15 +292,15 @@ it('shows one hint line per word the api answers', async () => {
 })
 
 it('shows the correct form beside the answer after a wrong answer', async () => {
-  const answerReview = answering({
-    kind: 'wrong',
-    word: 'school',
-    gloss: 'escuela',
-    dueAt: readInstant,
-    stableWordCount: 0,
-    retainedWordCount: 0,
-    openedLevel: null,
-  })
+  const answerReview = answering(
+    wrongVerdictOf({
+      word: 'school',
+      gloss: 'escuela',
+      dueAt: readInstant,
+      stableWordCount: 0,
+      retainedWordCount: 0,
+    }),
+  )
   await showReview(recallDue, { answerReview })
 
   await typeAndCheck('house')
@@ -303,15 +312,15 @@ it('shows the correct form beside the answer after a wrong answer', async () => 
 })
 
 it('shows the gloss chosen beside the right one after a wrong recognition', async () => {
-  const answerReview = answering({
-    kind: 'wrong',
-    word: 'home',
-    gloss: 'hogar',
-    dueAt: readInstant,
-    stableWordCount: 0,
-    retainedWordCount: 0,
-    openedLevel: null,
-  })
+  const answerReview = answering(
+    wrongVerdictOf({
+      word: 'home',
+      gloss: 'hogar',
+      dueAt: readInstant,
+      stableWordCount: 0,
+      retainedWordCount: 0,
+    }),
+  )
   await showReview(withReviews([homeRecognition], null), { answerReview })
 
   fireEvent.click(screen.getByRole('radio', { name: 'dinero' }))
@@ -323,17 +332,14 @@ it('shows the gloss chosen beside the right one after a wrong recognition', asyn
   expect(within(verdict).getByText('hogar').getAttribute('lang')).toBe('es')
 })
 
-const correctSchool: ReviewAnswer['verdict'] = {
-  kind: 'correct',
+const correctSchool = correctVerdictOf({
   word: 'school',
   gloss: 'escuela',
   dueAt: readInstant,
   stableWordCount: 0,
   retainedWordCount: 0,
-  openedLevel: null,
   retainedLesson: null,
-  earnedSkill: null,
-}
+})
 
 it('re-reads the reviews after an answer', async () => {
   const reviews = readingReviews(recallDue, nothingDue)
@@ -359,97 +365,59 @@ it('moves to the next due card after a correct answer', async () => {
   expect(screen.getByRole('heading', { name: 'home' })).toBeTruthy()
 })
 
-const foodSkill = {
-  lessonId: 'lesson-1',
-  resource: 'food' as const,
-  ratePercent: 5,
-  earnedAt: readInstant,
-  words: ['home', 'school'],
+const lessonOneLearner: LearnerOverview = {
+  ...knownLearner,
+  lessons: [
+    {
+      id: 'lesson-1',
+      theme: 'A day in town',
+      isStudied: true,
+      isRetained: true,
+      words: [],
+      enteringWordCount: 0,
+    },
+  ],
 }
 
-it('names the skill a correct answer earns at the level the api answers', async () => {
-  const answerReview = answering({
-    ...correctSchool,
-    retainedLesson: null,
-    earnedSkill: { ...foodSkill, level: 2, ratePerHourBefore: 120, ratePerHourAfter: 126 },
+const retainingLessonOne = correctVerdictOf({
+  word: 'school',
+  gloss: 'escuela',
+  dueAt: readInstant,
+  stableWordCount: 2,
+  retainedWordCount: 2,
+  retainedLesson: { lessonId: 'lesson-1', words: ['home', 'school'] },
+})
+
+const verdictLines = (): ReadonlyArray<string | null> =>
+  Array.from(
+    screen.getByRole('region', { name: es.reviewCorrect() }).querySelectorAll('p'),
+    (line) => line.textContent,
+  )
+
+it('names the retained lesson and its words when a correct answer retains one', async () => {
+  await showReview(recallDue, {
+    answerReview: answering(retainingLessonOne),
+    learner: async () => ({ ok: true, value: lessonOneLearner }),
   })
-  await showReview(recallDue, { answerReview })
 
   await typeAndCheck('school')
 
-  expect(
-    screen.getByText(es.reviewSkillEarned({ resource: townResourceNameOf(es, 'food'), level: 2 })),
-  ).toBeTruthy()
-  expect(
-    screen.getByText(es.reviewSkillRate({ percent: 5, resource: townResourceNameOf(es, 'food') })),
-  ).toBeTruthy()
+  expect(verdictLines()).toEqual([
+    es.reviewCorrect(),
+    `${es.reviewLessonRetained({ number: 1 })} home, school`,
+  ])
+  expect(screen.getByText('home, school').getAttribute('lang')).toBe('en')
 })
 
-it('shows an earned skill without rates while the player holds no town', async () => {
-  const answerReview = answering({
-    ...correctSchool,
-    retainedLesson: null,
-    earnedSkill: { ...foodSkill, level: 1, ratePerHourBefore: null, ratePerHourAfter: null },
+it('draws no retained-lesson line when a correct answer retains none', async () => {
+  await showReview(recallDue, {
+    answerReview: answering(correctSchool),
+    learner: async () => ({ ok: true, value: lessonOneLearner }),
   })
-  await showReview(recallDue, { answerReview })
 
   await typeAndCheck('school')
 
-  expect(
-    screen.getByText(es.reviewSkillEarned({ resource: townResourceNameOf(es, 'food'), level: 1 })),
-  ).toBeTruthy()
-  expect(
-    screen.getByText(es.reviewSkillRate({ percent: 5, resource: townResourceNameOf(es, 'food') })),
-  ).toBeTruthy()
-})
-
-it('draws the opened level after the verdict line and the earned skill', async () => {
-  const answerReview = answering({
-    ...correctSchool,
-    openedLevel: 3,
-    retainedLesson: null,
-    earnedSkill: { ...foodSkill, level: 2, ratePerHourBefore: 120, ratePerHourAfter: 126 },
-  })
-  await showReview(recallDue, { answerReview })
-
-  await typeAndCheck('school')
-
-  const verdict = screen.getByRole('region', { name: es.reviewCorrect() })
-  const lines = Array.from(verdict.querySelectorAll('p'), (line) => line.textContent)
-  const levelLine = es.reviewLevelOpen({ level: 3 })
-  expect(lines.at(-1)).toBe(levelLine)
-  expect(lines.indexOf(es.reviewCorrect())).toBeLessThan(lines.indexOf(levelLine))
-  expect(
-    lines.indexOf(es.reviewSkillEarned({ resource: townResourceNameOf(es, 'food'), level: 2 })),
-  ).toBeLessThan(lines.indexOf(levelLine))
-})
-
-it('draws no level line when a correct answer opens none', async () => {
-  await showReview(recallDue, { answerReview: answering(correctSchool) })
-
-  await typeAndCheck('school')
-
-  const verdict = screen.getByRole('region', { name: es.reviewCorrect() })
-  const lines = Array.from(verdict.querySelectorAll('p'), (line) => line.textContent)
-  expect(lines.at(-1)).toBe(es.reviewCorrect())
-})
-
-it('draws no level line after a wrong answer', async () => {
-  const answerReview = answering({
-    kind: 'wrong',
-    word: 'school',
-    gloss: 'escuela',
-    dueAt: readInstant,
-    stableWordCount: 0,
-    retainedWordCount: 0,
-    openedLevel: 3,
-  })
-  await showReview(recallDue, { answerReview })
-
-  await typeAndCheck('house')
-
-  expect(screen.getByText(es.reviewWrong())).toBeTruthy()
-  expect(screen.queryByText(es.reviewLevelOpen({ level: 3 }))).toBeNull()
+  expect(verdictLines()).toEqual([es.reviewCorrect()])
 })
 
 it('caps the typed answer at the 100 characters the api accepts', async () => {
@@ -537,15 +505,13 @@ const drawnPathsOf = (icon: ReactElement): string => {
 const iconPathsIn = (region: HTMLElement): string | undefined =>
   region.querySelector('svg')?.innerHTML
 
-const wrongSchool: ReviewAnswer['verdict'] = {
-  kind: 'wrong',
+const wrongSchool = wrongVerdictOf({
   word: 'school',
   gloss: 'escuela',
   dueAt: '2026-09-22T12:30:00.000Z',
   stableWordCount: 0,
   retainedWordCount: 0,
-  openedLevel: null,
-}
+})
 
 const rightVerdict = (): HTMLElement => screen.getByRole('region', { name: es.reviewCorrect() })
 const wrongVerdict = (): HTMLElement => screen.getByRole('region', { name: es.reviewWrong() })
@@ -654,7 +620,7 @@ it('draws a wrong answer as a cross and the right answer in ink', async () => {
   expect(within(rightAnswer.closest('p') ?? rightAnswer).getByText('school')).toBeTruthy()
 })
 
-it.each<[string, ReviewAnswer['verdict'], () => HTMLElement]>([
+it.each<[string, ReviewVerdict, () => HTMLElement]>([
   ['right', correctSchool, rightVerdict],
   ['wrong', wrongSchool, wrongVerdict],
 ])(
@@ -882,15 +848,15 @@ it('marks every choice of a recognition as English under none', async () => {
 })
 
 it('marks the definition chosen and the right one as English after a wrong recognition under none', async () => {
-  const answerReview = answering({
-    kind: 'wrong',
-    word: 'home',
-    gloss: 'the place where you live',
-    dueAt: readInstant,
-    stableWordCount: 0,
-    retainedWordCount: 0,
-    openedLevel: null,
-  })
+  const answerReview = answering(
+    wrongVerdictOf({
+      word: 'home',
+      gloss: 'the place where you live',
+      dueAt: readInstant,
+      stableWordCount: 0,
+      retainedWordCount: 0,
+    }),
+  )
   await showCardIn({ scaffold: 'none', chromePhase: 'english' }, homeRecognitionUnderNone, {
     answerReview,
   })
@@ -927,73 +893,16 @@ it('marks the cue of a recall as English under none', async () => {
   ).toBe('en')
 })
 
-const ratesShownIn = async (
-  language: CopyLanguage,
-  check: string,
-  field: string,
-): Promise<void> => {
-  const answerReview = answering({
-    ...correctSchool,
-    retainedLesson: null,
-    earnedSkill: { ...foodSkill, level: 2, ratePerHourBefore: 120, ratePerHourAfter: 126 },
-  })
-  await showReviewIn(language, { answerReview })
-  fireEvent.change(screen.getByLabelText(field), { target: { value: 'school' } })
-  fireEvent.click(screen.getByRole('button', { name: check }))
-  await passSeconds(0)
-}
-
-it('writes the rates of an earned skill in Spanish for an es player in the English phase', async () => {
-  await ratesShownIn(
+it('draws the retained-lesson line in Spanish for an es player in the English phase', async () => {
+  await showReviewIn(
     { scaffold: 'es', chromePhase: 'english' },
-    es.reviewCheck(),
-    es.reviewAnswerField(),
+    {
+      answerReview: answering(retainingLessonOne),
+      learner: async () => ({ ok: true, value: lessonOneLearner }),
+    },
   )
 
-  expect(
-    shownLinesDrawnAlone(
-      es.reviewSkillRates({
-        resource: capitalize(es.namesTownResourcesFood()),
-        before: '120',
-        after: '126',
-      }),
-      'es',
-    ),
-  ).toHaveLength(1)
-})
+  await typeAndCheck('school')
 
-it('draws the earned-skill verdict in Spanish only for an es player in the English phase', async () => {
-  await ratesShownIn(
-    { scaffold: 'es', chromePhase: 'english' },
-    es.reviewCheck(),
-    es.reviewAnswerField(),
-  )
-
-  const verdict = screen.getByRole('region', { name: es.reviewCorrect() })
-  expect(Array.from(verdict.querySelectorAll('p'), (line) => line.textContent)).toEqual([
-    'Correcto.',
-    'Habilidad ganada: comida, nivel 2.',
-    '+5 % de comida / h.',
-    'Comida: +120 / h, ahora +126 / h',
-    'Palabras: home, school',
-  ])
-})
-
-it('writes the rates of an earned skill in English under none', async () => {
-  await ratesShownIn(
-    { scaffold: 'none', chromePhase: 'english' },
-    en.reviewCheck(),
-    en.reviewAnswerField(),
-  )
-
-  expect(
-    shownLinesDrawnAlone(
-      en.reviewSkillRates({
-        resource: capitalize(en.namesTownResourcesFood()),
-        before: '120',
-        after: '126',
-      }),
-      'en',
-    ),
-  ).toHaveLength(1)
+  expect(shownLinesHolding(es.reviewLessonRetained({ number: 1 }), 'es')).toHaveLength(1)
 })

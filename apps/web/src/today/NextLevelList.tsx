@@ -6,6 +6,7 @@ import { LabelText } from '../design-system/LabelText'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import type { BuildStart } from '../town/useBuildStart'
 import type { NextLevelRow } from './nextLevelRowsOf'
+import { TodayList } from './TodayList'
 
 function NextLevelItem({
   row: { building, title, build, state },
@@ -51,11 +52,11 @@ export interface NextLevelListProps {
 
 export function NextLevelList({ rows, buildStart, children }: NextLevelListProps): ReactElement {
   return (
-    <ul className="m-0 flex list-none flex-col p-0">
+    <TodayList>
       {rows.map((row) => (
         <NextLevelItem key={row.building} row={row} buildStart={buildStart} />
       ))}
       {children}
-    </ul>
+    </TodayList>
   )
 }

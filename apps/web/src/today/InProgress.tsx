@@ -9,12 +9,6 @@ import { TodaySection } from './TodaySection'
 function ProgressRowContent({ row }: { readonly row: ProgressRow }): ReactElement {
   const countdown = <CountdownLine {...row.countdown} />
   switch (row.kind) {
-    case 'lesson':
-      return (
-        <NavRow to="/learn/lessons/$lessonId" params={{ lessonId: row.lessonId }}>
-          {countdown}
-        </NavRow>
-      )
     case 'job':
       return <NavRow to="/town/map">{countdown}</NavRow>
     case 'work':

@@ -4,6 +4,7 @@ import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { LabelText } from '../design-system/LabelText'
 import { CheckAction } from './CheckAction'
 import { frameTextOf } from './frameTextOf'
+import type { LessonNumberOf } from './LessonNumberOf'
 import { RatedVerdictLines } from './RatedVerdictLines'
 import { ReviewBlock } from './ReviewBlock'
 import type { ReviewHandle } from './useReview'
@@ -14,9 +15,15 @@ export interface RecognitionCardProps {
   readonly card: Recognition
   readonly review: ReviewHandle
   readonly verdictRef: Ref<HTMLElement>
+  readonly lessonNumberOf: LessonNumberOf
 }
 
-export function RecognitionCard({ card, review, verdictRef }: RecognitionCardProps): ReactElement {
+export function RecognitionCard({
+  card,
+  review,
+  verdictRef,
+  lessonNumberOf,
+}: RecognitionCardProps): ReactElement {
   const { fixedCopy } = usePlayerCopy()
   const prompt = fixedCopy((catalog) => catalog.reviewRecognitionPrompt())
   const glossLanguage = prompt.language
@@ -70,6 +77,7 @@ export function RecognitionCard({ card, review, verdictRef }: RecognitionCardPro
             rightAnswer={review.answered.verdict.gloss}
             verdictRef={verdictRef}
             onNext={review.next}
+            lessonNumberOf={lessonNumberOf}
           />
         )}
       </form>

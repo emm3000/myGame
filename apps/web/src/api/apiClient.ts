@@ -15,6 +15,8 @@ import {
   JobQuoteSchema,
   type KeepGoingFrames,
   KeepGoingFramesSchema,
+  type LearnerOverview,
+  LearnerOverviewSchema,
   type MarkTipSeen,
   type OpenText,
   OpenTextSchema,
@@ -69,6 +71,7 @@ export interface ApiClient {
   currentPlayer(): Promise<Player | 'unreachable' | undefined>
   changeScaffold(scaffold: Scaffold): Promise<ApiOutcome<Player>>
   town(): Promise<ApiOutcome<TownOverview>>
+  learner(): Promise<ApiOutcome<LearnerOverview>>
   townNews(): Promise<ApiOutcome<TownNewsItems>>
   text(textId: string): Promise<ApiOutcome<TextRead>>
   keepGoingFrames(): Promise<ApiOutcome<KeepGoingFrames>>
@@ -239,6 +242,10 @@ export const createApiClient = (baseUrl: string): ApiClient => {
     town: async () => {
       const response = await send('/town', { method: 'GET' })
       return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
+    },
+    learner: async () => {
+      const response = await send('/learner', { method: 'GET' })
+      return response === undefined ? unexpected : bodyOf(response, LearnerOverviewSchema)
     },
     townNews: async () => {
       const response = await send('/town/news', { method: 'GET' })

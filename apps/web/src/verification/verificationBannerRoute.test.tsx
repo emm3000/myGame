@@ -38,7 +38,7 @@ it('draws no banner at / until the town read answers', async () => {
 
 it("draws the banner on the town's naming", async () => {
   renderAppAt(
-    '/',
+    '/town',
     unverifiedReading(async () => ({ ok: false, refusal: 'TownNotFound', error: undefined })),
   )
   await screen.findByRole('textbox')

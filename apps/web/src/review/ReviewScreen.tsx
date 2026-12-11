@@ -12,6 +12,7 @@ import { ReadFailed } from '../design-system/ReadFailed'
 import { Track } from '../design-system/Track'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import { refusalLineOf } from '../refusals/refusalLineOf'
+import type { LessonNumberOf } from './LessonNumberOf'
 import { LessonReady } from './LessonReady'
 import { RecallCard } from './RecallCard'
 import { RecognitionCard } from './RecognitionCard'
@@ -37,6 +38,7 @@ export type ReviewScreenState =
       readonly card: DueReview
       readonly dueCount: number
       readonly review: ReviewHandle
+      readonly lessonNumberOf: LessonNumberOf
     }
 
 type CardState = Extract<ReviewScreenState, { readonly kind: 'card' }>
@@ -48,6 +50,7 @@ function CardOfMode({
   readonly card: DueReview
   readonly review: ReviewHandle
   readonly verdictRef: Ref<HTMLElement>
+  readonly lessonNumberOf: LessonNumberOf
 }): ReactElement {
   if (card.mode === 'recognition') {
     return <RecognitionCard card={card} {...props} />
@@ -94,7 +97,12 @@ function DueCard({
         total={review.walked + state.dueCount}
         fillClass="fill-action"
       />
-      <CardOfMode card={card} review={review} verdictRef={verdictRef} />
+      <CardOfMode
+        card={card}
+        review={review}
+        verdictRef={verdictRef}
+        lessonNumberOf={state.lessonNumberOf}
+      />
       <LiveRegion labels={review.isDealt ? [dueLine] : []} sequence={review.walked} />
       {refusal !== undefined && (
         <FormAlert message={fixedCopy((catalog) => refusalLineOf(catalog, refusal))} />

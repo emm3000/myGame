@@ -1,11 +1,11 @@
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { SlotCountdown } from '../design-system/CountdownLine'
 import { finishTimeOf } from './finishTimeOf'
-import type { LiveTown } from './liveTown'
 
 export const nextReviewCountdownOf = (
   copy: PlayerCopy,
-  { nextDueSeconds, at }: LiveTown,
+  nextDueSeconds: number | null,
+  at: Date,
 ): SlotCountdown | undefined =>
   nextDueSeconds === null
     ? undefined

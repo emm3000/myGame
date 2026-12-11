@@ -85,10 +85,16 @@ it.each(['/learn/lessons/lesson-1', '/learn/check/1/8', '/reviews', '/placement'
 )
 
 it("draws no bar on the town's naming", async () => {
-  renderAppAt('/', withNoTown)
+  renderAppAt('/town', withNoTown)
   await screen.findByRole('textbox')
 
   expect(screen.queryByRole('navigation', { name: 'Townword' })).toBeNull()
+})
+
+it('draws the bar on Today for a player with no town', async () => {
+  renderAppAt('/', withNoTown)
+
+  expect(await openTabs()).toEqual(['Hoy'])
 })
 
 it('draws neither the bar nor Today at / until the town read answers', async () => {

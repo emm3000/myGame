@@ -63,14 +63,6 @@ const storageGoal = {
   state: 'underway' as const,
 }
 
-const runningLesson: Pick<TownOverview, 'lessonSlot'> = {
-  lessonSlot: {
-    lessonId: 'lesson-1',
-    startedAt: secondsAfterRead(-60),
-    finishesAt: secondsAfterRead(240),
-  },
-}
-
 const showToday = async (
   town: Partial<TownOverview>,
   overrides: Partial<ApiClient> = {},
@@ -112,34 +104,13 @@ it('lists each level the town can build in You can do now', async () => {
   ])
 })
 
-it('titles the section While you wait while a lesson runs', async () => {
-  await showToday({ ...placesOf({ farm: placeNeeding() }), ...runningLesson })
-
-  expect(rowNamesIn(es.todayWhileYouWait())).toEqual([levelTwoOf(es.namesPlacesFarm())])
-  expect(screen.queryByRole('region', { name: es.todayCanDoNow() })).toBeNull()
-})
-
-it.each<[string, NextStep, Partial<TownOverview>, string]>([
-  [
-    'You can do now at caughtUp',
-    { kind: 'caughtUp', reason: 'lessonsDone', goal: storageGoal, text: null },
-    {},
-    es.todayCanDoNow(),
-  ],
-  [
-    'While you wait at lessonRunning',
-    { kind: 'lessonRunning', goal: storageGoal, text: null },
-    runningLesson,
-    es.todayWhileYouWait(),
-  ],
-])("puts the goal's building first in %s", async (_section, nextStep, town, title) => {
+it("puts the goal's building first in You can do now", async () => {
   await showToday({
     ...placesOf({ homes: placeNeeding(), storage: placeNeeding() }),
-    ...town,
-    nextStep,
+    nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: storageGoal, text: null },
   })
 
-  expect(rowNamesIn(title)).toEqual([
+  expect(rowNamesIn(es.todayCanDoNow())).toEqual([
     levelTwoOf(es.namesPlacesStorage()),
     levelTwoOf(es.namesPlacesHomes()),
   ])

@@ -1,16 +1,39 @@
-import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { Fragment, type ReactElement } from 'react'
 import type { ApiClient } from '../../api/apiClient'
+import { SignOutColumn } from '../../auth/SignOutColumn'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
 import type { LiveTown } from '../../town/liveTown'
+import { NameTownScreen } from '../../town/NameTownScreen'
 import type { Registered } from '../../town/registeredBetween'
 import { TownGrid } from '../../town/TownGrid'
 import { TownReadFailed } from '../../town/TownReadFailed'
 import { useBuildStart } from '../../town/useBuildStart'
+import { useFoundTown } from '../../town/useFoundTown'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle } from '../../town/useTown'
 import { useTownGuidance } from '../../town/useTownGuidance'
+
+function NameTownPage({
+  apiClient,
+  town,
+}: {
+  readonly apiClient: ApiClient
+  readonly town: TownHandle
+}): ReactElement {
+  const founding = useFoundTown(apiClient, town.adopt)
+  return (
+    <NameTownScreen
+      name={founding.name}
+      isSubmitting={founding.isSubmitting}
+      refusal={founding.refusal}
+      onNameChange={founding.setName}
+      onSubmit={founding.submit}
+      onGoToTown={town.reread}
+    />
+  )
+}
 
 function TownGridPage({
   apiClient,
@@ -48,7 +71,11 @@ function TownAnswer({
     case 'loading':
       return null
     case 'noTown':
-      return <Navigate to="/" />
+      return (
+        <SignOutColumn apiClient={apiClient}>
+          <NameTownPage apiClient={apiClient} town={town} />
+        </SignOutColumn>
+      )
     case 'refused':
       return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
     case 'live':

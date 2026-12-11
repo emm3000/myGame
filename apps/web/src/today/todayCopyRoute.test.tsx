@@ -1,10 +1,15 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, TownOverview } from '@mygame/contracts'
 import { fireEvent, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
@@ -12,11 +17,19 @@ const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }
 const englishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'english' }
 const noScaffold: CopyLanguage = { scaffold: 'none', chromePhase: 'english' }
 
-const servingTownIn = (language: CopyLanguage, town: Partial<TownOverview> = {}): ApiClient =>
+const servingTownIn = (
+  language: CopyLanguage,
+  town: Partial<TownOverview> = {},
+  learner: Partial<LearnerOverview> = {},
+): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
+    learner: async () => ({ ok: true, value: { ...knownLearner, ...language, ...learner } }),
   })
+
+const servingLearnerIn = (language: CopyLanguage, learner: Partial<LearnerOverview>): ApiClient =>
+  servingTownIn(language, {}, learner)
 
 const both = (english: string, spanish: string): string => `${english} ${spanish}`
 
@@ -39,17 +52,21 @@ const farmUnderway = {
   goal: { position: 1, count: 9, building: 'farm' as const, level: 1, state: 'underway' as const },
 }
 
-const newestText = { text: { id: 'text-31', title: 'The New Shop' } }
+const caughtUpWithNewestText: Pick<LearnerOverview, 'nextStep'> = {
+  nextStep: {
+    kind: 'caughtUp',
+    reason: 'lessonsDone',
+    text: { id: 'text-31', title: 'The New Shop' },
+  },
+}
 
-const oneLessonStudied: Pick<TownOverview, 'releasedLessons'> = {
-  releasedLessons: [
+const oneLessonStudied: Pick<LearnerOverview, 'lessons'> = {
+  lessons: [
     {
-      id: 'released-1-1',
-      band: 1,
-      position: 1,
-      durationSeconds: 300,
-      requiredSchoolLevel: 1,
+      id: 'lesson-1',
+      theme: 'A day in town',
       isStudied: true,
+      isRetained: false,
       words: [],
       enteringWordCount: 0,
     },
@@ -57,7 +74,7 @@ const oneLessonStudied: Pick<TownOverview, 'releasedLessons'> = {
 }
 
 it('titles the next step in English over Spanish in the both phase', async () => {
-  renderAppAt('/', servingTownIn(bothPhase, oneLessonStudied))
+  renderAppAt('/', servingLearnerIn(bothPhase, oneLessonStudied))
 
   expect(
     await screen.findByRole('region', { name: both(en.townNextTitle(), es.townNextTitle()) }),
@@ -71,19 +88,19 @@ it('closes the goal by an English button in the English phase', async () => {
 })
 
 it('titles Read more in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/', servingTownIn(spanishPhase, caughtUpWith(newestText)))
+  renderAppAt('/', servingLearnerIn(spanishPhase, caughtUpWithNewestText))
 
   expect(await screen.findByRole('region', { name: es.todayKeepGoing() })).toBeDefined()
 })
 
 it('titles Read more in English under none', async () => {
-  renderAppAt('/', servingTownIn(noScaffold, caughtUpWith(newestText)))
+  renderAppAt('/', servingLearnerIn(noScaffold, caughtUpWithNewestText))
 
   expect(await screen.findByRole('region', { name: en.todayKeepGoing() })).toBeDefined()
 })
 
 it('marks the newest text title as English in the Spanish phase', async () => {
-  renderAppAt('/', servingTownIn(spanishPhase, caughtUpWith(newestText)))
+  renderAppAt('/', servingLearnerIn(spanishPhase, caughtUpWithNewestText))
 
   expect((await screen.findByText('The New Shop')).getAttribute('lang')).toBe('en')
 })
@@ -143,29 +160,9 @@ it('writes a caught-up next step in English over Spanish in the both phase', asy
   ).toBeDefined()
 })
 
-it('keeps a due holdout check in Spanish in the English phase', async () => {
-  renderAppAt(
-    '/',
-    servingTownIn(englishPhase, { nextStep: { kind: 'holdoutCheck', band: 2, week: 8 } }),
-  )
-
-  const line = await paragraphReading(es.townNextHoldoutCheck({ band: 2 }))
-
-  expect(line.querySelector('[lang]')?.getAttribute('lang')).toBe('es')
-})
-
-it('writes a due holdout check in English under none', async () => {
-  renderAppAt(
-    '/',
-    servingTownIn(noScaffold, { nextStep: { kind: 'holdoutCheck', band: 2, week: 8 } }),
-  )
-
-  expect(await paragraphReading(en.townNextHoldoutCheck({ band: 2 }))).toBeDefined()
-})
-
 it('counts down to the next review in English over Spanish in the both phase', async () => {
   const nextDueAt = new Date(Date.parse(knownTown.readAt) + 540_000).toISOString()
-  renderAppAt('/', servingTownIn(bothPhase, { nextDueAt }))
+  renderAppAt('/', servingLearnerIn(bothPhase, { nextDueAt }))
 
   const timer = await screen.findByRole('timer')
 

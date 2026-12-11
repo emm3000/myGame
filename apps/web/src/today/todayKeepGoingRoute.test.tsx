@@ -1,10 +1,15 @@
 import { es } from '@mygame/catalog'
-import type { KeepGoingFrames, NextStep, TownOverview } from '@mygame/contracts'
+import type { KeepGoingFrames, LearnerNextStep } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import { answeringOnDemand, neverAnswering } from '../design-system/loadingSkeleton.testSupport'
 
 beforeEach(() => {
@@ -21,29 +26,27 @@ const passSeconds = async (seconds: number): Promise<void> => {
 
 const newestText = { id: 'text-31', title: 'The New Shop' }
 
-const caughtUpWithText: NextStep = {
+const caughtUpWithText: LearnerNextStep = {
   kind: 'caughtUp',
   reason: 'lessonsDone',
-  goal: null,
   text: newestText,
 }
 
-const caughtUpWithoutText: NextStep = { ...caughtUpWithText, text: null }
+const caughtUpWithoutText: LearnerNextStep = { ...caughtUpWithText, text: null }
 
 const showToday = async (
-  nextStep: NextStep,
+  nextStep: LearnerNextStep,
   keepGoingFrames: ApiClient['keepGoingFrames'],
-  overrides: Partial<TownOverview> = {},
-  town: ApiClient['town'] = async () => ({
+  learner: ApiClient['learner'] = async () => ({
     ok: true,
-    value: { ...knownTown, nextStep, ...overrides },
+    value: { ...knownLearner, nextStep },
   }),
 ): Promise<void> => {
   renderAppAt(
     '/',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town,
+      learner,
       keepGoingFrames,
     }),
   )
@@ -173,29 +176,40 @@ it('reads the frames again when the player comes back to the window', async () =
   expect(queryReadMore()).toBeNull()
 })
 
-const reviewsLead: NextStep = { kind: 'reviews', count: 3, readFirst: [] }
+const reviewsLead: LearnerNextStep = { kind: 'reviews', count: 3, readFirst: [] }
 
-const rereadTownAs = async (
-  town: ReturnType<typeof vi.fn<ApiClient['town']>>,
-  nextStep: NextStep,
-): Promise<void> => {
-  town.mockResolvedValue({ ok: true, value: { ...knownTown, nextStep } })
-  await passSeconds(2)
-  fireEvent.focus(window)
-  await passSeconds(0)
-}
+const secondsAfterRead = (seconds: number): string =>
+  new Date(Date.parse(knownTown.readAt) + seconds * 1000).toISOString()
+
+const learnerReadEveryTwoSecondsAs = (
+  steps: ReadonlyArray<LearnerNextStep>,
+): ApiClient['learner'] =>
+  steps.reduce(
+    (learner, nextStep, index) =>
+      learner.mockResolvedValueOnce({
+        ok: true,
+        value: {
+          ...knownLearner,
+          nextStep,
+          readAt: secondsAfterRead(index * 2),
+          nextDueAt: index === steps.length - 1 ? null : secondsAfterRead((index + 1) * 2),
+        },
+      }),
+    vi.fn<ApiClient['learner']>(),
+  )
+
+const offeredWithdrawnOffered = (): ApiClient['learner'] =>
+  learnerReadEveryTwoSecondsAs([caughtUpWithoutText, reviewsLead, caughtUpWithoutText])
 
 it('draws no earlier frame when Read more is offered again, until a new read answers', async () => {
-  const town = vi.fn<ApiClient['town']>()
   const newRead = answeringOnDemand(riverFrames)
   const keepGoingFrames = vi.fn<ApiClient['keepGoingFrames']>(answeringFrames)
-  town.mockResolvedValue({ ok: true, value: { ...knownTown, nextStep: caughtUpWithoutText } })
-  await showToday(caughtUpWithoutText, keepGoingFrames, {}, town)
-  await rereadTownAs(town, reviewsLead)
+  await showToday(caughtUpWithoutText, keepGoingFrames, offeredWithdrawnOffered())
+  await passSeconds(2)
   keepGoingFrames.mockClear()
   keepGoingFrames.mockImplementation(newRead.read)
 
-  await rereadTownAs(town, caughtUpWithoutText)
+  await passSeconds(2)
   expect(keepGoingFrames).toHaveBeenCalledTimes(1)
   expect(queryReadMore()).toBeNull()
   newRead.answer()
@@ -205,16 +219,14 @@ it('draws no earlier frame when Read more is offered again, until a new read ans
 })
 
 it('drops a frames answer sent before Read more was withdrawn', async () => {
-  const town = vi.fn<ApiClient['town']>()
   const earlierRead = answeringOnDemand(riverFrames)
   const keepGoingFrames = vi.fn<ApiClient['keepGoingFrames']>(earlierRead.read)
-  town.mockResolvedValue({ ok: true, value: { ...knownTown, nextStep: caughtUpWithoutText } })
-  await showToday(caughtUpWithoutText, keepGoingFrames, {}, town)
+  await showToday(caughtUpWithoutText, keepGoingFrames, offeredWithdrawnOffered())
   keepGoingFrames.mockImplementation(neverAnswering)
-  await rereadTownAs(town, reviewsLead)
+  await passSeconds(2)
 
   earlierRead.answer()
-  await rereadTownAs(town, caughtUpWithoutText)
+  await passSeconds(2)
 
   expect(queryReadMore()).toBeNull()
 })
@@ -243,6 +255,25 @@ it('asks for no frames while a text is open', async () => {
   expect(keepGoingFrames).not.toHaveBeenCalled()
 })
 
+it('asks for no frames from a player with no town, since the frames read needs a town', async () => {
+  const keepGoingFrames = vi.fn<ApiClient['keepGoingFrames']>(answeringFrames)
+  renderAppAt(
+    '/',
+    stubApiClient({
+      currentPlayer: async () => knownPlayer,
+      town: async () => ({ ok: false, refusal: 'TownNotFound' }),
+      learner: async () => ({
+        ok: true,
+        value: { ...knownLearner, nextStep: caughtUpWithoutText },
+      }),
+      keepGoingFrames,
+    }),
+  )
+  await passSeconds(0)
+
+  expect(keepGoingFrames).not.toHaveBeenCalled()
+})
+
 it('marks the read word of each frame', async () => {
   await showToday(caughtUpWithoutText, answeringFrames)
 
@@ -262,20 +293,17 @@ it("opens a word's support on tap", async () => {
   expect(within(readMore()).getByText('bote').getAttribute('lang')).toBe('es')
 })
 
-it.each<[string, NextStep]>([
-  ['reviews lead', reviewsLead],
-  ['a lesson runs', { kind: 'lessonRunning', goal: null, text: newestText }],
-])('draws no Read more while %s', async (_state, nextStep) => {
+it('draws no Read more while reviews lead', async () => {
   const keepGoingFrames = vi.fn<ApiClient['keepGoingFrames']>(answeringFrames)
 
-  await showToday(nextStep, keepGoingFrames, {
-    lessonSlot: {
-      lessonId: 'lesson-1',
-      startedAt: knownTown.readAt,
-      finishesAt: new Date(Date.parse(knownTown.readAt) + 240_000).toISOString(),
-    },
-  })
+  await showToday(reviewsLead, keepGoingFrames)
 
   expect(queryReadMore()).toBeNull()
   expect(keepGoingFrames).not.toHaveBeenCalled()
+})
+
+it('draws the frames at a lesson to study when no text is open', async () => {
+  await showToday({ kind: 'lessonToStudy', lessonId: 'lesson-1', text: null }, answeringFrames)
+
+  expect(framesDrawn()).toHaveLength(2)
 })

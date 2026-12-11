@@ -69,7 +69,9 @@ export function ReviewsRow({ town }: { readonly town: LiveTown }): ReactElement 
   if (nextStep.kind === 'holdoutCheck' && isReviewDue) {
     return null
   }
-  const nextReview = isReviewDue ? undefined : nextReviewCountdownOf(copy, town)
+  const nextReview = isReviewDue
+    ? undefined
+    : nextReviewCountdownOf(copy, town.nextDueSeconds, town.at)
   return (
     <ReviewsCard line={copy.chrome((catalog) => catalog.reportNoReviewsDue())}>
       {nextReview !== undefined && <CountdownLine {...nextReview} />}
