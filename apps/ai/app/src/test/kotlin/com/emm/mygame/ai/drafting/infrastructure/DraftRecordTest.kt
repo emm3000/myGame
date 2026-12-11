@@ -52,8 +52,11 @@ class DraftRecordTest {
     private fun offSchema(brief: BriefKey, usage: TokenUsage): DraftEntry =
         DraftEntry(brief, Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, usage)), Duration.ZERO)
 
+    private fun recorderIn(directory: Path): JsonLinesDraftRecorder =
+        JsonLinesDraftRecorder(JsonLinesRecord(directory, json, draftingRecordFailures))
+
     private fun recordRun(model: ModelId, prompt: PromptId, start: Instant, vararg entries: DraftEntry) {
-        val recorder = JsonLinesDraftRecorder(JsonLinesRecord(runs, json, DraftingFailure::RecordUnwritable))
+        val recorder: JsonLinesDraftRecorder = recorderIn(runs)
         recorder.recordHeader(headerOf(model, prompt, start))
         entries.forEach(recorder::recordEntry)
         recorder.recordEnd(RunEnd.Complete)
@@ -133,12 +136,23 @@ class DraftRecordTest {
         val start: Instant = Instant.parse("2026-12-04T09:00:00Z")
         recordRun(HYDROGEN, firstPrompt, start)
 
-        val recorder = JsonLinesDraftRecorder(JsonLinesRecord(runs, json, DraftingFailure::RecordUnwritable))
+        val recorder: JsonLinesDraftRecorder = recorderIn(runs)
 
         val outcome: Outcome<Unit> = recorder.recordHeader(headerOf(HYDROGEN, firstPrompt, start))
 
         val file: String = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl").toString()
         assertEquals(Outcome.Failure(DraftingFailure.RecordUnwritable(file, "already exists")), outcome)
+    }
+
+    @Test
+    fun `a record directory that cannot be made answers the failure the draft command prints`() {
+        val notADirectory: Path = Files.writeString(runs.resolve("runs"), "")
+        val header: DraftHeader = headerOf(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"))
+
+        val outcome: Outcome<Unit> = recorderIn(notADirectory).recordHeader(header)
+
+        val failure = DraftingFailure.RecordUnwritable(notADirectory.toString(), "already exists")
+        assertEquals(Outcome.Failure(failure), outcome)
     }
 
     @Test

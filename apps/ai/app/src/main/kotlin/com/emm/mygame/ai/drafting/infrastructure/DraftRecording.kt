@@ -3,7 +3,6 @@ package com.emm.mygame.ai.drafting.infrastructure
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftRecorder
-import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
@@ -15,7 +14,7 @@ class DraftRecording(private val json: JsonMapper, private val draftsFile: Draft
         when (val drafts: Outcome<GrowingDraftsFile> = GrowingDraftsFile.absentAt(draftsTo, draftsFile)) {
             is Outcome.Failure -> drafts
             is Outcome.Success -> {
-                val record = JsonLinesRecord(recordTo, json, DraftingFailure::RecordUnwritable)
+                val record = JsonLinesRecord(recordTo, json, draftingRecordFailures)
                 Outcome.Success(DraftsThenRecord(drafts.value, JsonLinesDraftRecorder(record)))
             }
         }

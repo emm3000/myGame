@@ -14,6 +14,7 @@ import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
+import com.emm.mygame.ai.run.infrastructure.runRecordFailures
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackEntry
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
@@ -69,7 +70,7 @@ private fun failed(example: String, failure: RunFailure): FeedbackEntry =
 class JsonLinesFeedbackRecorderTest(@param:TempDir private val runs: Path) {
     @Test
     fun `every line is written byte for byte as earlier records hold it`() {
-        val recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(runs, TEST_JSON, RunFailure::RecordUnwritable))
+        val recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(runs, TEST_JSON, runRecordFailures))
 
         recorder.recordHeader(header)
         recorder.recordEntry(answered("jfleg-1", SentenceFeedback.Natural, TokenUsage.WithUsage(410), 256))
