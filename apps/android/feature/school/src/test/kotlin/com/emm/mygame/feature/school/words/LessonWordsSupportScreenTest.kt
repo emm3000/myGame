@@ -15,8 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.LessonName
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -121,7 +120,7 @@ class LessonWordsSupportScreenTest {
     fun `reads the lesson's theme in English`() {
         draw(readingOf(homeWord))
 
-        val theme: AnnotatedString = composeRule.onNodeWithText("A day in town", useUnmergedTree = true)
+        val theme: AnnotatedString = composeRule.onNodeWithText("A day at work", useUnmergedTree = true)
             .fetchSemanticsNode()
             .config[SemanticsProperties.Text]
             .single()
@@ -135,19 +134,16 @@ class LessonWordsSupportScreenTest {
     }
 
     private fun readingOf(
-        word: TownSnapshot.WordReading,
+        word: LearnerSnapshot.WordReading,
         shownSupport: LessonWordsUiState.ShownSupport? = null,
     ): LessonWordsUiState.Reading = LessonWordsUiState.Reading(
-        name = LessonName.Shelved(number = 1),
-        theme = "A day in town",
+        number = 1,
+        theme = "A day at work",
         words = listOf(word),
         index = 0,
-        remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = shownSupport,
         voice = quietVoice,
-        isNextStepThisLesson = false,
-        nextStep = studyLessonTwo,
     )
 
     private fun draw(state: LessonWordsUiState) {

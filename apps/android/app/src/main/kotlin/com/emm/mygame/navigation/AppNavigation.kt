@@ -145,7 +145,7 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onT
     namingEntry(navigator)
     townEntry(navigator)
     placeEntry(navigator)
-    schoolEntry(navigator, onTaskAnswer)
+    schoolEntry(navigator)
     newsEntry(navigator)
     settingsEntry(navigator)
     jobsEntry(navigator)

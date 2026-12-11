@@ -21,7 +21,7 @@ import com.emm.mygame.core.designsystem.text.wordStyle
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.toMyGameFrame
 import com.emm.mygame.core.ui.toMyGameSupport
@@ -62,7 +62,7 @@ private fun WordBlock(
     onIntent: (LessonWordsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val word: TownSnapshot.WordReading = reading.word
+    val word: LearnerSnapshot.WordReading = reading.word
     MyGameBlock(
         hue = blockHueOf(reading.index),
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -89,7 +89,7 @@ private fun WordBlock(
 
 @Composable
 private fun WordHeading(
-    word: TownSnapshot.WordReading,
+    word: LearnerSnapshot.WordReading,
     isOpen: Boolean,
     onIntent: (LessonWordsIntent) -> Unit,
     modifier: Modifier = Modifier,

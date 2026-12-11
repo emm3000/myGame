@@ -4,7 +4,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.town.guidance.NextStep
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,7 +19,7 @@ class LearnReviewsNavigationTest : SignedInScreenFixture() {
         showing(
             Destination.Today,
             Destination.School,
-            town = playedTown(NextStep.Reviews(count = 3, readFirst = emptyList())),
+            learnerRead = learnerOf(readAt, nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())),
         )
         waitFor(hasText(START_REVIEWS))
 

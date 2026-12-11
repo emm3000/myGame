@@ -53,24 +53,4 @@ class LessonFinishNavigationTest : AppNavigationFixture() {
 
         assertEquals(READS_ON_ARRIVAL + 1, towns.readCount)
     }
-
-    @Test
-    fun `leaves the read at the lesson's finish to the school`() {
-        showLessonOneNearItsFinish(Destination.Today, Destination.Town, Destination.School)
-        waitForLine(STUDYING_REFUND)
-
-        passingTheFinish()
-
-        assertEquals(READS_ON_ARRIVAL + 1, towns.readCount)
-    }
-
-    @Test
-    fun `leaves the read at the lesson's finish to the lesson's words`() {
-        repeat(2) { learning.answerRead(walkReviews) }
-        onLessonOneNearItsFinish(Destination.Today, Destination.Town, Destination.LessonWords(firstLesson, emptyList()))
-
-        passingTheFinish()
-
-        assertEquals(READS_ON_ARRIVAL + 1, towns.readCount)
-    }
 }

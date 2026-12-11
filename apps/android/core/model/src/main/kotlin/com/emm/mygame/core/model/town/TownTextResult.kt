@@ -6,7 +6,5 @@ sealed interface TownTextResult {
 
     data object NotOpen : TownTextResult
 
-    data object NoTown : TownTextResult
-
     data object Unreachable : TownTextResult
 }

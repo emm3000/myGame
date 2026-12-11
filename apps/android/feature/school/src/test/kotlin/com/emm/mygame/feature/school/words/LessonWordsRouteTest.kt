@@ -15,21 +15,21 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownReader
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.feature.school.firstLesson
-import com.emm.mygame.feature.school.lessonOf
+import com.emm.mygame.feature.school.learnerLessonOf
 import com.emm.mygame.feature.school.schoolBindings
 import com.emm.mygame.feature.school.secondLesson
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +47,7 @@ class LessonWordsRouteTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
@@ -55,18 +55,15 @@ class LessonWordsRouteTest {
 
     private val lessonOpenings: MutableList<Pair<LessonId, List<LessonId>>> = mutableListOf()
 
-    private var noTownCount: Int = 0
-
-    private val twoWords: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
-
-    private val oneWordLeft: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(waterWord))))
+    private val twoWords: LearnerSnapshot =
+        learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private val graph: KoinApplication = koinApplication {
         allowOverride(false)
         modules(
             schoolBindings,
             module {
-                single<TownReader> { towns }
+                single<LearnerRepository> { learner }
                 single<LearningRepository> { learning }
                 single<SentenceFeedbackRepository> { FakeSentenceFeedbackRepository() }
                 single<Clock> { Clock.System }
@@ -84,7 +81,6 @@ class LessonWordsRouteTest {
                         LessonWordsRoute(
                             walk = walk,
                             navigation = LessonWordsNavigation(
-                                onNoTown = { noTownCount += 1 },
                                 onLessonOpen = { lesson: LessonId, opened: List<LessonId> ->
                                     lessonOpenings += lesson to opened
                                 },
@@ -102,8 +98,8 @@ class LessonWordsRouteTest {
         composeRule.waitForIdle()
     }
 
-    private fun answerReads(town: TownSnapshot, readFirst: List<LessonId> = emptyList()) {
-        towns.answerRead(TownReadResult.Read(town))
+    private fun answerReads(read: LearnerSnapshot, readFirst: List<LessonId> = emptyList()) {
+        learner.answerRead(LearnerReadResult.Read(read))
         learning.answerRead(readReviewsOf(readFirst))
     }
 
@@ -114,10 +110,10 @@ class LessonWordsRouteTest {
     @Test
     fun `shows the lesson of the walk its destination gives`() {
         answerReads(
-            townOf(
+            learnerOf(
                 lessons = listOf(
-                    lessonOf(readings = listOf(homeWord)),
-                    lessonOf(id = secondLesson, readings = listOf(waterWord)),
+                    learnerLessonOf(readings = listOf(homeWord)),
+                    learnerLessonOf(id = secondLesson, readings = listOf(waterWord)),
                 ),
             ),
         )
@@ -129,17 +125,16 @@ class LessonWordsRouteTest {
     }
 
     @Test
-    fun `reads again once on return from the background`() {
+    fun `reads nothing again on return from the background`() {
         answerReads(twoWords)
         showRoute()
         waitForLine("This is my home.")
         composeRule.runOnIdle { screenOwner.move(Lifecycle.State.CREATED) }
-        answerReads(oneWordLeft)
 
         composeRule.runOnIdle { screenOwner.move(Lifecycle.State.RESUMED) }
-        waitForLine("I drink water.")
+        composeRule.waitForIdle()
 
-        assertEquals(listOf(2, 2), listOf(towns.readCount, learning.readCount))
+        assertEquals(listOf(1, 1), listOf(learner.readCount, learning.readCount))
     }
 
     @Test
@@ -150,17 +145,7 @@ class LessonWordsRouteTest {
 
         composeRule.waitForIdle()
 
-        assertEquals(listOf(1, 1), listOf(towns.readCount, learning.readCount))
-    }
-
-    @Test
-    fun `hands a town that is gone to the navigation`() {
-        towns.answerRead(TownReadResult.NoTown)
-
-        showRoute()
-        composeRule.waitUntil { noTownCount == 1 }
-
-        assertEquals(1, noTownCount)
+        assertEquals(listOf(1, 1), listOf(learner.readCount, learning.readCount))
     }
 
     @Test

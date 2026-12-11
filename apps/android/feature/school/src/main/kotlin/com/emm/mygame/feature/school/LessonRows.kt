@@ -9,10 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
-import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.navigation.MyGameNavRow
-import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.text.MyGameTitleLine
@@ -20,18 +18,11 @@ import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
-import com.emm.mygame.core.ui.CopyReader
-import com.emm.mygame.core.ui.DurationMark
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.SchoolPath
 import com.emm.mygame.core.ui.SchoolPathSteps
-import com.emm.mygame.core.ui.SeasonMark
 import com.emm.mygame.core.ui.chromeResource
-import com.emm.mygame.core.ui.durationLabelOf
 import com.emm.mygame.core.ui.rememberPlayerCopy
-import com.emm.mygame.core.ui.seasonIconOf
-import com.emm.mygame.core.ui.seasonSelectorOf
 
 internal const val LESSON_ROW: String = "lesson_row"
 
@@ -44,116 +35,19 @@ internal fun LessonRows(
     modifier: Modifier = Modifier,
 ) {
     val cards: List<SchoolUiState.LessonCard> = content.lessons.filter { card: SchoolUiState.LessonCard ->
-        card.lesson != content.blockLesson?.lesson
+        card.lesson != content.shown?.lesson
     }
-    val releasedCards: List<SchoolUiState.ReleasedLessonCard> = content.releasedLessons
-    if (cards.isEmpty() && releasedCards.isEmpty()) return
+    if (cards.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1), modifier = modifier) {
         MyGameSectionTitle(label = chromeResource(R.string.school_lessons))
-        content.studyMark?.let { mark: DurationMark -> StudyMarkRow(mark = mark) }
         cards.forEach { card: SchoolUiState.LessonCard -> LessonRow(card = card, onIntent = onIntent) }
-        releasedCards.forEachIndexed { index: Int, card: SchoolUiState.ReleasedLessonCard ->
-            if (index > 0) MyGameHairline()
-            ReleasedLessonRow(
-                card = card,
-                start = content.start,
-                opening = content.learning.opening,
-                onIntent = onIntent,
-            )
-        }
     }
 }
 
 @Composable
-private fun StudyMarkRow(mark: DurationMark, modifier: Modifier = Modifier) {
-    SeasonMark(
-        icon = seasonIconOf(mark.season),
-        label = chromeResource(
-            R.string.school_season_study_mark,
-            "season" to seasonSelectorOf(mark.season),
-            "percent" to mark.percent.toString(),
-        ),
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun ReleasedLessonRow(
-    card: SchoolUiState.ReleasedLessonCard,
-    start: SchoolUiState.LessonRequestStatus,
-    opening: SchoolUiState.CapOpening,
-    onIntent: (SchoolIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val copy: PlayerCopy = rememberPlayerCopy()
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = MyGameSpacing.step3),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1),
-            modifier = Modifier.semantics(mergeDescendants = true) { },
-        ) {
-            MyGameTitleLine(
-                title = copy.lessonTitleOf(card.name),
-                status = copy.statusLabelOf(card.state),
-            )
-            MyGameText(
-                label = copy.chrome(R.string.school_lesson_words, "count" to card.wordCount),
-                style = MyGameTypography.caption,
-                color = MyGameTheme.colors.inkMuted,
-                modifier = Modifier.semantics { testTag = LESSON_SIZE_LABEL },
-            )
-        }
-        LessonPath(path = card.path)
-        (card.state as? SchoolUiState.LessonState.Open)?.let { open: SchoolUiState.LessonState.Open ->
-            ReleasedStudyAction(card = card, block = open.block, start = start, opening = opening, onIntent = onIntent)
-        }
-    }
-}
-
-@Composable
-private fun ReleasedStudyAction(
-    card: SchoolUiState.ReleasedLessonCard,
-    block: SchoolUiState.LessonBlock?,
-    start: SchoolUiState.LessonRequestStatus,
-    opening: SchoolUiState.CapOpening,
-    onIntent: (SchoolIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val copy: PlayerCopy = rememberPlayerCopy()
-    val reason: MyGameLabel? = block?.let { blocked: SchoolUiState.LessonBlock -> copy.blockLineOf(blocked) }
-    val action: String = copy.fixedCopy(R.string.school_released_lesson_study)
-    val studyLine: CopyReader.() -> String = {
-        text(
-            R.string.school_study_with_duration,
-            "action" to action,
-            "duration" to durationLabelOf(card.duration, schoolDurationCopy),
-        )
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2), modifier = modifier) {
-        MyGameOutlinedButton(
-            label = copy.chrome(studyLine),
-            isBusy = start == SchoolUiState.LessonRequestStatus.Waiting,
-            busyDescription = copy.chrome(R.string.school_waiting),
-            onClick = { onIntent(SchoolIntent.StudyTapped(card.lesson)) },
-            blockedReason = reason,
-            accessibleName = copy.lessonLineOf(card.name) { title: String -> "$title · ${studyLine()}" }.spoken,
-        )
-        LessonStartAnswer(lesson = card.lesson, start = start, opening = opening)
-    }
-}
-
-@Composable
-private fun LessonRow(
-    card: SchoolUiState.LessonCard,
-    onIntent: (SchoolIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun LessonRow(card: SchoolUiState.LessonCard, onIntent: (SchoolIntent) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().semantics { testTag = LESSON_ROW }) {
-        if (card.state == SchoolUiState.LessonState.Studied) {
+        if (card.isStudied) {
             StudiedLesson(card = card)
             LessonPath(path = card.path, modifier = Modifier.padding(bottom = MyGameSpacing.step3))
             MyGameHairline()
@@ -164,7 +58,7 @@ private fun LessonRow(
 }
 
 @Composable
-private fun LessonPath(path: SchoolPathCounts, modifier: Modifier = Modifier) {
+private fun LessonPath(path: SchoolUiState.PathCounts, modifier: Modifier = Modifier) {
     if (path.held == 0) return
     val copy: PlayerCopy = rememberPlayerCopy()
     SchoolPath(
@@ -192,10 +86,10 @@ private fun LessonTarget(
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
     MyGameNavRow(
-        title = copy.chrome(R.string.school_lesson_title, "number" to card.number.toString()),
-        status = copy.statusLabelOf(card.state),
+        title = copy.lessonTitleOf(card.number),
+        status = null,
         body = englishTextOf(card.theme),
-        caption = copy.chrome { lessonSummaryOf(card) },
+        caption = copy.wordsLineOf(card),
         captionTag = LESSON_SIZE_LABEL,
         onClick = { onIntent(SchoolIntent.LessonSelected(card.lesson)) },
         modifier = modifier,
@@ -212,22 +106,13 @@ private fun StudiedLesson(card: SchoolUiState.LessonCard, modifier: Modifier = M
             .semantics(mergeDescendants = true) { }
             .padding(vertical = MyGameSpacing.step3),
     ) {
-        MyGameTitleLine(
-            title = copy.chrome(R.string.school_lesson_title, "number" to card.number.toString()),
-            status = copy.statusLabelOf(card.state),
-        )
+        MyGameTitleLine(title = copy.lessonTitleOf(card.number), status = copy.chrome(R.string.school_lesson_studied))
         MyGameText(text = englishTextOf(card.theme), style = MyGameTypography.body, color = MyGameTheme.colors.ink)
         MyGameText(
-            label = copy.chrome { lessonSummaryOf(card) },
+            label = copy.wordsLineOf(card),
             style = MyGameTypography.caption,
             color = MyGameTheme.colors.inkMuted,
             modifier = Modifier.semantics { testTag = LESSON_SIZE_LABEL },
         )
     }
-}
-
-private fun PlayerCopy.statusLabelOf(state: SchoolUiState.LessonState): MyGameLabel? = when (state) {
-    SchoolUiState.LessonState.Studied -> chrome(R.string.school_lesson_studied)
-    SchoolUiState.LessonState.Studying -> chrome(R.string.school_lesson_studying)
-    is SchoolUiState.LessonState.Open -> null
 }

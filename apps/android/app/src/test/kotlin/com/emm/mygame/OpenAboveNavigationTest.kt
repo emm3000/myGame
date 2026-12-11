@@ -15,6 +15,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
@@ -24,6 +26,7 @@ import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.guidance.NextStepText
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.townOf
@@ -55,9 +58,15 @@ class OpenAboveNavigationTest {
 
     private val reports: FakeReportRepository = FakeReportRepository()
 
-    private val app: FakeAppGraph = FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, reports = reports))
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
+    private val app: FakeAppGraph =
+        FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, learner = learner, reports = reports))
 
     private val newestText: TownSnapshot.TextTitle = TownSnapshot.TextTitle(TextId("text-31"), "The New Shop")
+
+    private val learnerWithANewestText: LearnerSnapshot =
+        learnerOf(readAt, texts = listOf(LearnerSnapshot.TextTitle(newestText.id, newestText.title)))
 
     private val townWithANewestText: TownSnapshot = townOf(readAt, texts = listOf(newestText))
 
@@ -107,6 +116,7 @@ class OpenAboveNavigationTest {
 
     private fun showing(vararg destinations: Destination, town: TownSnapshot = townWithANewestText) {
         repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(town)) }
+        repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(learnerWithANewestText)) }
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {

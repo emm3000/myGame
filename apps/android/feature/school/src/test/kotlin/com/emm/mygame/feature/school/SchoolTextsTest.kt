@@ -13,14 +13,13 @@ import androidx.compose.ui.text.AnnotatedString
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.uitesting.outlinedDoorOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 class SchoolTextsTest {
@@ -30,35 +29,35 @@ class SchoolTextsTest {
 
     private val textOpens: MutableList<TextId> = mutableListOf()
 
-    private val newerText: TownSnapshot.TextTitle = textTitleOf(id = "text-2", title = "The Farm Road")
+    private val newerText: LearnerSnapshot.TextTitle = textTitleOf(id = "text-2", title = "The Farm Road")
 
-    private val olderText: TownSnapshot.TextTitle = textTitleOf(id = "text-1", title = "A New Course")
+    private val olderText: LearnerSnapshot.TextTitle = textTitleOf(id = "text-1", title = "A New Course")
 
     @Test
     fun `lists the open texts newest first`() {
-        showSchoolOf(townOf(texts = listOf(newerText, olderText)))
+        showSchoolOf(learnerOf(texts = listOf(newerText, olderText)))
 
         assertEquals(listOf("The Farm Road", "A New Course"), titlesInOrder())
     }
 
     @Test
     fun `shows no text list while no text is open`() {
-        showSchoolOf(townOf(texts = emptyList()))
+        showSchoolOf(learnerOf(texts = emptyList()))
 
         composeRule.onAllNodesWithText("Para leer").assertCountEquals(0)
     }
 
     @Test
     fun `opens the text the player taps`() {
-        showSchoolOf(townOf(texts = listOf(newerText, olderText)))
+        showSchoolOf(learnerOf(texts = listOf(newerText, olderText)))
 
         composeRule.onNode(outlinedDoorOf("A New Course"), useUnmergedTree = true).performScrollTo().performClick()
 
         assertEquals(listOf(TextId("text-1")), textOpens)
     }
 
-    private fun showSchoolOf(town: TownSnapshot) {
-        val state: SchoolUiState = town.contentAt(readInstant, Duration.ZERO, SchoolRequests.none, selected = null)
+    private fun showSchoolOf(read: LearnerSnapshot) {
+        val state: SchoolUiState = schoolContentOf(read)
         composeRule.setContent {
             MyGameTheme {
                 SchoolScreen(
@@ -78,6 +77,6 @@ class SchoolTextsTest {
         .flatMap { node: SemanticsNode -> node.config[SemanticsProperties.Text] }
         .map { title: AnnotatedString -> title.text }
 
-    private fun textTitleOf(id: String, title: String): TownSnapshot.TextTitle =
-        TownSnapshot.TextTitle(id = TextId(id), title = title)
+    private fun textTitleOf(id: String, title: String): LearnerSnapshot.TextTitle =
+        LearnerSnapshot.TextTitle(id = TextId(id), title = title)
 }

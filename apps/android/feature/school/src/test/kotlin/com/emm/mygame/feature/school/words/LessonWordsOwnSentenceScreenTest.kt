@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performTextInput
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.OwnSentenceFault
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
-import com.emm.mygame.core.model.town.LessonName
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.Instant
@@ -44,16 +43,13 @@ class LessonWordsOwnSentenceScreenTest {
     private val intents: MutableList<LessonWordsIntent> = mutableListOf()
 
     private val reading: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
-        name = LessonName.Shelved(number = 1),
-        theme = "A day in town",
+        number = 1,
+        theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
-        remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
-        isNextStepThisLesson = false,
-        nextStep = studyLessonTwo,
     )
 
     private val eveningOpening: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 18, 30))

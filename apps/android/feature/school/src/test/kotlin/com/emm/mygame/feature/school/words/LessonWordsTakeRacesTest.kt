@@ -1,16 +1,15 @@
 package com.emm.mygame.feature.school.words
 
 import androidx.lifecycle.viewModelScope
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.voice.VoiceControlsState
-import com.emm.mygame.feature.school.lessonOf
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerLessonOf
+import com.emm.mygame.feature.school.learnerOf
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
@@ -18,7 +17,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -27,7 +25,7 @@ class LessonWordsTakeRacesTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
@@ -35,10 +33,11 @@ class LessonWordsTakeRacesTest {
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
-    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
+    private val read: LearnerSnapshot =
+        learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.reading(): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+        lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
 
     private fun TestScope.recording(): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = reading()
@@ -48,18 +47,6 @@ class LessonWordsTakeRacesTest {
 
     private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
         intents.forEach(viewModel::onIntent)
-        runCurrent()
-    }
-
-    private fun TestScope.readingWithReadAhead(): LessonWordsViewModel {
-        val viewModel: LessonWordsViewModel = reading()
-        tap(viewModel, LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown)
-        return viewModel
-    }
-
-    private fun TestScope.answerReadWith(vararg readings: TownSnapshot.WordReading) {
-        towns.answerRead(TownReadResult.Read(townOf(lessons = listOf(lessonOf(readings = readings.toList())))))
-        learning.answerRead(readReviewsOf())
         runCurrent()
     }
 
@@ -105,26 +92,6 @@ class LessonWordsTakeRacesTest {
     }
 
     @Test
-    fun `a start that answers after a read took its word is dropped`() = runTest {
-        val viewModel: LessonWordsViewModel = readingWithReadAhead()
-        recorder.pauseQueue()
-        tap(viewModel, LessonWordsIntent.RecordTapped)
-
-        answerReadWith(waterWord)
-        answerQueue()
-
-        assertEquals(
-            listOf(waterWord, false, emptySet<String>(), VoiceControlsState.Recorder.Ready),
-            listOf(
-                readingOf(viewModel).word,
-                recorder.isRecording,
-                recorder.heldFrames,
-                readingOf(viewModel).voice.recorder,
-            ),
-        )
-    }
-
-    @Test
     fun `a take that reaches its longest while it stops leaves the next take starting`() = runTest {
         val viewModel: LessonWordsViewModel = recording()
         recorder.pauseQueue()
@@ -152,57 +119,6 @@ class LessonWordsTakeRacesTest {
             listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
             listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
         )
-    }
-
-    @Test
-    fun `a read that changes the word shown ends the running take, kept for its own frame`() = runTest {
-        val viewModel: LessonWordsViewModel = readingWithReadAhead()
-        tap(viewModel, LessonWordsIntent.RecordTapped)
-
-        answerReadWith(waterWord)
-
-        assertEquals(
-            listOf(waterWord, false, setOf("This is my home."), false),
-            listOf(
-                readingOf(viewModel).word,
-                recorder.isRecording,
-                recorder.heldFrames,
-                readingOf(viewModel).voice.hasTake,
-            ),
-        )
-    }
-
-    @Test
-    fun `a read that changes the word shown draws Record before the recorder answers`() = runTest {
-        val viewModel: LessonWordsViewModel = readingWithReadAhead()
-        tap(viewModel, LessonWordsIntent.RecordTapped)
-        recorder.pauseQueue()
-
-        answerReadWith(waterWord)
-
-        assertEquals(VoiceControlsState.Recorder.Ready, readingOf(viewModel).voice.recorder)
-    }
-
-    @Test
-    fun `a read that keeps the word shown leaves its take recording`() = runTest {
-        val viewModel: LessonWordsViewModel = readingWithReadAhead()
-        tap(viewModel, LessonWordsIntent.RecordTapped)
-
-        answerReadWith(homeWord)
-
-        assertTrue("the take ended", recorder.isRecording)
-    }
-
-    @Test
-    fun `a microphone granted after a read changed the word shown starts the take`() = runTest {
-        recorder.allow(isAllowed = false)
-        val viewModel: LessonWordsViewModel = readingWithReadAhead()
-        tap(viewModel, LessonWordsIntent.RecordTapped)
-
-        answerReadWith(waterWord)
-        tap(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))
-
-        assertTrue("the microphone is closed", recorder.isRecording)
     }
 
     @Test

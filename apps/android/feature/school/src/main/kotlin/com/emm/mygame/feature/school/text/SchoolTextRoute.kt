@@ -31,7 +31,6 @@ fun SchoolTextRoute(
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: SchoolTextEffect ->
                 when (effect) {
-                    SchoolTextEffect.NoTown -> currentNavigation.onNoTown()
                     SchoolTextEffect.AskToRecord -> currentAsk()
                     SchoolTextEffect.OpenRecordSettings -> currentNavigation.onRecordSettingsOpen()
                 }

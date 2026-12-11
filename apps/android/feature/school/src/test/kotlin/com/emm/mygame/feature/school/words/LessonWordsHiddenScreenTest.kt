@@ -1,13 +1,13 @@
 package com.emm.mygame.feature.school.words
 
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.feature.school.lessonOf
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerLessonOf
+import com.emm.mygame.feature.school.learnerOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -25,13 +25,13 @@ class LessonWordsHiddenScreenTest {
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
-    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord))))
+    private val read: LearnerSnapshot = learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord))))
 
     private fun TestScope.readingAfter(vararg intents: LessonWordsIntent): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(
-            FakeTownRepository(),
+            FakeLearnerRepository(),
             FakeLearningRepository(),
-            town,
+            read,
             voice = voice,
             recorder = recorder,
         )

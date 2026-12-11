@@ -12,7 +12,6 @@ import com.emm.mygame.core.designsystem.control.RECORDING_CIRCLE
 import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT
 import com.emm.mygame.core.designsystem.control.RECORDING_TIME_LEFT_TEXT
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.LessonName
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
@@ -30,16 +29,13 @@ class LessonWordsRecordScreenTest {
     private val intents: MutableList<LessonWordsIntent> = mutableListOf()
 
     private val ready: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
-        name = LessonName.Shelved(number = 1),
-        theme = "A day in town",
+        number = 1,
+        theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
-        remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
-        isNextStepThisLesson = false,
-        nextStep = studyLessonTwo,
     )
 
     private fun draw(recorder: VoiceControlsState.Recorder, hasTake: Boolean = false) {

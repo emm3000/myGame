@@ -20,6 +20,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.Destination
 import com.emm.mygame.FakeAppGraph
+import com.emm.mygame.learnerLessonOf
+import com.emm.mygame.learnerOf
+import com.emm.mygame.learnerWordOf
 import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
@@ -32,12 +35,16 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.school.RetainedWords
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
@@ -79,6 +86,8 @@ abstract class AppNavigationFixture {
 
     protected val towns: FakeTownRepository = FakeTownRepository()
 
+    protected val learner: FakeLearnerRepository = FakeLearnerRepository()
+
     protected val learning: FakeLearningRepository = FakeLearningRepository()
 
     protected val reports: FakeReportRepository = FakeReportRepository()
@@ -94,6 +103,7 @@ abstract class AppNavigationFixture {
             clock = movableClock,
             sessions = sessions,
             towns = towns,
+            learner = learner,
             learning = learning,
             reports = reports,
             placements = placements,
@@ -120,7 +130,9 @@ abstract class AppNavigationFixture {
 
     protected val waterWord: TownSnapshot.WordReading = wordReadingOf("water", "agua", "I drink water.")
 
-    protected val townWord: TownSnapshot.WordReading = wordReadingOf("town", "pueblo", "We live in a town.")
+    protected val waterToRead: LearnerSnapshot.WordReading = learnerWordOf("water", "agua", "I drink water.")
+
+    protected val townToRead: LearnerSnapshot.WordReading = learnerWordOf("town", "pueblo", "We live in a town.")
 
     protected val walkReviews: ReviewsReadResult.Read = ReviewsReadResult.Read(
         DueReviews(due = emptyList(), readFirst = listOf(firstLesson, secondLesson), nextDueAt = null, readAt = readAt),
@@ -148,6 +160,15 @@ abstract class AppNavigationFixture {
         retainedWords = retainedWords,
     )
 
+    protected fun playedLearner(
+        lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf(firstLesson, listOf(waterToRead))),
+        nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
+    ): LearnerSnapshot = learnerOf(readAt, lessons = lessons, nextStep = nextStep)
+
+    protected fun answeringTheLearner(read: LearnerSnapshot = playedLearner()) {
+        repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(read)) }
+    }
+
     protected fun signedInAtTown(town: TownSnapshot = playedTown()) {
         signedInReading(TownReadResult.Read(town))
         tab("Pueblo").performClick()
@@ -157,9 +178,10 @@ abstract class AppNavigationFixture {
     protected fun tab(label: String): SemanticsNodeInteraction =
         waitedFor(hasContentDescription(label).and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction()))
 
-    protected fun signedInReading(answer: TownReadResult) {
+    protected fun signedInReading(answer: TownReadResult, learnerRead: LearnerSnapshot = playedLearner()) {
         repeat(SESSION_READS) { sessions.answerRestore(verifiedSession) }
         repeat(READS_AVAILABLE) { towns.answerRead(answer) }
+        answeringTheLearner(learnerRead)
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -196,8 +218,13 @@ abstract class AppNavigationFixture {
         composeRule.onAllNodesWithText("Pueblo").assertCountEquals(0)
     }
 
-    protected fun showingStack(vararg destinations: Destination, town: TownSnapshot = playedTown()) {
+    protected fun showingStack(
+        vararg destinations: Destination,
+        town: TownSnapshot = playedTown(),
+        learnerRead: LearnerSnapshot = playedLearner(),
+    ) {
         repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(town)) }
+        answeringTheLearner(learnerRead)
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -222,6 +249,7 @@ abstract class AppNavigationFixture {
 
     protected fun showLessonOneNearItsFinish(vararg destinations: Destination) {
         repeat(READS_ON_ARRIVAL) { towns.answerRead(TownReadResult.Read(runningTown(lasting = NEAR_FINISH))) }
+        answeringTheLearner()
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -251,16 +279,19 @@ abstract class AppNavigationFixture {
         }
     }
 
-    protected fun onTheFirstLessonOfTheWalk(secondReadings: List<TownSnapshot.WordReading>) {
-        val lessons: List<TownSnapshot.Lesson> =
-            listOf(lessonOf(firstLesson, listOf(waterWord)), lessonOf(secondLesson, secondReadings))
+    protected fun onTheFirstLessonOfTheWalk(secondReadings: List<LearnerSnapshot.WordReading>) {
         repeat(2) { learning.answerRead(walkReviews) }
         val unreadFirst: NextStep = NextStep.Reviews(count = 3, readFirst = listOf(firstLesson, secondLesson))
+        val walk: List<LearnerSnapshot.Lesson> = listOf(
+            learnerLessonOf(firstLesson, listOf(waterToRead)),
+            learnerLessonOf(secondLesson, secondReadings),
+        )
         showingStack(
             Destination.Today,
             Destination.Town,
             Destination.LessonWords(firstLesson, walked = emptyList()),
-            town = playedTown(lessons = lessons, nextStep = unreadFirst),
+            town = playedTown(lessons = listOf(lessonOf(firstLesson, listOf(waterWord))), nextStep = unreadFirst),
+            learnerRead = playedLearner(lessons = walk),
         )
         waitForLine("I drink water.")
     }

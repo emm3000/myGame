@@ -1,14 +1,14 @@
 package com.emm.mygame.feature.school.words
 
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
-import com.emm.mygame.feature.school.lessonOf
+import com.emm.mygame.feature.school.learnerLessonOf
 import com.emm.mygame.feature.school.readInstant
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerOf
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -29,16 +29,17 @@ class LessonWordsTakeCountTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
-    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
+    private val read: LearnerSnapshot =
+        learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.reading(clock: Clock = TestClock(testScheduler, readInstant)): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town, recorder = recorder, clock = clock)
+        lessonWordsReadingFrom(learner, learning, read, recorder = recorder, clock = clock)
 
     private fun TestScope.recording(): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = reading()

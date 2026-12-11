@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -21,13 +21,13 @@ class SchoolThemeLanguageTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private val theme: String = "A day in town"
+    private val theme: String = "A day at work"
 
-    private val otherLesson: TownSnapshot.Lesson = lessonOf(theme = "Greetings")
+    private val otherLesson: LearnerSnapshot.Lesson = learnerLessonOf(theme = "Greetings")
 
-    private fun show(town: TownSnapshot) {
+    private fun show(read: LearnerSnapshot) {
         val state: SchoolUiState =
-            town.contentAt(readInstant, Duration.ZERO, SchoolRequests.none, selected = firstLesson)
+            read.contentAt(readInstant, Duration.ZERO, SchoolTaps.none.copy(selected = firstLesson))
         composeRule.setContent {
             MyGameTheme {
                 SchoolScreen(state = state, onIntent = {}, onLessonOpen = {}, onTextOpen = {}, onReviewsOpen = {})
@@ -45,7 +45,7 @@ class SchoolThemeLanguageTest {
 
     @Test
     fun `reads a lesson row's theme in English`() {
-        show(townOf(lessons = listOf(otherLesson, lessonOf(id = secondLesson, theme = theme))))
+        show(learnerOf(lessons = listOf(otherLesson, learnerLessonOf(id = secondLesson, theme = theme))))
 
         assertEquals(LocaleList("en"), themeLocale())
     }
@@ -53,9 +53,9 @@ class SchoolThemeLanguageTest {
     @Test
     fun `reads a studied lesson's theme in English`() {
         show(
-            townOf(
+            learnerOf(
                 lessons = listOf(
-                    lessonOf(id = secondLesson, isStudied = true, theme = theme),
+                    learnerLessonOf(id = secondLesson, isStudied = true, theme = theme),
                     otherLesson,
                 ),
             ),
@@ -66,7 +66,7 @@ class SchoolThemeLanguageTest {
 
     @Test
     fun `reads the shown lesson's theme in English`() {
-        show(townOf(lessons = listOf(lessonOf(requiredSchoolLevel = 2, theme = theme))))
+        show(learnerOf(lessons = listOf(learnerLessonOf(theme = theme))))
 
         assertEquals(LocaleList("en"), themeLocale())
     }

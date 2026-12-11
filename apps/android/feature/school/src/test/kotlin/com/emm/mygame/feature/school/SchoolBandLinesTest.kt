@@ -9,12 +9,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.placement.PlacementBand
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 class SchoolBandLinesTest {
@@ -22,9 +21,8 @@ class SchoolBandLinesTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private fun show(town: TownSnapshot) {
-        val content: SchoolUiState.Content =
-            town.contentAt(readInstant, Duration.ZERO, SchoolRequests.none, selected = null)
+    private fun show(read: LearnerSnapshot) {
+        val content: SchoolUiState.Content = schoolContentOf(read)
         composeRule.setContent {
             MyGameTheme {
                 SchoolScreen(state = content, onIntent = {}, onLessonOpen = {}, onTextOpen = {}, onReviewsOpen = {})
@@ -39,11 +37,11 @@ class SchoolBandLinesTest {
     @Test
     fun `shows the held words of each started band`() {
         show(
-            townOf(
+            learnerOf(
                 hasBandStarted = true,
                 bandLines = listOf(
-                    TownSnapshot.BandLine(PlacementBand.First, count = 12, total = 875),
-                    TownSnapshot.BandLine(PlacementBand.Second, count = 0, total = 875),
+                    LearnerSnapshot.BandLine(PlacementBand.First, count = 12, total = 875),
+                    LearnerSnapshot.BandLine(PlacementBand.Second, count = 0, total = 875),
                 ),
             ),
         )
@@ -54,7 +52,7 @@ class SchoolBandLinesTest {
 
     @Test
     fun `shows no band line before a band starts`() {
-        show(townOf())
+        show(learnerOf())
 
         composeRule.onAllNodesWithText("palabras estudiadas", substring = true).assertCountEquals(0)
     }

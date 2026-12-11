@@ -23,7 +23,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
 
@@ -35,7 +35,6 @@ internal fun SchoolScreen(
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    holdoutChecks: @Composable () -> Unit = {},
     placement: @Composable () -> Unit = {},
     ring: @Composable () -> Unit = {},
 ) {
@@ -70,7 +69,6 @@ internal fun SchoolScreen(
                 onLessonOpen = onLessonOpen,
                 onTextOpen = onTextOpen,
                 onReviewsOpen = onReviewsOpen,
-                holdoutChecks = holdoutChecks,
                 placement = placement,
             )
         }
@@ -84,7 +82,6 @@ private fun SchoolState(
     onLessonOpen: (LessonId) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
-    holdoutChecks: @Composable () -> Unit,
     placement: @Composable () -> Unit,
 ) {
     when (state) {
@@ -100,7 +97,6 @@ private fun SchoolState(
             onLessonOpen = onLessonOpen,
             onTextOpen = onTextOpen,
             onReviewsOpen = onReviewsOpen,
-            holdoutChecks = holdoutChecks,
             placement = placement,
         )
     }
@@ -123,32 +119,19 @@ private fun SchoolContent(
     onLessonOpen: (LessonId) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
-    holdoutChecks: @Composable () -> Unit,
     placement: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shown: SchoolUiState.LessonCard? = content.blockLesson
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
-        holdoutChecks()
-        LessonSlotSection(
-            slot = content.slot,
-            stop = content.stop,
-            opening = content.learning.opening,
-            onIntent = onIntent,
-        )
-        shown?.let { card: SchoolUiState.LessonCard ->
-            ShownLesson(card = card, content = content, onIntent = onIntent, onLessonOpen = onLessonOpen)
+        content.shown?.let { card: SchoolUiState.LessonCard ->
+            ShownLesson(card = card, start = content.start, onIntent = onIntent)
         }
-        content.reviews?.let { line: SchoolUiState.ReviewsLine ->
-            ReviewsRow(line = line, onLessonOpen = onLessonOpen, onReviewsOpen = onReviewsOpen)
-        }
+        ReviewsRow(line = content.reviews, onLessonOpen = onLessonOpen, onReviewsOpen = onReviewsOpen)
         placement()
-        LearningSection(learning = content.learning)
         LessonRows(content = content, onIntent = onIntent)
         TextRows(content = content, onTextOpen = onTextOpen)
         BandLines(content = content)
         if (content.isHoldoutNoteShown) HoldoutNote()
-        SkillsSection(content = content)
     }
 }
 
@@ -156,7 +139,7 @@ private fun SchoolContent(
 private fun BandLines(content: SchoolUiState.Content, modifier: Modifier = Modifier) {
     if (content.bandLines.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2), modifier = modifier) {
-        content.bandLines.forEach { line: TownSnapshot.BandLine ->
+        content.bandLines.forEach { line: LearnerSnapshot.BandLine ->
             MyGameText(
                 text = fixedCopyResource(
                     R.string.school_band_line,

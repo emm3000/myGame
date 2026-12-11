@@ -1,7 +1,5 @@
 package com.emm.mygame
 
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -23,9 +21,6 @@ import com.emm.mygame.core.model.placement.Placement
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.placement.PlacementChangeResult
 import com.emm.mygame.core.model.placement.PlacementReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.school.TownLessonResult
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -87,22 +82,6 @@ class TownReadAgainNavigationTest : SignedInScreenFixture() {
 
         composeRule.waitUntil(WAIT_MILLIS) { towns.sentAfterNowCount == 1 }
     }
-
-    @Test
-    fun `starting a lesson reads the town again`() {
-        val studying: TownSnapshot = playedTown(nextStep = NextStep.LessonRunning(goal = null, text = null))
-        towns.answerLesson(TownLessonResult.Answered(studying))
-        showing(Destination.Today, Destination.Town, Destination.School)
-
-        waitFor(studyLessonOne)
-
-        composeRule.onNode(studyLessonOne).performScrollTo().performClick()
-
-        composeRule.waitUntil(WAIT_MILLIS) { towns.sentAfterNowCount == 1 }
-    }
-
-    private val studyLessonOne: SemanticsMatcher =
-        hasText("Estudiar la lección 1", substring = true).and(hasClickAction())
 
     private companion object {
         const val SKIP_PLACEMENT: String = "Saltar la prueba"
