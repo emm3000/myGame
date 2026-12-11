@@ -70,7 +70,14 @@ What trunk holds, checked at `35ba8935a`:
   The recall's field is a single line with autocorrect and
   auto-capitalization off (`RecallField`, ADR 036, rule 9).
 - **The web draws a review by its mode**: `ReviewScreen` draws a
-  `recognition` as one and every other mode as a recall.
+  `recognition` as one and passes every other mode to `RecallCard`,
+  whose card is typed as a recall alone.
+- **A refusal writes nothing.** A review's read, hint and answer each
+  run in `mutateTown`, in one transaction, and
+  `DrizzleUnitOfWork.transact` rolls it back when the work answers a
+  refusal. A near-miss is a verdict, so its mark is kept. A read
+  commits: `showDueReviews` stores a review's first frame there, and
+  keeps the frame a pending review already holds.
 
 Three facts shape the decision:
 
@@ -182,6 +189,8 @@ rest.**
 - **A different sentence is not rated.** The server stores it on the
   pending review and answers the comparison: the frame as it is
   written, and the typed sentence as it was typed, each cut into spans.
+  The comparison is a verdict, as a near-miss is, so the transaction
+  that stored the typed sentence commits.
 - **The marking is the server's.** It takes a longest common
   subsequence of the two compared lists. A token of the frame outside
   it is *missed* and a token of the typed sentence outside it is
@@ -230,8 +239,10 @@ The whole map, for a card reviewed by sentence recall:
 ### 4. What is stored
 
 - **The pending review gains the typed sentence**, null until an
-  answer gets a comparison. The rating deletes the pending review, as
-  it does today.
+  answer gets a comparison: a field of `PendingReview` and a column of
+  `pending_reviews`, neither on trunk, the column added by the slice's
+  migration (section 7). The rating deletes the pending review, as it
+  does today.
 - **The review log's row holds the typed sentence as its raw answer**,
   as rule 8 of ADR 036 stores every answer, with `sentence` as its
   format, the gapped frame as the frame shown and the grade in a new
@@ -263,13 +274,14 @@ The whole map, for a card reviewed by sentence recall:
   `missed` answers `wrong`.
 - **The answer keeps its 100 characters.** The longest frame is 67.
 - **Three refusals are new members of `DomainError`**, each answered
-  409 as `UnknownChoice` is, and none rates:
+  409 as `UnknownChoice` is. None rates and none writes: a refusal
+  rolls its transaction back.
 
   | Member | When |
   |---|---|
   | `SentenceAwaitingGrade` | an answer or a hint for a review whose typed sentence waits for its grade |
   | `NoSentenceToGrade` | a grade for a review with no typed sentence waiting |
-  | `FrameNotShown` | a typed sentence for a review whose pending review holds no frame, or a frame the word no longer has |
+  | `FrameNotShown` | a typed sentence for a review whose pending review holds no frame of the word's to compare with. It is the review no read has shown: the next read stores its frame, and the answer after it is compared |
 
 - **A grade runs where an answer runs**: in the same lock and
   transaction, `mutateTown` on trunk and the learner's after ADR 063's
@@ -341,9 +353,11 @@ It holds:
   (`packages/catalog/src/fixedCopyKeys.ts`);
 - the content gate's check that no frame passes the answer's 100
   characters;
-- the web, which does not draw the format yet: its review screen
-  shows a sentence recall as one line that sends the learner to the
-  phone, and the way on.
+- the web's one forced edit. The web stays parked and gains no
+  sentence recall, but `DueReview`'s third member no longer fits
+  `RecallCard`, so `pnpm -r typecheck` fails until `ReviewScreen`
+  handles the mode. It does the least: one line that sends the learner
+  to the phone, and the way on.
 
 It leaves out the phone's voice at a sentence recall, which is #2626's,
 and the web's own screen.
@@ -488,11 +502,15 @@ The comparison:
 - **A review shown before the slice's deploy keeps its frame**: a
   recall's pending review holds a gapped text, which is what a
   sentence recall shows.
-- **Known gap.** A frame corrected in place between the read that
-  showed it and the answer is no longer found by its gapped text.
-  `FrameNotShown` refuses that answer, rates nothing and deletes the
-  pending review, so the next read chooses a frame anew. ADR 063
-  changes no frame.
+- **Known gap.** A frame corrected in place while its sentence recall
+  waits is no longer found by its gapped text, and the review cannot
+  be answered: `FrameNotShown` refuses each answer, a refusal writes
+  nothing, and every read keeps the pending frame. No stored
+  review can reach it today: ADR 063 changes no frame, and #2644 asks
+  the same of the new lessons. The fix waits for the first content
+  change that corrects a frame, and it is the read's, since a read
+  commits: a pending frame the word no longer has is chosen anew
+  there.
 - **Leaving the format removes one row of section 1's table.** Every
   card and every log row stays.
 
@@ -511,7 +529,7 @@ Each needs its own ADR or amendment before a ticket:
 
 ## References
 
-- #2625, #2645, #2640, #2626; ADR 036, rules 2, 4, 5, 7, 8 and 9;
+- #2625, #2645, #2640, #2626, #2644; ADR 036, rules 2, 4, 5, 7, 8 and 9;
   ADR 044, *Frames: one anchor and up to two later frames*; ADR 045;
   ADR 060; ADR 062, Context, sections 4 and 6 and the Note of
   2026-12-11; ADR 063, *Not decided*;
@@ -532,14 +550,16 @@ Each needs its own ADR or amendment before a ticket:
   `packages/domain/src/learning/scaffold/domain/supportLevelOf.ts`;
   `packages/domain/src/memory/domain/` (`MemoryTerms.ts`,
   `reviewMemoryCard.ts`, `nextMemoryOf.ts`, `dueInstantOf.ts`);
+  `packages/domain/src/town/application/mutateTown.ts`;
   `packages/domain/src/DomainError.ts`.
 - `packages/contracts/src/learning/` (`DueReview.ts`,
   `ReviewAnswerRequest.ts`, `ReviewVerdict.ts`);
   `apps/api/src/learning/infrastructure/http/learningRoutes.ts`;
   `apps/api/src/learning/infrastructure/persistence/learningTables.ts`;
+  `apps/api/src/platform/infrastructure/persistence/DrizzleUnitOfWork.ts`;
   `apps/api/openapi.json`; `apps/api/content/lessons/words.json`.
 - `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/`
   (`RecallCard.kt`, `RecallField.kt`, `ReviewUiState.kt`);
   `apps/android/core/designsystem/src/main/kotlin/com/emm/mygame/core/designsystem/field/MyGameTextArea.kt`;
   `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/learning/LearningRepository.kt`;
-  `apps/web/src/review/ReviewScreen.tsx`.
+  `apps/web/src/review/` (`ReviewScreen.tsx`, `RecallCard.tsx`).
