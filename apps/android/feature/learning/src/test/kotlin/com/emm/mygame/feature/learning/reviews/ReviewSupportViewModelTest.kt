@@ -121,6 +121,7 @@ class ReviewSupportViewModelTest {
         dueAt = firstReadAt + 10.minutes,
         earnedSkill = null,
         openedLevel = null,
+        retainedLesson = null,
     )
 
     @Test

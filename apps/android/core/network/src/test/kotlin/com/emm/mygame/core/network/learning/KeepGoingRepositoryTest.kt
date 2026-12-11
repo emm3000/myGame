@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
+import com.emm.mygame.core.network.methodAndPath
 import com.emm.mygame.core.network.takeRequestWithin
 import com.emm.mygame.core.network.town.TownRepositoryFixture
 import kotlinx.coroutines.test.TestScope
@@ -39,19 +40,12 @@ class KeepGoingRepositoryTest : TownRepositoryFixture() {
     }
 
     @Test
-    fun `asks the town for the frames Keep going offers`() = runTest {
+    fun `asks for the frames Keep going offers, outside the town`() = runTest {
         api.enqueue(json(200, RIVER_FRAMES))
 
         frames().readFrames()
 
-        assertEquals("/api/town/frames", api.takeRequestWithin().url.encodedPath)
-    }
-
-    @Test
-    fun `answers no town when the player holds none`() = runTest {
-        api.enqueue(json(404, """{"kind":"TownNotFound"}"""))
-
-        assertEquals(KeepGoingResult.NoTown, frames().readFrames())
+        assertEquals("GET /api/frames", api.takeRequestWithin().methodAndPath())
     }
 
     @Test

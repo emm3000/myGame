@@ -5,13 +5,9 @@ import com.emm.mygame.core.model.town.OpenText
 import com.emm.mygame.core.model.town.TownTextRepository
 import com.emm.mygame.core.model.town.TownTextResult
 import com.emm.mygame.core.network.generated.apis.DefaultApi
-import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.FrameSpan as WireFrameSpan
 import com.emm.mygame.core.network.generated.models.OpenText as WireOpenText
 import com.emm.mygame.core.network.learning.toFrameSpans
-import com.emm.mygame.core.network.platform.WireRefusal
-import com.emm.mygame.core.network.platform.bareKind
-import com.emm.mygame.core.network.platform.wireRefusal
 import java.io.IOException
 import java.net.HttpURLConnection
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,7 +22,7 @@ internal class ApiTownTextRepository(
 
     override suspend fun readText(text: TextId): TownTextResult = withContext(ioDispatcher) {
         try {
-            textResultOf(api.townTextsTextIdGet(textId = text.value))
+            textResultOf(api.textsTextIdGet(textId = text.value))
         } catch (expectedOutage: IOException) {
             TownTextResult.Unreachable
         } catch (expectedMalformedBody: SerializationException) {
@@ -40,10 +36,8 @@ private fun textResultOf(response: Response<WireOpenText>): TownTextResult {
         val text: WireOpenText = response.body() ?: return TownTextResult.Unreachable
         return TownTextResult.Read(text.toOpenText())
     }
-    if (response.code() != HttpURLConnection.HTTP_NOT_FOUND) return TownTextResult.Unreachable
-    val refusal: WireRefusal = response.wireRefusal() ?: return TownTextResult.NotOpen
-    val isNoTown: Boolean = refusal.bareKind() == BareApiError.Kind.TownNotFound
-    return if (isNoTown) TownTextResult.NoTown else TownTextResult.Unreachable
+    val isNotOpen: Boolean = response.code() == HttpURLConnection.HTTP_NOT_FOUND
+    return if (isNotOpen) TownTextResult.NotOpen else TownTextResult.Unreachable
 }
 
 private fun WireOpenText.toOpenText(): OpenText = OpenText(

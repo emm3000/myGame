@@ -190,6 +190,7 @@ class ReviewViewModelTest {
             dueAt = firstReadAt + 10.minutes,
             earnedSkill = null,
             openedLevel = 3,
+            retainedLesson = null,
         )
         learning.answerReview(ReviewAnswerResult.Answered(openingHome))
         learning.answerRead(dueNow())
@@ -509,6 +510,7 @@ class ReviewViewModelTest {
             dueAt = firstReadAt + 10.minutes,
             earnedSkill = earnedSkill,
             openedLevel = null,
+            retainedLesson = null,
         )
 
     @Test
