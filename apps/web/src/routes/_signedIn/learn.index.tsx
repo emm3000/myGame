@@ -17,19 +17,16 @@ interface LearnSearch {
 function SchoolPage({
   apiClient,
   learner,
-  adopt,
 }: {
   readonly apiClient: ApiClient
   readonly learner: LiveLearner
-  readonly adopt: LearnerHandle['adopt']
 }): ReactElement {
   const navigate = useNavigate()
   const openWords = useCallback(
-    (overview: LearnerOverview, lessonId: string): void => {
-      adopt(overview)
+    (_started: LearnerOverview, lessonId: string): void => {
       void navigate({ to: '/learn/lessons/$lessonId', params: { lessonId } })
     },
-    [adopt, navigate],
+    [navigate],
   )
   const lessonStart = useLessonStart(apiClient, openWords)
   const placementOffer = usePlacementOffer(apiClient)
@@ -62,9 +59,7 @@ function SchoolAnswer({
     case 'refused':
       return <LearnerReadFailed onRetry={learner.reread} />
     case 'read':
-      return (
-        <SchoolPage apiClient={apiClient} learner={learner.state.learner} adopt={learner.adopt} />
-      )
+      return <SchoolPage apiClient={apiClient} learner={learner.state.learner} />
     default: {
       const unreachable: never = learner.state
       return unreachable
