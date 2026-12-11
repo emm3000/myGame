@@ -197,15 +197,25 @@ need. A step starts when the one before it is merged and deployed.
 
 ### 3. Step 1: what learning never reads
 
-No file of `account`, `holdout`, `learning`, `memory`, `placement` or
-`report` under `packages/domain/src` imports any of this.
+No production file of `account`, `holdout`, `learning`, `memory`,
+`placement` or `report` under `packages/domain/src` imports any of
+this. One test does: `answerReviewSkill.test.ts` builds a `Job`. The
+town that stays holds it, though: `Town.ts`, `settleTownTo.ts` and
+`derivePeople.ts` import `town/hiring` and `town/jobs`, and both
+clients draw it on Today and on the town's screens. So this step edits
+what stays as well as deleting what goes.
 
 - **Domain**: `packages/domain/src/town/jobs`, `town/hiring` and
   `town/away`, and in `town/guidance` the goals (`TownGoal.ts`,
   `nextGoalOf.ts`, `GuidanceDismissals.ts`, `DismissGuidance.ts`) and
   the tips (`TipKind.ts`, `tipKinds.ts`, `tipOf.ts`, `SeenTips.ts`,
   `MarkTipSeen.ts`). `NextStep.ts` and `nextStepOf.ts` stay for
-  step 2.
+  step 2, and `readyMinuteOf.ts` for step 3, since a place's card reads
+  it (`apps/web/src/town/placeCardOf.ts`).
+- **The Town aggregate**: the files of `town/domain`, `town/building`
+  and `town/application` that import the three folders stop. A town
+  holds no hire and no job, no hire occupies its people, and
+  `settleTownTo` brings no job back.
 - **Api**: `apps/api/src/town/jobs` and `apps/api/src/town/hiring`, the
   goal and tip controllers of `apps/api/src/town/guidance`, and their
   adapters under `apps/api/src/town/infrastructure/persistence`.
@@ -224,10 +234,25 @@ No file of `account`, `holdout`, `learning`, `memory`, `placement` or
   and the enum goes when no column reads it.
 - **Contracts**: `packages/contracts/src/town/jobs` and `town/hiring`,
   and `Goal.ts`, `TipKind.ts` and `MarkTipSeen.ts` of `town/guidance`.
-- **Android**: the module `feature/jobs`, and the packages `hiring` and
-  `guidance` of `feature/town`.
+- **Android**: the module `feature/jobs`; the packages `hiring` and
+  `guidance` of `feature/town`; and `town/jobs`, `town/hiring` and the
+  goal and the tip of `town/guidance` under `core/model` and
+  `core/network`. What stays stops reading the five fields:
+  `TownSnapshot.kt`; in `feature/today`, `TodayScreen.kt`'s `JobOut`,
+  `TodayViewModel.kt`'s `TownSnapshot.Away`, `TodayUiState.kt`,
+  `TodayUiStateMapping.kt` and `TodayVisit.kt`; in `feature/town`,
+  `TownViewModel.kt`, `TownUiState.kt` and `TownUiStateMapping.kt`.
 - **Web**: the routes `town.map.index.tsx` and `town.map.$area.tsx`,
-  and `apps/web/src/map`.
+  and `apps/web/src/map`; in `apps/web/src/town`, the hiring
+  (`HiringSection.tsx`, `HireCard.tsx`, `hireCardOf.ts`,
+  `useTownHiring.ts`), the tip and the goal (`TipNote.tsx`,
+  `goalLinesOf.ts`, `TownGoal.ts`, `useTownGuidance.ts`),
+  `jobNextInstantOf.ts` and `useForgetAwayOnLeavingToday.ts`; and
+  Today's `Gained.tsx`. What stays stops reading the five fields:
+  `liveTown.ts`, `useTown.ts`, `townRepaintDelayMsOf.ts` and
+  `TownGrid.tsx` in `apps/web/src/town`, and `TodayScreen.tsx`,
+  `useUnclosedNews.ts` and `nextLevelRowsOf.ts` in
+  `apps/web/src/today`.
 - **Catalog**: the keys `map.*` and `android.jobs.*`, and the hiring,
   goal and tip keys under `town.*` and `android.town.*`.
 - **Content**: the `job`, `waste`, `goals`, `tips` and
@@ -367,18 +392,30 @@ name the town, is the content ADR's (see *Not decided*).
 
 **Two settlements come before their tables go.**
 
-- **A started lesson.** The first deploy of this step ships
-  `StartLesson` and stops reading `town_lesson_slots`: a learner with a
-  row in it sees the lesson unstarted and may start it again. The next
-  deploy's migration enters the cards of every row left, for each word
-  of the row's lesson that the town's player holds no card for, in the
-  state `MemoryCard.entered` gives and with `entered_at` at the row's
-  `finishes_at`, the instant the next read would have given them. Then
-  it drops the table. The migration carries the 67 lessons' word ids as
-  values, since SQL cannot read `words.json`. A row naming a released
-  lesson finds no values and enters nothing; its words are owed words.
-  A migration test seeds a running slot, a finished one and one whose
-  cards are held, and reads the cards after.
+- **A started lesson.** It is settled twice, as `retained_lessons` is
+  copied twice. The first deploy of this step carries a migration that
+  enters the cards of every row of `town_lesson_slots` and deletes the
+  row: one card for each word of the row's lesson that the town's
+  player holds no card for, in the state `MemoryCard.entered` gives,
+  with `entered_at` at the row's `finishes_at`. For a finished row that
+  is the instant the next request would have written. A row still
+  running gets cards entered ahead of the migration, by 300 s at most,
+  the longest a lesson lasts; a card never reviewed is due at its
+  `enteredAt` (`dueInstantOf`), so they fall due when the lesson would
+  have ended. The api of that deploy ships `StartLesson`, writes no
+  slot and reads none.
+  The api of the commit before can still write a row between that
+  migration and its own last request. Such a row is left unread: its
+  learner sees the lesson unstarted and holds no card of it, so if it
+  is the last chrome lesson their chrome reads `scaffold` where a
+  finished slot reads `both` today (`ReadChromePhase`), until they
+  start it again or the next deploy. That deploy's migration settles
+  any row left the same way and drops the table.
+  The migrations carry the 67 lessons' word ids as values, since SQL
+  cannot read `words.json`. A row naming a released lesson finds no
+  values and enters nothing; its words are owed words. A migration
+  test seeds a running slot, a finished one and one whose cards are
+  held, and reads the cards after.
 - **A held-out word.** It is released by the rule above, not by a
   write: once `StartLesson` reads no `held_out_words`, a held-out word
   whose lesson the learner has not started enters with that lesson, one
@@ -406,11 +443,12 @@ By now nothing outside the town reads it.
 
 - **Domain**: what is left of `packages/domain/src/town`
   (`application`, with `FoundTown.ts` and `mutateTown.ts`, `building`,
-  with `levelWordNeedOf.ts`, `domain`, `guidance`, `news`, `resources`,
-  `testing`), and `packages/domain/src/grid`, `season` and `report`.
+  with `levelWordNeedOf.ts`, `domain`, `guidance`, with
+  `readyMinuteOf.ts`, `news`, `resources`, `testing`), and
+  `packages/domain/src/grid`, `season` and `report`.
 - **Api**: `apps/api/src/town` and `apps/api/src/report`,
-  `JsonTownCatalog.ts`, the content gate's `checkWordNeed`, and
-  `apps/api/content/town/`.
+  `apps/api/src/content/infrastructure/json/JsonTownCatalog.ts`, the
+  content gate's `checkWordNeed`, and `apps/api/content/town/`.
 - **Routes**, 7: `GET /town`, `POST /town`, `GET /town/news`,
   `POST /town/work`, `DELETE /town/work/{building}/{level}`,
   `GET /report` and `POST /report/close`.
@@ -467,9 +505,7 @@ skill gave.
   - **013**, Town News; **014**, the map;
   - **016**, **017** and **022**, seasons;
   - **018**, **019** and **021**, hiring, jobs and trucks;
-  - **039**, the skill curve; **040**, the town rebuild;
-  - **045**, stable words opening the town. The stable and the retained
-    word stay, as the learner's two counts.
+  - **039**, the skill curve; **040**, the town rebuild.
 - **ADR 035**: its game premise is superseded, *the strategy game is
   how*, the town as the setting, the table of names, skills that
   multiply a rate, and the holdout. Section 1 lists what stands.
@@ -492,6 +528,9 @@ skill gave.
     food and the goal go;
   - **043**: places and resources go; the tokens and the type stay;
   - **044**: its holdout clauses go; a unit kept back is an owed word;
+  - **045**: the words a building level needs go; the stable word and
+    the retained word stay as it defines them, the learner's two
+    counts;
   - **046**: the reminder reads the learner read, and fires for no
     lesson finishing and no holdout check;
   - **047**: the town home and its places go; the accent stays;

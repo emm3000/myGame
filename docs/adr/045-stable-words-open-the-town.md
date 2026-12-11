@@ -1,5 +1,5 @@
 ---
-status: superseded by ADR 063
+status: accepted, the words a town holds, a player who lapses and the decision together amended by ADR 048, the words a building level needs removed by ADR 063, the stable word and the retained word kept
 date: 2026-11-16
 ---
 # Stable words open the town
