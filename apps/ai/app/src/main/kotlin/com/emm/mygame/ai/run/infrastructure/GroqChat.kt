@@ -18,7 +18,10 @@ import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
+import java.net.URI
 import java.time.Duration
+
+internal val groqBaseUrl: URI = URI("https://api.groq.com")
 
 private const val KEY_VARIABLE: String = "GROQ_API_KEY"
 private const val CHAT_COMPLETIONS: String = "/openai/v1/chat/completions"

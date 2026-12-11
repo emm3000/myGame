@@ -17,7 +17,7 @@ import com.emm.mygame.ai.run.infrastructure.completionNaming
 import com.emm.mygame.ai.run.infrastructure.groqError
 import com.emm.mygame.ai.run.infrastructure.groqFreePlanRow
 import com.emm.mygame.ai.run.infrastructure.reply
-import com.emm.mygame.ai.vendorRestClient
+import com.emm.mygame.ai.run.infrastructure.vendorRestClient
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.JsonNode

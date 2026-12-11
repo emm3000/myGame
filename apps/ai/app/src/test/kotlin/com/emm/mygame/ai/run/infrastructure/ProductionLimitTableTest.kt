@@ -1,4 +1,4 @@
-package com.emm.mygame.ai
+package com.emm.mygame.ai.run.infrastructure
 
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
@@ -16,8 +16,8 @@ import com.emm.mygame.ai.run.domain.WindowLimits
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class AiConfigurationTest {
-    private val productionTable: LimitTable = AiConfiguration().limitTable()
+class ProductionLimitTableTest {
+    private val productionTable: LimitTable = productionLimitTable
 
     private val hydrogen: ModelId = ModelId("gemini-4-hydrogen")
     private val google: Vendor = Vendor("Google")
@@ -56,7 +56,7 @@ class AiConfigurationTest {
     }
 
     @Test
-    fun `the Groq row counts a 1 651-byte prompt as 826 tokens, 2 bytes a token`() {
+    fun `the Groq row counts a 1 651-byte prompt and one output token as 827 tokens, 2 bytes a prompt token`() {
         val groq: ModelId = ModelId("openai/gpt-oss-120b")
         val call = ModelCall(model = groq, prompt = PromptBytes(1_651), maxOutputTokens = 1)
 
@@ -66,7 +66,7 @@ class AiConfigurationTest {
     }
 
     @Test
-    fun `the Hydrogen row counts a 1 651-byte prompt as 1 651 tokens, unmeasured at one token a byte`() {
+    fun `the Hydrogen row counts a 1 651-byte prompt and one output token as 1 652 tokens, one token a byte`() {
         val call = ModelCall(model = hydrogen, prompt = PromptBytes(1_651), maxOutputTokens = 1)
 
         val most: RequestsAndTokens = productionTable.models.getValue(hydrogen).mostOf(call)
