@@ -1,0 +1,463 @@
+---
+status: proposed
+date: 2026-12-11
+---
+# A recognition is heard before it is read
+
+## Context
+
+ADR 063 made Townword a trainer of the English its learner uses, and
+left *Audio-first review* undecided: *a review that starts from the
+sound or ends in the learner's voice, with the phone's voice and the
+takes of ADR 060*. On 2026-12-11 the owner set it as the third priority
+(#2626): listening practice, the learner hearing a frame through the
+phone's voice before seeing it, or typing it from its sound. ADR 065,
+proposed the same day, left it *the phone's voice at a sentence recall,
+and a sentence typed from its sound*. This ADR decides the half that
+starts from the sound. It writes no code and no content.
+
+What trunk holds, checked at `509b08697`:
+
+- **A review has two formats, chosen by the card alone.**
+  `reviewFormatOf` answers `recognition` while the card's state is
+  `learning` and `recall` after. ADR 065 adds a third, `sentence`, for a
+  card in `review` at 7 days of stability or more; its slice, #2645, is
+  not on trunk.
+- **A recognition carries its word and its whole frame.**
+  `reviewPromptOf` answers the word's first accepted form, the anchor
+  frame as spans (`shownFrameOf`, `anchorFrameOf`) and up to 5 choices,
+  each a choice id and a gloss (`recognitionChoicesOf`). The wire sends
+  all three before any answer (`DueReview.ts`).
+- **A recall carries no word.** It sends the gloss and the gapped
+  frame. The word arrives in the rated verdict, with its gloss and
+  never with its frame (`ReviewVerdict.ts`).
+- **The server grades a recognition from the choice id alone.**
+  `answerGradeOf` recomputes the card's choices, answers `correct` or
+  `wrong`, and refuses an id the card does not offer (`UnknownChoice`).
+  `ratingOf` gives Good or Again: a hint is refused there
+  (`HintOnRecognition`) and no near-miss exists.
+- **A word is recognized twice, on the day it enters.** The learning
+  steps are 60 s and 600 s (`defaultMemoryTerms`). A card answered
+  right and on time is a recognition at its entry and 600 s later, then
+  leaves `learning` for good: a lapse sends it to `relearning`, which
+  is reviewed by recall.
+- **A recognition's frame has been read already.** It is the anchor
+  frame, the one the word reading shows from the lesson's start
+  (`CONTEXT.md`, Frame).
+- **The phone's voice is one port.** `PhoneVoice` holds `canSpeak`,
+  `isSounding`, `say` and `stop`. `TextToSpeechPhoneVoice` binds one
+  engine for the process (`VoiceBindings.kt`) and takes its best voice
+  that is en-US, needs no network and is installed. `canSpeak` turns
+  false when the engine fails to start, holds no such voice, or has
+  not started in 5 s. A `say` asked before the start waits for it.
+- **No review says anything.** The voice speaks at the word reading,
+  the word and then its frame (`LessonRead.kt`, `SpokenFrame`), at
+  *Read more* (`TodayFrames.kt`) and on a text's screen
+  (`SchoolTextViewModel.kt`). No file under `feature/learning` names
+  it, before a verdict or after, and `apps/web/src/review` names none
+  either.
+- **The page of a recognition is one block.** `RecognitionCard` draws
+  the word and the frame in `ReviewBlock`, above the choices, and keeps
+  them there under the verdict.
+- **The copy of a voice control exists**: `android.ui.ui_voice_listen`
+  and `android.ui.ui_voice_listen_blocked`, both fixed copy
+  (`fixedCopyKeys.ts`).
+- **The research put listening second**, with *audio-only review cards
+  in the next slice* (`decisions.md`, 5.2).
+
+Three facts shape the decision:
+
+- **The sound of a frame gives the form of its word and nothing of its
+  meaning.** Heard, *home* is still to be understood. Heard, it is no
+  longer to be recalled.
+- **A rating is a claim that a word was retrieved.** A retained word
+  rests on one that was *produced from its gloss, unaided* (ADR 036,
+  rule 7), and ADR 065 keeps Good for what the server can prove.
+- **The server cannot know what a learner hears.** It knows no phone's
+  voice, volume or room, and its formats are derived from the card
+  alone.
+
+## Decision
+
+**A review starts from the sound only where the sound does not hold
+its answer. A recognition does: on a phone that can speak, its word
+and its frame are out of sight, the learner taps *Listen* to hear them
+and chooses the meaning, and one tap puts them on the page. It is the
+recognition the server already serves, drawn another way: the server
+serves nothing new and grades the choice as it does today. A recall
+and a sentence recall stay silent until their whole frame is on the
+screen. No review is a dictation: a word or a sentence typed from its
+sound proves a spelling, so it rates no card.**
+
+### The words
+
+- **Heard first**: how a phone that can speak draws a recognition, its
+  word and its frame said before they are shown. A client's word, as
+  *Phone's voice* is. Never a format.
+- **Dictation**: a word or a sentence typed from its sound. No review
+  is one (section 4).
+
+### 1. Where a review may start from the sound
+
+| The format | It asks for | The sound, before the answer |
+|---|---|---|
+| `recognition` | the meaning, chosen among glosses | says the word and the frame, and no gloss |
+| `recall` | the word, typed | would say the word |
+| `sentence` (ADR 065) | the frame's sentence, typed | would say the sentence |
+
+So a recognition is heard first, and the other two are not heard
+before their answer at all. The rule reads the format, never the card:
+a format added later is heard first when its answer is a meaning.
+
+### 2. A recognition heard first
+
+- **It is a way of drawing, not a format.** `reviewFormatOf`, the
+  recognition `GET /reviews` answers, `answerGradeOf`, `ratingOf` and
+  the review log's row stay as they are. The phone already holds the
+  `word` and the `frame` when the review is read.
+- **Out of sight: the word and the frame**, with the supports the
+  frame's spans carry. The word goes with the frame because a word
+  read is a word answered.
+- **In sight: the choices, *Listen*, and a link that shows the
+  sentence.** The link's label is fixed copy the slice's copy review
+  settles; this ADR calls it *Show*.
+- ***Listen* says the word and then the frame**, as the word reading's
+  does, each exactly as sent. It starts at the learner's tap, as every
+  sound of ADR 060 does, and again at each tap. One sound runs at a
+  time, and the button shows its moving mark and stops it.
+- **The choices answer at any moment.** Nothing waits for a sound: the
+  phone holds no choice back until *Listen* or *Show* is tapped.
+- ***Show* puts the page of today on the screen**: the word, the frame
+  and its supports, above the choices, with *Listen* kept beside them.
+  It stays shown while that review is on the screen. The phone stores
+  nothing of it and the server never hears of it.
+- **The rated verdict shows the word and the frame**, whether or not
+  *Show* was tapped. A verdict is read against the sentence.
+- **A sound still running is stopped** when the review is answered or
+  left.
+- **The rating is the recognition's**: Good for the right meaning,
+  Again for another (ADR 036, rule 5). Hearing is no hint and reading
+  is none: the answer is one choice id either way.
+- **N1 stands.** The phone computes no value. It says English the api
+  sent and sends the choice the learner tapped.
+- **The second recognition is heard first too**, 600 s after the
+  first, and so is the one an Again brings back 60 s later.
+
+### 3. A recall and a sentence recall
+
+- **Neither is heard before its answer.** A recall's word is not on
+  the phone, and ADR 065's sentence recall keeps its frame *out of
+  sight while the learner types*. Its *Read* and *Type* steps say
+  nothing.
+- **The phone says a frame once the api has sent it whole and the page
+  shows it.** That is a sentence recall's comparison, whose `frame`
+  spans join into the frame as written, and the verdict its grade
+  gets. A comparison is not a rated verdict, and the sound there can
+  change no rating: the typed sentence waits on the server, and
+  another answer is refused (ADR 065, *One sentence a review*).
+- **Where the phone does not hold the frame it says nothing.** After a
+  recall's rated verdict, and after a same sentence's, the phone holds
+  the word and the gapped frame. It builds no sentence from them: it
+  says English *exactly as sent* (ADR 060). Saying the frame there
+  needs a verdict that carries it, which stays the contract change
+  ADR 060 left to its own ticket.
+
+### 4. Dictation
+
+**No review is a dictation.** The three questions #2626 asks of it,
+and what this ADR answers:
+
+| The question | The answer |
+|---|---|
+| What the learner types from the sound | Nothing, at any review: not the gap, not the sentence |
+| What grades it | Nothing: `gradeTypedAnswer` and ADR 065's comparison read only an answer the sound did not give |
+| The rating it gives | None |
+
+- **The gap typed after the sound is a spelling.** `gradeTypedAnswer`
+  would call *home* correct for a learner who heard *home* a moment
+  before and does not know what it means.
+- **The whole sentence typed after the sound is a transcription.**
+  ADR 065's comparison would call it the same, and ADR 065 keeps Good
+  for a sentence the server proved the same. Here the server would
+  prove the ear.
+- **Neither rating fits.** The card of *home* at its first sentence
+  recall, on 2026-12-27, stands at S 10.9710 (section 6). A Good there
+  gives S 46.3169 and sets `retainedAt`: a word retained by ear. A
+  Hard gives S 32.2280 and comes back in 32 days, on a word nobody
+  asked the learner to recall, and it clears `retainedAt` on a word
+  that held it.
+- **The sound is no hint either.** No control says the frame before a
+  typed answer for the price of a Hard.
+- **So listening that is rated lives where its answer is a meaning**,
+  which is section 2, and a dictation is practice or it is nothing. As
+  practice it has no place in a review: it would be a second step that
+  rates nothing. Its place outside one is not decided here (see *Not
+  decided*).
+
+### 5. When the sound is missing
+
+| What happens | What the learner meets |
+|---|---|
+| The phone's voice cannot speak: `canSpeak` is false | The recognition as the page of today, at once. *Listen* is drawn unavailable with its reason, ADR 060's line (`android.ui.ui_voice_listen_blocked`) |
+| `canSpeak` turns false while the word and the frame are out of sight | They are shown, as above |
+| The engine has not started yet | Heard first. A *Listen* tapped then is said at the start, or the row above applies at 5 s |
+| The sound is off, low, or lost in a room | *Listen* is said to no one. *Show* puts the page on the screen: one tap |
+
+- **The phone never asks whether the sound is on.** It cannot know
+  what the learner hears, so it reads no volume and no setting. *Show*
+  answers every case with one tap.
+- **No due review waits for a sound.** Every review can be answered
+  with the phone silent, and its rating is the one it gets today.
+- **It never falls back to another voice**, a network one or another
+  locale's, as ADR 060 has it.
+
+### 6. Worked examples
+
+All instants UTC, the terms `defaultMemoryTerms`. Each figure is
+`reviewMemoryCard`'s and `dueInstantOf`'s, and each format is
+`reviewFormatOf`'s.
+
+The card of *home* (`lesson-1-1`, gloss *hogar*, anchor frame *This is
+my home.*) enters on 2026-12-14 at 09:00, in `learning`, due at once.
+
+- **09:00, heard first.** The page shows the choices, *Listen* and
+  *Show*. *Listen* says *home*, then *This is my home.* The learner
+  chooses *hogar*. Good: `learning`, step 1, S 2.3065, D 2.1181, due
+  09:10. The verdict shows the word and the frame.
+- **09:10, heard first again.** Good: `review`, S 2.3065, D 2.1112,
+  due 2026-12-16 09:10. No recognition comes after it.
+- **2026-12-16, a recall.** Silent. Good: S 10.9710, due 2026-12-27
+  09:10. From there the card is at 7 days or more, so under ADR 065
+  its reviews of 2026-12-27 and 2027-02-11 are sentence recalls,
+  silent until a comparison. Of the word's first five reviews, two
+  start from the sound.
+- **A wrong meaning at 09:00.** Again: `learning`, step 0, S 0.2120,
+  D 6.4133, due 09:01, heard first again. Good there: step 1,
+  S 0.2467, due 09:11. Good there: `review`, S 0.2842, due 2026-12-15
+  09:11, a day sooner than the card that was never wrong.
+- **A wrong meaning at 09:10 instead.** Again: `learning`, step 0,
+  S 0.7751, D 7.3945, due 09:11. Good, then Good at 09:21: `review`,
+  S 0.8810, due 2026-12-15 09:21.
+- **The same answers after *Show*, or on a phone with no voice.** The
+  same figures, line for line: the server reads a choice id.
+
+### 7. The first slice
+
+One pull request, on Android alone, from one ticket the ticket writer
+opens from this section. It waits for neither #2640 nor #2645: it
+touches the recognition, which neither changes.
+
+It holds:
+
+- in
+  `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/`,
+  red first, one test for each rule of sections 2 and 5: the word and
+  the frame out of sight on a phone that can speak; *Listen* saying
+  the word and then the frame (`FakePhoneVoice`); a choice answered
+  with both out of sight; *Show*; the verdict showing both; the sound
+  stopped at the answer; the page at once when `canSpeak` is false,
+  and when it turns false; a recall saying nothing;
+- the recognition drawn heard first in `RecognitionCard.kt`, its state
+  in `ReviewUiState.kt` and `ReviewViewModel.kt`, which takes
+  `PhoneVoice` as the word reading's view model does, and the *Listen*
+  control of
+  `apps/android/core/ui/src/main/kotlin/com/emm/mygame/core/ui/voice/`;
+- the copy of *Show* in the catalog, as fixed copy
+  (`packages/catalog/src/fixedCopyKeys.ts`), with an accessible name
+  on each control (`.claude/rules/ui-components.md`).
+
+It changes no file of `packages/domain`, `packages/contracts`,
+`apps/api` or `apps/web`, and it needs no deploy: an older phone build
+draws the recognition as it does today.
+
+Its evidence is the `apps/android` row of
+`.claude/rules/verification.md`, the flow on an emulator, and, as
+ADR 060 asks of every slice that sounds, the phone the audio was heard
+on.
+
+It leaves out the frame said at a comparison, which waits for #2645,
+and the web.
+
+This ADR's own pull request adds **Heard first** to `CONTEXT.md`,
+marked not built yet, and names itself on the status lines of ADR 060
+and ADR 065. What the slice edits beside the code:
+
+| Where | It becomes |
+|---|---|
+| `CONTEXT.md` | Heard first loses *Not built yet*; Phone's voice says a recognition's word and frame before they are shown, and a typed review's frame only once the page shows it whole |
+| ADR 063, *Not decided* | *Audio-first review* points here for a review that starts from the sound |
+
+### 8. What is amended
+
+- **ADR 060, *It speaks only where the text is already on the
+  screen*.** At a recognition the phone says the word and the frame
+  the api sent for that review while one tap would show them. It
+  still opens no new place to meet a word: the review is the place.
+- **ADR 060, *No review speaks before its rated verdict*.** A
+  recognition does. *A recall cannot* stands, and a sentence recall
+  joins it. A comparison's frame is said though a comparison rates
+  nothing.
+- **ADR 060's amendment of 2026-12-03, *What is said, where, and when
+  in a review are one rule for both clients*.** The phone goes ahead
+  of the browser here. On the web a recognition is read, until a web
+  slice of its own.
+- **ADR 065, *What stands unamended*.** It lists ADR 060's rule, which
+  now stands for a recall and a sentence recall alone.
+
+What stands unamended: N1, N5 and W6; ADR 036's rules 2, 3 and 5;
+ADR 044's frames; ADR 065's formats, its comparison and its rating
+map; and of ADR 060, what the phone may say, its one voice, *one sound
+at a time* and everything of the recording.
+
+## Considered options
+
+Where it stands:
+
+- **A format the server serves**, `listening` beside `recognition`, or
+  a flag on a due review. Rejected: the server would choose it for a
+  phone whose voice, volume and room it cannot know, so every phone
+  would still need the page as its fallback, and the grade and the
+  rating would be the recognition's. It would be a new name for the
+  same review.
+- **The phone tells the server how a recognition was answered**, by
+  ear or from the page. Not taken: no rating reads it, and it is a
+  fact the server cannot check. See *Consequences* for what the log
+  loses.
+- **A recognition for older cards too**, so that more reviews start
+  from the sound. Rejected: ADR 036's rule 2 moves a card to recall
+  because recognition alone *leaves the learner unable to produce*
+  (`decisions.md`, 5.1).
+
+How a recognition is heard first:
+
+- **The word shown and the frame hidden.** Rejected: the question is
+  the word's meaning, so the word read answers it and the sound is an
+  ornament.
+- **The frame said and the word not.** Rejected: the learner would
+  first have to find which word is asked. The word reading already
+  says the word and then its frame.
+- **The choices hidden until *Listen* or *Show*.** Rejected: it adds a
+  state that waits on a tap for nothing. A learner who answers blind
+  is a learner who answers without reading, which today's page allows
+  too.
+- **The sound starts by itself when the review is drawn.** Not taken
+  now: every sound of ADR 060 starts at a tap, a phone left loud would
+  speak in a room, and a silent one would show a hidden sentence with
+  nothing said. See *Not decided*.
+- **The phone reads its volume and draws the page at zero.** The
+  engine speaks on the media stream by default
+  (`TextToSpeech.Engine.DEFAULT_STREAM`) and
+  `AudioManager.getStreamVolume` reads it. Rejected: zero is one of
+  the ways a sound is not heard, beside earphones left on a desk and a
+  loud street, and *Show* covers them all.
+- **A setting that turns heard first off.** Not taken: *Show* costs
+  one tap, and a setting is a second way to say the same thing.
+
+Dictation:
+
+- **A fourth format, a sentence typed from its sound, rated as a
+  sentence recall is.** Rejected in section 4: its Good would retain a
+  word by ear.
+- **The same, never above Hard.** Rejected in section 4: Hard still
+  stretches the schedule, 32 days at S 10.9710, and takes `retainedAt`
+  from a word that held it.
+- **The sound as a second hint at a recall or a sentence recall**,
+  asked of the server as the hint is and rated Hard. Rejected: after
+  it the typed word proves a spelling, and listening would cost the
+  Good, so the learner who practiced it most would retain least.
+- **A dictation in place of a recognition**, on the day a word
+  enters. Rejected: it asks for a typed sentence of a word read
+  minutes before, ten times a lesson, and it would rate the form
+  where a recognition rates the meaning.
+- **A second step after a rated verdict, typed from the sound.**
+  Rejected for ADR 065's reason: the gapped frame and the word were on
+  the screen a moment before.
+- **A card of its own for listening.** It would be honest: its rating
+  would say what was heard. Rejected for ADR 065's reason against a
+  card for each sentence: two schedules for one word, and twice the
+  reviews.
+- **A recall heard with a silence for its gap.** Rejected: the engine
+  says sentences, and a frame cut in two is said as two.
+
+## Consequences
+
+- **Listening that is rated lives on the day a word enters.** A lesson
+  of 5 brings 10 recognitions heard first, and a word answered right
+  and on time is never heard first again.
+- **The first sentence a learner hears is one they read minutes
+  before**, the anchor frame of the word reading.
+- **A recognition is harder by ear.** A meaning missed there costs
+  what any Again costs: the word comes back in 60 s, and its first
+  recall comes a day sooner (section 6). *Show* is free, and a learner
+  may use it every time.
+- **The log cannot tell a recognition heard from one read.** Both are
+  rows of the format `recognition`. A calibration of that format reads
+  them together.
+- **A rating can now rest on the engine's pronunciation**, which no
+  gate and no content review hears and which differs by phone (ADR
+  060, *Known gap*). *Show* is the way around a word the engine says
+  badly.
+- **A recognition takes one tap more**, *Listen* or *Show*.
+- **No change to the api, the contracts, the domain or the database.**
+  Leaving heard first deletes it from one client, and no card, log row
+  or deploy moves.
+- **The two clients differ in a review.** On the web a recognition is
+  read.
+- **A recall and a same sentence stay silent after their verdict**,
+  until a verdict carries the frame.
+
+## Not decided
+
+Each needs its own ADR or amendment before a ticket:
+
+- listening outside a review: a sentence of *Read more* or of a text
+  heard before it is shown, and a dictation there as practice, which
+  changes no card as a recording changes none;
+- a review that ends in the learner's voice, the other half of
+  ADR 063's *Audio-first review*;
+- a sound that starts by itself;
+- the rated verdict that carries its frame, for a recall and for a
+  same sentence;
+- the web's heard first;
+- a record of how a recognition was answered, if a calibration asks
+  for it.
+
+## References
+
+- #2626, #2625, #2640, #2645; ADR 036, rules 2, 3, 5 and 7; ADR 042;
+  ADR 044; ADR 060 and its amendments of 2026-12-03 and 2026-12-08;
+  ADR 061; ADR 063, *Not decided* and the amendment of 2026-12-11;
+  ADR 065, sections 1, 3, 5, 7 and 8 and *Not decided*;
+  `docs/PRODUCT_REQUIREMENTS.md`, rows N1, N5 and W6; `CONTEXT.md`;
+  `docs/research/english-pivot/decisions.md`, 5.1 and 5.2.
+- `packages/domain/src/learning/reviews/domain/` (`ReviewFormat.ts`,
+  `reviewPromptOf.ts`, `recognitionChoicesOf.ts`, `answerGradeOf.ts`,
+  `gradeTypedAnswer.ts`, `ratingOf.ts`, `ReviewLogEntry.ts`);
+  `packages/domain/src/learning/reviews/application/requestHint.ts`;
+  `packages/domain/src/learning/frames/domain/` (`shownFrameOf.ts`,
+  `anchorFrameOf.ts`);
+  `packages/domain/src/memory/domain/` (`MemoryTerms.ts`,
+  `reviewMemoryCard.ts`, `dueInstantOf.ts`).
+- `packages/contracts/src/learning/` (`DueReview.ts`,
+  `ReviewVerdict.ts`); `apps/api/content/lessons/words.json`;
+  `packages/catalog/en.json`; `packages/catalog/src/fixedCopyKeys.ts`.
+- `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/voice/PhoneVoice.kt`;
+  `apps/android/app/src/main/kotlin/com/emm/mygame/voice/`
+  (`TextToSpeechPhoneVoice.kt`, `VoiceBindings.kt`);
+  `apps/android/core/ui/src/main/kotlin/com/emm/mygame/core/ui/voice/`
+  (`SpokenFrame.kt`, `FrameVoice.kt`, `VoiceControls.kt`);
+  `apps/android/core/testing/src/main/kotlin/com/emm/mygame/core/testing/FakePhoneVoice.kt`;
+  `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/`
+  (`RecognitionCard.kt`, `ReviewBlock.kt`, `ReviewUiState.kt`,
+  `ReviewViewModel.kt`);
+  `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/words/`
+  (`LessonRead.kt`, `LessonWordsViewModel.kt`);
+  `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/text/SchoolTextViewModel.kt`;
+  `apps/android/feature/today/src/main/kotlin/com/emm/mygame/feature/today/TodayFrames.kt`;
+  `apps/web/src/review/`; `.claude/rules/ui-components.md`;
+  `.claude/rules/verification.md`.
+- Android Developers, read 2026-12-11:
+  - `TextToSpeech.Engine` (`DEFAULT_STREAM`):
+    https://developer.android.com/reference/android/speech/tts/TextToSpeech.Engine
+  - `AudioManager` (`getStreamVolume`):
+    https://developer.android.com/reference/android/media/AudioManager

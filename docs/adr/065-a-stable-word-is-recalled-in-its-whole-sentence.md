@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, the phone's voice at a sentence recall decided by ADR 066, silent until a comparison
 date: 2026-12-11
 ---
 # A stable word is recalled in its whole sentence
