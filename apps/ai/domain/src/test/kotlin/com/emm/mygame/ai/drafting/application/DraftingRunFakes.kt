@@ -9,6 +9,7 @@ import com.emm.mygame.ai.drafting.domain.DraftParameters
 import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
+import com.emm.mygame.ai.drafting.domain.EarlierDraftRecord
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.domain.ThinkingLevel
 import com.emm.mygame.ai.drafting.domain.draftPromptOf
@@ -96,14 +97,18 @@ class MemoryDraftRecorder : DraftRecorder {
     }
 }
 
-class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList(), answerTime: Duration = DRAFT_ANSWER_TIME) {
+class DraftingScene(
+    answers: List<Outcome<ModelDrafts>> = emptyList(),
+    answerTime: Duration = DRAFT_ANSWER_TIME,
+    private val earlierRecords: List<EarlierDraftRecord> = emptyList(),
+) {
     val clock: MovableClock = MovableClock(DRAFTING_START)
     val wait: ClockWait = ClockWait(clock)
     val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock, answerTime)
     val recorder: MemoryDraftRecorder = MemoryDraftRecorder()
 
     fun execute(run: DraftingRun): Outcome<RunEnd> {
-        val drafting = DraftLaterFrames(geminiTable(), clock, model, wait, recorder)
+        val drafting = DraftLaterFrames(geminiTable(), clock, model, wait, recorder) { Outcome.Success(earlierRecords) }
         return when (val executed: Outcome<DraftingRecord> = drafting.execute(run) {}) {
             is Outcome.Failure -> executed
             is Outcome.Success -> Outcome.Success(executed.value.end)
@@ -113,14 +118,12 @@ class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList(), answerTim
 
 fun draftingRun(
     briefs: List<Brief>,
-    drafted: Set<BriefKey> = emptySet(),
     ledger: SpendLedger = SpendLedger(RequestsAndTokens(requests = 10, tokens = 300_000)),
     retryCount: Int = 0,
 ): DraftingRun = DraftingRun(
     candidate = HYDROGEN,
     prompt = draftPromptOf(DRAFT_PROMPT_TEMPLATE),
     briefs = briefs,
-    drafted = drafted,
     parameters = draftParameters(),
     ledger = ledger,
     retries = RetryPolicy(
@@ -129,3 +132,6 @@ fun draftingRun(
         longestWait = Duration.ofSeconds(60),
     ),
 )
+
+fun draftedBy(run: DraftingRun, vararg briefs: BriefKey): EarlierDraftRecord =
+    EarlierDraftRecord(run.prompt.id, run.candidate, briefs.toSet())

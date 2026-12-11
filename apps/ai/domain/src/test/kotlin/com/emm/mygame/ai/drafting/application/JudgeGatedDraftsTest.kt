@@ -5,6 +5,7 @@ import com.emm.mygame.ai.contentreview.application.okAnswer
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.domain.answerOf
+import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecord
 import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
@@ -137,15 +138,29 @@ class JudgeGatedDraftsTest {
     @Test
     fun `a row judged before is not sent, not in the plan, and named as skipped with that verdict`() {
         val judgedBefore = JudgedBefore(FrameKey("give", "Give it back."), "gap_fit")
-        val scene = JudgingScene(listOf(okAnswer()))
+        val run: JudgingRun = judgingRun(passed(give), passed(take))
+        val scene = JudgingScene(listOf(okAnswer()), earlierRecords = listOf(judgedBy(run, judgedBefore)))
 
-        scene.execute(judgingRun(passed(give), passed(take), judgedBefore = listOf(judgedBefore)))
+        scene.execute(run)
 
         val header: JudgeHeader = scene.recorder.headers.single()
         assertEquals(listOf("Review: Take a seat."), promptsSent(scene))
         assertEquals(RequestsAndTokens(requests = 1, tokens = TOKENS_TO_JUDGE_TAKE), header.judgeMost)
         assertEquals(listOf(judgedBefore), header.skipped)
         assertEquals(listOf(take), scene.recorder.entries.map(JudgeEntry::draft))
+    }
+
+    @Test
+    fun `a row two earlier records answered is skipped with the first record's answer`() {
+        val first = JudgedBefore(FrameKey("give", "Give it back."), "gap_fit")
+        val second = JudgedBefore(FrameKey("give", "Give it back."), "ok")
+        val run: JudgingRun = judgingRun(passed(give), passed(take))
+        val earlier: List<EarlierJudgeRecord> = listOf(judgedBy(run, first), judgedBy(run, second))
+        val scene = JudgingScene(listOf(okAnswer()), earlierRecords = earlier)
+
+        scene.execute(run)
+
+        assertEquals(listOf(first), scene.recorder.headers.single().skipped)
     }
 
     @Test

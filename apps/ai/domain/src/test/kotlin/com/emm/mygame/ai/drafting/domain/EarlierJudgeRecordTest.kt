@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class EarlierJudgeRecordTest {
-    private val run = JudgeIdentity(PromptId("content-review-1"), GPT_OSS_120B, parametersOfFourThousandTokensARequest())
+    private val run: JudgeIdentity =
+        JudgeIdentity(PromptId("content-review-1"), GPT_OSS_120B, parametersOfFourThousandTokensARequest())
     private val answers: List<JudgedBefore> = listOf(JudgedBefore(FrameKey("give", "Give it back."), "gap_fit"))
 
     @Test

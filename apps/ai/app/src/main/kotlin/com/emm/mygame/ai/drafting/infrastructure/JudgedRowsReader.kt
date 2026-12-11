@@ -1,61 +1,61 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
-import com.emm.mygame.ai.drafting.domain.DraftingFailure
+import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecord
+import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecords
 import com.emm.mygame.ai.drafting.domain.FrameKey
+import com.emm.mygame.ai.drafting.domain.JudgeIdentity
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.ReasoningEffort
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
-import java.io.IOException
-import java.nio.file.Files
 import java.nio.file.Path
-import kotlin.io.path.listDirectoryEntries
 
-data class JudgeIdentity(val prompt: PromptId, val judge: ModelId, val parameters: ModelParameters)
-
-class JudgedRowsReader(private val json: JsonMapper) {
+class JudgedRowsReader(private val directory: Path, private val json: JsonMapper) : EarlierJudgeRecords {
     private val recordLines = RecordLines(json)
 
-    fun read(directory: Path, identity: JudgeIdentity): Outcome<List<JudgedBefore>> {
-        if (Files.notExists(directory)) return Outcome.Success(emptyList())
-        val files: List<Path> = try {
-            directory.listDirectoryEntries("*.jsonl").sorted()
-        } catch (exception: IOException) {
-            return unreadable(directory, "cannot list: ${exception.javaClass.simpleName}")
+    override fun read(): Outcome<List<EarlierJudgeRecord>> =
+        when (val read: Outcome<List<List<JsonNode>>> = recordLines.readUnder(directory)) {
+            is Outcome.Failure -> read
+            is Outcome.Success -> Outcome.Success(read.value.mapNotNull(::judgeRecordOf))
         }
-        val judged: MutableMap<FrameKey, JudgedBefore> = linkedMapOf()
-        for (file: Path in files) {
-            when (val read: Outcome<List<JudgedBefore>> = judgedIn(file, identity)) {
-                is Outcome.Failure -> return read
-                is Outcome.Success ->
-                    read.value.forEach { before: JudgedBefore -> judged.putIfAbsent(before.frame, before) }
-            }
-        }
-        return Outcome.Success(judged.values.toList())
+
+    private fun judgeRecordOf(nodes: List<JsonNode>): EarlierJudgeRecord? {
+        val header: JsonNode = nodes.firstOrNull() ?: return null
+        if (header.path("line").asString("") != "header" || header.path("step").asString("") != JUDGE_STEP) return null
+        val identity: JudgeIdentity = identityOf(header) ?: return null
+        return EarlierJudgeRecord(identity, nodes.drop(1).mapNotNull(::judgedBeforeOf))
     }
 
-    private fun judgedIn(file: Path, identity: JudgeIdentity): Outcome<List<JudgedBefore>> {
-        val nodes: List<JsonNode> = when (val read: Outcome<List<JsonNode>> = recordLines.read(file)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> read.value
-        }
-        val header: JsonNode? = nodes.firstOrNull()
-        if (header == null || !isJudgeHeaderOf(header, identity)) return Outcome.Success(emptyList())
-        return Outcome.Success(nodes.drop(1).mapNotNull(::judgedBeforeOf))
+    private fun identityOf(header: JsonNode): JudgeIdentity? {
+        val prompt: String = header.path("prompt").asString("").takeIf(String::isNotBlank) ?: return null
+        val judge: String = header.path("judge").asString("").takeIf(String::isNotBlank) ?: return null
+        val parameters: ModelParameters = parametersOf(header.path("parameters")) ?: return null
+        return JudgeIdentity(PromptId(prompt), ModelId(judge), parameters)
     }
 
-    private fun isJudgeHeaderOf(header: JsonNode, identity: JudgeIdentity): Boolean =
-        header.path("line").asString("") == "header" &&
-            header.path("step").asString("") == JUDGE_STEP &&
-            header.path("prompt").asString("") == identity.prompt.value &&
-            header.path("judge").asString("") == identity.judge.value &&
-            header.path("parameters") == recordedParametersOf(identity)
+    private fun parametersOf(recorded: JsonNode): ModelParameters? {
+        val maxCompletionTokens: Int = recorded.path("maxCompletionTokens").asInt(0)
+        val effortName: String = recorded.path("reasoningEffort").asString("")
+        if (maxCompletionTokens <= 0) return null
+        val effort: ReasoningEffort =
+            ReasoningEffort.entries.firstOrNull { named: ReasoningEffort -> named.name.lowercase() == effortName }
+                ?: return null
+        val parameters = ModelParameters(
+            maxCompletionTokens = maxCompletionTokens,
+            reasoningEffort = effort,
+            seed = recorded.path("seed").asLong(0),
+            temperature = recorded.path("temperature").asDouble(0.0),
+            topP = recorded.path("topP").asDouble(0.0),
+        )
+        return parameters.takeIf { read: ModelParameters -> isWrittenAs(read, recorded) }
+    }
 
-    private fun recordedParametersOf(identity: JudgeIdentity): JsonNode =
-        json.readTree(json.writeValueAsString(judgeParametersNodeOf(json, identity.parameters)))
+    private fun isWrittenAs(parameters: ModelParameters, recorded: JsonNode): Boolean =
+        json.readTree(json.writeValueAsString(judgeParametersNodeOf(json, parameters))) == recorded
 }
 
 private fun judgedBeforeOf(entry: JsonNode): JudgedBefore? {
@@ -64,8 +64,5 @@ private fun judgedBeforeOf(entry: JsonNode): JudgedBefore? {
     val frame = FrameKey(wordId = entry.path("wordId").asString(""), frame = entry.path("frame").asString(""))
     return JudgedBefore(frame = frame, answer = answer)
 }
-
-private fun unreadable(path: Path, reason: String): Outcome<List<JudgedBefore>> =
-    Outcome.Failure(DraftingFailure.RecordUnreadable(path.toString(), reason))
 
 private fun textOrNull(node: JsonNode): String? = node.takeIf(JsonNode::isString)?.stringValue()

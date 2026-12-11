@@ -29,7 +29,6 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.ServeCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.UntilProcessEnds
-import com.emm.mygame.ai.platform.infrastructure.commandline.recordRoot
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.LimitTable
@@ -43,6 +42,7 @@ import com.emm.mygame.ai.run.domain.WindowLimits
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.run.infrastructure.PromptReader
+import com.emm.mygame.ai.run.infrastructure.recordRoot
 import com.emm.mygame.ai.run.infrastructure.SleepingWait
 import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
 import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
@@ -58,6 +58,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
+import java.nio.file.Path
 import java.time.Duration
 import java.time.InstantSource
 
@@ -116,10 +117,11 @@ class AiConfiguration {
         sources = DraftSources(
             prompts = DraftPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
             briefs = BriefReader(json),
-            drafted = DraftedBriefsReader(json),
         ),
         runs = recordRoot.toAbsolutePath(),
-        draftingWith = { recorder: DraftRecorder -> DraftLaterFrames(limitTable, clock, draftModel, wait, recorder) },
+        draftingWith = { recordTo: Path, recorder: DraftRecorder ->
+            DraftLaterFrames(limitTable, clock, draftModel, wait, recorder, DraftedBriefsReader(recordTo, json))
+        },
         recording = DraftRecording(json, DraftsFile(json)),
         retryPolicyOf = ::runRetryPolicyOf,
         output = System.out,
@@ -137,9 +139,10 @@ class AiConfiguration {
         sources = JudgeSources(
             prompts = ReviewPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
             gatedDrafts = GatedDraftReader(json),
-            judged = JudgedRowsReader(json),
         ),
-        judgingWith = { recorder: JudgeRecorder -> JudgeGatedDrafts(limitTable, clock, verdictModel, wait, recorder) },
+        judgingWith = { recordTo: Path, recorder: JudgeRecorder ->
+            JudgeGatedDrafts(limitTable, clock, verdictModel, wait, recorder, JudgedRowsReader(recordTo, json))
+        },
         recording = JudgeRecording(json, DraftsFile(json)),
         retryPolicyOf = ::runRetryPolicyOf,
         output = System.out,

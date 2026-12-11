@@ -10,10 +10,11 @@ import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Path
 
 class JudgeRecording(private val json: JsonMapper, private val draftsFile: DraftsFile) {
-    fun to(recordTo: Path, keptTo: Path): JudgeRecorder = KeptThenRecord(
-        kept = GrowingDraftsFile(keptTo, draftsFile),
-        record = JsonLinesJudgeRecorder(recordTo, json),
-    )
+    fun to(recordTo: Path, keptTo: Path): Outcome<JudgeRecorder> =
+        when (val kept: Outcome<GrowingDraftsFile> = GrowingDraftsFile.absentAt(keptTo, draftsFile)) {
+            is Outcome.Failure -> kept
+            is Outcome.Success -> Outcome.Success(KeptThenRecord(kept.value, JsonLinesJudgeRecorder(recordTo, json)))
+        }
 }
 
 private class KeptThenRecord(private val kept: GrowingDraftsFile, private val record: JudgeRecorder) : JudgeRecorder {

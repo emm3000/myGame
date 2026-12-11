@@ -9,11 +9,29 @@ import java.io.IOException
 import java.nio.charset.Charset
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.listDirectoryEntries
 
 private val oneCharPerByte: Charset = Charsets.ISO_8859_1
 
 internal class RecordLines(private val json: JsonMapper) {
-    fun read(file: Path): Outcome<List<JsonNode>> {
+    fun readUnder(directory: Path): Outcome<List<List<JsonNode>>> {
+        if (Files.notExists(directory)) return Outcome.Success(emptyList())
+        val files: List<Path> = try {
+            directory.listDirectoryEntries("*.jsonl").sorted()
+        } catch (exception: IOException) {
+            return unreadable(directory, "cannot list: ${exception.javaClass.simpleName}")
+        }
+        val records: MutableList<List<JsonNode>> = mutableListOf()
+        for (file: Path in files) {
+            when (val read: Outcome<List<JsonNode>> = read(file)) {
+                is Outcome.Failure -> return read
+                is Outcome.Success -> records += read.value
+            }
+        }
+        return Outcome.Success(records)
+    }
+
+    private fun read(file: Path): Outcome<List<JsonNode>> {
         val lines: List<String> = try {
             Files.readAllLines(file, oneCharPerByte)
         } catch (ignored: IOException) {
@@ -32,5 +50,5 @@ internal class RecordLines(private val json: JsonMapper) {
     }
 }
 
-private fun unreadable(file: Path, reason: String): Outcome<List<JsonNode>> =
-    Outcome.Failure(DraftingFailure.RecordUnreadable(file.toString(), reason))
+private fun unreadable(path: Path, reason: String): Outcome.Failure =
+    Outcome.Failure(DraftingFailure.RecordUnreadable(path.toString(), reason))

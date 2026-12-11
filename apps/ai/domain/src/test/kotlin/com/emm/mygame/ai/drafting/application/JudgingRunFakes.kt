@@ -5,9 +5,11 @@ import com.emm.mygame.ai.contentreview.application.reviewPrompt
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.homeRow
 import com.emm.mygame.ai.drafting.domain.Draft
+import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecord
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
+import com.emm.mygame.ai.drafting.domain.JudgeIdentity
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
@@ -61,7 +63,11 @@ class MemoryJudgeRecorder(private val journal: Journal) : JudgeRecorder {
     }
 }
 
-class JudgingScene(answers: List<Outcome<ModelVerdict>> = emptyList(), answerTime: Duration = ANSWER_TIME) {
+class JudgingScene(
+    answers: List<Outcome<ModelVerdict>> = emptyList(),
+    answerTime: Duration = ANSWER_TIME,
+    private val earlierRecords: List<EarlierJudgeRecord> = emptyList(),
+) {
     val clock: MovableClock = MovableClock(TEN_O_CLOCK)
     val journal: Journal = Journal()
     val wait: ClockWait = ClockWait(clock)
@@ -69,20 +75,22 @@ class JudgingScene(answers: List<Outcome<ModelVerdict>> = emptyList(), answerTim
     val recorder: MemoryJudgeRecorder = MemoryJudgeRecorder(journal)
 
     fun execute(run: JudgingRun): Outcome<JudgingRecord> =
-        JudgeGatedDrafts(groqLimitTable(), clock, model, wait, recorder).execute(run) { journal.note("plan") }
+        JudgeGatedDrafts(groqLimitTable(), clock, model, wait, recorder) { Outcome.Success(earlierRecords) }
+            .execute(run) { journal.note("plan") }
 }
 
 fun judgingRun(
     vararg gatedDrafts: GatedDraft,
-    judgedBefore: List<JudgedBefore> = emptyList(),
     retryCount: Int = 0,
     ledger: SpendLedger = ledgerOf(requests = 30, tokens = 100_000),
 ): JudgingRun = JudgingRun(
     judge = GPT_OSS_120B,
     prompt = reviewPrompt(),
     gatedDrafts = gatedDrafts.toList(),
-    judgedBefore = judgedBefore,
     parameters = parametersOfFourThousandTokensARequest(),
     ledger = ledger,
     retries = RetryPolicy(count = retryCount, defaultWait = DEFAULT_RETRY_WAIT, longestWait = LONGEST_RETRY_WAIT),
 )
+
+fun judgedBy(run: JudgingRun, vararg answers: JudgedBefore): EarlierJudgeRecord =
+    EarlierJudgeRecord(JudgeIdentity(run.prompt.id, run.judge, run.parameters), answers.toList())

@@ -9,10 +9,12 @@ import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Path
 
 class DraftRecording(private val json: JsonMapper, private val draftsFile: DraftsFile) {
-    fun to(recordTo: Path, draftsTo: Path): DraftRecorder = DraftsThenRecord(
-        drafts = GrowingDraftsFile(draftsTo, draftsFile),
-        record = JsonLinesDraftRecorder(recordTo, json),
-    )
+    fun to(recordTo: Path, draftsTo: Path): Outcome<DraftRecorder> =
+        when (val drafts: Outcome<GrowingDraftsFile> = GrowingDraftsFile.absentAt(draftsTo, draftsFile)) {
+            is Outcome.Failure -> drafts
+            is Outcome.Success ->
+                Outcome.Success(DraftsThenRecord(drafts.value, JsonLinesDraftRecorder(recordTo, json)))
+        }
 }
 
 private class DraftsThenRecord(private val drafts: GrowingDraftsFile, private val record: DraftRecorder) :

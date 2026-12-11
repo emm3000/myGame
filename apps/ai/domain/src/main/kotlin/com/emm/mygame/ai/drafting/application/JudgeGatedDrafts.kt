@@ -3,10 +3,13 @@ package com.emm.mygame.ai.drafting.application
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
+import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecord
+import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecords
 import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
+import com.emm.mygame.ai.drafting.domain.JudgeIdentity
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
@@ -30,10 +33,15 @@ class JudgeGatedDrafts(
     private val model: VerdictModel,
     private val wait: Wait,
     private val recorder: JudgeRecorder,
+    private val earlierRecords: EarlierJudgeRecords,
 ) {
     fun execute(run: JudgingRun, onAdmitted: (JudgeHeader) -> Unit): Outcome<JudgingRecord> {
+        val judgedBefore: List<JudgedBefore> = when (val read: Outcome<List<JudgedBefore>> = judgedBeforeOf(run)) {
+            is Outcome.Failure -> return read
+            is Outcome.Success -> read.value
+        }
         val passed: List<GatedDraft.Passed> = run.gatedDrafts.filterIsInstance<GatedDraft.Passed>()
-        val before: Map<FrameKey, JudgedBefore> = run.judgedBefore.associateBy(JudgedBefore::frame)
+        val before: Map<FrameKey, JudgedBefore> = judgedBefore.associateBy(JudgedBefore::frame)
         val skipped: List<JudgedBefore> =
             passed.map { gated -> gated.draft.frameKey }.distinct().mapNotNull(before::get)
         val requests: List<RunRequest<ModelVerdict, JudgeEntry>> =
@@ -55,6 +63,18 @@ class JudgeGatedDrafts(
         return when (ended) {
             is Outcome.Failure -> ended
             is Outcome.Success -> Outcome.Success(JudgingRecord(ended.value.entries, ended.value.end))
+        }
+    }
+
+    private fun judgedBeforeOf(run: JudgingRun): Outcome<List<JudgedBefore>> {
+        val identity = JudgeIdentity(prompt = run.prompt.id, judge = run.judge, parameters = run.parameters)
+        return when (val read: Outcome<List<EarlierJudgeRecord>> = earlierRecords.read()) {
+            is Outcome.Failure -> read
+            is Outcome.Success -> Outcome.Success(
+                read.value
+                    .flatMap { record: EarlierJudgeRecord -> record.earlierVerdictsFor(identity) }
+                    .distinctBy(JudgedBefore::frame),
+            )
         }
     }
 

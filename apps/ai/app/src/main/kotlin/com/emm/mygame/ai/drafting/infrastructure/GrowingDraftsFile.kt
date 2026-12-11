@@ -7,7 +7,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 
-internal class GrowingDraftsFile(private val file: Path, private val draftsFile: DraftsFile) {
+internal class GrowingDraftsFile private constructor(private val file: Path, private val draftsFile: DraftsFile) {
     private val drafts: MutableList<Draft> = mutableListOf()
 
     fun create(): Outcome<Unit> {
@@ -25,5 +25,14 @@ internal class GrowingDraftsFile(private val file: Path, private val draftsFile:
         if (added.isEmpty()) return Outcome.Success(Unit)
         drafts += added
         return draftsFile.replace(file, drafts)
+    }
+
+    companion object {
+        fun absentAt(file: Path, draftsFile: DraftsFile): Outcome<GrowingDraftsFile> {
+            if (Files.exists(file)) {
+                return Outcome.Failure(DraftingFailure.DraftsUnwritable(file.toString(), "already exists"))
+            }
+            return Outcome.Success(GrowingDraftsFile(file, draftsFile))
+        }
     }
 }
