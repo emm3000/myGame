@@ -19,6 +19,7 @@ import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.orReturn
 import java.io.PrintStream
 
 class ReviewCommand(
@@ -36,14 +37,8 @@ class ReviewCommand(
         }
 
     private fun runOn(arguments: ReviewArguments): Int {
-        val prompt: ReviewPrompt = when (val read: Outcome<ReviewPrompt> = prompts.read(arguments.prompt)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
-        val dataset: Dataset = when (val read: Outcome<Dataset> = datasets.read(arguments.dataset)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
+        val prompt: ReviewPrompt = prompts.read(arguments.prompt).orReturn { return failed(it.failure) }
+        val dataset: Dataset = datasets.read(arguments.dataset).orReturn { return failed(it.failure) }
         return reviewed(contentReviewRunOf(arguments, prompt, dataset))
     }
 
@@ -58,10 +53,7 @@ class ReviewCommand(
     }
 
     private fun reported(dataset: Dataset, record: ReviewRecord): Int {
-        val report: ReviewReport = when (val graded: Outcome<ReviewReport> = ReviewReport.of(dataset, record)) {
-            is Outcome.Failure -> return failed(graded.failure)
-            is Outcome.Success -> graded.value
-        }
+        val report: ReviewReport = ReviewReport.of(dataset, record).orReturn { return failed(it.failure) }
         reviewReportTextOf(record.header, report).forEach(output::println)
         return exitStatusOf(report.completeness)
     }

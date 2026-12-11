@@ -2,6 +2,7 @@ package com.emm.mygame.ai.drafting.infrastructure
 
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
@@ -22,10 +23,7 @@ internal fun recordsUnder(directory: Path, json: JsonMapper): Outcome<List<List<
     }
     val records: MutableList<List<JsonNode>> = mutableListOf()
     for (file: Path in files) {
-        when (val read: Outcome<List<JsonNode>> = linesOf(file, json)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> records += read.value
-        }
+        records += linesOf(file, json).orReturn { return it }
     }
     return Outcome.Success(records)
 }

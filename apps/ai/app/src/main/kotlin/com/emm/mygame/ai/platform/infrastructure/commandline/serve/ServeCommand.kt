@@ -6,6 +6,7 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.Read
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.sentencefeedback.application.MOST_SENTENCE_CHARACTERS
 import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
@@ -42,16 +43,9 @@ class ServeCommand(
         }
 
     private fun serveOn(arguments: ServeArguments): Int {
-        val prompt: FeedbackPrompt = when (val read: Outcome<FeedbackPrompt> = prompts.read(arguments.prompt)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
+        val prompt: FeedbackPrompt = prompts.read(arguments.prompt).orReturn { return failed(it.failure) }
         val candidate = FeedbackCandidate(model = arguments.model, prompt = prompt, parameters = arguments.parameters)
-        val serving: ServeSentenceFeedback =
-            when (val admitted: Outcome<ServeSentenceFeedback> = admitting(candidate, arguments.cap)) {
-                is Outcome.Failure -> return failed(admitted.failure)
-                is Outcome.Success -> admitted.value
-            }
+        val serving: ServeSentenceFeedback = admitting(candidate, arguments.cap).orReturn { return failed(it.failure) }
         printServed(serving)
         val route = SentenceFeedbackRoute(serving, ServiceBearer.of(arguments.environment.serviceToken), json, errors)
         serveUntilStopped(route, arguments.environment.port)

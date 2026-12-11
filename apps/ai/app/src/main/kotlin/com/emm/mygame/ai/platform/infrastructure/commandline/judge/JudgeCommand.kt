@@ -19,6 +19,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.orReturn
 import java.io.PrintStream
 import java.nio.file.Path
 
@@ -38,14 +39,8 @@ class JudgeCommand(
 
     private fun judgeOn(arguments: JudgeArguments): Int {
         val recorder: JudgeRecorder =
-            when (val opened: Outcome<JudgeRecorder> = recording.to(arguments.recordTo, arguments.keptTo)) {
-                is Outcome.Failure -> return failed(opened.failure)
-                is Outcome.Success -> opened.value
-            }
-        val prompt: ReviewPrompt = when (val read: Outcome<ReviewPrompt> = sources.prompts.read(arguments.prompt)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
+            recording.to(arguments.recordTo, arguments.keptTo).orReturn { return failed(it.failure) }
+        val prompt: ReviewPrompt = sources.prompts.read(arguments.prompt).orReturn { return failed(it.failure) }
         return when (val read: Outcome<JudgingRun> = judgingRunOf(arguments, prompt)) {
             is Outcome.Failure -> failed(read.failure)
             is Outcome.Success -> executed(read.value, judgingWith(arguments.recordTo, recorder), arguments.keptTo)
@@ -53,10 +48,7 @@ class JudgeCommand(
     }
 
     private fun judgingRunOf(arguments: JudgeArguments, prompt: ReviewPrompt): Outcome<JudgingRun> {
-        val gated: List<GatedDraft> = when (val read = sources.gatedDrafts.read(arguments.rows)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> read.value
-        }
+        val gated: List<GatedDraft> = sources.gatedDrafts.read(arguments.rows).orReturn { return it }
         val run = JudgingRun(
             judge = arguments.model,
             prompt = prompt,
@@ -69,10 +61,7 @@ class JudgeCommand(
     }
 
     private fun executed(run: JudgingRun, judging: JudgeGatedDrafts, keptTo: Path): Int {
-        val record: JudgingRecord = when (val executed: Outcome<JudgingRecord> = judging.execute(run, ::printPlan)) {
-            is Outcome.Failure -> return failed(executed.failure)
-            is Outcome.Success -> executed.value
-        }
+        val record: JudgingRecord = judging.execute(run, ::printPlan).orReturn { return failed(it.failure) }
         output.println("kept ${record.kept.size} of ${record.entries.size} drafts to $keptTo")
         output.println(endTextOf(record.end))
         return exitStatusOf(record.end)
