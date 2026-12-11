@@ -30,9 +30,13 @@ private fun draftRecordOf(nodes: List<JsonNode>): EarlierDraftRecord? {
 
 private fun briefsDraftedIn(entries: List<JsonNode>): Set<BriefKey> = entries
     .filter { node: JsonNode -> node.path("line").asString("") == "entry" && holdsDrafts(node) }
-    .map { node: JsonNode ->
-        BriefKey(WordId(node.path("wordId").asString("")), LessonId(node.path("fromLessonId").asString("")))
-    }
+    .mapNotNull(::briefKeyOf)
     .toSet()
+
+private fun briefKeyOf(entry: JsonNode): BriefKey? {
+    val wordId: String = entry.path("wordId").asString("").takeIf(String::isNotBlank) ?: return null
+    val fromLessonId: String = entry.path("fromLessonId").asString("").takeIf(String::isNotBlank) ?: return null
+    return BriefKey(WordId(wordId), LessonId(fromLessonId))
+}
 
 private fun holdsDrafts(entry: JsonNode): Boolean = entry.path("drafts").isArray && !entry.path("drafts").isEmpty

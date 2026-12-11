@@ -61,7 +61,8 @@ class JudgedRowsReader(private val directory: Path, private val json: JsonMapper
 private fun judgedBeforeOf(entry: JsonNode): JudgedBefore? {
     if (entry.path("line").asString("") != "entry") return null
     val answer: String = textOrNull(entry.path("verdict")) ?: textOrNull(entry.path("failure")) ?: return null
-    val frame = FrameKey(wordId = WordId(entry.path("wordId").asString("")), frame = entry.path("frame").asString(""))
+    val wordId: String = entry.path("wordId").asString("").takeIf(String::isNotBlank) ?: return null
+    val frame = FrameKey(wordId = WordId(wordId), frame = entry.path("frame").asString(""))
     return JudgedBefore(frame = frame, answer = answer)
 }
 
