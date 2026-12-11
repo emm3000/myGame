@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11
 date: 2026-12-11
 ---
 # Townword drops the game and becomes an English trainer
@@ -42,7 +42,7 @@ What trunk holds, checked at `1bb0548e9`:
   player's town, and `admitSchoolLesson` refuses a lesson the player
   holds a card of, a busy lesson slot, a school level under the
   lesson's `requiredSchoolLevel` and a start that would pass the school
-  level's `learningCap`. All 67 lessons require level 1. The cap is 15
+  level's learning cap. All 67 lessons require level 1. The cap is 15
   at school level 1 and 5 more a level, 60 at level 10
   (`apps/api/content/town/school.json`), and it counts the cards whose
   stability is under 4 days (`isInLearning`, ADR 048).
@@ -176,7 +176,9 @@ for the town from today.
 ### 2. The order, and the four rules that bind every step
 
 The game goes in three steps, each in as many slices as its tickets
-need. A step starts when the one before it is merged and deployed.
+need. The steps keep their numbers and not their order: by the owner's
+decision of 2026-12-11 step 2 runs first, and steps 1 and 3 wait for
+the owner's word, step 1 before step 3 (*Amendment of 2026-12-11*).
 
 1. **Deleted, never adapted.** No flag, no hidden screen and no field
    kept for an old client: a route, its contract, its use case, its
@@ -199,66 +201,66 @@ need. A step starts when the one before it is merged and deployed.
 
 No production file of `account`, `holdout`, `learning`, `memory`,
 `placement` or `report` under `packages/domain/src` imports any of
-this. One test does: `answerReviewSkill.test.ts` builds a `Job`. The
-town that stays holds it, though: `Town.ts`, `settleTownTo.ts` and
-`derivePeople.ts` import `town/hiring` and `town/jobs`, and both
-clients draw it on Today and on the town's screens. So this step edits
-what stays as well as deleting what goes.
+this. One test does on trunk: `answerReviewSkill.test.ts` builds a
+`Job`. The town that stays holds it, though: `Town.ts`,
+`settleTownTo.ts` and `derivePeople.ts` import `town/hiring` and
+`town/jobs`, and both clients draw it on Today and on the town's
+screens. So this step edits what stays as well as deleting what goes.
+
+Step 2 runs before this step, so the lists below are what step 2
+leaves: it has moved the next step under `learning` and deleted the
+goal (section 4).
 
 - **Domain**: `packages/domain/src/town/jobs`, `town/hiring` and
-  `town/away`, and in `town/guidance` the goals (`TownGoal.ts`,
-  `nextGoalOf.ts`, `GuidanceDismissals.ts`, `DismissGuidance.ts`) and
-  the tips (`TipKind.ts`, `tipKinds.ts`, `tipOf.ts`, `SeenTips.ts`,
-  `MarkTipSeen.ts`). `NextStep.ts` and `nextStepOf.ts` stay for
-  step 2, and `readyMinuteOf.ts` for step 3, since a place's card reads
-  it (`apps/web/src/town/placeCardOf.ts`).
+  `town/away`, and in `town/guidance` the tips (`TipKind.ts`,
+  `tipKinds.ts`, `tipOf.ts`, `SeenTips.ts`, `MarkTipSeen.ts`).
+  `readyMinuteOf.ts` stays for step 3, since a place's card reads it
+  (`apps/web/src/town/placeCardOf.ts`).
 - **The Town aggregate**: the files of `town/domain`, `town/building`
   and `town/application` that import the three folders stop. A town
   holds no hire and no job, no hire occupies its people, and
   `settleTownTo` brings no job back.
-- **Api**: `apps/api/src/town/jobs` and `apps/api/src/town/hiring`, the
-  goal and tip controllers of `apps/api/src/town/guidance`, and their
-  adapters under `apps/api/src/town/infrastructure/persistence`.
-- **Routes**, 11: `GET /town/map`, `GET /town/map/{area}`,
+- **Api**: `apps/api/src/town/jobs` and `apps/api/src/town/hiring`,
+  what step 2 leaves of `apps/api/src/town/guidance`, the tip's
+  controller and its routes, and their adapters under
+  `apps/api/src/town/infrastructure/persistence`.
+- **Routes**, 10: `GET /town/map`, `GET /town/map/{area}`,
   `POST /town/jobs`, `POST /town/jobs/quote`,
   `POST /town/jobs/{sentAt}/call-back`, `POST /town/clean-ups`,
   `POST /town/clean-ups/quote`, `POST /town/hiring`,
-  `DELETE /town/hiring/{hire}/{startedAt}`, `POST /town/tips/{tip}` and
-  `POST /town/guidance/dismissal`. `GET /town` loses `hiring`, `job`,
-  `tip`, `away` and the `goal` of its next step.
+  `DELETE /town/hiring/{hire}/{startedAt}` and `POST /town/tips/{tip}`.
+  `GET /town` loses `hiring`, `job`, `tip` and `away`.
 - **Tables**: `town_jobs`, `site_clean_ups`, `town_hires`,
-  `town_hiring_orders` and `player_seen_tips`, and the columns
-  `towns.guidance_dismissed_at` and `towns.seen_at`. `town_events`
-  types its `hire` column by `town_hires`' enum and names six hiring,
-  job and clean-up kinds, so the step's migration deletes those events
-  and the enum goes when no column reads it.
+  `town_hiring_orders` and `player_seen_tips`, and the column
+  `towns.seen_at`. `town_events` types its `hire` column by
+  `town_hires`' enum and names six hiring, job and clean-up kinds, so
+  the step's migration deletes those events and the enum goes when no
+  column reads it.
 - **Contracts**: `packages/contracts/src/town/jobs` and `town/hiring`,
-  and `Goal.ts`, `TipKind.ts` and `MarkTipSeen.ts` of `town/guidance`.
+  and `TipKind.ts` and `MarkTipSeen.ts` of `town/guidance`.
 - **Android**: the module `feature/jobs`; the packages `hiring` and
   `guidance` of `feature/town`; and `town/jobs`, `town/hiring` and the
-  goal and the tip of `town/guidance` under `core/model` and
-  `core/network`. What stays stops reading the five fields:
-  `TownSnapshot.kt`; in `feature/today`, `TodayScreen.kt`'s `JobOut`,
-  `TodayViewModel.kt`'s `TownSnapshot.Away`, `TodayUiState.kt`,
-  `TodayUiStateMapping.kt` and `TodayVisit.kt`; in `feature/town`,
-  `TownViewModel.kt`, `TownUiState.kt` and `TownUiStateMapping.kt`.
+  tip of `town/guidance` under `core/model` and `core/network`. What
+  stays stops reading the four fields: `TownSnapshot.kt`; in
+  `feature/today`, `TodayScreen.kt`'s `JobOut`, `TodayViewModel.kt`'s
+  `TownSnapshot.Away`, `TodayUiState.kt`, `TodayUiStateMapping.kt` and
+  `TodayVisit.kt`; in `feature/town`, `TownViewModel.kt`,
+  `TownUiState.kt` and `TownUiStateMapping.kt`.
 - **Web**: the routes `town.map.index.tsx` and `town.map.$area.tsx`,
   and `apps/web/src/map`; in `apps/web/src/town`, the hiring
   (`HiringSection.tsx`, `HireCard.tsx`, `hireCardOf.ts`,
-  `useTownHiring.ts`), the tip and the goal (`TipNote.tsx`,
-  `goalLinesOf.ts`, `TownGoal.ts`, `useTownGuidance.ts`),
+  `useTownHiring.ts`), the tip (`TipNote.tsx`, `useTownGuidance.ts`),
   `jobNextInstantOf.ts` and `useForgetAwayOnLeavingToday.ts`; and
-  Today's `Gained.tsx`. What stays stops reading the five fields:
+  Today's `Gained.tsx`. What stays stops reading the four fields:
   `liveTown.ts`, `useTown.ts`, `townRepaintDelayMsOf.ts` and
   `TownGrid.tsx` in `apps/web/src/town`, and `TodayScreen.tsx`,
-  `useUnclosedNews.ts` and `nextLevelRowsOf.ts` in
-  `apps/web/src/today`.
-- **Catalog**: the keys `map.*` and `android.jobs.*`, and the hiring,
-  goal and tip keys under `town.*` and `android.town.*`.
-- **Content**: the `job`, `waste`, `goals`, `tips` and
-  `awayAfterSeconds` entries of `apps/api/content/town/town.json`, and
-  the hires of `office.json`. The office stays a building with no
-  effect until step 3.
+  `progressRowsOf.ts` and `useUnclosedNews.ts` in `apps/web/src/today`.
+- **Catalog**: the keys `map.*` and `android.jobs.*`, and the hiring
+  and tip keys under `town.*` and `android.town.*`.
+- **Content**: the `job`, `waste`, `tips` and `awayAfterSeconds`
+  entries of `apps/api/content/town/town.json`, and the hires of
+  `office.json`. The office stays a building with no effect until
+  step 3.
 - **Docs**: PRD rows S2 and S10 to S17, `CONTEXT.md`'s *Hires and jobs*,
   and the waste family of `docs/art/catalog.md`.
 
@@ -278,30 +280,28 @@ naming one, and the town still reads the learner's cards where it did.
 | `earned_skills` in `chromePhaseOf` | `retained_lessons` |
 | `GET /town`, `TownSnapshot` | `GET /learner`, a learner snapshot |
 | `GET /town/texts/{textId}`, `GET /town/frames` | `GET /texts/{textId}`, `GET /frames` |
-| `nextStepOf` in `town/guidance` | the same rule under `learning`, three kinds |
+| `nextStepOf` in `town/guidance` | the same rule under `learning`, three kinds, no goal |
+| The goal on `lessonRunning` and `caughtUp` | nothing: it goes whole, ahead of step 1 |
+| `skills` in the review's lesson path | `isRetained` on each lesson of the learner read |
 | The holdout: its draw, its checks and its released lessons | nothing: it ends; `band_starts` stays |
-| The learning cap in `school.json`, the feedback budget in `town.json` | `learningCap` and `feedbackBudget` in `curriculum.json` |
+| The learning cap in `school.json` | nothing: no start is refused for the words in learning |
+| The feedback budget in `town.json` | `feedbackBudget` in `curriculum.json` |
 
 **A lesson starts without a town.** `StartLesson`, under `learning`,
 takes the player and the lesson. Inside the player's lock it refuses:
 
 - `LessonNotFound`, when the curriculum holds no such lesson;
 - `LessonAlreadyStudied`, when the learner holds a card for every word
-  of it;
-- `LearningCapReached`, when the cards in learning plus the words that
-  would enter pass the cap.
+  of it.
 
-Otherwise it enters one card for each word of the lesson the learner
-holds no card for, with `enteredAt` at the start, due at once, and
-stores the band's start, the band and the instant alone, when the
-lesson is the first of a band the learner has not placed out of. It
-answers the learner read. `LessonUnderStudy`, `StudySlotBusy`,
-`LessonSchoolTooLow` and `LessonStudyNotFound` go, and the lesson files
-lose `durationSeconds` and `requiredSchoolLevel`.
-
-With a cap of 15, a learner with 10 cards in learning starts a lesson
-of 5, since 10 + 5 does not pass 15, and one with 11 is refused, as
-`admitSchoolLesson` refuses today.
+It refuses nothing else. Otherwise it enters one card for each word of
+the lesson the learner holds no card for, with `enteredAt` at the
+start, due at once, and stores the band's start, the band and the
+instant alone, when the lesson is the first of a band the learner has
+not placed out of. It answers the learner read. `LessonUnderStudy`,
+`StudySlotBusy`, `LessonSchoolTooLow`, `LearningCapReached` and
+`LessonStudyNotFound` go, and the lesson files lose `durationSeconds`
+and `requiredSchoolLevel`.
 
 **The word reading needs no timer.** A word is read *from its lesson's
 start until its first review* (ADR 042), and `readFirstOf` already
@@ -312,23 +312,85 @@ recognition waits for the learner, never for 300 s.
 
 **The learner read.** `GET /learner` answers `LearnerOverviewSchema`
 (`packages/contracts/src/learning/`): `lessons`, each with its `id`,
-`theme`, `isStudied`, `words` and `enteringWordCount`; `texts`;
-`hasBandStarted` and `bandLines`; `learning` with `cap`, `inLearning`,
-`retainedWords` and `nextInLearningDueAt`; `stableWordCount` and
-`retainedWordCount`; `nextStep`; `chromePhase`, `scaffold` and
-`scaffoldVersion`; `nextDueAt` and `readAt`. It is one round trip to
-the store and it writes nothing: with no slot to settle and no visit to
-stamp, ADR 005's *a read that writes nothing* holds again. The lesson's
-`skill`, `releasedLessons`, `dueHoldoutChecks`, `skills` and
-`lessonSlot` have no successor, and `GET /town` keeps the town's fields
-alone until step 3.
+`theme`, `isStudied`, `isRetained`, `words` and `enteringWordCount`;
+`texts`; `hasBandStarted` and `bandLines`; `learning` with
+`retainedWords` alone; `stableWordCount` and `retainedWordCount`;
+`nextStep`; `chromePhase`, `scaffold` and `scaffoldVersion`;
+`nextDueAt` and `readAt`. It is one round trip to the store and it
+writes nothing: with no slot to settle and no visit to stamp, ADR 005's
+*a read that writes nothing* holds again. The lesson's `skill`,
+`releasedLessons`, `dueHoldoutChecks`, `skills`, `lessonSlot` and
+`learning`'s `cap`, `inLearning` and `nextInLearningDueAt` have no
+successor, and `GET /town` keeps the town's fields alone until their
+steps.
+
+**The learner read names the retained lessons, one flag a lesson.**
+`isRetained` says the lesson has a row of `retained_lessons`. The
+lesson path a round of reviews ends on reads it where it reads `skills`
+today. Android with no lesson just reviewed (`firstInProgress` in
+`LessonPathOf.kt`) and the web always (`pathOf` in `reviews.tsx`) show
+the first lesson whose skill is not earned and that has a word past
+`notStarted`, and after this step the first such lesson that is not
+retained. The flag is stored and not read from the words' standings
+for the reason the chrome phase is: one wrong recall would bring a
+finished lesson back as the lesson in progress. `retainedWords` reads
+the retained lessons too, where `retainedWordsOf` reads the skills
+today: it counts the words of the first lesson that is not retained.
+No list of retained lessons and no instant is sent: nothing reads
+either.
 
 **The next step** keeps three kinds: `reviews`, with its count and
 `readFirst`; `lessonToStudy`, the first lesson in curriculum order,
-outside the bands placed out, that has a word with no card and that the
-cap admits; and `caughtUp`, with the reason `learningCap` or
-`lessonsDone` and its `text`. `holdoutCheck`, `lessonRunning`
-and `releasedLesson` go, with the reason `schoolTooLow`.
+outside the bands placed out, that has a word with no card, with the
+newest open `text`; and `caughtUp`, with its `text` and the reason
+`lessonsDone` alone: no lesson outside the bands placed out has a word
+left to enter. The reasons `learningCap` and `schoolTooLow` go, with
+the kinds `holdoutCheck`, `lessonRunning` and `releasedLesson` and the
+`goal`.
+
+**Reading is offered while no review is due.** Today draws *Keep
+going*, titled *Read more*, only at `caughtUp` (ADR 057), and both
+clients ask for the frames only there (`offersFrames` in
+`apps/web/src/routes/_signedIn/index.tsx` and in `TodayFrames.kt`).
+With no cap a learner is caught up only once no lesson has a word left
+to enter, so the rule moves with the cap: *Keep going* is drawn at
+`lessonToStudy` and at `caughtUp`, the step's `text` first and the
+frames when it is null. At `reviews` it stays undrawn.
+
+**The goal goes with the steps that carried it.** The town's goal is
+sent inside the next step, on `lessonRunning` and `caughtUp` and on no
+other kind (`gatherGuidanceView.ts`,
+`packages/contracts/src/town/guidance/NextStep.ts`). `lessonRunning`
+goes with the timer, the learner read names no building, and a goal
+sent beside the town's fields would be a field built for the town. So
+this step deletes the goal whole, ahead of step 1:
+
+- **Domain**: `nextGoalOf.ts`, `TownGoal.ts` and `GuidanceDismissals.ts`
+  of `town/guidance/domain`, and `DismissGuidance.ts`.
+- **Api**: `DismissGuidanceController.ts`, `gatherGuidanceView.ts`'s
+  goal, `DrizzleGuidanceDismissals.ts`, and the route
+  `POST /town/guidance/dismissal`. The next deploy's migration drops
+  `towns.guidance_dismissed_at` (rule 2).
+- **Contracts**: `Goal.ts` of `town/guidance`.
+- **Web**: `goalLinesOf.ts`, `TownGoal.ts` and the goal of
+  `useTownGuidance.ts` in `apps/web/src/town`; `TodayScreen.tsx`'s
+  `GoalNote`; and the goal's building first in `nextLevelRowsOf.ts`.
+- **Android**: `TownGoal.kt` under `core/model`, `GoalMapping.kt` under
+  `core/network`, `GoalState.kt` and `TownPage.kt`'s `GoalOnPage` in
+  `feature/town`, whose `TownUiStateMapping.kt` stops reading a next
+  step, and the goal's building first in `feature/today`'s
+  `TodayUiStateMapping.kt`.
+- **Catalog and content**: the goal keys under `town.*` and
+  `android.town.*`, and the `goals` of `town.json`.
+
+**Today reads the learner, and the town until its steps.** The first
+card and *Keep going* read the learner read. The town's rows on Today
+keep reading `GET /town`, which keeps `hiring`, `job`, `tip` and `away`
+until step 1: the web re-reads the news when a hiring order ends
+(`useUnclosedNews.ts`), both clients draw the job out in *In progress*
+and `away` under *What your town earned*, and Today reads no tip. None
+of the four is moved to the learner read. A learner with no town has
+none of these rows.
 
 **The chrome phase without earned skills.** Under `none` the chrome is
 English. Under `es` it is:
@@ -362,14 +424,15 @@ the words the learner holds of it. `earned_skills` is frozen from here:
 the town keeps the rates its rows give until step 3 drops it, so no
 stock is re-based.
 
-**The learning cap stays, at 15 for every learner.** With the timer
-gone it is the one rule that bounds how many new words a day brings, so
-it cannot go with the school. It counts the cards under 4 days of
-stability, as ADR 048 has it. 15 is what every town starts with and the
-one value a learner holds without building; it is one line of
-`curriculum.json`, changed without a migration. A learner whose school
-stood above level 1 holds a lower cap after this step and loses no
-card: the cap refuses a start and nothing else.
+**There is no learning cap.** The owner decided it on 2026-12-11
+(*Amendment of 2026-12-11*). A start is refused for a lesson the
+curriculum does not hold or the learner already holds, never for the
+words in learning. The cap goes whole, with what only it reads: the
+count of cards in learning and its 4-day line (`isInLearning`,
+`cardsInLearningOf`), the instant the next word in learning is due
+(`nextInLearningDueAtOf`), and the cap's line, block and refusal on
+both clients. With the timer gone too, nothing bounds the new words a
+day brings but the learner.
 
 **The 300 s timer goes.** It is OGame's wait. It delays the first
 review and teaches nothing the reading does not.
@@ -436,6 +499,18 @@ move under `learning` without the held-out words and the checks;
 `android.holdout.*`; the content gate's `checkSkill` with
 `curriculum.json`'s `skill`; PRD row S9's study percent; and
 `CONTEXT.md`'s Lesson slot and Holdout entries.
+
+The cap's own parts go here too: `isInLearning.ts`,
+`cardsInLearningOf.ts` and `nextInLearningDueAtOf.ts` of
+`packages/domain/src/learning/retention/domain`; `LearningCapReached`
+in `DomainError` and `ApiError`; the web's `LearningLoad.tsx`,
+`capWaitPiecesOf.ts` and `capWaitLabelOf.ts` in `apps/web/src/school`
+and the cap's branches of `lessonCardOf.ts` and `todayCardOf.ts`;
+Android's `CapWaitsUntil.kt`, `LearningSection.kt` and the cap's
+branches of `SchoolUiStateMapping.kt`, `NextStepCard.kt` and
+`TodayUiStateMapping.kt`; the cap's keys under `refusal.*`, `school.*`,
+`android.school.*` and `android.today.*`; and `CONTEXT.md`'s In
+learning entry.
 
 ### 5. Step 3: the town
 
@@ -524,8 +599,8 @@ skill gave.
   - **038**: the chrome's third phase reads retained lessons;
   - **041**: its town waves are done or deleted; placement still waits
     for band 1's lessons;
-  - **042**: a lesson has no minutes; the next step keeps three kinds;
-    food and the goal go;
+  - **042**: a lesson has no minutes; the next step keeps three kinds
+    and `caughtUp` one reason; food and the goal go;
   - **043**: places and resources go; the tokens and the type stay;
   - **044**: its holdout clauses go; a unit kept back is an owed word;
   - **045**: the words a building level needs go; the stable word and
@@ -534,11 +609,13 @@ skill gave.
   - **046**: the reminder reads the learner read, and fires for no
     lesson finishing and no holdout check;
   - **047**: the town home and its places go; the accent stays;
-  - **048**: the cap is the curriculum's, 15, not the school level's;
+  - **048**: the cap goes, with its 4-day line and the instant it
+    opens; the stable word counted on its own, at 7 days, stays;
   - **049**: a text opens on the learner read, at
     `GET /texts/{textId}`;
   - **057** and **061**: the bar has three tabs, Today, Learn and Me;
-    *What happened* and *While you were away* go;
+    *What happened* and *While you were away* go; *Keep going* is
+    drawn while no review is due;
   - **062**: the feedback budget is the curriculum's.
 - **Unchanged**: 001, 002, 004, 006, 009, 015, 031, 034, 050, 051, 058,
   059 and 060. ADR 052, 054, 055 and 056 keep their rules and lose the
@@ -579,12 +656,32 @@ skill gave.
 - **Keep the lesson timer as reading time.** ADR 042 gave a lesson's
   minutes to its words. Rejected: the same ADR lets the reading outlive
   the timer, and the timer finishes *read or not*.
-- **Drop the learning cap with the school.** Rejected: with no timer,
-  nothing else bounds new words, and ADR 040 set the cap to bound the
-  review load they bring.
+- **Drop the learning cap with the school.** Chosen, by the owner on
+  2026-12-11; this ADR first rejected it. Its cost: with no timer and
+  no cap, nothing bounds the new words a day brings, and ADR 040 set
+  the cap to bound the review load they bring a week later.
+- **Keep the cap, at 15 for every learner, as one number in content.**
+  This ADR's first choice. Rejected by the owner: no study stands
+  behind the cap or its number (ADR 048, *What the cap is for*), and it
+  refuses the one learner the lessons they ask for.
 - **Carry each learner's cap from their school level.** It keeps what a
-  town built, in a column nothing could change again. Rejected for one
-  number in content.
+  town built, in a column nothing could change again. Rejected with the
+  cap.
+- **Keep the count of words in learning, without the cap.** Rejected:
+  on both clients every reader of the count is a line of the cap, and
+  the first card's count of due reviews is the load a learner sees.
+- **Leave *Keep going* at `caughtUp`.** Rejected: with no cap the
+  reading would wait for the last lesson.
+- **Step 1 first, as the steps are numbered.** Rejected by the owner:
+  step 1 deletes what learning never reads, so the learner gains
+  nothing from it, and until step 2 ships every lesson needs a town and
+  a 300 s wait.
+- **Keep the goal, as a field of `GET /town`.** Rejected: it is a field
+  built for the town, and under *the next step wins over the goals*
+  (ADR 042) it would be drawn only once every lesson is held.
+- **Today reads the learner read alone from step 2.** It would take
+  every town row off Today at once. Rejected for now: those rows are
+  steps 1 and 3's to delete, and they wait.
 - **Keep the holdout, or keep its list without the checks.** Rejected:
   a withheld word costs the one learner, and a list no check reads
   measures nothing.
@@ -606,15 +703,25 @@ skill gave.
 
 ## Consequences
 
-- Three steps of deletion come before any new content or review
-  format. Sections 3 to 5 are the ticket writer's map; each slice owes
-  the rows of `.claude/rules/verification.md` for what it touches.
+- Only step 2 runs now. Steps 1 and 3 wait for the owner's word, so
+  the town's code, its tables and its tab stay meanwhile, and no new
+  content or review format waits for them. Sections 3 to 5 are the
+  ticket writer's map, section 4 first; each slice owes the rows of
+  `.claude/rules/verification.md` for what it touches.
 - A phone build older than a step calls routes that step removed, so
   the owner installs the new build with each step.
-- Between step 2 and step 3 the town still answers, with a school and
-  an office that do nothing and skills that no longer grow.
-- A learner whose school stood above level 1 starts fewer lessons at
-  once than before, until the cap's number is revisited.
+- After step 2 the town still answers, with a school that does nothing,
+  skills that no longer grow and no goal. Until step 1 its office still
+  hires and its trucks still go out.
+- Nothing bounds the new words a day brings. A learner may start every
+  lesson the curriculum holds on one day, and each lesson started owes
+  its reviews on the days *Amendment of 2026-12-11* counts. The first
+  card's count of due reviews is the load the learner sees, and the
+  review log is how the cost is read: the share of *Again* among the
+  recalls on a later day (ADR 048, *How to tell*).
+- Today offers a lesson whenever no review is due, until none is left.
+  It says *caught up* only then, and the reading shows beside the
+  lesson's card, not after it.
 - A learner with held-out words finds their lessons offered again, each
   for the words it owes, before any new lesson.
 - The api's composition, `TownStores` and `DrizzleTownReader`'s one
@@ -628,19 +735,110 @@ skill gave.
 
 ## Not decided
 
-Each needs its own ADR before a ticket:
+Each needs its own ADR before a ticket. The first three have their
+numbers:
 
-- **New content**: what the learner's daily English adds to the 335
-  words, in what order beside the NGSL's, what the trainer's chrome
-  needs of the 16 chrome lessons, and what becomes of the 93 frames
-  that name the town, each one a take's name.
-- **Sentence output**: whether a sentence the learner writes or says
-  becomes a review, and what grades it while ADR 062's bar stands
-  uncleared.
-- **Audio-first review**: a review that starts from the sound or ends
-  in the learner's voice, with the phone's voice and the takes of
-  ADR 060.
+- **New content**, ADR 064: what the learner's daily English adds to
+  the 335 words, in what order beside the NGSL's, what the trainer's
+  chrome needs of the 16 chrome lessons, and what becomes of the 93
+  frames that name the town, each one a take's name.
+- **Sentence output**, ADR 065: whether a sentence the learner writes
+  or says becomes a review, and what grades it while ADR 062's bar
+  stands uncleared.
+- **Audio-first review**, ADR 066: a review that starts from the sound
+  or ends in the learner's voice, with the phone's voice and the takes
+  of ADR 060.
 - **An outside measure of learning**, now that the holdout is gone.
+
+## Amendment of 2026-12-11: no learning cap, and step 2 first
+
+The owner took two decisions on 2026-12-11, the day this ADR was
+proposed, and each overrides a line of it (#2623). The sections above
+now say what the decisions make of them; this section records the
+lines they replaced, what moved and what it costs. Its facts were
+checked on trunk at `35ba8935a`.
+
+### 1. No learning cap
+
+Section 4 said *The learning cap stays, at 15 for every learner*, as
+one line of `curriculum.json`. Nothing stands behind the number or the
+cap: *Neither the cap nor its 7 days rests on a study of learners*
+(ADR 048), and the research that proposed it calls it *design
+reasoning, no study* (`decisions.md`, 1.5). The owner drops it.
+
+- **`StartLesson` refuses `LessonNotFound` and `LessonAlreadyStudied`
+  alone.** `LearningCapReached` goes, from `DomainError`, from
+  `ApiError` and from the catalog.
+- **The learner read's `learning` has no `cap`**, and no `inLearning`
+  or `nextInLearningDueAt` either: on both clients each is read only by
+  a line, a block or a refusal of the cap. `learning` keeps
+  `retainedWords`.
+- **`caughtUp` keeps the reason `lessonsDone` alone.** `lessonToStudy`
+  is the first lesson with a word left to enter, whatever the learner
+  holds in learning.
+- **No `learningCap` is added to `curriculum.json`**, and the one in
+  `school.json` has no reader once `town/school` goes.
+- **ADR 048's 4-day line goes with its one reader.** `isInLearning` is
+  read by `cardsInLearningOf` and `nextInLearningDueAtOf`, and those by
+  the cap alone. The 7-day line keeps its readers, the stable word
+  among them.
+- ***Drop the learning cap with the school* moves from rejected to
+  chosen.** Its cost is the reason it was rejected: nothing bounds the
+  new words a day brings.
+
+What that cost is, for a learner on time who is never wrong, from
+`reviewMemoryCard` and `dueInstantOf` at `defaultMemoryTerms`: a word
+is reviewed twice on the day its lesson starts, 600 s apart, then on
+days 2, 13 and 59. So each lesson of 5 owes 10 reviews on its day and 5
+typed recalls on each of days 2, 13 and 59. Under the cap of 15 a
+learner started 3 lessons before it refused a fourth. With no cap, 6
+lessons on one day owe 60 reviews that day and 30 recalls on day 2, and
+all 67 owe 670 and 335. A wrong recall adds to these, as ADR 048's
+table has it.
+
+**Two rules moved with the cap.**
+
+- **The learner read names the retained lessons**, as `isRetained` on
+  each lesson. The review's lesson path reads `skills` today
+  (`LessonPathOf.kt`, `pathOf` in `reviews.tsx`) and `skills` has no
+  successor, so without the flag the path would lose the one fact it
+  takes from them (section 4).
+- ***Keep going* is drawn while no review is due**, at `lessonToStudy`
+  as at `caughtUp`. ADR 057 drew it at `caughtUp` alone, which a
+  learner now reaches only when no lesson is left (section 4).
+
+### 2. Step 2 runs now, before step 1
+
+Section 2 said *A step starts when the one before it is merged and
+deployed*. Step 1 deletes what learning never reads, so it gives the
+learner nothing; step 2 is the one that frees a lesson from the town.
+The owner runs step 2 now. Steps 1 and 3 wait for the owner's word,
+step 1 before step 3. The four rules of section 2 bind as written, and
+rule 2 still orders the deploys inside a step.
+
+Step 2 meets six parts section 3 gave to step 1. What it owes each:
+
+| Step 1's part | In step 2 |
+|---|---|
+| `NextStep.ts` and `nextStepOf.ts`, which section 3 kept *for step 2* | Moved: the rule under `learning`, three kinds |
+| The goal, sent inside `GET /town`'s next step | Dropped, whole and ahead of step 1: its use case, its route, its contract, its column and its lines on both clients (section 4) |
+| `hiring` | Kept on `GET /town`. Today draws nothing of it; the web re-reads the news when its order ends |
+| `job` | Kept on `GET /town`. Today's job row in *In progress* reads it there, on both clients |
+| `tip` | Kept on `GET /town`. Today reads none |
+| `away` | Kept on `GET /town`. Today's *What your town earned* reads it there, on both clients |
+
+Nothing of the four is moved to the learner read, and step 1 deletes
+them as section 3 lists, with 10 routes where it had 11 and one column
+of `towns` where it had two.
+
+### What follows this amendment
+
+- The status lines of ADR 040 and ADR 048 name it, for the cap, and
+  those of ADR 042 and ADR 057, for `caughtUp`'s one reason and *Keep
+  going*.
+- `CLAUDE.md` still gives the steps in their numbered order, and
+  `CONTEXT.md` keeps In learning until step 2 deletes its code. Both
+  follow in their own pull requests.
 
 ## References
 
@@ -692,3 +890,21 @@ Each needs its own ADR before a ticket:
   `apps/web/src/routes/_signedIn/`.
 - `.github/workflows/deploy.yml`; `apps/api/CLAUDE.md`;
   `docs/art/art-bible.md`; `docs/setting/town.md`.
+- The amendment of 2026-12-11: #2623; ADR 042, *The next step wins
+  over the goals*; ADR 048, *What the cap is for* and *How to tell*;
+  ADR 057, *What Keep going offers*;
+  `docs/research/english-pivot/decisions.md`, 1.5;
+  `packages/domain/src/learning/retention/domain/`
+  (`cardsInLearningOf.ts`, `nextInLearningDueAtOf.ts`,
+  `retainedWordsOf.ts`);
+  `packages/domain/src/memory/domain/` (`reviewMemoryCard.ts`,
+  `dueInstantOf.ts`);
+  `packages/domain/src/town/guidance/domain/nextGoalOf.ts`;
+  `apps/api/src/town/guidance/infrastructure/http/gatherGuidanceView.ts`;
+  `apps/api/src/town/school/infrastructure/http/gatherSchoolView.ts`;
+  `packages/contracts/src/town/guidance/Goal.ts`;
+  `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/LessonPathOf.kt`;
+  `apps/android/feature/today/src/main/kotlin/com/emm/mygame/feature/today/TodayFrames.kt`;
+  `apps/web/src/routes/_signedIn/reviews.tsx` and `index.tsx`;
+  `apps/web/src/today/` (`KeepGoing.tsx`, `todayCardOf.ts`,
+  `progressRowsOf.ts`, `useUnclosedNews.ts`, `nextLevelRowsOf.ts`).

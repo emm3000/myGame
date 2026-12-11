@@ -1,5 +1,5 @@
 ---
-status: accepted, the cap's source amended by ADR 063 to the curriculum's 15, not the school's level
+status: accepted, the learning cap and its 4-day line removed by the amendment of 2026-12-11 to ADR 063, no start is refused for the words in learning, the stable word counted on its own at 7 days kept
 date: 2026-11-18
 ---
 # The learning cap counts words under 4 days

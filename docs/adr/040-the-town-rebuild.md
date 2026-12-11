@@ -1,5 +1,5 @@
 ---
-status: superseded by ADR 063
+status: superseded by ADR 063, its learning cap left with no successor by the amendment of 2026-12-11 to ADR 063
 date: 2026-11-04
 ---
 # The town rebuild
