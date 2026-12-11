@@ -181,6 +181,19 @@ const unitLessonEntries: ReadonlyArray<RoundEntry> = [
   },
 ]
 
+type ShippedEntry = { readonly id: string; readonly frames: ReadonlyArray<unknown> }
+
+const morningId = 'word-267'
+
+const morningLaterFrame = {
+  frame: 'They deployed it this morning.',
+  gappedFrame: 'They deployed it this ____.',
+  fromLessonId: 'lesson-69',
+}
+
+const withMorningLaterFrame = (entry: ShippedEntry): ShippedEntry =>
+  entry.id === morningId ? { ...entry, frames: [...entry.frames, morningLaterFrame] } : entry
+
 const lexiconEntryOf = ({ frame, gappedFrame, es, ...entry }: RoundEntry) => ({
   ...entry,
   frames: [{ frame, gappedFrame }],
@@ -214,9 +227,11 @@ const contentWithFirstRound = (): string => {
   const directory = mkdtempSync(join(tmpdir(), 'mygame-round-'))
   copies.push(directory)
   cpSync(shippedContent, directory, { recursive: true })
-  const lexicon: unknown = JSON.parse(readFileSync(lessonsFile(directory, 'words.json'), 'utf8'))
+  const lexicon: ReadonlyArray<ShippedEntry> = JSON.parse(
+    readFileSync(lessonsFile(directory, 'words.json'), 'utf8'),
+  )
   writeLessonsJson(directory, 'words.json', [
-    ...(lexicon as ReadonlyArray<unknown>),
+    ...lexicon.map(withMorningLaterFrame),
     ...roundLessons.flatMap(({ entries }) => entries.map(lexiconEntryOf)),
   ])
   for (const { id, theme, entries } of roundLessons) {

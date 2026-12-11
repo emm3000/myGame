@@ -1,8 +1,8 @@
-import { BANDS } from '@mygame/domain'
+import { BANDS, isUnitLemma } from '@mygame/domain'
 import { isRankOfBand } from '../../infrastructure/json/bandOfRank'
 import { frameWordsOf } from '../../infrastructure/json/frameWordsOf'
-import { isUnit } from '../../infrastructure/json/isUnit'
 import { isUnitLesson } from '../../infrastructure/json/isUnitLesson'
+import { isWorkLesson } from '../../infrastructure/json/isWorkLesson'
 import type { LessonOfFiles, LexiconEntry } from '../../infrastructure/json/readLessonContentFiles'
 import { frameWordAdmissionsOf } from '../frameWordAdmissionsOf'
 import type { GateContent } from '../GateContent'
@@ -112,7 +112,7 @@ const chromeCountFailures = ({ curriculum }: GateContent): ReadonlyArray<string>
 }
 
 const chromeWordFailures = (lessonId: string, entry: LexiconEntry): ReadonlyArray<string> => {
-  if (isUnit(entry)) {
+  if (isUnitLemma(entry.lemma)) {
     return [
       `${lessonId}: teaches the multi-word unit ${entry.lemma}, which no chrome lesson teaches`,
     ]
@@ -128,14 +128,10 @@ const chromeWordFailures = (lessonId: string, entry: LexiconEntry): ReadonlyArra
 const chromeLessonFailures = ({ content, words }: LessonOfFiles): ReadonlyArray<string> =>
   words.flatMap((entry) => chromeWordFailures(content.id, entry))
 
-const workLessonFailures = ({ content, words }: LessonOfFiles): ReadonlyArray<string> => {
-  if (words.some(({ source }) => source !== 'work')) {
-    return [`${content.id}: mixes work words with words of the order`]
-  }
-  return words.length === lessonSize
+const workLessonFailures = ({ content, words }: LessonOfFiles): ReadonlyArray<string> =>
+  words.length === lessonSize
     ? []
     : [`${content.id}: teaches ${words.length} work words, not ${lessonSize}`]
-}
 
 const spacingFailures = ({ lessons, curriculum }: GateContent): ReadonlyArray<string> => {
   const unitLessons = lessons.flatMap((lesson, index) =>
@@ -170,11 +166,14 @@ const lessonFailures = (
   if (isUnitLesson(lesson)) {
     return unitLessonFailuresOf(lesson, index + 1, terms)
   }
-  if (lesson.words.some(isUnit)) {
+  if (lesson.words.some(({ lemma }) => isUnitLemma(lemma))) {
     return [`${lesson.content.id}: mixes multi-word units with single words`]
   }
-  if (lesson.words.some(({ source }) => source === 'work')) {
+  if (isWorkLesson(lesson)) {
     return workLessonFailures(lesson)
+  }
+  if (lesson.words.some(({ source }) => source === 'work')) {
+    return [`${lesson.content.id}: mixes work words with words of the order`]
   }
   return current === undefined
     ? [`${lesson.content.id}: comes after every band is taught`]

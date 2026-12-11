@@ -1,10 +1,8 @@
 import { type Band, headwordOf, type LessonId } from '@mygame/domain'
 import { bandOfListedRank } from './bandOfListedRank'
 import { isUnitLesson } from './isUnitLesson'
+import { isWorkLesson } from './isWorkLesson'
 import type { LessonContentFiles, LessonOfFiles } from './readLessonContentFiles'
-
-const isWorkLesson = ({ words }: LessonOfFiles): boolean =>
-  words.length > 0 && words.every(({ source }) => source === 'work')
 
 const bandOfTaughtLesson = (
   { content, words }: LessonOfFiles,
