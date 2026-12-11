@@ -12,20 +12,14 @@ import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackPrompt
 import com.emm.mygame.ai.sentencefeedback.domain.MOST_SENTENCE_CHARACTERS
 import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackPromptReader
-import com.emm.mygame.ai.sentencefeedback.infrastructure.SENTENCE_FEEDBACK_PATH
 import com.emm.mygame.ai.sentencefeedback.infrastructure.SentenceFeedbackRoute
+import com.emm.mygame.ai.sentencefeedback.infrastructure.SentenceFeedbackServer
 import com.emm.mygame.ai.sentencefeedback.infrastructure.ServiceBearer
-import com.sun.net.httpserver.HttpServer
 import tools.jackson.databind.json.JsonMapper
 import java.io.PrintStream
-import java.net.InetSocketAddress
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 private const val EXIT_STOPPED: Int = 0
 private const val EXIT_NOT_SERVED: Int = 1
-private const val REQUEST_THREADS: Int = 4
-private const val DEFAULT_BACKLOG: Int = 0
 
 class ServeCommand(
     private val prompts: FeedbackPromptReader,
@@ -53,17 +47,9 @@ class ServeCommand(
     }
 
     private fun serveUntilStopped(route: SentenceFeedbackRoute, port: Int) {
-        val requests: ExecutorService = Executors.newFixedThreadPool(REQUEST_THREADS)
-        val server: HttpServer = HttpServer.create(InetSocketAddress(port), DEFAULT_BACKLOG)
-        server.createContext(SENTENCE_FEEDBACK_PATH, route)
-        server.executor = requests
-        server.start()
-        output.println("listening on port ${server.address.port}")
-        try {
+        SentenceFeedbackServer.started(route, port).use { server: SentenceFeedbackServer ->
+            output.println("listening on port ${server.port}")
             lifetime.serveUntilStopped(server)
-        } finally {
-            server.stop(0)
-            requests.shutdownNow()
         }
     }
 

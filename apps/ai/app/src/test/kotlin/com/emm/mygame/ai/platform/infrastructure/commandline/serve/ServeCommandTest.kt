@@ -11,8 +11,8 @@ import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackPromptReader
 import com.emm.mygame.ai.sentencefeedback.infrastructure.SERVICE_TOKEN
 import com.emm.mygame.ai.sentencefeedback.infrastructure.ScriptedFeedbackModel
+import com.emm.mygame.ai.sentencefeedback.infrastructure.SentenceFeedbackServer
 import com.emm.mygame.ai.sentencefeedback.infrastructure.answeredWith
-import com.sun.net.httpserver.HttpServer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -44,9 +44,9 @@ private val servedFlags: List<String> = listOf(
 private class HeldLifetime : ServeLifetime {
     val listening: CountDownLatch = CountDownLatch(1)
     val released: CountDownLatch = CountDownLatch(1)
-    var server: HttpServer? = null
+    var server: SentenceFeedbackServer? = null
 
-    override fun serveUntilStopped(server: HttpServer) {
+    override fun serveUntilStopped(server: SentenceFeedbackServer) {
         this.server = server
         listening.countDown()
         released.await()
@@ -82,7 +82,7 @@ class ServeCommandTest {
         val scene = Scene(servingEnvironment)
         val exit: CompletableFuture<Int> = CompletableFuture.supplyAsync { scene.command.run(servedFlags) }
         assertTrue(scene.lifetime.listening.await(5, TimeUnit.SECONDS))
-        val port: Int = scene.lifetime.server?.address?.port ?: error("serve opened no server")
+        val port: Int = scene.lifetime.server?.port ?: error("serve opened no server")
         val request: HttpRequest = HttpRequest.newBuilder(URI("http://127.0.0.1:$port/sentence-feedback"))
             .timeout(Duration.ofSeconds(5))
             .header("Authorization", "Bearer $SERVICE_TOKEN")
