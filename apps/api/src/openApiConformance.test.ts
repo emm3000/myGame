@@ -5,9 +5,11 @@ import { Client } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ZodType } from 'zod'
 import { accountDeclarations } from '#account/infrastructure/http/accountRoutes'
+import { frameDeclarations } from '#learning/infrastructure/http/frameRoutes'
 import { learnerDeclarations } from '#learning/infrastructure/http/learnerRoutes'
 import { learningDeclarations } from '#learning/infrastructure/http/learningRoutes'
 import { lessonDeclarations } from '#learning/infrastructure/http/lessonRoutes'
+import { textDeclarations } from '#learning/infrastructure/http/textRoutes'
 import { healthDeclarations } from '#platform/infrastructure/http/healthDeclarations'
 import { reportDeclarations } from '#report/infrastructure/http/reportRoutes'
 import { townDeclarations } from '#town/infrastructure/http/townRoutes'
@@ -53,6 +55,8 @@ const mounted: ReadonlyArray<readonly [string, Readonly<Record<string, RouteConf
   ['', accountDeclarations],
   ['/learner', learnerDeclarations],
   ['/lessons', lessonDeclarations],
+  ['/texts', textDeclarations],
+  ['/frames', frameDeclarations],
   ['/reviews', learningDeclarations],
   ['/report', reportDeclarations],
   ['/town', townDeclarations],

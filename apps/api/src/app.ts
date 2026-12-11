@@ -8,6 +8,7 @@ import {
   type HoldoutCheckRouteDependencies,
   holdoutCheckRoutes,
 } from '#holdout/infrastructure/http/holdoutCheckRoutes'
+import { type FrameRouteDependencies, frameRoutes } from '#learning/infrastructure/http/frameRoutes'
 import {
   type LearnerRouteDependencies,
   learnerRoutes,
@@ -24,6 +25,7 @@ import {
   type SentenceFeedbackRouteDependencies,
   sentenceFeedbackRoutes,
 } from '#learning/infrastructure/http/sentenceFeedbackRoutes'
+import { type TextRouteDependencies, textRoutes } from '#learning/infrastructure/http/textRoutes'
 import {
   type PlacementRouteDependencies,
   placementRoutes,
@@ -50,6 +52,8 @@ type RouteDependencies = AccountRouteDependencies &
   LessonRouteDependencies &
   LearningRouteDependencies &
   SentenceFeedbackRouteDependencies &
+  TextRouteDependencies &
+  FrameRouteDependencies &
   PlacementRouteDependencies &
   HoldoutCheckRouteDependencies &
   ReportRouteDependencies &
@@ -82,6 +86,8 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/town', townRoutes(dependencies))
     .route('/learner', learnerRoutes(dependencies))
     .route('/lessons', lessonRoutes(dependencies))
+    .route('/texts', textRoutes(dependencies))
+    .route('/frames', frameRoutes(dependencies))
   app.doc('/openapi.json', {
     openapi: '3.0.0',
     info: { title: 'myGame api', version: '0.0.0' },
