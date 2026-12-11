@@ -1,0 +1,99 @@
+import { type LearnerOverview, LearnerOverviewSchema } from '@mygame/contracts'
+import { Client } from 'pg'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { createApp } from '#app'
+import type { ComposedServer } from '#composeServer'
+import {
+  databaseUrl,
+  movableClock,
+  runSql,
+  type TownApp,
+  townRequests,
+  townServer,
+} from '#town/infrastructure/http/townRoutes.testSupport'
+import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
+
+const rowCountsOfEveryTable = async (): Promise<Record<string, number>> => {
+  const client = new Client({ connectionString: databaseUrl() })
+  await client.connect()
+  try {
+    const tables = await client.query<{ table_name: string }>(
+      `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name`,
+    )
+    const counts: Record<string, number> = {}
+    for (const { table_name } of tables.rows) {
+      const counted = await client.query<{ count: string }>(
+        `SELECT count(*) AS count FROM "${table_name}"`,
+      )
+      counts[table_name] = Number(counted.rows[0]?.count)
+    }
+    return counts
+  } finally {
+    await client.end()
+  }
+}
+
+describe('the learner read', () => {
+  let server: ComposedServer
+  let app: TownApp
+
+  beforeAll(() => {
+    server = townServer()
+  })
+
+  afterAll(async () => {
+    await server.close()
+  })
+
+  beforeEach(async () => {
+    await runSql(truncatePlayerTables)
+    app = createApp({ ...server, clock: movableClock() })
+  })
+
+  const { signUp } = townRequests(() => app)
+
+  const readLearner = (cookie: string): Promise<Response> =>
+    Promise.resolve(app.request('/learner', { headers: { cookie } }))
+
+  const learnerOf = async (cookie: string): Promise<LearnerOverview> => {
+    const response = await readLearner(cookie)
+    expect(response.status).toBe(200)
+    return LearnerOverviewSchema.parse(await response.json())
+  }
+
+  it('reads the learner of a player who named no town', async () => {
+    const ana = await signUp('ana@example.com')
+
+    expect(await learnerOf(ana)).toMatchObject({
+      hasBandStarted: false,
+      learning: { retainedWords: null },
+      stableWordCount: 0,
+      retainedWordCount: 0,
+      nextStep: { kind: 'lessonToStudy', lessonId: 'lesson-1', text: null },
+      chromePhase: 'scaffold',
+      scaffold: 'es',
+      nextDueAt: null,
+      readAt: '2026-11-05T08:00:00.000Z',
+    })
+  })
+
+  it('flags each lesson the learner retained', async () => {
+    const ana = await signUp('ana@example.com')
+    await runSql(
+      `INSERT INTO retained_lessons (player_id, lesson_id, retained_at) SELECT id, 'lesson-2', '2026-11-04T08:00:00Z' FROM players`,
+    )
+
+    const { lessons } = await learnerOf(ana)
+
+    expect(lessons.filter(({ isRetained }) => isRetained).map(({ id }) => id)).toEqual(['lesson-2'])
+  })
+
+  it('writes no row on a read', async () => {
+    const ana = await signUp('ana@example.com')
+    const before = await rowCountsOfEveryTable()
+
+    await learnerOf(ana)
+
+    expect(await rowCountsOfEveryTable()).toEqual(before)
+  })
+})

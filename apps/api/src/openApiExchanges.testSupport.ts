@@ -82,6 +82,7 @@ export const exchanges: ReadonlyArray<Exchange> = [
     body: { token: 'no-such-token', password: 'corta' },
     status: 400,
   },
+  { operation: 'GET /learner', caller: 'ana', status: 200 },
   { operation: 'GET /reviews', caller: 'ana', status: 200 },
   {
     operation: 'POST /reviews/{wordId}/hint',
