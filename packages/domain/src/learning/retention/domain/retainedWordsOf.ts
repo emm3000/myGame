@@ -1,8 +1,8 @@
-import type { TownSkill } from '#town/domain/TownSkill'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { Lesson } from '../../domain/Lesson'
 import { heldCardsOf } from './heldCardsOf'
 import { isWordRetained } from './isWordRetained'
+import type { RetainedLesson } from './RetainedLesson'
 
 export type RetainedWords = {
   readonly count: number
@@ -11,10 +11,10 @@ export type RetainedWords = {
 
 export const retainedWordsOf = (
   lessons: ReadonlyArray<Lesson>,
-  skills: ReadonlyArray<Pick<TownSkill, 'lessonId'>>,
+  retainedLessons: ReadonlyArray<Pick<RetainedLesson, 'lessonId'>>,
   cards: ReadonlyArray<HeldCard>,
 ): RetainedWords | null => {
-  const lesson = lessons.find(({ id }) => !skills.some(({ lessonId }) => lessonId === id))
+  const lesson = lessons.find(({ id }) => !retainedLessons.some(({ lessonId }) => lessonId === id))
   if (lesson === undefined) {
     return null
   }

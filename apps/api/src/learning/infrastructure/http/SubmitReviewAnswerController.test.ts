@@ -249,6 +249,15 @@ describe('the learning routes', () => {
       expect(learning.retainedWords).toEqual({ count: 4, total: 5 })
     })
 
+    it('moves the retained words past the lesson a review retained', async () => {
+      const player = await seedTheLastSecondRecall()
+
+      await answered(player, 'lesson-1-5', 'food')
+
+      const { learning } = await readTown(player)
+      expect(learning.retainedWords).toBeNull()
+    })
+
     it('answers no retained words before the first lesson', async () => {
       const player = await signUpWithATown()
 

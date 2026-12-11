@@ -51,7 +51,7 @@ const enteredCardOf = (wordId: string): HeldCard => ({
 })
 
 describe('retainedWordsOf', () => {
-  it('counts the retained words of the first lesson with no earned skill', () => {
+  it('counts the retained words of the first lesson that is not retained', () => {
     const cards = [
       ...['home', 'school', 'work'].map(retainedCardOf),
       ...['money', 'food'].map(enteredCardOf),
@@ -82,7 +82,7 @@ describe('retainedWordsOf', () => {
     expect(retainedWordsOf(shelf, [], cards)).toEqual({ count: 2, total: 5 })
   })
 
-  it('moves on to the next lesson once a skill is earned', () => {
+  it('moves on to the next lesson once a lesson is retained', () => {
     const cards = [
       ...lessonOne.words.map(({ id }) => retainedCardOf(id)),
       retainedCardOf('town'),
@@ -93,9 +93,9 @@ describe('retainedWordsOf', () => {
   })
 
   it('answers null when no lesson is left to count', () => {
-    const everySkill = shelf.map(({ id }) => ({ lessonId: id }))
+    const everyLessonRetained = shelf.map(({ id }) => ({ lessonId: id }))
 
-    expect(retainedWordsOf(shelf, everySkill, [retainedCardOf('home')])).toBeNull()
+    expect(retainedWordsOf(shelf, everyLessonRetained, [retainedCardOf('home')])).toBeNull()
   })
 
   it('answers null while the player holds no word of the lesson to count', () => {
