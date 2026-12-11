@@ -1,10 +1,15 @@
 import { es } from '@mygame/catalog'
-import type { KeepGoingFrames, NextStep } from '@mygame/contracts'
+import type { KeepGoingFrames, LearnerOverview, NextStep } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import type { AppRouter } from '../router'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import {
@@ -155,13 +160,11 @@ it('says the sentence alone at Listen', async () => {
   expect(browserVoice.saidLines).toEqual([riverText])
 })
 
-const riverLesson: (typeof knownTown.lessons)[number] = {
+const riverLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
   isStudied: true,
+  isRetained: false,
   words: [
     {
       wordId: 'word-0',
@@ -177,10 +180,7 @@ it("plays at Read more the take made at the lesson's word reading", async () => 
   const lessonTake = takeSaying('river')
   const recorderPorts = fakeRecorderPorts({ recordings: [lessonTake] })
   const servingLesson = servingReadMore({
-    town: async () => ({
-      ok: true,
-      value: { ...knownTown, nextStep: caughtUp, lessons: [riverLesson] },
-    }),
+    learner: async () => ({ ok: true, value: { ...knownLearner, lessons: [riverLesson] } }),
   })
   const router = renderAppAt('/learn/lessons/lesson-1', servingLesson, { recorderPorts })
   await tap(await screen.findByRole('button', { name: es.schoolLessonWordRecord() }))

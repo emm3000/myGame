@@ -12,7 +12,7 @@ import { type ReviewHandle, useReview } from '../../review/useReview'
 import { useReviews } from '../../review/useReviews'
 import { formatFinish } from '../../time/formatFinish'
 import { secondsBetween } from '../../time/secondsBetween'
-import { lessonNumberOf } from '../../town/lessonNameOf'
+import { lessonNumberOf } from '../../town/lessonNumberOf'
 import { useLayoutTown } from '../../town/useLayoutTown'
 
 interface ReviewRead {

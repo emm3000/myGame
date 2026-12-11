@@ -146,8 +146,6 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   }),
   sendCleanUp: async () => ({ ok: true, value: knownTown }),
   startLesson: async () => ({ ok: true, value: knownLearner }),
-  startTownLesson: async () => ({ ok: true, value: knownTown }),
-  stopLesson: async () => ({ ok: true, value: knownTown }),
   reviews: async () => ({
     ok: true,
     value: { due: [], readFirst: [], nextDueAt: null, readAt: '2026-09-22T12:00:00.000Z' },

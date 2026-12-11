@@ -1,15 +1,14 @@
-import { createFileRoute, Navigate } from '@tanstack/react-router'
-import { Fragment, type ReactElement } from 'react'
+import type { LearnerOverview } from '@mygame/contracts'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Fragment, type ReactElement, useCallback } from 'react'
 import type { ApiClient } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
+import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
+import { type LearnerHandle, type LiveLearner, useLearner } from '../../learner/useLearner'
+import { useLessonStart } from '../../learner/useLessonStart'
 import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { SchoolScreen } from '../../school/SchoolScreen'
-import { useSchoolLessons } from '../../school/useSchoolLessons'
-import type { LiveTown } from '../../town/liveTown'
-import { TownReadFailed } from '../../town/TownReadFailed'
-import { useLayoutTown } from '../../town/useLayoutTown'
-import type { TownHandle } from '../../town/useTown'
 
 interface LearnSearch {
   readonly lesson?: string
@@ -17,20 +16,28 @@ interface LearnSearch {
 
 function SchoolPage({
   apiClient,
-  town,
+  learner,
   adopt,
 }: {
   readonly apiClient: ApiClient
-  readonly town: LiveTown
-  readonly adopt: TownHandle['adopt']
+  readonly learner: LiveLearner
+  readonly adopt: LearnerHandle['adopt']
 }): ReactElement {
-  const lessons = useSchoolLessons(apiClient, adopt, town.overview.readAt)
+  const navigate = useNavigate()
+  const openWords = useCallback(
+    (overview: LearnerOverview, lessonId: string): void => {
+      adopt(overview)
+      void navigate({ to: '/learn/lessons/$lessonId', params: { lessonId } })
+    },
+    [adopt, navigate],
+  )
+  const lessonStart = useLessonStart(apiClient, openWords)
   const placementOffer = usePlacementOffer(apiClient)
   const { lesson } = Route.useSearch()
   return (
     <SchoolScreen
-      town={town}
-      lessons={lessons}
+      learner={learner}
+      lessonStart={lessonStart}
       placementOffer={placementOffer}
       selectedId={lesson}
     />
@@ -44,22 +51,22 @@ const schoolSkeletonGroups: LoadingSkeletonProps['groups'] = [
 
 function SchoolAnswer({
   apiClient,
-  town,
+  learner,
 }: {
   readonly apiClient: ApiClient
-  readonly town: TownHandle
+  readonly learner: LearnerHandle
 }): ReactElement | null {
-  switch (town.state.kind) {
+  switch (learner.state.kind) {
     case 'loading':
       return null
-    case 'noTown':
-      return <Navigate to="/" />
     case 'refused':
-      return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
-    case 'live':
-      return <SchoolPage apiClient={apiClient} town={town.state.town} adopt={town.adopt} />
+      return <LearnerReadFailed onRetry={learner.reread} />
+    case 'read':
+      return (
+        <SchoolPage apiClient={apiClient} learner={learner.state.learner} adopt={learner.adopt} />
+      )
     default: {
-      const unreachable: never = town.state
+      const unreachable: never = learner.state
       return unreachable
     }
   }
@@ -68,15 +75,15 @@ function SchoolAnswer({
 function SchoolRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
-  const town = useLayoutTown()
+  const learner = useLearner(apiClient)
   return (
     <LoadingSkeleton
-      isLoading={town.state.kind === 'loading'}
+      isLoading={learner.state.kind === 'loading'}
       line={copy.chrome((catalog) => catalog.townLoading())}
       groups={schoolSkeletonGroups}
       Frame={Fragment}
     >
-      <SchoolAnswer apiClient={apiClient} town={town} />
+      <SchoolAnswer apiClient={apiClient} learner={learner} />
     </LoadingSkeleton>
   )
 }

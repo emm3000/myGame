@@ -1,7 +1,9 @@
-import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
+import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
+import { type LearnerHandle, type LiveLearner, useLearner } from '../../learner/useLearner'
 import { LessonWordsScreen } from '../../school/LessonWordsScreen'
 import { lessonWordsOf } from '../../school/lessonWordsOf'
 import { NothingToRead } from '../../school/NothingToRead'
@@ -9,19 +11,15 @@ import { SchoolColumnTitled } from '../../school/SchoolColumnTitled'
 import { SchoolTitled } from '../../school/SchoolTitled'
 import { type LessonReviewsHandle, useLessonReviews } from '../../school/useLessonReviews'
 import { useOpenedLessons } from '../../school/useOpenedLessons'
-import { useRereadAtLessonFinish } from '../../school/useRereadAtLessonFinish'
 import { wayOnOf } from '../../school/wayOnOf'
-import type { LiveTown } from '../../town/liveTown'
 import { TownReadFailed } from '../../town/TownReadFailed'
-import { useLayoutTown } from '../../town/useLayoutTown'
-import type { TownHandle } from '../../town/useTown'
 
 function LessonPage({
-  town,
+  learner,
   lessonId,
   lessonReviews,
 }: {
-  readonly town: LiveTown
+  readonly learner: LiveLearner
   readonly lessonId: string
   readonly lessonReviews: LessonReviewsHandle
 }): ReactElement | null {
@@ -37,7 +35,7 @@ function LessonPage({
         </SchoolTitled>
       )
     case 'read': {
-      const lesson = lessonWordsOf(town, lessonId)
+      const lesson = lessonWordsOf(learner.overview, lessonId)
       return lesson === undefined ? (
         <NothingToRead />
       ) : (
@@ -58,29 +56,33 @@ function LessonPage({
 const lessonSkeletonGroups: LoadingSkeletonProps['groups'] = [['control', 'place-card', 'action']]
 
 function LessonAnswer({
-  town,
+  learner,
   lessonId,
   lessonReviews,
 }: {
-  readonly town: TownHandle
+  readonly learner: LearnerHandle
   readonly lessonId: string
   readonly lessonReviews: LessonReviewsHandle
 }): ReactElement | null {
-  switch (town.state.kind) {
+  switch (learner.state.kind) {
     case 'loading':
       return null
-    case 'noTown':
-      return <Navigate to="/" />
     case 'refused':
       return (
         <SchoolTitled>
-          <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
+          <LearnerReadFailed onRetry={learner.reread} />
         </SchoolTitled>
       )
-    case 'live':
-      return <LessonPage town={town.state.town} lessonId={lessonId} lessonReviews={lessonReviews} />
+    case 'read':
+      return (
+        <LessonPage
+          learner={learner.state.learner}
+          lessonId={lessonId}
+          lessonReviews={lessonReviews}
+        />
+      )
     default: {
-      const unreachable: never = town.state
+      const unreachable: never = learner.state
       return unreachable
     }
   }
@@ -89,21 +91,20 @@ function LessonAnswer({
 function LessonRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const { lessonId } = Route.useParams()
-  const town = useLayoutTown()
+  const learner = useLearner(apiClient)
   const lessonReviews = useLessonReviews(apiClient)
-  useRereadAtLessonFinish(town.state, lessonReviews.reread)
-  const isTownLoading = town.state.kind === 'loading'
+  const isLearnerLoading = learner.state.kind === 'loading'
   const isLessonReviewsLoading =
-    town.state.kind === 'live' && lessonReviews.state.kind === 'loading'
+    learner.state.kind === 'read' && lessonReviews.state.kind === 'loading'
   const copy = usePlayerCopy()
   return (
     <LoadingSkeleton
-      isLoading={isTownLoading || isLessonReviewsLoading}
+      isLoading={isLearnerLoading || isLessonReviewsLoading}
       line={copy.chrome((catalog) => catalog.townLoading())}
       groups={lessonSkeletonGroups}
       Frame={SchoolColumnTitled}
     >
-      <LessonAnswer town={town} lessonId={lessonId} lessonReviews={lessonReviews} />
+      <LessonAnswer learner={learner} lessonId={lessonId} lessonReviews={lessonReviews} />
     </LoadingSkeleton>
   )
 }

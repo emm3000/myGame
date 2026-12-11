@@ -4,36 +4,17 @@ import { Block } from '../design-system/Block'
 import { Button } from '../design-system/Button'
 import { ButtonLink } from '../design-system/ButtonLink'
 import { blockHueOf } from '../design-system/blockHueOf'
-import { Countdown } from '../design-system/Countdown'
 import { LabelText } from '../design-system/LabelText'
 import { PlaceArt } from '../design-system/PlaceArt'
 import { Track } from '../design-system/Track'
 import { useFocusTarget } from '../focus/useFocusTarget'
-import { formatFinish } from '../time/formatFinish'
 import { MicrophoneDenialRegion } from '../voice/MicrophoneDenialRegion'
 import { useMicrophoneDenial } from '../voice/useMicrophoneDenial'
 import { VoiceControls } from '../voice/VoiceControls'
-import { lessonLinesOf } from './lessonLinesOf'
-import type { LessonWord, LessonWords, RunningLesson } from './lessonWordsOf'
+import type { LessonWord, LessonWords } from './lessonWordsOf'
 import { SupportedWord } from './SupportedWord'
 import { useWordWalk } from './useWordWalk'
 import type { WayOn } from './wayOnOf'
-
-function RunningTime({ running }: { readonly running: RunningLesson }): ReactElement {
-  const { chrome } = usePlayerCopy()
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="font-sans text-label text-ink-muted">
-        <LabelText label={chrome((catalog) => catalog.schoolSlotTitle())} />
-      </span>
-      <Countdown
-        remainingSeconds={running.remainingSeconds}
-        time={chrome((catalog) => formatFinish(catalog, running.remainingSeconds, running.at))}
-        finishedLabel={chrome((catalog) => catalog.townWorkReady())}
-      />
-    </div>
-  )
-}
 
 function WayOnLink({
   wayOn,
@@ -90,12 +71,10 @@ function WordBlock({
 
 function WordActions({
   isLastWord,
-  isRunning,
   wayOn,
   onNextWord,
 }: {
   readonly isLastWord: boolean
-  readonly isRunning: boolean
   readonly wayOn: WayOn
   readonly onNextWord: () => void
 }): ReactElement {
@@ -107,17 +86,7 @@ function WordActions({
           <LabelText label={chrome((catalog) => catalog.schoolLessonWordNext())} />
         </Button>
       )}
-      {!isRunning && <WayOnLink wayOn={wayOn} tone={isLastWord ? 'go' : 'door'} />}
-      {isRunning && isLastWord && (
-        <>
-          <p className="m-0 font-sans text-body text-ink">
-            <LabelText label={chrome((catalog) => catalog.schoolLessonWordThen())} />
-          </p>
-          <ButtonLink tone="door" to="/learn">
-            <LabelText label={chrome((catalog) => catalog.schoolGoToLessons())} />
-          </ButtonLink>
-        </>
-      )}
+      <WayOnLink wayOn={wayOn} tone={isLastWord ? 'go' : 'door'} />
     </div>
   )
 }
@@ -137,7 +106,7 @@ export function LessonWordsScreen({
   const wordHeading = useFocusTarget<HTMLHeadingElement>()
   const denial = useMicrophoneDenial()
   const copy = usePlayerCopy()
-  const { words, running } = lesson
+  const { words, number } = lesson
   const lastIndex = words.length - 1
   const shownIndex = Math.min(wordIndex, lastIndex)
   const word = words[shownIndex] ?? words[0]
@@ -149,15 +118,12 @@ export function LessonWordsScreen({
     <div className="mx-auto flex w-full max-w-form flex-col gap-4">
       <header className="flex flex-col gap-1">
         <h1 className="m-0 font-sans text-title text-ink">
-          <LabelText label={lessonLinesOf(lesson.name, copy).title} />
+          <LabelText label={copy.chrome((catalog) => catalog.schoolLessonTitle({ number }))} />
         </h1>
-        {lesson.theme !== null && (
-          <p lang="en" className="m-0 font-sans text-reading text-ink">
-            {lesson.theme}
-          </p>
-        )}
+        <p lang="en" className="m-0 font-sans text-reading text-ink">
+          {lesson.theme}
+        </p>
       </header>
-      {running !== null && <RunningTime running={running} />}
       <Track value={shownIndex + 1} total={words.length} fillClass="fill-action" />
       <WordBlock
         word={word}
@@ -168,12 +134,7 @@ export function LessonWordsScreen({
       />
       <VoiceControls frame={word.frame} spokenLines={[word.word, word.frame]} denial={denial} />
       <MicrophoneDenialRegion denial={denial} />
-      <WordActions
-        isLastWord={shownIndex === lastIndex}
-        isRunning={running !== null}
-        wayOn={wayOn}
-        onNextWord={showNextWord}
-      />
+      <WordActions isLastWord={shownIndex === lastIndex} wayOn={wayOn} onNextWord={showNextWord} />
     </div>
   )
 }

@@ -1,14 +1,14 @@
+import type { LearnerNextStep } from '@mygame/contracts'
 import { type ReactElement, type ReactNode, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { CountdownLine } from '../design-system/CountdownLine'
 import { formatQuantity } from '../design-system/formatQuantity'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
-import type { LiveTown } from '../town/liveTown'
+import type { LiveLearner } from '../learner/useLearner'
 import { NextStepLink } from '../town/NextStepLink'
 import { nextReviewCountdownOf } from '../town/nextReviewCountdownOf'
 import { reviewsActionOf } from '../town/reviewsActionOf'
-import type { Step } from '../town/Step'
 import { readWordsLabelOf } from './readWordsLabelOf'
 
 function ReviewsCard({
@@ -34,10 +34,10 @@ function ReviewsCard({
 
 function ReviewsDue({
   step,
-  town,
+  learner,
 }: {
-  readonly step: Step<'reviews'>
-  readonly town: LiveTown
+  readonly step: Extract<LearnerNextStep, { readonly kind: 'reviews' }>
+  readonly learner: LiveLearner
 }): ReactElement {
   const copy = usePlayerCopy()
   const action = reviewsActionOf(copy, step.readFirst)
@@ -50,7 +50,7 @@ function ReviewsDue({
       <NextStepLink
         action={
           action.to === '/learn/lessons/$lessonId'
-            ? { ...action, label: readWordsLabelOf(action.lessonId, town.overview, copy) }
+            ? { ...action, label: readWordsLabelOf(action.lessonId, learner.overview, copy) }
             : action
         }
         tone="goOutlined"
@@ -59,19 +59,16 @@ function ReviewsDue({
   )
 }
 
-export function ReviewsRow({ town }: { readonly town: LiveTown }): ReactElement | null {
+export function ReviewsRow({ learner }: { readonly learner: LiveLearner }): ReactElement {
   const copy = usePlayerCopy()
-  const { nextStep } = town.overview
+  const { nextStep } = learner.overview
   if (nextStep.kind === 'reviews') {
-    return <ReviewsDue step={nextStep} town={town} />
+    return <ReviewsDue step={nextStep} learner={learner} />
   }
-  const isReviewDue = town.nextDueSeconds === 0
-  if (nextStep.kind === 'holdoutCheck' && isReviewDue) {
-    return null
-  }
-  const nextReview = isReviewDue
-    ? undefined
-    : nextReviewCountdownOf(copy, town.nextDueSeconds, town.at)
+  const nextReview =
+    learner.nextDueSeconds === 0
+      ? undefined
+      : nextReviewCountdownOf(copy, learner.nextDueSeconds, learner.at)
   return (
     <ReviewsCard line={copy.chrome((catalog) => catalog.reportNoReviewsDue())}>
       {nextReview !== undefined && <CountdownLine {...nextReview} />}

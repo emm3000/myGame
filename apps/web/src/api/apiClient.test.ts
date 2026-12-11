@@ -418,7 +418,7 @@ it('reads an open text by its id', async () => {
 
   expect(outcome).toEqual({ ok: true, value: { kind: 'open', text: openText } })
   const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/town/texts/text-1')
+  expect(url).toBe('/api/texts/text-1')
   expect(init?.method).toBe('GET')
 })
 

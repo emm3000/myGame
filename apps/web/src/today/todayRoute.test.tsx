@@ -27,12 +27,6 @@ const passSeconds = async (seconds: number): Promise<void> => {
 const secondsAfterRead = (seconds: number): string =>
   new Date(Date.parse(knownTown.readAt) + seconds * 1000).toISOString()
 
-const runningLessonTwo: TownOverview['lessonSlot'] = {
-  lessonId: 'lesson-2',
-  startedAt: secondsAfterRead(-60),
-  finishesAt: secondsAfterRead(240),
-}
-
 const townAt = (nextStep: NextStep, overrides: Partial<TownOverview> = {}): TownOverview => ({
   ...knownTown,
   nextStep,
@@ -217,34 +211,6 @@ it('re-reads the learner at its nextDueAt', async () => {
   expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])
 })
 
-const releasedSetTwoOfBandTwo = (isStudied: boolean): TownOverview['releasedLessons'][number] => ({
-  id: 'released-2-2',
-  band: 2,
-  position: 2,
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  isStudied,
-  words: [],
-  enteringWordCount: 0,
-})
-
-const releasedRunning = townAt(
-  { kind: 'lessonRunning', goal: null, text: null },
-  {
-    lessonSlot: {
-      lessonId: 'released-2-2',
-      startedAt: secondsAfterRead(-60),
-      finishesAt: secondsAfterRead(240),
-    },
-    releasedLessons: [releasedSetTwoOfBandTwo(false)],
-  },
-)
-
-const releasedFinished = townAt(reviewsStep(1, []), {
-  releasedLessons: [releasedSetTwoOfBandTwo(true)],
-  readAt: secondsAfterRead(240),
-})
-
 it.each<[string, LearnerNextStep, () => string]>([
   ['the reviews', reviewsStep(3, []), es.reportStartReviews],
   ['an unread lesson', reviewsStep(3, ['lesson-1']), es.schoolLessonReadWords],
@@ -274,12 +240,7 @@ const underwayFarm: TownGoal = {
 }
 
 it('names the goal while a lesson runs', async () => {
-  await showToday(
-    townAt(
-      { kind: 'lessonRunning', goal: underwayFarm, text: null },
-      { lessonSlot: runningLessonTwo },
-    ),
-  )
+  await showToday(townAt({ kind: 'lessonRunning', goal: underwayFarm, text: null }))
 
   const goalLine = es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 })
 
@@ -408,22 +369,4 @@ it('says a refused start inside the first card', async () => {
   await passSeconds(0)
 
   expect(within(card()).getByText(es.refusalUnexpected())).toBeDefined()
-})
-
-it('names a finished released lesson by band and set', async () => {
-  renderAppAt(
-    '/',
-    stubApiClient({
-      currentPlayer: async () => knownPlayer,
-      town: async () => ({
-        ok: true,
-        value: Date.now() < Date.parse(secondsAfterRead(240)) ? releasedRunning : releasedFinished,
-      }),
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(screen.getByText(es.shellLessonFinishReleased({ band: 2, number: 2 }))).toBeDefined()
 })

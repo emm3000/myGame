@@ -4,23 +4,20 @@ import { CardAction } from '../design-system/CardAction'
 import { FormAlert } from '../design-system/FormAlert'
 import { focusTargetClass } from '../design-system/focusTargetClass'
 import { LabelText } from '../design-system/LabelText'
-import { WorkingDots } from '../design-system/WorkingDots'
-import type { LiveTown } from '../town/liveTown'
+import type { LessonStart } from '../learner/useLessonStart'
+import { refusalLineOf } from '../refusals/refusalLineOf'
 import type { LessonCardContent } from './lessonCardOf'
-import { lessonRefusalLineOf } from './lessonRefusalLineOf'
-import type { SchoolLessons } from './useSchoolLessons'
 
 export interface ShownLessonProps {
   readonly card: LessonCardContent
-  readonly town: LiveTown
-  readonly lessons: SchoolLessons
+  readonly lessonStart: LessonStart
   readonly titleRef: Ref<HTMLHeadingElement>
 }
 
-export function ShownLesson({ card, town, lessons, titleRef }: ShownLessonProps): ReactElement {
+export function ShownLesson({ card, lessonStart, titleRef }: ShownLessonProps): ReactElement {
   const titleId = useId()
   const { chrome, fixedCopy } = usePlayerCopy()
-  const refused = lessons.startRefused?.subject === card.lessonId ? lessons.startRefused : undefined
+  const { refused } = lessonStart
   return (
     <section
       aria-labelledby={titleId}
@@ -38,27 +35,21 @@ export function ShownLesson({ card, town, lessons, titleRef }: ShownLessonProps)
         {card.theme}
       </p>
       <p className="m-0 text-caption text-ink-muted">
-        <LabelText label={card.detailLine} />
+        <LabelText label={card.wordsLine} />
       </p>
-      {card.state.kind === 'studying' && (
-        <p className="m-0 flex items-center gap-2 text-label">
-          <WorkingDots />
-          <LabelText label={chrome((catalog) => catalog.schoolLessonStudying())} />
-        </p>
-      )}
-      {card.state.kind === 'open' && (
-        <CardAction
-          type="button"
-          label={card.studyLabel}
-          state={card.state.action}
-          isWaiting={lessons.isStarting}
-          workingLine={chrome((catalog) => catalog.shellSending())}
-          tone="goOutlined"
-          onAction={() => lessons.start(card.lessonId)}
+      <CardAction
+        type="button"
+        label={card.studyLabel}
+        state={{ kind: 'affordable' }}
+        isWaiting={lessonStart.isStarting}
+        workingLine={chrome((catalog) => catalog.shellSending())}
+        tone="goOutlined"
+        onAction={() => lessonStart.start(card.lessonId)}
+      />
+      {refused?.lessonId === card.lessonId && (
+        <FormAlert
+          message={fixedCopy((catalog) => refusalLineOf(catalog, refused.refusal, refused.error))}
         />
-      )}
-      {refused !== undefined && (
-        <FormAlert message={lessonRefusalLineOf(refused, town, fixedCopy)} />
       )}
     </section>
   )

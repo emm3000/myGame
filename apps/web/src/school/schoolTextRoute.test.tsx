@@ -191,12 +191,6 @@ it('says there is nothing to read for a text the stage has not reached', async (
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
 })
 
-it('sends a player with no town to the naming', async () => {
-  const router = await showText('text-1', async () => ({ ok: false, refusal: 'TownNotFound' }))
-
-  expect(router.state.location.pathname).toBe('/')
-})
-
 it('reads the text again from the retry after a failed read', async () => {
   const answers: Array<Awaited<ReturnType<ApiClient['text']>>> = [
     { ok: false, refusal: 'Unexpected' },

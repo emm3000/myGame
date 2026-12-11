@@ -1,25 +1,15 @@
-import type { TownOverview } from '@mygame/contracts'
-import { chromeAroundOf } from '../copy/chromeAroundOf'
+import type { LearnerOverview } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { Label } from '../design-system/Label'
-import { lessonNameOf } from '../town/lessonNameOf'
-import { lessonLinesOf } from './lessonLinesOf'
+import { lessonNumberOf } from '../town/lessonNumberOf'
 
 export function readWordsLabelOf(
   lessonId: string,
-  overview: TownOverview,
+  overview: LearnerOverview,
   copy: PlayerCopy,
 ): Label {
-  const name = lessonNameOf(lessonId, overview)
-  if (name.kind === 'released') {
-    return chromeAroundOf(
-      copy,
-      (catalog, title) => `${title} · ${catalog.schoolLessonReadWords()}`,
-      lessonLinesOf(name, copy).title,
-    )
-  }
+  const number = lessonNumberOf(lessonId, overview)
   return copy.chrome(
-    (catalog) =>
-      `${catalog.schoolLessonTitle({ number: name.number })} · ${catalog.schoolLessonReadWords()}`,
+    (catalog) => `${catalog.schoolLessonTitle({ number })} · ${catalog.schoolLessonReadWords()}`,
   )
 }

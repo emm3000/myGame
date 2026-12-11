@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, type Mock, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
@@ -7,7 +7,7 @@ import type { BrowserVoice } from '../voice/BrowserVoice'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import { fakeRecorderPorts, takeSaying } from '../voice/fakeRecorderPorts.testSupport'
 import { renderAppAt } from './renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from './stubApiClient.testSupport'
+import { knownLearner, knownPlayer, knownTown, stubApiClient } from './stubApiClient.testSupport'
 
 beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-ES')
@@ -82,13 +82,11 @@ it('draws the failed read at a signed-in address whose session read fails', asyn
   expect(screen.getByRole('button', { name: es.townTryAgain() })).toBeDefined()
 })
 
-const homeLesson: TownOverview['lessons'][number] = {
+const homeLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
   isStudied: true,
+  isRetained: false,
   words: [
     {
       wordId: 'lesson-1-1',
@@ -100,9 +98,9 @@ const homeLesson: TownOverview['lessons'][number] = {
   enteringWordCount: 1,
 }
 
-const townWithHomeLesson = async (): Promise<ApiOutcome<TownOverview>> => ({
+const learnerWithHomeLesson = async (): Promise<ApiOutcome<LearnerOverview>> => ({
   ok: true,
-  value: { ...knownTown, lessons: [homeLesson] },
+  value: { ...knownLearner, lessons: [homeLesson] },
 })
 
 it('leaves an error a signed-in screen throws to the app, never to the failed read', async () => {
@@ -114,7 +112,7 @@ it('leaves an error a signed-in screen throws to the app, never to the failed re
   }
   renderAppAt(
     '/learn/lessons/lesson-1',
-    stubApiClient({ currentPlayer: async () => knownPlayer, town: townWithHomeLesson }),
+    stubApiClient({ currentPlayer: async () => knownPlayer, learner: learnerWithHomeLesson }),
     { browserVoice: brokenVoice },
   )
 
@@ -288,7 +286,7 @@ it('reads the session again only at a tap on the retry', async () => {
 })
 
 it('reads nothing of the town at a failed session read', async () => {
-  const town = vi.fn(townWithHomeLesson)
+  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: knownTown }))
   renderAppAt('/learn', { ...clientReadingSessions('unreachable'), town })
 
   await retryButton()

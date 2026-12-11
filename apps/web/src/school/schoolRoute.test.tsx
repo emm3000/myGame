@@ -1,13 +1,17 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import type { WordStanding } from '@mygame/domain'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { ApiClient, ApiOutcome } from '../api/apiClient'
+import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import { linePatternOf } from '../copy/linePatternOf.testSupport'
-import { accessibleDescriptionOf } from '../design-system/accessibleDescriptionOf.testSupport'
 import {
   answeringOnDemand,
   holdSeconds,
@@ -15,13 +19,10 @@ import {
   revealSeconds,
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
-import { tabularFiguresOf } from '../design-system/tabularFiguresOf.testSupport'
-import { finishSeparator } from '../time/finishSeparator'
-import { formatTimeLeft } from '../time/formatTimeLeft'
-import { isDrawnAlone, shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
+import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 import { goControls } from './goControls.testSupport'
 
-const readAt = Date.parse(knownTown.readAt)
+const readAt = Date.parse(knownLearner.readAt)
 
 beforeEach(() => {
   vi.useFakeTimers({ now: readAt })
@@ -37,15 +38,13 @@ const passSeconds = async (seconds: number): Promise<void> => {
 
 const instantAfter = (seconds: number): string => new Date(readAt + seconds * 1000).toISOString()
 
-type Lesson = TownOverview['lessons'][number]
+type Lesson = LearnerOverview['lessons'][number]
 
 const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
   id: `lesson-${number}`,
   theme: `Theme ${number}`,
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
   isStudied: false,
+  isRetained: false,
   words: Array.from({ length: 5 }, (_, index) => ({
     wordId: `lesson-${number}-${index + 1}`,
     standing: 'notStarted',
@@ -56,20 +55,14 @@ const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
   ...overrides,
 })
 
-const schoolOf = (overrides: Partial<TownOverview>): TownOverview => ({
-  ...knownTown,
+const schoolOf = (overrides: Partial<LearnerOverview>): LearnerOverview => ({
+  ...knownLearner,
   lessons: [lessonOf(1)],
   ...overrides,
 })
 
-const lessonOneStudying: TownOverview['lessonSlot'] = {
-  lessonId: 'lesson-1',
-  startedAt: instantAfter(-60),
-  finishesAt: instantAfter(240),
-}
-
 const showSchool = async (
-  town: TownOverview,
+  learner: LearnerOverview,
   overrides: Partial<ApiClient> = {},
   path = '/learn',
 ): Promise<void> => {
@@ -77,7 +70,7 @@ const showSchool = async (
     path,
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: town }),
+      learner: async () => ({ ok: true, value: learner }),
       ...overrides,
     }),
   )
@@ -90,10 +83,8 @@ const lessonRow = (number: number): HTMLElement =>
 const lessonBlock = (number: number): HTMLElement =>
   screen.getByRole('region', { name: es.schoolLessonTitle({ number }) })
 
-const studyLabelOf = (number: number): string => `${es.schoolLessonStudy({ number })} · 5:00`
-
 const studyButtonOf = (number: number): HTMLElement =>
-  screen.getByRole('button', { name: studyLabelOf(number) })
+  screen.getByRole('button', { name: es.schoolLessonStudy({ number }) })
 
 const readWordsOfLessonOne = (): string =>
   `${es.schoolLessonTitle({ number: 1 })} · ${es.schoolLessonReadWords()}`
@@ -157,8 +148,9 @@ it('leaves a held-out word out of the count', async () => {
 
 it('shows a word moved back after a wrong recall', async () => {
   let lesson = studiedLessonOf('hold', 'hold', 'hold', 'hold', 'hold')
-  const read = (): TownOverview => schoolOf({ lessons: [lesson, lessonOf(2)] })
-  await showSchool(read(), { town: async () => ({ ok: true, value: read() }) })
+  const read = (): LearnerOverview =>
+    schoolOf({ lessons: [lesson, lessonOf(2)], nextDueAt: instantAfter(60) })
+  await showSchool(read(), { learner: async () => ({ ok: true, value: read() }) })
   expect(pathOf(1)).toEqual(pathLinesOf(5, 5, 5, 0, 5))
 
   lesson = studiedLessonOf('recall', 'hold', 'hold', 'hold', 'hold')
@@ -201,11 +193,10 @@ it('draws no path on a lesson with no word held', async () => {
   expect(within(lessonRow(2)).queryByRole('term')).toBeNull()
 })
 
-it("reads the next lesson's reward as one line, from its words to the skill to the rate", async () => {
+it("reads the next lesson's detail line as its word count alone", async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(1, 3) }))
 
-  const reward = `${es.schoolLessonWords({ count: 5 })} · ${es.schoolLessonReward({ percent: 5, resource: 'comida' })}`
-  expect(lessonBlock(2).textContent).toContain(reward)
+  expect(within(lessonBlock(2)).getByText(es.schoolLessonWords({ count: 5 }))).toBeDefined()
 })
 
 it('puts the next lesson first', async () => {
@@ -223,23 +214,6 @@ it("opens the unread lesson from the school's link", async () => {
   )
 
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
-  expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-1')
-})
-
-it("tells the reviews' way in from the running lesson's words", async () => {
-  const lessons = [lessonOf(1, { isStudied: true }), lessonOf(2), lessonOf(3)]
-  const running = { ...lessonOneStudying, lessonId: 'lesson-2' }
-  await showSchool(
-    schoolOf({
-      lessons,
-      lessonSlot: running,
-      nextStep: { kind: 'reviews', count: 2, readFirst: ['lesson-1'] },
-    }),
-  )
-
-  const door = screen.getByRole('link', { name: es.schoolLessonReadWords() })
-  const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
-  expect(door.getAttribute('href')).toBe('/learn/lessons/lesson-2')
   expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
@@ -264,381 +238,12 @@ it("opens the reviews from the school's link once no lesson is unread", async ()
 
 it('shows no link to the reviews when none is due', async () => {
   const lessons = [lessonOf(1, { isStudied: true }), lessonOf(2)]
-  await showSchool(schoolOf({ lessons, nextStep: { kind: 'lessonToStudy', lessonId: 'lesson-2' } }))
+  await showSchool(
+    schoolOf({ lessons, nextStep: { kind: 'lessonToStudy', lessonId: 'lesson-2', text: null } }),
+  )
 
   expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
   expect(screen.queryByRole('link', { name: es.schoolLessonReadWords() })).toBeNull()
-})
-
-it('starts lesson 1 from the school', async () => {
-  const started: Array<string> = []
-  await showSchool(schoolOf({}), {
-    startTownLesson: async (lessonId) => {
-      started.push(lessonId)
-      return { ok: true, value: schoolOf({ lessonSlot: lessonOneStudying }) }
-    },
-  })
-
-  fireEvent.click(studyButtonOf(1))
-  await passSeconds(0)
-
-  expect(started).toEqual(['lesson-1'])
-  expect(within(screen.getByRole('main')).getByRole('timer').textContent).toBe('4 min')
-})
-
-it("opens a running lesson's words from the school", async () => {
-  await showSchool(schoolOf({ lessonSlot: lessonOneStudying }))
-
-  const readWords = screen.getByRole('link', { name: es.schoolLessonReadWords() })
-
-  expect(readWords.getAttribute('href')).toBe('/learn/lessons/lesson-1')
-})
-
-it('offers no words to read while no lesson runs', async () => {
-  await showSchool(schoolOf({}))
-
-  expect(screen.queryByRole('link', { name: es.schoolLessonReadWords() })).toBeNull()
-})
-
-it('shows a running lesson’s countdown', async () => {
-  const studying = schoolOf({ lessonSlot: lessonOneStudying })
-  await showSchool(studying, {
-    town: async () => ({
-      ok: true,
-      value: { ...studying, readAt: new Date(Date.now()).toISOString() },
-    }),
-  })
-
-  expect(within(screen.getByRole('main')).getByRole('timer').textContent).toBe('4 min')
-
-  await passSeconds(190)
-
-  expect(within(screen.getByRole('main')).getByRole('timer').textContent).toBe('0:50')
-})
-
-it('reads the town again when the lesson finishes and marks it studied', async () => {
-  const finishesAt = readAt + 50_000
-  const studyingAt = (nowMs: number): TownOverview =>
-    schoolOf({
-      lessonSlot: {
-        lessonId: 'lesson-1',
-        startedAt: instantAfter(-250),
-        finishesAt: instantAfter(50),
-      },
-      readAt: new Date(nowMs).toISOString(),
-    })
-  const studied = schoolOf({
-    lessons: [lessonOf(1, { isStudied: true })],
-    readAt: instantAfter(50),
-  })
-  let answerFinishRead: (outcome: ApiOutcome<TownOverview>) => void = () => undefined
-  let reads = 0
-  await showSchool(studyingAt(readAt), {
-    town: () => {
-      reads += 1
-      return Date.now() < finishesAt
-        ? Promise.resolve({ ok: true, value: studyingAt(Date.now()) })
-        : new Promise((resolve) => {
-            answerFinishRead = resolve
-          })
-    },
-  })
-
-  await passSeconds(49)
-  expect(reads).toBe(1)
-
-  await passSeconds(1)
-  expect(reads).toBe(2)
-  expect(screen.getByText(es.schoolSlotDone())).toBeDefined()
-
-  await act(async () => answerFinishRead({ ok: true, value: studied }))
-  expect(within(lessonRow(1)).getByText(es.schoolLessonStudied())).toBeDefined()
-})
-
-it('stops a lesson once on a double click', async () => {
-  let answer: (outcome: ApiOutcome<TownOverview>) => void = () => undefined
-  const stopLesson = vi.fn(
-    () =>
-      new Promise<ApiOutcome<TownOverview>>((resolve) => {
-        answer = resolve
-      }),
-  )
-  await showSchool(schoolOf({ lessonSlot: lessonOneStudying }), { stopLesson })
-
-  const stop = screen.getByRole('button', { name: es.schoolSlotStopOf({ number: 1 }) })
-  act(() => {
-    fireEvent.click(stop)
-    fireEvent.click(stop)
-  })
-  await act(async () => answer({ ok: true, value: schoolOf({}) }))
-
-  expect(stopLesson).toHaveBeenCalledTimes(1)
-})
-
-it('marks a lesson whose school level is too low with the level', async () => {
-  await showSchool(
-    schoolOf({
-      lessons: [lessonOf(1, { isStudied: true }), lessonOf(2, { requiredSchoolLevel: 2 })],
-    }),
-  )
-
-  const study = studyButtonOf(2)
-  expect(accessibleDescriptionOf(study)).toBe(es.schoolLessonNeedsSchool({ level: 2 }))
-})
-
-it('marks a lesson past the cap before the tap with the words in learning', async () => {
-  await showSchool(
-    schoolOf({
-      learning: { cap: 15, inLearning: 12, retainedWords: null, nextInLearningDueAt: null },
-    }),
-  )
-
-  expect(screen.getByText(es.schoolLearning({ inLearning: 12, cap: 15 }))).toBeDefined()
-  expect(accessibleDescriptionOf(studyButtonOf(1))).toBe(
-    es.schoolLessonCapReached({ inLearning: 12, cap: 15, count: 5 }),
-  )
-})
-
-it('marks no cap on a lesson whose words entering learning fit the cap though its held-out words would not', async () => {
-  await showSchool(
-    schoolOf({
-      lessons: [lessonOf(1, { enteringWordCount: 3 })],
-      learning: { cap: 15, inLearning: 12, retainedWords: null, nextInLearningDueAt: null },
-    }),
-  )
-
-  expect(accessibleDescriptionOf(studyButtonOf(1))).toBe('')
-})
-
-it('names the words entering learning in the cap line of a lesson past the cap', async () => {
-  await showSchool(
-    schoolOf({
-      lessons: [lessonOf(1, { enteringWordCount: 4 })],
-      learning: { cap: 15, inLearning: 12, retainedWords: null, nextInLearningDueAt: null },
-    }),
-  )
-
-  expect(accessibleDescriptionOf(studyButtonOf(1))).toBe(
-    es.schoolLessonCapReached({ inLearning: 12, cap: 15, count: 4 }),
-  )
-})
-
-it('refuses a lesson past the cap and names the cap', async () => {
-  await showSchool(schoolOf({}), {
-    startTownLesson: async () => ({
-      ok: false,
-      refusal: 'LearningCapReached',
-      error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
-    }),
-  })
-
-  fireEvent.click(studyButtonOf(1))
-  await passSeconds(0)
-
-  expect(within(screen.getByRole('main')).getByRole('alert').textContent).toBe(
-    es.refusalLearningCapReached({ learningCap: 15, cardsInLearning: 12 }),
-  )
-})
-
-const nextWordDueIn = '2 h 15 min · 12:15'
-
-const reviewsDue: TownOverview['nextStep'] = { kind: 'reviews', count: 2, readFirst: [] }
-
-const fullCapWaiting: TownOverview['learning'] = {
-  cap: 15,
-  inLearning: 12,
-  retainedWords: null,
-  nextInLearningDueAt: instantAfter(2 * 3600 + 15 * 60),
-}
-
-const capRefused: Partial<ApiClient> = {
-  startTownLesson: async () => ({
-    ok: false,
-    refusal: 'LearningCapReached',
-    error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
-  }),
-}
-
-it('a full cap with no review due names when the next word in learning is due', async () => {
-  await showSchool(schoolOf({ learning: fullCapWaiting }))
-
-  expect(
-    screen.getByText(
-      isDrawnAlone(
-        es.schoolLearningFullNextWordDue({ count: 5, wordCount: 5, timeLeft: nextWordDueIn }),
-        'es',
-      ),
-    ),
-  ).toBeDefined()
-  expect(
-    screen.queryByText(isDrawnAlone(es.schoolLearningFull({ count: 5, wordCount: 5 }), 'es')),
-  ).toBeNull()
-})
-
-const fullCapLine = (): HTMLElement =>
-  screen.getByText(
-    isDrawnAlone(
-      es.schoolLearningFullNextWordDue({ count: 5, wordCount: 5, timeLeft: nextWordDueIn }),
-      'es',
-    ),
-  )
-
-it('draws the time left of a full cap as the whole text of its own tabular element', async () => {
-  await showSchool(schoolOf({ learning: fullCapWaiting }))
-
-  expect(tabularFiguresOf(fullCapLine())).toEqual(['5', '2 h 15 min', '12:15'])
-})
-
-it('keeps tabular figures off the paragraph of the full-cap line', async () => {
-  await showSchool(schoolOf({ learning: fullCapWaiting }))
-
-  expect(fullCapLine().closest('p')?.classList.contains('tabular-nums')).toBe(false)
-})
-
-it('a full cap with a review due still sends to the reviews', async () => {
-  await showSchool(schoolOf({ learning: fullCapWaiting, nextStep: reviewsDue }))
-
-  expect(
-    screen.getByText(isDrawnAlone(es.schoolLearningFull({ count: 5, wordCount: 5 }), 'es')),
-  ).toBeDefined()
-})
-
-it('draws the word count of a full cap in the English line of the both phase as its own tabular element', async () => {
-  await showSchool(schoolOf({ ...fullCapBefore(5), chromePhase: 'both' }))
-
-  const englishLine = screen.getByText(
-    (_, element) =>
-      element?.tagName === 'SPAN' &&
-      element.getAttribute('lang') === 'en' &&
-      element.textContent ===
-        en.schoolLearningFullNextWordDue({ count: 5, wordCount: 5, timeLeft: nextWordDueIn }),
-  )
-  expect(tabularFiguresOf(englishLine)).toEqual(['5', '2 h 15 min', '12:15'])
-})
-
-const fullCapBefore = (wordCount: number): Partial<TownOverview> => ({
-  lessons: [
-    lessonOf(1, {
-      words: wordsOf(...Array.from({ length: wordCount }, (): WordStanding => 'notStarted')),
-      enteringWordCount: wordCount,
-    }),
-  ],
-  learning: { ...fullCapWaiting, inLearning: 15 },
-})
-
-it('names the words entering learning in the full-cap line of the next lesson', async () => {
-  await showSchool(
-    schoolOf({
-      lessons: [lessonOf(1, { enteringWordCount: 4 })],
-      learning: { ...fullCapWaiting, inLearning: 12 },
-      nextStep: reviewsDue,
-    }),
-  )
-
-  expect(
-    screen.getByText(isDrawnAlone(es.schoolLearningFull({ count: 4, wordCount: 4 }), 'es')),
-  ).toBeDefined()
-})
-
-it.each([
-  { wordCount: 1, words: 'one word' },
-  { wordCount: 5, words: 'five words' },
-])(
-  'draws the word count of a full cap before a lesson of $words as the whole text of its own tabular element',
-  async ({ wordCount }) => {
-    await showSchool(schoolOf(fullCapBefore(wordCount)))
-
-    const line = screen.getByText(
-      isDrawnAlone(
-        es.schoolLearningFullNextWordDue({
-          count: wordCount,
-          wordCount,
-          timeLeft: nextWordDueIn,
-        }),
-        'es',
-      ),
-    )
-    expect(tabularFiguresOf(line)).toEqual([String(wordCount), '2 h 15 min', '12:15'])
-  },
-)
-
-it.each([
-  { wordCount: 1, words: 'one word' },
-  { wordCount: 5, words: 'five words' },
-])(
-  'draws the word count of a full cap with a review due before a lesson of $words as the whole text of its own tabular element',
-  async ({ wordCount }) => {
-    await showSchool(schoolOf({ ...fullCapBefore(wordCount), nextStep: reviewsDue }))
-
-    const line = screen.getByText(
-      isDrawnAlone(es.schoolLearningFull({ count: wordCount, wordCount }), 'es'),
-    )
-    expect(tabularFiguresOf(line)).toEqual([String(wordCount)])
-  },
-)
-
-const refusedPastTheCapIn = async (
-  language: Pick<TownOverview, 'scaffold' | 'chromePhase'>,
-): Promise<string | null | undefined> => {
-  await showSchool(
-    schoolOf({
-      ...language,
-      learning: { ...fullCapWaiting, inLearning: 0, nextInLearningDueAt: instantAfter(20 * 3600) },
-    }),
-    capRefused,
-  )
-  fireEvent.click(screen.getByRole('button', { name: /· 5:00$/ }))
-  await passSeconds(0)
-  return within(screen.getByRole('main')).getByRole('alert').textContent
-}
-
-it('keeps the cap refusal in Spanish for an es player in the English phase', async () => {
-  expect(await refusedPastTheCapIn({ scaffold: 'es', chromePhase: 'english' })).toBe(
-    es.refusalLearningCapNextWordDue({
-      learningCap: 15,
-      cardsInLearning: 12,
-      timeLeft: `${formatTimeLeft(20 * 3600)} ${finishSeparator} ${es.statusTomorrow({ time: '06:00' })}`,
-    }),
-  )
-})
-
-it('writes the cap refusal in English under none', async () => {
-  expect(await refusedPastTheCapIn({ scaffold: 'none', chromePhase: 'english' })).toBe(
-    en.refusalLearningCapNextWordDue({
-      learningCap: 15,
-      cardsInLearning: 12,
-      timeLeft: `${formatTimeLeft(20 * 3600)} ${finishSeparator} ${en.statusTomorrow({ time: '06:00' })}`,
-    }),
-  )
-})
-
-it('refuses a lesson past the cap with no review due and names when the next word is due', async () => {
-  await showSchool(schoolOf({ learning: { ...fullCapWaiting, inLearning: 0 } }), capRefused)
-
-  fireEvent.click(studyButtonOf(1))
-  await passSeconds(0)
-
-  expect(within(screen.getByRole('main')).getByRole('alert').textContent).toBe(
-    es.refusalLearningCapNextWordDue({
-      learningCap: 15,
-      cardsInLearning: 12,
-      timeLeft: nextWordDueIn,
-    }),
-  )
-})
-
-it('refuses a lesson past the cap with a review due and sends to the reviews', async () => {
-  await showSchool(
-    schoolOf({ learning: { ...fullCapWaiting, inLearning: 0 }, nextStep: reviewsDue }),
-    capRefused,
-  )
-
-  fireEvent.click(studyButtonOf(1))
-  await passSeconds(0)
-
-  expect(within(screen.getByRole('main')).getByRole('alert').textContent).toBe(
-    es.refusalLearningCapReached({ learningCap: 15, cardsInLearning: 12 }),
-  )
 })
 
 it('marks a studied lesson with no study button', async () => {
@@ -648,47 +253,12 @@ it('marks a studied lesson with no study button', async () => {
   expect(within(lessonRow(1)).queryByRole('button')).toBeNull()
 })
 
-it('lists each earned skill with its resource and percent', async () => {
-  await showSchool(
-    schoolOf({
-      skills: [
-        { lessonId: 'lesson-1', resource: 'food', ratePercent: 5, earnedAt: instantAfter(-90) },
-        { lessonId: 'lesson-2', resource: 'material', ratePercent: 5, earnedAt: instantAfter(-60) },
-        { lessonId: 'lesson-5', resource: 'food', ratePercent: 5, earnedAt: instantAfter(-30) },
-      ],
-    }),
-  )
-
-  const skills = screen.getAllByRole('listitem', { name: /^Habilidad/ })
-  expect(skills.map((skill) => skill.textContent)).toEqual([
-    `${es.schoolSkillName({ resource: 'comida', level: 1 })}${es.schoolSkillRate({ percent: 5, resource: 'comida' })}`,
-    `${es.schoolSkillName({ resource: 'material', level: 1 })}${es.schoolSkillRate({ percent: 5, resource: 'material' })}`,
-    `${es.schoolSkillName({ resource: 'comida', level: 2 })}${es.schoolSkillRate({ percent: 5, resource: 'comida' })}`,
-  ])
-})
-
-it('says so when no skill is earned', async () => {
-  await showSchool(schoolOf({}))
-
-  expect(screen.getByText(es.schoolSkillsNone())).toBeDefined()
-})
-
-it('sends a player with no town to Today', async () => {
-  await showSchool(schoolOf({}), {
-    town: async () => ({ ok: false, refusal: 'TownNotFound' }),
-  })
-
-  await passSeconds(0)
-
-  expect(screen.getByRole('region', { name: es.todayStartHere() })).toBeDefined()
-})
-
-it('reads the school while the town loads', async () => {
+it('reads the school while the learner loads', async () => {
   renderAppAt(
     '/learn',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: () => new Promise(() => undefined),
+      learner: () => new Promise(() => undefined),
     }),
   )
   await passSeconds(0)
@@ -699,7 +269,7 @@ it('reads the school while the town loads', async () => {
 it('retries a failed read of the school', async () => {
   let reads = 0
   await showSchool(schoolOf({}), {
-    town: async () => {
+    learner: async () => {
       reads += 1
       return reads === 1 ? { ok: false, refusal: 'Unexpected' } : { ok: true, value: schoolOf({}) }
     },
@@ -716,14 +286,6 @@ it("draws the next lesson's theme and its study button in one card", async () =>
 
   expect(within(lessonBlock(2)).getByText('Theme 2').getAttribute('lang')).toBe('en')
   expect(within(lessonBlock(2)).getByRole('button')).toBe(studyButtonOf(2))
-})
-
-it('keeps the order of the block, the go, the learning load and the rows', async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(1, 3) }))
-
-  const load = screen.getByText(es.schoolLearning({ inLearning: 0, cap: 15 }))
-  expect(isBefore(studyButtonOf(2), load)).toBe(true)
-  expect(isBefore(load, lessonRow(1))).toBe(true)
 })
 
 it('lists every other lesson as a row, leaving the next lesson to its block', async () => {
@@ -758,7 +320,7 @@ it('moves the focus to the block of the selected lesson', async () => {
 it('starts the selected lesson', async () => {
   const started: Array<string> = []
   await showSchool(schoolOf({ lessons: studiedThrough(0, 3) }), {
-    startTownLesson: async (lessonId) => {
+    startLesson: async (lessonId) => {
       started.push(lessonId)
       return { ok: true, value: schoolOf({ lessons: studiedThrough(0, 3) }) }
     },
@@ -771,29 +333,6 @@ it('starts the selected lesson', async () => {
   expect(started).toEqual(['lesson-3'])
 })
 
-it('keeps a selected lesson in its card once it runs', async () => {
-  const lessons = studiedThrough(0, 3)
-  await showSchool(schoolOf({ lessons }), {
-    startTownLesson: async () => ({
-      ok: true,
-      value: schoolOf({
-        lessons,
-        lessonSlot: {
-          lessonId: 'lesson-3',
-          startedAt: instantAfter(0),
-          finishesAt: instantAfter(300),
-        },
-      }),
-    }),
-  })
-
-  await selectRow(3)
-  fireEvent.click(studyButtonOf(3))
-  await passSeconds(0)
-
-  expect(within(lessonBlock(3)).getByText(es.schoolLessonStudying())).toBeDefined()
-})
-
 it('offers no selection on a studied lesson', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(1, 2) }))
 
@@ -802,11 +341,7 @@ it('offers no selection on a studied lesson', async () => {
 
 it('hides a refused start once another lesson takes the block', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(0, 2) }), {
-    startTownLesson: async () => ({
-      ok: false,
-      refusal: 'LearningCapReached',
-      error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
-    }),
+    startLesson: async () => ({ ok: false, refusal: 'Unexpected' }),
   })
   fireEvent.click(studyButtonOf(1))
   await passSeconds(0)
@@ -816,68 +351,62 @@ it('hides a refused start once another lesson takes the block', async () => {
   expect(within(screen.getByRole('main')).queryByRole('alert')).toBeNull()
 })
 
-it('draws the running lesson in the block when no other lesson is open', async () => {
-  await showSchool(schoolOf({ lessonSlot: lessonOneStudying }))
-
-  expect(within(lessonBlock(1)).getByText('Theme 1')).toBeDefined()
-})
-
 it('holds one go on the school with a failed read', async () => {
-  await showSchool(schoolOf({}), { town: async () => ({ ok: false, refusal: 'Unexpected' }) })
+  await showSchool(schoolOf({}), { learner: async () => ({ ok: false, refusal: 'Unexpected' }) })
 
   expect(goControls()).toEqual([es.townTryAgain()])
 })
 
-const learningLine = (): HTMLElement | null =>
-  screen.queryByText(es.schoolLearning(knownTown.learning))
+const shownLessonBlock = (): HTMLElement | null =>
+  screen.queryByRole('region', { name: es.schoolLessonTitle({ number: 1 }) })
 
-const townNeverAnswering: Partial<ApiClient> = { town: neverAnswering }
+const learnerNeverAnswering: Partial<ApiClient> = { learner: neverAnswering }
 
 it('keeps the loading line in a status region while the school loads', async () => {
-  await showSchool(schoolOf({}), townNeverAnswering)
+  await showSchool(schoolOf({}), learnerNeverAnswering)
 
   expect(screen.getByRole('status').textContent).toBe(es.townLoading())
 })
 
 it('renders no skeleton on the school before the reveal delay', async () => {
-  await showSchool(schoolOf({}), townNeverAnswering)
+  await showSchool(schoolOf({}), learnerNeverAnswering)
 
   await passSeconds(revealSeconds / 2)
 
   expect(skeletonBlocks()).toEqual([])
 })
 
-it('shows the skeleton on the school when the town read is slow', async () => {
-  await showSchool(schoolOf({}), townNeverAnswering)
+it('shows the skeleton on the school when the learner read is slow', async () => {
+  await showSchool(schoolOf({}), learnerNeverAnswering)
 
   await passSeconds(revealSeconds)
 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
-  expect(learningLine()).toBeNull()
+  expect(shownLessonBlock()).toBeNull()
 })
 
 it('keeps the school title above the skeleton', async () => {
-  await showSchool(schoolOf({}), townNeverAnswering)
+  await showSchool(schoolOf({}), learnerNeverAnswering)
 
   await passSeconds(revealSeconds)
 
   expect(screen.getByRole('heading', { level: 1, name: es.shellNavigationLearn() })).toBeDefined()
 })
 
-it('keeps the school skeleton for the minimum hold when the town answers just after it appears', async () => {
+it('keeps the school skeleton for the minimum hold when the learner answers just after it appears', async () => {
   const slow = answeringOnDemand(schoolOf({}))
-  await showSchool(schoolOf({}), { town: slow.read })
+  await showSchool(schoolOf({}), { learner: slow.read })
   await passSeconds(revealSeconds)
 
   slow.answer()
   await passSeconds(holdSeconds / 2)
 
   expect(skeletonBlocks().length).toBeGreaterThan(0)
-  expect(learningLine()).toBeNull()
+  expect(shownLessonBlock()).toBeNull()
 })
 
 it('draws no skeleton on a refused read of the school, only the retry', async () => {
-  await showSchool(schoolOf({}), { town: async () => ({ ok: false, refusal: 'Unexpected' }) })
+  await showSchool(schoolOf({}), { learner: async () => ({ ok: false, refusal: 'Unexpected' }) })
 
   await passSeconds(revealSeconds + holdSeconds)
 
@@ -887,8 +416,8 @@ it('draws no skeleton on a refused read of the school, only the retry', async ()
 
 it.each<[string, Partial<ApiClient>]>([
   ['a read', {}],
-  ['a failed read', { town: async () => ({ ok: false, refusal: 'Unexpected' }) }],
-  ['the town loading', { town: () => new Promise(() => undefined) }],
+  ['a failed read', { learner: async () => ({ ok: false, refusal: 'Unexpected' }) }],
+  ['the learner loading', { learner: () => new Promise(() => undefined) }],
 ])('holds one h1 on the school with %s', async (_state, overrides) => {
   await showSchool(schoolOf({}), overrides)
 
@@ -897,60 +426,7 @@ it.each<[string, Partial<ApiClient>]>([
   ])
 })
 
-const pressStudyOf = async (
-  town: TownOverview,
-  number: number,
-  path = '/learn',
-): Promise<ReadonlyArray<string>> => {
-  const started: Array<string> = []
-  await showSchool(
-    town,
-    {
-      startTownLesson: async (lessonId) => {
-        started.push(lessonId)
-        return { ok: true, value: town }
-      },
-    },
-    path,
-  )
-  fireEvent.click(studyButtonOf(number))
-  await passSeconds(0)
-  return started
-}
-
-it('sends a lesson marked past the cap, since the api decides', async () => {
-  const started = await pressStudyOf(
-    schoolOf({
-      learning: { cap: 15, inLearning: 12, retainedWords: null, nextInLearningDueAt: null },
-    }),
-    1,
-  )
-
-  expect(started).toEqual(['lesson-1'])
-})
-
-it('sends a lesson whose school level is marked too low, since the api decides', async () => {
-  const started = await pressStudyOf(
-    schoolOf({
-      lessons: [lessonOf(1, { isStudied: true }), lessonOf(2, { requiredSchoolLevel: 2 })],
-    }),
-    2,
-  )
-
-  expect(started).toEqual(['lesson-2'])
-})
-
-it('sends a lesson while another one runs in the slot, since the api decides', async () => {
-  const started = await pressStudyOf(
-    schoolOf({ lessons: [lessonOf(1), lessonOf(2)], lessonSlot: lessonOneStudying }),
-    2,
-    '/learn?lesson=lesson-2',
-  )
-
-  expect(started).toEqual(['lesson-2'])
-})
-
-const openTextOf = (number: number): TownOverview['texts'][number] => ({
+const openTextOf = (number: number): LearnerOverview['texts'][number] => ({
   id: `text-${number}`,
   title: `Text ${number}`,
 })
@@ -978,7 +454,7 @@ it('opens a text from its row', async () => {
     '/learn',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: schoolOf({ texts: [openTextOf(1)] }) }),
+      learner: async () => ({ ok: true, value: schoolOf({ texts: [openTextOf(1)] }) }),
     }),
   )
   await passSeconds(0)
@@ -1003,7 +479,7 @@ it('shows the held words of each started band', async () => {
   expect(screen.getByText(es.schoolBandLine({ band: 2, count: 0, total: 500 }))).toBeDefined()
 })
 
-const alwaysDrawnLine = es.schoolLearning(knownTown.learning)
+const reviewsRow = (): HTMLElement => screen.getByRole('region', { name: es.reportNoReviewsDue() })
 
 it('shows no band line before a band starts', async () => {
   await showSchool(schoolOf({ bandLines: [] }))
@@ -1012,7 +488,7 @@ it('shows no band line before a band starts', async () => {
     [en, es].map((catalog) => catalog.schoolBandLine({ band: 101, count: 202, total: 303 })),
     [101, 202, 303],
   )
-  expect(screen.getByText(alwaysDrawnLine)).toBeDefined()
+  expect(reviewsRow()).toBeDefined()
   expect(screen.queryByText(anyBandLine)).toBeNull()
 })
 
@@ -1023,7 +499,10 @@ it('tells the player about the holdout once a band has started', async () => {
 })
 
 it('tells the holdout in English under no scaffold', async () => {
-  await showSchool(schoolOf({ hasBandStarted: true, scaffold: 'none', chromePhase: 'english' }))
+  const noScaffold = { scaffold: 'none', chromePhase: 'english' } as const
+  await showSchool(schoolOf({ hasBandStarted: true, ...noScaffold }), {
+    town: async () => ({ ok: true, value: { ...knownTown, ...noScaffold } }),
+  })
 
   expect(shownLinesDrawnAlone(en.schoolHoldoutNote(), 'en')).toHaveLength(1)
 })
@@ -1031,220 +510,6 @@ it('tells the holdout in English under no scaffold', async () => {
 it('says nothing of the holdout before a band starts', async () => {
   await showSchool(schoolOf({ hasBandStarted: false }))
 
-  expect(screen.getByText(alwaysDrawnLine)).toBeDefined()
+  expect(reviewsRow()).toBeDefined()
   expect(shownLinesDrawnAlone(es.schoolHoldoutNote(), 'es')).toHaveLength(0)
-})
-
-it('draws each due holdout check with a way into it', async () => {
-  await showSchool(
-    schoolOf({
-      dueHoldoutChecks: [
-        { band: 1, week: 24 },
-        { band: 2, week: 8 },
-      ],
-    }),
-  )
-
-  const ways = within(screen.getByRole('main')).getAllByRole('link', {
-    name: es.schoolHoldoutCheckOpen(),
-  })
-  expect(ways.map((way) => way.getAttribute('href'))).toEqual([
-    '/learn/check/1/24',
-    '/learn/check/2/8',
-  ])
-  expect(ways.map(accessibleDescriptionOf)).toEqual([
-    es.schoolHoldoutCheckRow({ band: 1, week: 24 }),
-    es.schoolHoldoutCheckRow({ band: 2, week: 8 }),
-  ])
-})
-
-type ReleasedLesson = TownOverview['releasedLessons'][number]
-
-const releasedOf = (position: number, overrides: Partial<ReleasedLesson> = {}): ReleasedLesson => ({
-  id: `released-2-${position}`,
-  band: 2,
-  position,
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  isStudied: false,
-  words: wordsOf('notStarted', 'notStarted', 'notStarted'),
-  enteringWordCount: 3,
-  ...overrides,
-})
-
-const releasedTitleOf = (position: number): string =>
-  es.schoolReleasedTitle({ band: 2, number: position })
-
-const releasedRow = (position: number): HTMLElement =>
-  screen.getByRole('listitem', { name: releasedTitleOf(position) })
-
-const releasedStudyOf = (position: number): HTMLElement =>
-  within(releasedRow(position)).getByRole('button', {
-    name: `${releasedTitleOf(position)} · ${es.schoolReleasedStudy()} · 5:00`,
-  })
-
-const shelvedAndReleased = schoolOf({
-  lessons: studiedThrough(0, 2),
-  releasedLessons: [releasedOf(2), releasedOf(1)],
-})
-
-const releasedSetTwoStudying: TownOverview['lessonSlot'] = {
-  lessonId: 'released-2-2',
-  startedAt: instantAfter(-60),
-  finishesAt: instantAfter(240),
-}
-
-const rowNames = (): ReadonlyArray<string | null> =>
-  within(screen.getByRole('region', { name: es.schoolLessons() }))
-    .getAllByRole('listitem')
-    .map((row) => row.getAttribute('aria-label'))
-
-it('draws the released lessons after the shelved ones', async () => {
-  await showSchool(shelvedAndReleased)
-
-  expect(rowNames()).toEqual(['Lección 2', releasedTitleOf(2), releasedTitleOf(1)])
-})
-
-it('draws no released row with none released', async () => {
-  await showSchool(schoolOf({ lessons: studiedThrough(0, 2), releasedLessons: [] }))
-
-  expect(rowNames()).toEqual(['Lección 2'])
-})
-
-it('starts a released lesson as a shelved one starts', async () => {
-  const started: Array<string> = []
-  await showSchool(shelvedAndReleased, {
-    startTownLesson: async (lessonId) => {
-      started.push(lessonId)
-      return { ok: true, value: { ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying } }
-    },
-  })
-
-  fireEvent.click(releasedStudyOf(2))
-  await passSeconds(0)
-
-  expect(started).toEqual(['released-2-2'])
-  expect(within(screen.getByRole('main')).getByRole('timer').textContent).toBe('4 min')
-})
-
-it('counts the words of a released lesson on its row', async () => {
-  await showSchool(shelvedAndReleased)
-
-  expect(within(releasedRow(1)).getByText(es.schoolLessonWords({ count: 3 }))).toBeDefined()
-})
-
-it('names a running released lesson by band and set in the slot, never as lesson 0', async () => {
-  await showSchool({ ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying })
-
-  expect(
-    screen.getByRole('button', { name: es.schoolReleasedStopOf({ band: 2, number: 2 }) }),
-  ).toBeDefined()
-  expect(screen.queryByText(/Lección 0/)).toBeNull()
-})
-
-it('marks a lesson blocked by a running released lesson with its band and set', async () => {
-  await showSchool({ ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying })
-
-  expect(accessibleDescriptionOf(studyButtonOf(1))).toBe(
-    es.schoolReleasedSlotBusy({ band: 2, number: 2, timeLeft: '4 min' }),
-  )
-})
-
-it('offers the words of a running released lesson', async () => {
-  await showSchool({ ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying })
-
-  const readWords = screen.getByRole('link', {
-    name: es.schoolLessonReadWords(),
-  })
-  expect(readWords.getAttribute('href')).toBe('/learn/lessons/released-2-2')
-  expect(screen.queryByText(/Lección 0/)).toBeNull()
-})
-
-it('marks a released lesson under study as studying, with no start', async () => {
-  await showSchool({ ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying })
-
-  const row = within(releasedRow(2))
-  expect(row.getByText(es.schoolLessonStudying())).toBeDefined()
-  expect(row.queryByRole('button')).toBeNull()
-})
-
-it('marks a studied released lesson as studied, with no start', async () => {
-  await showSchool(
-    schoolOf({
-      lessons: studiedThrough(0, 2),
-      releasedLessons: [releasedOf(1, { isStudied: true })],
-    }),
-  )
-
-  const row = within(releasedRow(1))
-  expect(row.getByText(es.schoolLessonStudied())).toBeDefined()
-  expect(row.queryByRole('button')).toBeNull()
-})
-
-it("draws the api's refusal under the released lesson it answers", async () => {
-  await showSchool(shelvedAndReleased, {
-    startTownLesson: async () => ({
-      ok: false,
-      refusal: 'LearningCapReached',
-      error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
-    }),
-  })
-
-  fireEvent.click(releasedStudyOf(2))
-  await passSeconds(0)
-
-  expect(within(releasedRow(2)).getByRole('alert').textContent).toBe(
-    es.refusalLearningCapReached({ learningCap: 15, cardsInLearning: 12 }),
-  )
-})
-
-const releasedStep: TownOverview['nextStep'] = {
-  kind: 'releasedLesson',
-  lessonId: 'released-2-1',
-  band: 2,
-  position: 1,
-}
-
-const checkStep: TownOverview['nextStep'] = { kind: 'holdoutCheck', band: 2, week: 8 }
-
-const releasedStepAhead = { ...shelvedAndReleased, nextStep: releasedStep }
-
-const checkStepAhead = schoolOf({
-  lessons: studiedThrough(0, 2),
-  dueHoldoutChecks: [{ band: 2, week: 8 }],
-  nextStep: checkStep,
-})
-
-const releasedLessonRunning = schoolOf({
-  lessons: studiedThrough(2, 2),
-  releasedLessons: [releasedOf(2), releasedOf(1)],
-  lessonSlot: releasedSetTwoStudying,
-  nextStep: { kind: 'lessonRunning', goal: null, text: null },
-})
-
-const lessonTitleOf = (number: number): string => es.schoolLessonTitle({ number })
-
-it.each<[string, TownOverview]>([
-  ['a released step', releasedStepAhead],
-  ['a check step', checkStepAhead],
-])('features no shelf lesson over %s with no lesson picked', async (_step, town) => {
-  await showSchool(town)
-
-  expect(screen.queryByRole('region', { name: es.schoolLessonTitle({ number: 1 }) })).toBeNull()
-  expect(rowNames()).toContain(lessonTitleOf(1))
-})
-
-it('draws the picked shelf lesson over a released step', async () => {
-  await showSchool(releasedStepAhead)
-
-  await selectRow(1)
-
-  expect(lessonBlock(1)).toBeDefined()
-})
-
-it('opens the words of a running released lesson with every lesson studied', async () => {
-  await showSchool(releasedLessonRunning)
-
-  const way = screen.getByRole('link', { name: es.schoolLessonReadWords() })
-  expect(way.getAttribute('href')).toBe('/learn/lessons/released-2-2')
 })

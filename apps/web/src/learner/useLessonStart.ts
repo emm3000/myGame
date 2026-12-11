@@ -16,7 +16,7 @@ export interface LessonStart {
 
 export function useLessonStart(
   apiClient: ApiClient,
-  adopt: (learner: LearnerOverview) => void,
+  onStarted: (learner: LearnerOverview, lessonId: string) => void,
 ): LessonStart {
   const [isStarting, setIsStarting] = useState(false)
   const [refused, setRefused] = useState<RefusedLessonStart>()
@@ -34,12 +34,12 @@ export function useLessonStart(
       isInFlight.current = false
       setIsStarting(false)
       if (outcome.ok) {
-        adopt(outcome.value)
+        onStarted(outcome.value, lessonId)
         return
       }
       setRefused({ lessonId, refusal: outcome.refusal, error: outcome.error })
     },
-    [apiClient, adopt],
+    [apiClient, onStarted],
   )
 
   return { isStarting, refused, start: (lessonId) => void run(lessonId) }

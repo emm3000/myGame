@@ -1,50 +1,29 @@
 import { type ReactElement, useId } from 'react'
-import type { ChromeCatalog } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { NavRow } from '../design-system/NavRow'
 import { rowLayoutClass } from '../design-system/rowLayoutClass'
 import { spokenLineOf } from '../design-system/spokenLineOf'
-import type { LiveTown } from '../town/liveTown'
-import type { LessonCardContent, LessonCardState } from './lessonCardOf'
-import { ReleasedStudy } from './ReleasedStudy'
-import type { ReleasedRowContent } from './releasedRowOf'
+import type { LessonCardContent } from './lessonCardOf'
 import { SchoolPath } from './SchoolPath'
-import type { SchoolLessons } from './useSchoolLessons'
-
-const statusOf = (state: LessonCardState): ((catalog: ChromeCatalog) => string) | undefined => {
-  switch (state.kind) {
-    case 'studied':
-      return (catalog) => catalog.schoolLessonStudied()
-    case 'studying':
-      return (catalog) => catalog.schoolLessonStudying()
-    case 'open':
-      return undefined
-    default: {
-      const unreachable: never = state
-      return unreachable
-    }
-  }
-}
 
 function RowTitle({
   title,
-  state,
+  isStudied,
 }: {
   readonly title: Label
-  readonly state: LessonCardState
+  readonly isStudied: boolean
 }): ReactElement {
   const { chrome } = usePlayerCopy()
-  const status = statusOf(state)
   return (
     <span className="flex flex-wrap items-baseline gap-x-3">
       <span className="font-sans text-title text-ink">
         <LabelText label={title} />
       </span>
-      {status !== undefined && (
+      {isStudied && (
         <span className="font-sans text-caption text-ink-muted">
-          <LabelText label={chrome(status)} />
+          <LabelText label={chrome((catalog) => catalog.schoolLessonStudied())} />
         </span>
       )}
     </span>
@@ -54,12 +33,12 @@ function RowTitle({
 function RowContent({ card }: { readonly card: LessonCardContent }): ReactElement {
   return (
     <>
-      <RowTitle title={card.title} state={card.state} />
+      <RowTitle title={card.title} isStudied={card.isStudied} />
       <span lang="en" className="font-sans text-body text-ink wrap-anywhere">
         {card.theme}
       </span>
       <span className="font-sans text-caption text-ink-muted">
-        <LabelText label={card.detailLine} />
+        <LabelText label={card.wordsLine} />
       </span>
     </>
   )
@@ -70,7 +49,7 @@ const rowItemClass = 'flex flex-col gap-2 border-line border-t pb-3 first:border
 function LessonRow({ card }: { readonly card: LessonCardContent }): ReactElement {
   return (
     <li aria-label={spokenLineOf(card.title)} className={rowItemClass}>
-      {card.state.kind !== 'studied' ? (
+      {!card.isStudied ? (
         <NavRow to="/learn" search={{ lesson: card.lessonId }}>
           <RowContent card={card} />
         </NavRow>
@@ -84,45 +63,14 @@ function LessonRow({ card }: { readonly card: LessonCardContent }): ReactElement
   )
 }
 
-function ReleasedLessonRow({
-  card,
-  town,
-  lessons,
-}: {
-  readonly card: ReleasedRowContent
-  readonly town: LiveTown
-  readonly lessons: SchoolLessons
-}): ReactElement {
-  return (
-    <li aria-label={spokenLineOf(card.title)} className={rowItemClass}>
-      <div className={rowLayoutClass}>
-        <RowTitle title={card.title} state={card.state} />
-        <span className="font-sans text-caption text-ink-muted">
-          <LabelText label={card.wordsLine} />
-        </span>
-      </div>
-      <SchoolPath standings={card.standings} />
-      <ReleasedStudy card={card} town={town} lessons={lessons} />
-    </li>
-  )
-}
-
 export interface LessonRowsProps {
   readonly cards: ReadonlyArray<LessonCardContent>
-  readonly releasedCards: ReadonlyArray<ReleasedRowContent>
-  readonly town: LiveTown
-  readonly lessons: SchoolLessons
 }
 
-export function LessonRows({
-  cards,
-  releasedCards,
-  town,
-  lessons,
-}: LessonRowsProps): ReactElement | null {
+export function LessonRows({ cards }: LessonRowsProps): ReactElement | null {
   const titleId = useId()
   const { chrome } = usePlayerCopy()
-  if (cards.length === 0 && releasedCards.length === 0) {
+  if (cards.length === 0) {
     return null
   }
   return (
@@ -133,9 +81,6 @@ export function LessonRows({
       <ul className="m-0 flex list-none flex-col p-0">
         {cards.map((card) => (
           <LessonRow key={card.lessonId} card={card} />
-        ))}
-        {releasedCards.map((card) => (
-          <ReleasedLessonRow key={card.lessonId} card={card} town={town} lessons={lessons} />
         ))}
       </ul>
     </section>
