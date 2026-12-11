@@ -1,11 +1,13 @@
 package com.emm.mygame.ai.run.infrastructure
 
+import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.TokenUsage
-import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
+import java.time.Instant
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import java.io.IOException
@@ -19,22 +21,32 @@ import java.time.format.DateTimeFormatter
 private val startToTheSecond: DateTimeFormatter =
     DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC)
 
-class JsonLinesRecord(private val directory: Path, private val json: JsonMapper) {
+class JsonLinesRecord(
+    private val directory: Path,
+    private val json: JsonMapper,
+    private val unwritable: (file: String, reason: String) -> RunFailure,
+) {
     private var recordFile: Path? = null
 
-    fun header(header: RunHeader): Outcome<Unit> {
-        val made: Outcome<Unit> = madeDirectory(directory)
+    fun header(header: RunHeader): Outcome<Unit> =
+        header(header.start, header.candidate, header.prompt) { node: ObjectNode -> runHeaderFilled(node, header) }
+
+    fun header(start: Instant, model: ModelId, prompt: PromptId, fill: (ObjectNode) -> ObjectNode): Outcome<Unit> {
+        val made: Outcome<Unit> = madeDirectory()
         if (made is Outcome.Failure) return made
-        val file: Path = directory.resolve(fileNameOf(header))
+        val file: Path = directory.resolve(fileNameOf(start, model, prompt))
+        val node: ObjectNode = fill(json.createObjectNode().put("line", "header"))
         val created: Outcome<Unit> = writing(file) {
-            Files.writeString(file, lineOf(headerNode(header)), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+            Files.writeString(file, lineOf(node), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
         }
         if (created is Outcome.Success) recordFile = file
         return created
     }
 
     fun entry(fill: (ObjectNode) -> ObjectNode): Outcome<Unit> =
-        append(fill(json.createObjectNode().put("line", "entry")))
+        line { node: ObjectNode -> fill(node.put("line", "entry")) }
+
+    fun line(fill: (ObjectNode) -> ObjectNode): Outcome<Unit> = append(fill(json.createObjectNode()))
 
     fun end(end: RunEnd): Outcome<Unit> {
         val node: ObjectNode = json.createObjectNode().put("line", "end")
@@ -53,29 +65,23 @@ class JsonLinesRecord(private val directory: Path, private val json: JsonMapper)
 
     private fun lineOf(node: ObjectNode): String = json.writeValueAsString(node) + "\n"
 
-    private fun headerNode(header: RunHeader): ObjectNode {
-        val node: ObjectNode = json.createObjectNode()
-            .put("line", "header")
-            .put("candidate", header.candidate.value)
-            .put("prompt", header.prompt.value)
-            .put("start", header.start.toString())
-        node.putObject("dataset")
-            .put("name", header.dataset.name)
-            .put("version", header.dataset.version)
-        node.putObject("parameters")
-            .put("maxCompletionTokens", header.parameters.maxCompletionTokens)
-            .put("reasoningEffort", header.parameters.reasoningEffort.name.lowercase())
-            .put("seed", header.parameters.seed)
-            .put("temperature", header.parameters.temperature)
-            .put("topP", header.parameters.topP)
-        node.set("candidateCap", countNode(header.candidateCap))
-        node.set("candidateMost", countNode(header.candidateMost))
-        return node
+    private fun madeDirectory(): Outcome<Unit> = try {
+        Files.createDirectories(directory)
+        Outcome.Success(Unit)
+    } catch (exception: IOException) {
+        Outcome.Failure(
+            unwritable(directory.toString(), "cannot make the directory: ${exception.javaClass.simpleName}"),
+        )
     }
 
-    private fun countNode(count: RequestsAndTokens): ObjectNode = json.createObjectNode()
-        .put("requests", count.requests)
-        .put("tokens", count.tokens)
+    private fun writing(file: Path, write: () -> Unit): Outcome<Unit> = try {
+        write()
+        Outcome.Success(Unit)
+    } catch (ignored: FileAlreadyExistsException) {
+        Outcome.Failure(unwritable(file.toString(), "already exists"))
+    } catch (exception: IOException) {
+        Outcome.Failure(unwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"))
+    }
 }
 
 internal fun nameOf(failure: RunFailure): String = failure.javaClass.simpleName
@@ -85,28 +91,17 @@ internal fun tokensOf(usage: TokenUsage): Long? = when (usage) {
     TokenUsage.NoUsage -> null
 }
 
-private fun madeDirectory(directory: Path): Outcome<Unit> = try {
-    Files.createDirectories(directory)
-    Outcome.Success(Unit)
-} catch (exception: IOException) {
-    Outcome.Failure(
-        RunFailure.RecordUnwritable(
-            file = directory.toString(),
-            reason = "cannot make the directory: ${exception.javaClass.simpleName}",
-        ),
-    )
+private fun runHeaderFilled(node: ObjectNode, header: RunHeader): ObjectNode {
+    node.put("candidate", header.candidate.value)
+        .put("prompt", header.prompt.value)
+        .put("start", header.start.toString())
+    node.putObject("dataset")
+        .put("name", header.dataset.name)
+        .put("version", header.dataset.version)
+    return node.putParameters(header.parameters)
+        .putCount("candidateCap", header.candidateCap)
+        .putCount("candidateMost", header.candidateMost)
 }
 
-private fun writing(file: Path, write: () -> Unit): Outcome<Unit> = try {
-    write()
-    Outcome.Success(Unit)
-} catch (ignored: FileAlreadyExistsException) {
-    Outcome.Failure(RunFailure.RecordUnwritable(file.toString(), "already exists"))
-} catch (exception: IOException) {
-    Outcome.Failure(
-        RunFailure.RecordUnwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"),
-    )
-}
-
-private fun fileNameOf(header: RunHeader): String =
-    "${startToTheSecond.format(header.start)}-${header.candidate.value.replace('/', '_')}-${header.prompt.value}.jsonl"
+private fun fileNameOf(start: Instant, model: ModelId, prompt: PromptId): String =
+    "${startToTheSecond.format(start)}-${model.value.replace('/', '_')}-${prompt.value}.jsonl"

@@ -69,7 +69,7 @@ private fun failed(example: String, failure: RunFailure): FeedbackEntry =
 class JsonLinesFeedbackRecorderTest(@param:TempDir private val runs: Path) {
     @Test
     fun `every line is written byte for byte as earlier records hold it`() {
-        val recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(runs, TEST_JSON))
+        val recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(runs, TEST_JSON, RunFailure::RecordUnwritable))
 
         recorder.recordHeader(header)
         recorder.recordEntry(answered("jfleg-1", SentenceFeedback.Natural, TokenUsage.WithUsage(410), 256))

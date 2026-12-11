@@ -2,6 +2,8 @@ package com.emm.mygame.ai.sentencefeedback.infrastructure
 
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.nameOf
+import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedbackFailure
@@ -11,7 +13,6 @@ import com.sun.net.httpserver.HttpHandler
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
@@ -53,23 +54,19 @@ class SentenceFeedbackRoute(
     private fun failed(exchange: HttpExchange, failure: RunFailure) {
         val isRefusedSentence: Boolean = failure is SentenceFeedbackFailure.SentenceRefused
         if (isRefusedSentence) return exchange.sendEmpty(HttpStatus.UNPROCESSABLE_CONTENT)
-        val name: String = failure::class.java.simpleName
+        val name: String = nameOf(failure)
         log.println("sentence feedback failed: $name")
         exchange.sendJson(HttpStatus.SERVICE_UNAVAILABLE, json.createObjectNode().put("failure", name))
     }
 
     private fun sentenceIn(body: ByteArray): String? {
-        val tree: JsonNode = try {
-            json.readTree(body)
-        } catch (ignored: JacksonException) {
-            return null
-        }
+        val tree: JsonNode = treeOrNull { json.readTree(body) } ?: return null
         val sentence: JsonNode = tree.path("sentence")
         return if (sentence.isString) sentence.stringValue() else null
     }
 
     private fun bodyOf(answer: ServedAnswer): ObjectNode {
-        val body: ObjectNode = json.createObjectNode().put("kind", kindOf(answer.feedback))
+        val body: ObjectNode = json.createObjectNode().put("kind", kindNameOf(answer.feedback))
         val correction: String? = (answer.feedback as? SentenceFeedback.Corrected)?.correction
         if (correction == null) body.putNull("correction") else body.put("correction", correction)
         return body
@@ -91,10 +88,4 @@ class SentenceFeedbackRoute(
 
 private fun HttpExchange.sendEmpty(status: HttpStatus) {
     sendResponseHeaders(status.value(), NO_BODY)
-}
-
-private fun kindOf(feedback: SentenceFeedback): String = when (feedback) {
-    SentenceFeedback.Natural -> "natural"
-    is SentenceFeedback.Corrected -> "corrected"
-    SentenceFeedback.Unclear -> "unclear"
 }

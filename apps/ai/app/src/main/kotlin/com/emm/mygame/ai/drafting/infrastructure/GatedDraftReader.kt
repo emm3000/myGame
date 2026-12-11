@@ -5,7 +5,7 @@ import com.emm.mygame.ai.drafting.domain.Draft
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.run.domain.Outcome
-import tools.jackson.core.JacksonException
+import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
@@ -26,7 +26,7 @@ class GatedDraftReader(private val json: JsonMapper) {
     }
 
     private fun gatedDraftsIn(text: String): List<GatedDraft> {
-        val tree: JsonNode = treeOrNull(text) ?: throw GatedDraftsUnreadable("malformed JSON")
+        val tree: JsonNode = treeOrNull { json.readTree(text) } ?: throw GatedDraftsUnreadable("malformed JSON")
         val refusal: String? = when {
             !tree.isArray -> "not a list of gated drafts"
             tree.isEmpty -> "no gated draft"
@@ -34,12 +34,6 @@ class GatedDraftReader(private val json: JsonMapper) {
         }
         if (refusal != null) throw GatedDraftsUnreadable(refusal)
         return tree.values().mapIndexed(::gatedDraftOf)
-    }
-
-    private fun treeOrNull(text: String): JsonNode? = try {
-        json.readTree(text)
-    } catch (ignored: JacksonException) {
-        null
     }
 }
 

@@ -6,10 +6,10 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.time.Duration
 
-internal fun vendorRestClient(baseUrl: URI, readTimeout: Duration): RestClient = RestClient.builder()
+internal fun vendorRestClient(baseUrl: URI, connectAndReadTimeout: Duration): RestClient = RestClient.builder()
     .baseUrl(baseUrl.toString())
     .requestFactory(
-        JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(readTimeout).build())
-            .apply { setReadTimeout(readTimeout) },
+        JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(connectAndReadTimeout).build())
+            .apply { setReadTimeout(connectAndReadTimeout) },
     )
     .build()

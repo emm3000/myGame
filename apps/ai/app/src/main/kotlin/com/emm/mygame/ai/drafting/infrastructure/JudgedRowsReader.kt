@@ -10,15 +10,15 @@ import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.ReasoningEffort
+import com.emm.mygame.ai.run.infrastructure.putParameters
+import com.emm.mygame.ai.run.infrastructure.reasoningEffortsByName
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Path
 
 class JudgedRowsReader(private val directory: Path, private val json: JsonMapper) : EarlierJudgeRecords {
-    private val recordLines = RecordLines(json)
-
     override fun read(): Outcome<List<EarlierJudgeRecord>> =
-        when (val read: Outcome<List<List<JsonNode>>> = recordLines.readUnder(directory)) {
+        when (val read: Outcome<List<List<JsonNode>>> = recordsUnder(directory, json)) {
             is Outcome.Failure -> read
             is Outcome.Success -> Outcome.Success(read.value.mapNotNull(::judgeRecordOf))
         }
@@ -41,9 +41,7 @@ class JudgedRowsReader(private val directory: Path, private val json: JsonMapper
         val maxCompletionTokens: Int = recorded.path("maxCompletionTokens").asInt(0)
         val effortName: String = recorded.path("reasoningEffort").asString("")
         if (maxCompletionTokens <= 0) return null
-        val effort: ReasoningEffort =
-            ReasoningEffort.entries.firstOrNull { named: ReasoningEffort -> named.name.lowercase() == effortName }
-                ?: return null
+        val effort: ReasoningEffort = reasoningEffortsByName[effortName] ?: return null
         val parameters = ModelParameters(
             maxCompletionTokens = maxCompletionTokens,
             reasoningEffort = effort,
@@ -55,7 +53,8 @@ class JudgedRowsReader(private val directory: Path, private val json: JsonMapper
     }
 
     private fun isWrittenAs(parameters: ModelParameters, recorded: JsonNode): Boolean =
-        json.readTree(json.writeValueAsString(judgeParametersNodeOf(json, parameters))) == recorded
+        json.readTree(json.writeValueAsString(json.createObjectNode().putParameters(parameters))).path("parameters") ==
+            recorded
 }
 
 private fun judgedBeforeOf(entry: JsonNode): JudgedBefore? {

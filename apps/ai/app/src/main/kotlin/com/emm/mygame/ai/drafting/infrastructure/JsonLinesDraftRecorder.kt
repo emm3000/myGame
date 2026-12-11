@@ -5,114 +5,62 @@ import com.emm.mygame.ai.drafting.domain.Draft
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftRecorder
-import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.TokenUsage
-import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
+import com.emm.mygame.ai.run.infrastructure.nameOf
+import com.emm.mygame.ai.run.infrastructure.putCount
 import com.emm.mygame.ai.run.infrastructure.tokensOf
-import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
-import java.io.IOException
-import java.nio.file.FileAlreadyExistsException
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 
-class JsonLinesDraftRecorder(private val directory: Path, private val json: JsonMapper) : DraftRecorder {
-    private var recordFile: Path? = null
+class JsonLinesDraftRecorder(private val record: JsonLinesRecord) : DraftRecorder {
+    override fun recordHeader(header: DraftHeader): Outcome<Unit> =
+        record.header(header.start, header.candidate, header.prompt) { node: ObjectNode -> headerFilled(node, header) }
 
-    override fun recordHeader(header: DraftHeader): Outcome<Unit> {
-        val made: Outcome<Unit> = writing(directory) { Files.createDirectories(directory) }
-        if (made is Outcome.Failure) return made
-        val file: Path = directory.resolve(recordFileNameOf(header.start, header.candidate, header.prompt))
-        val created: Outcome<Unit> = writing(file) {
-            Files.writeString(file, lineOf(headerNode(header)), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
-        }
-        if (created is Outcome.Success) recordFile = file
-        return created
-    }
+    override fun recordEntry(entry: DraftEntry): Outcome<Unit> =
+        record.line { node: ObjectNode -> entryFilled(node, entry) }
 
-    override fun recordEntry(entry: DraftEntry): Outcome<Unit> = append(entryNode(entry))
-
-    override fun recordEnd(end: RunEnd): Outcome<Unit> = append(endNode(end))
-
-    private fun append(node: ObjectNode): Outcome<Unit> {
-        val file: Path = checkNotNull(recordFile)
-        return writing(file) { Files.writeString(file, lineOf(node), StandardOpenOption.APPEND) }
-    }
-
-    private fun lineOf(node: ObjectNode): String = json.writeValueAsString(node) + "\n"
-
-    private fun headerNode(header: DraftHeader): ObjectNode {
-        val node: ObjectNode = json.createObjectNode()
-            .put("line", "header")
-            .put("step", DRAFT_STEP)
-            .put("candidate", header.candidate.value)
-            .put("prompt", header.prompt.value)
-            .put("start", header.start.toString())
-        node.putObject("parameters")
-            .put("maxOutputTokens", header.parameters.maxOutputTokens)
-            .put("thinkingLevel", namesByThinkingLevel.getValue(header.parameters.thinkingLevel))
-            .put("seed", header.parameters.seed)
-            .put("temperature", header.parameters.temperature)
-            .put("topP", header.parameters.topP)
-        node.set("candidateCap", countNode(header.candidateCap))
-        node.set("candidateMost", countNode(header.candidateMost))
-        val skipped: ArrayNode = node.putArray("skipped")
-        header.skipped.forEach { key: BriefKey -> skipped.add(briefNode(key)) }
-        return node
-    }
-
-    private fun entryNode(entry: DraftEntry): ObjectNode {
-        val node: ObjectNode = briefNode(entry.brief).put("line", "entry")
-        when (val answer: Outcome<ModelDrafts> = entry.answer) {
-            is Outcome.Success -> {
-                val drafts: ArrayNode = node.putArray("drafts")
-                entry.drafts.forEach { draft: Draft -> drafts.add(draft.frame) }
-                node.putNull("failure")
-                    .put("servedModel", answer.value.servedModel.value)
-                    .put("usageTokens", tokensOf(answer.value.usage))
-            }
-            is Outcome.Failure ->
-                node.putNull("drafts")
-                    .put("failure", answer.failure.javaClass.simpleName)
-                    .put("servedModel", (answer.failure as? RunFailure.ServedOtherModel)?.served?.value)
-                    .put("usageTokens", (answer.failure as? RunFailure.AnswerOffSchema)?.let { tokensOf(it.usage) })
-        }
-        return node.put("latencyMs", entry.latency.toMillis())
-    }
-
-    private fun endNode(end: RunEnd): ObjectNode {
-        val node: ObjectNode = json.createObjectNode().put("line", "end")
-        return when (end) {
-            RunEnd.Complete -> node.put("end", "complete").putNull("failure")
-            is RunEnd.Stopped -> node.put("end", "stopped").put("failure", end.failure.javaClass.simpleName)
-        }
-    }
-
-    private fun briefNode(key: BriefKey): ObjectNode =
-        json.createObjectNode().put("wordId", key.wordId).put("fromLessonId", key.fromLessonId)
-
-    private fun countNode(count: RequestsAndTokens): ObjectNode =
-        json.createObjectNode().put("requests", count.requests).put("tokens", count.tokens)
+    override fun recordEnd(end: RunEnd): Outcome<Unit> = record.end(end)
 }
 
-private fun writing(path: Path, write: () -> Unit): Outcome<Unit> = try {
-    write()
-    Outcome.Success(Unit)
-} catch (ignored: FileAlreadyExistsException) {
-    Outcome.Failure(DraftingFailure.RecordUnwritable(path.toString(), "already exists"))
-} catch (exception: IOException) {
-    Outcome.Failure(
-        DraftingFailure.RecordUnwritable(path.toString(), "cannot write: ${exception.javaClass.simpleName}"),
-    )
+private fun headerFilled(node: ObjectNode, header: DraftHeader): ObjectNode {
+    node.put("step", DRAFT_STEP)
+        .put("candidate", header.candidate.value)
+        .put("prompt", header.prompt.value)
+        .put("start", header.start.toString())
+    node.putObject("parameters")
+        .put("maxOutputTokens", header.parameters.maxOutputTokens)
+        .put("thinkingLevel", namesByThinkingLevel.getValue(header.parameters.thinkingLevel))
+        .put("seed", header.parameters.seed)
+        .put("temperature", header.parameters.temperature)
+        .put("topP", header.parameters.topP)
+    node.putCount("candidateCap", header.candidateCap).putCount("candidateMost", header.candidateMost)
+    val skipped: ArrayNode = node.putArray("skipped")
+    header.skipped.forEach { key: BriefKey -> briefFilled(skipped.addObject(), key) }
+    return node
 }
 
-private fun tokensOf(usage: TokenUsage): Long? = when (usage) {
-    is TokenUsage.WithUsage -> usage.tokens
-    TokenUsage.NoUsage -> null
+private fun entryFilled(node: ObjectNode, entry: DraftEntry): ObjectNode {
+    briefFilled(node, entry.brief).put("line", "entry")
+    when (val answer: Outcome<ModelDrafts> = entry.answer) {
+        is Outcome.Success -> {
+            val drafts: ArrayNode = node.putArray("drafts")
+            entry.drafts.forEach { draft: Draft -> drafts.add(draft.frame) }
+            node.putNull("failure")
+                .put("servedModel", answer.value.servedModel.value)
+                .put("usageTokens", tokensOf(answer.value.usage))
+        }
+        is Outcome.Failure ->
+            node.putNull("drafts")
+                .put("failure", nameOf(answer.failure))
+                .put("servedModel", (answer.failure as? RunFailure.ServedOtherModel)?.served?.value)
+                .put("usageTokens", (answer.failure as? RunFailure.AnswerOffSchema)?.let { tokensOf(it.usage) })
+    }
+    return node.put("latencyMs", entry.latency.toMillis())
 }
+
+private fun briefFilled(node: ObjectNode, key: BriefKey): ObjectNode =
+    node.put("wordId", key.wordId).put("fromLessonId", key.fromLessonId)

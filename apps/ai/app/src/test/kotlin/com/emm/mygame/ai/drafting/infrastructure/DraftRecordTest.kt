@@ -13,6 +13,7 @@ import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -52,7 +53,7 @@ class DraftRecordTest {
         DraftEntry(brief, Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, usage)), Duration.ZERO)
 
     private fun recordRun(model: ModelId, prompt: PromptId, start: Instant, vararg entries: DraftEntry) {
-        val recorder = JsonLinesDraftRecorder(runs, json)
+        val recorder = JsonLinesDraftRecorder(JsonLinesRecord(runs, json, DraftingFailure::RecordUnwritable))
         recorder.recordHeader(headerOf(model, prompt, start))
         entries.forEach(recorder::recordEntry)
         recorder.recordEnd(RunEnd.Complete)
@@ -132,8 +133,9 @@ class DraftRecordTest {
         val start: Instant = Instant.parse("2026-12-04T09:00:00Z")
         recordRun(HYDROGEN, firstPrompt, start)
 
-        val outcome: Outcome<Unit> =
-            JsonLinesDraftRecorder(runs, json).recordHeader(headerOf(HYDROGEN, firstPrompt, start))
+        val recorder = JsonLinesDraftRecorder(JsonLinesRecord(runs, json, DraftingFailure::RecordUnwritable))
+
+        val outcome: Outcome<Unit> = recorder.recordHeader(headerOf(HYDROGEN, firstPrompt, start))
 
         val file: String = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl").toString()
         assertEquals(Outcome.Failure(DraftingFailure.RecordUnwritable(file, "already exists")), outcome)

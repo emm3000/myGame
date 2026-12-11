@@ -4,10 +4,10 @@ import com.emm.mygame.ai.run.domain.DatasetId
 import com.emm.mygame.ai.run.domain.ExampleId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackDataset
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackExample
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackLabel
-import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
@@ -15,9 +15,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 private val fileNamePattern: Regex = Regex("""(.*\S.*)-v([1-9][0-9]*)\.json""")
-
-private val labelsByName: Map<String, FeedbackLabel> =
-    mapOf("natural" to FeedbackLabel.Natural, "corrected" to FeedbackLabel.Corrected)
 
 private sealed interface Parsed<out T> {
     data class Read<out T>(val value: T) : Parsed<T>
@@ -34,7 +31,9 @@ class FeedbackDatasetReader(private val json: JsonMapper) {
     private fun datasetIn(file: Path): Parsed<FeedbackDataset> {
         val fileId: DatasetId = idOfFileName(file.fileName?.toString().orEmpty())
             ?: return Parsed.Refused("file name not <name>-v<version>.json")
-        val tree: JsonNode = textOf(file)?.let(::treeOrNull)?.takeIf(JsonNode::isObject)
+        val tree: JsonNode = textOf(file)
+            ?.let { text: String -> treeOrNull { json.readTree(text) } }
+            ?.takeIf(JsonNode::isObject)
             ?: return Parsed.Refused("unreadable, malformed or not one JSON object")
         val mismatch: String? = idMismatchOf(fileId, tree)
         if (mismatch != null) return Parsed.Refused(mismatch)
@@ -44,12 +43,6 @@ class FeedbackDatasetReader(private val json: JsonMapper) {
             is Parsed.Read -> Parsed.Read(FeedbackDataset(id = fileId, examples = examples.value))
             is Parsed.Refused -> examples
         }
-    }
-
-    private fun treeOrNull(text: String): JsonNode? = try {
-        json.readTree(text)
-    } catch (ignored: JacksonException) {
-        null
     }
 }
 
@@ -79,7 +72,7 @@ private fun exampleOf(node: JsonNode, path: String): Parsed<FeedbackExample> {
     val id: String = node.textAt("id")?.takeIf(String::isNotBlank) ?: return Parsed.Refused("no id at $path")
     val sentence: String = node.textAt("sentence")?.takeIf(String::isNotBlank)
         ?: return Parsed.Refused("no sentence at $path")
-    val label: FeedbackLabel = node.textAt("label")?.let(labelsByName::get)
+    val label: FeedbackLabel = node.textAt("label")?.let(feedbackLabelsByName::get)
         ?: return Parsed.Refused("no label natural or corrected at $path")
     val list: JsonNode = node.get("references")?.takeIf(JsonNode::isArray)
         ?: return Parsed.Refused("no list of references at $path")

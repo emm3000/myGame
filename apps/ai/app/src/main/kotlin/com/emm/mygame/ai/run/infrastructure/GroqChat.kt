@@ -3,7 +3,6 @@ package com.emm.mygame.ai.run.infrastructure
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.StatedLimits
@@ -14,7 +13,6 @@ import org.springframework.http.HttpStatusCode
 import org.springframework.http.MediaType
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
-import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
@@ -61,7 +59,7 @@ class GroqChat(
     }
 
     private fun answerOf(model: ModelId, modelLimits: ModelLimits, response: GroqResponse): Outcome<GroqAnswer> {
-        val body: JsonNode? = treeOrNull(response.body)
+        val body: JsonNode? = treeOrNull { json.readTree(response.body) }
         val usage: TokenUsage = usageOf(body)
         val limitsCheck: Outcome<Unit> = modelLimits.checkStated(model, statedLimitsOf(response.headers))
         if (limitsCheck is Outcome.Failure) return limitsCheck
@@ -98,14 +96,8 @@ class GroqChat(
 
     private fun contentObjectOf(body: JsonNode): JsonNode? {
         val content: JsonNode = body.path("choices").path(0).path("message").path("content")
-        val answer: JsonNode? = if (content.isString) treeOrNull(content.stringValue()) else null
+        val answer: JsonNode? = if (content.isString) treeOrNull { json.readTree(content.stringValue()) } else null
         return answer?.takeIf(JsonNode::isObject)
-    }
-
-    private fun treeOrNull(text: String): JsonNode? = try {
-        json.readTree(text)
-    } catch (ignored: JacksonException) {
-        null
     }
 
     private fun bodyOf(request: GroqChatRequest): String {
@@ -113,7 +105,7 @@ class GroqChat(
         body.put("model", request.model.value)
         body.putArray("messages").addObject().put("role", "user").put("content", request.prompt)
         body.put("max_completion_tokens", request.parameters.maxCompletionTokens)
-        body.put("reasoning_effort", wireEffortOf(request.parameters.reasoningEffort))
+        body.put("reasoning_effort", namesByReasoningEffort.getValue(request.parameters.reasoningEffort))
         body.put("seed", request.parameters.seed)
         body.put("temperature", request.parameters.temperature)
         body.put("top_p", request.parameters.topP)
@@ -143,12 +135,6 @@ private fun errorCodeOf(body: JsonNode?): String? {
 private fun servedModelOf(body: JsonNode): ModelId? {
     val served: JsonNode = body.path("model")
     return if (served.isString && served.stringValue().isNotBlank()) ModelId(served.stringValue()) else null
-}
-
-private fun wireEffortOf(effort: ReasoningEffort): String = when (effort) {
-    ReasoningEffort.Low -> "low"
-    ReasoningEffort.Medium -> "medium"
-    ReasoningEffort.High -> "high"
 }
 
 private fun statedLimitsOf(headers: HttpHeaders): StatedLimits = StatedLimits(

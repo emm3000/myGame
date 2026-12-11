@@ -68,7 +68,8 @@ private fun failed(example: String, failure: RunFailure, latencyMillis: Long): R
 private const val RECORD_FILE_NAME: String = "20261203T101530Z-openai_gpt-oss-120b-content-review-1.jsonl"
 
 class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
-    private val recorder: JsonLinesReviewRecorder = JsonLinesReviewRecorder(JsonLinesRecord(directory, TEST_JSON))
+    private val recorder: JsonLinesReviewRecorder =
+        JsonLinesReviewRecorder(JsonLinesRecord(directory, TEST_JSON, RunFailure::RecordUnwritable))
 
     private val recordFile: Path = directory.resolve(RECORD_FILE_NAME)
 
@@ -275,7 +276,8 @@ class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
     fun `a directory that does not exist yet is made before the file`() {
         val runs: Path = directory.resolve("runs")
 
-        val outcome: Outcome<Unit> = JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON)).recordHeader(header)
+        val outcome: Outcome<Unit> =
+            JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON, RunFailure::RecordUnwritable)).recordHeader(header)
 
         assertEquals(Outcome.Success(Unit), outcome)
         assertEquals(1, linesOf(runs.resolve(RECORD_FILE_NAME)).size)
@@ -285,7 +287,8 @@ class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
     fun `a directory that cannot be made answers a failure naming it`() {
         val notADirectory: Path = Files.writeString(directory.resolve("runs"), "")
 
-        val recorderInFile = JsonLinesReviewRecorder(JsonLinesRecord(notADirectory, TEST_JSON))
+        val recorderInFile =
+            JsonLinesReviewRecorder(JsonLinesRecord(notADirectory, TEST_JSON, RunFailure::RecordUnwritable))
 
         val outcome: Outcome<Unit> = recorderInFile.recordHeader(header)
 

@@ -10,13 +10,13 @@ import java.net.URI
 import java.time.Duration
 
 private val geminiBaseUrl: URI = URI("https://generativelanguage.googleapis.com")
-private val geminiReadTimeout: Duration = Duration.ofSeconds(120)
+private val geminiConnectAndReadTimeout: Duration = Duration.ofSeconds(120)
 
 @Configuration(proxyBeanMethods = false)
 class DraftingConfiguration {
     @Bean
     fun draftModel(json: JsonMapper): DraftModel = GeminiDraftModel(
-        client = vendorRestClient(geminiBaseUrl, geminiReadTimeout),
+        client = vendorRestClient(geminiBaseUrl, geminiConnectAndReadTimeout),
         json = json,
         environment = System::getenv,
     )
