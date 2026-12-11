@@ -1,13 +1,13 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
 import com.emm.mygame.ai.run.domain.LimitTable
-import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.run.infrastructure.groqBaseUrl
 import com.emm.mygame.ai.run.infrastructure.recordRoot
+import com.emm.mygame.ai.run.infrastructure.runRecordFailures
 import com.emm.mygame.ai.run.infrastructure.vendorRestClient
 import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
 import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
@@ -44,7 +44,7 @@ class SentenceFeedbackConfiguration {
         answering = AnswerSentence(feedbackModel),
         wait = wait,
         recorder = JsonLinesFeedbackRecorder(
-            JsonLinesRecord(recordRoot.toAbsolutePath(), json, RunFailure::RecordUnwritable),
+            JsonLinesRecord(recordRoot.toAbsolutePath(), json, runRecordFailures),
         ),
     )
 

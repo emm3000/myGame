@@ -11,7 +11,6 @@ import java.time.Instant
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import java.io.IOException
-import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
@@ -24,7 +23,7 @@ private val startToTheSecond: DateTimeFormatter =
 class JsonLinesRecord(
     private val directory: Path,
     private val json: JsonMapper,
-    private val unwritable: (file: String, reason: String) -> RunFailure,
+    private val failures: RecordFailures,
 ) {
     private var recordFile: Path? = null
 
@@ -69,18 +68,14 @@ class JsonLinesRecord(
         Files.createDirectories(directory)
         Outcome.Success(Unit)
     } catch (exception: IOException) {
-        Outcome.Failure(
-            unwritable(directory.toString(), "cannot make the directory: ${exception.javaClass.simpleName}"),
-        )
+        Outcome.Failure(failures.unwritable(directory.toString(), failures.directoryReasonOf(exception)))
     }
 
     private fun writing(file: Path, write: () -> Unit): Outcome<Unit> = try {
         write()
         Outcome.Success(Unit)
-    } catch (ignored: FileAlreadyExistsException) {
-        Outcome.Failure(unwritable(file.toString(), "already exists"))
     } catch (exception: IOException) {
-        Outcome.Failure(unwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"))
+        Outcome.Failure(failures.unwritable(file.toString(), writingReasonOf(exception)))
     }
 }
 

@@ -17,6 +17,7 @@ import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
+import com.emm.mygame.ai.run.infrastructure.runRecordFailures
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -69,7 +70,7 @@ private const val RECORD_FILE_NAME: String = "20261203T101530Z-openai_gpt-oss-12
 
 class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
     private val recorder: JsonLinesReviewRecorder =
-        JsonLinesReviewRecorder(JsonLinesRecord(directory, TEST_JSON, RunFailure::RecordUnwritable))
+        JsonLinesReviewRecorder(JsonLinesRecord(directory, TEST_JSON, runRecordFailures))
 
     private val recordFile: Path = directory.resolve(RECORD_FILE_NAME)
 
@@ -277,7 +278,7 @@ class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
         val runs: Path = directory.resolve("runs")
 
         val outcome: Outcome<Unit> =
-            JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON, RunFailure::RecordUnwritable)).recordHeader(header)
+            JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON, runRecordFailures)).recordHeader(header)
 
         assertEquals(Outcome.Success(Unit), outcome)
         assertEquals(1, linesOf(runs.resolve(RECORD_FILE_NAME)).size)
@@ -288,7 +289,7 @@ class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
         val notADirectory: Path = Files.writeString(directory.resolve("runs"), "")
 
         val recorderInFile =
-            JsonLinesReviewRecorder(JsonLinesRecord(notADirectory, TEST_JSON, RunFailure::RecordUnwritable))
+            JsonLinesReviewRecorder(JsonLinesRecord(notADirectory, TEST_JSON, runRecordFailures))
 
         val outcome: Outcome<Unit> = recorderInFile.recordHeader(header)
 

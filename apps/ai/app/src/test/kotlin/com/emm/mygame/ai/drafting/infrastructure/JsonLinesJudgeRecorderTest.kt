@@ -51,7 +51,7 @@ private fun judged(draft: Draft, answer: Outcome<ModelVerdict>, latencyMillis: L
 class JsonLinesJudgeRecorderTest(@param:TempDir private val runs: Path) {
     @Test
     fun `every line is written byte for byte as earlier records hold it`() {
-        val recorder = JsonLinesJudgeRecorder(JsonLinesRecord(runs, TEST_JSON, DraftingFailure::RecordUnwritable))
+        val recorder = JsonLinesJudgeRecorder(JsonLinesRecord(runs, TEST_JSON, draftingRecordFailures))
         val keep = Draft("keep", "home-5", "Keep the café.")
         val hold = Draft("hold", "home-6", "Hold on.")
 
