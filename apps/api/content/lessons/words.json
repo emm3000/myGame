@@ -6844,6 +6844,12 @@
       {
         "frame": "I suppose I can come back tomorrow.",
         "gappedFrame": "I ____ I can come back tomorrow."
+      },
+      {
+        "frame": "I suppose we could move the deadline.",
+        "gappedFrame": "I ____ we could move the deadline.",
+        "fromLessonId": "lesson-69",
+        "noCardSense": ["move"]
       }
     ],
     "gloss": {
@@ -6859,6 +6865,11 @@
       {
         "frame": "The mayor won't be able to talk to you today.",
         "gappedFrame": "The mayor won't be ____ to talk to you today."
+      },
+      {
+        "frame": "Will you be able to deploy it today?",
+        "gappedFrame": "Will you be ____ to deploy it today?",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -6874,6 +6885,11 @@
       {
         "frame": "Can I speak to the mayor, please?",
         "gappedFrame": "Can I ____ to the mayor, please?"
+      },
+      {
+        "frame": "I'll speak to the team about the bug.",
+        "gappedFrame": "I'll ____ to the team about the bug.",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -6889,6 +6905,12 @@
       {
         "frame": "Wait a second, she's on her way.",
         "gappedFrame": "Wait a ____, she's on her way."
+      },
+      {
+        "frame": "Just a second, I'm on a call.",
+        "gappedFrame": "Just a ____, I'm on a call.",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["just", "call"]
       }
     ],
     "gloss": {
@@ -6904,6 +6926,11 @@
       {
         "frame": "I still don't have an answer.",
         "gappedFrame": "I still don't have an ____."
+      },
+      {
+        "frame": "Did you get an answer to your email?",
+        "gappedFrame": "Did you get an ____ to your email?",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -6919,6 +6946,11 @@
       {
         "frame": "Is this item on the list?",
         "gappedFrame": "Is this ____ on the list?"
+      },
+      {
+        "frame": "How much is this item?",
+        "gappedFrame": "How much is this ____?",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -6935,6 +6967,11 @@
         "frame": "How much money did you spend?",
         "gappedFrame": "How much money did you ____?",
         "noCardSense": ["how"]
+      },
+      {
+        "frame": "I don't want to spend a lot of money on a new phone.",
+        "gappedFrame": "I don't want to ____ a lot of money on a new phone.",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -6951,6 +6988,12 @@
         "frame": "You can pick the one you like.",
         "gappedFrame": "You can ____ the one you like.",
         "noCardSense": ["one"]
+      },
+      {
+        "frame": "Pick a time that works for you.",
+        "gappedFrame": "____ a time that works for you.",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["time", "works"]
       }
     ],
     "gloss": {
@@ -6966,6 +7009,12 @@
       {
         "frame": "We have to wait in line.",
         "gappedFrame": "We have to wait in ____."
+      },
+      {
+        "frame": "Sorry I'm late, there was a long line at the station.",
+        "gappedFrame": "Sorry I'm late, there was a long ____ at the station.",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["late", "there", "long", "station"]
       }
     ],
     "gloss": {
@@ -6981,6 +7030,11 @@
       {
         "frame": "I don't have any money either.",
         "gappedFrame": "I don't have any money ____."
+      },
+      {
+        "frame": "I don't understand this bug either.",
+        "gappedFrame": "I don't understand this bug ____.",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -6996,6 +7050,11 @@
       {
         "frame": "My house is on the other side of the river.",
         "gappedFrame": "My house is on the other ____ of the river."
+      },
+      {
+        "frame": "Which side of the office do you sit on?",
+        "gappedFrame": "Which ____ of the office do you sit on?",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7011,6 +7070,11 @@
       {
         "frame": "I only come this way once a year.",
         "gappedFrame": "I only come this way ____ a year."
+      },
+      {
+        "frame": "We deploy once a week.",
+        "gappedFrame": "We deploy ____ a week.",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -7026,6 +7090,11 @@
       {
         "frame": "Wait here until I come back.",
         "gappedFrame": "Wait here ____ I come back."
+      },
+      {
+        "frame": "Don't deploy until I say so.",
+        "gappedFrame": "Don't deploy ____ I say so.",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -7041,6 +7110,11 @@
       {
         "frame": "I can't find my phone.",
         "gappedFrame": "I can't find my ____."
+      },
+      {
+        "frame": "I'll have my phone with me if you need me.",
+        "gappedFrame": "I'll have my ____ with me if you need me.",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7056,6 +7130,12 @@
       {
         "frame": "Sometimes the map isn't right.",
         "gappedFrame": "____ the map isn't right."
+      },
+      {
+        "frame": "The tests sometimes take a long time.",
+        "gappedFrame": "The tests ____ take a long time.",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["tests", "take"]
       }
     ],
     "gloss": {
@@ -7071,6 +7151,11 @@
       {
         "frame": "What's the term for a man who works on a farm?",
         "gappedFrame": "What's the ____ for a man who works on a farm?"
+      },
+      {
+        "frame": "I don't know that term. What does it mean?",
+        "gappedFrame": "I don't know that ____. What does it mean?",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7086,6 +7171,11 @@
       {
         "frame": "Can you give me an example?",
         "gappedFrame": "Can you give me an ____?"
+      },
+      {
+        "frame": "Here's an example of what I mean.",
+        "gappedFrame": "Here's an ____ of what I mean.",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7101,6 +7191,11 @@
       {
         "frame": "The lesson wasn't clear to me.",
         "gappedFrame": "The lesson wasn't ____ to me."
+      },
+      {
+        "frame": "Is everything clear?",
+        "gappedFrame": "Is everything ____?",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7116,6 +7211,12 @@
       {
         "frame": "Everybody, sit down, please.",
         "gappedFrame": "____, sit down, please."
+      },
+      {
+        "frame": "Okay, everybody, let's start.",
+        "gappedFrame": "Okay, ____, let's start.",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["okay", "let"]
       }
     ],
     "gloss": {
@@ -7131,6 +7232,11 @@
       {
         "frame": "She's the best person to ask.",
         "gappedFrame": "She's the best ____ to ask."
+      },
+      {
+        "frame": "We need one more person on the team.",
+        "gappedFrame": "We need one more ____ on the team.",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7147,6 +7253,11 @@
       {
         "frame": "Can you pick up the kids from school?",
         "gappedFrame": "Can you ____ ____ the kids from school?"
+      },
+      {
+        "frame": "I'll pick up the food on my way back.",
+        "gappedFrame": "I'll ____ ____ the food on my way back.",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7163,6 +7274,11 @@
       {
         "frame": "Come down here and help me.",
         "gappedFrame": "____ ____ here and help me."
+      },
+      {
+        "frame": "Can you come down to the office for a second?",
+        "gappedFrame": "Can you ____ ____ to the office for a second?",
+        "fromLessonId": "lesson-68"
       }
     ],
     "gloss": {
@@ -7179,6 +7295,12 @@
       {
         "frame": "When I look back, I think we had a good life here.",
         "gappedFrame": "When I ____ ____, I think we had a good life here."
+      },
+      {
+        "frame": "If you look back on this year, what went well?",
+        "gappedFrame": "If you ____ ____ on this year, what went well?",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["went"]
       }
     ],
     "gloss": {
@@ -7195,6 +7317,11 @@
       {
         "frame": "We talked about money, school, that sort of thing.",
         "gappedFrame": "We talked about money, school, ____ ____ ____ ____."
+      },
+      {
+        "frame": "We'll look at the deadlines, the bugs, that sort of thing.",
+        "gappedFrame": "We'll look at the deadlines, the bugs, ____ ____ ____ ____.",
+        "fromLessonId": "lesson-69"
       }
     ],
     "gloss": {
@@ -7211,11 +7338,268 @@
       {
         "frame": "A day at the river? Yeah, I could go for that.",
         "gappedFrame": "A day at the river? Yeah, I could ____ ____ that."
+      },
+      {
+        "frame": "After all this work, I could really go for some food.",
+        "gappedFrame": "After all this work, I could really ____ ____ some food.",
+        "fromLessonId": "lesson-68",
+        "noCardSense": ["work"]
       }
     ],
     "gloss": {
       "es": "tener ganas de"
     },
     "definition": "to want something, such as food or a thing to do"
+  },
+  {
+    "id": "word-331",
+    "lemma": "deadline",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "isOffList": true,
+    "inflectedForms": ["deadlines"],
+    "frames": [
+      {
+        "frame": "We're not going to make the deadline.",
+        "gappedFrame": "We're not going to make the ____.",
+        "noCardSense": ["make"]
+      }
+    ],
+    "gloss": {
+      "es": "fecha límite"
+    },
+    "definition": "the time when a piece of work has to be done"
+  },
+  {
+    "id": "word-332",
+    "lemma": "bug",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "isOffList": true,
+    "inflectedForms": ["bugs"],
+    "frames": [
+      {
+        "frame": "Sorry, there's a bug, so we need a bit more time.",
+        "gappedFrame": "Sorry, there's a ____, so we need a bit more time.",
+        "noCardSense": ["there"]
+      }
+    ],
+    "gloss": {
+      "es": "error"
+    },
+    "definition": "a problem in a computer program that stops it from working the right way"
+  },
+  {
+    "id": "word-333",
+    "lemma": "deploy",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "isOffList": true,
+    "inflectedForms": ["deploys", "deployed", "deploying"],
+    "frames": [
+      {
+        "frame": "Why didn't my change deploy?",
+        "gappedFrame": "Why didn't my change ____?",
+        "noCardSense": ["change"]
+      }
+    ],
+    "gloss": {
+      "es": "desplegar"
+    },
+    "definition": "to put a new version of a program where people can use it"
+  },
+  {
+    "id": "word-334",
+    "lemma": "email",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "I'll send you an email.",
+        "gappedFrame": "I'll send you an ____."
+      }
+    ],
+    "gloss": {
+      "es": "correo"
+    },
+    "definition": "a message that you send from one computer to another"
+  },
+  {
+    "id": "word-335",
+    "lemma": "schedule",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "What does your schedule look like tomorrow?",
+        "gappedFrame": "What does your ____ look like tomorrow?",
+        "noCardSense": ["look", "like"]
+      }
+    ],
+    "gloss": {
+      "es": "agenda"
+    },
+    "definition": "a plan of the times when things will happen, such as your work in a day"
+  },
+  {
+    "id": "word-336",
+    "lemma": "real",
+    "partOfSpeech": "adjective",
+    "frames": [
+      {
+        "frame": "Wait, is the bug real? I can't find it.",
+        "gappedFrame": "Wait, is the bug ____? I can't find it."
+      }
+    ],
+    "gloss": {
+      "es": "real"
+    },
+    "definition": "there in fact, and not only in someone's mind"
+  },
+  {
+    "id": "word-337",
+    "lemma": "reason",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "Is there a reason we can't deploy today?",
+        "gappedFrame": "Is there a ____ we can't deploy today?",
+        "noCardSense": ["there"]
+      }
+    ],
+    "gloss": {
+      "es": "razón"
+    },
+    "definition": "why something happens, or why someone does something"
+  },
+  {
+    "id": "word-338",
+    "lemma": "system",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "The system is down again.",
+        "gappedFrame": "The ____ is down again.",
+        "noCardSense": ["down"]
+      }
+    ],
+    "gloss": {
+      "es": "sistema"
+    },
+    "definition": "a group of things, such as computer programs, that work together to do a job"
+  },
+  {
+    "id": "word-339",
+    "lemma": "wrong",
+    "partOfSpeech": "adjective",
+    "frames": [
+      {
+        "frame": "Something's wrong with my email.",
+        "gappedFrame": "Something's ____ with my email."
+      }
+    ],
+    "gloss": {
+      "es": "mal"
+    },
+    "definition": "not right, or not working the way it should"
+  },
+  {
+    "id": "word-340",
+    "lemma": "break",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "I don't want to break anything.",
+        "gappedFrame": "I don't want to ____ anything."
+      }
+    ],
+    "gloss": {
+      "es": "romper"
+    },
+    "definition": "to make something stop working, or to damage it"
+  },
+  {
+    "id": "word-341",
+    "lemma": "take over",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Can you take over my work while I'm away?",
+        "gappedFrame": "Can you ____ ____ my work while I'm away?",
+        "noCardSense": ["work"]
+      }
+    ],
+    "gloss": {
+      "es": "hacerse cargo de"
+    },
+    "definition": "to start to do a job or to be in control of something, in the place of someone else"
+  },
+  {
+    "id": "word-342",
+    "lemma": "turn around",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "We're going the wrong way. Let's turn around.",
+        "gappedFrame": "We're going the wrong way. Let's ____ ____.",
+        "noCardSense": ["let"]
+      }
+    ],
+    "gloss": {
+      "es": "dar la vuelta"
+    },
+    "definition": "to move so that you face the other way"
+  },
+  {
+    "id": "word-343",
+    "lemma": "look down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Don't look down at your phone when you talk to people.",
+        "gappedFrame": "Don't ____ ____ at your phone when you talk to people."
+      }
+    ],
+    "gloss": {
+      "es": "mirar hacia abajo"
+    },
+    "definition": "to move your eyes to see what is below you"
+  },
+  {
+    "id": "word-344",
+    "lemma": "bring up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Can you bring up the deadline at the meeting?",
+        "gappedFrame": "Can you ____ ____ the deadline at the meeting?",
+        "noCardSense": ["meeting"]
+      }
+    ],
+    "gloss": {
+      "es": "plantear"
+    },
+    "definition": "to start to talk about something, such as a problem, so that people think about it"
+  },
+  {
+    "id": "word-345",
+    "lemma": "open up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "This deal could open up a lot of work for us.",
+        "gappedFrame": "This deal could ____ ____ a lot of work for us.",
+        "noCardSense": ["work"]
+      }
+    ],
+    "gloss": {
+      "es": "abrir (posibilidades)"
+    },
+    "definition": "to make something possible that was not possible before"
   }
 ]
