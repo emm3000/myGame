@@ -1,6 +1,5 @@
 package com.emm.mygame.feature.school
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -16,14 +15,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import com.emm.mygame.core.designsystem.control.GO_OUTLINED_PILL
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.school.WordStanding
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,8 +27,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import kotlin.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 class SchoolPathTest {
@@ -46,11 +40,12 @@ class SchoolPathTest {
         RegexOption.IGNORE_CASE,
     )
 
-    private val studiedWith: (List<WordStanding>) -> TownSnapshot = { standings: List<WordStanding> ->
-        townOf(lessons = listOf(lessonOf(isStudied = true, theme = "Greetings", standings = standings)))
+    private val studiedWith: (List<WordStanding>) -> LearnerSnapshot = { standings: List<WordStanding> ->
+        learnerOf(lessons = listOf(learnerLessonOf(isStudied = true, theme = "Greetings", standings = standings)))
     }
 
-    private val secondLessonOpen: TownSnapshot.Lesson = lessonOf(id = secondLesson, theme = "Work and money")
+    private val secondLessonOpen: LearnerSnapshot.Lesson =
+        learnerLessonOf(id = secondLesson, theme = "Messages to the team")
 
     private fun pathOf(studied: Int, read: Int, reviewed: Int, learned: Int, total: Int): List<String> = listOf(
         "Estudiadas $studied de $total",
@@ -77,8 +72,8 @@ class SchoolPathTest {
 
     private fun topOf(text: String): Dp = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot().top
 
-    private fun show(town: TownSnapshot) {
-        val state: SchoolUiState = town.contentAt(readInstant, Duration.ZERO, SchoolRequests.none, selected = null)
+    private fun show(read: LearnerSnapshot) {
+        val state: SchoolUiState = schoolContentOf(read)
         composeRule.setContent {
             MyGameTheme {
                 SchoolScreen(
@@ -149,7 +144,7 @@ class SchoolPathTest {
 
     @Test
     fun `shows no path with no lesson studied`() {
-        show(townOf(lessons = listOf(lessonOf(), secondLessonOpen)))
+        show(learnerOf(lessons = listOf(learnerLessonOf(), secondLessonOpen)))
 
         composeRule.onAllNodesWithText("Estudiadas").assertCountEquals(0)
     }
@@ -166,76 +161,32 @@ class SchoolPathTest {
 
     @Test
     fun `draws no path on an unstudied lesson`() {
-        val holdingWords: TownSnapshot.Lesson = lessonOf(
+        val holdingWords: LearnerSnapshot.Lesson = learnerLessonOf(
             id = secondLesson,
-            theme = "Work and money",
+            theme = "Messages to the team",
             standings = List(size = 2) { WordStanding.Recognize } + List(size = 3) { WordStanding.NotStarted },
         )
-        show(townOf(lessons = listOf(lessonOf(), holdingWords)))
+        show(learnerOf(lessons = listOf(learnerLessonOf(), holdingWords)))
 
-        composeRule.onNodeWithText("Work and money").performScrollTo()
+        composeRule.onNodeWithText("Messages to the team").performScrollTo()
         composeRule.onAllNodesWithText("Estudiadas").assertCountEquals(0)
     }
 
     @Test
     fun `puts the next lesson first`() {
-        show(townOf(lessons = listOf(lessonOf(isStudied = true), secondLessonOpen)))
+        show(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true), secondLessonOpen)))
 
         val blockTop: Dp = topOf("Lección 2")
         val pillTop: Dp = composeRule.onNodeWithTag(GO_OUTLINED_PILL).getUnclippedBoundsInRoot().top
         assertTrue(blockTop < pillTop)
-        assertTrue(pillTop < topOf("Palabras en aprendizaje: 0 de 10"))
-        assertTrue(topOf("Palabras en aprendizaje: 0 de 10") < topOf("Lección 1"))
-    }
-
-    @Test
-    fun `sets the reward as words to skill to rate`() {
-        show(townOf(lessons = listOf(lessonOf(wordCount = 5))))
-
-        composeRule.onNodeWithText("5 palabras · Habilidad: comida +5\u00A0%").performScrollTo()
-    }
-
-    @Test
-    @Config(qualifiers = "+w360dp-h640dp")
-    fun `fits the reward on one line on a narrow phone`() {
-        val widest: TownSnapshot.Lesson = lessonOf(
-            wordCount = 10,
-            ratePercent = 10,
-            resource = TownResourceKind.Material,
-        )
-        show(townOf(lessons = listOf(widest)))
-
-        val results: MutableList<TextLayoutResult> = mutableListOf()
-        composeRule.onNodeWithText("10 palabras · Habilidad: material +10\u00A0%", useUnmergedTree = true)
-            .fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
-
-        assertEquals(1, results.first().lineCount)
+        assertTrue(pillTop < topOf("Lección 1"))
     }
 
     @Test
     fun `shows no link to the reviews when none is due`() {
-        val pastTheCap: TownSnapshot.Learning = TownSnapshot.Learning(
-            cap = 10,
-            inLearning = 8,
-            retainedWords = null,
-            nextInLearningDueAt = null,
-        )
-        show(townOf(lessons = listOf(lessonOf(isStudied = true), secondLessonOpen), learning = pastTheCap))
+        show(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true), secondLessonOpen)))
 
         composeRule.onAllNodesWithText("Empezar los repasos").assertCountEquals(0)
         composeRule.onAllNodesWithText("Leer las palabras", substring = true).assertCountEquals(0)
-    }
-
-    @Test
-    fun `shows no second way to the words while a lesson runs with no review due`() {
-        show(
-            townOf(
-                lessons = listOf(lessonOf(), secondLessonOpen),
-                lessonSlot = slotOf(),
-                nextStep = NextStep.LessonRunning(goal = null, text = null),
-            ),
-        )
-
-        composeRule.onAllNodesWithText("Leer las palabras", substring = true).assertCountEquals(1)
     }
 }

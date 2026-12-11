@@ -18,7 +18,7 @@ val schoolBindings: Module
         viewModel { (walk: LessonWalk) ->
             LessonWordsViewModel(
                 walk = walk,
-                towns = get(),
+                learner = get(),
                 learning = get(),
                 feedback = get(),
                 voice = get(),

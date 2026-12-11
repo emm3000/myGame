@@ -1,6 +1,5 @@
 package com.emm.mygame.feature.school.text
 
-import app.cash.turbine.test
 import com.emm.mygame.core.model.town.TownTextResult
 import com.emm.mygame.core.testing.FakeTownTextRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -71,16 +70,6 @@ class SchoolTextViewModelTest {
         runCurrent()
 
         assertEquals(1, texts.reads.size)
-    }
-
-    @Test
-    fun `leaves for the town when the player holds none`() = runTest {
-        texts.answerText(TownTextResult.NoTown)
-        val viewModel: SchoolTextViewModel = schoolTextViewModelOf(texts)
-
-        viewModel.effects.test {
-            assertEquals(SchoolTextEffect.NoTown, awaitItem())
-        }
     }
 
     @Test

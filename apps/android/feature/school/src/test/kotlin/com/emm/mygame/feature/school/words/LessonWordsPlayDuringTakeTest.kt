@@ -1,15 +1,15 @@
 package com.emm.mygame.feature.school.words
 
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.feature.school.lessonOf
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerLessonOf
+import com.emm.mygame.feature.school.learnerOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -23,7 +23,7 @@ class LessonWordsPlayDuringTakeTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
@@ -33,10 +33,11 @@ class LessonWordsPlayDuringTakeTest {
 
     private val microphone: MicrophoneSeenAtPlay = MicrophoneSeenAtPlay(recorder)
 
-    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
+    private val read: LearnerSnapshot =
+        learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.readingWith(recorder: PhoneRecorder): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+        lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
 
     private fun TestScope.recordingOverHeldTake(phone: PhoneRecorder = microphone): LessonWordsViewModel {
         recorder.holdTake("This is my home.")

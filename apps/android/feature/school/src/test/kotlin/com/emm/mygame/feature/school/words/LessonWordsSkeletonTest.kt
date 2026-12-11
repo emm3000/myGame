@@ -17,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithText
 import com.emm.mygame.core.designsystem.frame.SKELETON_BLOCK
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTransitions
-import com.emm.mygame.core.model.town.LessonName
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,16 +32,13 @@ class LessonWordsSkeletonTest {
     private var state: LessonWordsUiState by mutableStateOf(LessonWordsUiState.Loading)
 
     private val reading: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
-        name = LessonName.Shelved(number = 1),
-        theme = "A day in town",
+        number = 1,
+        theme = "A day at work",
         words = listOf(homeWord),
         index = 0,
-        remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
-        isNextStepThisLesson = false,
-        nextStep = studyLessonTwo,
     )
 
     @Test
@@ -122,7 +118,7 @@ class LessonWordsSkeletonTest {
 
     private companion object {
         const val READING_LINE: String = "Estamos leyendo tu pueblo…"
-        const val CONTENT: String = "A day in town"
+        const val CONTENT: String = "A day at work"
         const val FRAME_MARGIN: Long = 50
         val beforeReveal: Long = MyGameTransitions.REVEAL_MILLIS - FRAME_MARGIN
         val pastReveal: Long = MyGameTransitions.REVEAL_MILLIS + FRAME_MARGIN

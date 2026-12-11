@@ -2,14 +2,12 @@ package com.emm.mygame.feature.school.words
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -19,13 +17,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -35,9 +30,7 @@ import com.emm.mygame.core.designsystem.frame.FRAME_STYLE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.LessonName
 import com.emm.mygame.core.uitesting.outlinedDoorOf
-import com.emm.mygame.core.uitesting.textStyleOf
 import com.emm.mygame.feature.school.secondLesson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,7 +39,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Duration.Companion.minutes
 
 @RunWith(RobolectricTestRunner::class)
 class LessonWordsScreenTest {
@@ -61,26 +53,16 @@ class LessonWordsScreenTest {
     private var doneCount: Int = 0
 
     private val finishedFirstWord: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
-        name = LessonName.Shelved(number = 1),
-        theme = "A day in town",
+        number = 1,
+        theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
-        remaining = null,
         wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
-        isNextStepThisLesson = false,
-        nextStep = studyLessonTwo,
     )
 
     private val finishedLastWord: LessonWordsUiState.Reading = finishedFirstWord.copy(index = 1)
-
-    private val runningFirstWord: LessonWordsUiState.Reading =
-        finishedFirstWord.copy(remaining = 3.minutes, wayOn = null)
-
-    private val runningLastWord: LessonWordsUiState.Reading = runningFirstWord.copy(index = 1)
-
-    private val waitingLastWord: LessonWordsUiState.Reading = runningLastWord.copy(isNextStepThisLesson = true)
 
     private fun draw(state: LessonWordsUiState) {
         composeRule.setContent {
@@ -135,14 +117,6 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+w411dp-h891dp")
-    fun `draws the lesson's time left in the body while it waits for the lesson's end`() {
-        draw(waitingLastWord)
-
-        composeRule.onNode(hasText("3\u00A0min") and hasAnyAncestor(hasScrollAction())).assertExists()
-    }
-
-    @Test
     fun `moves the progress line with the word`() {
         draw(finishedFirstWord)
 
@@ -174,14 +148,14 @@ class LessonWordsScreenTest {
             }
         }
 
-        val pills: List<Int> = listOf(finishedFirstWord, finishedLastWord, runningFirstWord, runningLastWord)
+        val pills: List<Int> = listOf(finishedFirstWord, finishedLastWord)
             .map { shown: LessonWordsUiState ->
                 state.value = shown
                 composeRule.waitForIdle()
                 inkPills().fetchSemanticsNodes().size
             }
 
-        assertEquals(listOf(1, 1, 1, 1), pills)
+        assertEquals(listOf(1, 1), pills)
     }
 
     @Test
@@ -198,45 +172,6 @@ class LessonWordsScreenTest {
         composeRule.waitForIdle()
 
         composeRule.onNode(SemanticsMatcher.expectValue(BLOCK_HUE, MyGameBlockHue.Mint)).assertExists()
-    }
-
-    @Test
-    fun `offers no way on while the lesson runs`() {
-        draw(runningFirstWord)
-
-        composeRule.onAllNodesWithText("Empezar los repasos").assertCountEquals(0)
-    }
-
-    @Test
-    fun `shows the time left while the lesson runs`() {
-        draw(runningFirstWord)
-
-        composeRule.onNodeWithText("3\u00A0min").assertExists()
-    }
-
-    @Test
-    fun `sets the slot's title beside the working dots in caption on the muted ink`() {
-        var muted: Color = Color.Unspecified
-        composeRule.setContent {
-            MyGameTheme {
-                muted = MyGameTheme.colors.inkMuted
-                LessonWordsScreen(state = runningFirstWord, onIntent = {}, onWayOn = {}, onDone = {})
-            }
-        }
-
-        val title: TextStyle = textStyleOf(composeRule, "En estudio")
-        assertEquals(15.sp, title.fontSize)
-        assertEquals(FontWeight.Normal, title.fontWeight)
-        assertEquals(muted, title.color)
-    }
-
-    @Test
-    fun `asks for the next word from the way on while the lesson runs`() {
-        draw(runningFirstWord)
-
-        wayOn("Siguiente palabra").performScrollTo().performClick()
-
-        assertEquals(listOf<LessonWordsIntent>(LessonWordsIntent.NextWordTapped), intents)
     }
 
     @Test
@@ -279,61 +214,32 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    fun `says the reviews follow on the last word of a running lesson`() {
-        draw(runningLastWord)
-
-        composeRule.onNodeWithText("Cuando termine la lección, empiezan los repasos.").assertExists()
-    }
-
-    @Test
-    fun `returns to the opener from the way on of a running lesson's last word while the step is elsewhere`() {
-        draw(runningLastWord)
-
-        wayOn("Continuar").performScrollTo().performClick()
-
-        assertEquals(1, doneCount)
-    }
-
-    @Test
-    @Config(qualifiers = "+w411dp-h891dp")
-    fun `returns to the opener from one enabled Continue on the last word of the town's next lesson while it runs`() {
-        draw(waitingLastWord)
-
-        wayOn("Continuar").performScrollTo().assertIsEnabled().performClick()
-
-        composeRule.onNodeWithText("Empezar los repasos").assertDoesNotExist()
-        composeRule.onNodeWithText("Tu siguiente paso", ignoreCase = true).assertDoesNotExist()
-        assertEquals(emptyList<LessonWordsUiState.WayOn>(), wayOns)
-        assertEquals(1, doneCount)
-    }
-
-    @Test
-    fun `says the reviews follow in muted plain text on the last word of the town's next lesson while it runs`() {
-        var muted: Color = Color.Unspecified
-        composeRule.setContent {
-            MyGameTheme {
-                muted = MyGameTheme.colors.inkMuted
-                LessonWordsScreen(state = waitingLastWord, onIntent = {}, onWayOn = {}, onDone = {})
-            }
-        }
-
-        val then: SemanticsMatcher = hasText("Cuando termine la lección, empiezan los repasos.") and
-            hasTestTag(INK_PILL).not()
-        assertEquals(muted, textStyleOf(composeRule, then).color)
-    }
-
-    @Test
     @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
-    fun `draws the time left and the position once at font scale 2 on a 360 by 640 window`() {
-        draw(waitingLastWord)
+    fun `draws the position once at font scale 2 on a 360 by 640 window`() {
+        draw(finishedLastWord)
 
-        composeRule.onAllNodes(hasText("3\u00A0min")).assertCountEquals(1)
         composeRule.onAllNodes(hasText("2 de 2", substring = true)).assertCountEquals(1)
     }
 
     @Test
+    fun `opens the reviews from the way on of the last word`() {
+        draw(finishedLastWord)
+
+        wayOn("Empezar los repasos").performScrollTo().performClick()
+
+        assertEquals(listOf<LessonWordsUiState.WayOn>(LessonWordsUiState.WayOn.Reviews), wayOns)
+    }
+
+    @Test
+    fun `titles the reading with the lesson's number`() {
+        draw(finishedFirstWord)
+
+        composeRule.onNodeWithText("Lección 1").assertExists()
+    }
+
+    @Test
     fun `returns to the opener from the way on when nothing can be read`() {
-        draw(LessonWordsUiState.NothingToRead(studyLessonTwo))
+        draw(LessonWordsUiState.NothingToRead)
 
         wayOn("Continuar").performScrollTo().performClick()
 
@@ -342,7 +248,7 @@ class LessonWordsScreenTest {
 
     @Test
     fun `says so when nothing can be read`() {
-        draw(LessonWordsUiState.NothingToRead(studyLessonTwo))
+        draw(LessonWordsUiState.NothingToRead)
 
         composeRule.onNodeWithText("Ahora no hay palabras para leer.").assertExists()
     }

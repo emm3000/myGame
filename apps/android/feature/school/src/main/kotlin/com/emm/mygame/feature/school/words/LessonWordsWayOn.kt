@@ -3,7 +3,6 @@ package com.emm.mygame.feature.school.words
 import androidx.compose.runtime.Composable
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
 import com.emm.mygame.core.designsystem.text.MyGameLabel
-import com.emm.mygame.core.model.town.guidance.NextStepCard
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.school.R
@@ -17,9 +16,9 @@ internal fun LessonWordsWayOn(
 ) {
     when (state) {
         LessonWordsUiState.Loading, LessonWordsUiState.Failed -> Unit
-        is LessonWordsUiState.NothingToRead -> WayBack(nextStep = state.nextStep, onDone = onDone)
+        LessonWordsUiState.NothingToRead -> WayBack(onDone = onDone)
         is LessonWordsUiState.Reading ->
-            ReadingWayOn(reading = state, onIntent = onIntent, onWayOn = onWayOn, onDone = onDone)
+            ReadingWayOn(reading = state, onIntent = onIntent, onWayOn = onWayOn)
     }
 }
 
@@ -28,26 +27,19 @@ private fun ReadingWayOn(
     reading: LessonWordsUiState.Reading,
     onIntent: (LessonWordsIntent) -> Unit,
     onWayOn: (LessonWordsUiState.WayOn) -> Unit,
-    onDone: () -> Unit,
 ) {
-    val wayOn: LessonWordsUiState.WayOn? = reading.wayOn
-    when {
-        !reading.isLastWord -> WordsWayOn(label = chromeResource(R.string.school_lesson_word_next)) {
-            onIntent(LessonWordsIntent.NextWordTapped)
-        }
-        wayOn != null -> WordsWayOn(label = wayOnLabelOf(wayOn)) { onWayOn(wayOn) }
-        else -> WayBack(nextStep = reading.nextStep.takeUnless { reading.isNextStepThisLesson }, onDone = onDone)
-    }
+    val wayOn: LessonWordsUiState.WayOn = reading.wayOn
+    if (reading.isLastWord) return WordsWayOn(label = wayOnLabelOf(wayOn)) { onWayOn(wayOn) }
+    WordsWayOn(label = chromeResource(R.string.school_lesson_word_next)) { onIntent(LessonWordsIntent.NextWordTapped) }
 }
 
 @Composable
-private fun WayBack(nextStep: NextStepCard?, onDone: () -> Unit) {
+private fun WayBack(onDone: () -> Unit) {
     MyGameWayOn(
         label = fixedLabel(R.string.school_continue),
         isBusy = false,
         busyDescription = chromeResource(R.string.school_waiting),
         onClick = onDone,
-        verdict = { nextStep?.let { shown: NextStepCard -> NextStepLine(nextStep = shown) } },
     )
 }
 

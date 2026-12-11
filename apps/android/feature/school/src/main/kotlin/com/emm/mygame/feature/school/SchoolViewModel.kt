@@ -3,15 +3,14 @@ package com.emm.mygame.feature.school
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.town.HeldTown
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.town.ReadAnswer
 import com.emm.mygame.core.model.town.ReadFollower
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.readUntilReached
-import com.emm.mygame.core.model.town.school.TownLessonResult
 import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.projection.repaintDelay
 import kotlin.time.Clock
@@ -27,7 +26,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SchoolViewModel(private val towns: TownRepository, private val clock: Clock) : ViewModel() {
+class SchoolViewModel(private val learner: LearnerRepository, private val clock: Clock) : ViewModel() {
 
     private val _state: MutableStateFlow<SchoolUiState> = MutableStateFlow(SchoolUiState.Loading)
 
@@ -37,9 +36,9 @@ class SchoolViewModel(private val towns: TownRepository, private val clock: Cloc
 
     val effects: Flow<SchoolEffect> = _effects.receiveAsFlow()
 
-    private var projection: Job? = null
+    private var following: Job? = null
 
-    private var shown: TownSnapshot? = null
+    private var shown: LearnerSnapshot? = null
 
     private var taps: SchoolTaps = SchoolTaps.none
 
@@ -47,25 +46,25 @@ class SchoolViewModel(private val towns: TownRepository, private val clock: Cloc
 
     private var isShown: Boolean = true
 
-    private val follower: ReadFollower<TownSnapshot> = object : ReadFollower<TownSnapshot>() {
+    private val follower: ReadFollower<LearnerSnapshot> = object : ReadFollower<LearnerSnapshot>() {
         override fun now(): Instant = serverNow(clock, gap)
 
-        override fun draw(held: TownSnapshot): Unit = this@SchoolViewModel.draw(held)
+        override fun draw(held: LearnerSnapshot): Unit = this@SchoolViewModel.draw(held)
 
-        override suspend fun read(): ReadAnswer<TownSnapshot> {
-            val answer: ReadAnswer<TownSnapshot> = readTown()
-            if (answer is ReadAnswer.Read) taps = taps.copy(requests = taps.requests.keptAfterRead())
+        override suspend fun read(): ReadAnswer<LearnerSnapshot> {
+            val answer: ReadAnswer<LearnerSnapshot> = readLearner()
+            if (answer is ReadAnswer.Read) taps = taps.keptAfterRead()
             return answer
         }
 
-        override fun nextReadAfter(held: TownSnapshot, now: Instant): Instant? = held.nextChangeAfter(now)
+        override fun nextReadAfter(held: LearnerSnapshot, now: Instant): Instant? = held.nextDueAfter(now)
 
-        override fun repaintIn(held: TownSnapshot, now: Instant): Duration = repaintDelay(held.nearestCountdownAt(now))
+        override fun repaintIn(held: LearnerSnapshot, now: Instant): Duration =
+            repaintDelay(held.nextDueAfter(now)?.let { dueAt: Instant -> dueAt - now })
     }
 
     init {
         open()
-        viewModelScope.launch { towns.town.collect { held: HeldTown? -> held?.let(::adopt) } }
     }
 
     fun onIntent(intent: SchoolIntent) {
@@ -75,17 +74,16 @@ class SchoolViewModel(private val towns: TownRepository, private val clock: Cloc
             SchoolIntent.RetryTapped -> if (_state.value == SchoolUiState.Failed) open()
             is SchoolIntent.LessonSelected -> select(intent.lesson)
             is SchoolIntent.StudyTapped -> start(intent.lesson)
-            is SchoolIntent.StopTapped -> stop(intent.lesson)
         }
     }
 
     private fun show() {
         if (isShown) return
         isShown = true
-        val last: TownSnapshot? = shown
+        val last: LearnerSnapshot? = shown
         when {
             last != null ->
-                projection = viewModelScope.launch { follower.follow(last, firstReadAt = serverNow(clock, gap)) }
+                following = viewModelScope.launch { follower.follow(last, firstReadAt = serverNow(clock, gap)) }
             _state.value == SchoolUiState.Loading -> open()
             _state.value == SchoolUiState.Failed -> readFirst()
         }
@@ -93,46 +91,29 @@ class SchoolViewModel(private val towns: TownRepository, private val clock: Cloc
 
     private fun hide() {
         isShown = false
-        projection?.cancel()
+        following?.cancel()
     }
 
     private fun open() {
-        val held: HeldTown? = towns.town.value
-        if (held != null) return openHeld(held)
         _state.value = SchoolUiState.Loading
         readFirst()
     }
 
     private fun readFirst() {
-        projection?.cancel()
-        projection = viewModelScope.launch {
-            val town: TownSnapshot =
-                readUntilReached(::readTown, onUnreachable = { _state.value = SchoolUiState.Failed }) ?: return@launch
-            follower.follow(town, firstReadAt = town.nextChangeAfter(serverNow(clock, gap)))
+        following?.cancel()
+        following = viewModelScope.launch {
+            val read: LearnerSnapshot =
+                readUntilReached(::readLearner, onUnreachable = { _state.value = SchoolUiState.Failed })
+                    ?: return@launch
+            follower.follow(read, firstReadAt = read.nextDueAfter(serverNow(clock, gap)))
         }
     }
 
-    private suspend fun readTown(): ReadAnswer<TownSnapshot> = when (val answer: TownReadResult = towns.read()) {
-        is TownReadResult.Read -> ReadAnswer.Read(measured(answer.town))
-        TownReadResult.NoTown -> {
-            _effects.send(SchoolEffect.NoTown)
-            ReadAnswer.Ended
+    private suspend fun readLearner(): ReadAnswer<LearnerSnapshot> =
+        when (val answer: LearnerReadResult = learner.read()) {
+            is LearnerReadResult.Read -> ReadAnswer.Read(measured(answer.learner))
+            LearnerReadResult.Unreachable -> ReadAnswer.Unreachable
         }
-        TownReadResult.Unreachable -> ReadAnswer.Unreachable
-    }
-
-    private fun adopt(held: HeldTown) {
-        val last: TownSnapshot = shown ?: return
-        if (held.town == last) return
-        gap = held.gap
-        restartFrom(held.town, taps.requests.keptAfterRead())
-    }
-
-    private fun openHeld(held: HeldTown) {
-        gap = held.gap
-        draw(held.town)
-        projection = viewModelScope.launch { follower.follow(held.town, firstReadAt = serverNow(clock, gap)) }
-    }
 
     private fun select(lesson: LessonId) {
         taps = taps.copy(selected = lesson)
@@ -140,72 +121,49 @@ class SchoolViewModel(private val towns: TownRepository, private val clock: Cloc
     }
 
     private fun start(lesson: LessonId) {
-        if (taps.requests.start == SchoolUiState.LessonRequestStatus.Waiting) return
-        drawRequests(taps.requests.copy(start = SchoolUiState.LessonRequestStatus.Waiting))
+        if (taps.start == SchoolUiState.LessonRequestStatus.Waiting) return
+        drawStart(SchoolUiState.LessonRequestStatus.Waiting)
         viewModelScope.launch {
-            when (val answer: TownLessonResult = towns.startLesson(lesson)) {
-                is TownLessonResult.Answered -> {
-                    restartFrom(
-                        answer.town,
-                        taps.requests.keptAfterRead().copy(start = SchoolUiState.LessonRequestStatus.Idle),
-                    )
-                    _effects.send(SchoolEffect.LessonStarted)
+            when (val answer: LessonStartResult = learner.startLesson(lesson)) {
+                is LessonStartResult.Started -> {
+                    restartFrom(answer.learner)
+                    _effects.send(SchoolEffect.LessonStarted(lesson))
                 }
-                is TownLessonResult.Refused ->
-                    drawRequests(
-                        taps.requests.copy(start = SchoolUiState.LessonRequestStatus.Refused(lesson, answer.refusal)),
-                    )
-                TownLessonResult.Unreachable ->
-                    drawRequests(taps.requests.copy(start = SchoolUiState.LessonRequestStatus.Unreachable(lesson)))
+                LessonStartResult.LessonNotFound -> drawRefusal(lesson, SchoolUiState.StartRefusal.LessonNotFound)
+                LessonStartResult.LessonAlreadyStudied ->
+                    drawRefusal(lesson, SchoolUiState.StartRefusal.LessonAlreadyStudied)
+                LessonStartResult.Unreachable -> drawStart(SchoolUiState.LessonRequestStatus.Unreachable(lesson))
             }
         }
     }
 
-    private fun stop(lesson: LessonId) {
-        if (taps.requests.stop == SchoolUiState.LessonRequestStatus.Waiting) return
-        drawRequests(taps.requests.copy(stop = SchoolUiState.LessonRequestStatus.Waiting))
-        viewModelScope.launch {
-            when (val answer: TownLessonResult = towns.stopLesson(lesson)) {
-                is TownLessonResult.Answered ->
-                    restartFrom(
-                        answer.town,
-                        taps.requests.keptAfterRead().copy(stop = SchoolUiState.LessonRequestStatus.Idle),
-                    )
-                is TownLessonResult.Refused ->
-                    drawRequests(
-                        taps.requests.copy(stop = SchoolUiState.LessonRequestStatus.Refused(lesson, answer.refusal)),
-                    )
-                TownLessonResult.Unreachable ->
-                    drawRequests(taps.requests.copy(stop = SchoolUiState.LessonRequestStatus.Unreachable(lesson)))
-            }
+    private fun drawRefusal(lesson: LessonId, refusal: SchoolUiState.StartRefusal) {
+        drawStart(SchoolUiState.LessonRequestStatus.Refused(lesson, refusal))
+    }
+
+    private fun restartFrom(read: LearnerSnapshot) {
+        following?.cancel()
+        taps = taps.copy(start = SchoolUiState.LessonRequestStatus.Idle)
+        draw(read)
+        if (!isShown) return
+        following = viewModelScope.launch {
+            follower.follow(read, firstReadAt = read.nextDueAfter(serverNow(clock, gap)))
         }
     }
 
-    private fun restartFrom(town: TownSnapshot, kept: SchoolRequests) {
-        projection?.cancel()
-        taps = taps.copy(requests = kept)
-        draw(town)
-        if (isShown) {
-            projection = viewModelScope.launch {
-                follower.follow(town, firstReadAt = town.nextChangeAfter(serverNow(clock, gap)))
-            }
-        }
-    }
-
-    private fun drawRequests(next: SchoolRequests) {
-        taps = taps.copy(requests = next)
+    private fun drawStart(next: SchoolUiState.LessonRequestStatus) {
+        taps = taps.copy(start = next)
         _state.update { current: SchoolUiState ->
-            if (current is SchoolUiState.Content) current.copy(start = next.start, stop = next.stop) else current
+            if (current is SchoolUiState.Content) current.copy(start = next) else current
         }
     }
 
-    private fun draw(town: TownSnapshot) {
-        shown = town
-        val now: Instant = serverNow(clock, gap)
-        _state.value = town.contentAt(now = now, gap = gap, requests = taps.requests, selected = taps.selected)
+    private fun draw(read: LearnerSnapshot) {
+        shown = read
+        _state.value = read.contentAt(now = serverNow(clock, gap), gap = gap, taps = taps)
     }
 
-    private fun measured(read: TownSnapshot): TownSnapshot {
+    private fun measured(read: LearnerSnapshot): LearnerSnapshot {
         gap = gapOf(read.readAt, clock)
         return read
     }

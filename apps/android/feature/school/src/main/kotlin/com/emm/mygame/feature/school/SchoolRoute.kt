@@ -15,26 +15,22 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SchoolRoute(
-    onNoTown: () -> Unit,
     onLessonOpen: (LessonId) -> Unit,
-    onLessonStart: () -> Unit,
+    onLessonStart: (LessonId) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    holdoutChecks: @Composable () -> Unit = {},
     placement: @Composable () -> Unit = {},
     ring: @Composable () -> Unit = {},
     viewModel: SchoolViewModel = koinViewModel(),
 ) {
     val state: SchoolUiState by viewModel.state.collectAsStateWithLifecycle()
-    val currentOnNoTown: () -> Unit by rememberUpdatedState(onNoTown)
-    val currentOnLessonStart: () -> Unit by rememberUpdatedState(onLessonStart)
+    val currentOnLessonStart: (LessonId) -> Unit by rememberUpdatedState(onLessonStart)
     LaunchedEffect(viewModel) {
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: SchoolEffect ->
                 when (effect) {
-                    SchoolEffect.NoTown -> currentOnNoTown()
-                    SchoolEffect.LessonStarted -> currentOnLessonStart()
+                    is SchoolEffect.LessonStarted -> currentOnLessonStart(effect.lesson)
                 }
             }
         }
@@ -50,7 +46,6 @@ fun SchoolRoute(
         modifier = modifier,
         onTextOpen = onTextOpen,
         onReviewsOpen = onReviewsOpen,
-        holdoutChecks = holdoutChecks,
         placement = placement,
         ring = ring,
     )

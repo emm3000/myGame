@@ -1,12 +1,10 @@
 package com.emm.mygame.feature.school
 
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.school.TownLessonRefusal
-import com.emm.mygame.core.model.town.school.TownLessonResult
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.LessonStartResult
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -21,87 +19,78 @@ class SchoolRequestAnswersTest {
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private fun TestScope.schoolReading(town: TownSnapshot): SchoolViewModel = schoolReadingFrom(towns, town)
+    private val dueInTenSeconds: LearnerSnapshot = learnerOf(nextDueAt = readInstant + 10.seconds)
+
+    private fun TestScope.schoolReading(read: LearnerSnapshot): SchoolViewModel = schoolReadingFrom(learner, read)
 
     @Test
-    fun `stops a lesson by the id the slot names`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Answered(townOf()))
+    fun `starts a lesson by the id the player tapped`() = runTest {
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
+        learner.answerStart(LessonStartResult.Started(learnerOf()))
 
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
+        viewModel.onIntent(SchoolIntent.StudyTapped(secondLesson))
         runCurrent()
 
-        assertEquals(listOf(firstLesson), towns.lessonStops)
+        assertEquals(listOf(secondLesson), learner.lessonStarts)
     }
 
     @Test
-    fun `draws the town a stop answers`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Answered(townOf()))
+    fun `starts a lesson once on a double tap`() = runTest {
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
 
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
+        viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
+        viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
 
-        assertEquals(SchoolUiState.SlotLine.Idle, contentOf(viewModel).slot)
+        assertEquals(1, learner.lessonStarts.size)
     }
 
     @Test
-    fun `stops a lesson once on a double tap`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
+    fun `keeps a start's outage beside the lesson that asked`() = runTest {
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
+        learner.answerStart(LessonStartResult.Unreachable)
 
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
+        viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
 
-        assertEquals(1, towns.lessonStops.size)
+        assertEquals(SchoolUiState.LessonRequestStatus.Unreachable(firstLesson), contentOf(viewModel).start)
     }
 
     @Test
-    fun `keeps a refused stop beside the slot`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Refused(TownLessonRefusal.LessonStudyNotFound))
+    fun `keeps a start refused as not found beside the lesson that asked`() = runTest {
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
+        learner.answerStart(LessonStartResult.LessonNotFound)
 
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
+        viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
 
         assertEquals(
-            SchoolUiState.LessonRequestStatus.Refused(firstLesson, TownLessonRefusal.LessonStudyNotFound),
-            contentOf(viewModel).stop,
+            SchoolUiState.LessonRequestStatus.Refused(firstLesson, SchoolUiState.StartRefusal.LessonNotFound),
+            contentOf(viewModel).start,
         )
     }
 
     @Test
-    fun `keeps a stop's outage beside the slot`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Unreachable)
-
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
-        runCurrent()
-
-        assertEquals(SchoolUiState.LessonRequestStatus.Unreachable(firstLesson), contentOf(viewModel).stop)
-    }
-
-    @Test
     fun `clears a refusal at the next read`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf(lasting = 10.seconds)))
-        towns.answerLesson(TownLessonResult.Unreachable)
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
+        val viewModel: SchoolViewModel = schoolReading(dueInTenSeconds)
+        learner.answerStart(LessonStartResult.Unreachable)
+        viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
-        towns.answerRead(TownReadResult.Read(townOf(readAt = readInstant + 10.seconds)))
+        learner.answerRead(LearnerReadResult.Read(learnerOf(readAt = readInstant + 10.seconds)))
 
         advanceTimeBy(10.seconds)
         runCurrent()
 
-        assertEquals(SchoolUiState.LessonRequestStatus.Idle, contentOf(viewModel).stop)
+        assertEquals(SchoolUiState.LessonRequestStatus.Idle, contentOf(viewModel).start)
     }
 
     @Test
     fun `keeps a start waiting through a read`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(seasonEndsAt = readInstant + 10.seconds))
+        val viewModel: SchoolViewModel = schoolReading(dueInTenSeconds)
         viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
-        towns.answerRead(TownReadResult.Read(townOf(readAt = readInstant + 10.seconds)))
+        learner.answerRead(LearnerReadResult.Read(learnerOf(readAt = readInstant + 10.seconds)))
 
         advanceTimeBy(10.seconds)
         runCurrent()
@@ -111,8 +100,8 @@ class SchoolRequestAnswersTest {
 
     @Test
     fun `clears the wait once a start answers`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf())
-        towns.answerLesson(TownLessonResult.Answered(townOf(lessonSlot = slotOf())))
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
+        learner.answerStart(LessonStartResult.Started(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true)))))
 
         viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
@@ -121,67 +110,26 @@ class SchoolRequestAnswersTest {
     }
 
     @Test
-    fun `clears the wait once a stop answers`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Answered(townOf()))
-
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
-        runCurrent()
-
-        assertEquals(SchoolUiState.LessonRequestStatus.Idle, contentOf(viewModel).stop)
-    }
-
-    @Test
-    fun `clears a stop's refusal when a start answers`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Unreachable)
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
-        runCurrent()
-        towns.answerLesson(TownLessonResult.Answered(townOf(lessonSlot = slotOf())))
+    fun `draws the learner a start answers`() = runTest {
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
+        learner.answerStart(LessonStartResult.Started(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true)))))
 
         viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
 
-        assertEquals(SchoolUiState.LessonRequestStatus.Idle, contentOf(viewModel).stop)
+        assertEquals(listOf(true), contentOf(viewModel).lessons.map(SchoolUiState.LessonCard::isStudied))
     }
 
     @Test
-    fun `clears a start's refusal when a stop answers`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf()))
-        towns.answerLesson(TownLessonResult.Unreachable)
-        viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
-        runCurrent()
-        towns.answerLesson(TownLessonResult.Answered(townOf()))
-
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
-        runCurrent()
-
-        assertEquals(SchoolUiState.LessonRequestStatus.Idle, contentOf(viewModel).start)
-    }
-
-    @Test
-    fun `reads nothing at the finish of a lesson the player stopped`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf(lessonSlot = slotOf(lasting = 10.seconds)))
-        towns.answerLesson(TownLessonResult.Answered(townOf()))
-        viewModel.onIntent(SchoolIntent.StopTapped(firstLesson))
-        runCurrent()
-
-        advanceTimeBy(5.minutes)
-        runCurrent()
-
-        assertEquals(1, towns.readCount)
-    }
-
-    @Test
-    fun `reads at the finish of a lesson the api answers as started`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(townOf())
-        towns.answerLesson(TownLessonResult.Answered(townOf(lessonSlot = slotOf(lasting = 10.seconds))))
+    fun `reads at the next due review a start answers with`() = runTest {
+        val viewModel: SchoolViewModel = schoolReading(learnerOf())
+        learner.answerStart(LessonStartResult.Started(dueInTenSeconds))
         viewModel.onIntent(SchoolIntent.StudyTapped(firstLesson))
         runCurrent()
 
         advanceTimeBy(10.seconds)
         runCurrent()
 
-        assertEquals(2, towns.readCount)
+        assertEquals(2, learner.readCount)
     }
 }

@@ -8,10 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.testing.townOf
-import com.emm.mygame.navigation.wordReadingOf
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,13 +17,10 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ReviewEndNavigationTest : SignedInScreenFixture() {
 
-    private val unreadFirst: NextStep = NextStep.Reviews(count = 0, readFirst = listOf(firstLesson))
-
-    private val readingTown: TownSnapshot = townOf(
+    private val readingLearner: LearnerSnapshot = learnerOf(
         readAt,
-        nextStep = unreadFirst,
         lessons = listOf(
-            lessonOf(firstLesson).copy(readings = listOf(wordReadingOf("water", "agua", WATER_FRAME))),
+            learnerLessonOf(firstLesson, listOf(learnerWordOf("water", "agua", WATER_FRAME))),
         ),
     )
 
@@ -36,7 +30,11 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
     @Test
     fun `reviews entered from a lesson's words return to Today at their end, with the words popped`() {
         learning.answerRead(ReviewsReadResult.Read(noCards.copy(readFirst = listOf(firstLesson))))
-        showing(Destination.Today, Destination.LessonWords(firstLesson, walked = emptyList()), town = readingTown)
+        showing(
+            Destination.Today,
+            Destination.LessonWords(firstLesson, walked = emptyList()),
+            learnerRead = readingLearner,
+        )
         waitFor(wayOn(START_REVIEWS))
         learning.answerRead(ReviewsReadResult.Read(noCards))
 

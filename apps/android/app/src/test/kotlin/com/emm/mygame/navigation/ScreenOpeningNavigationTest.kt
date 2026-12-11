@@ -70,7 +70,7 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `opens the next lesson of the walk`() {
-        onTheFirstLessonOfTheWalk(secondReadings = listOf(townWord))
+        onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
 
         wayOn("Siguiente lección").performClick()
 
@@ -79,7 +79,7 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `opens the reviews at the end of the walk`() {
-        onTheFirstLessonOfTheWalk(secondReadings = listOf(townWord))
+        onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
         wayOn("Siguiente lección").performClick()
         waitForLine("We live in a town.")
         learning.answerRead(noReviews)

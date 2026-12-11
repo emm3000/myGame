@@ -74,7 +74,6 @@ class SchoolTextViewModel(
                 is TownTextResult.Read ->
                     _state.value = SchoolTextUiState.Reading(answer.text, tapped = null, open = null)
                 TownTextResult.NotOpen -> _state.value = SchoolTextUiState.NotOpen
-                TownTextResult.NoTown -> _effects.send(SchoolTextEffect.NoTown)
                 TownTextResult.Unreachable -> _state.value = SchoolTextUiState.Failed
             }
         }

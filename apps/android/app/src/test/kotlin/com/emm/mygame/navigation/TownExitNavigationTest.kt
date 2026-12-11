@@ -35,7 +35,7 @@ class TownExitNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `links back to the town from a lesson's words`() {
-        onTheFirstLessonOfTheWalk(secondReadings = listOf(townWord))
+        onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
 
         assertLinksBackToTheTown()
     }

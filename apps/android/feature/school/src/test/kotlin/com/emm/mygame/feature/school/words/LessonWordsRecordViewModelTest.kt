@@ -1,16 +1,16 @@
 package com.emm.mygame.feature.school.words
 
 import app.cash.turbine.test
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.voice.VoiceControlsState
-import com.emm.mygame.feature.school.lessonOf
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerLessonOf
+import com.emm.mygame.feature.school.learnerOf
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -26,14 +26,15 @@ class LessonWordsRecordViewModelTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
-    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
+    private val read: LearnerSnapshot =
+        learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.readingWith(recorder: FakePhoneRecorder): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town, recorder = recorder)
+        lessonWordsReadingFrom(learner, learning, read, recorder = recorder)
 
     private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
         intents.forEach(viewModel::onIntent)
@@ -90,12 +91,12 @@ class LessonWordsRecordViewModelTest {
     @Test
     fun `recording and playing read nothing from the api`() = runTest {
         val viewModel: LessonWordsViewModel = readingWith(FakePhoneRecorder(isAllowed = true))
-        val townReads: Int = towns.readCount
+        val learnerReads: Int = learner.readCount
         val reviewReads: Int = learning.readCount
 
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
 
-        assertEquals(listOf(townReads, reviewReads), listOf(towns.readCount, learning.readCount))
+        assertEquals(listOf(learnerReads, reviewReads), listOf(learner.readCount, learning.readCount))
     }
 
     @Test
@@ -367,7 +368,7 @@ class LessonWordsRecordViewModelTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
         val recorder: VoiceHearingRecorder = VoiceHearingRecorder(voice, FakePhoneRecorder(isAllowed = true))
         val viewModel: LessonWordsViewModel =
-            lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+            lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
 
         tap(viewModel, LessonWordsIntent.ListenTapped, LessonWordsIntent.RecordTapped)
 
@@ -379,7 +380,7 @@ class LessonWordsRecordViewModelTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
         val recorder: VoiceHearingRecorder = VoiceHearingRecorder(voice, FakePhoneRecorder(isAllowed = false))
         val viewModel: LessonWordsViewModel =
-            lessonWordsReadingFrom(towns, learning, town, voice = voice, recorder = recorder)
+            lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
 
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ListenTapped)
         tap(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))

@@ -2,24 +2,19 @@ package com.emm.mygame.feature.school.words
 
 import com.emm.mygame.core.model.learning.OwnSentenceFault
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
-import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.feature.school.lessonOf
+import com.emm.mygame.feature.school.learnerLessonOf
 import com.emm.mygame.feature.school.readInstant
-import com.emm.mygame.feature.school.slotOf
-import com.emm.mygame.feature.school.townOf
+import com.emm.mygame.feature.school.learnerOf
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -32,13 +27,14 @@ class LessonWordsOwnSentenceViewModelTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
     private val feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository()
 
-    private val town: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = listOf(homeWord, waterWord))))
+    private val read: LearnerSnapshot =
+        learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private val homeSentence: String = "I go home after work."
 
@@ -46,7 +42,7 @@ class LessonWordsOwnSentenceViewModelTest {
         voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
         recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
     ): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town, feedback = feedback, voice = voice, recorder = recorder)
+        lessonWordsReadingFrom(learner, learning, read, feedback = feedback, voice = voice, recorder = recorder)
 
     private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
         intents.forEach(viewModel::onIntent)
@@ -62,40 +58,6 @@ class LessonWordsOwnSentenceViewModelTest {
         feedback.answer(result)
         runCurrent()
         return readingOf(viewModel).ownSentence
-    }
-
-    private fun TestScope.studying(): LessonWordsViewModel =
-        lessonWordsReadingFrom(towns, learning, town.copy(lessonSlot = slotOf()), feedback = feedback)
-
-    private fun TestScope.readAtLessonEnd(readings: List<TownSnapshot.WordReading>) {
-        val ended: TownSnapshot = townOf(lessons = listOf(lessonOf(readings = readings)))
-        towns.answerRead(TownReadResult.Read(ended.copy(readAt = readInstant + 150.seconds)))
-        learning.answerRead(readReviewsOf())
-        advanceTimeBy(150.seconds)
-        runCurrent()
-    }
-
-    @Test
-    fun `a read that changes the word shown while a check is out opens an empty field`() = runTest {
-        val viewModel: LessonWordsViewModel = studying()
-        checked(viewModel, homeSentence)
-
-        readAtLessonEnd(readings = listOf(waterWord))
-
-        val shown: LessonWordsUiState.Reading = readingOf(viewModel)
-        assertEquals(waterWord to OwnSentence.empty, shown.word to shown.ownSentence)
-    }
-
-    @Test
-    fun `a read that only fades the shown word's support keeps the sentence`() = runTest {
-        val viewModel: LessonWordsViewModel = studying()
-        tap(viewModel, LessonWordsIntent.OwnSentenceChanged(homeSentence))
-        val fadedHome: TownSnapshot.WordReading =
-            homeWord.copy(support = homeWord.support?.copy(shown = WordSupport.Shown.OnTap))
-
-        readAtLessonEnd(readings = listOf(fadedHome, waterWord))
-
-        assertEquals(homeSentence, readingOf(viewModel).ownSentence.text)
     }
 
     @Test
@@ -249,7 +211,7 @@ class LessonWordsOwnSentenceViewModelTest {
 
     @Test
     fun `the next word opens with an empty field`() = runTest {
-        val viewModel: LessonWordsViewModel = studying()
+        val viewModel: LessonWordsViewModel = reading()
         tap(viewModel, LessonWordsIntent.OwnSentenceChanged(homeSentence))
 
         tap(viewModel, LessonWordsIntent.NextWordTapped)

@@ -1,66 +1,33 @@
 package com.emm.mygame.feature.school.words
 
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStepCard
-import com.emm.mygame.core.model.town.guidance.nextStepCard
-import com.emm.mygame.core.model.town.nameOf
-import com.emm.mygame.core.projection.countdownTo
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.frameText
 import com.emm.mygame.core.ui.voice.SpokenFrame
 import com.emm.mygame.core.ui.voice.VoiceControlsState
-import kotlin.time.Duration
-import kotlin.time.Instant
+import com.emm.mygame.feature.school.numberOf
 
-internal data class LessonRead(val town: TownSnapshot, val readFirst: List<LessonId>?) {
+internal data class LessonRead(val learner: LearnerSnapshot, val readFirst: List<LessonId>) {
 
-    fun isDrawableWithoutReadFirst(lesson: LessonId, now: Instant): Boolean =
-        readingsOf(lesson).isEmpty() || remainingOf(lesson, now) != null
-
-    fun nextFinishAfter(now: Instant): Instant? =
-        town.lessonSlot?.finishesAt?.takeIf { finish: Instant -> finish > now }
-
-    fun remainingOf(lesson: LessonId, now: Instant): Duration? = town.lessonSlot
-        ?.takeIf { slot: TownSnapshot.LessonSlot -> slot.lesson == lesson }
-        ?.let { slot: TownSnapshot.LessonSlot -> countdownTo(finishesAt = slot.finishesAt, now = now) }
-        ?.takeIf { remaining: Duration -> remaining > Duration.ZERO }
-
-    fun stateOf(
-        walk: LessonWalk,
-        taps: LessonWordsTaps,
-        voice: VoiceControlsState,
-        now: Instant,
-    ): LessonWordsUiState {
-        val readings: List<TownSnapshot.WordReading> = readingsOf(walk.lesson)
-        val nextStep: NextStepCard = town.nextStepCard()
-        if (readings.isEmpty()) return LessonWordsUiState.NothingToRead(nextStep)
-        val index: Int = minOf(taps.wordIndex, readings.lastIndex)
-        val remaining: Duration? = remainingOf(walk.lesson, now)
+    fun stateOf(walk: LessonWalk, taps: LessonWordsTaps, voice: VoiceControlsState): LessonWordsUiState {
+        val lesson: LearnerSnapshot.Lesson = learner.lessons.firstOrNull { held: LearnerSnapshot.Lesson ->
+            held.id == walk.lesson
+        } ?: return LessonWordsUiState.NothingToRead
+        if (lesson.readings.isEmpty()) return LessonWordsUiState.NothingToRead
         return LessonWordsUiState.Reading(
-            name = town.nameOf(walk.lesson),
-            theme = shelvedOf(walk.lesson)?.theme,
-            words = readings,
-            index = index,
-            remaining = remaining,
-            wayOn = if (remaining == null && readFirst != null) wayOnOf(readFirst, walk.opened) else null,
+            number = learner.numberOf(walk.lesson),
+            theme = lesson.theme,
+            words = lesson.readings,
+            index = minOf(taps.wordIndex, lesson.readings.lastIndex),
+            wayOn = wayOnOf(readFirst, walk.opened),
             shownSupport = taps.shownSupport,
             voice = voice,
-            isNextStepThisLesson = nextStep.action == NextStepCard.Action.ReadWords(walk.lesson),
-            nextStep = nextStep,
             ownSentence = taps.ownSentence,
         )
     }
-
-    private fun shelvedOf(lesson: LessonId): TownSnapshot.Lesson? =
-        town.lessons.firstOrNull { candidate: TownSnapshot.Lesson -> candidate.id == lesson }
-
-    private fun readingsOf(lesson: LessonId): List<TownSnapshot.WordReading> = shelvedOf(lesson)?.readings
-        ?: town.releasedLessons.firstOrNull { candidate: TownSnapshot.ReleasedLesson -> candidate.id == lesson }
-            ?.readings
-            .orEmpty()
 }
 
-internal fun TownSnapshot.WordReading.toSpokenFrame(): SpokenFrame =
+internal fun LearnerSnapshot.WordReading.toSpokenFrame(): SpokenFrame =
     SpokenFrame(wordBefore = word, text = frame.frameText())
 
 internal fun wayOnOf(readFirst: List<LessonId>, opened: List<LessonId>): LessonWordsUiState.WayOn {

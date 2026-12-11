@@ -11,7 +11,6 @@ import com.emm.mygame.core.ui.rememberPlayerCopy
 internal fun LessonStartAnswer(
     lesson: LessonId,
     start: SchoolUiState.LessonRequestStatus,
-    opening: SchoolUiState.CapOpening,
     modifier: Modifier = Modifier,
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
@@ -21,5 +20,5 @@ internal fun LessonStartAnswer(
         SchoolUiState.LessonRequestStatus.Idle, SchoolUiState.LessonRequestStatus.Waiting -> null
     }
     if (asked != lesson) return
-    copy.requestAnswerOf(start, opening)?.let { line: String -> MyGameInlineAlert(message = line, modifier = modifier) }
+    copy.requestAnswerOf(start)?.let { line: String -> MyGameInlineAlert(message = line, modifier = modifier) }
 }

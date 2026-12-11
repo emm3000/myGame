@@ -30,7 +30,6 @@ fun LessonWordsRoute(
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: LessonWordsEffect ->
                 when (effect) {
-                    LessonWordsEffect.NoTown -> currentNavigation.onNoTown()
                     LessonWordsEffect.AskToRecord -> currentAsk()
                     LessonWordsEffect.OpenRecordSettings -> currentNavigation.onRecordSettingsOpen()
                 }

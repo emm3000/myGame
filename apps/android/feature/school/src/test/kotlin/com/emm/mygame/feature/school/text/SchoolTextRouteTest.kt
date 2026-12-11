@@ -45,8 +45,6 @@ class SchoolTextRouteTest {
 
     private var isOnScreen: Boolean by mutableStateOf(true)
 
-    private var noTownCount: Int = 0
-
     private var settingsOpens: Int = 0
 
     private val graph: KoinApplication = koinApplication {
@@ -80,16 +78,6 @@ class SchoolTextRouteTest {
         composeRule.waitUntil { texts.reads.isNotEmpty() }
 
         assertEquals(listOf(destinationText), texts.reads)
-    }
-
-    @Test
-    fun `leaves for the town when the player holds none`() {
-        texts.answerText(TownTextResult.NoTown)
-
-        showRoute(courseTextId)
-        composeRule.waitForIdle()
-
-        assertEquals(1, noTownCount)
     }
 
     @Test
@@ -143,7 +131,6 @@ class SchoolTextRouteTest {
                         SchoolTextRoute(
                             text = text,
                             navigation = SchoolTextNavigation(
-                                onNoTown = { noTownCount += 1 },
                                 onSchoolOpen = {},
                                 onRecordSettingsOpen = { settingsOpens += 1 },
                             ),

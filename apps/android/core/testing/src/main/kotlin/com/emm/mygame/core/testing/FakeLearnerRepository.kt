@@ -17,6 +17,9 @@ class FakeLearnerRepository : LearnerRepository {
     val lessonStarts: List<LessonId>
         get() = _lessonStarts.toList()
 
+    var readCount: Int = 0
+        private set
+
     fun answerRead(result: LearnerReadResult) {
         reads.trySend(result)
     }
@@ -25,7 +28,10 @@ class FakeLearnerRepository : LearnerRepository {
         starts.trySend(result)
     }
 
-    override suspend fun read(): LearnerReadResult = reads.receive()
+    override suspend fun read(): LearnerReadResult {
+        readCount += 1
+        return reads.receive()
+    }
 
     override suspend fun startLesson(lesson: LessonId): LessonStartResult {
         _lessonStarts += lesson

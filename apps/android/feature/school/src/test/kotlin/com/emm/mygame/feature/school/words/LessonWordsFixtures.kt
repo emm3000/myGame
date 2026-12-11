@@ -7,15 +7,14 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStepCard
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.feature.school.firstLesson
@@ -29,13 +28,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 
-internal val homeWord: TownSnapshot.WordReading =
+internal val homeWord: LearnerSnapshot.WordReading =
     wordReadingOf(word = "home", gloss = "hogar", frame = "This is my home.")
 
-internal val waterWord: TownSnapshot.WordReading =
+internal val waterWord: LearnerSnapshot.WordReading =
     wordReadingOf(word = "water", gloss = "agua", frame = "I drink water.")
 
-internal val farmWord: TownSnapshot.WordReading =
+internal val farmWord: LearnerSnapshot.WordReading =
     wordReadingOf(word = "farm", gloss = "granja", frame = "The farm is big.")
 
 internal val quietVoice: VoiceControlsState = VoiceControlsState(
@@ -45,8 +44,8 @@ internal val quietVoice: VoiceControlsState = VoiceControlsState(
     sounding = null,
 )
 
-internal fun wordReadingOf(word: String, gloss: String, frame: String): TownSnapshot.WordReading =
-    TownSnapshot.WordReading(
+internal fun wordReadingOf(word: String, gloss: String, frame: String): LearnerSnapshot.WordReading =
+    LearnerSnapshot.WordReading(
         id = WordId("word-$word"),
         word = word,
         frame = listOf(FrameSpan(text = frame, support = null)),
@@ -60,7 +59,7 @@ internal fun readingOf(viewModel: LessonWordsViewModel): LessonWordsUiState.Read
     viewModel.state.value as LessonWordsUiState.Reading
 
 internal fun TestScope.lessonWordsViewModelOf(
-    towns: FakeTownRepository,
+    learner: FakeLearnerRepository,
     learning: FakeLearningRepository,
     feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     lesson: LessonId = firstLesson,
@@ -71,7 +70,7 @@ internal fun TestScope.lessonWordsViewModelOf(
     clock: Clock = TestClock(testScheduler, start),
 ): LessonWordsViewModel {
     val viewModel: LessonWordsViewModel =
-        LessonWordsViewModel(LessonWalk(lesson, walked), towns, learning, feedback, voice, recorder, clock)
+        LessonWordsViewModel(LessonWalk(lesson, walked), learner, learning, feedback, voice, recorder, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
@@ -83,9 +82,9 @@ internal fun TestScope.lessonWordsViewModelOf(
 }
 
 internal fun TestScope.lessonWordsReadingFrom(
-    towns: FakeTownRepository,
+    learner: FakeLearnerRepository,
     learning: FakeLearningRepository,
-    town: TownSnapshot,
+    read: LearnerSnapshot,
     feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     readFirst: List<LessonId> = emptyList(),
     walked: List<LessonId> = emptyList(),
@@ -93,11 +92,11 @@ internal fun TestScope.lessonWordsReadingFrom(
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
     clock: Clock = TestClock(testScheduler, readInstant),
 ): LessonWordsViewModel {
-    towns.answerRead(TownReadResult.Read(town))
+    learner.answerRead(LearnerReadResult.Read(read))
     learning.answerRead(readReviewsOf(readFirst))
     val viewModel: LessonWordsViewModel =
         lessonWordsViewModelOf(
-            towns,
+            learner,
             learning,
             feedback = feedback,
             walked = walked,
@@ -108,10 +107,3 @@ internal fun TestScope.lessonWordsReadingFrom(
     runCurrent()
     return viewModel
 }
-
-internal val studyLessonTwo: NextStepCard = NextStepCard(
-    line = NextStepCard.Line.Lesson(number = 2),
-    detail = null,
-    countdown = null,
-    action = NextStepCard.Action.Study(number = 2),
-)

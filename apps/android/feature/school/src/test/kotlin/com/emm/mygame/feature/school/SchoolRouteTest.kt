@@ -11,9 +11,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.testing.FakeTownRepository
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LessonStartResult
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -31,18 +35,18 @@ class SchoolRouteTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val screenOwner: ScreenOwner = ScreenOwner()
 
-    private var noTownCount: Int = 0
+    private val lessonStarts: MutableList<LessonId> = mutableListOf()
 
     private val graph: KoinApplication = koinApplication {
         allowOverride(false)
         modules(
             schoolBindings,
             module {
-                single<TownRepository> { towns }
+                single<LearnerRepository> { learner }
                 single<Clock> { Clock.System }
             },
         )
@@ -54,9 +58,8 @@ class SchoolRouteTest {
                 CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
                     MyGameTheme {
                         SchoolRoute(
-                            onNoTown = { noTownCount += 1 },
                             onLessonOpen = {},
-                            onLessonStart = {},
+                            onLessonStart = { lesson: LessonId -> lessonStarts += lesson },
                             onTextOpen = {},
                             onReviewsOpen = {},
                         )
@@ -73,38 +76,43 @@ class SchoolRouteTest {
     }
 
     @Test
-    fun `reads the town once on return from the background`() {
-        towns.answerRead(TownReadResult.Read(townWithCap(10)))
+    fun `reads the learner once on return from the background`() {
+        learner.answerRead(LearnerReadResult.Read(learnerOf()))
         showRoute()
-        waitForLine("Palabras en aprendizaje: 0 de 10")
+        waitForLine("Lección 1")
         composeRule.runOnIdle { screenOwner.move(Lifecycle.State.CREATED) }
-        towns.answerRead(TownReadResult.Read(townWithCap(20)))
+        learner.answerRead(
+            LearnerReadResult.Read(learnerOf(lessons = listOf(learnerLessonOf(), learnerLessonOf(id = secondLesson)))),
+        )
 
         composeRule.runOnIdle { screenOwner.move(Lifecycle.State.RESUMED) }
-        waitForLine("Palabras en aprendizaje: 0 de 20")
+        waitForLine("Lección 2")
 
-        assertEquals(2, towns.readCount)
+        assertEquals(2, learner.readCount)
     }
 
     @Test
     fun `reads nothing while the app stays in the foreground`() {
-        towns.answerRead(TownReadResult.Read(townOf()))
+        learner.answerRead(LearnerReadResult.Read(learnerOf()))
         showRoute()
-        waitForLine("Palabras en aprendizaje: 0 de 10")
+        waitForLine("Lección 1")
 
-        composeRule.onNodeWithText("Palabras en aprendizaje: 0 de 10").assertIsDisplayed()
+        composeRule.onNodeWithText("Lección 1").assertIsDisplayed()
 
-        assertEquals(1, towns.readCount)
+        assertEquals(1, learner.readCount)
     }
 
     @Test
-    fun `hands a town that is gone to the navigation`() {
-        towns.answerRead(TownReadResult.NoTown)
-
+    fun `hands a started lesson to the navigation`() {
+        learner.answerRead(LearnerReadResult.Read(learnerOf()))
+        learner.answerStart(LessonStartResult.Started(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true)))))
         showRoute()
-        composeRule.waitUntil { noTownCount == 1 }
+        waitForLine("Estudiar la lección 1")
 
-        assertEquals(1, noTownCount)
+        composeRule.onNodeWithText("Estudiar la lección 1").performScrollTo().performClick()
+        composeRule.waitUntil { lessonStarts.isNotEmpty() }
+
+        assertEquals(listOf(firstLesson), lessonStarts)
     }
 
     private class ScreenOwner : LifecycleOwner {

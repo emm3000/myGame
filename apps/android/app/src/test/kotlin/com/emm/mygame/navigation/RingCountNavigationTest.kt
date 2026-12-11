@@ -53,7 +53,7 @@ class RingCountNavigationTest : AppNavigationFixture() {
         signedInAtTown(town = playedTown(retainedWords = threeOfFive))
         composeRule.onNode(hasText("Escuela") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
         composeRule.onNodeWithText("Ir a tus lecciones").performScrollTo().performClick()
-        waitForLine("Palabras en aprendizaje: 0 de 10")
+        waitForLine(LEARN_LESSON_ONE)
 
         ring(THREE_OF_FIVE).assertIsDisplayed()
     }
@@ -73,14 +73,14 @@ class RingCountNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `adds no ring read to a screen that reads the town`() {
+    fun `reads the town once for the ring over Learn, which reads no town`() {
         signedInAtTown(town = playedTown(retainedWords = threeOfFive))
         composeRule.onNode(hasText("Escuela") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
         composeRule.waitForIdle()
         val readsOnTheTown: Int = towns.readCount
 
         composeRule.onNodeWithText("Ir a tus lecciones").performScrollTo().performClick()
-        waitForLine("Palabras en aprendizaje: 0 de 10")
+        waitForLine(LEARN_LESSON_ONE)
 
         assertEquals(readsOnTheTown + 1, towns.readCount)
     }
@@ -122,5 +122,9 @@ class RingCountNavigationTest : AppNavigationFixture() {
         tab("Yo").performClick()
 
         waitForRing("2 de 5 palabras aprendidas")
+    }
+
+    private companion object {
+        const val LEARN_LESSON_ONE: String = "Lección 1"
     }
 }

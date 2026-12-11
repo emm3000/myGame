@@ -14,12 +14,15 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeReportRepository
@@ -51,6 +54,8 @@ abstract class SignedInScreenFixture {
 
     protected val holdoutChecks: FakeHoldoutCheckRepository = FakeHoldoutCheckRepository()
 
+    protected val learner: FakeLearnerRepository = FakeLearnerRepository()
+
     protected val learning: FakeLearningRepository = FakeLearningRepository()
 
     protected var shownStack: NavBackStack<NavKey>? = null
@@ -60,6 +65,7 @@ abstract class SignedInScreenFixture {
         fakePortBindings(
             sessions = sessions,
             towns = towns,
+            learner = learner,
             learning = learning,
             reports = reports,
             placements = placements,
@@ -97,9 +103,11 @@ abstract class SignedInScreenFixture {
         vararg destinations: NavKey,
         town: TownSnapshot = playedTown(),
         townReads: Int = READS_AVAILABLE,
+        learnerRead: LearnerSnapshot = learnerOf(readAt, lessons = listOf(learnerLessonOf(firstLesson))),
     ) {
         repeat(SESSION_READS) { sessions.answerRestore(verifiedSession) }
         repeat(townReads) { towns.answerRead(TownReadResult.Read(town)) }
+        repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(learnerRead)) }
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {

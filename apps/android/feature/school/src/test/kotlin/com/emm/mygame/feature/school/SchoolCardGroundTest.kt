@@ -9,14 +9,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 class SchoolCardGroundTest {
@@ -31,37 +28,14 @@ class SchoolCardGroundTest {
         number = 2,
         theme = "Work and money",
         wordCount = 5,
-        enteringWordCount = 5,
-        resource = TownResourceKind.Money,
-        ratePercent = 5,
-        duration = 150.seconds,
-        path = SchoolPathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
-        state = SchoolUiState.LessonState.Open(block = null),
+        path = SchoolUiState.PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
+        isStudied = false,
     )
 
     private val laterSchool: SchoolUiState.Content = SchoolUiState.Content(
-        learning = SchoolUiState.LearningLine(
-            inLearning = 0,
-            cap = 10,
-            pastCapWords = null,
-            opening = SchoolUiState.CapOpening.ReviewsDue,
-        ),
-        slot = SchoolUiState.SlotLine.Idle,
-        skills = listOf(
-            SchoolUiState.SkillLine(
-                lesson = secondLesson,
-                resource = TownResourceKind.Money,
-                level = 1,
-                ratePercent = 5,
-            ),
-        ),
         lessons = listOf(laterLesson),
-        releasedLessons = emptyList(),
         texts = emptyList(),
-        studyMark = null,
-        nextStep = caughtUpCard,
         start = SchoolUiState.LessonRequestStatus.Idle,
-        stop = SchoolUiState.LessonRequestStatus.Idle,
         isHoldoutNoteShown = false,
         bandLines = emptyList(),
         reviews = SchoolUiState.ReviewsLine.Due(count = 3, readFirst = null),
@@ -93,34 +67,6 @@ class SchoolCardGroundTest {
         show(darkTheme = true)
 
         assertEquals(sunken.toArgb(), mostDrawnColorOf(REVIEWS_ROW))
-    }
-
-    @Test
-    fun `draws the learning card on surface-sunken in the light theme`() {
-        show(darkTheme = false)
-
-        assertEquals(sunken.toArgb(), mostDrawnColorOf(LEARNING_CARD))
-    }
-
-    @Test
-    fun `draws the learning card on surface-sunken in the dark theme`() {
-        show(darkTheme = true)
-
-        assertEquals(sunken.toArgb(), mostDrawnColorOf(LEARNING_CARD))
-    }
-
-    @Test
-    fun `draws the skills on surface-sunken in the light theme`() {
-        show(darkTheme = false)
-
-        assertEquals(sunken.toArgb(), mostDrawnColorOf(SKILLS_CARD))
-    }
-
-    @Test
-    fun `draws the skills on surface-sunken in the dark theme`() {
-        show(darkTheme = true)
-
-        assertEquals(sunken.toArgb(), mostDrawnColorOf(SKILLS_CARD))
     }
 
     private fun show(darkTheme: Boolean) {
