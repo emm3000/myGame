@@ -90,19 +90,21 @@ describe('learnerNextStepOf', () => {
   })
 
   it('carries the newest open text beside the lesson to study', () => {
-    const reading = readingOf({ cards: waitingCardsOf(firstLesson) })
+    const reading = readingOf({
+      cards: [...waitingCardsOf(firstLesson), ...waitingCardsOf(secondLesson)],
+    })
 
-    expect(answered(reading, [textFrom('lesson-1')])).toEqual({
+    expect(answered(reading, [textFrom('lesson-1'), textFrom('lesson-2')])).toEqual({
       kind: 'lessonToStudy',
-      lessonId: 'lesson-2',
-      text: { id: 'text-of-lesson-1', title: 'The Story of lesson-1' },
+      lessonId: 'lesson-3',
+      text: { id: 'text-of-lesson-2', title: 'The Story of lesson-2' },
     })
   })
 
   it('answers caughtUp with lessonsDone once no lesson holds a word with no card', () => {
     const reading = readingOf({ cards: curriculum.flatMap(waitingCardsOf) })
 
-    expect(answered(reading, [textFrom('lesson-4')])).toEqual({
+    expect(answered(reading, [textFrom('lesson-1'), textFrom('lesson-4')])).toEqual({
       kind: 'caughtUp',
       reason: 'lessonsDone',
       text: { id: 'text-of-lesson-4', title: 'The Story of lesson-4' },
