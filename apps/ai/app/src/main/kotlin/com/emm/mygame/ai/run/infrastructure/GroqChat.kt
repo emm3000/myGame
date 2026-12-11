@@ -69,7 +69,9 @@ class GroqChat(
                 Outcome.Failure(RunFailure.RateLimited(model, retryAfterOf(response.headers)))
             errorCodeOf(body) in goneModelCodes -> Outcome.Failure(RunFailure.ModelGone(model))
             response.status.is5xxServerError -> Outcome.Failure(RunFailure.ModelUnreachable(model))
-            else -> Outcome.Failure(RunFailure.RequestRejected(model))
+            isRefusedGeneration(response.status, body) ->
+                Outcome.Failure(RunFailure.AnswerOffSchema(model, TokenUsage.NoUsage))
+            else -> Outcome.Failure(RunFailure.RequestRejected(model, response.status.value(), errorCodeOf(body)))
         }
     }
 
@@ -131,6 +133,9 @@ private fun errorCodeOf(body: JsonNode?): String? {
     val code: JsonNode = body?.path("error")?.path("code") ?: return null
     return if (code.isString) code.stringValue() else null
 }
+
+private fun isRefusedGeneration(status: HttpStatusCode, body: JsonNode?): Boolean =
+    status.isSameCodeAs(HttpStatus.BAD_REQUEST) && body?.path("error")?.path("failed_generation")?.isString == true
 
 private fun servedModelOf(body: JsonNode): ModelId? {
     val served: JsonNode = body.path("model")

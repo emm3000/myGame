@@ -147,11 +147,11 @@ class GeminiDraftModelTest {
     }
 
     @Test
-    fun `another refusal of the request answers a rejected request`() {
+    fun `a rejected request keeps its status and error code`() {
         val (outcome: Outcome<ModelDrafts>, _) =
             answerTo(geminiReply(400, geminiError(400, "INVALID_ARGUMENT", null)))
 
-        assertEquals(Outcome.Failure(RunFailure.RequestRejected(HYDROGEN)), outcome)
+        assertEquals(Outcome.Failure(RunFailure.RequestRejected(HYDROGEN, 400, "INVALID_ARGUMENT")), outcome)
     }
 
     @Test
