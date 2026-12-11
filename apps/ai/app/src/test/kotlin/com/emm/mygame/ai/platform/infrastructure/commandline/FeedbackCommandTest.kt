@@ -3,6 +3,7 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.run.infrastructure.PromptReader
@@ -62,7 +63,13 @@ class FeedbackCommandTest {
                 wait = ClockWait(clock),
                 recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(root, TEST_JSON)),
             ),
-            waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(10), longestWait = Duration.ofSeconds(60)),
+            retryPolicyOf = { retryCount: Int ->
+                RetryPolicy(
+                    count = retryCount,
+                    defaultWait = Duration.ofSeconds(10),
+                    longestWait = Duration.ofSeconds(60),
+                )
+            },
             output = PrintStream(printed, true),
             errors = PrintStream(ByteArrayOutputStream(), true),
         )

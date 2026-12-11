@@ -10,6 +10,7 @@ import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
 import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
 import com.emm.mygame.ai.run.domain.Completeness
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
@@ -22,7 +23,7 @@ class RunCommand(
     private val prompts: ReviewPromptReader,
     private val datasets: DatasetReader,
     private val review: RunContentReview,
-    private val waits: RunWaits,
+    private val retryPolicyOf: (retryCount: Int) -> RetryPolicy,
     private val output: PrintStream,
     private val errors: PrintStream,
 ) : Command {
@@ -69,9 +70,7 @@ class RunCommand(
             dataset = dataset,
             parameters = arguments.parameters,
             ledger = SpendLedger(arguments.cap),
-            retryCount = arguments.retryCount,
-            defaultRetryWait = waits.defaultRateLimitWait,
-            longestRetryWait = waits.longestWait,
+            retries = retryPolicyOf(arguments.retryCount),
         )
 
     private fun refuse(reason: String): Int {

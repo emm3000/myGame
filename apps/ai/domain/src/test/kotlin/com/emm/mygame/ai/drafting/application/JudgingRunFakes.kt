@@ -19,6 +19,7 @@ import com.emm.mygame.ai.run.domain.Journal
 import com.emm.mygame.ai.run.domain.LONGEST_RETRY_WAIT
 import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.TEN_O_CLOCK
@@ -83,7 +84,5 @@ fun judgingRun(
     judgedBefore = judgedBefore,
     parameters = parametersOfFourThousandTokensARequest(),
     ledger = ledger,
-    retryCount = retryCount,
-    defaultRetryWait = DEFAULT_RETRY_WAIT,
-    longestRetryWait = LONGEST_RETRY_WAIT,
+    retries = RetryPolicy(count = retryCount, defaultWait = DEFAULT_RETRY_WAIT, longestWait = LONGEST_RETRY_WAIT),
 )

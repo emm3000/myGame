@@ -1,12 +1,5 @@
 package com.emm.mygame.ai.drafting.domain
 
-import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.domain.Recorder
 
-interface DraftRecorder {
-    fun recordHeader(header: DraftHeader): Outcome<Unit>
-
-    fun recordEntry(entry: DraftEntry): Outcome<Unit>
-
-    fun recordEnd(end: RunEnd): Outcome<Unit>
-}
+interface DraftRecorder : Recorder<DraftHeader, DraftEntry>

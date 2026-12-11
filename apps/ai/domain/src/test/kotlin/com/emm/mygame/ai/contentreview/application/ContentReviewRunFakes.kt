@@ -22,6 +22,7 @@ import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
@@ -148,7 +149,5 @@ fun reviewRun(
     dataset = datasetOf(exampleCount),
     parameters = parametersOfFourThousandTokensARequest(),
     ledger = ledger,
-    retryCount = retryCount,
-    defaultRetryWait = DEFAULT_RETRY_WAIT,
-    longestRetryWait = LONGEST_RETRY_WAIT,
+    retries = RetryPolicy(count = retryCount, defaultWait = DEFAULT_RETRY_WAIT, longestWait = LONGEST_RETRY_WAIT),
 )

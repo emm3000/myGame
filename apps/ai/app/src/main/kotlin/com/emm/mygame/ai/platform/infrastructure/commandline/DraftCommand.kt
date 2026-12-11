@@ -13,6 +13,7 @@ import com.emm.mygame.ai.drafting.infrastructure.DraftRecording
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
@@ -28,7 +29,7 @@ class DraftCommand(
     private val runs: Path,
     private val draftingWith: (DraftRecorder) -> DraftLaterFrames,
     private val recording: DraftRecording,
-    private val waits: RunWaits,
+    private val retryPolicyOf: (retryCount: Int) -> RetryPolicy,
     private val output: PrintStream,
     private val errors: PrintStream,
 ) : Command {
@@ -69,9 +70,7 @@ class DraftCommand(
                     drafted = draftedBefore.value,
                     parameters = arguments.parameters,
                     ledger = SpendLedger(arguments.cap),
-                    retryCount = arguments.retryCount,
-                    defaultRetryWait = waits.defaultRateLimitWait,
-                    longestRetryWait = waits.longestWait,
+                    retries = retryPolicyOf(arguments.retryCount),
                 ),
             )
         }

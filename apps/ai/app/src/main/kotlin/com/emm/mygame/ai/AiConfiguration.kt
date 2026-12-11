@@ -27,7 +27,6 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.FeedbackCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
-import com.emm.mygame.ai.platform.infrastructure.commandline.RunWaits
 import com.emm.mygame.ai.platform.infrastructure.commandline.ServeCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.UntilProcessEnds
 import com.emm.mygame.ai.platform.infrastructure.commandline.recordRoot
@@ -37,6 +36,7 @@ import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.WindowLimits
@@ -69,6 +69,9 @@ private val geminiReadTimeout: Duration = Duration.ofSeconds(120)
 private val runLongestWait: Duration = Duration.ofSeconds(60)
 private val runDefaultRateLimitWait: Duration = Duration.ofSeconds(10)
 
+private fun runRetryPolicyOf(retryCount: Int): RetryPolicy =
+    RetryPolicy(count = retryCount, defaultWait = runDefaultRateLimitWait, longestWait = runLongestWait)
+
 @Configuration(proxyBeanMethods = false)
 class AiConfiguration {
     @Bean
@@ -97,7 +100,7 @@ class AiConfiguration {
             wait = wait,
             recorder = JsonLinesRunRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
         ),
-        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        retryPolicyOf = ::runRetryPolicyOf,
         output = System.out,
         errors = System.err,
     )
@@ -118,7 +121,7 @@ class AiConfiguration {
         runs = recordRoot.toAbsolutePath(),
         draftingWith = { recorder: DraftRecorder -> DraftLaterFrames(limitTable, clock, draftModel, wait, recorder) },
         recording = DraftRecording(json, DraftsFile(json)),
-        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        retryPolicyOf = ::runRetryPolicyOf,
         output = System.out,
         errors = System.err,
     )
@@ -138,7 +141,7 @@ class AiConfiguration {
         ),
         judgingWith = { recorder: JudgeRecorder -> JudgeGatedDrafts(limitTable, clock, verdictModel, wait, recorder) },
         recording = JudgeRecording(json, DraftsFile(json)),
-        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        retryPolicyOf = ::runRetryPolicyOf,
         output = System.out,
         errors = System.err,
     )
@@ -160,7 +163,7 @@ class AiConfiguration {
             wait = wait,
             recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
         ),
-        waits = RunWaits(defaultRateLimitWait = runDefaultRateLimitWait, longestWait = runLongestWait),
+        retryPolicyOf = ::runRetryPolicyOf,
         output = System.out,
         errors = System.err,
     )

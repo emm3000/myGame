@@ -1,12 +1,5 @@
 package com.emm.mygame.ai.drafting.domain
 
-import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.domain.Recorder
 
-interface JudgeRecorder {
-    fun recordHeader(header: JudgeHeader): Outcome<Unit>
-
-    fun recordEntry(entry: JudgeEntry): Outcome<Unit>
-
-    fun recordEnd(end: RunEnd): Outcome<Unit>
-}
+interface JudgeRecorder : Recorder<JudgeHeader, JudgeEntry>

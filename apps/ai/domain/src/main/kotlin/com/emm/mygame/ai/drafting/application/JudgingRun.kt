@@ -5,8 +5,8 @@ import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelParameters
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.SpendLedger
-import java.time.Duration
 
 data class JudgingRun(
     val judge: ModelId,
@@ -15,14 +15,5 @@ data class JudgingRun(
     val judgedBefore: List<JudgedBefore>,
     val parameters: ModelParameters,
     val ledger: SpendLedger,
-    val retryCount: Int,
-    val defaultRetryWait: Duration,
-    val longestRetryWait: Duration,
-) {
-    init {
-        require(!defaultRetryWait.isNegative) { "A retry's wait is never negative: $defaultRetryWait" }
-        require(defaultRetryWait <= longestRetryWait) {
-            "A run's default retry wait is within its longest: $defaultRetryWait over $longestRetryWait"
-        }
-    }
-}
+    val retries: RetryPolicy,
+)
