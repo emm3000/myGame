@@ -137,6 +137,19 @@ class DraftCommandTest {
     }
 
     @Test
+    fun `a run with no brief left prints each skipped brief's bare word and lesson ids in its failure line`() {
+        val scene = DraftCommandScene(root, listOf(giveDrafts(), takeDrafts()))
+        scene.draft("--drafts-to" to runs.resolve("first.json").toString())
+
+        scene.draft("--drafts-to" to runs.resolve("second.json").toString())
+
+        val failureLine: String = scene.errors.lines().single { line: String -> line.startsWith("the draft failed: ") }
+        val expected: String = "the draft failed: NoBriefLeft(skipped=[" +
+            "BriefKey(wordId=give, fromLessonId=home-3), BriefKey(wordId=take, fromLessonId=home-4)])"
+        assertEquals(expected, failureLine)
+    }
+
+    @Test
     fun `refuses a model whose vendor has no adapter wired to the command, sending nothing`() {
         val scene = DraftCommandScene(root, answers = listOf(giveDrafts(), takeDrafts()))
 
