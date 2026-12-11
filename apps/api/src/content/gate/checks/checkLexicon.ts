@@ -1,6 +1,5 @@
-import { lemmaWordsOf } from '@mygame/domain'
+import { isUnitLemma, lemmaWordsOf } from '@mygame/domain'
 import { frameWordsOf } from '../../infrastructure/json/frameWordsOf'
-import { isUnit } from '../../infrastructure/json/isUnit'
 import type { LexiconEntry } from '../../infrastructure/json/readLessonContentFiles'
 import type { GateContent } from '../GateContent'
 import { repeated } from '../repeated'
@@ -59,7 +58,9 @@ const inflectedFormFailures = ({
 
 const lemmaFailures = (content: GateContent): ReadonlyArray<string> =>
   content.lexicon.flatMap((entry) => [
-    ...(isUnit(entry) ? unitFailures(entry, content) : singleWordFailures(entry, content)),
+    ...(isUnitLemma(entry.lemma)
+      ? unitFailures(entry, content)
+      : singleWordFailures(entry, content)),
     ...inflectedFormFailures(entry),
   ])
 
