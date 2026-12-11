@@ -1,0 +1,111 @@
+import { assert, describe, expect, it } from 'vitest'
+import { MemoryCard } from '#memory/domain/MemoryCard'
+import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
+import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
+import { Instant } from '#time/Instant'
+import { inMemoryBands } from '../../curriculum/testing/inMemoryBands'
+import { lessonOne } from '../../curriculum/testing/lessonOne'
+import type { HeldCard } from '../../domain/HeldCard'
+import type { Lesson } from '../../domain/Lesson'
+import type { Text } from '../../frames/domain/Text'
+import type { LearnerNextStep } from './LearnerNextStep'
+import { type LearnerStepReading, learnerNextStepOf } from './learnerNextStepOf'
+
+const readAt = Instant.fromEpochMilliseconds(1_780_000_000_000)
+const enteredAt = Instant.fromEpochMilliseconds(readAt.epochMilliseconds - 60_000)
+
+const lessonNumbered = (number: number): Lesson => ({
+  ...lessonOne,
+  id: `lesson-${number}`,
+  words: lessonOne.words.map((word) => ({ ...word, id: `${word.id}-${number}` })),
+})
+
+const firstLesson = lessonNumbered(1)
+const secondLesson = lessonNumbered(2)
+const lastLesson = lessonNumbered(4)
+
+const curriculum = [firstLesson, secondLesson, lessonNumbered(3), lastLesson]
+
+const bandsOfCurriculum = inMemoryBands([
+  { band: 1, lessonIds: ['lesson-2', 'lesson-3'], words: [] },
+  { band: 2, lessonIds: ['lesson-4'], words: [] },
+])
+
+const unreviewedCardsOf = ({ words }: Lesson): ReadonlyArray<HeldCard> =>
+  words.map(({ id }) => ({ wordId: id, card: MemoryCard.entered(enteredAt) }))
+
+const waitingCardsOf = (lesson: Lesson): ReadonlyArray<HeldCard> =>
+  unreviewedCardsOf(lesson).map(({ wordId, card }) => {
+    const reviewed = reviewMemoryCard(card, 'good', readAt, defaultMemoryTerms)
+    assert(reviewed.ok)
+    return { wordId, card: reviewed.value }
+  })
+
+const textFrom = (fromLessonId: string): Text => ({
+  id: `text-of-${fromLessonId}`,
+  fromLessonId,
+  title: `The Story of ${fromLessonId}`,
+  sentences: ['I live in a little old house.'],
+})
+
+const readingOf = (overrides: Partial<LearnerStepReading> = {}): LearnerStepReading => ({
+  at: readAt,
+  cards: [],
+  placedOutBands: [],
+  ...overrides,
+})
+
+const answered = (
+  reading: LearnerStepReading,
+  texts: ReadonlyArray<Text> = [],
+): LearnerNextStep => {
+  const step = learnerNextStepOf(reading, {
+    lessons: curriculum,
+    texts,
+    bands: bandsOfCurriculum,
+    memoryTerms: defaultMemoryTerms,
+  })
+  assert(step.ok)
+  return step.value
+}
+
+describe('learnerNextStepOf', () => {
+  it('answers the due reviews first, naming the lessons whose words are read first', () => {
+    const reading = readingOf({
+      cards: [...unreviewedCardsOf(secondLesson), ...waitingCardsOf(firstLesson)],
+    })
+
+    expect(answered(reading)).toEqual({ kind: 'reviews', count: 5, readFirst: ['lesson-2'] })
+  })
+
+  it('names the first lesson in curriculum order, past the bands placed out, that holds a word with no card', () => {
+    const [owedWord, ...heldWords] = waitingCardsOf(lastLesson)
+    assert(owedWord !== undefined)
+    const reading = readingOf({
+      cards: [...waitingCardsOf(firstLesson), ...heldWords],
+      placedOutBands: [1],
+    })
+
+    expect(answered(reading)).toEqual({ kind: 'lessonToStudy', lessonId: 'lesson-4', text: null })
+  })
+
+  it('carries the newest open text beside the lesson to study', () => {
+    const reading = readingOf({ cards: waitingCardsOf(firstLesson) })
+
+    expect(answered(reading, [textFrom('lesson-1')])).toEqual({
+      kind: 'lessonToStudy',
+      lessonId: 'lesson-2',
+      text: { id: 'text-of-lesson-1', title: 'The Story of lesson-1' },
+    })
+  })
+
+  it('answers caughtUp with lessonsDone once no lesson holds a word with no card', () => {
+    const reading = readingOf({ cards: curriculum.flatMap(waitingCardsOf) })
+
+    expect(answered(reading, [textFrom('lesson-4')])).toEqual({
+      kind: 'caughtUp',
+      reason: 'lessonsDone',
+      text: { id: 'text-of-lesson-4', title: 'The Story of lesson-4' },
+    })
+  })
+})

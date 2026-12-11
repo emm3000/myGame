@@ -136,6 +136,21 @@ export type { Text, TextId } from '#learning/frames/domain/Text'
 export type { TextCatalog } from '#learning/frames/domain/TextCatalog'
 export { type TextReading, textReadingOf } from '#learning/frames/domain/textReadingOf'
 export type { WordFrame } from '#learning/frames/domain/WordFrame'
+export type {
+  LearnerNextStep,
+  LearnerStepText,
+} from '#learning/guidance/domain/LearnerNextStep'
+export {
+  type LearnerStepReading,
+  type LearnerStepTerms,
+  learnerNextStepOf,
+} from '#learning/guidance/domain/learnerNextStepOf'
+export {
+  ReadLearnerSnapshot,
+  type ReadLearnerSnapshotDependencies,
+} from '#learning/overview/application/ReadLearnerSnapshot'
+export type { LearnerReader, StoredLearner } from '#learning/overview/domain/LearnerReader'
+export type { LearnerSnapshot } from '#learning/overview/domain/LearnerSnapshot'
 export { cardsInLearningOf } from '#learning/retention/domain/cardsInLearningOf'
 export { isWordRetained } from '#learning/retention/domain/isWordRetained'
 export { nextInLearningDueAtOf } from '#learning/retention/domain/nextInLearningDueAtOf'
