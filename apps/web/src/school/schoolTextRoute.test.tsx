@@ -191,6 +191,20 @@ it('says there is nothing to read for a text the stage has not reached', async (
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
 })
 
+it('opens a text for a player with no town', async () => {
+  renderAppAt(
+    '/learn/texts/text-1',
+    stubApiClient({
+      currentPlayer: async () => knownPlayer,
+      town: async () => ({ ok: false, refusal: 'TownNotFound' }),
+      text: answeringText,
+    }),
+  )
+  await passSeconds(0)
+
+  expect(screen.getByRole('heading', { level: 1, name: 'A New Course' })).toBeDefined()
+})
+
 it('reads the text again from the retry after a failed read', async () => {
   const answers: Array<Awaited<ReturnType<ApiClient['text']>>> = [
     { ok: false, refusal: 'Unexpected' },
