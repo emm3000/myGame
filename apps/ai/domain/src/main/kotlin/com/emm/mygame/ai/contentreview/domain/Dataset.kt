@@ -1,5 +1,7 @@
 package com.emm.mygame.ai.contentreview.domain
 
+import com.emm.mygame.ai.run.domain.DatasetId
+
 data class Dataset(val id: DatasetId, val examples: List<Example>) {
     init {
         require(examples.isNotEmpty()) { "A dataset holds at least one example" }

@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.contentreview.domain.Completeness
-import com.emm.mygame.ai.contentreview.domain.IncompleteReason
+import com.emm.mygame.ai.run.domain.Completeness
+import com.emm.mygame.ai.run.domain.IncompleteReason
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.sentencefeedback.domain.BAR_LEAST_GOOD_CORRECTIONS
 import com.emm.mygame.ai.sentencefeedback.domain.BAR_LEAST_LEFT_ALONE

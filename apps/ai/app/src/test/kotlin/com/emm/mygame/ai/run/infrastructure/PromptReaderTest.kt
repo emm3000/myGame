@@ -1,9 +1,8 @@
-package com.emm.mygame.ai.contentreview.infrastructure
+package com.emm.mygame.ai.run.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
-import com.emm.mygame.ai.contentreview.domain.Prompt
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.nio.file.Path
@@ -23,7 +22,7 @@ class PromptReaderTest {
         "sentence-feedback-2" to "7de254af96eb21731181abad28d9dd14178b4893b2b0a61c7becb81c35a99906",
     )
 
-    private fun templateOf(id: String): String? = (reader.read(PromptId(id)) as? Outcome.Success)?.value?.template
+    private fun templateOf(id: String): String? = (reader.templateOf(PromptId(id)) as? Outcome.Success)?.value
 
     private fun placeholdersOf(template: String): List<String> =
         Regex("""\{\{[^}]*}}""").findAll(template).map { match: MatchResult -> match.value }.toList().sorted()
@@ -108,20 +107,10 @@ class PromptReaderTest {
     }
 
     @Test
-    fun `every pinned content review prompt reads as a prompt under its id`() {
-        val ids: List<PromptId> =
-            pinnedSha256ById.keys.filter { id: String -> id.startsWith("content-review-") }.map(::PromptId)
-
-        val readIds: List<PromptId?> = ids.map { id: PromptId -> (reader.read(id) as? Outcome.Success)?.value?.id }
-
-        assertEquals(ids, readIds)
-    }
-
-    @Test
     fun `an unknown prompt id answers a failure naming it`() {
-        val outcome: Outcome<Prompt> = reader.read(PromptId("content-review-0"))
+        val outcome: Outcome<String> = reader.templateOf(PromptId("content-review-0"))
 
-        assertEquals(Outcome.Failure(ContentReviewFailure.PromptUnknown(PromptId("content-review-0"))), outcome)
+        assertEquals(Outcome.Failure(RunFailure.PromptUnknown(PromptId("content-review-0"))), outcome)
     }
 
     @Test
@@ -129,8 +118,8 @@ class PromptReaderTest {
         val ids: List<PromptId> =
             listOf("../prompts/content-review-1", "content-review-1.txt", "Content-Review-1").map(::PromptId)
 
-        val outcomes: List<Outcome<Prompt>> = ids.map(reader::read)
+        val outcomes: List<Outcome<String>> = ids.map(reader::templateOf)
 
-        assertEquals(ids.map { id: PromptId -> Outcome.Failure(ContentReviewFailure.PromptUnknown(id)) }, outcomes)
+        assertEquals(ids.map { id: PromptId -> Outcome.Failure(RunFailure.PromptUnknown(id)) }, outcomes)
     }
 }

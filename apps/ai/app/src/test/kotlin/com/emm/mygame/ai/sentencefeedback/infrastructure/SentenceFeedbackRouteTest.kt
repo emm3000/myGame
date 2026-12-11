@@ -1,11 +1,11 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.infrastructure.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
 import com.sun.net.httpserver.HttpServer
 import org.junit.jupiter.api.AfterEach

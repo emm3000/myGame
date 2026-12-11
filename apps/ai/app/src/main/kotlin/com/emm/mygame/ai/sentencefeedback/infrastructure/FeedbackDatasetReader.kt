@@ -1,9 +1,9 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
-import com.emm.mygame.ai.contentreview.domain.DatasetId
-import com.emm.mygame.ai.contentreview.domain.ExampleId
+import com.emm.mygame.ai.run.domain.DatasetId
+import com.emm.mygame.ai.run.domain.ExampleId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackDataset
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackExample
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackLabel
@@ -28,7 +28,7 @@ private sealed interface Parsed<out T> {
 class FeedbackDatasetReader(private val json: JsonMapper) {
     fun read(file: Path): Outcome<FeedbackDataset> = when (val parsed: Parsed<FeedbackDataset> = datasetIn(file)) {
         is Parsed.Read -> Outcome.Success(parsed.value)
-        is Parsed.Refused -> Outcome.Failure(ContentReviewFailure.DatasetUnreadable(file.toString(), parsed.reason))
+        is Parsed.Refused -> Outcome.Failure(RunFailure.DatasetUnreadable(file.toString(), parsed.reason))
     }
 
     private fun datasetIn(file: Path): Parsed<FeedbackDataset> {

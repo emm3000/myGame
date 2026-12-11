@@ -1,4 +1,4 @@
-package com.emm.mygame.ai.contentreview.domain
+package com.emm.mygame.ai.run.domain
 
 sealed interface Completeness {
     data object Complete : Completeness

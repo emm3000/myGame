@@ -51,5 +51,11 @@ sealed interface RunFailure {
 
     data class RetriesSpent(val retryCount: Int, val last: RunFailure) : RunFailure
 
+    data class PromptUnknown(val id: PromptId) : RunFailure
+
+    data class DatasetUnreadable(val file: String, val reason: String) : RunFailure
+
+    data class RecordUnwritable(val file: String, val reason: String) : RunFailure
+
     interface FeatureFailure : RunFailure
 }

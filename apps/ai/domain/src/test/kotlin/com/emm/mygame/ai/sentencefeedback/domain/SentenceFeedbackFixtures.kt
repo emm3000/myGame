@@ -1,17 +1,17 @@
 package com.emm.mygame.ai.sentencefeedback.domain
 
-import com.emm.mygame.ai.contentreview.domain.DatasetId
-import com.emm.mygame.ai.contentreview.domain.ExampleId
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
-import com.emm.mygame.ai.contentreview.domain.PromptId
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import com.emm.mygame.ai.contentreview.domain.RunEnd
-import com.emm.mygame.ai.contentreview.domain.RunHeader
+import com.emm.mygame.ai.run.domain.DatasetId
+import com.emm.mygame.ai.run.domain.ExampleId
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
+import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
 import java.time.Duration
 import java.time.Instant
 

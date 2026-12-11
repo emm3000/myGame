@@ -2,6 +2,7 @@ package com.emm.mygame.ai.contentreview.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.Dataset
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

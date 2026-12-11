@@ -1,21 +1,22 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
-import com.emm.mygame.ai.contentreview.domain.DatasetId
-import com.emm.mygame.ai.contentreview.domain.ExampleId
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
-import com.emm.mygame.ai.contentreview.domain.PromptId
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunEntry
-import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.contentreview.domain.Verdict
+import com.emm.mygame.ai.run.domain.DatasetId
+import com.emm.mygame.ai.run.domain.ExampleId
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -235,7 +236,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         val outcome: Outcome<Unit> = recorder.recordHeader(header)
 
         assertEquals(
-            Outcome.Failure(ContentReviewFailure.RecordUnwritable(recordFile.toString(), "already exists")),
+            Outcome.Failure(RunFailure.RecordUnwritable(recordFile.toString(), "already exists")),
             outcome,
         )
         assertEquals("an earlier run\n", Files.readString(recordFile))
@@ -261,7 +262,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
 
         assertEquals(
             Outcome.Failure(
-                ContentReviewFailure.RecordUnwritable(
+                RunFailure.RecordUnwritable(
                     file = notADirectory.toString(),
                     reason = "cannot make the directory: FileAlreadyExistsException",
                 ),
@@ -280,7 +281,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
 
         assertEquals(
             Outcome.Failure(
-                ContentReviewFailure.RecordUnwritable(recordFile.toString(), "cannot write: NoSuchFileException"),
+                RunFailure.RecordUnwritable(recordFile.toString(), "cannot write: NoSuchFileException"),
             ),
             outcome,
         )

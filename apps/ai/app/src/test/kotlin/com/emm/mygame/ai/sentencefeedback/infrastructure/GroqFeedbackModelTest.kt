@@ -1,18 +1,18 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import com.emm.mygame.ai.contentreview.infrastructure.GPT_OSS_120B
-import com.emm.mygame.ai.contentreview.infrastructure.GROQ_FREE_PLAN_LIMITS
-import com.emm.mygame.ai.contentreview.infrastructure.GroqChat
-import com.emm.mygame.ai.contentreview.infrastructure.completionNaming
-import com.emm.mygame.ai.contentreview.infrastructure.groqLimitTable
-import com.emm.mygame.ai.contentreview.infrastructure.reply
+import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
+import com.emm.mygame.ai.run.infrastructure.GROQ_FREE_PLAN_LIMITS
+import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
 import com.emm.mygame.ai.run.infrastructure.VendorStub
+import com.emm.mygame.ai.run.infrastructure.completionNaming
+import com.emm.mygame.ai.run.infrastructure.groqLimitTable
+import com.emm.mygame.ai.run.infrastructure.reply
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback

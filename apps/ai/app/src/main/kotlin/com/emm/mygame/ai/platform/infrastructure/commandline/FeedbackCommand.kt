@@ -1,9 +1,9 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.contentreview.domain.Completeness
-import com.emm.mygame.ai.contentreview.domain.RunHeader
+import com.emm.mygame.ai.run.domain.Completeness
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.application.SentenceFeedbackRun

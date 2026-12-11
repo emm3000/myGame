@@ -1,8 +1,5 @@
-package com.emm.mygame.ai.contentreview.infrastructure
+package com.emm.mygame.ai.run.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.LimitTable
@@ -10,7 +7,6 @@ import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
-import com.emm.mygame.ai.run.infrastructure.StubReply
 
 val GPT_OSS_120B: ModelId = ModelId("openai/gpt-oss-120b")
 
@@ -25,18 +21,6 @@ fun groqLimitTable(): LimitTable = LimitTable(
             perDay = WindowLimits(requests = Limit.Of(1_000), tokens = Limit.Of(200_000)),
             bytesPerToken = BytesPerToken.Unmeasured,
         ),
-    ),
-)
-
-fun verdictRequest(model: ModelId): VerdictRequest = VerdictRequest(
-    model = model,
-    prompt = "Mark the frame: Can you ___ me a hand with these boxes?",
-    parameters = ModelParameters(
-        maxCompletionTokens = 400,
-        reasoningEffort = ReasoningEffort.Low,
-        seed = 7,
-        temperature = 0.0,
-        topP = 1.0,
     ),
 )
 

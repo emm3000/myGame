@@ -1,18 +1,19 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
-import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
+import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.infrastructure.DraftsFile
 import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
 import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
-import com.emm.mygame.ai.drafting.infrastructure.gatedDraftsJson
 import com.emm.mygame.ai.drafting.infrastructure.gateFailedJson
 import com.emm.mygame.ai.drafting.infrastructure.gatePassedJson
+import com.emm.mygame.ai.drafting.infrastructure.gatedDraftsJson
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.infrastructure.PromptReader
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.net.URLClassLoader
@@ -58,7 +59,9 @@ class JudgeCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = empty
             commands = mapOf(
                 "judge" to JudgeCommand(
                     sources = JudgeSources(
-                        prompts = PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
+                        prompts = ReviewPromptReader(
+                            PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
+                        ),
                         gatedDrafts = GatedDraftReader(json),
                         judged = JudgedRowsReader(json),
                     ),

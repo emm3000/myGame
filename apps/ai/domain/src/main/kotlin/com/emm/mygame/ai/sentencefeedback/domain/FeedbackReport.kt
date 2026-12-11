@@ -1,10 +1,10 @@
 package com.emm.mygame.ai.sentencefeedback.domain
 
-import com.emm.mygame.ai.contentreview.domain.Completeness
-import com.emm.mygame.ai.contentreview.domain.DatasetId
-import com.emm.mygame.ai.contentreview.domain.ExampleId
-import com.emm.mygame.ai.contentreview.domain.IncompleteReason
-import com.emm.mygame.ai.contentreview.domain.RunEnd
+import com.emm.mygame.ai.run.domain.Completeness
+import com.emm.mygame.ai.run.domain.DatasetId
+import com.emm.mygame.ai.run.domain.ExampleId
+import com.emm.mygame.ai.run.domain.IncompleteReason
+import com.emm.mygame.ai.run.domain.RunEnd
 
 const val BAR_MOST_MISSED: Int = 4
 const val BAR_LEAST_GOOD_CORRECTIONS: Int = 28

@@ -1,21 +1,21 @@
 package com.emm.mygame.ai.drafting.application
 
-import com.emm.mygame.ai.contentreview.application.CLOCK_STEP_BACK
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.domain.briefFor
 import com.emm.mygame.ai.drafting.domain.draftsAnswer
+import com.emm.mygame.ai.run.domain.CLOCK_STEP_BACK
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -34,7 +34,7 @@ class DraftLaterFramesTest {
             draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
         val scene = DraftingScene(listOf(giveAnswer, takeAnswer))
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take)))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give, take)))
 
         val expectedRequests: List<DraftRequest> = listOf(
             DraftRequest(HYDROGEN, "Draft for give.", draftParameters()),
@@ -44,10 +44,10 @@ class DraftLaterFramesTest {
             DraftEntry(give.key, giveAnswer, DRAFT_ANSWER_TIME),
             DraftEntry(take.key, takeAnswer, DRAFT_ANSWER_TIME),
         )
-        assertEquals(Outcome.Success(DraftingRunEnd.Complete), outcome)
+        assertEquals(Outcome.Success(RunEnd.Complete), outcome)
         assertEquals(expectedRequests, scene.model.requests)
         assertEquals(expectedEntries, scene.recorder.entries)
-        assertEquals(listOf(DraftingRunEnd.Complete), scene.recorder.ends)
+        assertEquals(listOf(RunEnd.Complete), scene.recorder.ends)
     }
 
     @Test
@@ -86,7 +86,7 @@ class DraftLaterFramesTest {
     fun `a run whose every brief is drafted answers no brief left, sending and recording nothing`() {
         val scene = DraftingScene()
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give), drafted = setOf(give.key)))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give), drafted = setOf(give.key)))
 
         assertEquals(Outcome.Failure(DraftingFailure.NoBriefLeft(listOf(BriefKey("give", "home-3")))), outcome)
         assertEquals(emptyList<DraftRequest>(), scene.model.requests)
@@ -98,7 +98,7 @@ class DraftLaterFramesTest {
         val scene = DraftingScene()
         val oneRequest = SpendLedger(RequestsAndTokens(requests = 1, tokens = 300_000))
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take), ledger = oneRequest))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give, take), ledger = oneRequest))
 
         val most = RequestsAndTokens(requests = 2, tokens = 2 * TOKENS_A_DRAFT_REQUEST)
         assertEquals(Outcome.Failure(RunFailure.OverCap(HYDROGEN, most, oneRequest.cap)), outcome)
@@ -113,9 +113,9 @@ class DraftLaterFramesTest {
             draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
         val scene = DraftingScene(listOf(offSchema, takeAnswer))
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take)))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give, take)))
 
-        assertEquals(Outcome.Success(DraftingRunEnd.Complete), outcome)
+        assertEquals(Outcome.Success(RunEnd.Complete), outcome)
         assertEquals(listOf(offSchema, takeAnswer), scene.recorder.entries.map(DraftEntry::answer))
     }
 
@@ -125,9 +125,9 @@ class DraftLaterFramesTest {
         val giveAnswer: Outcome<ModelDrafts> = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
         val scene = DraftingScene(listOf(rateLimited, giveAnswer))
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give), retryCount = 1))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give), retryCount = 1))
 
-        assertEquals(Outcome.Success(DraftingRunEnd.Complete), outcome)
+        assertEquals(Outcome.Success(RunEnd.Complete), outcome)
         assertEquals(2, scene.model.requests.size)
         assertEquals(DRAFTING_START.plus(DRAFT_ANSWER_TIME).plusSeconds(17), scene.wait.instants[1])
         assertEquals(listOf(giveAnswer), scene.recorder.entries.map(DraftEntry::answer))
@@ -138,9 +138,9 @@ class DraftLaterFramesTest {
         val unreachable: Outcome.Failure = Outcome.Failure(RunFailure.ModelUnreachable(HYDROGEN))
         val scene = DraftingScene(listOf(unreachable, unreachable))
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take), retryCount = 1))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give, take), retryCount = 1))
 
-        val stopped = DraftingRunEnd.Stopped(RunFailure.RetriesSpent(1, RunFailure.ModelUnreachable(HYDROGEN)))
+        val stopped = RunEnd.Stopped(RunFailure.RetriesSpent(1, RunFailure.ModelUnreachable(HYDROGEN)))
         assertEquals(Outcome.Success(stopped), outcome)
         assertEquals(2, scene.model.requests.size)
         assertEquals(listOf(stopped), scene.recorder.ends)
@@ -151,9 +151,9 @@ class DraftLaterFramesTest {
         val servedOther = RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"))
         val scene = DraftingScene(listOf(Outcome.Failure(servedOther)))
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give, take)))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give, take)))
 
-        assertEquals(Outcome.Success(DraftingRunEnd.Stopped(servedOther)), outcome)
+        assertEquals(Outcome.Success(RunEnd.Stopped(servedOther)), outcome)
         assertEquals(1, scene.model.requests.size)
         assertEquals(emptyList<DraftEntry>(), scene.recorder.entries)
     }
@@ -173,9 +173,9 @@ class DraftLaterFramesTest {
         val giveAnswer: Outcome<ModelDrafts> = draftsAnswer(HYDROGEN, "Give me a minute.", "Give it here.", "Give up.")
         val scene = DraftingScene(listOf(giveAnswer), answerTime = CLOCK_STEP_BACK)
 
-        val outcome: Outcome<DraftingRunEnd> = scene.execute(draftingRun(listOf(give)))
+        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give)))
 
-        assertEquals(Outcome.Success(DraftingRunEnd.Complete), outcome)
+        assertEquals(Outcome.Success(RunEnd.Complete), outcome)
         assertEquals(listOf(DraftEntry(give.key, giveAnswer, Duration.ZERO)), scene.recorder.entries)
     }
 }

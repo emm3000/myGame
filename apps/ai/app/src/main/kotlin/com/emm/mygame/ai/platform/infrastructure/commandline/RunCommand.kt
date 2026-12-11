@@ -2,16 +2,16 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.contentreview.application.ContentReviewRun
 import com.emm.mygame.ai.contentreview.application.RunContentReview
-import com.emm.mygame.ai.contentreview.domain.Completeness
 import com.emm.mygame.ai.contentreview.domain.Dataset
 import com.emm.mygame.ai.contentreview.domain.Prompt
-import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.contentreview.domain.RunRecord
 import com.emm.mygame.ai.contentreview.domain.RunReport
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
+import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
+import com.emm.mygame.ai.run.domain.Completeness
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.io.PrintStream
 
@@ -19,7 +19,7 @@ private const val EXIT_COMPLETE: Int = 0
 private const val EXIT_NOT_COMPLETE: Int = 1
 
 class RunCommand(
-    private val prompts: PromptReader,
+    private val prompts: ReviewPromptReader,
     private val datasets: DatasetReader,
     private val review: RunContentReview,
     private val waits: RunWaits,

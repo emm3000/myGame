@@ -1,12 +1,11 @@
-package com.emm.mygame.ai.contentreview.infrastructure
+package com.emm.mygame.ai.run.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
-import com.emm.mygame.ai.contentreview.domain.RunEnd
-import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 import java.io.IOException
@@ -91,7 +90,7 @@ private fun madeDirectory(directory: Path): Outcome<Unit> = try {
     Outcome.Success(Unit)
 } catch (exception: IOException) {
     Outcome.Failure(
-        ContentReviewFailure.RecordUnwritable(
+        RunFailure.RecordUnwritable(
             file = directory.toString(),
             reason = "cannot make the directory: ${exception.javaClass.simpleName}",
         ),
@@ -102,10 +101,10 @@ private fun writing(file: Path, write: () -> Unit): Outcome<Unit> = try {
     write()
     Outcome.Success(Unit)
 } catch (ignored: FileAlreadyExistsException) {
-    Outcome.Failure(ContentReviewFailure.RecordUnwritable(file.toString(), "already exists"))
+    Outcome.Failure(RunFailure.RecordUnwritable(file.toString(), "already exists"))
 } catch (exception: IOException) {
     Outcome.Failure(
-        ContentReviewFailure.RecordUnwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"),
+        RunFailure.RecordUnwritable(file.toString(), "cannot write: ${exception.javaClass.simpleName}"),
     )
 }
 

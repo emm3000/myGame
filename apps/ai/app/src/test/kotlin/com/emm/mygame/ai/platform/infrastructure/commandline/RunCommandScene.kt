@@ -6,10 +6,8 @@ import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
-import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
-import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
+import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.datasetNode
 import com.emm.mygame.ai.contentreview.infrastructure.exampleNode
 import com.emm.mygame.ai.run.domain.BytesPerToken
@@ -22,6 +20,9 @@ import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.WindowLimits
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
+import com.emm.mygame.ai.run.infrastructure.PromptReader
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import tools.jackson.databind.node.ObjectNode
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
@@ -119,7 +120,9 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
             errors = PrintStream(printedErrors, true, Charsets.UTF_8),
             commands = mapOf(
                 "run" to RunCommand(
-                    prompts = PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
+                    prompts = ReviewPromptReader(
+                        PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
+                    ),
                     datasets = DatasetReader(TEST_JSON),
                     review = RunContentReview(
                         FIXTURE_LIMITS,

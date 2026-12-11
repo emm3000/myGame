@@ -1,4 +1,4 @@
-package com.emm.mygame.ai.contentreview.domain
+package com.emm.mygame.ai.run.domain
 
 @JvmInline
 value class ExampleId(val value: String) {

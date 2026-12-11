@@ -1,9 +1,7 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
-import tools.jackson.databind.json.JsonMapper
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import tools.jackson.databind.node.ObjectNode
-
-val TEST_JSON: JsonMapper = JsonMapper.builder().build()
 
 fun homeRowNode(): ObjectNode {
     val row: ObjectNode = TEST_JSON.createObjectNode()

@@ -1,9 +1,9 @@
 package com.emm.mygame.ai.contentreview.application
 
 import com.emm.mygame.ai.contentreview.domain.Dataset
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
 import com.emm.mygame.ai.contentreview.domain.Prompt
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.time.Duration
 

@@ -4,7 +4,6 @@ import com.emm.mygame.ai.contentreview.domain.Prompt
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.application.JudgingRun
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
@@ -13,6 +12,7 @@ import com.emm.mygame.ai.drafting.domain.JudgingRecord
 import com.emm.mygame.ai.drafting.infrastructure.JudgeIdentity
 import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.io.PrintStream
@@ -97,12 +97,12 @@ class JudgeCommand(
         planTextOf(header.judge, header.judgeMost, header.judgeCap).forEach(output::println)
     }
 
-    private fun ended(end: DraftingRunEnd): Int = when (end) {
-        DraftingRunEnd.Complete -> {
+    private fun ended(end: RunEnd): Int = when (end) {
+        RunEnd.Complete -> {
             output.println("complete")
             EXIT_COMPLETE
         }
-        is DraftingRunEnd.Stopped -> {
+        is RunEnd.Stopped -> {
             output.println("stopped by ${end.failure}")
             EXIT_NOT_COMPLETE
         }

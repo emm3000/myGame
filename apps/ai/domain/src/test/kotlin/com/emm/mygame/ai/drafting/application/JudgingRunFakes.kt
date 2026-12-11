@@ -1,30 +1,30 @@
 package com.emm.mygame.ai.drafting.application
 
-import com.emm.mygame.ai.contentreview.application.ANSWER_TIME
-import com.emm.mygame.ai.contentreview.application.ClockWait
-import com.emm.mygame.ai.contentreview.application.DEFAULT_RETRY_WAIT
-import com.emm.mygame.ai.contentreview.application.Journal
-import com.emm.mygame.ai.contentreview.application.LONGEST_RETRY_WAIT
-import com.emm.mygame.ai.contentreview.application.MovableClock
 import com.emm.mygame.ai.contentreview.application.ScriptedVerdictModel
-import com.emm.mygame.ai.contentreview.application.TEN_O_CLOCK
-import com.emm.mygame.ai.contentreview.application.ledgerOf
-import com.emm.mygame.ai.contentreview.application.parametersOfFourThousandTokensARequest
 import com.emm.mygame.ai.contentreview.application.reviewPrompt
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.homeRow
 import com.emm.mygame.ai.drafting.domain.Draft
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
+import com.emm.mygame.ai.run.domain.ANSWER_TIME
+import com.emm.mygame.ai.run.domain.ClockWait
+import com.emm.mygame.ai.run.domain.DEFAULT_RETRY_WAIT
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
+import com.emm.mygame.ai.run.domain.Journal
+import com.emm.mygame.ai.run.domain.LONGEST_RETRY_WAIT
+import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.TEN_O_CLOCK
 import com.emm.mygame.ai.run.domain.groqLimitTable
+import com.emm.mygame.ai.run.domain.ledgerOf
+import com.emm.mygame.ai.run.domain.parametersOfFourThousandTokensARequest
 import java.time.Duration
 
 fun draftOf(wordId: String, frame: String, fromLessonId: String = "home-3"): Draft =
@@ -39,7 +39,7 @@ fun gateFailed(draft: Draft, vararg failures: String): GatedDraft.Failed =
 class MemoryJudgeRecorder(private val journal: Journal) : JudgeRecorder {
     val headers: MutableList<JudgeHeader> = mutableListOf()
     val entries: MutableList<JudgeEntry> = mutableListOf()
-    val ends: MutableList<DraftingRunEnd> = mutableListOf()
+    val ends: MutableList<RunEnd> = mutableListOf()
 
     override fun recordHeader(header: JudgeHeader): Outcome<Unit> {
         journal.note("header")
@@ -53,7 +53,7 @@ class MemoryJudgeRecorder(private val journal: Journal) : JudgeRecorder {
         return Outcome.Success(Unit)
     }
 
-    override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> {
+    override fun recordEnd(end: RunEnd): Outcome<Unit> {
         journal.note("end")
         ends += end
         return Outcome.Success(Unit)

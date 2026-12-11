@@ -1,10 +1,10 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
-import com.emm.mygame.ai.contentreview.domain.PromptId
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.drafting.domain.DraftPrompt
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.PromptReader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -55,6 +55,6 @@ class DraftPromptReaderTest {
     fun `an unknown prompt id answers a failure naming it`() {
         val outcome: Outcome<DraftPrompt> = reader.read(PromptId("draft-later-frame-0"))
 
-        assertEquals(Outcome.Failure(ContentReviewFailure.PromptUnknown(PromptId("draft-later-frame-0"))), outcome)
+        assertEquals(Outcome.Failure(RunFailure.PromptUnknown(PromptId("draft-later-frame-0"))), outcome)
     }
 }

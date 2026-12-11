@@ -1,19 +1,19 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.application.DraftingRun
 import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
-import com.emm.mygame.ai.drafting.domain.DraftPrompt
 import com.emm.mygame.ai.drafting.domain.DraftHeader
+import com.emm.mygame.ai.drafting.domain.DraftPrompt
 import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.infrastructure.DraftRecording
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.io.PrintStream
@@ -106,12 +106,12 @@ class DraftCommand(
         }
     }
 
-    private fun ended(end: DraftingRunEnd): Int = when (end) {
-        DraftingRunEnd.Complete -> {
+    private fun ended(end: RunEnd): Int = when (end) {
+        RunEnd.Complete -> {
             output.println("complete")
             EXIT_COMPLETE
         }
-        is DraftingRunEnd.Stopped -> {
+        is RunEnd.Stopped -> {
             output.println("stopped by ${end.failure}")
             EXIT_NOT_COMPLETE
         }

@@ -1,11 +1,11 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.WorksheetRow
-import com.emm.mygame.ai.contentreview.infrastructure.TEST_JSON
 import com.emm.mygame.ai.drafting.domain.Draft
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
