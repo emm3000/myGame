@@ -7052,8 +7052,8 @@
         "gappedFrame": "My house is on the other ____ of the river."
       },
       {
-        "frame": "Which side of the office do you sit on?",
-        "gappedFrame": "Which ____ of the office do you sit on?",
+        "frame": "Our team sits on the far side of the office.",
+        "gappedFrame": "Our team sits on the far ____ of the office.",
         "fromLessonId": "lesson-68"
       }
     ],
@@ -7276,8 +7276,8 @@
         "gappedFrame": "____ ____ here and help me."
       },
       {
-        "frame": "Can you come down to the office for a second?",
-        "gappedFrame": "Can you ____ ____ to the office for a second?",
+        "frame": "Can you come down from there? It's too high.",
+        "gappedFrame": "Can you ____ ____ from there? It's too high.",
         "fromLessonId": "lesson-68"
       }
     ],
@@ -7398,9 +7398,9 @@
     "inflectedForms": ["deploys", "deployed", "deploying"],
     "frames": [
       {
-        "frame": "Why didn't my change deploy?",
-        "gappedFrame": "Why didn't my change ____?",
-        "noCardSense": ["change"]
+        "frame": "We'll deploy the new site tomorrow.",
+        "gappedFrame": "We'll ____ the new site tomorrow.",
+        "noCardSense": ["site"]
       }
     ],
     "gloss": {

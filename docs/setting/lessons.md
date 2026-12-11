@@ -959,7 +959,7 @@ Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band le
 |---|---|---|---|---|---|---|---|
 | deadline | noun | work, off-list | — | We're not going to make the deadline. | We're not going to make the ____. | fecha límite | the time when a piece of work has to be done |
 | bug | noun | work, off-list | — | Sorry, there's a bug, so we need a bit more time. | Sorry, there's a ____, so we need a bit more time. | error | a problem in a computer program that stops it from working the right way |
-| deploy | verb | work, off-list | — | Why didn't my change deploy? | Why didn't my change ____? | desplegar | to put a new version of a program where people can use it |
+| deploy | verb | work, off-list | — | We'll deploy the new site tomorrow. | We'll ____ the new site tomorrow. | desplegar | to put a new version of a program where people can use it |
 | email | noun | work | 1169 | I'll send you an email. | I'll send you an ____. | correo | a message that you send from one computer to another |
 | schedule | noun | work | 1240 | What does your schedule look like tomorrow? | What does your ____ look like tomorrow? | agenda | a plan of the times when things will happen, such as your work in a day |
 
