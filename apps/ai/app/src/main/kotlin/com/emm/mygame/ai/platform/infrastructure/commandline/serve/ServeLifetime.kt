@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline.serve
 
-import com.sun.net.httpserver.HttpServer
+import com.emm.mygame.ai.sentencefeedback.infrastructure.SentenceFeedbackServer
 
 interface ServeLifetime {
-    fun serveUntilStopped(server: HttpServer)
+    fun serveUntilStopped(server: SentenceFeedbackServer)
 }
