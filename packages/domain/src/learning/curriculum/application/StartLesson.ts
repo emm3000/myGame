@@ -74,9 +74,8 @@ const saveBandStart = (
   { lessons, now }: { readonly lessons: StartLessonCatalog; readonly now: Instant },
 ): Promise<Result<void, DomainError>> => {
   const band = lessons.bandOfLesson(lesson.id)
-  const isStarted = learner.bandStarts.some((start) => start.band === band)
   const isPlacedOut = isLessonPlacedOut(lesson, placedOutBandsOf(learner.placementScores), lessons)
-  if (band === undefined || isStarted || isPlacedOut) {
+  if (band === undefined || isPlacedOut) {
     return Promise.resolve(ok(undefined))
   }
   return startedBands.save(playerId, { band, startedAt: now })
