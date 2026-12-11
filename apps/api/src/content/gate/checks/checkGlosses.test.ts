@@ -122,6 +122,34 @@ describe('content gate check 5, glossary completeness for none', () => {
   })
 })
 
+const deployDefined = (definition: string) =>
+  contentOf({
+    lexicon: [
+      ...lessonOneLexicon,
+      entryOf('word-1', 'deploy', 'We deploy it.', {
+        partOfSpeech: 'verb',
+        isOffList: true,
+        source: 'work',
+        inflectedForms: ['deploys', 'deployed', 'deploying'],
+        definition,
+      }),
+    ],
+  })
+
+describe('content gate check 5, the definitions of off-list words', () => {
+  it('fails an off-list word whose definition holds its own lemma', () => {
+    expect(checkGlosses(deployDefined('you deploy this work'))).toEqual([
+      'word-1: the definition of deploy holds deploy, a form of its card word deploy',
+    ])
+  })
+
+  it('fails an off-list word whose definition holds one of its inflected forms', () => {
+    expect(checkGlosses(deployDefined('we have deployed this work'))).toEqual([
+      'word-1: the definition of deploy holds deployed, a form of its card word deploy',
+    ])
+  })
+})
+
 describe('content gate check 5, the definitions of units', () => {
   it('fails a unit whose definition holds its own word', () => {
     expect(checkGlosses(workOnDefined('to work at a thing'))).toEqual([

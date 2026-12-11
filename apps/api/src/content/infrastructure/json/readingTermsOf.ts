@@ -13,8 +13,10 @@ export const readingTermsOf = ({
   offListForms: new Map(
     lexicon
       .filter(({ isOffList }) => isOffList === true)
-      .flatMap(({ lemma, acceptedForms = [] }) =>
-        [lemma, ...acceptedForms].map((form) => [form.toLowerCase(), lemma.toLowerCase()] as const),
+      .flatMap(({ lemma, acceptedForms = [], inflectedForms = [] }) =>
+        [lemma, ...acceptedForms, ...inflectedForms].map(
+          (form) => [form.toLowerCase(), lemma.toLowerCase()] as const,
+        ),
       ),
   ),
 })

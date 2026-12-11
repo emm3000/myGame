@@ -34,7 +34,8 @@ const LexiconEntrySchema = z
     acceptedForms: z.array(z.string().min(1)).optional(),
     homographs: HomographsSchema.optional(),
     isOffList: z.literal(true).optional(),
-    source: z.enum(['phave', 'phrase']).optional(),
+    inflectedForms: z.array(z.string().min(1)).min(1).optional(),
+    source: z.enum(['phave', 'phrase', 'work']).optional(),
   })
   .refine(({ source, partOfSpeech }) => (source === 'phrase') === (partOfSpeech === 'phrase'), {
     error: 'A phrase unit, and only a phrase unit, is filed under the phrase part of speech',

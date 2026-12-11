@@ -85,6 +85,26 @@ describe('LexiconContentSchema', () => {
     ).toEqual([false, false])
   })
 
+  it('parses a work word with the inflected forms of its off-list lemma', () => {
+    const deploy = {
+      ...school,
+      id: 'word-1',
+      lemma: 'deploy',
+      partOfSpeech: 'verb',
+      isOffList: true,
+      source: 'work',
+      inflectedForms: ['deploys', 'deployed', 'deploying'],
+    }
+
+    expect(LexiconContentSchema.parse([deploy])).toEqual([deploy])
+  })
+
+  it('rejects an empty list of inflected forms', () => {
+    const deadline = { ...school, isOffList: true, source: 'work', inflectedForms: [] }
+
+    expect(LexiconContentSchema.safeParse([deadline]).success).toBe(false)
+  })
+
   it('rejects a source no unit list names', () => {
     expect(LexiconContentSchema.safeParse([{ ...school, source: 'ngsl' }]).success).toBe(false)
   })
