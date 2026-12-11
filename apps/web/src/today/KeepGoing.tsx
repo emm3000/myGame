@@ -1,4 +1,4 @@
-import type { NextStep, NextStepText } from '@mygame/contracts'
+import type { LearnerNextStep } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import type { ApiRefusal } from '../api/apiClient'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
@@ -9,12 +9,14 @@ import { VoicedSentences } from '../voice/VoicedSentences'
 import { TodaySection } from './TodaySection'
 import type { KeepGoingFramesHandle } from './useKeepGoingFrames'
 
+type NewestText = NonNullable<Exclude<LearnerNextStep, { readonly kind: 'reviews' }>['text']>
+
 export interface KeepGoingProps {
-  readonly nextStep: NextStep
+  readonly nextStep: LearnerNextStep
   readonly frames: KeepGoingFramesHandle
 }
 
-function NewestTextDoor({ text }: { readonly text: NextStepText }): ReactElement {
+function NewestTextDoor({ text }: { readonly text: NewestText }): ReactElement {
   return (
     <ButtonLink tone="door" to="/learn/texts/$textId" params={{ textId: text.id }}>
       <span lang="en">{text.title}</span>
@@ -41,7 +43,7 @@ function FramesFailed({
 }
 
 const offerOf = ({ nextStep, frames: { state, reread } }: KeepGoingProps): ReactElement | null => {
-  if (nextStep.kind !== 'caughtUp') {
+  if (nextStep.kind === 'reviews') {
     return null
   }
   if (nextStep.text !== null) {

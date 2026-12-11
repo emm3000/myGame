@@ -1,14 +1,13 @@
 import { es } from '@mygame/catalog'
-import type { DueReview, ReviewAnswer, Reviews, TownOverview } from '@mygame/contracts'
+import type { DueReview, Reviews, ReviewVerdict, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { playerCopyOf } from '../copy/playerCopyOf'
 import { formatQuantity } from '../design-system/formatQuantity'
 import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
-import { skillRatesLineOf } from './skillRatesLineOf'
+import { correctVerdictOf, wrongVerdictOf } from './verdicts.testSupport'
 
 const readAt = knownTown.readAt
 
@@ -48,32 +47,27 @@ const dueOf = (...due: ReadonlyArray<DueReview>): Reviews => ({
   readAt,
 })
 
-const correctHome: ReviewAnswer['verdict'] = {
-  kind: 'correct',
+const correctHome = correctVerdictOf({
   word: 'home',
   gloss: 'hogar',
   dueAt: readAt,
   stableWordCount: 0,
   retainedWordCount: 0,
-  openedLevel: null,
   retainedLesson: null,
-  earnedSkill: null,
-}
+})
 
-const wrongHome: ReviewAnswer['verdict'] = {
-  kind: 'wrong',
+const wrongHome = wrongVerdictOf({
   word: 'home',
   gloss: 'hogar',
   dueAt: readAt,
   stableWordCount: 0,
   retainedWordCount: 0,
-  openedLevel: null,
-}
+})
 
 const showReview = async (
   before: Reviews,
   after: Reviews,
-  verdict: ReviewAnswer['verdict'],
+  verdict: ReviewVerdict,
   town: TownOverview = knownTown,
 ): Promise<void> => {
   let isAnswered = false
@@ -185,21 +179,6 @@ it('marks each language of the spoken due count in the both phase', async () => 
   ])
 })
 
-const correctHomeEarningFood: ReviewAnswer['verdict'] = {
-  ...correctHome,
-  retainedLesson: null,
-  earnedSkill: {
-    lessonId: 'lesson-1',
-    resource: 'food',
-    ratePercent: 5,
-    earnedAt: readAt,
-    level: 1,
-    ratePerHourBefore: 120,
-    ratePerHourAfter: 126,
-    words: ['home', 'school'],
-  },
-}
-
 const motionClassesOf = (row: string): ReadonlyArray<string> =>
   [...document.querySelectorAll(`main [data-registers="${row}"]`)].flatMap((element) =>
     element.className
@@ -207,23 +186,13 @@ const motionClassesOf = (row: string): ReadonlyArray<string> =>
       .filter((name) => name.includes('transition-') || name.includes('starting:')),
   )
 
-it('changes the rate with the skill verdict', async () => {
-  await showReview(dueOf(home, school), dueOf(school), correctHomeEarningFood)
+it('lands the next card at once under reduced motion', async () => {
+  await showReview(dueOf(home, school), dueOf(school), correctHome)
 
   await answerHome()
-
-  const rate = screen.getByText(skillRatesLineOf(playerCopyOf(knownPlayer), 'food', 120, 126).text)
-  expect(rate.closest('p')?.dataset.registers).toBe('rate')
-})
-
-it('lands the card and the rate at once under reduced motion', async () => {
-  await showReview(dueOf(home, school), dueOf(school), correctHomeEarningFood)
-
-  await answerHome()
-  const rateClasses = motionClassesOf('rate')
   await pressNext()
-  const motionClasses = [...rateClasses, ...motionClassesOf('deal')]
+  const dealClasses = motionClassesOf('deal')
 
-  expect([rateClasses.length > 0, motionClasses.length > rateClasses.length]).toEqual([true, true])
-  expect(motionClasses.filter((name) => !name.startsWith('motion-safe:'))).toEqual([])
+  expect(dealClasses.length).toBeGreaterThan(0)
+  expect(dealClasses.filter((name) => !name.startsWith('motion-safe:'))).toEqual([])
 })

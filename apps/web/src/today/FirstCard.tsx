@@ -1,16 +1,13 @@
 import { type ReactElement, type ReactNode, type Ref, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { CardAction } from '../design-system/CardAction'
-import { CountdownLine, type SlotCountdown } from '../design-system/CountdownLine'
+import { CountdownLine } from '../design-system/CountdownLine'
 import { FormAlert } from '../design-system/FormAlert'
 import { blockFocusTargetClass, focusTargetClass } from '../design-system/focusTargetClass'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
-import { WorkingDots } from '../design-system/WorkingDots'
-import { HoldoutCheckLink } from '../school/HoldoutCheckLink'
-import { lessonRefusalLineOf } from '../school/lessonRefusalLineOf'
+import { refusalLineOf } from '../refusals/refusalLineOf'
 import type { SchoolLessons } from '../school/useSchoolLessons'
-import type { LiveTown } from '../town/liveTown'
 import { NextStepLink } from '../town/NextStepLink'
 import { Achievement } from './Achievement'
 import type { TodayCard } from './todayCardOf'
@@ -21,7 +18,6 @@ export interface FirstCardProps {
   readonly card: TodayCard
   readonly eyebrow: Label
   readonly eyebrowRef: Ref<HTMLHeadingElement>
-  readonly town: LiveTown
   readonly lessons: SchoolLessons
 }
 
@@ -46,31 +42,20 @@ function CardLine({ line }: { readonly line: Label }): ReactElement {
   )
 }
 
-function RunningLine({ words, time }: SlotCountdown): ReactElement {
-  return (
-    <span role="timer" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-title">
-      <WorkingDots />
-      <span>
-        <LabelText label={words} />
-      </span>
-      <span className="tabular-nums">
-        <LabelText label={time} />
-      </span>
-    </span>
-  )
-}
-
 function StudyGo({
   card,
-  town,
   lessons,
-}: Pick<FirstCardProps, 'town' | 'lessons'> & { readonly card: CardOf<'study'> }): ReactElement {
+}: Pick<FirstCardProps, 'lessons'> & { readonly card: CardOf<'study'> }): ReactElement {
   const { chrome, fixedCopy } = usePlayerCopy()
   const { startRefused } = lessons
   return (
     <>
       {startRefused?.subject === card.lessonId && (
-        <FormAlert message={lessonRefusalLineOf(startRefused, town, fixedCopy)} />
+        <FormAlert
+          message={fixedCopy((catalog) =>
+            refusalLineOf(catalog, startRefused.refusal, startRefused.error),
+          )}
+        />
       )}
       <CardAction
         type="button"
@@ -87,9 +72,8 @@ function StudyGo({
 
 function PaperContent({
   card,
-  town,
   lessons,
-}: Pick<FirstCardProps, 'town' | 'lessons'> & {
+}: Pick<FirstCardProps, 'lessons'> & {
   readonly card: Exclude<TodayCard, CardOf<'caughtUp'>>
 }): ReactNode {
   switch (card.kind) {
@@ -97,27 +81,13 @@ function PaperContent({
       return (
         <>
           <CardLine line={card.line} />
-          <StudyGo card={card} town={town} lessons={lessons} />
+          <StudyGo card={card} lessons={lessons} />
         </>
       )
     case 'reviews':
       return (
         <>
           <CardLine line={card.line} />
-          <NextStepLink action={card.action} tone="go" />
-        </>
-      )
-    case 'check':
-      return (
-        <>
-          <CardLine line={card.line} />
-          <HoldoutCheckLink step={card.step} />
-        </>
-      )
-    case 'lessonRunning':
-      return (
-        <>
-          <RunningLine {...card.countdown} />
           <NextStepLink action={card.action} tone="go" />
         </>
       )
@@ -148,13 +118,7 @@ function CaughtUpCard({
   )
 }
 
-export function FirstCard({
-  card,
-  eyebrow,
-  eyebrowRef,
-  town,
-  lessons,
-}: FirstCardProps): ReactElement {
+export function FirstCard({ card, eyebrow, eyebrowRef, lessons }: FirstCardProps): ReactElement {
   const eyebrowId = useId()
   if (card.kind === 'caughtUp') {
     return <CaughtUpCard card={card} eyebrow={eyebrow} eyebrowRef={eyebrowRef} />
@@ -170,7 +134,7 @@ export function FirstCard({
         eyebrowRef={eyebrowRef}
         toneClass={`text-ink-muted ${focusTargetClass}`}
       />
-      <PaperContent card={card} town={town} lessons={lessons} />
+      <PaperContent card={card} lessons={lessons} />
     </section>
   )
 }

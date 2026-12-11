@@ -1,4 +1,3 @@
-import type { RaisedSkill } from '@mygame/contracts'
 import { type ReactElement, type Ref, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { Button } from '../design-system/Button'
@@ -6,9 +5,12 @@ import { focusTargetClass } from '../design-system/focusTargetClass'
 import { CheckIcon } from '../design-system/icons/CheckIcon'
 import { CrossIcon } from '../design-system/icons/CrossIcon'
 import { LabelText } from '../design-system/LabelText'
-import { townResourceNameOf } from '../resources/townResourceNameOf'
-import { skillRatesLineOf } from './skillRatesLineOf'
+import type { LessonNumberOf } from './LessonNumberOf'
 import type { GivenAnswer } from './useReview'
+
+type RetainedLesson = NonNullable<
+  Extract<GivenAnswer['verdict'], { readonly kind: 'correct' }>['retainedLesson']
+>
 
 export interface RatedVerdictLinesProps {
   readonly answered: GivenAnswer
@@ -16,6 +18,7 @@ export interface RatedVerdictLinesProps {
   readonly rightAnswer: string
   readonly verdictRef: Ref<HTMLElement>
   readonly onNext: () => void
+  readonly lessonNumberOf: LessonNumberOf
 }
 
 function WrongLines({
@@ -43,56 +46,26 @@ function WrongLines({
   )
 }
 
-function RatesLine({ skill }: { readonly skill: RaisedSkill }): ReactElement | null {
-  const copy = usePlayerCopy()
-  const { ratePerHourBefore, ratePerHourAfter } = skill
-  if (ratePerHourBefore === null || ratePerHourAfter === null) {
-    return null
-  }
+function RetainedLessonLine({
+  lessonNumber,
+  words,
+}: {
+  readonly lessonNumber: number
+  readonly words: ReadonlyArray<string>
+}): ReactElement {
+  const { fixedCopy } = usePlayerCopy()
   return (
-    <p
-      data-registers="rate"
-      className="m-0 font-sans text-body text-ink tabular-nums motion-safe:transition-rate motion-safe:starting:opacity-0"
-    >
+    <p className="m-0 font-sans text-body text-ink">
       <LabelText
-        label={skillRatesLineOf(copy, skill.resource, ratePerHourBefore, ratePerHourAfter)}
-      />
+        label={fixedCopy((catalog) => catalog.reviewLessonRetained({ number: lessonNumber }))}
+      />{' '}
+      <span lang="en">{words.join(', ')}</span>
     </p>
   )
 }
 
-function SkillLines({ skill }: { readonly skill: RaisedSkill }): ReactElement {
-  const { fixedCopy } = usePlayerCopy()
-  return (
-    <>
-      <p className="m-0 font-sans text-title text-ink">
-        <LabelText
-          label={fixedCopy((catalog, pieces) =>
-            catalog.reviewSkillEarned({
-              resource: townResourceNameOf(pieces, skill.resource),
-              level: skill.level,
-            }),
-          )}
-        />
-      </p>
-      <p className="m-0 font-sans text-caption text-ink">
-        <LabelText
-          label={fixedCopy((catalog, pieces) =>
-            catalog.reviewSkillRate({
-              percent: skill.ratePercent,
-              resource: townResourceNameOf(pieces, skill.resource),
-            }),
-          )}
-        />
-      </p>
-      <RatesLine skill={skill} />
-      <p className="m-0 font-sans text-body text-ink">
-        <LabelText label={fixedCopy((catalog) => catalog.reviewSkillWords())} />{' '}
-        <span lang="en">{skill.words.join(', ')}</span>
-      </p>
-    </>
-  )
-}
+const retainedLessonOf = ({ verdict }: GivenAnswer): RetainedLesson | null =>
+  verdict.kind === 'correct' ? verdict.retainedLesson : null
 
 export function RatedVerdictLines({
   answered,
@@ -100,13 +73,14 @@ export function RatedVerdictLines({
   rightAnswer,
   verdictRef,
   onNext,
+  lessonNumberOf,
 }: RatedVerdictLinesProps): ReactElement {
   const lineId = useId()
-  const { chrome, fixedCopy } = usePlayerCopy()
-  const { verdict } = answered
-  const isCorrect = verdict.kind === 'correct'
-  const skill = verdict.kind === 'correct' ? verdict.earnedSkill : null
-  const openedLevel = verdict.kind === 'correct' ? verdict.openedLevel : null
+  const { fixedCopy } = usePlayerCopy()
+  const isCorrect = answered.verdict.kind === 'correct'
+  const retainedLesson = retainedLessonOf(answered)
+  const retainedNumber =
+    retainedLesson === null ? undefined : lessonNumberOf(retainedLesson.lessonId)
   return (
     <div className="flex flex-col gap-3">
       <section
@@ -128,13 +102,8 @@ export function RatedVerdictLines({
         {!isCorrect && (
           <WrongLines answered={answered} answerLang={answerLang} rightAnswer={rightAnswer} />
         )}
-        {skill !== null && <SkillLines skill={skill} />}
-        {openedLevel !== null && (
-          <p className="m-0 font-sans text-body text-ink">
-            <LabelText
-              label={chrome((catalog) => catalog.reviewLevelOpen({ level: openedLevel }))}
-            />
-          </p>
+        {retainedLesson !== null && retainedNumber !== undefined && (
+          <RetainedLessonLine lessonNumber={retainedNumber} words={retainedLesson.words} />
         )}
       </section>
       <Button type="button" tone="go" onClick={onNext}>

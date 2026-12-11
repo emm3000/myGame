@@ -18,7 +18,7 @@ export function shellFrameOf(pathname: string, town: TownState['kind']): ShellFr
   if (pathname === tabFaces.today.root && town === 'loading') {
     return { kind: 'loadingToday' }
   }
-  if (pathname === tabFaces.today.root && town === 'noTown') {
+  if (pathname === tabFaces.town.root && town === 'noTown') {
     return { kind: 'naming' }
   }
   if (taskPath.test(pathname)) {

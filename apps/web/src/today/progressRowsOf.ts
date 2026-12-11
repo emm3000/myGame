@@ -2,24 +2,12 @@ import type { ChromeCatalog, PlayerCopy } from '../copy/PlayerCopy'
 import type { SlotCountdown } from '../design-system/CountdownLine'
 import type { Label } from '../design-system/Label'
 import { finishTimeOf } from '../town/finishTimeOf'
-import { lessonCountdownOf } from '../town/lessonCountdownOf'
 import type { LiveJob, LiveTown } from '../town/liveTown'
 import { placeNameOf } from '../town/placeNameOf'
 
-export type ProgressRow =
-  | { readonly kind: 'lesson'; readonly countdown: SlotCountdown; readonly lessonId: string }
-  | { readonly kind: 'work' | 'job'; readonly countdown: SlotCountdown }
-
-function lessonRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
-  const { lessonSlot } = town
-  const isFirstCard = town.overview.nextStep.kind === 'lessonRunning'
-  return lessonSlot === null || isFirstCard
-    ? undefined
-    : {
-        kind: 'lesson',
-        countdown: lessonCountdownOf(copy, lessonSlot, town),
-        lessonId: lessonSlot.lessonId,
-      }
+export interface ProgressRow {
+  readonly kind: 'work' | 'job'
+  readonly countdown: SlotCountdown
 }
 
 const countdownOf = (
@@ -56,6 +44,4 @@ function jobRowOf(copy: PlayerCopy, town: LiveTown): ProgressRow | undefined {
 }
 
 export const progressRowsOf = (copy: PlayerCopy, town: LiveTown): ReadonlyArray<ProgressRow> =>
-  [lessonRowOf(copy, town), workRowOf(copy, town), jobRowOf(copy, town)].filter(
-    (row) => row !== undefined,
-  )
+  [workRowOf(copy, town), jobRowOf(copy, town)].filter((row) => row !== undefined)

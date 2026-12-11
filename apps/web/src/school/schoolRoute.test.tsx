@@ -673,14 +673,14 @@ it('says so when no skill is earned', async () => {
   expect(screen.getByText(es.schoolSkillsNone())).toBeDefined()
 })
 
-it('sends a player with no town to name one', async () => {
+it('sends a player with no town to Today', async () => {
   await showSchool(schoolOf({}), {
     town: async () => ({ ok: false, refusal: 'TownNotFound' }),
   })
 
   await passSeconds(0)
 
-  expect(screen.getByRole('heading', { level: 2, name: es.townNamingTitle() })).toBeDefined()
+  expect(screen.getByRole('region', { name: es.todayStartHere() })).toBeDefined()
 })
 
 it('reads the school while the town loads', async () => {

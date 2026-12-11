@@ -6,6 +6,7 @@ import { Button } from '../design-system/Button'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { useFocusTarget } from '../focus/useFocusTarget'
+import type { LiveLearner } from '../learner/useLearner'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
 import type { SchoolLessons } from '../school/useSchoolLessons'
 import { goalLinesOf } from '../town/goalLinesOf'
@@ -24,22 +25,24 @@ import { UnclosedNews } from './UnclosedNews'
 import type { KeepGoingFramesHandle } from './useKeepGoingFrames'
 import type { UnclosedNewsHandle } from './useUnclosedNews'
 
-export interface TodayScreenProps {
+export interface TodayTown {
   readonly town: LiveTown
   readonly away: TownOverview['away']
   readonly news: UnclosedNewsHandle
-  readonly lessons: SchoolLessons
   readonly guidance: Pick<TownGuidance, 'goal' | 'closeGoal'>
   readonly buildStart: BuildStart
+}
+
+export interface TodayScreenProps {
+  readonly learner: LiveLearner
+  readonly town: TodayTown | undefined
+  readonly lessons: SchoolLessons
   readonly placementOffer: PlacementOfferState
   readonly keepGoingFrames: KeepGoingFramesHandle
 }
 
-const hasStudiedALesson = ({ lessons, releasedLessons }: TownOverview): boolean =>
-  [...lessons, ...releasedLessons].some(({ isStudied }) => isStudied)
-
-const eyebrowOf = (copy: PlayerCopy, overview: TownOverview): Label =>
-  hasStudiedALesson(overview)
+const eyebrowOf = (copy: PlayerCopy, { overview }: LiveLearner): Label =>
+  overview.lessons.some(({ isStudied }) => isStudied)
     ? copy.chrome((catalog) => catalog.townNextTitle())
     : copy.fixedCopy((catalog) => catalog.todayStartHere())
 
@@ -66,41 +69,51 @@ function GoalNote({
   )
 }
 
+function TownUpdates({
+  town: { town, away, news, guidance },
+  onClosed,
+}: {
+  readonly town: TodayTown
+  readonly onClosed: () => void
+}): ReactElement {
+  const closeGoal = (): void => {
+    guidance.closeGoal()
+    onClosed()
+  }
+  return (
+    <>
+      {guidance.goal !== null && <GoalNote goal={guidance.goal} onClose={closeGoal} />}
+      <Gained away={away} />
+      <UnclosedNews news={news} now={town.at} onClosed={onClosed} />
+      <InProgress town={town} />
+    </>
+  )
+}
+
 export function TodayScreen({
+  learner,
   town,
-  away,
-  news,
   lessons,
-  guidance,
-  buildStart,
   placementOffer,
   keepGoingFrames,
 }: TodayScreenProps): ReactElement {
   const copy = usePlayerCopy()
   const eyebrow = useFocusTarget<HTMLHeadingElement>()
-  const card = todayCardOf(copy, town)
-  const closeGoal = (): void => {
-    guidance.closeGoal()
-    eyebrow.focus()
-  }
   return (
     <div className="flex flex-col gap-6">
-      {card !== undefined && (
-        <FirstCard
-          card={card}
-          eyebrow={eyebrowOf(copy, town.overview)}
-          eyebrowRef={eyebrow.ref}
-          town={town}
-          lessons={lessons}
-        />
-      )}
-      {guidance.goal !== null && <GoalNote goal={guidance.goal} onClose={closeGoal} />}
-      <Gained away={away} />
-      <UnclosedNews news={news} now={town.at} onClosed={eyebrow.focus} />
-      <InProgress town={town} />
-      <CanDoNow town={town} buildStart={buildStart} placementOffer={placementOffer} />
-      <KeepGoing nextStep={town.overview.nextStep} frames={keepGoingFrames} />
-      <Locked town={town} buildStart={buildStart} />
+      <FirstCard
+        card={todayCardOf(copy, learner)}
+        eyebrow={eyebrowOf(copy, learner)}
+        eyebrowRef={eyebrow.ref}
+        lessons={lessons}
+      />
+      {town !== undefined && <TownUpdates town={town} onClosed={eyebrow.focus} />}
+      <CanDoNow
+        builds={town && { town: town.town, buildStart: town.buildStart }}
+        placementOffer={placementOffer}
+      />
+      <KeepGoing nextStep={learner.overview.nextStep} frames={keepGoingFrames} />
+      {town !== undefined && <Locked town={town.town} buildStart={town.buildStart} />}
     </div>
   )
 }

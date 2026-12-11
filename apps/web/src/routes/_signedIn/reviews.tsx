@@ -1,9 +1,11 @@
-import type { Reviews, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Reviews } from '@mygame/contracts'
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../../copy/PlayerCopy'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import type { Label } from '../../design-system/Label'
+import { useLearner } from '../../learner/useLearner'
+import type { LessonNumberOf } from '../../review/LessonNumberOf'
 import type { ReviewEndPath } from '../../review/ReviewEnd'
 import { ReviewScreen, type ReviewScreenState } from '../../review/ReviewScreen'
 import { type ReviewHandle, useReview } from '../../review/useReview'
@@ -17,7 +19,7 @@ interface ReviewRead {
   readonly reviews: Reviews
   readonly arrivalReadFirst: ReadonlyArray<string>
   readonly at: Date
-  readonly overview: TownOverview | undefined
+  readonly learner: LearnerOverview | undefined
 }
 
 function nextReviewOf(copy: PlayerCopy, nextDueAt: string, at: Date): Label {
@@ -25,22 +27,27 @@ function nextReviewOf(copy: PlayerCopy, nextDueAt: string, at: Date): Label {
   return copy.chrome((catalog) => formatFinish(catalog, remainingSeconds, at))
 }
 
-function pathOf(overview: TownOverview | undefined): ReviewEndPath | undefined {
-  if (overview === undefined) {
+function pathOf(learner: LearnerOverview | undefined): ReviewEndPath | undefined {
+  if (learner === undefined) {
     return undefined
   }
-  const earned = new Set(overview.skills.map(({ lessonId }) => lessonId))
-  const lesson = overview.lessons.find(
-    ({ id, words }) => !earned.has(id) && words.some(({ standing }) => standing !== 'notStarted'),
+  const lesson = learner.lessons.find(
+    ({ isRetained, words }) =>
+      !isRetained && words.some(({ standing }) => standing !== 'notStarted'),
   )
   if (lesson === undefined) {
     return undefined
   }
   return {
-    lessonNumber: lessonNumberOf(lesson.id, overview),
+    lessonNumber: lessonNumberOf(lesson.id, learner),
     standings: lesson.words.map(({ standing }) => standing),
   }
 }
+
+const lessonNumberLookupOf =
+  (learner: LearnerOverview | undefined): LessonNumberOf =>
+  (lessonId) =>
+    learner === undefined ? undefined : lessonNumberOf(lessonId, learner)
 
 function finishedLessonOf(
   card: ReviewHandle['card'],
@@ -59,11 +66,17 @@ function readStateOf(copy: PlayerCopy, read: ReviewRead, review: ReviewHandle): 
       kind: 'lessonReady',
       lessonId: finishedLessonId,
       lessonNumber:
-        read.overview === undefined ? undefined : lessonNumberOf(finishedLessonId, read.overview),
+        read.learner === undefined ? undefined : lessonNumberOf(finishedLessonId, read.learner),
     }
   }
   if (review.card !== undefined) {
-    return { kind: 'card', card: review.card, dueCount: review.dueCount, review }
+    return {
+      kind: 'card',
+      card: review.card,
+      dueCount: review.dueCount,
+      review,
+      lessonNumberOf: lessonNumberLookupOf(read.learner),
+    }
   }
   if (read.reviews.nextDueAt === null) {
     return { kind: 'noCards' }
@@ -71,7 +84,7 @@ function readStateOf(copy: PlayerCopy, read: ReviewRead, review: ReviewHandle): 
   return {
     kind: 'nothingDue',
     nextReview: nextReviewOf(copy, read.reviews.nextDueAt, read.at),
-    path: pathOf(read.overview),
+    path: pathOf(read.learner),
   }
 }
 
@@ -81,9 +94,11 @@ function ReviewPage(): ReactElement {
   const reviews = state.kind === 'read' ? state.reviews : undefined
   const town = useLayoutTown()
   const copy = usePlayerCopy()
-  const overview = town.state.kind === 'live' ? town.state.town.overview : undefined
+  const learnerRead = useLearner(apiClient)
+  const learner = learnerRead.state.kind === 'read' ? learnerRead.state.learner.overview : undefined
   const rereadAfterAnswer = async (): Promise<void> => {
     town.reread()
+    learnerRead.reread()
     await reread()
   }
   const review = useReview(apiClient, reviews?.due ?? [], rereadAfterAnswer)
@@ -93,7 +108,7 @@ function ReviewPage(): ReactElement {
     case 'refused':
       return <ReviewScreen state={{ kind: 'failed', onRetry: () => void reread() }} />
     case 'read':
-      return <ReviewScreen state={readStateOf(copy, { ...state, overview }, review)} />
+      return <ReviewScreen state={readStateOf(copy, { ...state, learner }, review)} />
     default: {
       const unreachable: never = state
       return unreachable

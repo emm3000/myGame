@@ -23,26 +23,6 @@ const secondsAfterRead = (seconds: number): string =>
 
 const nothing = { money: 0, food: 0, power: 0, material: 0 }
 
-const lessonOne: TownOverview['lessons'][number] = {
-  id: 'lesson-1',
-  theme: 'A day in town',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
-  isStudied: false,
-  words: [],
-  enteringWordCount: 0,
-}
-
-const runningLesson: Pick<TownOverview, 'lessons' | 'lessonSlot'> = {
-  lessons: [lessonOne],
-  lessonSlot: {
-    lessonId: 'lesson-1',
-    startedAt: secondsAfterRead(-60),
-    finishesAt: secondsAfterRead(240),
-  },
-}
-
 const farmWorkEndingIn = (seconds: number): Pick<TownOverview, 'work'> => ({
   work: {
     ...knownTown.work,
@@ -87,8 +67,6 @@ const jobIn = (phase: NonNullable<TownOverview['job']>['phase']): Pick<TownOverv
 })
 
 const reviewsStep: NextStep = { kind: 'reviews', count: 3, readFirst: [] }
-const dueCheck: NextStep = { kind: 'holdoutCheck', band: 2, week: 8 }
-const lessonRunningStep: NextStep = { kind: 'lessonRunning', goal: null, text: null }
 
 const showToday = async (
   nextStep: NextStep,
@@ -125,29 +103,6 @@ it('draws no In progress while nothing runs', async () => {
   await showToday(reviewsStep, {})
 
   expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
-})
-
-it.each<[string, NextStep]>([
-  ['the reviews lead', reviewsStep],
-  ['a holdout check leads', dueCheck],
-])('counts the running lesson down in In progress while %s', async (_step, nextStep) => {
-  await showToday(nextStep, runningLesson)
-
-  expect(countdowns()).toEqual([`${es.townNextLessonReadyIn({ number: 1 })}4 min`])
-})
-
-it("opens the running lesson's words from its row", async () => {
-  await showToday(reviewsStep, runningLesson)
-
-  expect(within(inProgress()).getByRole('link').getAttribute('href')).toBe(
-    '/learn/lessons/lesson-1',
-  )
-})
-
-it('keeps the running lesson out of In progress while it is the first card', async () => {
-  await showToday(lessonRunningStep, { ...runningLesson, ...farmWorkEndingIn(300) })
-
-  expect(countdowns()).toEqual([`${farmReadyIn}5 min`])
 })
 
 it('draws no row of In progress for a hiring order', async () => {

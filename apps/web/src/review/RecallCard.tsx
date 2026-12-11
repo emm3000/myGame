@@ -9,6 +9,7 @@ import { TextField } from '../design-system/TextField'
 import { workingStateOf } from '../design-system/workingStateOf'
 import { CheckAction } from './CheckAction'
 import { frameTextOf } from './frameTextOf'
+import type { LessonNumberOf } from './LessonNumberOf'
 import { RatedVerdictLines } from './RatedVerdictLines'
 import { ReviewBlock } from './ReviewBlock'
 import type { ReviewHandle } from './useReview'
@@ -21,6 +22,7 @@ export interface RecallCardProps {
   readonly card: Recall
   readonly review: ReviewHandle
   readonly verdictRef: Ref<HTMLElement>
+  readonly lessonNumberOf: LessonNumberOf
 }
 
 type WordHintLine = {
@@ -90,7 +92,12 @@ function PendingAnswer({ review }: { readonly review: ReviewHandle }): ReactElem
   )
 }
 
-export function RecallCard({ card, review, verdictRef }: RecallCardProps): ReactElement {
+export function RecallCard({
+  card,
+  review,
+  verdictRef,
+  lessonNumberOf,
+}: RecallCardProps): ReactElement {
   const { fixedCopy } = usePlayerCopy()
   const prompt = fixedCopy((catalog) => catalog.reviewRecallPrompt())
   const glossLanguage = prompt.language
@@ -129,6 +136,7 @@ export function RecallCard({ card, review, verdictRef }: RecallCardProps): React
             rightAnswer={review.answered.verdict.word}
             verdictRef={verdictRef}
             onNext={review.next}
+            lessonNumberOf={lessonNumberOf}
           />
         )}
       </form>

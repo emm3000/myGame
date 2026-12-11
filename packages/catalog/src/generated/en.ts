@@ -209,7 +209,7 @@ export const reviewDueCount = ({ count }: { readonly count: string | number }): 
 export const reviewFailed = (): string => `We could not read your reviews.`
 export const reviewHint = ({ firstLetter, letterCount }: { readonly firstLetter: string | number; readonly letterCount: number }): string => `It starts with “${String(firstLetter)}” and has ${letterCount === 1 ? `${String(letterCount)} letter` : `${String(letterCount)} letters`}.`
 export const reviewLessonReady = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} is ready`
-export const reviewLevelOpen = ({ level }: { readonly level: string | number }): string => `You have the words for level ${String(level)} now.`
+export const reviewLessonRetained = ({ number }: { readonly number: string | number }): string => `You know every word of lesson ${String(number)} now:`
 export const reviewLoading = (): string => `Reading your reviews…`
 export const reviewNearMiss = (): string => `Almost. Check the spelling and try again.`
 export const reviewNext = (): string => `Next`
@@ -220,10 +220,7 @@ export const reviewRecallPrompt = (): string => `How do you say it in English?`
 export const reviewRecognitionPrompt = (): string => `What does it mean?`
 export const reviewRetry = (): string => `Try again`
 export const reviewRightAnswer = (): string => `The right answer:`
-export const reviewSkillEarned = ({ level, resource }: { readonly level: string | number; readonly resource: string | number }): string => `Skill earned: ${String(resource)}, level ${String(level)}.`
-export const reviewSkillRate = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `+${String(percent)} % ${String(resource)} / h.`
 export const reviewSkillRates = ({ after, before, resource }: { readonly after: string | number; readonly before: string | number; readonly resource: string | number }): string => `${String(resource)}: +${String(before)} / h, now +${String(after)} / h`
-export const reviewSkillWords = (): string => `Words:`
 export const reviewTitle = (): string => `Reviews`
 export const reviewWrong = (): string => `That is not correct.`
 export const reviewYourAnswer = (): string => `Your answer:`
@@ -312,7 +309,6 @@ export const todayLocked = (): string => `Locked`
 export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}`
 export const todaySentenceSay = (): string => `Say it`
 export const todayStartHere = (): string => `Start here`
-export const todayWhileYouWait = (): string => `While you wait`
 export const todayWorkReadyIn = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}, ready in`
 export const townAmount = ({ amount, resource }: { readonly amount: string | number; readonly resource: string | number }): string => `${String(amount)} ${String(resource)}`
 export const townBuild = ({ level }: { readonly level: string | number }): string => `Build level ${String(level)}`
@@ -334,10 +330,7 @@ export const townNamingGoToTown = (): string => `Go to your town`
 export const townNamingMayor = (): string => `You are the mayor.`
 export const townNamingSubmit = (): string => `Start`
 export const townNamingTitle = (): string => `Name your town`
-export const townNextHoldoutCheck = ({ band }: { readonly band: string | number }): string => `Word check for band ${String(band)}`
 export const townNextLessonReadyIn = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} ready in`
-export const townNextReleasedLesson = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Returning words: band ${String(band)}, set ${String(number)}`
-export const townNextReleasedReadyIn = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Returning words: band ${String(band)}, set ${String(number)} ready in`
 export const townNextTitle = (): string => `What is next`
 export const townNotBuilt = (): string => `Not built`
 export const townOfficeBusy = (): string => `Wait for this hiring to end.`

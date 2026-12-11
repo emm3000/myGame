@@ -22,7 +22,7 @@ const withNoTown = (overrides: Partial<ApiClient> = {}): ApiClient =>
   })
 
 const showNaming = async (apiClient: ApiClient): Promise<void> => {
-  renderAppAt('/', apiClient)
+  renderAppAt('/town', apiClient)
   await screen.findByRole('heading', { level: 2, name: es.townNamingTitle() })
 }
 
@@ -31,6 +31,9 @@ const typeName = (name: string): void => {
     target: { value: name },
   })
 }
+
+const townHeadingNamed = (name: string): Promise<HTMLElement> =>
+  screen.findByRole('heading', { level: 1, name: new RegExp(name) })
 
 const submitButton = (): HTMLElement => screen.getByRole('button', { name: es.townNamingSubmit() })
 
@@ -66,7 +69,7 @@ it('draws the naming form sign-out as a text button', async () => {
   expect(signOutButton().dataset.tone).toBe('link')
 })
 
-it('founds the town and opens Today', async () => {
+it('founds the town and opens it on Town', async () => {
   const sentNames: Array<string> = []
   await showNaming(
     withNoTown({
@@ -80,9 +83,7 @@ it('founds the town and opens Today', async () => {
   typeName('  Cedar Creek ')
   fireEvent.click(submitButton())
 
-  expect(
-    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() }),
-  ).toBeDefined()
+  expect(await townHeadingNamed('Cedar Creek')).toBeDefined()
   expect(sentNames).toEqual(['Cedar Creek'])
 })
 
@@ -141,9 +142,7 @@ it('offers the town to a player who already holds one', async () => {
   expect(await screen.findByText(es.refusalPlayerAlreadyHoldsTown())).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: es.townNamingGoToTown() }))
 
-  expect(
-    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() }),
-  ).toBeDefined()
+  expect(await townHeadingNamed(knownTown.name)).toBeDefined()
 })
 
 it('keeps the name to try again after a failed request', async () => {
@@ -164,9 +163,7 @@ it('keeps the name to try again after a failed request', async () => {
   expect(await screen.findByText(es.refusalUnexpected())).toBeDefined()
   fireEvent.click(submitButton())
 
-  expect(
-    await screen.findByRole('heading', { level: 1, name: es.shellNavigationToday() }),
-  ).toBeDefined()
+  expect(await townHeadingNamed('Cedar Creek')).toBeDefined()
 })
 
 const geometryOf = (shapes: ReadonlyArray<ArtTag>): ReadonlyArray<string> =>

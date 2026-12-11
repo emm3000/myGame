@@ -1,4 +1,4 @@
-import type { Player, RegionMap, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Player, RegionMap, TownOverview } from '@mygame/contracts'
 import type { ApiClient } from '../api/apiClient'
 
 export const knownPlayer: Player = {
@@ -84,6 +84,22 @@ export const knownTown: TownOverview = {
   readAt: '2026-11-10T09:00:00.000Z',
 }
 
+export const knownLearner: LearnerOverview = {
+  lessons: [],
+  texts: [],
+  hasBandStarted: false,
+  bandLines: [],
+  learning: { retainedWords: null },
+  stableWordCount: 0,
+  retainedWordCount: 0,
+  nextStep: { kind: 'caughtUp', reason: 'lessonsDone', text: null },
+  chromePhase: 'scaffold',
+  scaffold: 'es',
+  scaffoldVersion: 0,
+  nextDueAt: null,
+  readAt: knownTown.readAt,
+}
+
 export const knownAreaMap: RegionMap = {
   region: 1,
   area: 1,
@@ -103,6 +119,7 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   currentPlayer: async () => undefined,
   changeScaffold: async (scaffold) => ({ ok: true, value: { ...knownPlayer, scaffold } }),
   town: async () => ({ ok: true, value: knownTown }),
+  learner: async () => ({ ok: true, value: knownLearner }),
   townNews: async () => ({ ok: true, value: { items: [] } }),
   text: async () => ({ ok: true, value: { kind: 'notOpen' } }),
   keepGoingFrames: async () => ({ ok: true, value: { words: [] } }),
