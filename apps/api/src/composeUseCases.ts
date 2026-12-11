@@ -65,6 +65,8 @@ import {
   type SkipPlacementDependencies,
   StartBuildingWork,
   type StartBuildingWorkDependencies,
+  StartLesson,
+  type StartLessonDependencies,
   StartSchoolLesson,
   type StartSchoolLessonDependencies,
   StopBuildingWork,
@@ -100,6 +102,7 @@ export type UseCaseDependencies = SignUpDependencies &
   StopBuildingWorkDependencies &
   PlaceHiringOrderDependencies &
   StopHiringOrderDependencies &
+  StartLessonDependencies &
   StartSchoolLessonDependencies &
   StopSchoolLessonDependencies &
   ResolveTownNewsDependencies &
@@ -141,6 +144,7 @@ export type UseCases = {
   readonly stopBuildingWork: StopBuildingWork
   readonly placeHiringOrder: PlaceHiringOrder
   readonly stopHiringOrder: StopHiringOrder
+  readonly startLesson: StartLesson
   readonly startSchoolLesson: StartSchoolLesson
   readonly stopSchoolLesson: StopSchoolLesson
   readonly resolveTownNews: ResolveTownNews
@@ -183,6 +187,7 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   stopBuildingWork: new StopBuildingWork(adapters),
   placeHiringOrder: new PlaceHiringOrder(adapters),
   stopHiringOrder: new StopHiringOrder(adapters),
+  startLesson: new StartLesson(adapters),
   startSchoolLesson: new StartSchoolLesson(adapters),
   stopSchoolLesson: new StopSchoolLesson(adapters),
   resolveTownNews: new ResolveTownNews(adapters),

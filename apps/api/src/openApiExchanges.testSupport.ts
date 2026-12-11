@@ -83,6 +83,11 @@ export const exchanges: ReadonlyArray<Exchange> = [
     status: 400,
   },
   { operation: 'GET /learner', caller: 'ana', status: 200 },
+  { operation: 'POST /lessons', caller: 'signedOut', body: { lessonId: 'lesson-3' }, status: 401 },
+  { operation: 'POST /lessons', caller: 'ana', body: {}, status: 400 },
+  { operation: 'POST /lessons', caller: 'ana', body: { lessonId: 'lesson-999' }, status: 404 },
+  { operation: 'POST /lessons', caller: 'ana', body: { lessonId: 'lesson-3' }, status: 200 },
+  { operation: 'POST /lessons', caller: 'ana', body: { lessonId: 'lesson-3' }, status: 409 },
   { operation: 'GET /reviews', caller: 'ana', status: 200 },
   {
     operation: 'POST /reviews/{wordId}/hint',

@@ -17,6 +17,10 @@ import {
   learningRoutes,
 } from '#learning/infrastructure/http/learningRoutes'
 import {
+  type LessonRouteDependencies,
+  lessonRoutes,
+} from '#learning/infrastructure/http/lessonRoutes'
+import {
   type SentenceFeedbackRouteDependencies,
   sentenceFeedbackRoutes,
 } from '#learning/infrastructure/http/sentenceFeedbackRoutes'
@@ -43,6 +47,7 @@ import { composeUseCases, type UseCaseDependencies, type UseCases } from './comp
 
 type RouteDependencies = AccountRouteDependencies &
   LearnerRouteDependencies &
+  LessonRouteDependencies &
   LearningRouteDependencies &
   SentenceFeedbackRouteDependencies &
   PlacementRouteDependencies &
@@ -76,6 +81,7 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/town/map', regionMapRoutes(dependencies))
     .route('/town', townRoutes(dependencies))
     .route('/learner', learnerRoutes(dependencies))
+    .route('/lessons', lessonRoutes(dependencies))
   app.doc('/openapi.json', {
     openapi: '3.0.0',
     info: { title: 'myGame api', version: '0.0.0' },

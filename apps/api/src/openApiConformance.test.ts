@@ -7,6 +7,7 @@ import { ZodType } from 'zod'
 import { accountDeclarations } from '#account/infrastructure/http/accountRoutes'
 import { learnerDeclarations } from '#learning/infrastructure/http/learnerRoutes'
 import { learningDeclarations } from '#learning/infrastructure/http/learningRoutes'
+import { lessonDeclarations } from '#learning/infrastructure/http/lessonRoutes'
 import { healthDeclarations } from '#platform/infrastructure/http/healthDeclarations'
 import { reportDeclarations } from '#report/infrastructure/http/reportRoutes'
 import { townDeclarations } from '#town/infrastructure/http/townRoutes'
@@ -51,6 +52,7 @@ const mounted: ReadonlyArray<readonly [string, Readonly<Record<string, RouteConf
   ['', healthDeclarations],
   ['', accountDeclarations],
   ['/learner', learnerDeclarations],
+  ['/lessons', lessonDeclarations],
   ['/reviews', learningDeclarations],
   ['/report', reportDeclarations],
   ['/town', townDeclarations],
