@@ -8,7 +8,7 @@ import com.emm.mygame.ai.run.domain.DatasetId
 import com.emm.mygame.ai.run.domain.ExampleId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
-import tools.jackson.core.JacksonException
+import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
@@ -34,15 +34,9 @@ class DatasetReader(private val json: JsonMapper) {
         val fileId: DatasetId = idOfFileName(file.fileName?.toString().orEmpty())
             ?: return Parsed.Refused("file name not <name>-v<version>.json")
         val text: String = textOf(file) ?: return Parsed.Refused("unreadable file")
-        val tree: JsonNode = treeOrNull(text) ?: return Parsed.Refused("malformed JSON")
+        val tree: JsonNode = treeOrNull { json.readTree(text) } ?: return Parsed.Refused("malformed JSON")
         if (!tree.isObject) return Parsed.Refused("not one JSON object")
         return datasetOf(fileId, tree)
-    }
-
-    private fun treeOrNull(text: String): JsonNode? = try {
-        json.readTree(text)
-    } catch (ignored: JacksonException) {
-        null
     }
 }
 

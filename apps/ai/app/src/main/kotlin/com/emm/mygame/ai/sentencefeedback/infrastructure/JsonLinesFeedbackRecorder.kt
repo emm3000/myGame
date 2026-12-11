@@ -48,9 +48,3 @@ private fun answered(node: ObjectNode, answer: ModelFeedback) {
         .put("usageTokens", tokensOf(answer.usage))
         .put("cachedTokens", answer.cachedTokens)
 }
-
-private fun kindNameOf(feedback: SentenceFeedback): String = when (feedback) {
-    SentenceFeedback.Natural -> "natural"
-    is SentenceFeedback.Corrected -> "corrected"
-    SentenceFeedback.Unclear -> "unclear"
-}

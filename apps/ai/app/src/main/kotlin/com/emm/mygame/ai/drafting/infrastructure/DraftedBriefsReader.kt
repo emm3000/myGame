@@ -10,11 +10,9 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Path
 
-class DraftedBriefsReader(private val directory: Path, json: JsonMapper) : EarlierDraftRecords {
-    private val recordLines = RecordLines(json)
-
+class DraftedBriefsReader(private val directory: Path, private val json: JsonMapper) : EarlierDraftRecords {
     override fun read(): Outcome<List<EarlierDraftRecord>> =
-        when (val read: Outcome<List<List<JsonNode>>> = recordLines.readUnder(directory)) {
+        when (val read: Outcome<List<List<JsonNode>>> = recordsUnder(directory, json)) {
             is Outcome.Failure -> read
             is Outcome.Success -> Outcome.Success(read.value.mapNotNull(::draftRecordOf))
         }

@@ -1,11 +1,13 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
 import com.emm.mygame.ai.drafting.domain.Draft
+import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Path
 
@@ -13,7 +15,10 @@ class JudgeRecording(private val json: JsonMapper, private val draftsFile: Draft
     fun to(recordTo: Path, keptTo: Path): Outcome<JudgeRecorder> =
         when (val kept: Outcome<GrowingDraftsFile> = GrowingDraftsFile.absentAt(keptTo, draftsFile)) {
             is Outcome.Failure -> kept
-            is Outcome.Success -> Outcome.Success(KeptThenRecord(kept.value, JsonLinesJudgeRecorder(recordTo, json)))
+            is Outcome.Success -> {
+                val record = JsonLinesRecord(recordTo, json, DraftingFailure::RecordUnwritable)
+                Outcome.Success(KeptThenRecord(kept.value, JsonLinesJudgeRecorder(record)))
+            }
         }
 }
 

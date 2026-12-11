@@ -4,7 +4,7 @@ import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.run.domain.Outcome
-import tools.jackson.core.JacksonException
+import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
@@ -33,7 +33,7 @@ class BriefReader(private val json: JsonMapper) {
     }
 
     private fun briefsIn(text: String): List<Brief> {
-        val tree: JsonNode = treeOrNull(text) ?: throw BriefsUnreadable("malformed JSON")
+        val tree: JsonNode = treeOrNull { json.readTree(text) } ?: throw BriefsUnreadable("malformed JSON")
         val refusal: String? = when {
             !tree.isArray -> "not a list of briefs"
             tree.isEmpty -> "no brief"
@@ -41,12 +41,6 @@ class BriefReader(private val json: JsonMapper) {
         }
         if (refusal != null) throw BriefsUnreadable(refusal)
         return tree.values().mapIndexed(::briefOf).also(::requireEachOnce)
-    }
-
-    private fun treeOrNull(text: String): JsonNode? = try {
-        json.readTree(text)
-    } catch (ignored: JacksonException) {
-        null
     }
 }
 

@@ -50,17 +50,12 @@ class GroqFeedbackModel(private val chat: GroqChat, private val json: JsonMapper
         val schema: ObjectNode = json.createObjectNode().put("type", "object").put("additionalProperties", false)
         val properties: ObjectNode = schema.putObject("properties")
         val kinds: ArrayNode = properties.putObject("kind").put("type", "string").putArray("enum")
-        kindNames.forEach(kinds::add)
+        feedbackKindNames.forEach(kinds::add)
         properties.putObject("correction").putArray("type").add("string").add("null")
         schema.putArray("required").add("kind").add("correction")
         return schema
     }
 }
-
-private const val NATURAL: String = "natural"
-private const val CORRECTED: String = "corrected"
-private const val UNCLEAR: String = "unclear"
-private val kindNames: List<String> = listOf(NATURAL, CORRECTED, UNCLEAR)
 
 private fun feedbackIn(content: JsonNode): SentenceFeedback? {
     val kind: JsonNode = content.path("kind")
@@ -68,9 +63,9 @@ private fun feedbackIn(content: JsonNode): SentenceFeedback? {
     if (content.size() != 2 || !kind.isString) return null
     val correctionText: String? = if (correction.isString) correction.stringValue() else null
     return when (kind.stringValue()) {
-        NATURAL -> SentenceFeedback.Natural.takeIf { correction.isNull }
-        UNCLEAR -> SentenceFeedback.Unclear.takeIf { correction.isNull }
-        CORRECTED -> correctionText?.takeIf(String::isNotBlank)?.let(SentenceFeedback::Corrected)
+        NATURAL_NAME -> SentenceFeedback.Natural.takeIf { correction.isNull }
+        UNCLEAR_NAME -> SentenceFeedback.Unclear.takeIf { correction.isNull }
+        CORRECTED_NAME -> correctionText?.takeIf(String::isNotBlank)?.let(SentenceFeedback::Corrected)
         else -> null
     }
 }

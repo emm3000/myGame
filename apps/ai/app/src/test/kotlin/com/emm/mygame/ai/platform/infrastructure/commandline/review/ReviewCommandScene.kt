@@ -17,6 +17,7 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.TEST_PROMPT_ID
 import com.emm.mygame.ai.platform.infrastructure.commandline.TEST_PROMPT_TEMPLATE
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RetryPolicy
+import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
@@ -65,7 +66,7 @@ class ReviewCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = empt
                         clock,
                         model,
                         wait,
-                        JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON)),
+                        JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON, RunFailure::RecordUnwritable)),
                     ),
                     retryPolicyOf = { retryCount: Int ->
                         RetryPolicy(

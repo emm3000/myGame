@@ -3,17 +3,11 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.infrastructure.isFileInCheckoutRecordRoot
+import com.emm.mygame.ai.run.infrastructure.reasoningEffortsByName
 import com.emm.mygame.ai.run.infrastructure.recordRoot
 
 private const val MOST_RETRIES: Long = 10
-
-private val reasoningEffortsByName: Map<String, ReasoningEffort> = mapOf(
-    "low" to ReasoningEffort.Low,
-    "medium" to ReasoningEffort.Medium,
-    "high" to ReasoningEffort.High,
-)
 
 internal val datasetFlag: Flag = textFlag("--dataset", "<path>", "a path")
 internal val promptFlag: Flag = textFlag("--prompt", "<id>", "a prompt id")

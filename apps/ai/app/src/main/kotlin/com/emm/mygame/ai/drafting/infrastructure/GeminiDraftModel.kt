@@ -8,12 +8,12 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Vendor
+import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.MediaType
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
-import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
@@ -58,7 +58,7 @@ class GeminiDraftModel(
     }
 
     private fun answerOf(model: ModelId, response: GeminiResponse): Outcome<ModelDrafts> {
-        val body: JsonNode? = treeOrNull(response.body)
+        val body: JsonNode? = treeOrNull { json.readTree(response.body) }
         return when {
             response.status.is2xxSuccessful -> draftsOf(model, body)
             response.status.isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS) ->
@@ -85,18 +85,13 @@ class GeminiDraftModel(
         val parts: List<JsonNode> = body.path("candidates").path(0).path("content").path("parts").values().toList()
         val texts: List<JsonNode> = parts.map { part: JsonNode -> part.path("text") }
         if (texts.isEmpty() || !texts.all(JsonNode::isString)) return null
-        val answer: JsonNode = treeOrNull(texts.joinToString("") { text: JsonNode -> text.stringValue() })
+        val text: String = texts.joinToString("") { part: JsonNode -> part.stringValue() }
+        val answer: JsonNode = treeOrNull { json.readTree(text) }
             ?.takeIf { node: JsonNode -> node.isObject && node.size() == 1 } ?: return null
         val sentences: List<JsonNode> = answer.path("sentences").values().toList()
         val isOnSchema: Boolean = sentences.size == SENTENCES_A_BRIEF &&
             sentences.all { sentence: JsonNode -> sentence.isString && sentence.stringValue().isNotBlank() }
         return if (isOnSchema) sentences.map(JsonNode::stringValue) else null
-    }
-
-    private fun treeOrNull(text: String): JsonNode? = try {
-        json.readTree(text)
-    } catch (ignored: JacksonException) {
-        null
     }
 
     private fun bodyOf(request: DraftRequest): String {

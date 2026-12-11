@@ -9,6 +9,7 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.answering
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
@@ -68,7 +69,7 @@ class FeedbackCommandTest {
                 clock = clock,
                 answering = AnswerSentence(AlwaysNatural()),
                 wait = ClockWait(clock),
-                recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(root, TEST_JSON)),
+                recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(root, TEST_JSON, RunFailure::RecordUnwritable)),
             ),
             retryPolicyOf = { retryCount: Int ->
                 RetryPolicy(

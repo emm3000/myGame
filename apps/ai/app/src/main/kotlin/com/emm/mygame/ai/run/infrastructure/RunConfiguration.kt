@@ -8,7 +8,7 @@ import tools.jackson.databind.json.JsonMapper
 import java.time.Duration
 import java.time.InstantSource
 
-private val groqReadTimeout: Duration = Duration.ofSeconds(60)
+private val groqConnectAndReadTimeout: Duration = Duration.ofSeconds(60)
 
 @Configuration(proxyBeanMethods = false)
 class RunConfiguration {
@@ -29,7 +29,7 @@ class RunConfiguration {
 
     @Bean
     fun groqChat(json: JsonMapper): GroqChat = GroqChat(
-        client = vendorRestClient(groqBaseUrl, groqReadTimeout),
+        client = vendorRestClient(groqBaseUrl, groqConnectAndReadTimeout),
         json = json,
         environment = System::getenv,
     )

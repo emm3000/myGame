@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
 import com.emm.mygame.ai.run.domain.LimitTable
+import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
@@ -42,7 +43,9 @@ class SentenceFeedbackConfiguration {
         clock = clock,
         answering = AnswerSentence(feedbackModel),
         wait = wait,
-        recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
+        recorder = JsonLinesFeedbackRecorder(
+            JsonLinesRecord(recordRoot.toAbsolutePath(), json, RunFailure::RecordUnwritable),
+        ),
     )
 
     @Bean
