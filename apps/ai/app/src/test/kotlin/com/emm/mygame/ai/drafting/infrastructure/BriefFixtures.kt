@@ -1,15 +1,17 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
 import com.emm.mygame.ai.drafting.domain.Brief
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 
 fun briefNamed(lemma: String, glossEs: String?): Brief = Brief(
-    wordId = lemma,
+    wordId = WordId(lemma),
     lemma = lemma,
     partOfSpeech = "verb",
     glossEs = glossEs,
     definition = "to $lemma something",
     frames = listOf("Can you $lemma it?"),
-    fromLessonId = "home-3",
+    fromLessonId = LessonId("home-3"),
     cardWords = listOf("keys", "call"),
     frameWords = listOf("can", "you", "it"),
 )

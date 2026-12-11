@@ -4,6 +4,8 @@ import com.emm.mygame.ai.contentreview.domain.WorksheetRow
 import com.emm.mygame.ai.drafting.domain.Draft
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.GatedDraft
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import tools.jackson.databind.JsonNode
@@ -61,8 +63,8 @@ private fun gatedDraftOf(index: Int, node: JsonNode): GatedDraft {
 private fun draftOf(fields: Fields): Draft {
     fields.requireOnly(draftFields)
     return Draft(
-        wordId = fields.text("wordId"),
-        fromLessonId = fields.text("fromLessonId"),
+        wordId = WordId(fields.text("wordId")),
+        fromLessonId = LessonId(fields.text("fromLessonId")),
         frame = fields.text("frame"),
     )
 }
@@ -79,7 +81,7 @@ private fun rowOf(index: Int, draft: Draft, node: JsonNode): WorksheetRow {
         anchorFrame = fields.text("anchorFrame"),
         filledGaps = fields.texts("filledGaps"),
     )
-    if (row.wordId != draft.wordId || row.frame != draft.frame) {
+    if (row.wordId != draft.wordId.value || row.frame != draft.frame) {
         throw GatedDraftsUnreadable("element $index: the row is not its draft's word and frame")
     }
     return row

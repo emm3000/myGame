@@ -3,6 +3,8 @@ package com.emm.mygame.ai.drafting.infrastructure
 import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.infrastructure.treeOrNull
 import tools.jackson.databind.JsonNode
@@ -53,7 +55,7 @@ private fun textOf(file: Path): String = try {
 private fun requireEachOnce(briefs: List<Brief>) {
     val twice: BriefKey = briefs.map(Brief::key).groupingBy { key: BriefKey -> key }.eachCount()
         .entries.firstOrNull { (_, count: Int) -> count > 1 }?.key ?: return
-    throw BriefsUnreadable("${twice.wordId} for ${twice.fromLessonId} given twice")
+    throw BriefsUnreadable("${twice.wordId.value} for ${twice.fromLessonId.value} given twice")
 }
 
 private fun briefOf(index: Int, node: JsonNode): Brief {
@@ -62,13 +64,13 @@ private fun briefOf(index: Int, node: JsonNode): Brief {
     if (unknown != null) throw BriefsUnreadable("brief $index: unknown field $unknown")
     val fields = BriefFields(index, node)
     return Brief(
-        wordId = fields.text("wordId"),
+        wordId = WordId(fields.text("wordId")),
         lemma = fields.text("lemma"),
         partOfSpeech = fields.text("partOfSpeech"),
         glossEs = fields.textOrNull("glossEs"),
         definition = fields.textOrNull("definition"),
         frames = fields.texts("frames"),
-        fromLessonId = fields.text("fromLessonId"),
+        fromLessonId = LessonId(fields.text("fromLessonId")),
         cardWords = fields.texts("cardWords"),
         frameWords = fields.texts("frameWords"),
     )

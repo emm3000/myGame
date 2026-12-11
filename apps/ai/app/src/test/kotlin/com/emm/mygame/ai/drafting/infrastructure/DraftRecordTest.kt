@@ -5,7 +5,9 @@ import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.EarlierDraftRecord
+import com.emm.mygame.ai.drafting.domain.LessonId
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
@@ -31,8 +33,8 @@ class DraftRecordTest {
 
     private val json: JsonMapper = JsonMapper.builder().build()
     private val firstPrompt = PromptId("draft-later-frame-1")
-    private val give = BriefKey("give", "home-3")
-    private val take = BriefKey("take", "home-4")
+    private val give = BriefKey(WordId("give"), LessonId("home-3"))
+    private val take = BriefKey(WordId("take"), LessonId("home-4"))
 
     private fun headerOf(model: ModelId, prompt: PromptId, start: Instant): DraftHeader = DraftHeader(
         candidate = model,
@@ -41,7 +43,7 @@ class DraftRecordTest {
         parameters = draftRequest().parameters,
         candidateCap = RequestsAndTokens(requests = 10, tokens = 300_000),
         candidateMost = RequestsAndTokens(requests = 2, tokens = 20_000),
-        skipped = listOf(BriefKey("say", "home-2")),
+        skipped = listOf(BriefKey(WordId("say"), LessonId("home-2"))),
     )
 
     private fun drafted(brief: BriefKey, vararg sentences: String): DraftEntry {
@@ -94,7 +96,7 @@ class DraftRecordTest {
     @Test
     fun `every line is written byte for byte as earlier records hold it`() {
         val servedOther = DraftEntry(
-            BriefKey("keep", "home-5"),
+            BriefKey(WordId("keep"), LessonId("home-5")),
             Outcome.Failure(RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"))),
             Duration.ofMillis(5),
         )

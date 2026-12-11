@@ -3,6 +3,8 @@ package com.emm.mygame.ai.drafting.infrastructure
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.EarlierDraftRecord
 import com.emm.mygame.ai.drafting.domain.EarlierDraftRecords
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
@@ -28,7 +30,9 @@ private fun draftRecordOf(nodes: List<JsonNode>): EarlierDraftRecord? {
 
 private fun briefsDraftedIn(entries: List<JsonNode>): Set<BriefKey> = entries
     .filter { node: JsonNode -> node.path("line").asString("") == "entry" && holdsDrafts(node) }
-    .map { node: JsonNode -> BriefKey(node.path("wordId").asString(""), node.path("fromLessonId").asString("")) }
+    .map { node: JsonNode ->
+        BriefKey(WordId(node.path("wordId").asString("")), LessonId(node.path("fromLessonId").asString("")))
+    }
     .toSet()
 
 private fun holdsDrafts(entry: JsonNode): Boolean = entry.path("drafts").isArray && !entry.path("drafts").isEmpty

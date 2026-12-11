@@ -21,13 +21,13 @@ class DraftPrompt private constructor(val id: PromptId, val template: String) {
 private val placeholderPattern: Regex = Regex("""\{\{([^}]*)}}""")
 
 private val briefFieldsByPlaceholder: Map<String, (Brief) -> String> = mapOf(
-    "wordId" to Brief::wordId,
+    "wordId" to { brief -> brief.wordId.value },
     "lemma" to Brief::lemma,
     "partOfSpeech" to Brief::partOfSpeech,
     "glossEs" to { brief -> brief.glossEs.orEmpty() },
     "definition" to { brief -> brief.definition.orEmpty() },
     "frames" to { brief -> brief.frames.joinToString("\n") },
-    "fromLessonId" to Brief::fromLessonId,
+    "fromLessonId" to { brief -> brief.fromLessonId.value },
     "cardWords" to { brief -> brief.cardWords.joinToString(", ") },
     "frameWords" to { brief -> brief.frameWords.joinToString(", ") },
 )

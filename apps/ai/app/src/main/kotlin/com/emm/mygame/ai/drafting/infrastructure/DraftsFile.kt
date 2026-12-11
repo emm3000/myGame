@@ -35,8 +35,8 @@ class DraftsFile(private val json: JsonMapper) {
         val list: ArrayNode = json.createArrayNode()
         drafts.forEach { draft: Draft ->
             list.addObject()
-                .put("wordId", draft.wordId)
-                .put("fromLessonId", draft.fromLessonId)
+                .put("wordId", draft.wordId.value)
+                .put("fromLessonId", draft.fromLessonId.value)
                 .put("frame", draft.frame)
         }
         return json.writeValueAsString(list) + "\n"

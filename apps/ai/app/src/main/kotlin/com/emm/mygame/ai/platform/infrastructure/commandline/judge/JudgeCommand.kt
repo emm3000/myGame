@@ -70,7 +70,7 @@ class JudgeCommand(
     private fun printPlan(header: JudgeHeader) {
         header.skipped.forEach { before ->
             output.println(
-                "skipped ${before.frame.wordId} '${before.frame.frame}': judged before " +
+                "skipped ${before.frame.wordId.value} '${before.frame.frame}': judged before " +
                     "with ${header.prompt.value} on ${header.judge.value}: ${before.answer}",
             )
         }

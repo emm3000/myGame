@@ -1,7 +1,6 @@
 package com.emm.mygame.ai.drafting.application
 
 import com.emm.mygame.ai.drafting.domain.Brief
-import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftRequest
@@ -92,7 +91,7 @@ class DraftLaterFramesTest {
 
         val outcome: Outcome<RunEnd> = scene.execute(run)
 
-        assertEquals(Outcome.Failure(DraftingFailure.NoBriefLeft(listOf(BriefKey("give", "home-3")))), outcome)
+        assertEquals(Outcome.Failure(DraftingFailure.NoBriefLeft(listOf(give.key))), outcome)
         assertEquals(emptyList<DraftRequest>(), scene.model.requests)
         assertEquals(emptyList<DraftHeader>(), scene.recorder.headers)
     }

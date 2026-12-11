@@ -2,6 +2,8 @@ package com.emm.mygame.ai.drafting.infrastructure
 
 import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.Outcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -28,17 +30,17 @@ class BriefReaderTest {
         val outcome: Outcome<List<Brief>> = reader.read(file)
 
         val give = Brief(
-            wordId = "give",
+            wordId = WordId("give"),
             lemma = "give",
             partOfSpeech = "verb",
             glossEs = "dar",
             definition = null,
             frames = listOf("Can you give me the keys?"),
-            fromLessonId = "home-3",
+            fromLessonId = LessonId("home-3"),
             cardWords = listOf("keys", "call"),
             frameWords = listOf("can", "you", "me", "the"),
         )
-        assertEquals(listOf("give", "take"), (outcome as Outcome.Success).value.map(Brief::wordId))
+        assertEquals(listOf(WordId("give"), WordId("take")), (outcome as Outcome.Success).value.map(Brief::wordId))
         assertEquals(give, outcome.value.first())
     }
 

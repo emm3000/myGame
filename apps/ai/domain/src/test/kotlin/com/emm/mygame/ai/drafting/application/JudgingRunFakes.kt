@@ -13,6 +13,8 @@ import com.emm.mygame.ai.drafting.domain.JudgeIdentity
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.ANSWER_TIME
 import com.emm.mygame.ai.run.domain.ClockWait
 import com.emm.mygame.ai.run.domain.DEFAULT_RETRY_WAIT
@@ -31,10 +33,10 @@ import com.emm.mygame.ai.run.domain.parametersOfFourThousandTokensARequest
 import java.time.Duration
 
 fun draftOf(wordId: String, frame: String, fromLessonId: String = "home-3"): Draft =
-    Draft(wordId = wordId, fromLessonId = fromLessonId, frame = frame)
+    Draft(wordId = WordId(wordId), fromLessonId = LessonId(fromLessonId), frame = frame)
 
 fun passed(draft: Draft): GatedDraft.Passed =
-    GatedDraft.Passed(draft = draft, row = homeRow().copy(wordId = draft.wordId, frame = draft.frame))
+    GatedDraft.Passed(draft = draft, row = homeRow().copy(wordId = draft.wordId.value, frame = draft.frame))
 
 fun gateFailed(draft: Draft, vararg failures: String): GatedDraft.Failed =
     GatedDraft.Failed(draft = draft, failures = failures.toList())
