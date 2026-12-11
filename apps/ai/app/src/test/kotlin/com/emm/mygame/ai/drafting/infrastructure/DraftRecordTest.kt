@@ -168,6 +168,19 @@ class DraftRecordTest {
     }
 
     @Test
+    fun `an entry with a blank word or lesson id drafted no brief`() {
+        recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), drafted(give, "Give it."))
+        val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
+        val noWord: String = """{"line":"entry","fromLessonId":"home-4","drafts":["Take it."]}"""
+        val blankLesson: String = """{"line":"entry","wordId":"take","fromLessonId":" ","drafts":["Take it."]}"""
+        Files.writeString(file, "$noWord\n$blankLesson\n", StandardOpenOption.APPEND)
+
+        val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
+
+        assertEquals(Outcome.Success(setOf(give)), outcome)
+    }
+
+    @Test
     fun `a record of another prompt or another model drafted nothing for this one`() {
         val nine: Instant = Instant.parse("2026-12-04T09:00:00Z")
         recordRun(HYDROGEN, PromptId("draft-later-frame-2"), nine, drafted(give, "Give it."))
