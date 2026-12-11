@@ -10,6 +10,7 @@ import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
 import com.emm.mygame.ai.run.infrastructure.GROQ_ERROR_WITHOUT_CODE
 import com.emm.mygame.ai.run.infrastructure.GROQ_FAILED_GENERATION
+import com.emm.mygame.ai.run.infrastructure.GROQ_REFUSED_GENERATION
 import com.emm.mygame.ai.run.infrastructure.GROQ_FREE_PLAN_LIMITS
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
@@ -168,7 +169,8 @@ class GroqVerdictModelTest {
         val (outcome: Outcome<ModelVerdict>, _) =
             answerTo(reply(400, GROQ_FREE_PLAN_LIMITS, GROQ_FAILED_GENERATION))
 
-        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.NoUsage)), outcome)
+        val refused = RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.NoUsage, GROQ_REFUSED_GENERATION)
+        assertEquals(Outcome.Failure(refused), outcome)
     }
 
     @Test

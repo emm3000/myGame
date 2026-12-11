@@ -5,6 +5,7 @@ import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunFailure.AnswerOffSchema.RefusedGeneration
 import com.emm.mygame.ai.run.domain.StatedLimits
 import com.emm.mygame.ai.run.domain.Vendor
 import org.springframework.http.HttpHeaders
@@ -61,6 +62,7 @@ class GroqChat(
     private fun answerOf(model: ModelId, modelLimits: ModelLimits, response: GroqResponse): Outcome<GroqAnswer> {
         val body: JsonNode? = treeOrNull { json.readTree(response.body) }
         val usage: TokenUsage = usageOf(body)
+        val refused: RefusedGeneration? = refusedGenerationOf(response.status, body)
         val limitsCheck: Outcome<Unit> = modelLimits.checkStated(model, statedLimitsOf(response.headers))
         if (limitsCheck is Outcome.Failure) return limitsCheck
         return when {
@@ -69,8 +71,7 @@ class GroqChat(
                 Outcome.Failure(RunFailure.RateLimited(model, retryAfterOf(response.headers)))
             errorCodeOf(body) in goneModelCodes -> Outcome.Failure(RunFailure.ModelGone(model))
             response.status.is5xxServerError -> Outcome.Failure(RunFailure.ModelUnreachable(model))
-            isRefusedGeneration(response.status, body) ->
-                Outcome.Failure(RunFailure.AnswerOffSchema(model, TokenUsage.NoUsage))
+            refused != null -> Outcome.Failure(RunFailure.AnswerOffSchema(model, TokenUsage.NoUsage, refused))
             else -> Outcome.Failure(RunFailure.RequestRejected(model, response.status.value(), errorCodeOf(body)))
         }
     }
@@ -129,13 +130,22 @@ private fun countOf(node: JsonNode): Long? = if (node.isCount()) node.longValue(
 
 private fun JsonNode.isCount(): Boolean = isIntegralNumber && canConvertToLong() && longValue() >= 0
 
-private fun errorCodeOf(body: JsonNode?): String? {
-    val code: JsonNode = body?.path("error")?.path("code") ?: return null
-    return if (code.isString) code.stringValue() else null
+private fun errorCodeOf(body: JsonNode?): String? = errorTextOf(body, "code")
+
+private fun errorTextOf(body: JsonNode?, key: String): String? {
+    val text: JsonNode = body?.path("error")?.path(key) ?: return null
+    return if (text.isString) text.stringValue() else null
 }
 
-private fun isRefusedGeneration(status: HttpStatusCode, body: JsonNode?): Boolean =
-    status.isSameCodeAs(HttpStatus.BAD_REQUEST) && body?.path("error")?.path("failed_generation")?.isString == true
+private fun refusedGenerationOf(status: HttpStatusCode, body: JsonNode?): RefusedGeneration? {
+    if (!status.isSameCodeAs(HttpStatus.BAD_REQUEST)) return null
+    val failedGeneration: String = errorTextOf(body, "failed_generation") ?: return null
+    return RefusedGeneration(
+        errorCode = errorCodeOf(body),
+        errorMessage = errorTextOf(body, "message"),
+        failedGeneration = failedGeneration,
+    )
+}
 
 private fun servedModelOf(body: JsonNode): ModelId? {
     val served: JsonNode = body.path("model")
