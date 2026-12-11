@@ -1,6 +1,6 @@
 import { type LearnerOverview, LearnerOverviewSchema } from '@mygame/contracts'
 import { Client } from 'pg'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, assert, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
 import {
@@ -86,6 +86,45 @@ describe('the learner read', () => {
     const { lessons } = await learnerOf(ana)
 
     expect(lessons.filter(({ isRetained }) => isRetained).map(({ id }) => id)).toEqual(['lesson-2'])
+  })
+
+  const holdLessonOneCards = async (): Promise<void> => {
+    await runSql(
+      `INSERT INTO cards (player_id, word_id, state, step, entered_at)
+       SELECT id, 'lesson-1-1', 'learning', 0, '2026-11-04T08:00:00Z' FROM players`,
+    )
+    await runSql(
+      `INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
+       SELECT id, 'lesson-1-2', 'review', 12, 5, '2026-11-04T09:00:00Z', 'good', '2026-11-04T08:00:00Z' FROM players`,
+    )
+  }
+
+  const lessonOneOf = ({ lessons }: LearnerOverview): LearnerOverview['lessons'][number] => {
+    const [lessonOne] = lessons.filter(({ id }) => id === 'lesson-1')
+    assert(lessonOne !== undefined)
+    return lessonOne
+  }
+
+  it('reads a word from its card’s entry until its first review', async () => {
+    const ana = await signUp('ana@example.com')
+    await holdLessonOneCards()
+
+    const { words } = lessonOneOf(await learnerOf(ana))
+
+    expect(words.map(({ wordId, reading }) => [wordId, reading !== null])).toEqual([
+      ['lesson-1-1', true],
+      ['lesson-1-2', false],
+      ['lesson-1-3', false],
+      ['lesson-1-4', false],
+      ['lesson-1-5', false],
+    ])
+  })
+
+  it('counts the words of a lesson the learner holds no card for', async () => {
+    const ana = await signUp('ana@example.com')
+    await holdLessonOneCards()
+
+    expect(lessonOneOf(await learnerOf(ana)).enteringWordCount).toBe(3)
   })
 
   it('writes no row on a read', async () => {
