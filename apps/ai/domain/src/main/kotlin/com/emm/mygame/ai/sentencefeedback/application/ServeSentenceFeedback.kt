@@ -9,14 +9,14 @@ import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.run.domain.usageOf
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
+import com.emm.mygame.ai.sentencefeedback.domain.MOST_SENTENCE_CHARACTERS
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.OwnSentence
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedbackFailure
-import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedbackFailure.SentenceRefused
 import com.emm.mygame.ai.sentencefeedback.domain.ServedAnswer
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-const val MOST_SENTENCE_CHARACTERS: Int = 200
 const val MOST_REQUEST_TOKENS: Long = 1_500
 
 private val longestOneByteSentence: String = "x".repeat(MOST_SENTENCE_CHARACTERS)
@@ -43,16 +43,9 @@ class ServeSentenceFeedback private constructor(
     }
 
     private fun reservationFor(sentence: String): Outcome<SpendLedger.Reservation> {
-        val mostTokens: Long = mostTokensOf(sentence).orReturn { return it }
+        val own: OwnSentence = OwnSentence.of(sentence).orReturn { return it }
+        val mostTokens: Long = modelLimits.worstCaseOf(candidate.callOn(own.text)).tokens
         return spending.withLock { ledger.reserve(mostTokens) }
-    }
-
-    private fun mostTokensOf(sentence: String): Outcome<Long> {
-        if (sentence.isBlank()) return Outcome.Failure(SentenceRefused.Blank)
-        val characters: Int = sentence.codePointCount(0, sentence.length)
-        val overMost = SentenceRefused.OverMostCharacters(characters = characters, most = MOST_SENTENCE_CHARACTERS)
-        if (characters > MOST_SENTENCE_CHARACTERS) return Outcome.Failure(overMost)
-        return Outcome.Success(modelLimits.worstCaseOf(candidate.callOn(sentence)).tokens)
     }
 
     private fun servedOf(answer: ModelFeedback): Outcome<ServedAnswer> {
