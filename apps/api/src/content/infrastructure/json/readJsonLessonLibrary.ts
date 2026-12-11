@@ -16,5 +16,6 @@ export const readJsonLessonLibrary = (directory: string): LessonLibrary => {
     ...jsonFrameCatalogOf(shelf),
     ...jsonTextCatalogOf(shelf),
     keepGoingTerms: () => shelf.keepGoing,
+    feedbackBudget: () => shelf.feedbackBudget,
   }
 }

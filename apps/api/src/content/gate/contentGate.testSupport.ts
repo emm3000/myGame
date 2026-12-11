@@ -213,6 +213,7 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
       lessonIds: parts.lessons.map(([id]) => id),
       skill: parts.skill,
       keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
+      feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
     },
     lessons: parts.lessons.map(([id, wordIds]) => ({
       content: {

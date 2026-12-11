@@ -5,9 +5,9 @@ import type { IdGenerator } from '#platform/domain/IdGenerator'
 import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { err, ok, type Result } from '#Result'
-import type { TownCatalog } from '#town/domain/TownCatalog'
 import type { LessonCatalog } from '../../curriculum/domain/LessonCatalog'
 import type { WordId } from '../../domain/Lesson'
+import type { FeedbackBudgetCatalog } from '../domain/FeedbackBudgetCatalog'
 import type { FeedbackRequest } from '../domain/FeedbackRequest'
 import type { FeedbackRequests } from '../domain/FeedbackRequests'
 import type { FeedbackStores } from '../domain/FeedbackStores'
@@ -27,8 +27,7 @@ export type AskSentenceFeedbackCommand = {
 export type AskSentenceFeedbackDependencies = {
   readonly clock: Clock
   readonly ids: IdGenerator
-  readonly lessons: LessonCatalog
-  readonly townCatalog: TownCatalog
+  readonly lessons: LessonCatalog & FeedbackBudgetCatalog
   readonly unitOfWork: UnitOfWork<FeedbackStores>
   readonly feedbackRequests: FeedbackRequests
   readonly sentenceFeedback: SentenceFeedbackService
@@ -41,7 +40,7 @@ type Admission =
 
 const admitRequest = (
   command: AskSentenceFeedbackCommand,
-  { clock, ids, townCatalog, unitOfWork }: AskSentenceFeedbackDependencies,
+  { clock, ids, lessons, unitOfWork }: AskSentenceFeedbackDependencies,
 ): Promise<Result<Admission, DomainError>> => {
   const reading = sentenceReadingOf(command.sentence).join(' ')
   return unitOfWork.transact<Admission, DomainError>(async ({ accounts, feedbackRequests }) => {
@@ -52,7 +51,7 @@ const admitRequest = (
     await accounts.lockPlayer(command.playerId)
     const askedAt = clock.now()
     const counted = await feedbackRequests.requestsAfter(feedbackWindowStartAt(askedAt))
-    const budget = townCatalog.townSettings().feedbackBudget
+    const budget = lessons.feedbackBudget()
     const open = refuseSpentFeedbackBudget(counted, command.playerId, budget)
     if (!open.ok) {
       return open

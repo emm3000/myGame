@@ -69,6 +69,7 @@ const contentOfLessons = (lessonIds: ReadonlyArray<string>): string => {
     lessonIds,
     skill: { resource: 'money', ratePercent: 5 },
     keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
+    feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
   })
   return directory
 }
@@ -135,6 +136,12 @@ afterEach(() => {
 })
 
 describe('readJsonLessonLibrary', () => {
+  it('budgets 20 sentence checks a player and 30 in all from the curriculum', () => {
+    const catalog = readJsonLessonLibrary(shippedContent)
+
+    expect(catalog.feedbackBudget()).toEqual({ requestsPerPlayer: 20, requestsPerGame: 30 })
+  })
+
   it('places no chrome lesson in a band', () => {
     const catalog = readJsonLessonLibrary(shippedContent)
 

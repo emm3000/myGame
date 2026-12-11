@@ -69,11 +69,6 @@ const WordNeedContentSchema = z.strictObject({
   retainedFromLevel: WholeCountSchema.positive(),
 })
 
-const FeedbackBudgetContentSchema = z.strictObject({
-  requestsPerPlayer: WholeCountSchema.positive(),
-  requestsPerGame: WholeCountSchema.positive(),
-})
-
 export const TownContentSchema = z.strictObject({
   startingStocks: ResourceAmountsSchema,
   taxRatePerHour: QuantitySchema,
@@ -83,7 +78,6 @@ export const TownContentSchema = z.strictObject({
   sitesPerArea: WholeCountSchema.positive(),
   terrainBonusPerHour: QuantitySchema,
   waitingListCap: WholeCountSchema,
-  feedbackBudget: FeedbackBudgetContentSchema,
   awayAfterSeconds: DurationSecondsSchema.positive(),
   wordNeed: WordNeedContentSchema,
   job: JobContentSchema,

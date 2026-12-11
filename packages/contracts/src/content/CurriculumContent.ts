@@ -13,6 +13,10 @@ export const CurriculumContentSchema = z.strictObject({
     wordsPerRead: WholeCountSchema.positive(),
     secondsBeforeDue: DurationSecondsSchema.positive(),
   }),
+  feedbackBudget: z.strictObject({
+    requestsPerPlayer: WholeCountSchema.positive(),
+    requestsPerGame: WholeCountSchema.positive(),
+  }),
 })
 
 export type CurriculumContent = z.infer<typeof CurriculumContentSchema>

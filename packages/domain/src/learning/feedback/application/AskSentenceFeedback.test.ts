@@ -4,7 +4,6 @@ import type { FailureSink } from '#platform/domain/FailureSink'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { sequentialIds } from '#platform/testing/sequentialIds'
 import { Instant } from '#time/Instant'
-import { townCatalogOf } from '#town/testing/townCatalogOf'
 import { inMemoryLessons } from '../../curriculum/testing/inMemoryLessons'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
 import type { FeedbackAnswer } from '../domain/FeedbackAnswer'
@@ -51,8 +50,10 @@ const fixtureWith = (
   const ask = new AskSentenceFeedback({
     clock: { now: () => now },
     ids: sequentialIds('request'),
-    lessons: inMemoryLessons([lessonOne], []),
-    townCatalog: townCatalogOf(),
+    lessons: {
+      ...inMemoryLessons([lessonOne], []),
+      feedbackBudget: () => ({ requestsPerPlayer: 20, requestsPerGame: 30 }),
+    },
     unitOfWork: inMemoryUnitOfWork({ accounts: inMemoryAccounts(), feedbackRequests: requests }),
     feedbackRequests: requests,
     sentenceFeedback: service,

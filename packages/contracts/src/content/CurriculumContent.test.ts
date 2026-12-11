@@ -6,6 +6,7 @@ const curriculum = {
   lessonIds: ['lesson-1'],
   skill: { resource: 'money', ratePercent: 5 },
   keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
+  feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
 }
 
 describe('CurriculumContentSchema', () => {

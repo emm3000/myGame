@@ -110,6 +110,7 @@ export const delegatingTo = (lessons: LessonLibrary): LessonLibrary => ({
   texts: () => lessons.texts(),
   textTokensOf: (textId, passage) => lessons.textTokensOf(textId, passage),
   keepGoingTerms: () => lessons.keepGoingTerms(),
+  feedbackBudget: () => lessons.feedbackBudget(),
 })
 
 export const withNoLessons = (lessons: LessonLibrary): LessonLibrary => ({
