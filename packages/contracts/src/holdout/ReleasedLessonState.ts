@@ -1,7 +1,7 @@
 import { z } from 'zod'
+import { LessonWordStateSchema } from '../learning/LessonWordState'
 import { PlacementBandSchema } from '../placement/PlacementBand'
 import { BuildingLevelSchema, DurationSecondsSchema, WholeCountSchema } from '../platform/Wire'
-import { LessonWordStateSchema } from '../town/school/LessonState'
 
 export const ReleasedLessonStateSchema = z.strictObject({
   id: z.string().min(1),
