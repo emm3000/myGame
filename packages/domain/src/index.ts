@@ -75,6 +75,11 @@ export { heldOutWordsAt } from '#holdout/domain/heldOutWordsAt'
 export { HOLDOUT_CHECK_WEEKS, RELEASING_WEEK } from '#holdout/domain/holdoutCheckWeeks'
 export type { ReleasedLesson } from '#holdout/domain/ReleasedLesson'
 export { type ReleaseContent, releasedLessonsOf } from '#holdout/domain/releasedLessonsOf'
+export {
+  StartLesson,
+  type StartLessonCommand,
+  type StartLessonDependencies,
+} from '#learning/curriculum/application/StartLesson'
 export type { Band } from '#learning/curriculum/domain/Band'
 export type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
 export type { BandWord } from '#learning/curriculum/domain/BandWord'
@@ -85,8 +90,11 @@ export { headwordOf } from '#learning/curriculum/domain/headwordOf'
 export { isLessonPlacedOut } from '#learning/curriculum/domain/isLessonPlacedOut'
 export { isUnitLemma } from '#learning/curriculum/domain/isUnitLemma'
 export type { LessonCatalog } from '#learning/curriculum/domain/LessonCatalog'
+export type { LessonStartStores } from '#learning/curriculum/domain/LessonStartStores'
 export { lemmaWordsOf } from '#learning/curriculum/domain/lemmaWordsOf'
 export { readableWordsOf } from '#learning/curriculum/domain/readableWordsOf'
+export type { StartedBand } from '#learning/curriculum/domain/StartedBand'
+export type { StartedBands } from '#learning/curriculum/domain/StartedBands'
 export { type Stage, stageOf } from '#learning/curriculum/domain/stageOf'
 export { wordsEnteringOf } from '#learning/curriculum/domain/wordsEnteringOf'
 export type { CardReader } from '#learning/domain/CardReader'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { StartLessonRequestSchema } from '../../index'
+import { StartLessonRequestSchema } from '../index'
 
 describe('StartLessonRequestSchema', () => {
   it('parses the lesson to study', () => {
