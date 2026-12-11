@@ -129,7 +129,7 @@ export const gatherSchoolView = (
     learning: {
       cap: school.value.learningCap,
       inLearning: cardsInLearningOf(cards),
-      retainedWords: retainedWordsOf(lessons.lessons(), town.skills, cards),
+      retainedWords: retainedWordsOf(lessons.lessons(), retainedLessons, cards),
       nextInLearningDueAt: nextInLearningDueAt.value,
     },
     chromePhase: chromePhaseOf(scaffold, lessons.chromeLessons(), cards, retainedLessons),
