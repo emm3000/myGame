@@ -1043,3 +1043,29 @@ The run's most with `sentence-feedback-2`, 743 bytes, and 512 completion tokens 
 Every sentence of the dev split that no reference changes under the reading is now in `jfleg-v1` or `jfleg-v2`, so the dev split has no unread `natural` sentence left. A dataset after `jfleg-v2` needs the test split or a new decision, and this note makes neither.
 
 This supersedes, for the run over `jfleg-v2` alone, section 4's *60 examples* and *at least 14 of the 20*. Everything else of section 4 stands, and `jfleg-v1` and its bar are unchanged.
+
+## Note (2026-12-11): `sentence-feedback-2` did not clear, a second look clears nothing, and `jfleg-v3` takes the test split's `natural` sentences alone
+
+`sentence-feedback-2` did not clear the bar over `jfleg-v2` (#2586: 3 missed, 24 good corrections, 16 left alone), and `sentence-feedback-3` was written after its 58 answers were read (`docs/ai/4-sentence-feedback-2.md`). The dev split has no unread `natural` sentence left (note of 2026-12-10), and the test split holds 34, each 200 characters or shorter.
+
+- **A second look clears nothing.** A run of a candidate over a dataset whose answers were read before its prompt was written is a second look. Whatever its report prints, it unblocks no release. `FeedbackReport` cannot tell one from a first look, so the run's ticket says which it is.
+- **A candidate earns a first look with a second look.** `sentence-feedback-3` runs over `jfleg-v2` first, with every parameter of #2586's run; its most is 58 requests and 53 158 tokens. Only a candidate whose second look shows at most 4 missed, at least 28 good corrections and at least 14 of the 18 left alone is run over new sentences.
+- **`jfleg-v3` is the next first look**, built as section 4 builds `jfleg-v1`, each sentence 200 characters or shorter, in the file's order: the next 40 sentences of the dev split that all four references change, `dev-108` to `dev-156`, labelled `corrected`, and the first 20 sentences of the test split that none changes, `test-23` to `test-392`, labelled `natural`. An id of the test split is `test-<line>`. Its ticket is filed only after a second look earns it.
+
+The bar over `jfleg-v3`, stated before its run (ADR 059, A1), is section 4's:
+
+| Count | The bar |
+|---|---|
+| **Missed** | at most 4 of the 40 |
+| **Good corrections** | at least 28 of the 40 |
+| **Left alone** | at least 14 of the 20 |
+
+The grader and the three numbers do not change. Six corrections of #2586's run tie with their sentence, and a tie graded good would have read that run as cleared: a bar moved toward a candidate after its answers were read measures nothing.
+
+*Every request saved*, rule 4, stands: 512 completion tokens and `low`. Groq refused 3 of the 69 requests sent with `sentence-feedback-2`, and the record keeps nothing that says why; no answered request passed 269 completion tokens.
+
+With a 743-byte template the most over `jfleg-v3` is 60 requests and 54 957 tokens, under section 5's 55 000; a template of 745 bytes passes it.
+
+The test split's 548 sentences that every annotator changes stay unread, for section 4's later and larger measurement. After `jfleg-v3` it holds 14 unread `natural` sentences.
+
+This supersedes section 4's *The test split is left unread* for the 20 `natural` sentences of `jfleg-v3` alone, and the last paragraph of the note of 2026-12-10, whose decision this is. Context's *509* sentences of 200 characters or shorter is 510 by the rebuild (#2585). Everything else stands.
