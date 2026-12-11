@@ -8,25 +8,31 @@ import { LearnerNextStepSchema } from './LearnerNextStep'
 import { LessonWordStateSchema } from './LessonWordState'
 import { TextTitleSchema } from './TextTitle'
 
-const LearnerLessonSchema = z.strictObject({
-  id: z.string().min(1),
-  theme: z.string().min(1),
-  isStudied: z.boolean(),
-  isRetained: z.boolean(),
-  words: z.array(LessonWordStateSchema),
-  enteringWordCount: WholeCountSchema,
-})
+const LearnerLessonSchema = z
+  .strictObject({
+    id: z.string().min(1),
+    theme: z.string().min(1),
+    isStudied: z.boolean(),
+    isRetained: z.boolean(),
+    words: z.array(LessonWordStateSchema),
+    enteringWordCount: WholeCountSchema,
+  })
+  .meta({ id: 'LearnerLesson' })
 
-const LearnerBandLineSchema = z.strictObject({
-  band: PlacementBandSchema,
-  count: WholeCountSchema,
-  total: WholeCountSchema.positive(),
-})
+const LearnerBandLineSchema = z
+  .strictObject({
+    band: PlacementBandSchema,
+    count: WholeCountSchema,
+    total: WholeCountSchema.positive(),
+  })
+  .meta({ id: 'LearnerBandLine' })
 
-const LearnerRetainedWordsSchema = z.strictObject({
-  count: WholeCountSchema,
-  total: WholeCountSchema.positive(),
-})
+const LearnerRetainedWordsSchema = z
+  .strictObject({
+    count: WholeCountSchema,
+    total: WholeCountSchema.positive(),
+  })
+  .meta({ id: 'LearnerRetainedWords' })
 
 export const LearnerOverviewSchema = z
   .strictObject({

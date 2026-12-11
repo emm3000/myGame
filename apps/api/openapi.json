@@ -682,348 +682,6 @@
         "required": ["scaffold"],
         "additionalProperties": false
       },
-      "LearnerOverview": {
-        "type": "object",
-        "properties": {
-          "lessons": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "theme": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "isStudied": {
-                  "type": "boolean"
-                },
-                "isRetained": {
-                  "type": "boolean"
-                },
-                "words": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "wordId": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "standing": {
-                        "type": "string",
-                        "enum": ["notStarted", "recognize", "recall", "hold", "retained"]
-                      },
-                      "reading": {
-                        "type": "object",
-                        "nullable": true,
-                        "properties": {
-                          "word": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "frame": {
-                            "type": "array",
-                            "items": {
-                              "$ref": "#/components/schemas/FrameSpan"
-                            },
-                            "minItems": 1
-                          }
-                        },
-                        "required": ["word", "frame"],
-                        "additionalProperties": false
-                      },
-                      "support": {
-                        "allOf": [
-                          {
-                            "$ref": "#/components/schemas/WordSupport"
-                          },
-                          {
-                            "nullable": true
-                          }
-                        ]
-                      }
-                    },
-                    "required": ["wordId", "standing", "reading", "support"],
-                    "additionalProperties": false
-                  }
-                },
-                "enteringWordCount": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "required": ["id", "theme", "isStudied", "isRetained", "words", "enteringWordCount"],
-              "additionalProperties": false
-            }
-          },
-          "texts": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "title": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "required": ["id", "title"],
-              "additionalProperties": false
-            }
-          },
-          "hasBandStarted": {
-            "type": "boolean"
-          },
-          "bandLines": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "band": {
-                  "$ref": "#/components/schemas/PlacementBand"
-                },
-                "count": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "total": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-                }
-              },
-              "required": ["band", "count", "total"],
-              "additionalProperties": false
-            }
-          },
-          "learning": {
-            "type": "object",
-            "properties": {
-              "retainedWords": {
-                "type": "object",
-                "nullable": true,
-                "properties": {
-                  "count": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "total": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  }
-                },
-                "required": ["count", "total"],
-                "additionalProperties": false
-              }
-            },
-            "required": ["retainedWords"],
-            "additionalProperties": false
-          },
-          "stableWordCount": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "retainedWordCount": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "nextStep": {
-            "$ref": "#/components/schemas/LearnerNextStep"
-          },
-          "chromePhase": {
-            "$ref": "#/components/schemas/ChromePhase"
-          },
-          "scaffold": {
-            "$ref": "#/components/schemas/Scaffold"
-          },
-          "scaffoldVersion": {
-            "$ref": "#/components/schemas/ScaffoldVersion"
-          },
-          "nextDueAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "readAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "lessons",
-          "texts",
-          "hasBandStarted",
-          "bandLines",
-          "learning",
-          "stableWordCount",
-          "retainedWordCount",
-          "nextStep",
-          "chromePhase",
-          "scaffold",
-          "scaffoldVersion",
-          "nextDueAt",
-          "readAt"
-        ],
-        "additionalProperties": false
-      },
-      "FrameSpan": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string",
-            "minLength": 1
-          },
-          "support": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WordSupport"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          }
-        },
-        "required": ["text", "support"],
-        "additionalProperties": false
-      },
-      "WordSupport": {
-        "type": "object",
-        "properties": {
-          "shown": {
-            "type": "string",
-            "enum": ["beside", "onTap"]
-          },
-          "text": {
-            "type": "string",
-            "minLength": 1
-          },
-          "language": {
-            "type": "string",
-            "enum": ["es", "en"]
-          }
-        },
-        "required": ["shown", "text", "language"],
-        "additionalProperties": false
-      },
-      "PlacementBand": {
-        "type": "integer",
-        "enum": [1, 2, 3]
-      },
-      "LearnerNextStep": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/LearnerReviewsStep"
-          },
-          {
-            "$ref": "#/components/schemas/LearnerLessonToStudyStep"
-          },
-          {
-            "$ref": "#/components/schemas/LearnerCaughtUpStep"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "reviews": "#/components/schemas/LearnerReviewsStep",
-            "lessonToStudy": "#/components/schemas/LearnerLessonToStudyStep",
-            "caughtUp": "#/components/schemas/LearnerCaughtUpStep"
-          }
-        }
-      },
-      "LearnerReviewsStep": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["reviews"]
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
-          "readFirst": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "required": ["kind", "count", "readFirst"],
-        "additionalProperties": false
-      },
-      "LearnerLessonToStudyStep": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["lessonToStudy"]
-          },
-          "lessonId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "text": {
-            "type": "object",
-            "nullable": true,
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "title": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": ["id", "title"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "lessonId", "text"],
-        "additionalProperties": false
-      },
-      "LearnerCaughtUpStep": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["caughtUp"]
-          },
-          "reason": {
-            "type": "string",
-            "enum": ["lessonsDone"]
-          },
-          "text": {
-            "type": "object",
-            "nullable": true,
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "title": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": ["id", "title"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "reason", "text"],
-        "additionalProperties": false
-      },
       "Reviews": {
         "type": "object",
         "properties": {
@@ -1120,6 +778,46 @@
           }
         },
         "required": ["wordId", "lessonId", "dueAt", "mode", "word", "frame", "choices"],
+        "additionalProperties": false
+      },
+      "FrameSpan": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "support": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WordSupport"
+              },
+              {
+                "nullable": true
+              }
+            ]
+          }
+        },
+        "required": ["text", "support"],
+        "additionalProperties": false
+      },
+      "WordSupport": {
+        "type": "object",
+        "properties": {
+          "shown": {
+            "type": "string",
+            "enum": ["beside", "onTap"]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "enum": ["es", "en"]
+          }
+        },
+        "required": ["shown", "text", "language"],
         "additionalProperties": false
       },
       "RecallReview": {
@@ -1540,6 +1238,10 @@
         },
         "required": ["kind", "band", "items", "scores"],
         "additionalProperties": false
+      },
+      "PlacementBand": {
+        "type": "integer",
+        "enum": [1, 2, 3]
       },
       "PlacementItem": {
         "type": "object",
@@ -4250,6 +3952,313 @@
         },
         "required": ["lessonId"],
         "additionalProperties": false
+      },
+      "LearnerOverview": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearnerLesson"
+            }
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["id", "title"],
+              "additionalProperties": false
+            }
+          },
+          "hasBandStarted": {
+            "type": "boolean"
+          },
+          "bandLines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearnerBandLine"
+            }
+          },
+          "learning": {
+            "type": "object",
+            "properties": {
+              "retainedWords": {
+                "$ref": "#/components/schemas/LearnerRetainedWords"
+              }
+            },
+            "required": ["retainedWords"],
+            "additionalProperties": false
+          },
+          "stableWordCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "retainedWordCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nextStep": {
+            "$ref": "#/components/schemas/LearnerNextStep"
+          },
+          "chromePhase": {
+            "$ref": "#/components/schemas/ChromePhase"
+          },
+          "scaffold": {
+            "$ref": "#/components/schemas/Scaffold"
+          },
+          "scaffoldVersion": {
+            "$ref": "#/components/schemas/ScaffoldVersion"
+          },
+          "nextDueAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lessons",
+          "texts",
+          "hasBandStarted",
+          "bandLines",
+          "learning",
+          "stableWordCount",
+          "retainedWordCount",
+          "nextStep",
+          "chromePhase",
+          "scaffold",
+          "scaffoldVersion",
+          "nextDueAt",
+          "readAt"
+        ],
+        "additionalProperties": false
+      },
+      "LearnerLesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "theme": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isStudied": {
+            "type": "boolean"
+          },
+          "isRetained": {
+            "type": "boolean"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "wordId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "standing": {
+                  "type": "string",
+                  "enum": ["notStarted", "recognize", "recall", "hold", "retained"]
+                },
+                "reading": {
+                  "type": "object",
+                  "nullable": true,
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "frame": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FrameSpan"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": ["word", "frame"],
+                  "additionalProperties": false
+                },
+                "support": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/WordSupport"
+                    },
+                    {
+                      "nullable": true
+                    }
+                  ]
+                }
+              },
+              "required": ["wordId", "standing", "reading", "support"],
+              "additionalProperties": false
+            }
+          },
+          "enteringWordCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["id", "theme", "isStudied", "isRetained", "words", "enteringWordCount"],
+        "additionalProperties": false
+      },
+      "LearnerBandLine": {
+        "type": "object",
+        "properties": {
+          "band": {
+            "$ref": "#/components/schemas/PlacementBand"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": ["band", "count", "total"],
+        "additionalProperties": false
+      },
+      "LearnerRetainedWords": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": ["count", "total"],
+        "additionalProperties": false
+      },
+      "LearnerNextStep": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LearnerReviewsStep"
+          },
+          {
+            "$ref": "#/components/schemas/LearnerLessonToStudyStep"
+          },
+          {
+            "$ref": "#/components/schemas/LearnerCaughtUpStep"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "reviews": "#/components/schemas/LearnerReviewsStep",
+            "lessonToStudy": "#/components/schemas/LearnerLessonToStudyStep",
+            "caughtUp": "#/components/schemas/LearnerCaughtUpStep"
+          }
+        }
+      },
+      "LearnerReviewsStep": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["reviews"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "readFirst": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": ["kind", "count", "readFirst"],
+        "additionalProperties": false
+      },
+      "LearnerLessonToStudyStep": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["lessonToStudy"]
+          },
+          "lessonId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["id", "title"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "lessonId", "text"],
+        "additionalProperties": false
+      },
+      "LearnerCaughtUpStep": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["caughtUp"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["lessonsDone"]
+          },
+          "text": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["id", "title"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "reason", "text"],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -4613,30 +4622,6 @@
           },
           "400": {
             "description": "A malformed body. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          }
-        }
-      }
-    },
-    "/learner": {
-      "get": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The learner’s lessons, texts and next step, read at the request and writing nothing.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LearnerOverview"
-                }
-              }
-            }
           },
           "401": {
             "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
@@ -6215,6 +6200,30 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/learner": {
+      "get": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner’s lessons, texts and next step, read at the request and writing nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
           }
         }
       }
