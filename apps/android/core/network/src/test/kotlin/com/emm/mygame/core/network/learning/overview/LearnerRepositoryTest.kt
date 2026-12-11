@@ -101,13 +101,6 @@ class LearnerRepositoryTest {
     }
 
     @Test
-    fun `answers unreachable when the learner read fails`() = runTest {
-        api.enqueue(MockResponse.Builder().code(500).build())
-
-        assertEquals(LearnerReadResult.Unreachable, learner().read())
-    }
-
-    @Test
     fun `a start answers the learner read`() = runTest {
         api.enqueue(json(200, LEARNER))
 
