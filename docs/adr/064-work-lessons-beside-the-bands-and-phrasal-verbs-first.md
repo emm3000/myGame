@@ -73,17 +73,30 @@ What trunk holds, checked at `35ba8935a`:
   lesson** (`stageOf.ts`). A lesson put before one the learner has
   studied would cut the stage back and hide the later frames and texts
   past it.
-- **Of PHaVE's 150 phrasal verbs, 27 are taught and 80 more are
-  ready.** The list's ranking, read on 2026-12-11 from its authors'
-  page outside the repository (ADR 044), holds the 27 at ranks 1 to 34.
-  Of the 123 others, every word of 80 is a frame word or a taught card
-  word; they start with 32 different verbs, *go* and *put* 7 each. The
-  other 43 wait on 27 words: 18 of band 1 (*hold*, *break*, *stand*,
-  *check*, *figure*) and 9 of band 2 (*hang*, *shut*, *lay*, *wake*,
-  *slow*, *wind*, *blow*, *sum*, *settle*), which block 13 verbs,
-  *wake up* (35) and *shut down* (66) among them.
-- **At trunk's pace the 80 take 135 lessons.** 3 phrasal verbs a unit
-  lesson is 27 unit lessons, and `checkOrder.ts` asks at least 4
+- **Of PHaVE's 150 phrasal verbs, 27 are taught and at most 78 more
+  can be taken today.** The list's ranking, read on 2026-12-11 from its
+  authors' page outside the repository (ADR 044), holds the 27 at ranks
+  1 to 34. Of the 123 others, 80 are ready by the gate's rule, every
+  word a frame word or a taught card word, and 43 are not.
+  - **ADR 044's reasons leave 2 of the 80 out**, as
+    `docs/setting/lessons.md` records at lesson 67: *go down* (26) is
+    already taught by *down*'s anchor frame, *Go down the hill to the
+    river.*, and *take off* (28) waits for a word for clothes that no
+    lesson teaches. The other 78 start with 32 different verbs, *put*
+    7 of them.
+  - **4 of the 78 stand in a frame of one of their own words**, and
+    whether that frame teaches them is the content review's to judge
+    when their turn comes: *go through* (76) in *through*'s anchor
+    frame, and *look around* (52), *clean up* (65) and *turn off* (106)
+    in later frames. Whether a verb's first sense needs an untaught
+    word is the review's too, and no file on trunk says it for any
+    verb but *take off*.
+  - **The 43 wait on 27 words**: 18 of band 1 (*hold*, *break*,
+    *stand*, *check*, *figure*) and 9 of band 2 (*hang*, *shut*, *lay*,
+    *wake*, *slow*, *wind*, *blow*, *sum*, *settle*), which block 13
+    verbs, *wake up* (35) and *shut down* (66) among them.
+- **At trunk's pace the 78 take 130 lessons.** 3 phrasal verbs a unit
+  lesson is 26 unit lessons, and `checkOrder.ts` asks at least 4
   lessons between two (`unitLessonSpacing`).
 - **93 frames name the town** (ADR 063): *The mayor will read the
   report today.*, *Send the truck to the farm.*, *We live in the same
@@ -158,9 +171,10 @@ ADR 037's and ADR 044's meaning.
 ### 2. A work lesson
 
 - **It teaches exactly 5 work words** under one theme, never a semantic
-  set (ADR 037). It holds no unit and no word the NGSL's order names. A
-  lesson whose every word names `work` is a work lesson, and no field
-  marks it, as none marks a unit lesson.
+  set (ADR 037). It holds no unit and no word without that source: an
+  NGSL headword in it is a work word, taken from its band. A lesson
+  whose every word names `work` is a work lesson, and no field marks
+  it, as none marks a unit lesson.
 - **It has no head and no window.** Which five words, and in what
   order, is the ticket's proposal and the owner's sign-off.
 - **It belongs to no band**, like a chrome lesson and a unit lesson:
@@ -205,11 +219,16 @@ that block 30 phrasal verbs arrive only through the windows.
 - **The PHaVE List stays the source**, one sense a verb, the list's
   most frequent (ADR 044). No file, rank, definition or example of it
   enters the repository.
-- **A unit lesson teaches phrasal verbs alone while it can.** It takes
-  the 5 most frequent ready phrasal verbs of the list that share no
-  verb. The PHRASE List's units come back, in ADR 044's amended order,
-  when fewer than 5 such verbs are ready. ADR 044's reasons to leave a
-  ready verb out stand, a sense that needs an untaught word first.
+- **ADR 044's reasons to leave a ready verb out come before the
+  pick**: a verb a word's frame already teaches, and one whose most
+  frequent sense needs a word no lesson teaches yet. So does ADR 037's
+  rule against a semantic set, which keeps a pair of opposites out of
+  one lesson. `docs/setting/lessons.md` records each verb left out,
+  with its reason, at the unit lesson that passed it over.
+- **A unit lesson teaches phrasal verbs alone while it can.** Of the
+  ready verbs those reasons leave, it takes the 5 most frequent that
+  share no verb. The PHRASE List's units come back, in ADR 044's
+  amended order, when fewer than 5 such verbs remain.
 - **Its size, its readiness rule and its shared-verb rule are kept.**
   The gate still accepts 5 to 9 units, every word of each a frame word
   admitted or a card word taught before, and no two phrasal verbs of
@@ -229,9 +248,10 @@ that block 30 phrasal verbs arrive only through the windows.
   unit lessons pass a list's first hundred units*. 14 rounds bring the
   phrasal verbs to 27 + 70 = 97, and the fifteenth to 102.
 
-At 5 a unit lesson the 80 ready phrasal verbs are 16 unit lessons, and
-16 rounds are positions 68 to 115: 48 lessons, where trunk's pace asks
-135.
+At 5 a unit lesson the 78 are 16 unit lessons, the last one filled by
+a verb the band lessons make ready on the way, and 15 if the review
+leaves the 4 out. 16 rounds are positions 68 to 115: 48 lessons, where
+trunk's pace asks 130.
 
 ### 5. The lane
 
@@ -314,7 +334,9 @@ work word or a unit is the session's too, until a judge clears ADR
 
 ### Worked examples
 
-Each checked against trunk's files and the checks above.
+Each checked against trunk's files and the checks above, and the unit
+lesson's against what `docs/setting/lessons.md` records of the verbs
+lessons 62 and 67 passed over.
 
 | Case | Today | This ADR |
 |---|---|---|
@@ -324,8 +346,8 @@ Each checked against trunk's files and the checks above.
 | *The deadline is tomorrow.* | *deadline* unread | passes check 3: *the* and *be* are frame words, `lesson-10` teaches *tomorrow* |
 | *We deploy every week.* | *deploy* unread | passes: `lesson-39` teaches *every*, `lesson-34` *week* |
 | *They deployed it this morning.*, a later frame of another word | read only if *deployed* is an accepted answer of *deploy* | read through `inflectedForms`; typing *deployed* for *deploy* stays wrong |
-| the band lesson of the first round | — | holds *real*, the window's head |
-| the unit lesson of the first round | 3 phrasal verbs, 2 phrases | *go down* (26), *take off* (28), *turn around* (40), *look down* (42), *put up* (43), unless the review leaves one out; *go up* (33), *take over* (37) and *take up* (41) share a verb with one taken |
+| the band lesson of the first round | *real* heads the window at position 68 | holds *real*, at position 69 |
+| the unit lesson of the first round | 3 phrasal verbs, 2 phrases | *go up* (33), *take over* (37), *turn around* (40), *look down* (42), *put up* (43), unless the review leaves one out. *go down* (26) and *take off* (28) stay out for ADR 044's reasons, and *take up* (41) shares *take over*'s verb. *go up* waited at lesson 67 only as the opposite of *come down* in one lesson |
 
 The five work words above show the rule and sign nothing: the first
 round's words are the owner's at its pull request.
@@ -357,8 +379,8 @@ round's words are the owner's at its pull request.
 - **Every work word first, the bands after.** Rejected: the phrasal
   verbs wait on band 1 verbs, and frames need the frequent words.
 - **One work lesson in five, the unit cadence kept.** Rejected: the
-  owner put work words and phrasal verbs first, and at that pace the 80
-  ready verbs take 135 lessons.
+  owner put work words and phrasal verbs first, and at that pace the 78
+  verbs that can be taken need 130 lessons.
 - **A unit lesson after every lesson.** Rejected: nothing would feed
   readiness, and the gate would have no spacing to check.
 - **Inflected forms kept in `acceptedForms`.** No new field. Rejected:
@@ -379,7 +401,7 @@ round's words are the owner's at its pull request.
 - **Rewrite the 93 town frames into work talk.** Rejected: each
   rewrite orphans a take and breaks no rule the learner meets.
 - **Keep 3 phrasal verbs and 2 phrases a unit lesson.** Rejected while
-  80 ready verbs wait; the phrases return when they run short.
+  78 verbs wait; the phrases return when they run short.
 
 ## Consequences
 
@@ -407,9 +429,12 @@ round's words are the owner's at its pull request.
   between unit lessons; the shared verb read by part of speech) and
   ADR 049 (a part is a round; a text every second round; the owner's
   sign-off beside the delegated review).
-- `CONTEXT.md` gains Work word and Work lesson, *not built yet*. PRD
-  row S23's *every four band lessons* is rewritten by the ticket that
-  changes the gate; until then it describes the code.
+- `CONTEXT.md` gains Work word and Work lesson, *not built yet*. Four
+  places still describe trunk's cadence, a unit lesson and a text
+  after every four band lessons, and each stands until the ticket that
+  changes the gate rewrites it: PRD rows S23 and S25, `CONTEXT.md`'s
+  Unit lesson entry, and *Unit lessons* and *Texts* in
+  `docs/setting/lessons.md`.
 - `docs/setting/lessons.md` records each work lesson with its words'
   source, as it records a unit lesson.
 
