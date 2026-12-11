@@ -23,6 +23,7 @@ import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.orReturn
 import java.io.PrintStream
 import java.nio.file.Path
 
@@ -42,15 +43,8 @@ class DraftCommand(
         }
 
     private fun draftOn(arguments: DraftArguments): Int {
-        val recorder: DraftRecorder =
-            when (val opened: Outcome<DraftRecorder> = recording.to(runs, arguments.draftsTo)) {
-                is Outcome.Failure -> return failed(opened.failure)
-                is Outcome.Success -> opened.value
-            }
-        val prompt: DraftPrompt = when (val read: Outcome<DraftPrompt> = sources.prompts.read(arguments.prompt)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
+        val recorder: DraftRecorder = recording.to(runs, arguments.draftsTo).orReturn { return failed(it.failure) }
+        val prompt: DraftPrompt = sources.prompts.read(arguments.prompt).orReturn { return failed(it.failure) }
         return when (val read: Outcome<DraftingRun> = draftingRunOf(arguments, prompt)) {
             is Outcome.Failure -> failed(read.failure)
             is Outcome.Success -> executed(read.value, draftingWith(runs, recorder), arguments.draftsTo)
@@ -73,10 +67,7 @@ class DraftCommand(
         }
 
     private fun executed(run: DraftingRun, drafting: DraftLaterFrames, draftsTo: Path): Int {
-        val record: DraftingRecord = when (val executed: Outcome<DraftingRecord> = drafting.execute(run, ::printPlan)) {
-            is Outcome.Failure -> return notDrafted(run, executed.failure)
-            is Outcome.Success -> executed.value
-        }
+        val record: DraftingRecord = drafting.execute(run, ::printPlan).orReturn { return notDrafted(run, it.failure) }
         output.println("wrote ${record.drafts.size} drafts to $draftsTo")
         output.println(endTextOf(record.end))
         return exitStatusOf(record.end)

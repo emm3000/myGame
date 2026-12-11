@@ -23,6 +23,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.run.domain.orReturn
 import java.time.Duration
 import java.time.InstantSource
 
@@ -35,10 +36,7 @@ class DraftLaterFrames(
     private val earlierRecords: EarlierDraftRecords,
 ) {
     fun execute(run: DraftingRun, onAdmitted: (DraftHeader) -> Unit): Outcome<DraftingRecord> {
-        val drafted: Set<BriefKey> = when (val read: Outcome<Set<BriefKey>> = draftedBefore(run)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> read.value
-        }
+        val drafted: Set<BriefKey> = draftedBefore(run).orReturn { return it }
         val skipped: List<BriefKey> = run.briefs.map(Brief::key).filter { key: BriefKey -> key in drafted }
         val toSend: List<Brief> = run.briefs.filter { brief: Brief -> brief.key !in drafted }
         if (toSend.isEmpty()) return Outcome.Failure(DraftingFailure.NoBriefLeft(skipped))

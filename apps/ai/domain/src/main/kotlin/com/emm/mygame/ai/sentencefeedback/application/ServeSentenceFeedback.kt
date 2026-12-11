@@ -6,6 +6,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunPlan
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.run.domain.usageOf
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
@@ -31,10 +32,7 @@ class ServeSentenceFeedback private constructor(
     private val spending: ReentrantLock = ReentrantLock()
 
     fun execute(sentence: String): Outcome<ServedAnswer> {
-        val reservation: SpendLedger.Reservation = when (val reserved = reservationFor(sentence)) {
-            is Outcome.Failure -> return reserved
-            is Outcome.Success -> reserved.value
-        }
+        val reservation: SpendLedger.Reservation = reservationFor(sentence).orReturn { return it }
         val answer: Outcome<ModelFeedback> = answering.execute(candidate, sentence, modelLimits)
         val settled: Outcome<Unit> = spending.withLock { reservation.settle(usageOf(answer)) }
         if (settled is Outcome.Failure) return settled
@@ -45,10 +43,7 @@ class ServeSentenceFeedback private constructor(
     }
 
     private fun reservationFor(sentence: String): Outcome<SpendLedger.Reservation> {
-        val mostTokens: Long = when (val read: Outcome<Long> = mostTokensOf(sentence)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> read.value
-        }
+        val mostTokens: Long = mostTokensOf(sentence).orReturn { return it }
         return spending.withLock { ledger.reserve(mostTokens) }
     }
 
@@ -90,10 +85,7 @@ class ServeSentenceFeedback private constructor(
                 retryCount = 0,
                 candidateCap = cap,
             )
-            val admitted: RunPlan.Admitted = when (val admission = plan.admit(limits, answering.vendor)) {
-                is Outcome.Failure -> return admission
-                is Outcome.Success -> admission.value
-            }
+            val admitted: RunPlan.Admitted = plan.admit(limits, answering.vendor).orReturn { return it }
             val mostTokens: Long = admitted.most.tokens
             if (mostTokens > MOST_REQUEST_TOKENS) {
                 return Outcome.Failure(SentenceFeedbackFailure.LongestRequestPastMost(mostTokens, MOST_REQUEST_TOKENS))

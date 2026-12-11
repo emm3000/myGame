@@ -11,6 +11,7 @@ import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.application.SentenceFeedbackRun
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
@@ -37,14 +38,8 @@ class FeedbackCommand(
         }
 
     private fun runOn(arguments: FeedbackArguments): Int {
-        val prompt: FeedbackPrompt = when (val read: Outcome<FeedbackPrompt> = prompts.read(arguments.prompt)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
-        val dataset: FeedbackDataset = when (val read: Outcome<FeedbackDataset> = datasets.read(arguments.dataset)) {
-            is Outcome.Failure -> return failed(read.failure)
-            is Outcome.Success -> read.value
-        }
+        val prompt: FeedbackPrompt = prompts.read(arguments.prompt).orReturn { return failed(it.failure) }
+        val dataset: FeedbackDataset = datasets.read(arguments.dataset).orReturn { return failed(it.failure) }
         val run = SentenceFeedbackRun(
             candidate = FeedbackCandidate(model = arguments.model, prompt = prompt, parameters = arguments.parameters),
             dataset = dataset,

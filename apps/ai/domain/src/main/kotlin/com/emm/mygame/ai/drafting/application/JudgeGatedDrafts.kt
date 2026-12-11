@@ -24,6 +24,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.run.domain.orReturn
 import java.time.Duration
 import java.time.InstantSource
 
@@ -36,10 +37,7 @@ class JudgeGatedDrafts(
     private val earlierRecords: EarlierJudgeRecords,
 ) {
     fun execute(run: JudgingRun, onAdmitted: (JudgeHeader) -> Unit): Outcome<JudgingRecord> {
-        val judgedBefore: List<JudgedBefore> = when (val read: Outcome<List<JudgedBefore>> = judgedBeforeOf(run)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> read.value
-        }
+        val judgedBefore: List<JudgedBefore> = judgedBeforeOf(run).orReturn { return it }
         val passed: List<GatedDraft.Passed> = run.gatedDrafts.filterIsInstance<GatedDraft.Passed>()
         val before: Map<FrameKey, JudgedBefore> = judgedBefore.associateBy(JudgedBefore::frame)
         val skipped: List<JudgedBefore> =

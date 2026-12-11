@@ -8,6 +8,7 @@ import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Vendor
+import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.run.infrastructure.GroqAnswer
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.GroqChatRequest
@@ -28,10 +29,7 @@ class GroqVerdictModel(private val chat: GroqChat, private val json: JsonMapper)
             schema = verdictSchema(),
             limits = limits,
         )
-        val answer: GroqAnswer = when (val completed: Outcome<GroqAnswer> = chat.complete(chatRequest)) {
-            is Outcome.Failure -> return completed
-            is Outcome.Success -> completed.value
-        }
+        val answer: GroqAnswer = chat.complete(chatRequest).orReturn { return it }
         val verdict: Verdict = verdictIn(answer.content)
             ?: return Outcome.Failure(RunFailure.AnswerOffSchema(request.model, answer.usage))
         return Outcome.Success(

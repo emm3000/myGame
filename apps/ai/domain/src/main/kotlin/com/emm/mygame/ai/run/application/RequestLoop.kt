@@ -9,6 +9,7 @@ import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.run.domain.orReturn
 import com.emm.mygame.ai.run.domain.usageOf
 import java.time.Duration
 import java.time.Instant
@@ -26,10 +27,7 @@ internal class RequestLoop(
     fun <T : ModelAnswer> answerOn(call: ModelCall, send: (ModelLimits) -> Outcome<T>): Outcome<TimedAnswer<T>> {
         var retriesLeft: Int = retries.count
         while (true) {
-            val attempt: TimedAnswer<T> = when (val attempted = attemptOn(call, send)) {
-                is Outcome.Failure -> return attempted
-                is Outcome.Success -> attempted.value
-            }
+            val attempt: TimedAnswer<T> = attemptOn(call, send).orReturn { return it }
             val failure: RunFailure.Retryable = (attempt.answer as? Outcome.Failure)?.failure as? RunFailure.Retryable
                 ?: return Outcome.Success(attempt)
             val pause: Duration = waitBefore(failure)
@@ -50,14 +48,8 @@ internal class RequestLoop(
         send: (ModelLimits) -> Outcome<T>,
     ): Outcome<TimedAnswer<T>> {
         val worstCaseTokens: Long = modelLimits.worstCaseOf(call).tokens
-        val reservation: SpendLedger.Reservation = when (val reserved = ledger.reserve(worstCaseTokens)) {
-            is Outcome.Failure -> return reserved
-            is Outcome.Success -> reserved.value
-        }
-        val sendAt: Instant = when (val booked = pacer.book(call)) {
-            is Outcome.Failure -> return booked
-            is Outcome.Success -> booked.value
-        }
+        val reservation: SpendLedger.Reservation = ledger.reserve(worstCaseTokens).orReturn { return it }
+        val sendAt: Instant = pacer.book(call).orReturn { return it }
         wait.until(sendAt)
         val sentAt: Instant = clock.instant()
         val answer: Outcome<T> = send(modelLimits)
