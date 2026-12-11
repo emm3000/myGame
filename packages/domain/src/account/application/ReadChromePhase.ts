@@ -37,7 +37,12 @@ export class ReadChromePhase {
     }
     const cards = [...progress.cards, ...finishedLessonCardsOf(progress, this.dependencies)]
     return ok(
-      chromePhaseOf(scaffold, this.dependencies.lessons.chromeLessons(), cards, progress.skills),
+      chromePhaseOf(
+        scaffold,
+        this.dependencies.lessons.chromeLessons(),
+        cards,
+        progress.retainedLessons,
+      ),
     )
   }
 }

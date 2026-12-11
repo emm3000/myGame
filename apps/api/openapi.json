@@ -1014,6 +1014,9 @@
               "words"
             ],
             "additionalProperties": false
+          },
+          "retainedLesson": {
+            "$ref": "#/components/schemas/RetainedLesson"
           }
         },
         "required": [
@@ -1024,8 +1027,28 @@
           "retainedWordCount",
           "openedLevel",
           "kind",
-          "earnedSkill"
+          "earnedSkill",
+          "retainedLesson"
         ],
+        "additionalProperties": false
+      },
+      "RetainedLesson": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": ["lessonId", "words"],
         "additionalProperties": false
       },
       "WrongVerdict": {
@@ -4401,7 +4424,7 @@
         },
         "responses": {
           "200": {
-            "description": "The verdict the server graded; an earned skill carries the town’s rates, or null rates without a town.",
+            "description": "The verdict the server graded; a correct one names the lesson it retained, or null.",
             "content": {
               "application/json": {
                 "schema": {

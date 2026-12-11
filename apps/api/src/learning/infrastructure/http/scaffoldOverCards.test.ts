@@ -62,7 +62,7 @@ describe('the scaffold and the chrome over held cards', () => {
 
   const { chromePhaseOfSession } = accountRequests(() => app)
 
-  it('answers the chrome English on the session of a player with no town who earned every chrome skill', async () => {
+  it('answers the chrome English on the session of a player with no town who retained every chrome lesson', async () => {
     const ana = await signUpInSpanish()
     const chromeLessons = server.lessons.chromeLessons()
     await readRows(
@@ -72,8 +72,8 @@ describe('the scaffold and the chrome over held cards', () => {
       [ana.id, chromeLessons.flatMap(({ words }) => words.slice(0, 1).map(({ id }) => id))],
     )
     await readRows(
-      `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
-       SELECT $1, lesson_id, 'food', 5, '2026-11-11T08:00:00Z' FROM unnest($2::text[]) AS lesson_id`,
+      `INSERT INTO retained_lessons (player_id, lesson_id, retained_at)
+       SELECT $1, lesson_id, '2026-11-11T08:00:00Z' FROM unnest($2::text[]) AS lesson_id`,
       [ana.id, chromeLessons.map(({ id }) => id)],
     )
 

@@ -1,5 +1,6 @@
 import { inMemoryAccounts } from '#account/testing/inMemoryAccounts'
 import { inMemoryBandStarts } from '#holdout/testing/inMemoryBandStarts'
+import { inMemoryRetainedLessons } from '#learning/retention/testing/inMemoryRetainedLessons'
 import { inMemoryPendingReviews } from '#learning/reviews/testing/inMemoryPendingReviews'
 import { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'
 import { inMemoryCards } from '#learning/testing/inMemoryCards'
@@ -50,6 +51,7 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
   const cards = held.cards ?? inMemoryCards([])
   const bandStarts = held.bandStarts ?? inMemoryBandStarts([])
   const placements = held.placements ?? inMemoryPlacements([])
+  const retainedLessons = held.retainedLessons ?? inMemoryRetainedLessons([])
   const { seenTips, guidanceDismissals, seenTowns } = heldMarksOf(held, towns)
   return {
     accounts,
@@ -61,6 +63,7 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
         towns,
         lessonSlots,
         cards,
+        retainedLessons,
         bandStarts,
         placements,
         guidanceDismissals,
@@ -73,6 +76,7 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
     pendingReviews: held.pendingReviews ?? inMemoryPendingReviews(),
     reviewLog: held.reviewLog ?? inMemoryReviewLog(),
     earnedSkills,
+    retainedLessons,
     bandStarts,
     placements,
     regionMap: held.regionMap ?? inMemoryRegionMap([]),

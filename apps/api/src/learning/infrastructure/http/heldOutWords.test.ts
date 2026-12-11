@@ -146,7 +146,7 @@ describe('the learning routes', () => {
       ])
     })
 
-    it("leaves a held-out word out of the skill's words", async () => {
+    it("leaves a held-out word out of the retained lesson's words", async () => {
       world.app = createApp({
         ...world.server,
         clock: world.clock,
@@ -169,11 +169,13 @@ describe('the learning routes', () => {
       await seedEveryCardRecalledOnce()
       world.clock.setTo(secondRecallAt)
 
-      const earned = (await recallTheBandLesson()).flatMap(({ verdict }) =>
-        verdict.kind === 'correct' && verdict.earnedSkill !== null ? [verdict.earnedSkill] : [],
+      const retained = (await recallTheBandLesson()).flatMap(({ verdict }) =>
+        verdict.kind === 'correct' && verdict.retainedLesson !== null
+          ? [verdict.retainedLesson]
+          : [],
       )
 
-      expect(earned.map(({ lessonId, words }) => ({ lessonId, words }))).toEqual([
+      expect(retained).toEqual([
         { lessonId: 'lesson-fixture-holdout', words: ['time', 'year', 'think', 'come'] },
       ])
     })

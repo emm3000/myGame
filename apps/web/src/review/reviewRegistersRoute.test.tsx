@@ -56,6 +56,7 @@ const correctHome: ReviewAnswer['verdict'] = {
   stableWordCount: 0,
   retainedWordCount: 0,
   openedLevel: null,
+  retainedLesson: null,
   earnedSkill: null,
 }
 
@@ -186,6 +187,7 @@ it('marks each language of the spoken due count in the both phase', async () => 
 
 const correctHomeEarningFood: ReviewAnswer['verdict'] = {
   ...correctHome,
+  retainedLesson: null,
   earnedSkill: {
     lessonId: 'lesson-1',
     resource: 'food',

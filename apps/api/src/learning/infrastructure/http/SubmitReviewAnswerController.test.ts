@@ -9,7 +9,6 @@ import {
   learningWorld,
   lemmaOf,
   lessonFinishesAt,
-  overviewOf,
   pausingFirstUnitOfWork,
   refusalOf,
   runSql,
@@ -194,29 +193,6 @@ describe('the learning routes', () => {
       })
     })
 
-    it('opens level 3 at the recall that makes the 10th word stable', async () => {
-      const player = await seedTheFirstRecall()
-      await runSql(
-        `INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at) SELECT id, 'stable-' || n, 'review', 12, 5, '2026-11-01T08:00:00Z', 'good', '2026-11-01T07:00:00Z' FROM players, generate_series(1, 5) n`,
-      )
-
-      const recalls = await answerEvery(player, lemmaOf)
-
-      expect(
-        recalls.map(({ verdict }) =>
-          verdict.kind === 'nearMiss'
-            ? undefined
-            : [verdict.stableWordCount, verdict.retainedWordCount, verdict.openedLevel],
-        ),
-      ).toEqual([
-        [6, 0, null],
-        [7, 0, null],
-        [8, 0, null],
-        [9, 0, null],
-        [10, 0, 3],
-      ])
-    })
-
     it('answers 400 for an answer above 100 characters', async () => {
       const player = await seedTheFirstRecall()
 
@@ -281,13 +257,11 @@ describe('the learning routes', () => {
       expect(learning.retainedWords).toBeNull()
     })
 
-    it("earns the money skill at the second recall with the town's rates before and after", async () => {
+    it('names the lesson the second recall retained, with the words the learner holds', async () => {
       const player = await seedTheLastSecondRecall()
-      const before = await readTown(player)
 
       const { verdict } = await answered(player, 'lesson-1-5', 'food')
 
-      const after = await readTown(player)
       expect(verdict).toEqual({
         kind: 'correct',
         word: 'food',
@@ -296,27 +270,24 @@ describe('the learning routes', () => {
         stableWordCount: 5,
         retainedWordCount: 5,
         openedLevel: null,
-        earnedSkill: {
+        earnedSkill: null,
+        retainedLesson: {
           lessonId: 'lesson-1',
-          resource: 'money',
-          ratePercent: 5,
-          earnedAt: secondRecallAt,
-          level: 1,
-          ratePerHourBefore: before.stocks.money.ratePerHour,
-          ratePerHourAfter: after.stocks.money.ratePerHour,
           words: ['home', 'school', 'work', 'money', 'food'],
         },
       })
-      expect(after.stocks.money.ratePerHour).toBeGreaterThan(before.stocks.money.ratePerHour)
     })
 
-    it('carries the earned skill on the town overview', async () => {
+    it('pays the town nothing at a retained lesson', async () => {
       const player = await seedTheLastSecondRecall()
+      const before = await readTown(player)
 
       await answered(player, 'lesson-1-5', 'food')
 
-      expect((await readTown(player)).skills).toEqual([
-        { lessonId: 'lesson-1', resource: 'money', ratePercent: 5, earnedAt: secondRecallAt },
+      const after = await readTown(player)
+      expect([after.skills, after.stocks.money.ratePerHour]).toEqual([
+        before.skills,
+        before.stocks.money.ratePerHour,
       ])
     })
 
@@ -336,32 +307,16 @@ describe('the learning routes', () => {
       ])
     })
 
-    it('earns the skill with no rates for a player whose town is gone', async () => {
+    it('retains the lesson of a player whose town is gone', async () => {
       const player = await seedTheLastSecondRecall()
       await runSql('DELETE FROM towns')
 
       const { verdict } = await answered(player, 'lesson-1-5', 'food')
 
-      expect(verdict.kind === 'correct' && verdict.earnedSkill).toEqual({
+      expect(verdict.kind === 'correct' && verdict.retainedLesson).toEqual({
         lessonId: 'lesson-1',
-        resource: 'money',
-        ratePercent: 5,
-        earnedAt: secondRecallAt,
-        level: 1,
-        ratePerHourBefore: null,
-        ratePerHourAfter: null,
         words: ['home', 'school', 'work', 'money', 'food'],
       })
-    })
-
-    it('lends a town founded after the earn the skill earned without one', async () => {
-      const player = await seedTheLastSecondRecall()
-      await runSql('DELETE FROM towns')
-      await answered(player, 'lesson-1-5', 'food')
-
-      const founded = await overviewOf(await send(player, 'POST', '/town', { name: 'Cedar Creek' }))
-
-      expect(founded.skills.map(({ lessonId }) => lessonId)).toEqual(['lesson-1'])
     })
   })
 })

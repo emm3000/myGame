@@ -7,7 +7,7 @@ chromeProgressReaderContract('MemoryChromeProgressReader', async () => {
     progress,
     signUp: async (playerId) => progress.addPlayer(playerId),
     holdCard: async (playerId, wordId) => progress.holdCard(playerId, wordId),
-    earnSkill: async (playerId, lessonId) => progress.earnSkill(playerId, lessonId),
+    retainLesson: async (playerId, lessonId) => progress.retainLesson(playerId, lessonId),
     foundTown: async (playerId) => progress.foundTown(playerId),
     runLesson: async (playerId, lessonId, finishesAt) =>
       progress.runLesson(playerId, lessonId, finishesAt),

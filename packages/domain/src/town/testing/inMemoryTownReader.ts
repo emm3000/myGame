@@ -2,6 +2,7 @@ import type { Accounts } from '#account/domain/Accounts'
 import type { DomainError } from '#DomainError'
 import type { BandStartRepository } from '#holdout/domain/BandStartRepository'
 import type { CardRepository } from '#learning/domain/CardRepository'
+import type { RetainedLessonRepository } from '#learning/retention/domain/RetainedLessonRepository'
 import type { PlacementScore } from '#placement/domain/Placement'
 import type { PlacementRepository } from '#placement/domain/PlacementRepository'
 import { placementScoresOf } from '#placement/domain/placementScoresOf'
@@ -18,6 +19,7 @@ export type TownReaderStores = {
   readonly towns: Pick<TownRepository, 'townOf'>
   readonly lessonSlots: Pick<LessonSlotRepository, 'lessonSlotOf'>
   readonly cards: Pick<CardRepository, 'cardsOf'>
+  readonly retainedLessons: Pick<RetainedLessonRepository, 'retainedLessonsOf'>
   readonly bandStarts: Pick<BandStartRepository, 'bandStartsOf'>
   readonly placements: Pick<PlacementRepository, 'placementOf'>
   readonly guidanceDismissals: {
@@ -27,7 +29,10 @@ export type TownReaderStores = {
   readonly seenTowns: { seenAtOf(playerId: PlayerId): Promise<Instant | undefined> }
 }
 
-type HeldSchool = Pick<TownWithSchool, 'cards' | 'bandStarts' | 'placementScores'>
+type HeldSchool = Pick<
+  TownWithSchool,
+  'cards' | 'retainedLessons' | 'bandStarts' | 'placementScores'
+>
 
 const byBand = (left: PlacementScore, right: PlacementScore): number => left.band - right.band
 
@@ -39,6 +44,10 @@ const heldSchoolOf = async (
   if (!cards.ok) {
     return cards
   }
+  const retainedLessons = await stores.retainedLessons.retainedLessonsOf(playerId)
+  if (!retainedLessons.ok) {
+    return retainedLessons
+  }
   const bandStarts = await stores.bandStarts.bandStartsOf(playerId)
   if (!bandStarts.ok) {
     return bandStarts
@@ -49,6 +58,7 @@ const heldSchoolOf = async (
   }
   return ok({
     cards: cards.value,
+    retainedLessons: retainedLessons.value.map(({ lessonId }) => ({ lessonId })),
     bandStarts: bandStarts.value,
     placementScores: [...placementScoresOf(placement.value)].sort(byBand),
   })

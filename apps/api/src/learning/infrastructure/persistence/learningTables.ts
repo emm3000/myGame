@@ -59,6 +59,20 @@ export const cards = pgTable(
   ],
 )
 
+export const retainedLessons = pgTable(
+  'retained_lessons',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    lessonId: text('lesson_id').notNull(),
+    retainedAt: timestamp('retained_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'retained_lessons_pkey', columns: [table.playerId, table.lessonId] }),
+  ],
+)
+
 export const pendingReviews = pgTable(
   'pending_reviews',
   {

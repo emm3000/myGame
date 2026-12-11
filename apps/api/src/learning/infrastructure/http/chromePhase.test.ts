@@ -40,12 +40,12 @@ describe('the learning routes', () => {
       expect((await readTown(player)).chromePhase).toBe('both')
     })
 
-    it('answers the chrome English once every chrome lesson has earned its skill', async () => {
+    it('answers the chrome English once every chrome lesson is retained', async () => {
       const player = await signUpWithATown()
       const chromeLessonIds = await holdEveryChromeLesson(player)
       await runSql(
-        `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
-         SELECT players.id, lesson_id, 'food', 5, '${lessonStartsAt}'
+        `INSERT INTO retained_lessons (player_id, lesson_id, retained_at)
+         SELECT players.id, lesson_id, '${lessonStartsAt}'
          FROM players, unnest(ARRAY['${chromeLessonIds.join("', '")}']) AS lesson_id`,
       )
 
@@ -70,7 +70,7 @@ describe('the learning routes', () => {
       expect([session.chromePhase, town.chromePhase]).toEqual(['both', 'both'])
     })
 
-    it('answers the chrome English on the town read right after the last chrome skill is earned', async () => {
+    it('answers the chrome English on the town read right after the last chrome lesson is retained', async () => {
       const player = await signUpWithATown()
       await seedLessonOneStudied()
       await runSql(
@@ -90,8 +90,8 @@ describe('the learning routes', () => {
          FROM players, unnest(ARRAY['${laterChromeLessons.map(({ words }) => words[0]?.id).join("', '")}']) AS word_id`,
       )
       await runSql(
-        `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
-         SELECT players.id, lesson_id, 'food', 5, '${lessonStartsAt}'
+        `INSERT INTO retained_lessons (player_id, lesson_id, retained_at)
+         SELECT players.id, lesson_id, '${lessonStartsAt}'
          FROM players, unnest(ARRAY['${laterChromeLessons.map(({ id }) => id).join("', '")}']) AS lesson_id`,
       )
       const before = (await readTown(player)).chromePhase

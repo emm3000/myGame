@@ -1,14 +1,14 @@
 import { readScaffold } from '#account/application/readScaffold'
-import type { LessonLibrary } from '#content/domain/LessonLibrary'
 import type { DomainError } from '#DomainError'
 import type { MemoryTerms } from '#memory/domain/MemoryTerms'
 import type { PlayerId } from '#player/PlayerId'
 import { err, ok, type Result } from '#Result'
 import { type MutateTownDependencies, mutateTown } from '#town/application/mutateTown'
-import type { TownCatalog } from '#town/domain/TownCatalog'
-import type { TownSkill } from '#town/domain/TownSkill'
+import type { BandCatalog } from '../../curriculum/domain/BandCatalog'
+import type { LessonCatalog } from '../../curriculum/domain/LessonCatalog'
 import type { CardRepository } from '../../domain/CardRepository'
 import type { WordId } from '../../domain/Lesson'
+import type { RetainedLesson } from '../../retention/domain/RetainedLesson'
 import type { ReviewOutcome } from '../domain/ReviewOutcome'
 import { answerReview } from './answerReview'
 
@@ -19,18 +19,18 @@ export type SubmitReviewAnswerCommand = {
 }
 
 export type SubmitReviewAnswerDependencies = MutateTownDependencies & {
-  readonly lessons: LessonLibrary
+  readonly lessons: LessonCatalog & BandCatalog
   readonly memoryTerms: MemoryTerms
-  readonly townCatalog: TownCatalog
 }
 
 const readHeldWords = async (
   playerId: PlayerId,
-  earnedSkill: TownSkill | undefined,
+  retainedLesson: RetainedLesson | undefined,
   cards: CardRepository,
-  lessons: LessonLibrary,
+  lessons: LessonCatalog,
 ): Promise<Result<ReadonlyArray<string>, DomainError>> => {
-  const lesson = earnedSkill === undefined ? undefined : lessons.lessonOf(earnedSkill.lessonId)
+  const lesson =
+    retainedLesson === undefined ? undefined : lessons.lessonOf(retainedLesson.lessonId)
   if (lesson === undefined) {
     return ok([])
   }
@@ -54,7 +54,7 @@ export class SubmitReviewAnswer {
     wordId,
     answer,
   }: SubmitReviewAnswerCommand): Promise<Result<ReviewOutcome, DomainError>> {
-    const { lessons, memoryTerms, townCatalog } = this.dependencies
+    const { lessons, memoryTerms } = this.dependencies
     return mutateTown(
       playerId,
       async (stores, clock) => {
@@ -69,10 +69,7 @@ export class SubmitReviewAnswer {
             bandStarts: stores.bandStarts,
             clock,
             terms: memoryTerms,
-            skills: stores.earnedSkills,
-            towns: stores.towns,
-            news: stores.townNews,
-            catalog: townCatalog,
+            retainedLessons: stores.retainedLessons,
           },
         )
         if (!answered.ok) {
@@ -82,18 +79,16 @@ export class SubmitReviewAnswer {
         if (word === undefined) {
           return err({ kind: 'UnknownWord', wordId })
         }
-        const skills = await stores.earnedSkills.skillsOf(playerId)
-        if (!skills.ok) {
-          return skills
-        }
-        const town = await stores.towns.townOf(playerId)
-        if (!town.ok) {
-          return town
-        }
-        const earnedSkill = answered.value.kind === 'rated' ? answered.value.earnedSkill : undefined
-        const skillWords = await readHeldWords(playerId, earnedSkill, stores.cards, lessons)
-        if (!skillWords.ok) {
-          return skillWords
+        const retainedLesson =
+          answered.value.kind === 'rated' ? answered.value.retainedLesson : undefined
+        const retainedLessonWords = await readHeldWords(
+          playerId,
+          retainedLesson,
+          stores.cards,
+          lessons,
+        )
+        if (!retainedLessonWords.ok) {
+          return retainedLessonWords
         }
         const scaffold = await readScaffold(playerId, stores.accounts)
         if (!scaffold.ok) {
@@ -103,9 +98,7 @@ export class SubmitReviewAnswer {
           answered: answered.value,
           word,
           scaffold: scaffold.value,
-          skills: skills.value,
-          town: town.value,
-          skillWords: skillWords.value,
+          retainedLessonWords: retainedLessonWords.value,
         })
       },
       this.dependencies,

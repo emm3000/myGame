@@ -26,9 +26,17 @@ const RaisedSkillSchema = EarnedSkillSchema.extend({
 
 export type RaisedSkill = z.infer<typeof RaisedSkillSchema>
 
+const RetainedLessonSchema = z
+  .strictObject({
+    lessonId: z.string().min(1),
+    words: z.array(z.string().min(1)),
+  })
+  .meta({ id: 'RetainedLesson' })
+
 const CorrectVerdictSchema = RatedVerdictSchema.extend({
   kind: z.literal('correct'),
   earnedSkill: RaisedSkillSchema.nullable(),
+  retainedLesson: RetainedLessonSchema.nullable(),
 }).meta({ id: 'CorrectVerdict' })
 
 const WrongVerdictSchema = RatedVerdictSchema.extend({

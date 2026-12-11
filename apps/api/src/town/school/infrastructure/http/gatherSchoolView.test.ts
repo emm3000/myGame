@@ -60,6 +60,7 @@ const readingWith = (cards: ReadonlyArray<HeldCard>): TownReading => ({
   at: instantAt('2026-11-10T10:00:00Z'),
   lessonSlot: idleLessonSlot,
   cards,
+  retainedLessons: [],
   bandStarts: [],
   placementScores: [],
   guidanceDismissedAt: undefined,

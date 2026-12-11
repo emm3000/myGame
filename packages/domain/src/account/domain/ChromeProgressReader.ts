@@ -4,7 +4,7 @@ import type { Instant } from '#time/Instant'
 
 export type ChromeProgress = {
   readonly cards: ReadonlyArray<{ readonly wordId: WordId }>
-  readonly skills: ReadonlyArray<{ readonly lessonId: LessonId }>
+  readonly retainedLessons: ReadonlyArray<{ readonly lessonId: LessonId }>
   readonly lessonSlot: { readonly lessonId: LessonId; readonly finishesAt: Instant } | null
 }
 
