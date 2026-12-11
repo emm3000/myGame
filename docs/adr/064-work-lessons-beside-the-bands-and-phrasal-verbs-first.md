@@ -84,13 +84,21 @@ What trunk holds, checked at `35ba8935a`:
     river.*, and *take off* (28) waits for a word for clothes that no
     lesson teaches. The other 78 start with 32 different verbs, *put*
     7 of them.
-  - **4 of the 78 stand in a frame of one of their own words**, and
-    whether that frame teaches them is the content review's to judge
-    when their turn comes: *go through* (76) in *through*'s anchor
-    frame, and *look around* (52), *clean up* (65) and *turn off* (106)
-    in later frames. Whether a verb's first sense needs an untaught
-    word is the review's too, and no file on trunk says it for any
-    verb but *take off*.
+  - **12 of the 78 already stand in a shipped frame or text**, read in
+    every form the teaching file lists, and whether that teaches them
+    is the content review's to judge when their turn comes. 7 stand
+    with their two words together: *go up* (33), in later frames of
+    *hill* and of *number*, the second in its sense of 'increase',
+    *The number of people in the town will go up.*; *look around*
+    (52); *go in* (54); *clean up* (65); *go through* (76), in
+    *through*'s anchor frame and in `text-1`; *come over* (89); and
+    *turn off* (106). 5 stand around an object, as in *I'll bring it
+    back tomorrow.*: *put up* (43), *bring back* (44), *put back* (96),
+    *write down* (119) and *give back* (128). The other 66 stand in
+    none of the 750 frames and 8 texts.
+  - **Whether a verb's first sense needs an untaught word is the
+    review's too**, and no file on trunk says it for any verb but
+    *take off*.
   - **The 43 wait on 27 words**: 18 of band 1 (*hold*, *break*,
     *stand*, *check*, *figure*) and 9 of band 2 (*hang*, *shut*, *lay*,
     *wake*, *slow*, *wind*, *blow*, *sum*, *settle*), which block 13
@@ -249,8 +257,8 @@ that block 30 phrasal verbs arrive only through the windows.
   phrasal verbs to 27 + 70 = 97, and the fifteenth to 102.
 
 At 5 a unit lesson the 78 are 16 unit lessons, the last one filled by
-a verb the band lessons make ready on the way, and 15 if the review
-leaves the 4 out. 16 rounds are positions 68 to 115: 48 lessons, where
+a verb the band lessons make ready on the way, and 14 if the review
+leaves all 12 out. 16 rounds are positions 68 to 115: 48 lessons, where
 trunk's pace asks 130.
 
 ### 5. The lane
@@ -336,7 +344,8 @@ work word or a unit is the session's too, until a judge clears ADR
 
 Each checked against trunk's files and the checks above, and the unit
 lesson's against what `docs/setting/lessons.md` records of the verbs
-lessons 62 and 67 passed over.
+lessons 62 and 67 passed over and against every shipped frame and
+text.
 
 | Case | Today | This ADR |
 |---|---|---|
@@ -347,7 +356,7 @@ lessons 62 and 67 passed over.
 | *We deploy every week.* | *deploy* unread | passes: `lesson-39` teaches *every*, `lesson-34` *week* |
 | *They deployed it this morning.*, a later frame of another word | read only if *deployed* is an accepted answer of *deploy* | read through `inflectedForms`; typing *deployed* for *deploy* stays wrong |
 | the band lesson of the first round | *real* heads the window at position 68 | holds *real*, at position 69 |
-| the unit lesson of the first round | 3 phrasal verbs, 2 phrases | *go up* (33), *take over* (37), *turn around* (40), *look down* (42), *put up* (43), unless the review leaves one out. *go down* (26) and *take off* (28) stay out for ADR 044's reasons, and *take up* (41) shares *take over*'s verb. *go up* waited at lesson 67 only as the opposite of *come down* in one lesson |
+| the unit lesson of the first round | 3 phrasal verbs, 2 phrases | *take over* (37), *turn around* (40), *look down* (42), *bring up* (45), *open up* (48), the five most frequent that stand in no shipped frame or text and share no verb, unless the review leaves one out. Passed over: *go down* (26) and *take off* (28), out for ADR 044's reasons; *go up* (33), *put up* (43) and *bring back* (44), each in a shipped frame, the review's to judge first; *take up* (41), *look out* (46) and *bring in* (47), each sharing a verb with one taken |
 
 The five work words above show the rule and sign nothing: the first
 round's words are the owner's at its pull request.
