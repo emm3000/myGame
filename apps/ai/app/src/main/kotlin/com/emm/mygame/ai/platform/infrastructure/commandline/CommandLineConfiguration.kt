@@ -16,6 +16,14 @@ import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
 import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
 import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
+import com.emm.mygame.ai.platform.infrastructure.commandline.draft.DraftCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.draft.DraftSources
+import com.emm.mygame.ai.platform.infrastructure.commandline.feedback.FeedbackCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.judge.JudgeCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.judge.JudgeSources
+import com.emm.mygame.ai.platform.infrastructure.commandline.review.ReviewCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.serve.ServeCommand
+import com.emm.mygame.ai.platform.infrastructure.commandline.serve.UntilProcessEnds
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.Wait
@@ -36,11 +44,11 @@ import java.time.InstantSource
 @Configuration(proxyBeanMethods = false)
 class CommandLineConfiguration {
     @Bean
-    fun runCommand(
+    fun reviewCommand(
         reviewPromptReader: ReviewPromptReader,
         datasetReader: DatasetReader,
         runContentReview: RunContentReview,
-    ): RunCommand = RunCommand(
+    ): ReviewCommand = ReviewCommand(
         prompts = reviewPromptReader,
         datasets = datasetReader,
         review = runContentReview,
@@ -132,7 +140,7 @@ class CommandLineConfiguration {
 
     @Bean
     fun commandLine(
-        runCommand: RunCommand,
+        reviewCommand: ReviewCommand,
         draftCommand: DraftCommand,
         judgeCommand: JudgeCommand,
         feedbackCommand: FeedbackCommand,
@@ -140,7 +148,7 @@ class CommandLineConfiguration {
     ): CommandLine = CommandLine(
         errors = System.err,
         commands = mapOf(
-            "run" to runCommand,
+            "run" to reviewCommand,
             "draft" to draftCommand,
             "judge" to judgeCommand,
             "feedback" to feedbackCommand,
