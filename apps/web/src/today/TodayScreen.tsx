@@ -7,8 +7,8 @@ import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import type { LiveLearner } from '../learner/useLearner'
+import type { LessonStart } from '../learner/useLessonStart'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
-import type { SchoolLessons } from '../school/useSchoolLessons'
 import { goalLinesOf } from '../town/goalLinesOf'
 import type { LiveTown } from '../town/liveTown'
 import type { TownGoal } from '../town/TownGoal'
@@ -36,7 +36,7 @@ export interface TodayTown {
 export interface TodayScreenProps {
   readonly learner: LiveLearner
   readonly town: TodayTown | undefined
-  readonly lessons: SchoolLessons
+  readonly lessonStart: LessonStart
   readonly placementOffer: PlacementOfferState
   readonly keepGoingFrames: KeepGoingFramesHandle
 }
@@ -93,7 +93,7 @@ function TownUpdates({
 export function TodayScreen({
   learner,
   town,
-  lessons,
+  lessonStart,
   placementOffer,
   keepGoingFrames,
 }: TodayScreenProps): ReactElement {
@@ -105,7 +105,7 @@ export function TodayScreen({
         card={todayCardOf(copy, learner)}
         eyebrow={eyebrowOf(copy, learner)}
         eyebrowRef={eyebrow.ref}
-        lessons={lessons}
+        lessonStart={lessonStart}
       />
       {town !== undefined && <TownUpdates town={town} onClosed={eyebrow.focus} />}
       <CanDoNow

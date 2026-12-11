@@ -86,7 +86,8 @@ export interface ApiClient {
   callJobBack(target: CallJobBack): Promise<ApiOutcome<TownOverview>>
   quoteCleanUp(cleanUp: SendCleanUp): Promise<ApiOutcome<CleanUpQuote>>
   sendCleanUp(cleanUp: SendCleanUp): Promise<ApiOutcome<TownOverview>>
-  startLesson(lessonId: string): Promise<ApiOutcome<TownOverview>>
+  startLesson(lessonId: string): Promise<ApiOutcome<LearnerOverview>>
+  startTownLesson(lessonId: string): Promise<ApiOutcome<TownOverview>>
   stopLesson(lessonId: string): Promise<ApiOutcome<TownOverview>>
   reviews(): Promise<ApiOutcome<Reviews>>
   reviewHint(wordId: string): Promise<ApiOutcome<ReviewHint>>
@@ -311,6 +312,11 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
     },
     startLesson: async (lessonId) => {
+      const request: StartLessonRequest = { lessonId }
+      const response = await postJson('/lessons', request)
+      return response === undefined ? unexpected : bodyOf(response, LearnerOverviewSchema)
+    },
+    startTownLesson: async (lessonId) => {
       const request: StartLessonRequest = { lessonId }
       const response = await postJson('/town/lessons', request)
       return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)

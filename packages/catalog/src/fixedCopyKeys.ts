@@ -381,6 +381,7 @@ const fixedCopyKeyList = [
   'review.recognitionPrompt',
   'review.rightAnswer',
   'review.skillRates',
+  'review.thisLessonRetained',
   'review.wrong',
   'review.yourAnswer',
   'scaffold.es',

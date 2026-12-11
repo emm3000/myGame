@@ -221,6 +221,7 @@ export const reviewRecognitionPrompt = (): string => `¿Qué significa?`
 export const reviewRetry = (): string => `Volver a intentarlo`
 export const reviewRightAnswer = (): string => `La correcta:`
 export const reviewSkillRates = ({ after, before, resource }: { readonly after: string | number; readonly before: string | number; readonly resource: string | number }): string => `${String(resource)}: +${String(before)} / h, ahora +${String(after)} / h`
+export const reviewThisLessonRetained = (): string => `Ya sabes todas las palabras de esta lección:`
 export const reviewTitle = (): string => `Repaso`
 export const reviewWrong = (): string => `No es correcto.`
 export const reviewYourAnswer = (): string => `Tu respuesta:`
@@ -299,6 +300,7 @@ export const statusTomorrow = ({ time }: { readonly time: string | number }): st
 export const timeToday = ({ time }: { readonly time: string | number }): string => `Hoy, ${String(time)}`
 export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Construir por ${String(cost)}`
 export const todayCanDoNow = (): string => `Puedes hacer ahora`
+export const todayFailed = (): string => `No hemos podido leer tus lecciones.`
 export const todayGained = (): string => `Lo que ganó tu pueblo`
 export const todayInProgress = (): string => `En curso`
 export const todayJobComingBack = (): string => `Tu equipo está volviendo, llega en`

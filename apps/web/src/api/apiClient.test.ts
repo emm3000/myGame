@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { knownPlayer, knownTown } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, knownTown } from '../auth/stubApiClient.testSupport'
 import { createApiClient } from './apiClient'
 
 afterEach(() => {
@@ -89,6 +89,29 @@ it("posts the answer to the player's reviews exactly as typed, spaces and case k
   expect(url).toBe('/api/reviews/lesson-1-2/answer')
   expect(init?.method).toBe('POST')
   expect(init?.body).toBe('{"answer":" Scool "}')
+})
+
+it('posts a lesson start to the lessons route and reads the learner it answers', async () => {
+  const fetch = answeringFetch(200, knownLearner)
+
+  const outcome = await createApiClient('/api').startLesson('lesson-1')
+
+  expect(outcome).toEqual({ ok: true, value: knownLearner })
+  const [url, init] = fetch.mock.calls[0] ?? []
+  expect([url, init?.method, init?.body]).toEqual([
+    '/api/lessons',
+    'POST',
+    JSON.stringify({ lessonId: 'lesson-1' }),
+  ])
+})
+
+it('answers a lesson start answered with a town as unexpected', async () => {
+  answeringFetch(200, knownTown)
+
+  expect(await createApiClient('/api').startLesson('lesson-1')).toEqual({
+    ok: false,
+    refusal: 'Unexpected',
+  })
 })
 
 it('posts the town name to the town route', async () => {

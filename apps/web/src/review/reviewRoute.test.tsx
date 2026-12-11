@@ -409,6 +409,34 @@ it('names the retained lesson and its words when a correct answer retains one', 
   expect(screen.getByText('home, school').getAttribute('lang')).toBe('en')
 })
 
+it('names the retained lesson by its words alone while the learner is unread', async () => {
+  await showReview(recallDue, {
+    answerReview: answering(retainingLessonOne),
+    learner: async () => ({ ok: false, refusal: 'Unexpected' }),
+  })
+
+  await typeAndCheck('school')
+
+  expect(verdictLines()).toEqual([
+    es.reviewCorrect(),
+    `${es.reviewThisLessonRetained()} home, school`,
+  ])
+})
+
+it('names the retained lesson by its words alone when the learner holds no such lesson', async () => {
+  await showReview(recallDue, {
+    answerReview: answering(retainingLessonOne),
+    learner: async () => ({ ok: true, value: knownLearner }),
+  })
+
+  await typeAndCheck('school')
+
+  expect(verdictLines()).toEqual([
+    es.reviewCorrect(),
+    `${es.reviewThisLessonRetained()} home, school`,
+  ])
+})
+
 it('draws no retained-lesson line when a correct answer retains none', async () => {
   await showReview(recallDue, {
     answerReview: answering(correctSchool),

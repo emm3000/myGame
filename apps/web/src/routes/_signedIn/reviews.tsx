@@ -47,7 +47,9 @@ function pathOf(learner: LearnerOverview | undefined): ReviewEndPath | undefined
 const lessonNumberLookupOf =
   (learner: LearnerOverview | undefined): LessonNumberOf =>
   (lessonId) =>
-    learner === undefined ? undefined : lessonNumberOf(lessonId, learner)
+    learner?.lessons.some(({ id }) => id === lessonId) === true
+      ? lessonNumberOf(lessonId, learner)
+      : undefined
 
 function finishedLessonOf(
   card: ReviewHandle['card'],

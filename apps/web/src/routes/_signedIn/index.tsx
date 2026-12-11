@@ -1,12 +1,13 @@
-import type { LearnerNextStep, TownOverview } from '@mygame/contracts'
+import type { LearnerNextStep } from '@mygame/contracts'
 import { createFileRoute } from '@tanstack/react-router'
 import { Fragment, type ReactElement } from 'react'
 import type { ApiClient } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
+import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
 import { type LearnerHandle, type LiveLearner, useLearner } from '../../learner/useLearner'
+import { type LessonStart, useLessonStart } from '../../learner/useLessonStart'
 import { type PlacementOfferState, usePlacementOffer } from '../../placement/usePlacementOffer'
-import { type SchoolLessons, useSchoolLessons } from '../../school/useSchoolLessons'
 import { TodayScreen } from '../../today/TodayScreen'
 import { type KeepGoingFramesHandle, useKeepGoingFrames } from '../../today/useKeepGoingFrames'
 import { useUnclosedNews } from '../../today/useUnclosedNews'
@@ -21,7 +22,7 @@ const offersFrames = (step: LearnerNextStep): boolean =>
 
 interface LearningParts {
   readonly learner: LiveLearner
-  readonly lessons: SchoolLessons
+  readonly lessonStart: LessonStart
   readonly placementOffer: PlacementOfferState
   readonly keepGoingFrames: KeepGoingFramesHandle
 }
@@ -55,15 +56,11 @@ function TodayPage({
 }: {
   readonly apiClient: ApiClient
   readonly town: TownHandle
-  readonly learner: { readonly live: LiveLearner; readonly reread: () => void }
+  readonly learner: { readonly live: LiveLearner; readonly adopt: LearnerHandle['adopt'] }
 }): ReactElement {
-  const adoptAndReread = (overview: TownOverview): void => {
-    town.adopt(overview)
-    learner.reread()
-  }
   const learning: LearningParts = {
     learner: learner.live,
-    lessons: useSchoolLessons(apiClient, adoptAndReread, learner.live.overview.readAt),
+    lessonStart: useLessonStart(apiClient, learner.adopt),
     placementOffer: usePlacementOffer(apiClient),
     keepGoingFrames: useKeepGoingFrames(
       apiClient,
@@ -88,7 +85,7 @@ function TodayAnswer({
   readonly learner: LearnerHandle
 }): ReactElement | null {
   if (learner.state.kind === 'refused') {
-    return <TownReadFailed refusal={learner.state.refusal} onRetry={learner.reread} />
+    return <LearnerReadFailed onRetry={learner.reread} />
   }
   if (town.state.kind === 'refused') {
     return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
@@ -100,7 +97,7 @@ function TodayAnswer({
     <TodayPage
       apiClient={apiClient}
       town={town}
-      learner={{ live: learner.state.learner, reread: learner.reread }}
+      learner={{ live: learner.state.learner, adopt: learner.adopt }}
     />
   )
 }
