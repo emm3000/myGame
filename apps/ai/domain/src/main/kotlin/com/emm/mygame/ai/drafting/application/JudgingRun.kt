@@ -1,10 +1,10 @@
 package com.emm.mygame.ai.drafting.application
 
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
 import com.emm.mygame.ai.contentreview.domain.Prompt
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.time.Duration
 

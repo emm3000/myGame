@@ -1,16 +1,16 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -54,7 +54,7 @@ class DraftRecordTest {
         val recorder = JsonLinesDraftRecorder(runs, json)
         recorder.recordHeader(headerOf(model, prompt, start))
         entries.forEach(recorder::recordEntry)
-        recorder.recordEnd(DraftingRunEnd.Complete)
+        recorder.recordEnd(RunEnd.Complete)
     }
 
     private fun linesOf(file: Path): List<JsonNode> = Files.readAllLines(file).map(json::readTree)

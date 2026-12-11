@@ -1,27 +1,27 @@
 package com.emm.mygame.ai.drafting.application
 
-import com.emm.mygame.ai.contentreview.application.ANSWER_TIME
-import com.emm.mygame.ai.contentreview.application.CLOCK_STEP_BACK
-import com.emm.mygame.ai.contentreview.application.TEN_O_CLOCK
 import com.emm.mygame.ai.contentreview.application.failed
-import com.emm.mygame.ai.contentreview.application.ledgerOf
 import com.emm.mygame.ai.contentreview.application.okAnswer
-import com.emm.mygame.ai.contentreview.application.parametersOfFourThousandTokensARequest
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.domain.answerOf
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
+import com.emm.mygame.ai.run.domain.ANSWER_TIME
+import com.emm.mygame.ai.run.domain.CLOCK_STEP_BACK
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.TEN_O_CLOCK
+import com.emm.mygame.ai.run.domain.ledgerOf
+import com.emm.mygame.ai.run.domain.parametersOfFourThousandTokensARequest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -62,7 +62,7 @@ class JudgeGatedDraftsTest {
         )
         assertEquals(expectedRequests, scene.model.requests)
         assertEquals(listOf(give), record.kept)
-        assertEquals(listOf(DraftingRunEnd.Complete), scene.recorder.ends)
+        assertEquals(listOf(RunEnd.Complete), scene.recorder.ends)
     }
 
     @Test
@@ -74,7 +74,7 @@ class JudgeGatedDraftsTest {
 
         assertEquals(listOf(keep), record.kept)
         assertEquals(3, scene.model.requests.size)
-        assertEquals(DraftingRunEnd.Complete, record.end)
+        assertEquals(RunEnd.Complete, record.end)
     }
 
     @Test
@@ -88,7 +88,7 @@ class JudgeGatedDraftsTest {
         val spent = RunFailure.RetriesSpent(1, RunFailure.ModelUnreachable(GPT_OSS_120B))
         assertEquals(listOf(JudgeEntry.Judged(give, Outcome.Failure(spent), ANSWER_TIME)), scene.recorder.entries)
         assertEquals(emptyList<Any>(), record.kept)
-        assertEquals(listOf(DraftingRunEnd.Stopped(spent)), scene.recorder.ends)
+        assertEquals(listOf(RunEnd.Stopped(spent)), scene.recorder.ends)
         assertEquals(2, scene.model.requests.size)
     }
 
@@ -100,7 +100,7 @@ class JudgeGatedDraftsTest {
         val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(take))))
 
         assertEquals(listOf(JudgeEntry.Judged(give, Outcome.Failure(gone), ANSWER_TIME)), scene.recorder.entries)
-        assertEquals(DraftingRunEnd.Stopped(gone), record.end)
+        assertEquals(RunEnd.Stopped(gone), record.end)
         assertEquals(1, scene.model.requests.size)
     }
 
@@ -172,7 +172,7 @@ class JudgeGatedDraftsTest {
         assertEquals(0, scene.model.requests.size)
         assertEquals(listOf(JudgeEntry.GateFailed(give, listOf("schema"))), scene.recorder.entries)
         assertEquals(RequestsAndTokens(requests = 0, tokens = 0), scene.recorder.headers.single().judgeMost)
-        assertEquals(DraftingRunEnd.Complete, record.end)
+        assertEquals(RunEnd.Complete, record.end)
     }
 
     @Test
@@ -208,7 +208,7 @@ class JudgeGatedDraftsTest {
         val pastLongest = RunFailure.RetryWaitPastLongest(GPT_OSS_120B, Duration.ofMinutes(6), Duration.ofMinutes(5))
         val expected = JudgeEntry.Judged(give, Outcome.Failure(pastLongest), ANSWER_TIME)
         assertEquals(listOf(expected), scene.recorder.entries)
-        assertEquals(DraftingRunEnd.Stopped(pastLongest), record.end)
+        assertEquals(RunEnd.Stopped(pastLongest), record.end)
         assertEquals(1, scene.model.requests.size)
     }
 
@@ -218,7 +218,7 @@ class JudgeGatedDraftsTest {
 
         val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give))))
 
-        assertEquals(DraftingRunEnd.Complete, record.end)
+        assertEquals(RunEnd.Complete, record.end)
         assertEquals(listOf(JudgeEntry.Judged(give, okAnswer(), Duration.ZERO)), scene.recorder.entries)
     }
 }

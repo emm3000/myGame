@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.contentreview.domain
 
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 
 class Prompt private constructor(val id: PromptId, val template: String) {
     fun render(row: WorksheetRow): String =

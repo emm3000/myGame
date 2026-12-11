@@ -1,14 +1,14 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
-import com.emm.mygame.ai.contentreview.domain.PromptId
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import com.emm.mygame.ai.contentreview.infrastructure.GPT_OSS_120B
-import com.emm.mygame.ai.contentreview.infrastructure.groqLimitTable
+import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.Vendor
+import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
+import com.emm.mygame.ai.run.infrastructure.groqLimitTable
 import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
 import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate

@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.drafting.domain
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

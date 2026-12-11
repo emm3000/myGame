@@ -3,11 +3,9 @@ package com.emm.mygame.ai
 import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
-import com.emm.mygame.ai.contentreview.infrastructure.GroqChat
 import com.emm.mygame.ai.contentreview.infrastructure.GroqVerdictModel
-import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRecord
 import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
+import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
 import com.emm.mygame.ai.drafting.application.DraftLaterFrames
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.domain.DraftModel
@@ -24,8 +22,8 @@ import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLine
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftCommand
-import com.emm.mygame.ai.platform.infrastructure.commandline.FeedbackCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.DraftSources
+import com.emm.mygame.ai.platform.infrastructure.commandline.FeedbackCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.JudgeSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.RunCommand
@@ -35,13 +33,16 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.UntilProcessEnds
 import com.emm.mygame.ai.platform.infrastructure.commandline.recordRoot
 import com.emm.mygame.ai.run.domain.BytesPerToken
 import com.emm.mygame.ai.run.domain.Limit
-import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.WindowLimits
+import com.emm.mygame.ai.run.infrastructure.GroqChat
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
+import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.run.infrastructure.SleepingWait
 import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
 import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
@@ -87,7 +88,7 @@ class AiConfiguration {
         verdictModel: VerdictModel,
         wait: Wait,
     ): RunCommand = RunCommand(
-        prompts = PromptReader(AiConfiguration::class.java.classLoader),
+        prompts = ReviewPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
         datasets = DatasetReader(json),
         review = RunContentReview(
             limits = limitTable,
@@ -131,7 +132,7 @@ class AiConfiguration {
         wait: Wait,
     ): JudgeCommand = JudgeCommand(
         sources = JudgeSources(
-            prompts = PromptReader(AiConfiguration::class.java.classLoader),
+            prompts = ReviewPromptReader(PromptReader(AiConfiguration::class.java.classLoader)),
             gatedDrafts = GatedDraftReader(json),
             judged = JudgedRowsReader(json),
         ),

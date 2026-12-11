@@ -1,6 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
+import com.emm.mygame.ai.run.domain.ReasoningEffort
 
 internal val reasoningEffortsByName: Map<String, ReasoningEffort> = mapOf(
     "low" to ReasoningEffort.Low,

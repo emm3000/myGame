@@ -1,5 +1,7 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.run.domain.ReasoningEffort
+
 internal enum class ServeFlag(private val sameAsRun: RunFlag) : CommandFlag {
     Prompt(RunFlag.Prompt),
     Model(RunFlag.Model),

@@ -1,8 +1,8 @@
 package com.emm.mygame.ai.sentencefeedback.application
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure

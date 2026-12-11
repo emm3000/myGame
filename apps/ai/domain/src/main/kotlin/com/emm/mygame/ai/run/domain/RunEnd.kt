@@ -1,6 +1,4 @@
-package com.emm.mygame.ai.contentreview.domain
-
-import com.emm.mygame.ai.run.domain.RunFailure
+package com.emm.mygame.ai.run.domain
 
 sealed interface RunEnd {
     data object Complete : RunEnd

@@ -9,7 +9,8 @@ paths:
 ## Modules
 
 - `:app` depends on `:domain`, never the reverse. `:domain` is pure Kotlin: the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone. `:app` holds the Spring Boot adapters and the composition root.
-- Features depend one way: `drafting` and `sentencefeedback` each import `contentreview` and `run`, `contentreview` imports `run`, and neither `run` nor `contentreview` names `drafting` or `sentencefeedback`, nor does either of those two name the other. `platform`, the command line, imports the four and none of them imports it.
+- Features depend one way: `drafting` imports `contentreview` and `run`, for the judge sends `VerdictModel` requests; `sentencefeedback` and `contentreview` import `run` alone; and neither `run` nor `contentreview` names `drafting` or `sentencefeedback`, nor does either of those two name the other. `platform`, the command line, imports the four and none of them imports it.
+- What more than one feature uses lives in `run`: the record's header and end, the prompt's id, the model's parameters, the dataset's and the example's ids and a report's completeness in `run.domain`; `GroqChat`, the prompt reader and the JSON Lines record in `run.infrastructure`.
 
 ## The drafting run
 

@@ -1,15 +1,9 @@
 package com.emm.mygame.ai.contentreview.application
 
-import com.emm.mygame.ai.contentreview.domain.ContentReviewFailure
 import com.emm.mygame.ai.contentreview.domain.Dataset
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.Prompt
-import com.emm.mygame.ai.contentreview.domain.PromptId
-import com.emm.mygame.ai.contentreview.domain.ReasoningEffort
-import com.emm.mygame.ai.contentreview.domain.RunEnd
 import com.emm.mygame.ai.contentreview.domain.RunEntry
-import com.emm.mygame.ai.contentreview.domain.RunHeader
 import com.emm.mygame.ai.contentreview.domain.RunRecord
 import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
@@ -17,64 +11,32 @@ import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.domain.contentReviewV1
 import com.emm.mygame.ai.contentreview.domain.example
+import com.emm.mygame.ai.run.domain.ANSWER_TIME
+import com.emm.mygame.ai.run.domain.ClockWait
+import com.emm.mygame.ai.run.domain.DEFAULT_RETRY_WAIT
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.GROQ
+import com.emm.mygame.ai.run.domain.Journal
+import com.emm.mygame.ai.run.domain.LONGEST_RETRY_WAIT
+import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
-import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.TEN_O_CLOCK
 import com.emm.mygame.ai.run.domain.Vendor
-import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.groqLimitTable
+import com.emm.mygame.ai.run.domain.ledgerOf
+import com.emm.mygame.ai.run.domain.parametersOfFourThousandTokensARequest
 import java.time.Duration
 import java.time.Instant
-import java.time.InstantSource
-
-val TEN_O_CLOCK: Instant = Instant.parse("2026-12-03T10:00:00Z")
 
 const val TOKENS_A_REQUEST: Long = 4_000
 
 const val USED_TOKENS: Long = 900
-
-val DEFAULT_RETRY_WAIT: Duration = Duration.ofSeconds(20)
-
-val LONGEST_RETRY_WAIT: Duration = Duration.ofMinutes(5)
-
-val ANSWER_TIME: Duration = Duration.ofMillis(1_200)
-
-val CLOCK_STEP_BACK: Duration = Duration.ofSeconds(-2)
-
-class MovableClock(private var now: Instant) : InstantSource {
-    override fun instant(): Instant = now
-
-    fun advanceBy(span: Duration) {
-        now = now.plus(span)
-    }
-
-    fun moveTo(instant: Instant) {
-        now = maxOf(now, instant)
-    }
-}
-
-class Journal {
-    private val _events: MutableList<String> = mutableListOf()
-    val events: List<String> get() = _events
-
-    fun note(event: String) {
-        _events += event
-    }
-}
-
-class ClockWait(private val clock: MovableClock) : Wait {
-    private val _instants: MutableList<Instant> = mutableListOf()
-    val instants: List<Instant> get() = _instants
-
-    override fun until(instant: Instant) {
-        _instants += instant
-        clock.moveTo(instant)
-    }
-}
 
 class ScriptedVerdictModel(
     private val clock: MovableClock,
@@ -142,7 +104,7 @@ class UnwritableRecorder(private val failure: RunFailure, private val from: Reco
         if (step >= from) Outcome.Failure(failure) else Outcome.Success(Unit)
 }
 
-fun diskFull(): RunFailure = ContentReviewFailure.RecordUnwritable(file = "record.jsonl", reason = "disk full")
+fun diskFull(): RunFailure = RunFailure.RecordUnwritable(file = "record.jsonl", reason = "disk full")
 
 class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList(), answerTime: Duration = ANSWER_TIME) {
     val clock: MovableClock = MovableClock(TEN_O_CLOCK)
@@ -175,16 +137,6 @@ fun reviewPrompt(): Prompt {
     val prompt: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "Review: {{frame}}")
     return (prompt as Outcome.Success).value
 }
-
-fun parametersOfFourThousandTokensARequest(): ModelParameters = ModelParameters(
-    maxCompletionTokens = 3_973,
-    reasoningEffort = ReasoningEffort.Low,
-    seed = 7,
-    temperature = 0.0,
-    topP = 1.0,
-)
-
-fun ledgerOf(requests: Long, tokens: Long): SpendLedger = SpendLedger(RequestsAndTokens(requests, tokens))
 
 fun reviewRun(
     exampleCount: Int,

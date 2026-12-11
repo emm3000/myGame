@@ -4,7 +4,6 @@ import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.drafting.domain.Draft
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.GatedDraft
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
@@ -18,6 +17,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
 import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
 import com.emm.mygame.ai.run.domain.TimedAnswer
@@ -68,7 +68,7 @@ class JudgeGatedDrafts(
             .map { failed: GatedDraft.Failed -> JudgeEntry.GateFailed(failed.draft, failed.failures) }
         val recordedGate: Outcome<Unit> = recordedAll(gateFailed, entries)
         if (recordedGate is Outcome.Failure) return recordedGate
-        val end: DraftingRunEnd = when (val judged = judgedEnd(run, requests, entries)) {
+        val end: RunEnd = when (val judged = judgedEnd(run, requests, entries)) {
             is Outcome.Failure -> return judged
             is Outcome.Success -> judged.value
         }
@@ -79,16 +79,16 @@ class JudgeGatedDrafts(
         run: JudgingRun,
         requests: List<RowRequest>,
         entries: MutableList<JudgeEntry>,
-    ): Outcome<DraftingRunEnd> {
+    ): Outcome<RunEnd> {
         val loop: RequestLoop by lazy { loopOf(run) }
         for (request: RowRequest in requests) {
             val stop: RunFailure? = when (val judged = judgedRecorded(loop, request, entries)) {
                 is Outcome.Failure -> return judged
                 is Outcome.Success -> judged.value
             }
-            if (stop != null) return Outcome.Success(DraftingRunEnd.Stopped(stop))
+            if (stop != null) return Outcome.Success(RunEnd.Stopped(stop))
         }
-        return Outcome.Success(DraftingRunEnd.Complete)
+        return Outcome.Success(RunEnd.Complete)
     }
 
     private fun judgedRecorded(

@@ -1,9 +1,9 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.drafting.domain.DraftParameters
 import com.emm.mygame.ai.drafting.infrastructure.thinkingLevelsByName
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import java.nio.file.Path
 

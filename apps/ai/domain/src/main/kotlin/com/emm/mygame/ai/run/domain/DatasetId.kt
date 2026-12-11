@@ -1,4 +1,4 @@
-package com.emm.mygame.ai.contentreview.domain
+package com.emm.mygame.ai.run.domain
 
 data class DatasetId(val name: String, val version: Int) {
     init {

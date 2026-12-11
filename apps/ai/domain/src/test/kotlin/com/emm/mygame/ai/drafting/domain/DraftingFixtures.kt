@@ -1,8 +1,8 @@
 package com.emm.mygame.ai.drafting.domain
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.RequestEnd
 
 fun briefFor(wordId: String, fromLessonId: String = "home-3"): Brief = Brief(

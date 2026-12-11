@@ -1,6 +1,6 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.ModelParameters
+import com.emm.mygame.ai.run.domain.ModelParameters
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 

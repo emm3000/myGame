@@ -1,12 +1,12 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.RunEnd
-import com.emm.mygame.ai.contentreview.domain.RunHeader
-import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRecord
-import com.emm.mygame.ai.contentreview.infrastructure.nameOf
-import com.emm.mygame.ai.contentreview.infrastructure.tokensOf
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
+import com.emm.mygame.ai.run.infrastructure.nameOf
+import com.emm.mygame.ai.run.infrastructure.tokensOf
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackEntry
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecorder
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback

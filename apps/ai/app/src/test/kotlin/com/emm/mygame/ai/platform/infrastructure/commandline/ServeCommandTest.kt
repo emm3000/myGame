@@ -1,8 +1,8 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
-import com.emm.mygame.ai.contentreview.infrastructure.groqLimitTable
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.infrastructure.PromptReader
+import com.emm.mygame.ai.run.infrastructure.groqLimitTable
 import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
 import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate

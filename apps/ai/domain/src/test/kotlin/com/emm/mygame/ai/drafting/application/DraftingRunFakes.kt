@@ -1,7 +1,5 @@
 package com.emm.mygame.ai.drafting.application
 
-import com.emm.mygame.ai.contentreview.application.ClockWait
-import com.emm.mygame.ai.contentreview.application.MovableClock
 import com.emm.mygame.ai.drafting.domain.Brief
 import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
@@ -11,18 +9,20 @@ import com.emm.mygame.ai.drafting.domain.DraftParameters
 import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.drafting.domain.ThinkingLevel
 import com.emm.mygame.ai.drafting.domain.draftPromptOf
 import com.emm.mygame.ai.run.domain.BytesPerToken
+import com.emm.mygame.ai.run.domain.ClockWait
 import com.emm.mygame.ai.run.domain.GOOGLE
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
+import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
@@ -77,7 +77,7 @@ class ScriptedDraftModel(
 class MemoryDraftRecorder : DraftRecorder {
     val headers: MutableList<DraftHeader> = mutableListOf()
     val entries: MutableList<DraftEntry> = mutableListOf()
-    val ends: MutableList<DraftingRunEnd> = mutableListOf()
+    val ends: MutableList<RunEnd> = mutableListOf()
 
     override fun recordHeader(header: DraftHeader): Outcome<Unit> {
         headers += header
@@ -89,7 +89,7 @@ class MemoryDraftRecorder : DraftRecorder {
         return Outcome.Success(Unit)
     }
 
-    override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> {
+    override fun recordEnd(end: RunEnd): Outcome<Unit> {
         ends += end
         return Outcome.Success(Unit)
     }
@@ -101,7 +101,7 @@ class DraftingScene(answers: List<Outcome<ModelDrafts>> = emptyList(), answerTim
     val model: ScriptedDraftModel = ScriptedDraftModel(answers, clock, answerTime)
     val recorder: MemoryDraftRecorder = MemoryDraftRecorder()
 
-    fun execute(run: DraftingRun): Outcome<DraftingRunEnd> {
+    fun execute(run: DraftingRun): Outcome<RunEnd> {
         val drafting = DraftLaterFrames(geminiTable(), clock, model, wait, recorder)
         return when (val executed: Outcome<DraftingRecord> = drafting.execute(run) {}) {
             is Outcome.Failure -> executed

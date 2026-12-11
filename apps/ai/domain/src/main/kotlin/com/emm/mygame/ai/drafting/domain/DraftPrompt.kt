@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.drafting.domain
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
 
 class DraftPrompt private constructor(val id: PromptId, val template: String) {
     fun render(brief: Brief): String =

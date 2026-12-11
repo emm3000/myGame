@@ -3,7 +3,6 @@ package com.emm.mygame.ai.drafting.infrastructure
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.infrastructure.namesByVerdict
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
@@ -11,7 +10,9 @@ import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.infrastructure.tokensOf
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
@@ -37,7 +38,7 @@ class JsonLinesJudgeRecorder(private val directory: Path, private val json: Json
 
     override fun recordEntry(entry: JudgeEntry): Outcome<Unit> = append(entryNode(entry))
 
-    override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> = append(endNode(end))
+    override fun recordEnd(end: RunEnd): Outcome<Unit> = append(endNode(end))
 
     private fun append(node: ObjectNode): Outcome<Unit> {
         val file: Path = checkNotNull(recordFile)
@@ -105,11 +106,11 @@ class JsonLinesJudgeRecorder(private val directory: Path, private val json: Json
         return node.put("latencyMs", entry.latency.toMillis())
     }
 
-    private fun endNode(end: DraftingRunEnd): ObjectNode {
+    private fun endNode(end: RunEnd): ObjectNode {
         val node: ObjectNode = json.createObjectNode().put("line", "end")
         return when (end) {
-            DraftingRunEnd.Complete -> node.put("end", "complete").putNull("failure")
-            is DraftingRunEnd.Stopped -> node.put("end", "stopped").put("failure", end.failure.javaClass.simpleName)
+            RunEnd.Complete -> node.put("end", "complete").putNull("failure")
+            is RunEnd.Stopped -> node.put("end", "stopped").put("failure", end.failure.javaClass.simpleName)
         }
     }
 

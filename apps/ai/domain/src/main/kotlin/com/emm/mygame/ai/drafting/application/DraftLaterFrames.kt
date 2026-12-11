@@ -9,7 +9,6 @@ import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelCall
@@ -17,6 +16,7 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
 import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
 import com.emm.mygame.ai.run.domain.TimedAnswer
@@ -65,14 +65,14 @@ class DraftLaterFrames(
         val entries: MutableList<DraftEntry> = mutableListOf()
         for (request: BriefRequest in requests) {
             val entry: DraftEntry = when (val answered = entryOn(request, loop)) {
-                is Outcome.Failure -> return ended(DraftingRecord(entries, DraftingRunEnd.Stopped(answered.failure)))
+                is Outcome.Failure -> return ended(DraftingRecord(entries, RunEnd.Stopped(answered.failure)))
                 is Outcome.Success -> answered.value
             }
             val recordedEntry: Outcome<Unit> = recorder.recordEntry(entry)
             if (recordedEntry is Outcome.Failure) return recordedEntry
             entries += entry
         }
-        return ended(DraftingRecord(entries, DraftingRunEnd.Complete))
+        return ended(DraftingRecord(entries, RunEnd.Complete))
     }
 
     private fun ended(record: DraftingRecord): Outcome<DraftingRecord> {

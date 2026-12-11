@@ -1,7 +1,5 @@
-package com.emm.mygame.ai.contentreview.domain
+package com.emm.mygame.ai.run.domain
 
-import com.emm.mygame.ai.run.domain.ModelId
-import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset

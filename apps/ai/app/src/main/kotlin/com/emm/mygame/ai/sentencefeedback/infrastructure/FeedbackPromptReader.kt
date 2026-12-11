@@ -1,8 +1,8 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.domain.PromptId
-import com.emm.mygame.ai.contentreview.infrastructure.PromptReader
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackPrompt
 
 class FeedbackPromptReader(private val prompts: PromptReader) {

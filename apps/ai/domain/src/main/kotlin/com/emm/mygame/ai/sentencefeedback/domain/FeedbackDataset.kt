@@ -1,6 +1,6 @@
 package com.emm.mygame.ai.sentencefeedback.domain
 
-import com.emm.mygame.ai.contentreview.domain.DatasetId
+import com.emm.mygame.ai.run.domain.DatasetId
 
 data class FeedbackDataset(val id: DatasetId, val examples: List<FeedbackExample>) {
     init {

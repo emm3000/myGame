@@ -1,11 +1,11 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.contentreview.infrastructure.GroqAnswer
-import com.emm.mygame.ai.contentreview.infrastructure.GroqChat
-import com.emm.mygame.ai.contentreview.infrastructure.GroqChatRequest
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Vendor
+import com.emm.mygame.ai.run.infrastructure.GroqAnswer
+import com.emm.mygame.ai.run.infrastructure.GroqChat
+import com.emm.mygame.ai.run.infrastructure.GroqChatRequest
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback

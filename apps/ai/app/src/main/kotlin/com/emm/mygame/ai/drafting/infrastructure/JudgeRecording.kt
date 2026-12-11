@@ -1,11 +1,11 @@
 package com.emm.mygame.ai.drafting.infrastructure
 
 import com.emm.mygame.ai.drafting.domain.Draft
-import com.emm.mygame.ai.drafting.domain.DraftingRunEnd
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgeRecorder
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RunEnd
 import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Path
 
@@ -28,5 +28,5 @@ private class KeptThenRecord(private val kept: GrowingDraftsFile, private val re
         return if (added is Outcome.Failure) added else record.recordEntry(entry)
     }
 
-    override fun recordEnd(end: DraftingRunEnd): Outcome<Unit> = record.recordEnd(end)
+    override fun recordEnd(end: RunEnd): Outcome<Unit> = record.recordEnd(end)
 }
