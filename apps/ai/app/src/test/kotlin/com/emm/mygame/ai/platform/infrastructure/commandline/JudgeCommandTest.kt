@@ -7,11 +7,13 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
@@ -24,6 +26,15 @@ class JudgeCommandTest {
 
     private fun recordLines(scene: JudgeCommandScene): List<JsonNode> =
         Files.readAllLines(scene.runs.listDirectoryEntries("*.jsonl").single()).map(TEST_JSON::readTree)
+
+    private fun newestRecord(scene: JudgeCommandScene): Path = scene.runs.listDirectoryEntries("*.jsonl").max()
+
+    private fun rewriteParameters(record: Path, change: (ObjectNode) -> Unit) {
+        val lines: List<String> = Files.readAllLines(record)
+        val header: ObjectNode = TEST_JSON.readTree(lines.first()) as ObjectNode
+        change(header.get("parameters") as ObjectNode)
+        Files.write(record, listOf(TEST_JSON.writeValueAsString(header)) + lines.drop(1))
+    }
 
     @Test
     fun `every flag is required, so a missing one exits 64 naming it and sends nothing`() {
@@ -120,6 +131,20 @@ class JudgeCommandTest {
         scene.judge("--kept-to" to scene.runs.resolve("second.json").toString(), "--seed" to "8")
 
         assertEquals(4, scene.model.requests.size)
+    }
+
+    @Test
+    fun `a record whose parameters differ from the run's only by an extra key or a number's JSON type skips no row`() {
+        val scene = JudgeCommandScene(root, List(6) { answering(Verdict.Ok) })
+        scene.judge("--kept-to" to scene.runs.resolve("first.json").toString())
+        rewriteParameters(newestRecord(scene)) { parameters: ObjectNode -> parameters.put("extra", 1) }
+
+        scene.judge("--kept-to" to scene.runs.resolve("second.json").toString())
+        rewriteParameters(newestRecord(scene)) { parameters: ObjectNode -> parameters.put("seed", 7.0) }
+        scene.judge("--kept-to" to scene.runs.resolve("third.json").toString())
+
+        assertEquals(6, scene.model.requests.size)
+        assertFalse(scene.output.contains("judged before"), scene.output)
     }
 
     @Test
