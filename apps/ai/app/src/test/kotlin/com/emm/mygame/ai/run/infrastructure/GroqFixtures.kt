@@ -5,6 +5,7 @@ import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
+import com.emm.mygame.ai.run.domain.RunFailure.AnswerOffSchema.RefusedGeneration
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.WindowLimits
 
@@ -65,6 +66,12 @@ val GROQ_FAILED_GENERATION: String = """
       }
     }
 """.trimIndent()
+
+val GROQ_REFUSED_GENERATION: RefusedGeneration = RefusedGeneration(
+    errorCode = "json_validate_failed",
+    errorMessage = "Failed to generate JSON. Please adjust your prompt. See 'failed_generation' for more details.",
+    failedGeneration = """{"kind": "corrected", "correction": "I need two tick""",
+)
 
 val GROQ_ERROR_WITHOUT_CODE: String = """
     {
