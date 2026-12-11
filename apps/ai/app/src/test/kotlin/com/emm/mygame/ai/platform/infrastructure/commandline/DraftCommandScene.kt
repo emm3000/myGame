@@ -14,6 +14,7 @@ import com.emm.mygame.ai.drafting.infrastructure.briefJson
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
@@ -94,7 +95,13 @@ class DraftCommandScene(
                         DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, recorder)
                     },
                     recording = DraftRecording(json, DraftsFile(json)),
-                    waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
+                    retryPolicyOf = { retryCount: Int ->
+                        RetryPolicy(
+                            count = retryCount,
+                            defaultWait = Duration.ofSeconds(1),
+                            longestWait = Duration.ofSeconds(5),
+                        )
+                    },
                     output = PrintStream(printedOut, true, Charsets.UTF_8),
                     errors = PrintStream(printedErrors, true, Charsets.UTF_8),
                 ),

@@ -1,5 +1,15 @@
-package com.emm.mygame.ai.run.domain
+package com.emm.mygame.ai.run.application
 
+import com.emm.mygame.ai.run.domain.MinutePacer
+import com.emm.mygame.ai.run.domain.ModelAnswer
+import com.emm.mygame.ai.run.domain.ModelCall
+import com.emm.mygame.ai.run.domain.ModelLimits
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RetryPolicy
+import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.SpendLedger
+import com.emm.mygame.ai.run.domain.Wait
+import com.emm.mygame.ai.run.domain.usageOf
 import java.time.Duration
 import java.time.Instant
 import java.time.InstantSource
@@ -7,16 +17,14 @@ import java.time.InstantSource
 internal class RequestLoop(
     private val row: ModelLimits,
     private val ledger: SpendLedger,
-    private val retryCount: Int,
-    private val defaultRetryWait: Duration,
-    private val longestRetryWait: Duration,
+    private val retries: RetryPolicy,
     private val clock: InstantSource,
     private val wait: Wait,
 ) {
     private val pacer: MinutePacer = MinutePacer(row = row, clock = clock)
 
     fun <T : ModelAnswer> answerOn(call: ModelCall, send: () -> Outcome<T>): Outcome<TimedAnswer<T>> {
-        var retriesLeft: Int = retryCount
+        var retriesLeft: Int = retries.count
         while (true) {
             val attempt: TimedAnswer<T> = when (val attempted = attemptOn(call, send)) {
                 is Outcome.Failure -> return attempted
@@ -26,8 +34,9 @@ internal class RequestLoop(
                 ?: return Outcome.Success(attempt)
             val pause: Duration = waitBefore(failure)
             val giveUp: RunFailure? = when {
-                pause > longestRetryWait -> RunFailure.RetryWaitPastLongest(failure.model, pause, longestRetryWait)
-                retriesLeft == 0 -> RunFailure.RetriesSpent(retryCount, failure)
+                pause > retries.longestWait ->
+                    RunFailure.RetryWaitPastLongest(failure.model, pause, retries.longestWait)
+                retriesLeft == 0 -> RunFailure.RetriesSpent(retries.count, failure)
                 else -> null
             }
             if (giveUp != null) return Outcome.Success(attempt.copy(answer = Outcome.Failure(giveUp)))
@@ -55,7 +64,7 @@ internal class RequestLoop(
     }
 
     private fun waitBefore(retryable: RunFailure.Retryable): Duration = when (retryable) {
-        is RunFailure.RateLimited -> retryable.retryAfter ?: defaultRetryWait
+        is RunFailure.RateLimited -> retryable.retryAfter ?: retries.defaultWait
         is RunFailure.ModelUnreachable -> Duration.ZERO
     }
 }

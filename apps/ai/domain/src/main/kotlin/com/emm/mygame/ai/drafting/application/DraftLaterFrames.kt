@@ -10,17 +10,17 @@ import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
+import com.emm.mygame.ai.run.application.BoundedRun
+import com.emm.mygame.ai.run.application.RunEnded
+import com.emm.mygame.ai.run.application.RunRequest
+import com.emm.mygame.ai.run.application.StoppingAnswer
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelCall
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
-import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
-import com.emm.mygame.ai.run.domain.RunEnd
-import com.emm.mygame.ai.run.domain.RunFailure
-import com.emm.mygame.ai.run.domain.RunPlan
-import com.emm.mygame.ai.run.domain.TimedAnswer
 import com.emm.mygame.ai.run.domain.Wait
+import java.time.Duration
 import java.time.InstantSource
 
 class DraftLaterFrames(
@@ -34,50 +34,20 @@ class DraftLaterFrames(
         val skipped: List<BriefKey> = run.briefs.map(Brief::key).filter { key: BriefKey -> key in run.drafted }
         val toSend: List<Brief> = run.briefs.filter { brief: Brief -> brief.key !in run.drafted }
         if (toSend.isEmpty()) return Outcome.Failure(DraftingFailure.NoBriefLeft(skipped))
-        return planned(run, toSend, skipped, onAdmitted)
-    }
-
-    private fun planned(
-        run: DraftingRun,
-        toSend: List<Brief>,
-        skipped: List<BriefKey>,
-        onAdmitted: (DraftHeader) -> Unit,
-    ): Outcome<DraftingRecord> {
-        val requests: List<BriefRequest> = toSend.map { brief: Brief -> requestOn(run, brief) }
-        val plan = RunPlan(
-            candidateCalls = requests.map(BriefRequest::call),
-            retryCount = run.retryCount,
-            candidateCap = run.ledger.cap,
+        val bounded: BoundedRun<DraftHeader, DraftEntry> =
+            BoundedRun(limits, clock, wait, model.vendor, recorder, StoppingAnswer.Dropped)
+        val ended: Outcome<RunEnded<DraftHeader, DraftEntry>> = bounded.execute(
+            ledger = run.ledger,
+            retries = run.retries,
+            requests = toSend.map { brief: Brief -> requestOn(run, brief) },
+            unsentEntries = emptyList(),
+            headerOf = { candidateMost: RequestsAndTokens -> headerOf(run, candidateMost, skipped) },
+            onAdmitted = onAdmitted,
         )
-        val candidateMost: RequestsAndTokens = when (val admitted = plan.admit(limits, model.vendor)) {
-            is Outcome.Failure -> return admitted
-            is Outcome.Success -> admitted.value
+        return when (ended) {
+            is Outcome.Failure -> ended
+            is Outcome.Success -> Outcome.Success(DraftingRecord(ended.value.entries, ended.value.end))
         }
-        val header: DraftHeader = headerOf(run, candidateMost, skipped)
-        onAdmitted(header)
-        val recordedHeader: Outcome<Unit> = recorder.recordHeader(header)
-        if (recordedHeader is Outcome.Failure) return recordedHeader
-        return entriesRecorded(run, requests)
-    }
-
-    private fun entriesRecorded(run: DraftingRun, requests: List<BriefRequest>): Outcome<DraftingRecord> {
-        val loop: RequestLoop = loopOf(run)
-        val entries: MutableList<DraftEntry> = mutableListOf()
-        for (request: BriefRequest in requests) {
-            val entry: DraftEntry = when (val answered = entryOn(request, loop)) {
-                is Outcome.Failure -> return ended(DraftingRecord(entries, RunEnd.Stopped(answered.failure)))
-                is Outcome.Success -> answered.value
-            }
-            val recordedEntry: Outcome<Unit> = recorder.recordEntry(entry)
-            if (recordedEntry is Outcome.Failure) return recordedEntry
-            entries += entry
-        }
-        return ended(DraftingRecord(entries, RunEnd.Complete))
-    }
-
-    private fun ended(record: DraftingRecord): Outcome<DraftingRecord> {
-        val recordedEnd: Outcome<Unit> = recorder.recordEnd(record.end)
-        return if (recordedEnd is Outcome.Failure) recordedEnd else Outcome.Success(record)
     }
 
     private fun headerOf(run: DraftingRun, candidateMost: RequestsAndTokens, skipped: List<BriefKey>): DraftHeader =
@@ -91,39 +61,19 @@ class DraftLaterFrames(
             skipped = skipped,
         )
 
-    private fun entryOn(request: BriefRequest, loop: RequestLoop): Outcome<DraftEntry> {
-        val answered: TimedAnswer<ModelDrafts> =
-            when (val sent = loop.answerOn(request.call) { model.draftsOn(request.request) }) {
-                is Outcome.Failure -> return sent
-                is Outcome.Success -> sent.value
-            }
-        val stop: RunFailure? = answered.stoppingFailure
-        if (stop != null) return Outcome.Failure(stop)
-        return Outcome.Success(DraftEntry(request.brief, answered.answer, answered.latency))
+    private fun requestOn(run: DraftingRun, brief: Brief): RunRequest<ModelDrafts, DraftEntry> {
+        val prompt: String = run.prompt.render(brief)
+        val request = DraftRequest(model = run.candidate, prompt = prompt, parameters = run.parameters)
+        return RunRequest(
+            call = ModelCall(
+                model = run.candidate,
+                prompt = PromptBytes.of(prompt),
+                maxOutputTokens = run.parameters.maxOutputTokens,
+            ),
+            send = { model.draftsOn(request) },
+            entriesOf = { answer: Outcome<ModelDrafts>, latency: Duration ->
+                listOf(DraftEntry(brief.key, answer, latency))
+            },
+        )
     }
-
-    private fun loopOf(run: DraftingRun): RequestLoop = RequestLoop(
-        row = limits.models.getValue(run.candidate),
-        ledger = run.ledger,
-        retryCount = run.retryCount,
-        defaultRetryWait = run.defaultRetryWait,
-        longestRetryWait = run.longestRetryWait,
-        clock = clock,
-        wait = wait,
-    )
-}
-
-private data class BriefRequest(val brief: BriefKey, val request: DraftRequest, val call: ModelCall)
-
-private fun requestOn(run: DraftingRun, brief: Brief): BriefRequest {
-    val prompt: String = run.prompt.render(brief)
-    return BriefRequest(
-        brief = brief.key,
-        request = DraftRequest(model = run.candidate, prompt = prompt, parameters = run.parameters),
-        call = ModelCall(
-            model = run.candidate,
-            prompt = PromptBytes.of(prompt),
-            maxOutputTokens = run.parameters.maxOutputTokens,
-        ),
-    )
 }

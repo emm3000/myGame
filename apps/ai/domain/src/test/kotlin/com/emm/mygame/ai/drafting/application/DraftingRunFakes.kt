@@ -22,6 +22,7 @@ import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.Vendor
@@ -122,7 +123,9 @@ fun draftingRun(
     drafted = drafted,
     parameters = draftParameters(),
     ledger = ledger,
-    retryCount = retryCount,
-    defaultRetryWait = Duration.ofSeconds(10),
-    longestRetryWait = Duration.ofSeconds(60),
+    retries = RetryPolicy(
+        count = retryCount,
+        defaultWait = Duration.ofSeconds(10),
+        longestWait = Duration.ofSeconds(60),
+    ),
 )

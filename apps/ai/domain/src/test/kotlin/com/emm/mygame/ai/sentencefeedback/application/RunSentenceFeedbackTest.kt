@@ -6,6 +6,7 @@ import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
@@ -139,9 +140,11 @@ private class Scene(
             candidate = feedbackCandidate(),
             dataset = dataset,
             ledger = SpendLedger(cap),
-            retryCount = retryCount,
-            defaultRetryWait = Duration.ofSeconds(10),
-            longestRetryWait = Duration.ofMinutes(1),
+            retries = RetryPolicy(
+                count = retryCount,
+                defaultWait = Duration.ofSeconds(10),
+                longestWait = Duration.ofMinutes(1),
+            ),
         ),
     ) { _: RunHeader -> }
 }

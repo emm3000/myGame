@@ -7,19 +7,18 @@ import com.emm.mygame.ai.contentreview.domain.RunRecord
 import com.emm.mygame.ai.contentreview.domain.RunRecorder
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
-import com.emm.mygame.ai.run.domain.ExampleId
+import com.emm.mygame.ai.run.application.BoundedRun
+import com.emm.mygame.ai.run.application.RunEnded
+import com.emm.mygame.ai.run.application.RunRequest
+import com.emm.mygame.ai.run.application.StoppingAnswer
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelCall
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
-import com.emm.mygame.ai.run.domain.RequestLoop
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
-import com.emm.mygame.ai.run.domain.RunEnd
-import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
-import com.emm.mygame.ai.run.domain.RunPlan
-import com.emm.mygame.ai.run.domain.TimedAnswer
 import com.emm.mygame.ai.run.domain.Wait
+import java.time.Duration
 import java.time.InstantSource
 
 class RunContentReview(
@@ -30,45 +29,20 @@ class RunContentReview(
     private val recorder: RunRecorder,
 ) {
     fun execute(run: ContentReviewRun, onAdmitted: (RunHeader) -> Unit): Outcome<RunRecord> {
-        val requests: List<ExampleRequest> = run.dataset.examples.map { example: Example -> requestOn(run, example) }
-        val plan = RunPlan(
-            candidateCalls = requests.map(ExampleRequest::call),
-            retryCount = run.retryCount,
-            candidateCap = run.ledger.cap,
+        val bounded: BoundedRun<RunHeader, RunEntry> =
+            BoundedRun(limits, clock, wait, model.vendor, recorder, StoppingAnswer.Dropped)
+        val ended: Outcome<RunEnded<RunHeader, RunEntry>> = bounded.execute(
+            ledger = run.ledger,
+            retries = run.retries,
+            requests = run.dataset.examples.map { example: Example -> requestOn(run, example) },
+            unsentEntries = emptyList(),
+            headerOf = { candidateMost: RequestsAndTokens -> headerOf(run, candidateMost) },
+            onAdmitted = onAdmitted,
         )
-        val candidateMost: RequestsAndTokens = when (val admitted = plan.admit(limits, model.vendor)) {
-            is Outcome.Failure -> return admitted
-            is Outcome.Success -> admitted.value
+        return when (ended) {
+            is Outcome.Failure -> ended
+            is Outcome.Success -> Outcome.Success(RunRecord(ended.value.header, ended.value.entries, ended.value.end))
         }
-        val header: RunHeader = headerOf(run, candidateMost)
-        onAdmitted(header)
-        val recordedHeader: Outcome<Unit> = recorder.recordHeader(header)
-        if (recordedHeader is Outcome.Failure) return recordedHeader
-        return entriesRecorded(run, header, requests)
-    }
-
-    private fun entriesRecorded(
-        run: ContentReviewRun,
-        header: RunHeader,
-        requests: List<ExampleRequest>,
-    ): Outcome<RunRecord> {
-        val loop: RequestLoop = loopOf(run)
-        val entries: MutableList<RunEntry> = mutableListOf()
-        for (request: ExampleRequest in requests) {
-            val entry: RunEntry = when (val answered = entryOn(request, loop)) {
-                is Outcome.Failure -> return ended(RunRecord(header, entries, RunEnd.Stopped(answered.failure)))
-                is Outcome.Success -> answered.value
-            }
-            val recordedEntry: Outcome<Unit> = recorder.recordEntry(entry)
-            if (recordedEntry is Outcome.Failure) return recordedEntry
-            entries += entry
-        }
-        return ended(RunRecord(header, entries, RunEnd.Complete))
-    }
-
-    private fun ended(record: RunRecord): Outcome<RunRecord> {
-        val recordedEnd: Outcome<Unit> = recorder.recordEnd(record.end)
-        return if (recordedEnd is Outcome.Failure) recordedEnd else Outcome.Success(record)
     }
 
     private fun headerOf(run: ContentReviewRun, candidateMost: RequestsAndTokens): RunHeader = RunHeader(
@@ -81,39 +55,19 @@ class RunContentReview(
         candidateMost = candidateMost,
     )
 
-    private fun entryOn(request: ExampleRequest, loop: RequestLoop): Outcome<RunEntry> {
-        val answered: TimedAnswer<ModelVerdict> =
-            when (val sent = loop.answerOn(request.call) { model.verdictOn(request.request) }) {
-                is Outcome.Failure -> return sent
-                is Outcome.Success -> sent.value
-            }
-        val stop: RunFailure? = answered.stoppingFailure
-        if (stop != null) return Outcome.Failure(stop)
-        return Outcome.Success(RunEntry(request.example, answered.answer, answered.latency))
+    private fun requestOn(run: ContentReviewRun, example: Example): RunRequest<ModelVerdict, RunEntry> {
+        val prompt: String = run.prompt.render(example.row)
+        val request = VerdictRequest(model = run.candidate, prompt = prompt, parameters = run.parameters)
+        return RunRequest(
+            call = ModelCall(
+                model = run.candidate,
+                prompt = PromptBytes.of(prompt),
+                maxOutputTokens = run.parameters.maxCompletionTokens,
+            ),
+            send = { model.verdictOn(request) },
+            entriesOf = { answer: Outcome<ModelVerdict>, latency: Duration ->
+                listOf(RunEntry(example.id, answer, latency))
+            },
+        )
     }
-
-    private fun loopOf(run: ContentReviewRun): RequestLoop = RequestLoop(
-        row = limits.models.getValue(run.candidate),
-        ledger = run.ledger,
-        retryCount = run.retryCount,
-        defaultRetryWait = run.defaultRetryWait,
-        longestRetryWait = run.longestRetryWait,
-        clock = clock,
-        wait = wait,
-    )
-}
-
-private data class ExampleRequest(val example: ExampleId, val request: VerdictRequest, val call: ModelCall)
-
-private fun requestOn(run: ContentReviewRun, example: Example): ExampleRequest {
-    val prompt: String = run.prompt.render(example.row)
-    return ExampleRequest(
-        example = example.id,
-        request = VerdictRequest(model = run.candidate, prompt = prompt, parameters = run.parameters),
-        call = ModelCall(
-            model = run.candidate,
-            prompt = PromptBytes.of(prompt),
-            maxOutputTokens = run.parameters.maxCompletionTokens,
-        ),
-    )
 }

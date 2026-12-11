@@ -17,6 +17,7 @@ import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.WindowLimits
@@ -131,7 +132,13 @@ class RunCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = emptyLi
                         wait,
                         JsonLinesRunRecorder(JsonLinesRecord(runs, TEST_JSON)),
                     ),
-                    waits = RunWaits(defaultRateLimitWait = Duration.ofSeconds(1), longestWait = Duration.ofSeconds(5)),
+                    retryPolicyOf = { retryCount: Int ->
+                        RetryPolicy(
+                            count = retryCount,
+                            defaultWait = Duration.ofSeconds(1),
+                            longestWait = Duration.ofSeconds(5),
+                        )
+                    },
                     output = PrintStream(printedOut, true, Charsets.UTF_8),
                     errors = PrintStream(printedErrors, true, Charsets.UTF_8),
                 ),

@@ -2,6 +2,7 @@ package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.run.domain.Completeness
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.SpendLedger
@@ -23,7 +24,7 @@ class FeedbackCommand(
     private val prompts: FeedbackPromptReader,
     private val datasets: FeedbackDatasetReader,
     private val feedback: RunSentenceFeedback,
-    private val waits: RunWaits,
+    private val retryPolicyOf: (retryCount: Int) -> RetryPolicy,
     private val output: PrintStream,
     private val errors: PrintStream,
 ) : Command {
@@ -45,9 +46,7 @@ class FeedbackCommand(
             candidate = FeedbackCandidate(model = arguments.model, prompt = prompt, parameters = arguments.parameters),
             dataset = dataset,
             ledger = SpendLedger(arguments.cap),
-            retryCount = arguments.retryCount,
-            defaultRetryWait = waits.defaultRateLimitWait,
-            longestRetryWait = waits.longestWait,
+            retries = retryPolicyOf(arguments.retryCount),
         )
         return when (val executed: Outcome<FeedbackRecord> = feedback.execute(run, ::printPlan)) {
             is Outcome.Failure -> failed(executed.failure)

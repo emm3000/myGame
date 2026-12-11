@@ -12,6 +12,7 @@ import com.emm.mygame.ai.drafting.domain.JudgingRecord
 import com.emm.mygame.ai.drafting.infrastructure.JudgeIdentity
 import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
@@ -25,7 +26,7 @@ class JudgeCommand(
     private val sources: JudgeSources,
     private val judgingWith: (JudgeRecorder) -> JudgeGatedDrafts,
     private val recording: JudgeRecording,
-    private val waits: RunWaits,
+    private val retryPolicyOf: (retryCount: Int) -> RetryPolicy,
     private val output: PrintStream,
     private val errors: PrintStream,
 ) : Command {
@@ -70,9 +71,7 @@ class JudgeCommand(
             judgedBefore = judgedBefore,
             parameters = arguments.parameters,
             ledger = SpendLedger(arguments.cap),
-            retryCount = arguments.retryCount,
-            defaultRetryWait = waits.defaultRateLimitWait,
-            longestRetryWait = waits.longestWait,
+            retries = retryPolicyOf(arguments.retryCount),
         )
         return Outcome.Success(run)
     }
