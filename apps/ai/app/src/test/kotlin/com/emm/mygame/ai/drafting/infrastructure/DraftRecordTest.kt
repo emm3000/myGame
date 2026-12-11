@@ -88,6 +88,34 @@ class DraftRecordTest {
     }
 
     @Test
+    fun `every line is written byte for byte as earlier records hold it`() {
+        val servedOther = DraftEntry(
+            BriefKey("keep", "home-5"),
+            Outcome.Failure(RunFailure.ServedOtherModel(HYDROGEN, ModelId("gemini-4-helium"))),
+            Duration.ofMillis(5),
+        )
+
+        recordRun(
+            HYDROGEN,
+            firstPrompt,
+            Instant.parse("2026-12-04T09:00:00Z"),
+            drafted(give, "Give it.", "Give it.", "Café, please."),
+            offSchema(take, TokenUsage.WithUsage(90)),
+            servedOther,
+        )
+
+        val expected: String = """
+            {"line":"header","step":"draft","candidate":"gemini-4-hydrogen","prompt":"draft-later-frame-1","start":"2026-12-04T09:00:00Z","parameters":{"maxOutputTokens":8000,"thinkingLevel":"medium","seed":11,"temperature":1.0,"topP":0.95},"candidateCap":{"requests":10,"tokens":300000},"candidateMost":{"requests":2,"tokens":20000},"skipped":[{"wordId":"say","fromLessonId":"home-2"}]}
+            {"wordId":"give","fromLessonId":"home-3","line":"entry","drafts":["Give it.","Café, please."],"failure":null,"servedModel":"gemini-4-hydrogen","usageTokens":2667,"latencyMs":3000}
+            {"wordId":"take","fromLessonId":"home-4","line":"entry","drafts":null,"failure":"AnswerOffSchema","servedModel":null,"usageTokens":90,"latencyMs":0}
+            {"wordId":"keep","fromLessonId":"home-5","line":"entry","drafts":null,"failure":"ServedOtherModel","servedModel":"gemini-4-helium","usageTokens":null,"latencyMs":5}
+            {"line":"end","end":"complete","failure":null}
+        """.trimIndent() + "\n"
+        val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
+        assertEquals(expected, Files.readString(file))
+    }
+
+    @Test
     fun `a failed answer is recorded by its failure's name with the usage it carries`() {
         val recorded: DraftEntry = offSchema(take, TokenUsage.WithUsage(90))
 

@@ -223,6 +223,30 @@ class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
     }
 
     @Test
+    fun `every line is written byte for byte as earlier records hold it`() {
+        recorder.recordHeader(header)
+        recorder.recordEntry(answered("home-1", Verdict.GapFit, TokenUsage.WithUsage(tokens = 812), 1_534))
+        recorder.recordEntry(answered("home-2", Verdict.Ok, TokenUsage.NoUsage, latencyMillis = 900))
+        recorder.recordEntry(
+            failed("home-3", RunFailure.AnswerOffSchema(candidate, TokenUsage.WithUsage(1_026)), latencyMillis = 70),
+        )
+        recorder.recordEntry(
+            failed("home-4", RunFailure.ServedOtherModel(candidate, ModelId("openai/gpt-oss-20b")), latencyMillis = 80),
+        )
+        recorder.recordEnd(RunEnd.Stopped(RunFailure.ModelGone(candidate)))
+
+        val expected: String = """
+            {"line":"header","candidate":"openai/gpt-oss-120b","prompt":"content-review-1","start":"2026-12-03T10:15:30.250Z","dataset":{"name":"content-review","version":1},"parameters":{"maxCompletionTokens":4096,"reasoningEffort":"medium","seed":7,"temperature":0.0,"topP":1.0},"candidateCap":{"requests":40,"tokens":120000},"candidateMost":{"requests":36,"tokens":110000}}
+            {"line":"entry","example":"home-1","verdict":"gap_fit","failure":null,"servedModel":"openai/gpt-oss-120b","fingerprint":"fp_3f2a","usageTokens":812,"latencyMs":1534}
+            {"line":"entry","example":"home-2","verdict":"ok","failure":null,"servedModel":"openai/gpt-oss-120b","fingerprint":"fp_3f2a","usageTokens":null,"latencyMs":900}
+            {"line":"entry","example":"home-3","verdict":null,"failure":"AnswerOffSchema","servedModel":null,"fingerprint":null,"usageTokens":1026,"latencyMs":70}
+            {"line":"entry","example":"home-4","verdict":null,"failure":"ServedOtherModel","servedModel":"openai/gpt-oss-20b","fingerprint":null,"usageTokens":null,"latencyMs":80}
+            {"line":"end","end":"stopped","failure":"ModelGone"}
+        """.trimIndent() + "\n"
+        assertEquals(expected, Files.readString(recordFile))
+    }
+
+    @Test
     fun `every line is in the file as soon as it is recorded, before the run ends`() {
         recorder.recordHeader(header)
         recorder.recordEntry(answered("home-1", Verdict.Ok, TokenUsage.NoUsage, latencyMillis = 900))

@@ -1,0 +1,98 @@
+package com.emm.mygame.ai.sentencefeedback.infrastructure
+
+import com.emm.mygame.ai.run.domain.DatasetId
+import com.emm.mygame.ai.run.domain.ExampleId
+import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelParameters
+import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.PromptId
+import com.emm.mygame.ai.run.domain.ReasoningEffort
+import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.domain.RunFailure
+import com.emm.mygame.ai.run.domain.RunHeader
+import com.emm.mygame.ai.run.domain.TokenUsage
+import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
+import com.emm.mygame.ai.run.infrastructure.TEST_JSON
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackEntry
+import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
+
+private val candidate = ModelId("openai/gpt-oss-120b")
+
+private val header = RunHeader(
+    candidate = candidate,
+    prompt = PromptId("sentence-feedback-2"),
+    start = Instant.parse("2026-12-11T14:02:07.123456Z"),
+    dataset = DatasetId(name = "jfleg", version = 2),
+    parameters = ModelParameters(
+        maxCompletionTokens = 512,
+        reasoningEffort = ReasoningEffort.Low,
+        seed = 7,
+        temperature = 0.0,
+        topP = 1.0,
+    ),
+    candidateCap = RequestsAndTokens(requests = 60, tokens = 55_000),
+    candidateMost = RequestsAndTokens(requests = 60, tokens = 54_000),
+)
+
+private fun answered(
+    example: String,
+    feedback: SentenceFeedback,
+    usage: TokenUsage,
+    cachedTokens: Long?,
+): FeedbackEntry = FeedbackEntry(
+    example = ExampleId(example),
+    answer = Outcome.Success(
+        ModelFeedback(
+            feedback = feedback,
+            servedModel = candidate,
+            usage = usage,
+            promptTokens = 300,
+            cachedTokens = cachedTokens,
+            completionTokens = 110,
+        ),
+    ),
+    latency = Duration.ofMillis(700),
+)
+
+private fun failed(example: String, failure: RunFailure): FeedbackEntry =
+    FeedbackEntry(example = ExampleId(example), answer = Outcome.Failure(failure), latency = Duration.ofMillis(40))
+
+class JsonLinesFeedbackRecorderTest(@param:TempDir private val runs: Path) {
+    @Test
+    fun `every line is written byte for byte as earlier records hold it`() {
+        val recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(runs, TEST_JSON))
+
+        recorder.recordHeader(header)
+        recorder.recordEntry(answered("jfleg-1", SentenceFeedback.Natural, TokenUsage.WithUsage(410), 256))
+        recorder.recordEntry(
+            answered("jfleg-2", SentenceFeedback.Corrected("She doesn't like the café."), TokenUsage.NoUsage, null),
+        )
+        recorder.recordEntry(answered("jfleg-3", SentenceFeedback.Unclear, TokenUsage.WithUsage(300), 0))
+        recorder.recordEntry(failed("jfleg-4", RunFailure.AnswerOffSchema(candidate, TokenUsage.WithUsage(512))))
+        recorder.recordEntry(failed("jfleg-5", RunFailure.RateLimited(candidate, retryAfter = null)))
+        recorder.recordEntry(failed("jfleg-6", RunFailure.ServedOtherModel(candidate, ModelId("openai/gpt-oss-20b"))))
+        recorder.recordEnd(RunEnd.Complete)
+
+        val expected: String = """
+            {"line":"header","candidate":"openai/gpt-oss-120b","prompt":"sentence-feedback-2","start":"2026-12-11T14:02:07.123456Z","dataset":{"name":"jfleg","version":2},"parameters":{"maxCompletionTokens":512,"reasoningEffort":"low","seed":7,"temperature":0.0,"topP":1.0},"candidateCap":{"requests":60,"tokens":55000},"candidateMost":{"requests":60,"tokens":54000}}
+            {"line":"entry","example":"jfleg-1","kind":"natural","correction":null,"failure":null,"servedModel":"openai/gpt-oss-120b","usageTokens":410,"cachedTokens":256,"latencyMs":700}
+            {"line":"entry","example":"jfleg-2","kind":"corrected","correction":"She doesn't like the café.","failure":null,"servedModel":"openai/gpt-oss-120b","usageTokens":null,"cachedTokens":null,"latencyMs":700}
+            {"line":"entry","example":"jfleg-3","kind":"unclear","correction":null,"failure":null,"servedModel":"openai/gpt-oss-120b","usageTokens":300,"cachedTokens":0,"latencyMs":700}
+            {"line":"entry","example":"jfleg-4","kind":null,"correction":null,"failure":"AnswerOffSchema","servedModel":null,"usageTokens":512,"cachedTokens":null,"latencyMs":40}
+            {"line":"entry","example":"jfleg-5","kind":null,"correction":null,"failure":"RateLimited","servedModel":null,"usageTokens":null,"cachedTokens":null,"latencyMs":40}
+            {"line":"entry","example":"jfleg-6","kind":null,"correction":null,"failure":"ServedOtherModel","servedModel":"openai/gpt-oss-20b","usageTokens":null,"cachedTokens":null,"latencyMs":40}
+            {"line":"end","end":"complete","failure":null}
+        """.trimIndent() + "\n"
+        val file: Path = runs.resolve("20261211T140207Z-openai_gpt-oss-120b-sentence-feedback-2.jsonl")
+        assertEquals(expected, Files.readString(file))
+    }
+}
