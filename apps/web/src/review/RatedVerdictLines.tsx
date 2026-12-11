@@ -50,16 +50,18 @@ function RetainedLessonLine({
   lessonNumber,
   words,
 }: {
-  readonly lessonNumber: number
+  readonly lessonNumber: number | undefined
   readonly words: ReadonlyArray<string>
 }): ReactElement {
   const { fixedCopy } = usePlayerCopy()
+  const label = fixedCopy((catalog) =>
+    lessonNumber === undefined
+      ? catalog.reviewThisLessonRetained()
+      : catalog.reviewLessonRetained({ number: lessonNumber }),
+  )
   return (
     <p className="m-0 font-sans text-body text-ink">
-      <LabelText
-        label={fixedCopy((catalog) => catalog.reviewLessonRetained({ number: lessonNumber }))}
-      />{' '}
-      <span lang="en">{words.join(', ')}</span>
+      <LabelText label={label} /> <span lang="en">{words.join(', ')}</span>
     </p>
   )
 }
@@ -79,8 +81,6 @@ export function RatedVerdictLines({
   const { fixedCopy } = usePlayerCopy()
   const isCorrect = answered.verdict.kind === 'correct'
   const retainedLesson = retainedLessonOf(answered)
-  const retainedNumber =
-    retainedLesson === null ? undefined : lessonNumberOf(retainedLesson.lessonId)
   return (
     <div className="flex flex-col gap-3">
       <section
@@ -102,8 +102,11 @@ export function RatedVerdictLines({
         {!isCorrect && (
           <WrongLines answered={answered} answerLang={answerLang} rightAnswer={rightAnswer} />
         )}
-        {retainedLesson !== null && retainedNumber !== undefined && (
-          <RetainedLessonLine lessonNumber={retainedNumber} words={retainedLesson.words} />
+        {retainedLesson !== null && (
+          <RetainedLessonLine
+            lessonNumber={lessonNumberOf(retainedLesson.lessonId)}
+            words={retainedLesson.words}
+          />
         )}
       </section>
       <Button type="button" tone="go" onClick={onNext}>

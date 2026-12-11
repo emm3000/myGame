@@ -20,6 +20,7 @@ export type LearnerState =
 export interface LearnerHandle {
   readonly state: LearnerState
   readonly reread: () => void
+  readonly adopt: (overview: LearnerOverview) => void
 }
 
 interface LastRead {
@@ -80,16 +81,20 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
   const [lastRead, setLastRead] = useState<LastRead>()
   const [refusal, setRefusal] = useState<ApiRefusal>()
 
+  const adopt = useCallback((overview: LearnerOverview): void => {
+    setLastRead({ overview, receivedAtMs: Date.now() })
+    setRefusal(undefined)
+  }, [])
+
   const reread = useCallback((): void => {
     void apiClient.learner().then((outcome) => {
       if (!outcome.ok) {
         setRefusal(outcome.refusal)
         return
       }
-      setLastRead({ overview: outcome.value, receivedAtMs: Date.now() })
-      setRefusal(undefined)
+      adopt(outcome.value)
     })
-  }, [apiClient])
+  }, [apiClient, adopt])
 
   useEffect(() => {
     reread()
@@ -98,10 +103,11 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
   const nowMs = useDisplayClock(lastRead)
 
   if (lastRead !== undefined) {
-    return { state: { kind: 'read', learner: liveLearnerAt(lastRead, nowMs) }, reread }
+    return { state: { kind: 'read', learner: liveLearnerAt(lastRead, nowMs) }, reread, adopt }
   }
   return {
     state: refusal === undefined ? { kind: 'loading' } : { kind: 'refused', refusal },
     reread,
+    adopt,
   }
 }

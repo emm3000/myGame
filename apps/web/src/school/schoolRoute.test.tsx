@@ -273,7 +273,7 @@ it('shows no link to the reviews when none is due', async () => {
 it('starts lesson 1 from the school', async () => {
   const started: Array<string> = []
   await showSchool(schoolOf({}), {
-    startLesson: async (lessonId) => {
+    startTownLesson: async (lessonId) => {
       started.push(lessonId)
       return { ok: true, value: schoolOf({ lessonSlot: lessonOneStudying }) }
     },
@@ -425,7 +425,7 @@ it('names the words entering learning in the cap line of a lesson past the cap',
 
 it('refuses a lesson past the cap and names the cap', async () => {
   await showSchool(schoolOf({}), {
-    startLesson: async () => ({
+    startTownLesson: async () => ({
       ok: false,
       refusal: 'LearningCapReached',
       error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
@@ -452,7 +452,7 @@ const fullCapWaiting: TownOverview['learning'] = {
 }
 
 const capRefused: Partial<ApiClient> = {
-  startLesson: async () => ({
+  startTownLesson: async () => ({
     ok: false,
     refusal: 'LearningCapReached',
     error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
@@ -758,7 +758,7 @@ it('moves the focus to the block of the selected lesson', async () => {
 it('starts the selected lesson', async () => {
   const started: Array<string> = []
   await showSchool(schoolOf({ lessons: studiedThrough(0, 3) }), {
-    startLesson: async (lessonId) => {
+    startTownLesson: async (lessonId) => {
       started.push(lessonId)
       return { ok: true, value: schoolOf({ lessons: studiedThrough(0, 3) }) }
     },
@@ -774,7 +774,7 @@ it('starts the selected lesson', async () => {
 it('keeps a selected lesson in its card once it runs', async () => {
   const lessons = studiedThrough(0, 3)
   await showSchool(schoolOf({ lessons }), {
-    startLesson: async () => ({
+    startTownLesson: async () => ({
       ok: true,
       value: schoolOf({
         lessons,
@@ -802,7 +802,7 @@ it('offers no selection on a studied lesson', async () => {
 
 it('hides a refused start once another lesson takes the block', async () => {
   await showSchool(schoolOf({ lessons: studiedThrough(0, 2) }), {
-    startLesson: async () => ({
+    startTownLesson: async () => ({
       ok: false,
       refusal: 'LearningCapReached',
       error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },
@@ -906,7 +906,7 @@ const pressStudyOf = async (
   await showSchool(
     town,
     {
-      startLesson: async (lessonId) => {
+      startTownLesson: async (lessonId) => {
         started.push(lessonId)
         return { ok: true, value: town }
       },
@@ -1114,7 +1114,7 @@ it('draws no released row with none released', async () => {
 it('starts a released lesson as a shelved one starts', async () => {
   const started: Array<string> = []
   await showSchool(shelvedAndReleased, {
-    startLesson: async (lessonId) => {
+    startTownLesson: async (lessonId) => {
       started.push(lessonId)
       return { ok: true, value: { ...shelvedAndReleased, lessonSlot: releasedSetTwoStudying } }
     },
@@ -1183,7 +1183,7 @@ it('marks a studied released lesson as studied, with no start', async () => {
 
 it("draws the api's refusal under the released lesson it answers", async () => {
   await showSchool(shelvedAndReleased, {
-    startLesson: async () => ({
+    startTownLesson: async () => ({
       ok: false,
       refusal: 'LearningCapReached',
       error: { kind: 'LearningCapReached', params: { learningCap: 15, cardsInLearning: 12 } },

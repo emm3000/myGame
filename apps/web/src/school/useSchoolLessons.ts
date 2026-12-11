@@ -21,7 +21,7 @@ export function useSchoolLessons(
   return {
     isStarting: starting.isWaiting,
     startRefused: starting.refused,
-    start: (lessonId) => starting.run(lessonId, () => apiClient.startLesson(lessonId)),
+    start: (lessonId) => starting.run(lessonId, () => apiClient.startTownLesson(lessonId)),
     isStopping: stopping.isWaiting,
     stopRefused: stopping.refused,
     stop: (lessonId, onStopped) =>

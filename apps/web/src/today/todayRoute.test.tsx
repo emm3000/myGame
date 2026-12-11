@@ -350,7 +350,10 @@ it("titles the first card What is next after the player's first lesson", async (
 })
 
 it('starts the lesson to study from the first card', async () => {
-  const startLesson = vi.fn<ApiClient['startLesson']>(async () => ({ ok: true, value: knownTown }))
+  const startLesson = vi.fn<ApiClient['startLesson']>(async () => ({
+    ok: true,
+    value: learnerAt(reviewsStep(1, ['lesson-1'])),
+  }))
   await showTodayOf(learnerAt(lessonOneToStudy), { startLesson })
 
   fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
@@ -359,17 +362,41 @@ it('starts the lesson to study from the first card', async () => {
   expect(startLesson.mock.calls).toEqual([['lesson-1']])
 })
 
-it('re-reads the learner after a lesson starts', async () => {
-  const learner = vi
-    .fn<ApiClient['learner']>()
-    .mockResolvedValueOnce({ ok: true, value: learnerAt(lessonOneToStudy) })
-    .mockResolvedValue({ ok: true, value: learnerAt(reviewsStep(1, ['lesson-1'])) })
-  await showTodayOf(learnerAt(lessonOneToStudy), { learner })
+it('draws the next step of the learner the lesson start answers', async () => {
+  await showTodayOf(learnerAt(lessonOneToStudy), {
+    startLesson: async () => ({ ok: true, value: learnerAt(reviewsStep(1, ['lesson-1'])) }),
+  })
 
   fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
   await passSeconds(0)
 
   expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-1')
+})
+
+it('starts a lesson for a player with no town', async () => {
+  await showTodayOf(learnerAt(lessonOneToStudy), {
+    town: async () => ({ ok: false, refusal: 'TownNotFound' }),
+    startLesson: async () => ({ ok: true, value: learnerAt(reviewsStep(1, ['lesson-1'])) }),
+  })
+
+  fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
+  await passSeconds(0)
+
+  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-1')
+})
+
+it("says the learner read failed in Today's own words and reads it again from the retry", async () => {
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: false, refusal: 'Unexpected' })
+    .mockResolvedValue({ ok: true, value: learnerAt(lessonOneToStudy) })
+  await showToday(knownTown, { learner })
+
+  expect(screen.getByText(es.todayFailed())).toBeDefined()
+  fireEvent.click(screen.getByRole('button', { name: es.townTryAgain() }))
+  await passSeconds(0)
+
+  expect(go(es.schoolLessonStudy({ number: 1 }))).toBeDefined()
 })
 
 it('says a refused start inside the first card', async () => {

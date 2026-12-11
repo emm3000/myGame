@@ -6,8 +6,8 @@ import { FormAlert } from '../design-system/FormAlert'
 import { blockFocusTargetClass, focusTargetClass } from '../design-system/focusTargetClass'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
+import type { LessonStart } from '../learner/useLessonStart'
 import { refusalLineOf } from '../refusals/refusalLineOf'
-import type { SchoolLessons } from '../school/useSchoolLessons'
 import { NextStepLink } from '../town/NextStepLink'
 import { Achievement } from './Achievement'
 import type { TodayCard } from './todayCardOf'
@@ -18,7 +18,7 @@ export interface FirstCardProps {
   readonly card: TodayCard
   readonly eyebrow: Label
   readonly eyebrowRef: Ref<HTMLHeadingElement>
-  readonly lessons: SchoolLessons
+  readonly lessonStart: LessonStart
 }
 
 interface EyebrowProps extends Pick<FirstCardProps, 'eyebrow' | 'eyebrowRef'> {
@@ -44,17 +44,15 @@ function CardLine({ line }: { readonly line: Label }): ReactElement {
 
 function StudyGo({
   card,
-  lessons,
-}: Pick<FirstCardProps, 'lessons'> & { readonly card: CardOf<'study'> }): ReactElement {
+  lessonStart,
+}: Pick<FirstCardProps, 'lessonStart'> & { readonly card: CardOf<'study'> }): ReactElement {
   const { chrome, fixedCopy } = usePlayerCopy()
-  const { startRefused } = lessons
+  const { refused } = lessonStart
   return (
     <>
-      {startRefused?.subject === card.lessonId && (
+      {refused?.lessonId === card.lessonId && (
         <FormAlert
-          message={fixedCopy((catalog) =>
-            refusalLineOf(catalog, startRefused.refusal, startRefused.error),
-          )}
+          message={fixedCopy((catalog) => refusalLineOf(catalog, refused.refusal, refused.error))}
         />
       )}
       <CardAction
@@ -62,9 +60,9 @@ function StudyGo({
         tone="go"
         label={card.go}
         state={{ kind: 'affordable' }}
-        isWaiting={lessons.isStarting}
+        isWaiting={lessonStart.isStarting}
         workingLine={chrome((catalog) => catalog.shellSending())}
-        onAction={() => lessons.start(card.lessonId)}
+        onAction={() => lessonStart.start(card.lessonId)}
       />
     </>
   )
@@ -72,8 +70,8 @@ function StudyGo({
 
 function PaperContent({
   card,
-  lessons,
-}: Pick<FirstCardProps, 'lessons'> & {
+  lessonStart,
+}: Pick<FirstCardProps, 'lessonStart'> & {
   readonly card: Exclude<TodayCard, CardOf<'caughtUp'>>
 }): ReactNode {
   switch (card.kind) {
@@ -81,7 +79,7 @@ function PaperContent({
       return (
         <>
           <CardLine line={card.line} />
-          <StudyGo card={card} lessons={lessons} />
+          <StudyGo card={card} lessonStart={lessonStart} />
         </>
       )
     case 'reviews':
@@ -118,7 +116,12 @@ function CaughtUpCard({
   )
 }
 
-export function FirstCard({ card, eyebrow, eyebrowRef, lessons }: FirstCardProps): ReactElement {
+export function FirstCard({
+  card,
+  eyebrow,
+  eyebrowRef,
+  lessonStart,
+}: FirstCardProps): ReactElement {
   const eyebrowId = useId()
   if (card.kind === 'caughtUp') {
     return <CaughtUpCard card={card} eyebrow={eyebrow} eyebrowRef={eyebrowRef} />
@@ -134,7 +137,7 @@ export function FirstCard({ card, eyebrow, eyebrowRef, lessons }: FirstCardProps
         eyebrowRef={eyebrowRef}
         toneClass={`text-ink-muted ${focusTargetClass}`}
       />
-      <PaperContent card={card} lessons={lessons} />
+      <PaperContent card={card} lessonStart={lessonStart} />
     </section>
   )
 }
