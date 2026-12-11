@@ -1,5 +1,5 @@
 ---
-status: accepted, texts moved to their own read by the amendment of 2026-11-20, a batch landed in chained parts by the amendment of 2026-11-25, a text's read moved to GET /texts/{textId} by ADR 063
+status: accepted, texts moved to their own read by the amendment of 2026-11-20, a batch landed in chained parts by the amendment of 2026-11-25, a text's read moved to GET /texts/{textId} by ADR 063, a part made one round of a work lesson, a band lesson and a unit lesson, a text closing every second round and the owner's sign-off added beside the delegated review by ADR 064
 date: 2026-11-18
 ---
 # Content batches and texts
