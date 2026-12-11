@@ -45,6 +45,7 @@ export const bandLessonFixtures = (world: LearningWorld): BandLessonFixtures => 
       texts: () => lessons.texts(),
       textTokensOf: (textId, passage) => lessons.textTokensOf(textId, passage),
       keepGoingTerms: () => lessons.keepGoingTerms(),
+      feedbackBudget: () => lessons.feedbackBudget(),
     }
   }
 

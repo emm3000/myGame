@@ -1,6 +1,7 @@
 import type {
   Band,
   BandWord,
+  FeedbackBudget,
   KeepGoingTerms,
   LessonId,
   PlacementWord,
@@ -19,4 +20,5 @@ export type LessonShelf = {
   readonly resolvedFrames: ResolvedFrames
   readonly texts: ReadonlyArray<Text>
   readonly keepGoing: KeepGoingTerms
+  readonly feedbackBudget: FeedbackBudget
 }

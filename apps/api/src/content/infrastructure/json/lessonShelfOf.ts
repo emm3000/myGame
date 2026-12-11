@@ -89,5 +89,6 @@ export const lessonShelfOf = (files: LessonContentFiles): LessonShelf => {
       sentences,
     })),
     keepGoing: files.curriculum.keepGoing,
+    feedbackBudget: files.curriculum.feedbackBudget,
   }
 }

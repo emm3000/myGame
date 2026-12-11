@@ -79,5 +79,9 @@
   "keepGoing": {
     "wordsPerRead": 10,
     "secondsBeforeDue": 86400
+  },
+  "feedbackBudget": {
+    "requestsPerPlayer": 20,
+    "requestsPerGame": 30
   }
 }

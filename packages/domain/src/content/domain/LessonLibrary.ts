@@ -1,6 +1,7 @@
 import type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
 import type { LessonCatalog } from '#learning/curriculum/domain/LessonCatalog'
 import type { Lesson } from '#learning/domain/Lesson'
+import type { FeedbackBudgetCatalog } from '#learning/feedback/domain/FeedbackBudgetCatalog'
 import type { FrameCatalog } from '#learning/frames/domain/FrameCatalog'
 import type { KeepGoingTerms } from '#learning/frames/domain/KeepGoingTerms'
 import type { TextCatalog } from '#learning/frames/domain/TextCatalog'
@@ -14,7 +15,8 @@ export type LessonLibrary = LessonCatalog &
   BandCatalog &
   PlacementWordCatalog &
   FrameCatalog &
-  TextCatalog & {
+  TextCatalog &
+  FeedbackBudgetCatalog & {
     lessons(): ReadonlyArray<ShelvedLesson>
     chromeLessons(): ReadonlyArray<ShelvedLesson>
     keepGoingTerms(): KeepGoingTerms
