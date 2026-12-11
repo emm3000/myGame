@@ -7,10 +7,10 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.orReturn
-import com.emm.mygame.ai.sentencefeedback.application.MOST_SENTENCE_CHARACTERS
 import com.emm.mygame.ai.sentencefeedback.application.ServeSentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackPrompt
+import com.emm.mygame.ai.sentencefeedback.domain.MOST_SENTENCE_CHARACTERS
 import com.emm.mygame.ai.sentencefeedback.infrastructure.FeedbackPromptReader
 import com.emm.mygame.ai.sentencefeedback.infrastructure.SENTENCE_FEEDBACK_PATH
 import com.emm.mygame.ai.sentencefeedback.infrastructure.SentenceFeedbackRoute
