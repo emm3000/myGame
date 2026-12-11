@@ -5,6 +5,7 @@ import com.emm.mygame.ai.drafting.domain.EarlierJudgeRecords
 import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.JudgeIdentity
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
@@ -60,7 +61,7 @@ class JudgedRowsReader(private val directory: Path, private val json: JsonMapper
 private fun judgedBeforeOf(entry: JsonNode): JudgedBefore? {
     if (entry.path("line").asString("") != "entry") return null
     val answer: String = textOrNull(entry.path("verdict")) ?: textOrNull(entry.path("failure")) ?: return null
-    val frame = FrameKey(wordId = entry.path("wordId").asString(""), frame = entry.path("frame").asString(""))
+    val frame = FrameKey(wordId = WordId(entry.path("wordId").asString("")), frame = entry.path("frame").asString(""))
     return JudgedBefore(frame = frame, answer = answer)
 }
 

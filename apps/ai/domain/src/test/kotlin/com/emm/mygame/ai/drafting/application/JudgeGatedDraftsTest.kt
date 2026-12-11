@@ -11,6 +11,7 @@ import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
 import com.emm.mygame.ai.drafting.domain.JudgingRecord
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.ANSWER_TIME
 import com.emm.mygame.ai.run.domain.CLOCK_STEP_BACK
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
@@ -137,7 +138,7 @@ class JudgeGatedDraftsTest {
 
     @Test
     fun `a row judged before is not sent, not in the plan, and named as skipped with that verdict`() {
-        val judgedBefore = JudgedBefore(FrameKey("give", "Give it back."), "gap_fit")
+        val judgedBefore = JudgedBefore(FrameKey(WordId("give"), "Give it back."), "gap_fit")
         val run: JudgingRun = judgingRun(passed(give), passed(take))
         val scene = JudgingScene(listOf(okAnswer()), earlierRecords = listOf(judgedBy(run, judgedBefore)))
 
@@ -152,8 +153,8 @@ class JudgeGatedDraftsTest {
 
     @Test
     fun `a row two earlier records answered is skipped with the first record's answer`() {
-        val first = JudgedBefore(FrameKey("give", "Give it back."), "gap_fit")
-        val second = JudgedBefore(FrameKey("give", "Give it back."), "ok")
+        val first = JudgedBefore(FrameKey(WordId("give"), "Give it back."), "gap_fit")
+        val second = JudgedBefore(FrameKey(WordId("give"), "Give it back."), "ok")
         val run: JudgingRun = judgingRun(passed(give), passed(take))
         val earlier: List<EarlierJudgeRecord> = listOf(judgedBy(run, first), judgedBy(run, second))
         val scene = JudgingScene(listOf(okAnswer()), earlierRecords = earlier)

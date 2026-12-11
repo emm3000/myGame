@@ -4,6 +4,8 @@ import com.emm.mygame.ai.contentreview.domain.WorksheetRow
 import com.emm.mygame.ai.drafting.domain.Draft
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.GatedDraft
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,9 +32,12 @@ class GatedDraftReaderTest {
         )
 
         val expected: List<GatedDraft> = listOf(
-            GatedDraft.Failed(Draft("keep", "home-3", "Keep the change."), listOf("frame rule at home-3: change")),
+            GatedDraft.Failed(
+                Draft(WordId("keep"), LessonId("home-3"), "Keep the change."),
+                listOf("frame rule at home-3: change"),
+            ),
             GatedDraft.Passed(
-                Draft("give", "home-4", "Give it back."),
+                Draft(WordId("give"), LessonId("home-4"), "Give it back."),
                 WorksheetRow(
                     wordId = "give",
                     word = "give",

@@ -6,13 +6,13 @@ import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.TokenUsage
 
 fun briefFor(wordId: String, fromLessonId: String = "home-3"): Brief = Brief(
-    wordId = wordId,
+    wordId = WordId(wordId),
     lemma = wordId,
     partOfSpeech = "verb",
     glossEs = "dar",
     definition = "to hand something to someone",
     frames = listOf("Can you give me the keys?", "I'll give you a call."),
-    fromLessonId = fromLessonId,
+    fromLessonId = LessonId(fromLessonId),
     cardWords = listOf("keys", "call"),
     frameWords = listOf("can", "you", "me", "the"),
 )

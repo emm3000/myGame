@@ -8,6 +8,8 @@ import com.emm.mygame.ai.drafting.domain.FrameKey
 import com.emm.mygame.ai.drafting.domain.JudgeEntry
 import com.emm.mygame.ai.drafting.domain.JudgeHeader
 import com.emm.mygame.ai.drafting.domain.JudgedBefore
+import com.emm.mygame.ai.drafting.domain.LessonId
+import com.emm.mygame.ai.drafting.domain.WordId
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
@@ -42,7 +44,7 @@ private val header = JudgeHeader(
     ),
     judgeCap = RequestsAndTokens(requests = 30, tokens = 100_000),
     judgeMost = RequestsAndTokens(requests = 3, tokens = 9_000),
-    skipped = listOf(JudgedBefore(FrameKey(wordId = "give", frame = "Give it."), answer = "ok")),
+    skipped = listOf(JudgedBefore(FrameKey(wordId = WordId("give"), frame = "Give it."), answer = "ok")),
 )
 
 private fun judged(draft: Draft, answer: Outcome<ModelVerdict>, latencyMillis: Long): JudgeEntry =
@@ -52,11 +54,12 @@ class JsonLinesJudgeRecorderTest(@param:TempDir private val runs: Path) {
     @Test
     fun `every line is written byte for byte as earlier records hold it`() {
         val recorder = JsonLinesJudgeRecorder(JsonLinesRecord(runs, TEST_JSON, draftingRecordFailures))
-        val keep = Draft("keep", "home-5", "Keep the café.")
-        val hold = Draft("hold", "home-6", "Hold on.")
+        val keep = Draft(WordId("keep"), LessonId("home-5"), "Keep the café.")
+        val hold = Draft(WordId("hold"), LessonId("home-6"), "Hold on.")
+        val take = Draft(WordId("take"), LessonId("home-4"), "Take it.")
 
         recorder.recordHeader(header)
-        recorder.recordEntry(JudgeEntry.GateFailed(Draft("take", "home-4", "Take it."), listOf("gap_fit", "no anchor")))
+        recorder.recordEntry(JudgeEntry.GateFailed(take, listOf("gap_fit", "no anchor")))
         recorder.recordEntry(
             judged(keep, Outcome.Success(ModelVerdict(Verdict.Ok, judge, "fp_9c1d", TokenUsage.WithUsage(640))), 1_250),
         )

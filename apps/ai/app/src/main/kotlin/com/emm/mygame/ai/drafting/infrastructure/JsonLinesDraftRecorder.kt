@@ -63,4 +63,4 @@ private fun entryFilled(node: ObjectNode, entry: DraftEntry): ObjectNode {
 }
 
 private fun briefFilled(node: ObjectNode, key: BriefKey): ObjectNode =
-    node.put("wordId", key.wordId).put("fromLessonId", key.fromLessonId)
+    node.put("wordId", key.wordId.value).put("fromLessonId", key.fromLessonId.value)

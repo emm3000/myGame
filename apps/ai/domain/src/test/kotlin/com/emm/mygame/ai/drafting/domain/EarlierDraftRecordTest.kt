@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 class EarlierDraftRecordTest {
     private val prompt = PromptId("draft-later-frame-1")
     private val candidate = ModelId("gemini-4-hydrogen")
-    private val drafted: Set<BriefKey> = setOf(BriefKey("give", "home-3"))
+    private val drafted: Set<BriefKey> = setOf(BriefKey(WordId("give"), LessonId("home-3")))
 
     @Test
     fun `a record of the run's prompt and model drafted its briefs for the run`() {

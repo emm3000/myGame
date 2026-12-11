@@ -38,7 +38,7 @@ private fun headerFilled(node: ObjectNode, header: JudgeHeader): ObjectNode {
     val skipped: ArrayNode = node.putArray("skipped")
     header.skipped.forEach { before: JudgedBefore ->
         skipped.addObject()
-            .put("wordId", before.frame.wordId)
+            .put("wordId", before.frame.wordId.value)
             .put("frame", before.frame.frame)
             .put("answer", before.answer)
     }
@@ -46,8 +46,8 @@ private fun headerFilled(node: ObjectNode, header: JudgeHeader): ObjectNode {
 }
 
 private fun entryFilled(node: ObjectNode, entry: JudgeEntry): ObjectNode {
-    node.put("wordId", entry.draft.wordId)
-        .put("fromLessonId", entry.draft.fromLessonId)
+    node.put("wordId", entry.draft.wordId.value)
+        .put("fromLessonId", entry.draft.fromLessonId.value)
         .put("frame", entry.draft.frame)
         .put("kept", entry.isKept)
     return when (entry) {

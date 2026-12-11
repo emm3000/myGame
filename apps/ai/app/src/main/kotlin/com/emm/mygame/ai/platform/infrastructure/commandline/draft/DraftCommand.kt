@@ -86,7 +86,7 @@ class DraftCommand(
     private fun printSkipped(skipped: List<BriefKey>, prompt: PromptId, candidate: ModelId) {
         skipped.forEach { key: BriefKey ->
             output.println(
-                "skipped ${key.wordId} for ${key.fromLessonId}: drafted before " +
+                "skipped ${key.wordId.value} for ${key.fromLessonId.value}: drafted before " +
                     "with ${prompt.value} on ${candidate.value}",
             )
         }
