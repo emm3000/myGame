@@ -1,5 +1,5 @@
 ---
-status: accepted, the order among ready PHRASE units amended 2026-11-25: Spoken general stars first, never one rare in speech, its holdout clauses removed by ADR 063, a unit kept back being an owed word
+status: accepted, the order among ready PHRASE units amended 2026-11-25: Spoken general stars first, never one rare in speech, its holdout clauses removed by ADR 063, a unit kept back being an owed word, a unit lesson taking phrasal verbs first after every 2 lessons, `work` admitted as a unit's source and the shared verb read by part of speech by ADR 064
 date: 2026-11-12
 ---
 # Multi-word units and later frames
