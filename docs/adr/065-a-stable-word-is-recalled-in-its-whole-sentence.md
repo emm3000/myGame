@@ -359,8 +359,8 @@ It holds:
   handles the mode. It does the least: one line that sends the learner
   to the phone, and the way on.
 
-It leaves out the phone's voice at a sentence recall, which is #2626's,
-and the web's own screen.
+It leaves out the phone's voice at a sentence recall, which ADR 066
+decides, silent until the comparison, and the web's own screen.
 
 What the slice edits beside the code; this ADR edits none of them:
 
@@ -519,7 +519,8 @@ The comparison:
 Each needs its own ADR or amendment before a ticket:
 
 - the phone's voice at a sentence recall, and a sentence typed from
-  its sound (#2626);
+  its sound: decided by ADR 066, silent until the comparison, and no
+  review a dictation;
 - a line in the scaffold language for a whole frame, and a sentence
   recall that starts from it;
 - an own sentence as a review, which ADR 063's *Sentence output* still
