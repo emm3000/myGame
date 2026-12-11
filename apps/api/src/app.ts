@@ -9,6 +9,10 @@ import {
   holdoutCheckRoutes,
 } from '#holdout/infrastructure/http/holdoutCheckRoutes'
 import {
+  type LearnerRouteDependencies,
+  learnerRoutes,
+} from '#learning/infrastructure/http/learnerRoutes'
+import {
   type LearningRouteDependencies,
   learningRoutes,
 } from '#learning/infrastructure/http/learningRoutes'
@@ -38,6 +42,7 @@ import {
 import { composeUseCases, type UseCaseDependencies, type UseCases } from './composeUseCases'
 
 type RouteDependencies = AccountRouteDependencies &
+  LearnerRouteDependencies &
   LearningRouteDependencies &
   SentenceFeedbackRouteDependencies &
   PlacementRouteDependencies &
@@ -63,6 +68,7 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
   healthRoutes(app)
   app
     .route('/', accountRoutes(dependencies))
+    .route('/learner', learnerRoutes(dependencies))
     .route('/reviews', learningRoutes(dependencies))
     .route('/', sentenceFeedbackRoutes(dependencies))
     .route('/placement', placementRoutes(dependencies))

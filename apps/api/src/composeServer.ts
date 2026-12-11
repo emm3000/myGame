@@ -3,6 +3,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi'
 import type {
   CardReader,
   FeedbackRequests,
+  LearnerReader,
   LessonLibrary,
   ReadOnlyTowns,
   ReportClosings,
@@ -45,6 +46,7 @@ import { readJsonLessonLibrary } from '#content/infrastructure/json/readJsonLess
 import { HttpSentenceFeedbackService } from '#learning/infrastructure/ai/HttpSentenceFeedbackService'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
 import { DrizzleFeedbackRequests } from '#learning/infrastructure/persistence/DrizzleFeedbackRequests'
+import { DrizzleLearnerReader } from '#learning/infrastructure/persistence/DrizzleLearnerReader'
 import { connectPostgres } from '#platform/infrastructure/persistence/connectPostgres'
 import { DrizzleUnitOfWork } from '#platform/infrastructure/persistence/DrizzleUnitOfWork'
 import { CryptoIdGenerator } from '#platform/infrastructure/system/CryptoIdGenerator'
@@ -134,6 +136,7 @@ export type ComposedServer = MailSettings & {
   readonly random: RandomSource
   readonly towns: ReadOnlyTowns
   readonly townsWithSchool: TownReader
+  readonly learners: LearnerReader
   readonly seenTowns: SeenTowns
   readonly townNews: TownNewsReader
   readonly regionMap: RegionMapReader
@@ -185,6 +188,7 @@ export function composeServer(
     unitOfWork: new DrizzleUnitOfWork(database, composeStores),
     towns: new DrizzleTownRepository(database, 'lockFree'),
     townsWithSchool: new DrizzleTownReader(database),
+    learners: new DrizzleLearnerReader(database),
     seenTowns: new DrizzleSeenTowns(database),
     townNews: new DrizzleTownNews(database),
     regionMap: new DrizzleRegionMapReader(database),

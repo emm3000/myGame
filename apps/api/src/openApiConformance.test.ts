@@ -5,6 +5,7 @@ import { Client } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ZodType } from 'zod'
 import { accountDeclarations } from '#account/infrastructure/http/accountRoutes'
+import { learnerDeclarations } from '#learning/infrastructure/http/learnerRoutes'
 import { learningDeclarations } from '#learning/infrastructure/http/learningRoutes'
 import { healthDeclarations } from '#platform/infrastructure/http/healthDeclarations'
 import { reportDeclarations } from '#report/infrastructure/http/reportRoutes'
@@ -49,6 +50,7 @@ const sessionCookieOf = (response: Response): string => {
 const mounted: ReadonlyArray<readonly [string, Readonly<Record<string, RouteConfig>>]> = [
   ['', healthDeclarations],
   ['', accountDeclarations],
+  ['/learner', learnerDeclarations],
   ['/reviews', learningDeclarations],
   ['/report', reportDeclarations],
   ['/town', townDeclarations],

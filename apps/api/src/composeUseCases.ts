@@ -27,6 +27,8 @@ import {
   type ReadChromePhaseDependencies,
   ReadHoldoutChecks,
   type ReadHoldoutChecksDependencies,
+  ReadLearnerSnapshot,
+  type ReadLearnerSnapshotDependencies,
   ReadPlacement,
   type ReadPlacementDependencies,
   ReadRegionMap,
@@ -85,6 +87,7 @@ export type UseCaseDependencies = SignUpDependencies &
   ResetPasswordDependencies &
   ReadChromePhaseDependencies &
   FoundTownDependencies &
+  ReadLearnerSnapshotDependencies &
   ResolveCurrentTownDependencies &
   ResolveTownForReadingDependencies &
   SendJobDependencies &
@@ -125,6 +128,7 @@ export type UseCases = {
   readonly resetPassword: ResetPassword
   readonly readChromePhase: ReadChromePhase
   readonly foundTown: FoundTown
+  readonly readLearnerSnapshot: ReadLearnerSnapshot
   readonly resolveCurrentTown: ResolveCurrentTown
   readonly resolveTownForReading: ResolveTownForReading
   readonly sendJob: SendJob
@@ -166,6 +170,7 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   resetPassword: new ResetPassword(adapters),
   readChromePhase: new ReadChromePhase(adapters),
   foundTown: new FoundTown(adapters),
+  readLearnerSnapshot: new ReadLearnerSnapshot(adapters),
   resolveCurrentTown: new ResolveCurrentTown(adapters),
   resolveTownForReading: new ResolveTownForReading(adapters),
   sendJob: new SendJob(adapters),
