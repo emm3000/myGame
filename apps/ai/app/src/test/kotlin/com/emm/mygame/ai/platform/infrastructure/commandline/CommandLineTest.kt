@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.platform.infrastructure.commandline.review.ReviewCommandScene
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -12,7 +13,7 @@ class CommandLineTest {
 
     @Test
     fun `with no command it prints its usage and exits with 64`() {
-        val scene = RunCommandScene(root)
+        val scene = ReviewCommandScene(root)
 
         val status: Int = scene.command(emptyList())
 
@@ -22,7 +23,7 @@ class CommandLineTest {
 
     @Test
     fun `an unknown command is named and exits with 64`() {
-        val scene = RunCommandScene(root)
+        val scene = ReviewCommandScene(root)
 
         val status: Int = scene.command(listOf("summon"))
 
