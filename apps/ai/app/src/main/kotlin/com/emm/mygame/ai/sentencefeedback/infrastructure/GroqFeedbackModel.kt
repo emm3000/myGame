@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Vendor
@@ -18,13 +19,14 @@ import tools.jackson.databind.node.ObjectNode
 class GroqFeedbackModel(private val chat: GroqChat, private val json: JsonMapper) : FeedbackModel {
     override val vendor: Vendor = chat.vendor
 
-    override fun feedbackOn(request: FeedbackRequest): Outcome<ModelFeedback> {
+    override fun feedbackOn(request: FeedbackRequest, limits: ModelLimits): Outcome<ModelFeedback> {
         val chatRequest = GroqChatRequest(
             model = request.model,
             prompt = request.prompt,
             parameters = request.parameters,
             schemaName = "sentence_feedback",
             schema = feedbackSchema(),
+            limits = limits,
         )
         val answer: GroqAnswer = when (val completed: Outcome<GroqAnswer> = chat.complete(chatRequest)) {
             is Outcome.Failure -> return completed

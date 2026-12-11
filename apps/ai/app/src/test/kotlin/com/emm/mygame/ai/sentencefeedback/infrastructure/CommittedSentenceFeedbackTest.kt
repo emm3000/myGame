@@ -3,6 +3,7 @@ package com.emm.mygame.ai.sentencefeedback.infrastructure
 import com.emm.mygame.ai.AiConfiguration
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
@@ -133,9 +134,11 @@ class CommittedSentenceFeedbackTest {
             candidateCap = RequestsAndTokens(requests = 58, tokens = 55_000),
         )
 
-        val admitted: Outcome<RequestsAndTokens> = plan.admit(limits, Vendor("Groq"))
+        val admitted: Outcome<RunPlan.Admitted> = plan.admit(limits, Vendor("Groq"))
 
-        assertEquals(Outcome.Success(RequestsAndTokens(requests = 58, tokens = 53_158)), admitted)
+        val groqRow: ModelLimits = limits.models.getValue(groqModel)
+        val most = RequestsAndTokens(requests = 58, tokens = 53_158)
+        assertEquals(Outcome.Success(RunPlan.Admitted(groqRow, most)), admitted)
     }
 
     @Test

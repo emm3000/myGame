@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
@@ -29,7 +30,7 @@ class ScriptedFeedbackModel(answers: List<Outcome<ModelFeedback>>) : FeedbackMod
 
     override val vendor: Vendor = Vendor("Groq")
 
-    override fun feedbackOn(request: FeedbackRequest): Outcome<ModelFeedback> {
+    override fun feedbackOn(request: FeedbackRequest, limits: ModelLimits): Outcome<ModelFeedback> {
         _prompts += request.prompt
         return remaining.removeFirst()
     }

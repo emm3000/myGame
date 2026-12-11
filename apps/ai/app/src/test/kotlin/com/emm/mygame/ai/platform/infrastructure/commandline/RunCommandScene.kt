@@ -78,7 +78,7 @@ class ScriptedVerdictModel(
     var printedBeforeFirstCall: String? = null
         private set
 
-    override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
+    override fun verdictOn(request: VerdictRequest, limits: ModelLimits): Outcome<ModelVerdict> {
         if (requests.isEmpty()) printedBeforeFirstCall = printedSoFar()
         requests += request
         return answers[requests.size - 1]

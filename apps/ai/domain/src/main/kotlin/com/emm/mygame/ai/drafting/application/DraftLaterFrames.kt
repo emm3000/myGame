@@ -16,6 +16,7 @@ import com.emm.mygame.ai.run.application.RunRequest
 import com.emm.mygame.ai.run.application.StoppingAnswer
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelCall
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptBytes
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
@@ -70,7 +71,7 @@ class DraftLaterFrames(
                 prompt = PromptBytes.of(prompt),
                 maxOutputTokens = run.parameters.maxOutputTokens,
             ),
-            send = { model.draftsOn(request) },
+            send = { _: ModelLimits -> model.draftsOn(request) },
             entriesOf = { answer: Outcome<ModelDrafts>, latency: Duration ->
                 listOf(DraftEntry(brief.key, answer, latency))
             },

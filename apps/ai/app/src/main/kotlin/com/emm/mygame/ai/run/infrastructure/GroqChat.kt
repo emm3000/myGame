@@ -1,6 +1,5 @@
 package com.emm.mygame.ai.run.infrastructure
 
-import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
@@ -34,7 +33,6 @@ class GroqChat(
     private val client: RestClient,
     private val json: JsonMapper,
     private val environment: (String) -> String?,
-    private val limits: LimitTable,
 ) {
     val vendor: Vendor = Vendor("Groq")
 
@@ -43,7 +41,7 @@ class GroqChat(
             ?: return Outcome.Failure(RunFailure.KeyMissing(KEY_VARIABLE))
         val response: GroqResponse = send(key, request)
             ?: return Outcome.Failure(RunFailure.ModelUnreachable(request.model))
-        return answerOf(request.model, limits.models.getValue(request.model), response)
+        return answerOf(request.model, request.limits, response)
     }
 
     private fun send(key: String, request: GroqChatRequest): GroqResponse? = try {

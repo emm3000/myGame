@@ -11,7 +11,7 @@ import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
 import com.emm.mygame.ai.run.infrastructure.VendorStub
 import com.emm.mygame.ai.run.infrastructure.completionNaming
-import com.emm.mygame.ai.run.infrastructure.groqLimitTable
+import com.emm.mygame.ai.run.infrastructure.groqFreePlanRow
 import com.emm.mygame.ai.run.infrastructure.reply
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
@@ -108,8 +108,7 @@ private fun answerTo(completion: String): Pair<Outcome<ModelFeedback>, List<Rece
             client = vendorRestClient(stub.baseUrl, Duration.ofMillis(500)),
             json = json,
             environment = { variable: String -> if (variable == "GROQ_API_KEY") "gsk_test_key" else null },
-            limits = groqLimitTable(),
         )
-        GroqFeedbackModel(chat, json).feedbackOn(request) to stub.requests
+        GroqFeedbackModel(chat, json).feedbackOn(request, groqFreePlanRow()) to stub.requests
     }
 }

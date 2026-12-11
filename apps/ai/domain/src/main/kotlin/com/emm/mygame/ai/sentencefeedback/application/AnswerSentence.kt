@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.sentencefeedback.application
 
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
@@ -12,8 +13,8 @@ class AnswerSentence(private val model: FeedbackModel) {
     val vendor: Vendor
         get() = model.vendor
 
-    fun execute(candidate: FeedbackCandidate, sentence: String): Outcome<ModelFeedback> =
-        when (val answer: Outcome<ModelFeedback> = model.feedbackOn(candidate.requestOn(sentence))) {
+    fun execute(candidate: FeedbackCandidate, sentence: String, limits: ModelLimits): Outcome<ModelFeedback> =
+        when (val answer: Outcome<ModelFeedback> = model.feedbackOn(candidate.requestOn(sentence), limits)) {
             is Outcome.Failure -> answer
             is Outcome.Success -> Outcome.Success(answer.value.readAgainst(sentence))
         }

@@ -15,7 +15,7 @@ import com.emm.mygame.ai.run.infrastructure.StubReply
 import com.emm.mygame.ai.run.infrastructure.VendorStub
 import com.emm.mygame.ai.run.infrastructure.completionNaming
 import com.emm.mygame.ai.run.infrastructure.groqError
-import com.emm.mygame.ai.run.infrastructure.groqLimitTable
+import com.emm.mygame.ai.run.infrastructure.groqFreePlanRow
 import com.emm.mygame.ai.run.infrastructure.reply
 import com.emm.mygame.ai.vendorRestClient
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -39,7 +39,6 @@ class GroqVerdictModelTest {
             client = vendorRestClient(baseUrl, Duration.ofMillis(500)),
             json = JsonMapper.builder().build(),
             environment = environment,
-            limits = groqLimitTable(),
         ),
         json = JsonMapper.builder().build(),
     )
@@ -47,7 +46,7 @@ class GroqVerdictModelTest {
     private fun answerTo(stubReply: StubReply): Pair<Outcome<ModelVerdict>, List<ReceivedRequest>> =
         VendorStub(stubReply).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> =
-                adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(GPT_OSS_120B))
+                adapterOn(stub.baseUrl, testKey).verdictOn(verdictRequest(GPT_OSS_120B), groqFreePlanRow())
             outcome to stub.requests
         }
 
@@ -184,7 +183,8 @@ class GroqVerdictModelTest {
         val closedPort: Int = ServerSocket(0).use { socket: ServerSocket -> socket.localPort }
 
         val outcome: Outcome<ModelVerdict> =
-            adapterOn(URI("http://127.0.0.1:$closedPort"), testKey).verdictOn(verdictRequest(GPT_OSS_120B))
+            adapterOn(URI("http://127.0.0.1:$closedPort"), testKey)
+                .verdictOn(verdictRequest(GPT_OSS_120B), groqFreePlanRow())
 
         assertEquals(Outcome.Failure(RunFailure.ModelUnreachable(GPT_OSS_120B)), outcome)
     }
@@ -298,7 +298,7 @@ class GroqVerdictModelTest {
     fun `an unset key answers a failure naming GROQ_API_KEY and sends nothing`() {
         VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> =
-                adapterOn(stub.baseUrl) { _: String -> null }.verdictOn(verdictRequest(GPT_OSS_120B))
+                adapterOn(stub.baseUrl) { _: String -> null }.verdictOn(verdictRequest(GPT_OSS_120B), groqFreePlanRow())
 
             assertEquals(Outcome.Failure(RunFailure.KeyMissing("GROQ_API_KEY")), outcome)
             assertEquals(emptyList<ReceivedRequest>(), stub.requests)
@@ -309,7 +309,7 @@ class GroqVerdictModelTest {
     fun `an empty key answers a failure naming GROQ_API_KEY and sends nothing`() {
         VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, "{}")).use { stub: VendorStub ->
             val outcome: Outcome<ModelVerdict> =
-                adapterOn(stub.baseUrl) { _: String -> "" }.verdictOn(verdictRequest(GPT_OSS_120B))
+                adapterOn(stub.baseUrl) { _: String -> "" }.verdictOn(verdictRequest(GPT_OSS_120B), groqFreePlanRow())
 
             assertEquals(Outcome.Failure(RunFailure.KeyMissing("GROQ_API_KEY")), outcome)
             assertEquals(emptyList<ReceivedRequest>(), stub.requests)

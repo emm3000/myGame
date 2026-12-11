@@ -4,6 +4,7 @@ import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Vendor
@@ -18,13 +19,14 @@ import tools.jackson.databind.node.ObjectNode
 class GroqVerdictModel(private val chat: GroqChat, private val json: JsonMapper) : VerdictModel {
     override val vendor: Vendor = chat.vendor
 
-    override fun verdictOn(request: VerdictRequest): Outcome<ModelVerdict> {
+    override fun verdictOn(request: VerdictRequest, limits: ModelLimits): Outcome<ModelVerdict> {
         val chatRequest = GroqChatRequest(
             model = request.model,
             prompt = request.prompt,
             parameters = request.parameters,
             schemaName = "content_review_verdict",
             schema = verdictSchema(),
+            limits = limits,
         )
         val answer: GroqAnswer = when (val completed: Outcome<GroqAnswer> = chat.complete(chatRequest)) {
             is Outcome.Failure -> return completed

@@ -13,7 +13,7 @@ class RunPlanTest {
         val unretriedRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 0)
 
         val most = RequestsAndTokens(requests = 10, tokens = 30_000)
-        assertEquals(Outcome.Success(most), unretriedRun.admit(limits, GROQ))
+        assertEquals(admittedWith(most), unretriedRun.admit(limits, GROQ))
     }
 
     @Test
@@ -21,7 +21,7 @@ class RunPlanTest {
         val onceRetriedRun: RunPlan = candidateRun(exampleCount = 10, retryCount = 1)
 
         val most = RequestsAndTokens(requests = 20, tokens = 60_000)
-        assertEquals(Outcome.Success(most), onceRetriedRun.admit(limits, GROQ))
+        assertEquals(admittedWith(most), onceRetriedRun.admit(limits, GROQ))
     }
 
     @Test
@@ -30,14 +30,14 @@ class RunPlanTest {
             mixedPromptRun(candidateCap = RequestsAndTokens(requests = 1_000, tokens = 200_000))
 
         val most = RequestsAndTokens(requests = 9, tokens = 27_000)
-        assertEquals(Outcome.Success(most), twiceRetriedRun.admit(limits, GROQ))
+        assertEquals(admittedWith(most), twiceRetriedRun.admit(limits, GROQ))
     }
 
     @Test
     fun `a sum of mixed prompts that equals its cap in requests and in tokens is admitted`() {
         val capOfItsSum = RequestsAndTokens(requests = 9, tokens = 27_000)
 
-        assertEquals(Outcome.Success(capOfItsSum), mixedPromptRun(candidateCap = capOfItsSum).admit(limits, GROQ))
+        assertEquals(admittedWith(capOfItsSum), mixedPromptRun(candidateCap = capOfItsSum).admit(limits, GROQ))
     }
 
     @Test
@@ -89,7 +89,7 @@ class RunPlanTest {
         val runCappedAtItsSum: RunPlan = candidateRun(exampleCount = 66, retryCount = 0)
             .copy(candidateCap = capOfItsSum)
 
-        assertEquals(Outcome.Success(capOfItsSum), runCappedAtItsSum.admit(limits, GROQ))
+        assertEquals(admittedWith(capOfItsSum), runCappedAtItsSum.admit(limits, GROQ))
     }
 
     @Test
@@ -166,6 +166,18 @@ class RunPlanTest {
     }
 
     @Test
+    fun `admit answers the model's limit row with the run's worst case`() {
+        val onceRetriedRun: RunPlan = unstatedDayRun(exampleCount = 2).copy(retryCount = 1)
+
+        val unstatedDayRow: ModelLimits = unstatedDayLimits().models.getValue(GPT_OSS_120B)
+        val most = RequestsAndTokens(requests = 4, tokens = 12_000)
+        assertEquals(
+            Outcome.Success(RunPlan.Admitted(row = unstatedDayRow, most = most)),
+            onceRetriedRun.admit(unstatedDayLimits(), GROQ),
+        )
+    }
+
+    @Test
     fun `a day's tokens the vendor does not state are none, never zero, so a cap above any stated day is admitted`() {
         val underMillionRun: RunPlan = unstatedDayRun(exampleCount = 333)
 
@@ -202,6 +214,9 @@ class RunPlanTest {
             candidateRun(exampleCount = 1, retryCount = 0).copy(candidateCalls = twoModelCalls)
         }
     }
+
+    private fun admittedWith(most: RequestsAndTokens): Outcome<RunPlan.Admitted> =
+        Outcome.Success(RunPlan.Admitted(row = groqFreePlanRow(), most = most))
 
     private fun unstatedDayLimits(): LimitTable {
         val unstatedDayRow: ModelLimits = groqFreePlanRow()

@@ -7,7 +7,6 @@ import com.emm.mygame.ai.run.domain.Recorder
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
-import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunPlan
 import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.Vendor
@@ -32,28 +31,45 @@ internal class BoundedRun<H, E>(
         headerOf: (RequestsAndTokens) -> H,
         onAdmitted: (H) -> Unit,
     ): Outcome<RunEnded<H, E>> {
-        val most: RequestsAndTokens = when (val admitted = admitted(ledger, retries, requests)) {
-            is Outcome.Failure -> return admitted
-            is Outcome.Success -> admitted.value
+        if (requests.isEmpty()) {
+            return recorded(headerOf(nothingToSend), onAdmitted, unsentEntries) { Outcome.Success(RunEnd.Complete) }
         }
-        val header: H = headerOf(most)
+        val plan = RunPlan(
+            candidateCalls = requests.map(RunRequest<A, E>::call),
+            retryCount = retries.count,
+            candidateCap = ledger.cap,
+        )
+        val admitted: RunPlan.Admitted = when (val admission = plan.admit(limits, vendor)) {
+            is Outcome.Failure -> return admission
+            is Outcome.Success -> admission.value
+        }
+        val loop = RequestLoop(row = admitted.row, ledger = ledger, retries = retries, clock = clock, wait = wait)
+        return recorded(headerOf(admitted.most), onAdmitted, unsentEntries) { entries: MutableList<E> ->
+            sentEnd(loop, requests, entries)
+        }
+    }
+
+    private fun recorded(
+        header: H,
+        onAdmitted: (H) -> Unit,
+        unsentEntries: List<E>,
+        sentEndOf: (MutableList<E>) -> Outcome<RunEnd>,
+    ): Outcome<RunEnded<H, E>> {
         onAdmitted(header)
         val recordedHeader: Outcome<Unit> = recorder.recordHeader(header)
         if (recordedHeader is Outcome.Failure) return recordedHeader
-        return entriesRecorded(header, ledger, retries, requests, unsentEntries)
+        return entriesRecorded(header, unsentEntries, sentEndOf)
     }
 
-    private fun <A : ModelAnswer> entriesRecorded(
+    private fun entriesRecorded(
         header: H,
-        ledger: SpendLedger,
-        retries: RetryPolicy,
-        requests: List<RunRequest<A, E>>,
         unsentEntries: List<E>,
+        sentEndOf: (MutableList<E>) -> Outcome<RunEnd>,
     ): Outcome<RunEnded<H, E>> {
         val entries: MutableList<E> = mutableListOf()
         val recordedUnsent: Outcome<Unit> = recordedAll(unsentEntries, entries)
         if (recordedUnsent is Outcome.Failure) return recordedUnsent
-        val end: RunEnd = when (val sent = sentEnd(ledger, retries, requests, entries)) {
+        val end: RunEnd = when (val sent = sentEndOf(entries)) {
             is Outcome.Failure -> return sent
             is Outcome.Success -> sent.value
         }
@@ -61,40 +77,17 @@ internal class BoundedRun<H, E>(
         return if (recordedEnd is Outcome.Failure) recordedEnd else Outcome.Success(RunEnded(header, entries, end))
     }
 
-    private fun admitted(
-        ledger: SpendLedger,
-        retries: RetryPolicy,
-        requests: List<RunRequest<*, E>>,
-    ): Outcome<RequestsAndTokens> {
-        if (requests.isEmpty()) return Outcome.Success(nothingToSend)
-        val plan = RunPlan(
-            candidateCalls = requests.map(RunRequest<*, E>::call),
-            retryCount = retries.count,
-            candidateCap = ledger.cap,
-        )
-        return plan.admit(limits, vendor)
-    }
-
     private fun <A : ModelAnswer> sentEnd(
-        ledger: SpendLedger,
-        retries: RetryPolicy,
+        loop: RequestLoop,
         requests: List<RunRequest<A, E>>,
         entries: MutableList<E>,
     ): Outcome<RunEnd> {
-        if (requests.isEmpty()) return Outcome.Success(RunEnd.Complete)
-        val loop = RequestLoop(
-            row = limits.models.getValue(requests.first().call.model),
-            ledger = ledger,
-            retries = retries,
-            clock = clock,
-            wait = wait,
-        )
         for (request: RunRequest<A, E> in requests) {
-            val stop: RunFailure? = when (val sent = sentRecorded(loop, request, entries)) {
+            val step: RunStep = when (val sent = sentRecorded(loop, request, entries)) {
                 is Outcome.Failure -> return sent
                 is Outcome.Success -> sent.value
             }
-            if (stop != null) return Outcome.Success(RunEnd.Stopped(stop))
+            if (step is RunStep.Stop) return Outcome.Success(RunEnd.Stopped(step.failure))
         }
         return Outcome.Success(RunEnd.Complete)
     }
@@ -103,15 +96,15 @@ internal class BoundedRun<H, E>(
         loop: RequestLoop,
         request: RunRequest<A, E>,
         entries: MutableList<E>,
-    ): Outcome<RunFailure?> {
+    ): Outcome<RunStep> {
         val answered: TimedAnswer<A> = when (val sent = loop.answerOn(request.call, request.send)) {
-            is Outcome.Failure -> return Outcome.Success(sent.failure)
+            is Outcome.Failure -> return Outcome.Success(RunStep.Stop(sent.failure))
             is Outcome.Success -> sent.value
         }
-        val stop: RunFailure? = answered.stoppingFailure
-        if (stop != null && stoppingAnswer == StoppingAnswer.Dropped) return Outcome.Success(stop)
+        val step: RunStep = answered.step
+        if (step is RunStep.Stop && stoppingAnswer == StoppingAnswer.Dropped) return Outcome.Success(step)
         val recorded: Outcome<Unit> = recordedAll(request.entriesOf(answered.answer, answered.latency), entries)
-        return if (recorded is Outcome.Failure) recorded else Outcome.Success(stop)
+        return if (recorded is Outcome.Failure) recorded else Outcome.Success(step)
     }
 
     private fun recordedAll(toRecord: List<E>, entries: MutableList<E>): Outcome<Unit> {

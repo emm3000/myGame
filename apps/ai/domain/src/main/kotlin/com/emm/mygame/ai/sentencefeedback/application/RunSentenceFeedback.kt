@@ -5,6 +5,7 @@ import com.emm.mygame.ai.run.application.RunEnded
 import com.emm.mygame.ai.run.application.RunRequest
 import com.emm.mygame.ai.run.application.StoppingAnswer
 import com.emm.mygame.ai.run.domain.LimitTable
+import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunHeader
@@ -57,7 +58,7 @@ class RunSentenceFeedback(
         example: FeedbackExample,
     ): RunRequest<ModelFeedback, FeedbackEntry> = RunRequest(
         call = run.candidate.callOn(example.sentence),
-        send = { answering.execute(run.candidate, example.sentence) },
+        send = { limits: ModelLimits -> answering.execute(run.candidate, example.sentence, limits) },
         entriesOf = { answer: Outcome<ModelFeedback>, latency: Duration ->
             listOf(FeedbackEntry(example.id, answer, latency))
         },
