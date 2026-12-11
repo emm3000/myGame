@@ -1,5 +1,5 @@
 ---
-status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03, one sound at a time and its moving mark added 2026-12-08, one sentence at a time at Read more and on a text's screen added 2026-12-08
+status: accepted, the recording's file amended 2026-12-03, the web given a voice and a recording by ADR 061 on 2026-12-03, one sound at a time and its moving mark added 2026-12-08, one sentence at a time at Read more and on a text's screen added 2026-12-08, a recognition said before it is shown and a comparison's frame said by ADR 066, on the phone alone
 date: 2026-12-03
 ---
 # The phone's voice and the player's recording
