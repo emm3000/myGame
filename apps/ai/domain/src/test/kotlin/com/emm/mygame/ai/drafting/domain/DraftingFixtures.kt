@@ -3,7 +3,7 @@ package com.emm.mygame.ai.drafting.domain
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 
 fun briefFor(wordId: String, fromLessonId: String = "home-3"): Brief = Brief(
     wordId = wordId,
@@ -20,5 +20,5 @@ fun briefFor(wordId: String, fromLessonId: String = "home-3"): Brief = Brief(
 fun draftPromptOf(template: String): DraftPrompt =
     (DraftPrompt.of(PromptId("draft-test"), template) as Outcome.Success).value
 
-fun draftsAnswer(model: ModelId, vararg sentences: String, usage: RequestEnd = RequestEnd.WithUsage(300)):
+fun draftsAnswer(model: ModelId, vararg sentences: String, usage: TokenUsage = TokenUsage.WithUsage(300)):
     Outcome<ModelDrafts> = Outcome.Success(ModelDrafts(sentences.toList(), model, usage))

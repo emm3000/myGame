@@ -7,7 +7,7 @@ import com.emm.mygame.ai.run.domain.IncompleteReason
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunEnd
 
-class RunReport private constructor(
+class ReviewReport private constructor(
     val dataset: DatasetId,
     val completeness: Completeness,
     private val graded: List<GradedExample>,
@@ -27,18 +27,18 @@ class RunReport private constructor(
         graded.count { example -> example.label == label && example.answer == answer }
 
     companion object {
-        fun of(dataset: Dataset, record: RunRecord): Outcome<RunReport> {
+        fun of(dataset: Dataset, record: ReviewRecord): Outcome<ReviewReport> {
             val recordDataset: DatasetId = record.header.dataset
             if (recordDataset != dataset.id) return Outcome.Failure(anotherDataset(recordDataset, dataset.id))
             val exampleIds: Set<ExampleId> = dataset.examples.map(Example::id).toSet()
-            val stray: RunEntry? = record.entries.firstOrNull { entry -> entry.example !in exampleIds }
+            val stray: ReviewEntry? = record.entries.firstOrNull { entry -> entry.example !in exampleIds }
             if (stray != null) return Outcome.Failure(ContentReviewFailure.EntryNotInDataset(stray.example))
-            val entriesByExample: Map<ExampleId, RunEntry> = record.entries.associateBy(RunEntry::example)
+            val entriesByExample: Map<ExampleId, ReviewEntry> = record.entries.associateBy(ReviewEntry::example)
             val graded: List<GradedExample> = dataset.examples.map { example ->
                 GradedExample(label = example.label, grade = gradeOf(example, entriesByExample[example.id]))
             }
             val withoutEntry: List<ExampleId> = exampleIds.filter { id -> id !in entriesByExample }
-            return Outcome.Success(RunReport(dataset.id, completenessOf(record.end, withoutEntry), graded))
+            return Outcome.Success(ReviewReport(dataset.id, completenessOf(record.end, withoutEntry), graded))
         }
     }
 }
@@ -52,7 +52,7 @@ private data class GradedExample(val label: Verdict, val grade: Grade) {
         }
 }
 
-private fun gradeOf(example: Example, entry: RunEntry?): Grade =
+private fun gradeOf(example: Example, entry: ReviewEntry?): Grade =
     if (entry == null) Grade.Unanswered else example.grade(entry.answer)
 
 private fun completenessOf(end: RunEnd, withoutEntry: List<ExampleId>): Completeness {

@@ -5,7 +5,7 @@ import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
 import com.emm.mygame.ai.run.infrastructure.GROQ_FREE_PLAN_LIMITS
@@ -32,7 +32,7 @@ class GroqVerdictModelTest {
         if (variable == "GROQ_API_KEY") "gsk_test_key" else null
     }
 
-    private val completionUsage: RequestEnd = RequestEnd.WithUsage(tokens = 1_026)
+    private val completionUsage: TokenUsage = TokenUsage.WithUsage(tokens = 1_026)
 
     private fun adapterOn(baseUrl: URI, environment: (String) -> String?): GroqVerdictModel = GroqVerdictModel(
         chat = GroqChat(
@@ -61,7 +61,7 @@ class GroqVerdictModelTest {
             verdict = Verdict.GapFit,
             servedModel = GPT_OSS_120B,
             fingerprint = "fp_2d8e3a71c4",
-            usage = RequestEnd.WithUsage(tokens = 1_026),
+            usage = TokenUsage.WithUsage(tokens = 1_026),
         )
         assertEquals(Outcome.Success(expected), outcome)
     }

@@ -2,9 +2,9 @@ package com.emm.mygame.ai.contentreview.application
 
 import com.emm.mygame.ai.contentreview.domain.Example
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.domain.RunEntry
-import com.emm.mygame.ai.contentreview.domain.RunRecord
-import com.emm.mygame.ai.contentreview.domain.RunRecorder
+import com.emm.mygame.ai.contentreview.domain.ReviewEntry
+import com.emm.mygame.ai.contentreview.domain.ReviewRecord
+import com.emm.mygame.ai.contentreview.domain.ReviewRecorder
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.run.application.BoundedRun
@@ -27,12 +27,12 @@ class RunContentReview(
     private val clock: InstantSource,
     private val model: VerdictModel,
     private val wait: Wait,
-    private val recorder: RunRecorder,
+    private val recorder: ReviewRecorder,
 ) {
-    fun execute(run: ContentReviewRun, onAdmitted: (RunHeader) -> Unit): Outcome<RunRecord> {
-        val bounded: BoundedRun<RunHeader, RunEntry> =
+    fun execute(run: ContentReviewRun, onAdmitted: (RunHeader) -> Unit): Outcome<ReviewRecord> {
+        val bounded: BoundedRun<RunHeader, ReviewEntry> =
             BoundedRun(limits, clock, wait, model.vendor, recorder, StoppingAnswer.Dropped)
-        val ended: Outcome<RunEnded<RunHeader, RunEntry>> = bounded.execute(
+        val ended: Outcome<RunEnded<RunHeader, ReviewEntry>> = bounded.execute(
             ledger = run.ledger,
             retries = run.retries,
             requests = run.dataset.examples.map { example: Example -> requestOn(run, example) },
@@ -42,7 +42,8 @@ class RunContentReview(
         )
         return when (ended) {
             is Outcome.Failure -> ended
-            is Outcome.Success -> Outcome.Success(RunRecord(ended.value.header, ended.value.entries, ended.value.end))
+            is Outcome.Success ->
+                Outcome.Success(ReviewRecord(ended.value.header, ended.value.entries, ended.value.end))
         }
     }
 
@@ -56,18 +57,18 @@ class RunContentReview(
         candidateMost = candidateMost,
     )
 
-    private fun requestOn(run: ContentReviewRun, example: Example): RunRequest<ModelVerdict, RunEntry> {
+    private fun requestOn(run: ContentReviewRun, example: Example): RunRequest<ModelVerdict, ReviewEntry> {
         val prompt: String = run.prompt.render(example.row)
-        val request = VerdictRequest(model = run.candidate, prompt = prompt, parameters = run.parameters)
+        val verdictRequest = VerdictRequest(model = run.candidate, prompt = prompt, parameters = run.parameters)
         return RunRequest(
             call = ModelCall(
                 model = run.candidate,
                 prompt = PromptBytes.of(prompt),
                 maxOutputTokens = run.parameters.maxCompletionTokens,
             ),
-            send = { limits: ModelLimits -> model.verdictOn(request, limits) },
+            send = { limits: ModelLimits -> model.verdictOn(verdictRequest, limits) },
             entriesOf = { answer: Outcome<ModelVerdict>, latency: Duration ->
-                listOf(RunEntry(example.id, answer, latency))
+                listOf(ReviewEntry(example.id, answer, latency))
             },
         )
     }

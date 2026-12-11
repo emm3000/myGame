@@ -91,14 +91,14 @@ class JudgeGatedDrafts(
 
     private fun requestOn(run: JudgingRun, sharing: List<GatedDraft.Passed>): RunRequest<ModelVerdict, JudgeEntry> {
         val prompt: String = run.prompt.render(sharing.first().row)
-        val request = VerdictRequest(model = run.judge, prompt = prompt, parameters = run.parameters)
+        val verdictRequest = VerdictRequest(model = run.judge, prompt = prompt, parameters = run.parameters)
         return RunRequest(
             call = ModelCall(
                 model = run.judge,
                 prompt = PromptBytes.of(prompt),
                 maxOutputTokens = run.parameters.maxCompletionTokens,
             ),
-            send = { limits: ModelLimits -> model.verdictOn(request, limits) },
+            send = { limits: ModelLimits -> model.verdictOn(verdictRequest, limits) },
             entriesOf = { answer: Outcome<ModelVerdict>, latency: Duration ->
                 sharing.map { gated: GatedDraft.Passed -> JudgeEntry.Judged(gated.draft, answer, latency) }
             },

@@ -1,10 +1,10 @@
 package com.emm.mygame.ai.run.domain
 
 interface ModelAnswer {
-    val usage: RequestEnd
+    val usage: TokenUsage
 }
 
-internal fun usageOf(answer: Outcome<ModelAnswer>): RequestEnd = when (answer) {
+internal fun usageOf(answer: Outcome<ModelAnswer>): TokenUsage = when (answer) {
     is Outcome.Success -> answer.value.usage
-    is Outcome.Failure -> (answer.failure as? RunFailure.AnswerOffSchema)?.usage ?: RequestEnd.NoUsage
+    is Outcome.Failure -> (answer.failure as? RunFailure.AnswerOffSchema)?.usage ?: TokenUsage.NoUsage
 }

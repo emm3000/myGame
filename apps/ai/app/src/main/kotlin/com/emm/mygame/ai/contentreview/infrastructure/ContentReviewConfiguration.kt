@@ -36,6 +36,6 @@ class ContentReviewConfiguration {
         clock = clock,
         model = verdictModel,
         wait = wait,
-        recorder = JsonLinesRunRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
+        recorder = JsonLinesReviewRecorder(JsonLinesRecord(recordRoot.toAbsolutePath(), json)),
     )
 }

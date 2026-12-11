@@ -12,34 +12,34 @@ class ModelLimitsTest {
     fun `a request counts one request and the tokens of its whole prompt plus its output cap`() {
         val candidateCall: ModelCall = call(model = GPT_OSS_120B, promptBytes = 2_000, maxOutputTokens = 1_000)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 3_000), unmeasuredRow.mostOf(candidateCall))
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 3_000), unmeasuredRow.worstCaseOf(candidateCall))
     }
 
     @Test
     fun `a prompt's tokens are its UTF-8 bytes over the row's bytes per token, rounded up`() {
         val oneByteOverCall: ModelCall = call(model = GPT_OSS_120B, promptBytes = 4_001, maxOutputTokens = 1_000)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 2_001), fourBytesATokenRow.mostOf(oneByteOverCall))
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 2_001), fourBytesATokenRow.worstCaseOf(oneByteOverCall))
     }
 
     @Test
     fun `a prompt whose bytes divide evenly by the row's bytes per token rounds nothing up`() {
         val evenCall: ModelCall = call(model = GPT_OSS_120B, promptBytes = 4_000, maxOutputTokens = 1_000)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 2_000), fourBytesATokenRow.mostOf(evenCall))
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 2_000), fourBytesATokenRow.worstCaseOf(evenCall))
     }
 
     @Test
     fun `a row with no measurement holds one token a byte`() {
         val sevenByteCall: ModelCall = call(model = GPT_OSS_120B, promptBytes = 7, maxOutputTokens = 1)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 8), unmeasuredRow.mostOf(sevenByteCall))
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 8), unmeasuredRow.worstCaseOf(sevenByteCall))
     }
 
     @Test
     fun `a prompt's size is its UTF-8 bytes, never its characters`() {
         val accentedCall = ModelCall(model = GPT_OSS_120B, prompt = PromptBytes.of("café"), maxOutputTokens = 1)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 6), unmeasuredRow.mostOf(accentedCall))
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 6), unmeasuredRow.worstCaseOf(accentedCall))
     }
 }

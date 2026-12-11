@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.run.infrastructure
 
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -80,9 +80,9 @@ class JsonLinesRecord(private val directory: Path, private val json: JsonMapper)
 
 internal fun nameOf(failure: RunFailure): String = failure.javaClass.simpleName
 
-internal fun tokensOf(usage: RequestEnd): Long? = when (usage) {
-    is RequestEnd.WithUsage -> usage.tokens
-    RequestEnd.NoUsage -> null
+internal fun tokensOf(usage: TokenUsage): Long? = when (usage) {
+    is TokenUsage.WithUsage -> usage.tokens
+    TokenUsage.NoUsage -> null
 }
 
 private fun madeDirectory(directory: Path): Outcome<Unit> = try {

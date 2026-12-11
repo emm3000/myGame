@@ -18,7 +18,7 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.FIXTURE_LIMITS
 import com.emm.mygame.ai.platform.infrastructure.commandline.MovableClock
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.PromptReader
@@ -52,7 +52,7 @@ class ScriptedDraftModel(
 }
 
 fun drafting(vararg sentences: String): Outcome<ModelDrafts> =
-    Outcome.Success(ModelDrafts(sentences.toList(), ModelId(DRAFTER), RequestEnd.WithUsage(tokens = 400)))
+    Outcome.Success(ModelDrafts(sentences.toList(), ModelId(DRAFTER), TokenUsage.WithUsage(tokens = 400)))
 
 class DraftCommandScene(
     root: Path,

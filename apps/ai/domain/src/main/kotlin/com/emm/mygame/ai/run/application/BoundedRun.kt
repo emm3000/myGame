@@ -43,7 +43,13 @@ internal class BoundedRun<H, E>(
             is Outcome.Failure -> return admission
             is Outcome.Success -> admission.value
         }
-        val loop = RequestLoop(row = admitted.row, ledger = ledger, retries = retries, clock = clock, wait = wait)
+        val loop = RequestLoop(
+            modelLimits = admitted.modelLimits,
+            ledger = ledger,
+            retries = retries,
+            clock = clock,
+            wait = wait,
+        )
         return recorded(headerOf(admitted.most), onAdmitted, unsentEntries) { entries: MutableList<E> ->
             sentEnd(loop, requests, entries)
         }

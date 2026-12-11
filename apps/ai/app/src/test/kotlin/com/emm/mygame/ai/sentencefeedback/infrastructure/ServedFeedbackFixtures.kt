@@ -5,7 +5,7 @@ import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.ReasoningEffort
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
@@ -40,7 +40,7 @@ fun answeredWith(feedback: SentenceFeedback): Outcome<ModelFeedback> = Outcome.S
     ModelFeedback(
         feedback = feedback,
         servedModel = GPT_OSS_120B,
-        usage = RequestEnd.WithUsage(tokens = 300),
+        usage = TokenUsage.WithUsage(tokens = 300),
         promptTokens = 250,
         cachedTokens = 128,
         completionTokens = 50,

@@ -11,21 +11,22 @@ data class RunPlan(val candidateCalls: List<ModelCall>, val retryCount: Int, val
     private val candidate: ModelId = candidateCalls.first().model
 
     fun admit(limits: LimitTable, wired: Vendor): Outcome<Admitted> {
-        val row: ModelLimits = limits.models[candidate]
+        val modelLimits: ModelLimits = limits.models[candidate]
             ?: return Outcome.Failure(RunFailure.ModelNotInLimitTable(candidate))
-        val requests: List<RequestsAndTokens> = candidateCalls.map(row::mostOf)
+        val requests: List<RequestsAndTokens> = candidateCalls.map(modelLimits::worstCaseOf)
         val largestRequest: RequestsAndTokens = requests.maxBy(RequestsAndTokens::tokens)
         val most: RequestsAndTokens = requests.reduce(RequestsAndTokens::plus) * (retryCount + 1L)
         val refusal: RunFailure? = when {
-            row.perMinute.isPassedBy(largestRequest) ->
-                RunFailure.RequestOverMinuteLimit(candidate, largestRequest, row.perMinute)
-            row.perDay.isPassedBy(candidateCap) -> RunFailure.CapOverDayLimit(candidate, candidateCap, row.perDay)
+            modelLimits.perMinute.isPassedBy(largestRequest) ->
+                RunFailure.RequestOverMinuteLimit(candidate, largestRequest, modelLimits.perMinute)
+            modelLimits.perDay.isPassedBy(candidateCap) ->
+                RunFailure.CapOverDayLimit(candidate, candidateCap, modelLimits.perDay)
             most.exceeds(candidateCap) -> RunFailure.OverCap(candidate, most, candidateCap)
-            row.vendor != wired -> RunFailure.VendorNotWired(candidate, row.vendor)
+            modelLimits.vendor != wired -> RunFailure.VendorNotWired(candidate, modelLimits.vendor)
             else -> null
         }
-        return if (refusal == null) Outcome.Success(Admitted(row, most)) else Outcome.Failure(refusal)
+        return if (refusal == null) Outcome.Success(Admitted(modelLimits, most)) else Outcome.Failure(refusal)
     }
 
-    data class Admitted(val row: ModelLimits, val most: RequestsAndTokens)
+    data class Admitted(val modelLimits: ModelLimits, val most: RequestsAndTokens)
 }

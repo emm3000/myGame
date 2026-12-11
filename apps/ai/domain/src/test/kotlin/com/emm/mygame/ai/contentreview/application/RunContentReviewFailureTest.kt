@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.contentreview.application
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.domain.RunEntry
+import com.emm.mygame.ai.contentreview.domain.ReviewEntry
 import com.emm.mygame.ai.run.domain.ANSWER_TIME
 import com.emm.mygame.ai.run.domain.DEFAULT_RETRY_WAIT
 import com.emm.mygame.ai.run.domain.ExampleId
@@ -10,7 +10,7 @@ import com.emm.mygame.ai.run.domain.GPT_OSS_20B
 import com.emm.mygame.ai.run.domain.LONGEST_RETRY_WAIT
 import com.emm.mygame.ai.run.domain.Limit
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -36,7 +36,7 @@ class RunContentReviewFailureTest {
 
         assertEquals(Outcome.Success(RunEnd.Complete), end)
         assertEquals(listOf(TEN_O_CLOCK, firstAnswered.plusSeconds(30)), scene.model.sentAt)
-        val entry = RunEntry(example = ExampleId("example-1"), answer = okAnswer(), latency = ANSWER_TIME)
+        val entry = ReviewEntry(example = ExampleId("example-1"), answer = okAnswer(), latency = ANSWER_TIME)
         assertEquals(listOf(entry), scene.recorder.entries)
     }
 
@@ -110,13 +110,13 @@ class RunContentReviewFailureTest {
     @Test
     fun `an answer off the schema is recorded as that example's answer and the run goes on`() {
         val offSchema: Outcome<ModelVerdict> =
-            failed(RunFailure.AnswerOffSchema(model = GPT_OSS_120B, usage = RequestEnd.WithUsage(USED_TOKENS)))
+            failed(RunFailure.AnswerOffSchema(model = GPT_OSS_120B, usage = TokenUsage.WithUsage(USED_TOKENS)))
         val scene = RunScene(answers = listOf(offSchema))
 
         val end: Outcome<RunEnd> = scene.execute(reviewRun(exampleCount = 2, retryCount = 1))
 
         assertEquals(Outcome.Success(RunEnd.Complete), end)
-        assertEquals(listOf(offSchema, okAnswer()), scene.recorder.entries.map(RunEntry::answer))
+        assertEquals(listOf(offSchema, okAnswer()), scene.recorder.entries.map(ReviewEntry::answer))
         assertEquals(2, scene.model.requests.size)
     }
 

@@ -23,7 +23,7 @@ class ProductionLimitTableTest {
     private val google: Vendor = Vendor("Google")
 
     private fun hydrogenAdmitted(most: RequestsAndTokens): Outcome<RunPlan.Admitted> =
-        Outcome.Success(RunPlan.Admitted(row = productionTable.models.getValue(hydrogen), most = most))
+        Outcome.Success(RunPlan.Admitted(modelLimits = productionTable.models.getValue(hydrogen), most = most))
 
     private fun plan(candidate: ModelId, cap: RequestsAndTokens): RunPlan = RunPlan(
         candidateCalls = List(10) {
@@ -60,18 +60,18 @@ class ProductionLimitTableTest {
         val groq: ModelId = ModelId("openai/gpt-oss-120b")
         val call = ModelCall(model = groq, prompt = PromptBytes(1_651), maxOutputTokens = 1)
 
-        val most: RequestsAndTokens = productionTable.models.getValue(groq).mostOf(call)
+        val worstCase: RequestsAndTokens = productionTable.models.getValue(groq).worstCaseOf(call)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 827), most)
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 827), worstCase)
     }
 
     @Test
     fun `the Hydrogen row counts a 1 651-byte prompt and one output token as 1 652 tokens, one token a byte`() {
         val call = ModelCall(model = hydrogen, prompt = PromptBytes(1_651), maxOutputTokens = 1)
 
-        val most: RequestsAndTokens = productionTable.models.getValue(hydrogen).mostOf(call)
+        val worstCase: RequestsAndTokens = productionTable.models.getValue(hydrogen).worstCaseOf(call)
 
-        assertEquals(RequestsAndTokens(requests = 1, tokens = 1_652), most)
+        assertEquals(RequestsAndTokens(requests = 1, tokens = 1_652), worstCase)
     }
 
     @Test

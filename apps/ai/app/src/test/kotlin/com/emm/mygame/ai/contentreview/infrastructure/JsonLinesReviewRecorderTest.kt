@@ -1,7 +1,7 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.domain.RunEntry
+import com.emm.mygame.ai.contentreview.domain.ReviewEntry
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.run.domain.DatasetId
 import com.emm.mygame.ai.run.domain.ExampleId
@@ -10,7 +10,7 @@ import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.ReasoningEffort
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -45,7 +45,12 @@ private val header = RunHeader(
 
 private val candidate = ModelId("openai/gpt-oss-120b")
 
-private fun answered(example: String, verdict: Verdict, usage: RequestEnd, latencyMillis: Long): RunEntry = RunEntry(
+private fun answered(
+    example: String,
+    verdict: Verdict,
+    usage: TokenUsage,
+    latencyMillis: Long,
+): ReviewEntry = ReviewEntry(
     example = ExampleId(example),
     answer = Outcome.Success(
         ModelVerdict(verdict = verdict, servedModel = candidate, fingerprint = "fp_3f2a", usage = usage),
@@ -53,8 +58,8 @@ private fun answered(example: String, verdict: Verdict, usage: RequestEnd, laten
     latency = Duration.ofMillis(latencyMillis),
 )
 
-private fun failed(example: String, failure: RunFailure, latencyMillis: Long): RunEntry =
-    RunEntry(
+private fun failed(example: String, failure: RunFailure, latencyMillis: Long): ReviewEntry =
+    ReviewEntry(
         example = ExampleId(example),
         answer = Outcome.Failure(failure),
         latency = Duration.ofMillis(latencyMillis),
@@ -62,8 +67,8 @@ private fun failed(example: String, failure: RunFailure, latencyMillis: Long): R
 
 private const val RECORD_FILE_NAME: String = "20261203T101530Z-openai_gpt-oss-120b-content-review-1.jsonl"
 
-class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
-    private val recorder: JsonLinesRunRecorder = JsonLinesRunRecorder(JsonLinesRecord(directory, TEST_JSON))
+class JsonLinesReviewRecorderTest(@param:TempDir private val directory: Path) {
+    private val recorder: JsonLinesReviewRecorder = JsonLinesReviewRecorder(JsonLinesRecord(directory, TEST_JSON))
 
     private val recordFile: Path = directory.resolve(RECORD_FILE_NAME)
 
@@ -102,7 +107,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         recorder.recordHeader(header)
 
         val outcome: Outcome<Unit> = recorder.recordEntry(
-            answered("home-1", Verdict.GapFit, RequestEnd.WithUsage(tokens = 812), latencyMillis = 1_534),
+            answered("home-1", Verdict.GapFit, TokenUsage.WithUsage(tokens = 812), latencyMillis = 1_534),
         )
 
         assertEquals(Outcome.Success(Unit), outcome)
@@ -121,7 +126,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     fun `an answer with no usage records its usage as null`() {
         recorder.recordHeader(header)
 
-        recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
+        recorder.recordEntry(answered("home-1", Verdict.Ok, TokenUsage.NoUsage, latencyMillis = 900))
 
         assertEquals(jsonOf("null"), linesOf(recordFile).last().get("usageTokens"))
     }
@@ -150,7 +155,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         recorder.recordEntry(
             failed(
                 "home-3",
-                RunFailure.AnswerOffSchema(candidate, RequestEnd.WithUsage(tokens = 1_026)),
+                RunFailure.AnswerOffSchema(candidate, TokenUsage.WithUsage(tokens = 1_026)),
                 latencyMillis = 70,
             ),
         )
@@ -193,7 +198,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     @Test
     fun `the last line of a complete run says complete`() {
         recorder.recordHeader(header)
-        recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
+        recorder.recordEntry(answered("home-1", Verdict.Ok, TokenUsage.NoUsage, latencyMillis = 900))
 
         val outcome: Outcome<Unit> = recorder.recordEnd(RunEnd.Complete)
 
@@ -220,7 +225,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     @Test
     fun `every line is in the file as soon as it is recorded, before the run ends`() {
         recorder.recordHeader(header)
-        recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
+        recorder.recordEntry(answered("home-1", Verdict.Ok, TokenUsage.NoUsage, latencyMillis = 900))
         recorder.recordEntry(failed("home-2", RunFailure.ModelUnreachable(candidate), latencyMillis = 60_000))
 
         assertEquals(
@@ -246,7 +251,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     fun `a directory that does not exist yet is made before the file`() {
         val runs: Path = directory.resolve("runs")
 
-        val outcome: Outcome<Unit> = JsonLinesRunRecorder(JsonLinesRecord(runs, TEST_JSON)).recordHeader(header)
+        val outcome: Outcome<Unit> = JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON)).recordHeader(header)
 
         assertEquals(Outcome.Success(Unit), outcome)
         assertEquals(1, linesOf(runs.resolve(RECORD_FILE_NAME)).size)
@@ -256,7 +261,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
     fun `a directory that cannot be made answers a failure naming it`() {
         val notADirectory: Path = Files.writeString(directory.resolve("runs"), "")
 
-        val recorderInFile = JsonLinesRunRecorder(JsonLinesRecord(notADirectory, TEST_JSON))
+        val recorderInFile = JsonLinesReviewRecorder(JsonLinesRecord(notADirectory, TEST_JSON))
 
         val outcome: Outcome<Unit> = recorderInFile.recordHeader(header)
 
@@ -277,7 +282,7 @@ class JsonLinesRunRecorderTest(@param:TempDir private val directory: Path) {
         Files.delete(recordFile)
 
         val outcome: Outcome<Unit> =
-            recorder.recordEntry(answered("home-1", Verdict.Ok, RequestEnd.NoUsage, latencyMillis = 900))
+            recorder.recordEntry(answered("home-1", Verdict.Ok, TokenUsage.NoUsage, latencyMillis = 900))
 
         assertEquals(
             Outcome.Failure(

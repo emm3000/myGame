@@ -145,9 +145,9 @@ class CommittedSentenceFeedbackTest {
     fun `one request with a 200-character sentence is 1 500 tokens or fewer at the Groq row`() {
         val longest: String = "a".repeat(MOST_SENTENCE_CHARACTERS)
 
-        val most: Long = limits.models.getValue(groqModel).mostOf(candidate.callOn(longest)).tokens
+        val worstCase: Long = limits.models.getValue(groqModel).worstCaseOf(candidate.callOn(longest)).tokens
 
-        assertTrue(most <= 1_500, "a request at its most is $most tokens")
+        assertTrue(worstCase <= 1_500, "a request at its most is $worstCase tokens")
     }
 
     @Test

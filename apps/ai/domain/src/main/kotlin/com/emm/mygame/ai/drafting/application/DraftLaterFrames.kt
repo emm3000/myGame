@@ -81,14 +81,14 @@ class DraftLaterFrames(
 
     private fun requestOn(run: DraftingRun, brief: Brief): RunRequest<ModelDrafts, DraftEntry> {
         val prompt: String = run.prompt.render(brief)
-        val request = DraftRequest(model = run.candidate, prompt = prompt, parameters = run.parameters)
+        val draftRequest = DraftRequest(model = run.candidate, prompt = prompt, parameters = run.parameters)
         return RunRequest(
             call = ModelCall(
                 model = run.candidate,
                 prompt = PromptBytes.of(prompt),
                 maxOutputTokens = run.parameters.maxOutputTokens,
             ),
-            send = { _: ModelLimits -> model.draftsOn(request) },
+            send = { _: ModelLimits -> model.draftsOn(draftRequest) },
             entriesOf = { answer: Outcome<ModelDrafts>, latency: Duration ->
                 listOf(DraftEntry(brief.key, answer, latency))
             },

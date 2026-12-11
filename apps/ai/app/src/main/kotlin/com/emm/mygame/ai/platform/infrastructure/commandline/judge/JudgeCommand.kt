@@ -1,6 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline.judge
 
-import com.emm.mygame.ai.contentreview.domain.Prompt
+import com.emm.mygame.ai.contentreview.domain.ReviewPrompt
 import com.emm.mygame.ai.drafting.application.JudgeGatedDrafts
 import com.emm.mygame.ai.drafting.application.JudgingRun
 import com.emm.mygame.ai.drafting.domain.GatedDraft
@@ -42,7 +42,7 @@ class JudgeCommand(
                 is Outcome.Failure -> return failed(opened.failure)
                 is Outcome.Success -> opened.value
             }
-        val prompt: Prompt = when (val read: Outcome<Prompt> = sources.prompts.read(arguments.prompt)) {
+        val prompt: ReviewPrompt = when (val read: Outcome<ReviewPrompt> = sources.prompts.read(arguments.prompt)) {
             is Outcome.Failure -> return failed(read.failure)
             is Outcome.Success -> read.value
         }
@@ -52,7 +52,7 @@ class JudgeCommand(
         }
     }
 
-    private fun judgingRunOf(arguments: JudgeArguments, prompt: Prompt): Outcome<JudgingRun> {
+    private fun judgingRunOf(arguments: JudgeArguments, prompt: ReviewPrompt): Outcome<JudgingRun> {
         val gated: List<GatedDraft> = when (val read = sources.gatedDrafts.read(arguments.rows)) {
             is Outcome.Failure -> return read
             is Outcome.Success -> read.value

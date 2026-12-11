@@ -10,7 +10,7 @@ import com.emm.mygame.ai.run.domain.ModelAnswer
 import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.Recorder
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
@@ -94,9 +94,9 @@ class BoundedRunTest {
     }
 }
 
-private data class Reply(override val usage: RequestEnd) : ModelAnswer
+private data class Reply(override val usage: TokenUsage) : ModelAnswer
 
-private fun answered(): Outcome<Reply> = Outcome.Success(Reply(RequestEnd.WithUsage(tokens = 500)))
+private fun answered(): Outcome<Reply> = Outcome.Success(Reply(TokenUsage.WithUsage(tokens = 500)))
 
 private class JournalRecorder(private val journal: Journal) : Recorder<String, String> {
     override fun recordHeader(header: String): Outcome<Unit> = noted(header)

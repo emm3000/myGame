@@ -2,7 +2,7 @@ package com.emm.mygame.ai.sentencefeedback.infrastructure
 
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
@@ -133,7 +133,7 @@ class SentenceFeedbackRouteTest {
             RunFailure.KeyMissing("GROQ_API_KEY"),
             RunFailure.RateLimited(GPT_OSS_120B, Duration.ofSeconds(7)),
             RunFailure.ServedOtherModel(GPT_OSS_120B, ModelId("openai/gpt-oss-20b")),
-            RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(tokens = 300)),
+            RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.WithUsage(tokens = 300)),
             RunFailure.ModelUnreachable(GPT_OSS_120B),
         )
         val model = ScriptedFeedbackModel(failures.map { failure: RunFailure -> Outcome.Failure(failure) })

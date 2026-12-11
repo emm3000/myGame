@@ -43,7 +43,7 @@ class SpendLedgerTest {
         val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
         val reservation: SpendLedger.Reservation = reserved(ledger, tokens = 300)
 
-        reservation.settle(RequestEnd.WithUsage(tokens = 120))
+        reservation.settle(TokenUsage.WithUsage(tokens = 120))
 
         assertEquals(RequestsAndTokens(requests = 9, tokens = 880), ledger.left())
     }
@@ -53,7 +53,7 @@ class SpendLedgerTest {
         val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
         val reservation: SpendLedger.Reservation = reserved(ledger, tokens = 300)
 
-        reservation.settle(RequestEnd.NoUsage)
+        reservation.settle(TokenUsage.NoUsage)
 
         assertEquals(RequestsAndTokens(requests = 9, tokens = 700), ledger.left())
     }
@@ -63,7 +63,7 @@ class SpendLedgerTest {
         val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
         val reservation: SpendLedger.Reservation = reserved(ledger, tokens = 300)
 
-        val settled: Outcome<Unit> = reservation.settle(RequestEnd.WithUsage(tokens = 450))
+        val settled: Outcome<Unit> = reservation.settle(TokenUsage.WithUsage(tokens = 450))
 
         val failure = RunFailure.UsageAboveReservation(reservedTokens = 300, usedTokens = 450)
         assertEquals(Outcome.Failure(failure), settled)
@@ -72,10 +72,10 @@ class SpendLedgerTest {
     @Test
     fun `a usage of the largest Long on a later request answers the failure that names both, never throwing`() {
         val ledger = SpendLedger(cap = RequestsAndTokens(requests = 10, tokens = 1_000))
-        reserved(ledger, tokens = 500).settle(RequestEnd.WithUsage(tokens = 400))
+        reserved(ledger, tokens = 500).settle(TokenUsage.WithUsage(tokens = 400))
         val secondRequest: SpendLedger.Reservation = reserved(ledger, tokens = 500)
 
-        val settled: Outcome<Unit> = secondRequest.settle(RequestEnd.WithUsage(tokens = Long.MAX_VALUE))
+        val settled: Outcome<Unit> = secondRequest.settle(TokenUsage.WithUsage(tokens = Long.MAX_VALUE))
 
         val failure = RunFailure.UsageAboveReservation(reservedTokens = 500, usedTokens = Long.MAX_VALUE)
         assertEquals(Outcome.Failure(failure), settled)

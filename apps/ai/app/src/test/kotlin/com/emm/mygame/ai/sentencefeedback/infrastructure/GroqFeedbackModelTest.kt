@@ -3,7 +3,7 @@ package com.emm.mygame.ai.sentencefeedback.infrastructure
 import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.ReasoningEffort
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
 import com.emm.mygame.ai.run.infrastructure.GROQ_FREE_PLAN_LIMITS
@@ -47,7 +47,7 @@ class GroqFeedbackModelTest {
         val expected = ModelFeedback(
             feedback = SentenceFeedback.Corrected("I need two tickets."),
             servedModel = GPT_OSS_120B,
-            usage = RequestEnd.WithUsage(tokens = 1_026),
+            usage = TokenUsage.WithUsage(tokens = 1_026),
             promptTokens = 812,
             cachedTokens = 512,
             completionTokens = 214,
@@ -69,7 +69,7 @@ class GroqFeedbackModelTest {
         val correctedWithout = """{\"kind\": \"corrected\", \"correction\": null}"""
         val naturalWith = """{\"kind\": \"natural\", \"correction\": \"I need two tickets.\"}"""
         val offSchema: Outcome<ModelFeedback> =
-            Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(tokens = 1_026)))
+            Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.WithUsage(tokens = 1_026)))
 
         assertEquals(offSchema, answerTo(completionNaming(GPT_OSS_120B.value, correctedWithout)).first)
         assertEquals(offSchema, answerTo(completionNaming(GPT_OSS_120B.value, naturalWith)).first)

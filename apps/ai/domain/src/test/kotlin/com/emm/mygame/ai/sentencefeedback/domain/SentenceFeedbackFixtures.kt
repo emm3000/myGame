@@ -7,7 +7,7 @@ import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.ReasoningEffort
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -37,7 +37,7 @@ fun answered(feedback: SentenceFeedback): Outcome<ModelFeedback> = Outcome.Succe
     ModelFeedback(
         feedback = feedback,
         servedModel = GPT_OSS_120B,
-        usage = RequestEnd.WithUsage(300),
+        usage = TokenUsage.WithUsage(300),
         promptTokens = 250,
         cachedTokens = 0,
         completionTokens = 50,
@@ -45,7 +45,7 @@ fun answered(feedback: SentenceFeedback): Outcome<ModelFeedback> = Outcome.Succe
 )
 
 fun offSchema(): Outcome<ModelFeedback> =
-    Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(300)))
+    Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.WithUsage(300)))
 
 fun correctedExample(id: String, sentence: String, references: List<String>): FeedbackExample =
     FeedbackExample(id = ExampleId(id), sentence = sentence, references = references, label = FeedbackLabel.Corrected)

@@ -1,6 +1,6 @@
 package com.emm.mygame.ai.contentreview.application
 
-import com.emm.mygame.ai.contentreview.domain.RunEntry
+import com.emm.mygame.ai.contentreview.domain.ReviewEntry
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
 import com.emm.mygame.ai.contentreview.domain.contentReviewV1
 import com.emm.mygame.ai.run.domain.ANSWER_TIME
@@ -89,7 +89,7 @@ class RunContentReviewTest {
 
         scene.execute(reviewRun(exampleCount = 3))
 
-        val third = RunEntry(example = ExampleId("example-3"), answer = okAnswer(), latency = ANSWER_TIME)
+        val third = ReviewEntry(example = ExampleId("example-3"), answer = okAnswer(), latency = ANSWER_TIME)
         assertEquals(third, scene.recorder.entries[2])
         assertEquals(Duration.ofSeconds(60), Duration.between(TEN_O_CLOCK, scene.model.sentAt[2]))
     }
@@ -143,6 +143,6 @@ class RunContentReviewTest {
         val outcome: Outcome<RunEnd> = scene.execute(reviewRun(exampleCount = 2))
 
         assertEquals(Outcome.Success(RunEnd.Complete), outcome)
-        assertEquals(listOf(Duration.ZERO, Duration.ZERO), scene.recorder.entries.map(RunEntry::latency))
+        assertEquals(listOf(Duration.ZERO, Duration.ZERO), scene.recorder.entries.map(ReviewEntry::latency))
     }
 }

@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.LocalDate
 
-class RunRecordTest {
+class ReviewRecordTest {
     @Test
     fun `a record holds one entry for each example at most`() {
-        val first: RunEntry = entryOf(example = "home-1", answer = answerOf(Verdict.Ok))
-        val again: RunEntry = entryOf(example = "home-1", answer = answerOf(Verdict.Ok))
+        val first: ReviewEntry = entryOf(example = "home-1", answer = answerOf(Verdict.Ok))
+        val again: ReviewEntry = entryOf(example = "home-1", answer = answerOf(Verdict.Ok))
         val tenOClock: RunHeader = runHeader(start = Instant.parse("2026-12-03T10:00:00Z"), dataset = contentReviewV1())
 
         assertThrows(IllegalArgumentException::class.java) {
-            RunRecord(header = tenOClock, entries = listOf(first, again), end = RunEnd.Complete)
+            ReviewRecord(header = tenOClock, entries = listOf(first, again), end = RunEnd.Complete)
         }
     }
 
