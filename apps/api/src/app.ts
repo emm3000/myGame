@@ -68,7 +68,6 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
   healthRoutes(app)
   app
     .route('/', accountRoutes(dependencies))
-    .route('/learner', learnerRoutes(dependencies))
     .route('/reviews', learningRoutes(dependencies))
     .route('/', sentenceFeedbackRoutes(dependencies))
     .route('/placement', placementRoutes(dependencies))
@@ -76,6 +75,7 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/report', reportRoutes(dependencies))
     .route('/town/map', regionMapRoutes(dependencies))
     .route('/town', townRoutes(dependencies))
+    .route('/learner', learnerRoutes(dependencies))
   app.doc('/openapi.json', {
     openapi: '3.0.0',
     info: { title: 'myGame api', version: '0.0.0' },
