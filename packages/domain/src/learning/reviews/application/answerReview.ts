@@ -8,21 +8,14 @@ import type { Clock } from '#platform/domain/Clock'
 import type { PlayerId } from '#player/PlayerId'
 import { ok, type Result } from '#Result'
 import type { Instant } from '#time/Instant'
-import { saveChangedTown } from '#town/application/saveChangedTown'
-import type { EarnedSkillRepository } from '#town/domain/EarnedSkillRepository'
-import { earnTownSkill } from '#town/domain/earnTownSkill'
-import { settleTownTo } from '#town/domain/settleTownTo'
-import type { Town } from '#town/domain/Town'
-import type { TownCatalog } from '#town/domain/TownCatalog'
-import type { TownNews } from '#town/domain/TownNews'
-import type { TownRepository } from '#town/domain/TownRepository'
-import type { TownSkill } from '#town/domain/TownSkill'
 import type { LessonCatalog } from '../../curriculum/domain/LessonCatalog'
 import type { CardRepository } from '../../domain/CardRepository'
 import type { HeldCard } from '../../domain/HeldCard'
 import { heldCardsOf } from '../../domain/HeldCards'
 import type { Lesson, WordId } from '../../domain/Lesson'
 import { isLessonRetained } from '../../retention/domain/isLessonRetained'
+import type { RetainedLesson } from '../../retention/domain/RetainedLesson'
+import type { RetainedLessonRepository } from '../../retention/domain/RetainedLessonRepository'
 import { type AnsweredReview, ratedReviewOf } from '../domain/AnsweredReview'
 import type { AnswerReviewCommand } from '../domain/AnswerReviewCommand'
 import { admitDueReview, type DueReview } from '../domain/admitDueReview'
@@ -43,57 +36,25 @@ export type AnswerReviewDependencies = ReleaseContent & {
   readonly lessons: LessonCatalog
   readonly clock: Clock
   readonly terms: MemoryTerms
-  readonly skills: EarnedSkillRepository
-  readonly towns: TownRepository
-  readonly news: TownNews
-  readonly catalog: TownCatalog
+  readonly retainedLessons: RetainedLessonRepository
 }
 
-const rebaseTownAtEarn = async (
-  town: Town,
-  skill: TownSkill,
-  { towns, news, catalog }: AnswerReviewDependencies,
-): Promise<Result<void, DomainError>> => {
-  const settled = settleTownTo(town, catalog, skill.earnedAt)
-  if (!settled.ok) {
-    return settled
-  }
-  const earned = earnTownSkill(settled.value.town, skill, catalog)
-  if (!earned.ok) {
-    return earned
-  }
-  const events = [...settled.value.events, ...earned.value.events]
-  return saveChangedTown({ town: earned.value.town, events }, towns, news)
-}
-
-const earnSkill = async (
+const storeRetainedLesson = async (
   playerId: PlayerId,
   lesson: Lesson,
-  earnedAt: Instant,
-  dependencies: AnswerReviewDependencies,
-): Promise<Result<TownSkill | undefined, DomainError>> => {
-  const { skills, towns } = dependencies
-  const earned = await skills.skillsOf(playerId)
-  if (!earned.ok) {
-    return earned
+  retainedAt: Instant,
+  { retainedLessons }: AnswerReviewDependencies,
+): Promise<Result<RetainedLesson | undefined, DomainError>> => {
+  const stored = await retainedLessons.retainedLessonsOf(playerId)
+  if (!stored.ok) {
+    return stored
   }
-  if (earned.value.some(({ lessonId }) => lessonId === lesson.id)) {
+  if (stored.value.some(({ lessonId }) => lessonId === lesson.id)) {
     return ok(undefined)
   }
-  const town = await towns.townOf(playerId)
-  if (!town.ok) {
-    return town
-  }
-  const skill: TownSkill = { lessonId: lesson.id, ...lesson.skill, earnedAt }
-  const saved = await skills.save(playerId, skill)
-  if (!saved.ok) {
-    return saved
-  }
-  if (town.value === undefined) {
-    return ok(skill)
-  }
-  const rebased = await rebaseTownAtEarn(town.value, skill, dependencies)
-  return rebased.ok ? ok(skill) : rebased
+  const retained: RetainedLesson = { lessonId: lesson.id, retainedAt }
+  const saved = await retainedLessons.save(playerId, retained)
+  return saved.ok ? ok(retained) : saved
 }
 
 const cardsAfterAnswer = (
@@ -103,14 +64,14 @@ const cardsAfterAnswer = (
 ): ReadonlyArray<HeldCard> =>
   held.map((heldCard) => (heldCard.wordId === wordId ? { wordId, card } : heldCard))
 
-const skillEarnedBy = async (
+const lessonRetainedBy = async (
   playerId: PlayerId,
   review: DueReview,
   before: ReadonlyArray<HeldCard>,
   after: ReadonlyArray<HeldCard>,
-  earnedAt: Instant,
+  retainedAt: Instant,
   dependencies: AnswerReviewDependencies,
-): Promise<Result<TownSkill | undefined, DomainError>> => {
+): Promise<Result<RetainedLesson | undefined, DomainError>> => {
   const { lesson } = review
   const starts = await dependencies.bandStarts.bandStartsOf(playerId)
   if (!starts.ok) {
@@ -123,7 +84,7 @@ const skillEarnedBy = async (
   if (released.includes(review.word.id) || !isLessonRetained(lesson, afterReview)) {
     return ok(undefined)
   }
-  return earnSkill(playerId, lesson, earnedAt, dependencies)
+  return storeRetainedLesson(playerId, lesson, retainedAt, dependencies)
 }
 
 const markNearMiss = async (
@@ -192,7 +153,7 @@ export const answerReview = async (
     return recorded
   }
   const after = cardsAfterAnswer(held.value, wordId, next.value)
-  const earnedSkill = await skillEarnedBy(
+  const retained = await lessonRetainedBy(
     playerId,
     review.value,
     held.value,
@@ -200,10 +161,8 @@ export const answerReview = async (
     now,
     dependencies,
   )
-  if (!earnedSkill.ok) {
-    return earnedSkill
+  if (!retained.ok) {
+    return retained
   }
-  return ok(
-    ratedReviewOf(rating, next.value, earnedSkill.value, held.value, after, dependencies.catalog),
-  )
+  return ok(ratedReviewOf(rating, next.value, retained.value, after))
 }

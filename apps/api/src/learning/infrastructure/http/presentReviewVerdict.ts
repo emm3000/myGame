@@ -1,23 +1,6 @@
-import type { RaisedSkill, ReviewVerdict } from '@mygame/contracts'
+import type { ReviewVerdict } from '@mygame/contracts'
 import { isoOf } from '#platform/infrastructure/http/isoOf'
-import type { EarnedSkillView, ReviewVerdictView } from './gatherReviewVerdict'
-
-const presentRaisedSkill = ({
-  skill,
-  level,
-  ratePerHourBefore,
-  ratePerHourAfter,
-  words,
-}: EarnedSkillView): RaisedSkill => ({
-  lessonId: skill.lessonId,
-  resource: skill.resource,
-  ratePercent: skill.ratePercent,
-  earnedAt: isoOf(skill.earnedAt),
-  level,
-  ratePerHourBefore,
-  ratePerHourAfter,
-  words: [...words],
-})
+import type { ReviewVerdictView } from './gatherReviewVerdict'
 
 export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => {
   if (view.kind === 'nearMiss') {
@@ -29,7 +12,7 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
     dueAt: isoOf(view.dueAt),
     stableWordCount: view.stableWordCount,
     retainedWordCount: view.retainedWordCount,
-    openedLevel: view.openedLevel,
+    openedLevel: null,
   }
   if (view.kind === 'wrong') {
     return { ...shown, kind: 'wrong' }
@@ -37,6 +20,10 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
   return {
     ...shown,
     kind: 'correct',
-    earnedSkill: view.earnedSkill === null ? null : presentRaisedSkill(view.earnedSkill),
+    earnedSkill: null,
+    retainedLesson:
+      view.retainedLesson === null
+        ? null
+        : { lessonId: view.retainedLesson.lessonId, words: [...view.retainedLesson.words] },
   }
 }

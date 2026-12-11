@@ -33,6 +33,7 @@ describe('the learning routes', () => {
         retainedWordCount: 0,
         openedLevel: null,
         earnedSkill: null,
+        retainedLesson: null,
       })
     })
 

@@ -41,32 +41,34 @@ const studiedBoth =
 
 const lapsedBoth = chromeLessons.flatMap((lesson) => cardsOf(lesson, cardAt(1.2)))
 
-const skillOf = (lessonId: string): { readonly lessonId: string } => ({ lessonId })
+const retainedLessonOf = (lessonId: string): { readonly lessonId: string } => ({ lessonId })
 
 describe('chromePhaseOf', () => {
   it('keeps the chrome Spanish until every chrome lesson is studied', () => {
     expect([
       chromePhaseOf('es', chromeLessons, [], []),
-      chromePhaseOf('es', chromeLessons, studiedFirst, [skillOf('lesson-1')]),
+      chromePhaseOf('es', chromeLessons, studiedFirst, [retainedLessonOf('lesson-1')]),
     ]).toEqual(['scaffold', 'scaffold'])
   })
 
   it('turns the chrome to both once every chrome lesson is studied', () => {
-    expect(chromePhaseOf('es', chromeLessons, studiedBoth, [skillOf('lesson-1')])).toBe('both')
+    expect(chromePhaseOf('es', chromeLessons, studiedBoth, [retainedLessonOf('lesson-1')])).toBe(
+      'both',
+    )
   })
 
-  it('turns the chrome to English once every chrome lesson skill is earned', () => {
-    const skills = [skillOf('lesson-1'), skillOf('lesson-2')]
+  it('turns the chrome to English once every chrome lesson is retained', () => {
+    const retainedLessons = [retainedLessonOf('lesson-1'), retainedLessonOf('lesson-2')]
 
-    expect(chromePhaseOf('es', chromeLessons, studiedBoth, skills)).toBe('english')
+    expect(chromePhaseOf('es', chromeLessons, studiedBoth, retainedLessons)).toBe('english')
   })
 
   it('never moves the chrome phase back', () => {
-    const skills = [skillOf('lesson-1'), skillOf('lesson-2')]
+    const retainedLessons = [retainedLessonOf('lesson-1'), retainedLessonOf('lesson-2')]
 
     expect([
-      chromePhaseOf('es', chromeLessons, lapsedBoth, skills),
-      chromePhaseOf('es', chromeLessons, lapsedBoth, [skillOf('lesson-1')]),
+      chromePhaseOf('es', chromeLessons, lapsedBoth, retainedLessons),
+      chromePhaseOf('es', chromeLessons, lapsedBoth, [retainedLessonOf('lesson-1')]),
     ]).toEqual(['english', 'both'])
   })
 

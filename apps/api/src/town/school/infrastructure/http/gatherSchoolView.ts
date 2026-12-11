@@ -104,7 +104,7 @@ export const gatherSchoolView = (
   lessons: LessonLibrary,
   memoryTerms: MemoryTerms,
 ): Result<SchoolView, DomainError> => {
-  const { town, at, lessonSlot, cards, bandStarts, scaffold } = reading
+  const { town, at, lessonSlot, cards, retainedLessons, bandStarts, scaffold } = reading
   const school = schoolLevelOf(town.buildingLevels.school, catalog)
   if (!school.ok) {
     return school
@@ -132,6 +132,6 @@ export const gatherSchoolView = (
       retainedWords: retainedWordsOf(lessons.lessons(), town.skills, cards),
       nextInLearningDueAt: nextInLearningDueAt.value,
     },
-    chromePhase: chromePhaseOf(scaffold, lessons.chromeLessons(), cards, town.skills),
+    chromePhase: chromePhaseOf(scaffold, lessons.chromeLessons(), cards, retainedLessons),
   })
 }

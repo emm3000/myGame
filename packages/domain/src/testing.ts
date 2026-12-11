@@ -4,6 +4,7 @@ export { MemoryChromeProgressReader } from '#account/testing/MemoryChromeProgres
 export { MemoryMailer } from '#account/testing/MemoryMailer'
 export { inMemoryBandStarts } from '#holdout/testing/inMemoryBandStarts'
 export { MemoryFeedbackRequests } from '#learning/feedback/testing/MemoryFeedbackRequests'
+export { inMemoryRetainedLessons } from '#learning/retention/testing/inMemoryRetainedLessons'
 export { inMemoryPendingReviews } from '#learning/reviews/testing/inMemoryPendingReviews'
 export { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'
 export { inMemoryCards } from '#learning/testing/inMemoryCards'

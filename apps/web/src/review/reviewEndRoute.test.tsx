@@ -68,6 +68,7 @@ const correctSchool: ReviewVerdict = {
   stableWordCount: 0,
   retainedWordCount: 0,
   openedLevel: null,
+  retainedLesson: null,
   earnedSkill: null,
 }
 
@@ -225,6 +226,7 @@ const earningVerdict = (
   ratePerHourAfter: number | null,
 ): ReviewVerdict => ({
   ...correctSchool,
+  retainedLesson: null,
   earnedSkill: {
     ...earnedFood,
     level: 1,

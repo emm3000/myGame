@@ -12,7 +12,10 @@ const correct = {
   retainedWordCount: 5,
   openedLevel: null,
   earnedSkill: null,
+  retainedLesson: null,
 }
+
+const lessonOneRetained = { lessonId: 'lesson-1', words: ['home', 'school'] }
 
 const earnedFood = {
   lessonId: 'lesson-1',
@@ -36,6 +39,24 @@ describe('ReviewAnswerSchema', () => {
 
   it('parses a correct answer with the next due instant', () => {
     expect(verdictSchema.parse(correct)).toEqual(correct)
+  })
+
+  it('parses the lesson a correct answer retained with the words the learner holds', () => {
+    const retaining = { ...correct, retainedLesson: lessonOneRetained }
+
+    expect(verdictSchema.parse(retaining)).toEqual(retaining)
+  })
+
+  it('rejects a correct answer that does not say whether it retained a lesson', () => {
+    const { retainedLesson: _, ...withoutRetainedLesson } = correct
+
+    expect(verdictSchema.safeParse(withoutRetainedLesson).success).toBe(false)
+  })
+
+  it('rejects a retained lesson with a blank word', () => {
+    const retainedLesson = { ...lessonOneRetained, words: [''] }
+
+    expect(verdictSchema.safeParse({ ...correct, retainedLesson }).success).toBe(false)
   })
 
   it('parses the skill a correct answer earns with the rate before and after', () => {

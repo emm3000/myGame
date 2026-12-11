@@ -210,6 +210,7 @@ it('sends the chosen meaning by its choice id', async () => {
     stableWordCount: 0,
     retainedWordCount: 0,
     openedLevel: null,
+    retainedLesson: null,
     earnedSkill: null,
   })
   await showReview(withReviews([homeRecognition], null), { answerReview })
@@ -330,6 +331,7 @@ const correctSchool: ReviewAnswer['verdict'] = {
   stableWordCount: 0,
   retainedWordCount: 0,
   openedLevel: null,
+  retainedLesson: null,
   earnedSkill: null,
 }
 
@@ -368,6 +370,7 @@ const foodSkill = {
 it('names the skill a correct answer earns at the level the api answers', async () => {
   const answerReview = answering({
     ...correctSchool,
+    retainedLesson: null,
     earnedSkill: { ...foodSkill, level: 2, ratePerHourBefore: 120, ratePerHourAfter: 126 },
   })
   await showReview(recallDue, { answerReview })
@@ -385,6 +388,7 @@ it('names the skill a correct answer earns at the level the api answers', async 
 it('shows an earned skill without rates while the player holds no town', async () => {
   const answerReview = answering({
     ...correctSchool,
+    retainedLesson: null,
     earnedSkill: { ...foodSkill, level: 1, ratePerHourBefore: null, ratePerHourAfter: null },
   })
   await showReview(recallDue, { answerReview })
@@ -403,6 +407,7 @@ it('draws the opened level after the verdict line and the earned skill', async (
   const answerReview = answering({
     ...correctSchool,
     openedLevel: 3,
+    retainedLesson: null,
     earnedSkill: { ...foodSkill, level: 2, ratePerHourBefore: 120, ratePerHourAfter: 126 },
   })
   await showReview(recallDue, { answerReview })
@@ -929,6 +934,7 @@ const ratesShownIn = async (
 ): Promise<void> => {
   const answerReview = answering({
     ...correctSchool,
+    retainedLesson: null,
     earnedSkill: { ...foodSkill, level: 2, ratePerHourBefore: 120, ratePerHourAfter: 126 },
   })
   await showReviewIn(language, { answerReview })

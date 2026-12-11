@@ -56,6 +56,7 @@ const correctSchool: ReviewAnswer['verdict'] = {
   stableWordCount: 0,
   retainedWordCount: 0,
   openedLevel: null,
+  retainedLesson: null,
   earnedSkill: null,
 }
 

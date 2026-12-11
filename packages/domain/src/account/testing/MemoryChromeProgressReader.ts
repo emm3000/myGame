@@ -11,7 +11,7 @@ export class MemoryChromeProgressReader implements ChromeProgressReader {
   private readonly players = new Set<PlayerId>()
   private readonly towns = new Set<PlayerId>()
   private readonly cards = new Map<PlayerId, ReadonlyArray<WordId>>()
-  private readonly skills = new Map<PlayerId, ReadonlyArray<LessonId>>()
+  private readonly retainedLessons = new Map<PlayerId, ReadonlyArray<LessonId>>()
   private readonly lessons = new Map<PlayerId, RunningLesson>()
 
   async chromeProgressOf(playerId: PlayerId): Promise<ChromeProgress | undefined> {
@@ -20,7 +20,9 @@ export class MemoryChromeProgressReader implements ChromeProgressReader {
     }
     return {
       cards: [...(this.cards.get(playerId) ?? [])].sort(byText).map((wordId) => ({ wordId })),
-      skills: [...(this.skills.get(playerId) ?? [])].sort(byText).map((lessonId) => ({ lessonId })),
+      retainedLessons: [...(this.retainedLessons.get(playerId) ?? [])]
+        .sort(byText)
+        .map((lessonId) => ({ lessonId })),
       lessonSlot: this.towns.has(playerId) ? (this.lessons.get(playerId) ?? null) : null,
     }
   }
@@ -33,8 +35,8 @@ export class MemoryChromeProgressReader implements ChromeProgressReader {
     this.cards.set(playerId, [...(this.cards.get(playerId) ?? []), wordId])
   }
 
-  earnSkill(playerId: PlayerId, lessonId: LessonId): void {
-    this.skills.set(playerId, [...(this.skills.get(playerId) ?? []), lessonId])
+  retainLesson(playerId: PlayerId, lessonId: LessonId): void {
+    this.retainedLessons.set(playerId, [...(this.retainedLessons.get(playerId) ?? []), lessonId])
   }
 
   foundTown(playerId: PlayerId): void {

@@ -11,7 +11,7 @@ export type ChromeProgressFixture = {
   readonly progress: ChromeProgressReader
   readonly signUp: (playerId: PlayerId) => Promise<void>
   readonly holdCard: (playerId: PlayerId, wordId: WordId) => Promise<void>
-  readonly earnSkill: (playerId: PlayerId, lessonId: LessonId) => Promise<void>
+  readonly retainLesson: (playerId: PlayerId, lessonId: LessonId) => Promise<void>
   readonly foundTown: (playerId: PlayerId) => Promise<void>
   readonly runLesson: (playerId: PlayerId, lessonId: LessonId, finishesAt: Instant) => Promise<void>
 }
@@ -38,13 +38,13 @@ export const chromeProgressReaderContract = (
       ])
     })
 
-    it('answers the skills the player has earned, in lesson id order', async () => {
-      const { progress, signUp, earnSkill } = await arrange()
+    it('answers the lessons the player has retained, in lesson id order', async () => {
+      const { progress, signUp, retainLesson } = await arrange()
       await signUp(ana)
-      await earnSkill(ana, 'lesson-2')
-      await earnSkill(ana, 'lesson-1')
+      await retainLesson(ana, 'lesson-2')
+      await retainLesson(ana, 'lesson-1')
 
-      expect((await progress.chromeProgressOf(ana))?.skills).toEqual([
+      expect((await progress.chromeProgressOf(ana))?.retainedLessons).toEqual([
         { lessonId: 'lesson-1' },
         { lessonId: 'lesson-2' },
       ])
@@ -69,7 +69,7 @@ export const chromeProgressReaderContract = (
 
       expect(await progress.chromeProgressOf(ana)).toEqual({
         cards: [],
-        skills: [],
+        retainedLessons: [],
         lessonSlot: null,
       })
     })
@@ -81,18 +81,18 @@ export const chromeProgressReaderContract = (
       expect((await progress.chromeProgressOf(ana))?.lessonSlot).toBeNull()
     })
 
-    it("leaves out another player's cards, skills and lesson", async () => {
-      const { progress, signUp, holdCard, earnSkill, foundTown, runLesson } = await arrange()
+    it("leaves out another player's cards, retained lessons and lesson", async () => {
+      const { progress, signUp, holdCard, retainLesson, foundTown, runLesson } = await arrange()
       await signUp(ana)
       await signUp(bruno)
       await holdCard(bruno, 'lesson-1-1')
-      await earnSkill(bruno, 'lesson-1')
+      await retainLesson(bruno, 'lesson-1')
       await foundTown(bruno)
       await runLesson(bruno, 'lesson-2', finishesAt)
 
       expect(await progress.chromeProgressOf(ana)).toEqual({
         cards: [],
-        skills: [],
+        retainedLessons: [],
         lessonSlot: null,
       })
     })

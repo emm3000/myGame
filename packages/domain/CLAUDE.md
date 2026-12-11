@@ -17,7 +17,6 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `principles.m
 - `memory/domain/` is a port of py-fsrs 6.3.2 at commit `9446cb06`, with no fuzz, and keeps its arithmetic: whole days floored, a review interval rounded half to even as Python's `round` (2.5 days is 2, 3.5 is 4), every `e ** x` written `Math.E ** x`, never `Math.exp`.
 - `reviewMemoryCard` never checks the due instant: a use case that rates a card first refuses one not yet due, through `admitDueReview`.
 - `answerReview` copies the pending review's `shownFrame` and never recomputes the frame: the stage can grow between a read and its answer.
-- `answerReview` reads the player's town before it saves the earned skill: a store that loads the skills with the town would otherwise earn the skill twice.
 - `Headword` and `WordId` are both `string`, so the compiler catches no mix: `BandStart.heldOutWords` holds headwords (`headwordOf`, the lowercase lemma), never word ids, since the draw spans the whole band and a later content batch gives most of its words their id.
 - `deriveResourceRates` multiplies the whole percents and divides once, `rate × product / 100 ** count`: decimal factors and chained divisions drift in floating point (ADR 016).
 - A season's percents are read only through `seasonPercentsAt` and `townSeasonAt`, so the percent a read answers is the one its durations and rates use. Nothing else reads `seasons.productionPercent` or `seasons.durationPercent`.

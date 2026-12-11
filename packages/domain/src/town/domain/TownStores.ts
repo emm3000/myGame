@@ -1,6 +1,7 @@
 import type { Accounts } from '#account/domain/Accounts'
 import type { BandStartRepository } from '#holdout/domain/BandStartRepository'
 import type { CardRepository } from '#learning/domain/CardRepository'
+import type { RetainedLessonRepository } from '#learning/retention/domain/RetainedLessonRepository'
 import type { PendingReviewRepository } from '#learning/reviews/domain/PendingReviewRepository'
 import type { ReviewLog } from '#learning/reviews/domain/ReviewLog'
 import type { PlacementRepository } from '#placement/domain/PlacementRepository'
@@ -26,6 +27,7 @@ export type TownStores = {
   readonly pendingReviews: PendingReviewRepository
   readonly reviewLog: ReviewLog
   readonly earnedSkills: EarnedSkillRepository
+  readonly retainedLessons: RetainedLessonRepository
   readonly bandStarts: BandStartRepository
   readonly placements: PlacementRepository
   readonly regionMap: RegionMapReader

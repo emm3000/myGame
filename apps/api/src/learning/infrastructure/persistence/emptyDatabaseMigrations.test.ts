@@ -107,6 +107,7 @@ describe('the migrations', () => {
       'placements',
       'player_seen_tips',
       'players',
+      'retained_lessons',
       'review_log',
       'sentence_feedback_requests',
       'sessions',

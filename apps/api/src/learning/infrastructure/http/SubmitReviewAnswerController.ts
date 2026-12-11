@@ -5,7 +5,7 @@ import {
   ReviewAnswerSchema,
   ReviewRequestSchema,
 } from '@mygame/contracts'
-import type { MemoryTerms, SubmitReviewAnswer, TownCatalog } from '@mygame/domain'
+import type { MemoryTerms, SubmitReviewAnswer } from '@mygame/domain'
 import type { Context } from 'hono'
 import type { SignedInPlayer } from '#account/infrastructure/http/requirePlayer'
 import { readJsonBody } from '#platform/infrastructure/http/readJsonBody'
@@ -30,7 +30,7 @@ export const submitReviewAnswerDeclaration = createRoute(
     },
     responses: {
       200: jsonResponse(
-        'The verdict the server graded; an earned skill carries the town’s rates, or null rates without a town.',
+        'The verdict the server graded; a correct one names the lesson it retained, or null.',
         ReviewAnswerSchema,
       ),
       400: malformedResponse('path or body'),
@@ -41,7 +41,6 @@ export const submitReviewAnswerDeclaration = createRoute(
 
 export type SubmitReviewAnswerControllerDependencies = {
   readonly submitReviewAnswer: SubmitReviewAnswer
-  readonly townCatalog: TownCatalog
   readonly memoryTerms: MemoryTerms
 }
 
@@ -54,7 +53,7 @@ export class SubmitReviewAnswerController {
     if (!path.success || !request.success) {
       return respondRefusal(c, { kind: 'MalformedRequest' })
     }
-    const { submitReviewAnswer, townCatalog, memoryTerms } = this.dependencies
+    const { submitReviewAnswer, memoryTerms } = this.dependencies
     const outcome = await submitReviewAnswer.execute({
       playerId: c.var.playerId,
       wordId: path.data.wordId,
@@ -63,7 +62,7 @@ export class SubmitReviewAnswerController {
     if (!outcome.ok) {
       return respondRefusal(c, outcome.error)
     }
-    const verdict = gatherReviewVerdict(outcome.value, townCatalog, memoryTerms)
+    const verdict = gatherReviewVerdict(outcome.value, memoryTerms)
     if (!verdict.ok) {
       return respondRefusal(c, verdict.error)
     }

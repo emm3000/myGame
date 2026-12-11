@@ -1,8 +1,9 @@
 import type { TownReader, TownWithSchool } from '@mygame/domain'
 import { type DomainError, ok, type PlayerId, type Result } from '@mygame/domain'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { players } from '#account/infrastructure/persistence/accountTables'
 import { storedScaffoldColumns } from '#account/infrastructure/persistence/storedScaffoldColumns'
+import { retainedLessons } from '#learning/infrastructure/persistence/learningTables'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 import { aggregatedBandStartsOf, bandStartsFrom } from './aggregatedBandStarts'
 import { aggregatedCardsOf, heldCardsOf } from './aggregatedCards'
@@ -26,6 +27,9 @@ export class DrizzleTownReader implements TownReader {
         ...aggregatedTown,
         lessonSlot: townLessonSlots,
         cards: aggregatedCardsOf(towns.playerId),
+        retainedLessonIds: sql<
+          ReadonlyArray<string>
+        >`coalesce((SELECT array_agg(${retainedLessons.lessonId} ORDER BY ${retainedLessons.lessonId} COLLATE "C") FROM ${retainedLessons} WHERE ${retainedLessons.playerId} = ${towns.playerId}), '{}')`,
         bandStarts: aggregatedBandStartsOf(towns.playerId),
         placementScores: aggregatedPlacementScoresOf(towns.playerId),
         seenTips: aggregatedSeenTipsOf(towns.playerId),
@@ -58,6 +62,7 @@ export class DrizzleTownReader implements TownReader {
       town: town.value,
       lessonSlot: lessonSlotFromRow(row.lessonSlot),
       cards: cards.value,
+      retainedLessons: row.retainedLessonIds.map((lessonId) => ({ lessonId })),
       bandStarts: bandStarts.value,
       placementScores: placementScores.value,
       guidanceDismissedAt: instantFromColumn(row.town.guidanceDismissedAt) ?? undefined,

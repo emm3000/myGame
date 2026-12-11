@@ -8,23 +8,15 @@ import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
 import type { Clock } from '#platform/domain/Clock'
 import { Instant } from '#time/Instant'
-import type { BuildingLevel } from '#town/building/domain/BuildingLevel'
-import type { WorkSlot } from '#town/building/domain/BuildingWork'
-import type { EarnedSkillRepository } from '#town/domain/EarnedSkillRepository'
-import type { Town } from '#town/domain/Town'
-import type { TownSkill } from '#town/domain/TownSkill'
-import { accrueTown } from '#town/resources/domain/accrueTown'
-import { inMemoryEarnedSkills } from '#town/testing/inMemoryEarnedSkills'
-import { type InMemoryTownNews, inMemoryTownNews } from '#town/testing/inMemoryTownNews'
-import { type InMemoryTowns, inMemoryTowns } from '#town/testing/inMemoryTowns'
-import { plainTownLevels, plainTownSettings, townCatalogOf } from '#town/testing/townCatalogOf'
-import { type TownShape, townOf } from '#town/testing/townFixtures'
 import { inMemoryBands } from '../../curriculum/testing/inMemoryBands'
 import { inMemoryLessons } from '../../curriculum/testing/inMemoryLessons'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
 import type { HeldCard } from '../../domain/HeldCard'
 import { heldCardsOf } from '../../domain/HeldCards'
 import type { Lesson } from '../../domain/Lesson'
+import type { RetainedLesson } from '../../retention/domain/RetainedLesson'
+import type { RetainedLessonRepository } from '../../retention/domain/RetainedLessonRepository'
+import { inMemoryRetainedLessons } from '../../retention/testing/inMemoryRetainedLessons'
 import { type InMemoryCards, inMemoryCards, type OwnedCard } from '../../testing/inMemoryCards'
 import type { AnswerReviewDependencies } from '../application/answerReview'
 import type { PendingReview } from '../domain/PendingReview'
@@ -94,35 +86,6 @@ export const MILLISECONDS_PER_HOUR = 3_600_000
 export const hoursAfter = (instant: Instant, hours: number): Instant =>
   Instant.fromEpochMilliseconds(instant.epochMilliseconds + hours * MILLISECONDS_PER_HOUR)
 
-export const homesUpToTen: ReadonlyArray<BuildingLevel> = [
-  ...plainTownLevels,
-  ...[3, 4, 5, 6, 7, 8, 9, 10].map(
-    (level): BuildingLevel => ({
-      building: 'homes',
-      level,
-      cost: { money: 0, food: 0, power: 0, material: 0 },
-      durationSeconds: 60 * level,
-      people: 0,
-      peopleSupplied: 20 * level,
-    }),
-  ),
-]
-
-export const catalog = townCatalogOf(plainTownSettings, homesUpToTen)
-
-export const cardsHeldAs = (
-  standing: string,
-  count: number,
-  card: MemoryCard,
-): ReadonlyArray<OwnedCard> =>
-  Array.from({ length: count }, (_, index) => ownedBy(`${standing}-${index + 1}`, card))
-
-export const stableCardsOf = (count: number): ReadonlyArray<OwnedCard> =>
-  cardsHeldAs('stable', count, firstRecallDoneCard)
-
-export const retainedCardsOf = (count: number): ReadonlyArray<OwnedCard> =>
-  cardsHeldAs('retained', count, retainedCard)
-
 export const lastRecallAt = dueAtOf(firstRecallDoneCard)
 
 export const retainedExceptSchool = (schoolCard: MemoryCard): ReadonlyArray<OwnedCard> => [
@@ -133,20 +96,8 @@ export const retainedExceptSchool = (schoolCard: MemoryCard): ReadonlyArray<Owne
   ownedBy('school', schoolCard),
 ]
 
-export const farmingTownStoredAt = (storedAt: Instant, shape: Partial<TownShape> = {}): Town =>
-  townOf({ area: 2, buildingLevels: { farm: 2 }, storedAt, ...shape })
-
-export const earnedFoodSkill: TownSkill = {
-  lessonId: lessonOne.id,
-  resource: 'food',
-  ratePercent: 5,
-  earnedAt: lastRecallAt,
-}
-
 export type AnswerReviewFixture = {
-  readonly towns: InMemoryTowns
-  readonly skills: EarnedSkillRepository
-  readonly news: InMemoryTownNews
+  readonly retainedLessons: RetainedLessonRepository
   readonly cards: InMemoryCards
   readonly pendingReviews: PendingReviewRepository
   readonly reviewLog: InMemoryReviewLog
@@ -156,12 +107,9 @@ export type AnswerReviewFixture = {
 export const arrange = (
   owned: ReadonlyArray<OwnedCard>,
   now: Instant,
-  heldTowns: ReadonlyArray<Town> = [farmingTownStoredAt(now)],
   starts: ReadonlyArray<BandStart> = [],
 ): AnswerReviewFixture => {
-  const skills = inMemoryEarnedSkills([])
-  const towns = inMemoryTowns(heldTowns, skills)
-  const news = inMemoryTownNews()
+  const retainedLessons = inMemoryRetainedLessons([])
   const cards = inMemoryCards(owned)
   const pendingReviews = inMemoryPendingReviews()
   const reviewLog = inMemoryReviewLog()
@@ -174,12 +122,9 @@ export const arrange = (
     bands: inMemoryBands([{ band: 1, lessonIds: [lessonOne.id], words: bandWordsOfLessonOne }]),
     clock: frozenClock(now),
     terms: defaultMemoryTerms,
-    skills,
-    towns,
-    news,
-    catalog,
+    retainedLessons,
   }
-  return { towns, skills, news, cards, pendingReviews, reviewLog, dependencies }
+  return { retainedLessons, cards, pendingReviews, reviewLog, dependencies }
 }
 
 export const bandWordsOfLessonOne = lessonOne.words.map(({ acceptedForms }) => ({
@@ -219,32 +164,16 @@ export const shownAs = (shownFrame: string): PendingReview => ({
   shownFrame,
 })
 
-export const skillsOf = async (
-  skills: EarnedSkillRepository,
-): Promise<ReadonlyArray<TownSkill>> => {
-  const earned = await skills.skillsOf(learner)
-  assert(earned.ok)
-  return earned.value
-}
-
-export const foodAt = (town: Town | undefined, at: Instant): number => {
-  assert(town !== undefined)
-  const accrual = accrueTown(town, catalog, at)
-  assert(accrual.ok)
-  return accrual.value.stocks.food
-}
-
-export const factoryFinishedAt = (finishesAt: Instant, startedAt: Instant): WorkSlot => ({
-  kind: 'busy',
-  building: 'factory',
-  level: 1,
-  cost: { money: 0, food: 0, power: 0, material: 0 },
-  startedAt,
-  finishesAt,
-})
-
 export const heldCardOf = (cards: ReturnType<typeof inMemoryCards>, wordId: string): HeldCard => {
   const held = cards.heldCardOf(learner, wordId)
   assert(held !== undefined)
   return held
+}
+
+export const retainedLessonsOf = async (
+  retainedLessons: RetainedLessonRepository,
+): Promise<ReadonlyArray<RetainedLesson>> => {
+  const stored = await retainedLessons.retainedLessonsOf(learner)
+  assert(stored.ok)
+  return stored.value
 }

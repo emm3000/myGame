@@ -344,6 +344,13 @@
       "when": 1796396601742,
       "tag": "0048_sentence_feedback_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797016843387,
+      "tag": "0049_retained_lessons",
+      "breakpoints": true
     }
   ]
 }

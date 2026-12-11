@@ -44,10 +44,10 @@ chromeProgressReaderContract('DrizzleChromeProgressReader', async () => {
         [playerId, wordId],
       )
     },
-    earnSkill: async (playerId, lessonId) => {
+    retainLesson: async (playerId, lessonId) => {
       await pool.query(
-        `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
-         VALUES ($1, $2, 'food', 5, '2026-11-11T08:00:00Z')`,
+        `INSERT INTO retained_lessons (player_id, lesson_id, retained_at)
+         VALUES ($1, $2, '2026-11-11T08:00:00Z')`,
         [playerId, lessonId],
       )
     },
