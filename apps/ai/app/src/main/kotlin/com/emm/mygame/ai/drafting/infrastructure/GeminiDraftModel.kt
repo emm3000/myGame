@@ -65,7 +65,7 @@ class GeminiDraftModel(
                 Outcome.Failure(RunFailure.RateLimited(model, retryDelayOf(body)))
             response.status.isSameCodeAs(HttpStatus.NOT_FOUND) -> Outcome.Failure(RunFailure.ModelGone(model))
             response.status.is5xxServerError -> Outcome.Failure(RunFailure.ModelUnreachable(model))
-            else -> Outcome.Failure(RunFailure.RequestRejected(model))
+            else -> Outcome.Failure(RunFailure.RequestRejected(model, response.status.value(), errorStatusOf(body)))
         }
     }
 
@@ -126,6 +126,11 @@ private fun usageOf(body: JsonNode?): TokenUsage {
     val total: JsonNode = body?.path("usageMetadata")?.path("totalTokenCount") ?: return TokenUsage.NoUsage
     val isCount: Boolean = total.isIntegralNumber && total.canConvertToLong() && total.longValue() >= 0
     return if (isCount) TokenUsage.WithUsage(total.longValue()) else TokenUsage.NoUsage
+}
+
+private fun errorStatusOf(body: JsonNode?): String? {
+    val status: JsonNode = body?.path("error")?.path("status") ?: return null
+    return if (status.isString) status.stringValue() else null
 }
 
 private fun servedModelOf(body: JsonNode): ModelId? {

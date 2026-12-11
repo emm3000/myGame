@@ -55,5 +55,25 @@ fun groqError(code: String): String = """
     }
 """.trimIndent()
 
+val GROQ_FAILED_GENERATION: String = """
+    {
+      "error": {
+        "message": "Failed to generate JSON. Please adjust your prompt. See 'failed_generation' for more details.",
+        "type": "invalid_request_error",
+        "code": "json_validate_failed",
+        "failed_generation": "{\"kind\": \"corrected\", \"correction\": \"I need two tick"
+      }
+    }
+""".trimIndent()
+
+val GROQ_ERROR_WITHOUT_CODE: String = """
+    {
+      "error": {
+        "message": "The request is not valid.",
+        "type": "invalid_request_error"
+      }
+    }
+""".trimIndent()
+
 fun reply(status: Int, headers: Map<String, String>, body: String): StubReply =
     StubReply(status = status, headers = headers, body = body, heldUntil = null)

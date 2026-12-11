@@ -156,5 +156,8 @@ fun stoppingFailures(): List<StoppingFailure> = listOf(
         RunFailure.ServedOtherModel(requested = GPT_OSS_120B, served = GPT_OSS_20B),
         keptTokens = TOKENS_A_REQUEST,
     ),
-    StoppingFailure(RunFailure.RequestRejected(GPT_OSS_120B), keptTokens = TOKENS_A_REQUEST),
+    StoppingFailure(
+        RunFailure.RequestRejected(GPT_OSS_120B, status = 401, errorCode = "invalid_api_key"),
+        keptTokens = TOKENS_A_REQUEST,
+    ),
 )

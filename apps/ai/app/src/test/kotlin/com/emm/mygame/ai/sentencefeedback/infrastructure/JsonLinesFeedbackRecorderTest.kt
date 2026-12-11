@@ -96,4 +96,24 @@ class JsonLinesFeedbackRecorderTest(@param:TempDir private val runs: Path) {
         val file: Path = runs.resolve("20261211T140207Z-openai_gpt-oss-120b-sentence-feedback-2.jsonl")
         assertEquals(expected, Files.readString(file))
     }
+
+    @Test
+    fun `a rejected request's end line keeps its status and error code`() {
+        val coded: String = stoppedEndLine(runs.resolve("coded"), RunFailure.RequestRejected(candidate, 400, "bad"))
+        val uncoded: String = stoppedEndLine(runs.resolve("uncoded"), RunFailure.RequestRejected(candidate, 401, null))
+
+        val expected: String = """
+            {"line":"end","end":"stopped","failure":"RequestRejected","status":400,"errorCode":"bad"}
+            {"line":"end","end":"stopped","failure":"RequestRejected","status":401,"errorCode":null}
+        """.trimIndent()
+        assertEquals(expected, "$coded\n$uncoded")
+    }
+
+    private fun stoppedEndLine(directory: Path, failure: RunFailure): String {
+        val recorder = JsonLinesFeedbackRecorder(JsonLinesRecord(directory, TEST_JSON, runRecordFailures))
+        recorder.recordHeader(header)
+        recorder.recordEnd(RunEnd.Stopped(failure))
+        val file: Path = directory.resolve("20261211T140207Z-openai_gpt-oss-120b-sentence-feedback-2.jsonl")
+        return Files.readAllLines(file).last()
+    }
 }

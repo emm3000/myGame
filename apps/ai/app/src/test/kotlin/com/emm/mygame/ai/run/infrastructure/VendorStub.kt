@@ -23,7 +23,9 @@ data class ReceivedRequest(
     val body: String,
 )
 
-class VendorStub(private val reply: StubReply) : AutoCloseable {
+class VendorStub(private val replies: List<StubReply>) : AutoCloseable {
+    constructor(reply: StubReply) : this(listOf(reply))
+
     private val server: HttpServer = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     private val received: MutableList<ReceivedRequest> = CopyOnWriteArrayList()
 
@@ -40,6 +42,7 @@ class VendorStub(private val reply: StubReply) : AutoCloseable {
 
     private fun answer(exchange: HttpExchange) {
         exchange.use {
+            val reply: StubReply = replies[minOf(received.size, replies.lastIndex)]
             received.add(
                 ReceivedRequest(
                     path = exchange.requestURI.path,
@@ -59,7 +62,7 @@ class VendorStub(private val reply: StubReply) : AutoCloseable {
     }
 
     override fun close() {
-        reply.heldUntil?.countDown()
+        replies.forEach { reply: StubReply -> reply.heldUntil?.countDown() }
         server.stop(0)
     }
 }

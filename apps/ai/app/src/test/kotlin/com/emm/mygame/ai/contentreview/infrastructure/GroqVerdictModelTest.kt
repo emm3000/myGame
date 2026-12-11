@@ -8,6 +8,8 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
+import com.emm.mygame.ai.run.infrastructure.GROQ_ERROR_WITHOUT_CODE
+import com.emm.mygame.ai.run.infrastructure.GROQ_FAILED_GENERATION
 import com.emm.mygame.ai.run.infrastructure.GROQ_FREE_PLAN_LIMITS
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
@@ -162,11 +164,25 @@ class GroqVerdictModelTest {
     }
 
     @Test
-    fun `another refusal of the request answers a rejected request`() {
+    fun `a 400 carrying a failed generation is an answer off the schema`() {
         val (outcome: Outcome<ModelVerdict>, _) =
-            answerTo(reply(401, emptyMap(), groqError("invalid_api_key")))
+            answerTo(reply(400, GROQ_FREE_PLAN_LIMITS, GROQ_FAILED_GENERATION))
 
-        assertEquals(Outcome.Failure(RunFailure.RequestRejected(GPT_OSS_120B)), outcome)
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.NoUsage)), outcome)
+    }
+
+    @Test
+    fun `a rejected request keeps its status and error code`() {
+        val (unauthorized: Outcome<ModelVerdict>, _) =
+            answerTo(reply(401, emptyMap(), groqError("invalid_api_key")))
+        val (invalid: Outcome<ModelVerdict>, _) =
+            answerTo(reply(400, GROQ_FREE_PLAN_LIMITS, groqError("invalid_request")))
+        val (uncoded: Outcome<ModelVerdict>, _) =
+            answerTo(reply(400, GROQ_FREE_PLAN_LIMITS, GROQ_ERROR_WITHOUT_CODE))
+
+        assertEquals(Outcome.Failure(RunFailure.RequestRejected(GPT_OSS_120B, 401, "invalid_api_key")), unauthorized)
+        assertEquals(Outcome.Failure(RunFailure.RequestRejected(GPT_OSS_120B, 400, "invalid_request")), invalid)
+        assertEquals(Outcome.Failure(RunFailure.RequestRejected(GPT_OSS_120B, 400, null)), uncoded)
     }
 
     @Test

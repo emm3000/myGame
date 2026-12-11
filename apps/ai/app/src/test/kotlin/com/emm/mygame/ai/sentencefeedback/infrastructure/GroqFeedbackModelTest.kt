@@ -6,9 +6,11 @@ import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.GPT_OSS_120B
+import com.emm.mygame.ai.run.infrastructure.GROQ_FAILED_GENERATION
 import com.emm.mygame.ai.run.infrastructure.GROQ_FREE_PLAN_LIMITS
 import com.emm.mygame.ai.run.infrastructure.GroqChat
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
+import com.emm.mygame.ai.run.infrastructure.StubReply
 import com.emm.mygame.ai.run.infrastructure.VendorStub
 import com.emm.mygame.ai.run.infrastructure.completionNaming
 import com.emm.mygame.ai.run.infrastructure.groqFreePlanRow
@@ -76,6 +78,13 @@ class GroqFeedbackModelTest {
     }
 
     @Test
+    fun `a 400 carrying a failed generation is an answer off the schema`() {
+        val (answer: Outcome<ModelFeedback>, _) = answerTo(reply(400, GROQ_FREE_PLAN_LIMITS, GROQ_FAILED_GENERATION))
+
+        assertEquals(Outcome.Failure(RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.NoUsage)), answer)
+    }
+
+    @Test
     fun `the request sends the prompt and a strict schema of the kind and the correction`() {
         val natural = """{\"kind\": \"natural\", \"correction\": null}"""
 
@@ -103,7 +112,11 @@ private fun answerTo(completion: String): Pair<Outcome<ModelFeedback>, List<Rece
         "\"completion_tokens_details\"",
         "\"prompt_tokens_details\": { \"cached_tokens\": 512 },\n    \"completion_tokens_details\"",
     )
-    return VendorStub(reply(200, GROQ_FREE_PLAN_LIMITS, withCache)).use { stub: VendorStub ->
+    return answerTo(reply(200, GROQ_FREE_PLAN_LIMITS, withCache))
+}
+
+private fun answerTo(stubReply: StubReply): Pair<Outcome<ModelFeedback>, List<ReceivedRequest>> =
+    VendorStub(stubReply).use { stub: VendorStub ->
         val chat = GroqChat(
             client = vendorRestClient(stub.baseUrl, Duration.ofMillis(500)),
             json = json,
@@ -111,4 +124,3 @@ private fun answerTo(completion: String): Pair<Outcome<ModelFeedback>, List<Rece
         )
         GroqFeedbackModel(chat, json).feedbackOn(request, groqFreePlanRow()) to stub.requests
     }
-}

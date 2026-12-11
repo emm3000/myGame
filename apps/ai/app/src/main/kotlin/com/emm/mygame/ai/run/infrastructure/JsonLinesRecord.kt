@@ -52,7 +52,7 @@ class JsonLinesRecord(
         return append(
             when (end) {
                 RunEnd.Complete -> node.put("end", "complete").putNull("failure")
-                is RunEnd.Stopped -> node.put("end", "stopped").put("failure", nameOf(end.failure))
+                is RunEnd.Stopped -> stoppedFilled(node, end.failure)
             },
         )
     }
@@ -84,6 +84,12 @@ internal fun nameOf(failure: RunFailure): String = failure.javaClass.simpleName
 internal fun tokensOf(usage: TokenUsage): Long? = when (usage) {
     is TokenUsage.WithUsage -> usage.tokens
     TokenUsage.NoUsage -> null
+}
+
+private fun stoppedFilled(node: ObjectNode, failure: RunFailure): ObjectNode {
+    node.put("end", "stopped").put("failure", nameOf(failure))
+    if (failure !is RunFailure.RequestRejected) return node
+    return node.put("status", failure.status).put("errorCode", failure.errorCode)
 }
 
 private fun runHeaderFilled(node: ObjectNode, header: RunHeader): ObjectNode {

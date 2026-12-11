@@ -45,7 +45,7 @@ sealed interface RunFailure {
 
     data class ModelUnreachable(override val model: ModelId) : Retryable
 
-    data class RequestRejected(val model: ModelId) : RunFailure
+    data class RequestRejected(val model: ModelId, val status: Int, val errorCode: String?) : RunFailure
 
     data class RetryWaitPastLongest(val model: ModelId, val wait: Duration, val longest: Duration) : RunFailure
 
