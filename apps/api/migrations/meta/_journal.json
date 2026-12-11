@@ -351,6 +351,13 @@
       "when": 1797016843387,
       "tag": "0049_retained_lessons",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797018482334,
+      "tag": "0050_retained_lessons_second_copy",
+      "breakpoints": true
     }
   ]
 }
