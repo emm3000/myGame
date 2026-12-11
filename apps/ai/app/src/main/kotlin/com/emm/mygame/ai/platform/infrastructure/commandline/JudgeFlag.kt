@@ -1,5 +1,9 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.run.infrastructure.isCheckoutRecordRoot
+import com.emm.mygame.ai.run.infrastructure.isFileInCheckoutRecordRoot
+import com.emm.mygame.ai.run.infrastructure.recordRoot
+
 private const val MOST_REQUESTS: Long = 30
 private const val MOST_TOKENS: Long = 100_000
 

@@ -9,6 +9,8 @@ import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.DraftingRecord
+import com.emm.mygame.ai.drafting.domain.EarlierDraftRecord
+import com.emm.mygame.ai.drafting.domain.EarlierDraftRecords
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.application.BoundedRun
 import com.emm.mygame.ai.run.application.RunEnded
@@ -30,10 +32,15 @@ class DraftLaterFrames(
     private val model: DraftModel,
     private val wait: Wait,
     private val recorder: DraftRecorder,
+    private val earlierRecords: EarlierDraftRecords,
 ) {
     fun execute(run: DraftingRun, onAdmitted: (DraftHeader) -> Unit): Outcome<DraftingRecord> {
-        val skipped: List<BriefKey> = run.briefs.map(Brief::key).filter { key: BriefKey -> key in run.drafted }
-        val toSend: List<Brief> = run.briefs.filter { brief: Brief -> brief.key !in run.drafted }
+        val drafted: Set<BriefKey> = when (val read: Outcome<Set<BriefKey>> = draftedBefore(run)) {
+            is Outcome.Failure -> return read
+            is Outcome.Success -> read.value
+        }
+        val skipped: List<BriefKey> = run.briefs.map(Brief::key).filter { key: BriefKey -> key in drafted }
+        val toSend: List<Brief> = run.briefs.filter { brief: Brief -> brief.key !in drafted }
         if (toSend.isEmpty()) return Outcome.Failure(DraftingFailure.NoBriefLeft(skipped))
         val bounded: BoundedRun<DraftHeader, DraftEntry> =
             BoundedRun(limits, clock, wait, model.vendor, recorder, StoppingAnswer.Dropped)
@@ -50,6 +57,16 @@ class DraftLaterFrames(
             is Outcome.Success -> Outcome.Success(DraftingRecord(ended.value.entries, ended.value.end))
         }
     }
+
+    private fun draftedBefore(run: DraftingRun): Outcome<Set<BriefKey>> =
+        when (val read: Outcome<List<EarlierDraftRecord>> = earlierRecords.read()) {
+            is Outcome.Failure -> read
+            is Outcome.Success -> Outcome.Success(
+                read.value
+                    .flatMap { record: EarlierDraftRecord -> record.draftedFor(run.prompt.id, run.candidate) }
+                    .toSet(),
+            )
+        }
 
     private fun headerOf(run: DraftingRun, candidateMost: RequestsAndTokens, skipped: List<BriefKey>): DraftHeader =
         DraftHeader(

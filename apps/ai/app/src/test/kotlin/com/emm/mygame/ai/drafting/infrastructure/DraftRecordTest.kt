@@ -4,6 +4,7 @@ import com.emm.mygame.ai.drafting.domain.BriefKey
 import com.emm.mygame.ai.drafting.domain.DraftEntry
 import com.emm.mygame.ai.drafting.domain.DraftHeader
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
+import com.emm.mygame.ai.drafting.domain.EarlierDraftRecord
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
@@ -57,6 +58,14 @@ class DraftRecordTest {
         recorder.recordEnd(RunEnd.Complete)
     }
 
+    private fun draftedUnder(directory: Path): Outcome<Set<BriefKey>> =
+        when (val read: Outcome<List<EarlierDraftRecord>> = DraftedBriefsReader(directory, json).read()) {
+            is Outcome.Failure -> read
+            is Outcome.Success -> Outcome.Success(
+                read.value.flatMap { record: EarlierDraftRecord -> record.draftedFor(firstPrompt, HYDROGEN) }.toSet(),
+            )
+        }
+
     private fun linesOf(file: Path): List<JsonNode> = Files.readAllLines(file).map(json::readTree)
 
     @Test
@@ -107,7 +116,7 @@ class DraftRecordTest {
         val start: Instant = Instant.parse("2026-12-04T09:00:00Z")
         recordRun(HYDROGEN, firstPrompt, start, drafted(give, "Give it."), offSchema(take, RequestEnd.NoUsage))
 
-        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+        val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
 
         assertEquals(Outcome.Success(setOf(give)), outcome)
     }
@@ -118,7 +127,7 @@ class DraftRecordTest {
         recordRun(HYDROGEN, PromptId("draft-later-frame-2"), nine, drafted(give, "Give it."))
         recordRun(ModelId("gemini-4-helium"), firstPrompt, nine.plusSeconds(3_600), drafted(take, "Take it."))
 
-        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+        val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
 
         assertEquals(Outcome.Success(emptySet<BriefKey>()), outcome)
     }
@@ -129,7 +138,7 @@ class DraftRecordTest {
         Files.writeString(runs.resolve("20261204T080000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl"), review + "\n")
 
         val outcomes: List<Outcome<Set<BriefKey>>> = listOf(runs, runs.resolve("absent")).map { directory: Path ->
-            DraftedBriefsReader(json).read(directory, firstPrompt, HYDROGEN)
+            draftedUnder(directory)
         }
 
         assertEquals(List(2) { Outcome.Success(emptySet<BriefKey>()) }, outcomes)
@@ -141,7 +150,7 @@ class DraftRecordTest {
         val file: Path = runs.resolve("20261204T090000Z-gemini-4-hydrogen-draft-later-frame-1.jsonl")
         Files.writeString(file, "{\"line\":\"ent", StandardOpenOption.APPEND)
 
-        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+        val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
 
         assertEquals(Outcome.Success(setOf(give)), outcome)
     }
@@ -153,7 +162,7 @@ class DraftRecordTest {
         val upToTheAccent: ByteArray = "{\"line\":\"entry\",\"drafts\":[\"Café".toByteArray()
         Files.write(file, upToTheAccent.copyOf(upToTheAccent.size - 1), StandardOpenOption.APPEND)
 
-        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+        val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
 
         assertEquals(Outcome.Success(setOf(give)), outcome)
     }
@@ -165,7 +174,7 @@ class DraftRecordTest {
         val (header: String, entry: String, end: String) = Files.readAllLines(file)
         Files.write(file, listOf(header, entry.dropLast(1), end))
 
-        val outcome: Outcome<Set<BriefKey>> = DraftedBriefsReader(json).read(runs, firstPrompt, HYDROGEN)
+        val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
 
         assertEquals(Outcome.Failure(DraftingFailure.RecordUnreadable(file.toString(), "line 2 is not JSON")), outcome)
     }

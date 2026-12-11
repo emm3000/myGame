@@ -88,11 +88,11 @@ class DraftCommandScene(
                     sources = DraftSources(
                         prompts = DraftPromptReader(PromptReader(classpath)),
                         briefs = BriefReader(json),
-                        drafted = DraftedBriefsReader(json),
                     ),
                     runs = runs,
-                    draftingWith = { recorder: DraftRecorder ->
-                        DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, recorder)
+                    draftingWith = { recordTo: Path, recorder: DraftRecorder ->
+                        val earlierRecords = DraftedBriefsReader(recordTo, json)
+                        DraftLaterFrames(FIXTURE_LIMITS, clock, model, wait, recorder, earlierRecords)
                     },
                     recording = DraftRecording(json, DraftsFile(json)),
                     retryPolicyOf = { retryCount: Int ->

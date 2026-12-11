@@ -64,10 +64,9 @@ class JudgeCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = empty
                             PromptReader(URLClassLoader(arrayOf(prompts.parent.toUri().toURL()), null)),
                         ),
                         gatedDrafts = GatedDraftReader(json),
-                        judged = JudgedRowsReader(json),
                     ),
-                    judgingWith = { recorder: JudgeRecorder ->
-                        JudgeGatedDrafts(FIXTURE_LIMITS, clock, model, wait, recorder)
+                    judgingWith = { recordTo: Path, recorder: JudgeRecorder ->
+                        JudgeGatedDrafts(FIXTURE_LIMITS, clock, model, wait, recorder, JudgedRowsReader(recordTo, json))
                     },
                     recording = JudgeRecording(json, DraftsFile(json)),
                     retryPolicyOf = { retryCount: Int ->

@@ -1,10 +1,5 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
-import java.nio.file.Files
-import java.nio.file.Path
-
-internal val recordRoot: Path = Path.of("apps", "ai", "runs")
-
 private const val MOST_RETRIES: Long = 10
 internal const val RETRIES_EXPECTED: String = "a whole number from 0 to $MOST_RETRIES"
 
@@ -55,16 +50,3 @@ internal fun isWholeNumberWithin(value: String, least: Long, most: Long): Boolea
 internal fun isRetryCount(value: String): Boolean = isWholeNumberWithin(value, 0, MOST_RETRIES)
 
 internal fun isFiniteNumber(value: String): Boolean = value.toDoubleOrNull()?.isFinite() == true
-
-internal fun isCheckoutRecordRoot(value: String): Boolean {
-    if (value.isBlank()) return false
-    val directory: Path = Path.of(value).toAbsolutePath().normalize()
-    val checkout: Path = directory.parent?.parent?.parent ?: return false
-    return directory == checkout.resolve(recordRoot) && Files.exists(checkout.resolve(".git"))
-}
-
-internal fun isFileInCheckoutRecordRoot(value: String): Boolean {
-    if (value.isBlank()) return false
-    val directory: Path = Path.of(value).toAbsolutePath().normalize().parent ?: return false
-    return isCheckoutRecordRoot(directory.toString())
-}

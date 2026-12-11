@@ -18,7 +18,6 @@ import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.SpendLedger
 import java.io.PrintStream
-import java.nio.file.Files
 import java.nio.file.Path
 
 private const val EXIT_COMPLETE: Int = 0
@@ -27,7 +26,7 @@ private const val EXIT_NOT_COMPLETE: Int = 1
 class DraftCommand(
     private val sources: DraftSources,
     private val runs: Path,
-    private val draftingWith: (DraftRecorder) -> DraftLaterFrames,
+    private val draftingWith: (recordTo: Path, recorder: DraftRecorder) -> DraftLaterFrames,
     private val recording: DraftRecording,
     private val retryPolicyOf: (retryCount: Int) -> RetryPolicy,
     private val output: PrintStream,
@@ -40,44 +39,37 @@ class DraftCommand(
         }
 
     private fun draftOn(arguments: DraftArguments): Int {
-        if (Files.exists(arguments.draftsTo)) {
-            return failed(DraftingFailure.DraftsUnwritable(arguments.draftsTo.toString(), "already exists"))
-        }
+        val recorder: DraftRecorder =
+            when (val opened: Outcome<DraftRecorder> = recording.to(runs, arguments.draftsTo)) {
+                is Outcome.Failure -> return failed(opened.failure)
+                is Outcome.Success -> opened.value
+            }
         val prompt: DraftPrompt = when (val read: Outcome<DraftPrompt> = sources.prompts.read(arguments.prompt)) {
             is Outcome.Failure -> return failed(read.failure)
             is Outcome.Success -> read.value
         }
         return when (val read: Outcome<DraftingRun> = draftingRunOf(arguments, prompt)) {
             is Outcome.Failure -> failed(read.failure)
-            is Outcome.Success -> executed(read.value, arguments.draftsTo)
+            is Outcome.Success -> executed(read.value, draftingWith(runs, recorder), arguments.draftsTo)
         }
     }
 
-    private fun draftingRunOf(arguments: DraftArguments, prompt: DraftPrompt): Outcome<DraftingRun> {
-        val briefs: List<Brief> = when (val read: Outcome<List<Brief>> = sources.briefs.read(arguments.briefs)) {
-            is Outcome.Failure -> return read
-            is Outcome.Success -> read.value
-        }
-        val draftedBefore: Outcome<Set<BriefKey>> =
-            sources.drafted.read(runs, arguments.prompt, arguments.model)
-        return when (draftedBefore) {
-            is Outcome.Failure -> draftedBefore
+    private fun draftingRunOf(arguments: DraftArguments, prompt: DraftPrompt): Outcome<DraftingRun> =
+        when (val read: Outcome<List<Brief>> = sources.briefs.read(arguments.briefs)) {
+            is Outcome.Failure -> read
             is Outcome.Success -> Outcome.Success(
                 DraftingRun(
                     candidate = arguments.model,
                     prompt = prompt,
-                    briefs = briefs,
-                    drafted = draftedBefore.value,
+                    briefs = read.value,
                     parameters = arguments.parameters,
                     ledger = SpendLedger(arguments.cap),
                     retries = retryPolicyOf(arguments.retryCount),
                 ),
             )
         }
-    }
 
-    private fun executed(run: DraftingRun, draftsTo: Path): Int {
-        val drafting: DraftLaterFrames = draftingWith(recording.to(runs, draftsTo))
+    private fun executed(run: DraftingRun, drafting: DraftLaterFrames, draftsTo: Path): Int {
         val record: DraftingRecord = when (val executed: Outcome<DraftingRecord> = drafting.execute(run, ::printPlan)) {
             is Outcome.Failure -> return notDrafted(run, executed.failure)
             is Outcome.Success -> executed.value

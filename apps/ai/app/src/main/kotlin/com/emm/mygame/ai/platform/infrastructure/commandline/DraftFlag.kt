@@ -1,6 +1,8 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
 import com.emm.mygame.ai.drafting.infrastructure.thinkingLevelsByName
+import com.emm.mygame.ai.run.infrastructure.isFileInCheckoutRecordRoot
+import com.emm.mygame.ai.run.infrastructure.recordRoot
 
 private const val MOST_REQUESTS: Long = 10
 private const val MOST_TOKENS: Long = 300_000

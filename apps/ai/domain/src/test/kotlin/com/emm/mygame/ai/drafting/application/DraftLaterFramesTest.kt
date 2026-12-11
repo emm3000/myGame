@@ -71,9 +71,12 @@ class DraftLaterFramesTest {
 
     @Test
     fun `a brief already drafted is not sent, not in the plan, and named as skipped`() {
-        val scene = DraftingScene(listOf(draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")))
+        val run: DraftingRun = draftingRun(listOf(give, take))
+        val answers: List<Outcome<ModelDrafts>> =
+            listOf(draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it."))
+        val scene = DraftingScene(answers, earlierRecords = listOf(draftedBy(run, give.key)))
 
-        scene.execute(draftingRun(listOf(give, take), drafted = setOf(give.key)))
+        scene.execute(run)
 
         val header: DraftHeader = scene.recorder.headers.single()
         assertEquals(listOf("Draft for take."), scene.model.requests.map(DraftRequest::prompt))
@@ -84,9 +87,10 @@ class DraftLaterFramesTest {
 
     @Test
     fun `a run whose every brief is drafted answers no brief left, sending and recording nothing`() {
-        val scene = DraftingScene()
+        val run: DraftingRun = draftingRun(listOf(give))
+        val scene = DraftingScene(earlierRecords = listOf(draftedBy(run, give.key)))
 
-        val outcome: Outcome<RunEnd> = scene.execute(draftingRun(listOf(give), drafted = setOf(give.key)))
+        val outcome: Outcome<RunEnd> = scene.execute(run)
 
         assertEquals(Outcome.Failure(DraftingFailure.NoBriefLeft(listOf(BriefKey("give", "home-3")))), outcome)
         assertEquals(emptyList<DraftRequest>(), scene.model.requests)
