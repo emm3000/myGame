@@ -32,7 +32,7 @@ describe('the frames Keep going offers', () => {
   const { send, seedTheFirstRecall } = world
 
   const readFrames = async (player: Player): Promise<KeepGoingFrames> => {
-    const response = await send(player, 'GET', '/town/frames')
+    const response = await send(player, 'GET', '/frames')
     expect(response.status).toBe(200)
     return KeepGoingFramesSchema.parse(await response.json())
   }
@@ -80,7 +80,7 @@ describe('the frames Keep going offers over the shipped lessons', () => {
     const player = await world.seedTheFirstRecall()
     world.clock.setTo(secondLearningStepAt)
 
-    const response = await world.send(player, 'GET', '/town/frames')
+    const response = await world.send(player, 'GET', '/frames')
     const { words } = KeepGoingFramesSchema.parse(await response.json())
 
     expect(
@@ -103,7 +103,7 @@ describe('the frames Keep going offers over the shipped lessons', () => {
     const player = await world.seedTheFirstRecall()
     world.clock.setTo(secondLearningStepAt)
 
-    const response = await world.send(player, 'GET', '/town/frames')
+    const response = await world.send(player, 'GET', '/frames')
     const { words } = KeepGoingFramesSchema.parse(await response.json())
 
     expect(

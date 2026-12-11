@@ -35,7 +35,7 @@ export const textReading = (serverOf: () => ComposedServer, appOf: () => TownApp
     runSql(`UPDATE cards SET stability = ${stability} WHERE word_id = '${wordId}'`)
 
   const readText = (cookie: string, textId: string): Promise<Response> =>
-    Promise.resolve(appOf().request(`/town/texts/${textId}`, { headers: { cookie } }))
+    Promise.resolve(appOf().request(`/texts/${textId}`, { headers: { cookie } }))
 
   const textOf = async (response: Response): Promise<OpenText> =>
     OpenTextSchema.parse(await response.json())

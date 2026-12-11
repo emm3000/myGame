@@ -6284,6 +6284,68 @@
           }
         }
       }
+    },
+    "/texts/{textId}": {
+      "get": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "textId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One text the learner’s stage has reached, its sentences as spans, each card word with its support at the read. The read writes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenText"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "404": {
+            "description": "A text the stage has not reached, or the content lacks. Empty body."
+          }
+        }
+      }
+    },
+    "/frames": {
+      "get": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The frames Keep going offers: each reviewed word whose next review is the content’s line or more away, in an order fixed per UTC day of the read, at most the content’s cap, each frame as spans with its card words supported at the read. The read writes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepGoingFrames"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          }
+        }
+      }
     }
   }
 }
