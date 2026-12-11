@@ -13,6 +13,7 @@ import com.emm.mygame.core.model.learning.ReviewHintResult
 import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
+import com.emm.mygame.core.model.learning.RetainedLesson
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
@@ -265,6 +266,7 @@ class LearningRepositoryTest {
                     words = listOf("home", "school"),
                 ),
                 openedLevel = null,
+                retainedLesson = null,
             ),
             (result as ReviewAnswerResult.Answered).verdict,
         )
@@ -302,6 +304,7 @@ class LearningRepositoryTest {
                 dueAt = Instant.parse("2026-11-12T09:10:00.000Z"),
                 earnedSkill = null,
                 openedLevel = null,
+                retainedLesson = null,
             ),
             (result as ReviewAnswerResult.Answered).verdict,
         )
@@ -314,6 +317,18 @@ class LearningRepositoryTest {
         val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
 
         assertEquals(3, ((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Correct).openedLevel)
+    }
+
+    @Test
+    fun `a correct verdict carries its retained lesson`() = runTest {
+        api.enqueue(json(200, answerOf(CORRECT_RETAINING_LESSON)))
+
+        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
+
+        assertEquals(
+            RetainedLesson(lesson = LessonId("lesson-1"), words = listOf("home", "school")),
+            ((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Correct).retainedLesson,
+        )
     }
 
     @Test
@@ -448,6 +463,10 @@ class LearningRepositoryTest {
             """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-14T09:10:00.000Z",""" +
                 """"stableWordCount":10,"retainedWordCount":0,"openedLevel":3,""" +
                 """"earnedSkill":null,"retainedLesson":null}"""
+        const val CORRECT_RETAINING_LESSON: String =
+            """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-14T09:10:00.000Z",""" +
+                """"stableWordCount":10,"retainedWordCount":5,"openedLevel":null,"earnedSkill":null,""" +
+                """"retainedLesson":{"lessonId":"lesson-1","words":["home","school"]}}"""
         const val WRONG: String =
             """{"kind":"wrong","word":"home","gloss":"casa","dueAt":"2026-11-10T09:11:00.000Z",""" +
                 """"stableWordCount":9,"retainedWordCount":0,"openedLevel":null}"""

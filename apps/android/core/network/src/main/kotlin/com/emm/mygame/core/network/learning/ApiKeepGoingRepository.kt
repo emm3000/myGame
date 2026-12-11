@@ -6,15 +6,10 @@ import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.network.generated.apis.DefaultApi
-import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.KeepGoingFrames as WireKeepGoingFrames
 import com.emm.mygame.core.network.generated.models.KeepGoingSpan as WireKeepGoingSpan
 import com.emm.mygame.core.network.generated.models.KeepGoingWord as WireKeepGoingWord
-import com.emm.mygame.core.network.platform.WireRefusal
-import com.emm.mygame.core.network.platform.bareKind
-import com.emm.mygame.core.network.platform.wireRefusal
 import java.io.IOException
-import java.net.HttpURLConnection
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
@@ -27,7 +22,7 @@ internal class ApiKeepGoingRepository(
 
     override suspend fun readFrames(): KeepGoingResult = withContext(ioDispatcher) {
         try {
-            framesResultOf(api.townFramesGet())
+            framesResultOf(api.framesGet())
         } catch (expectedOutage: IOException) {
             KeepGoingResult.Unreachable
         } catch (expectedMalformedBody: SerializationException) {
@@ -37,14 +32,9 @@ internal class ApiKeepGoingRepository(
 }
 
 private fun framesResultOf(response: Response<WireKeepGoingFrames>): KeepGoingResult {
-    if (response.isSuccessful) {
-        val frames: WireKeepGoingFrames = response.body() ?: return KeepGoingResult.Unreachable
-        return KeepGoingResult.Read(frames.words.map(::toKeepGoingWord))
-    }
-    if (response.code() != HttpURLConnection.HTTP_NOT_FOUND) return KeepGoingResult.Unreachable
-    val refusal: WireRefusal = response.wireRefusal() ?: return KeepGoingResult.Unreachable
-    val isNoTown: Boolean = refusal.bareKind() == BareApiError.Kind.TownNotFound
-    return if (isNoTown) KeepGoingResult.NoTown else KeepGoingResult.Unreachable
+    if (!response.isSuccessful) return KeepGoingResult.Unreachable
+    val frames: WireKeepGoingFrames = response.body() ?: return KeepGoingResult.Unreachable
+    return KeepGoingResult.Read(frames.words.map(::toKeepGoingWord))
 }
 
 private fun toKeepGoingWord(word: WireKeepGoingWord): KeepGoingWord = KeepGoingWord(

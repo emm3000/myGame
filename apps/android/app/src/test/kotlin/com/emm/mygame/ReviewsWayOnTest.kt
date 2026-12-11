@@ -54,6 +54,7 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
             dueAt = readAt,
             earnedSkill = null,
             openedLevel = null,
+            retainedLesson = null,
         ),
     )
 

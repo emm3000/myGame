@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
@@ -22,6 +23,7 @@ import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -48,6 +50,7 @@ fun fakePortBindings(
     towns: TownRepository = FakeTownRepository(),
     texts: TownTextRepository = FakeTownTextRepository(),
     keepGoing: KeepGoingRepository = FakeKeepGoingRepository(),
+    learner: LearnerRepository = FakeLearnerRepository(),
     learning: LearningRepository = FakeLearningRepository(),
     sentenceFeedback: SentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     reports: ReportRepository = FakeReportRepository(),
@@ -66,6 +69,7 @@ fun fakePortBindings(
     single { towns } binds arrayOf(TownReader::class, TownRegionRepository::class)
     single { texts }
     single { keepGoing }
+    single { learner }
     single { learning }
     single { sentenceFeedback }
     single { reports }

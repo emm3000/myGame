@@ -23,6 +23,7 @@ class ReviewRegistersTest {
         dueAt = firstReadAt + 10.minutes,
         earnedSkill = null,
         openedLevel = null,
+        retainedLesson = null,
     )
 
     private val wrongHome: ReviewVerdict = ReviewVerdict.Wrong(word = "home", gloss = "casa", dueAt = firstReadAt)

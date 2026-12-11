@@ -8,6 +8,7 @@ import com.emm.mygame.core.model.town.TownTextRepository
 import com.emm.mygame.core.model.town.TownTextResult
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
+import com.emm.mygame.core.network.methodAndPath
 import com.emm.mygame.core.network.takeRequestWithin
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -25,12 +26,12 @@ class TownTextsRepositoryTest : TownRepositoryFixture() {
     }
 
     @Test
-    fun `asks for the text by its id`() = runTest {
+    fun `asks for the text by its id, outside the town`() = runTest {
         api.enqueue(json(200, OPEN_TEXT))
 
         texts().readText(TextId("text-1"))
 
-        assertEquals("/api/town/texts/text-1", api.takeRequestWithin().url.encodedPath)
+        assertEquals("GET /api/texts/text-1", api.takeRequestWithin().methodAndPath())
     }
 
     @Test
@@ -38,13 +39,6 @@ class TownTextsRepositoryTest : TownRepositoryFixture() {
         api.enqueue(MockResponse.Builder().code(404).build())
 
         assertEquals(TownTextResult.NotOpen, texts().readText(TextId("text-9")))
-    }
-
-    @Test
-    fun `answers no town when the player holds none`() = runTest {
-        api.enqueue(json(404, """{"kind":"TownNotFound"}"""))
-
-        assertEquals(TownTextResult.NoTown, texts().readText(TextId("text-1")))
     }
 
     @Test

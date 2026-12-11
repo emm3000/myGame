@@ -55,6 +55,7 @@ val appBindings: Module
         } binds arrayOf(TownReader::class, TownRegionRepository::class)
         single { get<ApiRepositories>().texts }
         single { get<ApiRepositories>().keepGoing }
+        single { get<ApiRepositories>().learner }
         single { get<ApiRepositories>().learning }
         single { get<ApiRepositories>().sentenceFeedback }
         single { get<ApiRepositories>().reports }

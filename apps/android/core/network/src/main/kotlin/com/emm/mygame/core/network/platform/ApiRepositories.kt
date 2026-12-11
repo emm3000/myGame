@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.town.TownRepository
@@ -17,6 +18,7 @@ import com.emm.mygame.core.network.holdout.ApiHoldoutCheckRepository
 import com.emm.mygame.core.network.learning.ApiKeepGoingRepository
 import com.emm.mygame.core.network.learning.ApiLearningRepository
 import com.emm.mygame.core.network.learning.ApiSentenceFeedbackRepository
+import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
 import com.emm.mygame.core.network.placement.ApiPlacementRepository
 import com.emm.mygame.core.network.reminder.StudyAnswers
 import com.emm.mygame.core.network.report.ApiReportRepository
@@ -46,7 +48,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 class ApiRepositories internal constructor(
     private val endpoint: ApiEndpoint,
     private val tokenStore: TokenStore,
-    languages: PlayerLanguages,
+    private val languages: PlayerLanguages,
     private val sessionEnds: SessionEnds,
     studyAnswers: StudyAnswers,
     ioDispatcher: CoroutineDispatcher,
@@ -107,6 +109,15 @@ class ApiRepositories internal constructor(
     val keepGoing: KeepGoingRepository by lazy {
         ApiKeepGoingRepository(
             api = newSignedInApi(),
+            ioDispatcher = ioDispatcher,
+        )
+    }
+
+    val learner: LearnerRepository by lazy {
+        ApiLearnerRepository(
+            api = newSignedInApi(),
+            startingApi = newSentOnceSignedInApi(),
+            languages = languages,
             ioDispatcher = ioDispatcher,
         )
     }
