@@ -50,6 +50,7 @@ export {
   type SentenceFeedbackRequest,
   SentenceFeedbackRequestSchema,
 } from './learning/SentenceFeedbackRequest'
+export { type StartLessonRequest, StartLessonRequestSchema } from './learning/StartLessonRequest'
 export { type WordSupport, WordSupportSchema } from './learning/WordSupport'
 export { type Placement, PlacementSchema } from './placement/Placement'
 export { type PlacementAnswers, PlacementAnswersSchema } from './placement/PlacementAnswers'
@@ -82,7 +83,6 @@ export { type TownNewsItems, TownNewsItemsSchema } from './town/news/TownNewsIte
 export { type ResourceAmounts, ResourceAmountsSchema } from './town/ResourceAmounts'
 export { type ResourceKind, ResourceKindSchema } from './town/ResourceKind'
 export { type SeasonKind, SeasonKindSchema } from './town/SeasonKind'
-export { type StartLessonRequest, StartLessonRequestSchema } from './town/school/StartLessonRequest'
 export { type StopLessonRequest, StopLessonRequestSchema } from './town/school/StopLessonRequest'
 export { type Terrain, TerrainSchema } from './town/Terrain'
 export { type TownOverview, TownOverviewSchema } from './town/TownOverview'
