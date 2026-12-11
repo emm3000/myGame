@@ -1,0 +1,37 @@
+import { z } from 'zod'
+import { WholeCountSchema } from '../platform/Wire'
+import { TextTitleSchema } from './TextTitle'
+
+const LearnerReviewsStepSchema = z
+  .strictObject({
+    kind: z.literal('reviews'),
+    count: WholeCountSchema.positive(),
+    readFirst: z.array(z.string().min(1)),
+  })
+  .meta({ id: 'LearnerReviewsStep' })
+
+const LearnerLessonToStudyStepSchema = z
+  .strictObject({
+    kind: z.literal('lessonToStudy'),
+    lessonId: z.string().min(1),
+    text: TextTitleSchema.nullable(),
+  })
+  .meta({ id: 'LearnerLessonToStudyStep' })
+
+const LearnerCaughtUpStepSchema = z
+  .strictObject({
+    kind: z.literal('caughtUp'),
+    reason: z.enum(['lessonsDone']),
+    text: TextTitleSchema.nullable(),
+  })
+  .meta({ id: 'LearnerCaughtUpStep' })
+
+export const LearnerNextStepSchema = z
+  .discriminatedUnion('kind', [
+    LearnerReviewsStepSchema,
+    LearnerLessonToStudyStepSchema,
+    LearnerCaughtUpStepSchema,
+  ])
+  .meta({ id: 'LearnerNextStep' })
+
+export type LearnerNextStep = z.infer<typeof LearnerNextStepSchema>
