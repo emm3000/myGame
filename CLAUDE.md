@@ -10,7 +10,7 @@ No third-party users yet, but the author runs the game from day one, so a schema
 
 ## Workspace
 
-One pnpm workspace (ADR 001). Planned packages and the only allowed dependency direction:
+One pnpm workspace (ADR 001). The packages and the only allowed dependency direction:
 
 ```
 apps/web           -> packages/contracts, packages/domain, packages/catalog
@@ -30,7 +30,7 @@ packages/catalog   -> nothing
 
 Every package defines `typecheck` and `test` scripts, because `pnpm -r` fails on a package that lacks the script it was asked to run. Versions shared by more than one package are written once in the `catalog` of `pnpm-workspace.yaml`, never repeated per package. Every version, in a `package.json` or in the catalog, is exact: no caret, no tilde, no range; `saveExact: true` in `pnpm-workspace.yaml` makes `pnpm add` write it that way.
 
-All five packages exist; each carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android` and `apps/ai` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059).
+Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android` and `apps/ai` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059).
 
 ## Product
 
@@ -69,7 +69,7 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |
 | `.claude/rules/verification.md` | Required evidence per changed area and how to report it |
 
-Each package carries a `CLAUDE.md` with its build and test facts and its gotchas once it exists.
+Each package carries a `CLAUDE.md` with its build and test facts and its gotchas.
 
 ## Stack
 
@@ -79,7 +79,7 @@ pnpm refuses a package younger than its minimum release age: pin the newest vers
 
 ## Commands
 
-- `pnpm gate` — the gate CI runs: `pnpm -r typecheck && pnpm -r test && pnpm biome check .`.
+- `pnpm gate` — the gate CI runs; its steps are the `gate` script in the root `package.json`.
 - `pnpm -r typecheck`, `pnpm -r test` — every package; `pnpm --filter <pkg> test` for one.
 - While iterating, run only the tests the change touches; the full gate and the emulator flows only before the PR. The one-file and one-module commands: `docs/agents/peer.md`, Inner loop.
 - `pnpm lint`, `pnpm format` — Biome check and write.
