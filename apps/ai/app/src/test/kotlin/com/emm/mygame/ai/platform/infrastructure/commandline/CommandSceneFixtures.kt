@@ -10,7 +10,7 @@ import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.domain.Wait
 import com.emm.mygame.ai.run.domain.WindowLimits
@@ -74,6 +74,6 @@ fun answering(verdict: Verdict): Outcome<ModelVerdict> = Outcome.Success(
         verdict = verdict,
         servedModel = ModelId(CANDIDATE),
         fingerprint = "fp_test",
-        usage = RequestEnd.WithUsage(tokens = 40),
+        usage = TokenUsage.WithUsage(tokens = 40),
     ),
 )

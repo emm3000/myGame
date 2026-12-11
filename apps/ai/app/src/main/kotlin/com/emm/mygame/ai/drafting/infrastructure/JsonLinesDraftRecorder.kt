@@ -8,7 +8,7 @@ import com.emm.mygame.ai.drafting.domain.DraftRecorder
 import com.emm.mygame.ai.drafting.domain.DraftingFailure
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -112,7 +112,7 @@ private fun writing(path: Path, write: () -> Unit): Outcome<Unit> = try {
     )
 }
 
-private fun tokensOf(usage: RequestEnd): Long? = when (usage) {
-    is RequestEnd.WithUsage -> usage.tokens
-    RequestEnd.NoUsage -> null
+private fun tokensOf(usage: TokenUsage): Long? = when (usage) {
+    is TokenUsage.WithUsage -> usage.tokens
+    TokenUsage.NoUsage -> null
 }

@@ -1,8 +1,8 @@
 package com.emm.mygame.ai.contentreview.infrastructure
 
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.domain.RunEntry
-import com.emm.mygame.ai.contentreview.domain.RunRecorder
+import com.emm.mygame.ai.contentreview.domain.ReviewEntry
+import com.emm.mygame.ai.contentreview.domain.ReviewRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.RunEnd
@@ -13,15 +13,16 @@ import com.emm.mygame.ai.run.infrastructure.nameOf
 import com.emm.mygame.ai.run.infrastructure.tokensOf
 import tools.jackson.databind.node.ObjectNode
 
-class JsonLinesRunRecorder(private val record: JsonLinesRecord) : RunRecorder {
+class JsonLinesReviewRecorder(private val record: JsonLinesRecord) : ReviewRecorder {
     override fun recordHeader(header: RunHeader): Outcome<Unit> = record.header(header)
 
-    override fun recordEntry(entry: RunEntry): Outcome<Unit> = record.entry { node: ObjectNode -> filled(node, entry) }
+    override fun recordEntry(entry: ReviewEntry): Outcome<Unit> =
+        record.entry { node: ObjectNode -> filled(node, entry) }
 
     override fun recordEnd(end: RunEnd): Outcome<Unit> = record.end(end)
 }
 
-private fun filled(node: ObjectNode, entry: RunEntry): ObjectNode {
+private fun filled(node: ObjectNode, entry: ReviewEntry): ObjectNode {
     node.put("example", entry.example.value)
     when (val answer: Outcome<ModelVerdict> = entry.answer) {
         is Outcome.Success ->

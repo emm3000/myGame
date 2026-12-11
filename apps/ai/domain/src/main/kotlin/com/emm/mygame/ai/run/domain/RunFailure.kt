@@ -37,7 +37,7 @@ sealed interface RunFailure {
 
     data class ServedOtherModel(val requested: ModelId, val served: ModelId) : RunFailure
 
-    data class AnswerOffSchema(val model: ModelId, val usage: RequestEnd) : RunFailure
+    data class AnswerOffSchema(val model: ModelId, val usage: TokenUsage) : RunFailure
 
     data class RateLimited(override val model: ModelId, val retryAfter: Duration?) : Retryable
 

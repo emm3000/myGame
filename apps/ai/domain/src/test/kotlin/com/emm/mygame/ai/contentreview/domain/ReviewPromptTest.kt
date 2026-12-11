@@ -5,7 +5,7 @@ import com.emm.mygame.ai.run.domain.PromptId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class PromptTest {
+class ReviewPromptTest {
     @Test
     fun `a prompt fills each placeholder from the row`() {
         val template: String = "{{wordId}} {{word}}|{{frame}}|{{glossEs}}|{{definition}}|{{anchorFrame}}|{{filledGaps}}"
@@ -28,7 +28,7 @@ class PromptTest {
 
     @Test
     fun `two examples that differ only in their label render the same text`() {
-        val prompt: Prompt = promptOf("Is {{frame}} right for {{word}}?")
+        val prompt: ReviewPrompt = promptOf("Is {{frame}} right for {{word}}?")
         val labelledOk: Example = example(id = "home-1", label = Verdict.Ok)
         val labelledGapFit: Example = example(id = "home-1", label = Verdict.GapFit)
 
@@ -37,48 +37,49 @@ class PromptTest {
 
     @Test
     fun `a template naming the label is refused, since a prompt never reads it`() {
-        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} is {{label}}")
+        val outcome: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), "{{word}} is {{label}}")
 
         assertEquals(Outcome.Failure(ContentReviewFailure.PlaceholderNotInRow("label")), outcome)
     }
 
     @Test
     fun `a template naming a placeholder the row lacks is refused with the placeholder named`() {
-        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} means {{gloss}}")
+        val outcome: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), "{{word}} means {{gloss}}")
 
         assertEquals(Outcome.Failure(ContentReviewFailure.PlaceholderNotInRow("gloss")), outcome)
     }
 
     @Test
     fun `a template naming the label with spaces inside its braces is refused`() {
-        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} is {{ label }}")
+        val outcome: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), "{{word}} is {{ label }}")
 
         assertEquals(Outcome.Failure(ContentReviewFailure.PlaceholderNotInRow(" label ")), outcome)
     }
 
     @Test
     fun `a placeholder name no row field spells is refused, never sent as written`() {
-        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{word}} means {{gloss-es}}")
+        val outcome: Outcome<ReviewPrompt> =
+            ReviewPrompt.of(PromptId("content-review-1"), "{{word}} means {{gloss-es}}")
 
         assertEquals(Outcome.Failure(ContentReviewFailure.PlaceholderNotInRow("gloss-es")), outcome)
     }
 
     @Test
     fun `a blank template is refused`() {
-        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), " \n")
+        val outcome: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), " \n")
 
         assertEquals(Outcome.Failure(ContentReviewFailure.TemplateBlank), outcome)
     }
 
     @Test
     fun `a template with no text beside its placeholders is refused, since a row may render it blank`() {
-        val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "{{definition}} {{glossEs}}")
+        val outcome: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), "{{definition}} {{glossEs}}")
 
         assertEquals(Outcome.Failure(ContentReviewFailure.TemplateBlank), outcome)
     }
 
-    private fun promptOf(template: String): Prompt =
-        when (val outcome: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), template)) {
+    private fun promptOf(template: String): ReviewPrompt =
+        when (val outcome: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), template)) {
             is Outcome.Success -> outcome.value
             is Outcome.Failure -> error("The template is refused: ${outcome.failure}")
         }

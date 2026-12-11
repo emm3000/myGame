@@ -6,7 +6,7 @@ data class ModelLimits(
     val perDay: WindowLimits,
     val bytesPerToken: BytesPerToken,
 ) {
-    fun mostOf(call: ModelCall): RequestsAndTokens =
+    fun worstCaseOf(call: ModelCall): RequestsAndTokens =
         RequestsAndTokens(requests = 1, tokens = bytesPerToken.tokensIn(call.prompt) + call.maxOutputTokens)
 
     fun checkStated(model: ModelId, stated: StatedLimits): Outcome<Unit> {

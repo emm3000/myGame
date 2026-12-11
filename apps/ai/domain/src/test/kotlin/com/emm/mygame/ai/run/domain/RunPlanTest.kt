@@ -172,7 +172,7 @@ class RunPlanTest {
         val unstatedDayRow: ModelLimits = unstatedDayLimits().models.getValue(GPT_OSS_120B)
         val most = RequestsAndTokens(requests = 4, tokens = 12_000)
         assertEquals(
-            Outcome.Success(RunPlan.Admitted(row = unstatedDayRow, most = most)),
+            Outcome.Success(RunPlan.Admitted(modelLimits = unstatedDayRow, most = most)),
             onceRetriedRun.admit(unstatedDayLimits(), GROQ),
         )
     }
@@ -216,7 +216,7 @@ class RunPlanTest {
     }
 
     private fun admittedWith(most: RequestsAndTokens): Outcome<RunPlan.Admitted> =
-        Outcome.Success(RunPlan.Admitted(row = groqFreePlanRow(), most = most))
+        Outcome.Success(RunPlan.Admitted(modelLimits = groqFreePlanRow(), most = most))
 
     private fun unstatedDayLimits(): LimitTable {
         val unstatedDayRow: ModelLimits = groqFreePlanRow()

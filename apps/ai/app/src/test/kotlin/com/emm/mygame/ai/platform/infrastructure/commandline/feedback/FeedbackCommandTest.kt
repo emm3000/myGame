@@ -9,7 +9,7 @@ import com.emm.mygame.ai.platform.infrastructure.commandline.answering
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.JsonLinesRecord
@@ -44,7 +44,7 @@ private class AlwaysNatural : FeedbackModel {
         ModelFeedback(
             feedback = SentenceFeedback.Natural,
             servedModel = ModelId(CANDIDATE),
-            usage = RequestEnd.WithUsage(tokens = 300),
+            usage = TokenUsage.WithUsage(tokens = 300),
             promptTokens = 200,
             cachedTokens = 128,
             completionTokens = 100,

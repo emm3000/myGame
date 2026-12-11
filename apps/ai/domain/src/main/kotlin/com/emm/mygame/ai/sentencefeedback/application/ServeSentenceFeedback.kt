@@ -24,7 +24,7 @@ class ServeSentenceFeedback private constructor(
     val candidate: FeedbackCandidate,
     val cap: RequestsAndTokens,
     val oneByteLongestRequestTokens: Long,
-    private val row: ModelLimits,
+    private val modelLimits: ModelLimits,
     private val ledger: SpendLedger,
     private val answering: AnswerSentence,
 ) {
@@ -35,7 +35,7 @@ class ServeSentenceFeedback private constructor(
             is Outcome.Failure -> return reserved
             is Outcome.Success -> reserved.value
         }
-        val answer: Outcome<ModelFeedback> = answering.execute(candidate, sentence, row)
+        val answer: Outcome<ModelFeedback> = answering.execute(candidate, sentence, modelLimits)
         val settled: Outcome<Unit> = spending.withLock { reservation.settle(usageOf(answer)) }
         if (settled is Outcome.Failure) return settled
         return when (answer) {
@@ -57,7 +57,7 @@ class ServeSentenceFeedback private constructor(
         val characters: Int = sentence.codePointCount(0, sentence.length)
         val overMost = SentenceRefused.OverMostCharacters(characters = characters, most = MOST_SENTENCE_CHARACTERS)
         if (characters > MOST_SENTENCE_CHARACTERS) return Outcome.Failure(overMost)
-        return Outcome.Success(row.mostOf(candidate.callOn(sentence)).tokens)
+        return Outcome.Success(modelLimits.worstCaseOf(candidate.callOn(sentence)).tokens)
     }
 
     private fun servedOf(answer: ModelFeedback): Outcome<ServedAnswer> {
@@ -102,7 +102,7 @@ class ServeSentenceFeedback private constructor(
                 candidate = candidate,
                 cap = cap,
                 oneByteLongestRequestTokens = mostTokens,
-                row = admitted.row,
+                modelLimits = admitted.modelLimits,
                 ledger = SpendLedger(cap),
                 answering = answering,
             )

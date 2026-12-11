@@ -7,7 +7,7 @@ import com.emm.mygame.ai.run.domain.ModelParameters
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.ReasoningEffort
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.RunHeader
@@ -34,14 +34,14 @@ fun answerOf(verdict: Verdict): Outcome<ModelVerdict> = Outcome.Success(
         verdict = verdict,
         servedModel = ModelId("openai/gpt-oss-120b"),
         fingerprint = "fp_1",
-        usage = RequestEnd.WithUsage(tokens = 900),
+        usage = TokenUsage.WithUsage(tokens = 900),
     ),
 )
 
 fun unreachable(): Outcome<ModelVerdict> = Outcome.Failure(RunFailure.ModelUnreachable(ModelId("openai/gpt-oss-120b")))
 
-fun entryOf(example: String, answer: Outcome<ModelVerdict>): RunEntry =
-    RunEntry(example = ExampleId(example), answer = answer, latency = Duration.ofMillis(1_200))
+fun entryOf(example: String, answer: Outcome<ModelVerdict>): ReviewEntry =
+    ReviewEntry(example = ExampleId(example), answer = answer, latency = Duration.ofMillis(1_200))
 
 fun runHeader(start: Instant, dataset: DatasetId): RunHeader = RunHeader(
     candidate = ModelId("openai/gpt-oss-120b"),

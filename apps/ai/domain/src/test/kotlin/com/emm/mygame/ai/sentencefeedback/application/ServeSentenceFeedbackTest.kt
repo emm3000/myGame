@@ -3,7 +3,7 @@ package com.emm.mygame.ai.sentencefeedback.application
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.groqLimitTable
@@ -37,7 +37,7 @@ private fun usage(prompt: Long?, cached: Long?, completion: Long?): Outcome<Mode
     ModelFeedback(
         feedback = SentenceFeedback.Natural,
         servedModel = GPT_OSS_120B,
-        usage = RequestEnd.WithUsage(300),
+        usage = TokenUsage.WithUsage(300),
         promptTokens = prompt,
         cachedTokens = cached,
         completionTokens = completion,

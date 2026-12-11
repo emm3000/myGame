@@ -3,7 +3,7 @@ package com.emm.mygame.ai.drafting.infrastructure
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
 import com.emm.mygame.ai.run.infrastructure.StubReply
@@ -22,7 +22,7 @@ class GeminiDraftModelTest {
         if (variable == "GEMINI_API_KEY") "AIza_test_key" else null
     }
 
-    private val responseUsage: RequestEnd = RequestEnd.WithUsage(tokens = 2_667)
+    private val responseUsage: TokenUsage = TokenUsage.WithUsage(tokens = 2_667)
 
     private fun adapterOn(baseUrl: URI, environment: (String) -> String?): GeminiDraftModel = GeminiDraftModel(
         client = vendorRestClient(baseUrl, Duration.ofMillis(500)),

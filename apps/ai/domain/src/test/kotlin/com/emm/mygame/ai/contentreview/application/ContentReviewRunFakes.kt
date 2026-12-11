@@ -2,10 +2,10 @@ package com.emm.mygame.ai.contentreview.application
 
 import com.emm.mygame.ai.contentreview.domain.Dataset
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
-import com.emm.mygame.ai.contentreview.domain.Prompt
-import com.emm.mygame.ai.contentreview.domain.RunEntry
-import com.emm.mygame.ai.contentreview.domain.RunRecord
-import com.emm.mygame.ai.contentreview.domain.RunRecorder
+import com.emm.mygame.ai.contentreview.domain.ReviewPrompt
+import com.emm.mygame.ai.contentreview.domain.ReviewEntry
+import com.emm.mygame.ai.contentreview.domain.ReviewRecord
+import com.emm.mygame.ai.contentreview.domain.ReviewRecorder
 import com.emm.mygame.ai.contentreview.domain.Verdict
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.domain.VerdictRequest
@@ -22,7 +22,7 @@ import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.MovableClock
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RetryPolicy
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -62,11 +62,11 @@ class ScriptedVerdictModel(
     }
 }
 
-class MemoryRecorder(private val journal: Journal) : RunRecorder {
+class MemoryRecorder(private val journal: Journal) : ReviewRecorder {
     var header: RunHeader? = null
         private set
-    private val _entries: MutableList<RunEntry> = mutableListOf()
-    val entries: List<RunEntry> get() = _entries
+    private val _entries: MutableList<ReviewEntry> = mutableListOf()
+    val entries: List<ReviewEntry> get() = _entries
     var end: RunEnd? = null
         private set
 
@@ -76,7 +76,7 @@ class MemoryRecorder(private val journal: Journal) : RunRecorder {
         return Outcome.Success(Unit)
     }
 
-    override fun recordEntry(entry: RunEntry): Outcome<Unit> {
+    override fun recordEntry(entry: ReviewEntry): Outcome<Unit> {
         journal.note("entry ${entry.example.value}")
         _entries += entry
         return Outcome.Success(Unit)
@@ -95,10 +95,10 @@ enum class RecordStep {
     End,
 }
 
-class UnwritableRecorder(private val failure: RunFailure, private val from: RecordStep) : RunRecorder {
+class UnwritableRecorder(private val failure: RunFailure, private val from: RecordStep) : ReviewRecorder {
     override fun recordHeader(header: RunHeader): Outcome<Unit> = writing(RecordStep.Header)
 
-    override fun recordEntry(entry: RunEntry): Outcome<Unit> = writing(RecordStep.Entry)
+    override fun recordEntry(entry: ReviewEntry): Outcome<Unit> = writing(RecordStep.Entry)
 
     override fun recordEnd(end: RunEnd): Outcome<Unit> = writing(RecordStep.End)
 
@@ -115,16 +115,16 @@ class RunScene(answers: List<Outcome<ModelVerdict>> = emptyList(), answerTime: D
     val wait: ClockWait = ClockWait(clock)
     val recorder: MemoryRecorder = MemoryRecorder(journal)
 
-    fun execute(run: ContentReviewRun, recorder: RunRecorder = this.recorder): Outcome<RunEnd> {
+    fun execute(run: ContentReviewRun, recorder: ReviewRecorder = this.recorder): Outcome<RunEnd> {
         val review = RunContentReview(groqLimitTable(), clock, model, wait, recorder)
-        return when (val executed: Outcome<RunRecord> = review.execute(run) {}) {
+        return when (val executed: Outcome<ReviewRecord> = review.execute(run) {}) {
             is Outcome.Failure -> executed
             is Outcome.Success -> Outcome.Success(executed.value.end)
         }
     }
 }
 
-fun okAnswer(usage: RequestEnd = RequestEnd.WithUsage(USED_TOKENS)): Outcome<ModelVerdict> = Outcome.Success(
+fun okAnswer(usage: TokenUsage = TokenUsage.WithUsage(USED_TOKENS)): Outcome<ModelVerdict> = Outcome.Success(
     ModelVerdict(verdict = Verdict.Ok, servedModel = GPT_OSS_120B, fingerprint = "fp_1", usage = usage),
 )
 
@@ -135,8 +135,8 @@ fun datasetOf(exampleCount: Int): Dataset = Dataset(
     examples = List(exampleCount) { index -> example(id = "example-${index + 1}", label = Verdict.Ok) },
 )
 
-fun reviewPrompt(): Prompt {
-    val prompt: Outcome<Prompt> = Prompt.of(PromptId("content-review-1"), "Review: {{frame}}")
+fun reviewPrompt(): ReviewPrompt {
+    val prompt: Outcome<ReviewPrompt> = ReviewPrompt.of(PromptId("content-review-1"), "Review: {{frame}}")
     return (prompt as Outcome.Success).value
 }
 

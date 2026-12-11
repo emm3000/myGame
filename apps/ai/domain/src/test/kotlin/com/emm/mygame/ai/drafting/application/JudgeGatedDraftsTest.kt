@@ -16,7 +16,7 @@ import com.emm.mygame.ai.run.domain.CLOCK_STEP_BACK
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -68,7 +68,7 @@ class JudgeGatedDraftsTest {
 
     @Test
     fun `a cause or an answer off the schema drops the draft and the run goes on`() {
-        val offSchema = failed(RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(80)))
+        val offSchema = failed(RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.WithUsage(80)))
         val scene = JudgingScene(listOf(answerOf(Verdict.NotSpeech), offSchema, okAnswer()))
 
         val record: JudgingRecord = recordOf(scene.execute(judgingRun(passed(give), passed(take), passed(keep))))
@@ -107,7 +107,7 @@ class JudgeGatedDraftsTest {
 
     @Test
     fun `the judge goes on past an answer off the schema and stops at the first failure that stops the run`() {
-        val offSchema = RunFailure.AnswerOffSchema(GPT_OSS_120B, RequestEnd.WithUsage(80))
+        val offSchema = RunFailure.AnswerOffSchema(GPT_OSS_120B, TokenUsage.WithUsage(80))
         val gone = RunFailure.ModelGone(GPT_OSS_120B)
         val scene = JudgingScene(listOf(failed(offSchema), failed(gone), okAnswer()))
 
@@ -209,7 +209,7 @@ class JudgeGatedDraftsTest {
 
     @Test
     fun `an answer's usage gives back the tokens it did not use`() {
-        val scene = JudgingScene(listOf(okAnswer(usage = RequestEnd.WithUsage(900))))
+        val scene = JudgingScene(listOf(okAnswer(usage = TokenUsage.WithUsage(900))))
         val run: JudgingRun = judgingRun(passed(give))
 
         scene.execute(run)

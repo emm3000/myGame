@@ -5,7 +5,7 @@ import com.emm.mygame.ai.drafting.domain.DraftRequest
 import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.Vendor
 import org.springframework.http.HttpStatus
@@ -70,7 +70,7 @@ class GeminiDraftModel(
     }
 
     private fun draftsOf(model: ModelId, body: JsonNode?): Outcome<ModelDrafts> {
-        val usage: RequestEnd = usageOf(body)
+        val usage: TokenUsage = usageOf(body)
         val servedModel: ModelId? = body?.let(::servedModelOf)
         val sentences: List<String>? = body?.let(::sentencesIn)
         return when {
@@ -127,10 +127,10 @@ class GeminiDraftModel(
     }
 }
 
-private fun usageOf(body: JsonNode?): RequestEnd {
-    val total: JsonNode = body?.path("usageMetadata")?.path("totalTokenCount") ?: return RequestEnd.NoUsage
+private fun usageOf(body: JsonNode?): TokenUsage {
+    val total: JsonNode = body?.path("usageMetadata")?.path("totalTokenCount") ?: return TokenUsage.NoUsage
     val isCount: Boolean = total.isIntegralNumber && total.canConvertToLong() && total.longValue() >= 0
-    return if (isCount) RequestEnd.WithUsage(total.longValue()) else RequestEnd.NoUsage
+    return if (isCount) TokenUsage.WithUsage(total.longValue()) else TokenUsage.NoUsage
 }
 
 private fun servedModelOf(body: JsonNode): ModelId? {

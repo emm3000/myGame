@@ -13,7 +13,7 @@ import com.emm.mygame.ai.run.domain.CLOCK_STEP_BACK
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -112,7 +112,7 @@ class DraftLaterFramesTest {
 
     @Test
     fun `an answer off the schema is recorded as the brief's answer and the run goes on`() {
-        val offSchema: Outcome.Failure = Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, RequestEnd.WithUsage(80)))
+        val offSchema: Outcome.Failure = Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, TokenUsage.WithUsage(80)))
         val takeAnswer: Outcome<ModelDrafts> =
             draftsAnswer(HYDROGEN, "Take a seat.", "Take your time.", "I'll take it.")
         val scene = DraftingScene(listOf(offSchema, takeAnswer))

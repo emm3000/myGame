@@ -3,9 +3,9 @@ package com.emm.mygame.ai.platform.infrastructure.commandline.review
 import com.emm.mygame.ai.contentreview.application.ContentReviewRun
 import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.Dataset
-import com.emm.mygame.ai.contentreview.domain.Prompt
-import com.emm.mygame.ai.contentreview.domain.RunRecord
-import com.emm.mygame.ai.contentreview.domain.RunReport
+import com.emm.mygame.ai.contentreview.domain.ReviewPrompt
+import com.emm.mygame.ai.contentreview.domain.ReviewRecord
+import com.emm.mygame.ai.contentreview.domain.ReviewReport
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
 import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
 import com.emm.mygame.ai.platform.infrastructure.commandline.Command
@@ -36,7 +36,7 @@ class ReviewCommand(
         }
 
     private fun runOn(arguments: ReviewArguments): Int {
-        val prompt: Prompt = when (val read: Outcome<Prompt> = prompts.read(arguments.prompt)) {
+        val prompt: ReviewPrompt = when (val read: Outcome<ReviewPrompt> = prompts.read(arguments.prompt)) {
             is Outcome.Failure -> return failed(read.failure)
             is Outcome.Success -> read.value
         }
@@ -48,7 +48,7 @@ class ReviewCommand(
     }
 
     private fun reviewed(run: ContentReviewRun): Int =
-        when (val executed: Outcome<RunRecord> = review.execute(run, ::printPlan)) {
+        when (val executed: Outcome<ReviewRecord> = review.execute(run, ::printPlan)) {
             is Outcome.Failure -> failed(executed.failure)
             is Outcome.Success -> reported(run.dataset, executed.value)
         }
@@ -57,8 +57,8 @@ class ReviewCommand(
         planTextOf(header.candidate, header.candidateMost, header.candidateCap).forEach(output::println)
     }
 
-    private fun reported(dataset: Dataset, record: RunRecord): Int {
-        val report: RunReport = when (val graded: Outcome<RunReport> = RunReport.of(dataset, record)) {
+    private fun reported(dataset: Dataset, record: ReviewRecord): Int {
+        val report: ReviewReport = when (val graded: Outcome<ReviewReport> = ReviewReport.of(dataset, record)) {
             is Outcome.Failure -> return failed(graded.failure)
             is Outcome.Success -> graded.value
         }
@@ -66,7 +66,11 @@ class ReviewCommand(
         return exitStatusOf(report.completeness)
     }
 
-    private fun contentReviewRunOf(arguments: ReviewArguments, prompt: Prompt, dataset: Dataset): ContentReviewRun =
+    private fun contentReviewRunOf(
+        arguments: ReviewArguments,
+        prompt: ReviewPrompt,
+        dataset: Dataset,
+    ): ContentReviewRun =
         ContentReviewRun(
             candidate = arguments.model,
             prompt = prompt,

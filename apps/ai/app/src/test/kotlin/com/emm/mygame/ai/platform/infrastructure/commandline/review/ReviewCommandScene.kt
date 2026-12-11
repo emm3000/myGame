@@ -3,7 +3,7 @@ package com.emm.mygame.ai.platform.infrastructure.commandline.review
 import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.ModelVerdict
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
-import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesRunRecorder
+import com.emm.mygame.ai.contentreview.infrastructure.JsonLinesReviewRecorder
 import com.emm.mygame.ai.contentreview.infrastructure.ReviewPromptReader
 import com.emm.mygame.ai.contentreview.infrastructure.datasetNode
 import com.emm.mygame.ai.contentreview.infrastructure.exampleNode
@@ -65,7 +65,7 @@ class ReviewCommandScene(root: Path, answers: List<Outcome<ModelVerdict>> = empt
                         clock,
                         model,
                         wait,
-                        JsonLinesRunRecorder(JsonLinesRecord(runs, TEST_JSON)),
+                        JsonLinesReviewRecorder(JsonLinesRecord(runs, TEST_JSON)),
                     ),
                     retryPolicyOf = { retryCount: Int ->
                         RetryPolicy(

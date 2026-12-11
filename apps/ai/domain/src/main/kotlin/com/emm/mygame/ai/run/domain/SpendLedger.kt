@@ -14,8 +14,8 @@ class SpendLedger(val cap: RequestsAndTokens) {
     fun left(): RequestsAndTokens = reserved.leftUnder(cap)
 
     inner class Reservation internal constructor(val mostTokens: Long) {
-        fun settle(end: RequestEnd): Outcome<Unit> {
-            if (end !is RequestEnd.WithUsage) return Outcome.Success(Unit)
+        fun settle(end: TokenUsage): Outcome<Unit> {
+            if (end !is TokenUsage.WithUsage) return Outcome.Success(Unit)
             val above = RunFailure.UsageAboveReservation(reservedTokens = mostTokens, usedTokens = end.tokens)
             if (end.tokens > mostTokens) return Outcome.Failure(above)
             reserved = reserved.copy(tokens = reserved.tokens - (mostTokens - end.tokens))

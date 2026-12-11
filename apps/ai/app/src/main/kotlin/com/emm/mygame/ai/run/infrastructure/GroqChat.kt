@@ -4,7 +4,7 @@ import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.ReasoningEffort
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.domain.StatedLimits
 import com.emm.mygame.ai.run.domain.Vendor
@@ -60,10 +60,10 @@ class GroqChat(
         null
     }
 
-    private fun answerOf(model: ModelId, row: ModelLimits, response: GroqResponse): Outcome<GroqAnswer> {
+    private fun answerOf(model: ModelId, modelLimits: ModelLimits, response: GroqResponse): Outcome<GroqAnswer> {
         val body: JsonNode? = treeOrNull(response.body)
-        val usage: RequestEnd = usageOf(body)
-        val limitsCheck: Outcome<Unit> = row.checkStated(model, statedLimitsOf(response.headers))
+        val usage: TokenUsage = usageOf(body)
+        val limitsCheck: Outcome<Unit> = modelLimits.checkStated(model, statedLimitsOf(response.headers))
         if (limitsCheck is Outcome.Failure) return limitsCheck
         return when {
             response.status.is2xxSuccessful -> completionOf(model, body, usage)
@@ -75,7 +75,7 @@ class GroqChat(
         }
     }
 
-    private fun completionOf(model: ModelId, body: JsonNode?, usage: RequestEnd): Outcome<GroqAnswer> {
+    private fun completionOf(model: ModelId, body: JsonNode?, usage: TokenUsage): Outcome<GroqAnswer> {
         val servedModel: ModelId? = body?.let(::servedModelOf)
         val content: JsonNode? = body?.let(::contentObjectOf)
         return when {
@@ -126,9 +126,9 @@ class GroqChat(
     }
 }
 
-private fun usageOf(body: JsonNode?): RequestEnd {
-    val total: JsonNode = body?.path("usage")?.path("total_tokens") ?: return RequestEnd.NoUsage
-    return if (total.isCount()) RequestEnd.WithUsage(total.longValue()) else RequestEnd.NoUsage
+private fun usageOf(body: JsonNode?): TokenUsage {
+    val total: JsonNode = body?.path("usage")?.path("total_tokens") ?: return TokenUsage.NoUsage
+    return if (total.isCount()) TokenUsage.WithUsage(total.longValue()) else TokenUsage.NoUsage
 }
 
 private fun countOf(node: JsonNode): Long? = if (node.isCount()) node.longValue() else null

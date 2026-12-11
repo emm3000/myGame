@@ -3,7 +3,7 @@ package com.emm.mygame.ai.contentreview.application
 import com.emm.mygame.ai.run.domain.ANSWER_TIME
 import com.emm.mygame.ai.run.domain.GPT_OSS_120B
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -71,7 +71,7 @@ class RunContentReviewSpendTest {
 
     @Test
     fun `a failure that carries its response's usage settles with that usage`() {
-        val offSchema = RunFailure.AnswerOffSchema(model = GPT_OSS_120B, usage = RequestEnd.WithUsage(tokens = 500))
+        val offSchema = RunFailure.AnswerOffSchema(model = GPT_OSS_120B, usage = TokenUsage.WithUsage(tokens = 500))
         val scene = RunScene(answers = listOf(failed(offSchema)))
         val ledger: SpendLedger = ledgerOf(requests = 100, tokens = 100_000)
 
@@ -82,7 +82,7 @@ class RunContentReviewSpendTest {
 
     @Test
     fun `a usage above its reservation stops the run, recorded as its end`() {
-        val scene = RunScene(answers = listOf(okAnswer(usage = RequestEnd.WithUsage(tokens = 4_500))))
+        val scene = RunScene(answers = listOf(okAnswer(usage = TokenUsage.WithUsage(tokens = 4_500))))
 
         val end: Outcome<RunEnd> = scene.execute(reviewRun(exampleCount = 2, retryCount = 1))
 

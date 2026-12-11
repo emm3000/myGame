@@ -9,7 +9,7 @@ import com.emm.mygame.ai.drafting.domain.ModelDrafts
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
-import com.emm.mygame.ai.run.domain.RequestEnd
+import com.emm.mygame.ai.run.domain.TokenUsage
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
 import com.emm.mygame.ai.run.domain.RunEnd
 import com.emm.mygame.ai.run.domain.RunFailure
@@ -44,11 +44,11 @@ class DraftRecordTest {
     )
 
     private fun drafted(brief: BriefKey, vararg sentences: String): DraftEntry {
-        val answer = ModelDrafts(sentences.toList(), HYDROGEN, RequestEnd.WithUsage(2_667))
+        val answer = ModelDrafts(sentences.toList(), HYDROGEN, TokenUsage.WithUsage(2_667))
         return DraftEntry(brief, Outcome.Success(answer), Duration.ofSeconds(3))
     }
 
-    private fun offSchema(brief: BriefKey, usage: RequestEnd): DraftEntry =
+    private fun offSchema(brief: BriefKey, usage: TokenUsage): DraftEntry =
         DraftEntry(brief, Outcome.Failure(RunFailure.AnswerOffSchema(HYDROGEN, usage)), Duration.ZERO)
 
     private fun recordRun(model: ModelId, prompt: PromptId, start: Instant, vararg entries: DraftEntry) {
@@ -89,7 +89,7 @@ class DraftRecordTest {
 
     @Test
     fun `a failed answer is recorded by its failure's name with the usage it carries`() {
-        val recorded: DraftEntry = offSchema(take, RequestEnd.WithUsage(90))
+        val recorded: DraftEntry = offSchema(take, TokenUsage.WithUsage(90))
 
         recordRun(HYDROGEN, firstPrompt, Instant.parse("2026-12-04T09:00:00Z"), recorded)
 
@@ -114,7 +114,7 @@ class DraftRecordTest {
     @Test
     fun `the briefs drafted are those a record of the same prompt and model drafted, never one it failed`() {
         val start: Instant = Instant.parse("2026-12-04T09:00:00Z")
-        recordRun(HYDROGEN, firstPrompt, start, drafted(give, "Give it."), offSchema(take, RequestEnd.NoUsage))
+        recordRun(HYDROGEN, firstPrompt, start, drafted(give, "Give it."), offSchema(take, TokenUsage.NoUsage))
 
         val outcome: Outcome<Set<BriefKey>> = draftedUnder(runs)
 

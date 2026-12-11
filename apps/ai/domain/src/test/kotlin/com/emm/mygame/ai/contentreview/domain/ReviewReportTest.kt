@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-class RunReportTest {
+class ReviewReportTest {
     private val tenOClock: Instant = Instant.parse("2026-12-03T10:00:00Z")
 
     private val sixGraded: Dataset = Dataset(
@@ -28,7 +28,7 @@ class RunReportTest {
         ),
     )
 
-    private val sixAnswered: List<RunEntry> = listOf(
+    private val sixAnswered: List<ReviewEntry> = listOf(
         entryOf(example = "ok-matched", answer = answerOf(Verdict.Ok)),
         entryOf(example = "ok-called-card-sense", answer = answerOf(Verdict.CardSense)),
         entryOf(example = "gap-fit-matched", answer = answerOf(Verdict.GapFit)),
@@ -39,7 +39,7 @@ class RunReportTest {
 
     @Test
     fun `the report holds, for each verdict, the examples labelled with it, the answers giving it and the matches`() {
-        val report: RunReport = reportOf(sixGraded, completeRecord(sixAnswered))
+        val report: ReviewReport = reportOf(sixGraded, completeRecord(sixAnswered))
 
         assertEquals(
             listOf(
@@ -56,7 +56,7 @@ class RunReportTest {
 
     @Test
     fun `the report counts each label against each answer, six by six`() {
-        val report: RunReport = reportOf(sixGraded, completeRecord(sixAnswered))
+        val report: ReviewReport = reportOf(sixGraded, completeRecord(sixAnswered))
 
         assertEquals(
             listOf(
@@ -73,7 +73,7 @@ class RunReportTest {
 
     @Test
     fun `the report counts the matches over all the examples`() {
-        val report: RunReport = reportOf(sixGraded, completeRecord(sixAnswered))
+        val report: ReviewReport = reportOf(sixGraded, completeRecord(sixAnswered))
 
         assertEquals(2 to 6, report.matches to report.examples)
     }
@@ -87,9 +87,9 @@ class RunReportTest {
                 example(id = "ok-missing", label = Verdict.Ok),
             ),
         )
-        val oneFailed: List<RunEntry> = listOf(entryOf(example = "ok-failed", answer = unreachable()))
+        val oneFailed: List<ReviewEntry> = listOf(entryOf(example = "ok-failed", answer = unreachable()))
 
-        val report: RunReport = reportOf(twoOk, completeRecord(oneFailed))
+        val report: ReviewReport = reportOf(twoOk, completeRecord(oneFailed))
 
         assertEquals(VerdictTally(labelled = 2, answered = 0, matched = 0, unanswered = 2), report.tally(Verdict.Ok))
         assertEquals(0 to 2, report.matches to report.examples)
@@ -97,7 +97,7 @@ class RunReportTest {
 
     @Test
     fun `a complete record with an entry for every example makes a complete report`() {
-        val report: RunReport = reportOf(sixGraded, completeRecord(sixAnswered))
+        val report: ReviewReport = reportOf(sixGraded, completeRecord(sixAnswered))
 
         assertEquals(Completeness.Complete, report.completeness)
     }
@@ -105,18 +105,18 @@ class RunReportTest {
     @Test
     fun `a record a failure stopped makes the report incomplete and names the failure`() {
         val dayLimit: RunFailure = RunFailure.RateLimited(ModelId("openai/gpt-oss-120b"), retryAfter = null)
-        val stopped: RunRecord = record(entries = sixAnswered, end = RunEnd.Stopped(dayLimit))
+        val stopped: ReviewRecord = record(entries = sixAnswered, end = RunEnd.Stopped(dayLimit))
 
-        val report: RunReport = reportOf(sixGraded, stopped)
+        val report: ReviewReport = reportOf(sixGraded, stopped)
 
         assertEquals(Completeness.Incomplete(listOf(IncompleteReason.RunStopped(dayLimit))), report.completeness)
     }
 
     @Test
     fun `a record lacking an entry for an example of the dataset makes the report incomplete and names the example`() {
-        val lastMissing: RunRecord = completeRecord(sixAnswered.dropLast(1))
+        val lastMissing: ReviewRecord = completeRecord(sixAnswered.dropLast(1))
 
-        val report: RunReport = reportOf(sixGraded, lastMissing)
+        val report: ReviewReport = reportOf(sixGraded, lastMissing)
 
         assertEquals(
             Completeness.Incomplete(
@@ -132,9 +132,9 @@ class RunReportTest {
             most = RequestsAndTokens(requests = 1, tokens = 3_000),
             left = RequestsAndTokens(requests = 0, tokens = 0),
         )
-        val stoppedAfterFour: RunRecord = record(entries = sixAnswered.take(4), end = RunEnd.Stopped(cap))
+        val stoppedAfterFour: ReviewRecord = record(entries = sixAnswered.take(4), end = RunEnd.Stopped(cap))
 
-        val report: RunReport = reportOf(sixGraded, stoppedAfterFour)
+        val report: ReviewReport = reportOf(sixGraded, stoppedAfterFour)
 
         assertEquals(
             Completeness.Incomplete(
@@ -151,22 +151,22 @@ class RunReportTest {
 
     @Test
     fun `an entry whose example the dataset lacks is refused, never dropped`() {
-        val stray: RunEntry = entryOf(example = "stray-1", answer = answerOf(Verdict.Ok))
+        val stray: ReviewEntry = entryOf(example = "stray-1", answer = answerOf(Verdict.Ok))
 
-        val outcome: Outcome<RunReport> = RunReport.of(sixGraded, completeRecord(sixAnswered + stray))
+        val outcome: Outcome<ReviewReport> = ReviewReport.of(sixGraded, completeRecord(sixAnswered + stray))
 
         assertEquals(Outcome.Failure(ContentReviewFailure.EntryNotInDataset(ExampleId("stray-1"))), outcome)
     }
 
     @Test
     fun `a record of another version of the dataset is refused`() {
-        val ofVersionTwo: RunRecord = RunRecord(
+        val ofVersionTwo: ReviewRecord = ReviewRecord(
             header = runHeader(start = tenOClock, dataset = DatasetId(name = "content-review", version = 2)),
             entries = sixAnswered,
             end = RunEnd.Complete,
         )
 
-        val outcome: Outcome<RunReport> = RunReport.of(sixGraded, ofVersionTwo)
+        val outcome: Outcome<ReviewReport> = ReviewReport.of(sixGraded, ofVersionTwo)
 
         assertEquals(
             Outcome.Failure(
@@ -181,13 +181,13 @@ class RunReportTest {
 
     @Test
     fun `a record of a dataset of another name is refused`() {
-        val ofAnotherName: RunRecord = RunRecord(
+        val ofAnotherName: ReviewRecord = ReviewRecord(
             header = runHeader(start = tenOClock, dataset = DatasetId(name = "other", version = 1)),
             entries = sixAnswered,
             end = RunEnd.Complete,
         )
 
-        val outcome: Outcome<RunReport> = RunReport.of(sixGraded, ofAnotherName)
+        val outcome: Outcome<ReviewReport> = ReviewReport.of(sixGraded, ofAnotherName)
 
         assertEquals(
             Outcome.Failure(
@@ -200,16 +200,17 @@ class RunReportTest {
         )
     }
 
-    private fun completeRecord(entries: List<RunEntry>): RunRecord = record(entries = entries, end = RunEnd.Complete)
+    private fun completeRecord(entries: List<ReviewEntry>): ReviewRecord =
+        record(entries = entries, end = RunEnd.Complete)
 
-    private fun record(entries: List<RunEntry>, end: RunEnd): RunRecord = RunRecord(
+    private fun record(entries: List<ReviewEntry>, end: RunEnd): ReviewRecord = ReviewRecord(
         header = runHeader(start = tenOClock, dataset = contentReviewV1()),
         entries = entries,
         end = end,
     )
 
-    private fun reportOf(dataset: Dataset, record: RunRecord): RunReport =
-        when (val outcome: Outcome<RunReport> = RunReport.of(dataset, record)) {
+    private fun reportOf(dataset: Dataset, record: ReviewRecord): ReviewReport =
+        when (val outcome: Outcome<ReviewReport> = ReviewReport.of(dataset, record)) {
             is Outcome.Success -> outcome.value
             is Outcome.Failure -> error("The report was refused: ${outcome.failure}")
         }
