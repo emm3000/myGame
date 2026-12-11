@@ -34,7 +34,13 @@ const bandLessons = (
   const words = [...bandWords('b', 501, bandOne), ...bandWords('d', 1001, bandTwo)]
   return contentOf({
     ranks: new Map([...frameWordRanks, ...chromeRanks, ...words]),
-    lexicon: [...lessonOneLexicon, ...words.map(([lemma]) => cardOf(lemma)), ...extraEntries],
+    lexicon: [
+      ...lessonOneLexicon,
+      ...words
+        .filter(([lemma]) => !extraEntries.some((entry) => entry.lemma === lemma))
+        .map(([lemma]) => cardOf(lemma)),
+      ...extraEntries,
+    ],
     lessons: [
       ['lesson-1', lessonOneLexicon.map(({ id }) => id)],
       ...lessons.map(
@@ -44,8 +50,26 @@ const bandLessons = (
   })
 }
 
-const unitOf = (lemma: string, source: 'phave' | 'phrase' = 'phrase'): LexiconEntry =>
-  entryOf(`id-${lemma}`, lemma, `${lemma}.`, { source })
+const unitPartsOfSpeech = { phave: 'verb', phrase: 'phrase', work: 'verb' } as const
+
+const unitOf = (lemma: string, source: 'phave' | 'phrase' | 'work' = 'phrase'): LexiconEntry =>
+  entryOf(`id-${lemma}`, lemma, `${lemma}.`, { source, partOfSpeech: unitPartsOfSpeech[source] })
+
+const workWordOf = (lemma: string, extra: Partial<LexiconEntry> = {}): LexiconEntry =>
+  entryOf(`id-${lemma}`, lemma, `${lemma}.`, { source: 'work', ...extra })
+
+const offListWorkWordOf = (lemma: string): LexiconEntry => workWordOf(lemma, { isOffList: true })
+
+const workWords = [
+  offListWorkWordOf('deadline'),
+  offListWorkWordOf('bug'),
+  offListWorkWordOf('deploy'),
+  workWordOf('d1'),
+  workWordOf('d2'),
+  workWordOf('b1'),
+]
+
+const workLesson = ['deadline', 'bug', 'deploy', 'd1', 'd2']
 
 const readyLemmas = [
   'work on',
@@ -129,12 +153,63 @@ describe('content gate check 2, the order holds', () => {
     ])
   })
 
-  it('fails an off-list word taught after the chrome lessons', () => {
+  it('fails an off-list word outside a work lesson', () => {
     const password = entryOf('id-password', 'password', 'password.', { isOffList: true })
 
     expect(
       checkOrder(bandLessons(40, 0, [['b1', 'b2', 'b3', 'b4', 'password']], [password])),
-    ).toEqual(['lesson-2: password is off-list, which only a chrome lesson teaches'])
+    ).toEqual(['lesson-2: password is off-list, which only a work lesson teaches'])
+  })
+
+  it('passes a work lesson of 5 work words, off-list or of any band', () => {
+    expect(checkOrder(bandLessons(40, 10, [workLesson], workWords))).toEqual([])
+  })
+
+  it('fails a work lesson of other than 5 work words', () => {
+    expect(checkOrder(bandLessons(40, 10, [workLesson.slice(0, 4)], workWords))).toEqual([
+      'lesson-2: teaches 4 work words, not 5',
+    ])
+  })
+
+  it('fails a lesson that mixes work words with words of the order', () => {
+    const lessons = [['deadline', 'bug', 'deploy', 'd1', 'b2']]
+
+    expect(checkOrder(bandLessons(40, 10, lessons, workWords))).toEqual([
+      'lesson-2: mixes work words with words of the order',
+    ])
+  })
+
+  it('takes a work word that an earlier work lesson teaches out of its band window', () => {
+    const lessons = [
+      ['deadline', 'bug', 'deploy', 'd1', 'b1'],
+      ['b2', 'b3', 'b4', 'b5', 'b6'],
+    ]
+
+    expect(checkOrder(bandLessons(40, 10, lessons, workWords))).toEqual([])
+  })
+
+  it('fails a work word taught by a chrome lesson', () => {
+    const deadline = offListWorkWordOf('deadline')
+    const content = contentOf({
+      lexicon: [...lessonOneLexicon, deadline],
+      lessons: [['lesson-1', [...lessonOneLexicon.map(({ id }) => id), deadline.id]]],
+    })
+
+    expect(checkOrder(content)).toEqual([
+      'lesson-1: teaches the work word deadline, which no chrome lesson teaches',
+    ])
+  })
+
+  it('fails an off-list word taught by a chrome lesson', () => {
+    const password = entryOf('id-password', 'password', 'password.', { isOffList: true })
+    const content = contentOf({
+      lexicon: [...lessonOneLexicon, password],
+      lessons: [['lesson-1', [...lessonOneLexicon.map(({ id }) => id), password.id]]],
+    })
+
+    expect(checkOrder(content)).toEqual([
+      'lesson-1: password is off-list, which only a work lesson teaches',
+    ])
   })
 
   it('fails a lesson after every band is taught', () => {
@@ -239,6 +314,15 @@ describe('content gate check 2, the order holds', () => {
     ])
   })
 
+  it('fails a work unit and a phrasal verb of one lesson that share their verb', () => {
+    const units = [unitOf('work on', 'phave'), unitOf('work at', 'work'), ...readyUnits.slice(1, 5)]
+    const lessons = [['work on', 'work at', ...readyLemmas.slice(1, 4)]]
+
+    expect(checkOrder(bandLessons(40, 0, lessons, units))).toEqual([
+      'lesson-2: the phrasal verbs work on and work at share their verb work',
+    ])
+  })
+
   it('passes a phrasal verb and a phrase that share their first word', () => {
     const units = [unitOf('work on', 'phave'), unitOf('work at'), ...readyUnits.slice(1, 5)]
     const lessons = [['work on', 'work at', ...readyLemmas.slice(1, 4)]]
@@ -246,16 +330,16 @@ describe('content gate check 2, the order holds', () => {
     expect(checkOrder(bandLessons(40, 0, lessons, units))).toEqual([])
   })
 
-  it('fails two unit lessons fewer than 4 band lessons apart', () => {
-    const lessons = [readyLemmas.slice(0, 5), ...bandLessonRun(1, 3), readyLemmas.slice(5)]
+  it('fails a unit lesson 1 lesson after another', () => {
+    const lessons = [readyLemmas.slice(0, 5), ...bandLessonRun(1, 1), readyLemmas.slice(5)]
 
     expect(checkOrder(bandLessons(40, 0, lessons, readyUnits))).toEqual([
-      'lesson-6: comes 3 band lessons after the unit lesson lesson-2, not at least 4',
+      'lesson-4: comes 1 lesson after the unit lesson lesson-2, not at least 2',
     ])
   })
 
-  it('passes two unit lessons 4 band lessons apart', () => {
-    const lessons = [readyLemmas.slice(0, 5), ...bandLessonRun(1, 4), readyLemmas.slice(5)]
+  it('passes a unit lesson 2 lessons after another', () => {
+    const lessons = [readyLemmas.slice(0, 5), ...bandLessonRun(1, 2), readyLemmas.slice(5)]
 
     expect(checkOrder(bandLessons(40, 0, lessons, readyUnits))).toEqual([])
   })

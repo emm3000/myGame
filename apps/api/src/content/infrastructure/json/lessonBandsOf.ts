@@ -3,6 +3,9 @@ import { bandOfListedRank } from './bandOfListedRank'
 import { isUnitLesson } from './isUnitLesson'
 import type { LessonContentFiles, LessonOfFiles } from './readLessonContentFiles'
 
+const isWorkLesson = ({ words }: LessonOfFiles): boolean =>
+  words.length > 0 && words.every(({ source }) => source === 'work')
+
 const bandOfTaughtLesson = (
   { content, words }: LessonOfFiles,
   ranks: ReadonlyMap<string, number>,
@@ -27,6 +30,6 @@ export const lessonBandsOf = ({
   new Map(
     lessons
       .slice(curriculum.chromeLessonCount)
-      .filter((lesson) => !isUnitLesson(lesson))
+      .filter((lesson) => !isUnitLesson(lesson) && !isWorkLesson(lesson))
       .map((lesson) => [lesson.content.id, bandOfTaughtLesson(lesson, ranks)]),
   )

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { BANDS, isUnitLemma } from '@mygame/domain'
+import { BANDS, isUnitLemma, type LessonLibrary } from '@mygame/domain'
 import { afterEach, describe, expect, it } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
 import { readJsonLessonLibrary } from './readJsonLessonLibrary'
@@ -111,6 +111,23 @@ const contentWithUnitLesson = (): string =>
     source: 'phave',
   })
 
+const deployFrame = 'They deployed it.'
+
+const workLessonCatalog = (): LessonLibrary =>
+  readJsonLessonLibrary(
+    contentWithLessonOf({
+      id: 'work-lesson-word',
+      lemma: 'deploy',
+      partOfSpeech: 'verb',
+      frames: [{ frame: deployFrame, gappedFrame: 'They ____ it.' }],
+      gloss: { es: 'desplegar' },
+      definition: 'to put a new program where people use it',
+      isOffList: true,
+      source: 'work',
+      inflectedForms: ['deploys', 'deployed', 'deploying'],
+    }),
+  )
+
 afterEach(() => {
   for (const directory of copies.splice(0)) {
     rmSync(directory, { recursive: true, force: true })
@@ -152,6 +169,22 @@ describe('readJsonLessonLibrary', () => {
     const catalog = readJsonLessonLibrary(contentWithUnitLesson())
 
     expect(catalog.bandOfLesson('lesson-17')).toBeUndefined()
+  })
+
+  it('answers no band for a work lesson', () => {
+    expect(workLessonCatalog().bandOfLesson('lesson-17')).toBeUndefined()
+  })
+
+  it('reads an inflected form of an off-list word as that word', () => {
+    const tokens = workLessonCatalog().frameTokensOf('work-lesson-word', deployFrame)
+
+    expect(tokens).toContainEqual({ text: 'deployed', wordId: 'work-lesson-word' })
+  })
+
+  it('never accepts an inflected form of an off-list word as a typed answer', () => {
+    expect(workLessonCatalog().lessonOfWord('work-lesson-word')?.words[0]?.acceptedForms).toEqual([
+      'deploy',
+    ])
   })
 
   it('refuses a band lesson that teaches no word of the list', () => {

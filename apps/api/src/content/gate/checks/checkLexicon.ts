@@ -32,7 +32,7 @@ const singleWordFailures = (
   if (frameWordsOf(grammar).has(word)) {
     return [`${id}: ${lemma} is a frame word, which never has a lexicon entry`]
   }
-  if (source !== undefined) {
+  if (source !== undefined && source !== 'work') {
     return [`${id}: ${lemma} is a single word that names a unit list`]
   }
   if (ranks.has(word) && isOffList === true) {
@@ -41,13 +41,27 @@ const singleWordFailures = (
   if (!ranks.has(word) && isOffList !== true) {
     return [`${id}: ${lemma} is neither an NGSL headword nor marked off-list`]
   }
+  if (isOffList === true && source !== 'work') {
+    return [`${id}: ${lemma} is off-list but does not name work`]
+  }
   return []
 }
 
+const inflectedFormFailures = ({
+  id,
+  lemma,
+  isOffList,
+  inflectedForms,
+}: LexiconEntry): ReadonlyArray<string> =>
+  inflectedForms !== undefined && isOffList !== true
+    ? [`${id}: ${lemma} lists inflected forms but is not off-list`]
+    : []
+
 const lemmaFailures = (content: GateContent): ReadonlyArray<string> =>
-  content.lexicon.flatMap((entry) =>
-    isUnit(entry) ? unitFailures(entry, content) : singleWordFailures(entry, content),
-  )
+  content.lexicon.flatMap((entry) => [
+    ...(isUnit(entry) ? unitFailures(entry, content) : singleWordFailures(entry, content)),
+    ...inflectedFormFailures(entry),
+  ])
 
 const teachingFailures = ({ lessons }: GateContent): ReadonlyArray<string> => {
   const teachers = new Map<string, { lemma: string; lessonIds: Array<string> }>()

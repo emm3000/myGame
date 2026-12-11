@@ -37,10 +37,49 @@ describe('content gate check 1, the lexicon holds', () => {
     ])
   })
 
-  it('passes a lemma outside the NGSL marked off-list', () => {
-    const password = entryOf('word-1', 'password', 'This is my password.', { isOffList: true })
+  it('passes a lemma outside the NGSL marked off-list that names work', () => {
+    const password = entryOf('word-1', 'password', 'This is my password.', {
+      isOffList: true,
+      source: 'work',
+    })
 
     expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, password] }))).toEqual([])
+  })
+
+  it('fails an off-list word that does not name work', () => {
+    const password = entryOf('word-1', 'password', 'This is my password.', { isOffList: true })
+
+    expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, password] }))).toEqual([
+      'word-1: password is off-list but does not name work',
+    ])
+  })
+
+  it('passes an NGSL headword that names work, taken ahead of its band', () => {
+    const workNew = entryOf('word-1', 'new', 'This is new.', { source: 'work' })
+
+    expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, workNew] }))).toEqual([])
+  })
+
+  it('passes the inflected forms of an off-list word', () => {
+    const deploy = entryOf('word-1', 'deploy', 'We deploy it.', {
+      partOfSpeech: 'verb',
+      isOffList: true,
+      source: 'work',
+      inflectedForms: ['deploys', 'deployed', 'deploying'],
+    })
+
+    expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, deploy] }))).toEqual([])
+  })
+
+  it('fails inflected forms on an entry that is not off-list', () => {
+    const workNew = entryOf('word-1', 'new', 'This is new.', {
+      source: 'work',
+      inflectedForms: ['newer'],
+    })
+
+    expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, workNew] }))).toEqual([
+      'word-1: new lists inflected forms but is not off-list',
+    ])
   })
 
   it('fails an NGSL headword marked off-list', () => {
@@ -65,11 +104,23 @@ describe('content gate check 1, the lexicon holds', () => {
     ])
   })
 
-  it('fails a single word that names a unit list', () => {
-    const listedNew = entryOf('word-1', 'new', 'This is new.', { source: 'phrase' })
+  it('passes a multi-word unit that names work', () => {
+    const workOn = entryOf('unit-1', 'work on', 'We work on it.', { source: 'work' })
 
-    expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, listedNew] }))).toEqual([
-      'word-1: new is a single word that names a unit list',
+    expect(checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, workOn] }))).toEqual([])
+  })
+
+  it('fails a single word that names a unit list', () => {
+    const listedNew = (source: 'phave' | 'phrase') =>
+      entryOf('word-1', 'new', 'This is new.', { source })
+
+    expect(
+      (['phave', 'phrase'] as const).map((source) =>
+        checkLexicon(contentOf({ lexicon: [...lessonOneLexicon, listedNew(source)] })),
+      ),
+    ).toEqual([
+      ['word-1: new is a single word that names a unit list'],
+      ['word-1: new is a single word that names a unit list'],
     ])
   })
 
