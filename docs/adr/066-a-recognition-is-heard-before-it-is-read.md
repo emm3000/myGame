@@ -244,27 +244,35 @@ my home.*) enters on 2026-12-14 at 09:00, in `learning`, due at once.
 ### 7. The first slice
 
 One pull request, on Android alone, from one ticket the ticket writer
-opens from this section. It waits for neither #2640 nor #2645: it
-touches the recognition, which neither changes.
+opens from this section. It depends on neither #2640 nor #2645: it
+changes how a recognition is drawn, which neither does. It shares
+files with both, so whichever lands second rebases over the first:
+#2640 takes `earnedSkill` and `openedLevel` out of `ReviewViewModel.kt`
+and `ReviewUiState.kt`, and #2645 writes in the same directory.
 
 It holds:
 
 - in
-  `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/`,
+  `apps/android/feature/learning/src/test/kotlin/com/emm/mygame/feature/learning/reviews/`,
   red first, one test for each rule of sections 2 and 5: the word and
   the frame out of sight on a phone that can speak; *Listen* saying
   the word and then the frame (`FakePhoneVoice`); a choice answered
   with both out of sight; *Show*; the verdict showing both; the sound
   stopped at the answer; the page at once when `canSpeak` is false,
   and when it turns false; a recall saying nothing;
-- the recognition drawn heard first in `RecognitionCard.kt`, its state
+- in
+  `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/`,
+  the recognition drawn heard first in `RecognitionCard.kt`, its state
   in `ReviewUiState.kt` and `ReviewViewModel.kt`, which takes
   `PhoneVoice` as the word reading's view model does, and the *Listen*
   control of
   `apps/android/core/ui/src/main/kotlin/com/emm/mygame/core/ui/voice/`;
 - the copy of *Show* in the catalog, as fixed copy
   (`packages/catalog/src/fixedCopyKeys.ts`), with an accessible name
-  on each control (`.claude/rules/ui-components.md`).
+  on each control (`.claude/rules/ui-components.md`). The copy review
+  also reads the recognition's prompt,
+  `android.learning.review_recognition_prompt`, *What does it mean?*:
+  heard first, its *it* has no word on the page.
 
 It changes no file of `packages/domain`, `packages/contracts`,
 `apps/api` or `apps/web`, and it needs no deploy: an older phone build
@@ -279,8 +287,9 @@ It leaves out the frame said at a comparison, which waits for #2645,
 and the web.
 
 This ADR's own pull request adds **Heard first** to `CONTEXT.md`,
-marked not built yet, and names itself on the status lines of ADR 060
-and ADR 065. What the slice edits beside the code:
+marked not built yet, names itself on the status lines of ADR 060 and
+ADR 065, and points ADR 065's first slice and its *Not decided* here.
+What the slice edits beside the code:
 
 | Where | It becomes |
 |---|---|
@@ -297,6 +306,11 @@ and ADR 065. What the slice edits beside the code:
   recognition does. *A recall cannot* stands, and a sentence recall
   joins it. A comparison's frame is said though a comparison rates
   nothing.
+- **ADR 060, *Known gap*, *the voice says the word alone there*.**
+  No client built it. After a recall's rated verdict the phone says
+  nothing (section 3): in a typed review it says the whole frame or
+  nothing, and the word alone waits for the verdict that carries its
+  frame.
 - **ADR 060's amendment of 2026-12-03, *What is said, where, and when
   in a review are one rule for both clients*.** The phone goes ahead
   of the browser here. On the web a recognition is read, until a web
