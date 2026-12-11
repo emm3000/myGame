@@ -27,7 +27,7 @@ Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradle
 - Every checkout shares one Gradle daemon. Never `./gradlew --stop` or kill a daemon: it kills other checkouts' builds. A bounded run that must leave no JVM behind uses `--no-daemon`.
 - Versions live only in `gradle/libs.versions.toml`, each one exact, and the detekt thresholds only in `config/detekt/detekt.yml`.
 - `:domain` depends on the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone (its tests add JUnit). A Spring annotation or a vendor type in it fails to compile.
-- The application builds its context from `AiConfiguration` alone, with no component scan, and `AiApplicationTest` pins that it starts no web server: `serve` opens its own, so `run`, `draft` and `judge` open none.
+- The application builds its context from `AiConfiguration` and the feature configurations it `@Import`s, one `<Feature>Configuration` in each feature's `infrastructure` package, with no component scan: a configuration missing from the `@Import` list is never read. `AiApplicationTest` starts that context, and pins that it starts no web server: `serve` opens its own, so `run`, `draft` and `judge` open none.
 - detekt runs without type resolution, so rules that need it report nothing and review catches `!!`.
 - The draft writes `--drafts-to`, and the judge `--kept-to`, before the record: a failed header leaves an empty file that a rerun with the same flag refuses, and a failed record append lets the next run ask that brief or row again into a second file.
 

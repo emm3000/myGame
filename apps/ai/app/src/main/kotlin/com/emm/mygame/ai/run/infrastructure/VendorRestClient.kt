@@ -1,4 +1,4 @@
-package com.emm.mygame.ai
+package com.emm.mygame.ai.run.infrastructure
 
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient

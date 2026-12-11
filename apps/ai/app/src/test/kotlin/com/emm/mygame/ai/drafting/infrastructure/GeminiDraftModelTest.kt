@@ -8,7 +8,7 @@ import com.emm.mygame.ai.run.domain.RunFailure
 import com.emm.mygame.ai.run.infrastructure.ReceivedRequest
 import com.emm.mygame.ai.run.infrastructure.StubReply
 import com.emm.mygame.ai.run.infrastructure.VendorStub
-import com.emm.mygame.ai.vendorRestClient
+import com.emm.mygame.ai.run.infrastructure.vendorRestClient
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.JsonNode

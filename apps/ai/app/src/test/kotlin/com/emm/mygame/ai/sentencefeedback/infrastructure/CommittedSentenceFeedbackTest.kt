@@ -1,6 +1,5 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
-import com.emm.mygame.ai.AiConfiguration
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
@@ -13,6 +12,7 @@ import com.emm.mygame.ai.run.domain.RunPlan
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
+import com.emm.mygame.ai.run.infrastructure.productionLimitTable
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackDataset
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackExample
@@ -49,7 +49,7 @@ class CommittedSentenceFeedbackTest {
 
     private val prompt: FeedbackPrompt = promptOf("sentence-feedback-1")
 
-    private val limits: LimitTable = AiConfiguration().limitTable()
+    private val limits: LimitTable = productionLimitTable
 
     private val candidate = FeedbackCandidate(model = groqModel, prompt = prompt, parameters = statedParameters)
 
