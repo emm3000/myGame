@@ -34,6 +34,7 @@ Every interactive element meets its platform's minimum: 48×48 dp on Android, 44
 
 - A figure in a `caption` line takes `tabular-nums` on its own element, never on the line: `tnum` widens the punctuation of prose.
 - A `NoticeBanner` line fits one line beside its button at 320 px; a new line is measured there before it lands (#887).
+- Web text scales with the browser's zoom; the 320 px shot stands for 200% on a 640 px window.
 
 ## Icons
 

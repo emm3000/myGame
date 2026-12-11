@@ -33,7 +33,7 @@ Vitest in every package. The gate runs `pnpm -r test`; a package without a `test
 
 ## Web tests
 
-- Components are tested by behavior through Testing Library queries by role and text, never by class name or DOM structure.
+- Components are tested by behavior through Testing Library queries by role and text, never by class name or DOM structure. A test in `src/design-system` may assert a token class for a size, ring or fill, since happy-dom computes no layout.
 - No snapshot tests of markup. A snapshot that changes on every restyle proves nothing.
 - Visual verification is a screenshot in the PR, not a test.
 
