@@ -864,7 +864,7 @@ Part 3 of the second content batch (ADR 049, its amendment of 2026-11-25, #2042)
 
 ## Lessons 63 to 67
 
-Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043), drafted by Claude Opus 5.5. It has 4 band 1 lessons in NGSL-Spoken 1.2 order and 1 unit lesson, as parts 1 to 3 have, and closes batch 2. The heads are *suppose* (spoken 227), *item* (238), *side* (240) and *term* (249). Lesson 67 teaches PHaVE's ready phrasal verbs *pick up* (2), *come down* (31) and *look back* (34), and the PHRASE units *that sort of thing* and *go for*, in ADR 044's order of 2026-11-25. Every lesson asks for school level 1 and takes 300 s. Its skill follows from its position in `curriculum.json`. No later frame is added: batch 2's own words take theirs in batch 3.
+Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043), drafted by Claude Opus 5.5. It has 4 band 1 lessons in NGSL-Spoken 1.2 order and 1 unit lesson, as parts 1 to 3 have, and closes batch 2. The heads are *suppose* (spoken 227), *item* (238), *side* (240) and *term* (249). Lesson 67 teaches PHaVE's ready phrasal verbs *pick up* (2), *come down* (31) and *look back* (34), and the PHRASE units *that sort of thing* and *go for*, in ADR 044's order of 2026-11-25. Every lesson asks for school level 1 and takes 300 s. Its skill follows from its position in `curriculum.json`. No later frame is added here: its 25 entries take theirs in round 1, written for lessons 68 and 69 (ADR 064).
 
 - **Readiness.** *pick* is taught by lesson 64, *come* by lesson 4, *down* by lesson 28, *look* by lesson 19, *back* by lesson 11, *sort* by lesson 49, *thing* by lesson 18 and *go* by lesson 2. *up*, *that*, *of* and *for* are frame words admitted at lesson 1.
 - **Order of the units.** *pick up* (2) became ready when lesson 64 taught *pick*. *go down* (26) is already taught by *down*'s anchor frame (lesson 28). *take off* (28) still waits for a word for clothes. *go up* (33) waits: *come down* fills any gap its sense of the highest share, 'increase', leaves (*the number will come down*), so the two in one lesson would be a pair of opposites. Among the ready untaught PHRASE units marked `* * *` in speech, *sort of* and *last night* are taught by anchor frames (lesson 49), and *kind of* waits: shipped frames use it in *kind*'s sense, 'type of' (*What kind of food do you like?*), not the list's hedge. So lesson 67 takes *that sort of thing* (`X` written), which waited in lesson 62 beside *or whatever*, and *go for* (`*` written).
@@ -931,6 +931,61 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 | look back | phave | verb | When I look back, I think we had a good life here. | When I ____ ____, I think we had a good life here. | mirar atrás | to think about a time in the past |
 | that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas | and others like those; used after a list |
 | go for | phrase | phrase | A day at the river? Yeah, I could go for that. | A day at the river? Yeah, I could ____ ____ that. | tener ganas de | to want something, such as food or a thing to do |
+
+## Lessons 68 to 70
+
+Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band lesson and a unit lesson, appended at positions 68 to 70. No text: a text closes every second round. Every lesson asks for school level 1 and takes 300 s. Its skill follows from its position in `curriculum.json`. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 68 teaches five words of a software team's week, each with `source: work`. *deadline*, *bug* and *deploy* are in neither NGSL file, so each is off-list and lists its inflected forms: *deadlines*; *bugs*; *deploys*, *deployed*, *deploying*. *email* (NGSL 1169) and *schedule* (1240) are headwords of band 2, taken ahead of their band; they still count in band 2. The owner named the first three in #2624.
+- **Band lesson.** Lesson 69 holds *real*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 259), and four more of its 30: *reason* (281), *system* (329), *wrong* (343) and *break* (349). *break* is taught as the verb, 'make something stop working', which a later unit lesson's *break down* needs.
+- **Readiness.** *take* is taught by lesson 18, *turn* by lesson 44, *look* by lesson 19, *down* by lesson 28, *bring* by lesson 40, *around* by lesson 40 and *open* by lesson 41. *over* and *up* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 70 takes PHaVE's *take over* (37), *turn around* (40), *look down* (42), *bring up* (45) and *open up* (48), the five most frequent ready verbs that stand in no shipped frame or text and share no verb. Passed over, with the reason:
+  - *go down* (26): already taught by *down*'s anchor frame, *Go down the hill to the river.* (lesson 28).
+  - *take off* (28): its sense of the highest share, 'remove a piece of clothing', still needs a word for clothes that no lesson teaches.
+  - *go up* (33): its sense of the highest share, 'increase', stands whole in *number*'s later frame, *The number of people in the town will go up.*; whether that frame teaches it is the review's to judge when its turn comes.
+  - *put up* (43): stands around an object in *high*'s later frame, *Put it up high, where the children can't find it.*; the review's to judge first.
+  - *bring back* (44): stands around an object in a shipped frame, *I'll bring it back tomorrow.*; the review's to judge first.
+  - *take up* (41), *look out* (46) and *bring in* (47): each shares its verb with a unit lesson 70 takes, *take over*, *look down* and *bring up*.
+  - *stand up* (30), *go ahead* (32), *wake up* (35), *carry out* (36), *hold up* (38) and *pull out* (39) are not ready: no lesson teaches *stand*, *ahead*, *wake*, *carry*, *hold* or *pull*.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *take over*, 'gain control of a task or a job' (96.5 %); *turn around*, 'move so as to face the opposite direction' (67.5 %); *look down*, 'lower your eyes' (92 %); *bring up*, 'raise for discussion' (59.5 %); *open up*, 'make something possible' (42.5 %). *email* is the message, never the verb, and *schedule* the plan of a person's or a team's times.
+- **Later frames.** Each of the 25 entries of lessons 63 to 67 gains one later frame, written for lesson 68 when it holds only earlier words, or for lesson 69 when it holds a word of lesson 68. Most are work talk: *Will you be able to deploy it today?*, *We deploy once a week.*, *Pick a time that works for you.*
+- **Glosses.** *wrong* is glossed *mal*, the sense of *Something's wrong*; *open up* is glossed *abrir (posibilidades)*, since *abrir* alone names a door. No new entry shares a gloss with another entry.
+
+### Lesson 68
+
+**Theme:** *A busy week at work*, es *Una semana ocupada en el trabajo*. **Skill:** money, 5 %. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| deadline | noun | work, off-list | — | We're not going to make the deadline. | We're not going to make the ____. | fecha límite | the time when a piece of work has to be done |
+| bug | noun | work, off-list | — | Sorry, there's a bug, so we need a bit more time. | Sorry, there's a ____, so we need a bit more time. | error | a problem in a computer program that stops it from working the right way |
+| deploy | verb | work, off-list | — | Why didn't my change deploy? | Why didn't my change ____? | desplegar | to put a new version of a program where people can use it |
+| email | noun | work | 1169 | I'll send you an email. | I'll send you an ____. | correo | a message that you send from one computer to another |
+| schedule | noun | work | 1240 | What does your schedule look like tomorrow? | What does your ____ look like tomorrow? | agenda | a plan of the times when things will happen, such as your work in a day |
+
+### Lesson 69
+
+**Theme:** *Something's wrong*, es *Algo anda mal*. **Skill:** money, 5 %.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| real | adjective | 354 | 259 | Wait, is the bug real? I can't find it. | Wait, is the bug ____? I can't find it. | real | there in fact, and not only in someone's mind |
+| reason | noun | 256 | 281 | Is there a reason we can't deploy today? | Is there a ____ we can't deploy today? | razón | why something happens, or why someone does something |
+| system | noun | 179 | 329 | The system is down again. | The ____ is down again. | sistema | a group of things, such as computer programs, that work together to do a job |
+| wrong | adjective | 575 | 343 | Something's wrong with my email. | Something's ____ with my email. | mal | not right, or not working the way it should |
+| break | verb | 368 | 349 | I don't want to break anything. | I don't want to ____ anything. | romper | to make something stop working, or to damage it |
+
+### Lesson 70
+
+**Theme:** *A change at work*, es *Un cambio en el trabajo*. **Skill:** money, 5 %. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| take over | phave | verb | Can you take over my work while I'm away? | Can you ____ ____ my work while I'm away? | hacerse cargo de | to start to do a job or to be in control of something, in the place of someone else |
+| turn around | phave | verb | We're going the wrong way. Let's turn around. | We're going the wrong way. Let's ____ ____. | dar la vuelta | to move so that you face the other way |
+| look down | phave | verb | Don't look down at your phone when you talk to people. | Don't ____ ____ at your phone when you talk to people. | mirar hacia abajo | to move your eyes to see what is below you |
+| bring up | phave | verb | Can you bring up the deadline at the meeting? | Can you ____ ____ the deadline at the meeting? | plantear | to start to talk about something, such as a problem, so that people think about it |
+| open up | phave | verb | This deal could open up a lot of work for us. | This deal could ____ ____ a lot of work for us. | abrir (posibilidades) | to make something possible that was not possible before |
 
 ## Texts
 
