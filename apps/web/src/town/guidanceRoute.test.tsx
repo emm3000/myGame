@@ -91,14 +91,6 @@ const lessonRunning = (goal: TownGoal | null): NextStep => ({
   text: null,
 })
 
-const runningLessonOne: Partial<TownOverview> = {
-  lessonSlot: {
-    lessonId: 'lesson-1',
-    startedAt: knownTown.readAt,
-    finishesAt: new Date(Date.parse(knownTown.readAt) + 240_000).toISOString(),
-  },
-}
-
 it('shows the next goal', async () => {
   const missing = { resources: { money: 45, food: 0, power: 0, material: 65 }, people: 2 }
 
@@ -144,7 +136,7 @@ it('shows no goal once none is left', async () => {
 })
 
 it('shows the goal beside a running lesson', async () => {
-  await showToday(townAt(lessonRunning(underwayFarm), runningLessonOne))
+  await showToday(townAt(lessonRunning(underwayFarm)))
 
   expect(
     within(today()).getByText(
@@ -156,7 +148,7 @@ it('shows the goal beside a running lesson', async () => {
 
 it('closes the goal beside a running lesson with one dismiss', async () => {
   const dismissGuidance = vi.fn(async (): Promise<ApiRefusal | undefined> => undefined)
-  await showToday(townAt(lessonRunning(underwayFarm), runningLessonOne), { dismissGuidance })
+  await showToday(townAt(lessonRunning(underwayFarm)), { dismissGuidance })
 
   fireEvent.click(screen.getByRole('button', { name: es.townGoalClose() }))
   await passSeconds(0)

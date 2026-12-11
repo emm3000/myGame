@@ -141,7 +141,6 @@ export const refusalJobHoursOutOfRange = ({ maxHours }: { readonly maxHours: str
 export const refusalJobNotFound = (): string => `This job has already ended.`
 export const refusalJobSiteOutOfBounds = (): string => `That site is not on the map.`
 export const refusalJobToOwnSite = (): string => `That site is your town. Choose another site.`
-export const refusalLearningCapNextWordDue = ({ cardsInLearning, learningCap, timeLeft }: { readonly cardsInLearning: string | number; readonly learningCap: string | number; readonly timeLeft: string | number }): string => `Words in learning: ${String(cardsInLearning)} of ${String(learningCap)}. The next one is due for review in ${String(timeLeft)}.`
 export const refusalLearningCapReached = ({ cardsInLearning, learningCap }: { readonly cardsInLearning: string | number; readonly learningCap: string | number }): string => `Words in learning: ${String(cardsInLearning)} of ${String(learningCap)}. Review them before you start another lesson.`
 export const refusalLessonAlreadyStudied = (): string => `You already studied that lesson: its words are in your reviews.`
 export const refusalLessonSchoolTooLow = (): string => `That lesson needs a school of a higher level. Build it to a higher level first.`
@@ -230,22 +229,12 @@ export const scaffoldLabel = (): string => `Help language`
 export const scaffoldNone = (): string => `None: everything in English, with English definitions`
 export const schoolBandLine = ({ band, count, total }: { readonly band: string | number; readonly count: string | number; readonly total: string | number }): string => `Band ${String(band)}: ${String(count)} of ${String(total)} words studied`
 export const schoolGoToLessons = (): string => `Go to your lessons`
-export const schoolHoldoutCheckOpen = (): string => `Open the check`
-export const schoolHoldoutCheckRow = ({ band, week }: { readonly band: string | number; readonly week: string | number }): string => `A word check for band ${String(band)}, week ${String(week)} is due.`
 export const schoolHoldoutNote = (): string => `1 word in 10 is kept back for two later checks and comes back after the last one.`
-export const schoolLearning = ({ cap, inLearning }: { readonly cap: string | number; readonly inLearning: string | number }): string => `Words in learning: ${String(inLearning)} of ${String(cap)}`
-export const schoolLearningFull = ({ count, wordCount }: { readonly count: number; readonly wordCount: string | number }): string => `${count === 1 ? `The next lesson needs ${String(wordCount)} word.` : `The next lesson needs ${String(wordCount)} words.`} Start the reviews.`
-export const schoolLearningFullNextWordDue = ({ count, timeLeft, wordCount }: { readonly count: number; readonly timeLeft: string | number; readonly wordCount: string | number }): string => `${count === 1 ? `The next lesson needs ${String(wordCount)} word.` : `The next lesson needs ${String(wordCount)} words.`} The next word in learning is due in ${String(timeLeft)}.`
-export const schoolLessonCapReached = ({ cap, count, inLearning }: { readonly cap: string | number; readonly count: string | number; readonly inLearning: string | number }): string => `Words in learning: ${String(inLearning)} of ${String(cap)}. This lesson needs ${String(count)}.`
-export const schoolLessonNeedsSchool = ({ level }: { readonly level: string | number }): string => `Needs school level ${String(level)}`
 export const schoolLessonNext = (): string => `Next lesson`
 export const schoolLessonNothingToRead = (): string => `No words to read now.`
 export const schoolLessonReadWords = (): string => `Read the words`
-export const schoolLessonReward = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `${String(resource)} skill: +${String(percent)} %`
-export const schoolLessonSlotBusy = ({ number, timeLeft }: { readonly number: string | number; readonly timeLeft: string | number }): string => `The school is studying lesson ${String(number)}. It frees up in ${String(timeLeft)}.`
 export const schoolLessonStudied = (): string => `Studied`
 export const schoolLessonStudy = ({ number }: { readonly number: string | number }): string => `Study lesson ${String(number)}`
-export const schoolLessonStudying = (): string => `Studying`
 export const schoolLessonTitle = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)}`
 export const schoolLessonWordListen = (): string => `Listen`
 export const schoolLessonWordListenBlocked = (): string => `Your browser has no US English voice that works offline.`
@@ -256,7 +245,6 @@ export const schoolLessonWordRecordDenied = (): string => `Recording needs your 
 export const schoolLessonWordRecordStop = (): string => `Stop`
 export const schoolLessonWordRecordUnreachable = (): string => `Townword can't reach a microphone right now.`
 export const schoolLessonWordTakePlay = (): string => `Play yours`
-export const schoolLessonWordThen = (): string => `When the lesson ends, the reviews start.`
 export const schoolLessonWords = ({ count }: { readonly count: number }): string => `${count === 1 ? `1 word` : `${String(count)} words`}`
 export const schoolLessons = (): string => `Lessons`
 export const schoolPathCount = ({ count, total }: { readonly count: string | number; readonly total: string | number }): string => `${String(count)} of ${String(total)}`
@@ -264,19 +252,7 @@ export const schoolPathLearned = (): string => `Learned`
 export const schoolPathRead = (): string => `Can read`
 export const schoolPathReviewed = (): string => `Can name`
 export const schoolPathStudied = (): string => `Studied`
-export const schoolReleasedSlotBusy = ({ band, number, timeLeft }: { readonly band: string | number; readonly number: string | number; readonly timeLeft: string | number }): string => `The school is studying the returning words of band ${String(band)}, set ${String(number)}. It frees up in ${String(timeLeft)}.`
-export const schoolReleasedStopOf = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Stop studying the returning words of band ${String(band)}, set ${String(number)}`
-export const schoolReleasedStudy = (): string => `Study the returning words`
-export const schoolReleasedTitle = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `Returning words: band ${String(band)}, set ${String(number)}`
 export const schoolSkillName = ({ level, resource }: { readonly level: string | number; readonly resource: string | number }): string => `Level ${String(level)} ${String(resource)} skill`
-export const schoolSkillRate = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `+${String(percent)} % ${String(resource)}`
-export const schoolSkills = (): string => `Your skills`
-export const schoolSkillsNone = (): string => `You have no skills.`
-export const schoolSlotDone = (): string => `The lesson is done. Reading your town again…`
-export const schoolSlotRefund = (): string => `Stop it and you can study it again.`
-export const schoolSlotStop = (): string => `Stop studying`
-export const schoolSlotStopOf = ({ number }: { readonly number: string | number }): string => `Stop studying lesson ${String(number)}`
-export const schoolSlotTitle = (): string => `Studying`
 export const schoolTexts = (): string => `Read`
 export const settingsCardsKept = (): string => `Your words and progress stay as they are.`
 export const settingsSaved = (): string => `Saved.`
@@ -286,8 +262,6 @@ export const settingsThemeLight = (): string => `Light`
 export const settingsThemeSystem = (): string => `System`
 export const settingsThemeTitle = (): string => `Theme`
 export const settingsTitle = (): string => `Settings`
-export const shellLessonFinishLine = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} is done.`
-export const shellLessonFinishReleased = ({ band, number }: { readonly band: string | number; readonly number: string | number }): string => `The returning words of band ${String(band)}, set ${String(number)} are done.`
 export const shellNavigationLearn = (): string => `Learn`
 export const shellNavigationMe = (): string => `Me`
 export const shellNavigationToday = (): string => `Today`

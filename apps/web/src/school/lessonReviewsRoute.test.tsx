@@ -1,4 +1,4 @@
-import type { Reviews, TownOverview } from '@mygame/contracts'
+import type { Reviews } from '@mygame/contracts'
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -46,15 +46,11 @@ const reviewsReads = (
     },
   })
 
-const showLessonWords = async (
-  reviews: ApiClient['reviews'],
-  town: () => TownOverview = () => knownTown,
-): Promise<AppRouter> => {
+const showLessonWords = async (reviews: ApiClient['reviews']): Promise<AppRouter> => {
   const router = renderAppAt(
     '/learn/lessons/lesson-1',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: town() }),
       reviews,
     }),
   )
@@ -94,23 +90,6 @@ it.each<[string, Partial<Reviews>]>([
 ])('reads once %s', async (_state, overrides) => {
   const reviews = reviewsReads(overrides)
   await showLessonWords(reviews)
-
-  await passSeconds(60)
-
-  expect(reviews).toHaveBeenCalledTimes(1)
-})
-
-it("reads no more at a lesson's start", async () => {
-  const lessonRunning: TownOverview = {
-    ...knownTown,
-    lessonSlot: {
-      lessonId: 'lesson-2',
-      startedAt: knownTown.readAt,
-      finishesAt: secondsAfterRead(240),
-    },
-  }
-  const reviews = reviewsReads({})
-  await showLessonWords(reviews, () => (Date.now() < readAt + 60_000 ? knownTown : lessonRunning))
 
   await passSeconds(60)
 

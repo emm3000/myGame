@@ -1,11 +1,11 @@
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import { type ReactElement, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { LabelText } from '../design-system/LabelText'
 import { NavRow } from '../design-system/NavRow'
 
 export interface TextRowsProps {
-  readonly texts: TownOverview['texts']
+  readonly texts: LearnerOverview['texts']
 }
 
 export function TextRows({ texts }: TextRowsProps): ReactElement | null {

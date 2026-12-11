@@ -12,7 +12,6 @@ const readyMinutesOf = (town: LiveTown, hireEntries: HireEntries): ReadonlyArray
 const countdownsOf = (town: LiveTown, hireEntries: HireEntries): ReadonlyArray<number | null> => [
   town.slot?.remainingSeconds ?? null,
   ...town.waitingList.map(({ remainingSeconds }) => remainingSeconds),
-  town.lessonSlot?.remainingSeconds ?? null,
   town.hiringOrder?.remainingSeconds ?? null,
   town.job?.remainingSeconds ?? null,
   town.nextDueSeconds,

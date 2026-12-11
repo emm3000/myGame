@@ -1,4 +1,4 @@
-import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import type { TextRead } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
@@ -31,9 +31,7 @@ function TextAnswer({ text }: { readonly text: OpenTextHandle }): ReactElement |
     case 'loading':
       return null
     case 'refused':
-      return state.refusal === 'TownNotFound' ? (
-        <Navigate to="/" />
-      ) : (
+      return (
         <SchoolTitled>
           <TownReadFailed refusal={state.refusal} onRetry={reread} />
         </SchoolTitled>

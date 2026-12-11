@@ -1,10 +1,10 @@
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { LabelText } from '../design-system/LabelText'
 
 export interface BandLinesProps {
-  readonly bandLines: TownOverview['bandLines']
+  readonly bandLines: LearnerOverview['bandLines']
   readonly hasBandStarted: boolean
 }
 

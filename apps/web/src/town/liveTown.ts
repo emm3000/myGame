@@ -9,12 +9,6 @@ export interface LiveWork {
   readonly remainingSeconds: number
 }
 
-export interface LiveLesson {
-  readonly lessonId: string
-  readonly remainingSeconds: number
-  readonly totalSeconds: number
-}
-
 export interface LiveHiringOrder {
   readonly hire: HireKind
   readonly count: number
@@ -34,7 +28,6 @@ export interface LiveTown {
   readonly stocks: LiveStocks
   readonly slot: (LiveWork & { readonly totalSeconds: number }) | null
   readonly waitingList: ReadonlyArray<LiveWork>
-  readonly lessonSlot: LiveLesson | null
   readonly hiringOrder: LiveHiringOrder | null
   readonly job: LiveJob | null
   readonly nextDueSeconds: number | null
@@ -80,18 +73,6 @@ const slotAt = (overview: TownOverview, elapsedSeconds: number): LiveTown['slot'
   }
 }
 
-const lessonSlotAt = (overview: TownOverview, elapsedSeconds: number): LiveLesson | null => {
-  const { lessonSlot } = overview
-  if (lessonSlot === null) {
-    return null
-  }
-  return {
-    lessonId: lessonSlot.lessonId,
-    remainingSeconds: secondsUntil(lessonSlot.finishesAt, overview, elapsedSeconds),
-    totalSeconds: (Date.parse(lessonSlot.finishesAt) - Date.parse(lessonSlot.startedAt)) / 1000,
-  }
-}
-
 const hiringOrderAt = (overview: TownOverview, elapsedSeconds: number): LiveHiringOrder | null => {
   const { order } = overview.hiring
   if (order === null) {
@@ -128,7 +109,6 @@ export function liveTownAt(overview: TownOverview, elapsedSeconds: number): Live
       level,
       remainingSeconds: secondsUntil(finishesAt, overview, elapsedSeconds),
     })),
-    lessonSlot: lessonSlotAt(overview, elapsedSeconds),
     hiringOrder: hiringOrderAt(overview, elapsedSeconds),
     job: jobAt(overview, elapsedSeconds),
     nextDueSeconds:

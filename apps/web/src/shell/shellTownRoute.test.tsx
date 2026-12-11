@@ -1,11 +1,10 @@
-import { en, es } from '@mygame/catalog'
+import { es } from '@mygame/catalog'
 import type { Reviews, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
 
@@ -23,58 +22,8 @@ const passSeconds = async (seconds: number): Promise<void> => {
 
 const instantAfter = (seconds: number): string => new Date(readAt + seconds * 1000).toISOString()
 
-const lessonOf = (number: number): TownOverview['lessons'][number] => ({
-  id: `lesson-${number}`,
-  theme: 'A day in town',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
-  isStudied: false,
-  words: [
-    {
-      wordId: `word-${number}`,
-      standing: 'notStarted',
-      reading: null,
-      support: { shown: 'beside', text: 'gloss', language: 'es' },
-    },
-  ],
-  enteringWordCount: 1,
-})
-
-const lessons = [lessonOf(1), lessonOf(2)]
-
-const lessonTwoRunning: TownOverview = {
-  ...knownTown,
-  lessons,
-  lessonSlot: {
-    lessonId: 'lesson-2',
-    startedAt: instantAfter(-60),
-    finishesAt: instantAfter(240),
-  },
-  nextStep: { kind: 'lessonRunning', goal: null, text: null },
-}
-
-const lessonTwoFinished = (readFirst: ReadonlyArray<string>): TownOverview => ({
-  ...knownTown,
-  lessons: [lessonOf(1), { ...lessonOf(2), isStudied: true }],
-  nextStep: { kind: 'reviews', count: 1, readFirst: [...readFirst] },
-  readAt: instantAfter(240),
-})
-
 const signedInClient = (overrides: Partial<ApiClient>): ApiClient =>
   stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides })
-
-const servingTown = (town: TownOverview): Pick<ApiClient, 'town'> => ({
-  town: async () => ({ ok: true, value: town }),
-})
-
-const finishingClient = (finished: TownOverview): ApiClient =>
-  signedInClient({
-    town: async () => ({
-      ok: true,
-      value: Date.now() < readAt + 240_000 ? lessonTwoRunning : finished,
-    }),
-  })
 
 const dueTown = (count: number): TownOverview => ({
   ...knownTown,
@@ -93,13 +42,13 @@ const shellLiveRegion = (): Element => {
 }
 
 it('reads the town once for the layout and the screen', async () => {
-  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
+  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: knownTown }))
   const router = renderAppAt('/', signedInClient({ town }))
   await passSeconds(0)
 
-  await act(() => router.navigate({ href: '/learn' }))
+  await act(() => router.navigate({ href: '/town' }))
   await passSeconds(0)
-  await act(() => router.navigate({ href: '/learn/lessons/lesson-2' }))
+  await act(() => router.navigate({ href: '/reviews' }))
   await passSeconds(0)
 
   expect(town).toHaveBeenCalledTimes(1)
@@ -138,156 +87,6 @@ it('lowers the due count once a review is answered', async () => {
   expect(learnTabDue(1)).toBeDefined()
 })
 
-it("announces a lesson's finish once", async () => {
-  renderAppAt('/me', finishingClient(lessonTwoFinished(['lesson-2'])), { isStrict: true })
-  await passSeconds(0)
-  expect(shellLiveRegion().textContent).toBe('')
-
-  await passSeconds(240)
-  const announced = shellLiveRegion().firstElementChild
-  expect(announced?.textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
-
-  await passSeconds(120)
-  expect(shellLiveRegion().firstElementChild).toBe(announced)
-})
-
-it("marks a lesson's spoken finish as Spanish in the Spanish phase", async () => {
-  renderAppAt('/me', finishingClient(lessonTwoFinished([])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(markedLinesOf(shellLiveRegion())).toEqual([
-    ['es', es.shellLessonFinishLine({ number: 2 })],
-  ])
-})
-
-it("marks each language of a lesson's spoken finish in the both phase", async () => {
-  renderAppAt('/me', finishingClient({ ...lessonTwoFinished([]), chromePhase: 'both' }))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(markedLinesOf(shellLiveRegion())).toEqual([
-    ['en', en.shellLessonFinishLine({ number: 2 })],
-    ['es', es.shellLessonFinishLine({ number: 2 })],
-  ])
-})
-
-it('announces a finish with no review due', async () => {
-  renderAppAt(
-    '/me',
-    finishingClient({
-      ...lessonTwoFinished([]),
-      nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null },
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
-})
-
-it('announces a lesson finishing on a task screen', async () => {
-  renderAppAt('/learn/lessons/lesson-2', finishingClient(lessonTwoFinished(['lesson-2'])))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
-})
-
-const twoFinishesClient = (): ApiClient => {
-  const lessonOneRunning: TownOverview = {
-    ...lessonTwoFinished([]),
-    lessonSlot: {
-      lessonId: 'lesson-1',
-      startedAt: instantAfter(300),
-      finishesAt: instantAfter(540),
-    },
-    readAt: instantAfter(300),
-  }
-  const lessonOneFinished: TownOverview = {
-    ...lessonTwoFinished(['lesson-1']),
-    lessons: lessons.map((lesson) => ({ ...lesson, isStudied: true })),
-    readAt: instantAfter(540),
-  }
-  const townAt = (elapsedMs: number): TownOverview => {
-    if (elapsedMs < 240_000) {
-      return lessonTwoRunning
-    }
-    if (elapsedMs < 300_000) {
-      return lessonTwoFinished([])
-    }
-    return elapsedMs < 540_000 ? lessonOneRunning : lessonOneFinished
-  }
-  return signedInClient({ town: async () => ({ ok: true, value: townAt(Date.now() - readAt) }) })
-}
-
-it('tells a second finish on the same page', async () => {
-  renderAppAt('/me', twoFinishesClient())
-  await passSeconds(0)
-  await passSeconds(240)
-  const firstAnnouncement = shellLiveRegion().firstElementChild
-
-  await passSeconds(60)
-  await passSeconds(240)
-
-  expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 1 }))
-  expect(shellLiveRegion().firstElementChild).not.toBe(firstAnnouncement)
-})
-
-it('tells no finish of a studied lesson when another lesson stops', async () => {
-  const lessonOneStudied = { ...lessonOf(1), isStudied: true }
-  renderAppAt(
-    '/me',
-    finishingClient({
-      ...lessonTwoFinished([]),
-      lessons: [lessonOneStudied, lessonOf(2)],
-    }),
-  )
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(shellLiveRegion().textContent).toBe('')
-})
-
-it('announces nothing for a lesson the player stops', async () => {
-  const client = signedInClient({
-    town: async () => ({ ok: true, value: lessonTwoRunning }),
-    stopLesson: async () => ({
-      ok: true,
-      value: { ...lessonTwoFinished(['lesson-1']), lessons, readAt: instantAfter(10) },
-    }),
-  })
-  renderAppAt('/learn', client)
-  await passSeconds(0)
-  await passSeconds(10)
-
-  fireEvent.click(screen.getByRole('button', { name: es.schoolSlotStopOf({ number: 2 }) }))
-  await passSeconds(0)
-
-  expect(shellLiveRegion().textContent).toBe('')
-})
-
-it('announces nothing for a lesson stopped in another window', async () => {
-  renderAppAt('/me', finishingClient({ ...lessonTwoFinished(['lesson-1']), lessons }))
-  await passSeconds(0)
-
-  await passSeconds(240)
-
-  expect(shellLiveRegion().textContent).toBe('')
-})
-
-it('announces nothing for a lesson that finished with the browser closed', async () => {
-  renderAppAt('/', signedInClient(servingTown(lessonTwoFinished(['lesson-2']))))
-  await passSeconds(0)
-
-  expect(shellLiveRegion().textContent).toBe('')
-})
-
 it('announces nothing with no town', async () => {
   renderAppAt(
     '/me',
@@ -300,40 +99,9 @@ it('announces nothing with no town', async () => {
   expect(shellLiveRegion().textContent).toBe('')
 })
 
-it('announces the finish a failed read held back', async () => {
-  const finished = lessonTwoFinished(['lesson-2'])
-  let isFailing = false
-  renderAppAt(
-    '/me',
-    signedInClient({
-      town: async () => {
-        if (Date.now() < readAt + 240_000) {
-          return { ok: true, value: lessonTwoRunning }
-        }
-        return isFailing
-          ? { ok: false, refusal: 'Unexpected', error: undefined }
-          : { ok: true, value: finished }
-      },
-    }),
-  )
-  await passSeconds(0)
-  isFailing = true
-  await passSeconds(240)
-  expect(shellLiveRegion().textContent).toBe('')
-
-  isFailing = false
-  await passSeconds(2)
-  act(() => {
-    window.dispatchEvent(new Event('focus'))
-  })
-  await passSeconds(0)
-
-  expect(shellLiveRegion().textContent).toBe(es.shellLessonFinishLine({ number: 2 }))
-})
-
 it('leaves no timer behind once the player signs out', async () => {
   let isSignedIn = true
-  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
+  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: knownTown }))
   renderAppAt(
     '/me',
     stubApiClient({
@@ -358,7 +126,7 @@ it('leaves no timer behind once the player signs out', async () => {
 
 it('reads the town on no focus once the player signs out', async () => {
   let isSignedIn = true
-  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: lessonTwoRunning }))
+  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: knownTown }))
   renderAppAt(
     '/me',
     stubApiClient({

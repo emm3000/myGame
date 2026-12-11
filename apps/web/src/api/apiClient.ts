@@ -87,8 +87,6 @@ export interface ApiClient {
   quoteCleanUp(cleanUp: SendCleanUp): Promise<ApiOutcome<CleanUpQuote>>
   sendCleanUp(cleanUp: SendCleanUp): Promise<ApiOutcome<TownOverview>>
   startLesson(lessonId: string): Promise<ApiOutcome<LearnerOverview>>
-  startTownLesson(lessonId: string): Promise<ApiOutcome<TownOverview>>
-  stopLesson(lessonId: string): Promise<ApiOutcome<TownOverview>>
   reviews(): Promise<ApiOutcome<Reviews>>
   reviewHint(wordId: string): Promise<ApiOutcome<ReviewHint>>
   answerReview(answer: AnsweredReview): Promise<ApiOutcome<ReviewAnswer>>
@@ -253,7 +251,7 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       return response === undefined ? unexpected : bodyOf(response, TownNewsItemsSchema)
     },
     text: async (textId) => {
-      const response = await send(`/town/texts/${encodeURIComponent(textId)}`, { method: 'GET' })
+      const response = await send(`/texts/${encodeURIComponent(textId)}`, { method: 'GET' })
       return response === undefined ? unexpected : textReadOf(response)
     },
     keepGoingFrames: async () => {
@@ -315,17 +313,6 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       const request: StartLessonRequest = { lessonId }
       const response = await postJson('/lessons', request)
       return response === undefined ? unexpected : bodyOf(response, LearnerOverviewSchema)
-    },
-    startTownLesson: async (lessonId) => {
-      const request: StartLessonRequest = { lessonId }
-      const response = await postJson('/town/lessons', request)
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    stopLesson: async (lessonId) => {
-      const response = await send(`/town/lessons/${encodeURIComponent(lessonId)}`, {
-        method: 'DELETE',
-      })
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
     },
     reviews: async () => {
       const response = await send('/reviews', { method: 'GET' })

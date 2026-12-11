@@ -1,19 +1,23 @@
 import { en, es } from '@mygame/catalog'
-import type { OpenText, Reviews, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, OpenText, Reviews } from '@mygame/contracts'
 import { screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
 const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }
 const englishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'english' }
 const noScaffold: CopyLanguage = { scaffold: 'none', chromePhase: 'english' }
 
-type Lesson = TownOverview['lessons'][number]
+type Lesson = LearnerOverview['lessons'][number]
 type LessonWord = Lesson['words'][number]
 
 const readableWord = (word: string): LessonWord => ({
@@ -26,10 +30,8 @@ const readableWord = (word: string): LessonWord => ({
 const lessonOf = (words: ReadonlyArray<LessonWord>): Lesson => ({
   id: 'lesson-1',
   theme: 'Theme 1',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
   isStudied: true,
+  isRetained: false,
   words: [...words],
   enteringWordCount: words.length,
 })
@@ -56,7 +58,8 @@ const openText: OpenText = {
 const servingLessonIn = (language: CopyLanguage, lesson: Lesson): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language, lessons: [lesson] } }),
+    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: async () => ({ ok: true, value: { ...knownLearner, ...language, lessons: [lesson] } }),
     reviews: async () => ({ ok: true, value: noReviewsAhead }),
     text: async () => ({ ok: true, value: { kind: 'open', text: openText } }),
   })
@@ -78,35 +81,6 @@ it('titles the lesson in English over Spanish in the both phase', async () => {
   expect(
     await screen.findByRole('heading', { level: 1, name: `${english} ${spanish}` }),
   ).toBeDefined()
-})
-
-it('keeps a released lesson title in Spanish for an es player in the English phase', async () => {
-  const released: TownOverview['releasedLessons'][number] = {
-    id: 'released-2-1',
-    band: 2,
-    position: 1,
-    durationSeconds: 300,
-    requiredSchoolLevel: 1,
-    isStudied: true,
-    words: twoWords.words,
-    enteringWordCount: twoWords.enteringWordCount,
-  }
-  renderAppAt(
-    '/learn/lessons/released-2-1',
-    stubApiClient({
-      currentPlayer: async () => ({ ...knownPlayer, ...englishPhase }),
-      town: async () => ({
-        ok: true,
-        value: { ...knownTown, ...englishPhase, lessons: [oneWord], releasedLessons: [released] },
-      }),
-      reviews: async () => ({ ok: true, value: noReviewsAhead }),
-    }),
-  )
-
-  const title = es.schoolReleasedTitle({ band: 2, number: 1 })
-  await screen.findByRole('heading', { level: 1, name: title })
-
-  expect(shownLinesDrawnAlone(title, 'es')).toHaveLength(1)
 })
 
 it('walks the words in English alone in the English phase', async () => {

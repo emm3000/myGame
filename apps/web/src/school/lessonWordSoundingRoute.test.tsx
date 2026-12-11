@@ -1,10 +1,10 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { type FakeBrowserVoice, fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import {
   type FakeRecorderPorts,
@@ -12,7 +12,7 @@ import {
   takeSaying,
 } from '../voice/fakeRecorderPorts.testSupport'
 
-type LessonWord = TownOverview['lessons'][number]['words'][number]
+type LessonWord = LearnerOverview['lessons'][number]['words'][number]
 
 const homeFrame = 'This is my home.'
 
@@ -25,13 +25,11 @@ const wordReading = (word: string, frame: string): LessonWord => ({
   support: { shown: 'beside', text: 'glosa', language: 'es' },
 })
 
-const homeAndTownLesson: TownOverview['lessons'][number] = {
+const homeAndTownLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
   isStudied: true,
+  isRetained: false,
   words: [wordReading('home', homeFrame), wordReading('town', townFrame)],
   enteringWordCount: 2,
 }
@@ -39,7 +37,7 @@ const homeAndTownLesson: TownOverview['lessons'][number] = {
 const servingLesson = (): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, lessons: [homeAndTownLesson] } }),
+    learner: async () => ({ ok: true, value: { ...knownLearner, lessons: [homeAndTownLesson] } }),
   })
 
 interface HomeReading {

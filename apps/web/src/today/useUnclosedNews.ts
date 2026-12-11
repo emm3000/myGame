@@ -30,10 +30,9 @@ const stateAfter = (held: UnclosedNewsState, outcome: ApiOutcome<Report>): Unclo
     : { kind: 'read', items, readAt }
 }
 
-const runningFinishesOf = ({ work, lessonSlot, hiring, job }: TownOverview): string =>
+const runningFinishesOf = ({ work, hiring, job }: TownOverview): string =>
   [
     work.slot?.finishesAt,
-    lessonSlot?.finishesAt,
     hiring.order?.endsAt,
     job === null ? undefined : jobNextInstantOf(job),
   ].join()
