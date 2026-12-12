@@ -15,24 +15,19 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.TownLabel
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.school.WordStanding
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
-import com.emm.mygame.core.testing.hiringOf
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 internal val isPlaced: SemanticsMatcher = SemanticsMatcher("is placed") { node -> node.layoutInfo.isPlaced }
@@ -44,9 +39,9 @@ internal val inScroll: SemanticsMatcher = hasAnyAncestor(hasScrollAction())
 internal fun TestScope.openReview(
     learning: FakeLearningRepository,
     deviceNow: Instant = firstReadAt,
-    towns: FakeTownRepository = FakeTownRepository(),
+    learner: FakeLearnerRepository = FakeLearnerRepository(),
 ): ReviewViewModel {
-    val viewModel: ReviewViewModel = ReviewViewModel(learning, towns, TestClock(testScheduler, deviceNow))
+    val viewModel: ReviewViewModel = ReviewViewModel(learning, learner, TestClock(testScheduler, deviceNow))
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
@@ -92,52 +87,32 @@ internal val coffeeRecall: DueReview.Recall = DueReview.Recall(
     gappedFrame = plainFrame("He drinks ___ at nine."),
 )
 
-internal fun lessonOf(id: String, standings: List<WordStanding>): TownSnapshot.Lesson = TownSnapshot.Lesson(
+internal fun lessonOf(
+    id: String,
+    standings: List<WordStanding> = emptyList(),
+    isRetained: Boolean = false,
+): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = LessonId(id),
     theme = "home",
-    duration = 10.minutes,
-    requiredSchoolLevel = 1,
-    skill = TownSnapshot.LessonSkill(resource = TownResourceKind.Food, ratePercent = 5),
     isStudied = standings.any { standing: WordStanding -> standing != WordStanding.NotStarted },
+    isRetained = isRetained,
     wordCount = standings.size,
     enteringWordCount = standings.size,
     readings = emptyList(),
     standings = standings,
 )
 
-internal fun earnedOf(id: String): TownSnapshot.EarnedSkill =
-    TownSnapshot.EarnedSkill(lesson = LessonId(id), resource = TownResourceKind.Food, ratePercent = 5)
-
-internal fun townOf(
-    lessons: List<TownSnapshot.Lesson>,
-    skills: List<TownSnapshot.EarnedSkill> = emptyList(),
-): TownReadResult = TownReadResult.Read(
-    TownSnapshot(
-        name = "Riverton",
-        label = TownLabel.Town,
-        seasonInForce = null,
-        seasonEndsAt = null,
-        stocks = emptyList(),
-        people = TownSnapshot.People(supplied = 10, free = 4, atWork = 6),
-        buildings = emptyList(),
-        work = TownSnapshot.Work(slot = null, waitingList = emptyList(), cap = 2),
-        lessons = lessons,
-        releasedLessons = emptyList(),
+internal fun learnerReading(vararg lessons: LearnerSnapshot.Lesson): LearnerReadResult = LearnerReadResult.Read(
+    LearnerSnapshot(
+        lessons = lessons.toList(),
         texts = emptyList(),
-        dueHoldoutChecks = emptyList(),
         hasBandStarted = false,
         bandLines = emptyList(),
-        skills = skills,
-        learning = TownSnapshot.Learning(cap = 10, inLearning = 0, retainedWords = null, nextInLearningDueAt = null),
+        retainedWords = null,
         stableWordCount = 0,
         retainedWordCount = 0,
-        lessonSlot = null,
-        hiring = hiringOf(),
-        job = null,
-        nextStep = NextStep.CaughtUp(CaughtUpReason.LessonsDone, goal = null, text = null),
-        tip = null,
+        nextStep = LearnerNextStep.CaughtUp(text = null),
         nextDueAt = null,
-        away = null,
         readAt = firstReadAt,
     ),
 )

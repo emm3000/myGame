@@ -18,14 +18,14 @@ class ReviewRegistersAtScaleZeroTest {
     val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
-    fun `lands each row at once at animator scale 0`() {
+    fun `lands the dealt card at once at animator scale 0`() {
         composeRule.mainClock.autoAdvance = false
-        drawReview(composeRule, skillEarned.copy(isDealtFromStack = true))
+        drawReview(composeRule, dealtSchool)
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.mainClock.advanceTimeByFrame()
 
         assertEquals(
-            setOf(MyGameRegisteredRow.Deal to 1f, MyGameRegisteredRow.Rate to 1f),
+            setOf(MyGameRegisteredRow.Deal to 1f),
             registeringNodesOf(composeRule).map { registering -> registering.row to registering.fraction }.toSet(),
         )
     }

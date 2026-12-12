@@ -21,8 +21,6 @@ import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.frame.BLOCK_HUE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -44,7 +42,7 @@ class ReviewEndScreenTest {
 
     private val lessonTwoPath: ReviewUiState.LessonPath = ReviewUiState.LessonPath(
         number = 2,
-        counts = SchoolPathCounts(held = 4, read = 3, reviewed = 1, learned = 0),
+        counts = ReviewUiState.PathCounts(held = 4, read = 3, reviewed = 1, learned = 0),
     )
 
     private val theBlock: SemanticsMatcher = SemanticsMatcher.keyIsDefined(BLOCK_HUE)
@@ -151,43 +149,28 @@ class ReviewEndScreenTest {
     }
 
     @Test
-    fun `names no lesson while the town is unread`() {
+    fun `names no lesson while the learner is unread`() {
         draw(ReviewUiState.LessonReady(lesson = lessonTwo, number = null))
 
         composeRule.onAllNodesWithText("La lección", substring = true).assertCountEquals(0)
     }
 
     @Test
-    fun `shows the rates and the lesson's words on the skill verdict`() {
-        draw(correctWith(ReviewUiState.SkillRates(before = 120, after = 126)))
+    fun `sets the retained lesson's words in English`() {
+        draw(lessonTwoRetained)
 
-        composeRule.onNodeWithText("Energía: +120 / h, ahora +126 / h").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Palabras: home, school").performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    fun `sets the lesson's words in English`() {
-        draw(correctWith(rates = null))
-
-        val words: AnnotatedString = layoutOf("Palabras: home, school").layoutInput.text
+        val retainedLine: String = "Ya sabes todas las palabras de la lección 2: home, school"
+        val words: AnnotatedString = layoutOf(retainedLine).layoutInput.text
 
         val english: AnnotatedString.Range<*> = words.spanStyles.single()
         assertEquals(LocaleList("en"), (english.item as SpanStyle).localeList)
         assertEquals("home, school", words.text.substring(english.start, english.end))
     }
 
-    @Test
-    fun `keeps the percent line with no town`() {
-        draw(correctWith(rates = null))
-
-        composeRule.onNodeWithText("+5 % de energía / h.").performScrollTo().assertIsDisplayed()
-        composeRule.onAllNodesWithText("ahora", substring = true).assertCountEquals(0)
-    }
-
     private fun nothingDue(path: ReviewUiState.LessonPath?): ReviewUiState.NothingDue =
         ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, path = path)
 
-    private fun correctWith(rates: ReviewUiState.SkillRates?): ReviewUiState.Reviewing = ReviewUiState.Reviewing(
+    private val lessonTwoRetained: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
         walked = 0,
         dueCount = 1,
         card = ReviewUiState.ReviewCard.Recall(
@@ -199,14 +182,7 @@ class ReviewEndScreenTest {
             openSpan = null,
         ),
         step = ReviewUiState.ReviewStep.Correct(
-            skill = ReviewUiState.SkillLine(
-                resource = TownResourceKind.Power,
-                level = 1,
-                ratePercent = 5,
-                rates = rates,
-                words = listOf("home", "school"),
-            ),
-            openedLevel = null,
+            retainedLesson = ReviewUiState.RetainedLesson(number = 2, words = listOf("home", "school")),
         ),
         isDealtFromStack = false,
     )

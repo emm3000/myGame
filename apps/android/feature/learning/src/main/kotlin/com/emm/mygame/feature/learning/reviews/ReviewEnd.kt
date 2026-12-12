@@ -16,7 +16,6 @@ import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
 import com.emm.mygame.core.ui.SchoolPath
 import com.emm.mygame.core.ui.SchoolPathSteps
 import com.emm.mygame.core.ui.chromeResource
@@ -61,7 +60,7 @@ private fun ReviewsAhead(line: MyGameLabel, modifier: Modifier = Modifier) {
 
 @Composable
 private fun LessonPath(path: ReviewUiState.LessonPath, modifier: Modifier = Modifier) {
-    val counts: SchoolPathCounts = path.counts
+    val counts: ReviewUiState.PathCounts = path.counts
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2), modifier = modifier) {
         MyGameText(
             label = chromeResource(R.string.review_lesson_title, "number" to path.number.toString()),

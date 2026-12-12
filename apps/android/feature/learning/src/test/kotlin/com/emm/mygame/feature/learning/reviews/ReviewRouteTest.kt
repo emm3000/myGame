@@ -9,9 +9,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LearningRepository
-import com.emm.mygame.core.model.town.TownReader
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.feature.learning.learningBindings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -47,7 +47,7 @@ class ReviewRouteTest {
             learningBindings,
             module {
                 single<LearningRepository> { learning }
-                single<TownReader> { FakeTownRepository() }
+                single<LearnerRepository> { FakeLearnerRepository() }
                 single<Clock> { movableClock }
             },
         )

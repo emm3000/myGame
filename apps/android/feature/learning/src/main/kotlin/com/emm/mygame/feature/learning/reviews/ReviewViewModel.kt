@@ -11,9 +11,9 @@ import com.emm.mygame.core.model.learning.ReviewHintResult
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.town.HeldTown
-import com.emm.mygame.core.model.town.TownReader
-import com.emm.mygame.core.model.town.TownSnapshot
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.projection.countdownTo
@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 
 class ReviewViewModel(
     private val learning: LearningRepository,
-    private val towns: TownReader,
+    private val learner: LearnerRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -46,6 +46,8 @@ class ReviewViewModel(
 
     private var reads: ReviewReads = ReviewReads.none
 
+    private var learnerReading: Job? = null
+
     private var server: ReviewServerView = ReviewServerView.none
 
     private var walked: Int = 0
@@ -53,8 +55,6 @@ class ReviewViewModel(
     private var isShown: Boolean = true
 
     init {
-        viewModelScope.launch { towns.town.collect { held: HeldTown? -> townChanged(held?.town) } }
-        viewModelScope.launch { towns.read() }
         open()
     }
 
@@ -101,6 +101,7 @@ class ReviewViewModel(
     private fun open() {
         reads.cancel()
         _state.value = ReviewUiState.Loading
+        readLearner()
         val reading: Job = viewModelScope.launch {
             when (val answer: ReviewsReadResult = learning.reviews()) {
                 ReviewsReadResult.Unreachable -> _state.value = ReviewUiState.Failed
@@ -115,11 +116,12 @@ class ReviewViewModel(
         reads = reads.copy(rereading = rereading)
     }
 
-    private fun townChanged(town: TownSnapshot?) {
-        when (val shown: ReviewUiState = _state.value) {
-            is ReviewUiState.NothingDue -> _state.value = shown.copy(path = lessonPathOf(town, server.reviewedLesson))
-            is ReviewUiState.LessonReady -> _state.value = shown.copy(number = shownNumberOf(town, shown.lesson))
-            else -> Unit
+    private fun readLearner() {
+        learnerReading?.cancel()
+        learnerReading = viewModelScope.launch {
+            val read: LearnerSnapshot = (learner.read() as? LearnerReadResult.Read)?.learner ?: return@launch
+            server = server.copy(learner = read)
+            _state.value = _state.value.withLearner(read, server.reviewedLesson)
         }
     }
 
@@ -134,7 +136,7 @@ class ReviewViewModel(
             first != null && first.lesson in reviews.readFirst && first.lesson !in baseline ->
                 _state.value = ReviewUiState.LessonReady(
                     lesson = first.lesson,
-                    number = shownNumberOf(towns.town.value?.town, first.lesson),
+                    number = shownNumberOf(server.learner, first.lesson),
                 )
             first != null -> _state.value = ReviewUiState.Reviewing(
                 walked = walked,
@@ -161,7 +163,7 @@ class ReviewViewModel(
 
     private fun endAt(nextDueAt: Instant): ReviewUiState.NothingDue = ReviewUiState.NothingDue(
         dueAt = nextDueAt - server.gap,
-        path = lessonPathOf(towns.town.value?.town, server.reviewedLesson),
+        path = lessonPathOf(server.learner, server.reviewedLesson),
     )
 
     private fun tapSupport(spanIndex: Int) {
@@ -205,16 +207,11 @@ class ReviewViewModel(
     }
 
     private suspend fun rated(card: ReviewUiState.ReviewCard, verdict: ReviewVerdict) {
-        val step: ReviewUiState.ReviewStep = when (verdict) {
-            ReviewVerdict.NearMiss -> return stepTo(ReviewUiState.ReviewStep.NearMiss)
-            is ReviewVerdict.Correct -> ReviewUiState.ReviewStep.Correct(
-                skill = verdict.earnedSkill?.let(::skillLineOf),
-                openedLevel = verdict.openedLevel,
-            )
-            is ReviewVerdict.Wrong -> ReviewUiState.ReviewStep.Wrong(correct = correctFormOf(card, verdict))
-        }
+        val step: ReviewUiState.ReviewStep = ratedStepOf(card, verdict, server.learner)
+        if (verdict == ReviewVerdict.NearMiss) return stepTo(step)
         _effects.send(ReviewEffect.Answered)
         server = server.copy(reviewedLesson = server.dealtLesson)
+        readLearner()
         val reread: DueReviews? = (learning.reviews() as? ReviewsReadResult.Read)?.reviews?.let(::measured)
         server = server.copy(reread = reread)
         stepTo(step)

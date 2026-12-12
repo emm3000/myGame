@@ -40,7 +40,7 @@ class ReviewHeaderTest {
             chosen = schoolRecognition.choices.first().id,
             openSpan = null,
         ),
-        step = ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = null),
+        step = ReviewUiState.ReviewStep.Correct(retainedLesson = null),
         isDealtFromStack = false,
     )
 

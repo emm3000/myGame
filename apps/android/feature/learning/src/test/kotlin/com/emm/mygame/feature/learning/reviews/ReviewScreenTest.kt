@@ -28,11 +28,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.ui.ChromePhase
-import com.emm.mygame.core.ui.CopyLanguage
-import com.emm.mygame.core.ui.ProvideCopyLanguage
-import com.emm.mygame.core.ui.ScaffoldLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -128,68 +123,31 @@ class ReviewScreenTest {
     }
 
     @Test
-    fun `names the town's resource of the earned skill with its rate line`() {
-        val powerSkill: ReviewUiState.SkillLine =
-            ReviewUiState.SkillLine(
-                resource = TownResourceKind.Power,
-                level = 2,
-                ratePercent = 5,
-                rates = null,
-                words = listOf("home"),
-            )
-        draw(recalling(step = ReviewUiState.ReviewStep.Correct(skill = powerSkill, openedLevel = null), typed = "home"))
+    fun `names the retained lesson and its words right above the way on`() {
+        draw(recalling(step = ReviewUiState.ReviewStep.Correct(retainedLesson = lessonThreeRetained), typed = "home"))
 
-        composeRule.onNodeWithText("Habilidad ganada: energía, nivel 2.").assertIsDisplayed()
-        composeRule.onNodeWithText("+5 % de energía / h.").assertIsDisplayed()
-    }
-
-    @Test
-    fun `a right answer that opens a level says so right above the way on`() {
-        draw(recalling(step = ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = 3), typed = "home"))
-
-        val levelBottom: Dp = composeRule.onNode(hasText(LEVEL_THREE_OPEN) and inScroll, useUnmergedTree = true)
+        val lineBottom: Dp = composeRule.onNode(hasText(LESSON_THREE_RETAINED) and inScroll, useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
             .bottom
         val wayOnTop: Dp = composeRule.onNode(wayOn("Siguiente") and inScroll).getUnclippedBoundsInRoot().top
-        assertTrue(levelBottom <= wayOnTop)
-        assertTrue(wayOnTop - levelBottom <= MyGameSpacing.step4)
+        assertTrue(lineBottom <= wayOnTop)
+        assertTrue(wayOnTop - lineBottom <= MyGameSpacing.step4)
     }
 
     @Test
-    fun `draws the opened level in English`() {
-        drawInEnglish(recalling(step = ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = 3), typed = "home"))
+    fun `names this lesson when the retained lesson has no number`() {
+        val unnumbered: ReviewUiState.RetainedLesson = lessonThreeRetained.copy(number = null)
+        draw(recalling(step = ReviewUiState.ReviewStep.Correct(retainedLesson = unnumbered), typed = "home"))
 
-        composeRule.onNodeWithText("You have the words for level 3 now.").assertIsDisplayed()
+        composeRule.onNodeWithText("Ya sabes todas las palabras de esta lección: home, school").assertIsDisplayed()
     }
 
     @Test
-    fun `draws the opened level after the skill lines`() {
-        val homeSkill: ReviewUiState.SkillLine = ReviewUiState.SkillLine(
-            resource = TownResourceKind.Money,
-            level = 1,
-            ratePercent = 5,
-            rates = null,
-            words = listOf("home"),
-        )
-        draw(recalling(step = ReviewUiState.ReviewStep.Correct(skill = homeSkill, openedLevel = 3), typed = "home"))
-
-        val wordsBottom: Dp =
-            composeRule.onNode(hasText("Palabras: home") and isPlaced, useUnmergedTree = true)
-                .getUnclippedBoundsInRoot()
-                .bottom
-        val levelTop: Dp =
-            composeRule.onNode(hasText(LEVEL_THREE_OPEN) and isPlaced, useUnmergedTree = true)
-                .getUnclippedBoundsInRoot()
-                .top
-        assertTrue(levelTop >= wordsBottom)
-    }
-
-    @Test
-    fun `a right answer that opens none adds no level line`() {
-        draw(recalling(step = ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = null), typed = "home"))
+    fun `a right answer that retains no lesson draws no lesson line`() {
+        draw(recalling(step = ReviewUiState.ReviewStep.Correct(retainedLesson = null), typed = "home"))
 
         composeRule.onNode(hasText("Correcto.") and inScroll).assertExists()
-        composeRule.onNodeWithText(LEVEL_THREE_OPEN).assertDoesNotExist()
+        composeRule.onNodeWithText("Ya sabes", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -328,17 +286,10 @@ class ReviewScreenTest {
         }
     }
 
-    private fun drawInEnglish(state: ReviewUiState) {
-        composeRule.setContent {
-            ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English)) {
-                MyGameTheme {
-                    ReviewScreen(state = state, onIntent = {}, onDone = {})
-                }
-            }
-        }
-    }
-
     private companion object {
-        const val LEVEL_THREE_OPEN: String = "Ya tienes las palabras para el nivel 3."
+        const val LESSON_THREE_RETAINED: String = "Ya sabes todas las palabras de la lección 3: home, school"
+
+        val lessonThreeRetained: ReviewUiState.RetainedLesson =
+            ReviewUiState.RetainedLesson(number = 3, words = listOf("home", "school"))
     }
 }

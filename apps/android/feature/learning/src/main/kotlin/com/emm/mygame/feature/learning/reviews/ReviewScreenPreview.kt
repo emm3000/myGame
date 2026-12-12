@@ -13,8 +13,6 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -104,14 +102,7 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
         previewReviewing.copy(
             card = previewRecognition.copy(chosen = ChoiceId("4e5f6a7b")),
             step = ReviewUiState.ReviewStep.Correct(
-                skill = ReviewUiState.SkillLine(
-                    resource = TownResourceKind.Food,
-                    level = 2,
-                    ratePercent = 10,
-                    rates = ReviewUiState.SkillRates(before = 60L, after = 66L),
-                    words = listOf("school", "home"),
-                ),
-                openedLevel = 3,
+                retainedLesson = ReviewUiState.RetainedLesson(number = 1, words = listOf("school", "home")),
             ),
         ),
         previewReviewing.copy(
@@ -123,7 +114,7 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
             dueAt = Instant.parse("2026-11-05T13:00:00Z"),
             path = ReviewUiState.LessonPath(
                 number = 1,
-                counts = SchoolPathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
+                counts = ReviewUiState.PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
             ),
         ),
         ReviewUiState.LessonReady(lesson = LessonId("lesson-2"), number = 2),

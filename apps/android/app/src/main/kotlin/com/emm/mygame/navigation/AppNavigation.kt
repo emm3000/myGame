@@ -204,6 +204,7 @@ private fun NavKey?.isLessonFinishFollowed(): Boolean = when (this as? Destinati
 
 private fun NavKey?.isTownReadOnOpen(): Boolean = when (this as? Destination) {
     is Destination.SchoolText,
+    Destination.Review,
     Destination.News,
     Destination.Placement,
     is Destination.HoldoutCheck,
@@ -220,7 +221,6 @@ private fun NavKey?.isTownReadOnOpen(): Boolean = when (this as? Destination) {
     Destination.School,
     Destination.Map,
     is Destination.LessonWords,
-    Destination.Review,
     Destination.Settings,
     -> false
 }
