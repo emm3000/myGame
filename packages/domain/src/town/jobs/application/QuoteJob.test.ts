@@ -1,7 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -66,7 +64,6 @@ const sentPayOf = async (town: Town): Promise<unknown> => {
       }),
     ),
     townCatalog: catalog,
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
     clock: frozenClock,
   }).execute(order())
   assert(sent.ok && sent.value.town.jobSlot.kind === 'out')

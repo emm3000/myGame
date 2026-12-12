@@ -8,7 +8,7 @@ import {
   lateFirstRecallAt,
   learningWorld,
   lemmaOf,
-  lessonFinishesAt,
+  lessonStudiedAt,
   pausingFirstUnitOfWork,
   refusalOf,
   runSql,
@@ -93,7 +93,6 @@ describe('the learning routes', () => {
 
     it('grades a recognition by the choice chosen', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const recognition = await dueReviewOf(player, 'lesson-1-5')
 
       const { verdict } = await answered(
@@ -115,19 +114,17 @@ describe('the learning routes', () => {
 
     it('refuses a recognition answer that is none of its choice ids and rates nothing', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
 
       const refusal = await refusalOf(await answer(player, 'lesson-1-5', 'lesson-1-5'))
 
       expect(refusal).toEqual({ status: 409, body: { kind: 'UnknownChoice' } })
       expect(dueWordsOf((await readReviews(player)).due)).toContain(
-        `lesson-1-5 recognition ${lessonFinishesAt}`,
+        `lesson-1-5 recognition ${lessonStudiedAt}`,
       )
     })
 
     it('serializes two concurrent answers to one card of a player with no town', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const recognition = await dueReviewOf(player, 'lesson-1-2')
       await runSql('DELETE FROM towns')
       const firstHasRead = signal()
@@ -172,7 +169,6 @@ describe('the learning routes', () => {
 
     it('refuses a word no lesson holds', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
 
       expect(await refusalOf(await answer(player, 'home', 'home'))).toEqual({
         status: 409,
@@ -182,7 +178,6 @@ describe('the learning routes', () => {
 
     it('refuses an answer to a card not yet due', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const recognition = await dueReviewOf(player, 'lesson-1-1')
       await answered(player, 'lesson-1-1', choiceIdOf(recognition, 'lesson-1-1'))
       world.clock.setTo('2026-11-10T09:05:00Z')
@@ -205,7 +200,6 @@ describe('the learning routes', () => {
   describe('lesson 1 from its study to its skill', () => {
     it('steps every card as the worked example of ADR 036 does, the first recall answered late', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const firstRead = await readReviews(player)
       const firstRecognitions = await recognizeEvery(player)
       world.clock.setTo(secondLearningStepAt)
@@ -216,7 +210,7 @@ describe('the learning routes', () => {
       const firstRecalls = await answerEvery(player, lemmaOf)
 
       expect(dueWordsOf(firstRead.due)).toEqual(
-        wordIds.map((wordId) => `${wordId} recognition ${lessonFinishesAt}`),
+        wordIds.map((wordId) => `${wordId} recognition ${lessonStudiedAt}`),
       )
       expect(dueAtsOf(firstRecognitions)).toEqual(wordIds.map(() => secondLearningStepAt))
       expect(dueAtsOf(secondRecognitions)).toEqual(wordIds.map(() => firstRecallAt))

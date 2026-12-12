@@ -5,7 +5,6 @@ import {
   type HeldCard,
   headwordOf,
   Instant,
-  idleLessonSlot,
   MemoryCard,
   Town,
   TownAddress,
@@ -58,7 +57,6 @@ const learningCardAtStrayStep = (): HeldCard => {
 const readingWith = (cards: ReadonlyArray<HeldCard>): TownReading => ({
   town: foundedTown(),
   at: instantAt('2026-11-10T10:00:00Z'),
-  lessonSlot: idleLessonSlot,
   cards,
   retainedLessons: [],
   bandStarts: [],

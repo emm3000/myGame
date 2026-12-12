@@ -1,6 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { HeldCard } from '#learning/domain/HeldCard'
 import { inMemoryCards } from '#learning/testing/inMemoryCards'
 import { MemoryCard } from '#memory/domain/MemoryCard'
@@ -92,8 +90,6 @@ const retainedCardsOf = (count: number): ReadonlyArray<HeldCard> =>
 const learningCardsOf = (count: number): ReadonlyArray<HeldCard> =>
   cardsOf('learning', count, 2.3, null)
 
-const noLessons = { ...inMemoryLessons([], []), ...inMemoryBands([]) }
-
 type Started = ReturnType<StartBuildingWork['execute']>
 
 type StartFixture = {
@@ -117,7 +113,6 @@ const startWork = (
       }),
     ),
     townCatalog: catalog,
-    lessons: noLessons,
     clock,
   }).execute(command)
 

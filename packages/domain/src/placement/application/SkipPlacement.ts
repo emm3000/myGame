@@ -1,12 +1,14 @@
 import { readScaffold } from '#account/application/readScaffold'
 import type { DomainError } from '#DomainError'
+import { mutateLearner } from '#learning/application/mutateLearner'
 import type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
 import type { Clock } from '#platform/domain/Clock'
+import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { ok, type Result } from '#Result'
-import { type MutateTownDependencies, mutateTown } from '#town/application/mutateTown'
 import type { SkippedPlacement } from '../domain/Placement'
 import type { PlacementRepository } from '../domain/PlacementRepository'
+import type { PlacementStores } from '../domain/PlacementStores'
 import type { PlacementView } from '../domain/PlacementView'
 import type { PlacementWordCatalog } from '../domain/PlacementWordCatalog'
 import { admitPlacementOffer, type PlacementOfferDependencies } from './admitPlacementOffer'
@@ -37,7 +39,9 @@ const skipPlacementIn = async (
   return ok(placement)
 }
 
-export type SkipPlacementDependencies = MutateTownDependencies & {
+export type SkipPlacementDependencies = {
+  readonly unitOfWork: UnitOfWork<PlacementStores>
+  readonly clock: Clock
   readonly lessons: PlacementWordCatalog & Pick<BandCatalog, 'wordsOfBand' | 'hasLessons'>
 }
 
@@ -45,10 +49,10 @@ export class SkipPlacement {
   constructor(private readonly dependencies: SkipPlacementDependencies) {}
 
   async execute({ playerId }: SkipPlacementCommand): Promise<Result<PlacementView, DomainError>> {
-    const { lessons } = this.dependencies
-    return mutateTown(
+    const { unitOfWork, clock, lessons } = this.dependencies
+    return mutateLearner(
       playerId,
-      async (stores, clock) => {
+      async (stores) => {
         const skipped = await skipPlacementIn(
           { playerId },
           {
@@ -75,7 +79,7 @@ export class SkipPlacement {
             )
           : skipped
       },
-      this.dependencies,
+      unitOfWork,
     )
   }
 }

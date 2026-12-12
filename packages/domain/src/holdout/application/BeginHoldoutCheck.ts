@@ -70,6 +70,7 @@ const beginHoldoutCheckIn = async (
 }
 
 export type BeginHoldoutCheckDependencies = MutateHoldoutCheckDependencies & {
+  readonly lessons: HoldoutCheckContent['lessons']
   readonly random: RandomSource
 }
 

@@ -224,7 +224,6 @@ export type TownRequests = {
   readonly startWork: (cookie: string, building: string) => Promise<Response>
   readonly stopWork: (cookie: string, building: string, level: number | string) => Promise<Response>
   readonly startLesson: (cookie: string, lessonId: string) => Promise<Response>
-  readonly stopLesson: (cookie: string, lessonId: string) => Promise<Response>
 }
 
 export const townRequests = (appOf: () => TownApp): TownRequests => {
@@ -259,12 +258,8 @@ export const townRequests = (appOf: () => TownApp): TownRequests => {
     )
 
   const startLesson = (cookie: string, lessonId: string): Promise<Response> =>
-    Promise.resolve(appOf().request('/town/lessons', jsonRequest('POST', cookie, { lessonId })))
+    Promise.resolve(appOf().request('/lessons', jsonRequest('POST', cookie, { lessonId })))
 
-  const stopLesson = (cookie: string, lessonId: string): Promise<Response> =>
-    Promise.resolve(
-      appOf().request(`/town/lessons/${lessonId}`, { method: 'DELETE', headers: { cookie } }),
-    )
   return {
     signUp,
     foundTown,
@@ -273,6 +268,5 @@ export const townRequests = (appOf: () => TownApp): TownRequests => {
     startWork,
     stopWork,
     startLesson,
-    stopLesson,
   }
 }

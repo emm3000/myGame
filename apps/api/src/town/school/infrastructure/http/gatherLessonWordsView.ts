@@ -8,8 +8,6 @@ import {
   type HeldCards,
   holdsLessonCards,
   isLessonPlacedOut,
-  isLessonUnderStudy,
-  type LessonSlot,
   type LessonWord,
   readableWordsOf,
   readingFrameOf,
@@ -42,7 +40,6 @@ export type SchoolLearner = {
   readonly cards: ReadonlyArray<HeldCard>
   readonly heldCards: HeldCards
   readonly heldOutWords: ReadonlyArray<Headword>
-  readonly lessonSlot: LessonSlot
   readonly placedOutBands: ReadonlyArray<Band>
   readonly scaffold: Scaffold
 }
@@ -85,13 +82,8 @@ export const gatherLessonWordsView = (
   learner: SchoolLearner,
   lessons: LessonLibrary,
 ): LessonWordsView => {
-  const { cards, heldCards, heldOutWords, lessonSlot, placedOutBands, scaffold } = learner
-  const readable = readableWordsOf(
-    lesson,
-    heldOutWords,
-    heldCards,
-    isLessonUnderStudy(lesson, lessonSlot),
-  )
+  const { cards, heldCards, heldOutWords, placedOutBands, scaffold } = learner
+  const readable = readableWordsOf(lesson, heldOutWords, heldCards)
   const entering = wordsEnteringOf(lesson, heldOutWords)
   const isPlacedOut = isLessonPlacedOut(lesson, placedOutBands, lessons)
   const frameLearner = { cards: heldCards, placedOutBands, scaffold, lessons }

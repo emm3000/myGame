@@ -2,16 +2,18 @@ import { readScaffold } from '#account/application/readScaffold'
 import type { DomainError } from '#DomainError'
 import type { BandStart } from '#holdout/domain/BandStart'
 import type { BandStartRepository } from '#holdout/domain/BandStartRepository'
+import { mutateLearner } from '#learning/application/mutateLearner'
 import type { Band } from '#learning/curriculum/domain/Band'
 import type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
 import type { Scaffold } from '#learning/scaffold/domain/Scaffold'
 import type { Clock } from '#platform/domain/Clock'
+import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { err, ok, type Result } from '#Result'
-import { type MutateTownDependencies, mutateTown } from '#town/application/mutateTown'
 import { askedSampleOf } from '../domain/askedSampleOf'
 import type { PlacementSample, TakenPlacement } from '../domain/Placement'
 import type { PlacementRepository } from '../domain/PlacementRepository'
+import type { PlacementStores } from '../domain/PlacementStores'
 import type { PlacementView } from '../domain/PlacementView'
 import type { PlacementWordCatalog } from '../domain/PlacementWordCatalog'
 import { placementQuestionsOf } from '../domain/placementQuestionsOf'
@@ -91,7 +93,9 @@ const answerPlacementIn = async (
   return ok(placementViewOf(scored, starts, dependencies.words, command.scaffold))
 }
 
-export type AnswerPlacementDependencies = MutateTownDependencies & {
+export type AnswerPlacementDependencies = {
+  readonly unitOfWork: UnitOfWork<PlacementStores>
+  readonly clock: Clock
   readonly lessons: PlacementWordCatalog & Pick<BandCatalog, 'wordsOfBand' | 'hasLessons'>
 }
 
@@ -99,10 +103,10 @@ export class AnswerPlacement {
   constructor(private readonly dependencies: AnswerPlacementDependencies) {}
 
   async execute(command: AnswerPlacementCommand): Promise<Result<PlacementView, DomainError>> {
-    const { lessons } = this.dependencies
-    return mutateTown(
+    const { unitOfWork, clock, lessons } = this.dependencies
+    return mutateLearner(
       command.playerId,
-      async (stores, clock) => {
+      async (stores) => {
         const scaffold = await readScaffold(command.playerId, stores.accounts)
         if (!scaffold.ok) {
           return scaffold
@@ -112,7 +116,7 @@ export class AnswerPlacement {
           { placements: stores.placements, bandStarts: stores.bandStarts, words: lessons, clock },
         )
       },
-      this.dependencies,
+      unitOfWork,
     )
   }
 }

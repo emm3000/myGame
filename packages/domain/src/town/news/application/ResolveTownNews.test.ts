@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
 import type { TownEvent } from '../../domain/TownEvent'
@@ -28,7 +26,6 @@ const resolveTownNewsOver = (stores: TownStores): ResolveTownNews =>
   new ResolveTownNews({
     unitOfWork: inMemoryUnitOfWork(stores),
     clock: { now: () => readAt },
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
     towns: stores.towns,
     townsWithSchool: stores.townsWithSchool,
     townCatalog: townCatalogOf(),

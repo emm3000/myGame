@@ -1,6 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryCards, type OwnedCard } from '#learning/testing/inMemoryCards'
 import type { PlacementWord } from '#placement/domain/PlacementWord'
@@ -54,7 +53,6 @@ const begin = async ({
     ),
     lessons: {
       ...inMemoryLessons([studiedLesson, unstudiedLesson], []),
-      ...inMemoryBands([]),
       ...inMemoryPlacementWords([{ band: 1, words }]),
     },
     random,

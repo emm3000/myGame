@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
 import type { TownStores } from '../../domain/TownStores'
@@ -20,7 +18,6 @@ const dismissGuidanceOver = (stores: TownStores): DismissGuidance =>
   new DismissGuidance({
     unitOfWork: inMemoryUnitOfWork(stores),
     clock: { now: () => dismissedAt },
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
   })
 
 describe('DismissGuidance', () => {

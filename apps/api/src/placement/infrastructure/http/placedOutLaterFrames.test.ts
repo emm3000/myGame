@@ -3,8 +3,7 @@ import { createApp } from '#app'
 import { laterFrameFixtures } from '#learning/infrastructure/http/laterFrames.testSupport'
 import {
   learningWorld,
-  lessonFinishesAt,
-  lessonStartsAt,
+  lessonStudiedAt,
   loggedFramesOf,
   runSql,
   secondRecallAt,
@@ -17,10 +16,10 @@ describe('the later frames of a placed-out band', () => {
 
   const placeOutOfBandOne = async (): Promise<void> => {
     await runSql(
-      `INSERT INTO placements (player_id, kind, decided_at) SELECT id, 'taken', '${lessonStartsAt}' FROM players`,
+      `INSERT INTO placements (player_id, kind, decided_at) SELECT id, 'taken', '${lessonStudiedAt}' FROM players`,
     )
     await runSql(
-      `INSERT INTO placement_scores (player_id, band, score, taken_at) SELECT id, 1, 29, '${lessonStartsAt}' FROM players`,
+      `INSERT INTO placement_scores (player_id, band, score, taken_at) SELECT id, 1, 29, '${lessonStudiedAt}' FROM players`,
     )
   }
 
@@ -98,7 +97,6 @@ describe('the later frames of a placed-out band', () => {
   it('shows the anchor in recognition though the stage reaches a later frame', async () => {
     const player = await studyLessonOne()
     await placeOutOfBandOne()
-    world.clock.setTo(lessonFinishesAt)
 
     expect(await dueReviewOf(player, 'lesson-1-2')).toMatchObject({
       mode: 'recognition',
@@ -113,7 +111,6 @@ describe('the later frames of a placed-out band', () => {
   it('reads a word with its anchor though the stage reaches a later frame', async () => {
     const player = await studyLessonOne()
     await placeOutOfBandOne()
-    world.clock.setTo(lessonFinishesAt)
 
     const { lessons } = await readTown(player)
 

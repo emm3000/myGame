@@ -17,7 +17,7 @@ import {
   tipOf,
 } from '@mygame/domain'
 
-type StepWithGoal = Extract<NextStep, { readonly kind: 'lessonRunning' | 'caughtUp' }>
+type StepWithGoal = Extract<NextStep, { readonly kind: 'caughtUp' }>
 
 export type GuidedStep =
   | Exclude<NextStep, StepWithGoal>
@@ -60,7 +60,6 @@ const guidedStepOf = (
     case 'releasedLesson':
     case 'lessonToStudy':
       return ok(step.value)
-    case 'lessonRunning':
     case 'caughtUp': {
       const goal = goalOf(reading, catalog)
       return goal.ok ? ok({ ...step.value, goal: goal.value }) : goal

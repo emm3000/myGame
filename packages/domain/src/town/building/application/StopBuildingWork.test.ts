@@ -1,6 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -97,8 +95,6 @@ const crowdedTown: TownShape = {
   waitingList: [waitingOffice(1), waitingOffice(2)],
 }
 
-const noLessons = { ...inMemoryLessons([], []), ...inMemoryBands([]) }
-
 type StopFixture = {
   readonly towns: ReturnType<typeof inMemoryTowns>
   readonly news: InMemoryTownNews
@@ -132,7 +128,6 @@ const stopWork = (
       }),
     ),
     townCatalog: catalog,
-    lessons: noLessons,
     clock,
   }).execute(command)
 

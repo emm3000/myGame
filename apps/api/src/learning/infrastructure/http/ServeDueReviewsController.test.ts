@@ -6,7 +6,6 @@ import {
   firstRecallAt,
   learningWorld,
   lemmaOf,
-  lessonFinishesAt,
   pausingFirstUnitOfWork,
   pendingFramesOf,
   runSql,
@@ -47,7 +46,6 @@ describe('the learning routes', () => {
 
     it('shows a recognition with its word, its frame and the glosses of the lesson', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
 
       const recognition = await dueReviewOf(player, 'lesson-1-2')
 
@@ -71,7 +69,6 @@ describe('the learning routes', () => {
 
     it('names the right choice of a recognition by an id no other field of the card holds', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const { due } = await readReviews(player)
 
       const leaks = due.flatMap((recognition) => {
@@ -87,7 +84,6 @@ describe('the learning routes', () => {
 
     it('answers readFirst on the reviews', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const finished = await readReviews(player)
       await recognizeEvery(player)
       world.clock.setTo(secondLearningStepAt)
@@ -99,7 +95,6 @@ describe('the learning routes', () => {
 
     it('answers the next due instant when nothing is due', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       await recognizeEvery(player)
 
       expect(await readReviews(player)).toMatchObject({ due: [], nextDueAt: secondLearningStepAt })
@@ -136,7 +131,6 @@ describe('the learning routes', () => {
 
     it('offers the definitions of the lesson as the choices of a recognition under none', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       await send(player, 'PUT', '/player/scaffold', { scaffold: 'none' })
 
       const recognition = await dueReviewOf(player, 'lesson-1-2')
@@ -153,7 +147,6 @@ describe('the learning routes', () => {
 
     it('reads the reviews of a player whose town is gone', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       await readReviews(player)
       await runSql('DELETE FROM towns')
 
@@ -162,7 +155,6 @@ describe('the learning routes', () => {
 
     it('stores one frame for two concurrent reads of one due card', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
       const firstHasRead = signal()
       const secondHasAnswered = signal()
       const secondIsBlockedOrHasAnswered = untilPlayerBlockedOrAnswered(secondHasAnswered.promise)

@@ -1,6 +1,5 @@
 package com.emm.mygame.core.network.town
 
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownFoundResult
 import com.emm.mygame.core.model.town.TownReadResult
@@ -15,12 +14,10 @@ import com.emm.mygame.core.model.town.hiring.TownHiringResult
 import com.emm.mygame.core.model.town.jobs.JobTarget
 import com.emm.mygame.core.model.town.jobs.RegionReader
 import com.emm.mygame.core.model.town.jobs.TownJobResult
-import com.emm.mygame.core.model.town.school.TownLessonResult
 import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.FoundTown
 import com.emm.mygame.core.network.generated.models.PlaceHiringOrder
 import com.emm.mygame.core.network.generated.models.StartBuildingWork
-import com.emm.mygame.core.network.generated.models.StartLessonRequest
 import com.emm.mygame.core.network.generated.models.TownOverview
 import com.emm.mygame.core.network.platform.bareKind
 import com.emm.mygame.core.network.platform.toOffsetDateTime
@@ -32,7 +29,6 @@ import com.emm.mygame.core.network.town.hiring.toWireHire
 import com.emm.mygame.core.network.town.jobs.jobResultOf
 import com.emm.mygame.core.network.town.jobs.sendCleanUpOf
 import com.emm.mygame.core.network.town.jobs.sendJobOf
-import com.emm.mygame.core.network.town.school.lessonResultOf
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -88,16 +84,6 @@ internal class ApiTownRepository(
                 building = building.toWireBuilding().value,
                 level = level.toString(),
             )
-        }
-
-    override suspend fun startLesson(lesson: LessonId): TownLessonResult =
-        answering(TownLessonResult.Unreachable, ::lessonResultOf) {
-            apis.resent.townLessonsPost(StartLessonRequest(lessonId = lesson.value))
-        }
-
-    override suspend fun stopLesson(lesson: LessonId): TownLessonResult =
-        answering(TownLessonResult.Unreachable, ::lessonResultOf) {
-            apis.resent.townLessonsLessonIdDelete(lessonId = lesson.value)
         }
 
     override suspend fun placeHiring(hire: TownHireKind, count: Int): TownHiringResult =

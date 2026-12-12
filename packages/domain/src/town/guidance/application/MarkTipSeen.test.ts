@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
 import { inMemoryEarnedSkills } from '../../testing/inMemoryEarnedSkills'
@@ -24,7 +22,6 @@ describe('MarkTipSeen', () => {
     const markTipSeen = new MarkTipSeen({
       unitOfWork: inMemoryUnitOfWork(stores),
       clock: { now: () => storedAt },
-      lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
     })
 
     const marked = await markTipSeen.execute({ playerId: 'ana', tip: 'people' })

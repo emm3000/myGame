@@ -1,6 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -103,7 +101,6 @@ const changesIn = (
     }),
   ),
   townCatalog,
-  lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
   clock: frozenClock(at),
 })
 

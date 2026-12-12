@@ -8,12 +8,10 @@ import type { PlayerId } from '#player/PlayerId'
 import type { Result } from '#Result'
 import type { Instant } from '#time/Instant'
 import type { TipKind } from '../guidance/domain/TipKind'
-import type { LessonSlot } from '../school/domain/LessonSlot'
 import type { Town } from './Town'
 
 export type TownWithSchool = StoredScaffold & {
   readonly town: Town
-  readonly lessonSlot: LessonSlot
   readonly cards: ReadonlyArray<HeldCard>
   readonly retainedLessons: ReadonlyArray<Pick<RetainedLesson, 'lessonId'>>
   readonly bandStarts: ReadonlyArray<BandStart>

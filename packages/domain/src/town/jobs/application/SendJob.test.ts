@@ -1,7 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -32,8 +30,6 @@ const storedAt = daysAfterEpoch(1)
 const sentAt = daysAfterEpoch(2)
 
 const frozenClock = (at: Instant): Clock => ({ now: () => at })
-
-const noLessons = { ...inMemoryLessons([], []), ...inMemoryBands([]) }
 
 type Sent = Awaited<ReturnType<SendJob['execute']>>
 
@@ -85,7 +81,6 @@ const sendFrom = async (
       }),
     ),
     townCatalog: catalog,
-    lessons: noLessons,
     clock: frozenClock(at),
   }).execute(command(change))
   return { sent, towns }

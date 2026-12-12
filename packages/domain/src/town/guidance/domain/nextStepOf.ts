@@ -20,14 +20,12 @@ import type { Instant } from '#time/Instant'
 import type { Town } from '../../domain/Town'
 import type { TownCatalog } from '../../domain/TownCatalog'
 import { admitSchoolLesson, type SchoolLessonRefusal } from '../../school/domain/admitSchoolLesson'
-import type { LessonSlot } from '../../school/domain/LessonSlot'
 import type { SchoolLesson } from '../../school/domain/SchoolLesson'
 import type { CaughtUpReason, NextStep, NextStepText } from './NextStep'
 
 export type NextStepReading = {
   readonly town: Town
   readonly at: Instant
-  readonly lessonSlot: LessonSlot
   readonly cards: ReadonlyArray<HeldCard>
   readonly bandStarts: ReadonlyArray<BandStart>
   readonly released: ReadonlyArray<ReleasedLesson>
@@ -65,8 +63,6 @@ const reasonOf = (refusal: SchoolLessonRefusal): Result<Refusal | Studied, Schoo
     case 'LessonAlreadyStudied':
       return ok({ kind: 'studied' })
     case 'UnknownTownBuildingLevel':
-    case 'LessonUnderStudy':
-    case 'StudySlotBusy':
       return err(refusal)
   }
 }
@@ -74,13 +70,13 @@ const reasonOf = (refusal: SchoolLessonRefusal): Result<Refusal | Studied, Schoo
 const admissionOf = (
   lesson: SchoolLesson,
   heldOut: ReadonlyArray<Headword>,
-  { town, lessonSlot, cards }: NextStepReading,
+  { town, cards }: NextStepReading,
   catalog: TownCatalog,
 ): Result<Admission, DomainError> => {
   const admitted = admitSchoolLesson(
     lesson,
     wordsEnteringOf(lesson, heldOut).length,
-    { held: cards, slot: lessonSlot },
+    cards,
     town.buildingLevels.school,
     catalog,
   )
@@ -162,7 +158,7 @@ export const nextStepOf = (
   reading: NextStepReading,
   terms: NextStepTerms,
 ): Result<NextStep, DomainError> => {
-  const { at, lessonSlot, cards, bandStarts } = reading
+  const { at, cards, bandStarts } = reading
   const due = dueCardsAt(cards, at, terms.memoryTerms)
   if (!due.ok) {
     return due
@@ -177,9 +173,6 @@ export const nextStepOf = (
   const [dueCheck] = dueHoldoutChecksOf(bandStarts, at)
   if (dueCheck !== undefined) {
     return ok({ kind: 'holdoutCheck', ...dueCheck })
-  }
-  if (lessonSlot.kind === 'busy') {
-    return ok({ kind: 'lessonRunning', text: newestTextOf(reading, terms) })
   }
   return lessonStep(reading, terms)
 }

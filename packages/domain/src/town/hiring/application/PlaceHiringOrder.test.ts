@@ -1,6 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -50,8 +48,6 @@ const officeTown = (shape: Partial<TownShape> = {}): ReturnType<typeof townOf> =
     ...shape,
   })
 
-const noLessons = { ...inMemoryLessons([], []), ...inMemoryBands([]) }
-
 type PlaceFixture = {
   readonly towns: ReturnType<typeof inMemoryTowns>
   readonly news: InMemoryTownNews
@@ -71,7 +67,6 @@ const placeOrder = (
       }),
     ),
     townCatalog: catalog,
-    lessons: noLessons,
     clock,
   }).execute(command)
 

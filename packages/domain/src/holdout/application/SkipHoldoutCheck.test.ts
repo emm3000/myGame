@@ -1,7 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryPlacementWords } from '#placement/testing/placementWords'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import type { Instant } from '#time/Instant'
@@ -16,7 +14,7 @@ const skipAt = async (now: Instant) => {
     unitOfWork: inMemoryUnitOfWork(
       inMemoryTownStores({ bandStarts, accounts: signedUpAccountsOf([ana]) }),
     ),
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]), ...inMemoryPlacementWords([]) },
+    lessons: { ...inMemoryPlacementWords([]) },
     clock: { now: () => now },
   }).execute({ playerId: ana, band: 1, week: 24 })
   const stored = await bandStarts.bandStartsOf(ana)

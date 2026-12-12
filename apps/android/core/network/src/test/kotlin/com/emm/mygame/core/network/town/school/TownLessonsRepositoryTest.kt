@@ -9,17 +9,12 @@ import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.school.TownLessonRefusal
-import com.emm.mygame.core.model.town.school.TownLessonResult
 import com.emm.mygame.core.model.town.school.WordStanding
-import com.emm.mygame.core.network.takeRequestWithin
 import com.emm.mygame.core.network.town.TownRepositoryFixture
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
-import mockwebserver3.RecordedRequest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -191,117 +186,6 @@ class TownLessonsRepositoryTest : TownRepositoryFixture() {
         api.enqueue(json(200, LESSON_TOWN.replace(""""skill":{"resource":"food"""", """"skill":{"resource":"oil"""")))
 
         assertEquals(TownReadResult.Unreachable, town().read())
-    }
-
-    @Test
-    fun `starts a lesson by naming only the lesson`() = runTest {
-        api.enqueue(json(200, LESSON_TOWN))
-
-        town().startLesson(firstLesson)
-
-        val request: RecordedRequest = api.takeRequestWithin()
-        assertEquals("POST /api/town/lessons", "${request.method} ${request.url.encodedPath}")
-        assertEquals("""{"lessonId":"lesson-1"}""", request.body?.utf8())
-    }
-
-    @Test
-    fun `stops a lesson by its id`() = runTest {
-        api.enqueue(json(200, LESSON_TOWN))
-
-        town().stopLesson(firstLesson)
-
-        val request: RecordedRequest = api.takeRequestWithin()
-        assertEquals("DELETE /api/town/lessons/lesson-1", "${request.method} ${request.url.encodedPath}")
-    }
-
-    @Test
-    fun `answers the town a started lesson returns`() = runTest {
-        api.enqueue(json(200, LESSON_TOWN))
-
-        val answer: TownLessonResult = town().startLesson(firstLesson)
-
-        assertEquals("Riverton", (answer as TownLessonResult.Answered).town.name)
-    }
-
-    @Test
-    fun `answers the town a stopped lesson returns`() = runTest {
-        api.enqueue(json(200, LESSON_TOWN))
-
-        val answer: TownLessonResult = town().stopLesson(firstLesson)
-
-        assertEquals("Riverton", (answer as TownLessonResult.Answered).town.name)
-    }
-
-    @Test
-    fun `carries the cap and the words in learning of a refused lesson`() = runTest {
-        api.enqueue(
-            json(409, """{"kind":"LearningCapReached","params":{"learningCap":10,"cardsInLearning":8}}"""),
-        )
-
-        assertEquals(
-            TownLessonResult.Refused(TownLessonRefusal.LearningCapReached(cap = 10, inLearning = 8)),
-            town().startLesson(firstLesson),
-        )
-    }
-
-    @Test
-    fun `reads each bare refusal of a lesson`() = runTest {
-        val refusals: Map<String, TownLessonRefusal> = mapOf(
-            "StudySlotBusy" to TownLessonRefusal.StudySlotBusy,
-            "LessonSchoolTooLow" to TownLessonRefusal.LessonSchoolTooLow,
-            "LessonAlreadyStudied" to TownLessonRefusal.LessonAlreadyStudied,
-            "LessonUnderStudy" to TownLessonRefusal.LessonUnderStudy,
-            "LessonStudyNotFound" to TownLessonRefusal.LessonStudyNotFound,
-            "TownNotFound" to TownLessonRefusal.TownNotFound,
-        )
-        val answers: Map<String, TownLessonResult> = refusals.keys.associateWith { kind: String ->
-            api.enqueue(json(409, """{"kind":"$kind"}"""))
-            town().startLesson(firstLesson)
-        }
-
-        assertEquals(refusals.mapValues { (_, refusal) -> TownLessonResult.Refused(refusal) }, answers)
-    }
-
-    @Test
-    fun `answers an unknown refusal of a lesson as unrecognized`() = runTest {
-        api.enqueue(json(409, """{"kind":"QueueFull"}"""))
-
-        assertEquals(TownLessonResult.Refused(TownLessonRefusal.Unrecognized), town().stopLesson(firstLesson))
-    }
-
-    @Test
-    fun `answers a refusal with other params as unrecognized`() = runTest {
-        api.enqueue(json(409, """{"kind":"WaitingListFull","params":{"cap":2}}"""))
-
-        assertEquals(TownLessonResult.Refused(TownLessonRefusal.Unrecognized), town().startLesson(firstLesson))
-    }
-
-    @Test
-    fun `answers unreachable when a lesson gets an empty refusal`() = runTest {
-        api.enqueue(MockResponse.Builder().code(404).build())
-
-        assertEquals(TownLessonResult.Unreachable, town().startLesson(firstLesson))
-    }
-
-    @Test
-    fun `answers unreachable when a lesson gets a malformed town`() = runTest {
-        api.enqueue(json(200, LESSON_TOWN.replace(""""label":"town"""", """"label":"village"""")))
-
-        assertEquals(TownLessonResult.Unreachable, town().stopLesson(firstLesson))
-    }
-
-    @Test
-    fun `answers unreachable when a lesson gets a town read at an instant that is not a date`() = runTest {
-        api.enqueue(json(200, LESSON_TOWN.replace("2026-11-05T10:05:00.000Z", "soon")))
-
-        assertEquals(TownLessonResult.Unreachable, town().stopLesson(firstLesson))
-    }
-
-    @Test
-    fun `answers unreachable when a lesson cannot reach the api`() = runTest {
-        api.close()
-
-        assertEquals(TownLessonResult.Unreachable, town().startLesson(firstLesson))
     }
 
     @Test

@@ -1,16 +1,5 @@
-import {
-  type HoldoutChecks,
-  HoldoutChecksSchema,
-  ReviewsSchema,
-  TownOverviewSchema,
-} from '@mygame/contracts'
-import {
-  type BandStartRepository,
-  type Clock,
-  Instant,
-  type RandomSource,
-  type UnitOfWork,
-} from '@mygame/domain'
+import { type HoldoutChecks, HoldoutChecksSchema, TownOverviewSchema } from '@mygame/contracts'
+import { type BandStartRepository, type Clock, Instant, type UnitOfWork } from '@mygame/domain'
 import { Client, type QueryResultRow } from 'pg'
 import { afterAll, assert, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
@@ -29,14 +18,6 @@ const bandStartedAt = Date.parse('2026-11-12T09:00:00.000Z')
 
 const weeksAfterStart = (weeks: number): Instant =>
   Instant.fromEpochMilliseconds(bandStartedAt + weeks * MILLISECONDS_PER_WEEK)
-
-const everyTenthFirst: RandomSource = {
-  sampleOf: (items, count) =>
-    [
-      ...items.filter((_, index) => index % 10 === 9),
-      ...items.filter((_, index) => index % 10 !== 9),
-    ].slice(0, count),
-}
 
 function databaseUrl(): string {
   const url = process.env.DATABASE_URL
@@ -148,7 +129,7 @@ describe('the holdout check routes', () => {
   beforeEach(async () => {
     await storedRows(truncatePlayerTables)
     now = weeksAfterStart(0)
-    app = createApp({ ...server, clock, random: everyTenthFirst })
+    app = createApp({ ...server, clock })
   })
 
   const send = async (
@@ -179,7 +160,16 @@ describe('the holdout check routes', () => {
   const glossOf = (wordId: string): string =>
     server.lessons.placementWordsOf(1).find(({ id }) => id === wordId)?.gloss ?? ''
 
-  const studiedBandOne = async (): Promise<Player> => {
+  const startedAt = new Date(bandStartedAt).toISOString()
+
+  const practisedWordIds = (heldOut: ReadonlyArray<string>): ReadonlyArray<string> =>
+    (server.lessons.lessonOf('lesson-22')?.words ?? [])
+      .filter(({ acceptedForms }) => !heldOut.includes(acceptedForms[0]))
+      .map(({ id }) => id)
+
+  const studiedBandOne = async (
+    heldOut: ReadonlyArray<string> = ['problem', 'see'],
+  ): Promise<Player> => {
     const signedUp = await app.request('/auth/sign-up', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -188,11 +178,19 @@ describe('the holdout check routes', () => {
     const [cookie = ''] = (signedUp.headers.get('set-cookie') ?? '').split(';')
     const player = { cookie }
     expect((await send(player, 'POST', '/town', { name: 'Maple Falls' })).status).toBe(200)
-    expect((await send(player, 'POST', '/town/lessons', { lessonId: 'lesson-22' })).status).toBe(
-      200,
+    await storedRows(
+      `INSERT INTO band_starts (player_id, band, started_at) SELECT id, 1, '${startedAt}' FROM players`,
+    )
+    await storedRows(
+      `INSERT INTO held_out_words (player_id, band, headword)
+       SELECT id, 1, headword FROM players, unnest(ARRAY['${heldOut.join("', '")}']) AS headword`,
+    )
+    await storedRows(
+      `INSERT INTO cards (player_id, word_id, state, step, entered_at)
+       SELECT id, word_id, 'learning', 0, '${startedAt}'
+       FROM players, unnest(ARRAY['${practisedWordIds(heldOut).join("', '")}']) AS word_id`,
     )
     now = weeksAfterStart(1)
-    expect((await send(player, 'GET', '/town')).status).toBe(200)
     return player
   }
 
@@ -237,17 +235,12 @@ describe('the holdout check routes', () => {
   })
 
   it('reads the checks without writing', async () => {
-    const studying = await studiedBandOne()
-    expect((await send(studying, 'POST', '/town/lessons', { lessonId: 'lesson-17' })).status).toBe(
-      200,
-    )
+    await studiedBandOne()
     const player = await signedInAt(8)
 
     await send(player, 'GET', '/holdout-checks')
 
-    expect(await storedRows('SELECT lesson_id FROM town_lesson_slots')).toEqual([
-      { lesson_id: 'lesson-17' },
-    ])
+    expect(await storedRows('SELECT week FROM holdout_checks')).toEqual([])
   })
 
   it('asks the held-out words of the studied lesson beside as many practised ones', async () => {
@@ -265,23 +258,7 @@ describe('the holdout check routes', () => {
   })
 
   it('begins a check over fewer practised words than held-out ones', async () => {
-    const mostlyHeldOut = ['see', 'find', 'change', 'problem']
-    app = createApp({
-      ...server,
-      clock,
-      random: {
-        sampleOf: (items, count) =>
-          items.some((item) => item === 'see')
-            ? [
-                ...items.filter((item) => mostlyHeldOut.some((headword) => headword === item)),
-                ...items.filter(
-                  (item) => ![...mostlyHeldOut, 'right'].some((word) => word === item),
-                ),
-              ].slice(0, count)
-            : server.random.sampleOf(items, count),
-      },
-    })
-    await studiedBandOne()
+    await studiedBandOne(['see', 'find', 'change', 'problem'])
 
     const asking = await begunAt(8)
 
@@ -346,7 +323,6 @@ describe('the holdout check routes', () => {
     const racingApp = createApp({
       ...server,
       clock,
-      random: everyTenthFirst,
       unitOfWork: pausingFirstUnitOfWork(server.unitOfWork, async () => {
         firstHasRead.resolve()
         await secondIsBlockedOrHasAnswered
@@ -386,61 +362,34 @@ describe('the holdout check routes', () => {
     expect((await send(player, 'POST', '/holdout-checks/1/9')).status).toBe(400)
   })
 
+  const releasedLessonsOf = async (player: Player) =>
+    TownOverviewSchema.parse(await (await send(player, 'GET', '/town')).json()).releasedLessons.map(
+      ({ id, band, position, words }) => ({
+        id,
+        band,
+        position,
+        wordIds: words.map(({ wordId }) => wordId).sort(),
+      }),
+    )
+
   it('holds the released lesson back until the 24-week check closes', async () => {
     await studiedBandOne()
-    const player = await signedInAt(24)
 
-    const started = await send(player, 'POST', '/town/lessons', { lessonId: 'released-1-1' })
-
-    expect(started.status).toBe(404)
+    expect(await releasedLessonsOf(await signedInAt(24))).toEqual([])
   })
 
-  it('releases the held-out words through the lesson slot after the 24-week check is skipped', async () => {
+  it('releases the held-out words as a lesson on the town after the 24-week check is skipped', async () => {
     await studiedBandOne()
     const player = await signedInAt(24)
     expect(await checksOf(await send(player, 'POST', '/holdout-checks/1/24/skip'))).toEqual([])
 
-    expect((await send(player, 'POST', '/town/lessons', { lessonId: 'released-1-1' })).status).toBe(
-      200,
-    )
-    expect((await send(await signedInAt(25), 'GET', '/town')).status).toBe(200)
-
-    const cards = await storedRows<{ word_id: string }>(
-      `SELECT word_id FROM cards WHERE word_id IN ('${wordIdOf('see')}', '${wordIdOf('problem')}') ORDER BY word_id`,
-    )
-    expect(cards.map(({ word_id }) => word_id)).toEqual(
-      [wordIdOf('problem'), wordIdOf('see')].sort(),
-    )
-  })
-
-  const answerEveryDueReview = async (player: Player): Promise<void> => {
-    const { due } = ReviewsSchema.parse(await (await send(player, 'GET', '/reviews')).json())
-    for (const review of due) {
-      const given = review.mode === 'recognition' ? (review.choices[0]?.choiceId ?? '') : 'x'
-      const answered = await send(player, 'POST', `/reviews/${review.wordId}/answer`, {
-        answer: given,
-      })
-      expect(answered.status).toBe(200)
-    }
-  }
-
-  it('answers a running released lesson as the next step', async () => {
-    await studiedBandOne()
-    const player = await signedInAt(24)
-    expect(await checksOf(await send(player, 'POST', '/holdout-checks/1/24/skip'))).toEqual([])
-    expect((await send(player, 'POST', '/town/lessons', { lessonId: 'released-1-1' })).status).toBe(
-      200,
-    )
-    await answerEveryDueReview(player)
-
-    const town = TownOverviewSchema.parse(await (await send(player, 'GET', '/town')).json())
-
-    expect(town.nextStep.kind).toBe('lessonRunning')
-    expect(town.lessonSlot?.lessonId).toBe('released-1-1')
-    expect(
-      town.releasedLessons
-        .filter(({ id }) => id === 'released-1-1')
-        .map(({ band, position }) => ({ band, position })),
-    ).toEqual([{ band: 1, position: 1 }])
+    expect(await releasedLessonsOf(player)).toEqual([
+      {
+        id: 'released-1-1',
+        band: 1,
+        position: 1,
+        wordIds: [wordIdOf('problem'), wordIdOf('see')].sort(),
+      },
+    ])
   })
 })

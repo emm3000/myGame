@@ -4,7 +4,6 @@ import {
   inMemoryBandStarts,
   inMemoryCards,
   inMemoryEarnedSkills,
-  inMemoryLessonSlots,
   inMemoryPlacements,
   inMemoryRetainedLessons,
   inMemoryTownReader,
@@ -20,7 +19,6 @@ const signedUpAt = Instant.fromEpochMilliseconds(Date.parse('2026-11-04T08:00:00
 townReaderContract('inMemoryTownReader', async () => {
   const accounts = inMemoryAccounts()
   const towns = inMemoryTowns([], inMemoryEarnedSkills([]))
-  const lessonSlots = inMemoryLessonSlots([])
   const placements = inMemoryPlacements([])
   const guidanceDismissals = new MemoryGuidanceDismissals(towns)
   const seenTips = new MemorySeenTips()
@@ -28,7 +26,6 @@ townReaderContract('inMemoryTownReader', async () => {
     reader: inMemoryTownReader({
       accounts,
       towns,
-      lessonSlots,
       cards: inMemoryCards([]),
       retainedLessons: inMemoryRetainedLessons([]),
       bandStarts: inMemoryBandStarts([]),
@@ -39,7 +36,6 @@ townReaderContract('inMemoryTownReader', async () => {
     }),
     accounts,
     towns,
-    lessonSlots,
     recordPlacementScores: async (playerId, scores) => {
       await placements.save(playerId, { kind: 'taken', begunAt: signedUpAt, samples: [], scores })
     },

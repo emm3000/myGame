@@ -469,24 +469,6 @@ export type { ResourceKind } from '#town/resources/domain/ResourceKind'
 export { rebaseFullSince } from '#town/resources/domain/rebaseFullSince'
 export { resourceKinds } from '#town/resources/domain/resourceKinds'
 export type { Stocks } from '#town/resources/domain/Stocks'
-export {
-  StartSchoolLesson,
-  type StartSchoolLessonCommand,
-  type StartSchoolLessonDependencies,
-} from '#town/school/application/StartSchoolLesson'
-export {
-  StopSchoolLesson,
-  type StopSchoolLessonCommand,
-  type StopSchoolLessonDependencies,
-} from '#town/school/application/StopSchoolLesson'
-export { isLessonFinishedBy } from '#town/school/domain/isLessonFinishedBy'
-export { isLessonUnderStudy } from '#town/school/domain/isLessonUnderStudy'
-export {
-  type BusyLessonSlot,
-  idleLessonSlot,
-  type LessonSlot,
-} from '#town/school/domain/LessonSlot'
-export type { LessonSlotRepository } from '#town/school/domain/LessonSlotRepository'
 export { lessonDurationSecondsAt } from '#town/school/domain/lessonDurationSecondsAt'
 export type { SchoolLesson } from '#town/school/domain/SchoolLesson'
 export type { SchoolLevel } from '#town/school/domain/SchoolLevel'

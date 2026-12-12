@@ -1,5 +1,5 @@
 import type { TownOverview } from '@mygame/contracts'
-import type { LessonSlot, ReleasedLesson, ShelvedLesson } from '@mygame/domain'
+import type { ReleasedLesson, ShelvedLesson } from '@mygame/domain'
 import { isoOf } from '#platform/infrastructure/http/isoOf'
 import type { LessonWordsView } from './gatherLessonWordsView'
 import type { LessonView, SchoolView } from './gatherSchoolView'
@@ -60,15 +60,6 @@ const presentReleasedLesson = ({
   ...presentLessonWords(words),
 })
 
-const presentLessonSlot = (slot: LessonSlot): TownOverview['lessonSlot'] =>
-  slot.kind === 'idle'
-    ? null
-    : {
-        lessonId: slot.lessonId,
-        startedAt: isoOf(slot.startedAt),
-        finishesAt: isoOf(slot.finishesAt),
-      }
-
 export const presentTownSchool = (school: SchoolView): SchoolOverview => ({
   lessons: school.lessons.map((lesson) => presentLesson(lesson)),
   releasedLessons: school.releasedLessons.map((lesson) => presentReleasedLesson(lesson)),
@@ -85,7 +76,7 @@ export const presentTownSchool = (school: SchoolView): SchoolOverview => ({
     ratePercent,
     earnedAt: isoOf(earnedAt),
   })),
-  lessonSlot: presentLessonSlot(school.lessonSlot),
+  lessonSlot: null,
   learning: {
     cap: school.learning.cap,
     inLearning: school.learning.inLearning,

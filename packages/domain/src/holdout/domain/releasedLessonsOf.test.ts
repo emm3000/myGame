@@ -1,26 +1,13 @@
-import { assert, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { Band } from '#learning/curriculum/domain/Band'
 import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { lessonOne } from '#learning/curriculum/testing/lessonOne'
+import type { HeldCard } from '#learning/domain/HeldCard'
 import type { Lesson, LessonWord } from '#learning/domain/Lesson'
-import { inMemoryCards, type OwnedCard } from '#learning/testing/inMemoryCards'
 import { MemoryCard } from '#memory/domain/MemoryCard'
-import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
-import { firstItemsRandom } from '#platform/testing/firstItemsRandom'
-import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
-import { StartSchoolLesson } from '#town/school/application/StartSchoolLesson'
-import { settleSchoolLesson } from '#town/school/application/settleSchoolLesson'
-import type { LessonSlot } from '#town/school/domain/LessonSlot'
-import { inMemoryLessonSlots } from '#town/school/testing/inMemoryLessonSlots'
-import { inMemoryEarnedSkills } from '#town/testing/inMemoryEarnedSkills'
-import { inMemoryTownNews } from '#town/testing/inMemoryTownNews'
-import { inMemoryTowns } from '#town/testing/inMemoryTowns'
-import { signedUpTownStoresOf } from '#town/testing/signedUpTownStoresOf'
-import { plainTownSettings, townCatalogOf } from '#town/testing/townCatalogOf'
-import { townOf } from '#town/testing/townFixtures'
-import { inMemoryBandStarts } from '../testing/inMemoryBandStarts'
+import { plainTownSettings } from '#town/testing/townCatalogOf'
 import type { BandStart } from './BandStart'
 import type { HoldoutCheck } from './HoldoutCheck'
 import { releasedLessonsOf } from './releasedLessonsOf'
@@ -64,12 +51,13 @@ const bandWords = [...firstLesson.words, ...secondLesson.words, ...unstudiedLess
 
 const heldOutWords = ['want', 'make', 'give', 'see', 'know', 'come', 'time']
 
-const studiedCards = (enteredAt: Instant): ReadonlyArray<OwnedCard> =>
-  ['word-say', 'word-year', 'word-think', 'word-look', 'unit-look-up'].map((wordId) => ({
-    playerId: 'player-1',
-    wordId,
-    card: MemoryCard.entered(enteredAt),
-  }))
+const studiedCards: ReadonlyArray<HeldCard> = [
+  'word-say',
+  'word-year',
+  'word-think',
+  'word-look',
+  'unit-look-up',
+].map((wordId) => ({ wordId, card: MemoryCard.entered(weeksAfterStart(1)) }))
 
 const skippedRelease: HoldoutCheck = { kind: 'skipped', week: 24, skippedAt: weeksAfterStart(24) }
 
@@ -83,140 +71,42 @@ const takenRelease: HoldoutCheck = {
   takenAt: weeksAfterStart(24),
 }
 
-type SchoolShape = {
-  readonly checks?: ReadonlyArray<HoldoutCheck>
-  readonly cards?: ReadonlyArray<OwnedCard>
-  readonly slot?: LessonSlot
-}
-
-const schoolOf = ({
-  checks = [skippedRelease],
-  cards = studiedCards(weeksAfterStart(1)),
-  slot,
-}: SchoolShape) => {
-  let now = weeksAfterStart(25)
-  const held = inMemoryCards(cards)
-  const dependencies = {
-    towns: inMemoryTowns([townOf({ storedAt: bandStartedAt })], inMemoryEarnedSkills([])),
-    lessonSlots: inMemoryLessonSlots(slot === undefined ? [] : [{ townId: 'town-1', slot }]),
-    cards: held,
+const releasedWordsOf = (
+  checks: ReadonlyArray<HoldoutCheck>,
+): ReadonlyArray<readonly [string, ReadonlyArray<string>]> =>
+  releasedLessonsOf([{ band: 1, startedAt: bandStartedAt, heldOutWords, checks }], studiedCards, {
     lessons: inMemoryLessons([firstLesson, secondLesson, unstudiedLesson, unitLesson], []),
-    bandStarts: inMemoryBandStarts([
-      {
-        playerId: 'player-1',
-        start: { band: 1, startedAt: bandStartedAt, heldOutWords, checks },
-      },
-    ]),
     bands: inMemoryBands([
       { band: 1, lessonIds: ['lesson-17', 'lesson-18', 'lesson-19'], words: bandWords },
     ]),
-    placements: inMemoryPlacements([]),
-    random: firstItemsRandom,
-    news: inMemoryTownNews(),
-    catalog: townCatalogOf(),
-    clock: { now: () => now },
-  }
-  const { lessons, bands, news, catalog, random, clock, ...stores } = dependencies
-  const startSchoolLesson = new StartSchoolLesson({
-    unitOfWork: inMemoryUnitOfWork(
-      signedUpTownStoresOf({
-        ...stores,
-        news,
-      }),
-    ),
-    townCatalog: catalog,
-    random,
-    lessons: { ...lessons, ...bands },
-    clock,
-  })
-  const enteredAfterStudying = async (lessonId: string): Promise<ReadonlyArray<string>> => {
-    const before = held.enteredWordIdsOf('player-1')
-    const started = await startSchoolLesson.execute({ playerId: 'player-1', lessonId })
-    assert(started.ok && started.value.lessonSlot.kind === 'busy')
-    now = started.value.lessonSlot.finishesAt
-    assert((await settleSchoolLesson('player-1', dependencies)).ok)
-    return held.enteredWordIdsOf('player-1').filter((wordId) => !before.includes(wordId))
-  }
-  return {
-    ...dependencies,
-    enteredAfterStudying,
-    start: (lessonId: string) => startSchoolLesson.execute({ playerId: 'player-1', lessonId }),
-    settleAt: (at: Instant) => {
-      now = at
-      return settleSchoolLesson('player-1', dependencies)
-    },
-    heldWordIds: async (): Promise<ReadonlyArray<string>> => {
-      const after = await held.cardsOf('player-1')
-      assert(after.ok)
-      return after.value.map(({ wordId }) => wordId)
-    },
-  }
-}
+  }).map(({ id, words }) => [id, words.map(({ id: wordId }) => wordId)])
 
 describe('the release of the held-out words', () => {
   it.each([
     ['skipped', skippedRelease],
     ['taken', takenRelease],
-  ])('releases the held-out words after the 24-week check, %s', async (_, release) => {
-    const school = schoolOf({ checks: [release] })
-
-    expect(await school.enteredAfterStudying('released-1-1')).toEqual([
-      'word-make',
-      'unit-make-up',
-      'word-know',
-      'word-time',
-      'word-see',
-      'word-come',
+  ])('releases the held-out words after the 24-week check, %s', (_, release) => {
+    expect(releasedWordsOf([release])[0]).toEqual([
+      'released-1-1',
+      ['word-make', 'unit-make-up', 'word-know', 'word-time', 'word-see', 'word-come'],
     ])
   })
 
-  it('holds the held-out words back until the 24-week check is taken or skipped', async () => {
-    const school = schoolOf({ checks: [] })
-
-    expect(await school.start('released-1-1')).toEqual({
-      ok: false,
-      error: { kind: 'LessonNotFound', lessonId: 'released-1-1' },
-    })
+  it('holds the held-out words back until the 24-week check is taken or skipped', () => {
+    expect(releasedWordsOf([])).toEqual([])
   })
 
-  it('releases the words of studied lessons as lessons of 5 in rank order', async () => {
-    const school = schoolOf({})
-
-    await school.enteredAfterStudying('released-1-1')
-
-    expect(await school.enteredAfterStudying('released-1-2')).toEqual(['word-want', 'unit-want-in'])
+  it('releases the words of studied lessons as lessons of 5 in rank order', () => {
+    expect(releasedWordsOf([skippedRelease])[1]).toEqual([
+      'released-1-2',
+      ['word-want', 'unit-want-in'],
+    ])
   })
 
-  it('refuses a released lesson studied before', async () => {
-    const school = schoolOf({})
-    await school.enteredAfterStudying('released-1-2')
-
-    expect(await school.start('released-1-2')).toEqual({
-      ok: false,
-      error: { kind: 'LessonAlreadyStudied', lessonId: 'released-1-2' },
-    })
-  })
-
-  it('enters a word of a lesson unstudied at the release with its own lesson', async () => {
-    const school = schoolOf({})
-
-    expect(await school.enteredAfterStudying('lesson-19')).toContain('word-give')
-  })
-
-  it('withholds a held-out word from a lesson finished before the release though settled after it', async () => {
-    const finishesAt = weeksAfterStart(24, -1)
-    const slot: LessonSlot = {
-      kind: 'busy',
-      lessonId: 'lesson-19',
-      startedAt: weeksAfterStart(23),
-      finishesAt,
-    }
-    const school = schoolOf({ slot })
-
-    assert((await school.settleAt(weeksAfterStart(25))).ok)
-
-    expect(await school.heldWordIds()).not.toContain('word-give')
-    expect(await school.enteredAfterStudying('released-1-2')).toContain('word-give')
+  it('releases no word of a lesson unstudied at the release', () => {
+    expect(releasedWordsOf([skippedRelease]).flatMap(([, words]) => words)).not.toContain(
+      'word-give',
+    )
   })
 })
 

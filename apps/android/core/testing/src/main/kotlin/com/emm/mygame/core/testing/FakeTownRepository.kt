@@ -1,6 +1,5 @@
 package com.emm.mygame.core.testing
 
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownFoundResult
 import com.emm.mygame.core.model.town.TownReadResult
@@ -14,7 +13,6 @@ import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.hiring.TownHiringResult
 import com.emm.mygame.core.model.town.jobs.RegionRepository
 import com.emm.mygame.core.model.town.jobs.TownJobResult
-import com.emm.mygame.core.model.town.school.TownLessonResult
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
@@ -43,8 +41,6 @@ class FakeTownRepository private constructor(
 
     private val workAnswers: Channel<TownWorkResult> = Channel(Channel.UNLIMITED)
 
-    private val lessonAnswers: Channel<TownLessonResult> = Channel(Channel.UNLIMITED)
-
     private val hiringAnswers: Channel<TownHiringResult> = Channel(Channel.UNLIMITED)
 
     private val guidanceAnswers: Channel<TownGuidanceResult> = Channel(Channel.UNLIMITED)
@@ -54,10 +50,6 @@ class FakeTownRepository private constructor(
     private val _starts: MutableList<TownBuildingKind> = mutableListOf()
 
     private val _stops: MutableList<StopRequest> = mutableListOf()
-
-    private val _lessonStarts: MutableList<LessonId> = mutableListOf()
-
-    private val _lessonStops: MutableList<LessonId> = mutableListOf()
 
     private val _hirings: MutableList<HiringRequest> = mutableListOf()
 
@@ -86,12 +78,6 @@ class FakeTownRepository private constructor(
     val stops: List<StopRequest>
         get() = _stops.toList()
 
-    val lessonStarts: List<LessonId>
-        get() = _lessonStarts.toList()
-
-    val lessonStops: List<LessonId>
-        get() = _lessonStops.toList()
-
     val hirings: List<HiringRequest>
         get() = _hirings.toList()
 
@@ -112,10 +98,6 @@ class FakeTownRepository private constructor(
 
     fun answerWork(result: TownWorkResult) {
         workAnswers.trySend(result)
-    }
-
-    fun answerLesson(result: TownLessonResult) {
-        lessonAnswers.trySend(result)
     }
 
     fun answerHiring(result: TownHiringResult) {
@@ -158,16 +140,6 @@ class FakeTownRepository private constructor(
         return workAnswers.answered(heldTown, TownWorkResult::answeredTown)
     }
 
-    override suspend fun startLesson(lesson: LessonId): TownLessonResult {
-        _lessonStarts += lesson
-        return lessonAnswers.answered(heldTown, TownLessonResult::answeredTown)
-    }
-
-    override suspend fun stopLesson(lesson: LessonId): TownLessonResult {
-        _lessonStops += lesson
-        return lessonAnswers.answered(heldTown, TownLessonResult::answeredTown)
-    }
-
     override suspend fun placeHiring(hire: TownHireKind, count: Int): TownHiringResult {
         _hirings += HiringRequest(hire, count)
         return hiringAnswers.answered(heldTown, TownHiringResult::answeredTown)
@@ -207,7 +179,5 @@ private fun MutableStateFlow<HeldTown?>.holdAnswered(town: TownSnapshot) {
 private fun TownFoundResult.answeredTown(): TownSnapshot? = (this as? TownFoundResult.Founded)?.town
 
 private fun TownWorkResult.answeredTown(): TownSnapshot? = (this as? TownWorkResult.Answered)?.town
-
-private fun TownLessonResult.answeredTown(): TownSnapshot? = (this as? TownLessonResult.Answered)?.town
 
 private fun TownHiringResult.answeredTown(): TownSnapshot? = (this as? TownHiringResult.Answered)?.town

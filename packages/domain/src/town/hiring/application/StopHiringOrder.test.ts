@@ -1,6 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -51,8 +49,6 @@ const hiringTown = (): ReturnType<typeof townOf> =>
     hiringSlot: fiveWorkers,
   })
 
-const noLessons = { ...inMemoryLessons([], []), ...inMemoryBands([]) }
-
 type HiringFixture = {
   readonly towns: ReturnType<typeof inMemoryTowns>
   readonly news: InMemoryTownNews
@@ -73,7 +69,6 @@ const stopOrder = (
   new StopHiringOrder({
     unitOfWork: inMemoryUnitOfWork(storesOf(fixture)),
     townCatalog: fixture.catalog,
-    lessons: noLessons,
     clock: fixture.clock,
   }).execute(command)
 
@@ -148,7 +143,6 @@ describe('StopHiringOrder', () => {
     await new PlaceHiringOrder({
       unitOfWork: inMemoryUnitOfWork(storesOf(dependencies)),
       townCatalog: catalog,
-      lessons: noLessons,
       clock: dependencies.clock,
     }).execute({ playerId: town.playerId, hire: 'worker', count: 3 })
     const stopAtMinute = minutesAfterEpoch(67)

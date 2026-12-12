@@ -10,7 +10,6 @@ export type NextStep =
       readonly readFirst: ReadonlyArray<LessonId>
     }
   | ({ readonly kind: 'holdoutCheck' } & DueHoldoutCheck)
-  | { readonly kind: 'lessonRunning'; readonly text: NextStepText | null }
   | {
       readonly kind: 'releasedLesson'
       readonly lessonId: LessonId

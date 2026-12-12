@@ -30,7 +30,6 @@ const presentNextStep = (step: GuidedStep): TownOverview['nextStep'] => {
     case 'releasedLesson':
     case 'lessonToStudy':
       return step
-    case 'lessonRunning':
     case 'caughtUp':
       return { ...step, goal: presentGoal(step.goal) }
   }

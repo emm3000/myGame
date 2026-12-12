@@ -1,13 +1,15 @@
 import { readScaffold } from '#account/application/readScaffold'
 import type { DomainError } from '#DomainError'
+import { mutateLearner } from '#learning/application/mutateLearner'
 import type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
 import type { Clock } from '#platform/domain/Clock'
 import type { RandomSource } from '#platform/domain/RandomSource'
+import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { ok, type Result } from '#Result'
-import { type MutateTownDependencies, mutateTown } from '#town/application/mutateTown'
 import type { TakenPlacement } from '../domain/Placement'
 import type { PlacementRepository } from '../domain/PlacementRepository'
+import type { PlacementStores } from '../domain/PlacementStores'
 import type { PlacementView } from '../domain/PlacementView'
 import type { PlacementWordCatalog } from '../domain/PlacementWordCatalog'
 import { placementSamplesDrawn } from '../domain/placementSamplesDrawn'
@@ -45,7 +47,9 @@ const beginPlacementIn = async (
   return ok(placement)
 }
 
-export type BeginPlacementDependencies = MutateTownDependencies & {
+export type BeginPlacementDependencies = {
+  readonly unitOfWork: UnitOfWork<PlacementStores>
+  readonly clock: Clock
   readonly lessons: PlacementWordCatalog & Pick<BandCatalog, 'wordsOfBand' | 'hasLessons'>
   readonly random: RandomSource
 }
@@ -54,10 +58,10 @@ export class BeginPlacement {
   constructor(private readonly dependencies: BeginPlacementDependencies) {}
 
   async execute({ playerId }: BeginPlacementCommand): Promise<Result<PlacementView, DomainError>> {
-    const { lessons, random } = this.dependencies
-    return mutateTown(
+    const { unitOfWork, clock, lessons, random } = this.dependencies
+    return mutateLearner(
       playerId,
-      async (stores, clock) => {
+      async (stores) => {
         const begun = await beginPlacementIn(
           { playerId },
           {
@@ -85,7 +89,7 @@ export class BeginPlacement {
             )
           : begun
       },
-      this.dependencies,
+      unitOfWork,
     )
   }
 }
