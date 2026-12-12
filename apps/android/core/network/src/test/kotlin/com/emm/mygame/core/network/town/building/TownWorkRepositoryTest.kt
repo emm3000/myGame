@@ -179,6 +179,27 @@ class TownWorkRepositoryTest : TownRepositoryFixture() {
     }
 
     @Test
+    fun `answers unreachable when work gets a malformed town`() = runTest {
+        api.enqueue(json(200, TOWN.replace(""""label":"town"""", """"label":"village"""")))
+
+        assertEquals(TownWorkResult.Unreachable, town().startWork(TownBuildingKind.Farm))
+    }
+
+    @Test
+    fun `answers unreachable when work gets a town read at an instant that is not a date`() = runTest {
+        api.enqueue(json(200, TOWN.replace("2026-11-05T10:05:00.000Z", "soon")))
+
+        assertEquals(TownWorkResult.Unreachable, town().startWork(TownBuildingKind.Farm))
+    }
+
+    @Test
+    fun `answers unreachable when work cannot reach the api`() = runTest {
+        api.close()
+
+        assertEquals(TownWorkResult.Unreachable, town().startWork(TownBuildingKind.Farm))
+    }
+
+    @Test
     fun `reads each place with its next level`() = runTest {
         api.enqueue(json(200, TOWN))
 

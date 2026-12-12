@@ -10,7 +10,6 @@ import type { GuidanceDismissals } from '../guidance/domain/GuidanceDismissals'
 import type { SeenTips } from '../guidance/domain/SeenTips'
 import type { CleanUpRepository } from '../jobs/domain/CleanUpRepository'
 import type { RegionMapReader } from '../jobs/domain/RegionMapReader'
-import type { LessonSlotRepository } from '../school/domain/LessonSlotRepository'
 import type { EarnedSkillRepository } from './EarnedSkillRepository'
 import type { TownNews } from './TownNews'
 import type { TownNewsReader } from './TownNewsReader'
@@ -22,7 +21,6 @@ export type TownStores = {
   readonly towns: TownRepository
   readonly townsWithSchool: TownReader
   readonly townNews: TownNews & TownNewsReader
-  readonly lessonSlots: LessonSlotRepository
   readonly cards: CardRepository
   readonly pendingReviews: PendingReviewRepository
   readonly reviewLog: ReviewLog

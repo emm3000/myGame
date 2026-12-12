@@ -10,8 +10,6 @@ import { aggregatedCardsOf, heldCardsOf } from './aggregatedCards'
 import { aggregatedPlacementScoresOf, placementScoresFrom } from './aggregatedPlacementScores'
 import { aggregatedSeenTipsOf, seenTipsFrom } from './aggregatedSeenTips'
 import { aggregatedTown } from './aggregatedTown'
-import { lessonSlotFromRow } from './lessonSlotFromRow'
-import { townLessonSlots } from './schoolTables'
 import { instantFromColumn, townFromRow } from './townFromRow'
 import { towns } from './townTables'
 
@@ -25,7 +23,6 @@ export class DrizzleTownReader implements TownReader {
       .select({
         town: towns,
         ...aggregatedTown,
-        lessonSlot: townLessonSlots,
         cards: aggregatedCardsOf(towns.playerId),
         retainedLessonIds: sql<
           ReadonlyArray<string>
@@ -37,7 +34,6 @@ export class DrizzleTownReader implements TownReader {
       })
       .from(towns)
       .innerJoin(players, eq(players.id, towns.playerId))
-      .leftJoin(townLessonSlots, eq(townLessonSlots.townId, towns.id))
       .where(eq(towns.playerId, playerId))
     if (row === undefined) {
       return ok(undefined)
@@ -60,7 +56,6 @@ export class DrizzleTownReader implements TownReader {
     }
     return ok({
       town: town.value,
-      lessonSlot: lessonSlotFromRow(row.lessonSlot),
       cards: cards.value,
       retainedLessons: row.retainedLessonIds.map((lessonId) => ({ lessonId })),
       bandStarts: bandStarts.value,

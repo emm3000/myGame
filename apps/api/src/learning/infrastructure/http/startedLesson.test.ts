@@ -3,7 +3,7 @@ import {
   choiceIdOf,
   dueWordsOf,
   learningWorld,
-  lessonFinishesAt,
+  lessonStudiedAt,
   wordIds,
 } from './learningRoutes.testSupport'
 
@@ -11,11 +11,10 @@ describe('the learning routes', () => {
   const world = learningWorld()
   const { readTown, readReviews, answered, studyLessonOne, dueReviewOf } = world
 
-  describe('the lesson finish', () => {
-    it("reads a finished lesson's word until its first review", async () => {
+  describe('a started lesson', () => {
+    it("reads a started lesson's word until its first review", async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
-      const finished = await readTown(player)
+      const started = await readTown(player)
 
       await answered(
         player,
@@ -24,7 +23,7 @@ describe('the learning routes', () => {
       )
 
       const reviewed = await readTown(player)
-      expect(finished.lessons[0]?.words.map(({ reading }) => reading?.word)).toEqual([
+      expect(started.lessons[0]?.words.map(({ reading }) => reading?.word)).toEqual([
         'home',
         'school',
         'work',
@@ -40,22 +39,15 @@ describe('the learning routes', () => {
       ])
     })
 
-    it('enters the five cards due at the finish on the first reviews read after it', async () => {
+    it('serves its five cards due at the instant it started', async () => {
       const player = await studyLessonOne()
       world.clock.setTo('2026-11-10T09:01:00Z')
 
       const { due } = await readReviews(player)
 
       expect(dueWordsOf(due)).toEqual(
-        wordIds.map((wordId) => `${wordId} recognition ${lessonFinishesAt}`),
+        wordIds.map((wordId) => `${wordId} recognition ${lessonStudiedAt}`),
       )
-    })
-
-    it('enters no card before the finish', async () => {
-      const player = await studyLessonOne()
-      world.clock.setTo('2026-11-10T08:59:59Z')
-
-      expect(await readReviews(player)).toMatchObject({ due: [], nextDueAt: null })
     })
   })
 })

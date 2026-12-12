@@ -16,7 +16,6 @@ import { placementScoresOf } from '#placement/domain/placementScoresOf'
 import { Instant } from '#time/Instant'
 import type { WorkSlot } from '../../building/domain/BuildingWork'
 import type { ResourceKind } from '../../resources/domain/ResourceKind'
-import type { LessonSlot } from '../../school/domain/LessonSlot'
 import { plainTownSettings, townCatalogOf } from '../../testing/townCatalogOf'
 import { type TownShape, townOf } from '../../testing/townFixtures'
 import { type NextStepReading, nextStepOf } from './nextStepOf'
@@ -47,13 +46,6 @@ const bandsOfCurriculum = inMemoryBands([
   { band: 1, lessonIds: ['lesson-2', 'lesson-3'], words: [] },
   { band: 2, lessonIds: ['lesson-4'], words: [] },
 ])
-
-const runningLessonOne: LessonSlot = {
-  kind: 'busy',
-  lessonId: 'lesson-1',
-  startedAt: enteredAt,
-  finishesAt,
-}
 
 const MILLISECONDS_PER_WEEK = 7 * 24 * 3_600_000
 
@@ -90,7 +82,6 @@ const waitingCardsOf = (lesson: Lesson): ReadonlyArray<HeldCard> =>
 const readingOf = (
   overrides: Partial<Omit<NextStepReading, 'town'>> & { readonly town?: Partial<TownShape> } = {},
 ): NextStepReading => ({
-  lessonSlot: { kind: 'idle' },
   cards: [],
   bandStarts: [],
   released: [],
@@ -142,15 +133,6 @@ const farmUnderWork: WorkSlot = {
 }
 
 describe('nextStepOf', () => {
-  it('answers reviews over a running lesson', () => {
-    const reading = readingOf({
-      cards: unreviewedCardsOf(lessonNumbered(2)),
-      lessonSlot: runningLessonOne,
-    })
-
-    expect(answered(reading)).toEqual({ kind: 'reviews', count: 5, readFirst: ['lesson-2'] })
-  })
-
   it('answers reviews for a single due card', () => {
     const [onlyDue] = unreviewedCardsOf(lessonNumbered(1))
     assert(onlyDue !== undefined)
@@ -183,16 +165,6 @@ describe('nextStepOf', () => {
       count: 5,
       readFirst: [],
     })
-  })
-
-  it('answers lessonRunning while the slot is busy and no card is due', () => {
-    const reading = readingOf({
-      cards: waitingCardsOf(lessonNumbered(2)),
-      lessonSlot: runningLessonOne,
-      town: { buildingLevels: { farm: 1 } },
-    })
-
-    expect(answered(reading)).toEqual({ kind: 'lessonRunning', text: null })
   })
 
   it('answers the first unstudied lesson the school and the cap admit', () => {
@@ -276,15 +248,6 @@ describe('nextStepOf', () => {
     expect(answered(reading)).toEqual({ kind: 'holdoutCheck', band: 1, week: 8 })
   })
 
-  it('names a due check over a running lesson', () => {
-    const reading = readingOf({
-      lessonSlot: runningLessonOne,
-      bandStarts: [bandStartOf([], { weeksAgo: 24 })],
-    })
-
-    expect(answered(reading)).toEqual({ kind: 'holdoutCheck', band: 1, week: 24 })
-  })
-
   it('names a begun check that is still due', () => {
     const begun: HoldoutCheck = {
       kind: 'begun',
@@ -336,16 +299,6 @@ describe('nextStepOf', () => {
     const reading = readingOf({ released: [releasedLessonOf(1, { requiredSchoolLevel: 2 })] })
 
     expect(answered(reading)).toEqual({ kind: 'lessonToStudy', lessonId: 'lesson-1' })
-  })
-
-  it('answers lessonRunning over an admitted released lesson', () => {
-    const reading = readingOf({
-      lessonSlot: runningLessonOne,
-      released: [releasedLessonOf(1)],
-      town: { buildingLevels: { farm: 1 } },
-    })
-
-    expect(answered(reading)).toEqual({ kind: 'lessonRunning', text: null })
   })
 
   it('answers caughtUp with learningCap when the cap is full', () => {
@@ -425,18 +378,6 @@ describe('nextStepOf', () => {
       kind: 'caughtUp',
       reason: 'learningCap',
       text: { id: 'text-of-lesson-3', title: 'The Story of lesson-3' },
-    })
-  })
-
-  it('carries it on a running lesson', () => {
-    const reading = readingOf({
-      cards: waitingCardsOf(lessonNumbered(1)),
-      lessonSlot: { ...runningLessonOne, lessonId: 'lesson-2' },
-    })
-
-    expect(answered(reading, curriculum, curriculumTexts)).toEqual({
-      kind: 'lessonRunning',
-      text: { id: 'text-of-lesson-1', title: 'The Story of lesson-1' },
     })
   })
 

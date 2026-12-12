@@ -33,12 +33,6 @@ import {
   type ResolveTownNewsControllerDependencies,
   resolveTownNewsDeclaration,
 } from '../../news/infrastructure/http/ResolveTownNewsController'
-import { startSchoolLessonDeclaration } from '../../school/infrastructure/http/StartSchoolLessonController'
-import { stopSchoolLessonDeclaration } from '../../school/infrastructure/http/StopSchoolLessonController'
-import {
-  type SchoolRouteDependencies,
-  schoolRoutes,
-} from '../../school/infrastructure/http/schoolRoutes'
 import {
   FoundTownController,
   type FoundTownControllerDependencies,
@@ -69,7 +63,6 @@ export type TownRouteDependencies = RequirePlayerDependencies &
   BuildingRouteDependencies &
   HiringRouteDependencies &
   JobsRouteDependencies &
-  SchoolRouteDependencies &
   GuidanceRouteDependencies
 
 export const townDeclarations = {
@@ -87,8 +80,6 @@ export const townDeclarations = {
   sendCleanUp: sendCleanUpDeclaration,
   quoteCleanUp: quoteCleanUpDeclaration,
   callJobBack: callJobBackDeclaration,
-  startLesson: startSchoolLessonDeclaration,
-  stopLesson: stopSchoolLessonDeclaration,
   markTipSeen: markTipSeenDeclaration,
   dismissGuidance: dismissGuidanceDeclaration,
 }
@@ -133,7 +124,6 @@ export const townRoutes = (dependencies: TownRouteDependencies): OpenAPIHono => 
   buildingRoutes(routes, dependencies)
   hiringRoutes(routes, dependencies)
   jobsRoutes(routes, dependencies)
-  schoolRoutes(routes, dependencies)
   guidanceRoutes(routes, dependencies)
   return routes
 }

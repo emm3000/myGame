@@ -17,7 +17,6 @@ export { MemoryGuidanceDismissals } from '#town/guidance/testing/MemoryGuidanceD
 export { MemorySeenTips } from '#town/guidance/testing/MemorySeenTips'
 export { inMemoryCleanUps } from '#town/jobs/testing/inMemoryCleanUps'
 export { inMemoryRegionMap } from '#town/jobs/testing/inMemoryRegionMap'
-export { inMemoryLessonSlots } from '#town/school/testing/inMemoryLessonSlots'
 export { inMemoryEarnedSkills } from '#town/testing/inMemoryEarnedSkills'
 export { inMemoryTownNews } from '#town/testing/inMemoryTownNews'
 export { inMemoryTownReader } from '#town/testing/inMemoryTownReader'

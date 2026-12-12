@@ -1,15 +1,18 @@
 import { readScaffold } from '#account/application/readScaffold'
 import type { DomainError } from '#DomainError'
 import type { MemoryTerms } from '#memory/domain/MemoryTerms'
+import type { Clock } from '#platform/domain/Clock'
+import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { err, ok, type Result } from '#Result'
-import { type MutateTownDependencies, mutateTown } from '#town/application/mutateTown'
+import { mutateLearner } from '../../application/mutateLearner'
 import type { BandCatalog } from '../../curriculum/domain/BandCatalog'
 import type { LessonCatalog } from '../../curriculum/domain/LessonCatalog'
 import type { CardRepository } from '../../domain/CardRepository'
 import type { WordId } from '../../domain/Lesson'
 import type { RetainedLesson } from '../../retention/domain/RetainedLesson'
 import type { ReviewOutcome } from '../domain/ReviewOutcome'
+import type { ReviewStores } from '../domain/ReviewStores'
 import { answerReview } from './answerReview'
 
 export type SubmitReviewAnswerCommand = {
@@ -18,7 +21,9 @@ export type SubmitReviewAnswerCommand = {
   readonly answer: string
 }
 
-export type SubmitReviewAnswerDependencies = MutateTownDependencies & {
+export type SubmitReviewAnswerDependencies = {
+  readonly unitOfWork: UnitOfWork<ReviewStores>
+  readonly clock: Clock
   readonly lessons: LessonCatalog & BandCatalog
   readonly memoryTerms: MemoryTerms
 }
@@ -54,10 +59,10 @@ export class SubmitReviewAnswer {
     wordId,
     answer,
   }: SubmitReviewAnswerCommand): Promise<Result<ReviewOutcome, DomainError>> {
-    const { lessons, memoryTerms } = this.dependencies
-    return mutateTown(
+    const { unitOfWork, clock, lessons, memoryTerms } = this.dependencies
+    return mutateLearner(
       playerId,
-      async (stores, clock) => {
+      async (stores) => {
         const answered = await answerReview(
           { playerId, wordId, answer },
           {
@@ -101,7 +106,7 @@ export class SubmitReviewAnswer {
           retainedLessonWords: retainedLessonWords.value,
         })
       },
-      this.dependencies,
+      unitOfWork,
     )
   }
 }

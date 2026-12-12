@@ -3942,17 +3942,6 @@
         "required": ["strength", "waste", "pay", "covers"],
         "additionalProperties": false
       },
-      "StartLessonRequest": {
-        "type": "object",
-        "properties": {
-          "lessonId": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": ["lessonId"],
-        "additionalProperties": false
-      },
       "LearnerOverview": {
         "type": "object",
         "properties": {
@@ -4258,6 +4247,17 @@
           }
         },
         "required": ["kind", "reason", "text"],
+        "additionalProperties": false
+      },
+      "StartLessonRequest": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["lessonId"],
         "additionalProperties": false
       }
     },
@@ -6023,118 +6023,6 @@
           },
           "409": {
             "description": "JobNotFound or JobAlreadyReturning.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/lessons": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StartLessonRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The town with the lesson under study in its school.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A malformed body. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound; LessonNotFound, for a lesson the content lacks, answers an empty body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "StudySlotBusy, LessonSchoolTooLow, LessonAlreadyStudied, LessonUnderStudy or LearningCapReached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/lessons/{lessonId}": {
-      "delete": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            },
-            "required": true,
-            "name": "lessonId",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The town with the lesson stopped; nothing is studied.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "LessonStudyNotFound.",
             "content": {
               "application/json": {
                 "schema": {

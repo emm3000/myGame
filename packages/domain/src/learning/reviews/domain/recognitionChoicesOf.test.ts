@@ -3,7 +3,6 @@ import { MemoryCard } from '#memory/domain/MemoryCard'
 import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
 import { Instant } from '#time/Instant'
-import { lessonCardsEnteredAt } from '../../curriculum/domain/lessonCardsEnteredAt'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
 import { unitLessonOne } from '../../curriculum/testing/unitLessonOne'
 import type { HeldCard } from '../../domain/HeldCard'
@@ -46,7 +45,7 @@ describe('recognitionChoicesOf', () => {
 
   it('never offers a held-back unit as a recognition choice', () => {
     const heldWithGiveHeldOut = heldCardsOf(
-      lessonCardsEnteredAt(unitLessonOne, ['give'], lessonFinish),
+      cardsOf(unitLessonOne).filter(({ wordId }) => wordId !== 'give-up'),
     )
 
     const choices = recognitionChoicesOf(

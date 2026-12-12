@@ -1,6 +1,6 @@
 import { ReviewHintSchema } from '@mygame/contracts'
 import { describe, expect, it } from 'vitest'
-import { learningWorld, lessonFinishesAt, refusalOf } from './learningRoutes.testSupport'
+import { learningWorld, refusalOf } from './learningRoutes.testSupport'
 
 describe('the learning routes', () => {
   const world = learningWorld()
@@ -39,7 +39,6 @@ describe('the learning routes', () => {
 
     it('refuses a hint on a recognition', async () => {
       const player = await studyLessonOne()
-      world.clock.setTo(lessonFinishesAt)
 
       expect(await refusalOf(await hint(player, 'lesson-1-2'))).toEqual({
         status: 409,

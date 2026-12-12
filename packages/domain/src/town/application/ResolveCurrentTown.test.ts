@@ -1,7 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
 import type { TownStores } from '../domain/TownStores'
@@ -23,7 +21,6 @@ const resolveCurrentTownOver = (stores: TownStores, at: Instant = readAt): Resol
   new ResolveCurrentTown({
     unitOfWork: inMemoryUnitOfWork(stores),
     clock: { now: () => at },
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
     towns: stores.towns,
     townsWithSchool: stores.townsWithSchool,
     seenTowns: stores.seenTowns,

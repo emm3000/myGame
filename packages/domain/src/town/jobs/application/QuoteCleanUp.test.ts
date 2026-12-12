@@ -1,8 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
 import type { DomainError } from '#DomainError'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -84,7 +82,6 @@ const sendCleanUpOver = (
       inMemoryTownStores({ accounts: signedUpAccountsOf(['player-1']), ...held }),
     ),
     townCatalog: catalog,
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]) },
     clock: frozenClock,
   }).execute(order(change))
 

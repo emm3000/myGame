@@ -23,11 +23,8 @@ afterAll(async () => {
   await pool.end()
 })
 
-const startedAt = '2026-11-12T08:55:00Z'
-
 chromeProgressReaderContract('DrizzleChromeProgressReader', async () => {
   await pool.query(truncatePlayerTables)
-  let sites = 0
   return {
     progress: new DrizzleChromeProgressReader(drizzle(pool)),
     signUp: async (playerId) => {
@@ -49,21 +46,6 @@ chromeProgressReaderContract('DrizzleChromeProgressReader', async () => {
         `INSERT INTO retained_lessons (player_id, lesson_id, retained_at)
          VALUES ($1, $2, '2026-11-11T08:00:00Z')`,
         [playerId, lessonId],
-      )
-    },
-    foundTown: async (playerId) => {
-      sites += 1
-      await pool.query(
-        `INSERT INTO towns (id, player_id, region, area, site, name, money, food, power, material, stored_at)
-         VALUES (gen_random_uuid(), $1, 1, 1, $2, 'Maple Falls', 400, 300, 200, 500, '2026-11-05T08:00:00Z')`,
-        [playerId, sites],
-      )
-    },
-    runLesson: async (playerId, lessonId, finishesAt) => {
-      await pool.query(
-        `INSERT INTO town_lesson_slots (town_id, lesson_id, started_at, finishes_at)
-         SELECT id, $2, $3, $4 FROM towns WHERE player_id = $1`,
-        [playerId, lessonId, startedAt, new Date(finishesAt.epochMilliseconds).toISOString()],
       )
     },
   }

@@ -50,13 +50,9 @@ describe('the guidance the reviews drive', () => {
   const { signUpWithTown, readTown, startLesson } = townRequests(() => app)
 
   describe('the next step', () => {
-    const lessonMinutes = 6
-
     it('answers the next review once the due cards are answered', async () => {
       const cookie = await signUpWithTown('ana@example.com')
       await startLesson(cookie, 'lesson-1')
-      clock.advanceMinutes(lessonMinutes)
-      await readTown(cookie)
       const firstReviewAt = clock.now().epochMilliseconds
       const reviews = ReviewsSchema.parse(
         await (await app.request('/reviews', { headers: { cookie } })).json(),

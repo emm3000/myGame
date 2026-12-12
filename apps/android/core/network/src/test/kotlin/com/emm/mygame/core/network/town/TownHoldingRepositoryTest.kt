@@ -1,7 +1,6 @@
 package com.emm.mygame.core.network.town
 
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.school.RetainedWords
@@ -89,11 +88,11 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
     }
 
     @Test
-    fun `measures the gap of a lesson answer when no read is held`() = runTest {
+    fun `measures the gap of a work answer when no read is held`() = runTest {
         val towns: TownRepository = town()
         api.enqueue(json(200, TOWN))
 
-        towns.startLesson(LessonId("lesson-1"))
+        towns.startWork(TownBuildingKind.Farm)
 
         assertEquals(1.minutes, towns.town.value?.gap)
     }
@@ -140,16 +139,6 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
         towns.read()
 
         towns.read()
-
-        assertEquals(RetainedWords(count = 3, total = 5), towns.town.value?.town?.learning?.retainedWords)
-    }
-
-    @Test
-    fun `holds the retained words a lesson's answer names`() = runTest {
-        val towns: TownRepository = town()
-        api.enqueue(json(200, TOWN_WITH_RETAINED_WORDS))
-
-        towns.startLesson(LessonId("lesson-1"))
 
         assertEquals(RetainedWords(count = 3, total = 5), towns.town.value?.town?.learning?.retainedWords)
     }

@@ -37,12 +37,11 @@ describe('the town route', () => {
     vi.restoreAllMocks()
   })
 
-  const { signUp, foundTown, signUpWithTown, readTown, startWork, startLesson, stopLesson } =
-    townRequests(() => app)
+  const { signUp, foundTown, signUpWithTown, readTown, startWork, startLesson } = townRequests(
+    () => app,
+  )
 
   describe('the next step', () => {
-    const lessonMinutes = 6
-
     it('sends a founded town to lesson 1', async () => {
       const cookie = await signUp('ana@example.com')
 
@@ -57,7 +56,7 @@ describe('the town route', () => {
       expect((await overviewOf(await readTown(cookie))).nextDueAt).toBeNull()
     })
 
-    it('reads the town of a running lesson that left the curriculum', async () => {
+    it('reads the town of a studied lesson that left the curriculum', async () => {
       const cookie = await signUpWithTown('ana@example.com')
       await startLesson(cookie, 'lesson-1')
       const emptied = createApp({
@@ -68,26 +67,16 @@ describe('the town route', () => {
 
       const read = await emptied.request('/town', { headers: { cookie } })
 
-      expect((await overviewOf(read)).nextStep.kind).toBe('lessonRunning')
+      expect((await overviewOf(read)).nextStep.kind).toBe('reviews')
     })
 
-    it('goes back to the lesson in the answer to a lesson stop', async () => {
+    it('answers the studied lesson as reviews, its words to read first', async () => {
       const cookie = await signUpWithTown('ana@example.com')
       await startLesson(cookie, 'lesson-1')
 
-      const stopped = await overviewOf(await stopLesson(cookie, 'lesson-1'))
+      const studied = await overviewOf(await readTown(cookie))
 
-      expect(stopped.nextStep).toEqual({ kind: 'lessonToStudy', lessonId: 'lesson-1' })
-    })
-
-    it('answers the finished lesson as reviews, its words to read first', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await startLesson(cookie, 'lesson-1')
-      clock.advanceMinutes(lessonMinutes)
-
-      const finished = await overviewOf(await readTown(cookie))
-
-      expect(finished.nextStep).toEqual({ kind: 'reviews', count: 5, readFirst: ['lesson-1'] })
+      expect(studied.nextStep).toEqual({ kind: 'reviews', count: 5, readFirst: ['lesson-1'] })
     })
   })
 
@@ -166,34 +155,6 @@ describe('the town route', () => {
         },
         text: null,
       })
-    })
-
-    it('a running lesson carries the next goal', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-
-      const started = await overviewOf(await startLesson(cookie, 'lesson-1'))
-
-      expect(started.nextStep).toEqual({
-        kind: 'lessonRunning',
-        goal: {
-          position: 1,
-          count: 9,
-          building: 'farm',
-          level: 1,
-          state: 'pending',
-          missing: { resources: { money: 0, food: 0, power: 0, material: 0 }, people: 0 },
-        },
-        text: null,
-      })
-    })
-
-    it('a running lesson carries no goal once the guidance is dismissed', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await dismissGuidance(cookie)
-
-      const started = await overviewOf(await startLesson(cookie, 'lesson-1'))
-
-      expect(started.nextStep).toEqual({ kind: 'lessonRunning', goal: null, text: null })
     })
 
     it('dismisses the guidance', async () => {

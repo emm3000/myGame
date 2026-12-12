@@ -327,9 +327,7 @@ describe('the placement routes', () => {
   it('offers no placement to a player who started band 1', async () => {
     const player = await signUp()
     expect((await send(player, 'POST', '/town', { name: 'Maple Falls' })).status).toBe(200)
-    expect((await send(player, 'POST', '/town/lessons', { lessonId: 'lesson-17' })).status).toBe(
-      200,
-    )
+    expect((await send(player, 'POST', '/lessons', { lessonId: 'lesson-17' })).status).toBe(200)
 
     expect(await placementOf(await send(player, 'GET', '/placement'))).toEqual({
       kind: 'closed',
@@ -343,7 +341,7 @@ describe('the placement routes', () => {
     await answerBandOne(player, 30)
     expect((await send(player, 'POST', '/town', { name: 'Maple Falls' })).status).toBe(200)
 
-    const started = await send(player, 'POST', '/town/lessons', { lessonId: 'lesson-17' })
+    const started = await send(player, 'POST', '/lessons', { lessonId: 'lesson-17' })
 
     expect(started.status).toBe(200)
     expect(await storedRows('SELECT band FROM band_starts')).toEqual([])

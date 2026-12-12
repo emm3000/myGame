@@ -331,7 +331,6 @@ const startFarmWork = (
   new StartBuildingWork({
     unitOfWork: pausingUnitOfWork(server, afterRead),
     townCatalog,
-    lessons: server.lessons,
     clock: frozenClock,
   }).execute({ playerId: ana, building: 'farm' })
 

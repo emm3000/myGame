@@ -1,17 +1,8 @@
-import {
-  Instant,
-  type LessonSlot,
-  MemoryCard,
-  type PlayerId,
-  Town,
-  TownAddress,
-  TownName,
-} from '@mygame/domain'
+import { Instant, MemoryCard, type PlayerId, Town, TownAddress, TownName } from '@mygame/domain'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest'
 import { DrizzleAccounts } from '#account/infrastructure/persistence/DrizzleAccounts'
 import { DrizzleGuidanceDismissals } from './DrizzleGuidanceDismissals'
-import { DrizzleLessonSlotRepository } from './DrizzleLessonSlotRepository'
 import { DrizzleSeenTips } from './DrizzleSeenTips'
 import { DrizzleTownReader } from './DrizzleTownReader'
 import { DrizzleTownRepository } from './DrizzleTownRepository'
@@ -44,15 +35,8 @@ const anasTown = (playerId: PlayerId): Town => {
   })
 }
 
-const lessonOneUnderStudy: LessonSlot = {
-  kind: 'busy',
-  lessonId: 'lesson-1',
-  startedAt: instantAt('2026-11-10T08:55:00Z'),
-  finishesAt: instantAt('2026-11-10T09:00:00Z'),
-}
-
 describe('DrizzleTownReader', () => {
-  it("reads the town with its school's lesson slot and the player's cards", async () => {
+  it("reads the town with the player's cards", async () => {
     await truncateAll()
     await registerPlayers([ana])
     const town = anasTown(ana)
@@ -61,7 +45,6 @@ describe('DrizzleTownReader', () => {
     const reader = new DrizzleTownReader(session)
     const enteredCard = MemoryCard.entered(instantAt('2026-11-10T09:00:00Z'))
     assert((await towns.save(town)).ok)
-    await new DrizzleLessonSlotRepository(session).save(town.id, lessonOneUnderStudy)
     await pool().query(
       `INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('${ana}', 'lesson-1-1', 'learning', 0, '2026-11-10T09:00:00Z')`,
     )
@@ -69,9 +52,8 @@ describe('DrizzleTownReader', () => {
     const read = await reader.townWithSchoolOf(ana)
 
     assert(read.ok && read.value !== undefined)
-    expect([read.value.town.id, read.value.lessonSlot, read.value.cards]).toEqual([
+    expect([read.value.town.id, read.value.cards]).toEqual([
       town.id,
-      lessonOneUnderStudy,
       [{ wordId: 'lesson-1-1', card: enteredCard }],
     ])
   })
@@ -170,18 +152,6 @@ describe('DrizzleTownReader', () => {
 
     expect(read.ok && read.value?.bandStarts).toEqual([])
   })
-
-  it('reads an idle school for a town with no lesson slot row', async () => {
-    await truncateAll()
-    await registerPlayers([ana])
-    const towns = new DrizzleTownRepository(drizzle(pool()), 'lockFree')
-    const reader = new DrizzleTownReader(drizzle(pool()))
-    assert((await towns.save(anasTown(ana))).ok)
-
-    const read = await reader.townWithSchoolOf(ana)
-
-    expect(read.ok && read.value?.lessonSlot).toEqual({ kind: 'idle' })
-  })
 })
 
 townReaderContract('DrizzleTownReader', async () => {
@@ -191,7 +161,6 @@ townReaderContract('DrizzleTownReader', async () => {
     reader: new DrizzleTownReader(session),
     accounts: new DrizzleAccounts(session),
     towns: new DrizzleTownRepository(session, 'lockFree'),
-    lessonSlots: new DrizzleLessonSlotRepository(session),
     recordPlacementScores: async (playerId, scores) => {
       await pool().query(
         "INSERT INTO placements (player_id, kind, decided_at) VALUES ($1, 'taken', '2026-11-10T08:10:00Z')",

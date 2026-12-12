@@ -11,7 +11,6 @@ import { MemoryGuidanceDismissals } from '../guidance/testing/MemoryGuidanceDism
 import { MemorySeenTips } from '../guidance/testing/MemorySeenTips'
 import { inMemoryCleanUps } from '../jobs/testing/inMemoryCleanUps'
 import { inMemoryRegionMap } from '../jobs/testing/inMemoryRegionMap'
-import { inMemoryLessonSlots } from '../school/testing/inMemoryLessonSlots'
 import { inMemoryEarnedSkills } from './inMemoryEarnedSkills'
 import { type InMemoryTownNews, inMemoryTownNews } from './inMemoryTownNews'
 import { inMemoryTownReader } from './inMemoryTownReader'
@@ -47,7 +46,6 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
   const accounts = held.accounts ?? inMemoryAccounts()
   const earnedSkills = held.earnedSkills ?? inMemoryEarnedSkills([])
   const towns = held.towns ?? inMemoryTowns([], earnedSkills)
-  const lessonSlots = held.lessonSlots ?? inMemoryLessonSlots([])
   const cards = held.cards ?? inMemoryCards([])
   const bandStarts = held.bandStarts ?? inMemoryBandStarts([])
   const placements = held.placements ?? inMemoryPlacements([])
@@ -61,7 +59,6 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
       inMemoryTownReader({
         accounts,
         towns,
-        lessonSlots,
         cards,
         retainedLessons,
         bandStarts,
@@ -71,7 +68,6 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
         seenTowns,
       }),
     townNews: held.townNews ?? townNewsOver(inMemoryTownNews()),
-    lessonSlots,
     cards,
     pendingReviews: held.pendingReviews ?? inMemoryPendingReviews(),
     reviewLog: held.reviewLog ?? inMemoryReviewLog(),

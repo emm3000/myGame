@@ -15,7 +15,6 @@ import type { PostgresSession } from '#platform/infrastructure/persistence/conne
 import { DrizzleCleanUpRepository } from '#town/infrastructure/persistence/DrizzleCleanUpRepository'
 import { DrizzleEarnedSkillRepository } from '#town/infrastructure/persistence/DrizzleEarnedSkillRepository'
 import { DrizzleGuidanceDismissals } from '#town/infrastructure/persistence/DrizzleGuidanceDismissals'
-import { DrizzleLessonSlotRepository } from '#town/infrastructure/persistence/DrizzleLessonSlotRepository'
 import { DrizzleRegionMapReader } from '#town/infrastructure/persistence/DrizzleRegionMapReader'
 import { DrizzleSeenTips } from '#town/infrastructure/persistence/DrizzleSeenTips'
 import { DrizzleSeenTowns } from '#town/infrastructure/persistence/DrizzleSeenTowns'
@@ -35,7 +34,6 @@ export const composeStores = (transaction: PostgresSession): ComposedStores => (
   towns: new DrizzleTownRepository(transaction, 'lockedForUpdate'),
   townsWithSchool: new DrizzleTownReader(transaction),
   townNews: new DrizzleTownNews(transaction),
-  lessonSlots: new DrizzleLessonSlotRepository(transaction),
   earnedSkills: new DrizzleEarnedSkillRepository(transaction),
   retainedLessons: new DrizzleRetainedLessonRepository(transaction),
   bandStarts: new DrizzleBandStartRepository(transaction),

@@ -10,7 +10,6 @@ import {
   heldCardsOf,
   heldOutWordsAt,
   type Instant,
-  type LessonSlot,
   lessonDurationSecondsAt,
   type MemoryTerms,
   nextInLearningDueAtOf,
@@ -54,14 +53,12 @@ export type SchoolView = {
   readonly hasBandStarted: boolean
   readonly bandLines: ReadonlyArray<BandLine>
   readonly skills: ReadonlyArray<TownSkill>
-  readonly lessonSlot: LessonSlot
   readonly learning: LearningView
   readonly chromePhase: ChromePhase
 }
 
 const learnerOf = ({
   at,
-  lessonSlot,
   cards,
   bandStarts,
   placementScores,
@@ -70,7 +67,6 @@ const learnerOf = ({
   cards,
   heldCards: heldCardsOf(cards),
   heldOutWords: heldOutWordsAt(bandStarts, at),
-  lessonSlot,
   placedOutBands: placedOutBandsOf(placementScores),
   scaffold,
 })
@@ -104,7 +100,7 @@ export const gatherSchoolView = (
   lessons: LessonLibrary,
   memoryTerms: MemoryTerms,
 ): Result<SchoolView, DomainError> => {
-  const { town, at, lessonSlot, cards, retainedLessons, bandStarts, scaffold } = reading
+  const { town, at, cards, retainedLessons, bandStarts, scaffold } = reading
   const school = schoolLevelOf(town.buildingLevels.school, catalog)
   if (!school.ok) {
     return school
@@ -125,7 +121,6 @@ export const gatherSchoolView = (
     hasBandStarted: hasBandStartedAt(bandStarts, at),
     bandLines: bandLinesOf(bandStarts, cards, { lessons, bands: lessons }),
     skills: town.skills,
-    lessonSlot,
     learning: {
       cap: school.value.learningCap,
       inLearning: cardsInLearningOf(cards),

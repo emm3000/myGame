@@ -4,8 +4,6 @@ import { holdsLessonCards } from '#learning/domain/holdsLessonCards'
 import { cardsInLearningOf } from '#learning/retention/domain/cardsInLearningOf'
 import { err, ok, type Result } from '#Result'
 import type { TownCatalog } from '../../domain/TownCatalog'
-import { isLessonUnderStudy } from './isLessonUnderStudy'
-import type { LessonSlot } from './LessonSlot'
 import type { SchoolLesson } from './SchoolLesson'
 import type { SchoolLevel } from './SchoolLevel'
 import { schoolLevelOf } from './schoolLevelOf'
@@ -15,18 +13,11 @@ export type SchoolLessonRefusal = Extract<
   {
     readonly kind:
       | 'LessonAlreadyStudied'
-      | 'LessonUnderStudy'
-      | 'StudySlotBusy'
       | 'LessonSchoolTooLow'
       | 'UnknownTownBuildingLevel'
       | 'LearningCapReached'
   }
 >
-
-export type SchoolState = {
-  readonly held: ReadonlyArray<HeldCard>
-  readonly slot: LessonSlot
-}
 
 const admitToLearningCap = (
   lessonWordCount: number,
@@ -48,18 +39,12 @@ const admitToLearningCap = (
 export const admitSchoolLesson = (
   lesson: SchoolLesson,
   enteringWordCount: number,
-  { held: cards, slot }: SchoolState,
+  cards: ReadonlyArray<HeldCard>,
   schoolLevel: number,
   catalog: TownCatalog,
 ): Result<SchoolLevel, SchoolLessonRefusal> => {
   if (holdsLessonCards(lesson, cards)) {
     return err({ kind: 'LessonAlreadyStudied', lessonId: lesson.id })
-  }
-  if (isLessonUnderStudy(lesson, slot)) {
-    return err({ kind: 'LessonUnderStudy', lessonId: lesson.id })
-  }
-  if (slot.kind === 'busy') {
-    return err({ kind: 'StudySlotBusy' })
   }
   if (schoolLevel < lesson.requiredSchoolLevel) {
     return err({

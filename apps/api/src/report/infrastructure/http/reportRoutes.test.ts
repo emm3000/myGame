@@ -101,9 +101,7 @@ const firstWorkDoneAt = '2026-11-10T08:30:00.000Z'
 
 const secondWorkDoneAt = '2026-11-10T09:00:00.000Z'
 
-const lessonStartsAt = '2026-11-10T08:55:00.000Z'
-
-const lessonFinishesAt = '2026-11-10T09:00:00.000Z'
+const lessonStudiedAt = '2026-11-10T09:00:00.000Z'
 
 describe('the Report routes', () => {
   let server: ComposedServer
@@ -182,14 +180,13 @@ describe('the Report routes', () => {
 
   it('answers readFirst on the Report', async () => {
     const ana = await signUpWithATown()
-    clock.setTo(lessonStartsAt)
-    await send(ana.cookie, 'POST', '/town/lessons', { lessonId: 'lesson-1' })
+    clock.setTo(lessonStudiedAt)
+    const unstudied = await readReport(ana)
+    await send(ana.cookie, 'POST', '/lessons', { lessonId: 'lesson-1' })
 
-    const running = await readReport(ana)
-    clock.setTo(lessonFinishesAt)
-    const finished = await readReport(ana)
+    const studied = await readReport(ana)
 
-    expect([running.readFirst, finished.readFirst]).toEqual([[], ['lesson-1']])
+    expect([unstudied.readFirst, studied.readFirst]).toEqual([[], ['lesson-1']])
   })
 
   it('answers the instant of the read as readAt', async () => {
@@ -208,10 +205,9 @@ describe('the Report routes', () => {
 
   it('answers the instant of a review not yet due', async () => {
     const ana = await signUpWithATown()
-    clock.setTo(lessonStartsAt)
-    await send(ana.cookie, 'POST', '/town/lessons', { lessonId: 'lesson-1' })
+    clock.setTo(lessonStudiedAt)
+    await send(ana.cookie, 'POST', '/lessons', { lessonId: 'lesson-1' })
 
-    clock.setTo(lessonFinishesAt)
     const dueNow = await readReport(ana)
     const [card] = dueNow.due
     assert(card?.mode === 'recognition')
@@ -246,11 +242,8 @@ describe('the Report routes', () => {
 
   it('answers the reviews due and their count', async () => {
     const ana = await signUpWithATown()
-    clock.setTo(lessonStartsAt)
-    expect((await send(ana.cookie, 'POST', '/town/lessons', { lessonId: 'lesson-1' })).status).toBe(
-      200,
-    )
-    clock.setTo(lessonFinishesAt)
+    clock.setTo(lessonStudiedAt)
+    expect((await send(ana.cookie, 'POST', '/lessons', { lessonId: 'lesson-1' })).status).toBe(200)
 
     const report = await readReport(ana)
 
@@ -262,11 +255,8 @@ describe('the Report routes', () => {
 
   it('answers the reviews due to a player with no town', async () => {
     const ana = await signUpWithATown()
-    clock.setTo(lessonStartsAt)
-    expect((await send(ana.cookie, 'POST', '/town/lessons', { lessonId: 'lesson-1' })).status).toBe(
-      200,
-    )
-    clock.setTo(lessonFinishesAt)
+    clock.setTo(lessonStudiedAt)
+    expect((await send(ana.cookie, 'POST', '/lessons', { lessonId: 'lesson-1' })).status).toBe(200)
     await readReport(ana)
     await runSql('DELETE FROM towns')
 

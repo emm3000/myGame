@@ -12,12 +12,10 @@ import type { Instant } from '#time/Instant'
 import type { TownReader, TownWithSchool } from '../domain/TownReader'
 import type { TownRepository } from '../domain/TownRepository'
 import type { TipKind } from '../guidance/domain/TipKind'
-import type { LessonSlotRepository } from '../school/domain/LessonSlotRepository'
 
 export type TownReaderStores = {
   readonly accounts: Pick<Accounts, 'playerOf'>
   readonly towns: Pick<TownRepository, 'townOf'>
-  readonly lessonSlots: Pick<LessonSlotRepository, 'lessonSlotOf'>
   readonly cards: Pick<CardRepository, 'cardsOf'>
   readonly retainedLessons: Pick<RetainedLessonRepository, 'retainedLessonsOf'>
   readonly bandStarts: Pick<BandStartRepository, 'bandStartsOf'>
@@ -74,10 +72,6 @@ export const inMemoryTownReader = (stores: TownReaderStores): TownReader => ({
     if (town.value === undefined || player === undefined) {
       return ok(undefined)
     }
-    const lessonSlot = await stores.lessonSlots.lessonSlotOf(town.value.id)
-    if (!lessonSlot.ok) {
-      return lessonSlot
-    }
     const school = await heldSchoolOf(playerId, stores)
     if (!school.ok) {
       return school
@@ -87,7 +81,6 @@ export const inMemoryTownReader = (stores: TownReaderStores): TownReader => ({
       scaffold: player.scaffold,
       scaffoldVersion: player.scaffoldVersion,
       town: town.value,
-      lessonSlot: lessonSlot.value,
       guidanceDismissedAt: await stores.guidanceDismissals.dismissedAt(playerId),
       seenTips: await stores.seenTips.seenTipsOf(playerId),
       seenAt: await stores.seenTowns.seenAtOf(playerId),

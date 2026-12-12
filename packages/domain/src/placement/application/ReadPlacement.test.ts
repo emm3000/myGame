@@ -59,7 +59,6 @@ const read = ({
       }),
     ),
     lessons: { ...inMemoryLessons([], []), ...words, ...bands },
-    clock: { now: () => firstSignInAt },
   }).execute({ playerId: ana })
 }
 

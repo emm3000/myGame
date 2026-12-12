@@ -83,6 +83,5 @@ export { type TownNewsItems, TownNewsItemsSchema } from './town/news/TownNewsIte
 export { type ResourceAmounts, ResourceAmountsSchema } from './town/ResourceAmounts'
 export { type ResourceKind, ResourceKindSchema } from './town/ResourceKind'
 export { type SeasonKind, SeasonKindSchema } from './town/SeasonKind'
-export { type StopLessonRequest, StopLessonRequestSchema } from './town/school/StopLessonRequest'
 export { type Terrain, TerrainSchema } from './town/Terrain'
 export { type TownOverview, TownOverviewSchema } from './town/TownOverview'

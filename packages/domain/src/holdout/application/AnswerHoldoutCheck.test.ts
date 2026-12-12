@@ -1,7 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
 import { inMemoryAccounts } from '#account/testing/inMemoryAccounts'
-import { inMemoryBands } from '#learning/curriculum/testing/inMemoryBands'
-import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Scaffold } from '#learning/scaffold/domain/Scaffold'
 import type { PlacementItem } from '#placement/domain/PlacementView'
 import type { PlacementWordCatalog } from '#placement/domain/PlacementWordCatalog'
@@ -53,7 +51,7 @@ const answerHoldoutCheck = (
 ): ReturnType<AnswerHoldoutCheck['execute']> =>
   new AnswerHoldoutCheck({
     unitOfWork: unitOfWorkOf(fixture, scaffold),
-    lessons: { ...inMemoryLessons([], []), ...inMemoryBands([]), ...fixture.words },
+    lessons: { ...fixture.words },
     clock: fixture.clock,
   }).execute(command)
 

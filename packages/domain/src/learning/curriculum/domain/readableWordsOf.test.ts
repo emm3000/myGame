@@ -44,29 +44,25 @@ const idsOf = (words: ReturnType<typeof readableWordsOf>): ReadonlyArray<string>
   words.map(({ id }) => id)
 
 describe('readableWordsOf', () => {
-  it('reads every word of a running lesson', () => {
-    expect(idsOf(readableWordsOf(lesson, [], new Map(), true))).toEqual(['home', 'school'])
-  })
-
-  it('reads nothing of a lesson with no card and no running slot', () => {
-    expect(readableWordsOf(lesson, [], new Map(), false)).toEqual([])
+  it('reads nothing of a lesson with no card', () => {
+    expect(readableWordsOf(lesson, [], new Map())).toEqual([])
   })
 
   it('reads a word whose card has no review', () => {
-    expect(idsOf(readableWordsOf(lesson, [], heldCardsOf([unreviewed('school')]), false))).toEqual([
+    expect(idsOf(readableWordsOf(lesson, [], heldCardsOf([unreviewed('school')])))).toEqual([
       'school',
     ])
   })
 
-  it('stops reading a word at its first review, even on a running lesson', () => {
-    expect(idsOf(readableWordsOf(lesson, [], heldCardsOf([reviewed('home')]), true))).toEqual([
-      'school',
-    ])
+  it('stops reading a word at its first review', () => {
+    expect(
+      idsOf(readableWordsOf(lesson, [], heldCardsOf([reviewed('home'), unreviewed('school')]))),
+    ).toEqual(['school'])
   })
 
   it('never reads a held-out word', () => {
     const cards = [unreviewed('home'), unreviewed('school')]
 
-    expect(idsOf(readableWordsOf(lesson, ['home'], heldCardsOf(cards), false))).toEqual(['school'])
+    expect(idsOf(readableWordsOf(lesson, ['home'], heldCardsOf(cards)))).toEqual(['school'])
   })
 })

@@ -67,14 +67,10 @@ import {
   type StartBuildingWorkDependencies,
   StartLesson,
   type StartLessonDependencies,
-  StartSchoolLesson,
-  type StartSchoolLessonDependencies,
   StopBuildingWork,
   type StopBuildingWorkDependencies,
   StopHiringOrder,
   type StopHiringOrderDependencies,
-  StopSchoolLesson,
-  type StopSchoolLessonDependencies,
   SubmitReviewAnswer,
   type SubmitReviewAnswerDependencies,
   VerifyEmail,
@@ -103,8 +99,6 @@ export type UseCaseDependencies = SignUpDependencies &
   PlaceHiringOrderDependencies &
   StopHiringOrderDependencies &
   StartLessonDependencies &
-  StartSchoolLessonDependencies &
-  StopSchoolLessonDependencies &
   ResolveTownNewsDependencies &
   MarkTipSeenDependencies &
   DismissGuidanceDependencies &
@@ -145,8 +139,6 @@ export type UseCases = {
   readonly placeHiringOrder: PlaceHiringOrder
   readonly stopHiringOrder: StopHiringOrder
   readonly startLesson: StartLesson
-  readonly startSchoolLesson: StartSchoolLesson
-  readonly stopSchoolLesson: StopSchoolLesson
   readonly resolveTownNews: ResolveTownNews
   readonly markTipSeen: MarkTipSeen
   readonly dismissGuidance: DismissGuidance
@@ -188,8 +180,6 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   placeHiringOrder: new PlaceHiringOrder(adapters),
   stopHiringOrder: new StopHiringOrder(adapters),
   startLesson: new StartLesson(adapters),
-  startSchoolLesson: new StartSchoolLesson(adapters),
-  stopSchoolLesson: new StopSchoolLesson(adapters),
   resolveTownNews: new ResolveTownNews(adapters),
   markTipSeen: new MarkTipSeen(adapters),
   dismissGuidance: new DismissGuidance(adapters),

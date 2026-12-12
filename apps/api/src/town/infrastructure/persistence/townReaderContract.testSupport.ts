@@ -2,9 +2,6 @@ import {
   type Accounts,
   type GuidanceDismissals,
   Instant,
-  idleLessonSlot,
-  type LessonSlot,
-  type LessonSlotRepository,
   type PlacementScore,
   type SeenTips,
   Town,
@@ -19,7 +16,6 @@ export type TownReaderArrangement = {
   readonly reader: TownReader
   readonly accounts: Accounts
   readonly towns: TownRepository
-  readonly lessonSlots: LessonSlotRepository
   readonly recordPlacementScores: (
     playerId: string,
     scores: ReadonlyArray<PlacementScore>,
@@ -48,13 +44,6 @@ const anasTown = (): Town => {
   })
 }
 
-const lessonOneUnderStudy: LessonSlot = {
-  kind: 'busy',
-  lessonId: 'lesson-1',
-  startedAt: instantAt('2026-11-10T08:55:00Z'),
-  finishesAt: instantAt('2026-11-10T09:00:00Z'),
-}
-
 const scoresOutOfBandOrder: ReadonlyArray<PlacementScore> = [
   { band: 2, score: 3, takenAt: instantAt('2026-11-10T08:20:00Z') },
   { band: 1, score: 9, takenAt: instantAt('2026-11-10T08:15:00Z') },
@@ -72,20 +61,19 @@ export const townReaderContract = (
       expect(await reader.townWithSchoolOf(ana)).toEqual({ ok: true, value: undefined })
     })
 
-    it('reads the saved town with the lesson slot saved for it', async () => {
-      const { reader, towns, lessonSlots, registerPlayers } = await arrange()
+    it('reads the saved town', async () => {
+      const { reader, towns, registerPlayers } = await arrange()
       await registerPlayers([ana])
       const town = anasTown()
       assert((await towns.save(town)).ok)
-      assert((await lessonSlots.save(town.id, lessonOneUnderStudy)).ok)
 
       const read = await reader.townWithSchoolOf(ana)
 
       assert(read.ok && read.value !== undefined)
-      expect([read.value.town.id, read.value.lessonSlot]).toEqual([town.id, lessonOneUnderStudy])
+      expect(read.value.town.id).toBe(town.id)
     })
 
-    it('reads an idle school, no card and no band start for a town just founded', async () => {
+    it('reads no card and no band start for a town just founded', async () => {
       const { reader, towns, registerPlayers } = await arrange()
       await registerPlayers([ana])
       assert((await towns.save(anasTown())).ok)
@@ -93,12 +81,9 @@ export const townReaderContract = (
       const read = await reader.townWithSchoolOf(ana)
 
       assert(read.ok && read.value !== undefined)
-      expect([read.value.lessonSlot, read.value.cards, read.value.bandStarts]).toEqual([
-        idleLessonSlot,
-        [],
-        [],
-      ])
+      expect([read.value.cards, read.value.bandStarts]).toEqual([[], []])
     })
+
     it('reads with the town the scaffold the player holds and its version', async () => {
       const { reader, accounts, towns, registerPlayers } = await arrange()
       await registerPlayers([ana])

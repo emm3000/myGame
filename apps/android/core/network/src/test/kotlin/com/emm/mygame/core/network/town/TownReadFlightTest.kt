@@ -1,9 +1,9 @@
 package com.emm.mygame.core.network.town
 
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownRepository
+import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.ApiRepositories
@@ -162,14 +162,14 @@ class TownReadFlightTest : TownRepositoryFixture() {
     }
 
     @Test
-    fun `an older read that answers late never replaces the town a lesson start answered`() = runTest {
+    fun `an older read that answers late never replaces the town a work start answered`() = runTest {
         val lateFirstRead: LateFirstRead = LateFirstRead()
         api.dispatcher = lateFirstRead
         val towns: TownRepository = town(store)
 
         val older: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
         api.takeRequestWithin()
-        towns.startLesson(LessonId("lesson-2"))
+        towns.startWork(TownBuildingKind.Farm)
         lateFirstRead.answer.countDown()
         older.await()
 

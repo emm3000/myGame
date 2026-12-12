@@ -2,7 +2,6 @@ import type { DomainError } from '#DomainError'
 import type { Clock } from '#platform/domain/Clock'
 import type { PlayerId } from '#player/PlayerId'
 import { ok, type Result } from '#Result'
-import type { Instant } from '#time/Instant'
 import type { ReadOnlyTowns } from '../domain/ReadOnlyTowns'
 import { readInstantOf } from '../domain/readInstantOf'
 import type { Town } from '../domain/Town'
@@ -11,8 +10,6 @@ import type { TownNews } from '../domain/TownNews'
 import type { TownReader, TownWithSchool } from '../domain/TownReader'
 import type { TownReading } from '../domain/TownReading'
 import type { TownRepository } from '../domain/TownRepository'
-import { isLessonFinishedBy } from '../school/domain/isLessonFinishedBy'
-import type { LessonSlot } from '../school/domain/LessonSlot'
 import { type MutateTownDependencies, mutateTown } from './mutateTown'
 import { readTownReading } from './readTownReading'
 import { resolveTown } from './resolveTown'
@@ -31,9 +28,6 @@ const alreadyRead = (town: Town, towns: ReadOnlyTowns): TownRepository => ({
   townOf: async () => ok(town),
   save: async () => ok(undefined),
 })
-
-const isSlotFinishedBy = (slot: LessonSlot, readAt: Instant): boolean =>
-  slot.kind === 'busy' && isLessonFinishedBy(slot, readAt)
 
 const persistResolvedTown = (
   playerId: PlayerId,
@@ -70,9 +64,7 @@ export const resolveStoredTownReading = async (
   if (!dryRun.ok) {
     return dryRun
   }
-  const isUnchanged =
-    dryRun.value.events.length === 0 && !isSlotFinishedBy(stored.lessonSlot, readAt)
-  return isUnchanged
+  return dryRun.value.events.length === 0
     ? ok({ ...stored, town: dryRun.value.town, at: readAt })
     : persistResolvedTown(playerId, dependencies)
 }

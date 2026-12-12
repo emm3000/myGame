@@ -4,7 +4,7 @@ import { createApp } from '#app'
 import { laterFrameFixtures } from '#learning/infrastructure/http/laterFrames.testSupport'
 import {
   learningWorld,
-  lessonStartsAt,
+  lessonStudiedAt,
   runSql,
 } from '#learning/infrastructure/http/learningRoutes.testSupport'
 
@@ -15,10 +15,10 @@ describe('the recall frames the Report shows', () => {
 
   const placeOutOfBandOne = async (): Promise<void> => {
     await runSql(
-      `INSERT INTO placements (player_id, kind, decided_at) SELECT id, 'taken', '${lessonStartsAt}' FROM players`,
+      `INSERT INTO placements (player_id, kind, decided_at) SELECT id, 'taken', '${lessonStudiedAt}' FROM players`,
     )
     await runSql(
-      `INSERT INTO placement_scores (player_id, band, score, taken_at) SELECT id, 1, 29, '${lessonStartsAt}' FROM players`,
+      `INSERT INTO placement_scores (player_id, band, score, taken_at) SELECT id, 1, 29, '${lessonStudiedAt}' FROM players`,
     )
   }
 
