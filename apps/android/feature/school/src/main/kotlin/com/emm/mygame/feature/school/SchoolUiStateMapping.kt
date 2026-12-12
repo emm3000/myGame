@@ -1,8 +1,8 @@
 package com.emm.mygame.feature.school
 
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.nextDueAfter
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -16,11 +16,6 @@ internal fun LearnerSnapshot.contentAt(now: Instant, gap: Duration, taps: School
         reviews = reviewsLineAt(now, gap),
         selected = taps.selected,
     )
-
-internal fun LearnerSnapshot.nextDueAfter(now: Instant): Instant? = nextDueAt?.takeIf { dueAt: Instant -> dueAt > now }
-
-internal fun LearnerSnapshot.numberOf(lesson: LessonId): Int =
-    lessons.indexOfFirst { held: LearnerSnapshot.Lesson -> held.id == lesson } + 1
 
 private fun textCardOf(text: LearnerSnapshot.TextTitle): SchoolUiState.TextCard =
     SchoolUiState.TextCard(text = text.id, title = text.title)

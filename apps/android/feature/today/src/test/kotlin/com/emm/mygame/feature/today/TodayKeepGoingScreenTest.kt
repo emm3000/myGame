@@ -26,7 +26,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.uitesting.outlinedDoorOf
 import org.junit.Assert.assertEquals
@@ -146,11 +145,9 @@ class TodayKeepGoingScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onHoldoutCheckOpen = { _, _ -> },
                         onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = onTextOpen,
-                        onNoTown = {},
                         onRecordSettingsOpen = {},
                     ),
                 )
@@ -162,16 +159,9 @@ class TodayKeepGoingScreenTest {
 
     private fun contentWith(keepGoing: TodayUiState.KeepGoing?): TodayUiState.Content = TodayUiState.Content(
         eyebrow = TodayUiState.Eyebrow.WhatIsNext,
-        first = TodayUiState.FirstCard.CaughtUp(TodayUiState.CaughtUpLine.NoReviewsDue, nextReview = null),
-        gained = emptyList(),
-        whatHappened = null,
-        lesson = null,
-        work = null,
-        job = null,
-        canDo = emptyList(),
-        locked = emptyList(),
+        first = TodayUiState.FirstCard.CaughtUp(nextReview = null),
         start = TodayUiState.LessonStart.Idle,
-        build = StartStatus.Idle,
+        town = null,
         keepGoing = keepGoing,
     )
 

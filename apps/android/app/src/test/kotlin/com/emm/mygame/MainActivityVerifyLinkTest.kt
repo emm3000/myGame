@@ -35,7 +35,7 @@ class MainActivityVerifyLinkTest {
 
     private val landingTitle: SemanticsMatcher = isHeading() and hasText(LANDING_TITLE)
 
-    private val townLoading: SemanticsMatcher = hasContentDescription(TOWN_LOADING)
+    private val todayLoading: SemanticsMatcher = hasContentDescription(TODAY_LOADING)
 
     private val bannerResend: SemanticsMatcher = hasClickAction() and hasText(BANNER_RESEND)
 
@@ -81,7 +81,7 @@ class MainActivityVerifyLinkTest {
     fun `a mailed verification link that reaches the open app opens the confirm-email landing`() {
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
-        waitFor(townLoading)
+        waitFor(todayLoading)
 
         activity.newIntent(mailedLink())
 
@@ -98,7 +98,7 @@ class MainActivityVerifyLinkTest {
 
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
     }
 
     @Test
@@ -124,7 +124,7 @@ class MainActivityVerifyLinkTest {
 
         composeRule.onNode(hasClickAction() and hasText(TO_TOWN)).performClick()
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
     }
 
     @Test
@@ -152,7 +152,7 @@ class MainActivityVerifyLinkTest {
 
         composeRule.onNode(hasClickAction() and hasText(TO_TOWN)).performClick()
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
         composeRule.waitForIdle()
         composeRule.onAllNodes(bannerResend).assertCountEquals(0)
     }
@@ -168,7 +168,7 @@ class MainActivityVerifyLinkTest {
 
         composeRule.onNode(hasClickAction() and hasText(TO_SIGN_IN)).performClick()
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
         waitFor(bannerResend)
     }
 
@@ -179,7 +179,7 @@ class MainActivityVerifyLinkTest {
 
         Robolectric.buildActivity(MainActivity::class.java, replayed).setup()
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
         composeRule.onAllNodes(landingTitle).assertCountEquals(0)
     }
 
@@ -187,7 +187,7 @@ class MainActivityVerifyLinkTest {
         application.sessions.answerRestore(unverifiedSession)
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
-        waitFor(townLoading)
+        waitFor(todayLoading)
         waitFor(bannerResend)
         return activity
     }
@@ -206,7 +206,7 @@ class MainActivityVerifyLinkTest {
         const val MAILED_LINK: String = "https://mygame.emm3000.com/verify-email?token=iJN9MLrLjGkKfEnbunuO4ZCbRS0xRy0Y"
         const val TOKENLESS_LINK: String = "https://mygame.emm3000.com/verify-email"
         const val LANDING_TITLE: String = "Confirma tu correo"
-        const val TOWN_LOADING: String = "Estamos leyendo tu pueblo…"
+        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
         const val BANNER_RESEND: String = "Reenviar"
         const val VERIFIED: String = "Tu correo queda confirmado."
         const val TO_TOWN: String = "Ir a tu pueblo"

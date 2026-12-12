@@ -19,7 +19,6 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.news.TownNews
-import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.uitesting.outlinedDoorOf
 import com.emm.mygame.core.uitesting.textStyleOf
 import org.junit.Assert.assertEquals
@@ -122,11 +121,9 @@ class TodayNewsScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onHoldoutCheckOpen = { _, _ -> },
                         onMapOpen = {},
                         onNewsOpen = { newsOpened += 1 },
                         onTextOpen = {},
-                        onNoTown = {},
                         onRecordSettingsOpen = {},
                     ),
                 )
@@ -135,22 +132,17 @@ class TodayNewsScreenTest {
     }
 
     private fun contentWith(
-        first: TodayUiState.FirstCard? = null,
+        first: TodayUiState.FirstCard = TodayUiState.FirstCard.Study(LessonId("lesson-1"), number = 1),
         events: List<TodayUiState.NewsEvent>?,
     ): TodayUiState.Content = TodayUiState.Content(
         eyebrow = TodayUiState.Eyebrow.WhatIsNext,
         first = first,
-        gained = emptyList(),
-        whatHappened = events?.let { drawn: List<TodayUiState.NewsEvent> ->
-            TodayUiState.WhatHappened(drawn, receivedAt, TodayUiState.NewsClose.Idle)
-        },
-        lesson = null,
-        work = null,
-        job = null,
-        canDo = emptyList(),
-        locked = emptyList(),
         start = TodayUiState.LessonStart.Idle,
-        build = StartStatus.Idle,
+        town = townRowsOf(
+            whatHappened = events?.let { drawn: List<TodayUiState.NewsEvent> ->
+                TodayUiState.WhatHappened(drawn, receivedAt, TodayUiState.NewsClose.Idle)
+            },
+        ),
         keepGoing = null,
     )
 
@@ -168,6 +160,6 @@ class TodayNewsScreenTest {
         val jobBack: TownNews =
             TownNews.JobBack(receivedAt - 30.minutes, TownSite(region = 1, area = 2, site = 3), pay = emptyList())
         val caughtUp: TodayUiState.FirstCard =
-            TodayUiState.FirstCard.CaughtUp(line = TodayUiState.CaughtUpLine.NoReviewsDue, nextReview = null)
+            TodayUiState.FirstCard.CaughtUp(nextReview = null)
     }
 }

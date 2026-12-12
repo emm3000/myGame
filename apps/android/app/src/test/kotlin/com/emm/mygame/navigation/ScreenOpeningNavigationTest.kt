@@ -12,7 +12,6 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.jobs.RegionMap
 import com.emm.mygame.core.model.town.jobs.RegionMapResult
 import com.emm.mygame.core.model.town.jobs.Terrain
@@ -32,7 +31,7 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
                 DueReviews(due = emptyList(), readFirst = listOf(firstLesson), nextDueAt = null, readAt = readAt),
             ),
         )
-        signedInReading(TownReadResult.Read(playedTown(nextStep = NextStep.Reviews(1, listOf(firstLesson)))))
+        signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
 
         link("Leer las palabras").performClick()
 

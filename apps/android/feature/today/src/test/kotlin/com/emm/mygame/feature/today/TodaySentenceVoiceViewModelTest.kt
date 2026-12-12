@@ -5,13 +5,12 @@ import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingResult
 import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.town.HeldTown
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeReportRepository
@@ -21,7 +20,6 @@ import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Sounding
-import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -39,6 +37,8 @@ class TodaySentenceVoiceViewModelTest {
 
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
+
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val towns: FakeTownRepository = FakeTownRepository()
 
@@ -263,7 +263,7 @@ class TodaySentenceVoiceViewModelTest {
     fun `losing Read more keeps the running take`() = runTest {
         recordingOn(RIVER)
 
-        holdTownWith(lessonToStudy)
+        holdLearnerWith(reviewsDue)
 
         assertEquals(false to setOf(RIVER), recorder.isRecording to recorder.heldFrames)
     }
@@ -272,7 +272,7 @@ class TodaySentenceVoiceViewModelTest {
     fun `losing Read more stops the voice`() = runTest {
         speakingOn(RIVER)
 
-        holdTownWith(lessonToStudy)
+        holdLearnerWith(reviewsDue)
 
         assertFalse("the voice still speaks", voice.isSpeaking)
     }
@@ -280,9 +280,9 @@ class TodaySentenceVoiceViewModelTest {
     @Test
     fun `nothing is open when Read more comes back`() = runTest {
         val viewModel: TodayViewModel = openOn(RIVER)
-        holdTownWith(lessonToStudy)
+        holdLearnerWith(reviewsDue)
 
-        holdTownWith(caughtUp)
+        holdLearnerWith(caughtUp)
 
         assertNull(framesOf(viewModel).open)
     }
@@ -293,7 +293,7 @@ class TodaySentenceVoiceViewModelTest {
         send(viewModel, TodayIntent.ScreenHidden)
         voice.say(listOf("home", HOME))
 
-        holdTownWith(lessonToStudy)
+        holdLearnerWith(reviewsDue)
 
         assertTrue("the voice stopped", voice.isSpeaking)
     }
@@ -326,7 +326,7 @@ class TodaySentenceVoiceViewModelTest {
         openOn(RIVER)
         voice.say(listOf("home", HOME))
 
-        holdTownWith(lessonToStudy)
+        holdLearnerWith(reviewsDue)
 
         assertTrue("the voice stopped", voice.isSpeaking)
     }
@@ -428,10 +428,11 @@ class TodaySentenceVoiceViewModelTest {
     }
 
     private fun TestScope.listing(vararg sentences: String): TodayViewModel {
-        towns.answerRead(TownReadResult.Read(newTown(nextStep = caughtUp)))
+        learner.answerRead(LearnerReadResult.Read(newLearner(nextStep = caughtUp)))
+        towns.answerRead(TownReadResult.Read(newTown()))
         frames.answerFrames(KeepGoingResult.Read(sentences.map(::wordWith)))
         val viewModel: TodayViewModel =
-            todayViewModelOf(towns, FakeReportRepository(), frames, voice = voice, recorder = recorder)
+            todayViewModelOf(learner, towns, FakeReportRepository(), frames, voice = voice, recorder = recorder)
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
@@ -488,8 +489,8 @@ class TodaySentenceVoiceViewModelTest {
         runCurrent()
     }
 
-    private fun TestScope.holdTownWith(nextStep: NextStep) {
-        towns.hold(HeldTown(newTown(nextStep = nextStep), gap = Duration.ZERO))
+    private fun TestScope.holdLearnerWith(nextStep: LearnerNextStep) {
+        learner.hold(newLearner(nextStep = nextStep))
         runCurrent()
     }
 
@@ -519,7 +520,7 @@ class TodaySentenceVoiceViewModelTest {
     private companion object {
         const val RIVER: String = "I live by the river."
         const val HOME: String = "This is my home."
-        val caughtUp: NextStep = NextStep.CaughtUp(reason = CaughtUpReason.LessonsDone, goal = null, text = null)
-        val lessonToStudy: NextStep = NextStep.LessonToStudy(LessonId("lesson-1"))
+        val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
+        val reviewsDue: LearnerNextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList())
     }
 }

@@ -38,7 +38,7 @@ class MainActivityResetLinkTest {
 
     private val newPasswordTitle: SemanticsMatcher = isHeading() and hasText(NEW_PASSWORD_TITLE)
 
-    private val townLoading: SemanticsMatcher = hasContentDescription(TOWN_LOADING)
+    private val todayLoading: SemanticsMatcher = hasContentDescription(TODAY_LOADING)
 
     private val verifiedSession: RestoreResult =
         RestoreResult.SignedIn(
@@ -60,7 +60,7 @@ class MainActivityResetLinkTest {
     @Test
     fun `a mailed link that reaches the open app opens the new password screen`() {
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
-        waitFor(townLoading)
+        waitFor(todayLoading)
 
         activity.newIntent(mailedLink())
 
@@ -91,7 +91,7 @@ class MainActivityResetLinkTest {
 
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
     }
 
     @Test
@@ -110,7 +110,7 @@ class MainActivityResetLinkTest {
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
 
         composeRule.waitForIdle()
-        composeRule.onNode(townLoading).assertExists()
+        composeRule.onNode(todayLoading).assertExists()
     }
 
     @Test
@@ -119,7 +119,7 @@ class MainActivityResetLinkTest {
 
         Robolectric.buildActivity(MainActivity::class.java, replayed).setup()
 
-        waitFor(townLoading)
+        waitFor(todayLoading)
         composeRule.onAllNodes(newPasswordTitle).assertCountEquals(0)
     }
 
@@ -136,7 +136,7 @@ class MainActivityResetLinkTest {
         const val WAIT_MILLIS: Long = 5_000
         const val MAILED_LINK: String = "https://mygame.emm3000.com/reset-password?token=rbi-I29wMEaqgA12gHRHjVk7"
         const val NEW_PASSWORD_TITLE: String = "Elige una contraseña nueva"
-        const val TOWN_LOADING: String = "Estamos leyendo tu pueblo…"
+        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
         const val NEW_PASSWORD: String = "Contraseña nueva"
         const val CHANGE_PASSWORD: String = "Cambiar la contraseña"
         const val PASSWORD_CHANGED: String = "Tu contraseña ha cambiado y hemos cerrado todas tus sesiones."

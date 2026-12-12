@@ -27,7 +27,6 @@ import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
 import com.emm.mygame.core.projection.town.building.NextLevelLine
-import com.emm.mygame.core.projection.town.building.StartStatus
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -68,7 +67,7 @@ class TodayRowFillsTest {
 
     @Test
     fun `draws the gains on surface-sunken`() {
-        show(rowsContent.copy(gained = listOf(TownSnapshot.Cost(TownResourceKind.Food, 30))))
+        show(rowsContent.copy(town = townRows.copy(gained = listOf(TownSnapshot.Cost(TownResourceKind.Food, 30)))))
 
         val gain: SemanticsNodeInteraction = composeRule.onNode(hasText("comida", substring = true))
         assertEquals(hexOf(colors?.surfaceSunken), hexOf(colorBeside(gain)))
@@ -99,11 +98,9 @@ class TodayRowFillsTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onHoldoutCheckOpen = { _, _ -> },
                         onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = {},
-                        onNoTown = {},
                         onRecordSettingsOpen = {},
                     ),
                 )
@@ -132,20 +129,19 @@ class TodayRowFillsTest {
         val factoryWork: TodayUiState.RunningWork =
             TodayUiState.RunningWork(TownBuildingKind.Factory, level = 3, 5.minutes, readAt + 5.minutes)
 
-        val rowsContent: TodayUiState.Content = TodayUiState.Content(
-            eyebrow = TodayUiState.Eyebrow.StartHere,
-            first = TodayUiState.FirstCard.Study(LessonId("lesson-1"), number = 1),
-            gained = emptyList(),
-            whatHappened = null,
-            lesson = null,
+        val townRows: TodayUiState.TownRows = townRowsOf(
             work = factoryWork,
-            job = null,
             canDo = listOf(TodayUiState.CanDo(TownBuildingKind.Farm, levelTwoCosting(50))),
             locked = listOf(
                 TodayUiState.Locked(TownBuildingKind.School, levelTwoCosting(100), BlockReason.PeopleShort(5, 4)),
             ),
+        )
+
+        val rowsContent: TodayUiState.Content = TodayUiState.Content(
+            eyebrow = TodayUiState.Eyebrow.StartHere,
+            first = TodayUiState.FirstCard.Study(LessonId("lesson-1"), number = 1),
             start = TodayUiState.LessonStart.Idle,
-            build = StartStatus.Idle,
+            town = townRows,
             keepGoing = null,
         )
     }

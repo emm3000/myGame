@@ -8,7 +8,6 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.LessonName
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.TownSnapshot
@@ -29,9 +28,6 @@ import kotlin.time.Instant
 private val previewLesson: LessonId = LessonId("lesson-1")
 
 private val previewAt: Instant = Instant.parse("2026-11-18T23:15:00Z")
-
-private val previewRunningLesson: TodayUiState.RunningLesson =
-    TodayUiState.RunningLesson(previewLesson, LessonName.Shelved(1), 8.minutes, previewAt)
 
 private val previewGained: List<TownSnapshot.Cost> = listOf(
     TownSnapshot.Cost(TownResourceKind.Money, 120),
@@ -60,11 +56,9 @@ private val previewNextLevel: NextLevelLine = NextLevelLine(
 private val previewNavigation: TodayNavigation = TodayNavigation(
     onLessonOpen = {},
     onReviewsOpen = {},
-    onHoldoutCheckOpen = { _, _ -> },
     onMapOpen = {},
     onNewsOpen = {},
     onTextOpen = {},
-    onNoTown = {},
     onRecordSettingsOpen = {},
 )
 
@@ -85,52 +79,46 @@ private class TodayStates : PreviewParameterProvider<TodayUiState> {
         TodayUiState.Content(
             eyebrow = TodayUiState.Eyebrow.StartHere,
             first = TodayUiState.FirstCard.Study(previewLesson, number = 1),
-            gained = previewGained,
-            whatHappened = previewWhatHappened,
-            lesson = null,
-            work = null,
-            job = null,
-            canDo = listOf(TodayUiState.CanDo(TownBuildingKind.Farm, previewNextLevel)),
-            locked = listOf(
-                TodayUiState.Locked(
-                    building = TownBuildingKind.School,
-                    next = previewNextLevel,
-                    block = BlockReason.PeopleShort(needed = 5, free = 2),
-                ),
-            ),
             start = TodayUiState.LessonStart.Idle,
-            build = StartStatus.Idle,
+            town = TodayUiState.TownRows(
+                gained = previewGained,
+                whatHappened = previewWhatHappened,
+                work = null,
+                job = null,
+                canDo = listOf(TodayUiState.CanDo(TownBuildingKind.Farm, previewNextLevel)),
+                locked = listOf(
+                    TodayUiState.Locked(
+                        building = TownBuildingKind.School,
+                        next = previewNextLevel,
+                        block = BlockReason.PeopleShort(needed = 5, free = 2),
+                    ),
+                ),
+                build = StartStatus.Idle,
+            ),
             keepGoing = null,
         ),
         TodayUiState.Content(
-            eyebrow = TodayUiState.Eyebrow.StartHere,
-            first = TodayUiState.FirstCard.LessonRunning(previewRunningLesson),
-            gained = emptyList(),
-            whatHappened = null,
-            lesson = previewRunningLesson,
-            work = TodayUiState.RunningWork(TownBuildingKind.Farm, level = 2, remaining = 40.minutes, previewAt),
-            job = TodayUiState.JobOut(TownSnapshot.JobPhase.Outbound, remaining = 45.seconds, previewAt),
-            canDo = emptyList(),
-            locked = emptyList(),
+            eyebrow = TodayUiState.Eyebrow.WhatIsNext,
+            first = TodayUiState.FirstCard.Reviews(count = 10, readFirst = previewLesson),
             start = TodayUiState.LessonStart.Idle,
-            build = StartStatus.Idle,
+            town = TodayUiState.TownRows(
+                gained = emptyList(),
+                whatHappened = null,
+                work = TodayUiState.RunningWork(TownBuildingKind.Farm, level = 2, remaining = 40.minutes, previewAt),
+                job = TodayUiState.JobOut(TownSnapshot.JobPhase.Outbound, remaining = 45.seconds, previewAt),
+                canDo = emptyList(),
+                locked = emptyList(),
+                build = StartStatus.Idle,
+            ),
             keepGoing = null,
         ),
         TodayUiState.Content(
             eyebrow = TodayUiState.Eyebrow.WhatIsNext,
             first = TodayUiState.FirstCard.CaughtUp(
-                line = TodayUiState.CaughtUpLine.NoReviewsDue,
                 nextReview = TodayUiState.TimeAt(remaining = 3.hours, at = previewAt),
             ),
-            gained = emptyList(),
-            whatHappened = null,
-            lesson = null,
-            work = null,
-            job = null,
-            canDo = emptyList(),
-            locked = emptyList(),
             start = TodayUiState.LessonStart.Idle,
-            build = StartStatus.Idle,
+            town = null,
             keepGoing = TodayUiState.KeepGoing.Frames(
                 sentences = listOf(previewFrame),
                 readWordSpans = setOf(ReadingSpan(sentence = 0, span = 1)),

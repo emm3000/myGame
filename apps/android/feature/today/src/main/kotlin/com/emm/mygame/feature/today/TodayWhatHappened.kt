@@ -21,26 +21,26 @@ import com.emm.mygame.core.ui.rememberPlayerCopy
 
 @Composable
 internal fun TodayWhatHappened(
-    content: TodayUiState.Content,
+    town: TodayUiState.TownRows,
     onIntent: (TodayIntent) -> Unit,
     onNewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
-        if (content.gained.isNotEmpty()) Gains(content = content)
-        content.whatHappened?.let { news: TodayUiState.WhatHappened ->
+        if (town.gained.isNotEmpty()) Gains(town = town)
+        town.whatHappened?.let { news: TodayUiState.WhatHappened ->
             News(whatHappened = news, onIntent = onIntent, onNewsOpen = onNewsOpen)
         }
     }
 }
 
 @Composable
-private fun Gains(content: TodayUiState.Content) {
+private fun Gains(town: TodayUiState.TownRows) {
     val copy: PlayerCopy = rememberPlayerCopy()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
         MyGameSectionTitle(label = copy.chrome(R.string.today_gained_title))
         MyGameSunkenCard {
-            content.gained.forEach { gain: TownSnapshot.Cost ->
+            town.gained.forEach { gain: TownSnapshot.Cost ->
                 MyGameText(label = copy.gainOf(gain), style = MyGameTypography.body, color = MyGameTheme.colors.ink)
             }
         }

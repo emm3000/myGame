@@ -17,47 +17,54 @@ import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.PlayerCopy
+import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.core.ui.rememberPlayerCopy
 
 @Composable
 internal fun TodayCanDo(
-    content: TodayUiState.Content,
+    town: TodayUiState.TownRows?,
     onIntent: (TodayIntent) -> Unit,
     placement: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val copy: PlayerCopy = rememberPlayerCopy()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
-        if (content.canDo.isNotEmpty()) MyGameSectionTitle(label = copy.canDoTitleOf(content.lesson != null))
-        content.canDo.forEach { row: TodayUiState.CanDo ->
-            NextLevelRow(
-                building = row.building,
-                next = row.next,
-                reason = null,
-                build = content.build,
-                onIntent = onIntent,
-            )
-        }
+        if (town != null && town.canDo.isNotEmpty()) CanDoRows(town = town, onIntent = onIntent)
         placement()
     }
 }
 
 @Composable
+private fun CanDoRows(town: TodayUiState.TownRows, onIntent: (TodayIntent) -> Unit, modifier: Modifier = Modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
+        MyGameSectionTitle(label = chromeResource(R.string.today_can_do_now))
+        town.canDo.forEach { row: TodayUiState.CanDo ->
+            NextLevelRow(
+                building = row.building,
+                next = row.next,
+                reason = null,
+                build = town.build,
+                onIntent = onIntent,
+            )
+        }
+    }
+}
+
+@Composable
 internal fun TodayLocked(
-    content: TodayUiState.Content,
+    town: TodayUiState.TownRows,
     onIntent: (TodayIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         MyGameSectionTitle(label = fixedLabel(copy.fixedCopy(R.string.today_locked)))
-        content.locked.forEach { row: TodayUiState.Locked ->
+        town.locked.forEach { row: TodayUiState.Locked ->
             NextLevelRow(
                 building = row.building,
                 next = row.next,
                 reason = copy.blockLineOf(row.block),
-                build = content.build,
+                build = town.build,
                 onIntent = onIntent,
             )
         }

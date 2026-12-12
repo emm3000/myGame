@@ -10,7 +10,6 @@ import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.news.TownNews
-import com.emm.mygame.core.projection.town.building.StartStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -72,11 +71,9 @@ class TodayAwayScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onHoldoutCheckOpen = { _, _ -> },
                         onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = {},
-                        onNoTown = {},
                         onRecordSettingsOpen = {},
                     ),
                 )
@@ -89,18 +86,14 @@ class TodayAwayScreenTest {
         events: List<TodayUiState.NewsEvent>?,
     ): TodayUiState.Content = TodayUiState.Content(
         eyebrow = TodayUiState.Eyebrow.WhatIsNext,
-        first = null,
-        gained = gained,
-        whatHappened = events?.let { drawn: List<TodayUiState.NewsEvent> ->
-            TodayUiState.WhatHappened(drawn, receivedAt, TodayUiState.NewsClose.Idle)
-        },
-        lesson = null,
-        work = null,
-        job = null,
-        canDo = emptyList(),
-        locked = emptyList(),
+        first = TodayUiState.FirstCard.CaughtUp(nextReview = null),
         start = TodayUiState.LessonStart.Idle,
-        build = StartStatus.Idle,
+        town = townRowsOf(
+            gained = gained,
+            whatHappened = events?.let { drawn: List<TodayUiState.NewsEvent> ->
+                TodayUiState.WhatHappened(drawn, receivedAt, TodayUiState.NewsClose.Idle)
+            },
+        ),
         keepGoing = null,
     )
 

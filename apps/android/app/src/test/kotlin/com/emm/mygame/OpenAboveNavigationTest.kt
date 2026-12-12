@@ -15,15 +15,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.guidance.NextStepText
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -63,22 +60,10 @@ class OpenAboveNavigationTest {
     private val app: FakeAppGraph =
         FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, learner = learner, reports = reports))
 
-    private val newestText: TownSnapshot.TextTitle = TownSnapshot.TextTitle(TextId("text-31"), "The New Shop")
+    private val newestText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-31"), "The New Shop")
 
     private val learnerWithANewestText: LearnerSnapshot =
-        learnerOf(readAt, texts = listOf(LearnerSnapshot.TextTitle(newestText.id, newestText.title)))
-
-    private val townWithANewestText: TownSnapshot = townOf(readAt, texts = listOf(newestText))
-
-    private val caughtUpWithTheNewestText: TownSnapshot = townOf(
-        readAt,
-        nextStep = NextStep.CaughtUp(
-            reason = CaughtUpReason.LessonsDone,
-            goal = null,
-            text = NextStepText(newestText.id, newestText.title),
-        ),
-        texts = listOf(newestText),
-    )
+        learnerOf(readAt, texts = listOf(newestText), nextStep = LearnerNextStep.CaughtUp(newestText))
 
     private val nothingDue: TownReport =
         TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
@@ -107,15 +92,15 @@ class OpenAboveNavigationTest {
 
     @Test
     fun `opens the newest open text above Today from Read more`() {
-        showing(Destination.Today, town = caughtUpWithTheNewestText)
+        showing(Destination.Today)
 
         waitedForLink(newestText.title).performScrollTo().performClick()
 
         assertStackEndsWith(Destination.Today, Destination.SchoolText(newestText.id))
     }
 
-    private fun showing(vararg destinations: Destination, town: TownSnapshot = townWithANewestText) {
-        repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(town)) }
+    private fun showing(vararg destinations: Destination) {
+        repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(townOf(readAt))) }
         repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(learnerWithANewestText)) }
         composeRule.setContent {
             MyGameTheme {

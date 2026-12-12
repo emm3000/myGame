@@ -1,6 +1,6 @@
 package com.emm.mygame.feature.today
 
-import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.report.ReportCloseResult
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
@@ -9,10 +9,10 @@ import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -35,6 +35,8 @@ class TodayNewsViewModelTest {
 
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
+
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val towns: FakeTownRepository = FakeTownRepository()
 
@@ -202,9 +204,9 @@ class TodayNewsViewModelTest {
     @Test
     fun `a finished countdown reads the news again`() = runTest {
         val running: TownSnapshot =
-            newTown(nextStep = NextStep.LessonToStudy(firstLesson), work = farmWorkLasting(1.minutes))
+            newTown(work = farmWorkLasting(1.minutes))
         val viewModel: TodayViewModel = shownWith(emptyList(), town = running)
-        towns.answerRead(TownReadResult.Read(newTown(nextStep = NextStep.LessonToStudy(firstLesson))))
+        towns.answerRead(TownReadResult.Read(newTown()))
         reports.answerRead(ReportReadResult.Read(reportOf(listOf(farmBuilt))))
 
         advanceTimeBy(61.seconds)
@@ -215,11 +217,12 @@ class TodayNewsViewModelTest {
 
     private fun TestScope.shownWith(
         news: List<TownNews>,
-        town: TownSnapshot = newTown(nextStep = NextStep.LessonToStudy(firstLesson)),
+        town: TownSnapshot = newTown(),
     ): TodayViewModel {
+        learner.answerRead(LearnerReadResult.Read(newLearner()))
         towns.answerRead(TownReadResult.Read(town))
         reports.answerRead(ReportReadResult.Read(reportOf(news)))
-        val viewModel: TodayViewModel = todayViewModelOf(towns, reports, FakeKeepGoingRepository())
+        val viewModel: TodayViewModel = todayViewModelOf(learner, towns, reports, FakeKeepGoingRepository())
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
@@ -246,10 +249,9 @@ class TodayNewsViewModelTest {
     }
 
     private fun whatHappenedOf(viewModel: TodayViewModel): TodayUiState.WhatHappened? =
-        (viewModel.state.value as TodayUiState.Content).whatHappened
+        (viewModel.state.value as TodayUiState.Content).town?.whatHappened
 
     private companion object {
-        val firstLesson: LessonId = LessonId("lesson-1")
         val at: Instant = readAt - 20.minutes
         val site: TownSite = TownSite(region = 1, area = 2, site = 3)
         val laterReadAt: Instant = readAt + 2.minutes

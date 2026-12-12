@@ -33,7 +33,6 @@ fun TodayRoute(
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: TodayEffect ->
                 when (effect) {
-                    TodayEffect.NoTown -> currentNavigation.onNoTown()
                     TodayEffect.AskToRecord -> currentAsk()
                     TodayEffect.OpenRecordSettings -> currentNavigation.onRecordSettingsOpen()
                 }
