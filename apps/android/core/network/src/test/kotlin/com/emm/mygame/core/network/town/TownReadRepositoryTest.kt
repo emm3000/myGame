@@ -1,7 +1,5 @@
 package com.emm.mygame.core.network.town
 
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.SeasonDurationPercent
 import com.emm.mygame.core.model.town.SeasonInForce
 import com.emm.mygame.core.model.town.SeasonKind
@@ -68,20 +66,6 @@ class TownReadRepositoryTest : TownRepositoryFixture() {
         assertEquals(
             listOf(moneyFullAt, null, null, null),
             read.stocks.map { stock: TownSnapshot.Stock -> stock.fullAt },
-        )
-    }
-
-    @Test
-    fun `reads the holdout checks due`() = runTest {
-        val checkDue: String =
-            TOWN.replace(""""dueHoldoutChecks":[]""", """"dueHoldoutChecks":[{"band":1,"week":8}]""")
-        api.enqueue(json(200, checkDue))
-
-        val read: TownSnapshot = (town().read() as TownReadResult.Read).town
-
-        assertEquals(
-            listOf(TownSnapshot.DueHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)),
-            read.dueHoldoutChecks,
         )
     }
 

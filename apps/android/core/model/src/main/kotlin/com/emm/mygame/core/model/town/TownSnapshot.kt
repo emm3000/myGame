@@ -1,6 +1,5 @@
 package com.emm.mygame.core.model.town
 
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
@@ -30,7 +29,6 @@ data class TownSnapshot(
     val lessons: List<Lesson>,
     val releasedLessons: List<ReleasedLesson>,
     val texts: List<TextTitle>,
-    val dueHoldoutChecks: List<DueHoldoutCheck>,
     val hasBandStarted: Boolean,
     val bandLines: List<BandLine>,
     val skills: List<EarnedSkill>,
@@ -109,8 +107,6 @@ data class TownSnapshot(
     )
 
     data class TextTitle(val id: TextId, val title: String)
-
-    data class DueHoldoutCheck(val band: PlacementBand, val week: HoldoutCheckWeek)
 
     data class BandLine(val band: PlacementBand, val count: Int, val total: Int)
 

@@ -112,7 +112,6 @@ internal fun townOf(
     lessons = emptyList(),
     releasedLessons = emptyList(),
     texts = emptyList(),
-    dueHoldoutChecks = emptyList(),
     hasBandStarted = false,
     bandLines = emptyList(),
     skills = emptyList(),

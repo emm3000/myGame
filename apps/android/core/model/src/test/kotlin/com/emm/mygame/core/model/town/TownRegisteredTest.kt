@@ -106,7 +106,6 @@ class TownRegisteredTest {
         lessons = listOf(lessonOf(runningLesson, isStudied = runningLesson in studied)),
         releasedLessons = listOf(releasedOf(isStudied = releasedLesson in studied)),
         texts = emptyList(),
-        dueHoldoutChecks = emptyList(),
         hasBandStarted = false,
         bandLines = emptyList(),
         skills = emptyList(),
