@@ -25,7 +25,6 @@ fun townOf(
     inLearning: Int = 0,
     retainedWords: RetainedWords? = null,
     lessonSlot: TownSnapshot.LessonSlot? = null,
-    dueHoldoutChecks: List<TownSnapshot.DueHoldoutCheck> = emptyList(),
     nextDueAt: Instant? = null,
 ): TownSnapshot = TownSnapshot(
     name = "Riverton",
@@ -39,7 +38,6 @@ fun townOf(
     lessons = lessons,
     releasedLessons = emptyList(),
     texts = texts,
-    dueHoldoutChecks = dueHoldoutChecks,
     hasBandStarted = false,
     bandLines = emptyList(),
     skills = emptyList(),

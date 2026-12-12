@@ -27,7 +27,6 @@ abstract class LessonTownFixture {
         lessons = listOf(shelvedLessonOf()),
         releasedLessons = listOf(releasedLessonOf()),
         texts = emptyList(),
-        dueHoldoutChecks = emptyList(),
         hasBandStarted = false,
         bandLines = emptyList(),
         skills = emptyList(),

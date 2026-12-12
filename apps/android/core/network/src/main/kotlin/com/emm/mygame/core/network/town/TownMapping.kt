@@ -1,6 +1,5 @@
 package com.emm.mygame.core.network.town
 
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.SeasonDurationPercent
 import com.emm.mygame.core.model.town.SeasonInForce
@@ -15,14 +14,12 @@ import com.emm.mygame.core.network.generated.models.TownJob
 import com.emm.mygame.core.network.generated.models.TownOverview
 import com.emm.mygame.core.network.generated.models.TownOverviewAway
 import com.emm.mygame.core.network.generated.models.TownOverviewBandLinesInner
-import com.emm.mygame.core.network.generated.models.TownOverviewDueHoldoutChecksInner
 import com.emm.mygame.core.network.generated.models.TownOverviewLessonsInner
 import com.emm.mygame.core.network.generated.models.TownOverviewReleasedLessonsInner
 import com.emm.mygame.core.network.generated.models.TownOverviewSeason
 import com.emm.mygame.core.network.generated.models.TownOverviewSkillsInner
 import com.emm.mygame.core.network.generated.models.TownOverviewStocksMoney
 import com.emm.mygame.core.network.generated.models.TownOverviewTextsInner
-import com.emm.mygame.core.network.holdout.toWeek
 import com.emm.mygame.core.network.placement.toBand
 import com.emm.mygame.core.network.platform.toKotlinInstant
 import com.emm.mygame.core.network.town.building.toBuildings
@@ -63,7 +60,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         lessons = school.shelved,
         releasedLessons = school.released,
         texts = texts.map(TownOverviewTextsInner::toTextTitle),
-        dueHoldoutChecks = dueHoldoutChecks.mapNotNull(TownOverviewDueHoldoutChecksInner::toDueHoldoutCheck),
         hasBandStarted = hasBandStarted,
         bandLines = bandLines.mapNotNull(TownOverviewBandLinesInner::toBandLine),
         skills = school.skills,
@@ -79,12 +75,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         away = away?.toAway(),
         readAt = readAt.toKotlinInstant(),
     )
-}
-
-private fun TownOverviewDueHoldoutChecksInner.toDueHoldoutCheck(): TownSnapshot.DueHoldoutCheck? {
-    val checkBand: PlacementBand = band.toBand() ?: return null
-    val checkWeek: HoldoutCheckWeek = week.toWeek() ?: return null
-    return TownSnapshot.DueHoldoutCheck(checkBand, checkWeek)
 }
 
 private fun TownOverviewBandLinesInner.toBandLine(): TownSnapshot.BandLine? {
