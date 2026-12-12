@@ -105,7 +105,7 @@ Townword is a trainer of the American English its learner uses every day: work t
 - **The Report** — the api's read of the reviews due and the Town News since the player last closed it, with the close that stores that instant (ADR 027, ADR 040). No client draws it as a screen: Today holds its reviews due and its Town News (ADR 057, ADR 061).
 - **Town News** — the town's events, each with its instant, written in the transaction that applies them (ADR 013, ADR 040).
 - **Tip** — one dismissible line shown the first time a concept matters, seen tips stored per player (ADR 027, ADR 040).
-- **Study reminder** — an opt-in notification on the player's phone, at most once a day at a time the player picks, posted when the phone's last reads show words due, a lesson finishing, a holdout check due or a lesson ready to start by then, whichever comes first. It carries no count, no streak and no days away, and it is never pushed by the server (ADR 046). The web has none (ADR 061).
+- **Study reminder** — an opt-in notification on the player's phone, at most once a day at a time the player picks, posted when the phone's last reads show words due or a lesson ready to start by then, whichever comes first. It carries no count, no streak and no days away, and it is never pushed by the server (ADR 046). The web has none (ADR 061).
 
 ## The clients
 

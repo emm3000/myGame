@@ -89,7 +89,6 @@ private data class ReminderWords(@param:StringRes val title: Int, @param:StringR
 
 private fun wordsOf(line: StudyReminderLine): ReminderWords = when (line) {
     StudyReminderLine.Cards -> ReminderWords(R.string.reminder_cards_title, R.string.reminder_cards_text)
-    StudyReminderLine.Check -> ReminderWords(R.string.reminder_check_title, R.string.reminder_check_text)
     StudyReminderLine.Lesson -> ReminderWords(R.string.reminder_lesson_title, R.string.reminder_lesson_text)
 }
 

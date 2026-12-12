@@ -4,12 +4,12 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.testing.townOf
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
+import com.emm.mygame.feature.shell.learnerOf
 import kotlin.time.Instant
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +42,7 @@ class AppNavigationBarTest {
                 MyGameTheme {
                     AppNavigationBar(
                         open = Tab.Today,
-                        town = townOf(readAt, nextStep = NextStep.Reviews(count = 5, readFirst = emptyList())),
+                        learner = learnerOf(readAt, nextStep = fiveReviewsDue),
                         onTabOpen = {},
                     )
                 }
@@ -50,5 +50,7 @@ class AppNavigationBarTest {
         }
     }
 }
+
+private val fiveReviewsDue: LearnerNextStep = LearnerNextStep.Reviews(count = 5, readFirst = emptyList())
 
 private val readAt: Instant = Instant.parse("2026-11-07T10:00:00Z")

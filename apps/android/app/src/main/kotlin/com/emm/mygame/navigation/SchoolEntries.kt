@@ -33,7 +33,7 @@ internal fun EntryProviderScope<NavKey>.schoolEntry(navigator: Navigator) {
                         onPlacementOpen = { navigator.openOnTab(Destination.Placement) },
                     )
                 },
-                ring = { RetainedWordsRing(doesScreenReadTown = false) },
+                ring = { RetainedWordsRing(doesScreenReadLearner = true) },
             )
         }
     }

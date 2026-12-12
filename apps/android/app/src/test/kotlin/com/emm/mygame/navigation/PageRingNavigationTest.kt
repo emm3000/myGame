@@ -21,10 +21,10 @@ class PageRingNavigationTest(private val page: Page) : AppNavigationFixture() {
     }
 
     @Test
-    fun `each tab's root and each place's page draws the ring and reads the town for it`() {
+    fun `each tab's root and each place's page draws the ring and reads the learner for it`() {
         reports.answerRead(ReportReadResult.Read(nothingDue))
         reports.answerNews(TownNewsReadResult.Read(emptyList()))
-        showingStack(*page.stack.toTypedArray(), town = playedTown(retainedWords = threeOfFive))
+        showingStack(*page.stack.toTypedArray(), learnerRead = playedLearner(retainedWords = threeOfFive))
 
         waitForRing(THREE_OF_FIVE)
 

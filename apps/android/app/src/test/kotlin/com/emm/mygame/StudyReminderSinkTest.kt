@@ -2,22 +2,16 @@ package com.emm.mygame
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.emm.mygame.core.model.holdout.HoldoutCheck
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.placement.PlacementBand
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
-import com.emm.mygame.core.model.reminder.TownAnswerFreshness
 import com.emm.mygame.core.model.report.TownReport
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.projection.StudyReminderFacts
-import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.lessonsDone
-import com.emm.mygame.core.testing.townOf
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.reminder.StudyReminderSink
 import com.emm.mygame.reminder.StudyReminderStore
 import kotlinx.coroutines.test.TestScope
@@ -34,7 +28,7 @@ import kotlin.time.Instant
 @RunWith(RobolectricTestRunner::class)
 class StudyReminderSinkTest {
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val preferences: SharedPreferences = preferencesFile()
 
@@ -44,134 +38,52 @@ class StudyReminderSinkTest {
 
     private val nextDueAt: Instant = Instant.parse("2026-11-19T09:00:00Z")
 
-    private val lessonFinishesAt: Instant = Instant.parse("2026-11-17T09:05:00Z")
-
-    private val runningLesson: TownSnapshot.LessonSlot =
-        TownSnapshot.LessonSlot(LessonId("lesson-1"), startedAt = readAt, finishesAt = lessonFinishesAt)
-
-    private val fresh: TownAnswerFreshness = TownAnswerFreshness(areCardsFresh = true, isCheckFresh = true)
-
     private val reminderOn: StudyReminderChoice = StudyReminderChoice(isOn = true, time = LocalTime.of(19, 0))
 
-    @Test
-    fun `a town answer stores the facts`() = runTest {
-        val town: TownSnapshot = answeredTown(
-            nextStep = NextStep.LessonToStudy(LessonId("lesson-2")),
-            dueHoldoutChecks = listOf(TownSnapshot.DueHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)),
-            lessonSlot = runningLesson,
-        )
+    private val lessonToStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"), text = null)
 
-        sink().townAnswered(town, fresh)
+    private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
 
-        val expected = StudyReminderFacts(
-            cardsWaitingFrom = nextDueAt,
-            lessonFinishingAt = lessonFinishesAt,
-            isCheckDue = true,
-            isLessonReady = true,
-        )
-        assertEquals(expected, store.facts.value)
-    }
+    private val reviewsStep: LearnerNextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())
 
     @Test
-    fun `a town answer newer than a reviews read decides the cards`() = runTest {
-        val sink: StudyReminderSink = sink()
-        sink.reviewsAnswered(DueReviews(emptyList(), readFirst = emptyList(), nextDueAt = nextDueAt, readAt = readAt))
-
-        sink.townAnswered(answeredTown(nextStep = NextStep.Reviews(count = 3, readFirst = emptyList())), fresh)
-
-        assertEquals(StudyReminderFacts(cardsWaitingFrom = readAt), store.facts.value)
-    }
-
-    @Test
-    fun `a town answer older than a reviews read keeps that read's cards and its own lesson finish`() = runTest {
-        val sink: StudyReminderSink = sink()
-        sink.reviewsAnswered(DueReviews(emptyList(), readFirst = emptyList(), nextDueAt = nextDueAt, readAt = readAt))
-        val olderTown: TownSnapshot = answeredTown(
-            nextStep = NextStep.LessonToStudy(LessonId("lesson-2")),
-            lessonSlot = runningLesson,
-        ).copy(nextDueAt = null)
-
-        sink.townAnswered(olderTown, TownAnswerFreshness(areCardsFresh = false, isCheckFresh = true))
-
-        val expected = StudyReminderFacts(
-            cardsWaitingFrom = nextDueAt,
-            lessonFinishingAt = lessonFinishesAt,
-            isLessonReady = true,
-        )
-        assertEquals(expected, store.facts.value)
-    }
-
-    @Test
-    fun `a town answer older than a reviews read at its lesson's finish drops the finish`() = runTest {
-        val sink: StudyReminderSink = sink()
-        val readAtTheFinish =
-            DueReviews(emptyList(), readFirst = emptyList(), nextDueAt = nextDueAt, readAt = lessonFinishesAt)
-        sink.reviewsAnswered(readAtTheFinish)
-        val olderTown: TownSnapshot = answeredTown(
-            nextStep = NextStep.LessonToStudy(LessonId("lesson-2")),
-            lessonSlot = runningLesson,
-        ).copy(nextDueAt = null)
-
-        sink.townAnswered(olderTown, TownAnswerFreshness(areCardsFresh = false, isCheckFresh = true))
+    fun `a learner with a lesson to study stores the next due instant with the lesson ready`() = runTest {
+        sink().learnerAnswered(answeredLearner(lessonToStudy), areCardsFresh = true)
 
         assertEquals(StudyReminderFacts(cardsWaitingFrom = nextDueAt, isLessonReady = true), store.facts.value)
     }
 
     @Test
-    fun `asks nothing after a holdout checks answer holding a check`() = runTest {
-        store.choose(reminderOn)
-
-        sink().holdoutChecksAnswered(listOf(HoldoutCheck.Due(PlacementBand.First, HoldoutCheckWeek.Eighth)))
-        runCurrent()
-
-        assertEquals(0, towns.readCount)
-    }
-
-    @Test
-    fun `asks nothing after a Report with due cards`() = runTest {
-        store.choose(reminderOn)
-
-        sink().reportAnswered(reportOf(dueCount = 2, readAt = readAt))
-        runCurrent()
-
-        assertEquals(0, towns.readCount)
-    }
-
-    @Test
-    fun `a town answer with a stale check keeps the stored check due`() = runTest {
-        val sink: StudyReminderSink = sink()
-        sink.holdoutChecksAnswered(emptyList())
-        val olderTown: TownSnapshot = answeredTown(
-            nextStep = NextStep.HoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth),
-            dueHoldoutChecks = listOf(TownSnapshot.DueHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)),
-        )
-
-        sink.townAnswered(olderTown, TownAnswerFreshness(areCardsFresh = true, isCheckFresh = false))
+    fun `a caught-up learner waits from the next due instant`() = runTest {
+        sink().learnerAnswered(answeredLearner(caughtUp), areCardsFresh = true)
 
         assertEquals(StudyReminderFacts(cardsWaitingFrom = nextDueAt), store.facts.value)
     }
 
     @Test
-    fun `a town on the reviews step waits from its read`() = runTest {
-        sink().townAnswered(answeredTown(nextStep = NextStep.Reviews(count = 3, readFirst = emptyList())), fresh)
+    fun `a learner on the reviews step waits from its read`() = runTest {
+        sink().learnerAnswered(answeredLearner(reviewsStep), areCardsFresh = true)
 
         assertEquals(StudyReminderFacts(cardsWaitingFrom = readAt), store.facts.value)
     }
 
     @Test
-    fun `a town on the holdout check step holds check due`() = runTest {
-        val checkStep = NextStep.HoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
+    fun `a learner answer newer than a reviews read decides the cards`() = runTest {
+        val sink: StudyReminderSink = sink()
+        sink.reviewsAnswered(nothingDue)
 
-        sink().townAnswered(answeredTown(nextStep = checkStep), fresh)
+        sink.learnerAnswered(answeredLearner(reviewsStep), areCardsFresh = true)
 
-        assertEquals(StudyReminderFacts(cardsWaitingFrom = nextDueAt, isCheckDue = true), store.facts.value)
+        assertEquals(StudyReminderFacts(cardsWaitingFrom = readAt), store.facts.value)
     }
 
     @Test
-    fun `a released lesson step holds lesson ready`() = runTest {
-        val releasedStep = NextStep.ReleasedLesson(LessonId("released-1-1"), PlacementBand.First, position = 1)
+    fun `a learner answer older than a reviews read keeps that read's cards with its own lesson ready`() = runTest {
+        val sink: StudyReminderSink = sink()
+        sink.reviewsAnswered(nothingDue)
+        val olderLearner: LearnerSnapshot = answeredLearner(lessonToStudy).copy(nextDueAt = null)
 
-        sink().townAnswered(answeredTown(nextStep = releasedStep), fresh)
+        sink.learnerAnswered(olderLearner, areCardsFresh = false)
 
         assertEquals(StudyReminderFacts(cardsWaitingFrom = nextDueAt, isLessonReady = true), store.facts.value)
     }
@@ -193,40 +105,33 @@ class StudyReminderSinkTest {
     }
 
     @Test
-    fun `a holdout checks answer holding a check sets check due`() = runTest {
-        sink().holdoutChecksAnswered(listOf(HoldoutCheck.Due(PlacementBand.First, HoldoutCheckWeek.Eighth)))
-
-        assertEquals(StudyReminderFacts(isCheckDue = true), store.facts.value)
-    }
-
-    @Test
-    fun `asks the town once after a reviews answer with nothing due while on`() = runTest {
+    fun `asks the learner once after a reviews answer with nothing due while on`() = runTest {
         store.choose(reminderOn)
 
-        sink().reviewsAnswered(DueReviews(emptyList(), readFirst = emptyList(), nextDueAt = nextDueAt, readAt = readAt))
+        sink().reviewsAnswered(nothingDue)
         runCurrent()
 
-        assertEquals(1, towns.readCount)
+        assertEquals(1, learner.readCount)
     }
 
     @Test
-    fun `asks the town once after a Report answer with nothing due while on`() = runTest {
+    fun `asks the learner once after a Report answer with nothing due while on`() = runTest {
         store.choose(reminderOn)
 
         sink().reportAnswered(reportOf(dueCount = 0, readAt = readAt))
         runCurrent()
 
-        assertEquals(1, towns.readCount)
+        assertEquals(1, learner.readCount)
     }
 
     @Test
-    fun `asks the town once after a holdout checks answer with no check while on`() = runTest {
+    fun `asks nothing after a Report with due cards`() = runTest {
         store.choose(reminderOn)
 
-        sink().holdoutChecksAnswered(emptyList())
+        sink().reportAnswered(reportOf(dueCount = 2, readAt = readAt))
         runCurrent()
 
-        assertEquals(1, towns.readCount)
+        assertEquals(0, learner.readCount)
     }
 
     @Test
@@ -236,36 +141,35 @@ class StudyReminderSinkTest {
         sink().reviewsAnswered(DueReviews(listOf(dueCard), readFirst = emptyList(), nextDueAt = null, readAt = readAt))
         runCurrent()
 
-        assertEquals(0, towns.readCount)
+        assertEquals(0, learner.readCount)
     }
 
     @Test
     fun `asks nothing while off`() = runTest {
         val sink: StudyReminderSink = sink()
 
-        sink.reviewsAnswered(DueReviews(emptyList(), readFirst = emptyList(), nextDueAt = nextDueAt, readAt = readAt))
+        sink.reviewsAnswered(nothingDue)
         sink.reportAnswered(reportOf(dueCount = 0, readAt = readAt))
-        sink.holdoutChecksAnswered(emptyList())
         runCurrent()
 
-        assertEquals(0, towns.readCount)
+        assertEquals(0, learner.readCount)
     }
 
     @Test
-    fun `a town answer never asks a read`() = runTest {
+    fun `a learner answer never asks a read`() = runTest {
         store.choose(reminderOn)
 
-        sink().townAnswered(answeredTown(nextStep = lessonsDone), fresh)
+        sink().learnerAnswered(answeredLearner(caughtUp), areCardsFresh = true)
         runCurrent()
 
-        assertEquals(0, towns.readCount)
+        assertEquals(0, learner.readCount)
     }
 
     @Test
     fun `a session change clears the switch, the time and the facts`() = runTest {
         store.choose(StudyReminderChoice(isOn = true, time = LocalTime.of(7, 30)))
         val sink: StudyReminderSink = sink()
-        sink.holdoutChecksAnswered(listOf(HoldoutCheck.Due(PlacementBand.First, HoldoutCheckWeek.Eighth)))
+        sink.reportAnswered(reportOf(dueCount = 2, readAt = readAt))
 
         sink.sessionChanged()
 
@@ -275,12 +179,12 @@ class StudyReminderSinkTest {
     @Test
     fun `a new store over the same file reads nothing after a session change`() = runTest {
         store.choose(reminderOn)
-        store.fold { facts: StudyReminderFacts -> facts.afterHoldoutChecksAnswer(holdsCheck = true) }
+        store.fold { StudyReminderFacts(isLessonReady = true) }
         val unopenedStore: Lazy<StudyReminderStore> = lazy {
             StudyReminderStore(preferencesFile(), onChange = { _, _ -> })
         }
 
-        StudyReminderSink(store = unopenedStore, towns = { towns }, scope = backgroundScope).sessionChanged()
+        StudyReminderSink(store = unopenedStore, learner = { learner }, scope = backgroundScope).sessionChanged()
 
         val restarted: StudyReminderStore = StudyReminderStore(preferencesFile(), onChange = { _, _ -> })
 
@@ -294,7 +198,10 @@ class StudyReminderSinkTest {
         RuntimeEnvironment.getApplication().getSharedPreferences("study-reminder-test", Context.MODE_PRIVATE)
 
     private fun TestScope.sink(): StudyReminderSink =
-        StudyReminderSink(store = lazyOf(store), towns = { towns }, scope = backgroundScope)
+        StudyReminderSink(store = lazyOf(store), learner = { learner }, scope = backgroundScope)
+
+    private val nothingDue: DueReviews =
+        DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = nextDueAt, readAt = readAt)
 
     private val dueCard: DueReview.Recall = DueReview.Recall(
         wordId = WordId("lesson-1-1"),
@@ -312,16 +219,6 @@ class StudyReminderSinkTest {
         readAt = readAt,
     )
 
-    private fun answeredTown(
-        nextStep: NextStep,
-        dueHoldoutChecks: List<TownSnapshot.DueHoldoutCheck> = emptyList(),
-        lessonSlot: TownSnapshot.LessonSlot? = null,
-    ): TownSnapshot = townOf(
-        readAt,
-        nextStep = nextStep,
-        hasOffice = false,
-        lessonSlot = lessonSlot,
-        dueHoldoutChecks = dueHoldoutChecks,
-        nextDueAt = nextDueAt,
-    )
+    private fun answeredLearner(nextStep: LearnerNextStep): LearnerSnapshot =
+        learnerOf(readAt, nextStep = nextStep, nextDueAt = nextDueAt)
 }

@@ -1,11 +1,9 @@
 package com.emm.mygame.core.network.reminder
 
-import com.emm.mygame.core.model.holdout.HoldoutCheck
 import com.emm.mygame.core.model.learning.DueReviews
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyAnswerSink
-import com.emm.mygame.core.model.reminder.TownAnswerFreshness
 import com.emm.mygame.core.model.report.TownReport
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.network.platform.TokenStore
 import java.util.concurrent.atomic.AtomicLong
 
@@ -17,11 +15,9 @@ class StudyAnswers(tokenStore: TokenStore, private val sink: StudyAnswerSink) {
 
     private var lastForgottenOrder: Long = 0L
 
-    private var lastTownSend: Long = 0L
+    private var lastLearnerSend: Long = 0L
 
     private var lastCardsSend: Long = 0L
-
-    private var lastCheckSend: Long = 0L
 
     init {
         tokenStore.onSessionChange(::forget)
@@ -31,17 +27,13 @@ class StudyAnswers(tokenStore: TokenStore, private val sink: StudyAnswerSink) {
 
     internal fun isNewest(request: StudyRequest): Boolean = request.order == sentRequests.get()
 
-    internal fun townAnswered(request: StudyRequest, town: TownSnapshot) {
+    internal fun learnerAnswered(request: StudyRequest, learner: LearnerSnapshot) {
         synchronized(holding) {
-            if (request.isForgotten() || request.wasSentBefore(lastTownSend)) return
-            lastTownSend = request.order
-            val freshness = TownAnswerFreshness(
-                areCardsFresh = request.wasSentAfter(lastCardsSend),
-                isCheckFresh = request.wasSentAfter(lastCheckSend),
-            )
+            if (request.isForgotten() || request.wasSentBefore(lastLearnerSend)) return
+            lastLearnerSend = request.order
+            val areCardsFresh: Boolean = request.wasSentAfter(lastCardsSend)
             lastCardsSend = maxOf(lastCardsSend, request.order)
-            lastCheckSend = maxOf(lastCheckSend, request.order)
-            sink.townAnswered(town, freshness)
+            sink.learnerAnswered(learner, areCardsFresh)
         }
     }
 
@@ -58,14 +50,6 @@ class StudyAnswers(tokenStore: TokenStore, private val sink: StudyAnswerSink) {
             if (request.isForgotten() || request.wasSentBefore(lastCardsSend)) return
             lastCardsSend = request.order
             sink.reportAnswered(report)
-        }
-    }
-
-    internal fun holdoutChecksAnswered(request: StudyRequest, checks: List<HoldoutCheck>) {
-        synchronized(holding) {
-            if (request.isForgotten() || request.wasSentBefore(lastCheckSend)) return
-            lastCheckSend = request.order
-            sink.holdoutChecksAnswered(checks)
         }
     }
 

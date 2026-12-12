@@ -24,8 +24,8 @@ class DoorRingNavigationTest(private val door: Door) : AppNavigationFixture() {
     @Test
     fun `a door's page draws no ring`() {
         reports.answerNews(TownNewsReadResult.Read(emptyList()))
-        showingStack(*door.stack.toTypedArray(), town = playedTown(retainedWords = threeOfFive))
-        runBlocking { towns.read() }
+        showingStack(*door.stack.toTypedArray(), learnerRead = playedLearner(retainedWords = threeOfFive))
+        runBlocking { learner.read() }
         link(door.backLink)
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         composeRule.waitForIdle()

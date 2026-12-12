@@ -25,8 +25,6 @@ class StudyReminderStoreTest {
 
     private val heldFacts: StudyReminderFacts = StudyReminderFacts(
         cardsWaitingFrom = Instant.parse("2026-11-19T09:00:00Z"),
-        lessonFinishingAt = Instant.parse("2026-11-17T09:05:00Z"),
-        isCheckDue = true,
         isLessonReady = true,
     )
 

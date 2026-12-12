@@ -412,19 +412,8 @@ Setup: a `none` account with the reminder on, lesson 1 studied, every review ans
 
 1. Verify the alarm is at the chosen time today, not at the next review's day.
 2. Set the device clock 90 seconds before it and wait for it to fire.
-3. Verify the post `android.app.reminder_lesson_title`, *A lesson is ready.*, over `android.app.reminder_lesson_text`, *Start it from the town.*
-4. Tap it. Verify the town shows alone, and back leaves the app.
-5. Put the clock back (*Recipe: the device clock and the alarm*).
-
-#### REM-03 A word check due fires with the check line · P1 · full
-
-Source: ADR 046, *When it fires*; ADR 037, *The holdout*
-Setup: a `none` account with the reminder on and no review due; a `band_starts` row for band 1 (insert one if the player has none), its `started_at` 8 weeks and 1 day back; then the town read once
-
-1. Verify the town's next step names `android.town.town_next_holdout_check`, *Word check for band 1*.
-2. Set the device clock 90 seconds before the alarm and wait for it to fire.
-3. Verify the post `android.app.reminder_check_title`, *Your word check is ready.*, over `android.app.reminder_check_text`, *Open it from the town.*
-4. Tap it. Verify the town shows.
+3. Verify the post `android.app.reminder_lesson_title`, *A lesson is ready.*, over `android.app.reminder_lesson_text`, *Open Today to start it.*
+4. Tap it. Verify Today shows alone, and back leaves the app.
 5. Put the clock back (*Recipe: the device clock and the alarm*).
 
 #### REM-04 Nothing to study by the chosen time posts nothing that day · P1 · full

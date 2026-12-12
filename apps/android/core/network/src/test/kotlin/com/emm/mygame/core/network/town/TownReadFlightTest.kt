@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
+import com.emm.mygame.core.network.platform.ApiRepositories
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.takeRequestWithin
@@ -64,6 +65,26 @@ class TownReadFlightTest : TownRepositoryFixture() {
         sentAfter.await()
 
         assertEquals(2, api.requestCount)
+    }
+
+    @Test
+    fun `a town read after a reviews answer never joins the read already out`() = runTest {
+        val townAnswer: CountDownLatch = held.holding(TOWN_PATH, json(200, TOWN))
+        held.answering(REVIEWS_PATH, json(200, NOTHING_DUE))
+        val repositories: ApiRepositories =
+            apiRepositories(endpoint = slowMachineEndpoint(api.url("/api/").toString()), tokenStore = store)
+
+        val readOut: Deferred<TownReadResult> =
+            async(start = CoroutineStart.UNDISPATCHED) { repositories.towns.read() }
+        api.takeRequestWithin()
+        repositories.learning.reviews()
+        val readAfter: Deferred<TownReadResult> =
+            async(start = CoroutineStart.UNDISPATCHED) { repositories.towns.read() }
+        townAnswer.countDown()
+        readOut.await()
+        readAfter.await()
+
+        assertEquals(3, api.requestCount)
     }
 
     @Test
@@ -186,6 +207,9 @@ class TownReadFlightTest : TownRepositoryFixture() {
 
     private companion object {
         const val TOWN_PATH: String = "/api/town"
+        const val REVIEWS_PATH: String = "/api/reviews"
+        const val NOTHING_DUE: String =
+            """{"due":[],"readFirst":[],"nextDueAt":null,"readAt":"2026-11-05T10:05:00.000Z"}"""
         const val NEXT_TOWN_NAME: String = "Maple Falls"
         val NEXT_TOWN: String = TOWN.replace("Riverton", NEXT_TOWN_NAME)
         const val ANSWER_WAIT_SECONDS: Long = 5L

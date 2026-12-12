@@ -2,6 +2,7 @@ package com.emm.mygame.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.serverNow
@@ -12,9 +13,14 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-internal class TownFollowViewModel(private val towns: TownRepository, private val clock: Clock) : ViewModel() {
+internal class TownFollowViewModel(
+    private val towns: TownRepository,
+    private val learner: LearnerRepository,
+    private val clock: Clock,
+) : ViewModel() {
 
-    private var held: HeldTown? = null
+    private val held: HeldTown?
+        get() = towns.town.value
 
     private var isFollowing: Boolean = false
 
@@ -24,12 +30,11 @@ internal class TownFollowViewModel(private val towns: TownRepository, private va
 
     private var opening: Job? = null
 
+    private var learnerOpening: Job? = null
+
     init {
         viewModelScope.launch {
-            towns.town.collect { next: HeldTown? ->
-                held = next
-                restart()
-            }
+            towns.town.collect { restart() }
         }
     }
 
@@ -38,6 +43,7 @@ internal class TownFollowViewModel(private val towns: TownRepository, private va
             is TownFollowIntent.ScreenShown -> {
                 isFollowing = intent.isLessonFinishFollowed
                 if (intent.isTownReadOnOpen && held == null) readOnOpen()
+                if (intent.isLearnerReadOnOpen && learner.learner.value == null) readLearnerOnOpen()
                 restart()
             }
             TownFollowIntent.ScreenHidden -> {
@@ -56,6 +62,11 @@ internal class TownFollowViewModel(private val towns: TownRepository, private va
     private fun readOnOpen() {
         if (opening?.isActive == true) return
         opening = viewModelScope.launch { towns.read() }
+    }
+
+    private fun readLearnerOnOpen() {
+        if (learnerOpening?.isActive == true) return
+        learnerOpening = viewModelScope.launch { learner.read() }
     }
 
     private fun readAtFinish() {

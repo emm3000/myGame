@@ -36,7 +36,7 @@ private fun TownHome(navigator: Navigator) {
         TownRoute(
             navigation = townNavigationOf(navigator),
             place = null,
-            ring = { RetainedWordsRing(doesScreenReadTown = true) },
+            ring = { RetainedWordsRing(doesScreenReadLearner = false) },
         )
     }
 }

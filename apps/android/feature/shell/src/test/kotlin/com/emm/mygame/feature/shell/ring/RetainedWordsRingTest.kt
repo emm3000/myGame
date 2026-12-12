@@ -3,10 +3,10 @@ package com.emm.mygame.feature.shell.ring
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownReader
-import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.townOf
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.feature.shell.learnerOf
 import com.emm.mygame.feature.shell.shellBindings
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
@@ -25,41 +25,41 @@ class RetainedWordsRingTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val graph: KoinApplication = koinApplication {
         allowOverride(false)
         modules(
             shellBindings,
             module {
-                single<TownReader> { towns }
+                single<LearnerRepository> { learner }
             },
         )
     }
 
     @Test
-    fun `reads the town when its screen does not`() {
-        towns.answerRead(TownReadResult.Read(townOf(readAt)))
+    fun `reads the learner when its screen does not`() {
+        learner.answerRead(LearnerReadResult.Read(learnerOf(readAt)))
 
-        showRing(doesScreenReadTown = false)
-        composeRule.waitUntil { towns.readCount == 1 }
+        showRing(doesScreenReadLearner = false)
+        composeRule.waitUntil { learner.readCount == 1 }
 
-        assertEquals(1, towns.readCount)
+        assertEquals(1, learner.readCount)
     }
 
     @Test
-    fun `leaves the read to a screen that reads the town`() {
-        showRing(doesScreenReadTown = true)
+    fun `leaves the read to a screen that reads the learner`() {
+        showRing(doesScreenReadLearner = true)
         composeRule.waitForIdle()
 
-        assertEquals(0, towns.readCount)
+        assertEquals(0, learner.readCount)
     }
 
-    private fun showRing(doesScreenReadTown: Boolean) {
+    private fun showRing(doesScreenReadLearner: Boolean) {
         composeRule.setContent {
             KoinIsolatedContext(context = graph) {
                 MyGameTheme {
-                    RetainedWordsRing(doesScreenReadTown = doesScreenReadTown)
+                    RetainedWordsRing(doesScreenReadLearner = doesScreenReadLearner)
                 }
             }
         }

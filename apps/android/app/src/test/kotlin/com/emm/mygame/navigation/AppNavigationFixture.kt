@@ -43,7 +43,6 @@ import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.school.RetainedWords
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -122,7 +121,7 @@ abstract class AppNavigationFixture {
         DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt),
     )
 
-    protected val threeOfFive: RetainedWords = RetainedWords(count = 3, total = 5)
+    protected val threeOfFive: LearnerSnapshot.RetainedWords = LearnerSnapshot.RetainedWords(count = 3, total = 5)
 
     protected val firstLesson: LessonId = LessonId("lesson-1")
 
@@ -149,7 +148,6 @@ abstract class AppNavigationFixture {
 
     protected fun playedTown(
         inLearning: Int = 0,
-        retainedWords: RetainedWords? = null,
         lessons: List<TownSnapshot.Lesson> = listOf(lessonOf(firstLesson, listOf(waterWord))),
         nextStep: NextStep = lessonsDone,
     ): TownSnapshot = townOf(
@@ -157,20 +155,20 @@ abstract class AppNavigationFixture {
         nextStep = nextStep,
         lessons = lessons,
         inLearning = inLearning,
-        retainedWords = retainedWords,
     )
 
     protected fun playedLearner(
         lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf(firstLesson, listOf(waterToRead))),
         nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
-    ): LearnerSnapshot = learnerOf(readAt, lessons = lessons, nextStep = nextStep)
+        retainedWords: LearnerSnapshot.RetainedWords? = null,
+    ): LearnerSnapshot = learnerOf(readAt, lessons = lessons, nextStep = nextStep, retainedWords = retainedWords)
 
     protected fun answeringTheLearner(read: LearnerSnapshot = playedLearner()) {
         repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(read)) }
     }
 
-    protected fun signedInAtTown(town: TownSnapshot = playedTown()) {
-        signedInReading(TownReadResult.Read(town))
+    protected fun signedInAtTown(town: TownSnapshot = playedTown(), learnerRead: LearnerSnapshot = playedLearner()) {
+        signedInReading(TownReadResult.Read(town), learnerRead)
         tab("Pueblo").performClick()
         waitForLine(TOWN_HEADER)
     }
@@ -221,9 +219,10 @@ abstract class AppNavigationFixture {
     protected fun showingStack(
         vararg destinations: Destination,
         town: TownSnapshot = playedTown(),
+        townRead: TownReadResult = TownReadResult.Read(town),
         learnerRead: LearnerSnapshot = playedLearner(),
     ) {
-        repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(town)) }
+        repeat(READS_AVAILABLE) { towns.answerRead(townRead) }
         answeringTheLearner(learnerRead)
         composeRule.setContent {
             MyGameTheme {

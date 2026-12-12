@@ -1,6 +1,5 @@
 package com.emm.mygame.core.network.town
 
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.network.account.LanguageAnswer
 import com.emm.mygame.core.network.account.LanguageRead
 import com.emm.mygame.core.network.account.PlayerLanguages
@@ -43,10 +42,6 @@ internal class TownAnswers(
                 chromePhase = town.chromePhase.toPlayerChromePhase(),
             ),
         )
-    }
-
-    fun townAnswered(request: TownRequest, town: TownSnapshot) {
-        studyAnswers.townAnswered(request.study, town)
     }
 }
 

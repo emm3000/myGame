@@ -26,7 +26,7 @@ val reminderBindings: Module
         single {
             StudyReminderSink(
                 store = inject(),
-                towns = { get() },
+                learner = { get() },
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             )
         } bind StudyAnswerSink::class

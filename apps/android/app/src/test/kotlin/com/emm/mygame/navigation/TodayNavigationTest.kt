@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSite
@@ -64,7 +65,10 @@ class TodayNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `Learn carries the count the reviews hold`() {
-        signedInReading(TownReadResult.Read(reviewsDueTown))
+        signedInReading(
+            TownReadResult.Read(playedTown()),
+            learnerRead = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())),
+        )
 
         waitedFor(
             hasContentDescription("Aprender, Repasos pendientes: 3").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))),
