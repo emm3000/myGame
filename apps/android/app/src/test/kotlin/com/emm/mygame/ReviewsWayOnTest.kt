@@ -22,8 +22,8 @@ import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.guidance.NextStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,7 +90,11 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
         showing(
             Destination.Today,
             Destination.Review,
-            town = playedTown(NextStep.Reviews(count = 0, readFirst = listOf(firstLesson))),
+            learnerRead = learnerOf(
+                readAt,
+                lessons = listOf(learnerLessonOf(firstLesson)),
+                nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)),
+            ),
         )
         waitFor(hasText(NO_CARDS))
 

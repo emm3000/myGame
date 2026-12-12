@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
@@ -44,6 +45,7 @@ class TodayAwayLifecycleTest {
         repeat(SESSION_READS) { application.sessions.answerRestore(RestoreResult.SignedIn(player)) }
         repeat(REPORT_READS) { application.reports.answerRead(ReportReadResult.Read(nothingDue())) }
         application.towns.answerRead(TownReadResult.Read(townOf(readAt).copy(away = moneyGained)))
+        repeat(LEARNER_READS) { application.learner.answerRead(LearnerReadResult.Read(learnerOf(readAt))) }
         repeat(LATER_READS) { application.towns.answerRead(TownReadResult.Read(townOf(readAt))) }
     }
 
@@ -96,6 +98,7 @@ class TodayAwayLifecycleTest {
         const val SESSION_READS: Int = 6
         const val REPORT_READS: Int = 6
         const val LATER_READS: Int = 6
+        const val LEARNER_READS: Int = 6
         const val EARNED_TITLE: String = "Lo que ganó tu pueblo"
         const val TOWN_TAB: String = "Pueblo"
         const val TODAY_TAB: String = "Hoy"

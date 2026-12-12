@@ -8,12 +8,12 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.guidance.NextStepText
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -35,13 +35,15 @@ class TodayKeepGoingViewModelTest {
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
     private val towns: FakeTownRepository = FakeTownRepository()
 
     private val frames: FakeKeepGoingRepository = FakeKeepGoingRepository()
 
     @Test
     fun `while caught up Keep going offers the newest open text the next step carries`() = runTest {
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(courseText)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(courseText)))
 
         assertEquals(TodayUiState.KeepGoing.Text(TextId("text-1"), "A New Course"), contentOf(viewModel).keepGoing)
     }
@@ -50,7 +52,7 @@ class TodayKeepGoingViewModelTest {
     fun `while caught up with no open text Keep going offers the frames the route answers`() = runTest {
         frames.answerFrames(KeepGoingResult.Read(listOf(riverWord)))
 
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null)))
 
         assertEquals(
             TodayUiState.KeepGoing.Frames(
@@ -67,7 +69,7 @@ class TodayKeepGoingViewModelTest {
     fun `Keep going marks the spans the route marks as the read word`() = runTest {
         frames.answerFrames(KeepGoingResult.Read(listOf(homeWord, riverWord)))
 
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null)))
 
         assertEquals(
             setOf(ReadingSpan(sentence = 0, span = 0), ReadingSpan(sentence = 1, span = 1)),
@@ -79,7 +81,7 @@ class TodayKeepGoingViewModelTest {
     fun `with no open text and no frame Keep going is not drawn`() = runTest {
         frames.answerFrames(KeepGoingResult.Read(emptyList()))
 
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null)))
 
         assertNull(contentOf(viewModel).keepGoing)
     }
@@ -89,7 +91,7 @@ class TodayKeepGoingViewModelTest {
         frames.answerFrames(KeepGoingResult.Read(emptyList()))
 
         val viewModel: TodayViewModel =
-            shownOn(newTown(nextStep = caughtUpWith(text = null), nextDueAt = readAt + 20.hours))
+            shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null), nextDueAt = readAt + 20.hours))
 
         assertEquals(
             TodayUiState.TimeAt(remaining = 20.hours, at = readAt + 20.hours),
@@ -98,8 +100,30 @@ class TodayKeepGoingViewModelTest {
     }
 
     @Test
-    fun `a next step other than caught up reads no frames`() = runTest {
-        shownOn(newTown(nextStep = NextStep.LessonToStudy(LessonId("lesson-1"))))
+    fun `at a lesson to study Keep going offers the newest open text the next step carries`() = runTest {
+        val toStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-1"), courseText)
+
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = toStudy))
+
+        assertEquals(TodayUiState.KeepGoing.Text(TextId("text-1"), "A New Course"), contentOf(viewModel).keepGoing)
+    }
+
+    @Test
+    fun `at a lesson to study with no open text Keep going offers the frames the route answers`() = runTest {
+        frames.answerFrames(KeepGoingResult.Read(listOf(riverWord)))
+        val toStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-1"), text = null)
+
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = toStudy))
+
+        assertEquals(
+            listOf(riverFrame),
+            (contentOf(viewModel).keepGoing as? TodayUiState.KeepGoing.Frames)?.sentences,
+        )
+    }
+
+    @Test
+    fun `while reviews are due no frames are read`() = runTest {
+        shownOn(newLearner(nextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList())))
 
         assertEquals(0, frames.reads)
     }
@@ -107,7 +131,7 @@ class TodayKeepGoingViewModelTest {
     @Test
     fun `a tapped frame word opens its on-tap support`() = runTest {
         frames.answerFrames(KeepGoingResult.Read(listOf(riverWord)))
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null)))
 
         viewModel.onIntent(TodayIntent.FrameWordTapped(ReadingSpan(sentence = 0, span = 1)))
         runCurrent()
@@ -118,7 +142,7 @@ class TodayKeepGoingViewModelTest {
     @Test
     fun `a second tap of a frame word closes its support`() = runTest {
         frames.answerFrames(KeepGoingResult.Read(listOf(riverWord)))
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null)))
 
         repeat(2) { viewModel.onIntent(TodayIntent.FrameWordTapped(ReadingSpan(sentence = 0, span = 1))) }
         runCurrent()
@@ -129,17 +153,18 @@ class TodayKeepGoingViewModelTest {
     @Test
     fun `reading a frame sends no request beyond the frames read`() = runTest {
         frames.answerFrames(KeepGoingResult.Read(listOf(riverWord)))
-        val viewModel: TodayViewModel = shownOn(newTown(nextStep = caughtUpWith(text = null)))
+        val viewModel: TodayViewModel = shownOn(newLearner(nextStep = LearnerNextStep.CaughtUp(text = null)))
 
         viewModel.onIntent(TodayIntent.FrameWordTapped(ReadingSpan(sentence = 0, span = 1)))
         runCurrent()
 
-        assertEquals(1 to 1, frames.reads to towns.readCount)
+        assertEquals(1 to 1, frames.reads to learner.readCount)
     }
 
-    private fun TestScope.shownOn(town: TownSnapshot): TodayViewModel {
-        towns.answerRead(TownReadResult.Read(town))
-        val viewModel: TodayViewModel = todayViewModelOf(towns, FakeReportRepository(), frames)
+    private fun TestScope.shownOn(read: LearnerSnapshot): TodayViewModel {
+        learner.answerRead(LearnerReadResult.Read(read))
+        towns.answerRead(TownReadResult.NoTown)
+        val viewModel: TodayViewModel = todayViewModelOf(learner, towns, FakeReportRepository(), frames)
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
@@ -155,11 +180,8 @@ class TodayKeepGoingViewModelTest {
     private fun contentOf(viewModel: TodayViewModel): TodayUiState.Content =
         viewModel.state.value as TodayUiState.Content
 
-    private fun caughtUpWith(text: NextStepText?): NextStep =
-        NextStep.CaughtUp(reason = CaughtUpReason.LessonsDone, goal = null, text = text)
-
     private companion object {
-        val courseText: NextStepText = NextStepText(TextId("text-1"), "A New Course")
+        val courseText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-1"), "A New Course")
         val riverOnTap: WordSupport = WordSupport(WordSupport.Shown.OnTap, "río", WordSupport.Language.Spanish)
         val riverFrame: List<FrameSpan> = listOf(
             FrameSpan(text = "I live by the ", support = null),

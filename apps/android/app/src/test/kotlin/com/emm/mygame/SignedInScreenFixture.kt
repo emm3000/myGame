@@ -20,7 +20,6 @@ import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
@@ -28,7 +27,6 @@ import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.lessonsDone
 import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.navigation.AppNavigation
 import kotlinx.coroutines.flow.emptyFlow
@@ -96,8 +94,8 @@ abstract class SignedInScreenFixture {
         standings = emptyList(),
     )
 
-    protected fun playedTown(nextStep: NextStep = lessonsDone): TownSnapshot =
-        townOf(readAt, nextStep = nextStep, lessons = listOf(lessonOf(firstLesson)))
+    protected fun playedTown(): TownSnapshot =
+        townOf(readAt, lessons = listOf(lessonOf(firstLesson)))
 
     protected fun showing(
         vararg destinations: NavKey,

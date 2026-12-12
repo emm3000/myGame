@@ -17,10 +17,16 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignUpResult
 import com.emm.mygame.core.model.account.SignedInPlayer
+import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.town.TownReadResult
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.navigation.AppNavigation
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.junit.Test
@@ -39,10 +45,13 @@ class SignUpNavigationTest {
 
     private val towns: FakeTownRepository = FakeTownRepository()
 
-    private val app: FakeAppGraph = FakeAppGraph(fakePortBindings(sessions = sessions, towns = towns))
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
+    private val app: FakeAppGraph =
+        FakeAppGraph(fakePortBindings(sessions = sessions, towns = towns, learner = learner))
 
     @Test
-    fun `opens Name your town after sign-up`() {
+    fun `opens Today on the first lesson after sign-up, with no town to name`() {
         sessions.answerRestore(RestoreResult.SignedOut)
         sessions.answerSignUp(
             SignUpResult.SignedIn(
@@ -50,6 +59,7 @@ class SignUpNavigationTest {
             ),
         )
         repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.NoTown) }
+        repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(newLearner)) }
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -65,7 +75,7 @@ class SignUpNavigationTest {
         textField("Contraseña").performTextInput("hierro-y-lana")
         composeRule.onNodeWithText("Crear cuenta").performScrollTo().performClick()
 
-        waitForLine("Ponle nombre a tu pueblo")
+        waitForLine("Estudiar la lección 1")
     }
 
     private fun textField(label: String): SemanticsNodeInteraction =
@@ -80,5 +90,11 @@ class SignUpNavigationTest {
     private companion object {
         const val READS_AVAILABLE: Int = 5
         const val WAIT_MILLIS: Long = 5_000
+        val firstLesson: LessonId = LessonId("lesson-1")
+        val newLearner: LearnerSnapshot = learnerOf(
+            readAt = Instant.parse("2026-11-05T10:00:00Z"),
+            lessons = listOf(learnerLessonOf(firstLesson)),
+            nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null),
+        )
     }
 }

@@ -25,9 +25,6 @@ import java.time.ZoneId
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
-internal fun PlayerCopy.canDoTitleOf(isLessonRunning: Boolean): MyGameLabel =
-    if (isLessonRunning) fixedLabel(fixedCopy(R.string.today_while_you_wait)) else chrome(R.string.today_can_do_now)
-
 internal fun PlayerCopy.nextLevelTitleOf(building: TownBuildingKind, next: NextLevelLine): MyGameLabel = chrome {
     text(R.string.today_next_level, "place" to text(placeNameOf(building)), "level" to next.level.toString())
 }

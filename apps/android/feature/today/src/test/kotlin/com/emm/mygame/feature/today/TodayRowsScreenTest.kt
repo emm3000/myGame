@@ -5,11 +5,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -17,17 +14,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.DpRect
 import com.emm.mygame.core.designsystem.control.GO_OUTLINED_PILL
 import com.emm.mygame.core.designsystem.control.INK_PILL
-import com.emm.mygame.core.designsystem.control.WORKING_DOTS
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.placement.PlacementBand
-import com.emm.mygame.core.model.town.LessonName
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkRefusal
@@ -52,103 +44,18 @@ class TodayRowsScreenTest {
 
     private val intents: MutableList<TodayIntent> = mutableListOf()
 
-    private val openedLessons: MutableList<LessonId> = mutableListOf()
-
     @Test
     fun `Today draws one filled go, the first card's, at each next step`() {
         val shown: MutableState<TodayUiState> = mutableStateOf(contentWith())
         show(shown)
 
         val filled: List<Int> = firstCards.map { first: TodayUiState.FirstCard ->
-            shown.value = contentWith(first = first, lesson = runningLesson)
+            shown.value = contentWith(first = first)
             composeRule.waitForIdle()
             composeRule.onAllNodesWithTag(INK_PILL).fetchSemanticsNodes().size
         }
 
-        assertEquals(listOf(1, 1, 1, 1, 1, 0), filled)
-    }
-
-    @Test
-    fun `a running lesson leading draws its line, its countdown and a filled Read the words`() {
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(runningLesson), lesson = runningLesson))
-
-        composeRule.onNodeWithText(LESSON_ONE_READY_IN).assertIsDisplayed()
-        composeRule.onNodeWithText(EIGHT_MINUTES, substring = true).assertIsDisplayed()
-        composeRule.onNode(hasText(READ_THE_WORDS) and hasTestTag(INK_PILL)).assertIsDisplayed()
-    }
-
-    @Test
-    fun `the running lesson's heading leads with the working dots and holds its countdown`() {
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(runningLesson), lesson = runningLesson))
-
-        composeRule.onNode(hasTestTag(WORKING_DOTS) and hasAnyAncestor(isHeading()), useUnmergedTree = true)
-            .assertIsDisplayed()
-        composeRule.onNode(hasText(EIGHT_MINUTES) and hasAnyAncestor(isHeading()), useUnmergedTree = true)
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun `the running lesson's heading is one node holding its line and countdown`() {
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(runningLesson), lesson = runningLesson))
-
-        composeRule.onNode(isHeading() and hasText(LESSON_ONE_READY_IN) and hasText(EIGHT_MINUTES))
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun `the running lesson's line and countdown share one line where they fit`() {
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(runningLesson), lesson = runningLesson))
-
-        val line: DpRect = composeRule.onNodeWithText(LESSON_ONE_READY_IN, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        val countdown: DpRect = composeRule.onNodeWithText(EIGHT_MINUTES, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-
-        assertEquals(line.top, countdown.top)
-    }
-
-    @Test
-    fun `while a running released lesson is the next step, the first card names its band and set`() {
-        val released: TodayUiState.RunningLesson =
-            runningLesson.copy(name = LessonName.Released(PlacementBand.Second, set = 1))
-
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(released), lesson = released))
-
-        composeRule.onNodeWithText(RELEASED_READY_IN).assertIsDisplayed()
-    }
-
-    @Test
-    fun `Read the words on the running lesson's card opens the running lesson's words`() {
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(runningLesson), lesson = runningLesson))
-
-        composeRule.onNode(hasText(READ_THE_WORDS) and hasTestTag(INK_PILL)).performClick()
-
-        assertEquals(listOf(firstLesson), openedLessons)
-    }
-
-    @Test
-    fun `the running lesson is no row of In progress while it is the first card`() {
-        show(contentWith(first = TodayUiState.FirstCard.LessonRunning(runningLesson), lesson = runningLesson))
-
-        composeRule.onAllNodesWithText(IN_PROGRESS).assertCountEquals(0)
-        composeRule.onAllNodesWithText(LESSON_ONE_READY_IN).assertCountEquals(1)
-    }
-
-    @Test
-    fun `while reviews lead, the running lesson's row opens the running lesson's words`() {
-        show(contentWith(first = TodayUiState.FirstCard.Reviews(count = 4, readFirst = null), lesson = runningLesson))
-
-        composeRule.onNodeWithText(LESSON_ONE_READY_IN).performScrollTo().performClick()
-
-        assertEquals(listOf(firstLesson), openedLessons)
-    }
-
-    @Test
-    fun `the running lesson stays a row of In progress while reviews lead`() {
-        show(contentWith(first = TodayUiState.FirstCard.Reviews(count = 4, readFirst = null), lesson = runningLesson))
-
-        composeRule.onNodeWithText(IN_PROGRESS).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText(LESSON_ONE_READY_IN).performScrollTo().assertIsDisplayed()
+        assertEquals(listOf(1, 1, 0), filled)
     }
 
     @Test
@@ -173,19 +80,6 @@ class TodayRowsScreenTest {
         show(contentWith(canDo = listOf(farmRow)))
 
         composeRule.onNodeWithText(CAN_DO_NOW).performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    fun `the section is titled While you wait while a lesson runs`() {
-        show(
-            contentWith(
-                first = TodayUiState.FirstCard.LessonRunning(runningLesson),
-                lesson = runningLesson,
-                canDo = listOf(farmRow),
-            ),
-        )
-
-        composeRule.onNodeWithText(WHILE_YOU_WAIT).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -224,6 +118,28 @@ class TodayRowsScreenTest {
     }
 
     @Test
+    fun `a player with no town sees the first card alone`() {
+        show(contentWith().copy(town = null))
+
+        composeRule.onNodeWithText(STUDY_LESSON_ONE).assertIsDisplayed()
+        composeRule.onAllNodesWithText(CAN_DO_NOW).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a lesson that left the list is refused inside the first card`() {
+        show(contentWith(start = TodayUiState.LessonStart.LessonNotFound))
+
+        composeRule.onNodeWithText(LESSON_NOT_FOUND).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a lesson already studied is refused inside the first card`() {
+        show(contentWith(start = TodayUiState.LessonStart.LessonAlreadyStudied))
+
+        composeRule.onNodeWithText(LESSON_ALREADY_STUDIED).assertIsDisplayed()
+    }
+
+    @Test
     fun `the placement's offer is a row of You can do now`() {
         show(contentWith(canDo = listOf(farmRow))) {
             MyGameText(text = PLACEMENT_OFFER, style = MyGameTypography.body, color = MyGameTheme.colors.ink)
@@ -242,7 +158,7 @@ class TodayRowsScreenTest {
                 TodayScreen(
                     state = shown.value,
                     onIntent = { intent: TodayIntent -> intents += intent },
-                    navigation = navigation.copy(onLessonOpen = openedLessons::add),
+                    navigation = navigation,
                     placement = placement,
                 )
             }
@@ -251,22 +167,15 @@ class TodayRowsScreenTest {
 
     private fun contentWith(
         first: TodayUiState.FirstCard = TodayUiState.FirstCard.Study(firstLesson, number = 1),
-        lesson: TodayUiState.RunningLesson? = null,
         canDo: List<TodayUiState.CanDo> = listOf(farmRow),
         locked: List<TodayUiState.Locked> = emptyList(),
         build: StartStatus = StartStatus.Idle,
+        start: TodayUiState.LessonStart = TodayUiState.LessonStart.Idle,
     ): TodayUiState.Content = TodayUiState.Content(
         eyebrow = TodayUiState.Eyebrow.StartHere,
         first = first,
-        gained = emptyList(),
-        whatHappened = null,
-        lesson = lesson,
-        work = null,
-        job = null,
-        canDo = canDo,
-        locked = locked,
-        start = TodayUiState.LessonStart.Idle,
-        build = build,
+        start = start,
+        town = townRowsOf(canDo = canDo, locked = locked, build = build),
         keepGoing = null,
     )
 
@@ -276,23 +185,17 @@ class TodayRowsScreenTest {
     private companion object {
         const val BUILD_FOR_FIFTY: String = "Construir por 50 de dinero"
         const val CAN_DO_NOW: String = "Puedes hacer ahora"
-        const val WHILE_YOU_WAIT: String = "Mientras esperas"
         const val LOCKED: String = "Bloqueado"
         const val PEOPLE_SHORT: String = "Gente necesaria: 5. Libres: 4."
         const val SHORT_OF_MONEY: String = "Necesitas 60 de dinero más."
         const val NOT_ENOUGH_RESOURCES: String =
             "No tienes recursos suficientes para esta obra. Espera a que crezcan tus reservas."
         const val PLACEMENT_OFFER: String = "Placement offer"
-        const val LESSON_ONE_READY_IN: String = "Lección 1 lista en"
-        const val RELEASED_READY_IN: String = "Palabras que vuelven: banda 2, grupo 1 listas en"
-        const val EIGHT_MINUTES: String = "8 min"
-        const val READ_THE_WORDS: String = "Leer las palabras"
-        const val IN_PROGRESS: String = "En curso"
+        const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
+        const val LESSON_NOT_FOUND: String = "Esa lección ya no está en tu lista."
+        const val LESSON_ALREADY_STUDIED: String = "Ya estudiaste esa lección: sus palabras están en tu repaso."
 
         val firstLesson: LessonId = LessonId("lesson-1")
-
-        val runningLesson: TodayUiState.RunningLesson =
-            TodayUiState.RunningLesson(firstLesson, LessonName.Shelved(1), 8.minutes, readAt + 8.minutes)
 
         fun levelTwoCosting(money: Long): NextLevelLine = NextLevelLine(
             level = 2,
@@ -308,21 +211,16 @@ class TodayRowsScreenTest {
 
         val firstCards: List<TodayUiState.FirstCard> = listOf(
             TodayUiState.FirstCard.Study(firstLesson, number = 1),
-            TodayUiState.FirstCard.StudyReleased(firstLesson, PlacementBand.Second, position = 1),
             TodayUiState.FirstCard.Reviews(count = 4, readFirst = null),
-            TodayUiState.FirstCard.HoldoutCheck(PlacementBand.Second, HoldoutCheckWeek.Eighth),
-            TodayUiState.FirstCard.LessonRunning(runningLesson),
-            TodayUiState.FirstCard.CaughtUp(TodayUiState.CaughtUpLine.NoReviewsDue, nextReview = null),
+            TodayUiState.FirstCard.CaughtUp(nextReview = null),
         )
 
         val navigation: TodayNavigation = TodayNavigation(
             onLessonOpen = {},
             onReviewsOpen = {},
-            onHoldoutCheckOpen = { _, _ -> },
             onMapOpen = {},
             onNewsOpen = {},
             onTextOpen = {},
-            onNoTown = {},
             onRecordSettingsOpen = {},
         )
     }

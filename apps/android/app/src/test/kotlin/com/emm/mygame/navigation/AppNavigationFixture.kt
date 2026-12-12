@@ -137,8 +137,11 @@ abstract class AppNavigationFixture {
         DueReviews(due = emptyList(), readFirst = listOf(firstLesson, secondLesson), nextDueAt = null, readAt = readAt),
     )
 
-    protected val reviewsDueTown: TownSnapshot
-        get() = playedTown(nextStep = NextStep.Reviews(count = 3, readFirst = emptyList()))
+    protected val reviewsDue: LearnerSnapshot
+        get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList()))
+
+    protected val wordsToRead: LearnerSnapshot
+        get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)))
 
     protected val nothingDue: TownReport =
         TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)

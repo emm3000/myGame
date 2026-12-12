@@ -91,42 +91,36 @@ private fun TodayContent(
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6)) {
-        content.first?.let { card: TodayUiState.FirstCard ->
-            TodayFirstCard(
-                card = card,
-                eyebrow = copy.eyebrowOf(content.eyebrow),
-                start = content.start,
-                onAct = { onIntent.actOn(card, navigation) },
-            )
+        TodayFirstCard(
+            card = content.first,
+            eyebrow = copy.eyebrowOf(content.eyebrow),
+            start = content.start,
+            onAct = { onIntent.actOn(content.first, navigation) },
+        )
+        content.town?.let { town: TodayUiState.TownRows ->
+            if (town.hasWhatHappened()) {
+                TodayWhatHappened(town = town, onIntent = onIntent, onNewsOpen = navigation.onNewsOpen)
+            }
+            if (town.hasInProgress()) InProgress(town = town, copy = copy, onMapOpen = navigation.onMapOpen)
         }
-        if (content.hasWhatHappened()) {
-            TodayWhatHappened(content = content, onIntent = onIntent, onNewsOpen = navigation.onNewsOpen)
-        }
-        if (content.hasInProgress()) InProgress(content = content, copy = copy, navigation = navigation)
-        TodayCanDo(content = content, onIntent = onIntent, placement = placement)
+        TodayCanDo(town = content.town, onIntent = onIntent, placement = placement)
         content.keepGoing?.let { offered: TodayUiState.KeepGoing ->
             TodayKeepGoing(keepGoing = offered, onIntent = onIntent, onTextOpen = navigation.onTextOpen)
         }
-        if (content.locked.isNotEmpty()) TodayLocked(content = content, onIntent = onIntent)
+        content.town?.takeIf { town: TodayUiState.TownRows -> town.locked.isNotEmpty() }
+            ?.let { town: TodayUiState.TownRows -> TodayLocked(town = town, onIntent = onIntent) }
     }
 }
 
 @Composable
-private fun InProgress(content: TodayUiState.Content, copy: PlayerCopy, navigation: TodayNavigation) {
+private fun InProgress(town: TodayUiState.TownRows, copy: PlayerCopy, onMapOpen: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
         MyGameSectionTitle(label = fixedLabel(copy.fixedCopy(R.string.today_in_progress)))
-        content.lessonRow()?.let { running: TodayUiState.RunningLesson ->
-            MyGameNavRow(
-                title = copy.runningTitleOf(running.name),
-                status = copy.runningTimeOf(running),
-                onClick = { navigation.onLessonOpen(running.lesson) },
-            )
-        }
-        content.work?.let { work: TodayUiState.RunningWork ->
+        town.work?.let { work: TodayUiState.RunningWork ->
             WorkRow(title = copy.workTitleOf(work), status = copy.workTimeOf(work))
         }
-        content.job?.let { job: TodayUiState.JobOut ->
-            MyGameNavRow(title = copy.jobTitleOf(job), status = copy.jobTimeOf(job), onClick = navigation.onMapOpen)
+        town.job?.let { job: TodayUiState.JobOut ->
+            MyGameNavRow(title = copy.jobTitleOf(job), status = copy.jobTimeOf(job), onClick = onMapOpen)
         }
     }
 }
@@ -138,20 +132,14 @@ private fun WorkRow(title: MyGameLabel, status: MyGameLabel) {
     }
 }
 
-private fun TodayUiState.Content.hasWhatHappened(): Boolean = gained.isNotEmpty() || whatHappened != null
+private fun TodayUiState.TownRows.hasWhatHappened(): Boolean = gained.isNotEmpty() || whatHappened != null
 
-private fun TodayUiState.Content.hasInProgress(): Boolean = lessonRow() != null || work != null || job != null
-
-private fun TodayUiState.Content.lessonRow(): TodayUiState.RunningLesson? =
-    lesson.takeIf { first !is TodayUiState.FirstCard.LessonRunning }
+private fun TodayUiState.TownRows.hasInProgress(): Boolean = work != null || job != null
 
 private fun ((TodayIntent) -> Unit).actOn(card: TodayUiState.FirstCard, navigation: TodayNavigation) {
     when (card) {
         is TodayUiState.FirstCard.Study -> invoke(TodayIntent.StudyTapped(card.lesson))
-        is TodayUiState.FirstCard.StudyReleased -> invoke(TodayIntent.StudyTapped(card.lesson))
         is TodayUiState.FirstCard.Reviews -> card.readFirst?.let(navigation.onLessonOpen) ?: navigation.onReviewsOpen()
-        is TodayUiState.FirstCard.HoldoutCheck -> navigation.onHoldoutCheckOpen(card.band, card.week)
-        is TodayUiState.FirstCard.LessonRunning -> navigation.onLessonOpen(card.running.lesson)
         is TodayUiState.FirstCard.CaughtUp -> Unit
     }
 }
