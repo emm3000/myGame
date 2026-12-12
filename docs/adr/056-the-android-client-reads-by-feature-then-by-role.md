@@ -788,7 +788,7 @@ order:
   shell takes a `ShellNavigation` of callbacks. It exposes
   `rememberShell(towns, clock, shown: ShownScreen): Shell`, which
   obtains `TownStatusViewModel` and runs the shown/hidden effect;
-  `FramedScreen(shell, kind, doesScreenReadTown, navigation, ...)`
+  `FramedScreen(shell, kind, doesScreenReadLearner, navigation, ...)`
   draws the rest. `ShownScreen` replaces `TownStatusScreen`, the
   `Destination -> ShownScreen` map stays in `app`, and the status MVI
   types become internal. `TaskDockHook` becomes `DockHook`. The school

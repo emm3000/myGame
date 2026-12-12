@@ -53,7 +53,7 @@ What trunk holds, checked at `9bb0969ae`:
   | `HoldoutCheckViewModel` | `band: PlacementBand`, `week: HoldoutCheckWeek` | the destination |
   | `SchoolTextViewModel` | `text: TextId` | the destination |
   | `LessonWordsViewModel` | `walk: LessonWalk` | the destination |
-  | `RetainedWordsViewModel` | `doesScreenReadTown: Boolean` | the entry that draws the ring |
+  | `RetainedWordsViewModel` | `doesScreenReadLearner: Boolean` | the entry that draws the ring |
 
   `SignUpViewModel` and `VerifyEmailViewModel` also take a
   `SavedStateHandle`.
