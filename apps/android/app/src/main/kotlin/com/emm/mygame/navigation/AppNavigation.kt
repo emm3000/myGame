@@ -31,8 +31,8 @@ import com.emm.mygame.account.PlayerLanguageIntent
 import com.emm.mygame.account.PlayerLanguageUiState
 import com.emm.mygame.account.PlayerLanguageViewModel
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.town.HeldTown
-import com.emm.mygame.core.model.town.TownReader
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.feature.account.verification.VerificationBannerRoute
@@ -55,7 +55,7 @@ internal fun AppNavigation(
     val recorder: PhoneRecorder = koinInject()
     val navigator: Navigator = remember(backStack, links, recorder) { Navigator(backStack, links, recorder) }
     val sessionEnds: SessionEnds = koinInject()
-    val towns: TownReader = koinInject()
+    val learners: LearnerRepository = koinInject()
     NavigatorEventsEffect(
         navigator = navigator,
         sessionEnds = sessionEnds.ended,
@@ -64,12 +64,7 @@ internal fun AppNavigation(
     )
     val shown: NavKey? = backStack.lastOrNull()
     LifecycleStartEffect(follow, shown) {
-        follow.onIntent(
-            TownFollowIntent.ScreenShown(
-                isLessonFinishFollowed = shown.isLessonFinishFollowed(),
-                isTownReadOnOpen = shown.isTownReadOnOpen(),
-            ),
-        )
+        follow.onIntent(shown.toScreenShown())
         onStopOrDispose { follow.onIntent(TownFollowIntent.ScreenHidden) }
     }
     Column(
@@ -90,10 +85,10 @@ internal fun AppNavigation(
             bannerLanguage.onIntent(PlayerLanguageIntent.SessionClosed)
         }
         val banner: PlayerLanguageUiState by bannerLanguage.state.collectAsStateWithLifecycle()
-        val held: State<HeldTown?> = towns.town.collectAsStateWithLifecycle()
+        val learner: State<LearnerSnapshot?> = learners.learner.collectAsStateWithLifecycle()
         InPlayerLanguage(language = banner.language.takeIf { isSessionOpen }) {
             navigator.openTab?.let { open: Tab ->
-                AppNavigationBar(open = open, town = held.value?.town, onTabOpen = navigator::openTab)
+                AppNavigationBar(open = open, learner = learner.value, onTabOpen = navigator::openTab)
             }
             VerificationBannerRoute(isSessionOpen = isSessionOpen, isDrawn = !navigator.isOnTask)
         }
@@ -155,6 +150,12 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onT
     schoolTextEntry(navigator)
     reviewEntry(navigator, onTaskAnswer)
 }
+
+private fun NavKey?.toScreenShown(): TownFollowIntent.ScreenShown = TownFollowIntent.ScreenShown(
+    isLessonFinishFollowed = isLessonFinishFollowed(),
+    isTownReadOnOpen = isTownReadOnOpen(),
+    isLearnerReadOnOpen = isLearnerReadOnOpen(),
+)
 
 private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     null,
@@ -222,5 +223,28 @@ private fun NavKey?.isTownReadOnOpen(): Boolean = when (this as? Destination) {
     Destination.Map,
     is Destination.LessonWords,
     Destination.Settings,
+    -> false
+}
+
+private fun NavKey?.isLearnerReadOnOpen(): Boolean = when (this as? Destination) {
+    is Destination.SchoolText,
+    Destination.Map,
+    Destination.News,
+    -> true
+    null,
+    is Destination.SignIn,
+    Destination.SignUp,
+    Destination.ForgotPassword,
+    is Destination.MailedLink,
+    Destination.Naming,
+    Destination.Today,
+    Destination.Town,
+    is Destination.Place,
+    Destination.School,
+    is Destination.LessonWords,
+    Destination.Review,
+    Destination.Settings,
+    Destination.Placement,
+    is Destination.HoldoutCheck,
     -> false
 }

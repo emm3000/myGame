@@ -13,9 +13,9 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun RetainedWordsRing(
-    doesScreenReadTown: Boolean,
+    doesScreenReadLearner: Boolean,
     modifier: Modifier = Modifier,
-    viewModel: RetainedWordsViewModel = koinViewModel { parametersOf(doesScreenReadTown) },
+    viewModel: RetainedWordsViewModel = koinViewModel { parametersOf(doesScreenReadLearner) },
 ) {
     val state: RetainedWordsUiState by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {

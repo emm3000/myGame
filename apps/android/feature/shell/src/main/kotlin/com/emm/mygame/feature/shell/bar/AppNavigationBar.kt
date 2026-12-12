@@ -9,8 +9,8 @@ import com.emm.mygame.core.designsystem.navigation.MyGameNavigationCount
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationItem
 import com.emm.mygame.core.designsystem.navigation.MyGameNavigationItems
 import com.emm.mygame.core.designsystem.text.formatQuantity
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.shell.R
@@ -18,12 +18,12 @@ import com.emm.mygame.feature.shell.R
 @Composable
 fun AppNavigationBar(
     open: Tab,
-    town: TownSnapshot?,
+    learner: LearnerSnapshot?,
     onTabOpen: (Tab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
-    val reviewsDue: MyGameNavigationCount? = (town?.nextStep as? NextStep.Reviews)?.count?.let { count: Int ->
+    val reviewsDue: MyGameNavigationCount? = (learner?.nextStep as? LearnerNextStep.Reviews)?.count?.let { count: Int ->
         val drawn: String = formatQuantity(count.toLong())
         MyGameNavigationCount(
             drawn = drawn,

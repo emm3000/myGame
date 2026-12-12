@@ -43,7 +43,7 @@ fun FramedScreen(
         when (kind) {
             FrameKind.Home -> Unit
             FrameKind.Place -> FrameHeader(navigation = navigation) {
-                RetainedWordsRing(doesScreenReadTown = true)
+                RetainedWordsRing(doesScreenReadLearner = false)
             }
             FrameKind.Door, FrameKind.Task -> FrameHeader(navigation = navigation)
         }

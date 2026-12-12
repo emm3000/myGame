@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.guidance.NextStep
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
@@ -35,6 +36,8 @@ class TownFollowViewModelTest {
 
     private val towns: FakeTownRepository = FakeTownRepository()
 
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
     private val deviceStart: Instant = Instant.parse("2026-11-07T10:00:00Z")
 
     private fun runningTown(readAt: Instant, finishesAt: Instant): TownSnapshot = townOf(readAt).copy(
@@ -42,8 +45,15 @@ class TownFollowViewModelTest {
         nextStep = NextStep.LessonRunning(goal = null, text = null),
     )
 
+    private fun shown(
+        isLessonFinishFollowed: Boolean = false,
+        isTownReadOnOpen: Boolean = false,
+        isLearnerReadOnOpen: Boolean = false,
+    ): TownFollowIntent.ScreenShown =
+        TownFollowIntent.ScreenShown(isLessonFinishFollowed, isTownReadOnOpen, isLearnerReadOnOpen)
+
     private fun TestScope.followOf(clock: TestClock): TownFollowViewModel {
-        val viewModel = TownFollowViewModel(towns, clock)
+        val viewModel = TownFollowViewModel(towns, learner, clock)
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
@@ -61,7 +71,7 @@ class TownFollowViewModelTest {
     ) {
         towns.hold(HeldTown(town, gap = Duration.ZERO))
         viewModel.onIntent(
-            TownFollowIntent.ScreenShown(isLessonFinishFollowed = isLessonFinishFollowed, isTownReadOnOpen = true),
+            shown(isLessonFinishFollowed = isLessonFinishFollowed, isTownReadOnOpen = true),
         )
         runCurrent()
     }
@@ -88,8 +98,8 @@ class TownFollowViewModelTest {
     fun `reads the town once when a followed screen opens with no town held`() = runTest {
         val viewModel: TownFollowViewModel = followOf(TestClock(testScheduler, deviceStart))
 
-        viewModel.onIntent(TownFollowIntent.ScreenShown(isLessonFinishFollowed = true, isTownReadOnOpen = true))
-        viewModel.onIntent(TownFollowIntent.ScreenShown(isLessonFinishFollowed = true, isTownReadOnOpen = true))
+        viewModel.onIntent(shown(isLessonFinishFollowed = true, isTownReadOnOpen = true))
+        viewModel.onIntent(shown(isLessonFinishFollowed = true, isTownReadOnOpen = true))
         runCurrent()
 
         assertEquals(1, towns.readCount)
@@ -101,7 +111,7 @@ class TownFollowViewModelTest {
         val viewModel: TownFollowViewModel = followOf(clock)
         towns.answerRead(TownReadResult.Read(runningTown(readAt = clock.now() - 1.minutes, finishesAt = clock.now())))
 
-        viewModel.onIntent(TownFollowIntent.ScreenShown(isLessonFinishFollowed = true, isTownReadOnOpen = true))
+        viewModel.onIntent(shown(isLessonFinishFollowed = true, isTownReadOnOpen = true))
         runCurrent()
 
         assertEquals(2, towns.readCount)
@@ -111,7 +121,7 @@ class TownFollowViewModelTest {
     fun `leaves the read on open to a followed screen that reads the town`() = runTest {
         val viewModel: TownFollowViewModel = followOf(TestClock(testScheduler, deviceStart))
 
-        viewModel.onIntent(TownFollowIntent.ScreenShown(isLessonFinishFollowed = true, isTownReadOnOpen = false))
+        viewModel.onIntent(shown(isLessonFinishFollowed = true, isTownReadOnOpen = false))
         runCurrent()
 
         assertEquals(0, towns.readCount)
@@ -205,5 +215,37 @@ class TownFollowViewModelTest {
         runCurrent()
 
         assertEquals(1, towns.sentAfterNowCount)
+    }
+
+    @Test
+    fun `reads the learner once when a door opens with no learner held`() = runTest {
+        val viewModel: TownFollowViewModel = followOf(TestClock(testScheduler, deviceStart))
+
+        viewModel.onIntent(shown(isLearnerReadOnOpen = true))
+        viewModel.onIntent(shown(isLearnerReadOnOpen = true))
+        runCurrent()
+
+        assertEquals(1, learner.readCount)
+    }
+
+    @Test
+    fun `sends no learner read when a door opens with a learner held`() = runTest {
+        learner.hold(learnerOf(deviceStart))
+        val viewModel: TownFollowViewModel = followOf(TestClock(testScheduler, deviceStart))
+
+        viewModel.onIntent(shown(isLearnerReadOnOpen = true))
+        runCurrent()
+
+        assertEquals(0, learner.readCount)
+    }
+
+    @Test
+    fun `leaves the learner read to a screen that reads the learner`() = runTest {
+        val viewModel: TownFollowViewModel = followOf(TestClock(testScheduler, deviceStart))
+
+        viewModel.onIntent(shown(isLearnerReadOnOpen = false))
+        runCurrent()
+
+        assertEquals(0, learner.readCount)
     }
 }

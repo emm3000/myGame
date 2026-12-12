@@ -54,46 +54,6 @@ class TownRegisteredTest {
     }
 
     @Test
-    fun `registers the ring's rise with the count it held`() {
-        val before: TownSnapshot = townOf(retained = RetainedWords(count = 1, total = 5))
-        val after: TownSnapshot = townOf(retained = RetainedWords(count = 2, total = 5))
-
-        assertEquals(TownRegistered.RingRise(countBefore = 1), registeredBetween(before, after).ringRise)
-    }
-
-    @Test
-    fun `registers no ring when a retained word falls back`() {
-        val before: TownSnapshot = townOf(retained = RetainedWords(count = 2, total = 5))
-        val after: TownSnapshot = townOf(retained = RetainedWords(count = 1, total = 5))
-
-        assertNull(registeredBetween(before, after).ringRise)
-    }
-
-    @Test
-    fun `registers no ring when the ring counts another lesson`() {
-        val before: TownSnapshot = townOf(retained = RetainedWords(count = 4, total = 5))
-        val after: TownSnapshot = townOf(retained = RetainedWords(count = 5, total = 6))
-
-        assertNull(registeredBetween(before, after).ringRise)
-    }
-
-    @Test
-    fun `registers no ring while the earlier read holds none`() {
-        val before: TownSnapshot = townOf(retained = null)
-        val after: TownSnapshot = townOf(retained = RetainedWords(count = 1, total = 5))
-
-        assertNull(registeredBetween(before, after).ringRise)
-    }
-
-    @Test
-    fun `registers no ring while the later read holds none`() {
-        val before: TownSnapshot = townOf(retained = RetainedWords(count = 1, total = 5))
-        val after: TownSnapshot = townOf(retained = null)
-
-        assertNull(registeredBetween(before, after).ringRise)
-    }
-
-    @Test
     fun `registers the running lesson the later read holds studied`() {
         val before: TownSnapshot = townOf(slot = runningLesson, studied = emptySet())
         val after: TownSnapshot = townOf(slot = null, studied = setOf(runningLesson))

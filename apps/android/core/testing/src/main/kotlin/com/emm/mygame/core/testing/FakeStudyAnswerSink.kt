@@ -1,11 +1,9 @@
 package com.emm.mygame.core.testing
 
-import com.emm.mygame.core.model.holdout.HoldoutCheck
 import com.emm.mygame.core.model.learning.DueReviews
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyAnswerSink
-import com.emm.mygame.core.model.reminder.TownAnswerFreshness
 import com.emm.mygame.core.model.report.TownReport
-import com.emm.mygame.core.model.town.TownSnapshot
 import java.util.concurrent.CopyOnWriteArrayList
 
 class FakeStudyAnswerSink : StudyAnswerSink {
@@ -15,8 +13,8 @@ class FakeStudyAnswerSink : StudyAnswerSink {
     val answers: List<StudyAnswer>
         get() = _answers.toList()
 
-    override fun townAnswered(town: TownSnapshot, freshness: TownAnswerFreshness) {
-        _answers += StudyAnswer.Town(town, freshness)
+    override fun learnerAnswered(learner: LearnerSnapshot, areCardsFresh: Boolean) {
+        _answers += StudyAnswer.Learner(learner, areCardsFresh)
     }
 
     override fun reviewsAnswered(reviews: DueReviews) {
@@ -25,10 +23,6 @@ class FakeStudyAnswerSink : StudyAnswerSink {
 
     override fun reportAnswered(report: TownReport) {
         _answers += StudyAnswer.Report(report)
-    }
-
-    override fun holdoutChecksAnswered(checks: List<HoldoutCheck>) {
-        _answers += StudyAnswer.HoldoutChecks(checks)
     }
 
     override fun sessionChanged() {

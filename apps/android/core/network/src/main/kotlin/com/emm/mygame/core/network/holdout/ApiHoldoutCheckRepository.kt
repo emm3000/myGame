@@ -12,8 +12,6 @@ import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.models.HoldoutCheckAnswers
 import com.emm.mygame.core.network.generated.models.HoldoutChecks
 import com.emm.mygame.core.network.placement.toWire
-import com.emm.mygame.core.network.reminder.StudyAnswers
-import com.emm.mygame.core.network.reminder.StudyRequest
 import java.io.IOException
 import java.net.HttpURLConnection
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,16 +20,13 @@ import retrofit2.Response
 
 internal class ApiHoldoutCheckRepository(
     private val api: DefaultApi,
-    private val studyAnswers: StudyAnswers,
     private val ioDispatcher: CoroutineDispatcher,
 ) : HoldoutCheckRepository {
 
     override suspend fun read(): HoldoutChecksReadResult = withContext(ioDispatcher) {
         try {
-            val study: StudyRequest = studyAnswers.sending()
             val checks: List<HoldoutCheck> = api.holdoutChecksGet().checksOrNull()
                 ?: return@withContext HoldoutChecksReadResult.Unreachable
-            studyAnswers.holdoutChecksAnswered(study, checks)
             HoldoutChecksReadResult.Read(checks)
         } catch (expectedOutage: IOException) {
             HoldoutChecksReadResult.Unreachable
@@ -61,8 +56,7 @@ internal class ApiHoldoutCheckRepository(
     private suspend fun change(send: suspend () -> Response<HoldoutChecks>): HoldoutCheckChangeResult =
         withContext(ioDispatcher) {
             try {
-                val study: StudyRequest = studyAnswers.sending()
-                changeOf(send(), study)
+                changeOf(send())
             } catch (expectedOutage: IOException) {
                 HoldoutCheckChangeResult.Unreachable
             } catch (expectedMalformedBody: IllegalArgumentException) {
@@ -70,11 +64,10 @@ internal class ApiHoldoutCheckRepository(
             }
         }
 
-    private fun changeOf(response: Response<HoldoutChecks>, study: StudyRequest): HoldoutCheckChangeResult {
+    private fun changeOf(response: Response<HoldoutChecks>): HoldoutCheckChangeResult {
         val refusal: HoldoutCheckRefusal? = refusals[response.code()]
         if (refusal != null) return HoldoutCheckChangeResult.Refused(refusal)
         val checks: List<HoldoutCheck> = response.checksOrNull() ?: return HoldoutCheckChangeResult.Unreachable
-        studyAnswers.holdoutChecksAnswered(study, checks)
         return HoldoutCheckChangeResult.Changed(checks)
     }
 

@@ -159,13 +159,11 @@ internal class ApiTownRepository(
     private fun readTown(response: Response<TownOverview>, request: TownRequest): TownSnapshot? =
         response.body()?.toSnapshot()?.also { town: TownSnapshot ->
             hold(request) { HeldTown(town, gap = gapOf(town.readAt, clock)) }
-            answers.townAnswered(request, town)
         }
 
     private fun answeredTown(response: Response<TownOverview>, request: TownRequest): TownSnapshot? =
         response.body()?.toSnapshot()?.also { town: TownSnapshot ->
             hold(request) { last: HeldTown? -> HeldTown(town, gap = last?.gap ?: gapOf(town.readAt, clock)) }
-            answers.townAnswered(request, town)
         }
 
     private fun hold(request: TownRequest, next: (HeldTown?) -> HeldTown?) {

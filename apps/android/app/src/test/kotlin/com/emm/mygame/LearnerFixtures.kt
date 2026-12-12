@@ -13,16 +13,18 @@ internal fun learnerOf(
     lessons: List<LearnerSnapshot.Lesson> = emptyList(),
     nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
     texts: List<LearnerSnapshot.TextTitle> = emptyList(),
+    retainedWords: LearnerSnapshot.RetainedWords? = null,
+    nextDueAt: Instant? = null,
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons,
     texts = texts,
     hasBandStarted = false,
     bandLines = emptyList(),
-    retainedWords = null,
+    retainedWords = retainedWords,
     stableWordCount = 0,
     retainedWordCount = 0,
     nextStep = nextStep,
-    nextDueAt = null,
+    nextDueAt = nextDueAt,
     readAt = readAt,
 )
 

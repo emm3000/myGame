@@ -62,8 +62,6 @@ class StudyReminderStore(
             if (facts == _facts.value) return
             preferences.edit {
                 putString(CARDS_WAITING_FROM, facts.cardsWaitingFrom?.toString())
-                putString(LESSON_FINISHING_AT, facts.lessonFinishingAt?.toString())
-                putBoolean(IS_CHECK_DUE, facts.isCheckDue)
                 putBoolean(IS_LESSON_READY, facts.isLessonReady)
             }
             _facts.value = facts
@@ -91,8 +89,6 @@ class StudyReminderStore(
 private const val IS_ON: String = "is_on"
 private const val TIME_SECOND_OF_DAY: String = "time_second_of_day"
 private const val CARDS_WAITING_FROM: String = "cards_waiting_from"
-private const val LESSON_FINISHING_AT: String = "lesson_finishing_at"
-private const val IS_CHECK_DUE: String = "is_check_due"
 private const val IS_LESSON_READY: String = "is_lesson_ready"
 private const val SCAFFOLD: String = "scaffold"
 private const val CHROME_PHASE: String = "chrome_phase"
@@ -107,8 +103,6 @@ private fun SharedPreferences.storedChoice(): StudyReminderChoice {
 
 private fun SharedPreferences.storedFacts(): StudyReminderFacts = StudyReminderFacts(
     cardsWaitingFrom = getString(CARDS_WAITING_FROM, null)?.let(Instant::parseOrNull),
-    lessonFinishingAt = getString(LESSON_FINISHING_AT, null)?.let(Instant::parseOrNull),
-    isCheckDue = getBoolean(IS_CHECK_DUE, false),
     isLessonReady = getBoolean(IS_LESSON_READY, false),
 )
 

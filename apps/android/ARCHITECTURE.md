@@ -105,9 +105,9 @@ Starting a lesson:
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
 - `AppNavigationBar`, in `bar`, draws the four `Tab`s (Today, Town, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
-- The ring and the bar read the held town, never a screen's state.
+- The ring and the bar read the held learner, `LearnerRepository.learner`, never a screen's state. The ring reads it when its screen does not (`doesScreenReadLearner`).
 - The one channel from a task screen: its answer calls `onTaskAnswer` (a lesson started, a review answered, a placement or a holdout check ended), which `AppNavigation` sends to `TownFollowViewModel` as `TaskAnswered`.
-- `TownFollowViewModel` reads the town anew, so the ring and the bar redraw; it also reads at a lesson's finish while the screen shown follows it.
+- `TownFollowViewModel` reads the town anew; it also reads at a lesson's finish while the screen shown follows it, and reads the learner once when a door, whose header draws no ring, opens with none held, so the bar counts the reviews due.
 
 ## Where a new thing goes
 

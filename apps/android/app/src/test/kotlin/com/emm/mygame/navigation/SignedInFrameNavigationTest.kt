@@ -46,7 +46,7 @@ class SignedInFrameNavigationTest(private val screen: Screen) : AppNavigationFix
         reports.answerRead(ReportReadResult.Read(nothingDue))
         reports.answerNews(TownNewsReadResult.Read(emptyList()))
         showingStack(*screen.stack.toTypedArray(), town = runningTown())
-        composeRule.waitUntil(WAIT_MILLIS) { towns.readCount > 0 }
+        composeRule.waitUntil(WAIT_MILLIS) { learner.readCount > 0 }
         screen.doorAbove?.let { door: String -> link(door).performClick() }
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         composeRule.waitForIdle()

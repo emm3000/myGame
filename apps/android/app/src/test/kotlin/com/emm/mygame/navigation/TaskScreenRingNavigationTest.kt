@@ -15,7 +15,12 @@ class TaskScreenRingNavigationTest(private val task: TaskScreen) : AppNavigation
     @Test
     fun `a task screen's header draws no ring`() {
         learning.answerRead(noReviews)
-        showingStack(Destination.Today, Destination.Town, task.shown, town = playedTown(retainedWords = threeOfFive))
+        showingStack(
+            Destination.Today,
+            Destination.Town,
+            task.shown,
+            learnerRead = playedLearner(retainedWords = threeOfFive),
+        )
         link("Pueblo")
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         composeRule.waitForIdle()

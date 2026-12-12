@@ -62,7 +62,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntry(navigator: Navigator) {
                     onSigningOut = navigator::signingOut,
                     onSignedOut = { navigator.signedOut(isSessionEnded = false) },
                 ),
-                ring = { RetainedWordsRing(doesScreenReadTown = false) },
+                ring = { RetainedWordsRing(doesScreenReadLearner = false) },
             )
         }
     }

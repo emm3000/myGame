@@ -2,11 +2,10 @@ package com.emm.mygame.core.projection
 
 import kotlin.time.Instant
 
-enum class StudyReminderLine { Cards, Check, Lesson }
+enum class StudyReminderLine { Cards, Lesson }
 
 fun studyReminderLineAt(facts: StudyReminderFacts, firedAt: Instant): StudyReminderLine? = when {
-    facts.wordsWaitingFrom?.let { waitingFrom: Instant -> waitingFrom <= firedAt } == true -> StudyReminderLine.Cards
-    facts.isCheckDue -> StudyReminderLine.Check
+    facts.cardsWaitingFrom?.let { waitingFrom: Instant -> waitingFrom <= firedAt } == true -> StudyReminderLine.Cards
     facts.isLessonReady -> StudyReminderLine.Lesson
     else -> null
 }

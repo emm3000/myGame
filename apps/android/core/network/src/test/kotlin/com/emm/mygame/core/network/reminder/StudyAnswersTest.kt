@@ -1,30 +1,20 @@
 package com.emm.mygame.core.network.reminder
 
-import com.emm.mygame.core.model.holdout.HoldoutCheck
 import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
-import com.emm.mygame.core.model.holdout.HoldoutChecksReadResult
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.placement.PlacementBand
-import com.emm.mygame.core.model.reminder.TownAnswerFreshness
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.report.TownReport
-import com.emm.mygame.core.model.town.TownFoundResult
-import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.building.TownWorkResult
-import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
-import com.emm.mygame.core.model.town.hiring.TownHiringResult
-import com.emm.mygame.core.model.town.jobs.JobTarget
-import com.emm.mygame.core.model.town.jobs.TownJobResult
-import com.emm.mygame.core.model.town.school.TownLessonResult
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.FakeTokenCipher
@@ -77,50 +67,44 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `every town answer reaches the reminder`() = runTest {
-        repeat(TOWN_ROUTES) { api.enqueue(json(200, TOWN)) }
-        val towns: TownRepository = town()
-        val target = JobTarget(area = 3, site = 5)
-        val team: Map<TownHireKind, Int> = mapOf(TownHireKind.Worker to 2)
+    fun `every learner answer reaches the reminder`() = runTest {
+        repeat(2) { api.enqueue(json(200, LEARNER)) }
+        val repository: LearnerRepository = learner()
 
-        val answered: List<TownSnapshot?> = listOf(
-            (towns.read() as? TownReadResult.Read)?.town,
-            (towns.found("Riverton") as? TownFoundResult.Founded)?.town,
-            (towns.startWork(TownBuildingKind.Farm) as? TownWorkResult.Answered)?.town,
-            (towns.stopWork(TownBuildingKind.Farm, level = 2) as? TownWorkResult.Answered)?.town,
-            (towns.startLesson(LessonId("lesson-1")) as? TownLessonResult.Answered)?.town,
-            (towns.stopLesson(LessonId("lesson-1")) as? TownLessonResult.Answered)?.town,
-            (towns.placeHiring(TownHireKind.Worker, count = 2) as? TownHiringResult.Answered)?.town,
-            (towns.stopHiring(TownHireKind.Worker, HIRING_STARTED_AT) as? TownHiringResult.Answered)?.town,
-            (towns.sendJob(target, team, hours = 2) as? TownJobResult.Answered)?.town,
-            (towns.sendCleanUp(target, team) as? TownJobResult.Answered)?.town,
-            (towns.callJobBack(HIRING_STARTED_AT) as? TownJobResult.Answered)?.town,
+        val answered: List<LearnerSnapshot?> = listOf(
+            (repository.read() as? LearnerReadResult.Read)?.learner,
+            (repository.startLesson(LessonId("lesson-1")) as? LessonStartResult.Started)?.learner,
         )
 
-        assertEquals(answered.map { town: TownSnapshot? -> town?.let(::freshTown) }, sink.answers)
+        assertEquals(answered.map { read: LearnerSnapshot? -> read?.let(::freshLearner) }, sink.answers)
     }
 
     @Test
-    fun `a 204 feeds nothing`() = runTest {
-        repeat(2) { api.enqueue(MockResponse.Builder().code(204).build()) }
-        val towns: TownRepository = town()
+    fun `a town's running lesson never reaches the reminder`() = runTest {
+        api.enqueue(json(200, TOWN.replace(NO_LESSON_SLOT, RUNNING_LESSON)))
 
-        towns.markTipSeen(TipKind.People)
-        towns.dismissGuidance()
+        town().read()
 
         assertEquals(emptyList<StudyAnswer>(), sink.answers)
     }
 
     @Test
-    fun `a town answer carries its due holdout checks`() = runTest {
+    fun `a town's due holdout check never reaches the reminder`() = runTest {
         api.enqueue(json(200, TOWN.replace(NO_DUE_CHECK, ONE_DUE_CHECK)))
 
-        val read: TownSnapshot = (town().read() as TownReadResult.Read).town
+        town().read()
 
-        assertEquals(
-            listOf(TownSnapshot.DueHoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)),
-            read.dueHoldoutChecks,
-        )
+        assertEquals(emptyList<StudyAnswer>(), sink.answers)
+    }
+
+    @Test
+    fun `a holdout checks answer never reaches the reminder`() = runTest {
+        repeat(2) { api.enqueue(json(200, checks(DUE_CHECK))) }
+
+        holdoutChecks().read()
+        holdoutChecks().skip(PlacementBand.Second, HoldoutCheckWeek.Eighth)
+
+        assertEquals(emptyList<StudyAnswer>(), sink.answers)
     }
 
     @Test
@@ -142,44 +126,18 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `a holdout checks read reaches the reminder`() = runTest {
-        api.enqueue(json(200, checks(DUE_CHECK)))
-
-        holdoutChecks().read()
-
-        assertEquals(
-            listOf(StudyAnswer.HoldoutChecks(listOf(HoldoutCheck.Due(PlacementBand.First, HoldoutCheckWeek.Eighth)))),
-            sink.answers,
-        )
-    }
-
-    @Test
-    fun `a holdout check change feeds check due`() = runTest {
-        api.enqueue(json(200, checks(DUE_CHECK)))
-
-        holdoutChecks().skip(PlacementBand.Second, HoldoutCheckWeek.Eighth)
-
-        assertEquals(
-            listOf(StudyAnswer.HoldoutChecks(listOf(HoldoutCheck.Due(PlacementBand.First, HoldoutCheckWeek.Eighth)))),
-            sink.answers,
-        )
-    }
-
-    @Test
     fun `a refusal or an outage feeds nothing`() = runTest {
-        api.enqueue(json(409, "{}"))
         api.enqueue(json(500, "{}"))
         api.enqueue(json(503, "{}"))
-        api.enqueue(json(404, """{"kind":"TownNotFound"}"""))
-        api.enqueue(json(409, """{"kind":"WaitingListFull","params":{"cap":2}}"""))
+        api.enqueue(json(500, "{}"))
+        api.enqueue(json(409, """{"kind":"LessonAlreadyStudied"}"""))
 
-        holdoutChecks().begin(PlacementBand.First, HoldoutCheckWeek.Eighth)
         learning().reviews()
         reports().read()
-        town().read()
-        town().startWork(TownBuildingKind.Farm)
+        learner().read()
+        learner().startLesson(LessonId("lesson-1"))
         api.close()
-        holdoutChecks().read()
+        learner().read()
 
         assertEquals(emptyList<StudyAnswer>(), sink.answers)
     }
@@ -210,164 +168,101 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `a town answer older than the last holdout checks answer leaves check due to it`() = runTest {
+    fun `a learner answer older than the last reviews answer leaves the cards to it`() = runTest {
         val held: HeldAnswers = HeldAnswers()
-        val townAnswer: CountDownLatch = held.holding(TOWN_PATH, json(200, TOWN.replace(NO_DUE_CHECK, ONE_DUE_CHECK)))
-        held.answering(CHECKS_PATH, json(200, checks()))
-        api.dispatcher = held
-        val towns: TownRepository = town()
-
-        val staleRead: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
-        api.takeRequestWithin()
-        holdoutChecks().read()
-        townAnswer.countDown()
-        val town: TownSnapshot = (staleRead.await() as TownReadResult.Read).town
-
-        val checkLeft = TownAnswerFreshness(areCardsFresh = true, isCheckFresh = false)
-        assertEquals(listOf(StudyAnswer.HoldoutChecks(emptyList()), StudyAnswer.Town(town, checkLeft)), sink.answers)
-    }
-
-    @Test
-    fun `drops a holdout checks answer older than the last town answer`() = runTest {
-        val held: HeldAnswers = HeldAnswers()
-        val checksAnswer: CountDownLatch = held.holding(CHECKS_PATH, json(200, checks(DUE_CHECK)))
-        held.answering(TOWN_PATH, json(200, TOWN))
-        api.dispatcher = held
-        val checks: HoldoutCheckRepository = holdoutChecks()
-
-        val staleRead: Deferred<HoldoutChecksReadResult> =
-            async(start = CoroutineStart.UNDISPATCHED) { checks.read() }
-        api.takeRequestWithin()
-        val town: TownSnapshot = (town().read() as TownReadResult.Read).town
-        checksAnswer.countDown()
-        staleRead.await()
-
-        assertEquals(listOf(freshTown(town)), sink.answers)
-    }
-
-    @Test
-    fun `a town answer older than the last reviews answer leaves the cards to it`() = runTest {
-        val held: HeldAnswers = HeldAnswers()
-        val townAnswer: CountDownLatch = held.holding(TOWN_PATH, json(200, TOWN))
+        val learnerAnswer: CountDownLatch = held.holding(LEARNER_PATH, json(200, LEARNER))
         held.answering(REVIEWS_PATH, json(200, NOTHING_DUE))
         api.dispatcher = held
-        val towns: TownRepository = town()
+        val repository: LearnerRepository = learner()
 
-        val staleRead: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
+        val staleRead: Deferred<LearnerReadResult> = async(start = CoroutineStart.UNDISPATCHED) { repository.read() }
         api.takeRequestWithin()
         val reviews: DueReviews = (learning().reviews() as ReviewsReadResult.Read).reviews
-        townAnswer.countDown()
-        val town: TownSnapshot = (staleRead.await() as TownReadResult.Read).town
+        learnerAnswer.countDown()
+        val answered: LearnerSnapshot = (staleRead.await() as LearnerReadResult.Read).learner
 
-        val cardsLeft = TownAnswerFreshness(areCardsFresh = false, isCheckFresh = true)
-        assertEquals(listOf(StudyAnswer.Reviews(reviews), StudyAnswer.Town(town, cardsLeft)), sink.answers)
+        assertEquals(
+            listOf(StudyAnswer.Reviews(reviews), StudyAnswer.Learner(answered, areCardsFresh = false)),
+            sink.answers,
+        )
     }
 
     @Test
-    fun `drops a reviews answer older than the last town answer`() = runTest {
+    fun `drops a reviews answer older than the last learner answer`() = runTest {
         val held: HeldAnswers = HeldAnswers()
         val reviewsAnswer: CountDownLatch = held.holding(REVIEWS_PATH, json(200, NOTHING_DUE))
-        held.answering(TOWN_PATH, json(200, TOWN))
+        held.answering(LEARNER_PATH, json(200, LEARNER))
         api.dispatcher = held
         val learning: LearningRepository = learning()
 
         val staleRead: Deferred<ReviewsReadResult> = async(start = CoroutineStart.UNDISPATCHED) { learning.reviews() }
         api.takeRequestWithin()
-        val town: TownSnapshot = (town().read() as TownReadResult.Read).town
+        val answered: LearnerSnapshot = (learner().read() as LearnerReadResult.Read).learner
         reviewsAnswer.countDown()
         staleRead.await()
 
-        assertEquals(listOf(freshTown(town)), sink.answers)
+        assertEquals(listOf(freshLearner(answered)), sink.answers)
     }
 
     @Test
-    fun `drops a Report answer older than the last town answer`() = runTest {
+    fun `drops a Report answer older than the last learner answer`() = runTest {
         val held: HeldAnswers = HeldAnswers()
         val reportAnswer: CountDownLatch = held.holding(REPORT_PATH, json(200, REPORT))
-        held.answering(TOWN_PATH, json(200, TOWN))
+        held.answering(LEARNER_PATH, json(200, LEARNER))
         api.dispatcher = held
         val reports: ReportRepository = reports()
 
         val staleRead: Deferred<ReportReadResult> = async(start = CoroutineStart.UNDISPATCHED) { reports.read() }
         api.takeRequestWithin()
-        val town: TownSnapshot = (town().read() as TownReadResult.Read).town
+        val answered: LearnerSnapshot = (learner().read() as LearnerReadResult.Read).learner
         reportAnswer.countDown()
         staleRead.await()
 
-        assertEquals(listOf(freshTown(town)), sink.answers)
+        assertEquals(listOf(freshLearner(answered)), sink.answers)
     }
 
     @Test
-    fun `keeps a reviews answer sent after a town read that answered first`() = runTest {
+    fun `keeps a reviews answer sent after a learner read that answered first`() = runTest {
         val held: HeldAnswers = HeldAnswers()
-        val townAnswer: CountDownLatch = held.holding(TOWN_PATH, json(200, TOWN))
+        val learnerAnswer: CountDownLatch = held.holding(LEARNER_PATH, json(200, LEARNER))
         val reviewsAnswer: CountDownLatch = held.holding(REVIEWS_PATH, json(200, NOTHING_DUE))
         api.dispatcher = held
-        val towns: TownRepository = town()
+        val repository: LearnerRepository = learner()
         val learning: LearningRepository = learning()
 
-        val townRead: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
+        val learnerRead: Deferred<LearnerReadResult> = async(start = CoroutineStart.UNDISPATCHED) { repository.read() }
         api.takeRequestWithin()
         val reviewsRead: Deferred<ReviewsReadResult> =
             async(start = CoroutineStart.UNDISPATCHED) { learning.reviews() }
         api.takeRequestWithin()
-        townAnswer.countDown()
-        val town: TownSnapshot = (townRead.await() as TownReadResult.Read).town
+        learnerAnswer.countDown()
+        val answered: LearnerSnapshot = (learnerRead.await() as LearnerReadResult.Read).learner
         reviewsAnswer.countDown()
         val reviews: DueReviews = (reviewsRead.await() as ReviewsReadResult.Read).reviews
 
-        assertEquals(listOf(freshTown(town), StudyAnswer.Reviews(reviews)), sink.answers)
+        assertEquals(listOf(freshLearner(answered), StudyAnswer.Reviews(reviews)), sink.answers)
     }
 
     @Test
-    fun `a town read after a reviews answer gets an answer sent after it, never the read already out`() = runTest {
+    fun `drops a learner answer older than the last learner answer`() = runTest {
         val held: HeldAnswers = HeldAnswers()
-        val townAnswer: CountDownLatch = held.holding(TOWN_PATH, json(200, TOWN))
-        held.answering(REVIEWS_PATH, json(200, NOTHING_DUE))
+        val readAnswer: CountDownLatch = held.holding(LEARNER_PATH, json(200, LEARNER))
+        held.answering(LESSONS_PATH, json(200, LEARNER))
         api.dispatcher = held
-        val towns: TownRepository = town()
+        val repository: LearnerRepository = learner()
 
-        val readOut: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
+        val staleRead: Deferred<LearnerReadResult> = async(start = CoroutineStart.UNDISPATCHED) { repository.read() }
         api.takeRequestWithin()
-        learning().reviews()
-        val readAfter: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
-        townAnswer.countDown()
-        readOut.await()
-        val town: TownSnapshot = (readAfter.await() as TownReadResult.Read).town
-
-        assertEquals(freshTown(town), sink.answers.last())
-    }
-
-    @Test
-    fun `drops a town answer older than the last town answer`() = runTest {
-        val held: HeldAnswers = HeldAnswers()
-        val readAnswer: CountDownLatch = held.holding(TOWN_PATH, json(200, TOWN))
-        held.answering(WORK_PATH, json(200, TOWN))
-        api.dispatcher = held
-        val towns: TownRepository = town()
-
-        val staleRead: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { towns.read() }
-        api.takeRequestWithin()
-        val worked: TownSnapshot = (towns.startWork(TownBuildingKind.Farm) as TownWorkResult.Answered).town
+        val started: LearnerSnapshot =
+            (repository.startLesson(LessonId("lesson-1")) as LessonStartResult.Started).learner
         readAnswer.countDown()
         staleRead.await()
 
-        assertEquals(listOf(freshTown(worked)), sink.answers)
+        assertEquals(listOf(freshLearner(started)), sink.answers)
     }
 
-    @Test
-    fun `keeps a town answer whose read started after the last holdout checks answer`() = runTest {
-        api.enqueue(json(200, checks()))
-        api.enqueue(json(200, TOWN))
-
-        holdoutChecks().read()
-        val read: TownSnapshot = (town().read() as TownReadResult.Read).town
-
-        assertEquals(listOf(StudyAnswer.HoldoutChecks(emptyList()), freshTown(read)), sink.answers)
-    }
-
-    private fun freshTown(town: TownSnapshot): StudyAnswer =
-        StudyAnswer.Town(town, TownAnswerFreshness(areCardsFresh = true, isCheckFresh = true))
+    private fun freshLearner(learner: LearnerSnapshot): StudyAnswer =
+        StudyAnswer.Learner(learner, areCardsFresh = true)
 
     private fun studyAnswers(): StudyAnswers =
         answers ?: StudyAnswers(store, sink).also { created: StudyAnswers -> answers = created }
@@ -378,6 +273,12 @@ class StudyAnswersTest {
         studyAnswers = studyAnswers(),
         clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:00:00Z")),
     ).towns
+
+    private fun TestScope.learner(): LearnerRepository = apiRepositories(
+        endpoint = slowMachineEndpoint(api.url("/api/").toString()),
+        tokenStore = store,
+        studyAnswers = studyAnswers(),
+    ).learner
 
     private fun TestScope.learning(): LearningRepository = apiRepositories(
         endpoint = slowMachineEndpoint(api.url("/api/").toString()),
@@ -403,16 +304,23 @@ class StudyAnswersTest {
     private fun checks(vararg states: String): String = """{"checks":[${states.joinToString(",")}]}"""
 
     private companion object {
-        const val TOWN_ROUTES: Int = 11
-        const val TOWN_PATH: String = "/api/town"
+        const val LEARNER_PATH: String = "/api/learner"
+        const val LESSONS_PATH: String = "/api/lessons"
         const val REVIEWS_PATH: String = "/api/reviews"
         const val REPORT_PATH: String = "/api/report"
-        const val WORK_PATH: String = "/api/town/work"
-        const val CHECKS_PATH: String = "/api/holdout-checks"
-        val HIRING_STARTED_AT: Instant = Instant.parse("2026-11-05T09:00:00Z")
         const val DUE_CHECK: String = """{"kind":"due","band":1,"week":8}"""
         const val NO_DUE_CHECK: String = """"dueHoldoutChecks":[]"""
         const val ONE_DUE_CHECK: String = """"dueHoldoutChecks":[{"band":1,"week":8}]"""
+        const val NO_LESSON_SLOT: String = """"lessonSlot":null"""
+        const val RUNNING_LESSON: String =
+            """"lessonSlot":{"lessonId":"lesson-1","startedAt":"2026-11-05T10:00:00.000Z",""" +
+                """"finishesAt":"2026-11-05T10:20:00.000Z"}"""
+        const val LEARNER: String =
+            """{"lessons":[],"texts":[],"hasBandStarted":true,"bandLines":[],"learning":{"retainedWords":null},""" +
+                """"stableWordCount":0,"retainedWordCount":0,""" +
+                """"nextStep":{"kind":"lessonToStudy","lessonId":"lesson-2","text":null},""" +
+                """"chromePhase":"both","scaffold":"es","scaffoldVersion":3,""" +
+                """"nextDueAt":"2026-11-07T08:00:00.000Z","readAt":"2026-11-05T10:05:00.000Z"}"""
         const val NOTHING_DUE: String =
             """{"due":[],"readFirst":[],"nextDueAt":"2026-11-10T09:10:00.000Z","readAt":"2026-11-10T09:04:00.000Z"}"""
         const val REPORT: String =

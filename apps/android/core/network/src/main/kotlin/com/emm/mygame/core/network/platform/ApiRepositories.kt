@@ -19,6 +19,7 @@ import com.emm.mygame.core.network.learning.ApiKeepGoingRepository
 import com.emm.mygame.core.network.learning.ApiLearningRepository
 import com.emm.mygame.core.network.learning.ApiSentenceFeedbackRepository
 import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
+import com.emm.mygame.core.network.learning.overview.LearnerAnswers
 import com.emm.mygame.core.network.placement.ApiPlacementRepository
 import com.emm.mygame.core.network.reminder.StudyAnswers
 import com.emm.mygame.core.network.report.ApiReportRepository
@@ -117,7 +118,7 @@ class ApiRepositories internal constructor(
         ApiLearnerRepository(
             api = newSignedInApi(),
             startingApi = newSentOnceSignedInApi(),
-            languages = languages,
+            answers = LearnerAnswers(tokenStore = tokenStore, languages = languages, studyAnswers = studyAnswers),
             ioDispatcher = ioDispatcher,
         )
     }
@@ -160,7 +161,6 @@ class ApiRepositories internal constructor(
     val holdoutChecks: HoldoutCheckRepository by lazy {
         ApiHoldoutCheckRepository(
             api = newSignedInApi(),
-            studyAnswers = studyAnswers,
             ioDispatcher = ioDispatcher,
         )
     }

@@ -11,7 +11,7 @@ import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.projection.StudyReminderFacts
-import com.emm.mygame.core.testing.FakeTownRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.reminder.StudyReminderAlarm
 import com.emm.mygame.reminder.StudyReminderSink
 import com.emm.mygame.reminder.StudyReminderStore
@@ -98,19 +98,10 @@ class StudyReminderAlarmTest {
     }
 
     @Test
-    fun `posts the check line before the lesson line when no words wait`() {
-        firingAlarm.fire(onAtSevenPm, StudyReminderFacts(isCheckDue = true, isLessonReady = true), englishOnly)
-        val checkLines: List<PostedLine> = postedLines()
-
+    fun `posts the lesson line when no words wait`() {
         firingAlarm.fire(onAtSevenPm, lessonReady, englishOnly)
 
-        assertEquals(
-            listOf(
-                listOf(PostedLine("Your word check is ready.", "Open it from the town.")),
-                listOf(PostedLine("A lesson is ready.", "Start it from the town.")),
-            ),
-            listOf(checkLines, postedLines()),
-        )
+        assertEquals(listOf(PostedLine("A lesson is ready.", "Open Today to start it.")), postedLines())
     }
 
     @Test
@@ -188,7 +179,7 @@ class StudyReminderAlarmTest {
         store.fold { wordsWaiting }
         firingAlarm.fire(store.choice.value, store.facts.value, englishOnly)
 
-        StudyReminderSink(store = lazyOf(store), towns = { FakeTownRepository() }, scope = backgroundScope)
+        StudyReminderSink(store = lazyOf(store), learner = { FakeLearnerRepository() }, scope = backgroundScope)
             .sessionChanged()
 
         assertEquals(

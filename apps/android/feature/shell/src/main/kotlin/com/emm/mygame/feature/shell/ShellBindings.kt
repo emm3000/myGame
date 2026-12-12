@@ -7,7 +7,7 @@ import org.koin.dsl.module
 
 val shellBindings: Module
     get() = module {
-        viewModel { (doesScreenReadTown: Boolean) ->
-            RetainedWordsViewModel(towns = get(), doesScreenReadTown = doesScreenReadTown)
+        viewModel { (doesScreenReadLearner: Boolean) ->
+            RetainedWordsViewModel(learner = get(), doesScreenReadLearner = doesScreenReadLearner)
         }
     }

@@ -87,8 +87,6 @@ const fixedCopyKeyList = [
   'android.app.reminder_cards_text',
   'android.app.reminder_cards_title',
   'android.app.reminder_channel',
-  'android.app.reminder_check_text',
-  'android.app.reminder_check_title',
   'android.app.reminder_lesson_text',
   'android.app.reminder_lesson_title',
   'android.holdout.holdout_band',
