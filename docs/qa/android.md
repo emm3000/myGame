@@ -331,7 +331,7 @@ Setup: a fresh `none` account; homes at 2; 9 stable cards not due, and 1 card du
 1. Verify the homes' next level reads *Needs 10 words out of learning: 9 of 10*.
 2. Start homes 3. Verify the refusal says *…needs 10 words out of learning and you have 9…*.
 3. Answer the due recall with its word, unaided.
-4. Verify `android.learning.review_correct`, *Correct.*, then `android.learning.review_level_open`, *You have the words for level 3 now.*
+4. Verify `android.learning.review_correct`, *Correct.*, and no `android.learning.review_lesson_retained` line.
 5. Go to the town. Verify *Words out of learning: 10*, and no `android.town.town_words_needed` line on the homes' next level.
 6. Start homes 3. Verify it is admitted.
 
@@ -344,7 +344,7 @@ Setup: a fresh `none` account; homes at 6; 49 retained cards not due, and 1 stab
 2. Verify the town reads *Words out of learning: 50* and *Learned words: 49*.
 3. Start homes 7. Verify the refusal *This level needs 50 learned words and you have 49. Study new lessons and review the words that are due.*
 4. Answer the due recall with its word, unaided.
-5. Verify `android.learning.review_correct`, then `android.learning.review_level_open`, *You have the words for level 7 now.*
+5. Verify `android.learning.review_correct`, then `android.learning.review_lesson_retained`, *You know every word of lesson 10 now:*, with the words of lesson 10.
 6. Go to the town. Verify *Learned words: 50*. Start homes 7. Verify it is admitted.
 
 #### WRD-03 A hint keeps the 50th word from being retained · P1 · full
@@ -354,7 +354,7 @@ Setup: WRD-02's setup, on a fresh account
 
 1. On the due recall, ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “{first}” and has {letters} letters.*
 2. Answer with the word.
-3. Verify `android.learning.review_correct` and no `android.learning.review_level_open` line.
+3. Verify `android.learning.review_correct` and no `android.learning.review_lesson_retained` line.
 4. Go to the town. Verify *Learned words: 49* and the homes' next level still reading *Needs 50 learned words: 49 of 50*.
 
 #### WRD-04 A lapse takes a word out of the count and keeps the level · P1 · full

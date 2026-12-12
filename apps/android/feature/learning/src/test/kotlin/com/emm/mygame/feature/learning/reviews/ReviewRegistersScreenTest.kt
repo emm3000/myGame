@@ -54,18 +54,10 @@ class ReviewRegistersScreenTest {
     }
 
     @Test
-    fun `changes the rate with the skill verdict`() {
-        drawInFlight(skillEarned)
-
-        assertInFlight(MyGameRegisteredRow.Rate)
-    }
-
-    @Test
-    fun `speaks each row once`() {
-        drawInFlight(skillEarned.copy(isDealtFromStack = true))
+    fun `speaks the dealt card once`() {
+        drawInFlight(dealtSchool)
 
         assertEquals(1, liveNodesHolding("The kids walk to school.").size)
-        assertEquals(1, liveNodesHolding("+19 / h").size)
     }
 
     private fun drawInFlight(state: ReviewUiState) {

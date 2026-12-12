@@ -25,16 +25,15 @@ import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameColors
 import com.emm.mygame.core.designsystem.theme.MyGameRadii
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.ReviewRefusal
-import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
-import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.learning.R
 
 internal const val RIGHT_ICON: String = "review_right_icon"
@@ -113,20 +112,24 @@ private fun CorrectLine(step: ReviewUiState.ReviewStep.Correct, modifier: Modifi
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         VerdictLine(icon = MyGameIcons.check, tag = RIGHT_ICON, text = fixedCopyResource(R.string.review_correct))
-        step.skill?.let { skill: ReviewUiState.SkillLine -> SkillEarned(skill = skill) }
-        step.openedLevel?.let { level: Int -> LevelOpenLine(level = level) }
+        step.retainedLesson?.let { retained: ReviewUiState.RetainedLesson -> RetainedLessonLine(lesson = retained) }
     }
 }
 
 @Composable
-private fun LevelOpenLine(level: Int, modifier: Modifier = Modifier) {
-    val copy: PlayerCopy = rememberPlayerCopy()
+private fun RetainedLessonLine(lesson: ReviewUiState.RetainedLesson, modifier: Modifier = Modifier) {
     MyGameText(
-        label = copy.chrome { text(R.string.review_level_open, "level" to level.toString()) },
+        text = withEnglishWords(retainedLessonLabelOf(lesson.number), lesson.words),
         style = MyGameTypography.body,
         color = MyGameTheme.colors.ink,
         modifier = modifier,
     )
+}
+
+@Composable
+private fun retainedLessonLabelOf(number: Int?): String {
+    if (number == null) return fixedCopyResource(R.string.review_this_lesson_retained)
+    return fixedCopyResource(R.string.review_lesson_retained, "number" to number.toString())
 }
 
 @Composable
@@ -152,6 +155,12 @@ private fun WrongLine(yours: String, correct: String, modifier: Modifier = Modif
             color = MyGameTheme.colors.ink,
         )
     }
+}
+
+private fun withEnglishWords(label: String, words: List<String>): AnnotatedString = buildAnnotatedString {
+    append(label)
+    append(" ")
+    append(englishTextOf(words.joinToString(", ")))
 }
 
 private fun withBoldForm(line: String, form: String): AnnotatedString = buildAnnotatedString {

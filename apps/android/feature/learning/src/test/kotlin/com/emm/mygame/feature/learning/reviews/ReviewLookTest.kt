@@ -34,7 +34,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
-import com.emm.mygame.core.model.town.TownResourceKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -83,7 +82,7 @@ class ReviewLookTest {
         answering.copy(card = recall, step = ReviewUiState.ReviewStep.Wrong(correct = "home"))
 
     private val rightRecall: ReviewUiState.Reviewing =
-        answering.copy(card = recall, step = ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = null))
+        answering.copy(card = recall, step = ReviewUiState.ReviewStep.Correct(retainedLesson = null))
 
     @Test
     fun `holds at most one ink pill on a review`() {
@@ -269,19 +268,11 @@ class ReviewLookTest {
     }
 
     @Test
-    fun `sets an earned skill's lines in ink`() {
-        val skill: ReviewUiState.SkillLine =
-            ReviewUiState.SkillLine(
-                resource = TownResourceKind.Food,
-                level = 1,
-                ratePercent = 5,
-                rates = null,
-                words = listOf("home"),
-            )
-        draw(rightRecall.copy(step = ReviewUiState.ReviewStep.Correct(skill = skill, openedLevel = null)))
+    fun `sets a retained lesson's line in ink`() {
+        val retained: ReviewUiState.RetainedLesson = ReviewUiState.RetainedLesson(number = 1, words = listOf("home"))
+        draw(rightRecall.copy(step = ReviewUiState.ReviewStep.Correct(retainedLesson = retained)))
 
-        assertEquals(colors.ink, styleOf("Habilidad ganada: comida, nivel 1.").color)
-        assertEquals(colors.ink, styleOf("+5 % de comida / h.").color)
+        assertEquals(colors.ink, styleOf("Ya sabes todas las palabras de la lección 1: home").color)
     }
 
     @Test

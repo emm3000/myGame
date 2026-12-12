@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.reviews
 
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import kotlin.time.Duration
 
 internal data class ReviewServerView(
@@ -10,6 +11,7 @@ internal data class ReviewServerView(
     val reread: DueReviews?,
     val dealtLesson: LessonId?,
     val reviewedLesson: LessonId?,
+    val learner: LearnerSnapshot?,
 ) {
 
     companion object {
@@ -19,6 +21,7 @@ internal data class ReviewServerView(
             reread = null,
             dealtLesson = null,
             reviewedLesson = null,
+            learner = null,
         )
     }
 }

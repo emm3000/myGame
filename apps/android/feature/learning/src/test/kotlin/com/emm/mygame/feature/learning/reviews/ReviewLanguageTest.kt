@@ -19,8 +19,6 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -82,17 +80,10 @@ class ReviewLanguageTest {
         step = ReviewUiState.ReviewStep.Wrong(correct = "home"),
     )
 
-    private val rightWithSkill: ReviewUiState.Reviewing = recognizing.copy(
+    private val rightRetaining: ReviewUiState.Reviewing = recognizing.copy(
         card = (recognizing.card as ReviewUiState.ReviewCard.Recognition).copy(chosen = ChoiceId("4e5f6a7b")),
         step = ReviewUiState.ReviewStep.Correct(
-            skill = ReviewUiState.SkillLine(
-                resource = TownResourceKind.Food,
-                level = 2,
-                ratePercent = 10,
-                rates = ReviewUiState.SkillRates(before = 60L, after = 66L),
-                words = listOf("school", "home"),
-            ),
-            openedLevel = null,
+            retainedLesson = ReviewUiState.RetainedLesson(number = 1, words = listOf("school", "home")),
         ),
     )
 
@@ -103,7 +94,7 @@ class ReviewLanguageTest {
         dueAt = Instant.parse("2026-11-08T12:00:00Z"),
         path = ReviewUiState.LessonPath(
             number = 1,
-            counts = SchoolPathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
+            counts = ReviewUiState.PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
         ),
     )
 
@@ -127,11 +118,6 @@ class ReviewLanguageTest {
         lines.forEach { line: String ->
             composeRule.onAllNodes(hasText(line) and isPlaced).assertCountEquals(0)
         }
-    }
-
-    private fun assertPartlyDrawn(part: String) {
-        composeRule.onAllNodes(hasText(part, substring = true) and isPlaced, useUnmergedTree = true)
-            .assertCountEquals(1)
     }
 
     private fun lineOf(text: String): DpRect =
@@ -200,17 +186,11 @@ class ReviewLanguageTest {
     }
 
     @Test
-    fun `draws the earned skill's verdict in Spanish only for an es player in the English phase`() {
-        show(englishPhase, rightWithSkill)
+    fun `draws the retained lesson's verdict in Spanish only for an es player in the English phase`() {
+        show(englishPhase, rightRetaining)
 
-        assertDrawn(
-            "Correcto.",
-            "Comida: +60 / h, ahora +66 / h",
-            "Habilidad ganada: comida, nivel 2.",
-            "+10 % de comida / h.",
-        )
-        assertPartlyDrawn("Palabras:")
-        assertNotDrawn("Correct.", "Food: +60 / h, now +66 / h", "Skill earned: food, level 2.", "+10 % food / h.")
+        assertDrawn("Correcto.", "Ya sabes todas las palabras de la lección 1: school, home")
+        assertNotDrawn("Correct.", "You know every word of lesson 1 now: school, home")
     }
 
     @Test
@@ -249,11 +229,10 @@ class ReviewLanguageTest {
 
     @Test
     fun `draws every verdict line in English under none`() {
-        show(noScaffold, rightWithSkill)
+        show(noScaffold, rightRetaining)
 
-        assertDrawn("Correct.", "Food: +60 / h, now +66 / h", "Skill earned: food, level 2.", "+10 % food / h.")
-        assertPartlyDrawn("Words:")
-        assertNotDrawn("Correcto.", "Comida: +60 / h, ahora +66 / h")
+        assertDrawn("Correct.", "You know every word of lesson 1 now: school, home")
+        assertNotDrawn("Correcto.", "Ya sabes todas las palabras de la lección 1: school, home")
     }
 
     @Test
@@ -340,9 +319,9 @@ class ReviewLanguageTest {
     }
 
     @Test
-    fun `draws the skill's lines in Spanish in the Spanish phase`() {
-        show(spanishPhase, rightWithSkill)
+    fun `draws the retained lesson's line in Spanish in the Spanish phase`() {
+        show(spanishPhase, rightRetaining)
 
-        assertDrawn("Habilidad ganada: comida, nivel 2.", "+10 % de comida / h.", "Comida: +60 / h, ahora +66 / h")
+        assertDrawn("Ya sabes todas las palabras de la lección 1: school, home")
     }
 }

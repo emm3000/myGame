@@ -1,7 +1,7 @@
 package com.emm.mygame.feature.learning.reviews
 
 import app.cash.turbine.test
-import com.emm.mygame.core.model.learning.RaisedSkill
+import com.emm.mygame.core.model.learning.RetainedLesson
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewHintResult
@@ -9,13 +9,15 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.town.TownResourceKind
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.minutes
@@ -26,24 +28,6 @@ class ReviewViewModelTest {
 
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
-
-    private val secondFoodLevel: RaisedSkill = RaisedSkill(
-        resource = TownResourceKind.Food,
-        level = 2,
-        ratePercent = 5,
-        ratePerHourBefore = 18.75,
-        ratePerHourAfter = 19.6875,
-        words = listOf("home", "school"),
-    )
-
-    private val foodSkillWithoutTown: RaisedSkill = RaisedSkill(
-        resource = TownResourceKind.Food,
-        level = 1,
-        ratePercent = 5,
-        ratePerHourBefore = null,
-        ratePerHourAfter = null,
-        words = listOf("home", "school"),
-    )
 
     @Test
     fun `draws loading until the read answers`() = runTest {
@@ -161,77 +145,56 @@ class ReviewViewModelTest {
     }
 
     @Test
-    fun `draws a correct answer with no skill earned`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = openReview(learning)
-        learning.answerRead(dueNow(homeRecall))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
-        learning.answerRead(dueNow())
+    fun `a correct answer that retains a lesson shows that lesson and its words`() = runTest {
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2")))
 
-        viewModel.state.test {
-            awaitReviewing()
-            viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
-            viewModel.onIntent(ReviewIntent.CheckTapped)
-            assertEquals(
-                ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = null),
-                awaitStep { it is ReviewUiState.ReviewStep.Correct }.step,
-            )
-        }
-    }
-
-    @Test
-    fun `draws the level a correct answer opened`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = openReview(learning)
-        learning.answerRead(dueNow(homeRecall))
-        val openingHome: ReviewVerdict = ReviewVerdict.Correct(
-            word = "home",
-            gloss = "casa",
-            dueAt = firstReadAt + 10.minutes,
-            earnedSkill = null,
-            openedLevel = 3,
-            retainedLesson = null,
+        assertEquals(
+            ReviewUiState.RetainedLesson(number = 2, words = listOf("coffee", "lunch")),
+            retainedLessonAfter(correctCoffee(retained = retainedLessonTwo), learner),
         )
-        learning.answerReview(ReviewAnswerResult.Answered(openingHome))
-        learning.answerRead(dueNow())
-
-        viewModel.state.test {
-            awaitReviewing()
-            viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
-            viewModel.onIntent(ReviewIntent.CheckTapped)
-            assertEquals(
-                ReviewUiState.ReviewStep.Correct(skill = null, openedLevel = 3),
-                awaitStep { it is ReviewUiState.ReviewStep.Correct }.step,
-            )
-        }
     }
 
     @Test
-    fun `draws the skill earned with its floored rates and its words`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = openReview(learning)
-        learning.answerRead(dueNow(homeRecall))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = secondFoodLevel)))
-        learning.answerRead(dueNow())
+    fun `a verdict with no retained lesson shows no lesson line`() = runTest {
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2")))
 
-        viewModel.state.test {
-            awaitReviewing()
-            viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
-            viewModel.onIntent(ReviewIntent.CheckTapped)
-            assertEquals(
-                ReviewUiState.ReviewStep.Correct(
-                    skill = ReviewUiState.SkillLine(
-                        resource = TownResourceKind.Food,
-                        level = 2,
-                        ratePercent = 5,
-                        rates = ReviewUiState.SkillRates(before = 18, after = 19),
-                        words = listOf("home", "school"),
-                    ),
-                    openedLevel = null,
-                ),
-                awaitStep { it is ReviewUiState.ReviewStep.Correct }.step,
-            )
-        }
+        assertNull(retainedLessonAfter(correctCoffee(retained = null), learner))
+    }
+
+    @Test
+    fun `a retained lesson carries no number while the learner is unread`() = runTest {
+        assertEquals(
+            ReviewUiState.RetainedLesson(number = null, words = listOf("coffee", "lunch")),
+            retainedLessonAfter(correctCoffee(retained = retainedLessonTwo), FakeLearnerRepository()),
+        )
+    }
+
+    private fun correctCoffee(retained: RetainedLesson?): ReviewVerdict = ReviewVerdict.Correct(
+        word = "coffee",
+        gloss = "café",
+        dueAt = firstReadAt + 10.minutes,
+        earnedSkill = null,
+        openedLevel = null,
+        retainedLesson = retained,
+    )
+
+    private fun TestScope.retainedLessonAfter(
+        verdict: ReviewVerdict,
+        learner: FakeLearnerRepository,
+    ): ReviewUiState.RetainedLesson? {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        val viewModel: ReviewViewModel = openReview(learning, learner = learner)
+        learning.answerRead(dueNow(coffeeRecall))
+        learning.answerReview(ReviewAnswerResult.Answered(verdict))
+        learning.answerRead(dueNow())
+        runCurrent()
+        viewModel.onIntent(ReviewIntent.AnswerChanged("coffee"))
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        runCurrent()
+        val rated: ReviewUiState.Reviewing = viewModel.state.value as ReviewUiState.Reviewing
+        return (rated.step as ReviewUiState.ReviewStep.Correct).retainedLesson
     }
 
     @Test
@@ -239,7 +202,7 @@ class ReviewViewModelTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
+        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
         learning.answerRead(dueNow())
 
         viewModel.effects.test {
@@ -251,39 +214,11 @@ class ReviewViewModelTest {
     }
 
     @Test
-    fun `draws the percent of the skill earned while the player holds no town`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = openReview(learning)
-        learning.answerRead(dueNow(homeRecall))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = foodSkillWithoutTown)))
-        learning.answerRead(dueNow())
-
-        viewModel.state.test {
-            awaitReviewing()
-            viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
-            viewModel.onIntent(ReviewIntent.CheckTapped)
-            assertEquals(
-                ReviewUiState.ReviewStep.Correct(
-                    skill = ReviewUiState.SkillLine(
-                        resource = TownResourceKind.Food,
-                        level = 1,
-                        ratePercent = 5,
-                        rates = null,
-                        words = listOf("home", "school"),
-                    ),
-                    openedLevel = null,
-                ),
-                awaitStep { it is ReviewUiState.ReviewStep.Correct }.step,
-            )
-        }
-    }
-
-    @Test
     fun `re-reads the reviews after an answer`() = runTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall, schoolRecognition))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
+        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
         learning.answerRead(dueNow(schoolRecognition))
 
         viewModel.state.test {
@@ -300,7 +235,7 @@ class ReviewViewModelTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall, schoolRecognition))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
+        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
         learning.answerRead(dueNow(schoolRecognition))
 
         viewModel.state.test {
@@ -321,7 +256,7 @@ class ReviewViewModelTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall, schoolRecognition))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
+        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
         learning.answerRead(dueNow(schoolRecognition))
         runCurrent()
         viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
@@ -340,7 +275,7 @@ class ReviewViewModelTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall, schoolRecognition))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
+        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
         learning.answerRead(ReviewsReadResult.Unreachable)
         learning.answerRead(dueNow(schoolRecognition))
 
@@ -503,12 +438,12 @@ class ReviewViewModelTest {
         assertEquals(2, learning.readCount)
     }
 
-    private fun correctHome(earnedSkill: RaisedSkill?): ReviewVerdict =
+    private fun correctHome(): ReviewVerdict =
         ReviewVerdict.Correct(
             word = "home",
             gloss = "casa",
             dueAt = firstReadAt + 10.minutes,
-            earnedSkill = earnedSkill,
+            earnedSkill = null,
             openedLevel = null,
             retainedLesson = null,
         )
@@ -539,7 +474,7 @@ class ReviewViewModelTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeRecall, schoolRecognition))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome(earnedSkill = null)))
+        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
         learning.answerRead(ReviewsReadResult.Unreachable)
         learning.answerRead(dueNow(schoolRecognition))
 
@@ -570,3 +505,5 @@ class ReviewViewModelTest {
 }
 
 private val homeHint: ReviewHint = ReviewHint(words = listOf(ReviewHintWord(firstLetter = "h", letterCount = 4)))
+
+private val retainedLessonTwo: RetainedLesson = RetainedLesson(lesson = lessonTwo, words = listOf("coffee", "lunch"))

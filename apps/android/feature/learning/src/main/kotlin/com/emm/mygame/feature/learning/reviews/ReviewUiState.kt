@@ -7,8 +7,6 @@ import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.school.SchoolPathCounts
 import kotlin.time.Instant
 
 sealed interface ReviewUiState {
@@ -87,20 +85,14 @@ sealed interface ReviewUiState {
 
         data object Unreachable : ReviewStep
 
-        data class Correct(val skill: SkillLine?, val openedLevel: Int?) : ReviewStep
+        data class Correct(val retainedLesson: RetainedLesson?) : ReviewStep
 
         data class Wrong(val correct: String) : ReviewStep
     }
 
-    data class SkillLine(
-        val resource: TownResourceKind,
-        val level: Int,
-        val ratePercent: Int,
-        val rates: SkillRates?,
-        val words: List<String>,
-    )
+    data class RetainedLesson(val number: Int?, val words: List<String>)
 
-    data class SkillRates(val before: Long, val after: Long)
+    data class LessonPath(val number: Int, val counts: PathCounts)
 
-    data class LessonPath(val number: Int, val counts: SchoolPathCounts)
+    data class PathCounts(val held: Int, val read: Int, val reviewed: Int, val learned: Int)
 }
