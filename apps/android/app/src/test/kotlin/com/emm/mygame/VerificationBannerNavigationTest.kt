@@ -189,7 +189,7 @@ class VerificationBannerNavigationTest {
                 }
             }
         }
-        if (town is TownReadResult.Read) openTab("Pueblo")
+        openTab("Pueblo")
     }
 
     private fun signedInOnMe(session: RestoreResult) {

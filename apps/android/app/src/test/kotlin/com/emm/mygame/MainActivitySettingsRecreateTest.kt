@@ -68,7 +68,7 @@ class MainActivitySettingsRecreateTest {
         composeRule.onNodeWithText(DARK_PICK).assertIsSelected()
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
         composeRule.waitUntil(WAIT_MILLIS) {
-            composeRule.onAllNodes(hasContentDescription(TOWN_LOADING)).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(hasContentDescription(TODAY_LOADING)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -84,6 +84,6 @@ class MainActivitySettingsRecreateTest {
         const val REPORT_READS: Int = 3
         const val ME_TAB: String = "Yo"
         const val DARK_PICK: String = "Oscuro"
-        const val TOWN_LOADING: String = "Estamos leyendo tu pueblo…"
+        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
     }
 }

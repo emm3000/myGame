@@ -15,7 +15,7 @@ class LessonVoiceNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `Listen tapped while Today fades out keeps speaking once Today is gone`() {
-        signedInReading(TownReadResult.Read(runningTown()))
+        signedInReading(TownReadResult.NoTown, learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
         val readTheWords: SemanticsNodeInteraction = wayOn("Leer las palabras")
         composeRule.mainClock.autoAdvance = false

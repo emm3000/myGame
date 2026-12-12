@@ -89,7 +89,7 @@ class BannerReturnNavigationTest : AppNavigationFixture() {
     private fun unverifiedOnToday() {
         learning.answerRead(noReviews)
         sessions.answerRestore(unverifiedSession)
-        showingStack(Destination.Today, town = reviewsDueTown)
+        showingStack(Destination.Today, learnerRead = reviewsDue)
         waitForLine(BANNER_LINE)
     }
 

@@ -4,8 +4,8 @@ import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
 import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.guidance.NextStepText
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.afterTapOn
 import com.emm.mygame.core.ui.frameText
@@ -21,7 +21,6 @@ internal class TodayFrames(
     private val voice: FrameVoice,
     private val scope: CoroutineScope,
     private val onChange: () -> Unit,
-    private val onNoTown: suspend () -> Unit,
 ) {
 
     private var isFresh: Boolean = false
@@ -32,13 +31,12 @@ internal class TodayFrames(
 
     private var reading: Job? = null
 
-    fun follow(step: NextStep) {
+    fun follow(step: LearnerNextStep) {
         if (!step.offersFrames()) return voice.moveTo(null)
         if (isFresh || reading?.isActive == true) return
         reading = scope.launch {
             when (val answer: KeepGoingResult = frames.readFrames()) {
                 is KeepGoingResult.Read -> hold(answer.words)
-                KeepGoingResult.NoTown -> onNoTown()
                 KeepGoingResult.Unreachable -> Unit
             }
             onChange()
@@ -60,9 +58,13 @@ internal class TodayFrames(
         onChange()
     }
 
-    fun offeredOn(step: NextStep): TodayUiState.KeepGoing? {
-        val caughtUp: NextStep.CaughtUp = step as? NextStep.CaughtUp ?: return null
-        caughtUp.text?.let { text: NextStepText -> return TodayUiState.KeepGoing.Text(text.id, text.title) }
+    fun offeredOn(step: LearnerNextStep): TodayUiState.KeepGoing? = when (step) {
+        is LearnerNextStep.Reviews -> null
+        is LearnerNextStep.LessonToStudy -> step.text?.offered() ?: framesOffered()
+        is LearnerNextStep.CaughtUp -> step.text?.offered() ?: framesOffered()
+    }
+
+    private fun framesOffered(): TodayUiState.KeepGoing.Frames? {
         if (held.isEmpty()) return null
         return TodayUiState.KeepGoing.Frames(
             sentences = held.map { frame: List<KeepGoingSpan> -> frame.map(KeepGoingSpan::span) },
@@ -89,5 +91,11 @@ internal class TodayFrames(
                 .map { span: Int -> ReadingSpan(sentence, span) }
         }.toSet()
 
-    private fun NextStep.offersFrames(): Boolean = this is NextStep.CaughtUp && text == null
+    private fun LearnerNextStep.offersFrames(): Boolean = when (this) {
+        is LearnerNextStep.Reviews -> false
+        is LearnerNextStep.LessonToStudy -> text == null
+        is LearnerNextStep.CaughtUp -> text == null
+    }
 }
+
+private fun LearnerSnapshot.TextTitle.offered(): TodayUiState.KeepGoing.Text = TodayUiState.KeepGoing.Text(id, title)

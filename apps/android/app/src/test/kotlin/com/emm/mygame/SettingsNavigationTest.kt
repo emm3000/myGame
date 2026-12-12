@@ -194,9 +194,9 @@ class SettingsNavigationTest {
         }
 
         composeRule.waitUntil(WAIT_MILLIS) {
-            composeRule.onAllNodes(hasContentDescription("Reading your town…")).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(hasContentDescription("Reading your lessons…")).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onAllNodes(hasContentDescription("Estamos leyendo tu pueblo…")).assertCountEquals(0)
+        composeRule.onAllNodes(hasContentDescription("Estamos leyendo tus lecciones…")).assertCountEquals(0)
     }
 
     private fun sessionWith(scaffold: PlayerScaffold): RestoreResult = RestoreResult.SignedIn(playerWith(scaffold))

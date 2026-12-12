@@ -52,7 +52,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `town/jobs` | `town.jobs` | `feature:jobs` |
 | `town/school` | `town.school` | `feature:school` |
 | `town/news` | `town.news` | `feature:report`, `news` |
-| `learning` | `learning` | `feature:learning`; Keep going in `feature:today` |
+| `learning` | `learning` | `feature:learning`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
 | `holdout` | `holdout` | `feature:holdout` |
 | `report` | `report` | `feature:report`; While you were away in `feature:today` |

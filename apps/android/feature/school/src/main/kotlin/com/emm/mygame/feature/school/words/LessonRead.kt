@@ -2,10 +2,10 @@ package com.emm.mygame.feature.school.words
 
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.numberOf
 import com.emm.mygame.core.ui.frameText
 import com.emm.mygame.core.ui.voice.SpokenFrame
 import com.emm.mygame.core.ui.voice.VoiceControlsState
-import com.emm.mygame.feature.school.numberOf
 
 internal data class LessonRead(val learner: LearnerSnapshot, val readFirst: List<LessonId>) {
 

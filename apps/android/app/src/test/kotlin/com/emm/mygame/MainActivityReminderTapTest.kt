@@ -32,7 +32,7 @@ class MainActivityReminderTapTest {
 
     private val application: ReminderTapApplication = RuntimeEnvironment.getApplication() as ReminderTapApplication
 
-    private val townLoading: SemanticsMatcher = hasContentDescription(TOWN_LOADING)
+    private val todayLoading: SemanticsMatcher = hasContentDescription(TODAY_LOADING)
 
     @Before
     fun restoreASession() {
@@ -101,7 +101,7 @@ class MainActivityReminderTapTest {
 
     private fun assertOnTodayAlone() {
         composeRule.waitUntil(WAIT_MILLIS) {
-            listOf(townLoading, hasText(TODAY_LINK).and(isHeading())).any { matcher: SemanticsMatcher ->
+            listOf(todayLoading, hasText(TODAY_LINK).and(isHeading())).any { matcher: SemanticsMatcher ->
                 composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
             }
         }
@@ -113,6 +113,6 @@ class MainActivityReminderTapTest {
         const val TODAY_LINK: String = "Hoy"
         const val ME_TAB: String = "Yo"
         const val DARK_PICK: String = "Oscuro"
-        const val TOWN_LOADING: String = "Estamos leyendo tu pueblo…"
+        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
     }
 }

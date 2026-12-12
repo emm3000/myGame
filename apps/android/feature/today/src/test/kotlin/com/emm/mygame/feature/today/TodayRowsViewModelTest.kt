@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.today
 
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
@@ -17,6 +18,7 @@ import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.Shortfall
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -38,6 +40,8 @@ class TodayRowsViewModelTest {
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
     private val towns: FakeTownRepository = FakeTownRepository()
 
     @Test
@@ -46,7 +50,7 @@ class TodayRowsViewModelTest {
 
         assertEquals(
             listOf(TodayUiState.CanDo(TownBuildingKind.Farm, levelTwoCosting(50, isShort = false))),
-            contentOf(viewModel).canDo,
+            rowsOn(viewModel).canDo,
         )
     }
 
@@ -61,7 +65,7 @@ class TodayRowsViewModelTest {
 
         assertEquals(
             listOf(TownBuildingKind.Homes, TownBuildingKind.Farm),
-            contentOf(viewModel).canDo.map(TodayUiState.CanDo::building),
+            rowsOn(viewModel).canDo.map(TodayUiState.CanDo::building),
         )
     }
 
@@ -82,7 +86,7 @@ class TodayRowsViewModelTest {
                     ),
                 ),
             ),
-            contentOf(viewModel).locked,
+            rowsOn(viewModel).locked,
         )
     }
 
@@ -92,7 +96,7 @@ class TodayRowsViewModelTest {
 
         assertEquals(
             listOf<BlockReason>(BlockReason.PeopleShort(needed = 5, free = 4)),
-            contentOf(viewModel).locked.map(TodayUiState.Locked::block),
+            rowsOn(viewModel).locked.map(TodayUiState.Locked::block),
         )
     }
 
@@ -106,13 +110,13 @@ class TodayRowsViewModelTest {
 
         assertEquals(
             listOf<BlockReason>(BlockReason.WordsShort(needed = 5, held = 2, standing = NeededWordKind.Retained)),
-            contentOf(viewModel).locked.map(TodayUiState.Locked::block),
+            rowsOn(viewModel).locked.map(TodayUiState.Locked::block),
         )
     }
 
     @Test
     fun `a hire, a job and a clean-up are never a row`() = runTest {
-        val jobOut: TownSnapshot = newTown(nextStep = lessonsDone, job = jobOnTheWayLasting(5.minutes))
+        val jobOut: TownSnapshot = newTown(job = jobOnTheWayLasting(5.minutes))
 
         val viewModel: TodayViewModel = shownOn(jobOut)
 
@@ -128,7 +132,7 @@ class TodayRowsViewModelTest {
         advanceTimeBy(61.minutes)
         runCurrent()
 
-        assertEquals(listOf(TownBuildingKind.Farm), contentOf(viewModel).canDo.map(TodayUiState.CanDo::building))
+        assertEquals(listOf(TownBuildingKind.Farm), rowsOn(viewModel).canDo.map(TodayUiState.CanDo::building))
     }
 
     @Test
@@ -151,7 +155,7 @@ class TodayRowsViewModelTest {
 
         assertEquals(
             StartStatus.Refused(TownBuildingKind.Farm, TownWorkRefusal.NotEnoughResources),
-            contentOf(viewModel).build,
+            rowsOn(viewModel).build,
         )
     }
 
@@ -170,8 +174,10 @@ class TodayRowsViewModelTest {
     )
 
     private fun TestScope.shownOn(town: TownSnapshot): TodayViewModel {
+        learner.answerRead(LearnerReadResult.Read(newLearner()))
         towns.answerRead(TownReadResult.Read(town))
-        val viewModel: TodayViewModel = todayViewModelOf(towns, FakeReportRepository(), FakeKeepGoingRepository())
+        val viewModel: TodayViewModel =
+            todayViewModelOf(learner, towns, FakeReportRepository(), FakeKeepGoingRepository())
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
@@ -184,11 +190,11 @@ class TodayRowsViewModelTest {
         return viewModel
     }
 
-    private fun contentOf(viewModel: TodayViewModel): TodayUiState.Content =
-        viewModel.state.value as TodayUiState.Content
+    private fun rowsOn(viewModel: TodayViewModel): TodayUiState.TownRows =
+        checkNotNull((viewModel.state.value as TodayUiState.Content).town) { "no town is held" }
 
     private fun rowsOf(viewModel: TodayViewModel): Pair<List<TodayUiState.CanDo>, List<TodayUiState.Locked>> =
-        contentOf(viewModel).let { content: TodayUiState.Content -> content.canDo to content.locked }
+        rowsOn(viewModel).let { rows: TodayUiState.TownRows -> rows.canDo to rows.locked }
 
     private companion object {
         val homesGoal: NextStep = NextStep.CaughtUp(

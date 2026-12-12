@@ -1,6 +1,7 @@
 package com.emm.mygame.navigation
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -23,17 +24,29 @@ import kotlin.time.Duration.Companion.minutes
 class TodayNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `a town with no name shows the naming alone with no bar`() {
+    fun `a player with no town stays on Today, its first card the learner's next step`() {
+        signedInReading(
+            TownReadResult.NoTown,
+            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
+        )
+
+        wayOn(STUDY_LESSON_ONE).assertIsDisplayed()
+        composeRule.onAllNodes(hasText(NAMING_TITLE)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the Town tab of a player with no town shows the naming alone with no bar`() {
         signedInReading(TownReadResult.NoTown)
 
+        tab("Pueblo").performClick()
         waitForLine(NAMING_TITLE)
 
         composeRule.onAllNodes(hasTestTag(NAVIGATION_BAR)).assertCountEquals(0)
     }
 
     @Test
-    fun `Read the words on the running lesson's first card opens its words`() {
-        signedInReading(TownReadResult.Read(runningTown()))
+    fun `Read the words on the first card opens the unread lesson's words`() {
+        signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
 
         wayOn(READ_THE_WORDS).performClick()
@@ -55,7 +68,7 @@ class TodayNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a task screen draws no bar`() {
-        signedInReading(TownReadResult.Read(runningTown()))
+        signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
         wayOn(READ_THE_WORDS).performClick()
         waitForLine("I drink water.")
@@ -91,6 +104,7 @@ class TodayNavigationTest : AppNavigationFixture() {
     private companion object {
         const val JOB_ON_THE_WAY: String = "Tu equipo va en camino, llega en"
         const val MAP_TITLE: String = "Mapa"
+        const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
         const val READ_THE_WORDS: String = "Leer las palabras"
     }
 }

@@ -27,7 +27,7 @@ class TownExitNavigationTest : AppNavigationFixture() {
     @Test
     fun `links back to the town from the reviews`() {
         learning.answerRead(noReviews)
-        showingStack(Destination.Today, Destination.Town, Destination.Review, town = reviewsDueTown)
+        showingStack(Destination.Today, Destination.Town, Destination.Review, learnerRead = reviewsDue)
         waitForLine("Aún no tienes palabras que repasar.")
 
         assertLinksBackToTheTown()

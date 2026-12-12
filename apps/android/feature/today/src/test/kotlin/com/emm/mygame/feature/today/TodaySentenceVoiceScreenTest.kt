@@ -18,7 +18,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.FrameSpan
-import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
@@ -180,11 +179,9 @@ class TodaySentenceVoiceScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onHoldoutCheckOpen = { _, _ -> },
                         onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = {},
-                        onNoTown = {},
                         onRecordSettingsOpen = {},
                     ),
                 )
@@ -194,16 +191,9 @@ class TodaySentenceVoiceScreenTest {
 
     private fun contentOf(sentences: List<String>): TodayUiState.Content = TodayUiState.Content(
         eyebrow = TodayUiState.Eyebrow.WhatIsNext,
-        first = TodayUiState.FirstCard.CaughtUp(TodayUiState.CaughtUpLine.NoReviewsDue, nextReview = null),
-        gained = emptyList(),
-        whatHappened = null,
-        lesson = null,
-        work = null,
-        job = null,
-        canDo = emptyList(),
-        locked = emptyList(),
+        first = TodayUiState.FirstCard.CaughtUp(nextReview = null),
         start = TodayUiState.LessonStart.Idle,
-        build = StartStatus.Idle,
+        town = null,
         keepGoing = TodayUiState.KeepGoing.Frames(
             sentences = sentences.map { sentence: String -> listOf(FrameSpan(text = sentence, support = null)) },
             readWordSpans = emptySet(),
