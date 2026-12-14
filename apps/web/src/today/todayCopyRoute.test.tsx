@@ -38,20 +38,6 @@ const _headingNamed = (name: string): Promise<HTMLElement> => screen.findByRole(
 const paragraphReading = (text: string): Promise<HTMLElement> =>
   screen.findByText((_, element) => element?.tagName === 'P' && element.textContent === text)
 
-const caughtUpWith = (next: Partial<Extract<TownOverview['nextStep'], { kind: 'caughtUp' }>>) => ({
-  nextStep: {
-    kind: 'caughtUp' as const,
-    reason: 'lessonsDone' as const,
-    goal: null,
-    text: null,
-    ...next,
-  },
-})
-
-const farmUnderway = {
-  goal: { position: 1, count: 9, building: 'farm' as const, level: 1, state: 'underway' as const },
-}
-
 const caughtUpWithNewestText: Pick<LearnerOverview, 'nextStep'> = {
   nextStep: {
     kind: 'caughtUp',
@@ -79,12 +65,6 @@ it('titles the next step in English over Spanish in the both phase', async () =>
   expect(
     await screen.findByRole('region', { name: both(en.townNextTitle(), es.townNextTitle()) }),
   ).toBeDefined()
-})
-
-it('closes the goal by an English button in the English phase', async () => {
-  renderAppAt('/', servingTownIn(englishPhase, caughtUpWith(farmUnderway)))
-
-  expect(await screen.findByRole('button', { name: en.townGoalClose() })).toBeDefined()
 })
 
 it('titles Read more in Spanish alone in the Spanish phase', async () => {
@@ -141,15 +121,6 @@ it('refuses the close of the news in English under none', async () => {
   fireEvent.click(await screen.findByRole('button', { name: en.reportNewsClose() }))
 
   expect(await screen.findByText(en.refusalUnexpected())).toBeDefined()
-})
-
-it('writes the goal and its state in English in the English phase', async () => {
-  renderAppAt('/', servingTownIn(englishPhase, caughtUpWith(farmUnderway)))
-
-  const goal = en.townGoalLine({ position: 1, count: 9, place: en.namesPlacesFarm(), level: 1 })
-
-  expect(await paragraphReading(goal)).toBeDefined()
-  expect(await paragraphReading(en.townInWork())).toBeDefined()
 })
 
 it('writes a caught-up next step in English over Spanish in the both phase', async () => {

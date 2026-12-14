@@ -1,4 +1,4 @@
-import { type BuildingKind, BuildingKindSchema, type NextStep } from '@mygame/contracts'
+import { type BuildingKind, BuildingKindSchema } from '@mygame/contracts'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { CardActionState } from '../design-system/CardAction'
 import type { Label } from '../design-system/Label'
@@ -34,16 +34,7 @@ function nextLevelRowOf(
   }
 }
 
-const goalBuildingOf = (step: NextStep): BuildingKind | undefined =>
-  step.kind === 'lessonRunning' || step.kind === 'caughtUp' ? step.goal?.building : undefined
-
-const placesGoalFirstOf = (nextStep: NextStep): ReadonlyArray<BuildingKind> => {
-  const goal = goalBuildingOf(nextStep)
-  const places = BuildingKindSchema.options
-  return goal === undefined ? places : [goal, ...places.filter((place) => place !== goal)]
-}
-
 export const nextLevelRowsOf = (copy: PlayerCopy, town: LiveTown): ReadonlyArray<NextLevelRow> =>
-  placesGoalFirstOf(town.overview.nextStep)
+  BuildingKindSchema.options
     .map((building) => nextLevelRowOf(copy, building, town))
     .filter((row) => row !== undefined)

@@ -104,17 +104,24 @@ it('lists each level the town can build in You can do now', async () => {
   ])
 })
 
-it("puts the goal's building first in You can do now", async () => {
-  await showToday({
-    ...placesOf({ homes: placeNeeding(), storage: placeNeeding() }),
-    nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: storageGoal, text: null },
-  })
+it.each<[NextStep['kind'], NextStep]>([
+  ['caughtUp', { kind: 'caughtUp', reason: 'lessonsDone', goal: storageGoal, text: null }],
+  ['lessonRunning', { kind: 'lessonRunning', goal: storageGoal, text: null }],
+])(
+  "draws no goal, and keeps the town's order of places, when the town's next step names one at %s",
+  async (_kind, nextStep) => {
+    await showToday({
+      ...placesOf({ homes: placeNeeding(), storage: placeNeeding() }),
+      nextStep,
+    })
 
-  expect(rowNamesIn(es.todayCanDoNow())).toEqual([
-    levelTwoOf(es.namesPlacesStorage()),
-    levelTwoOf(es.namesPlacesHomes()),
-  ])
-})
+    expect.soft(within(screen.getByRole('main')).queryAllByText(/\bmeta\b/i)).toEqual([])
+    expect(rowNamesIn(es.todayCanDoNow())).toEqual([
+      levelTwoOf(es.namesPlacesHomes()),
+      levelTwoOf(es.namesPlacesStorage()),
+    ])
+  },
+)
 
 it.each<[NextStep['kind'], NextStep]>([
   ['lessonToStudy', { kind: 'lessonToStudy', lessonId: 'lesson-1' }],

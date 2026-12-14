@@ -10,16 +10,13 @@ export interface Shortfall {
   readonly amount: number
 }
 
-const shortfallsBy = (amountOf: (resource: ResourceKind) => number): ReadonlyArray<Shortfall> =>
-  ResourceKindSchema.options
-    .map((resource) => ({ resource, amount: amountOf(resource) }))
-    .filter(({ amount }) => amount > 0)
-
 export const shortfallsOf = (cost: ResourceAmounts, stocks: LiveStocks): ReadonlyArray<Shortfall> =>
-  shortfallsBy((resource) => Math.max(0, cost[resource] - Math.floor(stocks[resource])))
-
-export const missingOf = (missing: ResourceAmounts): ReadonlyArray<Shortfall> =>
-  shortfallsBy((resource) => missing[resource])
+  ResourceKindSchema.options
+    .map((resource) => ({
+      resource,
+      amount: Math.max(0, cost[resource] - Math.floor(stocks[resource])),
+    }))
+    .filter(({ amount }) => amount > 0)
 
 export function shortfallLineOf(
   catalog: ChromeCatalog,

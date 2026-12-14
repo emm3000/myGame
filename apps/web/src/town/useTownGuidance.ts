@@ -1,39 +1,21 @@
 import type { TipKind, TownOverview } from '@mygame/contracts'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ApiClient, ApiRefusal } from '../api/apiClient'
-import type { TownGoal } from './TownGoal'
+import type { ApiClient } from '../api/apiClient'
 
 export interface TownGuidance {
-  readonly goal: TownGoal | null
   readonly tip: TipKind | null
-  readonly closeGoal: () => void
   readonly closeTip: (tip: TipKind) => void
 }
 
-type GuidanceClose = { readonly kind: 'goal' } | { readonly kind: 'tip'; readonly tip: TipKind }
-
-const closeKeyOf = (close: GuidanceClose): string =>
-  close.kind === 'goal' ? 'goal' : `tip:${close.tip}`
-
-const goalOf = ({ nextStep }: TownOverview): TownGoal | null =>
-  nextStep.kind === 'caughtUp' || nextStep.kind === 'lessonRunning' ? nextStep.goal : null
-
-function useGuidanceCloses(
-  apiClient: ApiClient,
-  readSequence: number,
-): (close: GuidanceClose) => Promise<void> {
-  const unsent = useRef(new Map<string, GuidanceClose>())
+function useTipCloses(apiClient: ApiClient, readSequence: number): (tip: TipKind) => Promise<void> {
+  const unsent = useRef(new Set<TipKind>())
 
   const send = useCallback(
-    async (close: GuidanceClose): Promise<void> => {
-      const key = closeKeyOf(close)
-      unsent.current.delete(key)
-      const refusal: ApiRefusal | undefined =
-        close.kind === 'goal'
-          ? await apiClient.dismissGuidance()
-          : await apiClient.markTipSeen(close.tip)
+    async (tip: TipKind): Promise<void> => {
+      unsent.current.delete(tip)
+      const refusal = await apiClient.markTipSeen(tip)
       if (refusal !== undefined) {
-        unsent.current.set(key, close)
+        unsent.current.add(tip)
       }
     },
     [apiClient],
@@ -45,8 +27,8 @@ function useGuidanceCloses(
       return
     }
     resentAtRead.current = readSequence
-    for (const close of [...unsent.current.values()]) {
-      void send(close)
+    for (const tip of [...unsent.current]) {
+      void send(tip)
     }
   }, [readSequence, send])
 
@@ -55,31 +37,24 @@ function useGuidanceCloses(
 
 export function useTownGuidance(
   apiClient: ApiClient,
-  overview: TownOverview,
+  { tip }: TownOverview,
   readSequence: number,
 ): TownGuidance {
-  const closedKeys = useRef(new Set<string>())
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
-  const send = useGuidanceCloses(apiClient, readSequence)
+  const closedTips = useRef(new Set<TipKind>())
+  const [closed, setClosed] = useState<ReadonlySet<TipKind>>(new Set())
+  const send = useTipCloses(apiClient, readSequence)
 
-  const close = useCallback(
-    (guidance: GuidanceClose): void => {
-      const key = closeKeyOf(guidance)
-      if (closedKeys.current.has(key)) {
+  const closeTip = useCallback(
+    (shown: TipKind): void => {
+      if (closedTips.current.has(shown)) {
         return
       }
-      closedKeys.current.add(key)
-      setClosed(new Set(closedKeys.current))
-      void send(guidance)
+      closedTips.current.add(shown)
+      setClosed(new Set(closedTips.current))
+      void send(shown)
     },
     [send],
   )
 
-  const { tip } = overview
-  return {
-    goal: closed.has('goal') ? null : goalOf(overview),
-    tip: tip === null || closed.has(closeKeyOf({ kind: 'tip', tip })) ? null : tip,
-    closeGoal: () => close({ kind: 'goal' }),
-    closeTip: (shown) => close({ kind: 'tip', tip: shown }),
-  }
+  return { tip: tip === null || closed.has(tip) ? null : tip, closeTip }
 }

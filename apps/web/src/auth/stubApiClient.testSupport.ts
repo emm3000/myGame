@@ -173,7 +173,6 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   answerHoldoutCheck: async () => ({ kind: 'changed', checks: { checks: [] } }),
   closeReport: async () => undefined,
   markTipSeen: async () => undefined,
-  dismissGuidance: async () => undefined,
   verifyEmail: async () => undefined,
   resendVerification: async () => undefined,
   forgotPassword: async () => undefined,
