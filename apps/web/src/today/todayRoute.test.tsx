@@ -10,7 +10,6 @@ import {
   knownTown,
   stubApiClient,
 } from '../auth/stubApiClient.testSupport'
-import type { TownGoal } from '../town/TownGoal'
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(knownTown.readAt) })
@@ -26,12 +25,6 @@ const passSeconds = async (seconds: number): Promise<void> => {
 
 const secondsAfterRead = (seconds: number): string =>
   new Date(Date.parse(knownTown.readAt) + seconds * 1000).toISOString()
-
-const townAt = (nextStep: NextStep, overrides: Partial<TownOverview> = {}): TownOverview => ({
-  ...knownTown,
-  nextStep,
-  ...overrides,
-})
 
 const serving = (town: TownOverview, overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({
@@ -229,22 +222,6 @@ it('shows the same card on a return visit, with no greeting', async () => {
   await passSeconds(0)
 
   expect(card().textContent).toBe(firstVisit)
-})
-
-const underwayFarm: TownGoal = {
-  position: 1,
-  count: 9,
-  building: 'farm',
-  level: 1,
-  state: 'underway',
-}
-
-it('names the goal while a lesson runs', async () => {
-  await showToday(townAt({ kind: 'lessonRunning', goal: underwayFarm, text: null }))
-
-  const goalLine = es.townGoalLine({ position: 1, count: 9, place: 'Granja', level: 1 })
-
-  expect(screen.getByText(goalLine)).toBeDefined()
 })
 
 const caughtUp = (reason: 'learningCap' | 'schoolTooLow' | 'lessonsDone'): NextStep => ({

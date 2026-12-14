@@ -15,7 +15,6 @@ import { TownReadFailed } from '../../town/TownReadFailed'
 import { useBuildStart } from '../../town/useBuildStart'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle, TownState } from '../../town/useTown'
-import { useTownGuidance } from '../../town/useTownGuidance'
 
 const offersFrames = (step: LearnerNextStep): boolean =>
   step.kind !== 'reviews' && step.text === null
@@ -39,14 +38,8 @@ function TownTodayPage({
   readonly learning: LearningParts
 }): ReactElement {
   const news = useUnclosedNews(apiClient, live.town.overview)
-  const guidance = useTownGuidance(apiClient, live.town.overview, live.readSequence)
   const buildStart = useBuildStart(apiClient, town.adopt, live.town.overview.readAt)
-  return (
-    <TodayScreen
-      {...learning}
-      town={{ town: live.town, away: town.away, news, guidance, buildStart }}
-    />
-  )
+  return <TodayScreen {...learning} town={{ town: live.town, away: town.away, news, buildStart }} />
 }
 
 function TodayPage({

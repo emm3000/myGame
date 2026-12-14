@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { KeepGoingFrames, LearnerOverview, NextStep } from '@mygame/contracts'
+import type { KeepGoingFrames, LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -40,12 +40,10 @@ const framesOf = (...frames: ReadonlyArray<Frame>): KeepGoingFrames => ({
   words: frames.map((frame, index) => ({ wordId: `word-${index}`, frames: [frame] })),
 })
 
-const caughtUp: NextStep = { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null }
-
 const servingReadMore = (overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, nextStep: caughtUp } }),
+    town: async () => ({ ok: true, value: knownTown }),
     keepGoingFrames: async () => ({ ok: true, value: framesOf(riverFrame, boatFrame) }),
     ...overrides,
   })

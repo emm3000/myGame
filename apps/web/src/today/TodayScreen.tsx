@@ -2,18 +2,13 @@ import type { TownOverview } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
-import { Button } from '../design-system/Button'
 import type { Label } from '../design-system/Label'
-import { LabelText } from '../design-system/LabelText'
 import { useFocusTarget } from '../focus/useFocusTarget'
 import type { LiveLearner } from '../learner/useLearner'
 import type { LessonStart } from '../learner/useLessonStart'
 import type { PlacementOfferState } from '../placement/usePlacementOffer'
-import { goalLinesOf } from '../town/goalLinesOf'
 import type { LiveTown } from '../town/liveTown'
-import type { TownGoal } from '../town/TownGoal'
 import type { BuildStart } from '../town/useBuildStart'
-import type { TownGuidance } from '../town/useTownGuidance'
 import { CanDoNow } from './CanDoNow'
 import { FirstCard } from './FirstCard'
 import { Gained } from './Gained'
@@ -29,7 +24,6 @@ export interface TodayTown {
   readonly town: LiveTown
   readonly away: TownOverview['away']
   readonly news: UnclosedNewsHandle
-  readonly guidance: Pick<TownGuidance, 'goal' | 'closeGoal'>
   readonly buildStart: BuildStart
 }
 
@@ -46,43 +40,15 @@ const eyebrowOf = (copy: PlayerCopy, { overview }: LiveLearner): Label =>
     ? copy.chrome((catalog) => catalog.townNextTitle())
     : copy.fixedCopy((catalog) => catalog.todayStartHere())
 
-function GoalNote({
-  goal,
-  onClose,
-}: {
-  readonly goal: TownGoal
-  readonly onClose: () => void
-}): ReactElement {
-  const copy = usePlayerCopy()
-  const { line, states } = goalLinesOf(copy, goal)
-  return (
-    <div className="flex flex-col items-start gap-1 text-ink">
-      {[line, ...states].map((label) => (
-        <p key={label.text} className="m-0 text-body">
-          <LabelText label={label} />
-        </p>
-      ))}
-      <Button type="button" tone="link" onClick={onClose}>
-        <LabelText label={copy.chrome((catalog) => catalog.townGoalClose())} />
-      </Button>
-    </div>
-  )
-}
-
 function TownUpdates({
-  town: { town, away, news, guidance },
+  town: { town, away, news },
   onClosed,
 }: {
   readonly town: TodayTown
   readonly onClosed: () => void
 }): ReactElement {
-  const closeGoal = (): void => {
-    guidance.closeGoal()
-    onClosed()
-  }
   return (
     <>
-      {guidance.goal !== null && <GoalNote goal={guidance.goal} onClose={closeGoal} />}
       <Gained away={away} />
       <UnclosedNews news={news} now={town.at} onClosed={onClosed} />
       <InProgress town={town} />

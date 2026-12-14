@@ -292,10 +292,6 @@ export const townCardReady = ({ level }: { readonly level: string | number }): s
 export const townCostName = ({ resource }: { readonly resource: string | number }): string => `de ${String(resource)}`
 export const townFull = ({ capacity }: { readonly capacity: string | number }): string => `Lleno: ${String(capacity)}`
 export const townFullAt = ({ clock }: { readonly clock: string | number }): string => `Lleno ${String(clock)}`
-export const townGoalClose = (): string => `Cerrar la meta`
-export const townGoalLine = ({ count, level, place, position }: { readonly count: string | number; readonly level: string | number; readonly place: string | number; readonly position: string | number }): string => `Meta ${String(position)} de ${String(count)}: ${String(place)}, nivel ${String(level)}`
-export const townGoalPeople = ({ count }: { readonly count: string | number }): string => `Gente libre necesaria: ${String(count)}.`
-export const townGoalReady = (): string => `Tienes lo que hace falta.`
 export const townInWork = (): string => `En construcción`
 export const townLabelCity = (): string => `Ciudad`
 export const townLabelTown = (): string => `Pueblo`
