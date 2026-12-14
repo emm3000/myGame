@@ -6,15 +6,13 @@ import type {
   TownCatalog,
   TownReading,
   TownSeason,
+  TownSkill,
 } from '@mygame/domain'
-import { presentScaffold } from '#account/infrastructure/http/presentScaffold'
 import { isoOf } from '#platform/infrastructure/http/isoOf'
 import { presentTownBuildings } from '../../building/infrastructure/http/presentTownBuildings'
 import { presentTownWork } from '../../building/infrastructure/http/presentTownWork'
-import { presentTownGuidance } from '../../guidance/infrastructure/http/presentTownGuidance'
 import { presentTownHiring } from '../../hiring/infrastructure/http/presentTownHiring'
 import { presentTownJob } from '../../jobs/infrastructure/http/presentTownJob'
-import { presentTownSchool } from '../../school/infrastructure/http/presentTownSchool'
 import type { StockView, TownView } from './gatherTownView'
 
 const isoOrNullOf = (instant: Instant | null): string | null =>
@@ -50,6 +48,18 @@ const presentSeason = (season: TownSeason | null): TownOverview['season'] =>
         durationPercent: { ...season.durationPercent },
       }
 
+const presentSkill = ({
+  lessonId,
+  resource,
+  ratePercent,
+  earnedAt,
+}: TownSkill): TownOverview['skills'][number] => ({
+  lessonId,
+  resource,
+  ratePercent,
+  earnedAt: isoOf(earnedAt),
+})
+
 const presentAway = (away: Stocks | undefined): TownOverview['away'] =>
   away === undefined ? null : { gained: { ...away } }
 
@@ -77,12 +87,10 @@ export const presentTownOverview = (
     work: presentTownWork(view.work),
     hiring: presentTownHiring(reading, catalog),
     job: presentTownJob(town, at),
-    ...presentTownSchool(view.school),
-    dueHoldoutChecks: view.dueHoldoutChecks.map(({ band, week }) => ({ band, week })),
+    skills: town.skills.map((skill) => presentSkill(skill)),
     stableWordCount: view.stableWordCount,
     retainedWordCount: view.retainedWordCount,
-    ...presentTownGuidance(view.guidance),
-    ...presentScaffold(reading),
+    tip: view.tip,
     away: presentAway(away),
     readAt: isoOf(at),
   }

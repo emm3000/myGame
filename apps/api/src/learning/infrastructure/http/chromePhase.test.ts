@@ -14,13 +14,13 @@ import {
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { send, signUpWithATown, readTown, startLesson, answered } = world
+  const { send, signUpWithATown, readLearner, startLesson, answered } = world
 
   describe('the chrome phase', () => {
     const { chromeLessonCount } = shippedCurriculum
 
     const holdEveryChromeLesson = async (player: Player): Promise<ReadonlyArray<string>> => {
-      const chromeLessons = (await readTown(player)).lessons.slice(0, chromeLessonCount)
+      const chromeLessons = (await readLearner(player)).lessons.slice(0, chromeLessonCount)
       const chromeLessonIds = chromeLessons.map(({ id }) => id)
       const firstWordIds = chromeLessons.map(({ words }) => words[0]?.wordId)
       await runSql(
@@ -35,7 +35,7 @@ describe('the learning routes', () => {
       const player = await signUpWithATown()
       await holdEveryChromeLesson(player)
 
-      expect((await readTown(player)).chromePhase).toBe('both')
+      expect((await readLearner(player)).chromePhase).toBe('both')
     })
 
     it('answers the chrome English once every chrome lesson is retained', async () => {
@@ -47,10 +47,10 @@ describe('the learning routes', () => {
          FROM players, unnest(ARRAY['${chromeLessonIds.join("', '")}']) AS lesson_id`,
       )
 
-      expect((await readTown(player)).chromePhase).toBe('english')
+      expect((await readLearner(player)).chromePhase).toBe('english')
     })
 
-    it('answers the same chrome phase on the session and the town once the last chrome lesson starts', async () => {
+    it('answers the same chrome phase on the session and the learner read once the last chrome lesson starts', async () => {
       const player = await signUpWithATown()
       const laterChromeLessons = world.server.lessons.chromeLessons().slice(1)
       await runSql(
@@ -62,12 +62,12 @@ describe('the learning routes', () => {
       expect((await startLesson(player)).status).toBe(200)
 
       const session = PlayerSchema.parse(await (await send(player, 'GET', '/auth/session')).json())
-      const town = await readTown(player)
+      const learner = await readLearner(player)
 
-      expect([session.chromePhase, town.chromePhase]).toEqual(['both', 'both'])
+      expect([session.chromePhase, learner.chromePhase]).toEqual(['both', 'both'])
     })
 
-    it('answers the chrome English on the town read right after the last chrome lesson is retained', async () => {
+    it('answers the chrome English on the learner read right after the last chrome lesson is retained', async () => {
       const player = await signUpWithATown()
       await seedLessonOneStudied()
       await runSql(
@@ -91,11 +91,11 @@ describe('the learning routes', () => {
          SELECT players.id, lesson_id, '${lessonStudiedAt}'
          FROM players, unnest(ARRAY['${laterChromeLessons.map(({ id }) => id).join("', '")}']) AS lesson_id`,
       )
-      const before = (await readTown(player)).chromePhase
+      const before = (await readLearner(player)).chromePhase
 
       await answered(player, 'lesson-1-5', 'food')
 
-      expect([before, (await readTown(player)).chromePhase]).toEqual(['both', 'english'])
+      expect([before, (await readLearner(player)).chromePhase]).toEqual(['both', 'english'])
     })
   })
 })

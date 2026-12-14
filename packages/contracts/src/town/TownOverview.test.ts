@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TownOverviewSchema } from '../index'
-import {
-  besideSchool,
-  earnedFood,
-  lessonOne,
-  lessonUnderStudy,
-  overview,
-  stock,
-  truckTerms,
-  workerTerms,
-} from './TownOverview.testSupport'
+import { earnedFood, overview, stock, truckTerms, workerTerms } from './TownOverview.testSupport'
 
 const openOrder = {
   hire: 'worker',
@@ -172,228 +163,14 @@ describe('TownOverviewSchema', () => {
     expect(TownOverviewSchema.safeParse(overview({ hiring })).success).toBe(false)
   })
 
-  it('parses the lessons, the earned skills and the lesson under study', () => {
+  it('parses the town with the skills earned and its two word counts', () => {
     expect(TownOverviewSchema.parse(overview())).toEqual(overview())
-  })
-
-  it('parses a school with no lesson under study', () => {
-    expect(TownOverviewSchema.parse(overview({ lessonSlot: null })).lessonSlot).toBeNull()
-  })
-
-  it('rejects a lesson that still names a library level', () => {
-    const { requiredSchoolLevel: _, ...withoutSchool } = lessonOne
-    const lessons = [{ ...withoutSchool, requiredLibraryLevel: 1 }]
-
-    expect(TownOverviewSchema.safeParse(overview({ lessons })).success).toBe(false)
-  })
-
-  it("rejects a lemma outside a lesson word's reading", () => {
-    const words = [
-      {
-        wordId: 'lesson-1-1',
-        standing: 'recall',
-        reading: null,
-        support: besideSchool,
-        lemma: 'home',
-      },
-    ]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('rejects a standing the school path does not have', () => {
-    const words = [
-      { wordId: 'lesson-1-1', standing: 'learned', reading: null, support: besideSchool },
-    ]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('rejects a reading without its frame', () => {
-    const reading = { word: 'home' }
-    const words = [{ wordId: 'lesson-1-1', standing: 'notStarted', reading, support: besideSchool }]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('rejects a reading whose frame is a plain string', () => {
-    const reading = { word: 'school', frame: 'We are at school.' }
-    const words = [{ wordId: 'lesson-1-2', standing: 'recognize', reading, support: besideSchool }]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('rejects a lesson word without its support', () => {
-    const words = [{ wordId: 'lesson-1-1', standing: 'notStarted', reading: null }]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('parses a held-out word with no support', () => {
-    const words = [{ wordId: 'lesson-1-1', standing: 'notStarted', reading: null, support: null }]
-
-    expect(
-      TownOverviewSchema.parse(overview({ lessons: [{ ...lessonOne, words }] })).lessons[0]?.words,
-    ).toEqual(words)
-  })
-
-  it('rejects a support shown neither beside nor on tap', () => {
-    const support = { ...besideSchool, shown: 'hidden' }
-    const words = [{ wordId: 'lesson-1-1', standing: 'notStarted', reading: null, support }]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('rejects a support in a language Townword does not show', () => {
-    const support = { ...besideSchool, language: 'fr' }
-    const words = [{ wordId: 'lesson-1-1', standing: 'notStarted', reading: null, support }]
-
-    expect(
-      TownOverviewSchema.safeParse(overview({ lessons: [{ ...lessonOne, words }] })).success,
-    ).toBe(false)
-  })
-
-  it('parses each chrome phase', () => {
-    expect(
-      ['scaffold', 'both', 'english'].map(
-        (chromePhase) => TownOverviewSchema.parse(overview({ chromePhase })).chromePhase,
-      ),
-    ).toEqual(['scaffold', 'both', 'english'])
-  })
-
-  it('carries whether any band has started', () => {
-    expect(TownOverviewSchema.parse(overview({ hasBandStarted: true })).hasBandStarted).toBe(true)
-  })
-
-  it('rejects an overview that does not say whether a band has started', () => {
-    const { hasBandStarted: _, ...withoutBandStart } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutBandStart).success).toBe(false)
-  })
-
-  it('carries the held count and the total of each started band', () => {
-    const bandLines = [{ band: 1, count: 12, total: 875 }]
-
-    expect(TownOverviewSchema.parse(overview({ bandLines })).bandLines).toEqual(bandLines)
-  })
-
-  it('rejects an overview without the band lines', () => {
-    const { bandLines: _, ...withoutBandLines } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutBandLines).success).toBe(false)
-  })
-
-  it('rejects a band line of a band placement does not know', () => {
-    const bandLines = [{ band: 4, count: 0, total: 875 }]
-
-    expect(TownOverviewSchema.safeParse(overview({ bandLines })).success).toBe(false)
-  })
-
-  it('carries the scaffold language and its version', () => {
-    const parsed = TownOverviewSchema.parse(overview({ scaffold: 'none', scaffoldVersion: 4 }))
-
-    expect([parsed.scaffold, parsed.scaffoldVersion]).toEqual(['none', 4])
-  })
-
-  it('rejects an overview without a scaffold version', () => {
-    const { scaffoldVersion: _, ...withoutScaffoldVersion } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutScaffoldVersion).success).toBe(false)
-  })
-
-  it('rejects a scaffold version that is not a whole number', () => {
-    expect(TownOverviewSchema.safeParse(overview({ scaffoldVersion: 1.5 })).success).toBe(false)
-  })
-
-  it('rejects a scaffold language Townword does not offer', () => {
-    expect(TownOverviewSchema.safeParse(overview({ scaffold: 'fr' })).success).toBe(false)
-  })
-
-  it('rejects a chrome phase the scaffold does not have', () => {
-    expect(TownOverviewSchema.safeParse(overview({ chromePhase: 'spanish' })).success).toBe(false)
   })
 
   it('rejects a skill earned on a medieval resource', () => {
     const skills = [{ ...earnedFood, resource: 'gold' }]
 
     expect(TownOverviewSchema.safeParse(overview({ skills })).success).toBe(false)
-  })
-
-  it('rejects a lesson under study without its finish', () => {
-    const { finishesAt: _, ...withoutFinish } = lessonUnderStudy
-
-    expect(TownOverviewSchema.safeParse(overview({ lessonSlot: withoutFinish })).success).toBe(
-      false,
-    )
-  })
-
-  it('rejects an overview without its learning load', () => {
-    const { learning: _, ...withoutLearning } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutLearning).success).toBe(false)
-  })
-
-  it('rejects a fractional count of words in learning', () => {
-    const learning = { cap: 15, inLearning: 2.5, retainedWords: null, nextInLearningDueAt: null }
-
-    expect(TownOverviewSchema.safeParse(overview({ learning })).success).toBe(false)
-  })
-
-  it('accepts a count of retained words', () => {
-    const learning = {
-      cap: 15,
-      inLearning: 5,
-      retainedWords: { count: 3, total: 5 },
-      nextInLearningDueAt: null,
-    }
-
-    expect(TownOverviewSchema.safeParse(overview({ learning })).success).toBe(true)
-  })
-
-  it('rejects a learning load without its retained words', () => {
-    const learning = { cap: 15, inLearning: 5 }
-
-    expect(TownOverviewSchema.safeParse(overview({ learning })).success).toBe(false)
-  })
-
-  it('rejects retained words with a total of none', () => {
-    const learning = {
-      cap: 15,
-      inLearning: 5,
-      retainedWords: { count: 0, total: 0 },
-      nextInLearningDueAt: null,
-    }
-
-    expect(TownOverviewSchema.safeParse(overview({ learning })).success).toBe(false)
-  })
-
-  it('accepts the instant the next word in learning is due', () => {
-    const learning = {
-      cap: 15,
-      inLearning: 15,
-      retainedWords: null,
-      nextInLearningDueAt: '2026-11-20T09:15:00.000Z',
-    }
-
-    expect(TownOverviewSchema.safeParse(overview({ learning })).success).toBe(true)
-  })
-
-  it('rejects a learning load without when the next word in learning is due', () => {
-    const learning = { cap: 15, inLearning: 15, retainedWords: null }
-
-    expect(TownOverviewSchema.safeParse(overview({ learning })).success).toBe(false)
   })
 
   it('parses a next level with the stable words it needs', () => {
@@ -434,108 +211,29 @@ describe('TownOverviewSchema', () => {
   it('rejects a fractional count of retained words in the town', () => {
     expect(TownOverviewSchema.safeParse(overview({ retainedWordCount: 1.5 })).success).toBe(false)
   })
-
-  it('rejects an overview without its lessons', () => {
-    const { lessons: _, ...withoutLessons } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutLessons).success).toBe(false)
-  })
 })
 
-describe('TownOverviewSchema holdout', () => {
-  const releasedLesson = {
-    id: 'released-1-1',
-    band: 1,
-    position: 1,
-    durationSeconds: 300,
-    requiredSchoolLevel: 1,
-    isStudied: false,
-    words: lessonOne.words,
-    enteringWordCount: lessonOne.enteringWordCount,
-  }
+const learnerFields = {
+  lessons: [],
+  releasedLessons: [],
+  texts: [],
+  dueHoldoutChecks: [],
+  hasBandStarted: false,
+  bandLines: [],
+  lessonSlot: null,
+  learning: { retainedWords: null },
+  nextStep: { kind: 'lessonToStudy', lessonId: 'lesson-1' },
+  chromePhase: 'scaffold',
+  scaffold: 'es',
+  scaffoldVersion: 3,
+  nextDueAt: null,
+}
 
-  it('reads the due checks by band and week', () => {
-    const dueHoldoutChecks = [
-      { band: 1, week: 24 },
-      { band: 2, week: 8 },
-    ]
-
-    expect(TownOverviewSchema.parse(overview({ dueHoldoutChecks })).dueHoldoutChecks).toEqual(
-      dueHoldoutChecks,
-    )
-  })
-
-  it('reads a released lesson with its band, set and words', () => {
-    const releasedLessons = [releasedLesson]
-
-    expect(TownOverviewSchema.parse(overview({ releasedLessons })).releasedLessons).toEqual(
-      releasedLessons,
-    )
-  })
-
-  it('refuses a released lesson with a skill, since it earns none', () => {
-    const releasedLessons = [{ ...releasedLesson, skill: lessonOne.skill }]
-
-    expect(TownOverviewSchema.safeParse(overview({ releasedLessons })).success).toBe(false)
-  })
-
-  it('refuses a released lesson with a theme', () => {
-    const releasedLessons = [{ ...releasedLesson, theme: lessonOne.theme }]
-
-    expect(TownOverviewSchema.safeParse(overview({ releasedLessons })).success).toBe(false)
-  })
-
-  it('reads each open text by its id and its title', () => {
-    const texts = [
-      { id: 'text-2', title: 'The Long Report' },
-      { id: 'text-1', title: 'A New Course' },
-    ]
-
-    expect(TownOverviewSchema.parse(overview({ texts })).texts).toEqual(texts)
-  })
-
-  it('rejects an open text that carries its sentences', () => {
-    const texts = [
-      {
-        id: 'text-1',
-        title: 'A New Course',
-        sentences: [[{ text: 'We are at school.', support: null }]],
-      },
-    ]
-
-    expect(TownOverviewSchema.safeParse(overview({ texts })).success).toBe(false)
-  })
-
-  it('rejects an overview without its texts', () => {
-    const { texts: _, ...withoutTexts } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutTexts).success).toBe(false)
-  })
-
-  it('rejects an overview without its due checks', () => {
-    const { dueHoldoutChecks: _, ...withoutChecks } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutChecks).success).toBe(false)
-  })
-})
-
-describe('TownOverviewSchema guidance', () => {
-  it('refuses an overview that carries a next step', () => {
-    const nextStep = { kind: 'lessonToStudy', lessonId: 'lesson-1' }
-
-    expect(TownOverviewSchema.safeParse({ ...overview(), nextStep }).success).toBe(false)
-  })
-
-  it('reads the next review instant', () => {
-    const nextDueAt = '2026-11-10T09:10:00.000Z'
-
-    expect(TownOverviewSchema.parse(overview({ nextDueAt })).nextDueAt).toBe(nextDueAt)
-  })
-
-  it('refuses an overview without its next review instant', () => {
-    const { nextDueAt: _, ...withoutNextDueAt } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutNextDueAt).success).toBe(false)
+describe('TownOverviewSchema and the learner', () => {
+  it.each(Object.entries(learnerFields))('refuses an overview that carries %s', (field, value) => {
+    expect(TownOverviewSchema.safeParse(overview({ [field]: value })).error?.issues).toMatchObject([
+      { code: 'unrecognized_keys', keys: [field] },
+    ])
   })
 })
 

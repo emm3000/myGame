@@ -1,15 +1,17 @@
-import { type LearnerOverview, LearnerOverviewSchema } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import { Client } from 'pg'
 import { afterAll, assert, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
 import {
   databaseUrl,
+  learnerOf as learnerIn,
   movableClock,
   runSql,
   type TownApp,
   townRequests,
   townServer,
+  withNoLessons,
 } from '#town/infrastructure/http/townRoutes.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 
@@ -50,15 +52,12 @@ describe('the learner read', () => {
     app = createApp({ ...server, clock: movableClock() })
   })
 
-  const { signUp } = townRequests(() => app)
-
-  const readLearner = (cookie: string): Promise<Response> =>
-    Promise.resolve(app.request('/learner', { headers: { cookie } }))
+  const { signUp, readLearner } = townRequests(() => app)
 
   const learnerOf = async (cookie: string): Promise<LearnerOverview> => {
     const response = await readLearner(cookie)
     expect(response.status).toBe(200)
-    return LearnerOverviewSchema.parse(await response.json())
+    return learnerIn(response)
   }
 
   it('reads the learner of a player who named no town', async () => {
@@ -125,6 +124,29 @@ describe('the learner read', () => {
     await holdLessonOneCards()
 
     expect(lessonOneOf(await learnerOf(ana)).enteringWordCount).toBe(3)
+  })
+
+  it('answers 0 of 875 for band 1 when it starts', async () => {
+    const ana = await signUp('ana@example.com')
+    await runSql(
+      `INSERT INTO band_starts (player_id, band, started_at) SELECT id, 1, '2026-11-05T08:00:00Z' FROM players`,
+    )
+
+    const { hasBandStarted, bandLines } = await learnerOf(ana)
+
+    expect([hasBandStarted, bandLines]).toEqual([true, [{ band: 1, count: 0, total: 875 }]])
+  })
+
+  it('reads the learner of a studied lesson that left the curriculum', async () => {
+    const ana = await signUp('ana@example.com')
+    await holdLessonOneCards()
+    app = createApp({
+      ...server,
+      clock: movableClock(),
+      lessons: withNoLessons(server.lessons),
+    })
+
+    expect((await learnerOf(ana)).lessons).toEqual([])
   })
 
   it('writes no row on a read', async () => {

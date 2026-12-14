@@ -194,12 +194,9 @@ class CleanUpRepositoryTest {
                 """"work":{"slot":null,"waitingList":[],"cap":2},""" +
                 """"hiring":{"order":null,"hires":{"worker":0,"truck":0},""" +
                 """"terms":{"worker":$TERMS,"truck":$TERMS}},"job":$CLEAN_UP,""" +
-                """"lessons":[],"releasedLessons":[],"texts":[],"dueHoldoutChecks":[],""" +
-                """"hasBandStarted":false,"bandLines":[],"skills":[],"lessonSlot":null,""" +
-                """"learning":{"cap":10,"inLearning":0,"retainedWords":null,"nextInLearningDueAt":null},""" +
+                """"skills":[],""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"tip":null,""" +
-                """"chromePhase":"scaffold","scaffold":"es","scaffoldVersion":0,"nextDueAt":null,"away":null,""" +
+                """"tip":null,"away":null,""" +
                 """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

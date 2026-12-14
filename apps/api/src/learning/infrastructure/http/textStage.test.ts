@@ -1,11 +1,11 @@
-import { TownOverviewSchema } from '@mygame/contracts'
+import { LearnerOverviewSchema } from '@mygame/contracts'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
 import {
+  learnerOf,
   type MovableClock,
   movableClock,
-  overviewOf,
   runSql,
   type TownApp,
   townRequests,
@@ -38,7 +38,7 @@ describe('the open texts', () => {
     vi.restoreAllMocks()
   })
 
-  const { signUpWithTown, readTown } = townRequests(() => app)
+  const { signUpWithTown, readLearner } = townRequests(() => app)
 
   const { wordIdsUpTo, holdCards, setStability, readText, textOf, supportOf } = textReading(
     () => server,
@@ -49,12 +49,12 @@ describe('the open texts', () => {
     const cookie = await signUpWithTown('ana@example.com')
     await holdCards('ana@example.com', wordIdsUpTo('lesson-31'), 3)
 
-    const overview = await overviewOf(await readTown(cookie))
+    const learner = await learnerOf(await readLearner(cookie))
 
-    expect(overview.texts).toEqual([{ id: 'text-1', title: 'A New Course' }])
+    expect(learner.texts).toEqual([{ id: 'text-1', title: 'A New Course' }])
   })
 
-  it('carries no sentence of 130 open texts on a town read', async () => {
+  it('carries no sentence of 130 open texts on a learner read', async () => {
     const cookie = await signUpWithTown('ana@example.com')
     await holdCards('ana@example.com', wordIdsUpTo('lesson-31'), 3)
     const reading = createApp({
@@ -63,10 +63,10 @@ describe('the open texts', () => {
       lessons: withCopiesOfFirstText(server.lessons, 130),
     })
 
-    const response = await reading.request('/town', { headers: { cookie } })
+    const response = await reading.request('/learner', { headers: { cookie } })
     const body = await response.text()
 
-    expect(TownOverviewSchema.parse(JSON.parse(body)).texts).toHaveLength(130)
+    expect(LearnerOverviewSchema.parse(JSON.parse(body)).texts).toHaveLength(130)
     expect(body).not.toContain('sentences')
   })
 
@@ -94,9 +94,9 @@ describe('the open texts', () => {
     const cookie = await signUpWithTown('ana@example.com')
     await holdCards('ana@example.com', wordIdsUpTo('lesson-30'), 3)
 
-    const overview = await overviewOf(await readTown(cookie))
+    const learner = await learnerOf(await readLearner(cookie))
 
-    expect(overview.texts).toEqual([])
+    expect(learner.texts).toEqual([])
   })
 
   it('answers an empty 404 to a text the stage has not reached', async () => {

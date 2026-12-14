@@ -1,5 +1,5 @@
 import { en } from '@mygame/catalog'
-import type { Reviews, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Reviews } from '@mygame/contracts'
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
@@ -19,7 +19,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const noScaffold: Pick<TownOverview, 'scaffold' | 'chromePhase'> = {
+const noScaffold: Pick<LearnerOverview, 'scaffold' | 'chromePhase'> = {
   scaffold: 'none',
   chromePhase: 'english',
 }

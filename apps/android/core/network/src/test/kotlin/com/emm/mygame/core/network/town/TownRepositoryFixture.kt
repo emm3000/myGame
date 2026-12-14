@@ -88,14 +88,9 @@ abstract class TownRepositoryFixture {
                 """"waitingList":[{"building":"school","level":3,"cost":$NOTHING,""" +
                 """"startsAt":"2026-11-05T10:10:00.000Z","finishesAt":"2026-11-05T10:30:00.000Z"}],"cap":2},""" +
                 """"hiring":$HIRING,"job":null,""" +
-                """"lessons":[],"releasedLessons":[],"texts":[],"dueHoldoutChecks":[],""" +
-                """"hasBandStarted":false,"bandLines":[],"skills":[],""" +
-                """"lessonSlot":{"lessonId":"lesson-1","startedAt":"2026-11-05T10:00:00.000Z",""" +
-                """"finishesAt":"2026-11-05T10:20:00.000Z"},""" +
-                """"learning":{"cap":10,"inLearning":0,"retainedWords":null,"nextInLearningDueAt":null},""" +
+                """"skills":[],""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"tip":null,""" +
-                """"chromePhase":"scaffold","scaffold":"es","scaffoldVersion":0,"nextDueAt":null,"away":null,""" +
+                """"tip":null,"away":null,""" +
                 """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

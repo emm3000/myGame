@@ -80,17 +80,8 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `a town's running lesson never reaches the reminder`() = runTest {
-        api.enqueue(json(200, TOWN.replace(NO_LESSON_SLOT, RUNNING_LESSON)))
-
-        town().read()
-
-        assertEquals(emptyList<StudyAnswer>(), sink.answers)
-    }
-
-    @Test
-    fun `a town's due holdout check never reaches the reminder`() = runTest {
-        api.enqueue(json(200, TOWN.replace(NO_DUE_CHECK, ONE_DUE_CHECK)))
+    fun `a town answer never reaches the reminder`() = runTest {
+        api.enqueue(json(200, TOWN))
 
         town().read()
 
@@ -309,12 +300,6 @@ class StudyAnswersTest {
         const val REVIEWS_PATH: String = "/api/reviews"
         const val REPORT_PATH: String = "/api/report"
         const val DUE_CHECK: String = """{"kind":"due","band":1,"week":8}"""
-        const val NO_DUE_CHECK: String = """"dueHoldoutChecks":[]"""
-        const val ONE_DUE_CHECK: String = """"dueHoldoutChecks":[{"band":1,"week":8}]"""
-        const val NO_LESSON_SLOT: String = """"lessonSlot":null"""
-        const val RUNNING_LESSON: String =
-            """"lessonSlot":{"lessonId":"lesson-1","startedAt":"2026-11-05T10:00:00.000Z",""" +
-                """"finishesAt":"2026-11-05T10:20:00.000Z"}"""
         const val LEARNER: String =
             """{"lessons":[],"texts":[],"hasBandStarted":true,"bandLines":[],"learning":{"retainedWords":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
@@ -342,12 +327,9 @@ class StudyAnswersTest {
                 """"storage":$FLAT,"school":$FLAT,"office":$FLAT},""" +
                 """"work":{"slot":null,"waitingList":[],"cap":2},""" +
                 """"hiring":$HIRING,"job":null,""" +
-                """"lessons":[],"releasedLessons":[],"texts":[],"dueHoldoutChecks":[],""" +
-                """"hasBandStarted":false,"bandLines":[],"skills":[],"lessonSlot":null,""" +
-                """"learning":{"cap":10,"inLearning":0,"retainedWords":null,"nextInLearningDueAt":null},""" +
+                """"skills":[],""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"tip":null,""" +
-                """"chromePhase":"scaffold","scaffold":"es","scaffoldVersion":0,"nextDueAt":null,"away":null,""" +
+                """"tip":null,"away":null,""" +
                 """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

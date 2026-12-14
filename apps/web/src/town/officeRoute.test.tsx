@@ -1,5 +1,5 @@
 import { en, es } from '@mygame/catalog'
-import type { PlaceHiringOrder, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, PlaceHiringOrder, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -341,7 +341,7 @@ it('sends no hire for a count that is not a whole count', async () => {
 })
 
 const hiringRefusedIn = async (
-  language: Pick<TownOverview, 'scaffold' | 'chromePhase'>,
+  language: Pick<LearnerOverview, 'scaffold' | 'chromePhase'>,
   workers: string,
   hire: RegExp,
 ): Promise<string | null> => {

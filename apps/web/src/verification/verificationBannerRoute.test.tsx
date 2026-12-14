@@ -1,5 +1,5 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
@@ -177,7 +177,7 @@ it('names its resend apart from the password reset form', async () => {
   expect(screen.queryByRole('button', { name: es.passwordResetRequestSubmit() })).toBeNull()
 })
 
-const unverifiedIn = (language: Pick<TownOverview, 'scaffold' | 'chromePhase'>): ApiClient =>
+const unverifiedIn = (language: Pick<LearnerOverview, 'scaffold' | 'chromePhase'>): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...unverifiedPlayer, ...language }),
     learner: learnerReadIn(language),

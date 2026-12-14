@@ -1,7 +1,5 @@
 import {
-  type Accounts,
   Instant,
-  type PlacementScore,
   type SeenTips,
   Town,
   TownAddress,
@@ -13,12 +11,7 @@ import { assert, describe, expect, it } from 'vitest'
 
 export type TownReaderArrangement = {
   readonly reader: TownReader
-  readonly accounts: Accounts
   readonly towns: TownRepository
-  readonly recordPlacementScores: (
-    playerId: string,
-    scores: ReadonlyArray<PlacementScore>,
-  ) => Promise<void>
   readonly seenTips: SeenTips
   readonly registerPlayers: (playerIds: ReadonlyArray<string>) => Promise<void>
 }
@@ -41,11 +34,6 @@ const anasTown = (): Town => {
     at: instantAt('2026-11-10T08:00:00Z'),
   })
 }
-
-const scoresOutOfBandOrder: ReadonlyArray<PlacementScore> = [
-  { band: 2, score: 3, takenAt: instantAt('2026-11-10T08:20:00Z') },
-  { band: 1, score: 9, takenAt: instantAt('2026-11-10T08:15:00Z') },
-]
 
 export const townReaderContract = (
   adapterName: string,
@@ -71,7 +59,17 @@ export const townReaderContract = (
       expect(read.value.town.id).toBe(town.id)
     })
 
-    it('reads no card and no band start for a town just founded', async () => {
+    it('reads no card for a town just founded', async () => {
+      const { reader, towns, registerPlayers } = await arrange()
+      await registerPlayers([ana])
+      assert((await towns.save(anasTown())).ok)
+
+      const read = await reader.townWithSchoolOf(ana)
+
+      expect(read.ok && read.value?.cards).toEqual([])
+    })
+
+    it('reads nothing of the learner beside the cards', async () => {
       const { reader, towns, registerPlayers } = await arrange()
       await registerPlayers([ana])
       assert((await towns.save(anasTown())).ok)
@@ -79,34 +77,7 @@ export const townReaderContract = (
       const read = await reader.townWithSchoolOf(ana)
 
       assert(read.ok && read.value !== undefined)
-      expect([read.value.cards, read.value.bandStarts]).toEqual([[], []])
-    })
-
-    it('reads with the town the scaffold the player holds and its version', async () => {
-      const { reader, accounts, towns, registerPlayers } = await arrange()
-      await registerPlayers([ana])
-      assert((await towns.save(anasTown())).ok)
-      const stored = await accounts.storeScaffold(ana, 'none')
-
-      const read = await reader.townWithSchoolOf(ana)
-
-      assert(read.ok && read.value !== undefined)
-      expect([read.value.scaffold, read.value.scaffoldVersion]).toEqual([
-        'none',
-        stored.scaffoldVersion,
-      ])
-    })
-
-    it("reads the player's placement scores in band order", async () => {
-      const { reader, towns, recordPlacementScores, registerPlayers } = await arrange()
-      await registerPlayers([ana])
-      assert((await towns.save(anasTown())).ok)
-      await recordPlacementScores(ana, scoresOutOfBandOrder)
-
-      const read = await reader.townWithSchoolOf(ana)
-
-      assert(read.ok && read.value !== undefined)
-      expect(read.value.placementScores.map(({ band }) => band)).toEqual([1, 2])
+      expect(Object.keys(read.value).sort()).toEqual(['cards', 'seenAt', 'seenTips', 'town'])
     })
 
     it('reads the tips the player has seen', async () => {

@@ -25,6 +25,7 @@ describe('the learning routes', () => {
     send,
     signUpWithATown,
     readTown,
+    readLearner,
     readReviews,
     answer,
     answered,
@@ -223,7 +224,8 @@ describe('the learning routes', () => {
     it('earns no skill before the second recall of the last word', async () => {
       const player = await seedTheLastSecondRecall()
 
-      const { skills, lessons } = await readTown(player)
+      const { skills } = await readTown(player)
+      const { lessons } = await readLearner(player)
 
       expect(skills).toEqual([])
       expect(lessons[0]?.words.map(({ standing }) => standing)).toEqual([
@@ -235,10 +237,10 @@ describe('the learning routes', () => {
       ])
     })
 
-    it('answers the retained words on the overview', async () => {
+    it('answers the retained words on the learner read', async () => {
       const player = await seedTheLastSecondRecall()
 
-      const { learning } = await readTown(player)
+      const { learning } = await readLearner(player)
 
       expect(learning.retainedWords).toEqual({ count: 4, total: 5 })
     })
@@ -248,14 +250,14 @@ describe('the learning routes', () => {
 
       await answered(player, 'lesson-1-5', 'food')
 
-      const { learning } = await readTown(player)
+      const { learning } = await readLearner(player)
       expect(learning.retainedWords).toBeNull()
     })
 
     it('answers no retained words before the first lesson', async () => {
       const player = await signUpWithATown()
 
-      const { learning } = await readTown(player)
+      const { learning } = await readLearner(player)
 
       expect(learning.retainedWords).toBeNull()
     })

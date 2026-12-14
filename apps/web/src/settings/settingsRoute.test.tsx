@@ -1,5 +1,5 @@
 import { en, es } from '@mygame/catalog'
-import type { Player, Scaffold, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Player, Scaffold } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
@@ -147,7 +147,7 @@ it('returns to the stored scaffold when the api cannot be reached', async () => 
   expect((await scaffoldRadioOf('es')).checked).toBe(false)
 })
 
-const signedInIn = (language: Pick<TownOverview, 'scaffold' | 'chromePhase'>): ApiClient =>
+const signedInIn = (language: Pick<LearnerOverview, 'scaffold' | 'chromePhase'>): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
     learner: learnerReadIn(language),

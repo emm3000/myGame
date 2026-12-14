@@ -86,7 +86,7 @@ const readingLearner = (learner: LearnerOverview): Partial<ApiClient> => ({
 })
 
 it('renders its next step and learning rows from the learner read when the town overview carries none of them', async () => {
-  await showToday({ ...knownTown, lessons: [] }, readingLearner(learnerToStudyLessonTwo))
+  await showToday(knownTown, readingLearner(learnerToStudyLessonTwo))
 
   expect(go(es.schoolLessonStudy({ number: 2 }))).toBeDefined()
   expect(screen.getByRole('link', { name: 'A walk in the park' }).getAttribute('href')).toBe(

@@ -1,6 +1,8 @@
 import {
   ApiErrorSchema,
   type DueReview,
+  type LearnerOverview,
+  LearnerOverviewSchema,
   type ReviewAnswer,
   ReviewAnswerSchema,
   type Reviews,
@@ -231,6 +233,7 @@ export type LearningWorld = {
   readonly signUp: () => Promise<Player>
   readonly signUpWithATown: () => Promise<Player>
   readonly readTown: (player: Player) => Promise<TownOverview>
+  readonly readLearner: (player: Player) => Promise<LearnerOverview>
   readonly readReviews: (player: Player) => Promise<Reviews>
   readonly startLesson: (player: Player, lessonId?: string) => Promise<Response>
   readonly answer: (player: Player, wordId: string, given: string) => Promise<Response>
@@ -304,6 +307,12 @@ export function learningWorld(): LearningWorld {
 
   const readTown = async (player: Player): Promise<TownOverview> =>
     overviewOf(await send(player, 'GET', '/town'))
+
+  const readLearner = async (player: Player): Promise<LearnerOverview> => {
+    const response = await send(player, 'GET', '/learner')
+    expect(response.status).toBe(200)
+    return LearnerOverviewSchema.parse(await response.json())
+  }
 
   const readReviews = async (player: Player): Promise<Reviews> => {
     const response = await send(player, 'GET', '/reviews')
@@ -407,6 +416,7 @@ export function learningWorld(): LearningWorld {
     signUp,
     signUpWithATown,
     readTown,
+    readLearner,
     readReviews,
     startLesson,
     answer,

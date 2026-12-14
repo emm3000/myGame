@@ -3,14 +3,14 @@ import { learningWorld, runSql } from './learningRoutes.testSupport'
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { readTown, seedTheFirstRecall } = world
+  const { readLearner, seedTheFirstRecall } = world
 
   describe('the support level of a lesson word', () => {
     it('shows the gloss of a word on tap once its card holds for 7 days', async () => {
       const player = await seedTheFirstRecall()
       await runSql("UPDATE cards SET stability = 7 WHERE word_id = 'lesson-1-2'")
 
-      const { lessons } = await readTown(player)
+      const { lessons } = await readLearner(player)
 
       expect(lessons[0]?.words[1]?.support).toEqual({
         shown: 'onTap',
@@ -23,7 +23,7 @@ describe('the learning routes', () => {
       const player = await seedTheFirstRecall()
       await runSql("UPDATE cards SET stability = 30 WHERE word_id = 'lesson-1-2'")
 
-      const { lessons } = await readTown(player)
+      const { lessons } = await readLearner(player)
 
       expect(lessons[0]?.words[1]?.support).toEqual({
         shown: 'onTap',
