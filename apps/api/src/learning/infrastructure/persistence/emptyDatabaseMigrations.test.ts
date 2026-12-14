@@ -15,10 +15,6 @@ import {
   openEmptyDatabase,
   uniqueViolation,
 } from '#platform/infrastructure/persistence/migrationDatabase.testSupport'
-import {
-  insertTownOf,
-  plainStocks,
-} from '#town/infrastructure/persistence/migrationTowns.testSupport'
 import { earnedSkills } from '#town/infrastructure/persistence/schoolTables'
 import { cards, pendingReviews, reviewLog } from './learningTables'
 
@@ -117,7 +113,6 @@ describe('the migrations', () => {
       'town_hires',
       'town_hiring_orders',
       'town_jobs',
-      'town_lesson_slots',
       'town_waiting_work',
       'towns',
     ])
@@ -221,34 +216,6 @@ describe('the migrations', () => {
     expect(await db.select({ playerId: earnedSkills.playerId }).from(earnedSkills)).toEqual([
       { playerId: bruno.id },
     ])
-  })
-
-  it('refuses a town lesson that finishes before it starts', async () => {
-    await db.insert(players).values(ana)
-    await insertTownOf(client, ana.id, 1, plainStocks)
-
-    await expect(
-      client.query(
-        `INSERT INTO town_lesson_slots (town_id, lesson_id, started_at, finishes_at)
-         SELECT id, 'lesson-1', '2026-11-10T09:00:00Z', '2026-11-10T08:57:30Z' FROM towns`,
-      ),
-    ).rejects.toMatchObject({
-      code: checkViolation,
-      constraint: 'town_lesson_slots_started_before_finish',
-    })
-  })
-
-  it("drops a deleted town's lesson slot", async () => {
-    await db.insert(players).values(ana)
-    await insertTownOf(client, ana.id, 1, plainStocks)
-    await client.query(
-      `INSERT INTO town_lesson_slots (town_id, lesson_id, started_at, finishes_at)
-       SELECT id, 'lesson-1', '2026-11-10T08:57:30Z', '2026-11-10T09:00:00Z' FROM towns`,
-    )
-
-    await db.delete(players).where(eq(players.id, ana.id))
-
-    expect((await client.query('SELECT town_id FROM town_lesson_slots')).rows).toEqual([])
   })
 
   it('refuses a review logged with elapsed days before any earlier review', async () => {
