@@ -1,5 +1,5 @@
 ---
-status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11
+status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11, two word counts kept on GET /town until step 3 by the amendment of 2026-12-14
 date: 2026-12-11
 ---
 # Townword drops the game and becomes an English trainer
@@ -321,8 +321,9 @@ writes nothing: with no slot to settle and no visit to stamp, ADR 005's
 *a read that writes nothing* holds again. The lesson's `skill`,
 `releasedLessons`, `dueHoldoutChecks`, `skills`, `lessonSlot` and
 `learning`'s `cap`, `inLearning` and `nextInLearningDueAt` have no
-successor, and `GET /town` keeps the town's fields alone until their
-steps.
+successor. `GET /town` keeps the town's fields until their steps and,
+of the learner's, `stableWordCount` and `retainedWordCount` alone,
+until step 3 (*Amendment of 2026-12-14*).
 
 **The learner read names the retained lessons, one flag a lesson.**
 `isRetained` says the lesson has a row of `retained_lessons`. The
@@ -389,8 +390,9 @@ keep reading `GET /town`, which keeps `hiring`, `job`, `tip` and `away`
 until step 1: the web re-reads the news when a hiring order ends
 (`useUnclosedNews.ts`), both clients draw the job out in *In progress*
 and `away` under *What your town earned*, and Today reads no tip. None
-of the four is moved to the learner read. A learner with no town has
-none of these rows.
+of the four is moved to the learner read. The building rows count the
+words a level needs from `GET /town` too, until step 3. A learner with
+no town has none of these rows.
 
 **The chrome phase without earned skills.** Under `none` the chrome is
 English. Under `es` it is:
@@ -839,6 +841,26 @@ of `towns` where it had two.
 - `CLAUDE.md` still gives the steps in their numbered order, and
   `CONTEXT.md` keeps In learning until step 2 deletes its code. Both
   follow in their own pull requests.
+
+## Amendment of 2026-12-14: two word counts stay on `GET /town`
+
+The owner decided on 2026-12-14 that `GET /town` keeps
+`stableWordCount` and `retainedWordCount` until step 3 deletes the
+town. Section 4 took both off it in step 2, and now says what the
+decision makes of it.
+
+- **Why.** Only the town's own screens and its building rows on Today
+  draw the counts `GET /town` answers: the town home on the web, the
+  school's page on Android, and the words a building level needs on
+  both. Step 3 deletes them all, so moving them to the learner read
+  first is work that step throws away.
+- **What does not change.** `GET /learner` answers both counts too,
+  from the same cards and the same two rules (`stableWordCountOf`,
+  `retainedWordCountOf`). Every other field of the learner leaves
+  `GET /town` in step 2. Rule 1 of section 2 holds: a screen of today's
+  clients reads each count, so neither is kept for an old client.
+- **What it costs.** A review moves the counts, so both clients keep
+  reading the town again after one, until step 3.
 
 ## References
 
