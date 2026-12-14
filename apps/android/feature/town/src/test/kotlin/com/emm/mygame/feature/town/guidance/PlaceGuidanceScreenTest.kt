@@ -22,29 +22,6 @@ import org.robolectric.RobolectricTestRunner
 class PlaceGuidanceScreenTest : TownScreenFixture() {
 
     @Test
-    fun `draws the goal's state on the goal building's page`() {
-        show(riverton.copy(goal = factoryGoal), place = TownBuildingKind.Factory)
-
-        composeRule.onNodeWithText("En construcción").performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    fun `draws no goal on another building's page`() {
-        show(riverton.copy(goal = factoryGoal), place = TownBuildingKind.Farm)
-
-        composeRule.onAllNodesWithText("Cerrar la meta").assertCountEquals(0)
-    }
-
-    @Test
-    fun `closes the goal from the goal building's page`() {
-        show(riverton.copy(goal = factoryGoal), place = TownBuildingKind.Factory)
-
-        composeRule.onNodeWithText("Cerrar la meta").performScrollTo().performClick()
-
-        assertEquals(listOf<TownIntent>(TownIntent.GoalClosed), intents)
-    }
-
-    @Test
     fun `draws each tip on the page of the place it talks about`() {
         val pages: Map<TipKind, TownBuildingKind> = mapOf(
             TipKind.Seasons to TownBuildingKind.Storage,

@@ -69,8 +69,6 @@ class TownWordsScreenTest {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = listOf(farmOffer),
-        nextStepPlace = TownBuildingKind.Farm,
-        goal = null,
         tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,

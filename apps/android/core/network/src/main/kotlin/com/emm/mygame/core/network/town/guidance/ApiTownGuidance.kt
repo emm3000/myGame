@@ -17,8 +17,6 @@ internal class ApiTownGuidance(
     override suspend fun markTipSeen(tip: TipKind): TownGuidanceResult =
         guiding { api.townTipsTipPost(tip = tip.toWireTip()) }
 
-    override suspend fun dismissGuidance(): TownGuidanceResult = guiding { api.townGuidanceDismissalPost() }
-
     private suspend fun guiding(call: suspend () -> Response<Unit>): TownGuidanceResult = withContext(ioDispatcher) {
         try {
             if (call().isSuccessful) TownGuidanceResult.Marked else TownGuidanceResult.Unreachable

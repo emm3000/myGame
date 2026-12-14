@@ -7,14 +7,10 @@ import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.art.MyGamePlacePage
 import com.emm.mygame.core.designsystem.art.MyGamePlaceWords
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
-import com.emm.mygame.core.designsystem.control.MyGameTextLink
-import com.emm.mygame.core.designsystem.frame.MyGameBlock
-import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.guidance.TownGoal
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.WordNeedLine
 import com.emm.mygame.core.ui.CopyReader
@@ -30,7 +26,6 @@ import com.emm.mygame.feature.town.building.PlaceCard
 import com.emm.mygame.feature.town.building.PlaceStocks
 import com.emm.mygame.feature.town.building.placeArtOf
 import com.emm.mygame.feature.town.building.work.PlaceBuildingWork
-import com.emm.mygame.feature.town.guidance.GoalState
 import com.emm.mygame.feature.town.guidance.TipNote
 import com.emm.mygame.feature.town.guidance.tipPlaceOf
 import com.emm.mygame.feature.town.hiring.HiringSection
@@ -77,9 +72,6 @@ private fun PageWork(
     onMapOpen: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4)) {
-        content.goal?.takeIf { goal: TownGoal -> goal.building == place.kind }?.let { goal: TownGoal ->
-            GoalOnPage(goal = goal, onIntent = onIntent)
-        }
         place.next?.let { next: NextLevelLine ->
             NextLevel(
                 building = place.kind,
@@ -124,20 +116,6 @@ private fun PlaceOwnParts(
         TownBuildingKind.Homes, TownBuildingKind.Farm, TownBuildingKind.Factory, TownBuildingKind.PowerStation,
         TownBuildingKind.Storage,
         -> Unit
-    }
-}
-
-@Composable
-private fun GoalOnPage(goal: TownGoal, onIntent: (TownIntent) -> Unit) {
-    val copy: PlayerCopy = rememberPlayerCopy()
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
-        MyGameBlock(hue = MyGameBlockHue.Lavender) {
-            GoalState(goal = goal)
-        }
-        MyGameTextLink(
-            label = copy.chrome(R.string.town_goal_close),
-            onClick = { onIntent(TownIntent.GoalClosed) },
-        )
     }
 }
 

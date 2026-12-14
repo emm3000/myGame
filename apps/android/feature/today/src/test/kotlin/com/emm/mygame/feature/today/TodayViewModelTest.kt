@@ -9,7 +9,6 @@ import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
@@ -385,7 +384,6 @@ class TodayViewModelTest {
     )
 
     private fun runningTown(): TownSnapshot = newTown(
-        nextStep = NextStep.LessonRunning(goal = null, text = null),
         lessonSlot = TownSnapshot.LessonSlot(firstLesson, startedAt = readAt, finishesAt = readAt + 10.minutes),
     )
 

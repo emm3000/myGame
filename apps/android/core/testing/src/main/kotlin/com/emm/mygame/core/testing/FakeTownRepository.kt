@@ -63,9 +63,6 @@ class FakeTownRepository private constructor(
     var sentAfterNowCount: Int = 0
         private set
 
-    var dismissalCount: Int = 0
-        private set
-
     val seenTips: List<TipKind>
         get() = _seenTips.toList()
 
@@ -152,11 +149,6 @@ class FakeTownRepository private constructor(
 
     override suspend fun markTipSeen(tip: TipKind): TownGuidanceResult {
         _seenTips += tip
-        return guidanceAnswers.receive()
-    }
-
-    override suspend fun dismissGuidance(): TownGuidanceResult {
-        dismissalCount += 1
         return guidanceAnswers.receive()
     }
 

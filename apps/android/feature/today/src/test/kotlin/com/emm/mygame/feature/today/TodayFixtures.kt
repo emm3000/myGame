@@ -7,7 +7,6 @@ import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
@@ -17,7 +16,6 @@ import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
-import com.emm.mygame.core.testing.lessonsDone
 import com.emm.mygame.core.testing.townOf
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -55,14 +53,13 @@ internal fun newLearner(
 )
 
 internal fun newTown(
-    nextStep: NextStep = lessonsDone,
     lessonSlot: TownSnapshot.LessonSlot? = null,
     work: TownSnapshot.WorkItem? = null,
     job: TownSnapshot.Job? = null,
     buildings: List<TownSnapshot.Building>? = null,
     stocks: List<TownSnapshot.Stock> = emptyList(),
     away: TownSnapshot.Away? = null,
-): TownSnapshot = townOf(readAt, nextStep = nextStep, lessonSlot = lessonSlot).let { town: TownSnapshot ->
+): TownSnapshot = townOf(readAt, lessonSlot = lessonSlot).let { town: TownSnapshot ->
     town.copy(
         work = town.work.copy(slot = work),
         job = job,

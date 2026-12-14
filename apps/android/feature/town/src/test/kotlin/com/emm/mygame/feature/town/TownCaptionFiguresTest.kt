@@ -12,7 +12,6 @@ import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.feature.town.building.PlaceStocks
 import com.emm.mygame.feature.town.building.work.PlaceBuildingWork
 import com.emm.mygame.feature.town.building.work.SlotLine
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import com.emm.mygame.feature.town.hiring.HiringLine
 import com.emm.mygame.feature.town.hiring.HiringOrderLine
 import com.emm.mygame.feature.town.hiring.HiringPlaceStatus
@@ -117,7 +116,7 @@ class TownCaptionFiguresTest {
             requests = TownRequests.none,
             registered = TownRegistered.nothing,
             hiringEntries = emptyMap(),
-            closed = ClosedGuidance.none,
+            closedTips = emptySet(),
         )
         composeRule.setContent { MyGameTheme { PlaceStocks(place = TownBuildingKind.Storage, content = content) } }
     }
@@ -129,7 +128,7 @@ class TownCaptionFiguresTest {
             requests = TownRequests.none,
             registered = TownRegistered.nothing,
             hiringEntries = emptyMap(),
-            closed = ClosedGuidance.none,
+            closedTips = emptySet(),
         ).copy(slot = slot)
         composeRule.setContent {
             MyGameTheme { PlaceBuildingWork(place = TownBuildingKind.Farm, content = content, onIntent = {}) }

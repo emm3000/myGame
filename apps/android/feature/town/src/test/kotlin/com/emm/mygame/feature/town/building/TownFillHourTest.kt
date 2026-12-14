@@ -12,7 +12,6 @@ import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.feature.town.TownRequests
 import com.emm.mygame.feature.town.TownUiState
 import com.emm.mygame.feature.town.contentAt
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import com.emm.mygame.feature.town.stockOf
 import com.emm.mygame.feature.town.townOf
 import org.junit.Rule
@@ -130,7 +129,7 @@ class TownFillHourTest {
             requests = TownRequests.none,
             registered = TownRegistered.nothing,
             hiringEntries = emptyMap(),
-            closed = ClosedGuidance.none,
+            closedTips = emptySet(),
         )
         composeRule.setContent { MyGameTheme { PlaceStocks(place = TownBuildingKind.Storage, content = content) } }
     }

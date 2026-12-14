@@ -8,9 +8,6 @@ import com.emm.mygame.core.model.town.building.NeededWordKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkRefusal
 import com.emm.mygame.core.model.town.building.TownWorkResult
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
-import com.emm.mygame.core.model.town.guidance.TownGoal
 import com.emm.mygame.core.projection.town.ReadyTime
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
@@ -22,7 +19,6 @@ import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.core.testing.lessonsDone
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -55,16 +51,16 @@ class TodayRowsViewModelTest {
     }
 
     @Test
-    fun `the goal's building leads You can do now`() = runTest {
+    fun `You can do now keeps the town's own order of buildings`() = runTest {
         val farmThenHomes: List<TownSnapshot.Building> = listOf(
             nextLevelOf(TownBuildingKind.Farm, money = 50),
             nextLevelOf(TownBuildingKind.Homes, money = 50),
         )
 
-        val viewModel: TodayViewModel = shownOn(townWith(*farmThenHomes.toTypedArray(), nextStep = homesGoal))
+        val viewModel: TodayViewModel = shownOn(townWith(*farmThenHomes.toTypedArray()))
 
         assertEquals(
-            listOf(TownBuildingKind.Homes, TownBuildingKind.Farm),
+            listOf(TownBuildingKind.Farm, TownBuildingKind.Homes),
             rowsOn(viewModel).canDo.map(TodayUiState.CanDo::building),
         )
     }
@@ -161,9 +157,8 @@ class TodayRowsViewModelTest {
 
     private fun townWith(
         vararg buildings: TownSnapshot.Building,
-        nextStep: NextStep = lessonsDone,
         money: TownSnapshot.Stock = moneyHeld(100),
-    ): TownSnapshot = newTown(nextStep = nextStep, buildings = buildings.toList(), stocks = listOf(money))
+    ): TownSnapshot = newTown(buildings = buildings.toList(), stocks = listOf(money))
 
     private fun levelTwoCosting(money: Long, isShort: Boolean): NextLevelLine = NextLevelLine(
         level = 2,
@@ -195,18 +190,4 @@ class TodayRowsViewModelTest {
 
     private fun rowsOf(viewModel: TodayViewModel): Pair<List<TodayUiState.CanDo>, List<TodayUiState.Locked>> =
         rowsOn(viewModel).let { rows: TodayUiState.TownRows -> rows.canDo to rows.locked }
-
-    private companion object {
-        val homesGoal: NextStep = NextStep.CaughtUp(
-            reason = CaughtUpReason.LessonsDone,
-            goal = TownGoal(
-                position = 1,
-                count = 3,
-                building = TownBuildingKind.Homes,
-                level = 2,
-                state = TownGoal.State.Underway,
-            ),
-            text = null,
-        )
-    }
 }

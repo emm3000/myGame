@@ -162,8 +162,6 @@ class TownHiringMarkLookTest {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = listOf(bareOffice),
-        nextStepPlace = TownBuildingKind.Office,
-        goal = null,
         tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,

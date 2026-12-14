@@ -5,7 +5,6 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -42,7 +41,6 @@ class TownFollowViewModelTest {
 
     private fun runningTown(readAt: Instant, finishesAt: Instant): TownSnapshot = townOf(readAt).copy(
         lessonSlot = TownSnapshot.LessonSlot(LessonId("lesson-1"), readAt, finishesAt),
-        nextStep = NextStep.LessonRunning(goal = null, text = null),
     )
 
     private fun shown(

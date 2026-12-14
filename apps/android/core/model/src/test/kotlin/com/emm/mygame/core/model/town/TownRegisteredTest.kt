@@ -3,8 +3,6 @@ package com.emm.mygame.core.model.town
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.school.RetainedWords
 import com.emm.mygame.core.testing.hiringOf
 import kotlin.time.Duration.Companion.minutes
@@ -122,7 +120,6 @@ class TownRegisteredTest {
         },
         hiring = hiringOf(),
         job = null,
-        nextStep = NextStep.CaughtUp(CaughtUpReason.LessonsDone, goal = null, text = null),
         tip = null,
         nextDueAt = null,
         away = null,

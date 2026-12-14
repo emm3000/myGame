@@ -3,8 +3,6 @@ package com.emm.mygame.core.testing
 import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.school.RetainedWords
 import kotlin.time.Instant
 
@@ -14,11 +12,8 @@ private val schoolOnly: List<TownSnapshot.Building> =
 private val schoolBesideAnUnbuiltOffice: List<TownSnapshot.Building> =
     schoolOnly + TownSnapshot.Building(TownBuildingKind.Office, level = 0, next = null)
 
-val lessonsDone: NextStep.CaughtUp = NextStep.CaughtUp(CaughtUpReason.LessonsDone, goal = null, text = null)
-
 fun townOf(
     readAt: Instant,
-    nextStep: NextStep = lessonsDone,
     hasOffice: Boolean = true,
     lessons: List<TownSnapshot.Lesson> = emptyList(),
     texts: List<TownSnapshot.TextTitle> = emptyList(),
@@ -52,7 +47,6 @@ fun townOf(
     lessonSlot = lessonSlot,
     hiring = hiringOf(),
     job = null,
-    nextStep = nextStep,
     tip = null,
     nextDueAt = nextDueAt,
     away = null,

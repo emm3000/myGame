@@ -8,10 +8,8 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.town.SeasonKind
 import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.guidance.TownGoal
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.town.building.CostLine
 import com.emm.mygame.core.projection.town.building.NextLevelLine
@@ -35,17 +33,6 @@ import com.emm.mygame.feature.town.hiring.HiringStopStatus
 import com.emm.mygame.feature.town.naming.NamingStatus
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
-
-private val previewGoal: TownGoal = TownGoal(
-    position = 2,
-    count = 9,
-    building = TownBuildingKind.Factory,
-    level = 1,
-    state = TownGoal.State.Pending(
-        resources = listOf(TownSnapshot.Cost(TownResourceKind.Money, 50)),
-        people = 0,
-    ),
-)
 
 private val previewHome: TownUiState.Content = TownUiState.Content(
     name = "Riverton",
@@ -83,8 +70,6 @@ private val previewHome: TownUiState.Content = TownUiState.Content(
             block = null,
         )
     },
-    nextStepPlace = TownBuildingKind.Factory,
-    goal = previewGoal,
     tip = TipKind.Seasons,
     start = StartStatus.Idle,
     stop = StopStatus.Idle,

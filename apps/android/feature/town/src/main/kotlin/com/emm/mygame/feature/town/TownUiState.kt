@@ -1,9 +1,7 @@
 package com.emm.mygame.feature.town
 
 import com.emm.mygame.core.model.town.TownLabel
-import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.guidance.TownGoal
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.DurationMark
 import com.emm.mygame.feature.town.building.PeopleLine
@@ -35,8 +33,6 @@ sealed interface TownUiState {
         val slot: SlotLine,
         val waitingList: List<WaitingLine>,
         val places: List<PlaceCard>,
-        val nextStepPlace: TownBuildingKind,
-        val goal: TownGoal?,
         val tip: TipKind?,
         val start: StartStatus,
         val stop: StopStatus,
