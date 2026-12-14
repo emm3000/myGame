@@ -8,8 +8,6 @@ import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.jobs.RegionMap
 import com.emm.mygame.core.model.town.jobs.RegionMapResult
@@ -121,7 +119,6 @@ internal fun townOf(
     lessonSlot = null,
     hiring = hiringOf(workers = workers, trucks = trucks),
     job = job,
-    nextStep = NextStep.CaughtUp(CaughtUpReason.LessonsDone, goal = null, text = null),
     tip = null,
     nextDueAt = null,
     away = null,

@@ -8,7 +8,6 @@ import com.emm.mygame.core.model.town.SeasonProductionPercent
 import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.network.generated.models.ResourceAmounts
 import com.emm.mygame.core.network.generated.models.TownJob
 import com.emm.mygame.core.network.generated.models.TownOverview
@@ -24,7 +23,6 @@ import com.emm.mygame.core.network.placement.toBand
 import com.emm.mygame.core.network.platform.toKotlinInstant
 import com.emm.mygame.core.network.town.building.toBuildings
 import com.emm.mygame.core.network.town.building.toWork
-import com.emm.mygame.core.network.town.guidance.toNextStep
 import com.emm.mygame.core.network.town.guidance.toTipKind
 import com.emm.mygame.core.network.town.hiring.toHiring
 import com.emm.mygame.core.network.town.jobs.toJob
@@ -40,7 +38,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
     val places: List<TownSnapshot.Building> = toBuildings() ?: return null
     val townWork: TownSnapshot.Work = work.toWork() ?: return null
     val school: TownSchool = toTownSchool() ?: return null
-    val step: NextStep = nextStep.toNextStep() ?: return null
     val townHiring: TownSnapshot.Hiring = hiring.toHiring() ?: return null
     val townJob: TownSnapshot.Job? = job?.let { out: TownJob -> out.toJob() ?: return null }
     return TownSnapshot(
@@ -69,7 +66,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         lessonSlot = lessonSlot?.toLessonSlot(),
         hiring = townHiring,
         job = townJob,
-        nextStep = step,
         tip = tip?.toTipKind(),
         nextDueAt = nextDueAt?.toKotlinInstant(),
         away = away?.toAway(),

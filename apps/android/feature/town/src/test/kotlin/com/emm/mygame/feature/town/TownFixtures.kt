@@ -10,8 +10,6 @@ import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.CaughtUpReason
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.guidance.TipKind
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.Shortfall
@@ -105,7 +103,6 @@ internal fun townOf(
     seasonInForce: SeasonInForce? = null,
     seasonEndsAt: Instant? = null,
     lessonSlot: TownSnapshot.LessonSlot? = null,
-    nextStep: NextStep = NextStep.CaughtUp(CaughtUpReason.LessonsDone, goal = null, text = null),
     nextDueAt: Instant? = null,
     readAt: Instant = readInstant,
     skills: List<TownSnapshot.EarnedSkill> = emptyList(),
@@ -135,7 +132,6 @@ internal fun townOf(
     lessonSlot = lessonSlot,
     hiring = hiring,
     job = null,
-    nextStep = nextStep,
     tip = tip,
     nextDueAt = nextDueAt,
     away = null,

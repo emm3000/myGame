@@ -137,7 +137,6 @@ class TownViewModel(
             is TownIntent.PlaceHiringTapped -> ifTownShown { hiring.place(intent.hire) }
             is TownIntent.StopHiringTapped -> ifTownShown { hiring.stop(intent.target) }
             is TownIntent.TipClosed -> ifTownShown { guidance.closeTip(intent.tip) }
-            TownIntent.GoalClosed -> ifTownShown { guidance.closeGoal() }
         }
     }
 
@@ -217,7 +216,7 @@ class TownViewModel(
             requests = requests,
             registered = drawn.registered,
             hiringEntries = hiring.entries,
-            closed = guidance.closed,
+            closedTips = guidance.closedTips,
         )
     }
 

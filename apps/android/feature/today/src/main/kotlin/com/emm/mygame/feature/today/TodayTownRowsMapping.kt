@@ -3,7 +3,6 @@ package com.emm.mygame.feature.today
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.jobs.nextInstant
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.core.projection.town.building.BlockReason
@@ -48,20 +47,11 @@ private data class Reach(val building: TownBuildingKind, val next: NextLevelLine
 
 private fun TownSnapshot.reachesAt(now: Instant, gap: Duration): List<Reach> {
     val drawn: Map<TownResourceKind, Long> = drawnAt(now)
-    val goal: TownBuildingKind? = nextStep.goalBuilding()
-    return buildings
-        .mapNotNull { place: TownSnapshot.Building ->
-            place.next?.lineWith(drawn)?.let { line: NextLevelLine ->
-                Reach(place.kind, line, line.blockIn(this, drawn, now, gap))
-            }
+    return buildings.mapNotNull { place: TownSnapshot.Building ->
+        place.next?.lineWith(drawn)?.let { line: NextLevelLine ->
+            Reach(place.kind, line, line.blockIn(this, drawn, now, gap))
         }
-        .sortedBy { reach: Reach -> reach.building != goal }
-}
-
-private fun NextStep.goalBuilding(): TownBuildingKind? = when (this) {
-    is NextStep.LessonRunning -> goal?.building
-    is NextStep.CaughtUp -> goal?.building
-    is NextStep.Reviews, is NextStep.HoldoutCheck, is NextStep.ReleasedLesson, is NextStep.LessonToStudy -> null
+    }
 }
 
 private fun TownSnapshot.WorkItem.runningAt(now: Instant, gap: Duration): TodayUiState.RunningWork =

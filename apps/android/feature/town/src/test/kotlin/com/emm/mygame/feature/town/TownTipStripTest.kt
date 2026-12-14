@@ -15,7 +15,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.TownRegistered
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +35,7 @@ class TownTipStripTest {
         requests = TownRequests.none,
         registered = TownRegistered.nothing,
         hiringEntries = emptyMap(),
-        closed = ClosedGuidance.none,
+        closedTips = emptySet(),
     ).copy(tip = TipKind.People)
 
     private val tipCard: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Shape)

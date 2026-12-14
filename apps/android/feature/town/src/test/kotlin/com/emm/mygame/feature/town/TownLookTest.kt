@@ -45,7 +45,6 @@ import com.emm.mygame.feature.town.building.work.SlotLine
 import com.emm.mygame.feature.town.building.work.StopStatus
 import com.emm.mygame.feature.town.building.work.WORK_DONE_ICON
 import com.emm.mygame.feature.town.building.work.WaitingLine
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -100,8 +99,6 @@ class TownLookTest {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = listOf(farmOffer),
-        nextStepPlace = TownBuildingKind.Farm,
-        goal = null,
         tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
@@ -117,7 +114,7 @@ class TownLookTest {
     private val farmInWork: TownUiState.Content = riverton.copy(places = listOf(farmOffer.copy(isInWork = true)))
 
     private val onStorage: TownUiState.Content =
-        riverton.copy(stocks = everyStock, places = listOf(storageOffer), nextStepPlace = TownBuildingKind.Storage)
+        riverton.copy(stocks = everyStock, places = listOf(storageOffer))
 
     private val busySlot: SlotLine.Busy = SlotLine.Busy(
         building = TownBuildingKind.Farm,
@@ -502,6 +499,6 @@ class TownLookTest {
         requests = idleRequests,
         registered = TownRegistered.nothing,
         hiringEntries = emptyMap(),
-        closed = ClosedGuidance.none,
+        closedTips = emptySet(),
     )
 }

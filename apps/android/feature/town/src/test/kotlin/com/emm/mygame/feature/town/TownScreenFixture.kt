@@ -14,7 +14,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.TownGoal
 import com.emm.mygame.core.projection.town.building.CostLine
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.StartStatus
@@ -75,20 +74,10 @@ abstract class TownScreenFixture {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = placeCards,
-        nextStepPlace = TownBuildingKind.School,
-        goal = null,
         tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
         hiring = idleHiringLine,
-    )
-
-    protected val factoryGoal: TownGoal = TownGoal(
-        position = 2,
-        count = 9,
-        building = TownBuildingKind.Factory,
-        level = 1,
-        state = TownGoal.State.Underway,
     )
 
     protected val busyFarm: SlotLine.Busy = SlotLine.Busy(

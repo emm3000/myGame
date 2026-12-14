@@ -55,7 +55,7 @@ internal fun TownUiState.Content.tipPlaceOf(tip: TipKind): TownBuildingKind = wh
     TipKind.Seasons, TipKind.FullStore -> TownBuildingKind.Storage
     TipKind.People -> TownBuildingKind.Homes
     TipKind.Office, TipKind.Jobs -> TownBuildingKind.Office
-    TipKind.WaitingList -> placeInWork() ?: nextStepPlace
+    TipKind.WaitingList -> placeInWork() ?: TownBuildingKind.School
 }
 
 private fun TownUiState.Content.placeInWork(): TownBuildingKind? = when (val inSlot: SlotLine = slot) {

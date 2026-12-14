@@ -9,7 +9,6 @@ import com.emm.mygame.core.model.town.TownRegistered
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.registeredBetween
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import kotlin.time.Duration
 
 internal fun showBetween(
@@ -31,7 +30,7 @@ internal fun showBetween(
                     requests = TownRequests.none,
                     registered = registered,
                     hiringEntries = emptyMap(),
-                    closed = ClosedGuidance.none,
+                    closedTips = emptySet(),
                 ),
                 onIntent = { },
                 onSchoolOpen = { },

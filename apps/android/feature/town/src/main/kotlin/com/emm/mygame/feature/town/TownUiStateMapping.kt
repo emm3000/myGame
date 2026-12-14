@@ -4,9 +4,7 @@ import com.emm.mygame.core.model.town.TownRegistered
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.guidance.TownGoal
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.core.projection.town.building.NextLevelLine
@@ -20,7 +18,6 @@ import com.emm.mygame.feature.town.building.StockLine
 import com.emm.mygame.feature.town.building.WordsLine
 import com.emm.mygame.feature.town.building.work.SlotLine
 import com.emm.mygame.feature.town.building.work.WaitingLine
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import com.emm.mygame.feature.town.hiring.hiringLineAt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -34,13 +31,12 @@ internal fun TownSnapshot.contentAt(
     requests: TownRequests,
     registered: TownRegistered,
     hiringEntries: Map<TownHireKind, String>,
-    closed: ClosedGuidance,
+    closedTips: Set<TipKind>,
 ): TownUiState.Content {
     val lines: List<StockLine> = stocks
         .sortedBy { stock: TownSnapshot.Stock -> stock.kind.ordinal }
         .map { stock: TownSnapshot.Stock -> stock.lineAt(readAt, now, gap, skillLevelOf(stock.kind)) }
     val drawn: Map<TownResourceKind, Long> = lines.associate { line: StockLine -> line.kind to line.amount }
-    val goal: TownGoal? = nextStep.carriedGoal()?.takeUnless { closed.isGoalClosed }
     return TownUiState.Content(
         name = name,
         label = label,
@@ -54,9 +50,7 @@ internal fun TownSnapshot.contentAt(
         places = buildings
             .sortedBy { place: TownSnapshot.Building -> placeOrder.indexOf(place.kind) }
             .map { place: TownSnapshot.Building -> place.cardWith(drawn, this, registered, now, gap) },
-        nextStepPlace = nextStep.placeWith(goal),
-        goal = goal,
-        tip = tip?.takeUnless { shown: TipKind -> shown in closed.tips },
+        tip = tip?.takeUnless { shown: TipKind -> shown in closedTips },
         start = requests.start,
         stop = requests.stop,
         hiring = hiringLineAt(now = now, gap = gap, drawn = drawn, entries = hiringEntries, requests = requests),
@@ -71,19 +65,6 @@ internal fun TownSnapshot.nearestCountdownAt(now: Instant): Duration? =
         .filter { instant: Instant -> instant > now }
         .minOrNull()
         ?.let { instant: Instant -> instant - now }
-
-private fun NextStep.carriedGoal(): TownGoal? = when (this) {
-    is NextStep.LessonRunning -> goal
-    is NextStep.CaughtUp -> goal
-    is NextStep.Reviews, is NextStep.HoldoutCheck, is NextStep.ReleasedLesson, is NextStep.LessonToStudy -> null
-}
-
-private fun NextStep.placeWith(goal: TownGoal?): TownBuildingKind = when (this) {
-    is NextStep.CaughtUp -> goal?.building ?: TownBuildingKind.School
-    is NextStep.LessonRunning, is NextStep.Reviews, is NextStep.HoldoutCheck, is NextStep.ReleasedLesson,
-    is NextStep.LessonToStudy,
-    -> TownBuildingKind.School
-}
 
 private fun TownSnapshot.changesOnTheirOwn(): List<Instant> =
     listOfNotNull(work.slot?.finishesAt, lessonSlot?.finishesAt, hiring.order?.endsAt, seasonEndsAt, nextDueAt)

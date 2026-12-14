@@ -30,6 +30,4 @@ sealed interface TownIntent {
     data class StopHiringTapped(val target: HiringTarget) : TownIntent
 
     data class TipClosed(val tip: TipKind) : TownIntent
-
-    data object GoalClosed : TownIntent
 }

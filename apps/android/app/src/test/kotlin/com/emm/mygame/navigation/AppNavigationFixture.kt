@@ -42,7 +42,6 @@ import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -50,7 +49,6 @@ import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.lessonsDone
 import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.fakePortBindings
 import kotlinx.coroutines.flow.emptyFlow
@@ -152,10 +150,8 @@ abstract class AppNavigationFixture {
     protected fun playedTown(
         inLearning: Int = 0,
         lessons: List<TownSnapshot.Lesson> = listOf(lessonOf(firstLesson, listOf(waterWord))),
-        nextStep: NextStep = lessonsDone,
     ): TownSnapshot = townOf(
         readAt,
-        nextStep = nextStep,
         lessons = lessons,
         inLearning = inLearning,
     )
@@ -241,8 +237,7 @@ abstract class AppNavigationFixture {
     }
 
     protected fun runningTown(lasting: Duration = 10.minutes): TownSnapshot =
-        playedTown(nextStep = NextStep.LessonRunning(goal = null, text = null))
-            .copy(lessonSlot = TownSnapshot.LessonSlot(firstLesson, readAt, readAt + lasting))
+        playedTown().copy(lessonSlot = TownSnapshot.LessonSlot(firstLesson, readAt, readAt + lasting))
 
     protected fun onLessonOneNearItsFinish(vararg destinations: Destination) {
         showLessonOneNearItsFinish(*destinations)
@@ -283,7 +278,6 @@ abstract class AppNavigationFixture {
 
     protected fun onTheFirstLessonOfTheWalk(secondReadings: List<LearnerSnapshot.WordReading>) {
         repeat(2) { learning.answerRead(walkReviews) }
-        val unreadFirst: NextStep = NextStep.Reviews(count = 3, readFirst = listOf(firstLesson, secondLesson))
         val walk: List<LearnerSnapshot.Lesson> = listOf(
             learnerLessonOf(firstLesson, listOf(waterToRead)),
             learnerLessonOf(secondLesson, secondReadings),
@@ -292,7 +286,7 @@ abstract class AppNavigationFixture {
             Destination.Today,
             Destination.Town,
             Destination.LessonWords(firstLesson, walked = emptyList()),
-            town = playedTown(lessons = listOf(lessonOf(firstLesson, listOf(waterWord))), nextStep = unreadFirst),
+            town = playedTown(lessons = listOf(lessonOf(firstLesson, listOf(waterWord)))),
             learnerRead = playedLearner(lessons = walk),
         )
         waitForLine("I drink water.")

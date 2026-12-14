@@ -29,7 +29,6 @@ import com.emm.mygame.feature.town.building.PlaceCard
 import com.emm.mygame.feature.town.building.work.SlotLine
 import com.emm.mygame.feature.town.building.work.StopStatus
 import com.emm.mygame.feature.town.building.work.WorkTarget
-import com.emm.mygame.feature.town.guidance.ClosedGuidance
 import com.emm.mygame.feature.town.hiring.HiringCard
 import com.emm.mygame.feature.town.hiring.HiringForm
 import com.emm.mygame.feature.town.hiring.HiringOrderLine
@@ -414,6 +413,6 @@ class TownLanguageTest {
         requests = TownRequests.none,
         registered = TownRegistered.nothing,
         hiringEntries = emptyMap(),
-        closed = ClosedGuidance.none,
+        closedTips = emptySet(),
     )
 }

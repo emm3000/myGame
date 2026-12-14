@@ -8,7 +8,6 @@ import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.building.NeededWordKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.NextStep
 import com.emm.mygame.core.model.town.guidance.TipKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.jobs.WasteSize
@@ -38,7 +37,6 @@ data class TownSnapshot(
     val lessonSlot: LessonSlot?,
     val hiring: Hiring,
     val job: Job?,
-    val nextStep: NextStep,
     val tip: TipKind?,
     val nextDueAt: Instant?,
     val away: Away?,

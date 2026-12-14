@@ -77,8 +77,6 @@ class TownPageFocusRingTest {
                 block = null,
             )
         },
-        nextStepPlace = TownBuildingKind.School,
-        goal = null,
         tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
