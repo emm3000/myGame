@@ -37,6 +37,12 @@ interface LastRead {
   readonly readSequence: number
 }
 
+interface FailedRead {
+  readonly refusal: ApiRefusal
+}
+
+const retryDelayMs = 60_000
+
 const liveLearnerAt = ({ overview, receivedAtMs }: LastRead, nowMs: number): LiveLearner => {
   const at = new Date(Date.parse(overview.readAt) + elapsedMsSince(receivedAtMs, nowMs))
   const { nextDueAt } = overview
@@ -61,6 +67,16 @@ function useRereadAtNextDue(lastRead: LastRead | undefined, reread: () => void):
     const timer = setTimeout(reread, Math.min(delayMs, longestTimeoutMs))
     return () => clearTimeout(timer)
   }, [lastRead, reread])
+}
+
+function useRetryAfterFailure(failedRead: FailedRead | undefined, reread: () => void): void {
+  useEffect(() => {
+    if (failedRead === undefined) {
+      return
+    }
+    const timer = setTimeout(reread, retryDelayMs)
+    return () => clearTimeout(timer)
+  }, [failedRead, reread])
 }
 
 function useDisplayClock(lastRead: LastRead | undefined): number {
@@ -88,7 +104,7 @@ function useDisplayClock(lastRead: LastRead | undefined): number {
 
 export function useLearner(apiClient: ApiClient): LearnerHandle {
   const [lastRead, setLastRead] = useState<LastRead>()
-  const [refusal, setRefusal] = useState<ApiRefusal>()
+  const [failedRead, setFailedRead] = useState<FailedRead>()
   const sentReads = useRef(0)
   const adoptedRead = useRef(0)
 
@@ -100,7 +116,7 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
       retainedRise: held === undefined ? undefined : retainedRiseBetween(held.overview, overview),
       readSequence: (held?.readSequence ?? 0) + 1,
     }))
-    setRefusal(undefined)
+    setFailedRead(undefined)
   }, [])
 
   const adopt = useCallback(
@@ -116,11 +132,11 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
     sentReads.current += 1
     const read = sentReads.current
     void apiClient.learner().then((outcome) => {
-      if (!outcome.ok) {
-        setRefusal(outcome.refusal)
+      if (read < adoptedRead.current) {
         return
       }
-      if (read < adoptedRead.current) {
+      if (!outcome.ok) {
+        setFailedRead({ refusal: outcome.refusal })
         return
       }
       adoptedRead.current = read
@@ -132,6 +148,7 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
     reread()
   }, [reread])
   useRereadAtNextDue(lastRead, reread)
+  useRetryAfterFailure(failedRead, reread)
   useRereadOnFocus(lastRead?.receivedAtMs, reread)
   const nowMs = useDisplayClock(lastRead)
 
@@ -141,7 +158,10 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
     return { state: { kind: 'read', learner, retainedRise, readSequence }, reread, adopt }
   }
   return {
-    state: refusal === undefined ? { kind: 'loading' } : { kind: 'refused', refusal },
+    state:
+      failedRead === undefined
+        ? { kind: 'loading' }
+        : { kind: 'refused', refusal: failedRead.refusal },
     reread,
     adopt,
   }

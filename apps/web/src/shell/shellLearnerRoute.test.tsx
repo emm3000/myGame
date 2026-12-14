@@ -142,6 +142,69 @@ it('raises the count when a review falls due while the screen is open', async ()
   expect(tabNames().join()).toContain(due)
 })
 
+const failedRead: Awaited<ReturnType<ApiClient['learner']>> = {
+  ok: false,
+  refusal: 'Unexpected',
+  error: undefined,
+}
+
+it('clears the last review from Today and the bar within a minute of its failed learner read', async () => {
+  let due = [dueReview]
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: true, value: learnerHolding(1, 2) })
+    .mockResolvedValueOnce(failedRead)
+    .mockResolvedValue({ ok: true, value: learnerHolding(0, 2) })
+  const client = signedInClient({
+    learner,
+    reviews: async () => ({
+      ok: true,
+      value: { due, readFirst: [], nextDueAt: null, readAt: knownLearner.readAt },
+    }),
+    answerReview: async () => {
+      due = []
+      return { ok: true, value: { verdict: { kind: 'nearMiss' } } }
+    },
+  })
+  const router = renderAppAt('/reviews', client)
+  await passSeconds(0)
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'river' } })
+  fireEvent.click(screen.getByRole('button', { name: es.reviewCheck() }))
+  await passSeconds(0)
+  await act(() => router.navigate({ href: '/' }))
+  await passSeconds(0)
+  const todayBefore = document.body.textContent
+
+  await passSeconds(60)
+
+  const oneDue = es.reportReviewsDue({ count: '1' })
+  expect(todayBefore).toContain(oneDue)
+  expect(document.body.textContent).not.toContain(oneDue)
+})
+
+it('raises the count within a minute when the read at the next due review fails', async () => {
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({
+      ok: true,
+      value: learnerHolding(0, 2, { nextDueAt: instantAfter(30) }),
+    })
+    .mockResolvedValueOnce(failedRead)
+    .mockResolvedValueOnce(failedRead)
+    .mockResolvedValue({ ok: true, value: learnerHolding(1, 2, { readAt: instantAfter(150) }) })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
+  await passSeconds(30)
+  await passSeconds(60)
+  const tabsAfterTwoFailures = tabNames().join()
+
+  await passSeconds(60)
+
+  const oneDue = es.reportReviewsDue({ count: '1' })
+  expect(tabsAfterTwoFailures).not.toContain(oneDue)
+  expect(tabNames().join()).toContain(oneDue)
+})
+
 it.each<[string, ApiClient['learner']]>([
   ['fails', async () => ({ ok: false, refusal: 'Unexpected', error: undefined })],
   ['is pending', () => new Promise(() => undefined)],
