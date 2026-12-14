@@ -58,7 +58,6 @@ const openText: OpenText = {
 const servingLessonIn = (language: CopyLanguage, lesson: Lesson): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
     learner: async () => ({ ok: true, value: { ...knownLearner, ...language, lessons: [lesson] } }),
     reviews: async () => ({ ok: true, value: noReviewsAhead }),
     text: async () => ({ ok: true, value: { kind: 'open', text: openText } }),

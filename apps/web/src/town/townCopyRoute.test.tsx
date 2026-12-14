@@ -7,6 +7,7 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 import { capitalize } from '../design-system/capitalize'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { linesDrawnAlone } from './lineDrawnAlone.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
@@ -17,7 +18,8 @@ const noScaffold: CopyLanguage = { scaffold: 'none', chromePhase: 'english' }
 const servingTownIn = (language: CopyLanguage, town: Partial<TownOverview> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
+    town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
+    learner: learnerReadIn(language),
   })
 
 const both = (english: string, spanish: string): string => `${english} ${spanish}`
@@ -107,6 +109,7 @@ const withNoTownIn = (language: CopyLanguage): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
     town: async () => ({ ok: false, refusal: 'TownNotFound' }),
+    learner: learnerReadIn(language),
   })
 
 it('asks to name the town in Spanish alone in the Spanish phase', async () => {
@@ -245,6 +248,7 @@ it('offers to read the town again in English under none', async () => {
     stubApiClient({
       currentPlayer: async () => ({ ...knownPlayer, ...noScaffold }),
       town: async () => ({ ok: false, refusal: 'InvalidCredentials' }),
+      learner: learnerReadIn(noScaffold),
     }),
   )
 

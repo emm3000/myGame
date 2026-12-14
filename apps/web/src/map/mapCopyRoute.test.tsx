@@ -11,6 +11,7 @@ import {
   stubApiClient,
 } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
@@ -40,7 +41,8 @@ const showIn = async (
     path,
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
+      town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
+      learner: learnerReadIn(language),
       regionMap: async () => ({ ok: true, value: knownAreaMap }),
       ...overrides,
     }),

@@ -1,17 +1,16 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import type { CopyLanguage } from '../copy/playerCopyOf'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 
-type PlayerLanguage = Pick<TownOverview, 'scaffold' | 'chromePhase'>
-
-const signedIn = (language: Partial<PlayerLanguage> = {}): ApiClient =>
+const signedIn = (language: CopyLanguage = knownPlayer): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
   })
 
 const pickedOnRoot = (): string | undefined => document.documentElement.dataset.theme

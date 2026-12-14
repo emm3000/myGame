@@ -13,6 +13,7 @@ import {
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
 import { tabularFiguresOf } from '../design-system/tabularFiguresOf.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 import { townResourceNameOf } from '../resources/townResourceNameOf'
 import { isDrawnAlone } from './lineDrawnAlone.testSupport'
@@ -378,11 +379,10 @@ it('draws the level of an idle place as the whole text of its own tabular elemen
 
 it('draws the level of a place in the English line of the both phase as its own tabular element', async () => {
   await showTown(
-    serving({
-      ...knownTown,
-      chromePhase: 'both',
-      buildings: { ...knownTown.buildings, farm: farmAtLevelThree },
-    }),
+    serving(
+      { ...knownTown, buildings: { ...knownTown.buildings, farm: farmAtLevelThree } },
+      { learner: learnerReadIn({ scaffold: 'es', chromePhase: 'both' }) },
+    ),
   )
 
   const farmRow = within(screen.getByRole('listitem', { name: new RegExp(en.namesPlacesFarm()) }))

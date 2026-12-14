@@ -4,6 +4,7 @@ import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { finishSeparator } from '../time/finishSeparator'
 import { formatTimeLeft } from '../time/formatTimeLeft'
 import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
@@ -35,7 +36,7 @@ it('counts down to the next review in English under none', async () => {
     '/reviews',
     stubApiClient({
       currentPlayer: async () => ({ ...knownPlayer, ...noScaffold }),
-      town: async () => ({ ok: true, value: { ...knownTown, ...noScaffold, nextDueAt: null } }),
+      learner: learnerReadIn(noScaffold),
       reviews: async () => ({ ok: true, value: nothingDueTillTomorrow }),
     }),
   )

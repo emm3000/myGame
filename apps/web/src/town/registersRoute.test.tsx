@@ -7,6 +7,7 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { playerCopyOf } from '../copy/playerCopyOf'
 import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { skillRatesLineOf } from '../review/skillRatesLineOf'
 import { isDrawnAlone } from './lineDrawnAlone.testSupport'
 
@@ -39,19 +40,19 @@ const withLevels = (
   ) as TownOverview['buildings'],
 })
 
-const withRetained = (count: number, overview: TownOverview = knownTown): TownOverview => ({
-  ...overview,
-  learning: { ...overview.learning, retainedWords: { count, total: 5 } },
-})
-
-const heldTown = withRetained(1, withLevels({ homes: 2, farm: 0 }))
+const heldTown = withLevels({ homes: 2, farm: 0 })
 
 const reread = (overview: TownOverview): TownOverview => ({ ...overview, readAt: instantAfter(60) })
 
-const servingThen = (first: TownOverview, then: TownOverview): ApiClient =>
+const servingThen = (
+  first: TownOverview,
+  then: TownOverview,
+  overrides: Partial<ApiClient> = {},
+): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: Date.now() < readAt + 60_000 ? first : then }),
+    ...overrides,
   })
 
 const showTown = async (apiClient: ApiClient, path = '/town'): Promise<void> => {
@@ -60,9 +61,6 @@ const showTown = async (apiClient: ApiClient, path = '/town'): Promise<void> => 
 }
 
 const placeCard = (name: string): HTMLElement => screen.getByRole('listitem', { name })
-
-const ring = (count: number): HTMLElement =>
-  screen.getByRole('img', { name: es.shellRetainedWords({ count, total: 5 }) })
 
 const playing = (scope: Element, row: string): ReadonlyArray<Element> => [
   ...scope.querySelectorAll(`[data-registers="${row}"]`),
@@ -78,7 +76,7 @@ const registeredRegion = (): Element => {
 }
 
 it("plays nothing on a page's first read", async () => {
-  await showTown(servingThen(reread(withRetained(2, withLevels({ homes: 3, farm: 1 }))), heldTown))
+  await showTown(servingThen(reread(withLevels({ homes: 3, farm: 1 })), heldTown))
 
   expect(document.querySelectorAll('[data-registers]')).toHaveLength(0)
   expect(registeredRegion().textContent).toBe('')
@@ -120,14 +118,6 @@ it('gives a place its hue when first built', async () => {
   expect(playing(placeCard(es.namesPlacesFarm()), 'hue').length).toBeGreaterThan(0)
 })
 
-it('moves the ring when a word is retained', async () => {
-  await showTown(servingThen(heldTown, reread(withRetained(2, heldTown))))
-
-  await passSeconds(60)
-
-  expect(playing(ring(2), 'ring')).toHaveLength(1)
-})
-
 it('plays a row only on the read that brought it', async () => {
   await showTown(servingThen(heldTown, reread(withLevels({ homes: 3 }, heldTown))))
   await passSeconds(60)
@@ -138,9 +128,7 @@ it('plays a row only on the read that brought it', async () => {
 })
 
 it('lands each row at once under reduced motion', async () => {
-  await showTown(
-    servingThen(heldTown, reread(withRetained(2, withLevels({ homes: 3, farm: 1 }, heldTown)))),
-  )
+  await showTown(servingThen(heldTown, reread(withLevels({ homes: 3, farm: 1 }, heldTown))))
 
   await passSeconds(60)
 
@@ -154,7 +142,7 @@ it('lands each row at once under reduced motion', async () => {
 })
 
 const skilled: TownOverview = {
-  ...withRetained(2, withLevels({ homes: 3 }, heldTown)),
+  ...withLevels({ homes: 3 }, heldTown),
   stocks: { ...heldTown.stocks, food: { ...heldTown.stocks.food, ratePerHour: 126 } },
   skills: [{ lessonId: 'lesson-1', resource: 'food', ratePercent: 5, earnedAt: instantAfter(30) }],
 }
@@ -167,7 +155,6 @@ it('speaks each row once', async () => {
   expect(spoken?.textContent).toBe(
     [
       es.reportNewsBuildingWorkFinished({ place: es.namesPlacesHomes(), level: 3 }),
-      es.shellRetainedWords({ count: 2, total: 5 }),
       skillRatesLineOf(playerCopyOf(knownPlayer), 'food', 120, 126).text,
     ].join(' '),
   )
@@ -183,21 +170,22 @@ it('marks each registered line as Spanish in the Spanish phase', async () => {
 
   expect(markedLinesOf(registeredRegion())).toEqual([
     ['es', 'Hogares: ahora en nivel 3.'],
-    ['es', '2 de 5 palabras aprendidas'],
     ['es', skillRatesLineOf(playerCopyOf(knownPlayer), 'food', 120, 126).text],
   ])
 })
 
 it('marks each language of a registered line in the both phase', async () => {
-  await showTown(servingThen(heldTown, reread({ ...skilled, chromePhase: 'both' })))
+  await showTown(
+    servingThen(heldTown, reread(skilled), {
+      learner: learnerReadIn({ scaffold: 'es', chromePhase: 'both' }),
+    }),
+  )
 
   await passSeconds(60)
 
   expect(markedLinesOf(registeredRegion())).toEqual([
     ['en', 'Homes: now level 3.'],
     ['es', 'Hogares: ahora en nivel 3.'],
-    ['en', '2 of 5 words learned'],
-    ['es', '2 de 5 palabras aprendidas'],
     ['es', skillRatesLineOf(playerCopyOf(knownPlayer), 'food', 120, 126).text],
   ])
 })

@@ -1,10 +1,12 @@
 import type { LearnerOverview } from '@mygame/contracts'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 import { countdownRepaintDelayMsOf } from '../time/countdownRepaintDelayMsOf'
 import { elapsedMsSince } from '../time/elapsedMsSince'
 import { longestTimeoutMs } from '../time/longestTimeoutMs'
 import { secondsBetween } from '../time/secondsBetween'
+import { useRereadOnFocus } from '../time/useRereadOnFocus'
+import { type RetainedRise, retainedRiseBetween } from './retainedRiseBetween'
 
 export interface LiveLearner {
   readonly overview: LearnerOverview
@@ -15,7 +17,12 @@ export interface LiveLearner {
 export type LearnerState =
   | { readonly kind: 'loading' }
   | { readonly kind: 'refused'; readonly refusal: ApiRefusal }
-  | { readonly kind: 'read'; readonly learner: LiveLearner }
+  | {
+      readonly kind: 'read'
+      readonly learner: LiveLearner
+      readonly retainedRise: RetainedRise | undefined
+      readonly readSequence: number
+    }
 
 export interface LearnerHandle {
   readonly state: LearnerState
@@ -26,6 +33,8 @@ export interface LearnerHandle {
 interface LastRead {
   readonly overview: LearnerOverview
   readonly receivedAtMs: number
+  readonly retainedRise: RetainedRise | undefined
+  readonly readSequence: number
 }
 
 const liveLearnerAt = ({ overview, receivedAtMs }: LastRead, nowMs: number): LiveLearner => {
@@ -80,30 +89,56 @@ function useDisplayClock(lastRead: LastRead | undefined): number {
 export function useLearner(apiClient: ApiClient): LearnerHandle {
   const [lastRead, setLastRead] = useState<LastRead>()
   const [refusal, setRefusal] = useState<ApiRefusal>()
+  const sentReads = useRef(0)
+  const adoptedRead = useRef(0)
 
-  const adopt = useCallback((overview: LearnerOverview): void => {
-    setLastRead({ overview, receivedAtMs: Date.now() })
+  const hold = useCallback((overview: LearnerOverview): void => {
+    const receivedAtMs = Date.now()
+    setLastRead((held) => ({
+      overview,
+      receivedAtMs,
+      retainedRise: held === undefined ? undefined : retainedRiseBetween(held.overview, overview),
+      readSequence: (held?.readSequence ?? 0) + 1,
+    }))
     setRefusal(undefined)
   }, [])
 
+  const adopt = useCallback(
+    (overview: LearnerOverview): void => {
+      sentReads.current += 1
+      adoptedRead.current = sentReads.current
+      hold(overview)
+    },
+    [hold],
+  )
+
   const reread = useCallback((): void => {
+    sentReads.current += 1
+    const read = sentReads.current
     void apiClient.learner().then((outcome) => {
       if (!outcome.ok) {
         setRefusal(outcome.refusal)
         return
       }
-      adopt(outcome.value)
+      if (read < adoptedRead.current) {
+        return
+      }
+      adoptedRead.current = read
+      hold(outcome.value)
     })
-  }, [apiClient, adopt])
+  }, [apiClient, hold])
 
   useEffect(() => {
     reread()
   }, [reread])
   useRereadAtNextDue(lastRead, reread)
+  useRereadOnFocus(lastRead?.receivedAtMs, reread)
   const nowMs = useDisplayClock(lastRead)
 
   if (lastRead !== undefined) {
-    return { state: { kind: 'read', learner: liveLearnerAt(lastRead, nowMs) }, reread, adopt }
+    const { retainedRise, readSequence } = lastRead
+    const learner = liveLearnerAt(lastRead, nowMs)
+    return { state: { kind: 'read', learner, retainedRise, readSequence }, reread, adopt }
   }
   return {
     state: refusal === undefined ? { kind: 'loading' } : { kind: 'refused', refusal },

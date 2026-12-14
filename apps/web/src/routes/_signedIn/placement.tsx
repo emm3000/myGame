@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
+import { useLayoutLearner } from '../../learner/useLayoutLearner'
 import { PlacementScreen, PlacementTitled } from '../../placement/PlacementScreen'
 import { usePlacement } from '../../placement/usePlacement'
 
@@ -11,7 +12,7 @@ const placementSkeletonGroups: LoadingSkeletonProps['groups'] = [
 
 function PlacementRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
-  const placement = usePlacement(apiClient)
+  const placement = usePlacement(apiClient, useLayoutLearner().reread)
   const copy = usePlayerCopy()
   return (
     <LoadingSkeleton

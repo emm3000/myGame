@@ -1,0 +1,270 @@
+import { en, es } from '@mygame/catalog'
+import type { LearnerOverview, Reviews } from '@mygame/contracts'
+import { act, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { ApiClient } from '../api/apiClient'
+import { renderAppAt } from '../auth/renderAppAt.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+
+const readAt = Date.parse(knownLearner.readAt)
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: readAt })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+const passSeconds = async (seconds: number): Promise<void> => {
+  await act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
+}
+
+const instantAfter = (seconds: number): string => new Date(readAt + seconds * 1000).toISOString()
+
+const signedInClient = (overrides: Partial<ApiClient>): ApiClient =>
+  stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides })
+
+const withNoTown: Partial<ApiClient> = {
+  town: async () => ({ ok: false, refusal: 'TownNotFound', error: undefined }),
+}
+
+const learnerHolding = (
+  reviewsDue: number,
+  retained: number,
+  overrides: Partial<LearnerOverview> = {},
+): LearnerOverview => ({
+  ...knownLearner,
+  nextStep:
+    reviewsDue === 0
+      ? knownLearner.nextStep
+      : { kind: 'reviews', count: reviewsDue, readFirst: [] },
+  learning: { retainedWords: { count: retained, total: 5 } },
+  ...overrides,
+})
+
+const ringNames = (): ReadonlyArray<string | null> =>
+  screen.queryAllByRole('img').map((image) => image.getAttribute('aria-label'))
+
+const tabNames = (): ReadonlyArray<string | null> =>
+  within(screen.getByRole('navigation', { name: es.shellTitle() }))
+    .getAllByRole('link')
+    .map((tab) => tab.textContent)
+
+it('the ring, the reviews count and the chrome follow the learner read for a player with no town', async () => {
+  const learner = learnerHolding(4, 3, { scaffold: 'none', chromePhase: 'english' })
+  renderAppAt(
+    '/me',
+    signedInClient({ ...withNoTown, learner: async () => ({ ok: true, value: learner }) }),
+  )
+  await passSeconds(0)
+
+  expect(ringNames()).toEqual([en.shellRetainedWords({ count: 3, total: 5 })])
+  expect(tabNames()).toEqual([
+    en.shellNavigationToday(),
+    en.shellNavigationTown(),
+    expect.stringContaining(en.reportReviewsDue({ count: '4' })),
+    expect.any(String),
+  ])
+})
+
+const dueReview: Reviews['due'][number] = {
+  wordId: 'word-2',
+  lessonId: 'lesson-2',
+  dueAt: instantAfter(-60),
+  mode: 'recall',
+  gloss: 'río',
+  gappedFrame: [{ text: 'The ____ is cold.', support: null }],
+}
+
+it('a review answered moves the ring and the count with one learner read', async () => {
+  let answers = 0
+  const learner = vi.fn<ApiClient['learner']>(async () => ({
+    ok: true,
+    value: learnerHolding(2 - answers, 2 + answers),
+  }))
+  const client = signedInClient({
+    learner,
+    reviews: async () => ({
+      ok: true,
+      value: { due: [dueReview], readFirst: [], nextDueAt: null, readAt: knownLearner.readAt },
+    }),
+    answerReview: async () => {
+      answers += 1
+      return { ok: true, value: { verdict: { kind: 'nearMiss' } } }
+    },
+  })
+  const router = renderAppAt('/reviews', client)
+  await passSeconds(0)
+  const readsBefore = learner.mock.calls.length
+
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'river' } })
+  fireEvent.click(screen.getByRole('button', { name: es.reviewCheck() }))
+  await passSeconds(0)
+  const ringAfterAnswer = ringNames()
+  await act(() => router.navigate({ href: '/me' }))
+  await passSeconds(0)
+
+  expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])
+  expect(ringAfterAnswer).toEqual([es.shellRetainedWords({ count: 3, total: 5 })])
+  expect(tabNames()).toContainEqual(expect.stringContaining(es.reportReviewsDue({ count: '1' })))
+})
+
+it('reads the learner once for the layout and every screen that draws it', async () => {
+  const learner = vi.fn<ApiClient['learner']>(async () => ({ ok: true, value: knownLearner }))
+  const router = renderAppAt('/', signedInClient({ learner }))
+  await passSeconds(0)
+
+  for (const href of ['/learn', '/learn/lessons/lesson-1', '/reviews', '/']) {
+    await act(() => router.navigate({ href }))
+    await passSeconds(0)
+  }
+
+  expect(learner).toHaveBeenCalledTimes(1)
+})
+
+it('raises the count when a review falls due while the screen is open', async () => {
+  const learner: ApiClient['learner'] = async () => ({
+    ok: true,
+    value:
+      Date.now() < readAt + 30_000
+        ? learnerHolding(0, 2, { nextDueAt: instantAfter(30) })
+        : learnerHolding(1, 2, { readAt: instantAfter(30) }),
+  })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
+  const tabsBefore = tabNames()
+
+  await passSeconds(30)
+
+  const due = es.reportReviewsDue({ count: '1' })
+  expect(tabsBefore.join()).not.toContain(due)
+  expect(tabNames().join()).toContain(due)
+})
+
+it.each<[string, ApiClient['learner']]>([
+  ['fails', async () => ({ ok: false, refusal: 'Unexpected', error: undefined })],
+  ['is pending', () => new Promise(() => undefined)],
+])(
+  'keeps the shell in the language the player signed in with while the learner read %s',
+  async (_state, learner) => {
+    renderAppAt(
+      '/me',
+      signedInClient({
+        currentPlayer: async () => ({ ...knownPlayer, scaffold: 'none', chromePhase: 'english' }),
+        learner,
+      }),
+    )
+    await passSeconds(0)
+
+    expect(ringNames()).toEqual([])
+    expect(tabNames()).toEqual([
+      en.shellNavigationToday(),
+      en.shellNavigationTown(),
+      en.shellNavigationLearn(),
+      en.shellNavigationMe(),
+    ])
+  },
+)
+
+const focusWindow = async (): Promise<void> => {
+  await act(async () => void window.dispatchEvent(new Event('focus')))
+  await passSeconds(0)
+}
+
+it('reads the learner again when the player comes back to the window', async () => {
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
+    .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(2)
+
+  await focusWindow()
+
+  expect(learner).toHaveBeenCalledTimes(2)
+  expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+})
+
+type LearnerAnswer = Awaited<ReturnType<ApiClient['learner']>>
+
+it('drops a learner answer sent before the one it already drew', async () => {
+  let answerLate = (_: LearnerAnswer): void => undefined
+  const lateAnswer = new Promise<LearnerAnswer>((resolve) => {
+    answerLate = resolve
+  })
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
+    .mockReturnValueOnce(lateAnswer)
+    .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(2)
+  await focusWindow()
+  await focusWindow()
+
+  await act(async () => answerLate({ ok: true, value: learnerHolding(3, 2) }))
+
+  expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+})
+
+it('keeps the newer language of the session over an older learner answer', async () => {
+  let scaffoldVersion = 0
+  const router = renderAppAt(
+    '/me',
+    signedInClient({
+      currentPlayer: async () =>
+        scaffoldVersion === 0
+          ? knownPlayer
+          : { ...knownPlayer, scaffold: 'none', chromePhase: 'english', scaffoldVersion },
+      learner: async () => ({ ok: true, value: knownLearner }),
+    }),
+  )
+  await passSeconds(0)
+  scaffoldVersion = 1
+
+  await act(() => router.navigate({ href: '/learn' }))
+  await passSeconds(0)
+
+  const englishBar = within(screen.getByRole('navigation', { name: es.shellTitle() }))
+  expect(englishBar.getByRole('link', { name: en.shellNavigationLearn() })).toBeDefined()
+})
+
+it('draws the chrome in the scaffold the player just picked', async () => {
+  let language: Pick<LearnerOverview, 'scaffold' | 'chromePhase' | 'scaffoldVersion'> = knownLearner
+  renderAppAt(
+    '/me',
+    signedInClient({
+      changeScaffold: async () => {
+        language = { scaffold: 'none', chromePhase: 'english', scaffoldVersion: 1 }
+        return { ok: true, value: { ...knownPlayer, ...language } }
+      },
+      learner: async () => ({ ok: true, value: { ...knownLearner, ...language } }),
+    }),
+  )
+  await passSeconds(0)
+
+  fireEvent.click(screen.getByRole('radio', { name: es.scaffoldNone() }))
+  await passSeconds(0)
+
+  expect(tabNames()).toContain(en.shellNavigationToday())
+})
+
+it('reads the learner again once the placement is skipped', async () => {
+  const learner = vi.fn<ApiClient['learner']>(async () => ({ ok: true, value: knownLearner }))
+  renderAppAt(
+    '/placement',
+    signedInClient({
+      learner,
+      placement: async () => ({ ok: true, value: { kind: 'offered' } }),
+      skipPlacement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
+    }),
+  )
+  await passSeconds(0)
+  const readsBefore = learner.mock.calls.length
+
+  fireEvent.click(screen.getByRole('button', { name: es.placementSkip() }))
+  await passSeconds(0)
+
+  expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])
+})

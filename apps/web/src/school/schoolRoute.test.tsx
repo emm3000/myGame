@@ -5,12 +5,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { linePatternOf } from '../copy/linePatternOf.testSupport'
 import {
   answeringOnDemand,
@@ -500,9 +495,7 @@ it('tells the player about the holdout once a band has started', async () => {
 
 it('tells the holdout in English under no scaffold', async () => {
   const noScaffold = { scaffold: 'none', chromePhase: 'english' } as const
-  await showSchool(schoolOf({ hasBandStarted: true, ...noScaffold }), {
-    town: async () => ({ ok: true, value: { ...knownTown, ...noScaffold } }),
-  })
+  await showSchool(schoolOf({ hasBandStarted: true, ...noScaffold }), {})
 
   expect(shownLinesDrawnAlone(en.schoolHoldoutNote(), 'en')).toHaveLength(1)
 })

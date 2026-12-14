@@ -1,5 +1,4 @@
 import { es } from '@mygame/catalog'
-import type { Reviews, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -20,20 +19,8 @@ const passSeconds = async (seconds: number): Promise<void> => {
   await act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
 }
 
-const instantAfter = (seconds: number): string => new Date(readAt + seconds * 1000).toISOString()
-
 const signedInClient = (overrides: Partial<ApiClient>): ApiClient =>
   stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides })
-
-const dueTown = (count: number): TownOverview => ({
-  ...knownTown,
-  nextStep: { kind: 'reviews', count, readFirst: [] },
-})
-
-const learnTabDue = (count: number): HTMLElement =>
-  screen.getByRole('link', {
-    name: `${es.shellNavigationLearn()} ${es.reportReviewsDue({ count: String(count) })}`,
-  })
 
 const shellLiveRegion = (): Element => {
   const region = document.querySelector('body > div [aria-live="polite"]')
@@ -52,39 +39,6 @@ it('reads the town once for the layout and the screen', async () => {
   await passSeconds(0)
 
   expect(town).toHaveBeenCalledTimes(1)
-})
-
-it('lowers the due count once a review is answered', async () => {
-  const dueReview: Reviews['due'][number] = {
-    wordId: 'word-2',
-    lessonId: 'lesson-2',
-    dueAt: instantAfter(-60),
-    mode: 'recall',
-    gloss: 'río',
-    gappedFrame: [{ text: 'The ____ is cold.', support: null }],
-  }
-  let answers = 0
-  const client = signedInClient({
-    town: async () => ({ ok: true, value: dueTown(2 - answers) }),
-    reviews: async () => ({
-      ok: true,
-      value: { due: [dueReview], readFirst: [], nextDueAt: null, readAt: knownTown.readAt },
-    }),
-    answerReview: async () => {
-      answers += 1
-      return { ok: true, value: { verdict: { kind: 'nearMiss' } } }
-    },
-  })
-  const router = renderAppAt('/reviews', client)
-  await passSeconds(0)
-
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'lake' } })
-  fireEvent.click(screen.getByRole('button', { name: es.reviewCheck() }))
-  await passSeconds(0)
-  await act(() => router.navigate({ href: '/' }))
-  await passSeconds(0)
-
-  expect(learnTabDue(1)).toBeDefined()
 })
 
 it('announces nothing with no town', async () => {

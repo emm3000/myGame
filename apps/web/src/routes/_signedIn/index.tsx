@@ -5,7 +5,8 @@ import type { ApiClient } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
 import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
-import { type LearnerHandle, type LiveLearner, useLearner } from '../../learner/useLearner'
+import { useLayoutLearner } from '../../learner/useLayoutLearner'
+import type { LearnerHandle, LiveLearner } from '../../learner/useLearner'
 import { type LessonStart, useLessonStart } from '../../learner/useLessonStart'
 import { type PlacementOfferState, usePlacementOffer } from '../../placement/usePlacementOffer'
 import { TodayScreen } from '../../today/TodayScreen'
@@ -96,7 +97,7 @@ function TodayRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
   const town = useLayoutTown()
-  const learner = useLearner(apiClient)
+  const learner = useLayoutLearner()
   return (
     <LoadingSkeleton
       isLoading={town.state.kind === 'loading' || learner.state.kind === 'loading'}

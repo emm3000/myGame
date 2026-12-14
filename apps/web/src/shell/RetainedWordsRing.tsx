@@ -1,10 +1,10 @@
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { strokeWidths } from '../design/tokens'
 import { spokenLineOf } from '../design-system/spokenLineOf'
 
-type RetainedWordsRingProps = NonNullable<TownOverview['learning']['retainedWords']> & {
+type RetainedWordsRingProps = NonNullable<LearnerOverview['learning']['retainedWords']> & {
   readonly countBefore: number
 }
 

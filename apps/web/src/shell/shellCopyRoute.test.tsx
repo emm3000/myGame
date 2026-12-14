@@ -4,8 +4,14 @@ import { screen, within } from '@testing-library/react'
 import { assert, expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
 const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }
@@ -15,7 +21,8 @@ const noScaffold: CopyLanguage = { scaffold: 'none', chromePhase: 'english' }
 const servingTownIn = (language: CopyLanguage, town: Partial<TownOverview> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
+    town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
+    learner: learnerReadIn(language),
   })
 
 const shellHeader = async (): Promise<HTMLElement> => {
@@ -32,9 +39,18 @@ const townHeading = (): Promise<HTMLElement> =>
 
 const ringNamed = (name: string): Promise<HTMLElement> => screen.findByRole('img', { name })
 
-const holdingThreeOfFive: Partial<TownOverview> = {
-  learning: { ...knownTown.learning, retainedWords: { count: 3, total: 5 } },
-}
+const holdingThreeOfFiveIn = (language: CopyLanguage): ApiClient =>
+  stubApiClient({
+    currentPlayer: async () => knownPlayer,
+    learner: async () => ({
+      ok: true,
+      value: {
+        ...knownLearner,
+        ...language,
+        learning: { retainedWords: { count: 3, total: 5 } },
+      },
+    }),
+  })
 
 it('names the way back to the town in Spanish alone in the Spanish phase', async () => {
   renderAppAt('/town/news', servingTownIn(spanishPhase))
@@ -77,13 +93,13 @@ it('labels the town in English alone in the header under none', async () => {
 })
 
 it('names the retained words in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/', servingTownIn(spanishPhase, holdingThreeOfFive))
+  renderAppAt('/', holdingThreeOfFiveIn(spanishPhase))
 
   expect(await ringNamed(es.shellRetainedWords({ count: 3, total: 5 }))).toBeDefined()
 })
 
 it('names the retained words in English and in Spanish in the both phase', async () => {
-  renderAppAt('/', servingTownIn(bothPhase, holdingThreeOfFive))
+  renderAppAt('/', holdingThreeOfFiveIn(bothPhase))
 
   const english = en.shellRetainedWords({ count: 3, total: 5 })
   const spanish = es.shellRetainedWords({ count: 3, total: 5 })
@@ -92,19 +108,19 @@ it('names the retained words in English and in Spanish in the both phase', async
 })
 
 it('names the retained words in English alone in the English phase', async () => {
-  renderAppAt('/', servingTownIn(englishPhase, holdingThreeOfFive))
+  renderAppAt('/', holdingThreeOfFiveIn(englishPhase))
 
   expect(await ringNamed(en.shellRetainedWords({ count: 3, total: 5 }))).toBeDefined()
 })
 
 it('names the retained words in English under none', async () => {
-  renderAppAt('/', servingTownIn(noScaffold, holdingThreeOfFive))
+  renderAppAt('/', holdingThreeOfFiveIn(noScaffold))
 
   expect(await ringNamed(en.shellRetainedWords({ count: 3, total: 5 }))).toBeDefined()
 })
 
 it('marks the retained words as Spanish in the Spanish phase', async () => {
-  renderAppAt('/', servingTownIn(spanishPhase, holdingThreeOfFive))
+  renderAppAt('/', holdingThreeOfFiveIn(spanishPhase))
 
   const ring = await ringNamed(es.shellRetainedWords({ count: 3, total: 5 }))
 
@@ -112,19 +128,19 @@ it('marks the retained words as Spanish in the Spanish phase', async () => {
 })
 
 it('marks the retained words as English under none', async () => {
-  renderAppAt('/', servingTownIn(noScaffold, holdingThreeOfFive))
+  renderAppAt('/', holdingThreeOfFiveIn(noScaffold))
 
   const ring = await ringNamed(en.shellRetainedWords({ count: 3, total: 5 }))
 
   expect(ring.getAttribute('lang')).toBe('en')
 })
 
-it('draws the phase the player signed in with while the town is still loading', async () => {
+it('draws the phase the player signed in with while the learner is still loading', async () => {
   renderAppAt(
     '/town/news',
     stubApiClient({
       currentPlayer: async () => ({ ...knownPlayer, ...englishPhase }),
-      town: () => new Promise(() => {}),
+      learner: () => new Promise(() => {}),
     }),
   )
 

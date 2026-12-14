@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../../copy/PlayerCopy'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import type { Label } from '../../design-system/Label'
-import { useLearner } from '../../learner/useLearner'
+import { useLayoutLearner } from '../../learner/useLayoutLearner'
 import type { LessonNumberOf } from '../../review/LessonNumberOf'
 import type { ReviewEndPath } from '../../review/ReviewEnd'
 import { ReviewScreen, type ReviewScreenState } from '../../review/ReviewScreen'
@@ -96,7 +96,7 @@ function ReviewPage(): ReactElement {
   const reviews = state.kind === 'read' ? state.reviews : undefined
   const town = useLayoutTown()
   const copy = usePlayerCopy()
-  const learnerRead = useLearner(apiClient)
+  const learnerRead = useLayoutLearner()
   const learner = learnerRead.state.kind === 'read' ? learnerRead.state.learner.overview : undefined
   const rereadAfterAnswer = async (): Promise<void> => {
     town.reread()

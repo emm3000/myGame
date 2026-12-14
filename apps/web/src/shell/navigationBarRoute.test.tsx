@@ -1,16 +1,16 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
+import type { LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 
 const signedIn = (overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides })
 
-const servingTown = (town: Partial<TownOverview>): ApiClient =>
-  signedIn({ town: async () => ({ ok: true, value: { ...knownTown, ...town } }) })
+const servingLearner = (learner: Partial<LearnerOverview>): ApiClient =>
+  signedIn({ learner: async () => ({ ok: true, value: { ...knownLearner, ...learner } }) })
 
 const withNoTown = signedIn({
   town: async () => ({ ok: false, refusal: 'TownNotFound', error: undefined }),
@@ -20,7 +20,7 @@ const withFailedRead = signedIn({
   town: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }),
 })
 
-const reviewsDue = (count: number): Partial<TownOverview> => ({
+const reviewsDue = (count: number): Partial<LearnerOverview> => ({
   nextStep: { kind: 'reviews', count, readFirst: [] },
 })
 
@@ -138,26 +138,26 @@ it.each(['/', '/town'])('draws no sign-out on a failed town read at %s', async (
 })
 
 it('counts the reviews due on Learn', async () => {
-  renderAppAt('/', servingTown(reviewsDue(5)))
+  renderAppAt('/', servingLearner(reviewsDue(5)))
 
   expect(await screen.findByRole('link', { name: 'Aprender Repasos pendientes: 5' })).toBeDefined()
 })
 
 it('draws no count on Learn with no review due', async () => {
-  renderAppAt('/', servingTown({}))
+  renderAppAt('/', servingLearner({}))
   await screen.findByText(es.reportNoReviewsDue())
 
   expect((await tabs()).map((tab) => tab.textContent)).toContain('Aprender')
 })
 
 it('names each tab in English over Spanish in the both phase', async () => {
-  renderAppAt('/me', servingTown({ scaffold: 'es', chromePhase: 'both' }))
+  renderAppAt('/me', servingLearner({ scaffold: 'es', chromePhase: 'both' }))
 
   expect(await screen.findByRole('link', { name: 'Today Hoy' })).toBeDefined()
 })
 
 it('names the tabs in English under none', async () => {
-  renderAppAt('/me', servingTown({ scaffold: 'none', chromePhase: 'english', ...reviewsDue(1) }))
+  renderAppAt('/me', servingLearner({ scaffold: 'none', chromePhase: 'english', ...reviewsDue(1) }))
 
   expect(
     await screen.findByRole('link', { name: `Learn ${en.reportReviewsDue({ count: '1' })}` }),
