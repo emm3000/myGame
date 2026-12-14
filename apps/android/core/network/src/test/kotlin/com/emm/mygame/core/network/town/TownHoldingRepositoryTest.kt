@@ -3,7 +3,6 @@ package com.emm.mygame.core.network.town
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.school.RetainedWords
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
@@ -104,11 +103,11 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
 
         towns.read()
 
-        assertEquals(RetainedWords(count = 3, total = 5), towns.town.value?.town?.learning?.retainedWords)
+        assertEquals(3, towns.town.value?.town?.retainedWordCount)
     }
 
     @Test
-    fun `drops the retained words when a read answers none`() = runTest {
+    fun `drops the retained words to the count a later read answers`() = runTest {
         val towns: TownRepository = town()
         api.enqueue(json(200, TOWN_WITH_RETAINED_WORDS))
         api.enqueue(json(200, TOWN))
@@ -116,7 +115,7 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
 
         towns.read()
 
-        assertEquals(null, towns.town.value?.town?.learning?.retainedWords)
+        assertEquals(0, towns.town.value?.town?.retainedWordCount)
     }
 
     @Test
@@ -128,7 +127,7 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
 
         towns.read()
 
-        assertEquals(null, towns.town.value?.town?.learning?.retainedWords)
+        assertEquals(null, towns.town.value?.town?.retainedWordCount)
     }
 
     @Test
@@ -140,7 +139,7 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
 
         towns.read()
 
-        assertEquals(RetainedWords(count = 3, total = 5), towns.town.value?.town?.learning?.retainedWords)
+        assertEquals(3, towns.town.value?.town?.retainedWordCount)
     }
 
     @Test
@@ -150,7 +149,7 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
 
         towns.startWork(TownBuildingKind.Farm)
 
-        assertEquals(RetainedWords(count = 3, total = 5), towns.town.value?.town?.learning?.retainedWords)
+        assertEquals(3, towns.town.value?.town?.retainedWordCount)
     }
 
     private fun TestScope.sessions(store: TokenStore): SessionRepository = apiRepositories(
@@ -161,6 +160,6 @@ class TownHoldingRepositoryTest : TownRepositoryFixture() {
 
     private companion object {
         val TOWN_WITH_RETAINED_WORDS: String =
-            TOWN.replace(""""retainedWords":null""", """"retainedWords":{"count":3,"total":5}""")
+            TOWN.replace(""""retainedWordCount":0""", """"retainedWordCount":3""")
     }
 }

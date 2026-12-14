@@ -53,13 +53,12 @@ internal fun newLearner(
 )
 
 internal fun newTown(
-    lessonSlot: TownSnapshot.LessonSlot? = null,
     work: TownSnapshot.WorkItem? = null,
     job: TownSnapshot.Job? = null,
     buildings: List<TownSnapshot.Building>? = null,
     stocks: List<TownSnapshot.Stock> = emptyList(),
     away: TownSnapshot.Away? = null,
-): TownSnapshot = townOf(readAt, lessonSlot = lessonSlot).let { town: TownSnapshot ->
+): TownSnapshot = townOf(readAt).let { town: TownSnapshot ->
     town.copy(
         work = town.work.copy(slot = work),
         job = job,

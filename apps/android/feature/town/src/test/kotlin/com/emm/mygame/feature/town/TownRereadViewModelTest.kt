@@ -93,16 +93,6 @@ class TownRereadViewModelTest : TownViewModelFixture() {
     }
 
     @Test
-    fun `reads the town when the lesson finishes`() = runTest {
-        homeViewModel(townOf(lessonSlot = lessonEndingAt(readInstant + 1.minutes)))
-
-        advanceTimeBy(1.minutes)
-        runCurrent()
-
-        assertEquals(2, towns.readCount)
-    }
-
-    @Test
     fun `reads the town when the season ends`() = runTest {
         homeViewModel(townOf(seasonEndsAt = readInstant + 1.minutes))
 
@@ -113,21 +103,11 @@ class TownRereadViewModelTest : TownViewModelFixture() {
     }
 
     @Test
-    fun `reads the town at nextDueAt`() = runTest {
-        homeViewModel(townOf(nextDueAt = readInstant + 5.minutes))
-
-        advanceTimeBy(5.minutes)
-        runCurrent()
-
-        assertEquals(2, towns.readCount)
-    }
-
-    @Test
-    fun `re-reads once at nextDueAt when the device clock runs ahead`() = runTest {
+    fun `re-reads once at the season's end when the device clock runs ahead`() = runTest {
         val aheadOfTheServer: Instant = readInstant + 2.hours
-        val dueAt: Instant = readInstant + 5.minutes
-        homeViewModel(townOf(nextDueAt = dueAt), start = aheadOfTheServer)
-        towns.answerRead(TownReadResult.Read(townOf(nextDueAt = dueAt + 1.hours, readAt = dueAt)))
+        val endsAt: Instant = readInstant + 5.minutes
+        homeViewModel(townOf(seasonEndsAt = endsAt), start = aheadOfTheServer)
+        towns.answerRead(TownReadResult.Read(townOf(seasonEndsAt = endsAt + 1.hours, readAt = endsAt)))
 
         advanceTimeBy(4.minutes)
         runCurrent()
@@ -143,10 +123,10 @@ class TownRereadViewModelTest : TownViewModelFixture() {
     }
 
     @Test
-    fun `keeps the wait for nextDueAt on the server's clock when the read still names it`() = runTest {
-        val dueAt: Instant = readInstant + 5.minutes
-        homeViewModel(townOf(nextDueAt = dueAt), start = readInstant + 2.hours)
-        towns.answerRead(TownReadResult.Read(townOf(nextDueAt = dueAt, readAt = dueAt - 1.minutes)))
+    fun `keeps the wait for the season's end on the server's clock when the read still names it`() = runTest {
+        val endsAt: Instant = readInstant + 5.minutes
+        homeViewModel(townOf(seasonEndsAt = endsAt), start = readInstant + 2.hours)
+        towns.answerRead(TownReadResult.Read(townOf(seasonEndsAt = endsAt, readAt = endsAt - 1.minutes)))
 
         advanceTimeBy(5.minutes)
         runCurrent()
@@ -155,8 +135,8 @@ class TownRereadViewModelTest : TownViewModelFixture() {
     }
 
     @Test
-    fun `ignores a nextDueAt already past in the answer of a read`() = runTest {
-        homeViewModel(townOf(nextDueAt = readInstant - 1.minutes))
+    fun `ignores a season's end already past in the answer of a read`() = runTest {
+        homeViewModel(townOf(seasonEndsAt = readInstant - 1.minutes))
 
         advanceTimeBy(5.minutes)
         runCurrent()

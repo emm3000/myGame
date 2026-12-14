@@ -30,17 +30,13 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.learning.DueReviews
-import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
@@ -54,23 +50,15 @@ import com.emm.mygame.fakePortBindings
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.koin.compose.KoinIsolatedContext
-import org.robolectric.shadows.ShadowLooper
-import java.util.concurrent.TimeUnit
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 internal const val TOWN_HEADER: String = "Riverton · Pueblo"
-internal const val LESSON_ONE_READY: String = "Lección 1 lista en"
 internal const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
 internal const val STUDYING_REFUND: String = "Si lo paras, la lección queda por estudiar y puedes volver a empezarla."
 internal const val THREE_OF_FIVE: String = "3 de 5 palabras aprendidas"
 internal const val READS_AVAILABLE: Int = 5
 internal const val READS_ON_ARRIVAL: Int = 1
 internal const val SESSION_READS: Int = 2
-internal val NEAR_FINISH: Duration = 30.seconds
 internal const val WAIT_MILLIS: Long = 5_000
 
 abstract class AppNavigationFixture {
@@ -93,11 +81,8 @@ abstract class AppNavigationFixture {
 
     protected val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
-    protected val movableClock: MovableClock = MovableClock()
-
     protected val app: FakeAppGraph = FakeAppGraph(
         fakePortBindings(
-            clock = movableClock,
             sessions = sessions,
             towns = towns,
             learner = learner,
@@ -125,8 +110,6 @@ abstract class AppNavigationFixture {
 
     protected val secondLesson: LessonId = LessonId("lesson-2")
 
-    protected val waterWord: TownSnapshot.WordReading = wordReadingOf("water", "agua", "I drink water.")
-
     protected val waterToRead: LearnerSnapshot.WordReading = learnerWordOf("water", "agua", "I drink water.")
 
     protected val townToRead: LearnerSnapshot.WordReading = learnerWordOf("town", "pueblo", "We live in a town.")
@@ -147,14 +130,7 @@ abstract class AppNavigationFixture {
     protected val threeDue: TownReport =
         TownReport(dueCount = 3, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
 
-    protected fun playedTown(
-        inLearning: Int = 0,
-        lessons: List<TownSnapshot.Lesson> = listOf(lessonOf(firstLesson, listOf(waterWord))),
-    ): TownSnapshot = townOf(
-        readAt,
-        lessons = lessons,
-        inLearning = inLearning,
-    )
+    protected fun playedTown(): TownSnapshot = townOf(readAt)
 
     protected fun playedLearner(
         lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf(firstLesson, listOf(waterToRead))),
@@ -236,38 +212,6 @@ abstract class AppNavigationFixture {
         }
     }
 
-    protected fun runningTown(lasting: Duration = 10.minutes): TownSnapshot =
-        playedTown().copy(lessonSlot = TownSnapshot.LessonSlot(firstLesson, readAt, readAt + lasting))
-
-    protected fun onLessonOneNearItsFinish(vararg destinations: Destination) {
-        showLessonOneNearItsFinish(*destinations)
-        composeRule.waitUntil(WAIT_MILLIS) { towns.town.value != null }
-    }
-
-    protected fun showLessonOneNearItsFinish(vararg destinations: Destination) {
-        repeat(READS_ON_ARRIVAL) { towns.answerRead(TownReadResult.Read(runningTown(lasting = NEAR_FINISH))) }
-        answeringTheLearner()
-        composeRule.setContent {
-            MyGameTheme {
-                KoinIsolatedContext(context = app.graph) {
-                    AppNavigation(
-                        reminderTaps = emptyFlow(),
-                        mailedLinks = emptyFlow(),
-                        backStack = rememberNavBackStack(*destinations),
-                    )
-                }
-            }
-        }
-    }
-
-    protected fun passingTheFinish() {
-        movableClock.passed += NEAR_FINISH + 1.seconds
-        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
-        composeRule.waitUntil(WAIT_MILLIS) { towns.readCount > READS_ON_ARRIVAL }
-        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
-        composeRule.waitForIdle()
-    }
-
     protected fun ring(name: String): SemanticsNodeInteraction = composeRule.onNodeWithText(name)
 
     protected fun waitForRing(name: String) {
@@ -286,42 +230,8 @@ abstract class AppNavigationFixture {
             Destination.Today,
             Destination.Town,
             Destination.LessonWords(firstLesson, walked = emptyList()),
-            town = playedTown(lessons = listOf(lessonOf(firstLesson, listOf(waterWord)))),
             learnerRead = playedLearner(lessons = walk),
         )
         waitForLine("I drink water.")
     }
 }
-
-class MovableClock : Clock {
-
-    var passed: Duration = Duration.ZERO
-
-    override fun now(): Instant = Clock.System.now() + passed
-}
-
-internal fun wordReadingOf(word: String, gloss: String, frame: String): TownSnapshot.WordReading =
-    TownSnapshot.WordReading(
-        id = WordId("word-$word"),
-        word = word,
-        frame = listOf(FrameSpan(text = frame, support = null)),
-        support = WordSupport(
-            shown = WordSupport.Shown.Beside,
-            text = gloss,
-            language = WordSupport.Language.Spanish,
-        ),
-    )
-
-internal fun lessonOf(id: LessonId, readings: List<TownSnapshot.WordReading>): TownSnapshot.Lesson =
-    TownSnapshot.Lesson(
-        id = id,
-        theme = "A day in town",
-        duration = 150.seconds,
-        requiredSchoolLevel = 1,
-        skill = TownSnapshot.LessonSkill(TownResourceKind.Food, ratePercent = 5),
-        isStudied = false,
-        wordCount = 5,
-        enteringWordCount = 5,
-        readings = readings,
-        standings = emptyList(),
-    )

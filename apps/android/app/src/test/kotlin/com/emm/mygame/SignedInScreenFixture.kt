@@ -18,7 +18,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -33,7 +32,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.koin.compose.KoinIsolatedContext
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 abstract class SignedInScreenFixture {
@@ -81,21 +79,7 @@ abstract class SignedInScreenFixture {
     protected val nothingDue: TownReport =
         TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
 
-    protected fun lessonOf(id: LessonId): TownSnapshot.Lesson = TownSnapshot.Lesson(
-        id = id,
-        theme = "A day in town",
-        duration = 5.minutes,
-        requiredSchoolLevel = 1,
-        skill = TownSnapshot.LessonSkill(TownResourceKind.Food, ratePercent = 5),
-        isStudied = false,
-        wordCount = 5,
-        enteringWordCount = 5,
-        readings = emptyList(),
-        standings = emptyList(),
-    )
-
-    protected fun playedTown(): TownSnapshot =
-        townOf(readAt, lessons = listOf(lessonOf(firstLesson)))
+    protected fun playedTown(): TownSnapshot = townOf(readAt)
 
     protected fun showing(
         vararg destinations: NavKey,

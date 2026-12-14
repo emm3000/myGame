@@ -70,25 +70,6 @@ class TownReadRepositoryTest : TownRepositoryFixture() {
     }
 
     @Test
-    fun `reads the next review's instant`() = runTest {
-        val dueLater: String = TOWN.replace(""""nextDueAt":null""", """"nextDueAt":"2026-11-05T10:09:00.000Z"""")
-        api.enqueue(json(200, dueLater))
-
-        val read: TownSnapshot = (town().read() as TownReadResult.Read).town
-
-        assertEquals(Instant.parse("2026-11-05T10:09:00Z"), read.nextDueAt)
-    }
-
-    @Test
-    fun `reads no next review when none is ahead`() = runTest {
-        api.enqueue(json(200, TOWN))
-
-        val read: TownSnapshot = (town().read() as TownReadResult.Read).town
-
-        assertEquals(null, read.nextDueAt)
-    }
-
-    @Test
     fun `reads the town whatever its next step says`() = runTest {
         api.enqueue(json(200, TOWN.replace(""""reason":"lessonsDone"""", """"reason":"slotBusy"""")))
 
@@ -149,15 +130,12 @@ class TownReadRepositoryTest : TownRepositoryFixture() {
     }
 
     @Test
-    fun `reads the instants that change the town on their own`() = runTest {
+    fun `reads the instant the season ends`() = runTest {
         api.enqueue(json(200, TOWN))
 
         val read: TownSnapshot = (town().read() as TownReadResult.Read).town
 
-        assertEquals(
-            listOf(Instant.parse("2026-11-08T00:00:00.000Z"), Instant.parse("2026-11-05T10:20:00.000Z")),
-            listOf(read.seasonEndsAt, read.lessonSlot?.finishesAt),
-        )
+        assertEquals(Instant.parse("2026-11-08T00:00:00Z"), read.seasonEndsAt)
     }
 
     @Test

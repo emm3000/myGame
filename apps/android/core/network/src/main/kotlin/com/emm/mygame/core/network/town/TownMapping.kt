@@ -1,6 +1,5 @@
 package com.emm.mygame.core.network.town
 
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.SeasonDurationPercent
 import com.emm.mygame.core.model.town.SeasonInForce
 import com.emm.mygame.core.model.town.SeasonKind
@@ -12,14 +11,9 @@ import com.emm.mygame.core.network.generated.models.ResourceAmounts
 import com.emm.mygame.core.network.generated.models.TownJob
 import com.emm.mygame.core.network.generated.models.TownOverview
 import com.emm.mygame.core.network.generated.models.TownOverviewAway
-import com.emm.mygame.core.network.generated.models.TownOverviewBandLinesInner
-import com.emm.mygame.core.network.generated.models.TownOverviewLessonsInner
-import com.emm.mygame.core.network.generated.models.TownOverviewReleasedLessonsInner
 import com.emm.mygame.core.network.generated.models.TownOverviewSeason
 import com.emm.mygame.core.network.generated.models.TownOverviewSkillsInner
 import com.emm.mygame.core.network.generated.models.TownOverviewStocksMoney
-import com.emm.mygame.core.network.generated.models.TownOverviewTextsInner
-import com.emm.mygame.core.network.placement.toBand
 import com.emm.mygame.core.network.platform.toKotlinInstant
 import com.emm.mygame.core.network.town.building.toBuildings
 import com.emm.mygame.core.network.town.building.toWork
@@ -27,17 +21,14 @@ import com.emm.mygame.core.network.town.guidance.toTipKind
 import com.emm.mygame.core.network.town.hiring.toHiring
 import com.emm.mygame.core.network.town.jobs.toJob
 import com.emm.mygame.core.network.town.school.toEarnedSkill
-import com.emm.mygame.core.network.town.school.toLearning
-import com.emm.mygame.core.network.town.school.toLesson
-import com.emm.mygame.core.network.town.school.toLessonSlot
-import com.emm.mygame.core.network.town.school.toReleasedLesson
-import com.emm.mygame.core.network.town.school.toTextTitle
 
 internal fun TownOverview.toSnapshot(): TownSnapshot? {
     val townLabel: TownLabel = label.toTownLabel() ?: return null
     val places: List<TownSnapshot.Building> = toBuildings() ?: return null
     val townWork: TownSnapshot.Work = work.toWork() ?: return null
-    val school: TownSchool = toTownSchool() ?: return null
+    val earnedSkills: List<TownSnapshot.EarnedSkill> = skills.map { skill: TownOverviewSkillsInner ->
+        skill.toEarnedSkill() ?: return null
+    }
     val townHiring: TownSnapshot.Hiring = hiring.toHiring() ?: return null
     val townJob: TownSnapshot.Job? = job?.let { out: TownJob -> out.toJob() ?: return null }
     return TownSnapshot(
@@ -54,47 +45,15 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         people = TownSnapshot.People(supplied = people.supplied, free = people.free, atWork = people.atWork),
         buildings = places,
         work = townWork,
-        lessons = school.shelved,
-        releasedLessons = school.released,
-        texts = texts.map(TownOverviewTextsInner::toTextTitle),
-        hasBandStarted = hasBandStarted,
-        bandLines = bandLines.mapNotNull(TownOverviewBandLinesInner::toBandLine),
-        skills = school.skills,
-        learning = learning.toLearning(),
+        skills = earnedSkills,
         stableWordCount = stableWordCount,
         retainedWordCount = retainedWordCount,
-        lessonSlot = lessonSlot?.toLessonSlot(),
         hiring = townHiring,
         job = townJob,
         tip = tip?.toTipKind(),
-        nextDueAt = nextDueAt?.toKotlinInstant(),
         away = away?.toAway(),
         readAt = readAt.toKotlinInstant(),
     )
-}
-
-private fun TownOverviewBandLinesInner.toBandLine(): TownSnapshot.BandLine? {
-    val lineBand: PlacementBand = band.toBand() ?: return null
-    return TownSnapshot.BandLine(lineBand, count, total)
-}
-
-private class TownSchool(
-    val shelved: List<TownSnapshot.Lesson>,
-    val released: List<TownSnapshot.ReleasedLesson>,
-    val skills: List<TownSnapshot.EarnedSkill>,
-)
-
-private fun TownOverview.toTownSchool(): TownSchool? {
-    val shelved: List<TownSnapshot.Lesson> = lessons.map { lesson: TownOverviewLessonsInner ->
-        lesson.toLesson() ?: return null
-    }
-    val released: List<TownSnapshot.ReleasedLesson> = releasedLessons.map { lesson: TownOverviewReleasedLessonsInner ->
-        lesson.toReleasedLesson() ?: return null
-    }
-    val earned: List<TownSnapshot.EarnedSkill> = skills.map { skill: TownOverviewSkillsInner ->
-        skill.toEarnedSkill() ?: return null
-    }
-    return TownSchool(shelved, released, earned)
 }
 
 private fun TownOverviewSeason.toSeasonInForce(): SeasonInForce? {
