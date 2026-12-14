@@ -438,7 +438,7 @@ it('reads the frames Read more offers', async () => {
 
   expect(outcome).toEqual({ ok: true, value: keepGoingFrames })
   const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/town/frames')
+  expect(url).toBe('/api/frames')
   expect(init?.method).toBe('GET')
 })
 

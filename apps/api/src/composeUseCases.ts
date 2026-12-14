@@ -43,8 +43,6 @@ import {
   type ResetPasswordDependencies,
   ResolveCurrentTown,
   type ResolveCurrentTownDependencies,
-  ResolveTownForReading,
-  type ResolveTownForReadingDependencies,
   ResolveTownNews,
   type ResolveTownNewsDependencies,
   SendCleanUp,
@@ -87,7 +85,6 @@ export type UseCaseDependencies = SignUpDependencies &
   FoundTownDependencies &
   ReadLearnerSnapshotDependencies &
   ResolveCurrentTownDependencies &
-  ResolveTownForReadingDependencies &
   SendJobDependencies &
   QuoteJobDependencies &
   SendCleanUpDependencies &
@@ -127,7 +124,6 @@ export type UseCases = {
   readonly foundTown: FoundTown
   readonly readLearnerSnapshot: ReadLearnerSnapshot
   readonly resolveCurrentTown: ResolveCurrentTown
-  readonly resolveTownForReading: ResolveTownForReading
   readonly sendJob: SendJob
   readonly quoteJob: QuoteJob
   readonly sendCleanUp: SendCleanUp
@@ -168,7 +164,6 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   foundTown: new FoundTown(adapters),
   readLearnerSnapshot: new ReadLearnerSnapshot(adapters),
   resolveCurrentTown: new ResolveCurrentTown(adapters),
-  resolveTownForReading: new ResolveTownForReading(adapters),
   sendJob: new SendJob(adapters),
   quoteJob: new QuoteJob(adapters),
   sendCleanUp: new SendCleanUp(adapters),

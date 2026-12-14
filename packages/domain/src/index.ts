@@ -294,10 +294,6 @@ export {
   ResolveCurrentTown,
   type ResolveCurrentTownDependencies,
 } from '#town/application/ResolveCurrentTown'
-export {
-  ResolveTownForReading,
-  type ResolveTownForReadingDependencies,
-} from '#town/application/ResolveTownForReading'
 export type { SeenTowns } from '#town/away/domain/SeenTowns'
 export type { TownOverviewReading } from '#town/away/domain/TownOverviewReading'
 export {

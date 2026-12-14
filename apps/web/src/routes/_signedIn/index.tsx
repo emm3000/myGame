@@ -62,10 +62,7 @@ function TodayPage({
     learner: learner.live,
     lessonStart: useLessonStart(apiClient, learner.adopt),
     placementOffer: usePlacementOffer(apiClient),
-    keepGoingFrames: useKeepGoingFrames(
-      apiClient,
-      town.state.kind === 'live' && offersFrames(learner.live.overview.nextStep),
-    ),
+    keepGoingFrames: useKeepGoingFrames(apiClient, offersFrames(learner.live.overview.nextStep)),
   }
   if (town.state.kind === 'live') {
     return <TownTodayPage apiClient={apiClient} town={town} live={town.state} learning={learning} />

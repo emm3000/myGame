@@ -255,7 +255,7 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       return response === undefined ? unexpected : textReadOf(response)
     },
     keepGoingFrames: async () => {
-      const response = await send('/town/frames', { method: 'GET' })
+      const response = await send('/frames', { method: 'GET' })
       return response === undefined ? unexpected : bodyOf(response, KeepGoingFramesSchema)
     },
     foundTown: async (name) => {
