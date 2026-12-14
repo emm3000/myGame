@@ -12,11 +12,6 @@ const withPlaceAt = (
   buildings: { ...overview.buildings, [place]: { ...overview.buildings[place], level } },
 })
 
-const withRetained = (count: number, total: number): TownOverview => ({
-  ...knownTown,
-  learning: { ...knownTown.learning, retainedWords: { count, total } },
-})
-
 const withFoodSkill = (ratePerHour: number): TownOverview => ({
   ...knownTown,
   stocks: { ...knownTown.stocks, food: { ...knownTown.stocks.food, ratePerHour } },
@@ -26,7 +21,6 @@ const withFoodSkill = (ratePerHour: number): TownOverview => ({
 it('registers nothing when two reads agree', () => {
   expect(registeredBetween(knownTown, { ...knownTown })).toEqual({
     places: [],
-    retainedWords: undefined,
     rates: [],
   })
 })
@@ -49,26 +43,6 @@ it('registers no place whose level fell', () => {
   const held = withPlaceAt(knownTown, 'homes', 2)
 
   expect(registeredBetween(held, withPlaceAt(held, 'homes', 1)).places).toEqual([])
-})
-
-it('registers a word retained', () => {
-  expect(registeredBetween(withRetained(1, 5), withRetained(2, 5)).retainedWords).toEqual({
-    countBefore: 1,
-    count: 2,
-    total: 5,
-  })
-})
-
-it('registers no ring move when a retained word falls back', () => {
-  expect(registeredBetween(withRetained(2, 5), withRetained(1, 5)).retainedWords).toBeUndefined()
-})
-
-it('registers no ring move when the ring counts another lesson', () => {
-  expect(registeredBetween(withRetained(4, 5), withRetained(5, 6)).retainedWords).toBeUndefined()
-})
-
-it('registers no ring move while either read holds no ring', () => {
-  expect(registeredBetween(knownTown, withRetained(1, 5)).retainedWords).toBeUndefined()
 })
 
 it('registers a skill earned with the rate before and after', () => {

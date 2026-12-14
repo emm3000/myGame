@@ -11,12 +11,7 @@ import type { ReactElement } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 import { CheckIcon } from '../design-system/icons/CheckIcon'
 import { CrossIcon } from '../design-system/icons/CrossIcon'
@@ -28,6 +23,7 @@ import {
   revealSeconds,
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { shownLinesDrawnAlone, shownLinesHolding } from '../town/lineDrawnAlone.testSupport'
 import { correctVerdictOf, wrongVerdictOf } from './verdicts.testSupport'
 
@@ -805,7 +801,7 @@ const showReviewIn = async (
 ): Promise<void> =>
   showReview(recallDue, {
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
     ...overrides,
   })
 
@@ -829,10 +825,7 @@ it('draws the review card in English under none', async () => {
 it('draws the nothing-due end of the reviews in English under none', async () => {
   await showReview(nothingDue, {
     currentPlayer: async () => ({ ...knownPlayer, scaffold: 'none', chromePhase: 'english' }),
-    town: async () => ({
-      ok: true,
-      value: { ...knownTown, scaffold: 'none', chromePhase: 'english' },
-    }),
+    learner: learnerReadIn({ scaffold: 'none', chromePhase: 'english' }),
   })
 
   expect(shownLinesDrawnAlone(en.reviewNothingDue(), 'en')).toHaveLength(1)
@@ -856,7 +849,7 @@ const showCardIn = async (
 ): Promise<void> =>
   showReview(withReviews([card], null), {
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
     ...overrides,
   })
 

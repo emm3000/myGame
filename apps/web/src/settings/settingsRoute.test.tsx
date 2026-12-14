@@ -4,7 +4,8 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const scaffoldLines: Readonly<Record<Scaffold, string>> = {
@@ -149,7 +150,7 @@ it('returns to the stored scaffold when the api cannot be reached', async () => 
 const signedInIn = (language: Pick<TownOverview, 'scaffold' | 'chromePhase'>): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
   })
 
 it('keeps the settings and the sign-out in Spanish for an es player in the English phase', async () => {

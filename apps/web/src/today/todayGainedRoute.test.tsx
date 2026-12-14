@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import type { AppRouter } from '../router'
 
 beforeEach(() => {
@@ -40,11 +41,14 @@ const readingInTurn = (
 const showAt = async (
   path: string,
   town: ApiClient['town'],
-  options?: RenderOptions,
+  {
+    learner = learnerReadIn(knownPlayer),
+    ...options
+  }: RenderOptions & Partial<Pick<ApiClient, 'learner'>> = {},
 ): Promise<AppRouter> => {
   const router = renderAppAt(
     path,
-    stubApiClient({ currentPlayer: async () => knownPlayer, town }),
+    stubApiClient({ currentPlayer: async () => knownPlayer, town, learner }),
     options,
   )
   await passSeconds(0)
@@ -136,7 +140,9 @@ it('holds the gains when an effect runs twice', async () => {
 
 it('titles the gains in English under none', async () => {
   const english = { scaffold: 'none', chromePhase: 'english' } as const
-  await showAt('/', async () => ({ ok: true, value: { ...townAfter({ food: 40 }), ...english } }))
+  await showAt('/', async () => ({ ok: true, value: townAfter({ food: 40 }) }), {
+    learner: learnerReadIn(english),
+  })
 
   expect(screen.getByRole('region', { name: en.todayGained() })).toBeDefined()
 })

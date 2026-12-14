@@ -5,7 +5,8 @@ import type { ApiClient } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
 import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
-import { type LearnerHandle, type LiveLearner, useLearner } from '../../learner/useLearner'
+import { useLayoutLearner } from '../../learner/useLayoutLearner'
+import type { LearnerHandle, LiveLearner } from '../../learner/useLearner'
 import { useLessonStart } from '../../learner/useLessonStart'
 import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { SchoolScreen } from '../../school/SchoolScreen'
@@ -17,16 +18,19 @@ interface LearnSearch {
 function SchoolPage({
   apiClient,
   learner,
+  adopt,
 }: {
   readonly apiClient: ApiClient
   readonly learner: LiveLearner
+  readonly adopt: LearnerHandle['adopt']
 }): ReactElement {
   const navigate = useNavigate()
   const openWords = useCallback(
-    (_started: LearnerOverview, lessonId: string): void => {
+    (started: LearnerOverview, lessonId: string): void => {
+      adopt(started)
       void navigate({ to: '/learn/lessons/$lessonId', params: { lessonId } })
     },
-    [navigate],
+    [adopt, navigate],
   )
   const lessonStart = useLessonStart(apiClient, openWords)
   const placementOffer = usePlacementOffer(apiClient)
@@ -59,7 +63,9 @@ function SchoolAnswer({
     case 'refused':
       return <LearnerReadFailed onRetry={learner.reread} />
     case 'read':
-      return <SchoolPage apiClient={apiClient} learner={learner.state.learner} />
+      return (
+        <SchoolPage apiClient={apiClient} learner={learner.state.learner} adopt={learner.adopt} />
+      )
     default: {
       const unreachable: never = learner.state
       return unreachable
@@ -70,7 +76,7 @@ function SchoolAnswer({
 function SchoolRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
-  const learner = useLearner(apiClient)
+  const learner = useLayoutLearner()
   return (
     <LoadingSkeleton
       isLoading={learner.state.kind === 'loading'}

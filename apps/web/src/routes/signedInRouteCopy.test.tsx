@@ -3,8 +3,9 @@ import { screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
 const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }
@@ -16,7 +17,7 @@ const neverAnswering = <Answer,>(): Promise<Answer> => new Promise(() => undefin
 const servingTownIn = (language: CopyLanguage, overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
     ...overrides,
   })
 
@@ -24,6 +25,7 @@ const signedInWhileTownLoads = (language: CopyLanguage): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
     town: neverAnswering,
+    learner: neverAnswering,
   })
 
 const loadingLine = async (): Promise<string | null> =>

@@ -30,7 +30,6 @@ export interface LiveTown {
   readonly waitingList: ReadonlyArray<LiveWork>
   readonly hiringOrder: LiveHiringOrder | null
   readonly job: LiveJob | null
-  readonly nextDueSeconds: number | null
   readonly seasonRemainingSeconds: number | null
 }
 
@@ -111,10 +110,6 @@ export function liveTownAt(overview: TownOverview, elapsedSeconds: number): Live
     })),
     hiringOrder: hiringOrderAt(overview, elapsedSeconds),
     job: jobAt(overview, elapsedSeconds),
-    nextDueSeconds:
-      overview.nextDueAt === null
-        ? null
-        : secondsUntil(overview.nextDueAt, overview, elapsedSeconds),
     seasonRemainingSeconds:
       overview.season === null
         ? null

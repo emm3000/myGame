@@ -1,4 +1,4 @@
-import type { Player, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Player, TownOverview } from '@mygame/contracts'
 import type { ReactElement, ReactNode } from 'react'
 import type { ResendVerification } from '../verification/useResendVerification'
 import { VerificationBanner } from '../verification/VerificationBanner'
@@ -11,6 +11,7 @@ export interface AppShellProps {
   readonly player: Player
   readonly verification: ResendVerification
   readonly town: TownOverview | undefined
+  readonly retainedWords: LearnerOverview['learning']['retainedWords']
   readonly ringCountBefore: number | undefined
   readonly frame: ShellFrame
   readonly dueCount: number
@@ -24,13 +25,13 @@ export function AppShell({
   player,
   verification,
   town,
+  retainedWords,
   ringCountBefore,
   frame,
   dueCount,
   spokenLines,
   children,
 }: AppShellProps): ReactElement {
-  const retainedWords = town?.learning.retainedWords ?? null
   return (
     <div className="flex min-h-screen flex-col bg-surface text-ink">
       <header className="px-5 py-2 md:px-8">

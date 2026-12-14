@@ -6,6 +6,7 @@ import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { accessibleDescriptionOf } from '../design-system/accessibleDescriptionOf.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
@@ -344,20 +345,18 @@ const hiringRefusedIn = async (
   workers: string,
   hire: RegExp,
 ): Promise<string | null> => {
-  await showOffice(
-    { ...officeTown, ...language },
-    {
-      currentPlayer: async () => ({ ...knownPlayer, ...language }),
-      placeHiringOrder: async () => ({
-        ok: false,
-        refusal: 'NotEnoughResources',
-        error: {
-          kind: 'NotEnoughResources',
-          params: { missing: { money: 0, food: 0, power: 0, material: 40 } },
-        },
-      }),
-    },
-  )
+  await showOffice(officeTown, {
+    currentPlayer: async () => ({ ...knownPlayer, ...language }),
+    learner: learnerReadIn(language),
+    placeHiringOrder: async () => ({
+      ok: false,
+      refusal: 'NotEnoughResources',
+      error: {
+        kind: 'NotEnoughResources',
+        params: { missing: { money: 0, food: 0, power: 0, material: 40 } },
+      },
+    }),
+  })
   fireEvent.click(within(hireCard(workers)).getByRole('button', { name: hire }))
   await passSeconds(0)
   return within(hireCard(workers)).getByRole('alert').textContent

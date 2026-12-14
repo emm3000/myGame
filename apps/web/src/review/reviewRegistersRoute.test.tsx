@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { DueReview, Reviews, ReviewVerdict, TownOverview } from '@mygame/contracts'
+import type { DueReview, Reviews, ReviewVerdict } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -7,6 +7,7 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { formatQuantity } from '../design-system/formatQuantity'
 import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { correctVerdictOf, wrongVerdictOf } from './verdicts.testSupport'
 
 const readAt = knownTown.readAt
@@ -68,12 +69,12 @@ const showReview = async (
   before: Reviews,
   after: Reviews,
   verdict: ReviewVerdict,
-  town: TownOverview = knownTown,
+  learner: Partial<ApiClient> = {},
 ): Promise<void> => {
   let isAnswered = false
   const apiClient: ApiClient = stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: town }),
+    ...learner,
     reviews: async () => ({ ok: true, value: isAnswered ? after : before }),
     answerReview: async () => {
       isAnswered = true
@@ -167,8 +168,8 @@ it('marks the spoken due count as Spanish in the Spanish phase', async () => {
 })
 
 it('marks each language of the spoken due count in the both phase', async () => {
-  const bilingualTown: TownOverview = { ...knownTown, chromePhase: 'both' }
-  await showReview(dueOf(home, school), dueOf(school), correctHome, bilingualTown)
+  const bilingualLearner = { learner: learnerReadIn({ scaffold: 'es', chromePhase: 'both' }) }
+  await showReview(dueOf(home, school), dueOf(school), correctHome, bilingualLearner)
 
   await answerHome()
   await pressNext()

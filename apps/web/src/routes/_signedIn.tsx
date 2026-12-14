@@ -1,4 +1,4 @@
-import type { Player } from '@mygame/contracts'
+import type { LearnerOverview, Player } from '@mygame/contracts'
 import {
   createFileRoute,
   Outlet,
@@ -12,48 +12,52 @@ import { PlayerContext } from '../auth/PlayerContext'
 import { SessionReadFailedScreen } from '../auth/SessionReadFailedScreen'
 import { useSignedOutCopy } from '../auth/useSignedOutCopy'
 import { PlayerCopyContext } from '../copy/PlayerCopyContext'
-import { playerCopyOf } from '../copy/playerCopyOf'
-import { LiveRegion } from '../design-system/LiveRegion'
+import { type CopyLanguage, playerCopyOf } from '../copy/playerCopyOf'
+import { dueCountOf } from '../learner/dueCountOf'
+import { LearnerContext } from '../learner/LearnerContext'
+import { useLearner } from '../learner/useLearner'
 import { AppShell } from '../shell/AppShell'
+import { SpokenLines } from '../shell/SpokenLines'
 import { shellFrameOf } from '../shell/shellFrameOf'
-import { dueCountOf } from '../town/dueCountOf'
-import { registeredLabelsOf } from '../town/registeredLabelsOf'
 import { TownContext } from '../town/TownContext'
 import { useForgetAwayOnLeavingToday } from '../town/useForgetAwayOnLeavingToday'
 import { useTown } from '../town/useTown'
 import { useResendVerification } from '../verification/useResendVerification'
 
+const newestLanguageOf = (player: Player, learner: LearnerOverview | undefined): CopyLanguage =>
+  learner === undefined || learner.scaffoldVersion < player.scaffoldVersion ? player : learner
+
 function SignedInTown({ player }: { readonly player: Player }): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const verification = useResendVerification(apiClient)
   const town = useTown(apiClient)
+  const learner = useLearner(apiClient)
   const live = town.state.kind === 'live' ? town.state : undefined
   const pathname = useLocation({ select: (location) => location.pathname })
   useForgetAwayOnLeavingToday(pathname, town.forgetAway)
-  const overview = live?.town.overview
-  const { scaffold, chromePhase } = overview ?? player
+  const learnerRead = learner.state.kind === 'read' ? learner.state : undefined
+  const overview = learnerRead?.learner.overview
+  const { scaffold, chromePhase } = newestLanguageOf(player, overview)
   const copy = useMemo(() => playerCopyOf({ scaffold, chromePhase }), [scaffold, chromePhase])
 
   return (
     <TownContext value={town}>
-      <PlayerCopyContext value={copy}>
-        <AppShell
-          player={player}
-          verification={verification}
-          town={overview}
-          ringCountBefore={live?.registered.retainedWords?.countBefore}
-          frame={shellFrameOf(pathname, town.state.kind)}
-          dueCount={live === undefined ? 0 : dueCountOf(live.town)}
-          spokenLines={
-            <LiveRegion
-              labels={live === undefined ? [] : registeredLabelsOf(copy, live.registered)}
-              sequence={live?.readSequence ?? 0}
-            />
-          }
-        >
-          <Outlet />
-        </AppShell>
-      </PlayerCopyContext>
+      <LearnerContext value={learner}>
+        <PlayerCopyContext value={copy}>
+          <AppShell
+            player={player}
+            verification={verification}
+            town={live?.town.overview}
+            retainedWords={overview?.learning.retainedWords ?? null}
+            ringCountBefore={learnerRead?.retainedRise?.countBefore}
+            frame={shellFrameOf(pathname, town.state.kind)}
+            dueCount={overview === undefined ? 0 : dueCountOf(overview)}
+            spokenLines={<SpokenLines copy={copy} town={live} learner={learnerRead} />}
+          >
+            <Outlet />
+          </AppShell>
+        </PlayerCopyContext>
+      </LearnerContext>
     </TownContext>
   )
 }

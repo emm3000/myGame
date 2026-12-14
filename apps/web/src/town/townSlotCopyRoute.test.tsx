@@ -7,6 +7,7 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 import { capitalize } from '../design-system/capitalize'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { finishSeparator } from '../time/finishSeparator'
 import { formatTimeLeft } from '../time/formatTimeLeft'
 import { shownLinesDrawnAlone, shownLinesHolding } from './lineDrawnAlone.testSupport'
@@ -35,7 +36,8 @@ const showTownIn = async (
 ): Promise<void> => {
   const client: ApiClient = stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
+    town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
+    learner: learnerReadIn(language),
   })
   renderAppAt(path, client)
   await act(() => vi.advanceTimersByTimeAsync(0))

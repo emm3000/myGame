@@ -3,7 +3,8 @@ import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
 import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
-import { type LearnerHandle, type LiveLearner, useLearner } from '../../learner/useLearner'
+import { useLayoutLearner } from '../../learner/useLayoutLearner'
+import type { LearnerHandle, LiveLearner } from '../../learner/useLearner'
 import { LessonWordsScreen } from '../../school/LessonWordsScreen'
 import { lessonWordsOf } from '../../school/lessonWordsOf'
 import { NothingToRead } from '../../school/NothingToRead'
@@ -91,7 +92,7 @@ function LessonAnswer({
 function LessonRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const { lessonId } = Route.useParams()
-  const learner = useLearner(apiClient)
+  const learner = useLayoutLearner()
   const lessonReviews = useLessonReviews(apiClient)
   const isLearnerLoading = learner.state.kind === 'loading'
   const isLessonReviewsLoading =

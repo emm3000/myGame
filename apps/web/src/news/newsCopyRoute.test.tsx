@@ -6,6 +6,7 @@ import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { linesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
@@ -19,7 +20,7 @@ const servingNewsIn = (
 ): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
     townNews: async () => ({ ok: true, value: { items: [...items] } }),
   })
 

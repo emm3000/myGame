@@ -18,7 +18,7 @@ export interface PlacementHandle {
   readonly send: (answers: PlacementAnswers) => void
 }
 
-export function usePlacement(apiClient: ApiClient): PlacementHandle {
+export function usePlacement(apiClient: ApiClient, onChanged: () => void): PlacementHandle {
   const [view, setView] = useState<PlacementView>({ kind: 'loading' })
   const [waiting, setWaiting] = useState<PlacementAction | undefined>(undefined)
   const isInFlight = useRef(false)
@@ -42,6 +42,7 @@ export function usePlacement(apiClient: ApiClient): PlacementHandle {
     void call().then(async (outcome) => {
       if (outcome.ok) {
         setView({ kind: 'read', placement: outcome.value })
+        onChanged()
       } else {
         await read()
       }

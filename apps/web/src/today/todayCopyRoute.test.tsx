@@ -24,7 +24,7 @@ const servingTownIn = (
 ): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, ...language, ...town } }),
+    town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
     learner: async () => ({ ok: true, value: { ...knownLearner, ...language, ...learner } }),
   })
 

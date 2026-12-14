@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 import { elapsedMsSince } from '../time/elapsedMsSince'
 import { longestTimeoutMs } from '../time/longestTimeoutMs'
+import { useRereadOnFocus } from '../time/useRereadOnFocus'
 import { firstHireEntries, type HireEntries } from './hireCardOf'
 import { jobNextInstantOf } from './jobNextInstantOf'
 import { type LiveTown, liveTownAt, secondsUntil } from './liveTown'
@@ -38,7 +39,6 @@ interface LastRead {
 }
 
 const rereadIntervalMs = 60_000
-const focusFloorMs = 1000
 
 const elapsedSecondsSince = (receivedAtMs: number, nowMs: number): number =>
   elapsedMsSince(receivedAtMs, nowMs) / 1000
@@ -52,23 +52,11 @@ const hiringEndSecondsOf = (overview: TownOverview): number =>
 const jobNextSecondsOf = (overview: TownOverview): number =>
   overview.job === null ? 0 : secondsUntil(jobNextInstantOf(overview.job), overview, 0)
 
-const nextDueSecondsOf = (overview: TownOverview): number =>
-  overview.nextDueAt === null ? 0 : secondsUntil(overview.nextDueAt, overview, 0)
-
 const seasonEndSecondsOf = (overview: TownOverview): number =>
   overview.season === null ? 0 : secondsUntil(overview.season.endsAt, overview, 0)
 
 function useRereadPolicy(lastRead: LastRead | undefined, read: () => void): void {
-  useEffect(() => {
-    const readOnFocus = (): void => {
-      if (lastRead !== undefined && Date.now() - lastRead.receivedAtMs < focusFloorMs) {
-        return
-      }
-      read()
-    }
-    window.addEventListener('focus', readOnFocus)
-    return () => window.removeEventListener('focus', readOnFocus)
-  }, [lastRead, read])
+  useRereadOnFocus(lastRead?.receivedAtMs, read)
 
   useEffect(() => {
     if (lastRead === undefined) {
@@ -79,7 +67,6 @@ function useRereadPolicy(lastRead: LastRead | undefined, read: () => void): void
       slotFinishSecondsOf(lastRead.overview),
       hiringEndSecondsOf(lastRead.overview),
       jobNextSecondsOf(lastRead.overview),
-      nextDueSecondsOf(lastRead.overview),
       seasonEndSecondsOf(lastRead.overview),
     ]
     for (const seconds of finishSeconds.filter((seconds) => seconds > 0)) {

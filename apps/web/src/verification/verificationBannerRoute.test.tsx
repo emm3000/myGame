@@ -4,7 +4,8 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const unverifiedPlayer = { ...knownPlayer, emailVerified: false }
@@ -179,7 +180,7 @@ it('names its resend apart from the password reset form', async () => {
 const unverifiedIn = (language: Pick<TownOverview, 'scaffold' | 'chromePhase'>): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...unverifiedPlayer, ...language }),
-    town: async () => ({ ok: true, value: { ...knownTown, ...language } }),
+    learner: learnerReadIn(language),
   })
 
 it('keeps the banner in Spanish for an es player in the English phase', async () => {

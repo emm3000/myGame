@@ -14,7 +14,6 @@ const countdownsOf = (town: LiveTown, hireEntries: HireEntries): ReadonlyArray<n
   ...town.waitingList.map(({ remainingSeconds }) => remainingSeconds),
   town.hiringOrder?.remainingSeconds ?? null,
   town.job?.remainingSeconds ?? null,
-  town.nextDueSeconds,
   town.seasonRemainingSeconds,
   ...readyMinutesOf(town, hireEntries),
 ]

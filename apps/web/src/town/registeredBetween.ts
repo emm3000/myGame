@@ -11,12 +11,6 @@ export interface RaisedPlace {
   readonly level: number
 }
 
-export interface RetainedRise {
-  readonly countBefore: number
-  readonly count: number
-  readonly total: number
-}
-
 export interface EarnedRate {
   readonly resource: ResourceKind
   readonly ratePerHourBefore: number
@@ -25,7 +19,6 @@ export interface EarnedRate {
 
 export interface Registered {
   readonly places: ReadonlyArray<RaisedPlace>
-  readonly retainedWords: RetainedRise | undefined
   readonly rates: ReadonlyArray<EarnedRate>
 }
 
@@ -37,7 +30,7 @@ export function levelBeforeOf(
   return raised.find((entry) => entry.place === place)?.levelBefore ?? level
 }
 
-export const nothingRegistered: Registered = { places: [], retainedWords: undefined, rates: [] }
+export const nothingRegistered: Registered = { places: [], rates: [] }
 
 const raisedPlacesBetween = (
   previous: TownOverview,
@@ -50,17 +43,6 @@ const raisedPlacesBetween = (
       level: next.buildings[place].level,
     }))
     .filter(({ levelBefore, level }) => level > levelBefore)
-
-function retainedRiseBetween(previous: TownOverview, next: TownOverview): RetainedRise | undefined {
-  const before = previous.learning.retainedWords
-  const after = next.learning.retainedWords
-  if (before === null || after === null || before.total !== after.total) {
-    return undefined
-  }
-  return after.count > before.count
-    ? { countBefore: before.count, count: after.count, total: after.total }
-    : undefined
-}
 
 function earnedRatesBetween(previous: TownOverview, next: TownOverview): ReadonlyArray<EarnedRate> {
   const held = new Set(previous.skills.map(({ lessonId }) => lessonId))
@@ -77,7 +59,6 @@ function earnedRatesBetween(previous: TownOverview, next: TownOverview): Readonl
 export function registeredBetween(previous: TownOverview, next: TownOverview): Registered {
   return {
     places: raisedPlacesBetween(previous, next),
-    retainedWords: retainedRiseBetween(previous, next),
     rates: earnedRatesBetween(previous, next),
   }
 }

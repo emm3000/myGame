@@ -14,7 +14,11 @@ export interface ScaffoldSetting {
   readonly pick: (scaffold: Scaffold) => void
 }
 
-export function useScaffoldSetting(apiClient: ApiClient, held: Scaffold): ScaffoldSetting {
+export function useScaffoldSetting(
+  apiClient: ApiClient,
+  held: Scaffold,
+  onStored: () => void,
+): ScaffoldSetting {
   const [stored, setStored] = useState<Scaffold>(held)
   const [change, setChange] = useState<SettingChange>({ kind: 'untouched' })
   const isInFlight = useRef(false)
@@ -29,8 +33,9 @@ export function useScaffoldSetting(apiClient: ApiClient, held: Scaffold): Scaffo
       }
       setStored(outcome.value.scaffold)
       setChange({ kind: 'saved' })
+      onStored()
     },
-    [apiClient],
+    [apiClient, onStored],
   )
 
   const pick = useCallback(

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { SignOutColumn } from '../../auth/SignOutColumn'
 import { useLayoutPlayer } from '../../auth/useLayoutPlayer'
+import { useLayoutLearner } from '../../learner/useLayoutLearner'
 import { SettingsScreen } from '../../settings/SettingsScreen'
 import { useScaffoldSetting } from '../../settings/useScaffoldSetting'
 import { useThemePick } from '../../settings/useThemePick'
@@ -9,7 +10,8 @@ import { useThemePick } from '../../settings/useThemePick'
 function MeRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const player = useLayoutPlayer()
-  const setting = useScaffoldSetting(apiClient, player.scaffold)
+  const learner = useLayoutLearner()
+  const setting = useScaffoldSetting(apiClient, player.scaffold, learner.reread)
   const theme = useThemePick()
   return (
     <SignOutColumn apiClient={apiClient}>

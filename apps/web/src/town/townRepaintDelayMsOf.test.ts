@@ -7,25 +7,27 @@ import { townRepaintDelayMsOf } from './townRepaintDelayMsOf'
 const finishesAfter = (seconds: number): string =>
   new Date(Date.parse(knownTown.readAt) + seconds * 1000).toISOString()
 
-const townWith = (nextDueSeconds: number | null) =>
+const townInSeason = (secondsLeft: number) =>
   liveTownAt(
     {
       ...knownTown,
-      nextDueAt: nextDueSeconds === null ? null : finishesAfter(nextDueSeconds),
+      season: {
+        kind: 'summer',
+        year: 2,
+        endsAt: finishesAfter(secondsLeft),
+        productionPercent: { money: 100, food: 125, power: 100, material: 100 },
+        durationPercent: { build: 75, study: 100, hire: 100, road: 100 },
+      },
     },
     0,
   )
 
-it("repaints every second in a countdown's last minute", () => {
-  expect(townRepaintDelayMsOf(townWith(45), firstHireEntries)).toBe(1000)
-})
-
 it('ignores a countdown already at zero', () => {
-  expect(townRepaintDelayMsOf(townWith(0), firstHireEntries)).toBe(60_000)
+  expect(townRepaintDelayMsOf(townInSeason(0), firstHireEntries)).toBe(60_000)
 })
 
 it('repaints once a minute with no countdown running', () => {
-  expect(townRepaintDelayMsOf(townWith(null), firstHireEntries)).toBe(60_000)
+  expect(townRepaintDelayMsOf(liveTownAt(knownTown, 0), firstHireEntries)).toBe(60_000)
 })
 
 const jobInstantOfPhase = {
@@ -69,20 +71,7 @@ it("follows the countdown to a job's return while its team comes back", () => {
 })
 
 it("repaints every second in the season's last minute", () => {
-  const town = liveTownAt(
-    {
-      ...knownTown,
-      season: {
-        kind: 'summer',
-        year: 2,
-        endsAt: finishesAfter(45),
-        productionPercent: { money: 100, food: 125, power: 100, material: 100 },
-        durationPercent: { build: 75, study: 100, hire: 100, road: 100 },
-      },
-    },
-    0,
-  )
-  expect(townRepaintDelayMsOf(town, firstHireEntries)).toBe(1000)
+  expect(townRepaintDelayMsOf(townInSeason(45), firstHireEntries)).toBe(1000)
 })
 
 const materialShortByOne = {
