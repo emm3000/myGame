@@ -11,9 +11,11 @@ import {
 } from '#platform/infrastructure/persistence/migrationDatabase.testSupport'
 import { DrizzleCardRepository } from './DrizzleCardRepository'
 
-const migrationsBeforeTheSettlement = 51
+const migrationsBeforeTheFirstSettlement = 51
 
-const lessonsAtTheSettlement = 70
+const migrationsBeforeTheSecondSettlement = 52
+
+const lessonsAtTheSettlements = 70
 
 const instantAt = (iso: string): Instant => Instant.fromEpochMilliseconds(Date.parse(iso))
 
@@ -51,7 +53,10 @@ const seedSlots = async (
   }
 }
 
-describe('the settlement of the started lessons', () => {
+describe.each([
+  ['first', migrationsBeforeTheFirstSettlement],
+  ['second', migrationsBeforeTheSecondSettlement],
+])('the %s settlement of the started lessons', (_, migrationsBeforeTheSettlement) => {
   let client: Client
 
   beforeEach(async () => {
@@ -78,7 +83,7 @@ describe('the settlement of the started lessons', () => {
   it.each([
     ['finished', '2026-12-12T09:00:00Z'],
     ['running', '2099-12-12T09:00:00Z'],
-  ])('enters the cards of a %s lesson at its finish', async (_, finishesAt) => {
+  ])('enters the cards of a %s lesson at its finish', async (_state, finishesAt) => {
     await migratedThroughNext(client, migrationsBeforeTheSettlement, () =>
       seedSlots(client, [{ lessonId: 'lesson-2', finishesAt }]),
     )
@@ -113,20 +118,9 @@ describe('the settlement of the started lessons', () => {
     expect(await heldCardsOf(1)).toEqual(new Map())
   })
 
-  it('deletes every slot', async () => {
-    await migratedThroughNext(client, migrationsBeforeTheSettlement, () =>
-      seedSlots(client, [
-        { lessonId: 'lesson-1', finishesAt: '2026-12-12T09:00:00Z' },
-        { lessonId: 'released-1-1', finishesAt: '2099-12-12T09:00:00Z' },
-      ]),
-    )
-
-    expect((await client.query('SELECT town_id FROM town_lesson_slots')).rows).toEqual([])
-  })
-
   it('carries the words of every lesson the curriculum holds', async () => {
     const lessonIds = Array.from(
-      { length: lessonsAtTheSettlement },
+      { length: lessonsAtTheSettlements },
       (_, index) => `lesson-${index + 1}`,
     )
 
@@ -142,5 +136,36 @@ describe('the settlement of the started lessons', () => {
       enteredWords.push([...(await heldCardsOf(index + 1)).keys()])
     }
     expect(enteredWords).toEqual(lessonIds.map((lessonId) => [...wordIdsOf(lessonId)].sort()))
+  })
+})
+
+describe('the lesson slots after each settlement', () => {
+  let client: Client
+
+  beforeEach(async () => {
+    client = await openEmptyDatabase()
+  })
+
+  afterEach(async () => {
+    await closeWithoutChanges(client)
+  })
+
+  const seedOneSlotPerKind = () =>
+    seedSlots(client, [
+      { lessonId: 'lesson-1', finishesAt: '2026-12-12T09:00:00Z' },
+      { lessonId: 'released-1-1', finishesAt: '2099-12-12T09:00:00Z' },
+    ])
+
+  it('deletes every slot at the first settlement', async () => {
+    await migratedThroughNext(client, migrationsBeforeTheFirstSettlement, seedOneSlotPerKind)
+
+    expect((await client.query('SELECT town_id FROM town_lesson_slots')).rows).toEqual([])
+  })
+
+  it('drops the table at the second settlement', async () => {
+    await migratedThroughNext(client, migrationsBeforeTheSecondSettlement, seedOneSlotPerKind)
+
+    const found = await client.query("SELECT to_regclass('public.town_lesson_slots') AS found")
+    expect(found.rows[0].found).toBeNull()
   })
 })
