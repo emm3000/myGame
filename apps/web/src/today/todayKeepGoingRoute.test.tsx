@@ -255,8 +255,7 @@ it('asks for no frames while a text is open', async () => {
   expect(keepGoingFrames).not.toHaveBeenCalled()
 })
 
-it('asks for no frames from a player with no town, since the frames read needs a town', async () => {
-  const keepGoingFrames = vi.fn<ApiClient['keepGoingFrames']>(answeringFrames)
+it('a player with no town is offered the frames when no review is due', async () => {
   renderAppAt(
     '/',
     stubApiClient({
@@ -266,12 +265,12 @@ it('asks for no frames from a player with no town, since the frames read needs a
         ok: true,
         value: { ...knownLearner, nextStep: caughtUpWithoutText },
       }),
-      keepGoingFrames,
+      keepGoingFrames: answeringFrames,
     }),
   )
   await passSeconds(0)
 
-  expect(keepGoingFrames).not.toHaveBeenCalled()
+  expect(framesDrawn()).toEqual(['I live by the river río.', 'The boat is on the river río.'])
 })
 
 it('marks the read word of each frame', async () => {
