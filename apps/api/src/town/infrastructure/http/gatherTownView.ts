@@ -139,8 +139,7 @@ export const gatherTownView = (
   if (!school.ok) {
     return school
   }
-  const released = school.value.releasedLessons.map(({ lesson }) => lesson)
-  const guidance = gatherGuidanceView(reading, released, catalog, lessons, memoryTerms)
+  const guidance = gatherGuidanceView(reading, catalog, memoryTerms)
   if (!guidance.ok) {
     return guidance
   }

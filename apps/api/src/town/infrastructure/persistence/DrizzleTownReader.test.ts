@@ -2,7 +2,6 @@ import { Instant, MemoryCard, type PlayerId, Town, TownAddress, TownName } from 
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest'
 import { DrizzleAccounts } from '#account/infrastructure/persistence/DrizzleAccounts'
-import { DrizzleGuidanceDismissals } from './DrizzleGuidanceDismissals'
 import { DrizzleSeenTips } from './DrizzleSeenTips'
 import { DrizzleTownReader } from './DrizzleTownReader'
 import { DrizzleTownRepository } from './DrizzleTownRepository'
@@ -173,7 +172,6 @@ townReaderContract('DrizzleTownReader', async () => {
         )
       }
     },
-    guidanceDismissals: new DrizzleGuidanceDismissals(session),
     seenTips: new DrizzleSeenTips(session),
     registerPlayers,
   }

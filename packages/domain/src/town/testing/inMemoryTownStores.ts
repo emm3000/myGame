@@ -7,7 +7,6 @@ import { inMemoryCards } from '#learning/testing/inMemoryCards'
 import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
 import { MemorySeenTowns } from '../away/testing/MemorySeenTowns'
 import type { TownStores } from '../domain/TownStores'
-import { MemoryGuidanceDismissals } from '../guidance/testing/MemoryGuidanceDismissals'
 import { MemorySeenTips } from '../guidance/testing/MemorySeenTips'
 import { inMemoryCleanUps } from '../jobs/testing/inMemoryCleanUps'
 import { inMemoryRegionMap } from '../jobs/testing/inMemoryRegionMap'
@@ -17,11 +16,8 @@ import { inMemoryTownReader } from './inMemoryTownReader'
 import { inMemoryTowns } from './inMemoryTowns'
 import { MemoryTownNewsReader } from './MemoryTownNewsReader'
 
-export type HeldTownStores = Partial<
-  Omit<TownStores, 'seenTips' | 'guidanceDismissals' | 'seenTowns'>
-> & {
+export type HeldTownStores = Partial<Omit<TownStores, 'seenTips' | 'seenTowns'>> & {
   readonly seenTips?: MemorySeenTips
-  readonly guidanceDismissals?: MemoryGuidanceDismissals
   readonly seenTowns?: MemorySeenTowns
 }
 
@@ -34,11 +30,10 @@ export const townNewsOver = (news: InMemoryTownNews): TownStores['townNews'] => 
   }
 }
 
-type HeldMarks = Required<Pick<HeldTownStores, 'seenTips' | 'guidanceDismissals' | 'seenTowns'>>
+type HeldMarks = Required<Pick<HeldTownStores, 'seenTips' | 'seenTowns'>>
 
 const heldMarksOf = (held: HeldTownStores, towns: TownStores['towns']): HeldMarks => ({
   seenTips: held.seenTips ?? new MemorySeenTips(),
-  guidanceDismissals: held.guidanceDismissals ?? new MemoryGuidanceDismissals(towns),
   seenTowns: held.seenTowns ?? new MemorySeenTowns(towns),
 })
 
@@ -50,7 +45,7 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
   const bandStarts = held.bandStarts ?? inMemoryBandStarts([])
   const placements = held.placements ?? inMemoryPlacements([])
   const retainedLessons = held.retainedLessons ?? inMemoryRetainedLessons([])
-  const { seenTips, guidanceDismissals, seenTowns } = heldMarksOf(held, towns)
+  const { seenTips, seenTowns } = heldMarksOf(held, towns)
   return {
     accounts,
     towns,
@@ -63,7 +58,6 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
         retainedLessons,
         bandStarts,
         placements,
-        guidanceDismissals,
         seenTips,
         seenTowns,
       }),
@@ -78,7 +72,6 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
     regionMap: held.regionMap ?? inMemoryRegionMap([]),
     cleanUps: held.cleanUps ?? inMemoryCleanUps(),
     seenTips,
-    guidanceDismissals,
     seenTowns,
   }
 }

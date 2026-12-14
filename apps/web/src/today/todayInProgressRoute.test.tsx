@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { NextStep, TownOverview } from '@mygame/contracts'
+import type { TownOverview } from '@mygame/contracts'
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -66,10 +66,7 @@ const jobIn = (phase: NonNullable<TownOverview['job']>['phase']): Pick<TownOverv
   },
 })
 
-const reviewsStep: NextStep = { kind: 'reviews', count: 3, readFirst: [] }
-
 const showToday = async (
-  nextStep: NextStep,
   town: Partial<TownOverview>,
   overrides: Partial<ApiClient> = {},
 ): Promise<void> => {
@@ -77,7 +74,7 @@ const showToday = async (
     '/',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: { ...knownTown, nextStep, ...town } }),
+      town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
       ...overrides,
     }),
   )
@@ -94,25 +91,25 @@ const countdowns = (): ReadonlyArray<string | null> =>
 const farmReadyIn = es.todayWorkReadyIn({ place: es.namesPlacesFarm(), level: 1 })
 
 it('counts the building work down in In progress', async () => {
-  await showToday(reviewsStep, farmWorkEndingIn(300))
+  await showToday(farmWorkEndingIn(300))
 
   expect(countdowns()).toEqual([`${farmReadyIn}5 min`])
 })
 
 it('draws no In progress while nothing runs', async () => {
-  await showToday(reviewsStep, {})
+  await showToday({})
 
   expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
 })
 
 it('draws no row of In progress for a hiring order', async () => {
-  await showToday(reviewsStep, { ...farmWorkEndingIn(300), ...hiringTwoOfThreeTrucks })
+  await showToday({ ...farmWorkEndingIn(300), ...hiringTwoOfThreeTrucks })
 
   expect(countdowns()).toEqual([`${farmReadyIn}5 min`])
 })
 
 it('draws no In progress while only a hiring order runs', async () => {
-  await showToday(reviewsStep, hiringTwoOfThreeTrucks)
+  await showToday(hiringTwoOfThreeTrucks)
 
   expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
 })
@@ -122,13 +119,13 @@ it.each<[NonNullable<TownOverview['job']>['phase'], string]>([
   ['working', `${es.todayJobWorking()}6 min`],
   ['returning', `${es.todayJobComingBack()}9 min`],
 ])('counts the %s job down in In progress', async (phase, countdown) => {
-  await showToday(reviewsStep, jobIn(phase))
+  await showToday(jobIn(phase))
 
   expect(countdowns()).toEqual([countdown])
 })
 
 it("opens the region map from the job's row", async () => {
-  await showToday(reviewsStep, jobIn('outbound'))
+  await showToday(jobIn('outbound'))
 
   expect(within(inProgress()).getByRole('link').getAttribute('href')).toBe('/town/map')
 })
@@ -140,13 +137,13 @@ const unansweredAfter = (
     .fn<ApiClient['town']>()
     .mockResolvedValueOnce({
       ok: true,
-      value: { ...knownTown, nextStep: reviewsStep, ...town },
+      value: { ...knownTown, ...town },
     })
     .mockReturnValue(new Promise(() => undefined))
 
 it('repaints a row once a minute before its last minute', async () => {
   const farmWork = farmWorkEndingIn(290)
-  await showToday(reviewsStep, farmWork, { town: unansweredAfter(farmWork) })
+  await showToday(farmWork, { town: unansweredAfter(farmWork) })
   const painted = [countdowns()]
 
   await passSeconds(59)
@@ -162,7 +159,7 @@ it('repaints a row once a minute before its last minute', async () => {
 })
 
 it('repaints a row every second in its last minute', async () => {
-  await showToday(reviewsStep, farmWorkEndingIn(45))
+  await showToday(farmWorkEndingIn(45))
   const painted = [countdowns()]
 
   await passSeconds(1)
@@ -173,7 +170,7 @@ it('repaints a row every second in its last minute', async () => {
 
 it('reads the town again when a row finishes', async () => {
   const town = unansweredAfter(farmWorkEndingIn(30))
-  await showToday(reviewsStep, {}, { town })
+  await showToday({}, { town })
   await passSeconds(29)
   const readsBefore = town.mock.calls.length
 
@@ -183,7 +180,7 @@ it('reads the town again when a row finishes', async () => {
 })
 
 it('keeps a finished row until the town answers', async () => {
-  await showToday(reviewsStep, {}, { town: unansweredAfter(farmWorkEndingIn(30)) })
+  await showToday({}, { town: unansweredAfter(farmWorkEndingIn(30)) })
 
   await passSeconds(40)
 

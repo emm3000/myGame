@@ -226,7 +226,7 @@ class RegionMapRepositoryTest {
                 """"hasBandStarted":false,"bandLines":[],"skills":[],"lessonSlot":null,""" +
                 """"learning":{"cap":10,"inLearning":0,"retainedWords":null,"nextInLearningDueAt":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"nextStep":{"kind":"caughtUp","reason":"lessonsDone","goal":null,"text":null},"tip":null,""" +
+                """"tip":null,""" +
                 """"chromePhase":"scaffold","scaffold":"es","scaffoldVersion":0,"nextDueAt":null,"away":null,""" +
                 """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }

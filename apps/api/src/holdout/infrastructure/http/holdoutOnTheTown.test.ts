@@ -120,13 +120,12 @@ describe('the town read', () => {
       expect(overview.bandLines).toEqual([{ band: 1, count: 0, total: 875 }])
     })
 
-    it('names a due check as the next step 8 weeks after the band’s start', async () => {
+    it('names a due check 8 weeks after the band’s start', async () => {
       const cookie = await signUpWithTown('ana@example.com')
       await bandOneStarted(8, 'none')
 
       const overview = await overviewOf(await readTown(cookie))
 
-      expect(overview.nextStep).toEqual({ kind: 'holdoutCheck', band: 1, week: 8 })
       expect(overview.dueHoldoutChecks).toEqual([{ band: 1, week: 8 }])
     })
 
@@ -146,10 +145,7 @@ describe('the town read', () => {
 
       const overview = await overviewOf(await readTown(cookie))
 
-      expect([overview.dueHoldoutChecks, overview.nextStep]).toEqual([
-        [],
-        { kind: 'lessonToStudy', lessonId: 'lesson-1' },
-      ])
+      expect(overview.dueHoldoutChecks).toEqual([])
     })
 
     it('holds the released lesson back while the 24-week check is open', async () => {
@@ -158,10 +154,7 @@ describe('the town read', () => {
 
       const overview = await overviewOf(await readTown(cookie))
 
-      expect([overview.releasedLessons, overview.nextStep]).toEqual([
-        [],
-        { kind: 'holdoutCheck', band: 1, week: 24 },
-      ])
+      expect(overview.releasedLessons).toEqual([])
     })
 
     it('names the released lesson once the 24-week check is skipped', async () => {
@@ -171,12 +164,6 @@ describe('the town read', () => {
       const overview = await overviewOf(await readTown(cookie))
       const shelved = overview.lessons.find(({ id }) => id === 'lesson-22')
 
-      expect(overview.nextStep).toEqual({
-        kind: 'releasedLesson',
-        lessonId: 'released-1-1',
-        band: 1,
-        position: 1,
-      })
       expect(overview.releasedLessons).toEqual([
         {
           id: 'released-1-1',

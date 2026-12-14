@@ -15,6 +15,8 @@ const guidanceTownId = '00000000-0000-4000-8000-0000000000b5'
 
 const migrationsBeforeTheGuidance = 39
 
+const migrationsBeforeTheDismissalIsUnread = 53
+
 const insertSeenTip = async (client: Client, playerId: string, tip: string): Promise<void> => {
   await client.query('INSERT INTO player_seen_tips (player_id, tip) VALUES ($1, $2)', [
     playerId,
@@ -92,5 +94,37 @@ describe('the goals and tips migration', () => {
 
     const stored = await client.query('SELECT tip FROM player_seen_tips')
     expect(stored.rows).toEqual([])
+  })
+})
+
+describe('the migration that stops reading the guidance dismissal', () => {
+  let client: Client
+
+  beforeEach(async () => {
+    client = await openEmptyDatabase()
+    await migratedThroughNext(client, migrationsBeforeTheDismissalIsUnread, async () => {
+      await client.query(
+        `INSERT INTO players (id, email, password_hash, created_at, report_read_at, scaffold)
+         VALUES ($1, 'mayor@example.com', 'argon2id-hash', '2026-09-22T08:00:00Z', '2026-11-10T08:00:00Z', 'es')`,
+        [guidanceOwnerId],
+      )
+      await client.query(
+        `INSERT INTO towns (id, player_id, region, area, site, name, money, food, power, material, stored_at, guidance_dismissed_at)
+         VALUES ($2, $1, 1, 1, 1, 'Maple Falls', 100, 50, 20, 10, '2026-11-10T08:00:00Z', '2026-11-12T09:30:00Z')`,
+        [guidanceOwnerId, guidanceTownId],
+      )
+    })
+  })
+
+  afterEach(async () => {
+    await closeWithoutChanges(client)
+  })
+
+  it('keeps the instant a town dismissed its guidance', async () => {
+    const stored = await client.query('SELECT guidance_dismissed_at FROM towns WHERE id = $1', [
+      guidanceTownId,
+    ])
+
+    expect(stored.rows).toEqual([{ guidance_dismissed_at: new Date('2026-11-12T09:30:00Z') }])
   })
 })

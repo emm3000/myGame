@@ -11,8 +11,6 @@ import {
   type BeginPlacementDependencies,
   CallJobBack,
   type CallJobBackDependencies,
-  DismissGuidance,
-  type DismissGuidanceDependencies,
   FoundTown,
   type FoundTownDependencies,
   MarkTipSeen,
@@ -98,7 +96,6 @@ export type UseCaseDependencies = SignUpDependencies &
   StartLessonDependencies &
   ResolveTownNewsDependencies &
   MarkTipSeenDependencies &
-  DismissGuidanceDependencies &
   ReadPlacementDependencies &
   BeginPlacementDependencies &
   SkipPlacementDependencies &
@@ -137,7 +134,6 @@ export type UseCases = {
   readonly startLesson: StartLesson
   readonly resolveTownNews: ResolveTownNews
   readonly markTipSeen: MarkTipSeen
-  readonly dismissGuidance: DismissGuidance
   readonly readPlacement: ReadPlacement
   readonly beginPlacement: BeginPlacement
   readonly skipPlacement: SkipPlacement
@@ -177,7 +173,6 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   startLesson: new StartLesson(adapters),
   resolveTownNews: new ResolveTownNews(adapters),
   markTipSeen: new MarkTipSeen(adapters),
-  dismissGuidance: new DismissGuidance(adapters),
   readPlacement: new ReadPlacement(adapters),
   beginPlacement: new BeginPlacement(adapters),
   skipPlacement: new SkipPlacement(adapters),

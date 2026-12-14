@@ -1,6 +1,5 @@
 import {
   type Accounts,
-  type GuidanceDismissals,
   Instant,
   type PlacementScore,
   type SeenTips,
@@ -20,7 +19,6 @@ export type TownReaderArrangement = {
     playerId: string,
     scores: ReadonlyArray<PlacementScore>,
   ) => Promise<void>
-  readonly guidanceDismissals: GuidanceDismissals
   readonly seenTips: SeenTips
   readonly registerPlayers: (playerIds: ReadonlyArray<string>) => Promise<void>
 }
@@ -109,18 +107,6 @@ export const townReaderContract = (
 
       assert(read.ok && read.value !== undefined)
       expect(read.value.placementScores.map(({ band }) => band)).toEqual([1, 2])
-    })
-
-    it('reads the instant the player dismissed the guidance', async () => {
-      const { reader, towns, guidanceDismissals, registerPlayers } = await arrange()
-      await registerPlayers([ana])
-      assert((await towns.save(anasTown())).ok)
-      const dismissedAt = instantAt('2026-11-10T08:30:00Z')
-      assert((await guidanceDismissals.dismiss(ana, dismissedAt)).ok)
-
-      const read = await reader.townWithSchoolOf(ana)
-
-      expect(read.ok && read.value?.guidanceDismissedAt).toEqual(dismissedAt)
     })
 
     it('reads the tips the player has seen', async () => {

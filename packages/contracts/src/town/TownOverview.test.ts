@@ -519,6 +519,26 @@ describe('TownOverviewSchema holdout', () => {
   })
 })
 
+describe('TownOverviewSchema guidance', () => {
+  it('refuses an overview that carries a next step', () => {
+    const nextStep = { kind: 'lessonToStudy', lessonId: 'lesson-1' }
+
+    expect(TownOverviewSchema.safeParse({ ...overview(), nextStep }).success).toBe(false)
+  })
+
+  it('reads the next review instant', () => {
+    const nextDueAt = '2026-11-10T09:10:00.000Z'
+
+    expect(TownOverviewSchema.parse(overview({ nextDueAt })).nextDueAt).toBe(nextDueAt)
+  })
+
+  it('refuses an overview without its next review instant', () => {
+    const { nextDueAt: _, ...withoutNextDueAt } = overview()
+
+    expect(TownOverviewSchema.safeParse(withoutNextDueAt).success).toBe(false)
+  })
+})
+
 describe('TownOverviewSchema tip', () => {
   it('reads the tip to show', () => {
     expect(TownOverviewSchema.parse(overview({ tip: 'waitingList' })).tip).toBe('waitingList')

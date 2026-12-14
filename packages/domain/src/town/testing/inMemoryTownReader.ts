@@ -20,9 +20,6 @@ export type TownReaderStores = {
   readonly retainedLessons: Pick<RetainedLessonRepository, 'retainedLessonsOf'>
   readonly bandStarts: Pick<BandStartRepository, 'bandStartsOf'>
   readonly placements: Pick<PlacementRepository, 'placementOf'>
-  readonly guidanceDismissals: {
-    dismissedAt(playerId: PlayerId): Promise<Instant | undefined>
-  }
   readonly seenTips: { seenTipsOf(playerId: PlayerId): Promise<ReadonlyArray<TipKind>> }
   readonly seenTowns: { seenAtOf(playerId: PlayerId): Promise<Instant | undefined> }
 }
@@ -81,7 +78,6 @@ export const inMemoryTownReader = (stores: TownReaderStores): TownReader => ({
       scaffold: player.scaffold,
       scaffoldVersion: player.scaffoldVersion,
       town: town.value,
-      guidanceDismissedAt: await stores.guidanceDismissals.dismissedAt(playerId),
       seenTips: await stores.seenTips.seenTipsOf(playerId),
       seenAt: await stores.seenTowns.seenAtOf(playerId),
     })

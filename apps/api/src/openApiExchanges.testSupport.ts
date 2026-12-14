@@ -239,8 +239,6 @@ export const exchanges: ReadonlyArray<Exchange> = [
     params: { sentAt: '2026-09-22T08:00:00.000Z' },
     status: 404,
   },
-  { operation: 'POST /town/guidance/dismissal', caller: 'signedOut', status: 401 },
-  { operation: 'POST /town/guidance/dismissal', caller: 'ana', status: 404 },
   {
     operation: 'POST /town/tips/{tip}',
     caller: 'signedOut',
@@ -262,7 +260,6 @@ export const exchanges: ReadonlyArray<Exchange> = [
     params: { tip: 'waitingList' },
     status: 204,
   },
-  { operation: 'POST /town/guidance/dismissal', caller: 'ana', status: 204 },
   {
     operation: 'DELETE /town/work/{building}/{level}',
     caller: 'ana',

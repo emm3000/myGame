@@ -10,7 +10,6 @@ import {
 } from '../../building/infrastructure/http/buildingRoutes'
 import { startBuildingWorkDeclaration } from '../../building/infrastructure/http/StartBuildingWorkController'
 import { stopBuildingWorkDeclaration } from '../../building/infrastructure/http/StopBuildingWorkController'
-import { dismissGuidanceDeclaration } from '../../guidance/infrastructure/http/DismissGuidanceController'
 import {
   type GuidanceRouteDependencies,
   guidanceRoutes,
@@ -67,7 +66,6 @@ export const townDeclarations = {
   quoteCleanUp: quoteCleanUpDeclaration,
   callJobBack: callJobBackDeclaration,
   markTipSeen: markTipSeenDeclaration,
-  dismissGuidance: dismissGuidanceDeclaration,
 }
 
 export const townRoutes = (dependencies: TownRouteDependencies): OpenAPIHono => {

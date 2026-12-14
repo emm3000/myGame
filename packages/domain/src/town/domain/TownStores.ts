@@ -6,7 +6,6 @@ import type { PendingReviewRepository } from '#learning/reviews/domain/PendingRe
 import type { ReviewLog } from '#learning/reviews/domain/ReviewLog'
 import type { PlacementRepository } from '#placement/domain/PlacementRepository'
 import type { SeenTowns } from '../away/domain/SeenTowns'
-import type { GuidanceDismissals } from '../guidance/domain/GuidanceDismissals'
 import type { SeenTips } from '../guidance/domain/SeenTips'
 import type { CleanUpRepository } from '../jobs/domain/CleanUpRepository'
 import type { RegionMapReader } from '../jobs/domain/RegionMapReader'
@@ -31,6 +30,5 @@ export type TownStores = {
   readonly regionMap: RegionMapReader
   readonly cleanUps: CleanUpRepository
   readonly seenTips: SeenTips
-  readonly guidanceDismissals: GuidanceDismissals
   readonly seenTowns: SeenTowns
 }

@@ -8,7 +8,6 @@ import {
   inMemoryRetainedLessons,
   inMemoryTownReader,
   inMemoryTowns,
-  MemoryGuidanceDismissals,
   MemorySeenTips,
   MemorySeenTowns,
 } from '@mygame/domain/testing'
@@ -20,7 +19,6 @@ townReaderContract('inMemoryTownReader', async () => {
   const accounts = inMemoryAccounts()
   const towns = inMemoryTowns([], inMemoryEarnedSkills([]))
   const placements = inMemoryPlacements([])
-  const guidanceDismissals = new MemoryGuidanceDismissals(towns)
   const seenTips = new MemorySeenTips()
   return {
     reader: inMemoryTownReader({
@@ -30,7 +28,6 @@ townReaderContract('inMemoryTownReader', async () => {
       retainedLessons: inMemoryRetainedLessons([]),
       bandStarts: inMemoryBandStarts([]),
       placements,
-      guidanceDismissals,
       seenTips,
       seenTowns: new MemorySeenTowns(towns),
     }),
@@ -39,7 +36,6 @@ townReaderContract('inMemoryTownReader', async () => {
     recordPlacementScores: async (playerId, scores) => {
       await placements.save(playerId, { kind: 'taken', begunAt: signedUpAt, samples: [], scores })
     },
-    guidanceDismissals,
     seenTips,
     registerPlayers: async (playerIds) => {
       for (const id of playerIds) {

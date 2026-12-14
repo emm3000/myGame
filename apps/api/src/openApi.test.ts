@@ -163,17 +163,16 @@ describe('the OpenAPI document', () => {
     expect(objectsWithOptionalProperties(committedDocument())).toEqual([])
   })
 
-  it('names the discriminator of every union in the town overview and the reviews', async () => {
+  it('names the discriminator of every union in the learner overview and the reviews', async () => {
     const document = await (await servedDocument()).json()
 
     expect(document).toMatchObject({
       components: {
         schemas: {
-          NextStep: discriminatedBy('kind', {
-            reviews: 'ReviewsStep',
-            lessonRunning: 'LessonRunningStep',
-            lessonToStudy: 'LessonToStudyStep',
-            caughtUp: 'CaughtUpStep',
+          LearnerNextStep: discriminatedBy('kind', {
+            reviews: 'LearnerReviewsStep',
+            lessonToStudy: 'LearnerLessonToStudyStep',
+            caughtUp: 'LearnerCaughtUpStep',
           }),
           DueReview: discriminatedBy('mode', {
             recognition: 'RecognitionReview',

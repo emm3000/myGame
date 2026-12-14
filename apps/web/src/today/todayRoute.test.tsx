@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { LearnerNextStep, LearnerOverview, NextStep, TownOverview } from '@mygame/contracts'
+import type { LearnerNextStep, LearnerOverview, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -86,10 +86,7 @@ const readingLearner = (learner: LearnerOverview): Partial<ApiClient> => ({
 })
 
 it('renders its next step and learning rows from the learner read when the town overview carries none of them', async () => {
-  await showToday(
-    { ...knownTown, lessons: [], nextStep: caughtUp('lessonsDone') },
-    readingLearner(learnerToStudyLessonTwo),
-  )
+  await showToday({ ...knownTown, lessons: [] }, readingLearner(learnerToStudyLessonTwo))
 
   expect(go(es.schoolLessonStudy({ number: 2 }))).toBeDefined()
   expect(screen.getByRole('link', { name: 'A walk in the park' }).getAttribute('href')).toBe(
@@ -222,13 +219,6 @@ it('shows the same card on a return visit, with no greeting', async () => {
   await passSeconds(0)
 
   expect(card().textContent).toBe(firstVisit)
-})
-
-const caughtUp = (reason: 'learningCap' | 'schoolTooLow' | 'lessonsDone'): NextStep => ({
-  kind: 'caughtUp',
-  reason,
-  goal: null,
-  text: null,
 })
 
 it('draws the first card as paper while a step leads', async () => {

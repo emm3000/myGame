@@ -6,7 +6,6 @@ import {
   type MovableClock,
   movableClock,
   overviewOf,
-  refusalOf,
   runSql,
   type TownApp,
   townRequests,
@@ -37,19 +36,9 @@ describe('the town route', () => {
     vi.restoreAllMocks()
   })
 
-  const { signUp, foundTown, signUpWithTown, readTown, startWork, startLesson } = townRequests(
-    () => app,
-  )
+  const { signUpWithTown, readTown, startWork, startLesson } = townRequests(() => app)
 
-  describe('the next step', () => {
-    it('sends a founded town to lesson 1', async () => {
-      const cookie = await signUp('ana@example.com')
-
-      const founded = await overviewOf(await foundTown(cookie, { name: 'Maple Falls' }))
-
-      expect(founded.nextStep).toEqual({ kind: 'lessonToStudy', lessonId: 'lesson-1' })
-    })
-
+  describe('the cards the town reads', () => {
     it('answers no next review before a card enters', async () => {
       const cookie = await signUpWithTown('ana@example.com')
 
@@ -67,118 +56,29 @@ describe('the town route', () => {
 
       const read = await emptied.request('/town', { headers: { cookie } })
 
-      expect((await overviewOf(read)).nextStep.kind).toBe('reviews')
-    })
-
-    it('answers the studied lesson as reviews, its words to read first', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await startLesson(cookie, 'lesson-1')
-
-      const studied = await overviewOf(await readTown(cookie))
-
-      expect(studied.nextStep).toEqual({ kind: 'reviews', count: 5, readFirst: ['lesson-1'] })
+      expect((await overviewOf(read)).learning.inLearning).toBe(5)
     })
   })
 
   describe('the guidance', () => {
-    const readCaughtUp = (cookie: string): Promise<Response> =>
-      Promise.resolve(
-        createApp({
-          ...server,
-          clock,
-          lessons: withNoLessons(server.lessons),
-        }).request('/town', { headers: { cookie } }),
-      )
-
     const markTipSeen = (cookie: string, tip: string): Promise<Response> =>
       Promise.resolve(app.request(`/town/tips/${tip}`, { method: 'POST', headers: { cookie } }))
 
-    const dismissGuidance = (cookie: string): Promise<Response> =>
-      Promise.resolve(
-        app.request('/town/guidance/dismissal', { method: 'POST', headers: { cookie } }),
-      )
-
-    it('answers the next goal when caught up and none beside a lesson to study', async () => {
+    it('answers a town with no next step', async () => {
       const cookie = await signUpWithTown('ana@example.com')
 
-      const studying = await overviewOf(await readTown(cookie))
-      const caughtUp = await overviewOf(await readCaughtUp(cookie))
-
-      expect(studying.nextStep).toEqual({ kind: 'lessonToStudy', lessonId: 'lesson-1' })
-      expect(caughtUp.nextStep).toEqual({
-        kind: 'caughtUp',
-        reason: 'lessonsDone',
-        goal: {
-          position: 1,
-          count: 9,
-          building: 'farm',
-          level: 1,
-          state: 'pending',
-          missing: { resources: { money: 0, food: 0, power: 0, material: 0 }, people: 0 },
-        },
-        text: null,
-      })
+      expect(await (await readTown(cookie)).json()).not.toHaveProperty('nextStep')
     })
 
-    it('answers the goal underway while its level is being built', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await startWork(cookie, 'farm')
-
-      const caughtUp = await overviewOf(await readCaughtUp(cookie))
-
-      expect(caughtUp.nextStep).toEqual({
-        kind: 'caughtUp',
-        reason: 'lessonsDone',
-        goal: { position: 1, count: 9, building: 'farm', level: 1, state: 'underway' },
-        text: null,
-      })
-    })
-
-    it("a new town's third goal is school level 2", async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await startWork(cookie, 'farm')
-      await startWork(cookie, 'factory')
-      clock.advanceMinutes(4)
-
-      const caughtUp = await overviewOf(await readCaughtUp(cookie))
-
-      expect(caughtUp.nextStep).toEqual({
-        kind: 'caughtUp',
-        reason: 'lessonsDone',
-        goal: {
-          position: 3,
-          count: 9,
-          building: 'school',
-          level: 2,
-          state: 'pending',
-          missing: { resources: { money: 0, food: 0, power: 0, material: 0 }, people: 0 },
-        },
-        text: null,
-      })
-    })
-
-    it('dismisses the guidance', async () => {
+    it('serves no dismissal of the guidance', async () => {
       const cookie = await signUpWithTown('ana@example.com')
 
-      const dismissal = await dismissGuidance(cookie)
-      const caughtUp = await overviewOf(await readCaughtUp(cookie))
-
-      expect(dismissal.status).toBe(204)
-      expect(caughtUp.nextStep).toEqual({
-        kind: 'caughtUp',
-        reason: 'lessonsDone',
-        goal: null,
-        text: null,
+      const response = await app.request('/town/guidance/dismissal', {
+        method: 'POST',
+        headers: { cookie },
       })
-    })
-
-    it('refuses to dismiss the guidance of a player with no town as TownNotFound', async () => {
-      const cookie = await signUp('ana@example.com')
-
-      const response = await dismissGuidance(cookie)
 
       expect(response.status).toBe(404)
-      expect(await refusalOf(response)).toEqual({ kind: 'TownNotFound' })
     })
 
     it('answers no tip while no concept matters', async () => {
