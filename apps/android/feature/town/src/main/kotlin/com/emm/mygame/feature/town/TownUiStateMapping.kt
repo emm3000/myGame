@@ -67,7 +67,7 @@ internal fun TownSnapshot.nearestCountdownAt(now: Instant): Duration? =
         ?.let { instant: Instant -> instant - now }
 
 private fun TownSnapshot.changesOnTheirOwn(): List<Instant> =
-    listOfNotNull(work.slot?.finishesAt, lessonSlot?.finishesAt, hiring.order?.endsAt, seasonEndsAt, nextDueAt)
+    listOfNotNull(work.slot?.finishesAt, hiring.order?.endsAt, seasonEndsAt)
 
 private fun TownSnapshot.Stock.lineAt(
     readAt: Instant,

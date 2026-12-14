@@ -1,7 +1,6 @@
 package com.emm.mygame.feature.town
 
 import androidx.lifecycle.viewModelScope
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.SeasonDurationPercent
 import com.emm.mygame.core.model.town.SeasonInForce
 import com.emm.mygame.core.model.town.SeasonKind
@@ -71,9 +70,6 @@ internal fun workOf(
     lasting: Duration = 10.minutes,
 ): TownSnapshot.WorkItem = TownSnapshot.WorkItem(building, level, startsAt, startsAt + lasting)
 
-internal fun lessonEndingAt(finishesAt: Instant): TownSnapshot.LessonSlot =
-    TownSnapshot.LessonSlot(LessonId("lesson-1"), readInstant, finishesAt)
-
 internal fun emptyNaming(): TownUiState.Naming = TownUiState.Naming("", NamingStatus.Idle)
 
 internal val unscaledProduction: SeasonProductionPercent =
@@ -102,13 +98,10 @@ internal fun townOf(
     cap: Int = 2,
     seasonInForce: SeasonInForce? = null,
     seasonEndsAt: Instant? = null,
-    lessonSlot: TownSnapshot.LessonSlot? = null,
-    nextDueAt: Instant? = null,
     readAt: Instant = readInstant,
     skills: List<TownSnapshot.EarnedSkill> = emptyList(),
     hiring: TownSnapshot.Hiring = hiringOf(),
     tip: TipKind? = null,
-    releasedLessons: List<TownSnapshot.ReleasedLesson> = emptyList(),
     stableWordCount: Int = 0,
     retainedWordCount: Int = 0,
 ): TownSnapshot = TownSnapshot(
@@ -120,20 +113,12 @@ internal fun townOf(
     people = people,
     buildings = places,
     work = TownSnapshot.Work(slot = slot, waitingList = waitingList, cap = cap),
-    lessons = emptyList(),
-    releasedLessons = releasedLessons,
-    texts = emptyList(),
-    hasBandStarted = false,
-    bandLines = emptyList(),
     skills = skills,
-    learning = TownSnapshot.Learning(cap = 10, inLearning = 0, retainedWords = null, nextInLearningDueAt = null),
     stableWordCount = stableWordCount,
     retainedWordCount = retainedWordCount,
-    lessonSlot = lessonSlot,
     hiring = hiring,
     job = null,
     tip = tip,
-    nextDueAt = nextDueAt,
     away = null,
     readAt = readAt,
 )

@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import com.emm.mygame.Destination
 import com.emm.mygame.core.designsystem.control.INK_PILL
@@ -36,16 +35,10 @@ class SignedInFrameNavigationTest(private val screen: Screen) : AppNavigationFix
         composeRule.onAllNodes(footGo, useUnmergedTree = true).assertCountEquals(0)
     }
 
-    @Test
-    fun `no signed-in screen draws a status line under its header`() {
-        showingTheScreen()
-        composeRule.onAllNodes(lineUnderHeader, useUnmergedTree = true).assertCountEquals(0)
-    }
-
     private fun showingTheScreen() {
         reports.answerRead(ReportReadResult.Read(nothingDue))
         reports.answerNews(TownNewsReadResult.Read(emptyList()))
-        showingStack(*screen.stack.toTypedArray(), town = runningTown())
+        showingStack(*screen.stack.toTypedArray())
         composeRule.waitUntil(WAIT_MILLIS) { learner.readCount > 0 }
         screen.doorAbove?.let { door: String -> link(door).performClick() }
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
@@ -56,8 +49,6 @@ class SignedInFrameNavigationTest(private val screen: Screen) : AppNavigationFix
         !hasAnyAncestor(hasScrollAction()) and !hasAnyAncestor(hasTestTag(NAVIGATION_BAR))
 
     private val footGo: SemanticsMatcher = hasTestTag(INK_PILL) and outsideContent
-
-    private val lineUnderHeader: SemanticsMatcher = hasText(LESSON_ONE_READY, substring = true) and outsideContent
 
     companion object {
         @JvmStatic

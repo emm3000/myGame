@@ -1,27 +1,19 @@
 package com.emm.mygame.core.model.town
 
-import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.school.RetainedWords
 import com.emm.mygame.core.testing.hiringOf
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TownRegisteredTest {
 
     private val firstReadAt: Instant = Instant.parse("2026-11-07T10:00:00Z")
 
-    private val runningLesson: LessonId = LessonId("lesson-1")
-
-    private val releasedLesson: LessonId = LessonId("released-2-3")
-
     @Test
     fun `registers nothing when two reads agree`() {
-        val town: TownSnapshot = townOf(homesLevel = 2, retained = RetainedWords(count = 1, total = 5))
+        val town: TownSnapshot = townOf(homesLevel = 2)
 
         assertEquals(TownRegistered.nothing, registeredBetween(town, town.copy(readAt = firstReadAt + 1.minutes)))
     }
@@ -51,45 +43,7 @@ class TownRegisteredTest {
         )
     }
 
-    @Test
-    fun `registers the running lesson the later read holds studied`() {
-        val before: TownSnapshot = townOf(slot = runningLesson, studied = emptySet())
-        val after: TownSnapshot = townOf(slot = null, studied = setOf(runningLesson))
-
-        assertEquals(runningLesson, registeredBetween(before, after).finishedLesson)
-    }
-
-    @Test
-    fun `registers no lesson the later read holds unstudied`() {
-        val before: TownSnapshot = townOf(slot = runningLesson, studied = emptySet())
-        val after: TownSnapshot = townOf(slot = runningLesson, studied = emptySet())
-
-        assertNull(registeredBetween(before, after).finishedLesson)
-    }
-
-    @Test
-    fun `registers no lesson while the earlier read runs none`() {
-        val before: TownSnapshot = townOf(slot = null, studied = setOf(runningLesson))
-        val after: TownSnapshot = townOf(slot = null, studied = setOf(runningLesson))
-
-        assertNull(registeredBetween(before, after).finishedLesson)
-    }
-
-    @Test
-    fun `registers the running released lesson the later read holds studied`() {
-        val before: TownSnapshot = townOf(slot = releasedLesson, studied = emptySet())
-        val after: TownSnapshot = townOf(slot = null, studied = setOf(releasedLesson))
-
-        assertEquals(releasedLesson, registeredBetween(before, after).finishedLesson)
-    }
-
-    private fun townOf(
-        homesLevel: Int = 1,
-        farmLevel: Int = 1,
-        retained: RetainedWords? = null,
-        slot: LessonId? = null,
-        studied: Set<LessonId> = emptySet(),
-    ): TownSnapshot = TownSnapshot(
+    private fun townOf(homesLevel: Int = 1, farmLevel: Int = 1): TownSnapshot = TownSnapshot(
         name = "Maple",
         label = TownLabel.Town,
         seasonInForce = null,
@@ -101,54 +55,13 @@ class TownRegisteredTest {
             TownSnapshot.Building(TownBuildingKind.Farm, level = farmLevel, next = null),
         ),
         work = TownSnapshot.Work(slot = null, waitingList = emptyList(), cap = 2),
-        lessons = listOf(lessonOf(runningLesson, isStudied = runningLesson in studied)),
-        releasedLessons = listOf(releasedOf(isStudied = releasedLesson in studied)),
-        texts = emptyList(),
-        hasBandStarted = false,
-        bandLines = emptyList(),
         skills = emptyList(),
-        learning = TownSnapshot.Learning(
-            cap = 10,
-            inLearning = 0,
-            retainedWords = retained,
-            nextInLearningDueAt = null,
-        ),
         stableWordCount = 0,
         retainedWordCount = 0,
-        lessonSlot = slot?.let { lesson: LessonId ->
-            TownSnapshot.LessonSlot(lesson, startedAt = firstReadAt, finishesAt = firstReadAt + 5.minutes)
-        },
         hiring = hiringOf(),
         job = null,
         tip = null,
-        nextDueAt = null,
         away = null,
         readAt = firstReadAt,
-    )
-
-    private fun releasedOf(isStudied: Boolean): TownSnapshot.ReleasedLesson = TownSnapshot.ReleasedLesson(
-        id = releasedLesson,
-        band = PlacementBand.Second,
-        position = 3,
-        duration = 5.minutes,
-        requiredSchoolLevel = 1,
-        isStudied = isStudied,
-        wordCount = 5,
-        enteringWordCount = 5,
-        readings = emptyList(),
-        standings = emptyList(),
-    )
-
-    private fun lessonOf(id: LessonId, isStudied: Boolean): TownSnapshot.Lesson = TownSnapshot.Lesson(
-        id = id,
-        theme = "Home",
-        duration = 5.minutes,
-        requiredSchoolLevel = 1,
-        skill = TownSnapshot.LessonSkill(TownResourceKind.Food, ratePercent = 5),
-        isStudied = isStudied,
-        wordCount = 5,
-        enteringWordCount = 5,
-        readings = emptyList(),
-        standings = emptyList(),
     )
 }

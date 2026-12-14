@@ -122,7 +122,6 @@ internal class ApiTownRepository(
         try {
             val request: TownRequest = answers.sending()
             val response: Response<TownOverview> = call()
-            answers.languageAnswered(request, response)
             resultOf(response, answeredTown(response, request))
         } catch (expectedOutage: IOException) {
             unreachable
@@ -134,7 +133,6 @@ internal class ApiTownRepository(
     private suspend fun sentRead(request: TownRequest): TownReadResult =
         try {
             val response: Response<TownOverview> = apis.resent.townGet()
-            answers.languageAnswered(request, response)
             readOrNoTown(response, request)
         } catch (expectedOutage: IOException) {
             TownReadResult.Unreachable

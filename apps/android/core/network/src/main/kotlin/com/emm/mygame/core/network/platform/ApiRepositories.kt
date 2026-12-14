@@ -88,7 +88,7 @@ class ApiRepositories internal constructor(
 
     val towns: TownRepository by lazy {
         val api: DefaultApi = newSignedInApi()
-        val answers = TownAnswers(tokenStore = tokenStore, languages = languages, studyAnswers = studyAnswers)
+        val answers = TownAnswers(tokenStore = tokenStore, studyAnswers = studyAnswers)
         ApiTownRepository(
             apis = TownApis(resent = api, sentOnce = newSentOnceSignedInApi()),
             ioDispatcher = ioDispatcher,

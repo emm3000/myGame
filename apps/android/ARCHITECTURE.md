@@ -50,9 +50,9 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
 | `town` | `town`, and `town.building`, `town.guidance`, `town.hiring` | `feature:town` |
 | `town/jobs` | `town.jobs` | `feature:jobs` |
-| `town/school` | `town.school` | `feature:school` |
+| `town/school` | `town.school`, in `core:network` only | the skills in `feature:town`'s stock lines |
 | `town/news` | `town.news` | `feature:report`, `news` |
-| `learning` | `learning` | `feature:learning`; the first card and Keep going in `feature:today` |
+| `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
 | `holdout` | `holdout` | `feature:holdout` |
 | `report` | `report` | `feature:report`; While you were away in `feature:today` |
@@ -106,8 +106,8 @@ Starting a lesson:
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
 - `AppNavigationBar`, in `bar`, draws the four `Tab`s (Today, Town, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
 - The ring and the bar read the held learner, `LearnerRepository.learner`, never a screen's state. The ring reads it when its screen does not (`doesScreenReadLearner`).
-- The one channel from a task screen: its answer calls `onTaskAnswer` (a lesson started, a review answered, a placement or a holdout check ended), which `AppNavigation` sends to `TownFollowViewModel` as `TaskAnswered`.
-- `TownFollowViewModel` reads the town anew; it also reads at a lesson's finish while the screen shown follows it, and reads the learner once when a door, whose header draws no ring, opens with none held, so the bar counts the reviews due.
+- The one channel from a task screen: its answer calls `onTaskAnswer` (a review answered, a placement or a holdout check ended), which `AppNavigation` sends to `TownFollowViewModel` as `TaskAnswered`.
+- `TownFollowViewModel` reads the town anew, and reads the learner once when a door, whose header draws no ring, opens with none held, so the bar counts the reviews due.
 
 ## Where a new thing goes
 

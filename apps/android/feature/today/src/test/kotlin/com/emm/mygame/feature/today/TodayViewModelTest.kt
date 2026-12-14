@@ -68,19 +68,6 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `Today never shows a running lesson`() = runTest {
-        learner.answerRead(LearnerReadResult.Read(newLearner()))
-        towns.answerRead(TownReadResult.Read(runningTown()))
-
-        val viewModel: TodayViewModel = shown()
-
-        assertEquals(
-            TodayUiState.FirstCard.CaughtUp(nextReview = null),
-            contentOf(viewModel).first,
-        )
-    }
-
-    @Test
     fun `the first card is the reviews through the unread words first`() = runTest {
         val unreadFirst: LearnerNextStep = LearnerNextStep.Reviews(count = 4, readFirst = listOf(firstLesson))
 
@@ -381,10 +368,6 @@ class TodayViewModelTest {
         phase = TownSnapshot.JobPhase.Outbound,
         remaining = remaining,
         finishesAt = readAt + 2.minutes,
-    )
-
-    private fun runningTown(): TownSnapshot = newTown(
-        lessonSlot = TownSnapshot.LessonSlot(firstLesson, startedAt = readAt, finishesAt = readAt + 10.minutes),
     )
 
     private fun workBesideALongerJob(): TownSnapshot =

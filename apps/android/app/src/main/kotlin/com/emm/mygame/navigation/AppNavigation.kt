@@ -64,8 +64,8 @@ internal fun AppNavigation(
     )
     val shown: NavKey? = backStack.lastOrNull()
     LifecycleStartEffect(follow, shown) {
-        follow.onIntent(shown.toScreenShown())
-        onStopOrDispose { follow.onIntent(TownFollowIntent.ScreenHidden) }
+        follow.onIntent(TownFollowIntent.ScreenShown(isLearnerReadOnOpen = shown.isLearnerReadOnOpen()))
+        onStopOrDispose { }
     }
     Column(
         modifier = modifier
@@ -151,12 +151,6 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onT
     reviewEntry(navigator, onTaskAnswer)
 }
 
-private fun NavKey?.toScreenShown(): TownFollowIntent.ScreenShown = TownFollowIntent.ScreenShown(
-    isLessonFinishFollowed = isLessonFinishFollowed(),
-    isTownReadOnOpen = isTownReadOnOpen(),
-    isLearnerReadOnOpen = isLearnerReadOnOpen(),
-)
-
 private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     null,
     is Destination.SignIn,
@@ -178,52 +172,6 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     Destination.Placement,
     is Destination.HoldoutCheck,
     -> true
-}
-
-private fun NavKey?.isLessonFinishFollowed(): Boolean = when (this as? Destination) {
-    Destination.Naming,
-    is Destination.SchoolText,
-    Destination.Review,
-    Destination.News,
-    Destination.Settings,
-    Destination.Placement,
-    is Destination.HoldoutCheck,
-    -> true
-    null,
-    is Destination.SignIn,
-    Destination.SignUp,
-    Destination.ForgotPassword,
-    is Destination.MailedLink,
-    Destination.Today,
-    Destination.Town,
-    is Destination.Place,
-    Destination.School,
-    Destination.Map,
-    is Destination.LessonWords,
-    -> false
-}
-
-private fun NavKey?.isTownReadOnOpen(): Boolean = when (this as? Destination) {
-    is Destination.SchoolText,
-    Destination.Review,
-    Destination.News,
-    Destination.Placement,
-    is Destination.HoldoutCheck,
-    -> true
-    null,
-    is Destination.SignIn,
-    Destination.SignUp,
-    Destination.ForgotPassword,
-    is Destination.MailedLink,
-    Destination.Naming,
-    Destination.Today,
-    Destination.Town,
-    is Destination.Place,
-    Destination.School,
-    Destination.Map,
-    is Destination.LessonWords,
-    Destination.Settings,
-    -> false
 }
 
 private fun NavKey?.isLearnerReadOnOpen(): Boolean = when (this as? Destination) {

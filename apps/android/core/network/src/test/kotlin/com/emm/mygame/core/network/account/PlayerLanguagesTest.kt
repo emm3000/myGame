@@ -6,9 +6,8 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.model.town.building.TownBuildingKind
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.FakeTokenCipher
@@ -96,25 +95,14 @@ class PlayerLanguagesTest {
     }
 
     @Test
-    fun `draws the phase of a town read over the phase of the sign-in before it`() = runTest {
+    fun `draws the phase of a learner read over the phase of the sign-in before it`() = runTest {
         api.enqueue(session(code = 200, scaffold = "es", chromePhase = "scaffold", scaffoldVersion = 0))
-        api.enqueue(json(200, TOWN_READ_IN_THE_BOTH_PHASE))
+        api.enqueue(json(200, LEARNER_IN_THE_BOTH_PHASE))
 
         sessions().signIn("ines@sotoverde.es", "contrasena")
-        town().read()
+        learner().read()
 
         assertEquals(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Both), languages.language.value)
-    }
-
-    @Test
-    fun `draws the phase of a town change`() = runTest {
-        api.enqueue(session(code = 200, scaffold = "es", chromePhase = "both", scaffoldVersion = 0))
-        api.enqueue(json(200, TOWN_READ_IN_THE_BOTH_PHASE.replace(BOTH_PHASE, ENGLISH_PHASE)))
-
-        sessions().signIn("ines@sotoverde.es", "contrasena")
-        town().startWork(TownBuildingKind.Farm)
-
-        assertEquals(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English), languages.language.value)
     }
 
     @Test
@@ -128,12 +116,12 @@ class PlayerLanguagesTest {
                 SESSION_PATH,
                 json(200, playerJson(scaffold = "es", chromePhase = "scaffold", scaffoldVersion = 0)),
             )
-        answers.answering(TOWN_PATH, json(200, TOWN_READ_IN_THE_BOTH_PHASE))
+        answers.answering(LEARNER_PATH, json(200, LEARNER_IN_THE_BOTH_PHASE))
         api.dispatcher = answers
 
         val restore: Deferred<RestoreResult> = async(start = CoroutineStart.UNDISPATCHED) { sessions().restore() }
         api.takeRequest(REQUEST_WAIT_SECONDS, TimeUnit.SECONDS)
-        town().read()
+        learner().read()
         restoreAnswer.countDown()
         restore.await()
 
@@ -167,40 +155,40 @@ class PlayerLanguagesTest {
     }
 
     @Test
-    fun `never lets a town read older than a scaffold change bring the old scaffold back`() = runTest {
+    fun `never lets a learner read older than a scaffold change bring the old scaffold back`() = runTest {
         api.enqueue(session(code = 200, scaffold = "es", chromePhase = "scaffold", scaffoldVersion = 0))
         api.enqueue(json(200, playerJson(scaffold = "none", chromePhase = "english", scaffoldVersion = 1)))
-        api.enqueue(json(200, townRead(scaffold = "es", scaffoldVersion = 0, chromePhase = "scaffold")))
+        api.enqueue(json(200, learnerRead(scaffold = "es", scaffoldVersion = 0, chromePhase = "scaffold")))
 
         sessions().signIn("ines@sotoverde.es", "contrasena")
         sessions().changeScaffold(PlayerScaffold.None)
-        town().read()
+        learner().read()
 
         assertEquals(PlayerScaffold.None, languages.language.value?.scaffold)
     }
 
     @Test
-    fun `drops the phase of a town read older than a scaffold change`() = runTest {
+    fun `drops the phase of a learner read older than a scaffold change`() = runTest {
         api.enqueue(session(code = 200, scaffold = "es", chromePhase = "scaffold", scaffoldVersion = 0))
         api.enqueue(json(200, playerJson(scaffold = "none", chromePhase = "english", scaffoldVersion = 1)))
-        api.enqueue(json(200, townRead(scaffold = "es", scaffoldVersion = 0, chromePhase = "both")))
+        api.enqueue(json(200, learnerRead(scaffold = "es", scaffoldVersion = 0, chromePhase = "both")))
 
         sessions().signIn("ines@sotoverde.es", "contrasena")
         sessions().changeScaffold(PlayerScaffold.None)
-        town().read()
+        learner().read()
 
         assertEquals(PlayerChromePhase.English, languages.language.value?.chromePhase)
     }
 
     @Test
-    fun `drops the phase of a town read older than a change whose phase the client does not know`() = runTest {
+    fun `drops the phase of a learner read older than a change whose phase the client does not know`() = runTest {
         api.enqueue(session(code = 200, scaffold = "es", chromePhase = "scaffold", scaffoldVersion = 0))
         api.enqueue(json(200, playerJson(scaffold = "none", chromePhase = "latin", scaffoldVersion = 1)))
-        api.enqueue(json(200, townRead(scaffold = "es", scaffoldVersion = 0, chromePhase = "both")))
+        api.enqueue(json(200, learnerRead(scaffold = "es", scaffoldVersion = 0, chromePhase = "both")))
 
         sessions().signIn("ines@sotoverde.es", "contrasena")
         sessions().changeScaffold(PlayerScaffold.None)
-        town().read()
+        learner().read()
 
         assertEquals(PlayerChromePhase.Scaffold, languages.language.value?.chromePhase)
     }
@@ -215,23 +203,23 @@ class PlayerLanguagesTest {
     }
 
     @Test
-    fun `draws the scaffold a town read names after a change made on another client`() = runTest {
+    fun `draws the scaffold a learner read names after a change made on another client`() = runTest {
         api.enqueue(session(code = 200, scaffold = "es", chromePhase = "scaffold", scaffoldVersion = 0))
-        api.enqueue(json(200, townRead(scaffold = "none", scaffoldVersion = 1, chromePhase = "english")))
+        api.enqueue(json(200, learnerRead(scaffold = "none", scaffoldVersion = 1, chromePhase = "english")))
 
         sessions().signIn("ines@sotoverde.es", "contrasena")
-        town().read()
+        learner().read()
 
         assertEquals(PlayerLanguage(PlayerScaffold.None, PlayerChromePhase.English), languages.language.value)
     }
 
     @Test
-    fun `keeps the phase when a town read names one the client does not know`() = runTest {
+    fun `keeps the phase when a learner read names one the client does not know`() = runTest {
         api.enqueue(session(code = 200, scaffold = "es", chromePhase = "both", scaffoldVersion = 0))
-        api.enqueue(json(200, TOWN_READ_IN_THE_BOTH_PHASE.replace(BOTH_PHASE, "\"chromePhase\":\"latin\"")))
+        api.enqueue(json(200, LEARNER_IN_THE_BOTH_PHASE.replace(BOTH_PHASE, "\"chromePhase\":\"latin\"")))
 
         sessions().signIn("ines@sotoverde.es", "contrasena")
-        town().read()
+        learner().read()
 
         assertEquals(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Both), languages.language.value)
     }
@@ -267,14 +255,14 @@ class PlayerLanguagesTest {
         sessions().signIn("ines@sotoverde.es", "contrasena")
         api.takeRequest(REQUEST_WAIT_SECONDS, TimeUnit.SECONDS)
         val answers: HeldAnswers = HeldAnswers()
-        val townAnswer: CountDownLatch = answers.holding(TOWN_PATH, json(200, TOWN_READ_IN_THE_BOTH_PHASE))
+        val learnerAnswer: CountDownLatch = answers.holding(LEARNER_PATH, json(200, LEARNER_IN_THE_BOTH_PHASE))
         answers.answering(SIGN_OUT_PATH, MockResponse.Builder().code(204).build())
         api.dispatcher = answers
 
-        val read: Deferred<TownReadResult> = async(start = CoroutineStart.UNDISPATCHED) { town().read() }
+        val read: Deferred<LearnerReadResult> = async(start = CoroutineStart.UNDISPATCHED) { learner().read() }
         api.takeRequest(REQUEST_WAIT_SECONDS, TimeUnit.SECONDS)
         sessions().signOut()
-        townAnswer.countDown()
+        learnerAnswer.countDown()
         read.await()
 
         assertNull(languages.language.value)
@@ -287,13 +275,13 @@ class PlayerLanguagesTest {
         sessionEnds = sessionEnds,
     ).sessions
 
-    private fun TestScope.town(): TownRepository = apiRepositories(
+    private fun TestScope.learner(): LearnerRepository = apiRepositories(
         endpoint = slowMachineEndpoint(api.url("/api/").toString()),
         tokenStore = store,
         languages = languages,
         sessionEnds = sessionEnds,
         clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:04:00Z")),
-    ).towns
+    ).learner
 
     private fun session(code: Int, scaffold: String, chromePhase: String, scaffoldVersion: Int): MockResponse =
         json(code, """{"token":"opaque-session","player":${playerJson(scaffold, chromePhase, scaffoldVersion)}}""")
@@ -303,8 +291,8 @@ class PlayerLanguagesTest {
             """"emailVerified":true,"scaffold":"$scaffold","scaffoldVersion":$scaffoldVersion,""" +
             """"chromePhase":"$chromePhase"}"""
 
-    private fun townRead(scaffold: String, scaffoldVersion: Int, chromePhase: String): String =
-        TOWN_READ_IN_THE_BOTH_PHASE
+    private fun learnerRead(scaffold: String, scaffoldVersion: Int, chromePhase: String): String =
+        LEARNER_IN_THE_BOTH_PHASE
             .replace(SPANISH_AT_THE_FIRST_VERSION, """"scaffold":"$scaffold","scaffoldVersion":$scaffoldVersion""")
             .replace(BOTH_PHASE, """"chromePhase":"$chromePhase"""")
 
@@ -318,53 +306,16 @@ class PlayerLanguagesTest {
     private companion object {
         const val REQUEST_WAIT_SECONDS: Long = 5L
         const val SESSION_PATH: String = "/api/auth/session"
-        const val TOWN_PATH: String = "/api/town"
+        const val LEARNER_PATH: String = "/api/learner"
         const val SIGN_OUT_PATH: String = "/api/auth/sign-out"
         const val SCAFFOLD_PATH: String = "/api/player/scaffold"
         const val SPANISH_AT_THE_FIRST_VERSION: String = """"scaffold":"es","scaffoldVersion":0"""
         const val BOTH_PHASE: String = """"chromePhase":"both""""
-        const val ENGLISH_PHASE: String = """"chromePhase":"english""""
-        const val NOTHING: String = """{"money":0,"food":0,"power":0,"material":0}"""
-        const val HOMES_COST: String = """{"money":60,"food":0,"power":0,"material":30}"""
-        const val FLAT: String = """{"level":1,"nextLevel":null}"""
-        const val OPEN_ORDER: String =
-            """"order":{"hire":"truck","count":3,"delivered":1,"secondsPerHire":180,""" +
-                """"startedAt":"2026-11-05T10:00:00.000Z","endsAt":"2026-11-05T10:09:00.000Z"}"""
-        const val ORDER_START: String = "2026-11-05T10:00:00.000Z"
-        const val HIRING: String =
-            """{"order":null,"hires":{"worker":0,"truck":0},"terms":{""" +
-                """"worker":{"cost":{"money":40,"food":0,"power":0,"material":0},"secondsPerHire":60,""" +
-                """"people":1,"requiredOfficeLevel":1},""" +
-                """"truck":{"cost":{"money":80,"food":40,"power":40,"material":60},"secondsPerHire":180,""" +
-                """"people":1,"requiredOfficeLevel":3}}}"""
-        const val TOWN_READ_IN_THE_BOTH_PHASE: String =
-            """{"name":"Riverton","label":"town","site":{"region":1,"area":1,"site":1},"terrain":"fields",""" +
-                """"season":{"kind":"fall","year":1,"endsAt":"2026-11-08T00:00:00.000Z",""" +
-                """"productionPercent":{"money":100,"food":100,"power":100,"material":100},""" +
-                """"durationPercent":{"build":100,"study":100,"hire":100,"road":75}},""" +
-                """"stocks":{"money":{"amount":120,"ratePerHour":30.5,"capacity":1000,""" +
-                """"fullAt":"2026-11-06T14:51:09.000Z"},""" +
-                """"food":{"amount":80,"ratePerHour":12,"capacity":1000,"fullAt":null},""" +
-                """"power":{"amount":60,"ratePerHour":0,"capacity":1000,"fullAt":null},""" +
-                """"material":{"amount":40,"ratePerHour":7,"capacity":1000,"fullAt":null}},""" +
-                """"people":{"supplied":10,"free":4,"atWork":6},""" +
-                """"buildings":{"homes":{"level":1,"nextLevel":{"level":2,"cost":$HOMES_COST,""" +
-                """"durationSeconds":90,"people":3,"wordsNeeded":null}},""" +
-                """"farm":$FLAT,"factory":$FLAT,"powerStation":$FLAT,""" +
-                """"storage":$FLAT,"school":$FLAT,"office":{"level":10,"nextLevel":null}},""" +
-                """"work":{"slot":{"building":"farm","level":2,"cost":$NOTHING,""" +
-                """"startsAt":"2026-11-05T10:00:00.000Z","finishesAt":"2026-11-05T10:10:00.000Z"},""" +
-                """"waitingList":[{"building":"school","level":3,"cost":$NOTHING,""" +
-                """"startsAt":"2026-11-05T10:10:00.000Z","finishesAt":"2026-11-05T10:30:00.000Z"}],"cap":2},""" +
-                """"hiring":$HIRING,"job":null,""" +
-                """"lessons":[],"releasedLessons":[],"texts":[],"dueHoldoutChecks":[],""" +
-                """"hasBandStarted":false,"bandLines":[],"skills":[],""" +
-                """"lessonSlot":{"lessonId":"lesson-1","startedAt":"2026-11-05T10:00:00.000Z",""" +
-                """"finishesAt":"2026-11-05T10:20:00.000Z"},""" +
-                """"learning":{"cap":10,"inLearning":0,"retainedWords":null,"nextInLearningDueAt":null},""" +
+        const val LEARNER_IN_THE_BOTH_PHASE: String =
+            """{"lessons":[],"texts":[],"hasBandStarted":false,"bandLines":[],"learning":{"retainedWords":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"nextStep":{"kind":"caughtUp","reason":"lessonsDone","goal":null,"text":null},"tip":null,""" +
-                """"chromePhase":"both",$SPANISH_AT_THE_FIRST_VERSION,"nextDueAt":null,"away":null,""" +
-                """"readAt":"2026-11-05T10:05:00.000Z"}"""
+                """"nextStep":{"kind":"caughtUp","reason":"lessonsDone","text":null},""" +
+                """"chromePhase":"both",$SPANISH_AT_THE_FIRST_VERSION,""" +
+                """"nextDueAt":null,"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

@@ -21,6 +21,8 @@ import com.emm.mygame.core.model.placement.Placement
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.placement.PlacementChangeResult
 import com.emm.mygame.core.model.placement.PlacementReadResult
+import com.emm.mygame.core.model.town.news.TownNewsReadResult
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -83,8 +85,19 @@ class TownReadAgainNavigationTest : SignedInScreenFixture() {
         composeRule.waitUntil(WAIT_MILLIS) { towns.sentAfterNowCount == 1 }
     }
 
+    @Test
+    fun `news opened with no town held reads no town`() {
+        reports.answerNews(TownNewsReadResult.Read(emptyList()))
+
+        showing(Destination.Today, Destination.Town, Destination.News)
+        waitFor(hasText(NO_NEWS))
+        composeRule.waitForIdle()
+
+        assertEquals(0, towns.readCount)
+    }
+
     private companion object {
         const val SKIP_PLACEMENT: String = "Saltar la prueba"
-        const val CLOSE_NEWS: String = "Cerrar las noticias"
+        const val NO_NEWS: String = "No hay noticias."
     }
 }
