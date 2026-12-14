@@ -1,5 +1,7 @@
 import {
   ApiErrorSchema,
+  type LearnerOverview,
+  LearnerOverviewSchema,
   PlayerSchema,
   type TownOverview,
   TownOverviewSchema,
@@ -203,6 +205,9 @@ export const townServer = (): ComposedServer =>
 export const overviewOf = async (response: Response): Promise<TownOverview> =>
   TownOverviewSchema.parse(await response.json())
 
+export const learnerOf = async (response: Response): Promise<LearnerOverview> =>
+  LearnerOverviewSchema.parse(await response.json())
+
 export const refusalOf = async (response: Response): Promise<unknown> =>
   ApiErrorSchema.parse(await response.json())
 
@@ -221,6 +226,7 @@ export type TownRequests = {
   readonly foundTown: (cookie: string, body: unknown) => Promise<Response>
   readonly signUpWithTown: (email: string) => Promise<string>
   readonly readTown: (cookie: string) => Promise<Response>
+  readonly readLearner: (cookie: string) => Promise<Response>
   readonly startWork: (cookie: string, building: string) => Promise<Response>
   readonly stopWork: (cookie: string, building: string, level: number | string) => Promise<Response>
   readonly startLesson: (cookie: string, lessonId: string) => Promise<Response>
@@ -249,6 +255,9 @@ export const townRequests = (appOf: () => TownApp): TownRequests => {
   const readTown = (cookie: string): Promise<Response> =>
     Promise.resolve(appOf().request('/town', { headers: { cookie } }))
 
+  const readLearner = (cookie: string): Promise<Response> =>
+    Promise.resolve(appOf().request('/learner', { headers: { cookie } }))
+
   const startWork = (cookie: string, building: string): Promise<Response> =>
     Promise.resolve(appOf().request('/town/work', jsonRequest('POST', cookie, { building })))
 
@@ -265,6 +274,7 @@ export const townRequests = (appOf: () => TownApp): TownRequests => {
     foundTown,
     signUpWithTown,
     readTown,
+    readLearner,
     startWork,
     stopWork,
     startLesson,

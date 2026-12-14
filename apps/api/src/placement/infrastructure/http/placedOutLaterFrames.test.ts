@@ -11,7 +11,7 @@ import {
 
 describe('the later frames of a placed-out band', () => {
   const world = learningWorld()
-  const { readTown, answered, hint, studyLessonOne, dueReviewOf, seedTheFirstRecall } = world
+  const { readLearner, answered, hint, studyLessonOne, dueReviewOf, seedTheFirstRecall } = world
   const { libraryWithALaterFrame, recallOfSchool } = laterFrameFixtures(world)
 
   const placeOutOfBandOne = async (): Promise<void> => {
@@ -112,7 +112,7 @@ describe('the later frames of a placed-out band', () => {
     const player = await studyLessonOne()
     await placeOutOfBandOne()
 
-    const { lessons } = await readTown(player)
+    const { lessons } = await readLearner(player)
 
     expect(lessons[0]?.words[1]?.reading).toEqual({
       word: 'school',

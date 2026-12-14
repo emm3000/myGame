@@ -119,13 +119,9 @@ describe('the town route', () => {
       const ana = await signUpWithTown('ana@example.com')
       clock.advanceMinutes(minutesToWinter)
 
-      const { season, lessons } = await overviewOf(await readTown(ana))
+      const { season } = await overviewOf(await readTown(ana))
 
-      expect([season?.kind, season?.durationPercent.study, lessons[0]?.durationSeconds]).toEqual([
-        'winter',
-        75,
-        225,
-      ])
+      expect([season?.kind, season?.durationPercent.study]).toEqual(['winter', 75])
     })
 
     it('answers the hire percent in force', async () => {
@@ -298,24 +294,6 @@ describe('the town route', () => {
 
       expect(response.status).toBe(404)
       expect(await refusalOf(response)).toEqual({ kind: 'TownNotFound' })
-    })
-  })
-
-  describe('the holdout on the town', () => {
-    it('says no band has started for a player who started none', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-
-      const overview = await overviewOf(await readTown(cookie))
-
-      expect(overview.hasBandStarted).toBe(false)
-    })
-
-    it('answers no band line for a player who started no band', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-
-      const overview = await overviewOf(await readTown(cookie))
-
-      expect(overview.bandLines).toEqual([])
     })
   })
 })

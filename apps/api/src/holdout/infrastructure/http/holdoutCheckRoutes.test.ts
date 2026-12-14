@@ -1,4 +1,4 @@
-import { type HoldoutChecks, HoldoutChecksSchema, TownOverviewSchema } from '@mygame/contracts'
+import { type HoldoutChecks, HoldoutChecksSchema } from '@mygame/contracts'
 import { type BandStartRepository, type Clock, Instant, type UnitOfWork } from '@mygame/domain'
 import { Client, type QueryResultRow } from 'pg'
 import { afterAll, assert, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -360,36 +360,5 @@ describe('the holdout check routes', () => {
     const player = await signedInAt(9)
 
     expect((await send(player, 'POST', '/holdout-checks/1/9')).status).toBe(400)
-  })
-
-  const releasedLessonsOf = async (player: Player) =>
-    TownOverviewSchema.parse(await (await send(player, 'GET', '/town')).json()).releasedLessons.map(
-      ({ id, band, position, words }) => ({
-        id,
-        band,
-        position,
-        wordIds: words.map(({ wordId }) => wordId).sort(),
-      }),
-    )
-
-  it('holds the released lesson back until the 24-week check closes', async () => {
-    await studiedBandOne()
-
-    expect(await releasedLessonsOf(await signedInAt(24))).toEqual([])
-  })
-
-  it('releases the held-out words as a lesson on the town after the 24-week check is skipped', async () => {
-    await studiedBandOne()
-    const player = await signedInAt(24)
-    expect(await checksOf(await send(player, 'POST', '/holdout-checks/1/24/skip'))).toEqual([])
-
-    expect(await releasedLessonsOf(player)).toEqual([
-      {
-        id: 'released-1-1',
-        band: 1,
-        position: 1,
-        wordIds: [wordIdOf('problem'), wordIdOf('see')].sort(),
-      },
-    ])
   })
 })

@@ -1,11 +1,8 @@
 import { Instant } from '@mygame/domain'
 import {
   inMemoryAccounts,
-  inMemoryBandStarts,
   inMemoryCards,
   inMemoryEarnedSkills,
-  inMemoryPlacements,
-  inMemoryRetainedLessons,
   inMemoryTownReader,
   inMemoryTowns,
   MemorySeenTips,
@@ -18,24 +15,15 @@ const signedUpAt = Instant.fromEpochMilliseconds(Date.parse('2026-11-04T08:00:00
 townReaderContract('inMemoryTownReader', async () => {
   const accounts = inMemoryAccounts()
   const towns = inMemoryTowns([], inMemoryEarnedSkills([]))
-  const placements = inMemoryPlacements([])
   const seenTips = new MemorySeenTips()
   return {
     reader: inMemoryTownReader({
-      accounts,
       towns,
       cards: inMemoryCards([]),
-      retainedLessons: inMemoryRetainedLessons([]),
-      bandStarts: inMemoryBandStarts([]),
-      placements,
       seenTips,
       seenTowns: new MemorySeenTowns(towns),
     }),
-    accounts,
     towns,
-    recordPlacementScores: async (playerId, scores) => {
-      await placements.save(playerId, { kind: 'taken', begunAt: signedUpAt, samples: [], scores })
-    },
     seenTips,
     registerPlayers: async (playerIds) => {
       for (const id of playerIds) {

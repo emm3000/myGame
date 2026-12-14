@@ -38,37 +38,23 @@ const heldMarksOf = (held: HeldTownStores, towns: TownStores['towns']): HeldMark
 })
 
 export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
-  const accounts = held.accounts ?? inMemoryAccounts()
   const earnedSkills = held.earnedSkills ?? inMemoryEarnedSkills([])
   const towns = held.towns ?? inMemoryTowns([], earnedSkills)
   const cards = held.cards ?? inMemoryCards([])
-  const bandStarts = held.bandStarts ?? inMemoryBandStarts([])
-  const placements = held.placements ?? inMemoryPlacements([])
-  const retainedLessons = held.retainedLessons ?? inMemoryRetainedLessons([])
   const { seenTips, seenTowns } = heldMarksOf(held, towns)
   return {
-    accounts,
+    accounts: held.accounts ?? inMemoryAccounts(),
     towns,
     townsWithSchool:
-      held.townsWithSchool ??
-      inMemoryTownReader({
-        accounts,
-        towns,
-        cards,
-        retainedLessons,
-        bandStarts,
-        placements,
-        seenTips,
-        seenTowns,
-      }),
+      held.townsWithSchool ?? inMemoryTownReader({ towns, cards, seenTips, seenTowns }),
     townNews: held.townNews ?? townNewsOver(inMemoryTownNews()),
     cards,
     pendingReviews: held.pendingReviews ?? inMemoryPendingReviews(),
     reviewLog: held.reviewLog ?? inMemoryReviewLog(),
     earnedSkills,
-    retainedLessons,
-    bandStarts,
-    placements,
+    retainedLessons: held.retainedLessons ?? inMemoryRetainedLessons([]),
+    bandStarts: held.bandStarts ?? inMemoryBandStarts([]),
+    placements: held.placements ?? inMemoryPlacements([]),
     regionMap: held.regionMap ?? inMemoryRegionMap([]),
     cleanUps: held.cleanUps ?? inMemoryCleanUps(),
     seenTips,

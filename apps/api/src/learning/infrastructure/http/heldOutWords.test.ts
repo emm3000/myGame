@@ -14,7 +14,7 @@ import {
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { signUpWithATown, readTown, readReviews, answered } = world
+  const { signUpWithATown, readReviews, answered } = world
 
   describe('the holdout', () => {
     const { libraryWithBandLesson } = bandLessonFixtures(world)
@@ -45,30 +45,6 @@ describe('the learning routes', () => {
          SELECT players.id, word_id, 'learning', 0, '${lessonStudiedAt}'
          FROM players, unnest(ARRAY['word-time', 'word-year', 'word-think', 'word-come']) AS word_id`,
       )
-
-    it('never reads a held-out word', async () => {
-      const player = await holdOutSay()
-      await enterTheOtherWords()
-
-      const town = await readTown(player)
-
-      const readWords = town.lessons
-        .find(({ id }) => id === 'lesson-fixture-holdout')
-        ?.words.flatMap(({ reading }) => (reading === null ? [] : [reading.word]))
-      const heldOutContent = stringsIn(town.lessons).filter((text) =>
-        ['say', 'gloss of say', 'definition of say', 'They say it.'].includes(text),
-      )
-      expect([readWords, heldOutContent]).toEqual([['time', 'year', 'think', 'come'], []])
-    })
-
-    it('counts no held-out word among the words a lesson enters into learning', async () => {
-      const player = await holdOutSay()
-
-      const { lessons } = await readTown(player)
-
-      const lesson = lessons.find(({ id }) => id === 'lesson-fixture-holdout')
-      expect(lesson?.enteringWordCount).toBe(4)
-    })
 
     it("leaves a held-out word out of the retained lesson's words", async () => {
       const player = await holdOutSay()

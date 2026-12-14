@@ -1,11 +1,4 @@
 import { z } from 'zod'
-import { ChromePhaseSchema } from '../account/ChromePhase'
-import { ScaffoldSchema } from '../account/Scaffold'
-import { ScaffoldVersionSchema } from '../account/ScaffoldVersion'
-import { DueHoldoutCheckStateSchema } from '../holdout/DueHoldoutCheckState'
-import { ReleasedLessonStateSchema } from '../holdout/ReleasedLessonState'
-import { TextTitleSchema } from '../learning/TextTitle'
-import { PlacementBandSchema } from '../placement/PlacementBand'
 import {
   BuildingLevelSchema,
   DurationSecondsSchema,
@@ -25,7 +18,6 @@ import { ResourceKindSchema } from './ResourceKind'
 import { SeasonDurationPercentSchema } from './SeasonDurationPercent'
 import { SeasonKindSchema } from './SeasonKind'
 import { SiteAddressSchema } from './SiteAddress'
-import { LessonStateSchema } from './school/LessonState'
 import { TerrainSchema } from './Terrain'
 
 const StockSchema = z.strictObject({
@@ -51,30 +43,6 @@ const NextLevelSchema = z.strictObject({
 const BuildingStateSchema = z.strictObject({
   level: WholeCountSchema,
   nextLevel: NextLevelSchema.nullable(),
-})
-
-const LessonUnderStudySchema = z.strictObject({
-  lessonId: z.string().min(1),
-  startedAt: InstantSchema,
-  finishesAt: InstantSchema,
-})
-
-const RetainedWordsSchema = z.strictObject({
-  count: WholeCountSchema,
-  total: WholeCountSchema.positive(),
-})
-
-const BandLineSchema = z.strictObject({
-  band: PlacementBandSchema,
-  count: WholeCountSchema,
-  total: WholeCountSchema.positive(),
-})
-
-const LearningLoadSchema = z.strictObject({
-  cap: WholeCountSchema.positive(),
-  inLearning: WholeCountSchema,
-  retainedWords: RetainedWordsSchema.nullable(),
-  nextInLearningDueAt: InstantSchema.nullable(),
 })
 
 const TownSeasonSchema = z.strictObject({
@@ -136,22 +104,10 @@ export const TownOverviewSchema = z
         .meta({ required: HireKindSchema.options }),
     }),
     job: z.lazy(() => TownJobSchema).nullable(),
-    lessons: z.array(LessonStateSchema),
-    releasedLessons: z.array(ReleasedLessonStateSchema),
-    texts: z.array(TextTitleSchema),
-    dueHoldoutChecks: z.array(DueHoldoutCheckStateSchema),
-    hasBandStarted: z.boolean(),
-    bandLines: z.array(BandLineSchema),
     skills: z.array(EarnedSkillSchema),
-    lessonSlot: LessonUnderStudySchema.nullable(),
-    learning: LearningLoadSchema,
     stableWordCount: WholeCountSchema,
     retainedWordCount: WholeCountSchema,
     tip: TipKindSchema.nullable(),
-    chromePhase: ChromePhaseSchema,
-    scaffold: ScaffoldSchema,
-    scaffoldVersion: ScaffoldVersionSchema,
-    nextDueAt: InstantSchema.nullable(),
     away: AwaySchema.nullable(),
     readAt: InstantSchema,
   })

@@ -9,12 +9,12 @@ import {
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { readTown, readReviews, answered, studyLessonOne, dueReviewOf } = world
+  const { readLearner, readReviews, answered, studyLessonOne, dueReviewOf } = world
 
   describe('a started lesson', () => {
     it("reads a started lesson's word until its first review", async () => {
       const player = await studyLessonOne()
-      const started = await readTown(player)
+      const started = await readLearner(player)
 
       await answered(
         player,
@@ -22,7 +22,7 @@ describe('the learning routes', () => {
         choiceIdOf(await dueReviewOf(player, 'lesson-1-1'), 'lesson-1-1'),
       )
 
-      const reviewed = await readTown(player)
+      const reviewed = await readLearner(player)
       expect(started.lessons[0]?.words.map(({ reading }) => reading?.word)).toEqual([
         'home',
         'school',

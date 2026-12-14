@@ -188,6 +188,30 @@ describe('the OpenAPI document', () => {
     })
   })
 
+  it('names the lesson word, its reading and the text title of the learner read', async () => {
+    const document = await (await servedDocument()).json()
+
+    expect(document).toMatchObject({
+      components: {
+        schemas: {
+          LearnerLesson: {
+            properties: { words: { items: { $ref: '#/components/schemas/LessonWord' } } },
+          },
+          LessonWord: {
+            properties: {
+              reading: {
+                allOf: [{ $ref: '#/components/schemas/LessonWordReading' }, { nullable: true }],
+              },
+            },
+          },
+          LearnerOverview: {
+            properties: { texts: { items: { $ref: '#/components/schemas/TextTitle' } } },
+          },
+        },
+      },
+    })
+  })
+
   it('declares the sentence feedback route and names the discriminator of its answer', async () => {
     const document = await (await servedDocument()).json()
 

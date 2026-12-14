@@ -1,24 +1,23 @@
-import type { LessonLibrary, TownReading } from '@mygame/domain'
+import type { TownReading } from '@mygame/domain'
 import {
   accrueTown,
   type DomainError,
-  type DueHoldoutCheck,
   deriveFullAt,
   derivePeople,
   deriveResourceRates,
   deriveStorageCapacity,
-  dueHoldoutChecksOf,
   type Instant,
-  type MemoryTerms,
   ok,
   type People,
   type ResourceKind,
   type Result,
   retainedWordCountOf,
   stableWordCountOf,
+  type TipKind,
   type TownCatalog,
   type TownLabel,
   type TownSeason,
+  tipOf,
   townLabelOf,
   townSeasonAt,
 } from '@mygame/domain'
@@ -27,14 +26,6 @@ import {
   gatherBuildingsView,
 } from '../../building/infrastructure/http/gatherBuildingsView'
 import { gatherWorkView, type WorkView } from '../../building/infrastructure/http/gatherWorkView'
-import {
-  type GuidanceView,
-  gatherGuidanceView,
-} from '../../guidance/infrastructure/http/gatherGuidanceView'
-import {
-  gatherSchoolView,
-  type SchoolView,
-} from '../../school/infrastructure/http/gatherSchoolView'
 
 export type StockView = {
   readonly amount: number
@@ -50,9 +41,7 @@ export type TownView = {
   readonly buildings: BuildingsView
   readonly work: WorkView
   readonly season: TownSeason | null
-  readonly school: SchoolView
-  readonly guidance: GuidanceView
-  readonly dueHoldoutChecks: ReadonlyArray<DueHoldoutCheck>
+  readonly tip: TipKind | null
   readonly stableWordCount: number
   readonly retainedWordCount: number
 }
@@ -123,10 +112,8 @@ const gatherBuildingsAndPeople = (
 export const gatherTownView = (
   reading: TownReading,
   catalog: TownCatalog,
-  lessons: LessonLibrary,
-  memoryTerms: MemoryTerms,
 ): Result<TownView, DomainError> => {
-  const { at, bandStarts, cards } = reading
+  const { at, cards } = reading
   const stocks = gatherStocks(reading, catalog)
   if (!stocks.ok) {
     return stocks
@@ -135,21 +122,15 @@ export const gatherTownView = (
   if (!buildingsAndPeople.ok) {
     return buildingsAndPeople
   }
-  const school = gatherSchoolView(reading, catalog, lessons, memoryTerms)
-  if (!school.ok) {
-    return school
-  }
-  const guidance = gatherGuidanceView(reading, catalog, memoryTerms)
-  if (!guidance.ok) {
-    return guidance
+  const tip = tipOf(reading, catalog)
+  if (!tip.ok) {
+    return tip
   }
   return ok({
     ...buildingsAndPeople.value,
     stocks: stocks.value,
     season: townSeasonAt(at, catalog.townSettings()) ?? null,
-    school: school.value,
-    guidance: guidance.value,
-    dueHoldoutChecks: dueHoldoutChecksOf(bandStarts, at),
+    tip: tip.value ?? null,
     stableWordCount: stableWordCountOf(cards),
     retainedWordCount: retainedWordCountOf(cards),
   })

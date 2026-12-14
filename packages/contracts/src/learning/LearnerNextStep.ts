@@ -14,7 +14,7 @@ const LearnerLessonToStudyStepSchema = z
   .strictObject({
     kind: z.literal('lessonToStudy'),
     lessonId: z.string().min(1),
-    text: TextTitleSchema.nullable(),
+    text: z.lazy(() => TextTitleSchema).nullable(),
   })
   .meta({ id: 'LearnerLessonToStudyStep' })
 
@@ -22,7 +22,7 @@ const LearnerCaughtUpStepSchema = z
   .strictObject({
     kind: z.literal('caughtUp'),
     reason: z.enum(['lessonsDone']),
-    text: TextTitleSchema.nullable(),
+    text: z.lazy(() => TextTitleSchema).nullable(),
   })
   .meta({ id: 'LearnerCaughtUpStep' })
 

@@ -14,9 +14,9 @@ import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
 import {
   jsonRequest,
+  learnerOf,
   type MovableClock,
   movableClock,
-  overviewOf,
   runSql,
   type TownApp,
   townRequests,
@@ -47,7 +47,7 @@ describe('the guidance the reviews drive', () => {
     vi.restoreAllMocks()
   })
 
-  const { signUpWithTown, readTown, startLesson } = townRequests(() => app)
+  const { signUpWithTown, readLearner, startLesson } = townRequests(() => app)
 
   describe('the next review', () => {
     it('answers the next review once the due cards are answered', async () => {
@@ -67,15 +67,13 @@ describe('the guidance the reviews drive', () => {
         )
       }
 
-      const answered = await overviewOf(await readTown(cookie))
+      const answered = await learnerOf(await readLearner(cookie))
 
       assert(answered.nextDueAt !== null)
       expect(Date.parse(answered.nextDueAt)).toBeGreaterThan(firstReviewAt)
     })
-  })
 
-  describe('the guidance', () => {
-    it('answers when the next word in learning is due', async () => {
+    it('answers the earliest instant a card is due', async () => {
       const cookie = await signUpWithTown('ana@example.com')
       await runSql(`INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
         SELECT id, 'filler-' || n, 'review', 3, 5, TIMESTAMPTZ '2026-11-04T08:00:00Z' + n * INTERVAL '1 hour', 'good', '2026-11-01T08:00:00Z'
@@ -84,26 +82,9 @@ describe('the guidance the reviews drive', () => {
         SELECT id, 'stable', 'review', 10, 5, '2026-10-27T08:00:00Z', 'good', '2026-10-01T08:00:00Z'
         FROM players WHERE email = 'ana@example.com'`)
 
-      const town = await overviewOf(await readTown(cookie))
+      const { nextDueAt } = await learnerOf(await readLearner(cookie))
 
-      expect({
-        nextDueAt: town.nextDueAt,
-        nextInLearningDueAt: town.learning.nextInLearningDueAt,
-      }).toEqual({
-        nextDueAt: '2026-11-06T08:00:00.000Z',
-        nextInLearningDueAt: '2026-11-07T09:00:00.000Z',
-      })
-    })
-
-    it('answers null when no card is in learning', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await runSql(`INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
-        SELECT id, 'stable', 'review', 10, 5, '2026-10-27T08:00:00Z', 'good', '2026-10-01T08:00:00Z'
-        FROM players WHERE email = 'ana@example.com'`)
-
-      const town = await overviewOf(await readTown(cookie))
-
-      expect(town.learning.nextInLearningDueAt).toBeNull()
+      expect(nextDueAt).toBe('2026-11-06T08:00:00.000Z')
     })
   })
 })

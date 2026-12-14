@@ -10,7 +10,6 @@ import {
   type TownApp,
   townRequests,
   townServer,
-  withNoLessons,
 } from '../../../infrastructure/http/townRoutes.testSupport'
 
 describe('the town route', () => {
@@ -36,29 +35,7 @@ describe('the town route', () => {
     vi.restoreAllMocks()
   })
 
-  const { signUpWithTown, readTown, startWork, startLesson } = townRequests(() => app)
-
-  describe('the cards the town reads', () => {
-    it('answers no next review before a card enters', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-
-      expect((await overviewOf(await readTown(cookie))).nextDueAt).toBeNull()
-    })
-
-    it('reads the town of a studied lesson that left the curriculum', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
-      await startLesson(cookie, 'lesson-1')
-      const emptied = createApp({
-        ...server,
-        clock,
-        lessons: withNoLessons(server.lessons),
-      })
-
-      const read = await emptied.request('/town', { headers: { cookie } })
-
-      expect((await overviewOf(read)).learning.inLearning).toBe(5)
-    })
-  })
+  const { signUpWithTown, readTown, startWork } = townRequests(() => app)
 
   describe('the guidance', () => {
     const markTipSeen = (cookie: string, tip: string): Promise<Response> =>

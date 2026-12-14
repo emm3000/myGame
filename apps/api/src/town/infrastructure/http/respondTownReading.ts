@@ -1,8 +1,6 @@
 import type { TownOverview } from '@mygame/contracts'
 import type {
   DomainError,
-  LessonLibrary,
-  MemoryTerms,
   Result,
   Stocks,
   TownCatalog,
@@ -16,17 +14,15 @@ import { presentTownOverview } from './presentTownOverview'
 
 export type RespondTownReadingDependencies = {
   readonly townCatalog: TownCatalog
-  readonly lessons: LessonLibrary
-  readonly memoryTerms: MemoryTerms
 }
 
 const respondOverview = (
   c: Context,
   reading: TownReading,
   away: Stocks | undefined,
-  { townCatalog, lessons, memoryTerms }: RespondTownReadingDependencies,
+  { townCatalog }: RespondTownReadingDependencies,
 ): Response => {
-  const view = gatherTownView(reading, townCatalog, lessons, memoryTerms)
+  const view = gatherTownView(reading, townCatalog)
   if (!view.ok) {
     return respondRefusal(c, view.error)
   }

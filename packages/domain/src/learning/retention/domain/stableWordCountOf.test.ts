@@ -2,7 +2,6 @@ import { assert, describe, expect, it } from 'vitest'
 import { MemoryCard } from '#memory/domain/MemoryCard'
 import { Instant } from '#time/Instant'
 import type { HeldCard } from '../../domain/HeldCard'
-import { cardsInLearningOf } from './cardsInLearningOf'
 import { stableWordCountOf } from './stableWordCountOf'
 
 const enteredAt = Instant.fromEpochMilliseconds(Date.parse('2026-11-10T09:00:00Z'))
@@ -41,9 +40,7 @@ describe('stableWordCountOf', () => {
     expect(stableWordCountOf(cards)).toBe(2)
   })
 
-  it('counts a card at 6.0539 as neither in learning nor stable', () => {
-    const cards = [reviewedCardOf('school', 6.0539)]
-
-    expect([cardsInLearningOf(cards), stableWordCountOf(cards)]).toEqual([0, 0])
+  it('counts no card at 6.0539 as stable', () => {
+    expect(stableWordCountOf([reviewedCardOf('school', 6.0539)])).toBe(0)
   })
 })

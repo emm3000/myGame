@@ -8,13 +8,12 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.network.generated.models.LearnerBandLine
 import com.emm.mygame.core.network.generated.models.LearnerLesson
-import com.emm.mygame.core.network.generated.models.LearnerLessonToStudyStepText
 import com.emm.mygame.core.network.generated.models.LearnerNextStep as WireLearnerNextStep
 import com.emm.mygame.core.network.generated.models.LearnerOverview
 import com.emm.mygame.core.network.generated.models.LearnerRetainedWords
-import com.emm.mygame.core.network.generated.models.TownOverviewLessonsInnerWordsInner as WireLessonWord
-import com.emm.mygame.core.network.generated.models.TownOverviewLessonsInnerWordsInnerReading as WireWordReading
-import com.emm.mygame.core.network.generated.models.TownOverviewTextsInner
+import com.emm.mygame.core.network.generated.models.LessonWord
+import com.emm.mygame.core.network.generated.models.LessonWordReading
+import com.emm.mygame.core.network.generated.models.TextTitle
 import com.emm.mygame.core.network.learning.toFrameSpans
 import com.emm.mygame.core.network.learning.toWordSupport
 import com.emm.mygame.core.network.placement.toBand
@@ -41,11 +40,11 @@ private fun toLesson(lesson: LearnerLesson): LearnerSnapshot.Lesson = LearnerSna
     wordCount = lesson.words.size,
     enteringWordCount = lesson.enteringWordCount,
     readings = lesson.words.mapNotNull(::toWordReading),
-    standings = lesson.words.mapNotNull { word: WireLessonWord -> word.standing.toWordStanding() },
+    standings = lesson.words.mapNotNull { word: LessonWord -> word.standing.toWordStanding() },
 )
 
-private fun toWordReading(word: WireLessonWord): LearnerSnapshot.WordReading? {
-    val shown: WireWordReading = word.reading ?: return null
+private fun toWordReading(word: LessonWord): LearnerSnapshot.WordReading? {
+    val shown: LessonWordReading = word.reading ?: return null
     return LearnerSnapshot.WordReading(
         id = WordId(word.wordId),
         word = shown.word,
@@ -54,19 +53,16 @@ private fun toWordReading(word: WireLessonWord): LearnerSnapshot.WordReading? {
     )
 }
 
-private fun WireLessonWord.Standing.toWordStanding(): LearnerSnapshot.WordStanding? = when (this) {
-    WireLessonWord.Standing.notStarted -> LearnerSnapshot.WordStanding.NotStarted
-    WireLessonWord.Standing.recognize -> LearnerSnapshot.WordStanding.Recognize
-    WireLessonWord.Standing.recall -> LearnerSnapshot.WordStanding.Recall
-    WireLessonWord.Standing.hold -> LearnerSnapshot.WordStanding.Hold
-    WireLessonWord.Standing.retained -> LearnerSnapshot.WordStanding.Retained
-    WireLessonWord.Standing.unknown_default_open_api -> null
+private fun LessonWord.Standing.toWordStanding(): LearnerSnapshot.WordStanding? = when (this) {
+    LessonWord.Standing.notStarted -> LearnerSnapshot.WordStanding.NotStarted
+    LessonWord.Standing.recognize -> LearnerSnapshot.WordStanding.Recognize
+    LessonWord.Standing.recall -> LearnerSnapshot.WordStanding.Recall
+    LessonWord.Standing.hold -> LearnerSnapshot.WordStanding.Hold
+    LessonWord.Standing.retained -> LearnerSnapshot.WordStanding.Retained
+    LessonWord.Standing.unknown_default_open_api -> null
 }
 
-private fun toTextTitle(text: TownOverviewTextsInner): LearnerSnapshot.TextTitle =
-    LearnerSnapshot.TextTitle(id = TextId(text.id), title = text.title)
-
-private fun toStepText(text: LearnerLessonToStudyStepText): LearnerSnapshot.TextTitle =
+private fun toTextTitle(text: TextTitle): LearnerSnapshot.TextTitle =
     LearnerSnapshot.TextTitle(id = TextId(text.id), title = text.title)
 
 private fun toBandLine(line: LearnerBandLine): LearnerSnapshot.BandLine? {
@@ -81,6 +77,6 @@ private fun WireLearnerNextStep.toLearnerNextStep(): LearnerNextStep = when (thi
     is WireLearnerNextStep.ReviewsWrapper ->
         LearnerNextStep.Reviews(count = value.count, readFirst = value.readFirst.map(::LessonId))
     is WireLearnerNextStep.LessontostudyWrapper ->
-        LearnerNextStep.LessonToStudy(lesson = LessonId(value.lessonId), text = value.text?.let(::toStepText))
-    is WireLearnerNextStep.CaughtupWrapper -> LearnerNextStep.CaughtUp(text = value.text?.let(::toStepText))
+        LearnerNextStep.LessonToStudy(lesson = LessonId(value.lessonId), text = value.text?.let(::toTextTitle))
+    is WireLearnerNextStep.CaughtupWrapper -> LearnerNextStep.CaughtUp(text = value.text?.let(::toTextTitle))
 }
