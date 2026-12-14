@@ -16,7 +16,6 @@ export type TownWithSchool = StoredScaffold & {
   readonly retainedLessons: ReadonlyArray<Pick<RetainedLesson, 'lessonId'>>
   readonly bandStarts: ReadonlyArray<BandStart>
   readonly placementScores: ReadonlyArray<PlacementScore>
-  readonly guidanceDismissedAt: Instant | undefined
   readonly seenAt: Instant | undefined
   readonly seenTips: ReadonlyArray<TipKind>
 }

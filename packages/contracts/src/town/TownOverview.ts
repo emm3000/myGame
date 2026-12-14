@@ -17,7 +17,6 @@ import { BuildingKindSchema } from './building/BuildingKind'
 import { BuildingWorkSchema } from './building/BuildingWork'
 import { NeededWordKindSchema } from './building/NeededWordKind'
 import { EarnedSkillSchema } from './EarnedSkill'
-import { NextStepSchema } from './guidance/NextStep'
 import { TipKindSchema } from './guidance/TipKind'
 import { HireKindSchema } from './hiring/HireKind'
 import { TownJobSchema } from './jobs/TownJob'
@@ -148,7 +147,6 @@ export const TownOverviewSchema = z
     learning: LearningLoadSchema,
     stableWordCount: WholeCountSchema,
     retainedWordCount: WholeCountSchema,
-    nextStep: NextStepSchema,
     tip: TipKindSchema.nullable(),
     chromePhase: ChromePhaseSchema,
     scaffold: ScaffoldSchema,

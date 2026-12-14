@@ -61,7 +61,6 @@ const readingWith = (cards: ReadonlyArray<HeldCard>): TownReading => ({
   retainedLessons: [],
   bandStarts: [],
   placementScores: [],
-  guidanceDismissedAt: undefined,
   seenAt: undefined,
   seenTips: [],
   scaffold: 'es',

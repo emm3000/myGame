@@ -55,10 +55,6 @@ const townContent = (overrides: Record<string, unknown> = {}): unknown => ({
     productionPercent,
     durationPercent,
   },
-  goals: [
-    { building: 'farm', level: 1 },
-    { building: 'factory', level: 1 },
-  ],
   tips: ['people', 'waitingList'],
   ...overrides,
 })
@@ -220,21 +216,8 @@ describe('TownContentSchema', () => {
     expect(TownContentSchema.safeParse(townContent({ startingStocks })).success).toBe(false)
   })
 
-  it('parses the goals in their order', () => {
-    expect(TownContentSchema.parse(townContent()).goals).toEqual([
-      { building: 'farm', level: 1 },
-      { building: 'factory', level: 1 },
-    ])
-  })
-
-  it('refuses a goal at level 0', () => {
-    const goals = [{ building: 'farm', level: 0 }]
-
-    expect(TownContentSchema.safeParse(townContent({ goals })).success).toBe(false)
-  })
-
-  it('refuses a goal on a building the town lacks', () => {
-    const goals = [{ building: 'library', level: 1 }]
+  it('refuses settings that list goals', () => {
+    const goals = [{ building: 'farm', level: 1 }]
 
     expect(TownContentSchema.safeParse(townContent({ goals })).success).toBe(false)
   })

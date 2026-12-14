@@ -58,7 +58,6 @@ export const towns = pgTable(
     workCostFood: doublePrecision('work_cost_food'),
     workCostPower: doublePrecision('work_cost_power'),
     workCostMaterial: doublePrecision('work_cost_material'),
-    guidanceDismissedAt: timestamp('guidance_dismissed_at', { withTimezone: true }),
     seenAt: timestamp('seen_at', { withTimezone: true }),
   },
   (table) => [

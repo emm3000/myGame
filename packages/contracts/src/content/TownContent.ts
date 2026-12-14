@@ -5,7 +5,6 @@ import {
   QuantitySchema,
   WholeCountSchema,
 } from '../platform/Wire'
-import { BuildingKindSchema } from '../town/building/BuildingKind'
 import { TipKindSchema } from '../town/guidance/TipKind'
 import { ResourceAmountsSchema } from '../town/ResourceAmounts'
 import { ResourceKindSchema } from '../town/ResourceKind'
@@ -54,11 +53,6 @@ const WasteContentSchema = z.strictObject({
   }),
 })
 
-const GoalContentSchema = z.strictObject({
-  building: BuildingKindSchema,
-  level: WholeCountSchema.positive(),
-})
-
 const TipsContentSchema = z
   .array(TipKindSchema)
   .refine((tips) => new Set(tips).size === tips.length)
@@ -83,7 +77,6 @@ export const TownContentSchema = z.strictObject({
   job: JobContentSchema,
   waste: WasteContentSchema,
   seasons: TownSeasonsSchema,
-  goals: z.array(GoalContentSchema),
   tips: TipsContentSchema,
 })
 

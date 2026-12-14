@@ -66,7 +66,6 @@ export { type StartBuildingWork, StartBuildingWorkSchema } from './town/building
 export { type StopBuildingWork, StopBuildingWorkSchema } from './town/building/StopBuildingWork'
 export { type FoundTown, FoundTownSchema } from './town/FoundTown'
 export { type MarkTipSeen, MarkTipSeenSchema } from './town/guidance/MarkTipSeen'
-export { type NextStep, NextStepSchema, type NextStepText } from './town/guidance/NextStep'
 export { type TipKind, TipKindSchema } from './town/guidance/TipKind'
 export { type HireKind, HireKindSchema } from './town/hiring/HireKind'
 export { type PlaceHiringOrder, PlaceHiringOrderSchema } from './town/hiring/PlaceHiringOrder'

@@ -93,7 +93,6 @@ export const overview = (overrides: Record<string, unknown> = {}): Record<string
   learning: { cap: 15, inLearning: 5, retainedWords: null, nextInLearningDueAt: null },
   stableWordCount: 12,
   retainedWordCount: 4,
-  nextStep: { kind: 'caughtUp', reason: 'lessonsDone', goal: null, text: null },
   tip: null,
   chromePhase: 'scaffold',
   scaffold: 'es',

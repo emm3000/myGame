@@ -363,22 +363,10 @@ export { terrainOf } from '#town/domain/terrainOf'
 export { townLabelOf } from '#town/domain/townLabelOf'
 export { type TownSeason, townSeasonAt } from '#town/domain/townSeasonAt'
 export {
-  DismissGuidance,
-  type DismissGuidanceDependencies,
-} from '#town/guidance/application/DismissGuidance'
-export {
   MarkTipSeen,
   type MarkTipSeenCommand,
   type MarkTipSeenDependencies,
 } from '#town/guidance/application/MarkTipSeen'
-export type { GuidanceDismissals } from '#town/guidance/domain/GuidanceDismissals'
-export type { NextStep } from '#town/guidance/domain/NextStep'
-export { type GoalShortfall, type NextGoal, nextGoalOf } from '#town/guidance/domain/nextGoalOf'
-export {
-  type NextStepReading,
-  type NextStepTerms,
-  nextStepOf,
-} from '#town/guidance/domain/nextStepOf'
 export {
   type ReadyStock,
   type ResourceNeed,
@@ -386,7 +374,6 @@ export {
 } from '#town/guidance/domain/readyMinuteOf'
 export type { SeenTips } from '#town/guidance/domain/SeenTips'
 export type { TipKind } from '#town/guidance/domain/TipKind'
-export type { TownGoal } from '#town/guidance/domain/TownGoal'
 export { tipKinds } from '#town/guidance/domain/tipKinds'
 export { type TipReading, tipOf } from '#town/guidance/domain/tipOf'
 export {

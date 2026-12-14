@@ -14,7 +14,6 @@ import { DrizzlePlacementRepository } from '#placement/infrastructure/persistenc
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 import { DrizzleCleanUpRepository } from '#town/infrastructure/persistence/DrizzleCleanUpRepository'
 import { DrizzleEarnedSkillRepository } from '#town/infrastructure/persistence/DrizzleEarnedSkillRepository'
-import { DrizzleGuidanceDismissals } from '#town/infrastructure/persistence/DrizzleGuidanceDismissals'
 import { DrizzleRegionMapReader } from '#town/infrastructure/persistence/DrizzleRegionMapReader'
 import { DrizzleSeenTips } from '#town/infrastructure/persistence/DrizzleSeenTips'
 import { DrizzleSeenTowns } from '#town/infrastructure/persistence/DrizzleSeenTowns'
@@ -43,7 +42,6 @@ export const composeStores = (transaction: PostgresSession): ComposedStores => (
   regionMap: new DrizzleRegionMapReader(transaction),
   cleanUps: new DrizzleCleanUpRepository(transaction),
   seenTips: new DrizzleSeenTips(transaction),
-  guidanceDismissals: new DrizzleGuidanceDismissals(transaction),
   seenTowns: new DrizzleSeenTowns(transaction),
   feedbackRequests: new DrizzleFeedbackRequests(transaction),
 })

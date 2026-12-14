@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import type { BuildingKind, NextStep, TownOverview } from '@mygame/contracts'
+import type { BuildingKind, TownOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
@@ -53,16 +53,6 @@ const placesOf = (places: Partial<TownOverview['buildings']>): Pick<TownOverview
   },
 })
 
-const reviewsStep: NextStep = { kind: 'reviews', count: 3, readFirst: [] }
-
-const storageGoal = {
-  position: 1,
-  count: 9,
-  building: 'storage' as const,
-  level: 2,
-  state: 'underway' as const,
-}
-
 const showToday = async (
   town: Partial<TownOverview>,
   overrides: Partial<ApiClient> = {},
@@ -71,7 +61,7 @@ const showToday = async (
     '/',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: { ...knownTown, nextStep: reviewsStep, ...town } }),
+      town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
       ...overrides,
     }),
   )
@@ -104,35 +94,8 @@ it('lists each level the town can build in You can do now', async () => {
   ])
 })
 
-it.each<[NextStep['kind'], NextStep]>([
-  ['caughtUp', { kind: 'caughtUp', reason: 'lessonsDone', goal: storageGoal, text: null }],
-  ['lessonRunning', { kind: 'lessonRunning', goal: storageGoal, text: null }],
-])(
-  "draws no goal, and keeps the town's order of places, when the town's next step names one at %s",
-  async (_kind, nextStep) => {
-    await showToday({
-      ...placesOf({ homes: placeNeeding(), storage: placeNeeding() }),
-      nextStep,
-    })
-
-    expect.soft(within(screen.getByRole('main')).queryAllByText(/\bmeta\b/i)).toEqual([])
-    expect(rowNamesIn(es.todayCanDoNow())).toEqual([
-      levelTwoOf(es.namesPlacesHomes()),
-      levelTwoOf(es.namesPlacesStorage()),
-    ])
-  },
-)
-
-it.each<[NextStep['kind'], NextStep]>([
-  ['lessonToStudy', { kind: 'lessonToStudy', lessonId: 'lesson-1' }],
-  ['releasedLesson', { kind: 'releasedLesson', lessonId: 'released-1-3', band: 1, position: 3 }],
-  ['reviews', reviewsStep],
-  ['holdoutCheck', { kind: 'holdoutCheck', band: 2, week: 8 }],
-])("keeps the town's order of places at %s", async (_kind, nextStep) => {
-  await showToday({
-    ...placesOf({ storage: placeNeeding(), homes: placeNeeding() }),
-    nextStep,
-  })
+it("keeps the town's order of places", async () => {
+  await showToday(placesOf({ storage: placeNeeding(), homes: placeNeeding() }))
 
   expect(rowNamesIn(es.todayCanDoNow())).toEqual([
     levelTwoOf(es.namesPlacesHomes()),
@@ -205,7 +168,6 @@ const buildOf = (title: string, place: string): HTMLElement =>
 const farmInWork: TownOverview = {
   ...knownTown,
   ...placesOf({}),
-  nextStep: reviewsStep,
   work: { ...knownTown.work, slot: { ...idleWork, building: 'farm' } },
 }
 
@@ -288,7 +250,6 @@ it('moves a level out of Locked once its resources arrive between reads', async 
     ...placesOf({
       farm: placeNeeding({ cost: { money: 501, food: 0, power: 0, material: 0 } }),
     }),
-    nextStep: reviewsStep,
   }
   await showToday(
     {},

@@ -100,3 +100,26 @@ describe('DrizzleTownRepository read lockedForUpdate', () => {
     expect(secondTown?.id).toBe(anasTownId)
   })
 })
+
+describe('DrizzleTownRepository on a database without the guidance dismissal', () => {
+  it('reads back the town it saved', async () => {
+    await truncateAll()
+    await registerPlayers([ana])
+    const undoTheDrop = new Error('undo the drop')
+    let readTown: Town | undefined
+
+    const attempt = drizzle(pool()).transaction(async (transaction) => {
+      await transaction.execute('ALTER TABLE towns DROP COLUMN IF EXISTS guidance_dismissed_at')
+      const towns = new DrizzleTownRepository(transaction, 'lockFree')
+      const saved = await towns.save(anasTown())
+      assert(saved.ok)
+      const read = await towns.townOf(ana)
+      assert(read.ok)
+      readTown = read.value
+      throw undoTheDrop
+    })
+
+    await expect(attempt).rejects.toBe(undoTheDrop)
+    expect(readTown?.id).toBe(anasTownId)
+  })
+})

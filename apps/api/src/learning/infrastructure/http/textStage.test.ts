@@ -90,25 +90,6 @@ describe('the open texts', () => {
     ])
   })
 
-  it('names the newest text when the cap is full', async () => {
-    const cookie = await signUpWithTown('ana@example.com')
-    await runSql(
-      `INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at) SELECT id, word_id, 'review', 3, 5, '2026-11-05T08:00:00Z', 'good', '2026-11-01T08:00:00Z' FROM players, unnest(ARRAY[${wordIdsUpTo(
-        'lesson-31',
-      )
-        .map((id) => `'${id}'`)
-        .join(', ')}]) word_id WHERE email = 'ana@example.com'`,
-    )
-
-    const town = await overviewOf(await readTown(cookie))
-
-    expect(town.nextStep).toMatchObject({
-      kind: 'caughtUp',
-      reason: 'learningCap',
-      text: { id: 'text-1', title: 'A New Course' },
-    })
-  })
-
   it('serves no text before the stage reaches lesson 31', async () => {
     const cookie = await signUpWithTown('ana@example.com')
     await holdCards('ana@example.com', wordIdsUpTo('lesson-30'), 3)
