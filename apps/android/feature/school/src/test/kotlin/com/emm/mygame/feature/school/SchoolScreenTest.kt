@@ -2,7 +2,6 @@ package com.emm.mygame.feature.school
 
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -26,7 +25,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import com.emm.mygame.core.model.learning.LessonId
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,7 +55,6 @@ class SchoolScreenTest {
         lessons = listOf(readyLesson),
         texts = emptyList(),
         start = SchoolUiState.LessonRequestStatus.Idle,
-        isHoldoutNoteShown = false,
         bandLines = emptyList(),
         reviews = SchoolUiState.ReviewsLine.NoneDue(nextReview = null),
     )
@@ -92,32 +89,6 @@ class SchoolScreenTest {
 
     private fun refusedStart(refusal: SchoolUiState.StartRefusal): SchoolUiState.Content =
         idleSchool.copy(start = SchoolUiState.LessonRequestStatus.Refused(firstLesson, refusal))
-
-    @Test
-    fun `draws the holdout note once a band has started`() {
-        show(idleSchool.copy(isHoldoutNoteShown = true))
-
-        showing(HOLDOUT_NOTE)
-    }
-
-    @Test
-    fun `draws no holdout note while no band has started`() {
-        show(idleSchool)
-
-        composeRule.onAllNodesWithText(HOLDOUT_NOTE).assertCountEquals(0)
-    }
-
-    @Test
-    fun `draws the holdout note under the lessons`() {
-        show(idleSchool.copy(lessons = listOf(readyLesson, secondCard), isHoldoutNoteShown = true))
-
-        val lessonRow: SemanticsNode =
-            composeRule.onNodeWithText("Messages to the team", substring = true).fetchSemanticsNode()
-        val lessonsBottom: Float = lessonRow.positionInRoot.y + lessonRow.size.height
-        val noteTop: Float = composeRule.onNodeWithText(HOLDOUT_NOTE).fetchSemanticsNode().positionInRoot.y
-
-        assertTrue("note at $noteTop under the lessons ending at $lessonsBottom", noteTop > lessonsBottom)
-    }
 
     @Test
     fun `draws the skeleton's blocks while a slow read loads`() {
@@ -280,8 +251,6 @@ class SchoolScreenTest {
 
     private companion object {
         const val READING_LINE: String = "Estamos leyendo tu pueblo…"
-        const val HOLDOUT_NOTE: String =
-            "1 de cada 10 palabras se aparta para dos pruebas posteriores y vuelve después de la última."
         const val REVEAL_MARGIN_MILLIS: Long = 50
     }
 }

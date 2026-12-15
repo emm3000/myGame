@@ -41,7 +41,6 @@ private val previewContent: SchoolUiState.Content = SchoolUiState.Content(
     lessons = listOf(previewStudiedLesson, previewOpenLesson, previewNextLesson),
     texts = listOf(SchoolUiState.TextCard(text = TextId("text-1"), title = "A New Course")),
     start = SchoolUiState.LessonRequestStatus.Idle,
-    isHoldoutNoteShown = true,
     bandLines = listOf(LearnerSnapshot.BandLine(PlacementBand.First, count = 12, total = 875)),
     reviews = SchoolUiState.ReviewsLine.Due(count = 3, readFirst = null),
 )

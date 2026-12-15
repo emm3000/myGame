@@ -60,7 +60,6 @@ val appBindings: Module
         single { get<ApiRepositories>().sentenceFeedback }
         single { get<ApiRepositories>().reports }
         single { get<ApiRepositories>().placements }
-        single { get<ApiRepositories>().holdoutChecks }
     }
 
 private const val SESSION_FILE_NAME: String = "session"

@@ -1,7 +1,5 @@
 package com.emm.mygame.core.network.reminder
 
-import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.LessonId
@@ -10,7 +8,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.report.TownReport
@@ -84,16 +81,6 @@ class StudyAnswersTest {
         api.enqueue(json(200, TOWN))
 
         town().read()
-
-        assertEquals(emptyList<StudyAnswer>(), sink.answers)
-    }
-
-    @Test
-    fun `a holdout checks answer never reaches the reminder`() = runTest {
-        repeat(2) { api.enqueue(json(200, checks(DUE_CHECK))) }
-
-        holdoutChecks().read()
-        holdoutChecks().skip(PlacementBand.Second, HoldoutCheckWeek.Eighth)
 
         assertEquals(emptyList<StudyAnswer>(), sink.answers)
     }
@@ -283,23 +270,14 @@ class StudyAnswersTest {
         studyAnswers = studyAnswers(),
     ).reports
 
-    private fun TestScope.holdoutChecks(): HoldoutCheckRepository = apiRepositories(
-        endpoint = slowMachineEndpoint(api.url("/api/").toString()),
-        tokenStore = store,
-        studyAnswers = studyAnswers(),
-    ).holdoutChecks
-
     private fun json(code: Int, body: String): MockResponse =
         MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
-
-    private fun checks(vararg states: String): String = """{"checks":[${states.joinToString(",")}]}"""
 
     private companion object {
         const val LEARNER_PATH: String = "/api/learner"
         const val LESSONS_PATH: String = "/api/lessons"
         const val REVIEWS_PATH: String = "/api/reviews"
         const val REPORT_PATH: String = "/api/report"
-        const val DUE_CHECK: String = """{"kind":"due","band":1,"week":8}"""
         const val LEARNER: String =
             """{"lessons":[],"texts":[],"hasBandStarted":true,"bandLines":[],"learning":{"retainedWords":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +

@@ -2,9 +2,7 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.feature.shell.bar.Tab
 import kotlinx.coroutines.flow.Flow
@@ -113,15 +111,6 @@ internal class Navigator(
     fun openOnTab(shownNext: Destination) {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
         backStack.showAlone(listOfNotNull(Destination.Today, backStack.tabUnder().rootAboveToday(), shownNext))
-    }
-
-    fun openHoldoutCheck(band: PlacementBand, week: HoldoutCheckWeek) {
-        if (!areLinksEnabled) return
-        when (backStack.lastOrNull()) {
-            Destination.Today, Destination.Town, Destination.School ->
-                backStack.add(Destination.HoldoutCheck(band, week))
-            else -> Unit
-        }
     }
 
     fun openReviews() {

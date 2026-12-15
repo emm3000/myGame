@@ -3,10 +3,8 @@ package com.emm.mygame
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.core.model.account.EmailVerificationToken
 import com.emm.mygame.core.model.account.PasswordResetToken
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import kotlinx.serialization.Serializable
 
@@ -60,9 +58,6 @@ sealed interface Destination : NavKey {
 
     @Serializable
     data object Placement : Destination
-
-    @Serializable
-    data class HoldoutCheck(val band: PlacementBand, val week: HoldoutCheckWeek) : Destination
 
     @Serializable
     data class LessonWords(val lesson: LessonId, val walked: List<LessonId>) : Destination

@@ -2,7 +2,6 @@ package com.emm.mygame.navigation
 
 import com.emm.mygame.account.PlayerLanguageViewModel
 import com.emm.mygame.feature.account.accountBindings
-import com.emm.mygame.feature.holdout.holdoutBindings
 import com.emm.mygame.feature.jobs.jobsBindings
 import com.emm.mygame.feature.learning.learningBindings
 import com.emm.mygame.feature.placement.placementBindings
@@ -19,7 +18,6 @@ val screenBindings: Module
     get() = module {
         includes(
             accountBindings,
-            holdoutBindings,
             jobsBindings,
             learningBindings,
             placementBindings,

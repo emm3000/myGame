@@ -17,7 +17,6 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:holdout` | The holdout check |
 | `feature:jobs` | The jobs screen, flat, its screen's set still named `Map*`, after the old map screen |
 | `feature:learning` | The due reviews, in `reviews` |
 | `feature:placement` | The placement offer and its run |
@@ -54,7 +53,6 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `town/news` | `town.news` | `feature:report`, `news` |
 | `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
-| `holdout` | `holdout` | `feature:holdout` |
 | `report` | `report` | `feature:report`; While you were away in `feature:today` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
@@ -106,7 +104,7 @@ Starting a lesson:
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
 - `AppNavigationBar`, in `bar`, draws the four `Tab`s (Today, Town, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
 - The ring and the bar read the held learner, `LearnerRepository.learner`, never a screen's state. The ring reads it when its screen does not (`doesScreenReadLearner`).
-- The one channel from a task screen: its answer calls `onTaskAnswer` (a review answered, a placement or a holdout check ended), which `AppNavigation` sends to `TownFollowViewModel` as `TaskAnswered`.
+- The one channel from a task screen: its answer calls `onTaskAnswer` (a review answered, a placement ended), which `AppNavigation` sends to `TownFollowViewModel` as `TaskAnswered`.
 - `TownFollowViewModel` reads the town anew, and reads the learner once when a door, whose header draws no ring, opens with none held, so the bar counts the reviews due.
 
 ## Where a new thing goes

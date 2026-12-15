@@ -28,6 +28,8 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.uitesting.textStyleOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -68,7 +70,6 @@ class SchoolLookTest {
         lessons = listOf(openFirst, openSecond, openThird),
         texts = emptyList(),
         start = SchoolUiState.LessonRequestStatus.Idle,
-        isHoldoutNoteShown = true,
         bandLines = emptyList(),
         reviews = SchoolUiState.ReviewsLine.NoneDue(nextReview = null),
     )
@@ -174,7 +175,10 @@ class SchoolLookTest {
 
     @Test
     fun `brings the card back into view on a selection`() {
-        var state: SchoolUiState by mutableStateOf(idleSchool)
+        val bandedSchool: SchoolUiState.Content = idleSchool.copy(
+            bandLines = listOf(LearnerSnapshot.BandLine(PlacementBand.First, count = 12, total = 875)),
+        )
+        var state: SchoolUiState by mutableStateOf(bandedSchool)
         composeRule.setContent {
             MyGameTheme {
                 SchoolScreen(
@@ -186,9 +190,9 @@ class SchoolLookTest {
                 )
             }
         }
-        composeRule.onNodeWithText(HOLDOUT_NOTE).performScrollTo()
+        composeRule.onNodeWithText(BAND_LINE).performScrollTo()
 
-        state = idleSchool.copy(selected = thirdLesson)
+        state = bandedSchool.copy(selected = thirdLesson)
 
         composeRule.onNode(hasText("Lección 3") and inTheCard).assertIsDisplayed()
     }
@@ -253,7 +257,6 @@ class SchoolLookTest {
     }
 
     private companion object {
-        const val HOLDOUT_NOTE: String =
-            "1 de cada 10 palabras se aparta para dos pruebas posteriores y vuelve después de la última."
+        const val BAND_LINE: String = "Banda 1: 12 de 875 palabras estudiadas"
     }
 }

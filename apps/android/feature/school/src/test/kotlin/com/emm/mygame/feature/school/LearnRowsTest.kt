@@ -35,7 +35,6 @@ class LearnRowsTest {
         lessons = listOf(readyLesson),
         texts = emptyList(),
         start = SchoolUiState.LessonRequestStatus.Idle,
-        isHoldoutNoteShown = false,
         bandLines = emptyList(),
         reviews = SchoolUiState.ReviewsLine.NoneDue(nextReview = null),
     )

@@ -7,10 +7,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.emm.mygame.core.designsystem.control.INK_PILL
-import com.emm.mygame.core.model.holdout.HoldoutCheck
-import com.emm.mygame.core.model.holdout.HoldoutCheckChangeResult
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
-import com.emm.mygame.core.model.holdout.HoldoutChecksReadResult
 import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
@@ -18,7 +14,6 @@ import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.placement.Placement
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.placement.PlacementChangeResult
 import com.emm.mygame.core.model.placement.PlacementReadResult
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
@@ -64,23 +59,6 @@ class TownReadAgainNavigationTest : SignedInScreenFixture() {
     @Test
     fun `the end of the placement reads the town again`() {
         skippingThePlacement()
-
-        composeRule.waitUntil(WAIT_MILLIS) { towns.sentAfterNowCount == 1 }
-    }
-
-    @Test
-    fun `the end of a holdout check reads the town again`() {
-        val due: HoldoutCheck = HoldoutCheck.Due(PlacementBand.First, HoldoutCheckWeek.Eighth)
-        holdoutChecks.answerRead(HoldoutChecksReadResult.Read(listOf(due)))
-        holdoutChecks.answerChange(HoldoutCheckChangeResult.Changed(emptyList()))
-        showing(
-            Destination.Today,
-            Destination.Town,
-            Destination.HoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth),
-        )
-        waitFor(hasText(SKIP_PLACEMENT))
-
-        composeRule.onNode(hasText(SKIP_PLACEMENT)).performScrollTo().performClick()
 
         composeRule.waitUntil(WAIT_MILLIS) { towns.sentAfterNowCount == 1 }
     }

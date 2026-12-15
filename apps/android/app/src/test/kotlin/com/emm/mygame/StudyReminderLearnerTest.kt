@@ -57,7 +57,7 @@ class StudyReminderLearnerTest {
         StudyReminderSink(store = lazyOf(store), learner = { FakeLearnerRepository() }, scope = backgroundScope)
 
     @Test
-    fun `schedules at the learner's next due instant, never at a lesson's finish or a holdout check`() = runTest {
+    fun `schedules at the learner's next due instant, never at what an older version stored`() = runTest {
         preferences.edit()
             .putString("lesson_finishing_at", "2026-11-17T10:05:00Z")
             .putBoolean("is_check_due", true)

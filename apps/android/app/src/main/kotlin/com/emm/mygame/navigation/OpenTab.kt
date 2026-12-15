@@ -25,6 +25,6 @@ internal fun List<NavKey>.tabUnder(): Tab =
 internal fun List<NavKey>.isOnTabRoot(): Boolean = openTab()?.let { tab: Tab -> lastOrNull() == tab.root } == true
 
 private fun NavKey?.isTask(): Boolean = when (this) {
-    Destination.Review, Destination.Placement, is Destination.HoldoutCheck, is Destination.LessonWords -> true
+    Destination.Review, Destination.Placement, is Destination.LessonWords -> true
     else -> false
 }

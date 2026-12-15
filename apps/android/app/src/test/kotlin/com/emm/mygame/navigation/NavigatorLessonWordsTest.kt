@@ -101,7 +101,6 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
         val waysOn: List<Navigator.() -> Unit> = listOf(
             { openLesson(secondLesson, walked = listOf(firstLesson)) },
             { openReviews() },
-            { openHoldoutCheck(firstBandEighthWeek.band, firstBandEighthWeek.week) },
             { openAbove(Destination.Today, Destination.News) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
