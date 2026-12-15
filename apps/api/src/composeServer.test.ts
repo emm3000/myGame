@@ -445,6 +445,7 @@ describe('a review transaction from the composed server', () => {
         hintShown: true,
         nearMissAnswer: null,
         shownFrame: null,
+        typedSentence: null,
       })
       return err('refused')
     })

@@ -77,6 +77,8 @@ const theAdmittedAtLessonThree = contentOf({
   ],
 }).grammar
 
+const longestAnswerFrame = `This is ${'my '.repeat(29)}home.`
+
 describe('content gate check 3, the frame rule', () => {
   it('passes the shipped frames', () => {
     expect(checkFrames(readGateContent(shippedContent))).toEqual([])
@@ -132,6 +134,16 @@ describe('content gate check 3, the frame rule', () => {
     const password = entryOf('word-1', 'password', 'This is my password.', { isOffList: true })
 
     expect(checkFrames(afterLessonOne(password))).toEqual([])
+  })
+
+  it('passes a frame as long as the longest answer', () => {
+    expect(checkFrames(withHomeFrame(longestAnswerFrame))).toEqual([])
+  })
+
+  it('fails a frame one character longer than the longest answer', () => {
+    expect(checkFrames(withHomeFrame(`${longestAnswerFrame}!`))).toEqual([
+      'lesson-1-1: frame is 101 characters long, more than an answer holds',
+    ])
   })
 
   it('fails a frame holding a word no earlier lesson teaches', () => {

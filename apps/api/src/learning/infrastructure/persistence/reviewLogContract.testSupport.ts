@@ -73,6 +73,7 @@ const firstRecognition: ReviewLogEntry = {
   rating: 'good',
   elapsedDays: null,
   shownFrame: 'I walk to school every day.',
+  sentenceGrade: null,
   before: enteredSchool,
   after: recognizedSchool,
 }
@@ -88,8 +89,32 @@ const retainingRecall: ReviewLogEntry = {
   rating: 'hard',
   elapsedDays: 11,
   shownFrame: 'I walk to ____ every day.',
+  sentenceGrade: null,
   before: reviewedSchool,
   after: retainedSchool,
+}
+
+const sameSentence: ReviewLogEntry = {
+  ...retainingRecall,
+  format: 'sentence',
+  answer: 'i walk to school every day',
+  nearMissAnswer: null,
+  hintShown: false,
+  rating: 'good',
+}
+
+const closeSentence: ReviewLogEntry = {
+  ...sameSentence,
+  answer: 'I walk to the school every day.',
+  rating: 'hard',
+  sentenceGrade: 'close',
+}
+
+const missedSentence: ReviewLogEntry = {
+  ...sameSentence,
+  answer: 'I walk to house every day.',
+  rating: 'again',
+  sentenceGrade: 'missed',
 }
 
 export const reviewLogContract = (
@@ -143,6 +168,19 @@ export const reviewLogContract = (
       await logBeforeTheShownFrame(firstRecognition)
 
       expect(await loggedEntriesOf(ana)).toEqual([{ ...firstRecognition, shownFrame: null }])
+    })
+
+    it.each([
+      ['no grade', sameSentence],
+      ['the grade close', closeSentence],
+      ['the grade missed', missedSentence],
+    ])('logs a sentence recall with %s', async (_, sentenceRecall) => {
+      const { reviewLog, registerPlayers, loggedEntriesOf } = await arrange()
+      await registerPlayers([ana])
+
+      await reviewLog.append(sentenceRecall)
+
+      expect(await loggedEntriesOf(ana)).toEqual([sentenceRecall])
     })
 
     it('keeps the log of one player from another', async () => {

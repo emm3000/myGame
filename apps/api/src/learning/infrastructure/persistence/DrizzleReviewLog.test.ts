@@ -95,6 +95,7 @@ const loggedEntryOf = (row: LoggedRow): ReviewLogEntry => ({
   rating: row.rating,
   elapsedDays: row.elapsedDays,
   shownFrame: row.shownFrame,
+  sentenceGrade: row.sentenceGrade,
   before: storedMemoryCardOf(
     {
       state: row.beforeState,

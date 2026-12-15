@@ -35,6 +35,7 @@ export class DrizzleReviewLog implements ReviewLog {
       rating: entry.rating,
       elapsedDays: entry.elapsedDays,
       shownFrame: entry.shownFrame,
+      sentenceGrade: entry.sentenceGrade,
       beforeState: before.state,
       beforeStep: before.step,
       beforeStability: before.stability,

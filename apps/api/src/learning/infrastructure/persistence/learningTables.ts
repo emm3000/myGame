@@ -20,7 +20,9 @@ export const memoryState = pgEnum('memory_state', ['learning', 'review', 'relear
 
 export const memoryRating = pgEnum('memory_rating', ['again', 'hard', 'good', 'easy'])
 
-export const reviewFormat = pgEnum('review_format', ['recognition', 'recall'])
+export const reviewFormat = pgEnum('review_format', ['recognition', 'recall', 'sentence'])
+
+export const sentenceGrade = pgEnum('sentence_grade', ['close', 'missed'])
 
 export const cards = pgTable(
   'cards',
@@ -83,6 +85,7 @@ export const pendingReviews = pgTable(
     hintShown: boolean('hint_shown').notNull(),
     nearMissAnswer: text('near_miss_answer'),
     shownFrame: text('shown_frame'),
+    typedSentence: text('typed_sentence'),
   },
   (table) => [
     primaryKey({ name: 'pending_reviews_pkey', columns: [table.playerId, table.wordId] }),
@@ -110,6 +113,7 @@ export const reviewLog = pgTable(
     rating: memoryRating('rating').notNull(),
     elapsedDays: integer('elapsed_days'),
     shownFrame: text('shown_frame'),
+    sentenceGrade: sentenceGrade('sentence_grade'),
     beforeState: memoryState('before_state').notNull(),
     beforeStep: integer('before_step'),
     beforeStability: doublePrecision('before_stability'),
@@ -131,6 +135,10 @@ export const reviewLog = pgTable(
     check(
       'review_log_elapsed_days_terms',
       sql`(${table.elapsedDays} IS NULL) = (${table.beforeLastReviewAt} IS NULL) AND (${table.elapsedDays} IS NULL OR ${table.elapsedDays} >= 0)`,
+    ),
+    check(
+      'review_log_sentence_grade_terms',
+      sql`${table.sentenceGrade} IS NULL OR ${table.format}::text = 'sentence'`,
     ),
     index('review_log_player_order').on(table.playerId, table.reviewedAt, table.id),
   ],

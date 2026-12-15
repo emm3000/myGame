@@ -30,6 +30,7 @@ export const reviewLogEntryOf = (
     rating,
     elapsedDays: before.lastReviewAt === null ? null : wholeDaysBetween(before.lastReviewAt, now),
     shownFrame,
+    sentenceGrade: null,
     before,
     after: after.stored,
   }

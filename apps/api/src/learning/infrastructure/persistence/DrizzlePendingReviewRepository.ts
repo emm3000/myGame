@@ -15,6 +15,7 @@ const pendingColumns = {
   hintShown: pendingReviews.hintShown,
   nearMissAnswer: pendingReviews.nearMissAnswer,
   shownFrame: pendingReviews.shownFrame,
+  typedSentence: pendingReviews.typedSentence,
 }
 
 export class DrizzlePendingReviewRepository implements PendingReviewRepository {
@@ -60,6 +61,7 @@ export class DrizzlePendingReviewRepository implements PendingReviewRepository {
           hintShown: sql`excluded.hint_shown`,
           nearMissAnswer: sql`excluded.near_miss_answer`,
           shownFrame: sql`coalesce(pending_reviews.shown_frame, excluded.shown_frame)`,
+          typedSentence: sql`excluded.typed_sentence`,
         },
       })
     return ok(undefined)

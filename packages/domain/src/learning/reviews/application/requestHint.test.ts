@@ -100,6 +100,7 @@ describe('requestHint', () => {
       hintShown: true,
       nearMissAnswer: null,
       shownFrame: null,
+      typedSentence: null,
     })
   })
 
@@ -109,6 +110,7 @@ describe('requestHint', () => {
       hintShown: false,
       nearMissAnswer: 'scool',
       shownFrame: null,
+      typedSentence: null,
     })
 
     await requestHint({ playerId: learner, wordId: 'school' }, dependencies)
@@ -117,6 +119,7 @@ describe('requestHint', () => {
       hintShown: true,
       nearMissAnswer: 'scool',
       shownFrame: null,
+      typedSentence: null,
     })
   })
 
@@ -126,6 +129,7 @@ describe('requestHint', () => {
       hintShown: false,
       nearMissAnswer: null,
       shownFrame: 'My ____ is new.',
+      typedSentence: null,
     })
 
     await requestHint({ playerId: learner, wordId: 'school' }, dependencies)
@@ -134,6 +138,7 @@ describe('requestHint', () => {
       hintShown: true,
       nearMissAnswer: null,
       shownFrame: 'My ____ is new.',
+      typedSentence: null,
     })
   })
 

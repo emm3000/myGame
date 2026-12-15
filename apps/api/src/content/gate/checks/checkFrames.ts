@@ -1,3 +1,4 @@
+import { ReviewAnswerRequestSchema } from '@mygame/contracts'
 import { lemmaWordsOf } from '@mygame/domain'
 import { readingOf } from '../../infrastructure/json/readingOf'
 import { type ReadingTerms, readingTermsOf } from '../../infrastructure/json/readingTermsOf'
@@ -58,6 +59,11 @@ const lemmaFailures = (
       ]
 }
 
+const lengthFailures = ({ frame, label }: LessonFrame): ReadonlyArray<string> =>
+  ReviewAnswerRequestSchema.shape.answer.safeParse(frame).success
+    ? []
+    : [`${label}: frame is ${frame.length} characters long, more than an answer holds`]
+
 const noCardSenseFailures = ({ frame, noCardSense, label }: LessonFrame): ReadonlyArray<string> => {
   const tokens = tokensOf(frame)
   return noCardSense
@@ -92,7 +98,12 @@ const frameFailures = (frame: LessonFrame, terms: FrameTerms): ReadonlyArray<str
       .map(({ token }) => token)
       .join(' '),
   )
-  return [...failures, ...lemmaFailures(occurrences, frame), ...noCardSenseFailures(frame)]
+  return [
+    ...failures,
+    ...lemmaFailures(occurrences, frame),
+    ...lengthFailures(frame),
+    ...noCardSenseFailures(frame),
+  ]
 }
 
 export const checkFrames = (content: GateContent): ReadonlyArray<string> => {
