@@ -135,3 +135,18 @@ export const reviewLog = pgTable(
     index('review_log_player_order').on(table.playerId, table.reviewedAt, table.id),
   ],
 )
+
+export const bandStarts = pgTable(
+  'band_starts',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    band: integer('band').notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'band_starts_pkey', columns: [table.playerId, table.band] }),
+    check('band_starts_band_known', sql`${table.band} BETWEEN 1 AND 3`),
+  ],
+)

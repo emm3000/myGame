@@ -4,10 +4,6 @@ import {
   type AccountRouteDependencies,
   accountRoutes,
 } from '#account/infrastructure/http/accountRoutes'
-import {
-  type HoldoutCheckRouteDependencies,
-  holdoutCheckRoutes,
-} from '#holdout/infrastructure/http/holdoutCheckRoutes'
 import { type FrameRouteDependencies, frameRoutes } from '#learning/infrastructure/http/frameRoutes'
 import {
   type LearnerRouteDependencies,
@@ -55,7 +51,6 @@ type RouteDependencies = AccountRouteDependencies &
   TextRouteDependencies &
   FrameRouteDependencies &
   PlacementRouteDependencies &
-  HoldoutCheckRouteDependencies &
   ReportRouteDependencies &
   TownRouteDependencies &
   RegionMapRouteDependencies & {
@@ -80,7 +75,6 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/reviews', learningRoutes(dependencies))
     .route('/', sentenceFeedbackRoutes(dependencies))
     .route('/placement', placementRoutes(dependencies))
-    .route('/holdout-checks', holdoutCheckRoutes(dependencies))
     .route('/report', reportRoutes(dependencies))
     .route('/town/map', regionMapRoutes(dependencies))
     .route('/town', townRoutes(dependencies))

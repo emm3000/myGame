@@ -1,7 +1,10 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import type { BandStart } from '#holdout/domain/BandStart'
-import { inMemoryBandStarts, type OwnedBandStart } from '#holdout/testing/inMemoryBandStarts'
+import type { BandStart } from '#learning/curriculum/domain/BandStart'
+import {
+  inMemoryBandStarts,
+  type OwnedBandStart,
+} from '#learning/curriculum/testing/inMemoryBandStarts'
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
@@ -36,7 +39,7 @@ const begunPlacement: TakenPlacement = {
   scores: [],
 }
 
-const bandOneStart: BandStart = { band: 1, startedAt: firstSignInAt, heldOutWords: [], checks: [] }
+const bandOneStart: BandStart = { band: 1, startedAt: firstSignInAt }
 
 type ReadShape = {
   readonly stored?: ReadonlyArray<OwnedPlacement>

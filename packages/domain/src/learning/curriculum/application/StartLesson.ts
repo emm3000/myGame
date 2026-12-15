@@ -70,7 +70,7 @@ const saveBandStart = (
   playerId: PlayerId,
   lesson: Lesson,
   learner: StoredLearner,
-  { startedBands }: LessonStartStores,
+  { bandStarts }: LessonStartStores,
   { lessons, now }: { readonly lessons: StartLessonCatalog; readonly now: Instant },
 ): Promise<Result<void, DomainError>> => {
   const band = lessons.bandOfLesson(lesson.id)
@@ -78,7 +78,7 @@ const saveBandStart = (
   if (band === undefined || isPlacedOut) {
     return Promise.resolve(ok(undefined))
   }
-  return startedBands.save(playerId, { band, startedAt: now })
+  return bandStarts.save(playerId, { band, startedAt: now })
 }
 
 const startLessonIn = async (

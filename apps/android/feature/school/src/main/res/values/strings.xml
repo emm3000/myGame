@@ -10,7 +10,6 @@
     <string name="school_finish_tomorrow">tomorrow {time}</string>
     <string name="school_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="school_go_to_lessons">Go to your lessons</string>
-    <string name="school_holdout_note">1 word in 10 is kept back for two later checks and comes back after the last one.</string>
     <string name="school_lesson_next">Next lesson</string>
     <string name="school_lesson_nothing_to_read">No words to read now.</string>
     <string name="school_lesson_read_words">Read the words</string>

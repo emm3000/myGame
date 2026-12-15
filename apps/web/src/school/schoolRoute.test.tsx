@@ -14,7 +14,6 @@ import {
   revealSeconds,
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 import { goControls } from './goControls.testSupport'
 
 const readAt = Date.parse(knownLearner.readAt)
@@ -485,24 +484,4 @@ it('shows no band line before a band starts', async () => {
   )
   expect(reviewsRow()).toBeDefined()
   expect(screen.queryByText(anyBandLine)).toBeNull()
-})
-
-it('tells the player about the holdout once a band has started', async () => {
-  await showSchool(schoolOf({ hasBandStarted: true }))
-
-  expect(shownLinesDrawnAlone(es.schoolHoldoutNote(), 'es')).toHaveLength(1)
-})
-
-it('tells the holdout in English under no scaffold', async () => {
-  const noScaffold = { scaffold: 'none', chromePhase: 'english' } as const
-  await showSchool(schoolOf({ hasBandStarted: true, ...noScaffold }), {})
-
-  expect(shownLinesDrawnAlone(en.schoolHoldoutNote(), 'en')).toHaveLength(1)
-})
-
-it('says nothing of the holdout before a band starts', async () => {
-  await showSchool(schoolOf({ hasBandStarted: false }))
-
-  expect(reviewsRow()).toBeDefined()
-  expect(shownLinesDrawnAlone(es.schoolHoldoutNote(), 'es')).toHaveLength(0)
 })

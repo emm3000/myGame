@@ -1,6 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBandStarts } from '#holdout/testing/inMemoryBandStarts'
+import { inMemoryBandStarts } from '#learning/curriculum/testing/inMemoryBandStarts'
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { firstItemsRandom } from '#platform/testing/firstItemsRandom'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'

@@ -1,7 +1,7 @@
-import type { BandStart } from '#holdout/domain/BandStart'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { Band } from './Band'
 import type { BandCatalog } from './BandCatalog'
+import type { BandStart } from './BandStart'
 import type { Headword } from './Headword'
 import { headwordOf } from './headwordOf'
 import type { LessonCatalog } from './LessonCatalog'

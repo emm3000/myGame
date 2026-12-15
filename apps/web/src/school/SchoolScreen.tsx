@@ -47,7 +47,7 @@ export function SchoolScreen({
       <PlacementOffer offer={placementOffer} />
       <LessonRows cards={cards.filter(({ lessonId }) => lessonId !== shown?.lessonId)} />
       <TextRows texts={overview.texts} />
-      <BandLines bandLines={overview.bandLines} hasBandStarted={overview.hasBandStarted} />
+      <BandLines bandLines={overview.bandLines} />
     </div>
   )
 }

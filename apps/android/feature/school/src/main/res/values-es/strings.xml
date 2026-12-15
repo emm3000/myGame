@@ -10,7 +10,6 @@
     <string name="school_finish_tomorrow">mañana {time}</string>
     <string name="school_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="school_go_to_lessons">Ir a tus lecciones</string>
-    <string name="school_holdout_note">1 de cada 10 palabras se aparta para dos pruebas posteriores y vuelve después de la última.</string>
     <string name="school_lesson_next">Siguiente lección</string>
     <string name="school_lesson_nothing_to_read">Ahora no hay palabras para leer.</string>
     <string name="school_lesson_read_words">Leer las palabras</string>

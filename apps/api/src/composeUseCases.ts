@@ -1,12 +1,8 @@
 import {
-  AnswerHoldoutCheck,
-  type AnswerHoldoutCheckDependencies,
   AnswerPlacement,
   type AnswerPlacementDependencies,
   AskSentenceFeedback,
   type AskSentenceFeedbackDependencies,
-  BeginHoldoutCheck,
-  type BeginHoldoutCheckDependencies,
   BeginPlacement,
   type BeginPlacementDependencies,
   CallJobBack,
@@ -23,8 +19,6 @@ import {
   type QuoteJobDependencies,
   ReadChromePhase,
   type ReadChromePhaseDependencies,
-  ReadHoldoutChecks,
-  type ReadHoldoutChecksDependencies,
   ReadLearnerSnapshot,
   type ReadLearnerSnapshotDependencies,
   ReadPlacement,
@@ -55,8 +49,6 @@ import {
   type SignInDependencies,
   SignUp,
   type SignUpDependencies,
-  SkipHoldoutCheck,
-  type SkipHoldoutCheckDependencies,
   SkipPlacement,
   type SkipPlacementDependencies,
   StartBuildingWork,
@@ -100,10 +92,6 @@ export type UseCaseDependencies = SignUpDependencies &
   BeginPlacementDependencies &
   SkipPlacementDependencies &
   AnswerPlacementDependencies &
-  ReadHoldoutChecksDependencies &
-  BeginHoldoutCheckDependencies &
-  AnswerHoldoutCheckDependencies &
-  SkipHoldoutCheckDependencies &
   ServeDueReviewsDependencies &
   RequestReviewHintDependencies &
   SubmitReviewAnswerDependencies &
@@ -138,10 +126,6 @@ export type UseCases = {
   readonly beginPlacement: BeginPlacement
   readonly skipPlacement: SkipPlacement
   readonly answerPlacement: AnswerPlacement
-  readonly readHoldoutChecks: ReadHoldoutChecks
-  readonly beginHoldoutCheck: BeginHoldoutCheck
-  readonly answerHoldoutCheck: AnswerHoldoutCheck
-  readonly skipHoldoutCheck: SkipHoldoutCheck
   readonly serveDueReviews: ServeDueReviews
   readonly requestReviewHint: RequestReviewHint
   readonly submitReviewAnswer: SubmitReviewAnswer
@@ -177,10 +161,6 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   beginPlacement: new BeginPlacement(adapters),
   skipPlacement: new SkipPlacement(adapters),
   answerPlacement: new AnswerPlacement(adapters),
-  readHoldoutChecks: new ReadHoldoutChecks(adapters),
-  beginHoldoutCheck: new BeginHoldoutCheck(adapters),
-  answerHoldoutCheck: new AnswerHoldoutCheck(adapters),
-  skipHoldoutCheck: new SkipHoldoutCheck(adapters),
   serveDueReviews: new ServeDueReviews(adapters),
   requestReviewHint: new RequestReviewHint(adapters),
   submitReviewAnswer: new SubmitReviewAnswer(adapters),

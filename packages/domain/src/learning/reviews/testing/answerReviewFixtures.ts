@@ -1,6 +1,4 @@
 import { assert } from 'vitest'
-import type { BandStart } from '#holdout/domain/BandStart'
-import { inMemoryBandStarts } from '#holdout/testing/inMemoryBandStarts'
 import { dueInstantOf } from '#memory/domain/dueInstantOf'
 import { MemoryCard } from '#memory/domain/MemoryCard'
 import type { MemoryRating } from '#memory/domain/MemoryRating'
@@ -104,11 +102,7 @@ export type AnswerReviewFixture = {
   readonly dependencies: AnswerReviewDependencies
 }
 
-export const arrange = (
-  owned: ReadonlyArray<OwnedCard>,
-  now: Instant,
-  starts: ReadonlyArray<BandStart> = [],
-): AnswerReviewFixture => {
+export const arrange = (owned: ReadonlyArray<OwnedCard>, now: Instant): AnswerReviewFixture => {
   const retainedLessons = inMemoryRetainedLessons([])
   const cards = inMemoryCards(owned)
   const pendingReviews = inMemoryPendingReviews()
@@ -118,7 +112,6 @@ export const arrange = (
     pendingReviews,
     reviewLog,
     lessons: inMemoryLessons([lessonOne], headwords),
-    bandStarts: inMemoryBandStarts(starts.map((start) => ({ playerId: learner, start }))),
     bands: inMemoryBands([{ band: 1, lessonIds: [lessonOne.id], words: bandWordsOfLessonOne }]),
     clock: frozenClock(now),
     terms: defaultMemoryTerms,
@@ -131,13 +124,6 @@ export const bandWordsOfLessonOne = lessonOne.words.map(({ acceptedForms }) => (
   headword: acceptedForms[0],
   isChrome: false,
 }))
-
-export const schoolReleasedAt = (releasedAt: Instant): BandStart => ({
-  band: 1,
-  startedAt: lessonFinish,
-  heldOutWords: ['school'],
-  checks: [{ kind: 'skipped', week: 24, skippedAt: releasedAt }],
-})
 
 export const lessonWithALaterFrame: Lesson = {
   ...lessonOne,

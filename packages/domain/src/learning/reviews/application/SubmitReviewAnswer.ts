@@ -70,8 +70,6 @@ export class SubmitReviewAnswer {
             pendingReviews: stores.pendingReviews,
             reviewLog: stores.reviewLog,
             lessons,
-            bands: lessons,
-            bandStarts: stores.bandStarts,
             clock,
             terms: memoryTerms,
             retainedLessons: stores.retainedLessons,

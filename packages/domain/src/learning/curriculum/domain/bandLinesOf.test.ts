@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import type { BandStart } from '#holdout/domain/BandStart'
 import { MemoryCard } from '#memory/domain/MemoryCard'
 import { Instant } from '#time/Instant'
 import type { HeldCard } from '../../domain/HeldCard'
@@ -8,6 +7,7 @@ import { inMemoryBands } from '../testing/inMemoryBands'
 import { inMemoryLessons } from '../testing/inMemoryLessons'
 import { lessonOne } from '../testing/lessonOne'
 import type { Band } from './Band'
+import type { BandStart } from './BandStart'
 import { bandLinesOf } from './bandLinesOf'
 
 const startedAt = Instant.fromEpochMilliseconds(Date.parse('2026-11-12T09:00:00Z'))
@@ -49,7 +49,7 @@ const content = {
   ]),
 }
 
-const startOf = (band: Band): BandStart => ({ band, startedAt, heldOutWords: [], checks: [] })
+const startOf = (band: Band): BandStart => ({ band, startedAt })
 
 const heldOf = (...headwords: ReadonlyArray<string>): ReadonlyArray<HeldCard> =>
   headwords.map((headword) => ({ wordId: `word-${headword}`, card: MemoryCard.entered(startedAt) }))

@@ -37,63 +37,25 @@ export type { StoredScaffold } from '#account/domain/StoredScaffold'
 export { sessionExpiryFrom, sessionLifetimeSeconds } from '#account/domain/sessionExpiryFrom'
 export type { LessonLibrary, ShelvedLesson } from '#content/domain/LessonLibrary'
 export {
-  AnswerHoldoutCheck,
-  type AnswerHoldoutCheckCommand,
-  type AnswerHoldoutCheckDependencies,
-} from '#holdout/application/AnswerHoldoutCheck'
-export {
-  BeginHoldoutCheck,
-  type BeginHoldoutCheckCommand,
-  type BeginHoldoutCheckDependencies,
-} from '#holdout/application/BeginHoldoutCheck'
-export {
-  ReadHoldoutChecks,
-  type ReadHoldoutChecksDependencies,
-  type ReadHoldoutChecksQuery,
-} from '#holdout/application/ReadHoldoutChecks'
-export {
-  SkipHoldoutCheck,
-  type SkipHoldoutCheckCommand,
-  type SkipHoldoutCheckDependencies,
-} from '#holdout/application/SkipHoldoutCheck'
-export type { BandStart } from '#holdout/domain/BandStart'
-export type { BandStartRepository } from '#holdout/domain/BandStartRepository'
-export type { DueHoldoutCheck } from '#holdout/domain/DueHoldoutCheck'
-export { dueHoldoutChecksOf } from '#holdout/domain/dueHoldoutChecksOf'
-export type {
-  BegunHoldoutCheck,
-  HoldoutCheck,
-  HoldoutCheckSample,
-  SkippedHoldoutCheck,
-  TakenHoldoutCheck,
-} from '#holdout/domain/HoldoutCheck'
-export type { HoldoutCheckView } from '#holdout/domain/HoldoutCheckView'
-export type { HoldoutCheckWeek } from '#holdout/domain/HoldoutCheckWeek'
-export { hasBandStartedAt } from '#holdout/domain/hasBandStartedAt'
-export { heldOutCountOf } from '#holdout/domain/heldOutCountOf'
-export { heldOutWordsAt } from '#holdout/domain/heldOutWordsAt'
-export { HOLDOUT_CHECK_WEEKS, RELEASING_WEEK } from '#holdout/domain/holdoutCheckWeeks'
-export type { ReleasedLesson } from '#holdout/domain/ReleasedLesson'
-export { type ReleaseContent, releasedLessonsOf } from '#holdout/domain/releasedLessonsOf'
-export {
   StartLesson,
   type StartLessonCommand,
   type StartLessonDependencies,
 } from '#learning/curriculum/application/StartLesson'
 export type { Band } from '#learning/curriculum/domain/Band'
 export type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
+export type { BandStart } from '#learning/curriculum/domain/BandStart'
+export type { BandStartRepository } from '#learning/curriculum/domain/BandStartRepository'
 export type { BandWord } from '#learning/curriculum/domain/BandWord'
 export { type BandLine, bandLinesOf } from '#learning/curriculum/domain/bandLinesOf'
 export { BANDS, bandOf } from '#learning/curriculum/domain/bands'
 export type { Headword } from '#learning/curriculum/domain/Headword'
+export { hasBandStartedAt } from '#learning/curriculum/domain/hasBandStartedAt'
 export { headwordOf } from '#learning/curriculum/domain/headwordOf'
 export { isLessonPlacedOut } from '#learning/curriculum/domain/isLessonPlacedOut'
 export { isUnitLemma } from '#learning/curriculum/domain/isUnitLemma'
 export type { LessonCatalog } from '#learning/curriculum/domain/LessonCatalog'
 export type { LessonStartStores } from '#learning/curriculum/domain/LessonStartStores'
 export { lemmaWordsOf } from '#learning/curriculum/domain/lemmaWordsOf'
-export type { StartedBand } from '#learning/curriculum/domain/StartedBand'
-export type { StartedBands } from '#learning/curriculum/domain/StartedBands'
 export { type Stage, stageOf } from '#learning/curriculum/domain/stageOf'
 export type { CardReader } from '#learning/domain/CardReader'
 export type { CardRepository } from '#learning/domain/CardRepository'

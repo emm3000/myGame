@@ -1,8 +1,11 @@
 import { assert, describe, expect, it } from 'vitest'
 import { inMemoryAccounts } from '#account/testing/inMemoryAccounts'
-import type { BandStart } from '#holdout/domain/BandStart'
-import { inMemoryBandStarts, type OwnedBandStart } from '#holdout/testing/inMemoryBandStarts'
 import type { Band } from '#learning/curriculum/domain/Band'
+import type { BandStart } from '#learning/curriculum/domain/BandStart'
+import {
+  inMemoryBandStarts,
+  type OwnedBandStart,
+} from '#learning/curriculum/testing/inMemoryBandStarts'
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Scaffold } from '#learning/scaffold/domain/Scaffold'
 import type { Clock } from '#platform/domain/Clock'
@@ -217,7 +220,7 @@ describe('AnswerPlacement', () => {
   })
 
   it('refuses an answer once the band it asks has started', async () => {
-    const bandOneStart: BandStart = { band: 1, startedAt: begunAt, heldOutWords: [], checks: [] }
+    const bandOneStart: BandStart = { band: 1, startedAt: begunAt }
     const { dependencies } = placementOf({ starts: [{ playerId: ana, start: bandOneStart }] })
 
     expect(
