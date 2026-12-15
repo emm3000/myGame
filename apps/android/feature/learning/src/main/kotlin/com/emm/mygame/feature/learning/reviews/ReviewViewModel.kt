@@ -77,7 +77,7 @@ class ReviewViewModel(
                     (it.card as? ReviewUiState.ReviewCard.Recognition)?.copy(chosen = intent.choice)
                 it.copy(card = chosen ?: it.card)
             }
-            is ReviewIntent.AnswerChanged -> edit { it.copy(card = it.card.withTyped(intent.answer)) }
+            is ReviewIntent.AnswerChanged -> drawn { it.withTyped(intent.answer) }
             is ReviewIntent.SupportTapped -> redraw { it.withSupportTapped(intent.spanIndex) }
             ReviewIntent.ListenTapped -> voice.tapListen(_state.value)
             ReviewIntent.ShowTapped -> redraw(voice::shownOn)

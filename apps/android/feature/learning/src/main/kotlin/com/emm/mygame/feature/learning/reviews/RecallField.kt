@@ -16,6 +16,7 @@ import com.emm.mygame.feature.learning.reviews.typing.AsTypedInput
 internal fun RecallField(
     typed: String,
     isReadOnly: Boolean,
+    isBusy: Boolean,
     goIntent: ReviewIntent,
     onIntent: (ReviewIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -33,8 +34,10 @@ internal fun RecallField(
             },
             keyboardActions = KeyboardActions(
                 onDone = {
-                    onIntent(goIntent)
-                    focus.clearFocus()
+                    if (!isBusy) {
+                        onIntent(goIntent)
+                        focus.clearFocus()
+                    }
                 },
             ),
             modifier = modifier,

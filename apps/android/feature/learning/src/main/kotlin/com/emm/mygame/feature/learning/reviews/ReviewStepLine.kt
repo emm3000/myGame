@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.rememberRevealOnce
 import com.emm.mygame.feature.learning.R
 
 internal const val RIGHT_ICON: String = "review_right_icon"
@@ -53,15 +55,22 @@ internal fun ReviewStepLine(
         -> Unit
         ReviewUiState.ReviewStep.NearMiss -> NearMissLine(modifier = modifier)
         is ReviewUiState.ReviewStep.Refused ->
-            RefusalLine(refusal = step.refusal, onIntent = onIntent, modifier = modifier)
+            RefusalLine(refusal = step.refusal, onIntent = onIntent, modifier = modifier.revealedOnce(step))
         ReviewUiState.ReviewStep.Unreachable ->
-            MyGameInlineAlert(message = fixedCopyResource(R.string.review_unreachable), modifier = modifier)
+            MyGameInlineAlert(
+                message = fixedCopyResource(R.string.review_unreachable),
+                modifier = modifier.revealedOnce(step),
+            )
         is ReviewUiState.ReviewStep.Correct -> CorrectLine(step = step, modifier = modifier)
         ReviewUiState.ReviewStep.Close -> CloseLine(modifier = modifier)
         is ReviewUiState.ReviewStep.Wrong ->
             WrongLine(yours = reviewing.card.shownAnswer, correct = step.correct, modifier = modifier)
     }
 }
+
+@Composable
+private fun Modifier.revealedOnce(step: ReviewUiState.ReviewStep): Modifier =
+    bringIntoViewRequester(rememberRevealOnce(step))
 
 @Composable
 private fun RefusalLine(refusal: ReviewRefusal, onIntent: (ReviewIntent) -> Unit, modifier: Modifier = Modifier) {

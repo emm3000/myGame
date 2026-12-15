@@ -28,7 +28,8 @@ internal fun RecallCard(
         Prompt(text = fixedCopyResource(R.string.review_recall_prompt))
         RecallField(
             typed = card.typed,
-            isReadOnly = reviewing.isBusy || reviewing.isRated,
+            isReadOnly = !reviewing.isWritable,
+            isBusy = reviewing.isBusy,
             goIntent = reviewing.goIntent(),
             onIntent = onIntent,
         )

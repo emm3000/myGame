@@ -68,7 +68,7 @@ private fun ColumnScope.SentenceWriting(
     Prompt(text = fixedCopyResource(R.string.review_sentence_write_prompt))
     SentenceField(
         typed = card.typed,
-        isReadOnly = reviewing.isBusy || reviewing.isRated,
+        isReadOnly = !reviewing.isWritable,
         onIntent = onIntent,
     )
     if (!reviewing.isBusy && !reviewing.isRated) {
