@@ -18,6 +18,7 @@ import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.SchoolPath
 import com.emm.mygame.core.ui.SchoolPathSteps
@@ -58,7 +59,7 @@ private fun LessonRow(card: SchoolUiState.LessonCard, onIntent: (SchoolIntent) -
 }
 
 @Composable
-private fun LessonPath(path: SchoolUiState.PathCounts, modifier: Modifier = Modifier) {
+private fun LessonPath(path: PathCounts, modifier: Modifier = Modifier) {
     if (path.held == 0) return
     val copy: PlayerCopy = rememberPlayerCopy()
     SchoolPath(

@@ -5,5 +5,4 @@ enum class MyGameRegisteredRow {
     Hue,
     Deal,
     Ring,
-    Rate,
 }

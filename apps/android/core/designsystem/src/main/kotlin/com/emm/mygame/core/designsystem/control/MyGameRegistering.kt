@@ -40,5 +40,4 @@ private fun transitionOf(row: MyGameRegisteredRow): MyGameTransition = when (row
     MyGameRegisteredRow.Hue -> MyGameTransitions.hue
     MyGameRegisteredRow.Deal -> MyGameTransitions.deal
     MyGameRegisteredRow.Ring -> MyGameTransitions.ring
-    MyGameRegisteredRow.Rate -> MyGameTransitions.rate
 }

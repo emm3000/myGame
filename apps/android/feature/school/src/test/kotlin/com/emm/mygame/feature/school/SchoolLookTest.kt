@@ -29,6 +29,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.uitesting.textStyleOf
 import org.junit.Assert.assertEquals
@@ -54,7 +55,7 @@ class SchoolLookTest {
         number = 1,
         theme = "A day at work",
         wordCount = 5,
-        path = SchoolUiState.PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
+        path = PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
         isStudied = false,
     )
 

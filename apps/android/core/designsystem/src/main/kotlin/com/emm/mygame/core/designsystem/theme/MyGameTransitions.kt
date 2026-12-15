@@ -18,5 +18,4 @@ object MyGameTransitions {
     val hue: MyGameTransition = MyGameTransition(durationMillis = CALM_MILLIS, easing = standard)
     val deal: MyGameTransition = MyGameTransition(durationMillis = CALM_MILLIS, easing = standard)
     val ring: MyGameTransition = MyGameTransition(durationMillis = CALM_MILLIS, easing = standard)
-    val rate: MyGameTransition = MyGameTransition(durationMillis = CALM_MILLIS, easing = standard)
 }

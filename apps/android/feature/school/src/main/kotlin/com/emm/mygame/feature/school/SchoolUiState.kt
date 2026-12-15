@@ -3,6 +3,7 @@ package com.emm.mygame.feature.school
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -44,8 +45,6 @@ sealed interface SchoolUiState {
         val path: PathCounts,
         val isStudied: Boolean,
     )
-
-    data class PathCounts(val held: Int, val read: Int, val reviewed: Int, val learned: Int)
 
     sealed interface LessonRequestStatus {
 

@@ -9,7 +9,6 @@ import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkResult
 import com.emm.mygame.core.model.town.failedReadRetry
-import com.emm.mygame.core.model.town.readAnswerOf
 import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.projection.repaintDelay
 import com.emm.mygame.core.projection.town.building.StartStatus
@@ -46,7 +45,11 @@ internal class TodayTown(
 
         override suspend fun read(): ReadAnswer<TownSnapshot> {
             onReadAgain()
-            return readAnswerOf(readTown())
+            return when (val answer: TownReadResult = readTown()) {
+                is TownReadResult.Read -> ReadAnswer.Read(answer.town)
+                TownReadResult.NoTown -> ReadAnswer.Ended
+                TownReadResult.Unreachable -> ReadAnswer.Unreachable
+            }
         }
 
         override fun nextReadAfter(held: TownSnapshot, now: Instant): Instant? =

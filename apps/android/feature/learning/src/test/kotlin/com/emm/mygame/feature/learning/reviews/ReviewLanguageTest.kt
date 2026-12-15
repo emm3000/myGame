@@ -18,6 +18,7 @@ import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
@@ -96,7 +97,7 @@ class ReviewLanguageTest {
         dueAt = Instant.parse("2026-11-08T12:00:00Z"),
         path = ReviewUiState.LessonPath(
             number = 1,
-            counts = ReviewUiState.PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
+            counts = PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
         ),
     )
 

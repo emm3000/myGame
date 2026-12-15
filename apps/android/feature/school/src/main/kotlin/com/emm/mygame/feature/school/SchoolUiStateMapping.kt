@@ -3,6 +3,7 @@ package com.emm.mygame.feature.school
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.nextDueAfter
+import com.emm.mygame.core.model.learning.overview.pathCountsOf
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -27,18 +28,6 @@ private fun LearnerSnapshot.Lesson.cardAt(index: Int): SchoolUiState.LessonCard 
     path = pathCountsOf(standings),
     isStudied = isStudied,
 )
-
-private fun pathCountsOf(standings: List<LearnerSnapshot.WordStanding>): SchoolUiState.PathCounts {
-    val past: (LearnerSnapshot.WordStanding) -> Int = { step: LearnerSnapshot.WordStanding ->
-        standings.count { standing: LearnerSnapshot.WordStanding -> standing > step }
-    }
-    return SchoolUiState.PathCounts(
-        held = past(LearnerSnapshot.WordStanding.NotStarted),
-        read = past(LearnerSnapshot.WordStanding.Recognize),
-        reviewed = past(LearnerSnapshot.WordStanding.Recall),
-        learned = past(LearnerSnapshot.WordStanding.Hold),
-    )
-}
 
 private fun LearnerSnapshot.reviewsLineAt(now: Instant, gap: Duration): SchoolUiState.ReviewsLine =
     when (val step: LearnerNextStep = nextStep) {

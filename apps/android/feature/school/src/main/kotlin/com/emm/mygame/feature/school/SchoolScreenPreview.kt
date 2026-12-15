@@ -8,6 +8,7 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -21,7 +22,7 @@ private val previewOpenLesson: SchoolUiState.LessonCard = SchoolUiState.LessonCa
     number = 1,
     theme = "A day at work",
     wordCount = 5,
-    path = SchoolUiState.PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
+    path = PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
     isStudied = false,
 )
 
@@ -33,7 +34,7 @@ private val previewNextLesson: SchoolUiState.LessonCard = previewOpenLesson.copy
 
 private val previewStudiedLesson: SchoolUiState.LessonCard = previewOpenLesson.copy(
     lesson = LessonId("lesson-0"),
-    path = SchoolUiState.PathCounts(held = 5, read = 5, reviewed = 2, learned = 0),
+    path = PathCounts(held = 5, read = 5, reviewed = 2, learned = 0),
     isStudied = true,
 )
 
