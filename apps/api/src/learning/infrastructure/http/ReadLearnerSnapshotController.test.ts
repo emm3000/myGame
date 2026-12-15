@@ -64,7 +64,7 @@ describe('the learner read', () => {
     const ana = await signUp('ana@example.com')
 
     expect(await learnerOf(ana)).toMatchObject({
-      hasBandStarted: false,
+      bandLines: [],
       learning: { retainedWords: null },
       stableWordCount: 0,
       retainedWordCount: 0,
@@ -132,9 +132,9 @@ describe('the learner read', () => {
       `INSERT INTO band_starts (player_id, band, started_at) SELECT id, 1, '2026-11-05T08:00:00Z' FROM players`,
     )
 
-    const { hasBandStarted, bandLines } = await learnerOf(ana)
+    const { bandLines } = await learnerOf(ana)
 
-    expect([hasBandStarted, bandLines]).toEqual([true, [{ band: 1, count: 0, total: 875 }]])
+    expect(bandLines).toEqual([{ band: 1, count: 0, total: 875 }])
   })
 
   it('reads the learner of a studied lesson that left the curriculum', async () => {

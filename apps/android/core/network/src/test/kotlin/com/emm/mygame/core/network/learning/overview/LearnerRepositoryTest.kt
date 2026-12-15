@@ -170,7 +170,6 @@ class LearnerRepositoryTest {
             ),
         ),
         texts = listOf(courseTitle),
-        hasBandStarted = true,
         bandLines = listOf(LearnerSnapshot.BandLine(PlacementBand.First, count = 3, total = 10)),
         retainedWords = LearnerSnapshot.RetainedWords(count = 2, total = 5),
         stableWordCount = 4,
@@ -203,7 +202,7 @@ class LearnerRepositoryTest {
                 """{"text":".","support":null}]},"support":$CASA},""" +
                 """{"wordId":"lesson-1-2","standing":"notStarted","reading":null,"support":null}""" +
                 """],"enteringWordCount":1}],""" +
-                """"texts":[$TEXT],"hasBandStarted":true,"bandLines":[{"band":1,"count":3,"total":10}],""" +
+                """"texts":[$TEXT],"bandLines":[{"band":1,"count":3,"total":10}],""" +
                 """"learning":{"retainedWords":{"count":2,"total":5}},""" +
                 """"stableWordCount":4,"retainedWordCount":2,"nextStep":$LESSON_TO_STUDY,""" +
                 """"chromePhase":"both","scaffold":"es","scaffoldVersion":3,""" +

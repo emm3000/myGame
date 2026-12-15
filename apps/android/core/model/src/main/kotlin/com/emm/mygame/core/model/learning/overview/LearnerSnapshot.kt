@@ -11,7 +11,6 @@ import kotlin.time.Instant
 data class LearnerSnapshot(
     val lessons: List<Lesson>,
     val texts: List<TextTitle>,
-    val hasBandStarted: Boolean,
     val bandLines: List<BandLine>,
     val retainedWords: RetainedWords?,
     val stableWordCount: Int,

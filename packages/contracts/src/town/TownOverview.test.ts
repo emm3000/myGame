@@ -216,7 +216,6 @@ describe('TownOverviewSchema', () => {
 const learnerFields = {
   lessons: [],
   texts: [],
-  hasBandStarted: false,
   bandLines: [],
   lessonSlot: null,
   learning: { retainedWords: null },

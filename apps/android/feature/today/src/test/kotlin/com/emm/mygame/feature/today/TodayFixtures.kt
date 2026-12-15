@@ -42,7 +42,6 @@ internal fun newLearner(
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = listOf(learnerLessonOf(LessonId("lesson-1"), isStudied = isFirstLessonStudied)),
     texts = emptyList(),
-    hasBandStarted = false,
     bandLines = emptyList(),
     retainedWords = null,
     stableWordCount = 0,

@@ -38,7 +38,6 @@ export const LearnerOverviewSchema = z
   .strictObject({
     lessons: z.array(LearnerLessonSchema),
     texts: z.array(TextTitleSchema),
-    hasBandStarted: z.boolean(),
     bandLines: z.array(LearnerBandLineSchema),
     learning: z.strictObject({ retainedWords: LearnerRetainedWordsSchema.nullable() }),
     stableWordCount: WholeCountSchema,

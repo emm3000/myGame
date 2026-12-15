@@ -34,7 +34,6 @@ export const presentLearnerOverview = (
 ): LearnerOverview => ({
   lessons: view.lessons.map((lesson) => presentLesson(lesson)),
   texts: view.texts.map(({ id, title }) => ({ id, title })),
-  hasBandStarted: view.hasBandStarted,
   bandLines: view.bandLines.map(({ band, count, total }) => ({ band, count, total })),
   learning: { retainedWords: view.retainedWords },
   stableWordCount: view.stableWordCount,

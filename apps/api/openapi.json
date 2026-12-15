@@ -3021,9 +3021,6 @@
               "$ref": "#/components/schemas/TextTitle"
             }
           },
-          "hasBandStarted": {
-            "type": "boolean"
-          },
           "bandLines": {
             "type": "array",
             "items": {
@@ -3073,7 +3070,6 @@
         "required": [
           "lessons",
           "texts",
-          "hasBandStarted",
           "bandLines",
           "learning",
           "stableWordCount",

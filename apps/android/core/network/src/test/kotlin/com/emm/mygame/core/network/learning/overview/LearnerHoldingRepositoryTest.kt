@@ -135,7 +135,7 @@ class LearnerHoldingRepositoryTest {
         MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
 
     private fun learnerRetaining(count: Int): String =
-        """{"lessons":[],"texts":[],"hasBandStarted":true,"bandLines":[],""" +
+        """{"lessons":[],"texts":[],"bandLines":[],""" +
             """"learning":{"retainedWords":{"count":$count,"total":5}},"stableWordCount":0,"retainedWordCount":0,""" +
             """"nextStep":{"kind":"caughtUp","reason":"lessonsDone","text":null},""" +
             """"chromePhase":"both","scaffold":"es","scaffoldVersion":3,"nextDueAt":null,""" +
