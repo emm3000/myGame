@@ -3,6 +3,7 @@ package com.emm.mygame.feature.learning.reviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
+import com.emm.mygame.core.model.learning.overview.pathCountsOf
 
 internal fun lessonPathOf(learner: LearnerSnapshot?, reviewed: LessonId?): ReviewUiState.LessonPath? {
     if (learner == null) return null
@@ -15,15 +16,3 @@ internal fun lessonPathOf(learner: LearnerSnapshot?, reviewed: LessonId?): Revie
 
 private fun LearnerSnapshot.Lesson.isInProgress(): Boolean =
     !isRetained && standings.any { standing: WordStanding -> standing != WordStanding.NotStarted }
-
-private fun pathCountsOf(standings: List<WordStanding>): ReviewUiState.PathCounts {
-    val past: (WordStanding) -> Int = { step: WordStanding ->
-        standings.count { standing: WordStanding -> standing > step }
-    }
-    return ReviewUiState.PathCounts(
-        held = past(WordStanding.NotStarted),
-        read = past(WordStanding.Recognize),
-        reviewed = past(WordStanding.Recall),
-        learned = past(WordStanding.Hold),
-    )
-}

@@ -13,6 +13,7 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
@@ -157,7 +158,7 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
             dueAt = Instant.parse("2026-11-05T13:00:00Z"),
             path = ReviewUiState.LessonPath(
                 number = 1,
-                counts = ReviewUiState.PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
+                counts = PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
             ),
         ),
         ReviewUiState.LessonReady(lesson = LessonId("lesson-2"), number = 2),

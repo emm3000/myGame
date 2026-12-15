@@ -21,6 +21,7 @@ import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.frame.BLOCK_HUE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -42,7 +43,7 @@ class ReviewEndScreenTest {
 
     private val lessonTwoPath: ReviewUiState.LessonPath = ReviewUiState.LessonPath(
         number = 2,
-        counts = ReviewUiState.PathCounts(held = 4, read = 3, reviewed = 1, learned = 0),
+        counts = PathCounts(held = 4, read = 3, reviewed = 1, learned = 0),
     )
 
     private val theBlock: SemanticsMatcher = SemanticsMatcher.keyIsDefined(BLOCK_HUE)

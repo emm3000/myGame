@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlin.time.Duration.Companion.seconds
@@ -72,7 +73,7 @@ class SchoolViewModelTest {
                 number = 1,
                 theme = "A day at work",
                 wordCount = 5,
-                path = SchoolUiState.PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
+                path = PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
                 isStudied = false,
             ),
             contentOf(viewModel).lessons.single(),

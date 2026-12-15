@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.ChoiceId
 import kotlin.time.Instant
 
@@ -146,6 +147,4 @@ sealed interface ReviewUiState {
     data class RetainedLesson(val number: Int?, val words: List<String>)
 
     data class LessonPath(val number: Int, val counts: PathCounts)
-
-    data class PathCounts(val held: Int, val read: Int, val reviewed: Int, val learned: Int)
 }

@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -149,7 +150,7 @@ class ReviewEndViewModelTest {
         assertEquals(
             ReviewUiState.LessonPath(
                 number = 1,
-                counts = ReviewUiState.PathCounts(held = 2, read = 1, reviewed = 1, learned = 0),
+                counts = PathCounts(held = 2, read = 1, reviewed = 1, learned = 0),
             ),
             pathAtTheEnd(learner),
         )
@@ -185,7 +186,7 @@ class ReviewEndViewModelTest {
         assertEquals(
             ReviewUiState.LessonPath(
                 number = 2,
-                counts = ReviewUiState.PathCounts(held = 2, read = 1, reviewed = 1, learned = 0),
+                counts = PathCounts(held = 2, read = 1, reviewed = 1, learned = 0),
             ),
             (end as ReviewUiState.NothingDue).path,
         )

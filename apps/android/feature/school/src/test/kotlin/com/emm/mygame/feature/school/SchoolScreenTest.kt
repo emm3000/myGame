@@ -24,6 +24,7 @@ import com.emm.mygame.core.designsystem.frame.SKELETON_BLOCK
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.PathCounts
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -44,7 +45,7 @@ class SchoolScreenTest {
         number = 1,
         theme = "A day at work",
         wordCount = 5,
-        path = SchoolUiState.PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
+        path = PathCounts(held = 0, read = 0, reviewed = 0, learned = 0),
         isStudied = false,
     )
 
