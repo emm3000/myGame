@@ -22,6 +22,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.TestClock
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -40,8 +41,10 @@ internal fun TestScope.openReview(
     learning: FakeLearningRepository,
     deviceNow: Instant = firstReadAt,
     learner: FakeLearnerRepository = FakeLearnerRepository(),
+    voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
 ): ReviewViewModel {
-    val viewModel: ReviewViewModel = ReviewViewModel(learning, learner, TestClock(testScheduler, deviceNow))
+    val viewModel: ReviewViewModel =
+        ReviewViewModel(learning, learner, voice, TestClock(testScheduler, deviceNow))
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
@@ -115,6 +118,8 @@ internal fun learnerReading(vararg lessons: LearnerSnapshot.Lesson): LearnerRead
         readAt = firstReadAt,
     ),
 )
+
+internal val quietListen: ReviewUiState.ListenState = ReviewUiState.ListenState(canListen = true, isSounding = false)
 
 internal val schoolRecognition: DueReview.Recognition = DueReview.Recognition(
     wordId = WordId("lesson-1-2"),

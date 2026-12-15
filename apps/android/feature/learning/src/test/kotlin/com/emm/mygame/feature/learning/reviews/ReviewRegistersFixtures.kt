@@ -16,6 +16,8 @@ internal val dealtSchool: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
         choices = schoolRecognition.choices,
         chosen = null,
         openSpan = null,
+        isShown = true,
+        listen = quietListen,
     ),
     step = ReviewUiState.ReviewStep.Answering,
     isDealtFromStack = true,

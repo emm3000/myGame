@@ -19,6 +19,8 @@ import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
 import kotlin.time.Instant
 
+private val previewListen: ReviewUiState.ListenState = ReviewUiState.ListenState(canListen = true, isSounding = false)
+
 private val previewRecognition: ReviewUiState.ReviewCard.Recognition = ReviewUiState.ReviewCard.Recognition(
     wordId = WordId("lesson-1-2"),
     word = "school",
@@ -36,6 +38,8 @@ private val previewRecognition: ReviewUiState.ReviewCard.Recognition = ReviewUiS
     ),
     chosen = null,
     openSpan = null,
+    isShown = true,
+    listen = previewListen,
 )
 
 private val previewRecall: ReviewUiState.ReviewCard.Recall = ReviewUiState.ReviewCard.Recall(
@@ -94,6 +98,8 @@ private val previewReviewing: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
 private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
 
     override val values: Sequence<ReviewUiState> = sequenceOf(
+        previewReviewing.copy(card = previewRecognition.copy(isShown = false)),
+        previewReviewing.copy(card = previewRecognition.copy(listen = previewListen.copy(canListen = false))),
         previewReviewing,
         previewReviewing.copy(card = previewRecognition.copy(openSpan = 3)),
         previewReviewing.copy(card = previewWithheldRecognition),

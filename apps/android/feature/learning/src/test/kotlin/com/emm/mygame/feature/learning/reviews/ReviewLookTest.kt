@@ -59,6 +59,8 @@ class ReviewLookTest {
         choices = schoolRecognition.choices,
         chosen = schoolRecognition.choices.first().id,
         openSpan = null,
+        isShown = true,
+        listen = quietListen,
     )
 
     private val recall: ReviewUiState.ReviewCard.Recall = ReviewUiState.ReviewCard.Recall(

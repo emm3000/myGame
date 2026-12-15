@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning.reviews
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -20,12 +21,9 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 
 @Composable
 internal fun ReviewBlock(
-    cue: String,
-    frame: MyGameFrame,
-    openSpan: Int?,
     reviewing: ReviewUiState.Reviewing,
-    onIntent: (ReviewIntent) -> Unit,
     modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val walked: Int = reviewing.walked
     val dueAfter: Int = reviewing.dueCount - 1
@@ -38,21 +36,30 @@ internal fun ReviewBlock(
         MyGameBlock(
             hue = blockHueOf(walked),
             modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        ) {
-            MyGameText(
-                text = cue,
-                style = wordStyle(),
-                color = MyGameTheme.colors.onBlock,
-                modifier = Modifier.semantics { heading() },
-            )
-            MyGameFrameText(
-                frame = frame,
-                openPiece = openSpan,
-                style = MyGameTypography.reading,
-                onPieceTap = { spanIndex: Int -> onIntent(ReviewIntent.SupportTapped(spanIndex)) },
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-            frame.openedSupportOf(openSpan)?.let { support: MyGameWordSupport -> MyGameSupportLine(support = support) }
-        }
+            content = content,
+        )
     }
+}
+
+@Composable
+internal fun ColumnScope.CueAndFrame(
+    cue: String,
+    frame: MyGameFrame,
+    openSpan: Int?,
+    onIntent: (ReviewIntent) -> Unit,
+) {
+    MyGameText(
+        text = cue,
+        style = wordStyle(),
+        color = MyGameTheme.colors.onBlock,
+        modifier = Modifier.semantics { heading() },
+    )
+    MyGameFrameText(
+        frame = frame,
+        openPiece = openSpan,
+        style = MyGameTypography.reading,
+        onPieceTap = { spanIndex: Int -> onIntent(ReviewIntent.SupportTapped(spanIndex)) },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    frame.openedSupportOf(openSpan)?.let { support: MyGameWordSupport -> MyGameSupportLine(support = support) }
 }

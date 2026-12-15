@@ -16,6 +16,10 @@ sealed interface ReviewIntent {
 
     data class SupportTapped(val spanIndex: Int) : ReviewIntent
 
+    data object ListenTapped : ReviewIntent
+
+    data object ShowTapped : ReviewIntent
+
     data object HintTapped : ReviewIntent
 
     data object CheckTapped : ReviewIntent

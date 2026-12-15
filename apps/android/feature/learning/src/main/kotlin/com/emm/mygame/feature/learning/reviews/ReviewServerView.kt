@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 internal data class ReviewServerView(
     val gap: Duration,
@@ -13,6 +14,20 @@ internal data class ReviewServerView(
     val reviewedLesson: LessonId?,
     val learner: LearnerSnapshot?,
 ) {
+
+    fun dealt(reviews: DueReviews): ReviewServerView = copy(
+        readFirstOnArrival = readFirstOnArrival ?: reviews.readFirst,
+        dealtLesson = reviews.due.firstOrNull()?.lesson,
+    )
+
+    fun lessonReadyIn(reviews: DueReviews): ReviewUiState.LessonReady? {
+        val lesson: LessonId = reviews.due.firstOrNull()?.lesson ?: return null
+        if (lesson !in reviews.readFirst || lesson in readFirstOnArrival.orEmpty()) return null
+        return ReviewUiState.LessonReady(lesson = lesson, number = shownNumberOf(learner, lesson))
+    }
+
+    fun endAt(nextDueAt: Instant): ReviewUiState.NothingDue =
+        ReviewUiState.NothingDue(dueAt = nextDueAt - gap, path = lessonPathOf(learner, reviewedLesson))
 
     companion object {
         val none: ReviewServerView = ReviewServerView(

@@ -33,6 +33,8 @@ class ReviewAnswerViewModelTest {
                     choices = schoolRecognition.choices,
                     chosen = null,
                     openSpan = null,
+                    isShown = false,
+                    listen = quietListen,
                 ),
                 awaitReviewing().card,
             )
