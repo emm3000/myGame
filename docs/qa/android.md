@@ -54,7 +54,7 @@ A run takes one row, its charter inside the box. The two `learning` halves are t
 - **The emulator** is the peer's own AVD, `mygame-<name>`, on API 36 (`apps/android/CLAUDE.md`, *Commands*). Every `adb` command carries `-s emulator-<port>`.
 - **Accounts.** Each case that changes state starts on a fresh account, `qa-<scaffold>-<case>@qa.test` with the password `qa-password-1`, signed up in the app, or by the shortcut in **Shortcuts that keep the box** when the case only needs the account in its Setup. `<scaffold>` is `es` or `none`, as the case's Setup says. `<town name>` is any name that is not blank, as `FoundTown` takes it.
 - **A bearer for the api**, when a Verify line reads the api: `curl -s -X POST http://localhost:<API_PORT>/auth/sign-in/native -H 'content-type: application/json' -d '{"email":"…","password":"qa-password-1"}' | jq -r .token`. That opens a second session and leaves the phone's alone.
-- **Typing.** `adb shell input text` goes through the keyboard, which corrects a misspelled word at the next space or at Enter (#2716). Tap the keyboard's own keys for a string that must stay misspelled.
+- **Typing.** `adb shell input text` goes through the keyboard, which corrects a misspelled word at the next space or at Enter (#2716). Tap the keyboard's own keys for a string that must stay misspelled. The whole sentences of REV-02, NET-01 and WRD-03 need `%s` for each space and `\'` for an apostrophe, the command in double quotes: `adb -s emulator-<port> shell "input text we\'re%sat%sschool"` types `we're at school`.
 - **The database**: `docker exec -i mygame-<name>-pg psql -U postgres -d mygame_<name>`. Every SQL below runs there.
 
 ### Recipe: an account and a town by the api
@@ -249,11 +249,11 @@ Airplane mode cuts the emulator from the api and leaves `adb` connected. Type fi
 adb -s emulator-<port> shell cmd connectivity airplane-mode enable
 ```
 
-To put the network back, and wait until the phone has it:
+To put the network back, and wait at most 60 seconds until the phone has it (an exit of `124` means it never came back):
 
 ```sh
 adb -s emulator-<port> shell cmd connectivity airplane-mode disable
-until adb -s emulator-<port> shell dumpsys connectivity | rg -q IS_VALIDATED; do sleep 1; done
+/usr/bin/timeout -k 1 60 sh -c 'until adb -s emulator-<port> shell dumpsys connectivity | rg -q IS_VALIDATED; do sleep 1; done'
 ```
 
 `adb -s emulator-<port> shell settings get global airplane_mode_on` answers `0` when the case ends.
@@ -272,7 +272,7 @@ until adb -s emulator-<port> shell dumpsys connectivity | rg -q IS_VALIDATED; do
 - **The journey rules** of the android-cli skill (`~/.claude/skills/android-cli/references/journeys.md`) apply to every case. Do each step exactly as written, and on its own. When the app disagrees with a `Verify` line, the app is wrong, and the case fails. Keep debugging to a minimum and report the failure. A crash, an exit or a freeze fails the case.
 - **A count is read from the layout text**, never from a screenshot, since Google lists counting as inconsistent for agents.
 - **A screenshot waits for the frame to settle.** After a rotation or a font-scale change, wait about 1 s, or read `android layout` first and shoot only once it shows the new orientation or scale: #1248's shot was likely a frame of the rotation, since trunk did not reproduce it. A fail that rests on one screenshot is backed by a second shot, or by a screenrecord (`adb -s emulator-<port> shell screenrecord --time-limit 10 /sdcard/<case>.mp4`, then `adb -s emulator-<port> pull /sdcard/<case>.mp4`), before it is filed.
-- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Smoke's own server waits (the farm and homes 2) take about 5 minutes before any tapping; run 13 walked the 7 cases in 27 minutes, one lesson's wait of 5 minutes among them, and the 15-minute charter comes on top, so the box holds them, rather than seeding them. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. The halves of `learning` have not run yet. At that rate:
+- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Smoke's own server waits (the farm and homes 2) take about 5 minutes before any tapping; run 13 walked the 7 cases in 27 minutes, and the 15-minute charter comes on top, so the box holds them, rather than seeding them. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. The halves of `learning` have not run yet. At that rate:
   - *Lessons and reviews* is about 70 minutes of walk and 15 of charter: NET-01 is worth five cases, REV-02 three, LES-03 two and the other four one each, 14 for each of the two accounts.
   - *Layouts, bar and reminder* is about 60 minutes of walk and 15 of charter: 11 cases, and RND-02's 12 screens in two positions on two accounts, 48 looks at about 40 seconds each.
 - **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native` and, when the case needs a town, `POST /town`, as **Recipe: an account and a town by the api** runs them; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
@@ -466,6 +466,7 @@ Setup: a fresh `none` account with no town; the word at position 1 a sentence re
 
 Source: ADR 057, *The navigation bar*; PRD S22
 Setup: a fresh `none` account with a named town; the words at positions 2 to 5 stable and not due, and the word at position 1 in learning, its `last_review_at` 7 minutes ago, so it falls due in 3 minutes (*Recipe: seed cards*)
+Until #2700 merges, step 3 fails: the count does not rise until Learn is opened. That fail is expected. Record it with `#2700` in the Note column and file nothing.
 
 1. Open Learn. Verify *No reviews due now.*, and no count on the bar's Learn tab.
 2. Open the Town tab and stay on it, with no tap, until the review has fallen due, plus one minute.
@@ -481,7 +482,7 @@ Setup: a fresh `none` account with no town; the word at position 7, *people*, a 
 
 1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.school.school_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
 2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.school.school_sentence_check`, *Check my sentence*. Verify `android.school.school_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
-3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.* Put the network back and ask again. Verify *It starts with “p” and has 6 letters.*
+3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.* Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint. No case covers a recall's hint cut: there, the next *Check* empties the field and sends nothing (#2717).
 4. **Answer, a sentence.** Write `many people work at school`, cut the network and check it. Verify the same line and the sentence still in its field. Put the network back and check again. Verify the comparison, *Missing from yours: the*.
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
 6. **Answer, a word.** On *We have a school in our ____.*, type `town`, cut the network and check it. Verify the same line and the word still in its field. Put the network back and check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of. Type it again and check it. Verify *Correct.*
@@ -661,7 +662,7 @@ Setup: a fresh `none` account with a town; dark theme (`adb shell cmd uimode nig
 Source: ADR 057, *What the slices still owe*; ADR 065, section 3; ADR 066, section 2
 Setup: a fresh account with no town, once `es` and once `none`; the words at positions 1, 2 and 3 due for a recognition, a day-2 recall and a sentence recall, and positions 4 to 155 stable and not due (*Recipe: seed cards*); a phone with a voice; font scale 2.0
 
-Walk the screens below. At each one, look in portrait, then in landscape, then turn back (`adb shell settings put system accelerometer_rotation 0`, then `user_rotation 1` for landscape and `0` for portrait). Verify in both that no label is cut and every control can be reached by scrolling. The typed sentence and the typed word survive the turn. The word *work* shows a later frame at this stage, *Where do you ____?*
+Walk the screens below. At each one, look in portrait, then in landscape, then turn back (`adb shell settings put system accelerometer_rotation 0`, then `user_rotation 1` for landscape and `0` for portrait). Verify in both that no label is cut and every control can be reached by scrolling. The typed sentence and the typed word survive the turn. The word *work* shows a later frame at this stage, not lesson 1's.
 
 | Screen | How to reach it |
 |---|---|
