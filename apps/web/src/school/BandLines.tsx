@@ -5,10 +5,9 @@ import { LabelText } from '../design-system/LabelText'
 
 export interface BandLinesProps {
   readonly bandLines: LearnerOverview['bandLines']
-  readonly hasBandStarted: boolean
 }
 
-export function BandLines({ bandLines, hasBandStarted }: BandLinesProps): ReactElement {
+export function BandLines({ bandLines }: BandLinesProps): ReactElement {
   const { fixedCopy } = usePlayerCopy()
   return (
     <>
@@ -22,11 +21,6 @@ export function BandLines({ bandLines, hasBandStarted }: BandLinesProps): ReactE
             </p>
           ))}
         </div>
-      )}
-      {hasBandStarted && (
-        <p className="m-0 font-sans text-body text-ink-muted">
-          <LabelText label={fixedCopy((catalog) => catalog.schoolHoldoutNote())} />
-        </p>
       )}
     </>
   )

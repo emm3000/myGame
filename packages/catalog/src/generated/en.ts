@@ -16,18 +16,6 @@ export const authSignUpSwitchLink = (): string => `Sign in`
 export const authSignUpSwitchPrompt = (): string => `Already have an account?`
 export const authSignUpTitle = (): string => `Create your account`
 export const authTagline = (): string => `Learn English while your town grows.`
-export const holdoutCheckDone = (): string => `Thanks. Your answers are saved.`
-export const holdoutCheckDueLine = ({ band, week }: { readonly band: string | number; readonly week: string | number }): string => `Band ${String(band)}, week ${String(week)}: a check of words you studied and words kept back. Your score does not change your lessons.`
-export const holdoutCheckFailed = (): string => `We couldn't read your check.`
-export const holdoutCheckLoading = (): string => `Reading your check…`
-export const holdoutCheckRefusalInvalid = (): string => `We could not save your answers.`
-export const holdoutCheckRefused = (): string => `This check is not open now.`
-export const holdoutCheckSend = (): string => `Send your answers`
-export const holdoutCheckSkip = (): string => `Skip the check`
-export const holdoutCheckSkipLine = (): string => `Your lessons are the same whether you take it or skip it.`
-export const holdoutCheckSkipped = (): string => `You skipped this check.`
-export const holdoutCheckStart = (): string => `Start the check`
-export const holdoutCheckTitle = (): string => `Word check`
 export const mailResetSubject = (): string => `Change your password`
 export const mailResetText = ({ link }: { readonly link: string | number }): string => `Someone asked to change your Townword password. If it was you, open this link and choose a new one:\n\n${String(link)}\n\nThe link works for one hour and only once.\n\nIf you did not ask for this, ignore this email: your password stays the same.`
 export const mailVerificationSubject = (): string => `Confirm your email`
@@ -229,7 +217,6 @@ export const scaffoldLabel = (): string => `Help language`
 export const scaffoldNone = (): string => `None: everything in English, with English definitions`
 export const schoolBandLine = ({ band, count, total }: { readonly band: string | number; readonly count: string | number; readonly total: string | number }): string => `Band ${String(band)}: ${String(count)} of ${String(total)} words studied`
 export const schoolGoToLessons = (): string => `Go to your lessons`
-export const schoolHoldoutNote = (): string => `1 word in 10 is kept back for two later checks and comes back after the last one.`
 export const schoolLessonNext = (): string => `Next lesson`
 export const schoolLessonNothingToRead = (): string => `No words to read now.`
 export const schoolLessonReadWords = (): string => `Read the words`

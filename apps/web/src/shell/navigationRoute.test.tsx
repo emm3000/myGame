@@ -84,7 +84,6 @@ it.each([
   ['/reviews', es.shellNavigationToday(), '/'],
   ['/placement', es.shellNavigationToday(), '/'],
   ['/learn/lessons/lesson-1', es.shellNavigationToday(), '/'],
-  ['/learn/check/1/8', es.shellNavigationToday(), '/'],
 ])('links back from %s to %s, its open tab or Today on a task', async (path, tab, root) => {
   renderAppAt(path, signedInClient)
 

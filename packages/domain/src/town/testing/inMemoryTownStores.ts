@@ -1,5 +1,5 @@
 import { inMemoryAccounts } from '#account/testing/inMemoryAccounts'
-import { inMemoryBandStarts } from '#holdout/testing/inMemoryBandStarts'
+import { inMemoryBandStarts } from '#learning/curriculum/testing/inMemoryBandStarts'
 import { inMemoryRetainedLessons } from '#learning/retention/testing/inMemoryRetainedLessons'
 import { inMemoryPendingReviews } from '#learning/reviews/testing/inMemoryPendingReviews'
 import { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'

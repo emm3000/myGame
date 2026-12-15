@@ -57,7 +57,7 @@ it('draws the banner over a failed town read', async () => {
   expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
 })
 
-it.each(['/reviews', '/learn/lessons/lesson-1', '/placement', '/learn/check/1/8'])(
+it.each(['/reviews', '/learn/lessons/lesson-1', '/placement'])(
   'draws no banner on the task screen %s',
   async (path) => {
     renderAppAt(path, stubApiClient({ currentPlayer: async () => unverifiedPlayer }))

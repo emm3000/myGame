@@ -28,7 +28,6 @@ import { Route as SignedInLearnLessonsLessonIdRouteImport } from './routes/_sign
 import { Route as SignedInLearnTextsTextIdRouteImport } from './routes/_signedIn/learn.texts.$textId'
 import { Route as SignedInTownMapIndexRouteImport } from './routes/_signedIn/town.map.index'
 import { Route as SignedInTownMapAreaRouteImport } from './routes/_signedIn/town.map.$area'
-import { Route as SignedInLearnCheckBandWeekRouteImport } from './routes/_signedIn/learn.check.$band.$week'
 
 const GuestRoute = GuestRouteImport.update({
   id: '/_guest',
@@ -125,12 +124,6 @@ const SignedInTownMapAreaRoute = SignedInTownMapAreaRouteImport.update({
   path: '/town/map/$area',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInLearnCheckBandWeekRoute =
-  SignedInLearnCheckBandWeekRouteImport.update({
-    id: '/learn/check/$band/$week',
-    path: '/learn/check/$band/$week',
-    getParentRoute: () => SignedInRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInIndexRoute
@@ -150,7 +143,6 @@ export interface FileRoutesByFullPath {
   '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
   '/town/map/$area': typeof SignedInTownMapAreaRoute
   '/town/map/': typeof SignedInTownMapIndexRoute
-  '/learn/check/$band/$week': typeof SignedInLearnCheckBandWeekRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInIndexRoute
@@ -170,7 +162,6 @@ export interface FileRoutesByTo {
   '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
   '/town/map/$area': typeof SignedInTownMapAreaRoute
   '/town/map': typeof SignedInTownMapIndexRoute
-  '/learn/check/$band/$week': typeof SignedInLearnCheckBandWeekRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -193,7 +184,6 @@ export interface FileRoutesById {
   '/_signedIn/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
   '/_signedIn/town/map/$area': typeof SignedInTownMapAreaRoute
   '/_signedIn/town/map/': typeof SignedInTownMapIndexRoute
-  '/_signedIn/learn/check/$band/$week': typeof SignedInLearnCheckBandWeekRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,7 +205,6 @@ export interface FileRouteTypes {
     | '/learn/texts/$textId'
     | '/town/map/$area'
     | '/town/map/'
-    | '/learn/check/$band/$week'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -235,7 +224,6 @@ export interface FileRouteTypes {
     | '/learn/texts/$textId'
     | '/town/map/$area'
     | '/town/map'
-    | '/learn/check/$band/$week'
   id:
     | '__root__'
     | '/_guest'
@@ -257,7 +245,6 @@ export interface FileRouteTypes {
     | '/_signedIn/learn/texts/$textId'
     | '/_signedIn/town/map/$area'
     | '/_signedIn/town/map/'
-    | '/_signedIn/learn/check/$band/$week'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -402,13 +389,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInTownMapAreaRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/learn/check/$band/$week': {
-      id: '/_signedIn/learn/check/$band/$week'
-      path: '/learn/check/$band/$week'
-      fullPath: '/learn/check/$band/$week'
-      preLoaderRoute: typeof SignedInLearnCheckBandWeekRouteImport
-      parentRoute: typeof SignedInRoute
-    }
   }
 }
 
@@ -439,7 +419,6 @@ interface SignedInRouteChildren {
   SignedInLearnTextsTextIdRoute: typeof SignedInLearnTextsTextIdRoute
   SignedInTownMapAreaRoute: typeof SignedInTownMapAreaRoute
   SignedInTownMapIndexRoute: typeof SignedInTownMapIndexRoute
-  SignedInLearnCheckBandWeekRoute: typeof SignedInLearnCheckBandWeekRoute
 }
 
 const SignedInRouteChildren: SignedInRouteChildren = {
@@ -455,7 +434,6 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInLearnTextsTextIdRoute: SignedInLearnTextsTextIdRoute,
   SignedInTownMapAreaRoute: SignedInTownMapAreaRoute,
   SignedInTownMapIndexRoute: SignedInTownMapIndexRoute,
-  SignedInLearnCheckBandWeekRoute: SignedInLearnCheckBandWeekRoute,
 }
 
 const SignedInRouteWithChildren = SignedInRoute._addFileChildren(

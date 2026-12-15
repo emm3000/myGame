@@ -1,4 +1,4 @@
-import type { BandStart } from '#holdout/domain/BandStart'
+import type { BandStart } from '#learning/curriculum/domain/BandStart'
 import { isPlacementDrawable, type PlacementContent } from './placementSamplesDrawn'
 
 export const isPlacementOffered = (

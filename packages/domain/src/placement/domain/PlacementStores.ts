@@ -1,5 +1,5 @@
 import type { Accounts } from '#account/domain/Accounts'
-import type { BandStartRepository } from '#holdout/domain/BandStartRepository'
+import type { BandStartRepository } from '#learning/curriculum/domain/BandStartRepository'
 import type { PlacementRepository } from './PlacementRepository'
 
 export type PlacementStores = {

@@ -1,7 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
 import type { LessonLibrary } from '#content/domain/LessonLibrary'
-import { inMemoryBandStarts } from '#holdout/testing/inMemoryBandStarts'
 import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
@@ -60,7 +59,6 @@ const learnerWithNoTown = () => {
       },
     },
     placements: inMemoryPlacements([]),
-    bandStarts: inMemoryBandStarts([]),
     pendingReviews: inMemoryPendingReviews(),
     reviewLog: inMemoryReviewLog(),
     retainedLessons: inMemoryRetainedLessons([]),

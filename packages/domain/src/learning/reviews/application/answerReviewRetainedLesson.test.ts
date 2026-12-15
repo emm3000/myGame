@@ -1,5 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { MemoryCard } from '#memory/domain/MemoryCard'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
 import {
   arrange,
@@ -8,13 +7,10 @@ import {
   frozenClock,
   lastRecallAt,
   learner,
-  minutesAfterFinish,
-  ownedBy,
   recallCard,
   retainedCard,
   retainedExceptSchool,
   retainedLessonsOf,
-  schoolReleasedAt,
 } from '../testing/answerReviewFixtures'
 import { answerReview } from './answerReview'
 
@@ -66,39 +62,6 @@ describe('answerReview', () => {
     assert(answered.ok)
     expect(answered.value).toMatchObject({ kind: 'rated', rating: 'again' })
     expect(await retainedLessonsOf(retainedLessons)).toEqual([lessonOneRetained])
-  })
-
-  it('retains no released lesson', async () => {
-    const { retainedLessons, dependencies } = arrange(
-      retainedExceptSchool(firstRecallDoneCard),
-      lastRecallAt,
-      [schoolReleasedAt(minutesAfterFinish(1))],
-    )
-
-    await answerReview({ playerId: learner, wordId: 'school', answer: 'school' }, dependencies)
-
-    expect(await retainedLessonsOf(retainedLessons)).toEqual([])
-  })
-
-  it('never holds back a lesson on its released word', async () => {
-    const { dependencies } = arrange(
-      [
-        ownedBy('home', retainedCard),
-        ownedBy('work', retainedCard),
-        ownedBy('money', retainedCard),
-        ownedBy('food', firstRecallDoneCard),
-        ownedBy('school', MemoryCard.entered(lastRecallAt)),
-      ],
-      lastRecallAt,
-      [schoolReleasedAt(minutesAfterFinish(1))],
-    )
-
-    const answered = await answerReview(
-      { playerId: learner, wordId: 'food', answer: 'food' },
-      dependencies,
-    )
-
-    expect(answered).toMatchObject({ ok: true, value: { retainedLesson: lessonOneRetained } })
   })
 
   it('retains no lesson on a recall that reaches 7 days of stability within a week of the last review', async () => {

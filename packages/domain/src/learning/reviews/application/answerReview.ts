@@ -1,6 +1,4 @@
 import type { DomainError } from '#DomainError'
-import type { BandStartRepository } from '#holdout/domain/BandStartRepository'
-import { type ReleaseContent, releasedLessonsOf } from '#holdout/domain/releasedLessonsOf'
 import type { MemoryCard } from '#memory/domain/MemoryCard'
 import type { MemoryTerms } from '#memory/domain/MemoryTerms'
 import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
@@ -28,9 +26,8 @@ import type { ReviewLogEntry } from '../domain/ReviewLogEntry'
 import { ratingOf } from '../domain/ratingOf'
 import { reviewLogEntryOf } from '../domain/reviewLogEntryOf'
 
-export type AnswerReviewDependencies = ReleaseContent & {
+export type AnswerReviewDependencies = {
   readonly cards: CardRepository
-  readonly bandStarts: Pick<BandStartRepository, 'bandStartsOf'>
   readonly pendingReviews: PendingReviewRepository
   readonly reviewLog: ReviewLog
   readonly lessons: LessonCatalog
@@ -66,22 +63,12 @@ const cardsAfterAnswer = (
 
 const lessonRetainedBy = async (
   playerId: PlayerId,
-  review: DueReview,
-  before: ReadonlyArray<HeldCard>,
+  { lesson }: DueReview,
   after: ReadonlyArray<HeldCard>,
   retainedAt: Instant,
   dependencies: AnswerReviewDependencies,
 ): Promise<Result<RetainedLesson | undefined, DomainError>> => {
-  const { lesson } = review
-  const starts = await dependencies.bandStarts.bandStartsOf(playerId)
-  if (!starts.ok) {
-    return starts
-  }
-  const released = releasedLessonsOf(starts.value, before, dependencies).flatMap(({ words }) =>
-    words.map(({ id }) => id),
-  )
-  const afterReview = after.filter(({ wordId }) => !released.includes(wordId))
-  if (released.includes(review.word.id) || !isLessonRetained(lesson, afterReview)) {
+  if (!isLessonRetained(lesson, after)) {
     return ok(undefined)
   }
   return storeRetainedLesson(playerId, lesson, retainedAt, dependencies)
@@ -153,14 +140,7 @@ export const answerReview = async (
     return recorded
   }
   const after = cardsAfterAnswer(held.value, wordId, next.value)
-  const retained = await lessonRetainedBy(
-    playerId,
-    review.value,
-    held.value,
-    after,
-    now,
-    dependencies,
-  )
+  const retained = await lessonRetainedBy(playerId, review.value, after, now, dependencies)
   if (!retained.ok) {
     return retained
   }

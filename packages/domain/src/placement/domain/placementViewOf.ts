@@ -1,4 +1,4 @@
-import type { BandStart } from '#holdout/domain/BandStart'
+import type { BandStart } from '#learning/curriculum/domain/BandStart'
 import type { Scaffold } from '#learning/scaffold/domain/Scaffold'
 import { askedSampleOf } from './askedSampleOf'
 import type { Placement } from './Placement'

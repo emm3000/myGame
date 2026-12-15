@@ -1,5 +1,5 @@
 import type { Accounts } from '#account/domain/Accounts'
-import type { BandStartRepository } from '#holdout/domain/BandStartRepository'
+import type { BandStartRepository } from '#learning/curriculum/domain/BandStartRepository'
 import type { CardRepository } from '#learning/domain/CardRepository'
 import type { RetainedLessonRepository } from '#learning/retention/domain/RetainedLessonRepository'
 import type { PendingReviewRepository } from '#learning/reviews/domain/PendingReviewRepository'

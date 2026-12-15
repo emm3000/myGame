@@ -96,15 +96,3 @@ it('reads the placement in English under none', async () => {
 
   expect(await loadingLine()).toBe(en.placementLoading())
 })
-
-it('keeps the check loading line in Spanish in the English phase', async () => {
-  renderAppAt('/learn/check/1/8', servingTownIn(englishPhase, { holdoutChecks: neverAnswering }))
-
-  expect(await loadingLine()).toBe(es.holdoutCheckLoading())
-})
-
-it('reads the check in English under none', async () => {
-  renderAppAt('/learn/check/1/8', servingTownIn(noScaffold, { holdoutChecks: neverAnswering }))
-
-  expect(await loadingLine()).toBe(en.holdoutCheckLoading())
-})

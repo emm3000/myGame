@@ -74,7 +74,7 @@ it("adds an entry to the browser's history at a tab", async () => {
   await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
 })
 
-it.each(['/learn/lessons/lesson-1', '/learn/check/1/8', '/reviews', '/placement'])(
+it.each(['/learn/lessons/lesson-1', '/reviews', '/placement'])(
   'draws no bar on the task screen %s',
   async (path) => {
     renderAppAt(path, signedIn())

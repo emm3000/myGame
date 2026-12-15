@@ -1,6 +1,9 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import { inMemoryBandStarts, type OwnedBandStart } from '#holdout/testing/inMemoryBandStarts'
+import {
+  inMemoryBandStarts,
+  type OwnedBandStart,
+} from '#learning/curriculum/testing/inMemoryBandStarts'
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import type { RandomSource } from '#platform/domain/RandomSource'
@@ -206,7 +209,7 @@ describe('BeginPlacement', () => {
       starts: [
         {
           playerId: ana,
-          start: { band: 1, startedAt: firstSignInAt, heldOutWords: [], checks: [] },
+          start: { band: 1, startedAt: firstSignInAt },
         },
       ],
     })

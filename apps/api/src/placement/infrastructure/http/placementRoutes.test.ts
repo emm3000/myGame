@@ -336,7 +336,7 @@ describe('the placement routes', () => {
     expect((await send(player, 'POST', '/placement')).status).toBe(409)
   })
 
-  it('starts a placed-out lesson without a holdout draw', async () => {
+  it('starts a placed-out lesson without a band start', async () => {
     const player = await signUp()
     await answerBandOne(player, 30)
     expect((await send(player, 'POST', '/town', { name: 'Maple Falls' })).status).toBe(200)
