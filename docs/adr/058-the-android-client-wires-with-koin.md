@@ -234,7 +234,7 @@ holds it. Nothing calls `startKoin`, and no global Koin exists.**
 | Module | File | What it binds |
 |---|---|---|
 | `app` | `AppBindings.kt` | the root: it includes the three below and binds the clock, the session's token store and its cipher, `SessionEnds`, the player's languages, `ApiRepositories` and the eight repositories it builds |
-| `app` | `navigation/ScreenBindings.kt` | every ViewModel: it includes the ten features' bindings and binds `TownFollowViewModel` and `PlayerLanguageViewModel` |
+| `app` | `navigation/ScreenBindings.kt` | every ViewModel: it includes the ten features' bindings and binds `ShellReadsViewModel` and `PlayerLanguageViewModel` |
 | `app` | `reminder/ReminderBindings.kt` | the alarm, the store, the sink, the study answers and the notifications |
 | `app` | `theme/ThemeBindings.kt` | the theme store |
 | each of the ten `feature:*` modules | `<Feature>Bindings.kt`, at the module's root package | its ViewModels |
