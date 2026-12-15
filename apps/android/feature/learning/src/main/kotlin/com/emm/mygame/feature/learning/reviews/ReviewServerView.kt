@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.reviews
 
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -27,6 +28,13 @@ internal data class ReviewServerView(
         if (lesson !in reviews.readFirst || lesson in readFirstOnArrival.orEmpty()) return null
         return ReviewUiState.LessonReady(lesson = lesson, number = shownNumberOf(learner, lesson))
     }
+
+    fun isLearnerReadDueAfter(verdict: ReviewVerdict): Boolean {
+        val hasRetainedLesson: Boolean = (verdict as? ReviewVerdict.Correct)?.retainedLesson != null
+        return hasRetainedLesson || reread?.let(::isRoundEndIn) == true
+    }
+
+    private fun isRoundEndIn(reviews: DueReviews): Boolean = reviews.due.isEmpty() || lessonReadyIn(reviews) != null
 
     fun endAt(nextDueAt: Instant): ReviewUiState.NothingDue =
         ReviewUiState.NothingDue(dueAt = nextDueAt - gap, path = lessonPathOf(learner, reviewedLesson))

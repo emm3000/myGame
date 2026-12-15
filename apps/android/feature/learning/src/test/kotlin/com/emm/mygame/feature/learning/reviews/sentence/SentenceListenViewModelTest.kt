@@ -221,6 +221,19 @@ class SentenceListenViewModelTest {
     }
 
     @Test
+    fun `a sentence says nothing while it waits for its comparison`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeSentence)
+        write(viewModel, TYPED_SENTENCE)
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        runCurrent()
+
+        listen(viewModel)
+
+        assertEquals(ReviewUiState.ReviewStep.Checking, reviewingOf(viewModel).step)
+        assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
     fun `a same sentence's verdict says nothing`() = runTest {
         val viewModel: ReviewViewModel = reviewOf(homeSentence)
         write(viewModel, WHOLE_FRAME)

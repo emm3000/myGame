@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.SentenceGrade
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -19,6 +20,7 @@ import com.emm.mygame.feature.learning.reviews.awaitReviewing
 import com.emm.mygame.feature.learning.reviews.awaitStep
 import com.emm.mygame.feature.learning.reviews.dueNow
 import com.emm.mygame.feature.learning.reviews.firstReadAt
+import com.emm.mygame.feature.learning.reviews.homeRecall
 import com.emm.mygame.feature.learning.reviews.openReview
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -172,6 +174,27 @@ class SentenceRecallViewModelTest {
             }
             assertEquals(listOf(FakeLearningRepository.GradeRequest(homeSentence.wordId, grade)), graded.grades)
         }
+    }
+
+    @Test
+    fun `a comparison and its grade read no learner while a review is left`() = runTest {
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        val viewModel: ReviewViewModel = openReview(learning, learner = learner)
+        learning.answerRead(dueNow(homeSentence, homeRecall))
+        learning.answerReview(ReviewAnswerResult.Answered(ReviewVerdict.Comparison(homeComparison)))
+        learning.answerReview(ReviewAnswerResult.Answered(close))
+        learning.answerRead(dueNow(homeRecall))
+
+        viewModel.state.test {
+            awaitReviewing()
+            write(viewModel, TYPED_SENTENCE)
+            viewModel.onIntent(ReviewIntent.CheckTapped)
+            awaitStep { it == ReviewUiState.ReviewStep.Checking }
+            awaitReviewing()
+            viewModel.onIntent(ReviewIntent.GradeTapped(SentenceGrade.Close))
+            awaitStep { it == ReviewUiState.ReviewStep.Close }
+        }
+        assertEquals(1, learner.readCount)
     }
 
     @Test

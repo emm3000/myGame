@@ -225,6 +225,18 @@ class ReviewHeardFirstViewModelTest {
     }
 
     @Test
+    fun `a shown word dealt again after another word is heard first again`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(spannedSchool)
+        viewModel.onIntent(ReviewIntent.ShowTapped)
+        readAgainAfterUnreachable(viewModel, due = spannedSchool.copy(wordId = WordId("lesson-1-3")))
+
+        readAgainAfterUnreachable(viewModel, due = spannedSchool)
+
+        assertEquals(spannedSchool.wordId, reviewingOf(viewModel).card.wordId)
+        assertTrue("the word and the frame are in sight", reviewingOf(viewModel).isHeardFirst)
+    }
+
+    @Test
     fun `a shown word that comes back as the next card is heard first again`() = runTest {
         val viewModel: ReviewViewModel = reviewOf(spannedSchool)
         viewModel.onIntent(ReviewIntent.ShowTapped)
