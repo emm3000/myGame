@@ -129,11 +129,7 @@ export const refusalJobHoursOutOfRange = ({ maxHours }: { readonly maxHours: str
 export const refusalJobNotFound = (): string => `This job has already ended.`
 export const refusalJobSiteOutOfBounds = (): string => `That site is not on the map.`
 export const refusalJobToOwnSite = (): string => `That site is your town. Choose another site.`
-export const refusalLearningCapReached = ({ cardsInLearning, learningCap }: { readonly cardsInLearning: string | number; readonly learningCap: string | number }): string => `Words in learning: ${String(cardsInLearning)} of ${String(learningCap)}. Review them before you start another lesson.`
 export const refusalLessonAlreadyStudied = (): string => `You already studied that lesson: its words are in your reviews.`
-export const refusalLessonSchoolTooLow = (): string => `That lesson needs a school of a higher level. Build it to a higher level first.`
-export const refusalLessonStudyNotFound = (): string => `The school is no longer studying that lesson. There is nothing to stop.`
-export const refusalLessonUnderStudy = (): string => `The school is already studying that lesson. Wait for it to finish.`
 export const refusalMailNotSent = (): string => `We could not send it.`
 export const refusalMalformedEmail = (): string => `Enter a valid email, like name@example.com.`
 export const refusalNoWasteYet = (): string => `That site is clean for now. Come back later.`
@@ -148,7 +144,6 @@ export const refusalPlayerAlreadyHoldsTown = (): string => `You already have a t
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
 export const refusalSentenceFeedbackUnavailable = (): string => `The check is not available now. Your sentence was not checked. Try again later.`
 export const refusalSiteHeld = (): string => `Another town is on that site. Choose a free site.`
-export const refusalStudySlotBusy = (): string => `The school is already studying a lesson. Wait for it to finish.`
 export const refusalTeamAlreadyOut = (): string => `Your team is already out. Wait for it to come back.`
 export const refusalTokenInvalid = (): string => `That link does not work: it has expired, it was already used or it was never sent. Ask for another one.`
 export const refusalTopLevelReached = ({ level }: { readonly level: string | number }): string => `This building is already at its top level, ${String(level)}.`

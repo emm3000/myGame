@@ -111,9 +111,7 @@ describe('DrizzleLearnerReader', () => {
       INSERT INTO band_starts (player_id, band, started_at) VALUES
         ('${ana}', 2, '2026-11-10T08:55:00Z'),
         ('${ana}', 1, '2026-11-10T08:55:00Z'),
-        ('${bea}', 1, '2026-11-10T08:55:00Z');
-      INSERT INTO held_out_words (player_id, band, headword) VALUES
-        ('${ana}', 2, 'say'), ('${ana}', 1, 'know'), ('${bea}', 1, 'go');
+        ('${bea}', 1, '2026-11-10T08:55:00Z')
     `)
 
     const read = await new DrizzleLearnerReader(drizzle(pool)).storedLearnerOf(ana)

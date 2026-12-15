@@ -12,7 +12,6 @@ import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { Instant } from '#time/Instant'
-import { inMemoryTownStores } from '#town/testing/inMemoryTownStores'
 import type { Placement, PlacementSample, TakenPlacement } from '../domain/Placement'
 import type { PlacementItem } from '../domain/PlacementView'
 import type { PlacementContent } from '../domain/placementSamplesDrawn'
@@ -40,22 +39,20 @@ const useCaseDependenciesOf = (
   { placements, bandStarts, words, bands, clock }: PlacementFixture,
   scaffold: Scaffold,
 ) => ({
-  unitOfWork: inMemoryUnitOfWork(
-    inMemoryTownStores({
-      placements,
-      bandStarts,
-      accounts: inMemoryAccounts([
-        {
-          id: ana,
-          email: `${ana}@example.com`,
-          passwordHash: 'argon2id-hash',
-          emailVerified: true,
-          scaffold,
-          scaffoldVersion: 0,
-        },
-      ]),
-    }),
-  ),
+  unitOfWork: inMemoryUnitOfWork({
+    placements,
+    bandStarts,
+    accounts: inMemoryAccounts([
+      {
+        id: ana,
+        email: `${ana}@example.com`,
+        passwordHash: 'argon2id-hash',
+        emailVerified: true,
+        scaffold,
+        scaffoldVersion: 0,
+      },
+    ]),
+  }),
   lessons: { ...inMemoryLessons([], []), ...words, ...bands },
   clock,
 })

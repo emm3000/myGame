@@ -54,8 +54,6 @@ const writeJson = (directory: string, file: string, value: unknown): void => {
 
 const lessonOneTerms = {
   theme: 'A day in town',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
   wordIds: ['lesson-1-1'],
 }
 
@@ -67,7 +65,6 @@ const contentOfLessons = (lessonIds: ReadonlyArray<string>): string => {
   writeJson(directory, 'curriculum.json', {
     chromeLessonCount: 1,
     lessonIds,
-    skill: { resource: 'money', ratePercent: 5 },
     keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
     feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
   })
@@ -332,15 +329,12 @@ describe('readJsonLessonLibrary', () => {
     ).toEqual(lessonOneTable())
   })
 
-  it('reads the terms of lesson 1 from its content, its skill money at 5 %', () => {
+  it('reads lesson 1 as its id, its theme and its words alone', () => {
     const lesson = readJsonLessonLibrary(shippedContent).lessonOf('lesson-1')
 
     expect({ ...lesson, words: undefined }).toEqual({
       id: 'lesson-1',
       theme: 'A day in town',
-      durationSeconds: 300,
-      requiredSchoolLevel: 1,
-      skill: { resource: 'money', ratePercent: 5 },
       words: undefined,
     })
   })
@@ -385,16 +379,6 @@ describe('readJsonLessonLibrary', () => {
         .lessons()
         .map(({ id }) => id),
     ).toEqual(['lesson-b', 'lesson-a'])
-  })
-
-  it('gives lessons 1, 2 and 27 the money skill at 5 %', () => {
-    const catalog = readJsonLessonLibrary(shippedContent)
-
-    expect(['lesson-1', 'lesson-2', 'lesson-27'].map((id) => catalog.lessonOf(id)?.skill)).toEqual([
-      { resource: 'money', ratePercent: 5 },
-      { resource: 'money', ratePercent: 5 },
-      { resource: 'money', ratePercent: 5 },
-    ])
   })
 
   it('accepts the further forms the lexicon lists for a typed answer', () => {

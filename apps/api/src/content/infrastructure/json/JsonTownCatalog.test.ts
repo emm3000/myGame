@@ -88,12 +88,18 @@ describe('JsonTownCatalog', () => {
     ])
   })
 
-  it('reads the hires of an office level and the terms of a school level', () => {
+  it('reads the hires of an office level and no effect of a school level', () => {
     const catalog = shippedCatalog()
 
-    expect([catalog.levelOf('office', 3), catalog.levelOf('school', 1)]).toMatchObject([
-      { hires: ['worker', 'truck'] },
-      { lessonPercent: 100, learningCap: 15 },
+    expect([catalog.levelOf('office', 3), catalog.levelOf('school', 1)]).toEqual([
+      expect.objectContaining({ hires: ['worker', 'truck'] }),
+      {
+        building: 'school',
+        level: 1,
+        cost: { money: 120, food: 0, power: 40, material: 160 },
+        durationSeconds: 300,
+        people: 1,
+      },
     ])
   })
 

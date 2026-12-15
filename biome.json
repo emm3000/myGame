@@ -162,12 +162,10 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**"
                     ],
-                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -195,12 +193,10 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**"
                     ],
-                    "message": "ADR 052: content imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: content imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -226,12 +222,10 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**"
                     ],
-                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -255,12 +249,10 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**"
                     ],
-                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -279,15 +271,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/placement/**",
-                      "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
-                      "**/report/**",
-                      "#report/**"
-                    ],
-                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "group": ["**/placement/**", "#placement/**", "**/report/**", "#report/**"],
+                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -306,28 +291,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/holdout/**", "#holdout/**", "**/report/**", "#report/**"],
-                    "message": "ADR 052: placement imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/holdout/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["**/placement/**", "#placement/**", "**/report/**", "#report/**"],
-                    "message": "ADR 052: holdout imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "group": ["**/report/**", "#report/**"],
+                    "message": "ADR 052: placement imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -346,8 +311,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/placement/**", "#placement/**", "**/holdout/**", "#holdout/**"],
-                    "message": "ADR 052: report imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "group": ["**/placement/**", "#placement/**"],
+                    "message": "ADR 052: report imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -377,15 +342,13 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -411,15 +374,13 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -443,15 +404,13 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -473,15 +432,13 @@
                     "group": [
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -501,43 +458,13 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/holdout/**",
-                      "#holdout/**",
                       "**/report/**",
                       "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: placement imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/holdout/**/infrastructure/persistence/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**/placement/**",
-                      "#placement/**",
-                      "**/report/**",
-                      "#report/**",
-                      "!**/infrastructure/persistence/*Tables",
-                      "!**/infrastructure/persistence/*FromRow",
-                      "!**/infrastructure/persistence/*Columns"
-                    ],
-                    "message": "ADR 052: holdout imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: placement imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -559,13 +486,11 @@
                     "group": [
                       "**/placement/**",
                       "#placement/**",
-                      "**/holdout/**",
-                      "#holdout/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: report imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 052: report imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -599,12 +524,10 @@
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
                       "#placement/**/application/**",
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**",
                       "**/report/**/application/**",
                       "#report/**/application/**"
                     ],
-                    "message": "ADR 055: platform imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 055: platform imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -632,12 +555,10 @@
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
                       "#placement/**/application/**",
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**",
                       "**/report/**/application/**",
                       "#report/**/application/**"
                     ],
-                    "message": "ADR 055: content imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 055: content imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -663,12 +584,10 @@
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
                       "#placement/**/application/**",
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**",
                       "**/report/**/application/**",
                       "#report/**/application/**"
                     ],
-                    "message": "ADR 055: account imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 055: account imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -692,12 +611,10 @@
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
                       "#placement/**/application/**",
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**",
                       "**/report/**/application/**",
                       "#report/**/application/**"
                     ],
-                    "message": "ADR 055: town imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 055: town imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -719,12 +636,10 @@
                     "group": [
                       "**/placement/**/application/**",
                       "#placement/**/application/**",
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**",
                       "**/report/**/application/**",
                       "#report/**/application/**"
                     ],
-                    "message": "ADR 055: learning imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "message": "ADR 055: learning imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -743,38 +658,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
-                    ],
-                    "message": "ADR 055: placement imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["packages/domain/src/holdout/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
-                    ],
-                    "message": "ADR 055: holdout imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "group": ["**/report/**/application/**", "#report/**/application/**"],
+                    "message": "ADR 055: placement imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }
@@ -793,13 +678,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/holdout/**/application/**",
-                      "#holdout/**/application/**"
-                    ],
-                    "message": "ADR 055: report imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, holdout, report."
+                    "group": ["**/placement/**/application/**", "#placement/**/application/**"],
+                    "message": "ADR 055: report imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
                   }
                 ]
               }

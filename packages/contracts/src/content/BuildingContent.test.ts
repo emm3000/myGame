@@ -35,13 +35,16 @@ describe('BuildingContentSchema', () => {
     expect(BuildingContentSchema.parse(powerStation)).toEqual(powerStation)
   })
 
-  it('parses a school level with its lesson percent and learning cap', () => {
-    const school = {
-      building: 'school',
-      levels: [{ ...levelOne, effect: { lessonPercent: 100, learningCap: 15 } }],
-    }
+  it('parses a school level that names no effect', () => {
+    const school = { building: 'school', levels: [levelOne] }
 
     expect(BuildingContentSchema.parse(school)).toEqual(school)
+  })
+
+  it('refuses a school level that still names an effect', () => {
+    const school = { building: 'school', levels: [{ ...levelOne, effect: { peopleSupplied: 20 } }] }
+
+    expect(BuildingContentSchema.safeParse(school).success).toBe(false)
   })
 
   it('refuses an office level that hires nobody', () => {

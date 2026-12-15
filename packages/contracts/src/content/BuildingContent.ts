@@ -3,18 +3,15 @@ import { DurationSecondsSchema, QuantitySchema, WholeCountSchema } from '../plat
 import { HireKindSchema } from '../town/hiring/HireKind'
 import { ResourceAmountsSchema } from '../town/ResourceAmounts'
 
+const LevelTermsSchema = z.strictObject({
+  level: z.number().int().positive(),
+  cost: ResourceAmountsSchema,
+  durationSeconds: DurationSecondsSchema,
+  people: WholeCountSchema,
+})
+
 const levelsWith = <Effect extends z.ZodType>(effect: Effect) =>
-  z
-    .array(
-      z.strictObject({
-        level: z.number().int().positive(),
-        cost: ResourceAmountsSchema,
-        durationSeconds: DurationSecondsSchema,
-        people: WholeCountSchema,
-        effect,
-      }),
-    )
-    .min(1)
+  z.array(LevelTermsSchema.extend({ effect })).min(1)
 
 const HireTermsContentSchema = z.strictObject({
   cost: ResourceAmountsSchema,
@@ -39,15 +36,7 @@ export const BuildingContentSchema = z.discriminatedUnion('building', [
     building: z.literal('storage'),
     levels: levelsWith(z.strictObject({ capacity: WholeCountSchema.positive() })),
   }),
-  z.strictObject({
-    building: z.literal('school'),
-    levels: levelsWith(
-      z.strictObject({
-        lessonPercent: WholeCountSchema.positive(),
-        learningCap: WholeCountSchema.positive(),
-      }),
-    ),
-  }),
+  z.strictObject({ building: z.literal('school'), levels: z.array(LevelTermsSchema).min(1) }),
   z.strictObject({
     building: z.literal('office'),
     hires: z.record(HireKindSchema, HireTermsContentSchema),

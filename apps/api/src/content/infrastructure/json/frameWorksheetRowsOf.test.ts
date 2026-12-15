@@ -46,8 +46,6 @@ const lessonOf = (words: ReadonlyArray<LexiconEntry>): LessonOfFiles => ({
   content: {
     id: 'lesson-1',
     theme: 'A day in town',
-    durationSeconds: 300,
-    requiredSchoolLevel: 1,
     wordIds: words.map(({ id }) => id),
   },
   words,

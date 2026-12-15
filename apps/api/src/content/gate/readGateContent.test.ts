@@ -32,11 +32,10 @@ const contentWithElevenHomesLevels = (): string => {
 }
 
 describe('readGateContent', () => {
-  it("reads the top level as the highest of every building's, not the school's alone", () => {
+  it("reads the top level as the highest of every building's", () => {
     const directory = contentWithElevenHomesLevels()
     try {
-      const content = readGateContent(directory)
-      expect([content.schoolLevels.length, content.topBuildingLevel]).toEqual([10, 11])
+      expect(readGateContent(directory).topBuildingLevel).toBe(11)
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }

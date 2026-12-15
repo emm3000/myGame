@@ -15,9 +15,6 @@ const readAt = instantAt('2026-11-10T09:30:00Z')
 
 const lessonOf = (id: string, wordIds: ReadonlyArray<string>): Lesson => ({
   id,
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
-  skill: { resource: 'food', ratePercent: 5 },
   words: wordIds.map((wordId) => ({
     id: wordId,
     acceptedForms: [wordId],

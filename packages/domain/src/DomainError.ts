@@ -44,19 +44,6 @@ export type DomainError =
   | { readonly kind: 'PlacementBandNotAsked'; readonly band: number }
   | { readonly kind: 'InvalidPlacementAnswers'; readonly band: number }
   | { readonly kind: 'LessonAlreadyStudied'; readonly lessonId: LessonId }
-  | { readonly kind: 'LessonUnderStudy'; readonly lessonId: LessonId }
-  | { readonly kind: 'LessonStudyNotFound'; readonly lessonId: LessonId }
-  | {
-      readonly kind: 'LearningCapReached'
-      readonly learningCap: number
-      readonly cardsInLearning: number
-      readonly lessonWordCount: number
-    }
-  | {
-      readonly kind: 'LessonSchoolTooLow'
-      readonly requiredSchoolLevel: number
-      readonly schoolLevel: number
-    }
   | { readonly kind: 'NegativeResourceAmount'; readonly amount: number }
   | { readonly kind: 'FractionalResourceAmount'; readonly amount: number }
   | { readonly kind: 'InvalidCellsPerRow'; readonly cellsPerRow: number }
@@ -119,7 +106,6 @@ export type DomainError =
       readonly startedAt: Instant
       readonly finishesAt: Instant
     }
-  | { readonly kind: 'StudySlotBusy' }
   | { readonly kind: 'InvalidHireCount'; readonly hire: HireKind; readonly count: number }
   | {
       readonly kind: 'InvalidHireDuration'

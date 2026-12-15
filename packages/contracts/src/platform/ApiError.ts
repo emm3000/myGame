@@ -15,7 +15,6 @@ const BareApiErrorSchema = z
       'NotEnoughResources',
       'TopLevelReached',
       'BuildingWorkNotFound',
-      'LearningCapReached',
       'OfficeTooLow',
       'HiringSlotBusy',
       'HiringOrderNotFound',
@@ -78,16 +77,6 @@ const BuildingWorkNotFoundErrorSchema = z
     }),
   })
   .meta({ id: 'BuildingWorkNotFoundError' })
-
-const LearningCapReachedErrorSchema = z
-  .strictObject({
-    kind: z.literal('LearningCapReached'),
-    params: z.strictObject({
-      learningCap: WholeCountSchema.positive(),
-      cardsInLearning: WholeCountSchema,
-    }),
-  })
-  .meta({ id: 'LearningCapReachedError' })
 
 const OfficeTooLowErrorSchema = z
   .strictObject({
@@ -158,7 +147,6 @@ export const ApiErrorSchema = z
     NotEnoughResourcesErrorSchema,
     TopLevelReachedErrorSchema,
     BuildingWorkNotFoundErrorSchema,
-    LearningCapReachedErrorSchema,
     OfficeTooLowErrorSchema,
     HiringSlotBusyErrorSchema,
     HiringOrderNotFoundErrorSchema,

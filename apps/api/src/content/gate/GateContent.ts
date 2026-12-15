@@ -4,7 +4,6 @@ import type { LessonContentFiles } from '../infrastructure/json/readLessonConten
 export type GateContent = LessonContentFiles & {
   readonly englishMessages: Readonly<Record<string, string>>
   readonly wordNeed: WordNeed
-  readonly schoolLevels: ReadonlyArray<number>
   readonly topBuildingLevel: number
   readonly spokenRanks: ReadonlyMap<string, number>
 }

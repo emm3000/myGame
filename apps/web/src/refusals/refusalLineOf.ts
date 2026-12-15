@@ -11,13 +11,9 @@ const slotFreeLines: Readonly<Record<SlotFreeRefusal, (catalog: FixedCopyCatalog
   EmailTaken: (catalog) => catalog.refusalEmailTaken(),
   WeakPassword: (catalog) => catalog.refusalWeakPassword(),
   MalformedEmail: (catalog) => catalog.refusalMalformedEmail(),
-  StudySlotBusy: (catalog) => catalog.refusalStudySlotBusy(),
   TokenInvalid: (catalog) => catalog.refusalTokenInvalid(),
   MailNotSent: (catalog) => catalog.refusalMailNotSent(),
-  LessonSchoolTooLow: (catalog) => catalog.refusalLessonSchoolTooLow(),
   LessonAlreadyStudied: (catalog) => catalog.refusalLessonAlreadyStudied(),
-  LessonUnderStudy: (catalog) => catalog.refusalLessonUnderStudy(),
-  LessonStudyNotFound: (catalog) => catalog.refusalLessonStudyNotFound(),
   ReviewNotDue: (catalog) => catalog.refusalReviewNotDue(),
   HintOnRecognition: (catalog) => catalog.refusalHintOnRecognition(),
   UnknownChoice: (catalog) => catalog.refusalUnknownChoice(),
@@ -59,8 +55,6 @@ const lineWithParamsOf = (catalog: FixedCopyCatalog, error: RefusalWithParams): 
       return catalog.refusalTopLevelReached({ level: error.params.level })
     case 'BuildingWorkNotFound':
       return catalog.refusalBuildingWorkNotFound({ level: error.params.level })
-    case 'LearningCapReached':
-      return catalog.refusalLearningCapReached(error.params)
     case 'OfficeTooLow':
       return catalog.refusalOfficeTooLow(error.params)
     case 'HiringSlotBusy':
