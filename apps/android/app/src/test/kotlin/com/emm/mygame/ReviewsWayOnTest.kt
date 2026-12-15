@@ -52,8 +52,6 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
             word = "school",
             gloss = "escuela",
             dueAt = readAt,
-            earnedSkill = null,
-            openedLevel = null,
             retainedLesson = null,
         ),
     )

@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { InstantSchema, QuantitySchema, WholeCountSchema } from '../platform/Wire'
-import { EarnedSkillSchema } from '../town/EarnedSkill'
+import { InstantSchema, WholeCountSchema } from '../platform/Wire'
 
 const NearMissVerdictSchema = z
   .strictObject({
@@ -14,17 +13,7 @@ const RatedVerdictSchema = z.strictObject({
   dueAt: InstantSchema,
   stableWordCount: WholeCountSchema,
   retainedWordCount: WholeCountSchema,
-  openedLevel: WholeCountSchema.positive().nullable(),
 })
-
-const RaisedSkillSchema = EarnedSkillSchema.extend({
-  level: WholeCountSchema.positive(),
-  ratePerHourBefore: QuantitySchema.nullable(),
-  ratePerHourAfter: QuantitySchema.nullable(),
-  words: z.array(z.string().min(1)),
-})
-
-export type RaisedSkill = z.infer<typeof RaisedSkillSchema>
 
 const RetainedLessonSchema = z
   .strictObject({
@@ -35,7 +24,6 @@ const RetainedLessonSchema = z
 
 const CorrectVerdictSchema = RatedVerdictSchema.extend({
   kind: z.literal('correct'),
-  earnedSkill: RaisedSkillSchema.nullable(),
   retainedLesson: RetainedLessonSchema.nullable(),
 }).meta({ id: 'CorrectVerdict' })
 

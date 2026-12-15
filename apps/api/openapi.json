@@ -949,71 +949,9 @@
             "type": "integer",
             "minimum": 0
           },
-          "openedLevel": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
           "kind": {
             "type": "string",
             "enum": ["correct"]
-          },
-          "earnedSkill": {
-            "type": "object",
-            "nullable": true,
-            "properties": {
-              "lessonId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "resource": {
-                "type": "string",
-                "enum": ["money", "food", "power", "material"]
-              },
-              "ratePercent": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "earnedAt": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "level": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "ratePerHourBefore": {
-                "type": "number",
-                "nullable": true,
-                "minimum": 0
-              },
-              "ratePerHourAfter": {
-                "type": "number",
-                "nullable": true,
-                "minimum": 0
-              },
-              "words": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            },
-            "required": [
-              "lessonId",
-              "resource",
-              "ratePercent",
-              "earnedAt",
-              "level",
-              "ratePerHourBefore",
-              "ratePerHourAfter",
-              "words"
-            ],
-            "additionalProperties": false
           },
           "retainedLesson": {
             "$ref": "#/components/schemas/RetainedLesson"
@@ -1025,9 +963,7 @@
           "dueAt",
           "stableWordCount",
           "retainedWordCount",
-          "openedLevel",
           "kind",
-          "earnedSkill",
           "retainedLesson"
         ],
         "additionalProperties": false
@@ -1074,26 +1010,12 @@
             "type": "integer",
             "minimum": 0
           },
-          "openedLevel": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
           "kind": {
             "type": "string",
             "enum": ["wrong"]
           }
         },
-        "required": [
-          "word",
-          "gloss",
-          "dueAt",
-          "stableWordCount",
-          "retainedWordCount",
-          "openedLevel",
-          "kind"
-        ],
+        "required": ["word", "gloss", "dueAt", "stableWordCount", "retainedWordCount", "kind"],
         "additionalProperties": false
       },
       "ReviewAnswerRequest": {

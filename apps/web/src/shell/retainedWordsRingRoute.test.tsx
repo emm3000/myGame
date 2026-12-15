@@ -55,9 +55,7 @@ const correctSchool: ReviewAnswer['verdict'] = {
   dueAt: knownLearner.readAt,
   stableWordCount: 0,
   retainedWordCount: 0,
-  openedLevel: null,
   retainedLesson: null,
-  earnedSkill: null,
 }
 
 it('hides the ring while the count is null', async () => {

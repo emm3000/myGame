@@ -44,7 +44,7 @@ export { type ReviewAnswerRequest, ReviewAnswerRequestSchema } from './learning/
 export { type ReviewHint, ReviewHintSchema } from './learning/ReviewHint'
 export { type ReviewRequest, ReviewRequestSchema } from './learning/ReviewRequest'
 export { type Reviews, ReviewsSchema } from './learning/Reviews'
-export { type RaisedSkill, type ReviewVerdict, ReviewVerdictSchema } from './learning/ReviewVerdict'
+export { type ReviewVerdict, ReviewVerdictSchema } from './learning/ReviewVerdict'
 export { type SentenceFeedback, SentenceFeedbackSchema } from './learning/SentenceFeedback'
 export {
   type SentenceFeedbackRequest,

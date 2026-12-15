@@ -5,7 +5,6 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.learning.RaisedSkill
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewHint
@@ -18,7 +17,6 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.ChoiceId
-import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.ApiEndpoint
 import com.emm.mygame.core.network.platform.FakeTokenCipher
@@ -247,8 +245,8 @@ class LearningRepositoryTest {
     }
 
     @Test
-    fun `answers a correct verdict with the skill it earned at the level the api answers`() = runTest {
-        api.enqueue(json(200, answerOf(CORRECT_WITH_SKILL)))
+    fun `answers a correct verdict that names no skill and no opened level`() = runTest {
+        api.enqueue(json(200, answerOf(CORRECT)))
 
         val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
 
@@ -257,66 +255,10 @@ class LearningRepositoryTest {
                 word = "school",
                 gloss = "escuela",
                 dueAt = Instant.parse("2026-11-12T09:10:00.000Z"),
-                earnedSkill = RaisedSkill(
-                    resource = TownResourceKind.Food,
-                    level = 2,
-                    ratePercent = 5,
-                    ratePerHourBefore = 18.75,
-                    ratePerHourAfter = 19.6875,
-                    words = listOf("home", "school"),
-                ),
-                openedLevel = null,
                 retainedLesson = null,
             ),
             (result as ReviewAnswerResult.Answered).verdict,
         )
-    }
-
-    @Test
-    fun `answers the earned skill with no rates while the player holds no town`() = runTest {
-        api.enqueue(json(200, answerOf(CORRECT_WITHOUT_TOWN)))
-
-        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
-
-        assertEquals(
-            RaisedSkill(
-                resource = TownResourceKind.Power,
-                level = 1,
-                ratePercent = 5,
-                ratePerHourBefore = null,
-                ratePerHourAfter = null,
-                words = listOf("home", "school"),
-            ),
-            ((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Correct).earnedSkill,
-        )
-    }
-
-    @Test
-    fun `answers a correct verdict without the earned skill whose resource the client does not know`() = runTest {
-        api.enqueue(json(200, answerOf(CORRECT_WITH_SKILL.replace("food", "silk"))))
-
-        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
-
-        assertEquals(
-            ReviewVerdict.Correct(
-                word = "school",
-                gloss = "escuela",
-                dueAt = Instant.parse("2026-11-12T09:10:00.000Z"),
-                earnedSkill = null,
-                openedLevel = null,
-                retainedLesson = null,
-            ),
-            (result as ReviewAnswerResult.Answered).verdict,
-        )
-    }
-
-    @Test
-    fun `answers the level a correct verdict opened`() = runTest {
-        api.enqueue(json(200, answerOf(CORRECT_OPENING_LEVEL)))
-
-        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
-
-        assertEquals(3, ((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Correct).openedLevel)
     }
 
     @Test
@@ -447,29 +389,16 @@ class LearningRepositoryTest {
                 """],"readFirst":["lesson-1"],"nextDueAt":"2026-11-10T09:10:00.000Z",""" +
                 """"readAt":"2026-11-10T08:59:30.000Z"}"""
         const val NEAR_MISS: String = """{"kind":"nearMiss"}"""
-        const val CORRECT_WITH_SKILL: String =
+        const val CORRECT: String =
             """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-12T09:10:00.000Z",""" +
-                """"stableWordCount":10,"retainedWordCount":5,"openedLevel":null,"retainedLesson":null,""" +
-                """"earnedSkill":{"lessonId":"lesson-1","resource":"food","ratePercent":5,""" +
-                """"earnedAt":"2026-11-23T09:10:00.000Z","level":2,""" +
-                """"ratePerHourBefore":18.75,"ratePerHourAfter":19.6875,"words":["home","school"]}}"""
-        const val CORRECT_WITHOUT_TOWN: String =
-            """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-12T09:10:00.000Z",""" +
-                """"stableWordCount":10,"retainedWordCount":5,"openedLevel":null,"retainedLesson":null,""" +
-                """"earnedSkill":{"lessonId":"lesson-1","resource":"power","ratePercent":5,""" +
-                """"earnedAt":"2026-11-23T09:10:00.000Z","level":1,""" +
-                """"ratePerHourBefore":null,"ratePerHourAfter":null,"words":["home","school"]}}"""
-        const val CORRECT_OPENING_LEVEL: String =
-            """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-14T09:10:00.000Z",""" +
-                """"stableWordCount":10,"retainedWordCount":0,"openedLevel":3,""" +
-                """"earnedSkill":null,"retainedLesson":null}"""
+                """"stableWordCount":10,"retainedWordCount":5,"retainedLesson":null}"""
         const val CORRECT_RETAINING_LESSON: String =
             """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-14T09:10:00.000Z",""" +
-                """"stableWordCount":10,"retainedWordCount":5,"openedLevel":null,"earnedSkill":null,""" +
+                """"stableWordCount":10,"retainedWordCount":5,""" +
                 """"retainedLesson":{"lessonId":"lesson-1","words":["home","school"]}}"""
         const val WRONG: String =
             """{"kind":"wrong","word":"home","gloss":"casa","dueAt":"2026-11-10T09:11:00.000Z",""" +
-                """"stableWordCount":9,"retainedWordCount":0,"openedLevel":null}"""
+                """"stableWordCount":9,"retainedWordCount":0}"""
     }
 }
 

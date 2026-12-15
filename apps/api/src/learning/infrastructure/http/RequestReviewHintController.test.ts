@@ -31,8 +31,6 @@ describe('the learning routes', () => {
         dueAt: '2026-11-20T09:10:00.000Z',
         stableWordCount: 1,
         retainedWordCount: 0,
-        openedLevel: null,
-        earnedSkill: null,
         retainedLesson: null,
       })
     })
