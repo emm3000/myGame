@@ -138,6 +138,8 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1539 (#1065 A): the web shell draws its chrome by the server's phase (Spanish, English over Spanish, English) and English under none; each line carries its `lang`; a screen reader voices the back link and the retained-words ring in the right language. The fixed-copy key list moved to `packages/catalog`.
 - [ ] #1540 (#1527): the web school lists released lessons after the shelved ones, named by band and set (no more *Lesson 0* in the school), starts one, and shows a refusal inside its row; with none released, no row.
 - [ ] #1541 (#1537 seam): no visible change is expected. Spot-check that the town, school, map and report still read the same in Spanish, since 102 files moved to `Label` props.
+- [ ] #1534 (#1066 A): placement's asking components moved to the design system: recheck placement.
+- [ ] #1544 (#1536): the web school, placement and report draw chrome by phase (Spanish / English over Spanish / English) and fixed copy in the scaffold; under none everything is English. Known gap: the school's reviews link stays Spanish until #1535 merges.
 - [ ] #1545 (#1537): the web map (terrain, jobs, clean-up, job-out) and the signed-in routes draw chrome by phase, with refusals and loading in the scaffold. Known gaps: news, report and reviews routes still pass `es`; a job-out time in the both phase shows English only.
 - [ ] #1546 (#1535): the web town home, buildings, slots, resources, seasons and news draw chrome by phase; the next step's holdout and released lines stay in the scaffold. Known gaps: finish times in the both phase show English only (#1547); months and "y" stay Spanish (#1542).
 - [ ] #1548 (#1542): under none or in the English phase, dates past tomorrow show English months, and amounts join with "and".
@@ -150,7 +152,6 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1566 (#1559): Settings keeps focus on the picked radio while saving; sign-up shows *You can change it at any time in Settings.*; a pick during sign-up submit is ignored.
 - [ ] #1569 (#1568): under none the recall cue is the English definition, marked `lang="en"`; under es, the Spanish gloss marked `lang="es"`.
 - [ ] #1567 (#1560): on the town home, a season ending within a minute and a card whose resources arrive within a minute count down every second. Type a hire count of 3 and watch the ready line tick. A typed count now survives leaving the town home.
-- [ ] #1570 (#1556): once a band starts, the web school shows the holdout note under the band lines (*1 word in 10 is kept back…*); none before.
 - [ ] #1572 (#1557): in the web holdout check and placement walks, focus moves to the new word or end line after each step. Under none the choices are marked `lang="en"`, under es `lang="es"`. Try it with a keyboard and a screen reader.
 - [ ] #1571 (#1561): on the town home the newest text's English title is marked `lang="en"` inside its Spanish line; on the school a released lesson's Spanish title is marked `lang="es"` inside an English line.
 - [ ] #1582 (#1577): with a released lesson running, the web school's slot opens its words on `/learn/lessons/released-<band>-<set>`, titled by band and set, with no *Lesson 0*.
