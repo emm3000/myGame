@@ -241,6 +241,7 @@ it('reads the learner again when the player comes back to the window', async () 
     .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
     .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
   renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
   await passSeconds(2)
 
   await focusWindow()
@@ -262,6 +263,7 @@ it('drops a learner answer sent before the one it already drew', async () => {
     .mockReturnValueOnce(lateAnswer)
     .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
   renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
   await passSeconds(2)
   await focusWindow()
   await focusWindow()
@@ -277,6 +279,7 @@ it('a learner read refused as signed out is sent again on focus and not by the m
     .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
     .mockResolvedValue({ ok: false, refusal: 'SignedOut' })
   renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
   await passSeconds(2)
   await focusWindow()
 
@@ -299,6 +302,7 @@ it('an older learner answer that arrives late keeps the retry of the newer read 
     .mockResolvedValueOnce(failedRead)
     .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
   renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
   await passSeconds(2)
   await focusWindow()
   await focusWindow()
@@ -309,6 +313,30 @@ it('an older learner answer that arrives late keeps the retry of the newer read 
 
   expect(tabsAfterLateAnswer).toContain(es.reportReviewsDue({ count: '2' }))
   expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+})
+
+it('a signed-out learner answer that arrives late keeps the retry of the newer read that failed', async () => {
+  let answerLate = (_: LearnerAnswer): void => undefined
+  const lateAnswer = new Promise<LearnerAnswer>((resolve) => {
+    answerLate = resolve
+  })
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
+    .mockReturnValueOnce(lateAnswer)
+    .mockResolvedValueOnce(failedRead)
+    .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(0)
+  await passSeconds(2)
+  await focusWindow()
+  await focusWindow()
+  await act(async () => answerLate({ ok: false, refusal: 'SignedOut' }))
+  const readsBefore = learner.mock.calls.length
+
+  await passSeconds(60)
+
+  expect([readsBefore, learner.mock.calls.length]).toEqual([3, 4])
 })
 
 it('keeps the newer language of the session over an older learner answer', async () => {
