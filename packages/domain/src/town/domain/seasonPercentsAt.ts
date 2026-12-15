@@ -20,7 +20,6 @@ const percentsBeforeEpoch: SeasonPercents = {
   productionPercent: unchangedProductionPercent,
   durationPercent: {
     build: UNCHANGED_PERCENT,
-    study: UNCHANGED_PERCENT,
     hire: UNCHANGED_PERCENT,
     road: UNCHANGED_PERCENT,
   },

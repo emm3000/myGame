@@ -27,8 +27,6 @@ export const minutesFromSignUpTo = (instant: string): number =>
 
 export const minutesToSummer = minutesFromSignUpTo('2026-11-09T00:00:00Z')
 
-export const minutesToWinter = minutesFromSignUpTo('2026-11-23T00:00:00Z')
-
 export const minutesToADayBeforeEpoch = minutesFromSignUpTo('2026-10-04T00:00:00Z')
 
 export type MovableClock = Clock & { readonly advanceMinutes: (minutes: number) => void }

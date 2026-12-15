@@ -11,7 +11,6 @@ export type ProductionPercent = Readonly<Record<ResourceKind, number>>
 
 export type TownDurationPercent = {
   readonly build: number
-  readonly study: number
   readonly hire: number
   readonly road: number
 }

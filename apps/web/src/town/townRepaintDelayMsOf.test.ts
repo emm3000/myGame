@@ -16,7 +16,7 @@ const townInSeason = (secondsLeft: number) =>
         year: 2,
         endsAt: finishesAfter(secondsLeft),
         productionPercent: { money: 100, food: 125, power: 100, material: 100 },
-        durationPercent: { build: 75, study: 100, hire: 100, road: 100 },
+        durationPercent: { build: 75, hire: 100, road: 100 },
       },
     },
     0,

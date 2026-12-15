@@ -12,7 +12,7 @@ const unscaled = { money: 100, food: 100, power: 100, material: 100 }
 
 const halved = { money: 50, food: 50, power: 50, material: 50 }
 
-const halvedDurations = { build: 50, study: 50, hire: 50, road: 50 }
+const halvedDurations = { build: 50, hire: 50, road: 50 }
 
 const halvedSeasonSettings: TownSettings = {
   ...plainTownSettings,
@@ -43,7 +43,7 @@ describe('seasonPercentsAt', () => {
 
     expect(seasonPercentsAt(dayBeforeEpoch, halvedSeasonSettings)).toEqual({
       productionPercent: unscaled,
-      durationPercent: { build: 100, study: 100, hire: 100, road: 100 },
+      durationPercent: { build: 100, hire: 100, road: 100 },
     })
   })
 })

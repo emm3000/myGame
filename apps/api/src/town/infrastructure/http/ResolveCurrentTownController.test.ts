@@ -8,7 +8,6 @@ import {
   type MovableClock,
   minutesToADayBeforeEpoch,
   minutesToSummer,
-  minutesToWinter,
   movableClock,
   overviewOf,
   refusalOf,
@@ -115,15 +114,6 @@ describe('the town route', () => {
       ])
     })
 
-    it('answers winter’s study percent', async () => {
-      const ana = await signUpWithTown('ana@example.com')
-      clock.advanceMinutes(minutesToWinter)
-
-      const { season } = await overviewOf(await readTown(ana))
-
-      expect([season?.kind, season?.durationPercent.study]).toEqual(['winter', 75])
-    })
-
     it('answers the hire percent in force', async () => {
       const ana = await signUpWithTown('ana@example.com')
       clock.advanceMinutes(minutesToSummer - 1)
@@ -132,7 +122,7 @@ describe('the town route', () => {
 
       expect([season?.kind, season?.durationPercent, hiring.terms.worker.secondsPerHire]).toEqual([
         'spring',
-        { build: 100, study: 100, hire: 75, road: 100 },
+        { build: 100, hire: 75, road: 100 },
         90,
       ])
     })
