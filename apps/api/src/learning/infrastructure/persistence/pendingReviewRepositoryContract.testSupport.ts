@@ -10,21 +10,35 @@ export type PendingReviewRepositoryFixture = {
 const ana = '00000000-0000-4000-8000-000000000001'
 const bruno = '00000000-0000-4000-8000-000000000002'
 
-const hintShown: PendingReview = { hintShown: true, nearMissAnswer: null, shownFrame: null }
+const hintShown: PendingReview = {
+  hintShown: true,
+  nearMissAnswer: null,
+  shownFrame: null,
+  typedSentence: null,
+}
 const nearMissAfterHint: PendingReview = {
   hintShown: true,
   nearMissAnswer: 'scool',
   shownFrame: 'I walk to ____ every day.',
+  typedSentence: null,
 }
 const shownSchool: PendingReview = {
   hintShown: false,
   nearMissAnswer: null,
   shownFrame: 'I walk to ____ every day.',
+  typedSentence: null,
 }
 const shownFood: PendingReview = {
   hintShown: false,
   nearMissAnswer: null,
   shownFrame: 'We buy ____ for the week.',
+  typedSentence: null,
+}
+
+const typedSchool: PendingReview = {
+  ...shownSchool,
+  hintShown: true,
+  typedSentence: 'i  walk to the school, every day ',
 }
 
 export const pendingReviewRepositoryContract = (
@@ -162,6 +176,27 @@ export const pendingReviewRepositoryContract = (
       await pendingReviews.saveAll(ana, new Map([['school', { ...shownSchool, shownFrame: null }]]))
 
       expect(await pendingReviews.pendingReviewOf(ana, 'school')).toEqual(shownSchool)
+    })
+
+    it('restores a typed sentence exactly as it was typed', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana])
+      await registerCards(ana, ['school'])
+
+      await pendingReviews.save(ana, 'school', typedSchool)
+
+      expect(await pendingReviews.pendingReviewOf(ana, 'school')).toEqual(typedSchool)
+    })
+
+    it('stores a typed sentence on the pending review a word already has', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana])
+      await registerCards(ana, ['school'])
+      await pendingReviews.save(ana, 'school', shownSchool)
+
+      await pendingReviews.save(ana, 'school', typedSchool)
+
+      expect(await pendingReviews.pendingReviewsOf(ana)).toEqual(new Map([['school', typedSchool]]))
     })
 
     it('stores nothing when it saves none', async () => {

@@ -141,6 +141,7 @@ export const shownAs = (shownFrame: string): PendingReview => ({
   hintShown: false,
   nearMissAnswer: null,
   shownFrame,
+  typedSentence: null,
 })
 
 export const heldCardOf = (cards: ReturnType<typeof inMemoryCards>, wordId: string): HeldCard => {

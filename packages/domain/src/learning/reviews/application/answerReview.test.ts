@@ -134,6 +134,7 @@ describe('answerReview', () => {
         rating: 'again',
         elapsedDays: null,
         shownFrame: null,
+        sentenceGrade: null,
         before: entered.stored,
         after: heldCardOf(cards, 'school').card.stored,
       },
@@ -231,6 +232,7 @@ describe('answerReview', () => {
       hintShown: true,
       nearMissAnswer: null,
       shownFrame: null,
+      typedSentence: null,
     })
 
     const answered = await answerReview(
@@ -262,6 +264,7 @@ describe('answerReview', () => {
       hintShown: false,
       nearMissAnswer: 'scool',
       shownFrame: null,
+      typedSentence: null,
     })
   })
 

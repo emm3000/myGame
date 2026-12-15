@@ -89,6 +89,7 @@ describe('answerReview', () => {
       hintShown: true,
       nearMissAnswer: null,
       shownFrame: null,
+      typedSentence: null,
     })
 
     await answerReview({ playerId: learner, wordId: 'school', answer: 'school' }, dependencies)

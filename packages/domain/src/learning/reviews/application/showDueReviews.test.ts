@@ -132,6 +132,7 @@ describe('showDueReviews', () => {
       hintShown: false,
       nearMissAnswer: null,
       shownFrame: 'I walk to ____ every day.',
+      typedSentence: null,
     })
   })
 
@@ -157,6 +158,7 @@ describe('showDueReviews', () => {
       hintShown: true,
       nearMissAnswer: 'scool',
       shownFrame: null,
+      typedSentence: null,
     })
 
     await showDueReviews(
@@ -168,6 +170,7 @@ describe('showDueReviews', () => {
       hintShown: true,
       nearMissAnswer: 'scool',
       shownFrame: 'I walk to ____ every day.',
+      typedSentence: null,
     })
   })
 
