@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning.reviews
 
+import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
@@ -29,17 +30,17 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
         return drawnOn(card)
     }
 
-    fun drawnOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard {
-        if (card !is ReviewUiState.ReviewCard.Recognition) return card
-        if (!listen.canListen) shownWord = card.wordId
-        return card.copy(isShown = card.wordId == shownWord, listen = listen)
+    fun drawnOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard = when (card) {
+        is ReviewUiState.ReviewCard.Recognition -> recognitionDrawnOn(card)
+        is ReviewUiState.ReviewCard.Recall -> card
+        is ReviewUiState.ReviewCard.Sentence -> card.copy(listen = listen)
     }
 
     fun tapListen(state: ReviewUiState) {
         val card: ReviewUiState.ReviewCard? = (state as? ReviewUiState.Reviewing)?.card
-        val heard: ReviewUiState.ReviewCard.Recognition = card as? ReviewUiState.ReviewCard.Recognition ?: return
+        val heard: SpokenFrame = card?.spokenFrame() ?: return
         if (voice.isSounding.value) return voice.stop()
-        said = voice.say(SpokenFrame(wordBefore = heard.word, text = heard.frame.frameText()).lines)
+        said = voice.say(heard.lines)
     }
 
     fun stopOwn() {
@@ -50,4 +51,23 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
         stopOwn()
         shownWord = null
     }
+
+    private fun recognitionDrawnOn(card: ReviewUiState.ReviewCard.Recognition): ReviewUiState.ReviewCard {
+        if (!listen.canListen) shownWord = card.wordId
+        return card.copy(isShown = card.wordId == shownWord, listen = listen)
+    }
+}
+
+private fun ReviewUiState.ReviewCard.spokenFrame(): SpokenFrame? = when (this) {
+    is ReviewUiState.ReviewCard.Recognition -> SpokenFrame(wordBefore = word, text = frame.frameText())
+    is ReviewUiState.ReviewCard.Recall -> null
+    is ReviewUiState.ReviewCard.Sentence -> stage.spokenFrame()
+}
+
+private fun ReviewUiState.SentenceStage.spokenFrame(): SpokenFrame? = when (this) {
+    ReviewUiState.SentenceStage.Reading, ReviewUiState.SentenceStage.Writing -> null
+    is ReviewUiState.SentenceStage.Compared -> SpokenFrame(
+        wordBefore = null,
+        text = comparison.frame.joinToString(separator = "", transform = SentenceComparison.FrameSpan::text),
+    )
 }

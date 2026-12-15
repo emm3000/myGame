@@ -2,9 +2,6 @@ package com.emm.mygame.feature.learning.reviews
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -35,8 +32,6 @@ class ReviewHeardFirstScreenTest {
     private val heardSchool: ReviewUiState.ReviewCard.Recognition = shownSchool.copy(isShown = false)
 
     private val heardFirst: ReviewUiState.Reviewing = dealtSchool.copy(card = heardSchool, isDealtFromStack = false)
-
-    private val isButton: SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
     private fun draw(state: ReviewUiState): MutableState<ReviewUiState> {
         val drawn: MutableState<ReviewUiState> = mutableStateOf(state)
@@ -165,8 +160,5 @@ class ReviewHeardFirstScreenTest {
 
     private companion object {
         const val FRAMES_TO_REDRAW: Int = 3
-
-        const val NO_VOICE: String =
-            "Townword no puede usar una voz de inglés de Estados Unidos en tu teléfono ahora mismo."
     }
 }
