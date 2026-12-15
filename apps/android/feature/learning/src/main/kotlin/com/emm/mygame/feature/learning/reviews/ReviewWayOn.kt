@@ -2,6 +2,8 @@ package com.emm.mygame.feature.learning.reviews
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.ui.chromeResource
@@ -34,11 +36,15 @@ private fun ReviewingWayOn(reviewing: ReviewUiState.Reviewing, onIntent: (Review
         return SentenceGradeChoices(word = compared.comparison.word, reviewing = reviewing, onIntent = onIntent)
     }
     val intent: ReviewIntent = reviewing.goIntent()
+    val focus: FocusManager = LocalFocusManager.current
     MyGameWayOn(
         label = fixedLabel(goLabelOf(reviewing)),
         isBusy = reviewing.isBusy,
         busyDescription = waitingLabel(),
-        onClick = { onIntent(intent) },
+        onClick = {
+            if (intent == ReviewIntent.CheckTapped) focus.clearFocus()
+            onIntent(intent)
+        },
         blockedReason = reviewing.card.blockOf()?.takeUnless { reviewing.isRated }?.let { reason: Int ->
             fixedLabel(reason)
         },
