@@ -257,7 +257,13 @@ metric needs (§8.2), not for a claim of more learning.
    overrides decisions.md §14, which left Android out. The recall field
    on Android turns autocorrect and auto-capitalization off, so the
    keyboard never fixes a misspelling the server would have called a
-   near-miss, nor types a correct answer the player did not.
+   near-miss, nor types a correct answer the player did not. The recall
+   and the sentence recall fields meet it by asking the keyboard for the
+   visible-password type with the no-suggestions flag: with suggestions
+   off alone, Gboard still offered the spelling in its strip. Hiding the
+   strip for that type is Gboard's habit, not a contract. Only Gboard
+   15.1.08 on API 36 was tried. Voice typing, glide typing and stylus
+   handwriting are off on those two fields.
 
 ### Worked examples
 
