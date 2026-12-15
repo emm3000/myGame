@@ -81,7 +81,7 @@ class ReviewViewModel(
                 card.withSupportTapped(intent.spanIndex)
             }
             ReviewIntent.ListenTapped -> voice.tapListen(_state.value)
-            ReviewIntent.ShowTapped -> redraw(ReviewUiState.ReviewCard::withFrameShown)
+            ReviewIntent.ShowTapped -> redraw(voice::shownOn)
             ReviewIntent.HintTapped -> hint()
             ReviewIntent.CheckTapped -> check()
             ReviewIntent.NextTapped -> next()
@@ -122,6 +122,7 @@ class ReviewViewModel(
     }
 
     private fun wait(nextDueAt: Instant) {
+        voice.leaveCard()
         val rereading: Job = viewModelScope.launch { rereadWhenDue(nextDueAt) }
         reads = reads.copy(rereading = rereading)
     }
@@ -145,7 +146,7 @@ class ReviewViewModel(
             first != null -> _state.value = ReviewUiState.Reviewing(
                 walked = walked,
                 dueCount = reviews.due.size,
-                card = reviewCardOf(first, voice.listen),
+                card = voice.drawnOn(reviewCardOf(first, voice.listen)),
                 step = ReviewUiState.ReviewStep.Answering,
                 isDealtFromStack = isDealtFromStack,
             )
@@ -190,7 +191,7 @@ class ReviewViewModel(
         if (reviewing.step == ReviewUiState.ReviewStep.Unreachable) return open()
         val answer: String = reviewing.card.sentAnswer() ?: return
         voice.stopOwn()
-        _state.value = reviewing.copy(step = ReviewUiState.ReviewStep.Checking)
+        stepTo(ReviewUiState.ReviewStep.Checking)
         viewModelScope.launch {
             when (val result: ReviewAnswerResult = learning.answer(reviewing.card.wordId, answer)) {
                 is ReviewAnswerResult.Answered -> rated(reviewing.card, result.verdict)
@@ -215,7 +216,7 @@ class ReviewViewModel(
     private fun next() {
         val reviewing: ReviewUiState.Reviewing = _state.value as? ReviewUiState.Reviewing ?: return
         if (!reviewing.isRated) return
-        voice.stopOwn()
+        voice.leaveCard()
         walked += 1
         val reviews: DueReviews = server.reread ?: return open()
         server = server.copy(reread = null)

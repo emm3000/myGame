@@ -13,7 +13,7 @@ internal fun reviewCardOf(
         choices = review.choices,
         chosen = null,
         openSpan = null,
-        isShown = !listen.canListen,
+        isShown = false,
         listen = listen,
     )
     is DueReview.Recall -> ReviewUiState.ReviewCard.Recall(
