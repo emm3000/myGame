@@ -119,6 +119,7 @@ export const refusalBlankTownName = (): string => `Write a name for your town.`
 export const refusalBuildingWorkNotFound = ({ level }: { readonly level: string | number }): string => `The work for level ${String(level)} is no longer on the list. It may have finished.`
 export const refusalEmailTaken = (): string => `There is already an account with that email. Sign in with it or use another email.`
 export const refusalFeedbackBudgetSpent = (): string => `You have used today's sentence checks. Try again later.`
+export const refusalFrameNotShown = (): string => `This sentence was not ready to compare. Go back to your reviews to see it again.`
 export const refusalHintOnRecognition = (): string => `You choose this word from a list, so it has no hint. The hint comes when you have to write it.`
 export const refusalHiringOrderNotFound = (): string => `This hiring has already ended.`
 export const refusalHiringSlotBusy = (): string => `You are already hiring. Wait for that hiring to end.`
@@ -132,6 +133,7 @@ export const refusalJobToOwnSite = (): string => `That site is your town. Choose
 export const refusalLessonAlreadyStudied = (): string => `You already studied that lesson: its words are in your reviews.`
 export const refusalMailNotSent = (): string => `We could not send it.`
 export const refusalMalformedEmail = (): string => `Enter a valid email, like name@example.com.`
+export const refusalNoSentenceToGrade = (): string => `There is no sentence to compare on this card. Go back to your reviews to see it again.`
 export const refusalNoWasteYet = (): string => `That site is clean for now. Come back later.`
 export const refusalNotAWasteSite = (): string => `That site has no waste. Choose a waste site.`
 export const refusalNotEnoughHiresAtHome = ({ atHome, count, hire }: { readonly atHome: string | number; readonly count: number; readonly hire: 'worker' | 'truck' }): string => `${hire === 'worker' ? `${count === 1 ? `The team needs 1 worker` : `The team needs ${String(count)} workers`} and you have ${String(atHome)} at home.` : hire === 'truck' ? `${count === 1 ? `The team needs 1 truck` : `The team needs ${String(count)} trucks`} and you have ${String(atHome)} at home.` : `${count === 1 ? `The team needs 1 truck` : `The team needs ${String(count)} trucks`} and you have ${String(atHome)} at home.`}`
@@ -142,6 +144,7 @@ export const refusalOfficeTooLow = ({ officeLevel, requiredOfficeLevel }: { read
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Write a sentence first.` : fault === 'tooLong' ? `Write 200 characters or fewer.` : fault === 'noLetter' ? `Write your sentence with words.` : fault === 'notLatin' ? `Write your sentence with English letters.` : `Write your sentence with English letters.`}`
 export const refusalPlayerAlreadyHoldsTown = (): string => `You already have a town. You can have only one.`
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
+export const refusalSentenceAwaitingGrade = (): string => `You already wrote this sentence. Go back to your reviews to say if you had the word.`
 export const refusalSentenceFeedbackUnavailable = (): string => `The check is not available now. Your sentence was not checked. Try again later.`
 export const refusalSiteHeld = (): string => `Another town is on that site. Choose a free site.`
 export const refusalTeamAlreadyOut = (): string => `Your team is already out. Wait for it to come back.`
@@ -202,6 +205,7 @@ export const reviewRecallPrompt = (): string => `How do you say it in English?`
 export const reviewRecognitionPrompt = (): string => `What does it mean?`
 export const reviewRetry = (): string => `Try again`
 export const reviewRightAnswer = (): string => `The right answer:`
+export const reviewSentencesOnPhone = (): string => `The reviews left ask you to write a whole sentence. Do them in the app on your phone.`
 export const reviewSkillRates = ({ after, before, resource }: { readonly after: string | number; readonly before: string | number; readonly resource: string | number }): string => `${String(resource)}: +${String(before)} / h, now +${String(after)} / h`
 export const reviewThisLessonRetained = (): string => `You know every word of this lesson now:`
 export const reviewTitle = (): string => `Reviews`

@@ -119,6 +119,7 @@ export const refusalBlankTownName = (): string => `Escribe un nombre para tu pue
 export const refusalBuildingWorkNotFound = ({ level }: { readonly level: string | number }): string => `La obra del nivel ${String(level)} ya no está en la lista. Quizá ya terminó.`
 export const refusalEmailTaken = (): string => `Ya hay una cuenta con ese correo. Entra con ella o usa otro correo.`
 export const refusalFeedbackBudgetSpent = (): string => `Ya usaste las revisiones de frases de hoy. Inténtalo más tarde.`
+export const refusalFrameNotShown = (): string => `Esta frase aún no se podía comparar. Vuelve al repaso para verla de nuevo.`
 export const refusalHintOnRecognition = (): string => `Esta palabra se elige entre opciones y no lleva pista. La pista llega cuando toca escribirla.`
 export const refusalHiringOrderNotFound = (): string => `Esta contratación ya terminó.`
 export const refusalHiringSlotBusy = (): string => `Ya tienes una contratación en curso. Espera a que termine.`
@@ -132,6 +133,7 @@ export const refusalJobToOwnSite = (): string => `Ese sitio es tu pueblo. Elige 
 export const refusalLessonAlreadyStudied = (): string => `Ya estudiaste esa lección: sus palabras están en tu repaso.`
 export const refusalMailNotSent = (): string => `No hemos podido enviarlo.`
 export const refusalMalformedEmail = (): string => `Escribe un correo válido, como nombre@ejemplo.com.`
+export const refusalNoSentenceToGrade = (): string => `En esta tarjeta no hay ninguna frase que comparar. Vuelve al repaso para verla de nuevo.`
 export const refusalNoWasteYet = (): string => `Ese sitio está limpio por ahora. Vuelve más tarde.`
 export const refusalNotAWasteSite = (): string => `Ese sitio no tiene residuos. Elige un sitio con residuos.`
 export const refusalNotEnoughHiresAtHome = ({ atHome, count, hire }: { readonly atHome: string | number; readonly count: number; readonly hire: 'worker' | 'truck' }): string => `${hire === 'worker' ? `${count === 1 ? `El equipo necesita 1 trabajador` : `El equipo necesita ${String(count)} trabajadores`} y tienes ${String(atHome)} en casa.` : hire === 'truck' ? `${count === 1 ? `El equipo necesita 1 camión` : `El equipo necesita ${String(count)} camiones`} y tienes ${String(atHome)} en casa.` : `${count === 1 ? `El equipo necesita 1 camión` : `El equipo necesita ${String(count)} camiones`} y tienes ${String(atHome)} en casa.`}`
@@ -142,6 +144,7 @@ export const refusalOfficeTooLow = ({ officeLevel, requiredOfficeLevel }: { read
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Escribe una frase primero.` : fault === 'tooLong' ? `Escribe 200 caracteres o menos.` : fault === 'noLetter' ? `Escribe tu frase con palabras.` : fault === 'notLatin' ? `Escribe tu frase con letras del inglés.` : `Escribe tu frase con letras del inglés.`}`
 export const refusalPlayerAlreadyHoldsTown = (): string => `Ya tienes un pueblo. Solo puedes tener uno.`
 export const refusalReviewNotDue = (): string => `Esa palabra aún no toca repasarla. Vuelve al repaso para ver las que sí.`
+export const refusalSentenceAwaitingGrade = (): string => `Ya escribiste esta frase. Vuelve al repaso para decir si tenías la palabra.`
 export const refusalSentenceFeedbackUnavailable = (): string => `La revisión no está disponible ahora. Tu frase no se revisó. Inténtalo más tarde.`
 export const refusalSiteHeld = (): string => `En ese sitio hay otro pueblo. Elige un sitio libre.`
 export const refusalTeamAlreadyOut = (): string => `Tu equipo ya está fuera. Espera a que vuelva.`
@@ -202,6 +205,7 @@ export const reviewRecallPrompt = (): string => `¿Cómo se dice en inglés?`
 export const reviewRecognitionPrompt = (): string => `¿Qué significa?`
 export const reviewRetry = (): string => `Volver a intentarlo`
 export const reviewRightAnswer = (): string => `La correcta:`
+export const reviewSentencesOnPhone = (): string => `En los repasos que quedan tienes que escribir una frase entera. Hazlos en la app de tu teléfono.`
 export const reviewSkillRates = ({ after, before, resource }: { readonly after: string | number; readonly before: string | number; readonly resource: string | number }): string => `${String(resource)}: +${String(before)} / h, ahora +${String(after)} / h`
 export const reviewThisLessonRetained = (): string => `Ya sabes todas las palabras de esta lección:`
 export const reviewTitle = (): string => `Repaso`

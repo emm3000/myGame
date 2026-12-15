@@ -1,4 +1,3 @@
-import type { DueReview } from '@mygame/contracts'
 import { Fragment, type ReactElement, type Ref, useEffect, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { FormAlert } from '../design-system/FormAlert'
@@ -17,12 +16,13 @@ import { LessonReady } from './LessonReady'
 import { RecallCard } from './RecallCard'
 import { RecognitionCard } from './RecognitionCard'
 import { ReviewEnd, type ReviewEndPath } from './ReviewEnd'
-import type { ReviewHandle } from './useReview'
+import type { DrawnReview, ReviewHandle } from './useReview'
 
 export type ReviewScreenState =
   | { readonly kind: 'loading' }
   | { readonly kind: 'failed'; readonly onRetry: () => void }
   | { readonly kind: 'noCards' }
+  | { readonly kind: 'sentencesOnPhone' }
   | {
       readonly kind: 'nothingDue'
       readonly nextReview: Label
@@ -35,7 +35,7 @@ export type ReviewScreenState =
     }
   | {
       readonly kind: 'card'
-      readonly card: DueReview
+      readonly card: DrawnReview
       readonly dueCount: number
       readonly review: ReviewHandle
       readonly lessonNumberOf: LessonNumberOf
@@ -47,7 +47,7 @@ function CardOfMode({
   card,
   ...props
 }: {
-  readonly card: DueReview
+  readonly card: DrawnReview
   readonly review: ReviewHandle
   readonly verdictRef: Ref<HTMLElement>
   readonly lessonNumberOf: LessonNumberOf
@@ -118,7 +118,7 @@ function ReviewBody({
   readonly state: ReviewScreenState
   readonly onNext: () => void
 }): ReactElement | null {
-  const { chrome } = usePlayerCopy()
+  const { chrome, fixedCopy } = usePlayerCopy()
   switch (state.kind) {
     case 'loading':
       return null
@@ -134,6 +134,14 @@ function ReviewBody({
       return (
         <ReviewEnd
           line={chrome((catalog) => catalog.reviewNoCards())}
+          nextReview={undefined}
+          path={undefined}
+        />
+      )
+    case 'sentencesOnPhone':
+      return (
+        <ReviewEnd
+          line={fixedCopy((catalog) => catalog.reviewSentencesOnPhone())}
           nextReview={undefined}
           path={undefined}
         />
