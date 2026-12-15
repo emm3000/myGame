@@ -80,6 +80,9 @@ function readStateOf(copy: PlayerCopy, read: ReviewRead, review: ReviewHandle): 
       lessonNumberOf: lessonNumberLookupOf(read.learner),
     }
   }
+  if (read.reviews.due.length > 0) {
+    return { kind: 'sentencesOnPhone' }
+  }
   if (read.reviews.nextDueAt === null) {
     return { kind: 'noCards' }
   }

@@ -2,7 +2,9 @@ import type { DueReview, ReviewHint, ReviewVerdict } from '@mygame/contracts'
 import { useRef, useState } from 'react'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 
-export type RatedVerdict = Exclude<ReviewVerdict, { readonly kind: 'nearMiss' }>
+export type DrawnReview = Exclude<DueReview, { readonly mode: 'sentence' }>
+
+export type RatedVerdict = Extract<ReviewVerdict, { readonly kind: 'correct' | 'wrong' }>
 
 export type Choice = Extract<DueReview, { readonly mode: 'recognition' }>['choices'][number]
 
@@ -12,7 +14,7 @@ export interface GivenAnswer {
 }
 
 interface Session {
-  readonly card: DueReview | undefined
+  readonly card: DrawnReview | undefined
   readonly dueCount: number | undefined
   readonly typed: string
   readonly choice: Choice | undefined
@@ -32,7 +34,7 @@ const freshSession: Session = {
 }
 
 export interface ReviewHandle {
-  readonly card: DueReview | undefined
+  readonly card: DrawnReview | undefined
   readonly dueCount: number
   readonly walked: number
   readonly isDealt: boolean
@@ -55,7 +57,9 @@ interface Answer {
   readonly given: string
 }
 
-function answerOf(card: DueReview, session: Session): Answer | undefined {
+const isDrawn = (review: DueReview): review is DrawnReview => review.mode !== 'sentence'
+
+function answerOf(card: DrawnReview, session: Session): Answer | undefined {
   if (card.mode === 'recall') {
     return session.typed === '' ? undefined : { sent: session.typed, given: session.typed }
   }
@@ -76,7 +80,7 @@ export function useReview(
   const [isWaiting, setIsWaiting] = useState(false)
   const [refusal, setRefusal] = useState<ApiRefusal>()
   const isInFlight = useRef(false)
-  const card = session.card ?? due[0]
+  const card = session.card ?? due.find(isDrawn)
 
   const holding = (change: Partial<Session>): void => {
     setSession((current) => ({
@@ -128,6 +132,10 @@ export function useReview(
       const { verdict } = outcome.value
       if (verdict.kind === 'nearMiss') {
         holding({ isNearMiss: true })
+        return
+      }
+      if (verdict.kind === 'comparison' || verdict.kind === 'close') {
+        setSession(freshSession)
         return
       }
       holding({ isNearMiss: false, answered: { verdict, given: answer.given } })
