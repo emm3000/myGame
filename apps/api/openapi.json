@@ -87,9 +87,6 @@
             "$ref": "#/components/schemas/BuildingWorkNotFoundError"
           },
           {
-            "$ref": "#/components/schemas/LearningCapReachedError"
-          },
-          {
             "$ref": "#/components/schemas/OfficeTooLowError"
           },
           {
@@ -118,13 +115,9 @@
             "EmailTaken": "#/components/schemas/BareApiError",
             "WeakPassword": "#/components/schemas/BareApiError",
             "MalformedEmail": "#/components/schemas/BareApiError",
-            "StudySlotBusy": "#/components/schemas/BareApiError",
             "TokenInvalid": "#/components/schemas/BareApiError",
             "MailNotSent": "#/components/schemas/BareApiError",
-            "LessonSchoolTooLow": "#/components/schemas/BareApiError",
             "LessonAlreadyStudied": "#/components/schemas/BareApiError",
-            "LessonUnderStudy": "#/components/schemas/BareApiError",
-            "LessonStudyNotFound": "#/components/schemas/BareApiError",
             "ReviewNotDue": "#/components/schemas/BareApiError",
             "HintOnRecognition": "#/components/schemas/BareApiError",
             "UnknownChoice": "#/components/schemas/BareApiError",
@@ -150,7 +143,6 @@
             "NotEnoughResources": "#/components/schemas/NotEnoughResourcesError",
             "TopLevelReached": "#/components/schemas/TopLevelReachedError",
             "BuildingWorkNotFound": "#/components/schemas/BuildingWorkNotFoundError",
-            "LearningCapReached": "#/components/schemas/LearningCapReachedError",
             "OfficeTooLow": "#/components/schemas/OfficeTooLowError",
             "HiringSlotBusy": "#/components/schemas/HiringSlotBusyError",
             "HiringOrderNotFound": "#/components/schemas/HiringOrderNotFoundError",
@@ -171,13 +163,9 @@
               "EmailTaken",
               "WeakPassword",
               "MalformedEmail",
-              "StudySlotBusy",
               "TokenInvalid",
               "MailNotSent",
-              "LessonSchoolTooLow",
               "LessonAlreadyStudied",
-              "LessonUnderStudy",
-              "LessonStudyNotFound",
               "ReviewNotDue",
               "HintOnRecognition",
               "UnknownChoice",
@@ -376,33 +364,6 @@
               }
             },
             "required": ["building", "level"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "params"],
-        "additionalProperties": false
-      },
-      "LearningCapReachedError": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["LearningCapReached"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "learningCap": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "cardsInLearning": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": ["learningCap", "cardsInLearning"],
             "additionalProperties": false
           }
         },

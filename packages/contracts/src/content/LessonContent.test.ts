@@ -4,8 +4,6 @@ import { LessonContentSchema } from '../index'
 const lessonOne = {
   id: 'lesson-1',
   theme: 'A day in town',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
   wordIds: ['lesson-1-1', 'lesson-1-2'],
 }
 
@@ -14,12 +12,16 @@ describe('LessonContentSchema', () => {
     expect(LessonContentSchema.parse(lessonOne)).toEqual(lessonOne)
   })
 
-  it('rejects a lesson that still names a library level', () => {
-    const { requiredSchoolLevel: _, ...withoutSchool } = lessonOne
+  it('rejects a lesson that still names a school level', () => {
+    expect(LessonContentSchema.safeParse({ ...lessonOne, requiredSchoolLevel: 1 }).success).toBe(
+      false,
+    )
+  })
 
-    expect(
-      LessonContentSchema.safeParse({ ...withoutSchool, requiredLibraryLevel: 1 }).success,
-    ).toBe(false)
+  it('rejects a lesson that still names the time it takes', () => {
+    expect(LessonContentSchema.safeParse({ ...lessonOne, durationSeconds: 300 }).success).toBe(
+      false,
+    )
   })
 
   it('rejects a lesson that names its skill', () => {
@@ -36,9 +38,5 @@ describe('LessonContentSchema', () => {
 
   it('rejects a lesson of no word', () => {
     expect(LessonContentSchema.safeParse({ ...lessonOne, wordIds: [] }).success).toBe(false)
-  })
-
-  it('rejects a lesson of zero seconds', () => {
-    expect(LessonContentSchema.safeParse({ ...lessonOne, durationSeconds: 0 }).success).toBe(false)
   })
 })

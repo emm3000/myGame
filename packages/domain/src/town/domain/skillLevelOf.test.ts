@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Instant } from '#time/Instant'
-import type { TownSkill } from '#town/domain/TownSkill'
 import { skillLevelOf } from './skillLevelOf'
+import type { TownSkill } from './TownSkill'
 
 const earnedAt = Instant.fromEpochMilliseconds(Date.parse('2026-11-23T09:10:00Z'))
 

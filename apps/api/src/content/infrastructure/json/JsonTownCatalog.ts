@@ -61,12 +61,7 @@ const buildingLevelsOf = (content: BuildingContent): ReadonlyArray<BuildingLevel
         capacity: effect.capacity,
       }))
     case 'school':
-      return content.levels.map(({ effect, ...level }) => ({
-        ...level,
-        building: content.building,
-        lessonPercent: effect.lessonPercent,
-        learningCap: effect.learningCap,
-      }))
+      return content.levels.map((level) => ({ ...level, building: content.building }))
     case 'office':
       return content.levels.map(({ effect, ...level }) => ({
         ...level,

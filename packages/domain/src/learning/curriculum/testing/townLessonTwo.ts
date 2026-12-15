@@ -2,8 +2,6 @@ import type { Lesson } from '../../domain/Lesson'
 
 export const townLessonTwo: Lesson = {
   id: 'lesson-2',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
   words: [
     {
       id: 'town',
@@ -20,5 +18,4 @@ export const townLessonTwo: Lesson = {
       frames: [{ frame: 'This is a map.', gappedFrame: 'This is a ____.' }],
     },
   ],
-  skill: { resource: 'power', ratePercent: 5 },
 }

@@ -67,13 +67,7 @@ export const plainTownLevels: ReadonlyArray<BuildingLevel> = [1, 2].flatMap((lev
   { ...levelTerms(level), building: 'factory', people: 3 * level, ratePerHour: 20 * level },
   { ...levelTerms(level), building: 'powerStation', people: 2 * level, ratePerHour: 25 * level },
   { ...levelTerms(level), building: 'storage', people: level, capacity: 1500 * level },
-  {
-    ...levelTerms(level),
-    building: 'school',
-    people: 4 * level,
-    lessonPercent: 100 - 10 * (level - 1),
-    learningCap: 15 + 5 * (level - 1),
-  },
+  { ...levelTerms(level), building: 'school', people: 4 * level },
   { ...levelTerms(level), building: 'office', people: 5 * level, hires: ['worker'] },
 ])
 

@@ -3,28 +3,9 @@ import { ApiErrorSchema } from '../index'
 
 describe('ApiErrorSchema', () => {
   it('parses a kind without fields as the kind alone', () => {
-    const studySlotBusy = { kind: 'StudySlotBusy' }
+    const reviewNotDue = { kind: 'ReviewNotDue' }
 
-    expect(ApiErrorSchema.parse(studySlotBusy)).toEqual(studySlotBusy)
-  })
-
-  it('parses a school too low as its kind alone', () => {
-    const schoolTooLow = { kind: 'LessonSchoolTooLow' }
-
-    expect(ApiErrorSchema.parse(schoolTooLow)).toEqual(schoolTooLow)
-  })
-
-  it('parses a full learning cap with the cap and the cards in learning', () => {
-    const capReached = {
-      kind: 'LearningCapReached',
-      params: { learningCap: 15, cardsInLearning: 12 },
-    }
-
-    expect(ApiErrorSchema.parse(capReached)).toEqual(capReached)
-  })
-
-  it('rejects a full learning cap without its params', () => {
-    expect(ApiErrorSchema.safeParse({ kind: 'LearningCapReached' }).success).toBe(false)
+    expect(ApiErrorSchema.parse(reviewNotDue)).toEqual(reviewNotDue)
   })
 
   it('rejects the library gate of a lesson', () => {
@@ -32,15 +13,15 @@ describe('ApiErrorSchema', () => {
   })
 
   it('rejects a message on the wire', () => {
-    const busy = { kind: 'StudySlotBusy', message: 'Ya estás estudiando una lección.' }
+    const notDue = { kind: 'ReviewNotDue', message: 'Ese repaso todavía no toca.' }
 
-    expect(ApiErrorSchema.safeParse(busy).success).toBe(false)
+    expect(ApiErrorSchema.safeParse(notDue).success).toBe(false)
   })
 
   it('rejects params on a kind without fields', () => {
-    const busy = { kind: 'StudySlotBusy', params: { cap: 3 } }
+    const notDue = { kind: 'ReviewNotDue', params: { cap: 3 } }
 
-    expect(ApiErrorSchema.safeParse(busy).success).toBe(false)
+    expect(ApiErrorSchema.safeParse(notDue).success).toBe(false)
   })
 
   it('rejects a slotted kind without its params', () => {

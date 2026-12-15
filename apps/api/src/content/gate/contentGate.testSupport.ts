@@ -1,4 +1,4 @@
-import type { CurriculumContent, GrammarContent, TextsContent } from '@mygame/contracts'
+import type { GrammarContent, TextsContent } from '@mygame/contracts'
 import type { LaterFrame, WordNeed } from '@mygame/domain'
 import type { LexiconEntry } from '../infrastructure/json/readLessonContentFiles'
 import type { GateContent } from './GateContent'
@@ -13,12 +13,9 @@ type ContentParts = {
   readonly irregularVerbs: GrammarContent['irregularVerbs']
   readonly ranks: ReadonlyMap<string, number>
   readonly forms: ReadonlyMap<string, ReadonlySet<string>>
-  readonly skill: CurriculumContent['skill']
   readonly englishMessages: Readonly<Record<string, string>>
   readonly wordNeed: WordNeed
-  readonly schoolLevels: ReadonlyArray<number>
   readonly topBuildingLevel: number
-  readonly requiredSchoolLevels: Readonly<Record<string, number>>
   readonly texts: ReadonlyArray<RunningText>
 }
 
@@ -196,12 +193,9 @@ const lessonOneParts = (): ContentParts => ({
   ],
   ranks: new Map(fixtureRanks),
   forms: fixtureForms(),
-  skill: { resource: 'money', ratePercent: 5 },
   englishMessages: {},
   wordNeed: { fromLevel: 3, perLevel: 10, retainedFromLevel: 7 },
-  schoolLevels: Array.from({ length: 10 }, (_, index) => index + 1),
   topBuildingLevel: 10,
-  requiredSchoolLevels: {},
   texts: [],
 })
 
@@ -211,7 +205,6 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
     curriculum: {
       chromeLessonCount: parts.chromeLessonCount,
       lessonIds: parts.lessons.map(([id]) => id),
-      skill: parts.skill,
       keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
       feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
     },
@@ -219,8 +212,6 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
       content: {
         id,
         theme: 'A day in town',
-        durationSeconds: 300,
-        requiredSchoolLevel: parts.requiredSchoolLevels[id] ?? 1,
         wordIds: [...wordIds],
       },
       words: wordIds.flatMap((wordId) => parts.lexicon.find(({ id }) => id === wordId) ?? []),
@@ -232,7 +223,6 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
     englishMessages: parts.englishMessages,
     wordNeed: parts.wordNeed,
     spokenRanks: new Map(),
-    schoolLevels: parts.schoolLevels,
     topBuildingLevel: parts.topBuildingLevel,
     texts: [...parts.texts],
   }

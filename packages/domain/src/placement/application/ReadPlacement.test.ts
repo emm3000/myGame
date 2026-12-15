@@ -8,7 +8,6 @@ import {
 import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
-import { inMemoryTownStores } from '#town/testing/inMemoryTownStores'
 import type { PlacementScore, TakenPlacement } from '../domain/Placement'
 import { inMemoryPlacements, type OwnedPlacement } from '../testing/inMemoryPlacements'
 import {
@@ -54,13 +53,11 @@ const read = ({
 }: ReadShape): ReturnType<ReadPlacement['execute']> => {
   const { words, bands } = placementContentOf(shelves)
   return new ReadPlacement({
-    unitOfWork: inMemoryUnitOfWork(
-      inMemoryTownStores({
-        placements: inMemoryPlacements(stored),
-        bandStarts: inMemoryBandStarts(starts),
-        accounts: signedUpAccountsOf([ana]),
-      }),
-    ),
+    unitOfWork: inMemoryUnitOfWork({
+      placements: inMemoryPlacements(stored),
+      bandStarts: inMemoryBandStarts(starts),
+      accounts: signedUpAccountsOf([ana]),
+    }),
     lessons: { ...inMemoryLessons([], []), ...words, ...bands },
   }).execute({ playerId: ana })
 }

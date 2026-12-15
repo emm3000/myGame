@@ -10,7 +10,6 @@ import type { RandomSource } from '#platform/domain/RandomSource'
 import { firstItemsRandom } from '#platform/testing/firstItemsRandom'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
-import { inMemoryTownStores } from '#town/testing/inMemoryTownStores'
 import type { PlacementContent } from '../domain/placementSamplesDrawn'
 import { inMemoryPlacements, type OwnedPlacement } from '../testing/inMemoryPlacements'
 import {
@@ -38,9 +37,7 @@ const beginPlacement = (
   { placements, bandStarts, words, bands, random, clock }: PlacementFixture,
 ): ReturnType<BeginPlacement['execute']> =>
   new BeginPlacement({
-    unitOfWork: inMemoryUnitOfWork(
-      inMemoryTownStores({ placements, bandStarts, accounts: signedUpAccountsOf([ana]) }),
-    ),
+    unitOfWork: inMemoryUnitOfWork({ placements, bandStarts, accounts: signedUpAccountsOf([ana]) }),
     lessons: { ...inMemoryLessons([], []), ...words, ...bands },
     random,
     clock,

@@ -11,16 +11,16 @@ const englishCatalog = fileURLToPath(
   new URL('../../../../../packages/catalog/en.json', import.meta.url),
 )
 
-const levelsOf = (catalog: TownCatalog, building: BuildingKind): ReadonlyArray<number> => {
-  const levels: Array<number> = []
-  for (let level = 1; catalog.levelOf(building, level) !== undefined; level += 1) {
-    levels.push(level)
+const topLevelOf = (catalog: TownCatalog, building: BuildingKind): number => {
+  let top = 0
+  while (catalog.levelOf(building, top + 1) !== undefined) {
+    top += 1
   }
-  return levels
+  return top
 }
 
 const topBuildingLevelOf = (catalog: TownCatalog): number =>
-  Math.max(...buildingKinds.map((building) => levelsOf(catalog, building).length))
+  Math.max(...buildingKinds.map((building) => topLevelOf(catalog, building)))
 
 const spokenHeader = 'Lemma,Rank,SFI,U'
 
@@ -74,7 +74,6 @@ export const readGateContent = (directory: string): GateContent => {
       .record(z.string(), z.string())
       .parse(JSON.parse(readFileSync(englishCatalog, 'utf8'))),
     wordNeed: town.townSettings().wordNeed,
-    schoolLevels: levelsOf(town, 'school'),
     topBuildingLevel: topBuildingLevelOf(town),
   }
 }

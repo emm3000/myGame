@@ -1,7 +1,5 @@
 {
   "id": "lesson-2",
   "theme": "A town for people",
-  "durationSeconds": 300,
-  "requiredSchoolLevel": 1,
   "wordIds": ["word-1", "word-2", "word-3", "word-4", "word-5"]
 }

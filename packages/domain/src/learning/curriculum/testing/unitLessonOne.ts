@@ -2,8 +2,6 @@ import type { Lesson } from '../../domain/Lesson'
 
 export const unitLessonOne: Lesson = {
   id: 'unit-lesson-1',
-  durationSeconds: 300,
-  requiredSchoolLevel: 1,
   words: [
     {
       id: 'give-up',
@@ -41,5 +39,4 @@ export const unitLessonOne: Lesson = {
       frames: [{ frame: 'Of course we can.', gappedFrame: '____ ____ we can.' }],
     },
   ],
-  skill: { resource: 'power', ratePercent: 5 },
 }

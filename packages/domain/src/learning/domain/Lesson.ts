@@ -1,5 +1,4 @@
 import type { WordFrame } from '../frames/domain/WordFrame'
-import type { LessonSkill } from './LessonSkill'
 
 export type LessonId = string
 
@@ -19,8 +18,5 @@ export type LessonWord = {
 
 export type Lesson = {
   readonly id: LessonId
-  readonly durationSeconds: number
-  readonly requiredSchoolLevel: number
   readonly words: ReadonlyArray<LessonWord>
-  readonly skill: LessonSkill
 }

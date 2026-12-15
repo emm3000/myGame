@@ -1,4 +1,3 @@
-import type { CurriculumContent } from '@mygame/contracts'
 import type { ShelvedLesson } from '@mygame/domain'
 import {
   type Band,
@@ -31,15 +30,9 @@ const lessonWordOf = (lessonId: LessonId, entry: LexiconEntry): LessonWord => {
   }
 }
 
-const shelvedLessonOf = (
-  { content, words }: LessonOfFiles,
-  { skill }: CurriculumContent,
-): ShelvedLesson => ({
+const shelvedLessonOf = ({ content, words }: LessonOfFiles): ShelvedLesson => ({
   id: content.id,
   theme: content.theme,
-  durationSeconds: content.durationSeconds,
-  requiredSchoolLevel: content.requiredSchoolLevel,
-  skill: { resource: skill.resource, ratePercent: skill.ratePercent },
   words: words.map((entry) => lessonWordOf(content.id, entry)),
 })
 
@@ -72,7 +65,7 @@ const placementWordsOf = (
 }
 
 export const lessonShelfOf = (files: LessonContentFiles): LessonShelf => {
-  const lessons = files.lessons.map((lesson) => shelvedLessonOf(lesson, files.curriculum))
+  const lessons = files.lessons.map(shelvedLessonOf)
   const chromeLessons = lessons.slice(0, files.curriculum.chromeLessonCount)
   return {
     lessons,

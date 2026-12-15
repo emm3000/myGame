@@ -34,7 +34,6 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   WeakPassword: { status: 400, kind: 'WeakPassword' },
   MalformedEmail: { status: 400, kind: 'MalformedEmail' },
   MalformedRequest: { status: 400 },
-  StudySlotBusy: { status: 409, kind: 'StudySlotBusy' },
   UnknownBand: internalFailure,
   AccountNotFound: internalFailure,
   PlacementNotOffered: { status: 409 },
@@ -69,9 +68,6 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   UnknownChoice: { status: 409, kind: 'UnknownChoice' },
   LessonNotFound: { status: 404 },
   LessonAlreadyStudied: { status: 409, kind: 'LessonAlreadyStudied' },
-  LessonUnderStudy: { status: 409, kind: 'LessonUnderStudy' },
-  LessonStudyNotFound: { status: 409, kind: 'LessonStudyNotFound' },
-  LessonSchoolTooLow: { status: 409, kind: 'LessonSchoolTooLow' },
   NegativeResourceAmount: internalFailure,
   InvalidCellsPerRow: internalFailure,
   SlotFinishesBeforeStored: internalFailure,
@@ -112,10 +108,6 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
     }
     case 'NotEnoughResources':
       return { status: 409, body: { kind: refusal.kind, params: { missing: refusal.missing } } }
-    case 'LearningCapReached': {
-      const { kind, learningCap, cardsInLearning } = refusal
-      return { status: 409, body: { kind, params: { learningCap, cardsInLearning } } }
-    }
     case 'TopLevelReached':
     case 'BuildingWorkNotFound': {
       const { kind, building, level } = refusal

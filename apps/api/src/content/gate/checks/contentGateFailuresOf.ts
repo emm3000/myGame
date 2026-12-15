@@ -5,7 +5,6 @@ import { checkGlosses } from './checkGlosses'
 import { checkGrammar } from './checkGrammar'
 import { checkLexicon } from './checkLexicon'
 import { checkOrder } from './checkOrder'
-import { checkSkill } from './checkSkill'
 import { checkTexts } from './checkTexts'
 import { checkTextWords } from './checkTextWords'
 import { checkWordNeed } from './checkWordNeed'
@@ -15,7 +14,6 @@ const checks: ReadonlyArray<(content: GateContent) => ReadonlyArray<string>> = [
   checkOrder,
   checkFrames,
   checkGlosses,
-  checkSkill,
   checkGrammar,
   checkTexts,
   checkTextWords,

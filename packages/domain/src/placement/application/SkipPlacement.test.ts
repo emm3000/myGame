@@ -8,7 +8,6 @@ import { inMemoryLessons } from '#learning/curriculum/testing/inMemoryLessons'
 import type { Clock } from '#platform/domain/Clock'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { Instant } from '#time/Instant'
-import { inMemoryTownStores } from '#town/testing/inMemoryTownStores'
 import type { PlacementContent } from '../domain/placementSamplesDrawn'
 import { inMemoryPlacements, type OwnedPlacement } from '../testing/inMemoryPlacements'
 import { placementContentOf, placementWordsOfBand } from '../testing/placementWords'
@@ -31,9 +30,7 @@ const skipPlacement = (
   { placements, bandStarts, words, bands, clock }: PlacementFixture,
 ): ReturnType<SkipPlacement['execute']> =>
   new SkipPlacement({
-    unitOfWork: inMemoryUnitOfWork(
-      inMemoryTownStores({ placements, bandStarts, accounts: signedUpAccountsOf([ana]) }),
-    ),
+    unitOfWork: inMemoryUnitOfWork({ placements, bandStarts, accounts: signedUpAccountsOf([ana]) }),
     lessons: { ...inMemoryLessons([], []), ...words, ...bands },
     clock,
   }).execute(command)
