@@ -81,8 +81,11 @@ abstract class AppNavigationFixture {
 
     protected val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
+    protected val clock: PassingClock = PassingClock()
+
     protected val app: FakeAppGraph = FakeAppGraph(
         fakePortBindings(
+            clock = clock,
             sessions = sessions,
             towns = towns,
             learner = learner,

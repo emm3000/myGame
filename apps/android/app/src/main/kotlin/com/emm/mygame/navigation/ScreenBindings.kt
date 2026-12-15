@@ -28,5 +28,5 @@ val screenBindings: Module
             townBindings,
         )
         viewModelOf(::PlayerLanguageViewModel)
-        viewModelOf(::TownFollowViewModel)
+        viewModelOf(::ShellReadsViewModel)
     }
