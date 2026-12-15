@@ -109,6 +109,21 @@ class SentenceRecallScreenTest {
     }
 
     @Test
+    fun `asks the keyboard to leave the sentence field as typed, with no suggestion to tap`() {
+        val leftAsTyped: Int = InputType.TYPE_CLASS_TEXT or
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
+            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
+            InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        val hostView: View = draw(recallingSentence(stage = ReviewUiState.SentenceStage.Writing))
+        composeRule.onNode(hasSetTextAction()).performClick()
+        val keyboardRequest = EditorInfo()
+
+        composeRule.runOnIdle { hostView.onCreateInputConnection(keyboardRequest) }
+
+        assertEquals(leftAsTyped, keyboardRequest.inputType)
+    }
+
+    @Test
     fun `caps the sentence field at the 100 characters the api accepts`() {
         draw(recallingSentence(stage = ReviewUiState.SentenceStage.Writing))
 
