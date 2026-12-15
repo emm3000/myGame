@@ -9,14 +9,15 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 - **The real api and database, end to end**: the acceptance criterion (`docs/PRODUCT_REQUIREMENTS.md`) and every verdict the server gives.
 - **System services**: the alarm, the notification, the permission dialog, a reboot, a time or time zone change (ADR 046, *How Android schedules it*).
 - **The real lifecycle**: background and return, rotation, process death, the real keyboard.
-- **Real rendering**: dark theme, font scale 2.0 and Spanish. These cases sit in *Rendering*.
-- **TalkBack**, which is checked on the owner's phone only, because the emulator could not drive it (#1112).
+- **The phone's voice and the network**: an engine with no voice (ADR 060, ADR 066), and a send that never leaves the phone.
+- **Real rendering**: dark theme, font scale 2.0, landscape and Spanish. These cases sit in *Rendering*.
+- **TalkBack**, which is checked on the owner's phone only, because the emulator could not drive it (#1112). *Only a phone proves* lists what else the emulator cannot.
 
 ## Admission
 
 - A case is admitted only if it cites a PRD row or an ADR section that exists on trunk, and only if it needs a device. A check a Robolectric test can make becomes a ticket for a gate test instead (`.claude/rules/android-testing.md`).
-- The plan holds at most 30 cases, and 6 to 8 of them are the smoke suite. It holds 28 today, 7 of them smoke. A new case replaces one.
-- Edge cases come from the numbers the ADRs already hold: the levels on each side of 3 and of 7 (ADR 045), the last minute of a countdown (PRD M8), and midnight for the reminder's time (ADR 046).
+- The plan holds at most 30 cases, and 6 to 8 of them are the smoke suite. It holds 30 today, 7 of them smoke. A new case replaces one, and the id of a case that leaves is never used again.
+- Edge cases come from the numbers the ADRs already hold: the levels on each side of 3 and of 7 (ADR 045), the 7 days of stability where a recall becomes a sentence recall (ADR 065), and midnight for the reminder's time (ADR 046).
 - **Main Street.** ADR 057 replaced the old home screen with the Today and Town tabs (*One back stack, Today at its base*) and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
 - Every expected result below was checked against trunk's code, the catalog keys in `packages/catalog/en.json` and `es.json`, and the ADRs, never against a comment.
 
@@ -24,11 +25,25 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 
 A case is written as steps and `Verify` lines, in the player's terms, never as taps. The step names the action, and the peer finds the control. Each case has:
 
-- an id, a priority from P0 to P2 and a suite, `smoke` or `full` (the full suite includes the smoke cases);
+- an id, a priority from P0 to P2 and its suites, `smoke`, `full` or `learning` (*The suites*);
 - its **Source**, a PRD row or an ADR section;
 - its **Setup**, which names a recipe below or says *none*.
 
 A `Verify` line names the catalog key it reads, with its full namespace (`android.town.town_words_needed`), and gives the text in the account's scaffold language. A line in braces, such as `{count}`, is an ICU argument the server's answer fills.
+
+### The suites
+
+| Suite | Its cases | Its box |
+|---|---|---|
+| `smoke` | the 7 SMK cases | 50 min |
+| `full` | the smoke cases and every case marked `full` | 90 min |
+| `learning`, *Lessons and reviews* | SMK-03, SMK-04, LES-03, REV-01, REV-02, REV-03, NET-01 | 90 min |
+| `learning`, *Layouts, bar and reminder* | RND-02, BAR-01, SMK-06, SMK-07, REM-01, REM-02, REM-04 to REM-09 | 90 min |
+
+A run takes one row, its charter inside the box. The two `learning` halves are two runs, since together they pass one box:
+
+- ***Lessons and reviews*** runs at the default scale, every case on an `es` account and again on a `none` one, with a verdict for each. A case here quotes the English of `none`; the `es` run reads the same keys in `es.json`. Once an `es` account holds a card of each of the 16 chrome lessons, its chrome is drawn in both languages (`chromePhaseOf`), so LES-03 from its step 3 and RND-02 read both.
+- ***Layouts, bar and reminder*** runs RND-02 at font scale 2.0, in portrait and in landscape, on an `es` and a `none` account, and every other case once, at the default scale, on the account its Setup names.
 
 ## Setup
 
@@ -39,11 +54,12 @@ A `Verify` line names the catalog key it reads, with its full namespace (`androi
 - **The emulator** is the peer's own AVD, `mygame-<name>`, on API 36 (`apps/android/CLAUDE.md`, *Commands*). Every `adb` command carries `-s emulator-<port>`.
 - **Accounts.** Each case that changes state starts on a fresh account, `qa-<scaffold>-<case>@qa.test` with the password `qa-password-1`, signed up in the app, or by the shortcut in **Shortcuts that keep the box** when the case only needs the account in its Setup. `<scaffold>` is `es` or `none`, as the case's Setup says. `<town name>` is any name that is not blank, as `FoundTown` takes it.
 - **A bearer for the api**, when a Verify line reads the api: `curl -s -X POST http://localhost:<API_PORT>/auth/sign-in/native -H 'content-type: application/json' -d '{"email":"…","password":"qa-password-1"}' | jq -r .token`. That opens a second session and leaves the phone's alone.
+- **Typing.** `adb shell input text` goes through the keyboard, which corrects a misspelled word at the next space or at Enter (#2716). Tap the keyboard's own keys for a string that must stay misspelled.
 - **The database**: `docker exec -i mygame-<name>-pg psql -U postgres -d mygame_<name>`. Every SQL below runs there.
 
 ### Recipe: an account and a town by the api
 
-The shortcut in **Shortcuts that keep the box**. `SignUpRequestSchema` requires `scaffold`, `es` or `none`, beside the email and the password. `POST /town` is signed in: native sign-up sets no cookie and answers the session token, which the second call sends as an `Authorization` bearer. The first call prints `201`, the second `200`:
+The shortcut in **Shortcuts that keep the box**. An account that only learns needs no town: it stops after the first call (ADR 063, section 4). `SignUpRequestSchema` requires `scaffold`, `es` or `none`, beside the email and the password. `POST /town` is signed in: native sign-up sets no cookie and answers the session token, which the second call sends as an `Authorization` bearer. The first call prints `201`, the second `200`:
 
 ```sh
 answer=$(mktemp)
@@ -67,7 +83,7 @@ WHERE lower(p.email) = lower('qa-none-wrd02@qa.test');
 
 ### Recipe: seed levels and stocks
 
-Storage level 3 holds 3400 of each stock (`content/town/storage.json`), so the stocks never bind a word case. Replace `<homes_level>` with the level the case's Setup names: SMK-05 needs 1, WRD-01 needs 2, WRD-02 and WRD-03 need 6 and WRD-04 needs 7.
+Storage level 3 holds 3400 of each stock (`content/town/storage.json`), so the stocks never bind a word case. Replace `<homes_level>` with the level the case's Setup names: SMK-05 needs 1, WRD-01 needs 2, WRD-02 needs 6 and WRD-03 needs 7.
 
 ```sql
 INSERT INTO town_buildings (town_id, building, level)
@@ -79,13 +95,13 @@ WHERE id = '<town_id>';
 
 ### Recipe: seed cards
 
-A word counts only as a card, and a lesson reads as studied once any of its words is a card (`holdsLessonCards` in `packages/domain`, the rule behind `isStudied`). A **stable word** has a stability of 7 or more. A **retained word** also has a `retained_at`, which the schema holds equal to `last_review_at` (ADR 045, *The words a town holds*). Take the words in curriculum order:
+A word counts only as a card, and a lesson reads as studied once any of its words is a card (`holdsLessonCards` in `packages/domain`, the rule behind `isStudied`). A **stable word** has a stability of 7 or more. A **retained word** also has a `retained_at`, which the schema holds equal to `last_review_at` (ADR 045, *The words a town holds*). Take the words of the 70 lessons in curriculum order:
 
 ```sh
-words=$(jq -rn '[inputs.wordIds[]] | map(@sh) | join(",")' apps/api/content/lessons/lesson-{1..10}.json)
+words=$(jq -rn '[inputs.wordIds[]] | map(@sh) | join(",")' apps/api/content/lessons/lesson-{1..70}.json)
 ```
 
-On trunk `34c8893c` it starts `'lesson-1-1','lesson-1-2','lesson-1-3','lesson-1-4','lesson-1-5','word-1','word-2',…`, ready for `ARRAY[$words]`.
+On trunk `60f3fc465` it holds 350 words, 5 for each lesson, so lesson `k` ends at position `5k`. It starts `'lesson-1-1','lesson-1-2','lesson-1-3','lesson-1-4','lesson-1-5','word-1','word-2',…`, ready for `ARRAY[$words]`.
 
 The first `<n>` of them as retained words, stability 30, last reviewed 20 days ago, so none is due:
 
@@ -98,15 +114,90 @@ WHERE position <= <n>;
 
 Change the selected values for the other kinds, and the `position` range for the words they take:
 
-| Kind | `stability` | `last_review_at` | `retained_at` | Due |
-|---|---|---|---|---|
-| Retained, not due | 30 | now − 20 days | `last_review_at` | no |
-| Stable, not retained, not due | 10 | now − 1 day | NULL | no |
-| Not yet stable, due for the day-2 recall | 2.3065 | now − 2 days 1 hour | NULL | yes |
-| Stable, not retained, due for the recall that retains it | 8 | now − 9 days | NULL | yes |
-| Retained, due | 8 | now − 9 days | `last_review_at` | yes |
+| Kind | `state`, `step` | `stability` | `last_review_at` | `retained_at` | Due | Reviewed by |
+|---|---|---|---|---|---|---|
+| Retained, not due | `review`, NULL | 30 | now − 20 days | `last_review_at` | no | |
+| Stable, not retained, not due | `review`, NULL | 10 | now − 1 day | NULL | no | |
+| In learning, due for its second recognition | `learning`, 1 | 2.3065 | now − 1 hour | NULL | yes | a recognition |
+| Not yet stable, due for the day-2 recall | `review`, NULL | 2.3065 | now − 2 days 1 hour | NULL | yes | a recall, the word typed |
+| Stable, not retained, due for the review that retains it | `review`, NULL | 8 | now − 9 days | NULL | yes | a sentence recall |
+| Retained, due | `review`, NULL | 8 | now − 9 days | `last_review_at` | yes | a sentence recall |
 
-The day-2 figures come from ADR 045's *Context*. A recall made 7 or more whole days after the last review retains the word (`retainedAtOf`). After seeding, open Today. A card the table marks due must be counted in `android.today.today_reviews_due`, *Reviews due: {count}*. If it is not, move its `last_review_at` back by one more day and look again. The recall's answer is the word itself. Find it with `rg -n '"<word_id>"' apps/api/content/lessons/words.json`.
+The day-2 figures come from ADR 045's *Context*. A review rated Good 7 or more whole days after the last one retains the word (`retainedAtOf`). The due cards come in the order of their due instants (`dueCardsAt`). After seeding, open Today. A card the table marks due must be counted in `android.today.today_reviews_due`, *Reviews due: {count}*. If it is not, move its `last_review_at` back by one more day and look again.
+
+**The format follows the card alone** (`reviewFormatOf`): a recognition in `learning`, a sentence recall in `review` at 7 days of stability or more, and a recall otherwise. What to type:
+
+- **A recall** takes the word itself. Find it with `rg -n '"<word_id>"' apps/api/content/lessons/words.json`.
+- **A sentence recall** takes the whole sentence of the gapped frame it shows. A capital and a mark do not count, and an apostrophe does. Find it by the gapped frame:
+
+```sh
+jq -r --arg gapped 'This is my ____.' '.. | objects | select(.gappedFrame? == $gapped) | .frame' apps/api/content/lessons/words.json
+```
+
+It prints `This is my home.`
+
+### Recipe: a card in review at 7 days or more, due
+
+Four sentence recalls, on the words at positions 1 to 4, due in that order. `position` keeps the order:
+
+```sql
+INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at)
+SELECT '<player_id>', word_id, 'review', NULL, 10.971, 2.1, now() - interval '15 days' + position * interval '1 minute', 'good', now() - interval '20 days', NULL
+FROM unnest(ARRAY[<words>]) WITH ORDINALITY AS w(word_id, position)
+WHERE position <= 4;
+```
+
+Read them with the account's bearer:
+
+```sh
+curl -s http://localhost:<API_PORT>/reviews -H "authorization: Bearer <token>" \
+  | jq -c '.due[] | {wordId, mode, gapped: ([.gappedFrame[].text] | join("")), comparison}'
+```
+
+The first line it prints is `{"wordId":"lesson-1-1","mode":"sentence","gapped":"This is my ____.","comparison":null}`. With no other card held, the four sentences are *This is my home.*, *We're at school.*, *They work for us.* and *I don't have much money.*
+
+### Recipe: a waiting comparison
+
+A sentence that is not the same waits on the server for its grade, so a case can start at the comparison. The review must have been read once, since the read stores the frame the sentence is compared with (`FrameNotShown` otherwise). After the read above:
+
+```sh
+curl -s -X POST http://localhost:<API_PORT>/reviews/lesson-1-3/answer \
+  -H "authorization: Bearer <token>" -H 'content-type: application/json' -d '{"answer":"they work us"}'
+```
+
+It answers the verdict `"kind":"comparison"`, with `for` marked `"isMissed":true`. The same read of `GET /reviews` now prints that comparison in place of `null`. Nothing is rated yet.
+
+### Recipe: a near-miss
+
+Only a recall has one. Seed the word at position 2 as *Not yet stable, due for the day-2 recall*, then send its two middle letters swapped:
+
+```sh
+curl -s -X POST http://localhost:<API_PORT>/reviews/lesson-1-2/answer \
+  -H "authorization: Bearer <token>" -H 'content-type: application/json' -d '{"answer":"shcool"}'
+```
+
+It answers `{"verdict":{"kind":"nearMiss"}}`. The card is not rated, `pending_reviews.near_miss_answer` holds `shcool`, and a second near-miss is wrong. A typed string that is itself a word of the list is wrong at once, and so is a slip in a word of 3 letters or fewer (`gradeTypedAnswer`).
+
+### Recipe: every lesson entered, with nothing due
+
+No lesson is ready only when every word of the 70 lessons has a card, since no cap refuses a start (ADR 063, *Amendment of 2026-12-11*, section 1). Every word stable, none due, and the first review 2 days from now:
+
+```sql
+INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at)
+SELECT '<player_id>', word_id, 'review', NULL, 30, 5,
+       now() - CASE position WHEN 1 THEN interval '28 days' ELSE interval '20 days' END,
+       'good', now() - interval '40 days', NULL
+FROM unnest(ARRAY[<words>]) WITH ORDINALITY AS w(word_id, position);
+```
+
+`GET /learner` then answers `nextStep.kind` `caughtUp`, with the reason `lessonsDone`, and a `nextDueAt` 2 days after its `readAt`.
+
+### Recipe: what was rated
+
+```sql
+SELECT word_id, format, rating, sentence_grade, hint_shown, near_miss_answer
+FROM review_log WHERE player_id = '<player_id>' ORDER BY id;
+```
 
 ### Recipe: shift the server's time
 
@@ -132,6 +223,41 @@ Edit the interval to suit the case. The season calendar is content (`town.json`'
 
 **Risk: a shift can be silently incomplete.** #1179's shift listed its 14 tables by hand, so a migration that added a timestamp column would have left that column unshifted, with no error. This recipe reads the columns from `information_schema`, but it still misses any instant that is not stored as `timestamp with time zone`: a `date`, a timestamp without a zone, an epoch number or text. Before each run, `rg -n 'timestamp\(|date\(|bigint\(|integer\(' apps/api/src -g '*Tables.ts'` must show every instant column as `timestamp(…, { withTimezone: true })`. Today the only `bigint` columns are identity ids. A shift that misses a column still runs cleanly and gives a state no real wait can reach. So a case that fails right after a shift is first checked against this rule before it is filed.
 
+### Recipe: a phone with a voice, and one with none
+
+The API 36 image has a US English voice in Google's engine, `com.google.android.tts`. A phone has a voice when a first recognition draws *Listen. What does the word mean?*; if a fresh AVD draws the page instead, wait for the engine to finish its own setup and open the app again.
+
+To take the voice away, disable the engine and start the app again:
+
+```sh
+adb -s emulator-<port> shell pm disable-user --user 0 com.google.android.tts
+adb -s emulator-<port> shell am force-stop com.emm.mygame
+adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity
+```
+
+To give it back, enable the engine, then stop and start the app with the same last two lines:
+
+```sh
+adb -s emulator-<port> shell pm enable com.google.android.tts
+```
+
+### Recipe: a cut network
+
+Airplane mode cuts the emulator from the api and leaves `adb` connected. Type first, cut, then tap, so that the send is what fails:
+
+```sh
+adb -s emulator-<port> shell cmd connectivity airplane-mode enable
+```
+
+To put the network back, and wait until the phone has it:
+
+```sh
+adb -s emulator-<port> shell cmd connectivity airplane-mode disable
+until adb -s emulator-<port> shell dumpsys connectivity | rg -q IS_VALIDATED; do sleep 1; done
+```
+
+`adb -s emulator-<port> shell settings get global airplane_mode_on` answers `0` when the case ends.
+
 ### Recipe: the device clock and the alarm
 
 - Read the reminder's alarm: `adb shell dumpsys alarm | rg -A4 'com.emm.mygame'`. The alarm is `RTC_WAKEUP`, and its pending intent carries `com.emm.mygame.STUDY_REMINDER_FIRED`.
@@ -146,8 +272,10 @@ Edit the interval to suit the case. The season calendar is content (`town.json`'
 - **The journey rules** of the android-cli skill (`~/.claude/skills/android-cli/references/journeys.md`) apply to every case. Do each step exactly as written, and on its own. When the app disagrees with a `Verify` line, the app is wrong, and the case fails. Keep debugging to a minimum and report the failure. A crash, an exit or a freeze fails the case.
 - **A count is read from the layout text**, never from a screenshot, since Google lists counting as inconsistent for agents.
 - **A screenshot waits for the frame to settle.** After a rotation or a font-scale change, wait about 1 s, or read `android layout` first and shoot only once it shows the new orientation or scale: #1248's shot was likely a frame of the rotation, since trunk did not reproduce it. A fail that rests on one screenshot is backed by a second shot, or by a screenrecord (`adb -s emulator-<port> shell screenrecord --time-limit 10 /sdcard/<case>.mp4`, then `adb -s emulator-<port> pull /sdcard/<case>.mp4`), before it is filed.
-- **The time box.** Smoke takes 50 minutes and full takes 90, the exploratory charter included. Smoke's own server waits (the farm, lesson 1 twice and homes 2) take about 16 minutes before any tapping, and run 1 took 32 minutes for the 7 cases, and the 15-minute charter comes on top (32 + 15 = 47); so the box holds them, rather than seeding them.
-- **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native` and `POST /town`, as **Recipe: an account and a town by the api** runs them; SMK-01, whose steps sign up, signs up in the app. SES-01 may use REM-09's sign-out, and LES-01 may run on SMK-03's lesson, the box staying 90 minutes.
+- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Smoke's own server waits (the farm and homes 2) take about 5 minutes before any tapping; run 13 walked the 7 cases in 27 minutes, one lesson's wait of 5 minutes among them, and the 15-minute charter comes on top, so the box holds them, rather than seeding them. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. The halves of `learning` have not run yet. At that rate:
+  - *Lessons and reviews* is about 70 minutes of walk and 15 of charter: NET-01 is worth five cases, REV-02 three, LES-03 two and the other four one each, 14 for each of the two accounts.
+  - *Layouts, bar and reminder* is about 60 minutes of walk and 15 of charter: 11 cases, and RND-02's 12 screens in two positions on two accounts, 48 looks at about 40 seconds each.
+- **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native` and, when the case needs a town, `POST /town`, as **Recipe: an account and a town by the api** runs them; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
 - **Every run ends with one 15-minute exploratory charter** on what changed since the last run, which `git log --oneline <last run's SHA>..HEAD -- apps/android apps/api packages` lists. Repeated cases stop finding bugs. Record the charter in one line, and file what it finds as for any fail.
 
 ## Recording a run
@@ -155,7 +283,7 @@ Edit the interval to suit the case. The season calendar is content (`town.json`'
 One comment per run on the pinned issue *QA runs: Android*. If no such issue is open, the run's peer opens it with that title and pins it (`gh issue pin`). The comment follows this template:
 
 ```
-Run <n> · <smoke|full> · trunk <sha> · android-36 · <es|none> · <minutes> min · <tokens in> in / <tokens out> out
+Run <n> · <smoke|full|learning: lessons and reviews|learning: layouts, bar and reminder> · trunk <sha> · android-36 · <es|none> · <minutes> min · <tokens in> in / <tokens out> out
 | Case | Verdict | Note |
 |---|---|---|
 | SMK-01 | pass | |
@@ -165,8 +293,9 @@ Explored: <the charter, one line>. <What it found, or "Nothing found.">
 Screenshots: tag qa-run-<n>
 ```
 
+- **A `learning` run** has a verdict for `es` and one for `none` on each case that runs on both, in two columns, `es` and `none`, in place of *Verdict*.
 - **Verdicts** are `pass`, `fail` and `not run`. A minor goes in the Note column only, with no issue, as #1179 does.
-- **Entry:** CI's gate is green on that SHA (`gh run list --commit <sha>`). A local `pnpm gate` is not the entry check: its migration test drops `public` on the same database the run's api uses.
+- **Entry:** CI's gate is green on that SHA (`gh run list --commit <sha>`). A local `pnpm gate` is not the entry check.
 - **Exit:** every case has a verdict, or the time box ran out and the rest are marked `not run`.
 
 ### Screenshots
@@ -256,56 +385,107 @@ Setup: a fresh `none` account with a named town, and a bearer for it
 
 ### Lessons
 
-#### SMK-03 Lesson 1 runs and finishes, and its words can be read · P0 · smoke
+#### SMK-03 Lesson 1 starts with no town, and its reviews are due at once · P0 · smoke, learning
 
-Source: PRD S1; ADR 045, *Every lesson's skill raises money*; ADR 042, *A lesson's minutes teach its words*
-Setup: a fresh `none` account with a named town
+Source: PRD S1; ADR 063, section 4; ADR 042, *A lesson's minutes teach its words*
+Setup: a fresh `none` account with no town
 
-1. Open the school. Verify lesson 1 names `android.school.school_lesson_reward`, *money skill: +5 %*.
-2. Study lesson 1.
-3. Verify a countdown of at most 5 minutes runs: `android.town.town_next_lesson_ready_in`, *Lesson 1 ready in*, or the school's own.
-4. Read its words. Verify they show one at a time, with `android.school.school_lesson_word_position`, *Word 1 of 5*.
-5. Let the lesson finish, then open Today. Verify `android.today.today_reviews_due`, *Reviews due: 5*.
+1. Open Learn. Verify lesson 1 reads `android.school.school_lesson_words`, *5 words*, over `android.school.school_lesson_study`, *Study lesson 1*.
+2. Study lesson 1. Verify its words open at once, one at a time, with `android.school.school_lesson_word_position`, *Word 1 of 5*, and no countdown.
+3. Walk to the fifth word. Verify the way on reads `android.school.school_start_reviews`, *Start the reviews*.
+4. Go back without starting them. Verify Learn reads `android.school.school_reviews_due`, *Reviews due: 5*, and lesson 1 `android.school.school_lesson_studied`, *Studied*.
+5. Open Today. Verify its first card reads `android.today.today_reviews_due`, *Reviews due: 5*, over `android.today.today_read_words`, *Read the words*.
+6. Open the Town tab. Verify it is still the naming screen, `android.town.town_naming_title`, *Name your town*.
 
-#### LES-01 A rotation in the last minute keeps the countdown going · P1 · full
+#### LES-03 Read more, a text and a lesson's words can be read · P1 · learning
 
-Source: PRD M8, S22
-Setup: a fresh `none` account with a named town
+Source: PRD S25; ADR 049, *Texts*; ADR 057, *What Keep going offers*; ADR 060, *Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen*
+Setup: a fresh `none` account with no town; the words of lessons 1 and 2, positions 1 to 10, stable and not due (*Recipe: seed cards*)
 
-1. Start lesson 1 and wait for the last minute of its countdown.
-2. Rotate the phone with about 30 seconds left. Verify the countdown goes on from where it was and does not restart.
-
-#### LES-02 A lesson that finishes in the background is settled on return · P1 · full
-
-Source: PRD M8, S22; ADR 036, *The rules*, rule 5
-Setup: a fresh `none` account with a named town
-
-1. Start lesson 1, then send the app to the background.
-2. Wait until the lesson's finish has passed.
-3. Bring the app back.
-4. Verify the lesson reads finished without a tap, and Today reads `android.today.today_reviews_due`, *Reviews due: 5*.
+1. Open Today. Verify its first card is *Study lesson 3* and, under `android.today.today_keep_going`, *Read more*, sentences are drawn, each with `android.ui.ui_voice_sentence_say`, *Say it*.
+2. Tap *Say it* under one sentence. Verify `android.ui.ui_voice_listen`, *Listen*, and `android.ui.ui_voice_record`, *Record*, are drawn under it. Tap *Say it* under another. Verify the controls are under that one alone.
+3. Close the app, seed positions 11 to 155 the same way, so the stage reaches lesson 31, and open it again. Coming back from the background reads nothing new. Verify *Read more* now holds one door, *A New Course*, and no sentence.
+4. Open it. Verify the text's title and its sentences are drawn. Tap the word *live*. Verify its support is drawn: *to have your home in a place*, and on the `es` account *vivir* in its place.
+5. Follow `android.school.school_go_to_lessons`, *Go to your lessons*, at the text's foot. Verify Learn lists *A New Course* under `android.school.school_texts`, *Read*, below the lessons.
+6. At the top of Learn, study lesson 32. Verify *Word 1 of 5* with the word, its sentence and its support, then `android.school.school_lesson_word_next`, *Next word*, to the fifth.
 
 ### Reviews
 
-#### SMK-04 The first recognitions are answered and Learn has none due · P0 · smoke
+#### SMK-04 The first recognitions are heard first, and Learn has none due after them · P0 · smoke, learning
 
-Source: ADR 036, *The rules*, rules 2 and 5; PRD S22
-Setup: SMK-03's account, with its 5 reviews due
+Source: ADR 066, section 2; ADR 036, *The rules*, rules 2 and 5; PRD S22
+Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: a phone with a voice, and one with none*)
 
-1. Start the reviews and answer each recognition with its right meaning.
-2. Verify each verdict reads `android.learning.review_correct`, *Correct.*
-3. Go back to Today. Verify its first card is `android.today.today_study`, *Study lesson 2*: the server answers `lessonToStudy` after lesson 1, and Today draws *No reviews due now.* only for `caughtUp` (ADR 057, first card table).
-4. Open Learn. Verify `android.school.school_no_reviews_due`, *No reviews due now.*, with `android.school.school_next_review`, *Next review:*, within 10 minutes (the learning step).
+1. On Today, read the words and, at the fifth, start the reviews.
+2. Verify the first review reads `android.learning.review_heard_prompt`, *Listen. What does the word mean?*, with the meanings, `android.ui.ui_voice_listen`, *Listen*, and `android.learning.review_show_sentence`, *Show the sentence*, and that neither the word nor its sentence is in the layout.
+3. Choose the right meaning and check it without showing the sentence. Verify `android.learning.review_correct`, *Correct.*, and that the word and its sentence are now drawn, with *Listen* still there.
+4. On the second review, tap *Show the sentence* before choosing. Verify the word and its sentence are drawn over `android.learning.review_recognition_prompt`, *What does it mean?*, with *Listen* kept and the link gone. Choose the right meaning. Verify *Correct.*
+5. Answer the other three with their right meanings. Verify the round ends on `android.learning.review_nothing_due`, *No reviews due now.*
+6. Go back to Today. Verify its first card is `android.today.today_study`, *Study lesson 2* (ADR 057, first card table).
+7. Open Learn. Verify `android.school.school_no_reviews_due`, *No reviews due now.*, with `android.school.school_next_review`, *Next review:*, within 10 minutes (the learning step).
 
-#### REV-01 The recall's field takes the real keyboard as typed · P1 · full
+#### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
-Source: ADR 036, *The rules*, rule 9
-Setup: a `none` account with one stable card due for its recall whose word has 4 letters or more (*Recipe: seed cards*)
+Source: ADR 036, *The rules*, rules 4, 5 and 9
+Setup: a fresh `none` account with one card, the word at position 2, *school*, due for its day-2 recall (*Recipe: seed cards*); no town is needed
 
-1. Open the review on the recall and tap the answer field.
+1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
-3. Type the word with two adjacent letters swapped, a string that is not itself an English word, using the keyboard's own keys, and submit with its *Done* key.
-4. Verify the field still holds exactly what was typed, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
+3. Type `shcool` by tapping the keyboard's own keys, never with `adb shell input text`, which the keyboard corrects, and submit with its *Done* key, with no space after the word (#2716).
+4. Verify the field still holds `shcool`, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
+5. Ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, and the field unchanged.
+6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.*
+7. Verify `review_log` holds one row, `recall` and `hard`, with `near_miss_answer` `shcool` (*Recipe: what was rated*).
+
+#### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
+
+Source: PRD S27; ADR 065, sections 1 and 3; ADR 066, section 3
+Setup: a fresh `none` account with no town and four sentence recalls due (*Recipe: a card in review at 7 days or more, due*); a phone with a voice
+
+1. Start the reviews. Verify the first shows the gloss, *This is my ____.* and `android.learning.review_sentence_read_prompt`, *Read the sentence and think of the missing word. Then write the whole sentence without looking.*, with no *Listen*.
+2. Go on with `android.learning.review_sentence_start`, *Write the sentence*. Verify the gloss stays and the sentence with its gap is gone. Type `this is my home`, follow `android.learning.review_sentence_read_again`, *Read the sentence again*, and come back. Verify the typed sentence is still there. Check it. Verify *Correct.*, with no *Listen*.
+3. On the second, ask for a hint. Verify *It starts with “s” and has 6 letters.* Write `we're at school`. Verify *Correct.*
+4. On the third, write `they work us`. Verify `android.learning.review_comparison_title`, *Your sentence is not the same.*, the whole sentence *They work for us.* under `android.learning.review_comparison_frame`, *The sentence*, `android.learning.review_comparison_missed`, *Missing from yours: for*, no `android.learning.review_comparison_extra` line, and `android.learning.review_grade_prompt`, *Did you have the word “work”?*
+5. Send the app to the background, kill its process (`adb shell am kill com.emm.mygame`) and reopen it from Recents. Verify the same comparison waits, with its two choices and no field.
+6. Tap *Listen*. Verify it reads `android.ui.ui_voice_record_stop`, *Stop*, while the voice sounds. Choose `android.learning.review_grade_close`, *I had the word*. Verify `android.learning.review_close`, *Close. You had the word.*, over `android.learning.review_close_returns`, *This word will come back in a whole sentence again.* Tap *Listen* again. Verify it sounds again.
+7. On the fourth, write `I don't have much cash`. Verify *Missing from yours: money* and `android.learning.review_comparison_extra`, *Not in the sentence: cash*. Choose `android.learning.review_grade_missed`, *I didn't have the word*. Verify `android.learning.review_wrong`, *That is not correct.*, `android.learning.review_correct_form`, *The right answer: money*, and `android.learning.review_returns`, *This word will come back in a few minutes.*
+8. Verify `review_log` holds four `sentence` rows, in order: `good`; `hard` with `hint_shown`; `hard` with the grade `close`; `again` with the grade `missed` (*Recipe: what was rated*).
+
+#### REV-03 With no voice a recognition is a page, and every review can still be answered · P1 · learning
+
+Source: ADR 066, section 5; ADR 060, *The phone's voice*
+Setup: a fresh `none` account with no town; the word at position 1 a sentence recall due, and the word at position 2 in learning, due for its second recognition (*Recipe: seed cards*); a phone with no voice
+
+1. Start the reviews. On the sentence recall, write `this is home`. Verify the comparison, with *Listen* blocked over its reason, `android.ui.ui_voice_listen_blocked`, *Townword can't use a US English voice on your phone right now.* Read the reason on a screenshot: `android layout` does not print it.
+2. Choose *I had the word*. Verify *Close. You had the word.*
+3. Go on to the recognition. Verify the word *school*, its sentence and *What does it mean?* are drawn at once, with no *Show the sentence*, and *Listen* blocked with the same reason.
+4. Choose the right meaning. Verify *Correct.*
+5. Put the voice back (*Recipe: a phone with a voice, and one with none*).
+
+#### BAR-01 A review falling due raises the bar's count while the Town tab is open · P1 · learning
+
+Source: ADR 057, *The navigation bar*; PRD S22
+Setup: a fresh `none` account with a named town; the words at positions 2 to 5 stable and not due, and the word at position 1 in learning, its `last_review_at` 7 minutes ago, so it falls due in 3 minutes (*Recipe: seed cards*)
+
+1. Open Learn. Verify *No reviews due now.*, and no count on the bar's Learn tab.
+2. Open the Town tab and stay on it, with no tap, until the review has fallen due, plus one minute.
+3. Verify the Learn tab now carries `android.shell.shell_navigation_reviews_due`, *Reviews due: 1*.
+4. Open Learn. Verify it reads *Reviews due: 1*.
+
+### The network
+
+#### NET-01 Each send cut before it leaves says so, and its retry counts once · P0 · learning
+
+Source: PRD S1, S26, S27; ADR 036, *The rules*, rule 8
+Setup: a fresh `none` account with no town; the word at position 7, *people*, a sentence recall due, and the word at position 6, *town*, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
+
+1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.school.school_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
+2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.school.school_sentence_check`, *Check my sentence*. Verify `android.school.school_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
+3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.* Put the network back and ask again. Verify *It starts with “p” and has 6 letters.*
+4. **Answer, a sentence.** Write `many people work at school`, cut the network and check it. Verify the same line and the sentence still in its field. Put the network back and check again. Verify the comparison, *Missing from yours: the*.
+5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
+6. **Answer, a word.** On *We have a school in our ____.*, type `town`, cut the network and check it. Verify the same line and the word still in its field. Put the network back and check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of. Type it again and check it. Verify *Correct.*
+7. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for *town*, `good`.
 
 ### Words open the town
 
@@ -337,42 +517,32 @@ Setup: a fresh `none` account; homes at 2; 9 stable cards not due, and 1 card du
 
 #### WRD-02 The standing switches at level 7, and the 50th retained word opens it · P0 · full
 
-Source: ADR 045, *Words open building levels from 3*, *What the player sees*
-Setup: a fresh `none` account; homes at 6; 49 retained cards not due, and 1 stable card due for the recall that retains it (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
+Source: ADR 045, *Words open building levels from 3*, *What the player sees*; ADR 065, section 1
+Setup: a fresh `none` account; homes at 6; 49 retained cards not due, and the word at position 50, *tomorrow*, stable and due for the sentence recall that retains it (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
 
 1. Verify the homes' next level reads `android.town.town_words_needed` with the retained standing, *Needs 50 learned words: 49 of 50*.
 2. Verify the town reads *Words out of learning: 50* and *Learned words: 49*.
 3. Start homes 7. Verify the refusal *This level needs 50 learned words and you have 49. Study new lessons and review the words that are due.*
-4. Answer the due recall with its word, unaided.
+4. Answer the due review with its whole sentence, *The mayor will come tomorrow.*, unaided.
 5. Verify `android.learning.review_correct`, then `android.learning.review_lesson_retained`, *You know every word of lesson 10 now:*, with the words of lesson 10.
 6. Go to the town. Verify *Learned words: 50*. Start homes 7. Verify it is admitted.
 
-#### WRD-03 A hint keeps the 50th word from being retained · P1 · full
+#### WRD-03 A hint keeps a word from being learned, and a miss takes one out and keeps the level · P1 · full
 
-Source: ADR 045, *Considered options* (*The decision, together*); ADR 036, *The rules*, rule 5
-Setup: WRD-02's setup, on a fresh account
+Source: ADR 045, *Considered options* (*The decision, together*), *The words a town holds*, *Words open building levels from 3*; ADR 036, *The rules*, rule 5; ADR 065, section 3
+Setup: a fresh `none` account; homes at 7; 48 retained cards not due; the word at position 49, *level*, retained and due, and the word at position 50, *tomorrow*, stable, not retained and due, its `last_review_at` one minute later (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
 
-1. On the due recall, ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “{first}” and has {letters} letters.*
-2. Answer with the word.
-3. Verify `android.learning.review_correct` and no `android.learning.review_lesson_retained` line.
-4. Go to the town. Verify *Learned words: 49* and the homes' next level still reading *Needs 50 learned words: 49 of 50*.
-
-#### WRD-04 A lapse takes a word out of the count and keeps the level · P1 · full
-
-Source: ADR 045, *The words a town holds*, *Words open building levels from 3*
-Setup: a fresh `none` account; homes at 7; 49 retained cards not due, and 1 retained card due (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
-
-1. Verify *Learned words: 50*.
-2. Answer the due recall with a wrong word.
-3. Verify `android.learning.review_wrong`, *That is not correct.*, the typed answer, the right answer and `android.learning.review_returns`, *This word will come back in a few minutes.*
-4. Go to the town. Verify *Learned words: 49*, the homes still at level 7, and the card reading *Needs 60 learned words: 49 of 60*.
+1. Verify *Learned words: 49*, and the homes' next level reading *Needs 60 learned words: 49 of 60*.
+2. On the first due review, *What ____ is your team?*, write `What thing is your team?`. Verify the comparison, *Missing from yours: level*. Choose *I didn't have the word*. Verify `android.learning.review_wrong`, *That is not correct.*, *The right answer: level* and `android.learning.review_returns`, *This word will come back in a few minutes.*
+3. On the second, *The mayor will come ____.*, ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “t” and has 8 letters.* Write the whole sentence. Verify `android.learning.review_correct` and no `android.learning.review_lesson_retained` line.
+4. Go to the town. Verify *Learned words: 48*: the missed word left the count and the helped one did not enter it. Verify the homes are still at level 7, reading *Needs 60 learned words: 48 of 60*.
 
 ### The study reminder
 
-#### SMK-06 The switch is off, and turning it on asks for the permission then · P0 · smoke
+#### SMK-06 The switch is off, and turning it on asks for the permission then · P0 · smoke, learning
 
 Source: ADR 046, *What the reminder is*
-Setup: SMK-01's `es` account, notifications never asked
+Setup: SMK-01's `es` account, or a fresh one by the api; nothing due, notifications never asked
 
 1. Open Me while nothing is due. Verify the link `android.account.settings_reminder_offer`, *Activa un recordatorio de estudio*.
 2. Verify the study reminder, `android.account.settings_reminder_title`, *Recordatorio de estudio*, is off, and no permission dialog showed before this step.
@@ -380,7 +550,7 @@ Setup: SMK-01's `es` account, notifications never asked
 4. Allow it. Verify the switch is on and the time reads *19:00*. On a `none` account it reads *7:00 PM*.
 5. Verify the offer link is gone.
 
-#### REM-01 A denied permission leaves the switch off, with the way to the phone's settings · P0 · full
+#### REM-01 A denied permission leaves the switch off, with the way to the phone's settings · P0 · full, learning
 
 Source: ADR 046, *What the reminder is*
 Setup: a fresh `es` account, notifications never asked
@@ -392,7 +562,7 @@ Setup: a fresh `es` account, notifications never asked
 5. Allow notifications there and come back. Verify the denied line is gone.
 6. Turn the reminder on. Verify it turns on with no dialog.
 
-#### SMK-07 It fires with words waiting, and the tap opens Today · P0 · smoke
+#### SMK-07 It fires with words waiting, and the tap opens Today · P0 · smoke, learning
 
 Source: ADR 046, *When it fires*, *How Android schedules it*, *What it says*
 Setup: an `es` account with the reminder on and reviews due (SMK-03 and SMK-06's steps, in Spanish)
@@ -405,10 +575,10 @@ Setup: an `es` account with the reminder on and reviews due (SMK-03 and SMK-06's
 6. Go back. Verify the app closes, since Today is the only screen.
 7. Put the clock back (*Recipe: the device clock and the alarm*).
 
-#### REM-02 A lesson ready, with nothing due, fires that day with the lesson line · P1 · full
+#### REM-02 A lesson ready, with nothing due, fires that day with the lesson line · P1 · full, learning
 
 Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, a lesson to start*)
-Setup: a `none` account with the reminder on, lesson 1 studied, every review answered, and lesson 2 ready to start
+Setup: a `none` account with the reminder on and lesson 1's five words stable and not due (*Recipe: seed cards*), so lesson 2 is ready to start and no review falls due before the chosen time
 
 1. Verify the alarm is at the chosen time today, not at the next review's day.
 2. Set the device clock 90 seconds before it and wait for it to fire.
@@ -416,17 +586,17 @@ Setup: a `none` account with the reminder on, lesson 1 studied, every review ans
 4. Tap it. Verify Today shows alone, and back leaves the app.
 5. Put the clock back (*Recipe: the device clock and the alarm*).
 
-#### REM-04 Nothing to study by the chosen time posts nothing that day · P1 · full
+#### REM-04 Nothing to study by the chosen time posts nothing that day · P1 · full, learning
 
-Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, nothing waiting*)
-Setup: a `none` account with the reminder on and every review answered; the learning cap full, so no lesson can start; the next review 2 days away
+Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, nothing waiting*); ADR 063, *Amendment of 2026-12-11*, section 1
+Setup: a `none` account with the reminder on, every lesson entered and the next review 2 days away (*Recipe: every lesson entered, with nothing due*)
 
-1. Verify the town's next step names no lesson and no check, and the alarm is at the chosen time on the day the next review falls due, not today.
+1. Open Today. Verify its first card reads `android.today.today_no_reviews_due`, *No reviews due now.*, with `android.today.today_next_review`, *Next review:*, and offers no lesson. Verify the alarm is at the first chosen time at or after that review's instant, not today.
 2. Set the device clock 90 seconds before today's chosen time and wait past it.
 3. Verify no notification is posted.
 4. Put the clock back (*Recipe: the device clock and the alarm*).
 
-#### REM-05 The alarm survives a reboot · P0 · full
+#### REM-05 The alarm survives a reboot · P0 · full, learning
 
 Source: ADR 046, *How Android schedules it*
 Setup: SMK-07's account, the reminder on, an alarm set; the device clock on host time (put the clock back after SMK-07, since a reboot returns it to host time and the alarm would be measured at a different instant)
@@ -435,7 +605,7 @@ Setup: SMK-07's account, the reminder on, an alarm set; the device clock on host
 2. Reboot the emulator (`adb reboot`), and wait for `sys.boot_completed` to read 1. Do not open the app.
 3. Verify the alarm for `com.emm.mygame` is back at the same instant.
 
-#### REM-06 A time zone change keeps the chosen local time · P1 · full
+#### REM-06 A time zone change keeps the chosen local time · P1 · full, learning
 
 Source: ADR 046, *How Android schedules it*
 Setup: SMK-07's account, the reminder on, the zone America/Lima
@@ -444,7 +614,7 @@ Setup: SMK-07's account, the reminder on, the zone America/Lima
 2. Change the time zone to Europe/Madrid.
 3. Verify the alarm moved to the chosen local time in Madrid's zone.
 
-#### REM-07 A reminder at midnight is set for the coming midnight · P1 · full
+#### REM-07 A reminder at midnight is set for the coming midnight · P1 · full, learning
 
 Source: ADR 046, *What the reminder is*, *When it fires*
 Setup: a `none` account with the reminder on and reviews due
@@ -452,7 +622,7 @@ Setup: a `none` account with the reminder on and reviews due
 1. In Settings, set the time to *12:00 AM*.
 2. Verify the alarm is at the coming local midnight, the start of tomorrow's date.
 
-#### REM-08 A revoked permission shows the switch off and posts nothing · P1 · full
+#### REM-08 A revoked permission shows the switch off and posts nothing · P1 · full, learning
 
 Source: ADR 046, *How Android schedules it*, *What the reminder is*
 Setup: SMK-07's account, the reminder on, reviews due
@@ -463,7 +633,7 @@ Setup: SMK-07's account, the reminder on, reviews due
 4. Verify no notification is posted.
 5. Put the clock back (*Recipe: the device clock and the alarm*).
 
-#### REM-09 Signing out cancels the alarm and removes the reminder · P1 · full
+#### REM-09 Signing out cancels the alarm and removes the reminder · P1 · full, learning
 
 Source: ADR 046, *What the reminder is*
 Setup: SMK-07's account, the reminder posted and still in the shade
@@ -486,6 +656,30 @@ Setup: a fresh `none` account with a town; dark theme (`adb shell cmd uimode nig
 3. Verify the navigation bar's four labels and the button on Today's first card, which a fresh account's setup makes the lesson 1 offer (`FirstCard.Study`), show whole.
 4. Turn the phone to landscape. Verify the same.
 
+#### RND-02 At font scale 2.0 every learning screen keeps its labels whole, upright and on its side · P1 · learning
+
+Source: ADR 057, *What the slices still owe*; ADR 065, section 3; ADR 066, section 2
+Setup: a fresh account with no town, once `es` and once `none`; the words at positions 1, 2 and 3 due for a recognition, a day-2 recall and a sentence recall, and positions 4 to 155 stable and not due (*Recipe: seed cards*); a phone with a voice; font scale 2.0
+
+Walk the screens below. At each one, look in portrait, then in landscape, then turn back (`adb shell settings put system accelerometer_rotation 0`, then `user_rotation 1` for landscape and `0` for portrait). Verify in both that no label is cut and every control can be reached by scrolling. The typed sentence and the typed word survive the turn. The word *work* shows a later frame at this stage, *Where do you ____?*
+
+| Screen | How to reach it |
+|---|---|
+| Today | open the app |
+| Learn | its tab |
+| A text | Learn, *A New Course* |
+| The sentence recall, to read | start the reviews |
+| The sentence recall, to write | *Write the sentence*, the keyboard up, any sentence typed that is not the same |
+| A send that was cut | cut the network and check the sentence (*Recipe: a cut network*) |
+| The comparison | put the network back and check it again |
+| A verdict | *I had the word* |
+| The recall, the keyboard up | the next review, its word typed |
+| The recognition, heard first | the next review |
+| The recognition, shown | *Show the sentence* |
+| A lesson's words | Learn, *Study lesson 32* |
+
+When the case ends, put `font_scale` back to 1.0 and `accelerometer_rotation` back to 1.
+
 #### TB-01 TalkBack meets the next step first · P1 · full · owner's phone
 
 Source: ADR 057, *The navigation bar*; #1112
@@ -496,9 +690,18 @@ Setup: the owner's phone with TalkBack on
 3. Verify the Learn tab reads its label and, while reviews are due, how many.
 4. Run a review. Verify the card comes before the way on, and the verdict is spoken once.
 
+## Only a phone proves
+
+The emulator starts with `-no-audio` (`apps/android/CLAUDE.md`, *Commands*), and it could not drive TalkBack (#1112). A run that reaches one of these on the emulator says in its comment what it left unproven:
+
+- **How *Listen* sounds**: the word and then its sentence at a recognition, the sentence alone at a comparison, in a clear US English voice. The emulator proves only that the button turns to *Stop* and back.
+- **A recording**: *Record*, then *Play yours*, gives back the learner's own voice.
+- **TalkBack**: TB-01.
+
 ## Not covered
 
 - **Android 12 and lower**, where no runtime permission is asked, so a phone with notifications off reads the denied line at once. Covering it needs a second AVD, on API 31.
 - **Doze and battery saver.** ADR 046 sets no bound on how late the reminder comes there, so no `Verify` line could fail.
 - **A 25-hour day**, when the clocks go back. Covering it needs a time zone with DST, crossing the fold.
-- **Placement and the word check's own screens.** The gate drives them, and their server answers are covered by the api suite.
+- **Placement's own screens.** The gate drives them, and their server answers are covered by the api suite.
+- **A sentence feedback's answer.** The run's api has no AI service, so every check of an own sentence answers that it is not available (`apps/api/CLAUDE.md`, *Local AI service*). NET-01 covers the send.
