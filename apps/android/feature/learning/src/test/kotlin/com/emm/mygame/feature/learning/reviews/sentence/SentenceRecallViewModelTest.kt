@@ -102,6 +102,23 @@ class SentenceRecallViewModelTest {
     }
 
     @Test
+    fun `sends no sentence of spaces alone`() = runTest {
+        val viewModel: ReviewViewModel = openReview(learning)
+        learning.answerRead(dueNow(homeSentence))
+
+        viewModel.state.test {
+            awaitReviewing()
+            viewModel.onIntent(ReviewIntent.WriteTapped)
+            awaitReviewing()
+            viewModel.onIntent(ReviewIntent.AnswerChanged("   "))
+            awaitReviewing()
+            viewModel.onIntent(ReviewIntent.CheckTapped)
+            expectNoEvents()
+        }
+        assertEquals(emptyList<FakeLearningRepository.AnswerRequest>(), learning.answers)
+    }
+
+    @Test
     fun `draws the comparison the api answers and rates nothing`() = runTest {
         val viewModel: ReviewViewModel = openReview(learning)
         learning.answerRead(dueNow(homeSentence))

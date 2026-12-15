@@ -19,12 +19,13 @@ import com.emm.mygame.feature.learning.reviews.ReviewIntent
 internal fun SentenceField(
     typed: String,
     isReadOnly: Boolean,
+    isSent: Boolean,
     onIntent: (ReviewIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focus: FocusManager = LocalFocusManager.current
-    LaunchedEffect(isReadOnly) {
-        if (isReadOnly) focus.clearFocus()
+    LaunchedEffect(isSent) {
+        if (isSent) focus.clearFocus()
     }
     MyGameTextArea(
         value = typed,
