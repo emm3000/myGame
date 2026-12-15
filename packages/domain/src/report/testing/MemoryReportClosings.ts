@@ -1,5 +1,4 @@
 import type { PlayerId } from '#player/PlayerId'
-import { earlierOf } from '#time/earlierOf'
 import type { Instant } from '#time/Instant'
 import { laterOf } from '#time/laterOf'
 import type { ReportClosings } from '../domain/ReportClosings'
@@ -18,7 +17,8 @@ export class MemoryReportClosings implements ReportClosings {
     if (served === undefined) {
       return
     }
-    const seen = readAt === undefined ? served : earlierOf(served, readAt)
+    const readEarlier = readAt !== undefined && readAt.epochMilliseconds < served.epochMilliseconds
+    const seen = readEarlier ? readAt : served
     const closed = this.closes.get(playerId)
     this.closes.set(playerId, closed === undefined ? seen : laterOf(closed, seen))
   }
