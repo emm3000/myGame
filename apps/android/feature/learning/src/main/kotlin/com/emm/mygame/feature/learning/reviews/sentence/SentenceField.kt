@@ -2,7 +2,10 @@ package com.emm.mygame.feature.learning.reviews.sentence
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -19,6 +22,10 @@ internal fun SentenceField(
     onIntent: (ReviewIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focus: FocusManager = LocalFocusManager.current
+    LaunchedEffect(isReadOnly) {
+        if (isReadOnly) focus.clearFocus()
+    }
     MyGameTextArea(
         value = typed,
         label = fixedLabel(R.string.review_sentence_label),

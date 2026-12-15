@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
@@ -129,6 +130,20 @@ class SentenceRecallScreenTest {
         composeRule.onNode(wayOn("Comprobar")).performScrollTo().performClick()
 
         assertEquals(listOf<ReviewIntent>(ReviewIntent.CheckTapped), intents)
+    }
+
+    @Test
+    fun `lets go of the sentence field once it is sent, so the keyboard covers no answer`() {
+        val writing: ReviewUiState.Reviewing =
+            recallingSentence(stage = ReviewUiState.SentenceStage.Writing, typed = TYPED_SENTENCE)
+        val shown: MutableState<ReviewUiState> = mutableStateOf(writing)
+        draw(shown)
+        composeRule.onNode(hasSetTextAction()).performClick()
+
+        composeRule.runOnIdle { shown.value = writing.copy(step = ReviewUiState.ReviewStep.Checking) }
+        composeRule.runOnIdle { shown.value = writing.copy(step = ReviewUiState.ReviewStep.Unreachable) }
+
+        composeRule.onNode(hasSetTextAction()).assertIsNotFocused()
     }
 
     @Test
