@@ -44,6 +44,9 @@ interface FailedRead {
 
 const retryDelayMs = 60_000
 
+const failureSentAfter = (read: number, failed: FailedRead | undefined): FailedRead | undefined =>
+  failed !== undefined && failed.sentAs > read ? failed : undefined
+
 const liveLearnerAt = ({ overview, receivedAtMs }: LastRead, nowMs: number): LiveLearner => {
   const at = new Date(Date.parse(overview.readAt) + elapsedMsSince(receivedAtMs, nowMs))
   const { nextDueAt } = overview
@@ -118,7 +121,7 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
       retainedRise: held === undefined ? undefined : retainedRiseBetween(held.overview, overview),
       readSequence: (held?.readSequence ?? 0) + 1,
     }))
-    setFailedRead((failed) => (failed !== undefined && failed.sentAs > read ? failed : undefined))
+    setFailedRead((failed) => failureSentAfter(read, failed))
   }, [])
 
   const adopt = useCallback(
@@ -137,7 +140,9 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
         return
       }
       if (!outcome.ok) {
-        setFailedRead({ sentAs: read, refusal: outcome.refusal })
+        setFailedRead(
+          (failed) => failureSentAfter(read, failed) ?? { sentAs: read, refusal: outcome.refusal },
+        )
         return
       }
       hold(outcome.value, read)
