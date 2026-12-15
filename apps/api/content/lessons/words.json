@@ -7363,6 +7363,11 @@
         "frame": "We're not going to make the deadline.",
         "gappedFrame": "We're not going to make the ____.",
         "noCardSense": ["make"]
+      },
+      {
+        "frame": "When is the deadline to send the report?",
+        "gappedFrame": "When is the ____ to send the report?",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
@@ -7382,6 +7387,11 @@
         "frame": "Sorry, there's a bug, so we need a bit more time.",
         "gappedFrame": "Sorry, there's a ____, so we need a bit more time.",
         "noCardSense": ["there"]
+      },
+      {
+        "frame": "The bug is back. We have to fix it again.",
+        "gappedFrame": "The ____ is back. We have to fix it again.",
+        "fromLessonId": "lesson-72"
       }
     ],
     "gloss": {
@@ -7401,6 +7411,12 @@
         "frame": "We'll deploy the new site tomorrow.",
         "gappedFrame": "We'll ____ the new site tomorrow.",
         "noCardSense": ["site"]
+      },
+      {
+        "frame": "Something breaks every time we deploy the site.",
+        "gappedFrame": "Something breaks every time we ____ the site.",
+        "fromLessonId": "lesson-71",
+        "noCardSense": ["breaks", "time", "site"]
       }
     ],
     "gloss": {
@@ -7417,6 +7433,12 @@
       {
         "frame": "I'll send you an email.",
         "gappedFrame": "I'll send you an ____."
+      },
+      {
+        "frame": "Did you get my email about the meeting?",
+        "gappedFrame": "Did you get my ____ about the meeting?",
+        "fromLessonId": "lesson-71",
+        "noCardSense": ["meeting"]
       }
     ],
     "gloss": {
@@ -7434,6 +7456,11 @@
         "frame": "What does your schedule look like tomorrow?",
         "gappedFrame": "What does your ____ look like tomorrow?",
         "noCardSense": ["look", "like"]
+      },
+      {
+        "frame": "Do you have a free hour in your schedule this week?",
+        "gappedFrame": "Do you have a free hour in your ____ this week?",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
@@ -7449,6 +7476,11 @@
       {
         "frame": "Wait, is the bug real? I can't find it.",
         "gappedFrame": "Wait, is the bug ____? I can't find it."
+      },
+      {
+        "frame": "The problem is real. We all saw it.",
+        "gappedFrame": "The problem is ____. We all saw it.",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
@@ -7465,6 +7497,11 @@
         "frame": "Is there a reason we can't deploy today?",
         "gappedFrame": "Is there a ____ we can't deploy today?",
         "noCardSense": ["there"]
+      },
+      {
+        "frame": "The reason I'm asking is that my schedule is full.",
+        "gappedFrame": "The ____ I'm asking is that my schedule is full.",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
@@ -7481,6 +7518,12 @@
         "frame": "The system is down again.",
         "gappedFrame": "The ____ is down again.",
         "noCardSense": ["down"]
+      },
+      {
+        "frame": "I still can't get into the system.",
+        "gappedFrame": "I still can't get into the ____.",
+        "fromLessonId": "lesson-71",
+        "noCardSense": ["get"]
       }
     ],
     "gloss": {
@@ -7496,6 +7539,12 @@
       {
         "frame": "Something's wrong with my email.",
         "gappedFrame": "Something's ____ with my email."
+      },
+      {
+        "frame": "Is something wrong? You're never this late.",
+        "gappedFrame": "Is something ____? You're never this late.",
+        "fromLessonId": "lesson-71",
+        "noCardSense": ["late"]
       }
     ],
     "gloss": {
@@ -7511,6 +7560,12 @@
       {
         "frame": "I don't want to break anything.",
         "gappedFrame": "I don't want to ____ anything."
+      },
+      {
+        "frame": "If we merge it now, it might break the site.",
+        "gappedFrame": "If we merge it now, it might ____ the site.",
+        "fromLessonId": "lesson-72",
+        "noCardSense": ["site"]
       }
     ],
     "gloss": {
@@ -7528,6 +7583,11 @@
         "frame": "Can you take over my work while I'm away?",
         "gappedFrame": "Can you ____ ____ my work while I'm away?",
         "noCardSense": ["work"]
+      },
+      {
+        "frame": "I'm leaving next month, so you'll take over from me.",
+        "gappedFrame": "I'm leaving next month, so you'll ____ ____ from me.",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
@@ -7545,6 +7605,12 @@
         "frame": "We're going the wrong way. Let's turn around.",
         "gappedFrame": "We're going the wrong way. Let's ____ ____.",
         "noCardSense": ["let"]
+      },
+      {
+        "frame": "The station's back there. You have to turn around.",
+        "gappedFrame": "The station's back there. You have to ____ ____.",
+        "fromLessonId": "lesson-71",
+        "noCardSense": ["station", "back"]
       }
     ],
     "gloss": {
@@ -7561,6 +7627,11 @@
       {
         "frame": "Don't look down at your phone when you talk to people.",
         "gappedFrame": "Don't ____ ____ at your phone when you talk to people."
+      },
+      {
+        "frame": "If you look down from here, you can see the whole city.",
+        "gappedFrame": "If you ____ ____ from here, you can see the whole city.",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
@@ -7578,6 +7649,12 @@
         "frame": "Can you bring up the deadline at the meeting?",
         "gappedFrame": "Can you ____ ____ the deadline at the meeting?",
         "noCardSense": ["meeting"]
+      },
+      {
+        "frame": "Is this a good time to bring up my pay?",
+        "gappedFrame": "Is this a good time to ____ ____ my pay?",
+        "fromLessonId": "lesson-71",
+        "noCardSense": ["time"]
       }
     ],
     "gloss": {
@@ -7595,11 +7672,263 @@
         "frame": "This deal could open up a lot of work for us.",
         "gappedFrame": "This deal could ____ ____ a lot of work for us.",
         "noCardSense": ["work"]
+      },
+      {
+        "frame": "What jobs could this course open up for me?",
+        "gappedFrame": "What jobs could this course ____ ____ for me?",
+        "fromLessonId": "lesson-71"
       }
     ],
     "gloss": {
       "es": "abrir (posibilidades)"
     },
     "definition": "to make something possible that was not possible before"
+  },
+  {
+    "id": "word-346",
+    "lemma": "feedback",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "isOffList": true,
+    "frames": [
+      {
+        "frame": "Can you give me some feedback on my change?",
+        "gappedFrame": "Can you give me some ____ on my change?",
+        "noCardSense": ["change"]
+      }
+    ],
+    "gloss": {
+      "es": "comentarios"
+    },
+    "definition": "what someone tells you about your work so you can make it better"
+  },
+  {
+    "id": "word-347",
+    "lemma": "merge",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "isOffList": true,
+    "inflectedForms": ["merges", "merged", "merging"],
+    "frames": [
+      {
+        "frame": "It's a small change. Do I need a review before I merge?",
+        "gappedFrame": "It's a small change. Do I need a review before I ____?",
+        "noCardSense": ["change", "review", "before"]
+      }
+    ],
+    "gloss": {
+      "es": "fusionar"
+    },
+    "definition": "to put your change into the team's main version of a program"
+  },
+  {
+    "id": "word-348",
+    "lemma": "fix",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "The site's down again. Do you know how to fix it?",
+        "gappedFrame": "The site's down again. Do you know how to ____ it?",
+        "noCardSense": ["site", "down"]
+      }
+    ],
+    "gloss": {
+      "es": "arreglar"
+    },
+    "definition": "to make a problem go away, or to make something work again"
+  },
+  {
+    "id": "word-349",
+    "lemma": "approve",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Did they approve our plan, or do they want to change it?",
+        "gappedFrame": "Did they ____ our plan, or do they want to change it?"
+      }
+    ],
+    "gloss": {
+      "es": "aprobar"
+    },
+    "definition": "to say in an official way that a piece of work can go ahead"
+  },
+  {
+    "id": "word-350",
+    "lemma": "update",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Do you have an update on the bug?",
+        "gappedFrame": "Do you have an ____ on the bug?"
+      }
+    ],
+    "gloss": {
+      "es": "novedad"
+    },
+    "definition": "the latest news on how work is going"
+  },
+  {
+    "id": "word-351",
+    "lemma": "obviously",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "We obviously can't deploy it with a bug like this.",
+        "gappedFrame": "We ____ can't deploy it with a bug like this.",
+        "noCardSense": ["like"]
+      }
+    ],
+    "gloss": {
+      "es": "obviamente"
+    },
+    "definition": "in a way that anyone can see or understand, with no need to say why"
+  },
+  {
+    "id": "word-352",
+    "lemma": "yet",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "Why isn't the site ready yet? The deadline is tomorrow.",
+        "gappedFrame": "Why isn't the site ready ____? The deadline is tomorrow.",
+        "noCardSense": ["site"]
+      }
+    ],
+    "gloss": {
+      "es": "aún"
+    },
+    "definition": "used after not, to say that something has not happened up to now but probably will"
+  },
+  {
+    "id": "word-353",
+    "lemma": "agree",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "I agree with you, but we don't have enough time.",
+        "gappedFrame": "I ____ with you, but we don't have enough time."
+      }
+    ],
+    "gloss": {
+      "es": "estar de acuerdo"
+    },
+    "definition": "to think the same thing as another person"
+  },
+  {
+    "id": "word-354",
+    "lemma": "hope",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "I hope to hear back from you this week.",
+        "gappedFrame": "I ____ to hear back from you this week.",
+        "noCardSense": ["hear", "back"]
+      }
+    ],
+    "gloss": {
+      "es": "esperar (desear)"
+    },
+    "definition": "to want something to happen and think that it can"
+  },
+  {
+    "id": "word-355",
+    "lemma": "sense",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "That makes sense. Let's do it.",
+        "gappedFrame": "That makes ____. Let's do it.",
+        "noCardSense": ["makes", "let"]
+      }
+    ],
+    "gloss": {
+      "es": "sentido"
+    },
+    "definition": "a good reason or a clear meaning; used after make"
+  },
+  {
+    "id": "word-356",
+    "lemma": "go up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "I think our costs will go up next year.",
+        "gappedFrame": "I think our costs will ____ ____ next year."
+      }
+    ],
+    "gloss": {
+      "es": "subir"
+    },
+    "definition": "to become higher, as a cost or a number does"
+  },
+  {
+    "id": "word-357",
+    "lemma": "take up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "I don't want to take up too much of your time.",
+        "gappedFrame": "I don't want to ____ ____ too much of your time."
+      }
+    ],
+    "gloss": {
+      "es": "ocupar"
+    },
+    "definition": "to use an amount of time or space"
+  },
+  {
+    "id": "word-358",
+    "lemma": "put up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Let's put up the schedule in the office, where everybody can see it.",
+        "gappedFrame": "Let's ____ ____ the schedule in the office, where everybody can see it.",
+        "noCardSense": ["let"]
+      }
+    ],
+    "gloss": {
+      "es": "colgar"
+    },
+    "definition": "to place something on a wall or another high place so that people can see it"
+  },
+  {
+    "id": "word-359",
+    "lemma": "look out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "From our office, you can look out at the river.",
+        "gappedFrame": "From our office, you can ____ ____ at the river."
+      }
+    ],
+    "gloss": {
+      "es": "mirar hacia afuera"
+    },
+    "definition": "to turn your eyes to what is outside, from a window or a high place"
+  },
+  {
+    "id": "word-360",
+    "lemma": "bring in",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "We may have to bring in more people to make the deadline.",
+        "gappedFrame": "We may have to ____ ____ more people to make the deadline.",
+        "noCardSense": ["make"]
+      }
+    ],
+    "gloss": {
+      "es": "incorporar"
+    },
+    "definition": "to ask someone new to come and help with a job"
   }
 ]

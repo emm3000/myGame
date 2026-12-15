@@ -155,5 +155,27 @@
       "Sometimes the city is hard for me, but I suppose it was a good day."
     ],
     "noCardSense": ["there"]
+  },
+  {
+    "id": "text-9",
+    "fromLessonId": "lesson-72",
+    "title": "A Bug Before the Deadline",
+    "sentences": [
+      "I work on a small team, and this week our schedule is full.",
+      "The deadline for the new site is tomorrow.",
+      "This morning, I got an email about a bug.",
+      "At first, I didn't think it was real, but then I saw it too.",
+      "Something was wrong with the system, and I couldn't buy anything on the site.",
+      "It took me an hour to find the reason.",
+      "It was my own change.",
+      "Everybody agreed that it made no sense to deploy the site like that.",
+      "Obviously, I had to fix it today.",
+      "A woman on my team had some feedback for me, and then she approved my new change.",
+      "I merged it, and this time it didn't break anything.",
+      "Before I went home, I wrote an update for everybody.",
+      "We haven't deployed the site yet, but we're ready.",
+      "I hope tomorrow is a good day."
+    ],
+    "noCardSense": ["before", "site", "first", "too", "took", "change", "made", "like", "time"]
   }
 ]

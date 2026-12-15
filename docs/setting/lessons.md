@@ -987,9 +987,63 @@ Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band le
 | bring up | phave | verb | Can you bring up the deadline at the meeting? | Can you ____ ____ the deadline at the meeting? | plantear | to start to talk about something, such as a problem, so that people think about it |
 | open up | phave | verb | This deal could open up a lot of work for us. | This deal could ____ ____ a lot of work for us. | abrir (posibilidades) | to make something possible that was not possible before |
 
+## Lessons 71 to 73
+
+Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band lesson and a unit lesson, appended at positions 71 to 73, with `text-9`, the first text of the rounds, written for lesson 72. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 71 teaches five words of a change under review, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. *feedback* and *merge* are in neither NGSL file, so each is off-list. *merge* lists its inflected forms, *merges*, *merged*, *merging*; *feedback* has no plural and lists none. *fix* (NGSL 973) is a headword of band 1, and *approve* (1575) and *update* (1933) of band 2, taken ahead of their order; each still counts in its band.
+- **Band lesson.** Lesson 72 holds *obviously*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 280), and four more of its 30: *yet* (282), *hope* (320), *agree* (350) and *sense* (355).
+- **Readiness.** *go* is taught by lesson 2, *take* by lesson 18, *put* by lesson 31, *look* by lesson 19 and *bring* by lesson 40. *up*, *out* and *in* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 73 takes PHaVE's *go up* (33), *take up* (41), *put up* (43), *look out* (46) and *bring in* (47), the five most frequent ready verbs left that share no verb. The ranks are round 1's record, not read again: the list's page answered with a bot check, and the two other public copies tried refused the request. Passed over, with the reason:
+  - *bring back* (44): *bring*'s later frame, *I'll bring it back tomorrow.*, already teaches it, in the sense 'return something', as *down*'s anchor frame teaches *go down*. *bring in* (47) takes its place.
+  - *go down* (26): already taught by *down*'s anchor frame (lesson 28).
+  - *take off* (28): still waits for a word for clothes.
+  - *stand up* (30), *go ahead* (32), *wake up* (35), *carry out* (36), *hold up* (38) and *pull out* (39) are not ready: no lesson teaches *stand*, *ahead*, *wake*, *carry*, *hold* or *pull*.
+- **Two units that stood in shipped frames are taught here.** A frame teaches a unit when it is a frame of one of the unit's own words. *go up* stands in later frames of *number* and *hill*, and *put* and *up* stand in one of *high*, *Put it up high, where the children can't find it.*, where *up* belongs to *up high*. None is a frame of *go* or *put*, so no card has taught either unit.
+- **Senses.** *go up* is taught as 'increase', the sense of the highest share round 1 recorded. The other four senses were not confirmed against the list: *take up*, 'use time or space'; *put up*, 'place something where people can see it'; *look out*, 'look at what is outside'; *bring in*, 'ask someone new to come and help'.
+- **Gap fit of the work words.** *fix*, *merge* and *approve* can share an object, so each frame rules the other two out: *merge* by standing with no object, *fix* by a site that is down, and *approve* by a plan and the other answer to it, *or do they want to change it?* *update* is ruled in by *an* and *feedback* by *some*.
+- **Later frames.** Each of the 15 entries of lessons 68 to 70 gains one later frame, written for lesson 71, or for lesson 72 when it holds a word of lesson 71.
+- **Glosses.** *yet* is glossed *aún*, since *still* (lesson 26) has *todavía*. *hope* is glossed *esperar (desear)*, since *wait* (lesson 5) has *esperar*.
+
+### Lesson 71
+
+**Theme:** *A change under review*, es *Un cambio en revisión*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| feedback | noun | work, off-list | — | Can you give me some feedback on my change? | Can you give me some ____ on my change? | comentarios | what someone tells you about your work so you can make it better |
+| merge | verb | work, off-list | — | It's a small change. Do I need a review before I merge? | It's a small change. Do I need a review before I ____? | fusionar | to put your change into the team's main version of a program |
+| fix | verb | work | 973 | The site's down again. Do you know how to fix it? | The site's down again. Do you know how to ____ it? | arreglar | to make a problem go away, or to make something work again |
+| approve | verb | work | 1575 | Did they approve our plan, or do they want to change it? | Did they ____ our plan, or do they want to change it? | aprobar | to say in an official way that a piece of work can go ahead |
+| update | noun | work | 1933 | Do you have an update on the bug? | Do you have an ____ on the bug? | novedad | the latest news on how work is going |
+
+### Lesson 72
+
+**Theme:** *In a team meeting*, es *En una reunión del equipo*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| obviously | adverb | 886 | 280 | We obviously can't deploy it with a bug like this. | We ____ can't deploy it with a bug like this. | obviamente | in a way that anyone can see or understand, with no need to say why |
+| yet | adverb | 311 | 282 | Why isn't the site ready yet? The deadline is tomorrow. | Why isn't the site ready ____? The deadline is tomorrow. | aún | used after not, to say that something has not happened up to now but probably will |
+| agree | verb | 420 | 350 | I agree with you, but we don't have enough time. | I ____ with you, but we don't have enough time. | estar de acuerdo | to think the same thing as another person |
+| hope | verb | 250 | 320 | I hope to hear back from you this week. | I ____ to hear back from you this week. | esperar (desear) | to want something to happen and think that it can |
+| sense | noun | 412 | 355 | That makes sense. Let's do it. | That makes ____. Let's do it. | sentido | a good reason or a clear meaning; used after make |
+
+### Lesson 73
+
+**Theme:** *Around the office*, es *En la oficina*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| go up | phave | verb | I think our costs will go up next year. | I think our costs will ____ ____ next year. | subir | to become higher, as a cost or a number does |
+| take up | phave | verb | I don't want to take up too much of your time. | I don't want to ____ ____ too much of your time. | ocupar | to use an amount of time or space |
+| put up | phave | verb | Let's put up the schedule in the office, where everybody can see it. | Let's ____ ____ the schedule in the office, where everybody can see it. | colgar | to place something on a wall or another high place so that people can see it |
+| look out | phave | verb | From our office, you can look out at the river. | From our office, you can ____ ____ at the river. | mirar hacia afuera | to turn your eyes to what is outside, from a window or a high place |
+| bring in | phave | verb | We may have to bring in more people to make the deadline. | We may have to ____ ____ more people to make the deadline. | incorporar | to ask someone new to come and help with a job |
+
 ## Texts
 
-One text closes each run of four band lessons from lesson 31 through lesson 66 (ADR 049, #1273, #1276), and from lesson 68 one closes every second round, written for its band lesson (ADR 064). It holds every card word of the last four lessons that are no unit lesson, up to and including its `fromLessonId`: four band lessons through lesson 66, two work lessons and two band lessons from lesson 68, in any form the grammar admits, and no token unknown at its lesson. The gate checks both. Its length, 80 to 150 tokens in band 1 as `tokensOf` counts the title and the sentences, is checked by the review of check 7. Each text is told in the first person by someone who lives in the town and names no one.
+One text closes each run of four band lessons from lesson 31 through lesson 66 (ADR 049, #1273, #1276), and from lesson 68 one closes every second round, written for its band lesson (ADR 064). It holds every card word of the last four lessons that are no unit lesson, up to and including its `fromLessonId`: four band lessons through lesson 66, two work lessons and two band lessons from lesson 68, in any form the grammar admits, and no token unknown at its lesson. The gate checks both. Its length, 80 to 150 tokens in band 1 as `tokensOf` counts the title and the sentences, is checked by the review of check 7. Each text is told in the first person and names no one: through `text-8` by someone who lives in the town, and from `text-9` by someone at the workplace of `workplace.md`.
 
 ### text-1, lesson 31
 
@@ -1038,3 +1092,9 @@ One text closes each run of four band lessons from lesson 31 through lesson 66 (
 **Title:** *A Day in the City*. **Band lessons:** 63 to 66. **Tokens:** 146.
 
 > Once a week, I go to the city, on the other side of the river, for a course. In today's lesson, there was a term I didn't understand, so I asked about it. The answer was clear when I saw an example. After that, everybody was able to use it. Then I went to the market. There were a lot of people in line, so I waited until I was next. It was hard to pick what to buy, but I didn't spend much money. They didn't have an item I needed, and the next market didn't either. A person from the course wanted to speak with me on the phone. We only talked for a second, but she said I could start a new course. Sometimes the city is hard for me, but I suppose it was a good day.
+
+### text-9, lesson 72
+
+**Title:** *A Bug Before the Deadline*. **Lessons:** 68, 69, 71 and 72, two work lessons and two band lessons. **Tokens:** 150. **In no card sense:** *before*, *site*, *first*, *too*, *took*, *change*, *made*, *like*, *time*.
+
+> I work on a small team, and this week our schedule is full. The deadline for the new site is tomorrow. This morning, I got an email about a bug. At first, I didn't think it was real, but then I saw it too. Something was wrong with the system, and I couldn't buy anything on the site. It took me an hour to find the reason. It was my own change. Everybody agreed that it made no sense to deploy the site like that. Obviously, I had to fix it today. A woman on my team had some feedback for me, and then she approved my new change. I merged it, and this time it didn't break anything. Before I went home, I wrote an update for everybody. We haven't deployed the site yet, but we're ready. I hope tomorrow is a good day.
