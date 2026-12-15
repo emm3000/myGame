@@ -9,4 +9,6 @@ interface LearningRepository {
     suspend fun hint(word: WordId): ReviewHintResult
 
     suspend fun answer(word: WordId, answer: String): ReviewAnswerResult
+
+    suspend fun grade(word: WordId, grade: SentenceGrade): ReviewAnswerResult
 }

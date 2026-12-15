@@ -7,6 +7,7 @@ import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.learning.R
+import com.emm.mygame.feature.learning.reviews.sentence.SentenceGradeChoices
 
 @Composable
 internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onDone: () -> Unit) {
@@ -27,6 +28,11 @@ internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit,
 
 @Composable
 private fun ReviewingWayOn(reviewing: ReviewUiState.Reviewing, onIntent: (ReviewIntent) -> Unit) {
+    val sentence: ReviewUiState.ReviewCard.Sentence? = reviewing.card as? ReviewUiState.ReviewCard.Sentence
+    val compared: ReviewUiState.SentenceStage.Compared? = sentence?.stage as? ReviewUiState.SentenceStage.Compared
+    if (compared != null && !reviewing.isRated) {
+        return SentenceGradeChoices(word = compared.comparison.word, reviewing = reviewing, onIntent = onIntent)
+    }
     val intent: ReviewIntent = reviewing.goIntent()
     MyGameWayOn(
         label = fixedLabel(goLabelOf(reviewing)),
@@ -44,6 +50,7 @@ private fun ReviewingWayOn(reviewing: ReviewUiState.Reviewing, onIntent: (Review
 private fun goLabelOf(reviewing: ReviewUiState.Reviewing): Int = when {
     reviewing.isRated -> R.string.review_next_card
     reviewing.step == ReviewUiState.ReviewStep.Checking -> R.string.review_checking
+    reviewing.goIntent() == ReviewIntent.WriteTapped -> R.string.review_sentence_start
     else -> R.string.review_check
 }
 
@@ -51,6 +58,9 @@ private fun goLabelOf(reviewing: ReviewUiState.Reviewing): Int = when {
 private fun ReviewUiState.ReviewCard.blockOf(): Int? = when (this) {
     is ReviewUiState.ReviewCard.Recall -> R.string.review_check_empty.takeIf { typed.isEmpty() }
     is ReviewUiState.ReviewCard.Recognition -> R.string.review_check_no_choice.takeIf { chosen == null }
+    is ReviewUiState.ReviewCard.Sentence -> R.string.review_check_empty.takeIf {
+        stage == ReviewUiState.SentenceStage.Writing && typed.isEmpty()
+    }
 }
 
 @Composable

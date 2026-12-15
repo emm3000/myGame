@@ -24,4 +24,13 @@ sealed interface DueReview {
         val gloss: String,
         val gappedFrame: List<FrameSpan>,
     ) : DueReview
+
+    data class Sentence(
+        override val wordId: WordId,
+        override val lesson: LessonId,
+        val dueAt: Instant,
+        val gloss: String,
+        val gappedFrame: List<FrameSpan>,
+        val comparison: SentenceComparison?,
+    ) : DueReview
 }

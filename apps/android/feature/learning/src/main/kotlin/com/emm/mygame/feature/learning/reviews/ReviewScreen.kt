@@ -31,6 +31,7 @@ import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.learning.R
+import com.emm.mygame.feature.learning.reviews.sentence.SentenceCard
 
 @Composable
 internal fun ReviewScreen(
@@ -40,7 +41,7 @@ internal fun ReviewScreen(
     modifier: Modifier = Modifier,
 ) {
     val shownCard: Any? = (state as? ReviewUiState.Reviewing)?.let { shown: ReviewUiState.Reviewing ->
-        shown.card.wordId to shown.walked
+        Triple(shown.card.wordId, shown.walked, (shown.card as? ReviewUiState.ReviewCard.Sentence)?.stage)
     }
     val scroll: ScrollState = rememberSaveable(shownCard, saver = ScrollState.Saver) { ScrollState(initial = 0) }
     Column(
@@ -103,9 +104,11 @@ private fun Reviewing(
                 RecognitionCard(card = card, reviewing = reviewing, onIntent = onIntent)
             is ReviewUiState.ReviewCard.Recall ->
                 RecallCard(card = card, reviewing = reviewing, onIntent = onIntent)
+            is ReviewUiState.ReviewCard.Sentence ->
+                SentenceCard(card = card, reviewing = reviewing, onIntent = onIntent)
         }
-        if (card is ReviewUiState.ReviewCard.Recall && !reviewing.isRated) {
-            HintLine(card = card, isBusy = reviewing.isBusy, onIntent = onIntent)
+        if (card.isHintable && !reviewing.isRated) {
+            HintLine(hint = card.hint, isBusy = reviewing.isBusy, onIntent = onIntent)
         }
     }
 }

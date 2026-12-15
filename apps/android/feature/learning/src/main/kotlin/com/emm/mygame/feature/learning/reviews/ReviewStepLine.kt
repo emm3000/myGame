@@ -57,8 +57,9 @@ internal fun ReviewStepLine(
         ReviewUiState.ReviewStep.Unreachable ->
             MyGameInlineAlert(message = fixedCopyResource(R.string.review_unreachable), modifier = modifier)
         is ReviewUiState.ReviewStep.Correct -> CorrectLine(step = step, modifier = modifier)
+        ReviewUiState.ReviewStep.Close -> CloseLine(modifier = modifier)
         is ReviewUiState.ReviewStep.Wrong ->
-            WrongLine(yours = reviewing.card.shownAnswer.orEmpty(), correct = step.correct, modifier = modifier)
+            WrongLine(yours = reviewing.card.shownAnswer, correct = step.correct, modifier = modifier)
     }
 }
 
@@ -133,17 +134,34 @@ private fun retainedLessonLabelOf(number: Int?): String {
 }
 
 @Composable
-private fun WrongLine(yours: String, correct: String, modifier: Modifier = Modifier) {
+private fun CloseLine(modifier: Modifier = Modifier) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
+        modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        VerdictLine(icon = MyGameIcons.check, tag = RIGHT_ICON, text = fixedCopyResource(R.string.review_close))
+        MyGameText(
+            text = fixedCopyResource(R.string.review_close_returns),
+            style = MyGameTypography.caption,
+            color = MyGameTheme.colors.ink,
+        )
+    }
+}
+
+@Composable
+private fun WrongLine(yours: String?, correct: String, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         VerdictLine(icon = MyGameIcons.cross, tag = WRONG_ICON, text = fixedCopyResource(R.string.review_wrong))
-        MyGameText(
-            text = fixedCopyResource(R.string.review_yours, "answer" to yours),
-            style = MyGameTypography.body,
-            color = MyGameTheme.colors.ink,
-        )
+        yours?.let { answer: String ->
+            MyGameText(
+                text = fixedCopyResource(R.string.review_yours, "answer" to answer),
+                style = MyGameTypography.body,
+                color = MyGameTheme.colors.ink,
+            )
+        }
         MyGameText(
             text = withBoldForm(fixedCopyResource(R.string.review_correct_form, "answer" to correct), correct),
             style = MyGameTypography.body,
@@ -157,7 +175,7 @@ private fun WrongLine(yours: String, correct: String, modifier: Modifier = Modif
     }
 }
 
-private fun withEnglishWords(label: String, words: List<String>): AnnotatedString = buildAnnotatedString {
+internal fun withEnglishWords(label: String, words: List<String>): AnnotatedString = buildAnnotatedString {
     append(label)
     append(" ")
     append(englishTextOf(words.joinToString(", ")))
@@ -172,6 +190,9 @@ private fun withBoldForm(line: String, form: String): AnnotatedString = buildAnn
 private fun ReviewRefusal.asksForAReread(): Boolean = when (this) {
     ReviewRefusal.ReviewNotDue,
     ReviewRefusal.UnknownChoice,
+    ReviewRefusal.SentenceAwaitingGrade,
+    ReviewRefusal.NoSentenceToGrade,
+    ReviewRefusal.FrameNotShown,
     ReviewRefusal.WordNotHeld,
     ReviewRefusal.UnknownWord,
     -> true
@@ -183,6 +204,9 @@ private fun refusalLineOf(refusal: ReviewRefusal): Int = when (refusal) {
     ReviewRefusal.ReviewNotDue -> R.string.review_refusal_not_due
     ReviewRefusal.HintOnRecognition -> R.string.review_refusal_hint_on_recognition
     ReviewRefusal.UnknownChoice -> R.string.review_refusal_unknown_choice
+    ReviewRefusal.SentenceAwaitingGrade -> R.string.review_refusal_sentence_awaiting_grade
+    ReviewRefusal.NoSentenceToGrade -> R.string.review_refusal_no_sentence_to_grade
+    ReviewRefusal.FrameNotShown -> R.string.review_refusal_frame_not_shown
     ReviewRefusal.WordNotHeld, ReviewRefusal.UnknownWord -> R.string.review_refusal_word_not_held
     ReviewRefusal.Unrecognized -> R.string.review_unreachable
 }

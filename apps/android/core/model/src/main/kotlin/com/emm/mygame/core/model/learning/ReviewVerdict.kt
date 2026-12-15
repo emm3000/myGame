@@ -14,4 +14,8 @@ sealed interface ReviewVerdict {
     ) : ReviewVerdict
 
     data class Wrong(val word: String, val gloss: String, val dueAt: Instant) : ReviewVerdict
+
+    data class Comparison(val comparison: SentenceComparison) : ReviewVerdict
+
+    data class Close(val word: String, val gloss: String, val dueAt: Instant) : ReviewVerdict
 }

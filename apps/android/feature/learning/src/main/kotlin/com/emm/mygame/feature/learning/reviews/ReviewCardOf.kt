@@ -24,4 +24,13 @@ internal fun reviewCardOf(
         hint = null,
         openSpan = null,
     )
+    is DueReview.Sentence -> ReviewUiState.ReviewCard.Sentence(
+        wordId = review.wordId,
+        gloss = review.gloss,
+        gappedFrame = review.gappedFrame,
+        typed = "",
+        hint = null,
+        openSpan = null,
+        stage = review.comparison?.let(ReviewUiState.SentenceStage::Compared) ?: ReviewUiState.SentenceStage.Reading,
+    )
 }
