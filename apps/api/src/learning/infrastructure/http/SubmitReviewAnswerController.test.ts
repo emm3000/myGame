@@ -70,7 +70,6 @@ describe('the learning routes', () => {
         dueAt: '2026-11-12T09:20:00.000Z',
         stableWordCount: 0,
         retainedWordCount: 0,
-        openedLevel: null,
       })
     })
 
@@ -109,7 +108,6 @@ describe('the learning routes', () => {
         dueAt: '2026-11-10T09:01:00.000Z',
         stableWordCount: 0,
         retainedWordCount: 0,
-        openedLevel: null,
       })
     })
 
@@ -274,8 +272,6 @@ describe('the learning routes', () => {
         dueAt: '2027-01-08T15:00:00.000Z',
         stableWordCount: 5,
         retainedWordCount: 5,
-        openedLevel: null,
-        earnedSkill: null,
         retainedLesson: {
           lessonId: 'lesson-1',
           words: ['home', 'school', 'work', 'money', 'food'],

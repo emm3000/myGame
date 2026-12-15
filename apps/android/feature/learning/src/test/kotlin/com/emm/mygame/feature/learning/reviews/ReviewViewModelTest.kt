@@ -175,8 +175,6 @@ class ReviewViewModelTest {
         word = "coffee",
         gloss = "café",
         dueAt = firstReadAt + 10.minutes,
-        earnedSkill = null,
-        openedLevel = null,
         retainedLesson = retained,
     )
 
@@ -443,8 +441,6 @@ class ReviewViewModelTest {
             word = "home",
             gloss = "casa",
             dueAt = firstReadAt + 10.minutes,
-            earnedSkill = null,
-            openedLevel = null,
             retainedLesson = null,
         )
 

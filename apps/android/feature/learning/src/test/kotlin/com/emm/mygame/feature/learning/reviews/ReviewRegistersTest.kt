@@ -21,8 +21,6 @@ class ReviewRegistersTest {
         word = "home",
         gloss = "casa",
         dueAt = firstReadAt + 10.minutes,
-        earnedSkill = null,
-        openedLevel = null,
         retainedLesson = null,
     )
 

@@ -12,7 +12,6 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
     dueAt: isoOf(view.dueAt),
     stableWordCount: view.stableWordCount,
     retainedWordCount: view.retainedWordCount,
-    openedLevel: null,
   }
   if (view.kind === 'wrong') {
     return { ...shown, kind: 'wrong' }
@@ -20,7 +19,6 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
   return {
     ...shown,
     kind: 'correct',
-    earnedSkill: null,
     retainedLesson:
       view.retainedLesson === null
         ? null
