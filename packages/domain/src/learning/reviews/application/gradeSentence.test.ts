@@ -92,7 +92,7 @@ describe('gradeSentence', () => {
   })
 
   it('counts the elapsed days to the grade, not to the answer', async () => {
-    const { dependencies, grade: _, written } = await arrangeGrade(shownSchool)
+    const { dependencies, written } = await arrangeGrade(shownSchool)
     await answerReview(
       { playerId: learner, wordId: 'school', answer: 'I walk school every days' },
       dependencies,
