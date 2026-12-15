@@ -39,6 +39,8 @@ class ReviewHeaderTest {
             choices = schoolRecognition.choices,
             chosen = schoolRecognition.choices.first().id,
             openSpan = null,
+            isShown = true,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Correct(retainedLesson = null),
         isDealtFromStack = false,

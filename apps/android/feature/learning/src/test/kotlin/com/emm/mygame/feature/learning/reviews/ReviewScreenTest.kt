@@ -254,6 +254,8 @@ class ReviewScreenTest {
             choices = schoolRecognition.choices,
             chosen = chosen,
             openSpan = null,
+            isShown = true,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Answering,
         isDealtFromStack = false,

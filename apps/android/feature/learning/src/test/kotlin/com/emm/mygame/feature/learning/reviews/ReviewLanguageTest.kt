@@ -59,6 +59,8 @@ class ReviewLanguageTest {
             ),
             chosen = null,
             openSpan = null,
+            isShown = true,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Answering,
         isDealtFromStack = false,

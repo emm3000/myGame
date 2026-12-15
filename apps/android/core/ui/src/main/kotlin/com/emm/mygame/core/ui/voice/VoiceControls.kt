@@ -28,13 +28,11 @@ fun VoiceControls(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
-        MyGameOutlinedButton(
-            label = fixedLabel(R.string.ui_voice_listen),
-            isBusy = false,
+        ListenButton(
+            canListen = state.canListen,
+            isSounding = state.sounding == Sounding.Voice,
             busyDescription = busyDescription,
-            onClick = taps.onListen,
-            blockedReason = if (state.canListen) null else fixedLabel(R.string.ui_voice_listen_blocked),
-            sound = stoppableSound(isSounding = state.sounding == Sounding.Voice),
+            onListen = taps.onListen,
         )
         RecordButton(
             recorder = state.recorder,
@@ -79,13 +77,6 @@ private fun RecordButton(
         sound = recordingSound(left = recording?.left, durationCopy = durationCopy),
     )
 }
-
-@Composable
-private fun stoppableSound(isSounding: Boolean): MyGameButtonSound = MyGameButtonSound(
-    label = fixedLabel(R.string.ui_voice_record_stop),
-    isRunning = isSounding,
-    mark = MyGameButtonSound.Mark.Sounding,
-)
 
 @Composable
 private fun recordingSound(left: Duration?, durationCopy: DurationCopy): MyGameButtonSound = MyGameButtonSound(

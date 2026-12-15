@@ -17,13 +17,14 @@ internal fun RecallCard(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
-        ReviewBlock(
-            cue = card.gloss,
-            frame = card.gappedFrame.toMyGameFrame(),
-            openSpan = card.openSpan,
-            reviewing = reviewing,
-            onIntent = onIntent,
-        )
+        ReviewBlock(reviewing = reviewing) {
+            CueAndFrame(
+                cue = card.gloss,
+                frame = card.gappedFrame.toMyGameFrame(),
+                openSpan = card.openSpan,
+                onIntent = onIntent,
+            )
+        }
         Prompt(text = fixedCopyResource(R.string.review_recall_prompt))
         RecallField(
             typed = card.typed,

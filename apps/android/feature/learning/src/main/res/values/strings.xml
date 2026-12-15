@@ -10,6 +10,7 @@
     <string name="review_correct_form">The right answer: {answer}</string>
     <string name="review_due_count">Reviews due: {count}</string>
     <string name="review_failed">We could not read your reviews.</string>
+    <string name="review_heard_prompt">Listen. What does the word mean?</string>
     <string name="review_hint">Ask for a hint</string>
     <string name="review_hint_line">{letters, plural, =1 {It starts with “{first}” and has {letters, number,0} letter.} other {It starts with “{first}” and has {letters, number,0} letters.}}</string>
     <string name="review_lesson_ready">Lesson {number} is ready</string>
@@ -33,6 +34,7 @@
     <string name="review_refusal_word_not_held">That word is not in your lessons. Go back to your reviews.</string>
     <string name="review_retry">Try again</string>
     <string name="review_returns">This word will come back in a few minutes.</string>
+    <string name="review_show_sentence">Show the sentence</string>
     <string name="review_this_lesson_retained">You know every word of this lesson now:</string>
     <string name="review_title">Reviews</string>
     <string name="review_unreachable">We could not reach the server. Try again in a moment.</string>

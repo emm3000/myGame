@@ -10,8 +10,10 @@ import androidx.lifecycle.testing.TestLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.feature.learning.learningBindings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -48,6 +50,7 @@ class ReviewRouteTest {
             module {
                 single<LearningRepository> { learning }
                 single<LearnerRepository> { FakeLearnerRepository() }
+                single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
                 single<Clock> { movableClock }
             },
         )

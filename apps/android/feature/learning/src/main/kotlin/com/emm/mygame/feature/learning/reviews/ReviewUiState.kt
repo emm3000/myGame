@@ -34,6 +34,9 @@ sealed interface ReviewUiState {
 
         val isRated: Boolean
             get() = step is ReviewStep.Correct || step is ReviewStep.Wrong
+
+        val isHeardFirst: Boolean
+            get() = !isRated && (card as? ReviewCard.Recognition)?.isShown == false
     }
 
     sealed interface ReviewCard {
@@ -51,6 +54,8 @@ sealed interface ReviewUiState {
             val choices: List<ReviewChoice>,
             val chosen: ChoiceId?,
             override val openSpan: Int?,
+            val isShown: Boolean,
+            val listen: ListenState,
         ) : ReviewCard {
 
             override val shownAnswer: String?
@@ -70,6 +75,8 @@ sealed interface ReviewUiState {
                 get() = typed
         }
     }
+
+    data class ListenState(val canListen: Boolean, val isSounding: Boolean)
 
     sealed interface ReviewStep {
 

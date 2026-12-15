@@ -160,6 +160,8 @@ class ReviewSupportScreenTest {
                 choices = due.choices,
                 chosen = null,
                 openSpan = openSpan,
+                isShown = true,
+                listen = quietListen,
             ),
             step = ReviewUiState.ReviewStep.Answering,
             isDealtFromStack = false,
