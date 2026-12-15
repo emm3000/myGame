@@ -28,7 +28,7 @@ export const gradeSentence = async (
   return rateReview(
     { playerId, wordId, answer: pending.typedSentence },
     { review: review.value, pending, held: held.value, now },
-    { rating: ratingOf(grade, pending), sentenceGrade: grade },
+    { rating: ratingOf(grade, pending, 'sentence'), sentenceGrade: grade },
     dependencies,
   )
 }

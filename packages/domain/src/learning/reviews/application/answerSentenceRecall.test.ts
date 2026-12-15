@@ -47,6 +47,15 @@ describe('answerReview of a sentence recall', () => {
     expect(answered.value).toMatchObject({ kind: 'rated', rating: 'hard', sentenceGrade: null })
   })
 
+  it('rates the same sentence Good when only a near-miss of an earlier recall is pending', async () => {
+    const { type } = await arrangeSentenceRecall({ ...shownSchool, nearMissAnswer: 'shcool' })
+
+    const answered = await type('I walk to school every day.')
+
+    assert(answered.ok)
+    expect(answered.value).toMatchObject({ kind: 'rated', rating: 'good', sentenceGrade: null })
+  })
+
   it('logs the same sentence as it was typed, with no grade', async () => {
     const { type, written } = await arrangeSentenceRecall(shownSchool)
 

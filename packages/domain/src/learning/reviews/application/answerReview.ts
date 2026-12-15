@@ -9,6 +9,7 @@ import { admitDueReview } from '../domain/admitDueReview'
 import { answerGradeOf } from '../domain/answerGradeOf'
 import { freshPendingReview } from '../domain/freshPendingReview'
 import type { PendingReview } from '../domain/PendingReview'
+import { reviewFormatOf } from '../domain/ReviewFormat'
 import { ratingOf } from '../domain/ratingOf'
 import { type RateReviewDependencies, rateReview } from './rateReview'
 
@@ -56,12 +57,14 @@ export const answerReview = async (
       return keepPending(command, pending, { nearMissAnswer: answer }, graded.value, dependencies)
     case 'compared':
       return keepPending(command, pending, { typedSentence: answer }, graded.value, dependencies)
-    case 'graded':
+    case 'graded': {
+      const format = reviewFormatOf(review.value.held.card)
       return rateReview(
         command,
         { review: review.value, pending, held: held.value, now },
-        { rating: ratingOf(graded.value.grade, pending), sentenceGrade: null },
+        { rating: ratingOf(graded.value.grade, pending, format), sentenceGrade: null },
         dependencies,
       )
+    }
   }
 }
