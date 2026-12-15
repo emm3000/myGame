@@ -60,6 +60,11 @@ export type ApiOutcome<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly refusal: ApiRefusal; readonly error?: ApiError | undefined }
 
+interface SignedOutRead {
+  readonly ok: false
+  readonly refusal: 'SignedOut'
+}
+
 export interface ApiClient {
   signUp(request: SignUpRequest): Promise<ApiOutcome<Player>>
   signIn(request: SignInRequest): Promise<ApiOutcome<Player>>
@@ -67,7 +72,7 @@ export interface ApiClient {
   currentPlayer(): Promise<Player | 'unreachable' | undefined>
   changeScaffold(scaffold: Scaffold): Promise<ApiOutcome<Player>>
   town(): Promise<ApiOutcome<TownOverview>>
-  learner(): Promise<ApiOutcome<LearnerOverview>>
+  learner(): Promise<ApiOutcome<LearnerOverview> | SignedOutRead>
   townNews(): Promise<ApiOutcome<TownNewsItems>>
   text(textId: string): Promise<ApiOutcome<TextRead>>
   keepGoingFrames(): Promise<ApiOutcome<KeepGoingFrames>>
@@ -141,12 +146,18 @@ const notOpen: ApiOutcome<TextRead> = { ok: true, value: { kind: 'notOpen' } }
 
 const textReadOf = async (response: Response): Promise<ApiOutcome<TextRead>> => {
   if (response.status === 404) {
-    const refusal = await refusalKindOf(response)
-    return refusal === 'Unexpected' ? notOpen : { ok: false, refusal }
+    return notOpen
   }
   const outcome = await bodyOf(response, OpenTextSchema)
   return outcome.ok ? { ok: true, value: { kind: 'open', text: outcome.value } } : outcome
 }
+
+const learnerReadOf = async (
+  response: Response,
+): Promise<ApiOutcome<LearnerOverview> | SignedOutRead> =>
+  response.status === 401
+    ? { ok: false, refusal: 'SignedOut' }
+    : bodyOf(response, LearnerOverviewSchema)
 
 const playerOf = (response: Response): Promise<ApiOutcome<Player>> => bodyOf(response, PlayerSchema)
 
@@ -203,7 +214,7 @@ export const createApiClient = (baseUrl: string): ApiClient => {
     },
     learner: async () => {
       const response = await send('/learner', { method: 'GET' })
-      return response === undefined ? unexpected : bodyOf(response, LearnerOverviewSchema)
+      return response === undefined ? unexpected : learnerReadOf(response)
     },
     townNews: async () => {
       const response = await send('/town/news', { method: 'GET' })

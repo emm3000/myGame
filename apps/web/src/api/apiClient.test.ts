@@ -428,6 +428,12 @@ it('answers frames of another shape as unexpected', async () => {
   })
 })
 
+it('answers a learner read without a session as signed out', async () => {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 401 }))
+
+  expect(await createApiClient('/api').learner()).toEqual({ ok: false, refusal: 'SignedOut' })
+})
+
 it('answers an empty not found on a text as a text not open', async () => {
   vi.stubGlobal(
     'fetch',
@@ -437,15 +443,6 @@ it('answers an empty not found on a text as a text not open', async () => {
   const outcome = await createApiClient('/api').text('text-9')
 
   expect(outcome).toEqual({ ok: true, value: { kind: 'notOpen' } })
-})
-
-it('answers a text read without a town by its refusal', async () => {
-  answeringFetch(404, { kind: 'TownNotFound' })
-
-  expect(await createApiClient('/api').text('text-1')).toMatchObject({
-    ok: false,
-    refusal: 'TownNotFound',
-  })
 })
 
 it('puts a scaffold change and reads the player it stored', async () => {

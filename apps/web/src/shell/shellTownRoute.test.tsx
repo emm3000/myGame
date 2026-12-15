@@ -3,7 +3,12 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import {
+  knownLearner,
+  knownPlayer,
+  knownTown,
+  stubApiClient,
+} from '../auth/stubApiClient.testSupport'
 
 const readAt = Date.parse(knownTown.readAt)
 
@@ -22,9 +27,12 @@ const passSeconds = async (seconds: number): Promise<void> => {
 const signedInClient = (overrides: Partial<ApiClient>): ApiClient =>
   stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides })
 
-const shellLiveRegion = (): Element => {
-  const region = document.querySelector('body > div [aria-live="polite"]')
-  assert(region !== null)
+const townLiveRegion = (): Element => {
+  const regions = [...document.querySelectorAll('body > div [aria-live="polite"]')].filter(
+    (region) => region.closest('main') === null,
+  )
+  const region = regions.at(-1)
+  assert(region !== undefined)
   return region
 }
 
@@ -50,7 +58,7 @@ it('announces nothing with no town', async () => {
   )
   await passSeconds(0)
 
-  expect(shellLiveRegion().textContent).toBe('')
+  expect(townLiveRegion().textContent).toBe('')
 })
 
 it('leaves no timer behind once the player signs out', async () => {
@@ -65,6 +73,10 @@ it('leaves no timer behind once the player signs out', async () => {
         return { ok: true, value: undefined }
       },
       town,
+      learner: async () => ({
+        ok: true,
+        value: { ...knownLearner, nextDueAt: new Date(readAt + 300_000).toISOString() },
+      }),
     }),
   )
   await passSeconds(0)

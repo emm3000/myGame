@@ -271,6 +271,46 @@ it('drops a learner answer sent before the one it already drew', async () => {
   expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
 })
 
+it('a learner read refused as signed out is sent again on focus and not by the minute', async () => {
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
+    .mockResolvedValue({ ok: false, refusal: 'SignedOut' })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(2)
+  await focusWindow()
+
+  await passSeconds(60)
+  const readsAfterAMinute = learner.mock.calls.length
+  await focusWindow()
+
+  expect([readsAfterAMinute, learner.mock.calls.length]).toEqual([2, 3])
+})
+
+it('an older learner answer that arrives late keeps the retry of the newer read that failed', async () => {
+  let answerLate = (_: LearnerAnswer): void => undefined
+  const lateAnswer = new Promise<LearnerAnswer>((resolve) => {
+    answerLate = resolve
+  })
+  const learner = vi
+    .fn<ApiClient['learner']>()
+    .mockResolvedValueOnce({ ok: true, value: learnerHolding(3, 2) })
+    .mockReturnValueOnce(lateAnswer)
+    .mockResolvedValueOnce(failedRead)
+    .mockResolvedValue({ ok: true, value: learnerHolding(1, 2) })
+  renderAppAt('/me', signedInClient({ learner }))
+  await passSeconds(2)
+  await focusWindow()
+  await focusWindow()
+  await act(async () => answerLate({ ok: true, value: learnerHolding(2, 2) }))
+  const tabsAfterLateAnswer = tabNames().join()
+
+  await passSeconds(60)
+
+  expect(tabsAfterLateAnswer).toContain(es.reportReviewsDue({ count: '2' }))
+  expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+})
+
 it('keeps the newer language of the session over an older learner answer', async () => {
   let scaffoldVersion = 0
   const router = renderAppAt(
@@ -327,6 +367,42 @@ it('reads the learner again once the placement is skipped', async () => {
   const readsBefore = learner.mock.calls.length
 
   fireEvent.click(screen.getByRole('button', { name: es.placementSkip() }))
+  await passSeconds(0)
+
+  expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])
+})
+
+it("reads the learner again once the placement's answers are sent", async () => {
+  const learner = vi.fn<ApiClient['learner']>(async () => ({ ok: true, value: knownLearner }))
+  renderAppAt(
+    '/placement',
+    signedInClient({
+      learner,
+      placement: async () => ({
+        ok: true,
+        value: {
+          kind: 'asking',
+          band: 1,
+          scores: [],
+          items: [
+            {
+              wordId: 'word-house',
+              word: 'house',
+              choices: [
+                { choiceId: 'choice-dog', gloss: 'perro' },
+                { choiceId: 'choice-house', gloss: 'casa' },
+              ],
+            },
+          ],
+        },
+      }),
+    }),
+  )
+  await passSeconds(0)
+  const readsBefore = learner.mock.calls.length
+
+  fireEvent.click(screen.getByRole('radio', { name: 'casa' }))
+  fireEvent.click(screen.getByRole('button', { name: es.placementSendBand({ band: 1 }) }))
   await passSeconds(0)
 
   expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])

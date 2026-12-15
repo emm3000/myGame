@@ -33,8 +33,6 @@ const servingLearnerIn = (language: CopyLanguage, learner: Partial<LearnerOvervi
 
 const both = (english: string, spanish: string): string => `${english} ${spanish}`
 
-const _headingNamed = (name: string): Promise<HTMLElement> => screen.findByRole('heading', { name })
-
 const paragraphReading = (text: string): Promise<HTMLElement> =>
   screen.findByText((_, element) => element?.tagName === 'P' && element.textContent === text)
 

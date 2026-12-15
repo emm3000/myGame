@@ -16,7 +16,7 @@ export interface LiveLearner {
 
 export type LearnerState =
   | { readonly kind: 'loading' }
-  | { readonly kind: 'refused'; readonly refusal: ApiRefusal }
+  | { readonly kind: 'refused' }
   | {
       readonly kind: 'read'
       readonly learner: LiveLearner
@@ -38,7 +38,8 @@ interface LastRead {
 }
 
 interface FailedRead {
-  readonly refusal: ApiRefusal
+  readonly sentAs: number
+  readonly refusal: ApiRefusal | 'SignedOut'
 }
 
 const retryDelayMs = 60_000
@@ -71,7 +72,7 @@ function useRereadAtNextDue(lastRead: LastRead | undefined, reread: () => void):
 
 function useRetryAfterFailure(failedRead: FailedRead | undefined, reread: () => void): void {
   useEffect(() => {
-    if (failedRead === undefined) {
+    if (failedRead === undefined || failedRead.refusal === 'SignedOut') {
       return
     }
     const timer = setTimeout(reread, retryDelayMs)
@@ -108,7 +109,8 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
   const sentReads = useRef(0)
   const adoptedRead = useRef(0)
 
-  const hold = useCallback((overview: LearnerOverview): void => {
+  const hold = useCallback((overview: LearnerOverview, read: number): void => {
+    adoptedRead.current = read
     const receivedAtMs = Date.now()
     setLastRead((held) => ({
       overview,
@@ -116,14 +118,13 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
       retainedRise: held === undefined ? undefined : retainedRiseBetween(held.overview, overview),
       readSequence: (held?.readSequence ?? 0) + 1,
     }))
-    setFailedRead(undefined)
+    setFailedRead((failed) => (failed !== undefined && failed.sentAs > read ? failed : undefined))
   }, [])
 
   const adopt = useCallback(
     (overview: LearnerOverview): void => {
       sentReads.current += 1
-      adoptedRead.current = sentReads.current
-      hold(overview)
+      hold(overview, sentReads.current)
     },
     [hold],
   )
@@ -136,11 +137,10 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
         return
       }
       if (!outcome.ok) {
-        setFailedRead({ refusal: outcome.refusal })
+        setFailedRead({ sentAs: read, refusal: outcome.refusal })
         return
       }
-      adoptedRead.current = read
-      hold(outcome.value)
+      hold(outcome.value, read)
     })
   }, [apiClient, hold])
 
@@ -158,10 +158,7 @@ export function useLearner(apiClient: ApiClient): LearnerHandle {
     return { state: { kind: 'read', learner, retainedRise, readSequence }, reread, adopt }
   }
   return {
-    state:
-      failedRead === undefined
-        ? { kind: 'loading' }
-        : { kind: 'refused', refusal: failedRead.refusal },
+    state: failedRead === undefined ? { kind: 'loading' } : { kind: 'refused' },
     reread,
     adopt,
   }
