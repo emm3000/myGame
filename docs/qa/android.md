@@ -427,15 +427,17 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
 Source: ADR 036, *The rules*, rules 4, 5 and 9
-Setup: a fresh `none` account with one card, the word at position 2, *school*, due for its day-2 recall (*Recipe: seed cards*); no town is needed
+Setup: a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, *town*, its `last_review_at` one minute later (*Recipe: seed cards*); no town is needed
 
 1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
 3. Type `shcool` followed by a space, by tapping the keyboard's own keys, and submit with its *Done* key. Before #2721, Gboard turned `shcool ` into `school ` in this field.
 4. Verify the field still holds `shcool` with its trailing space, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
-5. Ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, and the field unchanged.
+5. With the keyboard closed, ask for a hint. Verify the keyboard stays closed, `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, is in view with no scroll, and the field is unchanged.
 6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.*
-7. Verify `review_log` holds one row, `recall` and `hard`, with `near_miss_answer = 'shcool '`, the space kept, since nothing trims the answer before it is stored (`answerReview.ts`). Check it between brackets, `'[' || near_miss_answer || ']'`, so the space shows (*Recipe: what was rated*).
+7. Go on to the second recall, *We have a school in our ____.* Type `twon` on the keyboard's keys, hide the keyboard with back and send it with *Check*. Verify the same near-miss line, in view, and the keyboard still closed.
+8. Tap the field, and with the keyboard open scroll to *Ask for a hint* and tap it. Verify the keyboard stays open, *It starts with “t” and has 4 letters.* is in view above it, and a letter tapped next is typed with no other tap. Correct the word and check it. Verify *Correct.*
+9. Verify `review_log` holds two rows, `recall` and `hard`, the first with `near_miss_answer = 'shcool '`, the space kept, since nothing trims the answer before it is stored (`answerReview.ts`), and the second with `twon`. Check it between brackets, `'[' || near_miss_answer || ']'`, so the space shows (*Recipe: what was rated*).
 
 #### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
 
@@ -482,10 +484,10 @@ Setup: a fresh `none` account with no town; the word at position 7, *people*, a 
 
 1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.school.school_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
 2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.school.school_sentence_check`, *Check my sentence*. Verify `android.school.school_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
-3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.* Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint. No case covers a recall's hint cut: there, the next *Check* empties the field and sends nothing (#2717).
+3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.*, in view with no scroll. Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint. No case covers a recall's hint cut: there, the next *Check* empties the field and sends nothing (#2717).
 4. **Answer, a sentence.** Write `many people work at school`, cut the network and check it. Verify the same line and the sentence still in its field. Put the network back and check again. Verify the comparison, *Missing from yours: the*.
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
-6. **Answer, a word.** On *We have a school in our ____.*, type `town`, cut the network and check it. Verify the same line and the word still in its field. Put the network back and check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of. Type it again and check it. Verify *Correct.*
+6. **Answer, a word.** On *We have a school in our ____.*, type `town`, hide the keyboard with back, cut the network and send it with *Check*, never with the keyboard's *Done*. Verify the same line, the keyboard still closed, and the word still in its field. Put the network back and check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of. Type it again and check it. Verify *Correct.*
 7. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for *town*, `good`.
 
 ### Words open the town
