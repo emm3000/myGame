@@ -69,7 +69,6 @@ private fun ColumnScope.SentenceWriting(
     SentenceField(
         typed = card.typed,
         isReadOnly = reviewing.isBusy || reviewing.isRated,
-        isSent = reviewing.step == ReviewUiState.ReviewStep.Checking,
         onIntent = onIntent,
     )
     if (!reviewing.isBusy && !reviewing.isRated) {
