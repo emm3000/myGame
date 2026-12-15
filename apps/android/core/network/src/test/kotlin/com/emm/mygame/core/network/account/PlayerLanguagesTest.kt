@@ -312,7 +312,7 @@ class PlayerLanguagesTest {
         const val SPANISH_AT_THE_FIRST_VERSION: String = """"scaffold":"es","scaffoldVersion":0"""
         const val BOTH_PHASE: String = """"chromePhase":"both""""
         const val LEARNER_IN_THE_BOTH_PHASE: String =
-            """{"lessons":[],"texts":[],"hasBandStarted":false,"bandLines":[],"learning":{"retainedWords":null},""" +
+            """{"lessons":[],"texts":[],"bandLines":[],"learning":{"retainedWords":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
                 """"nextStep":{"kind":"caughtUp","reason":"lessonsDone","text":null},""" +
                 """"chromePhase":"both",$SPANISH_AT_THE_FIRST_VERSION,""" +

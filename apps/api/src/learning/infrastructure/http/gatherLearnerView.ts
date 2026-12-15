@@ -5,7 +5,6 @@ import {
   type ChromePhase,
   chromePhaseOf,
   type DomainError,
-  hasBandStartedAt,
   type Instant,
   type LearnerNextStep,
   type LearnerSnapshot,
@@ -27,7 +26,6 @@ import { gatherLearnerLessons, type LearnerLessonView } from './gatherLearnerLes
 export type LearnerView = {
   readonly lessons: ReadonlyArray<LearnerLessonView>
   readonly texts: ReadonlyArray<Text>
-  readonly hasBandStarted: boolean
   readonly bandLines: ReadonlyArray<BandLine>
   readonly retainedWords: RetainedWords | null
   readonly stableWordCount: number
@@ -59,7 +57,6 @@ export const gatherLearnerView = (
   return ok({
     lessons: gatherLearnerLessons(snapshot, placedOutBands, lessons),
     texts: openTextsOf(lessons.texts(), { curriculum, cards, placedOutBands, bands: lessons }),
-    hasBandStarted: hasBandStartedAt(bandStarts, at),
     bandLines: bandLinesOf(bandStarts, cards, { lessons, bands: lessons }),
     retainedWords: retainedWordsOf(curriculum, retainedLessons, cards),
     stableWordCount: stableWordCountOf(cards),

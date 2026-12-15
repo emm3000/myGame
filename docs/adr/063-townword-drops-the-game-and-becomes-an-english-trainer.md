@@ -1,5 +1,5 @@
 ---
-status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11, two word counts kept on GET /town until step 3 by the amendment of 2026-12-14
+status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11, two word counts kept on GET /town until step 3 by the amendment of 2026-12-14, the band flag dropped from GET /learner by the amendment of 2026-12-15
 date: 2026-12-11
 ---
 # Townword drops the game and becomes an English trainer
@@ -313,7 +313,7 @@ recognition waits for the learner, never for 300 s.
 **The learner read.** `GET /learner` answers `LearnerOverviewSchema`
 (`packages/contracts/src/learning/`): `lessons`, each with its `id`,
 `theme`, `isStudied`, `isRetained`, `words` and `enteringWordCount`;
-`texts`; `hasBandStarted` and `bandLines`; `learning` with
+`texts`; `bandLines` (*Amendment of 2026-12-15*); `learning` with
 `retainedWords` alone; `stableWordCount` and `retainedWordCount`;
 `nextStep`; `chromePhase`, `scaffold` and `scaffoldVersion`;
 `nextDueAt` and `readAt`. It is one round trip to the store and it
@@ -861,6 +861,25 @@ decision makes of it.
   clients reads each count, so neither is kept for an old client.
 - **What it costs.** A review moves the counts, so both clients keep
   reading the town again after one, until step 3.
+
+## Amendment of 2026-12-15: the band flag leaves `GET /learner`
+
+`GET /learner` no longer answers `hasBandStarted`, and section 4 no
+longer lists it (#2697).
+
+- **Why.** No client read it. It told the school when to draw the
+  holdout's note, and step 2 deleted the note with the holdout. Rule 1
+  of section 2 keeps no field for an old client.
+- **What goes.** The field in `LearnerOverviewSchema`, so in the answer
+  of `GET /learner` and of `POST /lessons`, its rule
+  `hasBandStartedAt`, and the field in Android's `LearnerSnapshot`.
+- **What does not change.** `band_starts` stays, and a lesson's start
+  still stores the band's: `bandLines` draws one line for each band
+  started, and the placement is offered only before the first.
+- **What it costs.** The Android build installed before this change
+  cannot parse either answer, so the owner installs the new one. A web
+  tab opened before the deploy rejects both too, until it reloads: its
+  bundled schema still requires the field.
 
 ## References
 

@@ -74,7 +74,6 @@ export const knownTown: TownOverview = {
 export const knownLearner: LearnerOverview = {
   lessons: [],
   texts: [],
-  hasBandStarted: false,
   bandLines: [],
   learning: { retainedWords: null },
   stableWordCount: 0,

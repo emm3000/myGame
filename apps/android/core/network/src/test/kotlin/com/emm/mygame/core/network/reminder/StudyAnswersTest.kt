@@ -279,7 +279,7 @@ class StudyAnswersTest {
         const val REVIEWS_PATH: String = "/api/reviews"
         const val REPORT_PATH: String = "/api/report"
         const val LEARNER: String =
-            """{"lessons":[],"texts":[],"hasBandStarted":true,"bandLines":[],"learning":{"retainedWords":null},""" +
+            """{"lessons":[],"texts":[],"bandLines":[],"learning":{"retainedWords":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
                 """"nextStep":{"kind":"lessonToStudy","lessonId":"lesson-2","text":null},""" +
                 """"chromePhase":"both","scaffold":"es","scaffoldVersion":3,""" +

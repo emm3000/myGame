@@ -35,7 +35,6 @@ const lessonOne = {
 const overview = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   lessons: [lessonOne],
   texts: [{ id: 'text-1', title: 'A New Course' }],
-  hasBandStarted: true,
   bandLines: [{ band: 1, count: 12, total: 875 }],
   learning: { retainedWords: { count: 3, total: 5 } },
   stableWordCount: 12,

@@ -22,7 +22,6 @@ import com.emm.mygame.core.network.platform.toKotlinInstant
 internal fun LearnerOverview.toLearnerSnapshot(): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons.map(::toLesson),
     texts = texts.map(::toTextTitle),
-    hasBandStarted = hasBandStarted,
     bandLines = bandLines.mapNotNull(::toBandLine),
     retainedWords = learning.retainedWords?.let(::toRetainedWords),
     stableWordCount = stableWordCount,
