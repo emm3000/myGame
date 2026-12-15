@@ -192,7 +192,7 @@ describe('SendJob', () => {
         ...plainTownSettings.seasons,
         durationPercent: {
           ...plainTownSettings.seasons.durationPercent,
-          fall: { build: 100, study: 100, hire: 100, road: 75 },
+          fall: { build: 100, hire: 100, road: 75 },
         },
       },
     }

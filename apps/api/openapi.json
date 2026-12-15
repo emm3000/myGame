@@ -1911,11 +1911,6 @@
                     "minimum": 0,
                     "exclusiveMinimum": true
                   },
-                  "study": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
                   "hire": {
                     "type": "integer",
                     "minimum": 0,
@@ -1927,7 +1922,7 @@
                     "exclusiveMinimum": true
                   }
                 },
-                "required": ["build", "study", "hire", "road"],
+                "required": ["build", "hire", "road"],
                 "additionalProperties": false
               }
             },

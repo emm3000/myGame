@@ -11,10 +11,10 @@ const productionPercent = {
 }
 
 const durationPercent = {
-  spring: { build: 100, study: 100, hire: 75, road: 100 },
-  summer: { build: 75, study: 100, hire: 100, road: 100 },
-  fall: { build: 100, study: 100, hire: 100, road: 75 },
-  winter: { build: 100, study: 75, hire: 100, road: 100 },
+  spring: { build: 100, hire: 75, road: 100 },
+  summer: { build: 75, hire: 100, road: 100 },
+  fall: { build: 100, hire: 100, road: 75 },
+  winter: { build: 100, hire: 100, road: 100 },
 }
 
 const payPerHour = {
@@ -83,20 +83,11 @@ describe('TownContentSchema', () => {
       productionPercent,
       durationPercent: {
         ...durationPercent,
-        winter: { build: 0, study: 75, hire: 100, road: 100 },
+        winter: { build: 0, hire: 100, road: 100 },
       },
     }
 
     expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
-  })
-
-  it('parses the study percent of each season', () => {
-    expect(TownContentSchema.parse(townContent()).seasons.durationPercent.winter).toEqual({
-      build: 100,
-      study: 75,
-      hire: 100,
-      road: 100,
-    })
   })
 
   it('refuses a season without a hire percent', () => {
@@ -104,18 +95,7 @@ describe('TownContentSchema', () => {
       epoch: '2026-10-05T00:00:00Z',
       daysPerSeason: 7,
       productionPercent,
-      durationPercent: { ...durationPercent, winter: { build: 100, study: 75, road: 100 } },
-    }
-
-    expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
-  })
-
-  it('refuses a season without a study percent', () => {
-    const seasons = {
-      epoch: '2026-10-05T00:00:00Z',
-      daysPerSeason: 7,
-      productionPercent,
-      durationPercent: { ...durationPercent, winter: { build: 100, hire: 100, road: 100 } },
+      durationPercent: { ...durationPercent, winter: { build: 100, road: 100 } },
     }
 
     expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
@@ -126,7 +106,7 @@ describe('TownContentSchema', () => {
       epoch: '2026-10-05T00:00:00Z',
       daysPerSeason: 7,
       productionPercent,
-      durationPercent: { ...durationPercent, fall: { build: 100, study: 100, hire: 100 } },
+      durationPercent: { ...durationPercent, fall: { build: 100, hire: 100 } },
     }
 
     expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)

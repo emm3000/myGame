@@ -69,7 +69,6 @@ private fun TownOverviewSeason.toSeasonInForce(): SeasonInForce? {
         ),
         durationPercent = SeasonDurationPercent(
             build = durationPercent.build,
-            study = durationPercent.study,
             hire = durationPercent.hire,
             road = durationPercent.road,
         ),

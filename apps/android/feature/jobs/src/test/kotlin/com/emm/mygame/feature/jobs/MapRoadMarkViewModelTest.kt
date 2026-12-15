@@ -91,6 +91,6 @@ class MapRoadMarkViewModelTest {
         kind = kind,
         year = 1,
         productionPercent = SeasonProductionPercent(money = 100, food = 100, power = 100, material = 100),
-        durationPercent = SeasonDurationPercent(build = 100, study = 100, hire = 100, road = road),
+        durationPercent = SeasonDurationPercent(build = 100, hire = 100, road = road),
     )
 }

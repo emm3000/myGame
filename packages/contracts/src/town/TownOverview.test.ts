@@ -57,7 +57,7 @@ const summer = {
   year: 2,
   endsAt: '2026-11-16T00:00:00.000Z',
   productionPercent: { money: 100, food: 125, power: 100, material: 100 },
-  durationPercent: { build: 75, study: 100, hire: 100, road: 100 },
+  durationPercent: { build: 75, hire: 100, road: 100 },
 }
 
 describe('TownOverviewSchema', () => {

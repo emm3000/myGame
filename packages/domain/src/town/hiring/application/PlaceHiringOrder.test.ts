@@ -146,7 +146,7 @@ describe('PlaceHiringOrder', () => {
         ...plainTownSettings.seasons,
         durationPercent: {
           ...plainTownSettings.seasons.durationPercent,
-          spring: { build: 100, study: 100, hire: 75, road: 100 },
+          spring: { build: 100, hire: 75, road: 100 },
         },
       },
     }

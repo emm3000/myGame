@@ -129,7 +129,7 @@ const fallOfYearTwo: Partial<TownOverview> = {
     year: 2,
     endsAt: instantAfter(3 * 86_400),
     productionPercent: { money: 100, food: 100, power: 100, material: 100 },
-    durationPercent: { build: 100, study: 100, hire: 100, road: 75 },
+    durationPercent: { build: 100, hire: 100, road: 75 },
   },
 }
 

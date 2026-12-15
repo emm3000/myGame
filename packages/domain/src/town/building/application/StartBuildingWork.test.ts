@@ -196,7 +196,7 @@ describe('StartBuildingWork', () => {
           ...plainTownSettings.seasons,
           durationPercent: {
             ...plainTownSettings.seasons.durationPercent,
-            spring: { build: 75, study: 100, hire: 100, road: 100 },
+            spring: { build: 75, hire: 100, road: 100 },
           },
         },
       },

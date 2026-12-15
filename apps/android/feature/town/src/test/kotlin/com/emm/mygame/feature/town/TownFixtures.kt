@@ -84,7 +84,7 @@ internal fun seasonOf(
     kind = kind,
     year = 1,
     productionPercent = production,
-    durationPercent = SeasonDurationPercent(build = build, study = 100, hire = hire, road = 100),
+    durationPercent = SeasonDurationPercent(build = build, hire = hire, road = 100),
 )
 
 internal fun townOf(
