@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning.reviews
 
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.frameText
@@ -12,6 +13,8 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
 
     private var said: PhoneSound? = null
 
+    private var shownWord: WordId? = null
+
     val listen: ReviewUiState.ListenState
         get() = ReviewUiState.ListenState(canListen = voice.canSpeak.value, isSounding = voice.isSounding.value)
 
@@ -21,12 +24,15 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
         }
     }
 
-    fun drawnOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard = when (card) {
-        is ReviewUiState.ReviewCard.Recognition -> card.copy(
-            isShown = card.isShown || !listen.canListen,
-            listen = listen,
-        )
-        is ReviewUiState.ReviewCard.Recall -> card
+    fun shownOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard {
+        shownWord = card.wordId
+        return drawnOn(card)
+    }
+
+    fun drawnOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard {
+        if (card !is ReviewUiState.ReviewCard.Recognition) return card
+        if (!listen.canListen) shownWord = card.wordId
+        return card.copy(isShown = card.wordId == shownWord, listen = listen)
     }
 
     fun tapListen(state: ReviewUiState) {
@@ -38,5 +44,10 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
 
     fun stopOwn() {
         said?.stopIfLatest()
+    }
+
+    fun leaveCard() {
+        stopOwn()
+        shownWord = null
     }
 }
