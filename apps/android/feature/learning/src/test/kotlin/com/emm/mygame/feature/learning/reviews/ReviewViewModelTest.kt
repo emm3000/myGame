@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.minutes
@@ -169,6 +170,52 @@ class ReviewViewModelTest {
             ReviewUiState.RetainedLesson(number = null, words = listOf("coffee", "lunch")),
             retainedLessonAfter(correctCoffee(retained = retainedLessonTwo), FakeLearnerRepository()),
         )
+    }
+
+    @Test
+    fun `a round reads the learner when it opens and when it ends, not after each answer`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        val viewModel: ReviewViewModel = openReview(learning, learner = learner)
+        learning.answerRead(dueNow(homeRecall, coffeeRecall))
+        runCurrent()
+        val readsAtOpening: Int = learner.readCount
+        answerRecall(learning, viewModel, correctHome(), reread = dueNow(coffeeRecall))
+        val readsMidRound: Int = learner.readCount
+        viewModel.onIntent(ReviewIntent.NextTapped)
+
+        answerRecall(learning, viewModel, correctHome(), reread = nothingDueUntil(firstReadAt + 9.minutes))
+        viewModel.onIntent(ReviewIntent.NextTapped)
+        runCurrent()
+
+        assertTrue("the round goes on", viewModel.state.value is ReviewUiState.NothingDue)
+        assertEquals(listOf(1, 1, 2), listOf(readsAtOpening, readsMidRound, learner.readCount))
+    }
+
+    @Test
+    fun `the answer that retains a lesson reads the learner`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        val viewModel: ReviewViewModel = openReview(learning, learner = learner)
+        learning.answerRead(dueNow(coffeeRecall, homeRecall))
+        runCurrent()
+
+        answerRecall(learning, viewModel, correctCoffee(retained = retainedLessonTwo), reread = dueNow(homeRecall))
+
+        assertEquals(2, learner.readCount)
+    }
+
+    private fun TestScope.answerRecall(
+        learning: FakeLearningRepository,
+        viewModel: ReviewViewModel,
+        verdict: ReviewVerdict,
+        reread: ReviewsReadResult,
+    ) {
+        learning.answerReview(ReviewAnswerResult.Answered(verdict))
+        learning.answerRead(reread)
+        viewModel.onIntent(ReviewIntent.AnswerChanged("typed"))
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        runCurrent()
     }
 
     private fun correctCoffee(retained: RetainedLesson?): ReviewVerdict = ReviewVerdict.Correct(

@@ -30,6 +30,11 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
         return drawnOn(card)
     }
 
+    fun dealtOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard {
+        if (card.wordId != shownWord) shownWord = null
+        return drawnOn(card)
+    }
+
     fun drawnOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard = when (card) {
         is ReviewUiState.ReviewCard.Recognition -> recognitionDrawnOn(card)
         is ReviewUiState.ReviewCard.Recall -> card

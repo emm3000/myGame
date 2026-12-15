@@ -17,13 +17,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.LearningRepository
+import com.emm.mygame.core.model.learning.ReviewAnswerResult
+import com.emm.mygame.core.model.learning.ReviewVerdict
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.feature.learning.learningBindings
+import com.emm.mygame.feature.learning.reviews.sentence.homeComparison
 import com.emm.mygame.feature.learning.reviews.sentence.homeSentence
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,6 +54,8 @@ class ReviewRouteTest {
 
     private val learning: FakeLearningRepository = FakeLearningRepository()
 
+    private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+
     private val movableClock: MovableClock = MovableClock()
 
     private val appOwner: TestLifecycleOwner = TestLifecycleOwner(Lifecycle.State.RESUMED)
@@ -60,7 +67,7 @@ class ReviewRouteTest {
             module {
                 single<LearningRepository> { learning }
                 single<LearnerRepository> { FakeLearnerRepository() }
-                single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
+                single<PhoneVoice> { voice }
                 single<Clock> { movableClock }
             },
         )
@@ -151,6 +158,50 @@ class ReviewRouteTest {
         composeRule.onNode(hasSetTextAction() and hasText("When do you")).assertExists()
     }
 
+    @Test
+    fun `Listen is drawn quiet each time the review stops its voice`() {
+        val comparedHome: DueReview.Sentence = homeSentence.copy(comparison = homeComparison)
+        val nextCompared: DueReview.Sentence = comparedHome.copy(wordId = WordId("lesson-1-2"), gloss = "hogar")
+        learning.answerRead(dueNow(comparedHome, nextCompared))
+        showRoute()
+
+        startListening()
+        composeRule.runOnIdle { appOwner.currentState = Lifecycle.State.CREATED }
+        composeRule.runOnIdle { appOwner.currentState = Lifecycle.State.RESUMED }
+        assertListenIsQuiet()
+
+        startListening()
+        learning.answerReview(ReviewAnswerResult.Answered(closeHome))
+        learning.answerRead(dueNow(nextCompared))
+        composeRule.waitPastADoubleTap()
+        composeRule.onNodeWithText("Tenía la palabra").performScrollTo().performClick()
+        waitForText("Siguiente")
+        assertListenIsQuiet()
+
+        startListening()
+        composeRule.onNode(wayOn("Siguiente")).performScrollTo().performClick()
+        waitForText("hogar")
+        assertListenIsQuiet()
+    }
+
+    private fun startListening() {
+        waitForText(LISTEN)
+        composeRule.onNodeWithText(LISTEN).performScrollTo().performClick()
+        composeRule.runOnIdle { voice.startSounding() }
+        waitForText(STOP)
+    }
+
+    private fun assertListenIsQuiet() {
+        composeRule.onNodeWithText(STOP).assertDoesNotExist()
+        composeRule.onNodeWithText(LISTEN).assertExists()
+    }
+
+    private fun waitForText(text: String) {
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private class MovableClock : Clock {
 
         var passed: Duration = Duration.ZERO
@@ -160,6 +211,9 @@ class ReviewRouteTest {
 
     private companion object {
         val NEAR_DUE: Duration = 30.seconds
+        val closeHome: ReviewVerdict = ReviewVerdict.Close(word = "home", gloss = "casa", dueAt = firstReadAt)
+        const val LISTEN: String = "Escuchar"
+        const val STOP: String = "Detener"
         const val BACKGROUND_MINUTES: Long = 2
         const val WAIT_MILLIS: Long = 5_000
     }

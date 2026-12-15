@@ -88,6 +88,19 @@ class ReviewEndViewModelTest {
     }
 
     @Test
+    fun `a round that ends at a finished lesson reads the learner once there`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        learner.answerRead(twoLessons)
+        learning.answerRead(dueNow(homeRecall))
+        learning.answerRead(dueReading(listOf(coffeeRecall), readFirst = listOf(lessonTwo)))
+
+        nextAfterOneAnswer(learning, learner)
+
+        assertEquals(2, learner.readCount)
+    }
+
+    @Test
     fun `reviews the earlier cards before it stops at a finished lesson`() = runTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         learning.answerRead(dueNow(homeRecall, schoolRecognition))

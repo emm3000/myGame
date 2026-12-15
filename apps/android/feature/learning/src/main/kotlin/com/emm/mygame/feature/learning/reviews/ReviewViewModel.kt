@@ -143,7 +143,7 @@ class ReviewViewModel(
             first != null -> _state.value = ReviewUiState.Reviewing(
                 walked = walked,
                 dueCount = reviews.due.size,
-                card = voice.drawnOn(reviewCardOf(first, voice.listen)),
+                card = voice.dealtOn(reviewCardOf(first, voice.listen)),
                 step = ReviewUiState.ReviewStep.Answering,
                 isDealtFromStack = isDealtFromStack,
             )
@@ -207,10 +207,9 @@ class ReviewViewModel(
         }
         if (verdict == ReviewVerdict.NearMiss) return stepTo(step)
         _effects.send(ReviewEffect.Answered)
-        server = server.copy(reviewedLesson = server.dealtLesson)
-        readLearner()
         val reread: DueReviews? = (learning.reviews() as? ReviewsReadResult.Read)?.reviews?.let(::measured)
-        server = server.copy(reread = reread)
+        server = server.copy(reviewedLesson = server.dealtLesson, reread = reread)
+        if (server.isLearnerReadDueAfter(verdict)) readLearner()
         stepTo(step)
     }
 
