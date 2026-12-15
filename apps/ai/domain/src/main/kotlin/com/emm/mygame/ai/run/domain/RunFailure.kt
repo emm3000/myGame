@@ -42,7 +42,9 @@ sealed interface RunFailure {
         val usage: TokenUsage,
         val refused: RefusedGeneration? = null,
     ) : RunFailure {
-        data class RefusedGeneration(val errorCode: String?, val errorMessage: String?, val failedGeneration: String)
+        data class RefusedGeneration(val errorCode: String?, val errorMessage: String?, val failedGeneration: String) {
+            override fun toString(): String = "RefusedGeneration(errorCode=$errorCode)"
+        }
     }
 
     data class RateLimited(override val model: ModelId, val retryAfter: Duration?) : Retryable
