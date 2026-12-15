@@ -7921,12 +7921,12 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "I'll bring in some food from home tomorrow.",
-        "gappedFrame": "I'll ____ ____ some food from home tomorrow."
+        "frame": "I'll bring in my own food tomorrow. The food here isn't great.",
+        "gappedFrame": "I'll ____ ____ my own food tomorrow. The food here isn't great."
       }
     ],
     "gloss": {
-      "es": "traer (a un lugar)"
+      "es": "traer (al trabajo)"
     },
     "definition": "to have something with you when you come to a place, such as your office"
   }
