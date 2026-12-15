@@ -64,6 +64,7 @@ private val previewSentence: ReviewUiState.ReviewCard.Sentence = ReviewUiState.R
     hint = null,
     openSpan = null,
     stage = ReviewUiState.SentenceStage.Reading,
+    listen = previewListen,
 )
 
 private val previewCompared: ReviewUiState.ReviewCard.Sentence = previewSentence.copy(
@@ -137,6 +138,8 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
         previewReviewing.copy(card = previewSentence),
         previewReviewing.copy(card = previewSentence.copy(stage = ReviewUiState.SentenceStage.Writing)),
         previewReviewing.copy(card = previewCompared),
+        previewReviewing.copy(card = previewCompared.copy(listen = previewListen.copy(isSounding = true))),
+        previewReviewing.copy(card = previewCompared.copy(listen = previewListen.copy(canListen = false))),
         previewReviewing.copy(card = previewCompared, step = ReviewUiState.ReviewStep.Close),
         previewReviewing.copy(card = previewCompared, step = ReviewUiState.ReviewStep.Wrong(correct = "home")),
         previewReviewing.copy(

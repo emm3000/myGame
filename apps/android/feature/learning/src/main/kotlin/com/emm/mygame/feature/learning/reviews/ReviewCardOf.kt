@@ -32,5 +32,6 @@ internal fun reviewCardOf(
         hint = null,
         openSpan = null,
         stage = review.comparison?.let(ReviewUiState.SentenceStage::Compared) ?: ReviewUiState.SentenceStage.Reading,
+        listen = listen,
     )
 }

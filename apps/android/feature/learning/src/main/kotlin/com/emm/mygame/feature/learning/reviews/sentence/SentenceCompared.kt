@@ -21,10 +21,13 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.SentenceComparison
+import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.voice.ListenButton
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.Cue
 import com.emm.mygame.feature.learning.reviews.ReviewBlock
+import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.withEnglishWords
 
@@ -35,12 +38,13 @@ private val extraMark: SpanStyle = SpanStyle(textDecoration = TextDecoration.Lin
 
 @Composable
 internal fun ColumnScope.SentenceCompared(
-    gloss: String,
+    card: ReviewUiState.ReviewCard.Sentence,
     comparison: SentenceComparison,
     reviewing: ReviewUiState.Reviewing,
+    onIntent: (ReviewIntent) -> Unit,
 ) {
     ReviewBlock(reviewing = reviewing) {
-        Cue(cue = gloss)
+        Cue(cue = card.gloss)
         MyGameText(
             text = fixedCopyResource(R.string.review_comparison_frame),
             style = MyGameTypography.label,
@@ -52,6 +56,12 @@ internal fun ColumnScope.SentenceCompared(
             color = MyGameTheme.colors.onBlock,
         )
     }
+    ListenButton(
+        canListen = card.listen.canListen,
+        isSounding = card.listen.isSounding,
+        busyDescription = chromeResource(R.string.review_waiting),
+        onListen = { onIntent(ReviewIntent.ListenTapped) },
+    )
     InkText(
         text = AnnotatedString(fixedCopyResource(R.string.review_comparison_title)),
         style = MyGameTypography.title,

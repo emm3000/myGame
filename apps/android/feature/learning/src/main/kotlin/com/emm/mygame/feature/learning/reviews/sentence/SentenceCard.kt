@@ -31,7 +31,12 @@ internal fun SentenceCard(
             ReviewUiState.SentenceStage.Writing ->
                 SentenceWriting(card = card, reviewing = reviewing, onIntent = onIntent)
             is ReviewUiState.SentenceStage.Compared ->
-                SentenceCompared(gloss = card.gloss, comparison = stage.comparison, reviewing = reviewing)
+                SentenceCompared(
+                    card = card,
+                    comparison = stage.comparison,
+                    reviewing = reviewing,
+                    onIntent = onIntent,
+                )
         }
     }
 }

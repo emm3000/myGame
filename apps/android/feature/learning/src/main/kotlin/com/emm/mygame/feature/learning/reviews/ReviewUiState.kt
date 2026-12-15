@@ -97,6 +97,7 @@ sealed interface ReviewUiState {
             override val hint: ReviewHint?,
             override val openSpan: Int?,
             val stage: SentenceStage,
+            val listen: ListenState,
         ) : ReviewCard {
 
             override val shownAnswer: String?

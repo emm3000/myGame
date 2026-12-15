@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.plainFrame
+import com.emm.mygame.feature.learning.reviews.quietListen
 
 internal const val GAPPED_FRAME: String = "When do you go ____?"
 
@@ -41,6 +42,7 @@ internal fun recallingSentence(
     stage: ReviewUiState.SentenceStage,
     typed: String = "",
     step: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Answering,
+    listen: ReviewUiState.ListenState = quietListen,
 ): ReviewUiState.Reviewing = ReviewUiState.Reviewing(
     walked = 0,
     dueCount = 1,
@@ -52,6 +54,7 @@ internal fun recallingSentence(
         hint = null,
         openSpan = null,
         stage = stage,
+        listen = listen,
     ),
     step = step,
     isDealtFromStack = false,

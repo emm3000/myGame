@@ -1,5 +1,7 @@
 package com.emm.mygame.feature.learning.reviews
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
@@ -118,6 +120,11 @@ internal fun learnerReading(vararg lessons: LearnerSnapshot.Lesson): LearnerRead
         readAt = firstReadAt,
     ),
 )
+
+internal const val NO_VOICE: String =
+    "Townword no puede usar una voz de inglés de Estados Unidos en tu teléfono ahora mismo."
+
+internal val isButton: SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
 internal val quietListen: ReviewUiState.ListenState = ReviewUiState.ListenState(canListen = true, isSounding = false)
 
