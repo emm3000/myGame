@@ -431,7 +431,7 @@ Setup: a fresh `none` account with one card, the word at position 2, *school*, d
 
 1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
-3. Type `shcool` followed by a space, by tapping the keyboard's own keys, and submit with its *Done* key. On trunk before #2721, #2716's body records Gboard turning `shcool ` into `school ` for the sentence field; the recall field was not probed there.
+3. Type `shcool` followed by a space, by tapping the keyboard's own keys, and submit with its *Done* key. Before #2721, Gboard turned `shcool ` into `school ` in this field.
 4. Verify the field still holds `shcool` with its trailing space, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
 5. Ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, and the field unchanged.
 6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.*
