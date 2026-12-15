@@ -6,7 +6,6 @@ import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import type { PlayerId } from '#player/PlayerId'
 import { err, ok, type Result } from '#Result'
 import { mutateLearner } from '../../application/mutateLearner'
-import type { BandCatalog } from '../../curriculum/domain/BandCatalog'
 import type { LessonCatalog } from '../../curriculum/domain/LessonCatalog'
 import type { CardRepository } from '../../domain/CardRepository'
 import type { WordId } from '../../domain/Lesson'
@@ -24,7 +23,7 @@ export type SubmitReviewAnswerCommand = {
 export type SubmitReviewAnswerDependencies = {
   readonly unitOfWork: UnitOfWork<ReviewStores>
   readonly clock: Clock
-  readonly lessons: LessonCatalog & BandCatalog
+  readonly lessons: LessonCatalog
   readonly memoryTerms: MemoryTerms
 }
 

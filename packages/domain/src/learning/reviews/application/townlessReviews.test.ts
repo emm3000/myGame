@@ -12,7 +12,6 @@ import { inMemoryRetainedLessons } from '../../retention/testing/inMemoryRetaine
 import { inMemoryCards } from '../../testing/inMemoryCards'
 import type { ReviewStores } from '../domain/ReviewStores'
 import {
-  bandWordsOfLessonOne,
   dueAtOf,
   frozenClock,
   headwords,
@@ -30,7 +29,7 @@ const shelvedLessonOne = { ...lessonOne, theme: 'Around town' }
 
 const lessonOneLibrary: LessonLibrary = {
   ...inMemoryLessons([lessonOne], headwords),
-  ...inMemoryBands([{ band: 1, lessonIds: [lessonOne.id], words: bandWordsOfLessonOne }]),
+  ...inMemoryBands([]),
   ...inMemoryFrames([], new Map()),
   placementWordsOf: () => [],
   texts: () => [],

@@ -6,7 +6,6 @@ import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
 import type { Clock } from '#platform/domain/Clock'
 import { Instant } from '#time/Instant'
-import { inMemoryBands } from '../../curriculum/testing/inMemoryBands'
 import { inMemoryLessons } from '../../curriculum/testing/inMemoryLessons'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
 import type { HeldCard } from '../../domain/HeldCard'
@@ -112,18 +111,12 @@ export const arrange = (owned: ReadonlyArray<OwnedCard>, now: Instant): AnswerRe
     pendingReviews,
     reviewLog,
     lessons: inMemoryLessons([lessonOne], headwords),
-    bands: inMemoryBands([{ band: 1, lessonIds: [lessonOne.id], words: bandWordsOfLessonOne }]),
     clock: frozenClock(now),
     terms: defaultMemoryTerms,
     retainedLessons,
   }
   return { retainedLessons, cards, pendingReviews, reviewLog, dependencies }
 }
-
-export const bandWordsOfLessonOne = lessonOne.words.map(({ acceptedForms }) => ({
-  headword: acceptedForms[0],
-  isChrome: false,
-}))
 
 export const lessonWithALaterFrame: Lesson = {
   ...lessonOne,

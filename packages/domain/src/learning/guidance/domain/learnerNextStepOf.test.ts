@@ -5,6 +5,7 @@ import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
 import { Instant } from '#time/Instant'
 import { inMemoryBands } from '../../curriculum/testing/inMemoryBands'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
+import { unitLessonOne } from '../../curriculum/testing/unitLessonOne'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { Lesson } from '../../domain/Lesson'
 import type { Text } from '../../frames/domain/Text'
@@ -58,9 +59,10 @@ const readingOf = (overrides: Partial<LearnerStepReading> = {}): LearnerStepRead
 const answered = (
   reading: LearnerStepReading,
   texts: ReadonlyArray<Text> = [],
+  lessons: ReadonlyArray<Lesson> = curriculum,
 ): LearnerNextStep => {
   const step = learnerNextStepOf(reading, {
-    lessons: curriculum,
+    lessons,
     texts,
     bands: bandsOfCurriculum,
     memoryTerms: defaultMemoryTerms,
@@ -87,6 +89,20 @@ describe('learnerNextStepOf', () => {
     })
 
     expect(answered(reading)).toEqual({ kind: 'lessonToStudy', lessonId: 'lesson-4', text: null })
+  })
+
+  it('names a unit lesson in its curriculum place, whatever bands are placed out', () => {
+    const [, ...bandLessons] = curriculum
+    const curriculumWithAUnitLesson = [firstLesson, unitLessonOne, ...bandLessons]
+    const cards = waitingCardsOf(firstLesson)
+    const placements: ReadonlyArray<LearnerStepReading['placedOutBands']> = [[], [1], [1, 2]]
+
+    const steps = placements.map((placedOutBands) =>
+      answered(readingOf({ cards, placedOutBands }), [], curriculumWithAUnitLesson),
+    )
+
+    const unitLessonToStudy = { kind: 'lessonToStudy', lessonId: 'unit-lesson-1', text: null }
+    expect(steps).toEqual([unitLessonToStudy, unitLessonToStudy, unitLessonToStudy])
   })
 
   it('carries the newest open text beside the lesson to study', () => {
