@@ -59,7 +59,7 @@ private fun ReviewUiState.ReviewCard.blockOf(): Int? = when (this) {
     is ReviewUiState.ReviewCard.Recall -> R.string.review_check_empty.takeIf { typed.isEmpty() }
     is ReviewUiState.ReviewCard.Recognition -> R.string.review_check_no_choice.takeIf { chosen == null }
     is ReviewUiState.ReviewCard.Sentence -> R.string.review_check_empty.takeIf {
-        stage == ReviewUiState.SentenceStage.Writing && typed.isEmpty()
+        stage == ReviewUiState.SentenceStage.Writing && typed.isBlank()
     }
 }
 

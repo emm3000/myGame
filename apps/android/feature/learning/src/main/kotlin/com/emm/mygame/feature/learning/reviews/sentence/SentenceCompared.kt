@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -53,6 +55,7 @@ internal fun ColumnScope.SentenceCompared(
     InkText(
         text = AnnotatedString(fixedCopyResource(R.string.review_comparison_title)),
         style = MyGameTypography.title,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
     TypedSentence(comparison = comparison)
     Differences(comparison = comparison)

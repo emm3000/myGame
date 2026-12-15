@@ -61,7 +61,12 @@ private fun ColumnScope.SentenceWriting(
 ) {
     ReviewBlock(reviewing = reviewing) { Cue(cue = card.gloss) }
     Prompt(text = fixedCopyResource(R.string.review_sentence_write_prompt))
-    SentenceField(typed = card.typed, isReadOnly = reviewing.isBusy || reviewing.isRated, onIntent = onIntent)
+    SentenceField(
+        typed = card.typed,
+        isReadOnly = reviewing.isBusy || reviewing.isRated,
+        isSent = reviewing.step == ReviewUiState.ReviewStep.Checking,
+        onIntent = onIntent,
+    )
     if (!reviewing.isBusy && !reviewing.isRated) {
         MyGameTextLink(
             label = fixedCopyResource(R.string.review_sentence_read_again),
