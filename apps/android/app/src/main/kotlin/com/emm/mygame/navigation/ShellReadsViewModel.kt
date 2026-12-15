@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.overview.nextDueAfter
 import com.emm.mygame.core.model.town.ReadAnswer
 import com.emm.mygame.core.model.town.ReadFollower
 import com.emm.mygame.core.model.town.TownRepository
+import com.emm.mygame.core.model.town.failedReadRetry
 import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.serverNow
 import kotlinx.coroutines.Job
@@ -90,7 +91,7 @@ internal class ShellReadsViewModel(
         val shown: LearnerSnapshot = held?.learner ?: return
         val firstReadAt: Instant? = when (follow) {
             LearnerFollow.None -> return
-            LearnerFollow.FromNextDue -> shown.nextDueAfter(now())
+            LearnerFollow.FromNextDue -> shown.nextDueAfter(now()) ?: shown.nextDueAt?.let { now() + failedReadRetry }
             LearnerFollow.FromOpen -> shown.nextDueAt
         }
         following = viewModelScope.launch { follower.follow(shown, firstReadAt) }

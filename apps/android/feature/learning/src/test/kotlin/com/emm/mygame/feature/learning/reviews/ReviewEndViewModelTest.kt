@@ -263,6 +263,22 @@ class ReviewEndViewModelTest {
         assertEquals(1, (end as ReviewUiState.NothingDue).path?.counts?.read)
     }
 
+    @Test
+    fun `reads the reviewed lesson's words again a minute after the round's last read is lost`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        val learner: FakeLearnerRepository = FakeLearnerRepository()
+        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2", listOf(WordStanding.Recognize))))
+        learner.answerRead(LearnerReadResult.Unreachable)
+        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2", listOf(WordStanding.Recall))))
+        learning.answerRead(dueNow(coffeeRecall))
+        learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
+        val viewModel: ReviewViewModel = answeredOnce(learning, learner)
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(1, (viewModel.state.value as ReviewUiState.NothingDue).path?.counts?.read)
+    }
+
     private suspend fun TestScope.nextAfterOneAnswer(
         learning: FakeLearningRepository,
         learner: FakeLearnerRepository,
