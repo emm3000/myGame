@@ -22,6 +22,17 @@ const wrong = {
   retainedWordCount: 0,
 }
 
+const comparison = {
+  kind: 'comparison',
+  word: 'home',
+  frame: [
+    { text: 'When', isMissed: false },
+    { text: ' ', isMissed: false },
+    { text: 'do', isMissed: true },
+  ],
+  typed: [{ text: 'When', isExtra: false }],
+}
+
 const lessonOneRetained = { lessonId: 'lesson-1', words: ['home', 'school'] }
 
 describe('ReviewAnswerSchema', () => {
@@ -65,6 +76,26 @@ describe('ReviewAnswerSchema', () => {
     const { retainedWordCount: _, ...withoutCount } = correct
 
     expect(verdictSchema.safeParse(withoutCount).success).toBe(false)
+  })
+
+  it('parses a comparison of the frame and the typed sentence', () => {
+    expect(verdictSchema.safeParse(comparison)).toEqual({ success: true, data: comparison })
+  })
+
+  it('rejects a comparison that names a due instant, since it rates nothing', () => {
+    expect(verdictSchema.safeParse({ ...comparison, dueAt: correct.dueAt }).success).toBe(false)
+  })
+
+  it('parses a close sentence with what a wrong answer carries', () => {
+    const close = { ...wrong, kind: 'close' }
+
+    expect(verdictSchema.safeParse(close)).toEqual({ success: true, data: close })
+  })
+
+  it('rejects a close sentence that names a retained lesson', () => {
+    expect(verdictSchema.safeParse({ ...wrong, kind: 'close', retainedLesson: null }).success).toBe(
+      false,
+    )
   })
 
   it('parses a wrong answer with the correct form', () => {

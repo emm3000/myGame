@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { InstantSchema } from '../platform/Wire'
 import { FrameSpanSchema } from './FrameSpan'
+import { SentenceComparisonSchema } from './SentenceComparison'
 
 const ReviewedWordSchema = z.strictObject({
   wordId: z.string().min(1),
@@ -26,8 +27,15 @@ const RecallReviewSchema = ReviewedWordSchema.extend({
   gappedFrame: z.array(FrameSpanSchema).min(1),
 }).meta({ id: 'RecallReview' })
 
+const SentenceReviewSchema = ReviewedWordSchema.extend({
+  mode: z.literal('sentence'),
+  gloss: z.string().min(1),
+  gappedFrame: z.array(FrameSpanSchema).min(1),
+  comparison: SentenceComparisonSchema.nullable(),
+}).meta({ id: 'SentenceReview' })
+
 export const DueReviewSchema = z
-  .discriminatedUnion('mode', [RecognitionReviewSchema, RecallReviewSchema])
+  .discriminatedUnion('mode', [RecognitionReviewSchema, RecallReviewSchema, SentenceReviewSchema])
   .meta({ id: 'DueReview' })
 
 export type DueReview = z.infer<typeof DueReviewSchema>

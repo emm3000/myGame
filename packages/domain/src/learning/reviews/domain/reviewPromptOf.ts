@@ -7,13 +7,17 @@ import type { SupportText } from '../../scaffold/domain/supportTextOf'
 import { reviewFormatOf } from './ReviewFormat'
 import { recognitionChoicesOf } from './recognitionChoicesOf'
 import type { TaughtWord } from './taughtWordOf'
+import { comparedFrameOf, type WordComparison, wordComparisonOf } from './wordComparisonOf'
 
 export type ShownWord = TaughtWord & {
   readonly card: MemoryCard
   readonly shownFrame: string
+  readonly typedSentence: string | null
 }
 
 export type ReviewChoice = { readonly choiceId: string; readonly gloss: string }
+
+type TypedCue = { readonly gloss: string; readonly gappedFrame: FrameSpans }
 
 export type ReviewPrompt =
   | {
@@ -22,15 +26,15 @@ export type ReviewPrompt =
       readonly frame: FrameSpans
       readonly choices: ReadonlyArray<ReviewChoice>
     }
-  | { readonly mode: 'recall'; readonly gloss: string; readonly gappedFrame: FrameSpans }
+  | (TypedCue & { readonly mode: 'recall' })
+  | (TypedCue & { readonly mode: 'sentence'; readonly comparison: WordComparison | null })
 
 const holdsAnyForm = ({ text }: SupportText, forms: ReadonlySet<string>): boolean =>
   (text.toLowerCase().match(/[a-z]+/g) ?? []).some((token) => forms.has(token))
 
-const recallOf = ({ word, shownFrame }: ShownWord, learner: FrameLearner): ReviewPrompt => {
+const typedCueOf = ({ word, shownFrame }: ShownWord, learner: FrameLearner): TypedCue => {
   const forms = learner.lessons.answerFormsOf(word.id)
   return {
-    mode: 'recall',
     gloss: glossOf(word, learner.scaffold),
     gappedFrame: frameSpansOf(
       shownFrame,
@@ -39,6 +43,17 @@ const recallOf = ({ word, shownFrame }: ShownWord, learner: FrameLearner): Revie
       (wordId, support) => wordId === word.id || holdsAnyForm(support, forms),
     ),
   }
+}
+
+const waitingComparisonOf = ({
+  word,
+  shownFrame,
+  typedSentence,
+}: ShownWord): WordComparison | null => {
+  const frame = comparedFrameOf(word, shownFrame)
+  return frame === undefined || typedSentence === null
+    ? null
+    : wordComparisonOf(word, frame, typedSentence)
 }
 
 const recognitionOf = (
@@ -64,5 +79,17 @@ const recognitionOf = (
   }
 }
 
-export const reviewPromptOf = (shown: ShownWord, learner: FrameLearner): ReviewPrompt =>
-  reviewFormatOf(shown.card) === 'recall' ? recallOf(shown, learner) : recognitionOf(shown, learner)
+export const reviewPromptOf = (shown: ShownWord, learner: FrameLearner): ReviewPrompt => {
+  switch (reviewFormatOf(shown.card)) {
+    case 'recognition':
+      return recognitionOf(shown, learner)
+    case 'recall':
+      return { mode: 'recall', ...typedCueOf(shown, learner) }
+    case 'sentence':
+      return {
+        mode: 'sentence',
+        ...typedCueOf(shown, learner),
+        comparison: waitingComparisonOf(shown),
+      }
+  }
+}

@@ -14,7 +14,7 @@ import {
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { send, signUpWithATown, readLearner, startLesson, answered } = world
+  const { send, signUpWithATown, readLearner, startLesson, recalled } = world
 
   describe('the chrome phase', () => {
     const { chromeLessonCount } = shippedCurriculum
@@ -93,7 +93,7 @@ describe('the learning routes', () => {
       )
       const before = (await readLearner(player)).chromePhase
 
-      await answered(player, 'lesson-1-5', 'food')
+      await recalled(player, 'lesson-1-5')
 
       expect([before, (await readLearner(player)).chromePhase]).toEqual(['both', 'english'])
     })

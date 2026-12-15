@@ -9,6 +9,7 @@ import {
   secondRecallAt,
   seedEveryCardRecalledOnce,
   stringsIn,
+  typedAnswerOf,
 } from './learningRoutes.testSupport'
 import { bandLessonFixtures } from './owedWords.testSupport'
 
@@ -50,7 +51,8 @@ describe('the learning routes', () => {
       const recallTheBandLesson = async (): Promise<ReadonlyArray<ReviewAnswer>> => {
         const answers: Array<ReviewAnswer> = []
         for (const review of (await readReviews(player)).due) {
-          answers.push(await answered(player, review.wordId, headwordOf(review.wordId)))
+          const sentence = typedAnswerOf(review, headwordOf(review.wordId))
+          answers.push(await answered(player, review.wordId, sentence))
         }
         return answers
       }

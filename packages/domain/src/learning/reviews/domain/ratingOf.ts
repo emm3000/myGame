@@ -1,12 +1,23 @@
 import type { MemoryRating } from '#memory/domain/MemoryRating'
 import type { PendingReview } from './PendingReview'
+import type { SentenceGrade } from './SentenceGrade'
 
 export type AnswerGrade = 'correct' | 'wrong'
 
-export const ratingOf = (grade: AnswerGrade, pending: PendingReview | undefined): MemoryRating => {
-  if (grade === 'wrong') {
-    return 'again'
+const wasHelped = (pending: PendingReview | undefined): boolean =>
+  pending !== undefined && (pending.hintShown || pending.nearMissAnswer !== null)
+
+export const ratingOf = (
+  grade: AnswerGrade | SentenceGrade,
+  pending: PendingReview | undefined,
+): MemoryRating => {
+  switch (grade) {
+    case 'wrong':
+    case 'missed':
+      return 'again'
+    case 'close':
+      return 'hard'
+    case 'correct':
+      return wasHelped(pending) ? 'hard' : 'good'
   }
-  const wasHelped = pending !== undefined && (pending.hintShown || pending.nearMissAnswer !== null)
-  return wasHelped ? 'hard' : 'good'
 }

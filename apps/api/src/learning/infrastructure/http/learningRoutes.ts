@@ -19,16 +19,23 @@ import {
   type SubmitReviewAnswerControllerDependencies,
   submitReviewAnswerDeclaration,
 } from './SubmitReviewAnswerController'
+import {
+  SubmitSentenceGradeController,
+  type SubmitSentenceGradeControllerDependencies,
+  submitSentenceGradeDeclaration,
+} from './SubmitSentenceGradeController'
 
 export type LearningRouteDependencies = RequirePlayerDependencies &
   ServeDueReviewsControllerDependencies &
   RequestReviewHintControllerDependencies &
-  SubmitReviewAnswerControllerDependencies
+  SubmitReviewAnswerControllerDependencies &
+  SubmitSentenceGradeControllerDependencies
 
 export const learningDeclarations = {
   reviews: serveDueReviewsDeclaration,
   requestHint: requestReviewHintDeclaration,
   answerReview: submitReviewAnswerDeclaration,
+  gradeSentence: submitSentenceGradeDeclaration,
 }
 
 export const learningRoutes = (dependencies: LearningRouteDependencies): OpenAPIHono => {
@@ -40,6 +47,7 @@ export const learningRoutes = (dependencies: LearningRouteDependencies): OpenAPI
   const serveDueReviewsController = new ServeDueReviewsController(dependencies)
   const requestReviewHintController = new RequestReviewHintController(dependencies)
   const submitReviewAnswerController = new SubmitReviewAnswerController(dependencies)
+  const submitSentenceGradeController = new SubmitSentenceGradeController(dependencies)
   routes.on(
     serveDueReviewsDeclaration.method,
     honoPathOf(serveDueReviewsDeclaration),
@@ -57,6 +65,12 @@ export const learningRoutes = (dependencies: LearningRouteDependencies): OpenAPI
     honoPathOf(submitReviewAnswerDeclaration),
     signedIn,
     (c) => submitReviewAnswerController.handle(c),
+  )
+  routes.on(
+    submitSentenceGradeDeclaration.method,
+    honoPathOf(submitSentenceGradeDeclaration),
+    signedIn,
+    (c) => submitSentenceGradeController.handle(c),
   )
   return routes
 }

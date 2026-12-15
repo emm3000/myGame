@@ -1,6 +1,7 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
 import type { LessonLibrary } from '#content/domain/LessonLibrary'
+import type { MemoryCard } from '#memory/domain/MemoryCard'
 import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
@@ -13,6 +14,7 @@ import { inMemoryCards } from '../../testing/inMemoryCards'
 import type { ReviewStores } from '../domain/ReviewStores'
 import {
   dueAtOf,
+  firstRecallDoneCard,
   frozenClock,
   headwords,
   learner,
@@ -24,6 +26,7 @@ import { inMemoryReviewLog } from '../testing/inMemoryReviewLog'
 import { RequestReviewHint } from './RequestReviewHint'
 import { ServeDueReviews } from './ServeDueReviews'
 import { SubmitReviewAnswer } from './SubmitReviewAnswer'
+import { SubmitSentenceGrade } from './SubmitSentenceGrade'
 
 const shelvedLessonOne = { ...lessonOne, theme: 'Around town' }
 
@@ -40,9 +43,9 @@ const lessonOneLibrary: LessonLibrary = {
   keepGoingTerms: () => ({ wordsPerRead: 10, secondsBeforeDue: 3_600 }),
 }
 
-const learnerWithNoTown = () => {
+const learnerWithNoTown = (schoolCard: MemoryCard) => {
   const touched: Array<string> = []
-  const cards = inMemoryCards([ownedBy('school', recallCard)])
+  const cards = inMemoryCards([ownedBy('school', schoolCard)])
   const stores: ReviewStores = {
     accounts: {
       ...signedUpAccountsOf([learner]),
@@ -64,7 +67,7 @@ const learnerWithNoTown = () => {
   }
   const dependencies = {
     unitOfWork: inMemoryUnitOfWork(stores),
-    clock: frozenClock(dueAtOf(recallCard)),
+    clock: frozenClock(dueAtOf(schoolCard)),
     lessons: lessonOneLibrary,
     memoryTerms: defaultMemoryTerms,
   }
@@ -80,7 +83,7 @@ const lockedThenRead = [`lock ${learner}`, 'cards']
 
 describe('the reviews of a learner with no town', () => {
   it("a player with no town is served, answers and gets a hint inside the player's lock", async () => {
-    const { dependencies, firstTouchesOf } = learnerWithNoTown()
+    const { dependencies, firstTouchesOf } = learnerWithNoTown(recallCard)
 
     const served = await firstTouchesOf(() =>
       new ServeDueReviews(dependencies).execute({ playerId: learner }),
@@ -101,6 +104,33 @@ describe('the reviews of a learner with no town', () => {
     expect(hinted.answered.value).toEqual({ words: [{ firstLetter: 's', letterCount: 6 }] })
     expect(answered.answered.value.answered.kind).toBe('rated')
     expect([served, hinted, answered].map(({ firstTouches }) => firstTouches)).toEqual([
+      lockedThenRead,
+      lockedThenRead,
+      lockedThenRead,
+    ])
+  })
+
+  it("a typed sentence is compared, read again and graded inside the player's lock", async () => {
+    const { dependencies, firstTouchesOf } = learnerWithNoTown(firstRecallDoneCard)
+    const reading = { playerId: learner }
+    const school = { playerId: learner, wordId: 'school' }
+    await new ServeDueReviews(dependencies).execute(reading)
+
+    const compared = await firstTouchesOf(() =>
+      new SubmitReviewAnswer(dependencies).execute({ ...school, answer: 'I walk school.' }),
+    )
+    const readAgain = await firstTouchesOf(() => new ServeDueReviews(dependencies).execute(reading))
+    const graded = await firstTouchesOf(() =>
+      new SubmitSentenceGrade(dependencies).execute({ ...school, grade: 'close' }),
+    )
+
+    assert(compared.answered.ok && readAgain.answered.ok && graded.answered.ok)
+    assert(compared.answered.value.answered.kind === 'compared')
+    expect(readAgain.answered.value.due).toMatchObject([
+      { prompt: { mode: 'sentence', comparison: compared.answered.value.answered.comparison } },
+    ])
+    expect(graded.answered.value.answered).toMatchObject({ kind: 'rated', rating: 'hard' })
+    expect([compared, readAgain, graded].map(({ firstTouches }) => firstTouches)).toEqual([
       lockedThenRead,
       lockedThenRead,
       lockedThenRead,

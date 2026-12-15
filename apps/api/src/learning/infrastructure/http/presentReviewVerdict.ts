@@ -1,10 +1,14 @@
 import type { ReviewVerdict } from '@mygame/contracts'
 import { isoOf } from '#platform/infrastructure/http/isoOf'
 import type { ReviewVerdictView } from './gatherReviewVerdict'
+import { presentSentenceComparison } from './presentSentenceComparison'
 
 export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => {
   if (view.kind === 'nearMiss') {
     return { kind: 'nearMiss' }
+  }
+  if (view.kind === 'comparison') {
+    return { kind: 'comparison', ...presentSentenceComparison(view.comparison) }
   }
   const shown = {
     word: view.word,
@@ -13,8 +17,8 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
     stableWordCount: view.stableWordCount,
     retainedWordCount: view.retainedWordCount,
   }
-  if (view.kind === 'wrong') {
-    return { ...shown, kind: 'wrong' }
+  if (view.kind !== 'correct') {
+    return { ...shown, kind: view.kind }
   }
   return {
     ...shown,

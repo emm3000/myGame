@@ -65,6 +65,9 @@ export const requestHint = async (
     return err({ kind: 'HintOnRecognition', wordId })
   }
   const pending = await pendingReviews.pendingReviewOf(playerId, wordId)
+  if (pending !== undefined && pending.typedSentence !== null) {
+    return err({ kind: 'SentenceAwaitingGrade', wordId })
+  }
   const marked = await pendingReviews.save(playerId, wordId, {
     ...(pending ?? freshPendingReview),
     hintShown: true,

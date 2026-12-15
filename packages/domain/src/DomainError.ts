@@ -34,6 +34,9 @@ export type DomainError =
   | { readonly kind: 'ReviewNotDue'; readonly wordId: WordId; readonly dueAt: Instant }
   | { readonly kind: 'HintOnRecognition'; readonly wordId: WordId }
   | { readonly kind: 'UnknownChoice'; readonly wordId: WordId }
+  | { readonly kind: 'SentenceAwaitingGrade'; readonly wordId: WordId }
+  | { readonly kind: 'NoSentenceToGrade'; readonly wordId: WordId }
+  | { readonly kind: 'FrameNotShown'; readonly wordId: WordId }
   | { readonly kind: 'LessonNotFound'; readonly lessonId: LessonId }
   | { readonly kind: 'OwnSentenceRefused'; readonly fault: OwnSentenceFault }
   | { readonly kind: 'FeedbackBudgetSpent'; readonly nextAt: Instant }

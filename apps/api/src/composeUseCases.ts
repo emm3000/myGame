@@ -61,6 +61,8 @@ import {
   type StopHiringOrderDependencies,
   SubmitReviewAnswer,
   type SubmitReviewAnswerDependencies,
+  SubmitSentenceGrade,
+  type SubmitSentenceGradeDependencies,
   VerifyEmail,
   type VerifyEmailDependencies,
 } from '@mygame/domain'
@@ -95,6 +97,7 @@ export type UseCaseDependencies = SignUpDependencies &
   ServeDueReviewsDependencies &
   RequestReviewHintDependencies &
   SubmitReviewAnswerDependencies &
+  SubmitSentenceGradeDependencies &
   ServeReportDependencies &
   AskSentenceFeedbackDependencies
 
@@ -129,6 +132,7 @@ export type UseCases = {
   readonly serveDueReviews: ServeDueReviews
   readonly requestReviewHint: RequestReviewHint
   readonly submitReviewAnswer: SubmitReviewAnswer
+  readonly submitSentenceGrade: SubmitSentenceGrade
   readonly serveReport: ServeReport
   readonly askSentenceFeedback: AskSentenceFeedback
 }
@@ -164,6 +168,7 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   serveDueReviews: new ServeDueReviews(adapters),
   requestReviewHint: new RequestReviewHint(adapters),
   submitReviewAnswer: new SubmitReviewAnswer(adapters),
+  submitSentenceGrade: new SubmitSentenceGrade(adapters),
   serveReport: new ServeReport(adapters),
   askSentenceFeedback: new AskSentenceFeedback(adapters),
 })

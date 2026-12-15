@@ -89,7 +89,8 @@ describe('the later frames of a placed-out band', () => {
     await answered(player, 'lesson-1-2', 'school')
     world.clock.setTo(secondRecallAt)
 
-    expect(await recallOfSchool(player)).toMatchObject({
+    expect(await dueReviewOf(player, 'lesson-1-2')).toMatchObject({
+      mode: 'sentence',
       gappedFrame: [{ text: 'My ____ is new.', support: null }],
     })
   })

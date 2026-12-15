@@ -41,6 +41,8 @@ const enteredCard = MemoryCard.entered(lessonFinish)
 
 const recallCard = reviewedAtEachDue(['good', 'good'])
 
+const sentenceCard = reviewedAtEachDue(['good', 'good', 'good'])
+
 const lessonWithALaterFrame: Lesson = {
   ...lessonOne,
   words: lessonOne.words.map((word) =>
@@ -120,6 +122,18 @@ describe('showDueReviews', () => {
     expect(shown.value).toMatchObject([{ shownFrame: 'My ____ is new.' }])
   })
 
+  it('shows a sentence recall the gapped frame a recall would show', async () => {
+    const { dependencies } = arrange(dueAtOf(sentenceCard))
+
+    const shown = await showDueReviews(
+      { playerId: learner, cards: schoolHeldAs(sentenceCard), stage: stageAtLessonTwo },
+      dependencies,
+    )
+
+    assert(shown.ok)
+    expect(shown.value).toMatchObject([{ shownFrame: 'My ____ is new.' }])
+  })
+
   it('keeps the frame first shown on the pending review', async () => {
     const { pendingReviews, dependencies } = arrange(dueAtOf(recallCard))
 
@@ -150,6 +164,24 @@ describe('showDueReviews', () => {
 
     assert(shownAgain.ok)
     expect(shownAgain.value).toMatchObject([{ shownFrame: 'I walk to ____ every day.' }])
+  })
+
+  it('shows the typed sentence that waits for its grade', async () => {
+    const { pendingReviews, dependencies } = arrange(dueAtOf(sentenceCard))
+    await pendingReviews.save(learner, 'school', {
+      hintShown: false,
+      nearMissAnswer: null,
+      shownFrame: 'I walk to ____ every day.',
+      typedSentence: 'I walk school every days',
+    })
+
+    const shown = await showDueReviews(
+      { playerId: learner, cards: schoolHeldAs(sentenceCard), stage: stageAtLessonTwo },
+      dependencies,
+    )
+
+    assert(shown.ok)
+    expect(shown.value).toMatchObject([{ typedSentence: 'I walk school every days' }])
   })
 
   it('keeps the hint and the near-miss of a pending review that held no frame', async () => {

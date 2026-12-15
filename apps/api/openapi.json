@@ -121,6 +121,9 @@
             "ReviewNotDue": "#/components/schemas/BareApiError",
             "HintOnRecognition": "#/components/schemas/BareApiError",
             "UnknownChoice": "#/components/schemas/BareApiError",
+            "SentenceAwaitingGrade": "#/components/schemas/BareApiError",
+            "NoSentenceToGrade": "#/components/schemas/BareApiError",
+            "FrameNotShown": "#/components/schemas/BareApiError",
             "WordNotHeld": "#/components/schemas/BareApiError",
             "UnknownWord": "#/components/schemas/BareApiError",
             "TownNotFound": "#/components/schemas/BareApiError",
@@ -169,6 +172,9 @@
               "ReviewNotDue",
               "HintOnRecognition",
               "UnknownChoice",
+              "SentenceAwaitingGrade",
+              "NoSentenceToGrade",
+              "FrameNotShown",
               "WordNotHeld",
               "UnknownWord",
               "TownNotFound",
@@ -679,13 +685,17 @@
           },
           {
             "$ref": "#/components/schemas/RecallReview"
+          },
+          {
+            "$ref": "#/components/schemas/SentenceReview"
           }
         ],
         "discriminator": {
           "propertyName": "mode",
           "mapping": {
             "recognition": "#/components/schemas/RecognitionReview",
-            "recall": "#/components/schemas/RecallReview"
+            "recall": "#/components/schemas/RecallReview",
+            "sentence": "#/components/schemas/SentenceReview"
           }
         }
       },
@@ -815,6 +825,96 @@
         "required": ["wordId", "lessonId", "dueAt", "mode", "gloss", "gappedFrame"],
         "additionalProperties": false
       },
+      "SentenceReview": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lessonId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["sentence"]
+          },
+          "gloss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gappedFrame": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FrameSpan"
+            },
+            "minItems": 1
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/SentenceComparison"
+          }
+        },
+        "required": ["wordId", "lessonId", "dueAt", "mode", "gloss", "gappedFrame", "comparison"],
+        "additionalProperties": false
+      },
+      "SentenceComparison": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedFrameSpan"
+            },
+            "minItems": 1
+          },
+          "typed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedTypedSpan"
+            }
+          }
+        },
+        "required": ["word", "frame", "typed"],
+        "additionalProperties": false
+      },
+      "ComparedFrameSpan": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isMissed": {
+            "type": "boolean"
+          }
+        },
+        "required": ["text", "isMissed"],
+        "additionalProperties": false
+      },
+      "ComparedTypedSpan": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isExtra": {
+            "type": "boolean"
+          }
+        },
+        "required": ["text", "isExtra"],
+        "additionalProperties": false
+      },
       "ReviewHint": {
         "type": "object",
         "properties": {
@@ -861,7 +961,13 @@
             "$ref": "#/components/schemas/NearMissVerdict"
           },
           {
+            "$ref": "#/components/schemas/ComparisonVerdict"
+          },
+          {
             "$ref": "#/components/schemas/CorrectVerdict"
+          },
+          {
+            "$ref": "#/components/schemas/CloseVerdict"
           },
           {
             "$ref": "#/components/schemas/WrongVerdict"
@@ -871,7 +977,9 @@
           "propertyName": "kind",
           "mapping": {
             "nearMiss": "#/components/schemas/NearMissVerdict",
+            "comparison": "#/components/schemas/ComparisonVerdict",
             "correct": "#/components/schemas/CorrectVerdict",
+            "close": "#/components/schemas/CloseVerdict",
             "wrong": "#/components/schemas/WrongVerdict"
           }
         }
@@ -885,6 +993,34 @@
           }
         },
         "required": ["kind"],
+        "additionalProperties": false
+      },
+      "ComparisonVerdict": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frame": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedFrameSpan"
+            },
+            "minItems": 1
+          },
+          "typed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedTypedSpan"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["comparison"]
+          }
+        },
+        "required": ["word", "frame", "typed", "kind"],
         "additionalProperties": false
       },
       "CorrectVerdict": {
@@ -948,6 +1084,37 @@
         "required": ["lessonId", "words"],
         "additionalProperties": false
       },
+      "CloseVerdict": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gloss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stableWordCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "retainedWordCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["close"]
+          }
+        },
+        "required": ["word", "gloss", "dueAt", "stableWordCount", "retainedWordCount", "kind"],
+        "additionalProperties": false
+      },
       "WrongVerdict": {
         "type": "object",
         "properties": {
@@ -988,6 +1155,17 @@
           }
         },
         "required": ["answer"],
+        "additionalProperties": false
+      },
+      "SentenceGradeRequest": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "enum": ["close", "missed"]
+          }
+        },
+        "required": ["grade"],
         "additionalProperties": false
       },
       "SentenceFeedback": {
@@ -3821,7 +3999,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The first letter and the letter count of the word a due recall asks for.",
+            "description": "The first letter and the letter count of the word a due recall or sentence recall asks for.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3837,7 +4015,7 @@
             "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
           },
           "409": {
-            "description": "UnknownWord, WordNotHeld or ReviewNotDue, or HintOnRecognition.",
+            "description": "UnknownWord, WordNotHeld or ReviewNotDue, or HintOnRecognition or SentenceAwaitingGrade.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3879,7 +4057,7 @@
         },
         "responses": {
           "200": {
-            "description": "The verdict the server graded; a correct one names the lesson it retained, or null.",
+            "description": "The verdict the server graded, a correct one naming the lesson it retained, or null; or the comparison of a different sentence, which rates nothing and waits for its grade.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3895,7 +4073,65 @@
             "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
           },
           "409": {
-            "description": "UnknownWord, WordNotHeld or ReviewNotDue, or UnknownChoice.",
+            "description": "UnknownWord, WordNotHeld or ReviewNotDue, or UnknownChoice, SentenceAwaitingGrade or FrameNotShown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reviews/{wordId}/grade": {
+      "post": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "wordId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentenceGradeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rated verdict of the learner’s own grade of a compared sentence: close, or wrong for a missed word.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A malformed path or body. Empty body."
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "409": {
+            "description": "UnknownWord, WordNotHeld or ReviewNotDue, or NoSentenceToGrade.",
             "content": {
               "application/json": {
                 "schema": {

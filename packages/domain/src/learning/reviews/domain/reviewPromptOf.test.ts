@@ -35,11 +35,11 @@ const learningCardPastADefinition = (): MemoryCard => {
   return card.value
 }
 
-const cardInReview = (): MemoryCard => {
+const cardInReview = (stability = 3.1): MemoryCard => {
   const stored = {
     state: 'review',
     step: null,
-    stability: 3.1,
+    stability,
     difficulty: 2.0975,
     lastReviewAt: Instant.fromEpochMilliseconds(Date.parse('2026-11-12T09:10:00Z')),
     lastRating: 'good',
@@ -137,6 +137,7 @@ const recognitionOfSchool = {
   word: school,
   card: enteredCard,
   shownFrame: schoolFrame,
+  typedSentence: null,
 }
 
 const recallOfSchool = {
@@ -150,6 +151,14 @@ const recallOfFindOut = {
   word: wordOf(unitLessonOne, 'find-out'),
   card: cardInReview(),
   shownFrame: findOutGappedFrame,
+  typedSentence: null,
+}
+
+const sentenceRecallOfSchool = {
+  ...recognitionOfSchool,
+  word: { ...school, frames: [{ frame: schoolFrame, gappedFrame: schoolGappedFrame }] as const },
+  card: cardInReview(10.971),
+  shownFrame: schoolGappedFrame,
 }
 
 const offeredGlosses = (scaffold: Scaffold): ReadonlyArray<string> => {
@@ -231,6 +240,26 @@ describe('reviewPromptOf', () => {
 
     assert(prompt.mode === 'recall')
     expect(supportedOf(prompt.gappedFrame)).toEqual(['map'])
+  })
+
+  it('shows a sentence recall with what a recall shows', () => {
+    const sentence = reviewPromptOf(sentenceRecallOfSchool, learnerOf('es'))
+    const recall = reviewPromptOf(recallOfSchool, learnerOf('es'))
+
+    expect(sentence).toEqual({ ...recall, mode: 'sentence', comparison: null })
+  })
+
+  it('shows a sentence recall whose typed sentence waits with its comparison', () => {
+    const waiting = { ...sentenceRecallOfSchool, typedSentence: 'My home is by the school town.' }
+    const prompt = reviewPromptOf(waiting, learnerOf('es'))
+
+    assert(prompt.mode === 'sentence' && prompt.comparison !== null)
+    const { word, frame, typed } = prompt.comparison
+    expect([
+      word,
+      frame.filter(({ isMissed }) => isMissed),
+      typed.some(({ isExtra }) => isExtra),
+    ]).toEqual(['school', [{ text: 'in', isMissed: true }], false])
   })
 
   it('answers an unmatched stored frame as one span', () => {

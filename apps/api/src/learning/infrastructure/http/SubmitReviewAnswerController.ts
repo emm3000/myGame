@@ -30,11 +30,13 @@ export const submitReviewAnswerDeclaration = createRoute(
     },
     responses: {
       200: jsonResponse(
-        'The verdict the server graded; a correct one names the lesson it retained, or null.',
+        'The verdict the server graded, a correct one naming the lesson it retained, or null; or the comparison of a different sentence, which rates nothing and waits for its grade.',
         ReviewAnswerSchema,
       ),
       400: malformedResponse('path or body'),
-      409: refusalResponse('UnknownWord, WordNotHeld or ReviewNotDue, or UnknownChoice.'),
+      409: refusalResponse(
+        'UnknownWord, WordNotHeld or ReviewNotDue, or UnknownChoice, SentenceAwaitingGrade or FrameNotShown.',
+      ),
     },
   }),
 )

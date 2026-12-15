@@ -33,6 +33,27 @@ const recallOfSchool = {
   ],
 }
 
+const sentenceOfSchool = { ...recallOfSchool, mode: 'sentence', comparison: null }
+
+const comparisonOfSchool = {
+  word: 'school',
+  frame: [
+    { text: 'I', isMissed: false },
+    { text: ' ', isMissed: false },
+    { text: 'walk', isMissed: false },
+    { text: ' ', isMissed: false },
+    { text: 'to', isMissed: true },
+    { text: ' ', isMissed: false },
+    { text: 'school', isMissed: false },
+    { text: '.', isMissed: false },
+  ],
+  typed: [
+    { text: 'I', isExtra: false },
+    { text: ' ', isExtra: false },
+    { text: 'walks', isExtra: true },
+  ],
+}
+
 const readAt = '2026-11-12T09:00:00.000Z'
 
 describe('ReviewsSchema', () => {
@@ -45,6 +66,37 @@ describe('ReviewsSchema', () => {
     }
 
     expect(ReviewsSchema.parse(reviews)).toEqual(reviews)
+  })
+
+  it('parses a sentence recall before and after its typed sentence waits', () => {
+    const reviews = {
+      due: [sentenceOfSchool, { ...sentenceOfSchool, comparison: comparisonOfSchool }],
+      readFirst: [],
+      nextDueAt: null,
+      readAt,
+    }
+
+    expect(ReviewsSchema.safeParse(reviews)).toEqual({ success: true, data: reviews })
+  })
+
+  it('rejects a sentence recall that does not say whether a typed sentence waits', () => {
+    const { comparison: _, ...withoutComparison } = sentenceOfSchool
+
+    expect(
+      ReviewsSchema.safeParse({ due: [withoutComparison], readFirst: [], nextDueAt: null, readAt })
+        .success,
+    ).toBe(false)
+  })
+
+  it('rejects a sentence recall that gives its word away before the answer', () => {
+    expect(
+      ReviewsSchema.safeParse({
+        due: [{ ...sentenceOfSchool, word: 'school' }],
+        readFirst: [],
+        nextDueAt: null,
+        readAt,
+      }).success,
+    ).toBe(false)
   })
 
   it('parses the next due instant when nothing is due', () => {

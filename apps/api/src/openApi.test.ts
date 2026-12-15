@@ -177,10 +177,13 @@ describe('the OpenAPI document', () => {
           DueReview: discriminatedBy('mode', {
             recognition: 'RecognitionReview',
             recall: 'RecallReview',
+            sentence: 'SentenceReview',
           }),
           ReviewVerdict: discriminatedBy('kind', {
             nearMiss: 'NearMissVerdict',
+            comparison: 'ComparisonVerdict',
             correct: 'CorrectVerdict',
+            close: 'CloseVerdict',
             wrong: 'WrongVerdict',
           }),
         },
