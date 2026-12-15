@@ -994,16 +994,16 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 - **Work words.** Lesson 71 teaches five words of a change under review, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. *feedback* and *merge* are in neither NGSL file, so each is off-list. *merge* lists its inflected forms, *merges*, *merged*, *merging*; *feedback* has no plural and lists none. *fix* (NGSL 973) is a headword of band 1, and *approve* (1575) and *update* (1933) of band 2, taken ahead of their order; each still counts in its band.
 - **Band lesson.** Lesson 72 holds *obviously*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 280), and four more of its 30: *yet* (282), *hope* (320), *agree* (350) and *sense* (355).
 - **Readiness.** *go* is taught by lesson 2, *take* by lesson 18, *put* by lesson 31, *look* by lesson 19 and *bring* by lesson 40. *up*, *out* and *in* are frame words admitted at lesson 1.
-- **Order of the units.** Lesson 73 takes PHaVE's *go up* (33), *take up* (41), *put up* (43), *look out* (46) and *bring in* (47), the five most frequent ready verbs left that share no verb. The ranks are round 1's record, not read again: the list's page answered with a bot check, and the two other public copies tried refused the request. Passed over, with the reason:
-  - *bring back* (44): *bring*'s later frame, *I'll bring it back tomorrow.*, already teaches it, in the sense 'return something', as *down*'s anchor frame teaches *go down*. *bring in* (47) takes its place.
+- **Order of the units.** Lesson 73 takes PHaVE's *go up* (33), *take up* (41), *put up* (43), *look out* (46) and *bring in* (47), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-15 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *bring back* (44): *bring*'s later frame, *I'll bring it back tomorrow.*, already teaches it, in its sense of the highest share, 'return something', as *down*'s anchor frame teaches *go down*. *bring in* (47) takes its place.
   - *go down* (26): already taught by *down*'s anchor frame (lesson 28).
   - *take off* (28): still waits for a word for clothes.
   - *stand up* (30), *go ahead* (32), *wake up* (35), *carry out* (36), *hold up* (38) and *pull out* (39) are not ready: no lesson teaches *stand*, *ahead*, *wake*, *carry*, *hold* or *pull*.
 - **Two units that stood in shipped frames are taught here.** A frame teaches a unit when it is a frame of one of the unit's own words. *go up* stands in later frames of *number* and *hill*, and *put* and *up* stand in one of *high*, *Put it up high, where the children can't find it.*, where *up* belongs to *up high*. None is a frame of *go* or *put*, so no card has taught either unit.
-- **Senses.** *go up* is taught as 'increase', the sense of the highest share round 1 recorded. The other four senses were not confirmed against the list: *take up*, 'use time or space'; *put up*, 'place something where people can see it'; *look out*, 'look at what is outside'; *bring in*, 'ask someone new to come and help'.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *go up*, a cost or a number that rises; *take up*, what uses time or space; *put up*, a thing placed where people see it; *look out*, eyes turned to what is outside; *bring in*, a thing you have with you when you come.
 - **Gap fit of the work words.** *fix*, *merge* and *approve* can share an object, so each frame rules the other two out: *merge* by standing with no object, *fix* by a site that is down, and *approve* by a plan and the other answer to it, *or do they want to change it?* *update* is ruled in by *an* and *feedback* by *some*.
 - **Later frames.** Each of the 15 entries of lessons 68 to 70 gains one later frame, written for lesson 71, or for lesson 72 when it holds a word of lesson 71.
-- **Glosses.** *yet* is glossed *aún*, since *still* (lesson 26) has *todavía*. *hope* is glossed *esperar (desear)*, since *wait* (lesson 5) has *esperar*.
+- **Glosses.** *yet* is glossed *aún*, since *still* (lesson 26) has *todavía*. *hope* is glossed *esperar (desear)*, since *wait* (lesson 5) has *esperar*, and *bring in* is glossed *traer (a un lugar)*, since *bring* (lesson 40) has *traer*. *go up* is glossed *aumentar*, which names its sense alone, where *subir* would also name moving a thing up. *update* is glossed *novedades*, in the plural, as people ask for one: *¿hay novedades?*
 
 ### Lesson 71
 
@@ -1015,7 +1015,7 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 | merge | verb | work, off-list | — | It's a small change. Do I need a review before I merge? | It's a small change. Do I need a review before I ____? | fusionar | to put your change into the team's main version of a program |
 | fix | verb | work | 973 | The site's down again. Do you know how to fix it? | The site's down again. Do you know how to ____ it? | arreglar | to make a problem go away, or to make something work again |
 | approve | verb | work | 1575 | Did they approve our plan, or do they want to change it? | Did they ____ our plan, or do they want to change it? | aprobar | to say in an official way that a piece of work can go ahead |
-| update | noun | work | 1933 | Do you have an update on the bug? | Do you have an ____ on the bug? | novedad | the latest news on how work is going |
+| update | noun | work | 1933 | Do you have an update on the bug? | Do you have an ____ on the bug? | novedades | the latest news on how work is going |
 
 ### Lesson 72
 
@@ -1035,11 +1035,11 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| go up | phave | verb | I think our costs will go up next year. | I think our costs will ____ ____ next year. | subir | to become higher, as a cost or a number does |
+| go up | phave | verb | I think our costs will go up next year. | I think our costs will ____ ____ next year. | aumentar | to become higher, as a cost or a number does |
 | take up | phave | verb | I don't want to take up too much of your time. | I don't want to ____ ____ too much of your time. | ocupar | to use an amount of time or space |
 | put up | phave | verb | Let's put up the schedule in the office, where everybody can see it. | Let's ____ ____ the schedule in the office, where everybody can see it. | colgar | to place something on a wall or another high place so that people can see it |
 | look out | phave | verb | From our office, you can look out at the river. | From our office, you can ____ ____ at the river. | mirar hacia afuera | to turn your eyes to what is outside, from a window or a high place |
-| bring in | phave | verb | We may have to bring in more people to make the deadline. | We may have to ____ ____ more people to make the deadline. | incorporar | to ask someone new to come and help with a job |
+| bring in | phave | verb | I'll bring in some food from home tomorrow. | I'll ____ ____ some food from home tomorrow. | traer (a un lugar) | to have something with you when you come to a place, such as your office |
 
 ## Texts
 
@@ -1097,4 +1097,4 @@ One text closes each run of four band lessons from lesson 31 through lesson 66 (
 
 **Title:** *A Bug Before the Deadline*. **Lessons:** 68, 69, 71 and 72, two work lessons and two band lessons. **Tokens:** 150. **In no card sense:** *before*, *site*, *first*, *too*, *took*, *change*, *made*, *like*, *time*.
 
-> I work on a small team, and this week our schedule is full. The deadline for the new site is tomorrow. This morning, I got an email about a bug. At first, I didn't think it was real, but then I saw it too. Something was wrong with the system, and I couldn't buy anything on the site. It took me an hour to find the reason. It was my own change. Everybody agreed that it made no sense to deploy the site like that. Obviously, I had to fix it today. A woman on my team had some feedback for me, and then she approved my new change. I merged it, and this time it didn't break anything. Before I went home, I wrote an update for everybody. We haven't deployed the site yet, but we're ready. I hope tomorrow is a good day.
+> I work on a small team, and this week our schedule is full. The deadline for the new site is tomorrow. This morning, I got an email about a bug. At first, I didn't think it was real, but then I saw it too. Something was wrong with the system, and I couldn't buy anything on the site. It took me an hour to find the reason. It was my own change. Everybody agreed it made no sense to deploy the site like that. Obviously, I had to fix it today. A woman on my team had some feedback for me, and then she approved my new change. I merged it, and this time it didn't break anything. Before I went home, I had to give everybody an update. We haven't deployed the site yet, but we're ready. I hope tomorrow is a good day.
