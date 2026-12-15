@@ -1003,7 +1003,7 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 - **Senses.** Each unit is taught in its PHaVE sense of the highest share: *go up*, a cost or a number that rises; *take up*, what uses time or space; *put up*, a thing placed where people see it; *look out*, eyes turned to what is outside; *bring in*, a thing you have with you when you come.
 - **Gap fit of the work words.** *fix*, *merge* and *approve* can share an object, so each frame rules the other two out: *merge* by standing with no object, *fix* by a site that is down, and *approve* by a plan and the other answer to it, *or do they want to change it?* *update* is ruled in by *an* and *feedback* by *some*.
 - **Later frames.** Each of the 15 entries of lessons 68 to 70 gains one later frame, written for lesson 71, or for lesson 72 when it holds a word of lesson 71.
-- **Glosses.** *yet* is glossed *aún*, since *still* (lesson 26) has *todavía*. *hope* is glossed *esperar (desear)*, since *wait* (lesson 5) has *esperar*, and *bring in* is glossed *traer (a un lugar)*, since *bring* (lesson 40) has *traer*. *go up* is glossed *aumentar*, which names its sense alone, where *subir* would also name moving a thing up. *update* is glossed *novedades*, in the plural, as people ask for one: *¿hay novedades?*
+- **Glosses.** *yet* is glossed *aún*, since *still* (lesson 26) has *todavía*. *hope* is glossed *esperar (desear)*, since *wait* (lesson 5) has *esperar*, and *bring in* is glossed *traer (al trabajo)*, since *bring* (lesson 40) has *traer* and *bring back* would fit a wider gloss. *go up* is glossed *aumentar*, which names its sense alone, where *subir* would also name moving a thing up. *update* is glossed *novedades*, in the plural, as people ask for one: *¿hay novedades?*
 
 ### Lesson 71
 
@@ -1039,7 +1039,7 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 | take up | phave | verb | I don't want to take up too much of your time. | I don't want to ____ ____ too much of your time. | ocupar | to use an amount of time or space |
 | put up | phave | verb | Let's put up the schedule in the office, where everybody can see it. | Let's ____ ____ the schedule in the office, where everybody can see it. | colgar | to place something on a wall or another high place so that people can see it |
 | look out | phave | verb | From our office, you can look out at the river. | From our office, you can ____ ____ at the river. | mirar hacia afuera | to turn your eyes to what is outside, from a window or a high place |
-| bring in | phave | verb | I'll bring in some food from home tomorrow. | I'll ____ ____ some food from home tomorrow. | traer (a un lugar) | to have something with you when you come to a place, such as your office |
+| bring in | phave | verb | I'll bring in my own food tomorrow. The food here isn't great. | I'll ____ ____ my own food tomorrow. The food here isn't great. | traer (al trabajo) | to have something with you when you come to a place, such as your office |
 
 ## Texts
 
