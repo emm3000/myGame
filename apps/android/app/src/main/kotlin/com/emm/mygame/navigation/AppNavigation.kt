@@ -48,7 +48,7 @@ internal fun AppNavigation(
     mailedLinks: Flow<Destination.MailedLink>,
     modifier: Modifier = Modifier,
     backStack: NavBackStack<NavKey> = rememberNavBackStack(Destination.SignIn(isSessionEnded = false)),
-    follow: TownFollowViewModel = koinViewModel(),
+    reads: ShellReadsViewModel = koinViewModel(),
     bannerLanguage: PlayerLanguageViewModel = koinViewModel(),
 ) {
     val links: NavigationLinks = retain { NavigationLinks() }
@@ -63,9 +63,9 @@ internal fun AppNavigation(
         mailedLinks = mailedLinks,
     )
     val shown: NavKey? = backStack.lastOrNull()
-    LifecycleStartEffect(follow, shown) {
-        follow.onIntent(TownFollowIntent.ScreenShown(isLearnerReadOnOpen = shown.isLearnerReadOnOpen()))
-        onStopOrDispose { }
+    LifecycleStartEffect(reads, shown) {
+        reads.onIntent(ShellReadsIntent.ScreenShown(follow = shown.learnerFollow()))
+        onStopOrDispose { reads.onIntent(ShellReadsIntent.ScreenHidden) }
     }
     Column(
         modifier = modifier
@@ -76,7 +76,7 @@ internal fun AppNavigation(
         AppScreens(
             navigator = navigator,
             backStack = backStack,
-            onTaskAnswer = { follow.onIntent(TownFollowIntent.TaskAnswered) },
+            onTaskAnswer = { reads.onIntent(ShellReadsIntent.TaskAnswered) },
             modifier = Modifier.weight(1f),
         )
         val isSessionOpen: Boolean = shown.isSignedIn()
@@ -170,26 +170,4 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     Destination.Settings,
     Destination.Placement,
     -> true
-}
-
-private fun NavKey?.isLearnerReadOnOpen(): Boolean = when (this as? Destination) {
-    is Destination.SchoolText,
-    Destination.Map,
-    Destination.News,
-    -> true
-    null,
-    is Destination.SignIn,
-    Destination.SignUp,
-    Destination.ForgotPassword,
-    is Destination.MailedLink,
-    Destination.Naming,
-    Destination.Today,
-    Destination.Town,
-    is Destination.Place,
-    Destination.School,
-    is Destination.LessonWords,
-    Destination.Review,
-    Destination.Settings,
-    Destination.Placement,
-    -> false
 }
