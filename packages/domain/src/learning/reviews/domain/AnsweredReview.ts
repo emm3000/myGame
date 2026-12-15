@@ -4,26 +4,36 @@ import type { HeldCard } from '../../domain/HeldCard'
 import type { RetainedLesson } from '../../retention/domain/RetainedLesson'
 import { retainedWordCountOf } from '../../retention/domain/retainedWordCountOf'
 import { stableWordCountOf } from '../../retention/domain/stableWordCountOf'
+import type { SentenceGrade } from './SentenceGrade'
+import type { WordComparison } from './wordComparisonOf'
+
+export type ReviewRating = {
+  readonly rating: MemoryRating
+  readonly sentenceGrade: SentenceGrade | null
+}
+
+export type RatedReview = ReviewRating & {
+  readonly kind: 'rated'
+  readonly card: MemoryCard
+  readonly retainedLesson: RetainedLesson | undefined
+  readonly stableWordCount: number
+  readonly retainedWordCount: number
+}
 
 export type AnsweredReview =
   | { readonly kind: 'nearMiss' }
-  | {
-      readonly kind: 'rated'
-      readonly rating: MemoryRating
-      readonly card: MemoryCard
-      readonly retainedLesson: RetainedLesson | undefined
-      readonly stableWordCount: number
-      readonly retainedWordCount: number
-    }
+  | { readonly kind: 'compared'; readonly comparison: WordComparison }
+  | RatedReview
 
 export const ratedReviewOf = (
-  rating: MemoryRating,
+  { rating, sentenceGrade }: ReviewRating,
   card: MemoryCard,
   retainedLesson: RetainedLesson | undefined,
   after: ReadonlyArray<HeldCard>,
-): AnsweredReview => ({
+): RatedReview => ({
   kind: 'rated',
   rating,
+  sentenceGrade,
   card,
   retainedLesson,
   stableWordCount: stableWordCountOf(after),

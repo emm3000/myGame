@@ -32,6 +32,7 @@ describe('the learning routes', () => {
     studyLessonOne,
     answerEvery,
     dueReviewOf,
+    recalled,
     recognizeEvery,
     seedTheFirstRecall,
     seedTheLastSecondRecall,
@@ -246,7 +247,7 @@ describe('the learning routes', () => {
     it('moves the retained words past the lesson a review retained', async () => {
       const player = await seedTheLastSecondRecall()
 
-      await answered(player, 'lesson-1-5', 'food')
+      await recalled(player, 'lesson-1-5')
 
       const { learning } = await readLearner(player)
       expect(learning.retainedWords).toBeNull()
@@ -263,7 +264,7 @@ describe('the learning routes', () => {
     it('names the lesson the second recall retained, with the words the learner holds', async () => {
       const player = await seedTheLastSecondRecall()
 
-      const { verdict } = await answered(player, 'lesson-1-5', 'food')
+      const { verdict } = await recalled(player, 'lesson-1-5')
 
       expect(verdict).toEqual({
         kind: 'correct',
@@ -283,7 +284,7 @@ describe('the learning routes', () => {
       const player = await seedTheLastSecondRecall()
       const before = await readTown(player)
 
-      await answered(player, 'lesson-1-5', 'food')
+      await recalled(player, 'lesson-1-5')
 
       const after = await readTown(player)
       expect([after.skills, after.stocks.money.ratePerHour]).toEqual([
@@ -312,7 +313,7 @@ describe('the learning routes', () => {
       const player = await seedTheLastSecondRecall()
       await runSql('DELETE FROM towns')
 
-      const { verdict } = await answered(player, 'lesson-1-5', 'food')
+      const { verdict } = await recalled(player, 'lesson-1-5')
 
       expect(verdict.kind === 'correct' && verdict.retainedLesson).toEqual({
         lessonId: 'lesson-1',

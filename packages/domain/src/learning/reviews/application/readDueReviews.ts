@@ -22,13 +22,13 @@ export type ReviewTerms = {
 }
 
 const promptedReviewOf = (
-  { lesson, word, due, shownFrame }: ShownReview,
+  { lesson, word, due, shownFrame, typedSentence }: ShownReview,
   learner: FrameLearner,
 ): PromptedReview => ({
   wordId: word.id,
   lessonId: lesson.id,
   dueAt: due.dueAt,
-  prompt: reviewPromptOf({ lesson, word, card: due.card, shownFrame }, learner),
+  prompt: reviewPromptOf({ lesson, word, card: due.card, shownFrame, typedSentence }, learner),
 })
 
 export const readDueReviews = async (

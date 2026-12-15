@@ -36,6 +36,8 @@ const dueAtOf = (card: MemoryCard): Instant => {
 
 const recallCard = reviewedAtEachDue(['good', 'good'])
 
+const sentenceCard = reviewedAtEachDue(['good', 'good', 'good'])
+
 const unitLesson: Lesson = {
   ...lessonOne,
   id: 'lesson-units',
@@ -149,6 +151,30 @@ describe('requestHint', () => {
 
     expect(hint).toEqual({ ok: false, error: { kind: 'HintOnRecognition', wordId: 'school' } })
     expect(await pendingReviews.pendingReviewOf(learner, 'school')).toBeUndefined()
+  })
+
+  it('hints a sentence recall as it hints a recall', async () => {
+    const { dependencies } = arrange(sentenceCard, dueAtOf(sentenceCard))
+
+    const hint = await requestHint({ playerId: learner, wordId: 'school' }, dependencies)
+
+    expect(hint).toEqual({ ok: true, value: { words: [{ firstLetter: 's', letterCount: 6 }] } })
+  })
+
+  it('refuses a hint while a typed sentence waits for its grade, writing nothing', async () => {
+    const { pendingReviews, dependencies } = arrange(sentenceCard, dueAtOf(sentenceCard))
+    const waiting = {
+      hintShown: false,
+      nearMissAnswer: null,
+      shownFrame: 'I walk to ____ every day.',
+      typedSentence: 'I walk school every days',
+    }
+    await pendingReviews.save(learner, 'school', waiting)
+
+    const hint = await requestHint({ playerId: learner, wordId: 'school' }, dependencies)
+
+    expect(hint).toEqual({ ok: false, error: { kind: 'SentenceAwaitingGrade', wordId: 'school' } })
+    expect(await pendingReviews.pendingReviewOf(learner, 'school')).toEqual(waiting)
   })
 
   it('refuses a hint on a card not yet due and writes nothing', async () => {

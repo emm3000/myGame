@@ -139,6 +139,10 @@ export {
   type SubmitReviewAnswerCommand,
   type SubmitReviewAnswerDependencies,
 } from '#learning/reviews/application/SubmitReviewAnswer'
+export {
+  SubmitSentenceGrade,
+  type SubmitSentenceGradeDependencies,
+} from '#learning/reviews/application/SubmitSentenceGrade'
 export type { AnsweredReview } from '#learning/reviews/domain/AnsweredReview'
 export type { AnswerReviewCommand } from '#learning/reviews/domain/AnswerReviewCommand'
 export type { DueReviews, PromptedReview } from '#learning/reviews/domain/DueReviews'
@@ -161,6 +165,8 @@ export {
   reviewPromptOf,
   type ShownWord,
 } from '#learning/reviews/domain/reviewPromptOf'
+export type { SentenceGrade } from '#learning/reviews/domain/SentenceGrade'
+export type { WordComparison } from '#learning/reviews/domain/wordComparisonOf'
 export { type ChromePhase, chromePhaseOf } from '#learning/scaffold/domain/chromePhaseOf'
 export { glossOf } from '#learning/scaffold/domain/glossOf'
 export type { Scaffold } from '#learning/scaffold/domain/Scaffold'

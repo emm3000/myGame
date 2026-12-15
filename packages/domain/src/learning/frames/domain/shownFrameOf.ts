@@ -6,6 +6,6 @@ import { anchorFrameOf } from './anchorFrameOf'
 import { recallFrameOf } from './recallFrameOf'
 
 export const shownFrameOf = (word: LessonWord, card: MemoryCard, stage: Stage): string =>
-  reviewFormatOf(card) === 'recall'
-    ? recallFrameOf(word, card, stage).gappedFrame
-    : anchorFrameOf(word).frame
+  reviewFormatOf(card) === 'recognition'
+    ? anchorFrameOf(word).frame
+    : recallFrameOf(word, card, stage).gappedFrame

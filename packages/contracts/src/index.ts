@@ -46,6 +46,10 @@ export {
   type SentenceFeedbackRequest,
   SentenceFeedbackRequestSchema,
 } from './learning/SentenceFeedbackRequest'
+export {
+  type SentenceGradeRequest,
+  SentenceGradeRequestSchema,
+} from './learning/SentenceGradeRequest'
 export { type StartLessonRequest, StartLessonRequestSchema } from './learning/StartLessonRequest'
 export { type WordSupport, WordSupportSchema } from './learning/WordSupport'
 export { type Placement, PlacementSchema } from './placement/Placement'

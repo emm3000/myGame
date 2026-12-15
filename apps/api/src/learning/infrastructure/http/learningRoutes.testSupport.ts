@@ -173,6 +173,18 @@ export const choiceIdOf = (recognition: DueReview, chosenWordId: string): string
   return choice.choiceId
 }
 
+export const typedAnswerOf = (review: DueReview, lemma: string): string => {
+  assert(review.mode !== 'recognition')
+  if (review.mode === 'recall') {
+    return lemma
+  }
+  const [beforeGap, afterGap] = review.gappedFrame
+    .map(({ text }) => text)
+    .join('')
+    .split('____')
+  return [beforeGap, lemma, afterGap].join('')
+}
+
 export const stringsIn = (value: unknown): ReadonlyArray<string> => {
   if (typeof value === 'string') {
     return [value]
@@ -221,7 +233,7 @@ export const dueWordsOf = (due: ReadonlyArray<DueReview>): ReadonlyArray<string>
   due.map(({ wordId, mode, dueAt }) => `${wordId} ${mode} ${dueAt}`)
 
 export const dueAtsOf = (answers: ReadonlyArray<ReviewAnswer>): ReadonlyArray<string | undefined> =>
-  answers.map(({ verdict }) => (verdict.kind === 'nearMiss' ? undefined : verdict.dueAt))
+  answers.map(({ verdict }) => ('dueAt' in verdict ? verdict.dueAt : undefined))
 
 type App = ReturnType<typeof createApp>
 
@@ -238,6 +250,8 @@ export type LearningWorld = {
   readonly startLesson: (player: Player, lessonId?: string) => Promise<Response>
   readonly answer: (player: Player, wordId: string, given: string) => Promise<Response>
   readonly answered: (player: Player, wordId: string, given: string) => Promise<ReviewAnswer>
+  readonly grade: (player: Player, wordId: string, given: string) => Promise<Response>
+  readonly graded: (player: Player, wordId: string, given: string) => Promise<ReviewAnswer>
   readonly hint: (player: Player, wordId: string) => Promise<Response>
   readonly studyLessonOne: () => Promise<Player>
   readonly answerEvery: (
@@ -245,9 +259,11 @@ export type LearningWorld = {
     answerOf: (wordId: string) => string,
   ) => Promise<ReadonlyArray<ReviewAnswer>>
   readonly dueReviewOf: (player: Player, wordId: string) => Promise<DueReview>
+  readonly recalled: (player: Player, wordId: string) => Promise<ReviewAnswer>
   readonly recognizeEvery: (player: Player) => Promise<ReadonlyArray<ReviewAnswer>>
   readonly studyToTheFirstRecall: () => Promise<Player>
   readonly seedTheFirstRecall: () => Promise<Player>
+  readonly seedTheFirstSentenceRecall: () => Promise<Player>
   readonly seedTheLastSecondRecall: () => Promise<Player>
 }
 
@@ -332,6 +348,15 @@ export function learningWorld(): LearningWorld {
     return ReviewAnswerSchema.parse(await response.json())
   }
 
+  const grade = (player: Player, wordId: string, given: string): Promise<Response> =>
+    send(player, 'POST', `/reviews/${wordId}/grade`, { grade: given })
+
+  const graded = async (player: Player, wordId: string, given: string): Promise<ReviewAnswer> => {
+    const response = await grade(player, wordId, given)
+    expect(response.status).toBe(200)
+    return ReviewAnswerSchema.parse(await response.json())
+  }
+
   const hint = (player: Player, wordId: string): Promise<Response> =>
     send(player, 'POST', `/reviews/${wordId}/hint`)
 
@@ -358,6 +383,9 @@ export function learningWorld(): LearningWorld {
     assert(review !== undefined)
     return review
   }
+
+  const recalled = async (player: Player, wordId: string): Promise<ReviewAnswer> =>
+    answered(player, wordId, typedAnswerOf(await dueReviewOf(player, wordId), lemmaOf(wordId)))
 
   const recognizeEvery = async (player: Player): Promise<ReadonlyArray<ReviewAnswer>> => {
     const answers: Array<ReviewAnswer> = []
@@ -388,14 +416,19 @@ export function learningWorld(): LearningWorld {
     return player
   }
 
-  const seedTheLastSecondRecall = async (): Promise<Player> => {
+  const seedTheFirstSentenceRecall = async (): Promise<Player> => {
     const player = await seedTheFirstRecall()
     await seedEveryCardRecalledOnce()
+    clock.setTo(secondRecallAt)
+    return player
+  }
+
+  const seedTheLastSecondRecall = async (): Promise<Player> => {
+    const player = await seedTheFirstSentenceRecall()
     await runSql(
       `UPDATE cards SET stability = 46.316858440073425, difficulty = 2.0974554287524403, last_review_at = '${secondRecallAt}', retained_at = '${secondRecallAt}'
        WHERE word_id = ANY(ARRAY['${wordIds.slice(0, 4).join("', '")}'])`,
     )
-    clock.setTo(secondRecallAt)
     return player
   }
 
@@ -421,13 +454,17 @@ export function learningWorld(): LearningWorld {
     startLesson,
     answer,
     answered,
+    grade,
+    graded,
     hint,
     studyLessonOne,
     answerEvery,
     dueReviewOf,
+    recalled,
     recognizeEvery,
     studyToTheFirstRecall,
     seedTheFirstRecall,
+    seedTheFirstSentenceRecall,
     seedTheLastSecondRecall,
   }
 }

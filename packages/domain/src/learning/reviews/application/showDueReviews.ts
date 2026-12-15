@@ -30,6 +30,7 @@ export type ShowDueReviewsDependencies = {
 export type ShownReview = TaughtWord & {
   readonly due: DueCard
   readonly shownFrame: string
+  readonly typedSentence: string | null
 }
 
 const shownReviewOf = (
@@ -43,7 +44,7 @@ const shownReviewOf = (
     return taught
   }
   const shownFrame = pending?.shownFrame ?? shownFrameOf(taught.value.word, due.card, stage)
-  return ok({ ...taught.value, due, shownFrame })
+  return ok({ ...taught.value, due, shownFrame, typedSentence: pending?.typedSentence ?? null })
 }
 
 const firstShownOf = (

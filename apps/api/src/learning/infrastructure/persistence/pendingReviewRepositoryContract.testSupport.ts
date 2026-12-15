@@ -199,6 +199,18 @@ export const pendingReviewRepositoryContract = (
       expect(await pendingReviews.pendingReviewsOf(ana)).toEqual(new Map([['school', typedSchool]]))
     })
 
+    it('clears a typed sentence when a later save of several holds none', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana])
+      await registerCards(ana, ['school'])
+      await pendingReviews.saveAll(ana, new Map([['school', typedSchool]]))
+
+      await pendingReviews.saveAll(ana, new Map([['school', shownSchool]]))
+
+      const cleared = await pendingReviews.pendingReviewOf(ana, 'school')
+      expect(cleared?.typedSentence).toBeNull()
+    })
+
     it('stores nothing when it saves none', async () => {
       const { pendingReviews, registerPlayers } = await arrange()
       await registerPlayers([ana])

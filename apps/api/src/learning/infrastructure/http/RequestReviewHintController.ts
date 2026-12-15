@@ -15,11 +15,13 @@ export const requestReviewHintDeclaration = createRoute(
     request: { params: ReviewRequestSchema },
     responses: {
       200: jsonResponse(
-        'The first letter and the letter count of the word a due recall asks for.',
+        'The first letter and the letter count of the word a due recall or sentence recall asks for.',
         ReviewHintSchema.meta({ id: 'ReviewHint' }),
       ),
       400: malformedResponse('path or body'),
-      409: refusalResponse('UnknownWord, WordNotHeld or ReviewNotDue, or HintOnRecognition.'),
+      409: refusalResponse(
+        'UnknownWord, WordNotHeld or ReviewNotDue, or HintOnRecognition or SentenceAwaitingGrade.',
+      ),
     },
   }),
 )

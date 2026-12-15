@@ -8,6 +8,7 @@ import {
   ok,
   type Result,
   type ReviewOutcome,
+  type WordComparison,
 } from '@mygame/domain'
 
 export type RetainedLessonView = {
@@ -25,7 +26,8 @@ type ShownWord = {
 
 export type ReviewVerdictView =
   | { readonly kind: 'nearMiss' }
-  | (ShownWord & { readonly kind: 'wrong' })
+  | { readonly kind: 'comparison'; readonly comparison: WordComparison }
+  | (ShownWord & { readonly kind: 'wrong' | 'close' })
   | (ShownWord & { readonly kind: 'correct'; readonly retainedLesson: RetainedLessonView | null })
 
 export const gatherReviewVerdict = (
@@ -34,6 +36,9 @@ export const gatherReviewVerdict = (
 ): Result<ReviewVerdictView, DomainError> => {
   if (answered.kind === 'nearMiss') {
     return ok({ kind: 'nearMiss' })
+  }
+  if (answered.kind === 'compared') {
+    return ok({ kind: 'comparison', comparison: answered.comparison })
   }
   const dueAt = dueInstantOf(answered.card, terms)
   if (!dueAt.ok) {
@@ -48,6 +53,9 @@ export const gatherReviewVerdict = (
   }
   if (answered.rating === 'again') {
     return ok({ ...shown, kind: 'wrong' })
+  }
+  if (answered.sentenceGrade === 'close') {
+    return ok({ ...shown, kind: 'close' })
   }
   const { retainedLesson } = answered
   return ok({

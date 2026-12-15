@@ -110,7 +110,12 @@ const recallOf = (
   lessons: LessonLibrary = shipped,
 ): FrameSpans => {
   const prompt = reviewPromptOf(
-    { ...taughtOf(wordId, lessons), card: cardInReview(), shownFrame: gappedFrame },
+    {
+      ...taughtOf(wordId, lessons),
+      card: cardInReview(),
+      shownFrame: gappedFrame,
+      typedSentence: null,
+    },
     learnerOf('none', lessons),
   )
   assert(prompt.mode === 'recall')
@@ -124,6 +129,7 @@ const recognitionOf = (wordId: string): FrameSpans => {
       ...taught,
       card: MemoryCard.entered(enteredAt),
       shownFrame: taught.word.frames[0].frame,
+      typedSentence: null,
     },
     learnerOf('es'),
   )
