@@ -48,6 +48,17 @@ class ReviewRecallKeyboardTest {
     }
 
     @Test
+    fun `asks the keyboard to leave the recall field as typed, with no suggestion to tap`() {
+        val leftAsTyped: Int = InputType.TYPE_CLASS_TEXT or
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
+            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+
+        val keyboardRequest: EditorInfo = keyboardRequestOfRecallField()
+
+        assertEquals(leftAsTyped, keyboardRequest.inputType)
+    }
+
+    @Test
     fun `lets go of the recall field once the answer sent with the keyboard's done comes back a near miss`() {
         val shown: MutableState<ReviewUiState.Reviewing> = mutableStateOf(answeringRecall(typed = "shcool"))
         composeRule.setContent {
