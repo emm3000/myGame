@@ -2,7 +2,6 @@ package com.emm.mygame
 
 import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.holdout.HoldoutCheckRepository
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
@@ -21,7 +20,6 @@ import com.emm.mygame.core.model.town.jobs.TownRegionRepository
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
-import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
@@ -55,7 +53,6 @@ fun fakePortBindings(
     sentenceFeedback: SentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     reports: ReportRepository = FakeReportRepository(),
     placements: PlacementRepository = FakePlacementRepository(),
-    holdoutChecks: HoldoutCheckRepository = FakeHoldoutCheckRepository(),
     studyReminders: StudyReminderSettings = FakeStudyReminderSettings(StudyReminderChoice.firstChoice),
     reminderNotifications: ReminderNotifications = FakeReminderNotifications(areAllowed = true, canAsk = true),
     themes: ThemeSettings = FakeThemeSettings(ThemePick.System),
@@ -74,7 +71,6 @@ fun fakePortBindings(
     single { sentenceFeedback }
     single { reports }
     single { placements }
-    single { holdoutChecks }
     single { studyReminders }
     single { reminderNotifications }
     single { themes }

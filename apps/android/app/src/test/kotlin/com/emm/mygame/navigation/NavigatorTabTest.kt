@@ -75,7 +75,6 @@ class NavigatorTabTest : NavigatorFixture() {
         assertNull(listOf(Destination.Today, firstWords).openTab())
         assertNull(listOf(Destination.Today, Destination.Town, Destination.Review).openTab())
         assertNull(listOf(Destination.Today, Destination.Placement).openTab())
-        assertNull(listOf(Destination.Today, firstBandEighthWeek).openTab())
     }
 
     @Test

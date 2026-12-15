@@ -131,7 +131,6 @@ private fun SchoolContent(
         LessonRows(content = content, onIntent = onIntent)
         TextRows(content = content, onTextOpen = onTextOpen)
         BandLines(content = content)
-        if (content.isHoldoutNoteShown) HoldoutNote()
     }
 }
 
@@ -152,14 +151,4 @@ private fun BandLines(content: SchoolUiState.Content, modifier: Modifier = Modif
             )
         }
     }
-}
-
-@Composable
-private fun HoldoutNote(modifier: Modifier = Modifier) {
-    MyGameText(
-        text = fixedCopyResource(R.string.school_holdout_note),
-        style = MyGameTypography.body,
-        color = MyGameTheme.colors.inkMuted,
-        modifier = modifier,
-    )
 }

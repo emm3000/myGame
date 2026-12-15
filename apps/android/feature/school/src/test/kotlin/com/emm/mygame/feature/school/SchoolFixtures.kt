@@ -43,7 +43,6 @@ internal fun learnerLessonOf(
 internal fun learnerOf(
     lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf()),
     texts: List<LearnerSnapshot.TextTitle> = emptyList(),
-    hasBandStarted: Boolean = false,
     bandLines: List<LearnerSnapshot.BandLine> = emptyList(),
     nextStep: LearnerNextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null),
     nextDueAt: Instant? = null,
@@ -51,7 +50,7 @@ internal fun learnerOf(
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons,
     texts = texts,
-    hasBandStarted = hasBandStarted,
+    hasBandStarted = false,
     bandLines = bandLines,
     retainedWords = null,
     stableWordCount = 0,

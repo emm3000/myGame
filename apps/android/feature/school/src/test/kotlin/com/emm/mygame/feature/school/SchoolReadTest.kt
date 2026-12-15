@@ -93,20 +93,6 @@ class SchoolReadTest {
     }
 
     @Test
-    fun `shows the holdout note once a band has started`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(learnerOf(hasBandStarted = true))
-
-        assertEquals(true, contentOf(viewModel).isHoldoutNoteShown)
-    }
-
-    @Test
-    fun `hides the holdout note while no band has started`() = runTest {
-        val viewModel: SchoolViewModel = schoolReading(learnerOf(hasBandStarted = false))
-
-        assertEquals(false, contentOf(viewModel).isHoldoutNoteShown)
-    }
-
-    @Test
     fun `carries the held words of each started band`() = runTest {
         val firstBand: LearnerSnapshot.BandLine = LearnerSnapshot.BandLine(PlacementBand.First, count = 12, total = 875)
         val viewModel: SchoolViewModel = schoolReading(learnerOf(bandLines = listOf(firstBand)))

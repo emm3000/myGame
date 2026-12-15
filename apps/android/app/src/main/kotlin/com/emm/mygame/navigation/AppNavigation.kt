@@ -145,7 +145,6 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onT
     settingsEntry(navigator)
     jobsEntry(navigator)
     placementEntry(navigator, onTaskAnswer)
-    holdoutCheckEntry(navigator, onTaskAnswer)
     lessonWordsEntry(navigator)
     schoolTextEntry(navigator)
     reviewEntry(navigator, onTaskAnswer)
@@ -170,7 +169,6 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     Destination.News,
     Destination.Settings,
     Destination.Placement,
-    is Destination.HoldoutCheck,
     -> true
 }
 
@@ -193,6 +191,5 @@ private fun NavKey?.isLearnerReadOnOpen(): Boolean = when (this as? Destination)
     Destination.Review,
     Destination.Settings,
     Destination.Placement,
-    is Destination.HoldoutCheck,
     -> false
 }

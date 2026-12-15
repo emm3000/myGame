@@ -16,7 +16,6 @@ sealed interface SchoolUiState {
         val lessons: List<LessonCard>,
         val texts: List<TextCard>,
         val start: LessonRequestStatus,
-        val isHoldoutNoteShown: Boolean,
         val bandLines: List<LearnerSnapshot.BandLine>,
         val reviews: ReviewsLine,
         val selected: LessonId? = null,

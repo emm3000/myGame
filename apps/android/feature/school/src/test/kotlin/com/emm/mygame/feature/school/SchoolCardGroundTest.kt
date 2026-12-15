@@ -36,7 +36,6 @@ class SchoolCardGroundTest {
         lessons = listOf(laterLesson),
         texts = emptyList(),
         start = SchoolUiState.LessonRequestStatus.Idle,
-        isHoldoutNoteShown = false,
         bandLines = emptyList(),
         reviews = SchoolUiState.ReviewsLine.Due(count = 3, readFirst = null),
     )

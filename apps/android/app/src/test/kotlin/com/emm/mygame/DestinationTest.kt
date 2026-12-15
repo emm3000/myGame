@@ -1,9 +1,7 @@
 package com.emm.mygame
 
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
@@ -27,7 +25,6 @@ class DestinationTest {
             Destination.LessonWords(LessonId("lesson-2"), walked = listOf(LessonId("lesson-1"))),
             Destination.SchoolText(TextId("text-31")),
             Destination.Placement,
-            Destination.HoldoutCheck(PlacementBand.Second, HoldoutCheckWeek.Eighth),
         )
 
         val restored: List<Destination> = signedIn.map { destination: Destination ->
@@ -55,7 +52,6 @@ class DestinationTest {
             "com.emm.mygame.Destination.Map",
             "com.emm.mygame.Destination.Review",
             "com.emm.mygame.Destination.Placement",
-            "com.emm.mygame.Destination.HoldoutCheck",
             "com.emm.mygame.Destination.LessonWords",
             "com.emm.mygame.Destination.SchoolText",
         )
@@ -81,7 +77,6 @@ class DestinationTest {
             "com.emm.mygame.Destination\$Map",
             "com.emm.mygame.Destination\$Review",
             "com.emm.mygame.Destination\$Placement",
-            "com.emm.mygame.Destination\$HoldoutCheck",
             "com.emm.mygame.Destination\$LessonWords",
             "com.emm.mygame.Destination\$SchoolText",
         )

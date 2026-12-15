@@ -2,9 +2,7 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
-import com.emm.mygame.core.model.holdout.HoldoutCheckWeek
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.testing.FakePhoneRecorder
 
 abstract class NavigatorFixture {
@@ -21,9 +19,6 @@ abstract class NavigatorFixture {
 
     protected val secondWords: Destination.LessonWords =
         Destination.LessonWords(secondLesson, walked = listOf(firstLesson))
-
-    protected val firstBandEighthWeek: Destination.HoldoutCheck =
-        Destination.HoldoutCheck(PlacementBand.First, HoldoutCheckWeek.Eighth)
 }
 
 internal fun navigatorOf(

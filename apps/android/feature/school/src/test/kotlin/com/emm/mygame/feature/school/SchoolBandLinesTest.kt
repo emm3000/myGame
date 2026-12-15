@@ -38,7 +38,6 @@ class SchoolBandLinesTest {
     fun `shows the held words of each started band`() {
         show(
             learnerOf(
-                hasBandStarted = true,
                 bandLines = listOf(
                     LearnerSnapshot.BandLine(PlacementBand.First, count = 12, total = 875),
                     LearnerSnapshot.BandLine(PlacementBand.Second, count = 0, total = 875),

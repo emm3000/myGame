@@ -11,7 +11,6 @@ internal fun LearnerSnapshot.contentAt(now: Instant, gap: Duration, taps: School
         lessons = lessons.mapIndexed { index: Int, lesson: LearnerSnapshot.Lesson -> lesson.cardAt(index) },
         texts = texts.map(::textCardOf),
         start = taps.start,
-        isHoldoutNoteShown = hasBandStarted,
         bandLines = bandLines,
         reviews = reviewsLineAt(now, gap),
         selected = taps.selected,

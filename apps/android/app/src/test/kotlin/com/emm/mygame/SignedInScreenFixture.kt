@@ -19,7 +19,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.testing.FakeHoldoutCheckRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
@@ -48,8 +47,6 @@ abstract class SignedInScreenFixture {
 
     protected val placements: FakePlacementRepository = FakePlacementRepository()
 
-    protected val holdoutChecks: FakeHoldoutCheckRepository = FakeHoldoutCheckRepository()
-
     protected val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     protected val learning: FakeLearningRepository = FakeLearningRepository()
@@ -65,7 +62,6 @@ abstract class SignedInScreenFixture {
             learning = learning,
             reports = reports,
             placements = placements,
-            holdoutChecks = holdoutChecks,
         ),
     )
 
