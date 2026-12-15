@@ -262,8 +262,9 @@ metric needs (§8.2), not for a claim of more learning.
    visible-password type with the no-suggestions flag: with suggestions
    off alone, Gboard still offered the spelling in its strip. Hiding the
    strip for that type is Gboard's habit, not a contract. Only Gboard
-   15.1.08 on API 36 was tried. Voice typing, glide typing and stylus
-   handwriting are off on those two fields.
+   15.1.08 on API 36 was tried. Voice typing and glide typing were seen
+   off on those two fields on that keyboard; stylus handwriting is off
+   by Compose's source for this keyboard type, not seen on an emulator.
 
 ### Worked examples
 

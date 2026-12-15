@@ -54,7 +54,7 @@ A run takes one row, its charter inside the box. The two `learning` halves are t
 - **The emulator** is the peer's own AVD, `mygame-<name>`, on API 36 (`apps/android/CLAUDE.md`, *Commands*). Every `adb` command carries `-s emulator-<port>`.
 - **Accounts.** Each case that changes state starts on a fresh account, `qa-<scaffold>-<case>@qa.test` with the password `qa-password-1`, signed up in the app, or by the shortcut in **Shortcuts that keep the box** when the case only needs the account in its Setup. `<scaffold>` is `es` or `none`, as the case's Setup says. `<town name>` is any name that is not blank, as `FoundTown` takes it.
 - **A bearer for the api**, when a Verify line reads the api: `curl -s -X POST http://localhost:<API_PORT>/auth/sign-in/native -H 'content-type: application/json' -d '{"email":"…","password":"qa-password-1"}' | jq -r .token`. That opens a second session and leaves the phone's alone.
-- **Typing.** The recall and the sentence recall fields ask the keyboard to leave an answer as typed (ADR 036, rule 9); the own-sentence field and every other field do not, so the keyboard may still correct there. What was seen on an emulator is Gboard 15.1.08 on API 36 with the keys tapped; no other keyboard was tried. The whole sentences of REV-02, NET-01 and WRD-03 need `%s` for each space and `\'` for an apostrophe, the command in double quotes: `adb -s emulator-<port> shell "input text we\'re%sat%sschool"` types `we're at school`.
+- **Typing.** The recall and the sentence recall fields ask the keyboard to leave an answer as typed (ADR 036, rule 9); the own-sentence field and every other field do not, so the keyboard may still correct there. What was seen on an emulator is in PR #2721: Gboard 15.1.08 on API 36, with the keys tapped on those two fields, never `adb shell input text`, so tap a string that must stay misspelled; no other keyboard was tried. The whole sentences of REV-02, NET-01 and WRD-03 need `%s` for each space and `\'` for an apostrophe, the command in double quotes: `adb -s emulator-<port> shell "input text we\'re%sat%sschool"` types `we're at school`.
 - **The database**: `docker exec -i mygame-<name>-pg psql -U postgres -d mygame_<name>`. Every SQL below runs there.
 
 ### Recipe: an account and a town by the api
@@ -431,11 +431,11 @@ Setup: a fresh `none` account with one card, the word at position 2, *school*, d
 
 1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
-3. Type `shcool` followed by a space, by tapping the keyboard's own keys, and submit with its *Done* key. The space is what Gboard corrects on the old build, so this step fails there.
-4. Verify the field still holds `shcool`, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
+3. Type `shcool` followed by a space, by tapping the keyboard's own keys, and submit with its *Done* key. On trunk before #2721, #2716's body records Gboard turning `shcool ` into `school ` for the sentence field; the recall field was not probed there.
+4. Verify the field still holds `shcool` with its trailing space, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
 5. Ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, and the field unchanged.
 6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.*
-7. Verify `review_log` holds one row, `recall` and `hard`, with `near_miss_answer` `shcool` (*Recipe: what was rated*).
+7. Verify `review_log` holds one row, `recall` and `hard`, with `near_miss_answer = 'shcool '`, the space kept, since nothing trims the answer before it is stored (`answerReview.ts`). Check it between brackets, `'[' || near_miss_answer || ']'`, so the space shows (*Recipe: what was rated*).
 
 #### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
 
