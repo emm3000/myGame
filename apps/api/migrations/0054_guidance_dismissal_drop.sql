@@ -1,0 +1,1 @@
+ALTER TABLE "towns" DROP COLUMN "guidance_dismissed_at";
