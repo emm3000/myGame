@@ -16,7 +16,7 @@ The place the texts speak from, from `text-9` on, and the one a work word's fram
 
 ## The people
 
-Each is named by a role or by *somebody on my team*, never by a proper name, which would be a token outside the lexicon (ADR 037, check 4).
+Each is named by a role, or as *somebody*, *a man* or *a woman on my team*, never by a proper name, which would be a token outside the lexicon (ADR 037, check 4).
 
 | Who | What they do |
 |---|---|

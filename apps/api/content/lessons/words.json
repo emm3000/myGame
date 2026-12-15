@@ -7766,7 +7766,7 @@
       }
     ],
     "gloss": {
-      "es": "novedad"
+      "es": "novedades"
     },
     "definition": "the latest news on how work is going"
   },
@@ -7861,7 +7861,7 @@
       }
     ],
     "gloss": {
-      "es": "subir"
+      "es": "aumentar"
     },
     "definition": "to become higher, as a cost or a number does"
   },
@@ -7921,14 +7921,13 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "We may have to bring in more people to make the deadline.",
-        "gappedFrame": "We may have to ____ ____ more people to make the deadline.",
-        "noCardSense": ["make"]
+        "frame": "I'll bring in some food from home tomorrow.",
+        "gappedFrame": "I'll ____ ____ some food from home tomorrow."
       }
     ],
     "gloss": {
-      "es": "incorporar"
+      "es": "traer (a un lugar)"
     },
-    "definition": "to ask someone new to come and help with a job"
+    "definition": "to have something with you when you come to a place, such as your office"
   }
 ]
