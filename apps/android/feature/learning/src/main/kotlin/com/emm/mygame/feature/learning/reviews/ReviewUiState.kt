@@ -36,6 +36,9 @@ sealed interface ReviewUiState {
         val isRated: Boolean
             get() = step is ReviewStep.Correct || step == ReviewStep.Close || step is ReviewStep.Wrong
 
+        val isWritable: Boolean
+            get() = step != ReviewStep.Checking && !isRated
+
         val isHeardFirst: Boolean
             get() = !isRated && (card as? ReviewCard.Recognition)?.isShown == false
     }
