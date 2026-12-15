@@ -10,6 +10,7 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewHintWord
+import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.placement.ChoiceId
@@ -53,6 +54,34 @@ private val previewRecall: ReviewUiState.ReviewCard.Recall = ReviewUiState.Revie
     typed = "h",
     hint = ReviewHint(words = listOf(ReviewHintWord(firstLetter = "h", letterCount = 4))),
     openSpan = 1,
+)
+
+private val previewSentence: ReviewUiState.ReviewCard.Sentence = ReviewUiState.ReviewCard.Sentence(
+    wordId = WordId("lesson-1-1"),
+    gloss = "casa",
+    gappedFrame = listOf(FrameSpan(text = "When do you go ____?", support = null)),
+    typed = "When you go to home?",
+    hint = null,
+    openSpan = null,
+    stage = ReviewUiState.SentenceStage.Reading,
+)
+
+private val previewCompared: ReviewUiState.ReviewCard.Sentence = previewSentence.copy(
+    stage = ReviewUiState.SentenceStage.Compared(
+        SentenceComparison(
+            word = "home",
+            frame = listOf(
+                SentenceComparison.FrameSpan(text = "When ", isMissed = false),
+                SentenceComparison.FrameSpan(text = "do", isMissed = true),
+                SentenceComparison.FrameSpan(text = " you go home?", isMissed = false),
+            ),
+            typed = listOf(
+                SentenceComparison.TypedSpan(text = "When you go ", isExtra = false),
+                SentenceComparison.TypedSpan(text = "to", isExtra = true),
+                SentenceComparison.TypedSpan(text = " home?", isExtra = false),
+            ),
+        ),
+    ),
 )
 
 private val previewUnitRecall: ReviewUiState.ReviewCard.Recall = ReviewUiState.ReviewCard.Recall(
@@ -105,6 +134,11 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
         previewReviewing.copy(card = previewWithheldRecognition),
         previewReviewing.copy(card = previewRecall),
         previewReviewing.copy(card = previewUnitRecall),
+        previewReviewing.copy(card = previewSentence),
+        previewReviewing.copy(card = previewSentence.copy(stage = ReviewUiState.SentenceStage.Writing)),
+        previewReviewing.copy(card = previewCompared),
+        previewReviewing.copy(card = previewCompared, step = ReviewUiState.ReviewStep.Close),
+        previewReviewing.copy(card = previewCompared, step = ReviewUiState.ReviewStep.Wrong(correct = "home")),
         previewReviewing.copy(
             card = previewRecognition.copy(chosen = ChoiceId("4e5f6a7b")),
             step = ReviewUiState.ReviewStep.Correct(

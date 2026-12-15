@@ -18,12 +18,11 @@ import com.emm.mygame.feature.learning.R
 
 @Composable
 internal fun HintLine(
-    card: ReviewUiState.ReviewCard.Recall,
+    hint: ReviewHint?,
     isBusy: Boolean,
     onIntent: (ReviewIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hint: ReviewHint? = card.hint
     if (hint == null) {
         MyGameOutlinedButton(
             label = fixedLabel(R.string.review_hint),

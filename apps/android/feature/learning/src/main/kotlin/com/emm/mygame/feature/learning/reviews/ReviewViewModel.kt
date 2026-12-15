@@ -10,6 +10,7 @@ import com.emm.mygame.core.model.learning.ReviewHintResult
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.SentenceGrade
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
@@ -17,7 +18,7 @@ import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.countdownTo
-import com.emm.mygame.core.projection.repaintDelay
+import com.emm.mygame.feature.learning.reviews.sentence.turnedTo
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.Job
@@ -70,18 +71,19 @@ class ReviewViewModel(
                 reads.cancel()
                 voice.stopOwn()
             }
-            ReviewIntent.RetryTapped -> retry()
-            is ReviewIntent.ChoiceChosen -> edit { card: ReviewUiState.ReviewCard ->
-                (card as? ReviewUiState.ReviewCard.Recognition)?.copy(chosen = intent.choice) ?: card
+            ReviewIntent.RetryTapped -> if ((_state.value as? ReviewUiState.Reviewing)?.isBusy != true) open()
+            is ReviewIntent.ChoiceChosen -> edit {
+                val chosen: ReviewUiState.ReviewCard? =
+                    (it.card as? ReviewUiState.ReviewCard.Recognition)?.copy(chosen = intent.choice)
+                it.copy(card = chosen ?: it.card)
             }
-            is ReviewIntent.AnswerChanged -> edit { card: ReviewUiState.ReviewCard ->
-                (card as? ReviewUiState.ReviewCard.Recall)?.copy(typed = intent.answer) ?: card
-            }
-            is ReviewIntent.SupportTapped -> redraw { card: ReviewUiState.ReviewCard ->
-                card.withSupportTapped(intent.spanIndex)
-            }
+            is ReviewIntent.AnswerChanged -> edit { it.copy(card = it.card.withTyped(intent.answer)) }
+            is ReviewIntent.SupportTapped -> redraw { it.withSupportTapped(intent.spanIndex) }
             ReviewIntent.ListenTapped -> voice.tapListen(_state.value)
             ReviewIntent.ShowTapped -> redraw(voice::shownOn)
+            ReviewIntent.WriteTapped -> edit { it.turnedTo(ReviewUiState.SentenceStage.Writing) }
+            ReviewIntent.ReadAgainTapped -> edit { it.turnedTo(ReviewUiState.SentenceStage.Reading) }
+            is ReviewIntent.GradeTapped -> grade(intent.grade)
             ReviewIntent.HintTapped -> hint()
             ReviewIntent.CheckTapped -> check()
             ReviewIntent.NextTapped -> next()
@@ -100,11 +102,6 @@ class ReviewViewModel(
             is ReviewUiState.Reviewing,
             -> Unit
         }
-    }
-
-    private fun retry() {
-        val isWaiting: Boolean = (_state.value as? ReviewUiState.Reviewing)?.isBusy == true
-        if (!isWaiting) open()
     }
 
     private fun open() {
@@ -158,43 +155,44 @@ class ReviewViewModel(
     private suspend fun rereadWhenDue(nextDueAt: Instant) {
         _state.value = server.endAt(nextDueAt)
         delay(countdownTo(finishesAt = nextDueAt, now = serverNow(clock, server.gap)))
-        var answer: ReviewsReadResult = learning.reviews()
-        while (answer !is ReviewsReadResult.Read) {
-            delay(repaintDelay(null))
-            answer = learning.reviews()
-        }
-        present(measured(answer.reviews), isDealtFromStack = false)
+        present(measured(learning.reviewsOnceReached()), isDealtFromStack = false)
     }
 
-    private fun edit(change: (ReviewUiState.ReviewCard) -> ReviewUiState.ReviewCard) {
+    private fun edit(change: (ReviewUiState.Reviewing) -> ReviewUiState.Reviewing) {
         val reviewing: ReviewUiState.Reviewing = answerable() ?: return
-        _state.value = reviewing.copy(card = change(reviewing.card))
+        _state.value = change(reviewing)
     }
 
     private fun hint() {
         val reviewing: ReviewUiState.Reviewing = answerable() ?: return
-        val recall: ReviewUiState.ReviewCard.Recall = reviewing.card as? ReviewUiState.ReviewCard.Recall ?: return
+        if (!reviewing.card.isHintable) return
         _state.value = reviewing.copy(step = ReviewUiState.ReviewStep.Hinting)
         viewModelScope.launch {
-            when (val answer: ReviewHintResult = learning.hint(recall.wordId)) {
-                is ReviewHintResult.Hinted -> drawn { current: ReviewUiState.Reviewing ->
-                    current.copy(card = current.card.withHint(answer.hint), step = ReviewUiState.ReviewStep.Answering)
-                }
-                is ReviewHintResult.Refused -> stepTo(ReviewUiState.ReviewStep.Refused(answer.refusal))
-                ReviewHintResult.Unreachable -> stepTo(ReviewUiState.ReviewStep.Unreachable)
-            }
+            val answer: ReviewHintResult = learning.hint(reviewing.card.wordId)
+            drawn { it.withHintAnswer(answer) }
         }
     }
 
     private fun check() {
         val reviewing: ReviewUiState.Reviewing = answerable() ?: return
-        if (reviewing.step == ReviewUiState.ReviewStep.Unreachable) return open()
-        val answer: String = reviewing.card.sentAnswer() ?: return
+        val card: ReviewUiState.ReviewCard = reviewing.card
+        val isSentence: Boolean = card is ReviewUiState.ReviewCard.Sentence
+        if (reviewing.step == ReviewUiState.ReviewStep.Unreachable && !isSentence) return open()
+        val answer: String = card.sentAnswer() ?: return
+        send(card) { learning.answer(card.wordId, answer) }
+    }
+
+    private fun grade(grade: SentenceGrade) {
+        val card: ReviewUiState.ReviewCard = answerable()?.card ?: return
+        send(card) { learning.grade(card.wordId, grade) }
+    }
+
+    private fun send(card: ReviewUiState.ReviewCard, request: suspend () -> ReviewAnswerResult) {
         voice.stopOwn()
         stepTo(ReviewUiState.ReviewStep.Checking)
         viewModelScope.launch {
-            when (val result: ReviewAnswerResult = learning.answer(reviewing.card.wordId, answer)) {
-                is ReviewAnswerResult.Answered -> rated(reviewing.card, result.verdict)
+            when (val result: ReviewAnswerResult = request()) {
+                is ReviewAnswerResult.Answered -> rated(card, result.verdict)
                 ReviewAnswerResult.Refused(ReviewRefusal.ReviewNotDue) -> open()
                 is ReviewAnswerResult.Refused -> stepTo(ReviewUiState.ReviewStep.Refused(result.refusal))
                 ReviewAnswerResult.Unreachable -> stepTo(ReviewUiState.ReviewStep.Unreachable)
@@ -204,6 +202,9 @@ class ReviewViewModel(
 
     private suspend fun rated(card: ReviewUiState.ReviewCard, verdict: ReviewVerdict) {
         val step: ReviewUiState.ReviewStep = ratedStepOf(card, verdict, server.learner)
+        if (verdict is ReviewVerdict.Comparison) {
+            return drawn { it.turnedTo(ReviewUiState.SentenceStage.Compared(verdict.comparison)) }
+        }
         if (verdict == ReviewVerdict.NearMiss) return stepTo(step)
         _effects.send(ReviewEffect.Answered)
         server = server.copy(reviewedLesson = server.dealtLesson)

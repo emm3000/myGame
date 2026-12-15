@@ -1,11 +1,15 @@
 package com.emm.mygame.core.designsystem
 
+import android.text.InputType
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -13,7 +17,9 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.height
 import com.emm.mygame.core.designsystem.field.MyGameTextField
@@ -139,5 +145,42 @@ class MyGameTextAreaTest {
 
         composeRule.onNodeWithContentDescription(SENTENCE_LABEL)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.IsEditable, false))
+    }
+
+    @Test
+    fun `asks the keyboard to capitalize sentences unless its owner says otherwise`() {
+        assertEquals(InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, capitalizationAskedBy(keyboardOptions = null))
+    }
+
+    @Test
+    fun `asks the keyboard for what its owner says`() {
+        val plain = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false)
+
+        assertEquals(0, capitalizationAskedBy(keyboardOptions = plain))
+    }
+
+    private fun capitalizationAskedBy(keyboardOptions: KeyboardOptions?): Int {
+        var hostView: View? = null
+        val label = MyGameLabel(text = SENTENCE_LABEL, translation = null)
+        composeRule.setContent {
+            hostView = LocalView.current
+            MyGameTheme {
+                if (keyboardOptions == null) {
+                    MyGameTextArea(value = "", label = label, isReadOnly = false, onValueChange = {})
+                } else {
+                    MyGameTextArea(
+                        value = "",
+                        label = label,
+                        isReadOnly = false,
+                        onValueChange = {},
+                        keyboardOptions = keyboardOptions,
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithContentDescription(SENTENCE_LABEL).performClick()
+        val keyboardRequest = EditorInfo()
+        composeRule.runOnIdle { requireNotNull(hostView).onCreateInputConnection(keyboardRequest) }
+        return keyboardRequest.inputType and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
     }
 }

@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewRefusal
+import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.placement.ChoiceId
 import kotlin.time.Instant
@@ -33,7 +34,7 @@ sealed interface ReviewUiState {
             get() = step == ReviewStep.Checking || step == ReviewStep.Hinting
 
         val isRated: Boolean
-            get() = step is ReviewStep.Correct || step is ReviewStep.Wrong
+            get() = step is ReviewStep.Correct || step == ReviewStep.Close || step is ReviewStep.Wrong
 
         val isHeardFirst: Boolean
             get() = !isRated && (card as? ReviewCard.Recognition)?.isShown == false
@@ -46,6 +47,10 @@ sealed interface ReviewUiState {
         val shownAnswer: String?
 
         val openSpan: Int?
+
+        val hint: ReviewHint?
+
+        val isHintable: Boolean
 
         data class Recognition(
             override val wordId: WordId,
@@ -60,6 +65,12 @@ sealed interface ReviewUiState {
 
             override val shownAnswer: String?
                 get() = choices.firstOrNull { choice: ReviewChoice -> choice.id == chosen }?.gloss
+
+            override val hint: ReviewHint?
+                get() = null
+
+            override val isHintable: Boolean
+                get() = false
         }
 
         data class Recall(
@@ -67,13 +78,42 @@ sealed interface ReviewUiState {
             val gloss: String,
             val gappedFrame: List<FrameSpan>,
             val typed: String,
-            val hint: ReviewHint?,
+            override val hint: ReviewHint?,
             override val openSpan: Int?,
         ) : ReviewCard {
 
             override val shownAnswer: String
                 get() = typed
+
+            override val isHintable: Boolean
+                get() = true
         }
+
+        data class Sentence(
+            override val wordId: WordId,
+            val gloss: String,
+            val gappedFrame: List<FrameSpan>,
+            val typed: String,
+            override val hint: ReviewHint?,
+            override val openSpan: Int?,
+            val stage: SentenceStage,
+        ) : ReviewCard {
+
+            override val shownAnswer: String?
+                get() = null
+
+            override val isHintable: Boolean
+                get() = stage !is SentenceStage.Compared
+        }
+    }
+
+    sealed interface SentenceStage {
+
+        data object Reading : SentenceStage
+
+        data object Writing : SentenceStage
+
+        data class Compared(val comparison: SentenceComparison) : SentenceStage
     }
 
     data class ListenState(val canListen: Boolean, val isSounding: Boolean)
@@ -93,6 +133,8 @@ sealed interface ReviewUiState {
         data object Unreachable : ReviewStep
 
         data class Correct(val retainedLesson: RetainedLesson?) : ReviewStep
+
+        data object Close : ReviewStep
 
         data class Wrong(val correct: String) : ReviewStep
     }

@@ -43,6 +43,7 @@ fun MyGameTextArea(
     isReadOnly: Boolean,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
 ) {
     val colors: MyGameColors = MyGameTheme.colors
     val shape: Shape = RoundedCornerShape(MyGameRadii.md)
@@ -56,7 +57,7 @@ fun MyGameTextArea(
             minLines = TEXT_AREA_MIN_LINES,
             textStyle = MyGameTypography.body.copy(color = colors.ink),
             cursorBrush = SolidColor(colors.ink),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            keyboardOptions = keyboardOptions,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label.spoken },

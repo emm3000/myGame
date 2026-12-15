@@ -1,9 +1,18 @@
 package com.emm.mygame.feature.learning.reviews
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.testing.TestLifecycleOwner
@@ -15,6 +24,7 @@ import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.feature.learning.learningBindings
+import com.emm.mygame.feature.learning.reviews.sentence.homeSentence
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -62,15 +72,17 @@ class ReviewRouteTest {
         waitForNothingDue()
     }
 
-    private fun showRoute() {
+    private fun showRoute(drawnTree: State<Int> = mutableIntStateOf(0)) {
         composeRule.setContent {
             KoinIsolatedContext(context = graph) {
                 CompositionLocalProvider(LocalLifecycleOwner provides appOwner) {
                     MyGameTheme {
-                        ReviewRoute(
-                            onAnswer = {},
-                            onDone = {},
-                        )
+                        key(drawnTree.value) {
+                            ReviewRoute(
+                                onAnswer = {},
+                                onDone = {},
+                            )
+                        }
                     }
                 }
             }
@@ -121,6 +133,22 @@ class ReviewRouteTest {
         waitForNothingDue()
 
         assertEquals(2, learning.readCount)
+    }
+
+    @Test
+    fun `keeps the typed sentence when its screen is drawn anew, as a rotation draws it`() {
+        val drawnTree: MutableIntState = mutableIntStateOf(0)
+        learning.answerRead(dueNow(homeSentence))
+        showRoute(drawnTree)
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodes(hasText("Escribir la frase")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Escribir la frase").performScrollTo().performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("When do you")
+
+        composeRule.runOnIdle { drawnTree.intValue += 1 }
+
+        composeRule.onNode(hasSetTextAction() and hasText("When do you")).assertExists()
     }
 
     private class MovableClock : Clock {

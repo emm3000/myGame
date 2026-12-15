@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewHintResult
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.SentenceGrade
 import com.emm.mygame.core.model.learning.WordId
 import kotlinx.coroutines.channels.Channel
 
@@ -19,6 +20,8 @@ class FakeLearningRepository : LearningRepository {
 
     private val _answers: MutableList<AnswerRequest> = mutableListOf()
 
+    private val _grades: MutableList<GradeRequest> = mutableListOf()
+
     var readCount: Int = 0
         private set
 
@@ -27,6 +30,9 @@ class FakeLearningRepository : LearningRepository {
 
     val answers: List<AnswerRequest>
         get() = _answers.toList()
+
+    val grades: List<GradeRequest>
+        get() = _grades.toList()
 
     fun answerRead(result: ReviewsReadResult) {
         readAnswers.trySend(result)
@@ -55,5 +61,12 @@ class FakeLearningRepository : LearningRepository {
         return reviewAnswers.receive()
     }
 
+    override suspend fun grade(word: WordId, grade: SentenceGrade): ReviewAnswerResult {
+        _grades += GradeRequest(word, grade)
+        return reviewAnswers.receive()
+    }
+
     data class AnswerRequest(val word: WordId, val answer: String)
+
+    data class GradeRequest(val word: WordId, val grade: SentenceGrade)
 }

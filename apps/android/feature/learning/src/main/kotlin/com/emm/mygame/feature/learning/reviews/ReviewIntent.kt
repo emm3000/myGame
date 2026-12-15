@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning.reviews
 
+import com.emm.mygame.core.model.learning.SentenceGrade
 import com.emm.mygame.core.model.placement.ChoiceId
 
 sealed interface ReviewIntent {
@@ -19,6 +20,12 @@ sealed interface ReviewIntent {
     data object ListenTapped : ReviewIntent
 
     data object ShowTapped : ReviewIntent
+
+    data object WriteTapped : ReviewIntent
+
+    data object ReadAgainTapped : ReviewIntent
+
+    data class GradeTapped(val grade: SentenceGrade) : ReviewIntent
 
     data object HintTapped : ReviewIntent
 

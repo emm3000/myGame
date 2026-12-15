@@ -5,5 +5,6 @@ internal fun ReviewUiState.ReviewCard.withSupportTapped(spanIndex: Int): ReviewU
     return when (this) {
         is ReviewUiState.ReviewCard.Recognition -> copy(openSpan = shown)
         is ReviewUiState.ReviewCard.Recall -> copy(openSpan = shown)
+        is ReviewUiState.ReviewCard.Sentence -> copy(openSpan = shown)
     }
 }

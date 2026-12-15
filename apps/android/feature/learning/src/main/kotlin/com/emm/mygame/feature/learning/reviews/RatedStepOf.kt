@@ -10,6 +10,8 @@ internal fun ratedStepOf(
     learner: LearnerSnapshot?,
 ): ReviewUiState.ReviewStep = when (verdict) {
     ReviewVerdict.NearMiss -> ReviewUiState.ReviewStep.NearMiss
+    is ReviewVerdict.Comparison -> ReviewUiState.ReviewStep.Answering
+    is ReviewVerdict.Close -> ReviewUiState.ReviewStep.Close
     is ReviewVerdict.Correct -> ReviewUiState.ReviewStep.Correct(
         retainedLesson = verdict.retainedLesson?.let { retained: RetainedLesson ->
             ReviewUiState.RetainedLesson(number = shownNumberOf(learner, retained.lesson), words = retained.words)

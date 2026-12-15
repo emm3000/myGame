@@ -48,12 +48,7 @@ internal fun ColumnScope.CueAndFrame(
     openSpan: Int?,
     onIntent: (ReviewIntent) -> Unit,
 ) {
-    MyGameText(
-        text = cue,
-        style = wordStyle(),
-        color = MyGameTheme.colors.onBlock,
-        modifier = Modifier.semantics { heading() },
-    )
+    Cue(cue = cue)
     MyGameFrameText(
         frame = frame,
         openPiece = openSpan,
@@ -62,4 +57,14 @@ internal fun ColumnScope.CueAndFrame(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
     frame.openedSupportOf(openSpan)?.let { support: MyGameWordSupport -> MyGameSupportLine(support = support) }
+}
+
+@Composable
+internal fun Cue(cue: String, modifier: Modifier = Modifier) {
+    MyGameText(
+        text = cue,
+        style = wordStyle(),
+        color = MyGameTheme.colors.onBlock,
+        modifier = modifier.semantics { heading() },
+    )
 }
