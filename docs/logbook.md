@@ -74,7 +74,7 @@ What is left:
   - Two partial results: #1667 passes for lessons 1–10, where *top*, *due*, *try* and *review* do not appear. PlacementOffer is unreachable on a fresh account.
   - One failure: #1661 under none failed, filed as #1876 (a lone `.` or `?` after a wrapped support at font scale 2.0) and fixed by #1882.
   - Not run: TalkBack (#1587, #1620). The emulator's focus does not move under injected input, so it needs the owner's phone (#1112).
-- **Web (parked, ADR 043):** the 38 items of §4, #1663, and the web half of #1667 and #1668. Tickets #1677, #1678 and #1681 are parked.
+- **Web (parked, ADR 043):** the 36 items of §4, #1663, and the web half of #1667 and #1668. Tickets #1677, #1678 and #1681 are parked.
 - **Owner:**
   - #1660 and #1662 on production;
   - §6.
@@ -126,7 +126,7 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1667 (#1648): on web and Android, open lessons 1–10 and read the new definitions (money, town, full, come, worker, build, news, team, office, list, mayor, ready, station, clean, waste, top, due, try, review) and lesson 5's theme *Build a home*. Each reads naturally beside its word.
 - [x] #1668 (#1657): on the web school with 11 words in learning, a 5-word lesson with 1 word held out shows as open, with no cap mark, and study starts. Android still blocks it (follow-up on #1497).
 
-#### 4. Web (38). The web is parked by ADR 043, so check these when it is unparked.
+#### 4. Web (36). The web is parked by ADR 043, so check these when it is unparked.
 - [ ] #1517 (#1042): docs only; S22's not-yet-shipped mark removed. Check the S22 row against the shipped screens in the smoke.
 - [ ] #1518 (#1002): the News screen and the Report's news name a stopped build's or hire's refund (*Recuperaste: ...*); an all-zero refund draws nothing.
 - [ ] #1524 (#1521, pending CI): the town home's stable and retained word counts, and a place card's *n of m words* need; none at top level.
@@ -135,24 +135,23 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1529 (#1522, pending CI): after a correct review that opens a building level, the web verdict reads *Ya tienes ... nivel N*; none on a wrong answer.
 - [ ] #1523 (#1064): the web settings screen changes the scaffold (es / none), shows *Saving...* then *Saved.*; a refusal and an unreachable api each restore the stored value. `ScaffoldChoice` moved to the design system and its keys were renamed to `scaffold.*`: recheck sign-up's picker too.
 - [ ] #1533 (#1282, pending CI): the web town home names the newest text on caught-up and on a running lesson (beside the goal) and opens it; the web school shows *Banda N: x de y* per started band, none before.
+- [ ] #1534 (#1066 A): placement's asking components moved to the design system: recheck placement.
 - [ ] #1539 (#1065 A): the web shell draws its chrome by the server's phase (Spanish, English over Spanish, English) and English under none; each line carries its `lang`; a screen reader voices the back link and the retained-words ring in the right language. The fixed-copy key list moved to `packages/catalog`.
 - [ ] #1540 (#1527): the web school lists released lessons after the shelved ones, named by band and set (no more *Lesson 0* in the school), starts one, and shows a refusal inside its row; with none released, no row.
 - [ ] #1541 (#1537 seam): no visible change is expected. Spot-check that the town, school, map and report still read the same in Spanish, since 102 files moved to `Label` props.
-- [ ] #1534 (#1066 A): placement's asking components moved to the design system: recheck placement.
 - [ ] #1544 (#1536): the web school, placement and report draw chrome by phase (Spanish / English over Spanish / English) and fixed copy in the scaffold; under none everything is English. Known gap: the school's reviews link stays Spanish until #1535 merges.
 - [ ] #1545 (#1537): the web map (terrain, jobs, clean-up, job-out) and the signed-in routes draw chrome by phase, with refusals and loading in the scaffold. Known gaps: news, report and reviews routes still pass `es`; a job-out time in the both phase shows English only.
-- [ ] #1546 (#1535): the web town home, buildings, slots, resources, seasons and news draw chrome by phase; the next step's holdout and released lines stay in the scaffold. Known gaps: finish times in the both phase show English only (#1547); months and "y" stay Spanish (#1542).
+- [ ] #1546 (#1535): the web town home, buildings, slots, resources, seasons and news draw chrome by phase. Known gaps: finish times in the both phase show English only (#1547); months and "y" stay Spanish (#1542).
 - [ ] #1548 (#1542): under none or in the English phase, dates past tomorrow show English months, and amounts join with "and".
 - [ ] #1547 / PR #1551 (pending): in the both phase, a countdown due tomorrow shows *tomorrow* over *mañana*. Check the layout of `WaitingUpgrades.tsx:38`, where a `' · '` separator sits beside a two-line column. It is unverified because screenshots were waived.
 - [ ] #1552 (#1538 E1): signed in, the review card, refusals, settings, verification banner and sign-out are in the scaffold language whatever the phase; under none everything is English, including the cap refusal's time.
 - [ ] #1553 (#1549 E2, fixes #1514): before sign-in the account screens follow the browser (`es*` Spanish, else English), with a visible switch that is remembered; sign-up's preselected scaffold matches; html lang follows. Check with an English browser and with a Spanish one, and with storage blocked (private window).
 - [ ] #1554 (#1550 E3): no visible change is expected; the catalog no longer exports flat functions. Smoke any signed-in and signed-out screen in Spanish.
 - [ ] #1564 (#1558): under none, a recognition's choices and its verdict's right answer are the English definitions, marked `lang="en"`; under es, the Spanish glosses.
-- [ ] #1565 (#1555): on /learn, when the next step is a released lesson or a holdout check, the block shows that step ahead of the shelf; it starts the lesson or opens the check, never links back to /learn; a refused start shows inside the block.
 - [ ] #1566 (#1559): Settings keeps focus on the picked radio while saving; sign-up shows *You can change it at any time in Settings.*; a pick during sign-up submit is ignored.
 - [ ] #1569 (#1568): under none the recall cue is the English definition, marked `lang="en"`; under es, the Spanish gloss marked `lang="es"`.
 - [ ] #1567 (#1560): on the town home, a season ending within a minute and a card whose resources arrive within a minute count down every second. Type a hire count of 3 and watch the ready line tick. A typed count now survives leaving the town home.
-- [ ] #1572 (#1557): in the web holdout check and placement walks, focus moves to the new word or end line after each step. Under none the choices are marked `lang="en"`, under es `lang="es"`. Try it with a keyboard and a screen reader.
+- [ ] #1572 (#1557): in the web placement walk, focus moves to the new word or end line after each step. Under none the choices are marked `lang="en"`, under es `lang="es"`. Try it with a keyboard and a screen reader.
 - [ ] #1571 (#1561): on the town home the newest text's English title is marked `lang="en"` inside its Spanish line; on the school a released lesson's Spanish title is marked `lang="es"` inside an English line.
 - [ ] #1582 (#1577): with a released lesson running, the web school's slot opens its words on `/learn/lessons/released-<band>-<set>`, titled by band and set, with no *Lesson 0*.
 - [ ] #1589 (#1578): on the web town home and on the school, a running released lesson's next step opens `/learn/lessons/released-<band>-<set>`.
