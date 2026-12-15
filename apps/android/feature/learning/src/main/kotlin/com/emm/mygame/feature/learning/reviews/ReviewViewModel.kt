@@ -11,7 +11,6 @@ import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.SentenceGrade
-import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.town.gapOf
@@ -127,7 +126,7 @@ class ReviewViewModel(
     private fun readLearner() {
         learnerReading?.cancel()
         learnerReading = viewModelScope.launch {
-            val read: LearnerSnapshot = (learner.read() as? LearnerReadResult.Read)?.learner ?: return@launch
+            val read: LearnerSnapshot = learner.readTriedTwice() ?: return@launch
             server = server.copy(learner = read)
             _state.value = _state.value.withLearner(read, server.reviewedLesson)
         }

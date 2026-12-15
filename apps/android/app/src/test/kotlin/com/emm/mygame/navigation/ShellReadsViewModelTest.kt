@@ -137,6 +137,21 @@ class ShellReadsViewModelTest {
     }
 
     @Test
+    fun `reads a learner past the due instant a minute after the ring's read on open is lost`() = runTest {
+        val viewModel: ShellReadsViewModel = shellReads()
+        learner.hold(dueInAMinute)
+        learner.answerRead(LearnerReadResult.Read(noneAhead))
+        advanceTimeBy(2.minutes)
+        viewModel.onIntent(ShellReadsIntent.ScreenShown(LearnerFollow.FromNextDue))
+
+        advanceTimeBy(1.minutes)
+        val readsBeforeRetry: Int = learner.readCount
+        runCurrent()
+
+        assertEquals(0 to 1, readsBeforeRetry to learner.readCount)
+    }
+
+    @Test
     fun `reads the learner again a minute after a read that could not reach the api`() = runTest {
         val viewModel: ShellReadsViewModel = shellReads()
         learner.hold(dueInAMinute)
