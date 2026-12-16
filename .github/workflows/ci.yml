@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:18.6
+        image: mirror.gcr.io/library/postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
         env:
           POSTGRES_PASSWORD: mygame
           POSTGRES_DB: mygame_ci
@@ -33,7 +33,7 @@ jobs:
           --health-timeout 5s
           --health-retries 30
       mailpit:
-        image: axllent/mailpit:v1.31.3
+        image: ghcr.io/axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d
         env:
           MP_SMTP_DISABLE_RDNS: "true"
         ports:
