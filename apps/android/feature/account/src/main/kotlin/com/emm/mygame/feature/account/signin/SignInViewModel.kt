@@ -43,7 +43,7 @@ class SignInViewModel(private val sessions: SessionRepository, private val isSes
             when (sessions.restore()) {
                 is RestoreResult.SignedIn -> _effects.send(SignInEffect.SignedIn)
                 RestoreResult.SignedOut -> _state.value = blankForm()
-                RestoreResult.Unreachable -> showUnreachable(blankForm(), SignInUiState.Attempt.SessionCheck)
+                RestoreResult.Unreachable -> _state.value = SignInUiState.SessionUnreachable
             }
         }
     }
@@ -59,18 +59,16 @@ class SignInViewModel(private val sessions: SessionRepository, private val isSes
                 is SignInResult.SignedIn -> _effects.send(SignInEffect.SignedIn)
                 is SignInResult.Refused ->
                     _state.value = form.copy(status = SignInUiState.FormStatus.Refused(answer.kind))
-                SignInResult.Unreachable -> showUnreachable(form, SignInUiState.Attempt.SignIn)
+                SignInResult.Unreachable -> _state.value = form.copy(status = SignInUiState.FormStatus.Unreachable)
             }
         }
     }
 
     private fun retry() {
-        val form: SignInUiState.Form = _state.value as? SignInUiState.Form ?: return
-        val status: SignInUiState.FormStatus.Unreachable =
-            form.status as? SignInUiState.FormStatus.Unreachable ?: return
-        when (status.failedAttempt) {
-            SignInUiState.Attempt.SessionCheck -> checkSession()
-            SignInUiState.Attempt.SignIn -> submit()
+        when (val shown: SignInUiState = _state.value) {
+            SignInUiState.CheckingSession -> Unit
+            SignInUiState.SessionUnreachable -> checkSession()
+            is SignInUiState.Form -> if (shown.status == SignInUiState.FormStatus.Unreachable) submit()
         }
     }
 
@@ -82,10 +80,6 @@ class SignInViewModel(private val sessions: SessionRepository, private val isSes
                 current
             }
         }
-    }
-
-    private fun showUnreachable(form: SignInUiState.Form, failedAttempt: SignInUiState.Attempt) {
-        _state.value = form.copy(status = SignInUiState.FormStatus.Unreachable(failedAttempt))
     }
 
     private fun blankForm(): SignInUiState.Form =

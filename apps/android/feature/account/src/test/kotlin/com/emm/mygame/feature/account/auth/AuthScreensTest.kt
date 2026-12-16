@@ -51,9 +51,10 @@ class AuthScreensTest {
     fun `uses no medieval word on the account screens`() {
         val screens: List<@Composable () -> Unit> = listOf(
             signIn(SignInUiState.CheckingSession),
+            signIn(SignInUiState.SessionUnreachable),
             signInForm(SignInUiState.FormStatus.Idle, isSessionEnded = true),
             signInForm(SignInUiState.FormStatus.Refused(SignInRefusal.InvalidCredentials)),
-            signInForm(SignInUiState.FormStatus.Unreachable(SignInUiState.Attempt.SignIn)),
+            signInForm(SignInUiState.FormStatus.Unreachable),
             signUp(SignUpUiState.FormStatus.Refused(SignUpRefusal.EmailTaken)),
             signUp(SignUpUiState.FormStatus.Unreachable),
             forgotPassword(ForgotPasswordUiState.Form(email = "", status = ForgotPasswordUiState.FormStatus.Idle)),
