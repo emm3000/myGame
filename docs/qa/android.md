@@ -391,10 +391,10 @@ Source: PRD S1; ADR 063, section 4; ADR 042, *A lesson's minutes teach its words
 Setup: a fresh `none` account with no town
 
 1. Open Learn. Verify lesson 1 reads `android.school.school_lesson_words`, *5 words*, over `android.school.school_lesson_study`, *Study lesson 1*.
-2. Study lesson 1. Verify its words open at once, one at a time, with `android.school.school_lesson_word_position`, *Word 1 of 5*, and no countdown.
-3. Walk to the fifth word. Verify the way on reads `android.school.school_start_reviews`, *Start the reviews*.
-4. Go back without starting them. Verify Learn reads `android.school.school_reviews_due`, *Reviews due: 5*, and lesson 1 `android.school.school_lesson_studied`, *Studied*.
-5. Open Today. Verify its first card reads `android.today.today_reviews_due`, *Reviews due: 5*, over `android.today.today_read_words`, *Read the words*.
+2. Open Today and tap `android.today.today_study`, *Study lesson 1*, on its first card. Verify the lesson's words open at once, one at a time, with `android.school.school_lesson_word_position`, *Word 1 of 5*, and no countdown.
+3. Walk to the fifth word, scrolling down to `android.school.school_lesson_word_next`, *Next word*, where it is out of view. Verify each new word opens at its top, *Word 2 of 5* in view with no scroll, and the way on at the fifth reads `android.school.school_start_reviews`, *Start the reviews*.
+4. Go back without starting them. Verify Today shows, its first card `android.today.today_reviews_due`, *Reviews due: 5*, over `android.today.today_read_words`, *Read the words*.
+5. Open Learn. Verify it reads `android.school.school_reviews_due`, *Reviews due: 5*, and lesson 1 `android.school.school_lesson_studied`, *Studied*.
 6. Open the Town tab. Verify it is still the naming screen, `android.town.town_naming_title`, *Name your town*.
 
 #### LES-03 Read more, a text and a lesson's words can be read · P1 · learning
