@@ -189,6 +189,37 @@ class SittingViewModelTest {
         )
     }
 
+    @Test
+    fun `a near miss leaves a word its first try`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        learning.answerRead(dueNow(homeRecall))
+        val viewModel: ReviewViewModel = openReview(learning)
+        learning.answerReview(ReviewAnswerResult.Answered(ReviewVerdict.NearMiss))
+        runCurrent()
+        viewModel.onIntent(ReviewIntent.AnswerChanged("hme"))
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        answer(learning, viewModel, hadHome, reread = nothingDueUntil(nextDueAt))
+
+        assertEquals(
+            ReviewUiState.SittingEnd(firstTryCount = 1, answeredCount = 1, missed = emptyList()),
+            viewModel.end().sitting,
+        )
+    }
+
+    @Test
+    fun `a word had at the first try and missed later in the sitting still counts as had`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        learning.answerRead(dueNow(coffeeRecall))
+        val viewModel: ReviewViewModel = openReview(learning)
+        answer(learning, viewModel, hadCoffee, reread = dueNow(coffeeRecall))
+        answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(nextDueAt))
+
+        assertEquals(
+            ReviewUiState.SittingEnd(firstTryCount = 1, answeredCount = 1, missed = emptyList()),
+            viewModel.end().sitting,
+        )
+    }
+
     private fun TestScope.endedOnACoffeeMissedThenHad(learning: FakeLearningRepository): ReviewViewModel {
         learning.answerRead(dueNow(coffeeRecall))
         val viewModel: ReviewViewModel = openReview(learning)
