@@ -40,6 +40,9 @@ sealed interface ReviewUiState {
         val isWritable: Boolean
             get() = step != ReviewStep.Checking && !isRated
 
+        val matchedFrame: String?
+            get() = (step as? ReviewStep.Correct)?.frame
+
         val isHeardFirst: Boolean
             get() = !isRated && (card as? ReviewCard.Recognition)?.isShown == false
     }
@@ -137,7 +140,7 @@ sealed interface ReviewUiState {
 
         data object Unreachable : ReviewStep
 
-        data class Correct(val retainedLesson: RetainedLesson?) : ReviewStep
+        data class Correct(val retainedLesson: RetainedLesson?, val frame: String? = null) : ReviewStep
 
         data object Close : ReviewStep
 

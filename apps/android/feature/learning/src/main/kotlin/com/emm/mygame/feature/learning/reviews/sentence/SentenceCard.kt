@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
+import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.toMyGameFrame
@@ -64,7 +65,12 @@ private fun ColumnScope.SentenceWriting(
     reviewing: ReviewUiState.Reviewing,
     onIntent: (ReviewIntent) -> Unit,
 ) {
-    ReviewBlock(reviewing = reviewing) { Cue(cue = card.gloss) }
+    val matchedFrame: String? = reviewing.matchedFrame
+    ReviewBlock(reviewing = reviewing) {
+        Cue(cue = card.gloss)
+        if (matchedFrame != null) WholeFrame(frame = englishTextOf(matchedFrame))
+    }
+    if (matchedFrame != null) SentenceListen(listen = card.listen, onIntent = onIntent)
     Prompt(text = fixedCopyResource(R.string.review_sentence_write_prompt))
     SentenceField(
         typed = card.typed,

@@ -36,6 +36,7 @@ import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -274,6 +275,27 @@ class LearningRepositoryTest {
     }
 
     @Test
+    fun `a correct verdict carries the frame of its same sentence`() = runTest {
+        api.enqueue(json(200, answerOf(CORRECT_SAME_SENTENCE)))
+
+        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "we're at school")
+
+        assertEquals(
+            "We're at school.",
+            ((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Correct).frame,
+        )
+    }
+
+    @Test
+    fun `a correct verdict with no frame key is read with no frame`() = runTest {
+        api.enqueue(json(200, answerOf(CORRECT)))
+
+        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-2"), "school")
+
+        assertNull(((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Correct).frame)
+    }
+
+    @Test
     fun `answers a wrong verdict with the correct form`() = runTest {
         api.enqueue(json(200, answerOf(WRONG)))
 
@@ -392,6 +414,9 @@ class LearningRepositoryTest {
         const val CORRECT: String =
             """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-12T09:10:00.000Z",""" +
                 """"stableWordCount":10,"retainedWordCount":5,"retainedLesson":null}"""
+        const val CORRECT_SAME_SENTENCE: String =
+            """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-14T09:10:00.000Z",""" +
+                """"stableWordCount":10,"retainedWordCount":5,"retainedLesson":null,"frame":"We're at school."}"""
         const val CORRECT_RETAINING_LESSON: String =
             """{"kind":"correct","word":"school","gloss":"escuela","dueAt":"2026-11-14T09:10:00.000Z",""" +
                 """"stableWordCount":10,"retainedWordCount":5,""" +

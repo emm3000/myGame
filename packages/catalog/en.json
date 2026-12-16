@@ -142,7 +142,7 @@
   "android.learning.review_sentence_read_again": "Read the sentence again",
   "android.learning.review_sentence_read_prompt": "Read the sentence and think of the missing word. Then write the whole sentence without looking.",
   "android.learning.review_sentence_start": "Write the sentence",
-  "android.learning.review_sentence_write_prompt": "Write the whole sentence, with the missing word in it.",
+  "android.learning.review_sentence_write_prompt": "Say the whole sentence out loud, with the missing word in it. Then write it.",
   "android.learning.review_show_sentence": "Show the sentence",
   "android.learning.review_start": "Start the reviews",
   "android.learning.review_this_lesson_retained": "You know every word of this lesson now:",

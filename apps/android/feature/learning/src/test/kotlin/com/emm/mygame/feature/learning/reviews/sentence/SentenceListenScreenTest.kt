@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning.reviews.sentence
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -35,6 +36,9 @@ class SentenceListenScreenTest {
     private val mutedListen: ReviewUiState.ListenState = quietListen.copy(canListen = false)
 
     private val rightAnswer: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(retainedLesson = null)
+
+    private val sameSentence: ReviewUiState.ReviewStep =
+        ReviewUiState.ReviewStep.Correct(retainedLesson = null, frame = WHOLE_FRAME)
 
     @Test
     fun `a comparison offers Listen as a named button`() {
@@ -99,9 +103,43 @@ class SentenceListenScreenTest {
     }
 
     @Test
-    fun `a same sentence's verdict offers no Listen`() {
-        draw(recallingSentence(stage = ReviewUiState.SentenceStage.Writing, typed = TYPED_SENTENCE, step = rightAnswer))
+    fun `a same sentence's verdict offers Listen`() {
+        draw(writing(step = sameSentence))
 
+        composeRule.onNode(hasText(LISTEN) and isButton).performScrollTo().performClick()
+
+        assertEquals(listOf<ReviewIntent>(ReviewIntent.ListenTapped), intents)
+    }
+
+    @Test
+    fun `a same sentence's verdict draws the whole frame under its label`() {
+        draw(writing(step = sameSentence))
+
+        composeRule.onNode(hasText("La frase") and hasText(WHOLE_FRAME)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a same sentence's frame is off the page while it is checked`() {
+        draw(writing(step = ReviewUiState.ReviewStep.Checking))
+
+        composeRule.onNode(hasText(WHOLE_FRAME)).assertDoesNotExist()
+        composeRule.onNodeWithText(LISTEN).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a phone with no voice draws a same sentence's frame with Listen blocked by its reason`() {
+        draw(writing(step = sameSentence, listen = mutedListen))
+
+        composeRule.onNode(hasText(WHOLE_FRAME)).assertExists()
+        composeRule.onNode(hasText(LISTEN) and hasStateDescription(NO_VOICE)).assertExists()
+    }
+
+    @Test
+    fun `a same sentence's verdict with no frame offers no Listen`() {
+        draw(writing(step = rightAnswer))
+
+        composeRule.onNodeWithText("Correcto.").assertExists()
+        composeRule.onNodeWithText("La frase").assertDoesNotExist()
         composeRule.onNodeWithText(LISTEN).assertDoesNotExist()
     }
 
@@ -112,6 +150,16 @@ class SentenceListenScreenTest {
 
         composeRule.onNodeWithText(LISTEN).assertDoesNotExist()
     }
+
+    private fun writing(
+        step: ReviewUiState.ReviewStep,
+        listen: ReviewUiState.ListenState = quietListen,
+    ): ReviewUiState.Reviewing = recallingSentence(
+        stage = ReviewUiState.SentenceStage.Writing,
+        typed = "when do you go home",
+        step = step,
+        listen = listen,
+    )
 
     private fun draw(state: ReviewUiState) {
         composeRule.setContent {
@@ -127,5 +175,7 @@ class SentenceListenScreenTest {
 
     private companion object {
         const val LISTEN: String = "Escuchar"
+
+        const val WHOLE_FRAME: String = "When do you go home?"
     }
 }

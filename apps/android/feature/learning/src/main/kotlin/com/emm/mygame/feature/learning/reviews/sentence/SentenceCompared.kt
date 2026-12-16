@@ -21,9 +21,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.SentenceComparison
-import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
-import com.emm.mygame.core.ui.voice.ListenButton
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.Cue
 import com.emm.mygame.feature.learning.reviews.ReviewBlock
@@ -45,23 +43,9 @@ internal fun ColumnScope.SentenceCompared(
 ) {
     ReviewBlock(reviewing = reviewing) {
         Cue(cue = card.gloss)
-        MyGameText(
-            text = fixedCopyResource(R.string.review_comparison_frame),
-            style = MyGameTypography.label,
-            color = MyGameTheme.colors.onBlock,
-        )
-        MyGameText(
-            text = markedFrameOf(comparison),
-            style = MyGameTypography.reading,
-            color = MyGameTheme.colors.onBlock,
-        )
+        WholeFrame(frame = markedFrameOf(comparison))
     }
-    ListenButton(
-        canListen = card.listen.canListen,
-        isSounding = card.listen.isSounding,
-        busyDescription = chromeResource(R.string.review_waiting),
-        onListen = { onIntent(ReviewIntent.ListenTapped) },
-    )
+    SentenceListen(listen = card.listen, onIntent = onIntent)
     InkText(
         text = AnnotatedString(fixedCopyResource(R.string.review_comparison_title)),
         style = MyGameTypography.title,

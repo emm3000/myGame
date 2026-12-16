@@ -52,7 +52,7 @@
     <string name="review_sentence_read_again">Volver a leer la frase</string>
     <string name="review_sentence_read_prompt">Lee la frase y piensa en la palabra que falta. Luego escribe la frase entera sin mirar.</string>
     <string name="review_sentence_start">Escribir la frase</string>
-    <string name="review_sentence_write_prompt">Escribe la frase entera, con la palabra que faltaba.</string>
+    <string name="review_sentence_write_prompt">Di la frase entera en voz alta, con la palabra que faltaba. Luego escríbela.</string>
     <string name="review_show_sentence">Mostrar la frase</string>
     <string name="review_start">Empezar los repasos</string>
     <string name="review_this_lesson_retained">Ya sabes todas las palabras de esta lección:</string>

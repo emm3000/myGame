@@ -11,6 +11,7 @@ sealed interface ReviewVerdict {
         val gloss: String,
         val dueAt: Instant,
         val retainedLesson: RetainedLesson?,
+        val frame: String? = null,
     ) : ReviewVerdict
 
     data class Wrong(val word: String, val gloss: String, val dueAt: Instant) : ReviewVerdict

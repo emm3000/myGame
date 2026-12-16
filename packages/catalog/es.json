@@ -142,7 +142,7 @@
   "android.learning.review_sentence_read_again": "Volver a leer la frase",
   "android.learning.review_sentence_read_prompt": "Lee la frase y piensa en la palabra que falta. Luego escribe la frase entera sin mirar.",
   "android.learning.review_sentence_start": "Escribir la frase",
-  "android.learning.review_sentence_write_prompt": "Escribe la frase entera, con la palabra que faltaba.",
+  "android.learning.review_sentence_write_prompt": "Di la frase entera en voz alta, con la palabra que faltaba. Luego escríbela.",
   "android.learning.review_show_sentence": "Mostrar la frase",
   "android.learning.review_start": "Empezar los repasos",
   "android.learning.review_this_lesson_retained": "Ya sabes todas las palabras de esta lección:",

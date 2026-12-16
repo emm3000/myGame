@@ -52,7 +52,7 @@
     <string name="review_sentence_read_again">Read the sentence again</string>
     <string name="review_sentence_read_prompt">Read the sentence and think of the missing word. Then write the whole sentence without looking.</string>
     <string name="review_sentence_start">Write the sentence</string>
-    <string name="review_sentence_write_prompt">Write the whole sentence, with the missing word in it.</string>
+    <string name="review_sentence_write_prompt">Say the whole sentence out loud, with the missing word in it. Then write it.</string>
     <string name="review_show_sentence">Show the sentence</string>
     <string name="review_start">Start the reviews</string>
     <string name="review_this_lesson_retained">You know every word of this lesson now:</string>

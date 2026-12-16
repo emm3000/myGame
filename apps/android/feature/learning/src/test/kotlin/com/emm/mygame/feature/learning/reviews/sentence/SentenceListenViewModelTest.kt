@@ -41,6 +41,14 @@ class SentenceListenViewModelTest {
     private val correct: ReviewVerdict =
         ReviewVerdict.Correct(word = "home", gloss = "casa", dueAt = firstReadAt, retainedLesson = null)
 
+    private val sameSentence: ReviewVerdict = ReviewVerdict.Correct(
+        word = "home",
+        gloss = "casa",
+        dueAt = firstReadAt,
+        retainedLesson = null,
+        frame = WHOLE_FRAME,
+    )
+
     @Test
     fun `Listen at a comparison says the frame alone, its spans joined as the api sent them`() = runTest {
         val viewModel: ReviewViewModel = reviewOf(waitingComparison)
@@ -234,15 +242,66 @@ class SentenceListenViewModelTest {
     }
 
     @Test
-    fun `a same sentence's verdict says nothing`() = runTest {
+    fun `a same sentence's verdict says its frame alone`() = runTest {
         val viewModel: ReviewViewModel = reviewOf(homeSentence)
-        write(viewModel, WHOLE_FRAME)
-        check(viewModel, correct)
+        write(viewModel, SAME_SENTENCE)
+        check(viewModel, sameSentence)
 
         listen(viewModel)
 
         assertTrue("the sentence is not rated", reviewingOf(viewModel).isRated)
+        assertEquals(listOf(listOf(WHOLE_FRAME)), speakingVoice.said)
+    }
+
+    @Test
+    fun `a same sentence says nothing until its verdict is drawn`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeSentence)
+        write(viewModel, SAME_SENTENCE)
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        learning.answerReview(ReviewAnswerResult.Answered(sameSentence))
+        runCurrent()
+
+        listen(viewModel)
+
+        assertEquals(ReviewUiState.ReviewStep.Checking, reviewingOf(viewModel).step)
         assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
+    fun `a same sentence's verdict with no frame says nothing`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeSentence)
+        write(viewModel, SAME_SENTENCE)
+        check(viewModel, correct)
+
+        listen(viewModel)
+
+        assertEquals(ReviewUiState.ReviewStep.Correct(retainedLesson = null), reviewingOf(viewModel).step)
+        assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
+    fun `the next card stops the voice of a same sentence`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeSentence)
+        write(viewModel, SAME_SENTENCE)
+        check(viewModel, sameSentence)
+        startListening(viewModel)
+        assertTrue("the voice is silent before the next card", speakingVoice.isSpeaking)
+
+        viewModel.onIntent(ReviewIntent.NextTapped)
+        runCurrent()
+
+        assertEquals(homeRecall.wordId, reviewingOf(viewModel).card.wordId)
+        assertFalse("the voice still speaks", speakingVoice.isSpeaking)
+    }
+
+    @Test
+    fun `a phone that cannot speak blocks Listen at a same sentence's verdict`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeSentence, voice = FakePhoneVoice(canSpeak = false))
+        write(viewModel, SAME_SENTENCE)
+        check(viewModel, sameSentence)
+
+        assertEquals(WHOLE_FRAME, reviewingOf(viewModel).matchedFrame)
+        assertFalse("Listen is offered", listenOf(viewModel).canListen)
     }
 
     @Test
@@ -304,5 +363,7 @@ class SentenceListenViewModelTest {
 
     private companion object {
         const val WHOLE_FRAME: String = "When do you go home?"
+
+        const val SAME_SENTENCE: String = "when do you go home"
     }
 }
