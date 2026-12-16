@@ -61,7 +61,10 @@ internal fun ReviewStepLine(
                 message = fixedCopyResource(R.string.review_unreachable),
                 modifier = modifier.revealedOnce(step),
             )
-        is ReviewUiState.ReviewStep.Correct -> CorrectLine(step = step, modifier = modifier.revealedOnce(step))
+        is ReviewUiState.ReviewStep.Correct -> CorrectLine(
+            step = step,
+            modifier = if (step.frame == null) modifier else modifier.revealedOnce(step),
+        )
         ReviewUiState.ReviewStep.Close -> CloseLine(modifier = modifier)
         is ReviewUiState.ReviewStep.Wrong ->
             WrongLine(card = reviewing.card, correct = step.correct, modifier = modifier)

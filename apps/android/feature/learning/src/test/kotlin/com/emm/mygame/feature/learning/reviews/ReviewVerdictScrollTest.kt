@@ -1,0 +1,91 @@
+package com.emm.mygame.feature.learning.reviews
+
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.ReviewChoice
+import com.emm.mygame.core.model.placement.ChoiceId
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+class ReviewVerdictScrollTest {
+
+    @get:Rule
+    val composeRule: ComposeContentTestRule = createComposeRule()
+
+    private val lessonMeanings: List<ReviewChoice> =
+        listOf("escuela", "dinero", "comida", "trabajar", "hogar").map { gloss: String ->
+            ReviewChoice(id = ChoiceId(gloss), gloss = gloss)
+        }
+
+    private val heardFirst: ReviewUiState.Reviewing = dealtSchool.copy(
+        card = (dealtSchool.card as ReviewUiState.ReviewCard.Recognition).copy(
+            frame = plainFrame("Let's put up the schedule in the office, where everybody can see it."),
+            choices = lessonMeanings,
+            chosen = lessonMeanings.first().id,
+            isShown = false,
+        ),
+        isDealtFromStack = false,
+    )
+
+    private val typedRecall: ReviewUiState.Reviewing = heardFirst.copy(
+        card = (reviewCardOf(homeRecall, quietListen) as ReviewUiState.ReviewCard.Recall).copy(typed = "home"),
+    )
+
+    private val right: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(retainedLesson = null)
+
+    @Test
+    fun `a right recognition leaves the page where the check was tapped`() {
+        val shown: MutableState<ReviewUiState> = draw(heardFirst)
+        composeRule.onNode(wayOn("Comprobar")).performScrollTo()
+        val scrolledToTheCheck: Float = scrollOf()
+
+        rate(shown, heardFirst)
+
+        assertEquals(scrolledToTheCheck, scrollOf())
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h480dp")
+    fun `a right recall leaves the page where the learner scrolled it`() {
+        val shown: MutableState<ReviewUiState> = draw(typedRecall)
+        val top: Float = scrollOf()
+
+        rate(shown, typedRecall)
+
+        assertEquals(top, scrollOf())
+    }
+
+    private fun draw(state: ReviewUiState): MutableState<ReviewUiState> {
+        val drawn: MutableState<ReviewUiState> = mutableStateOf(state)
+        composeRule.setContent {
+            MyGameTheme { ReviewScreen(state = drawn.value, onIntent = {}, onDone = {}) }
+        }
+        composeRule.waitForIdle()
+        return drawn
+    }
+
+    private fun rate(shown: MutableState<ReviewUiState>, reviewing: ReviewUiState.Reviewing) {
+        composeRule.runOnIdle { shown.value = reviewing.copy(step = right) }
+        composeRule.onNodeWithText("Correcto.").assertExists()
+        composeRule.waitForIdle()
+    }
+
+    private fun scrollOf(): Float {
+        val page = composeRule.onAllNodes(hasScrollAction()).onFirst().fetchSemanticsNode()
+        return page.config[SemanticsProperties.VerticalScrollAxisRange].value()
+    }
+}
