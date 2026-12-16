@@ -2,7 +2,6 @@ import {
   PlayerSchema,
   type Report,
   ReportSchema,
-  TownNewsItemsSchema,
   type TownOverview,
   TownOverviewSchema,
 } from '@mygame/contracts'
@@ -239,52 +238,6 @@ describe('the Report routes', () => {
         occurredAt: homesDoneAt,
       },
     ])
-  })
-
-  it('answers the news and the Report of a town whose news holds a job and a clean-up, without those items', async () => {
-    const ana = await signUpWithATown()
-    const farmDoneAt = await workFinishOf(ana, 'farm')
-    clock.setTo(firstWorkDoneAt)
-    await runSql(
-      `INSERT INTO town_events (town_id, kind, region, area, site, amount_money, occurred_at)
-       SELECT towns.id, stored.kind::town_event_kind, 1, 1, 3, stored.money, '${signedUpAt}'::timestamptz + interval '10 minutes'
-       FROM towns, (VALUES ('job_back', 90), ('job_called_back', 30), ('clean_up_done', 40), ('clean_up_failed', 0)) AS stored (kind, money)`,
-    )
-
-    const newsResponse = await send(ana.cookie, 'GET', '/town/news')
-    const reportResponse = await send(ana.cookie, 'GET', '/report')
-
-    const farmFinished = {
-      kind: 'buildingWorkFinished',
-      params: { building: 'farm', level: 1 },
-      occurredAt: farmDoneAt,
-    }
-    expect([newsResponse.status, reportResponse.status]).toEqual([200, 200])
-    expect(TownNewsItemsSchema.parse(await newsResponse.json()).items).toEqual([farmFinished])
-    expect(ReportSchema.parse(await reportResponse.json()).news).toEqual([farmFinished])
-  })
-
-  it('answers the news and the Report of a town whose news holds a finished hiring order, without that item', async () => {
-    const ana = await signUpWithATown()
-    const farmDoneAt = await workFinishOf(ana, 'farm')
-    clock.setTo(firstWorkDoneAt)
-    await runSql(
-      `INSERT INTO town_events (town_id, kind, hire, count, stopped_count, amount_money, occurred_at)
-       SELECT towns.id, stored.kind::town_event_kind, 'worker', 2, stored.stopped, stored.money, '${signedUpAt}'::timestamptz + interval '10 minutes'
-       FROM towns, (VALUES ('hiring_delivered', NULL::integer, 0), ('hiring_stopped', 1, 40)) AS stored (kind, stopped, money)`,
-    )
-
-    const newsResponse = await send(ana.cookie, 'GET', '/town/news')
-    const reportResponse = await send(ana.cookie, 'GET', '/report')
-
-    const farmFinished = {
-      kind: 'buildingWorkFinished',
-      params: { building: 'farm', level: 1 },
-      occurredAt: farmDoneAt,
-    }
-    expect([newsResponse.status, reportResponse.status]).toEqual([200, 200])
-    expect(TownNewsItemsSchema.parse(await newsResponse.json()).items).toEqual([farmFinished])
-    expect(ReportSchema.parse(await reportResponse.json()).news).toEqual([farmFinished])
   })
 
   it('answers the reviews due and their count', async () => {

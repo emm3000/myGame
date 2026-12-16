@@ -407,6 +407,13 @@
       "when": 1797438100019,
       "tag": "0057_town_seen_at_unread",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797450200366,
+      "tag": "0058_jobs_hiring_tips_drop",
+      "breakpoints": true
     }
   ]
 }
