@@ -155,8 +155,12 @@ class TodayNewsScreenTest {
         val receivedAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
         val farmBuilt: TownNews =
             TownNews.BuildingWorkFinished(receivedAt - 20.minutes, TownBuildingKind.Farm, level = 2)
-        val farmStopped: TownNews =
-            TownNews.BuildingWorkStopped(receivedAt - 30.minutes, TownBuildingKind.Farm, level = 2, refund = emptyList())
+        val farmStopped: TownNews = TownNews.BuildingWorkStopped(
+            receivedAt - 30.minutes,
+            TownBuildingKind.Farm,
+            level = 2,
+            refund = emptyList(),
+        )
         val caughtUp: TodayUiState.FirstCard =
             TodayUiState.FirstCard.CaughtUp(nextReview = null)
     }

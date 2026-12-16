@@ -255,7 +255,8 @@ class TodayNewsViewModelTest {
         val skillEarned: TownNews = TownNews.SkillEarned(at, TownResourceKind.Food, ratePercent = 5)
         val becameCity: TownNews = TownNews.BecameCity(at)
         val laterStopped: TownNews = TownNews.LessonStopped(readAt + 1.minutes)
-        val laterReport: ReportReadResult = ReportReadResult.Read(reportOf(listOf(laterStopped, farmBuilt), laterReadAt))
+        val laterReport: ReportReadResult =
+            ReportReadResult.Read(reportOf(listOf(laterStopped, farmBuilt), laterReadAt))
 
         fun reportOf(news: List<TownNews>, servedAt: Instant = readAt): TownReport =
             TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = news, readAt = servedAt)
