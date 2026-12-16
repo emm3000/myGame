@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.navigation.MyGameRing
 import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
 import com.emm.mygame.core.designsystem.text.MyGameLabel
@@ -110,6 +111,22 @@ class MyGameTabHeaderTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
+    fun `stands as tall as a title taller than its ring`() {
+        drawHeaderWithRingOf(side = 21.dp)
+
+        assertEquals(32f, pixelBoundsOf(composeRule.onNodeWithTag(HEADER)).height, 0f)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `stands as tall as a ring taller than its title`() {
+        drawHeaderWithRingOf(side = 48.dp)
+
+        assertEquals(48f, pixelBoundsOf(composeRule.onNodeWithTag(HEADER)).height, 0f)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
     fun `reads a translated title as one heading`() {
         drawHeader(title = MyGameLabel(text = TITLE, translation = TRANSLATION))
 
@@ -148,6 +165,18 @@ class MyGameTabHeaderTest {
         }
     }
 
+    private fun drawHeaderWithRingOf(side: Dp) {
+        composeRule.setContent {
+            MyGameTheme {
+                MyGameTabHeader(
+                    title = MyGameLabel(text = TITLE, translation = null),
+                    modifier = Modifier.testTag(HEADER),
+                    ring = { Box(modifier = Modifier.size(side)) },
+                )
+            }
+        }
+    }
+
     private fun pixelBoundsOf(node: SemanticsNodeInteraction): Rect = node.fetchSemanticsNode().boundsInRoot
 
     @Composable
@@ -167,6 +196,7 @@ class MyGameTabHeaderTest {
 
     private companion object {
         const val HALF_PIXEL: Float = 0.5f
+        const val HEADER: String = "header"
         const val RING: String = "ring"
         const val ODD_RING_PIXELS: Int = 21
         const val TITLE: String = "Aprender"
