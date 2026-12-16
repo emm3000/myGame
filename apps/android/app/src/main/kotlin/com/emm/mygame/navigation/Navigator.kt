@@ -85,14 +85,6 @@ internal class Navigator(
         backStack.showAlone(listOfNotNull(Destination.Today, tab.root.takeIf { tab != Tab.Today }))
     }
 
-    fun townUnnamed() {
-        if (backStack.isSignedIn()) backStack.showAlone(listOf(Destination.Naming))
-    }
-
-    fun townNamed() {
-        if (backStack.lastOrNull() == Destination.Naming) backStack.showAlone(listOf(Destination.Today))
-    }
-
     fun openLesson(lesson: LessonId, walked: List<LessonId>) {
         if (!areLinksEnabled) return
         val words: Destination.LessonWords = Destination.LessonWords(lesson, walked)

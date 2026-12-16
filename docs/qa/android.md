@@ -332,9 +332,9 @@ Setup: none; the app signed out, the phone in English
 
 1. Create an account, choosing Spanish as the help language.
 2. Verify the app opens on Today, its first card reading `android.today.today_study`, *Study lesson 1*, with no row of a town and no naming screen (ADR 063, section 4).
-3. Open the Town tab. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*.
-4. Name the town `Qaville` and start it. Verify the app returns to Today, its first card still *Study lesson 1* (ADR 057, *One back stack, Today at its base*).
-5. Open the Town tab. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
+3. Open the Town tab. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*, over the navigation bar. Press system Back, verify Today shows, and open the Town tab again (ADR 057, *The navigation bar*).
+4. Name the town `Qaville` and start it. Verify the Town tab opens the town.
+5. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
 6. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same town · P1 · full

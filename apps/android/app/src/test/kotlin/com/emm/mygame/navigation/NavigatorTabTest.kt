@@ -96,23 +96,4 @@ class NavigatorTabTest : NavigatorFixture() {
 
         assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
-
-    @Test
-    fun `a town with no name shows the naming alone`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
-
-        navigatorOf(backStack).townUnnamed()
-
-        assertEquals(listOf<NavKey>(Destination.Naming), backStack)
-        assertNull(backStack.openTab())
-    }
-
-    @Test
-    fun `Today follows the naming`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Naming)
-
-        navigatorOf(backStack).townNamed()
-
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
-    }
 }

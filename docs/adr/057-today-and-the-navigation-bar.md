@@ -131,7 +131,9 @@ replaces the dock, the pager and the street strip.
   disabled or reordered by the game's state.
 - **The town's naming comes before the bar.** A town with no name shows
   the naming alone, with no bar, as it shows no dock today. Today
-  follows it.
+  follows it. Amended on 2026-12-16: on Android the naming is the Town
+  tab's root with the bar, and the town follows it, since a new account
+  learns without naming a town (ADR 063, section 4).
 - **The ring keeps its header.** It is drawn in the header of each tab's
   root and of a place's page, and hidden as ADR 047 hides it.
 - **The status line under a header is deleted.** A running lesson is a

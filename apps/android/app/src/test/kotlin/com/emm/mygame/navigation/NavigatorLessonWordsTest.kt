@@ -107,7 +107,6 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             { openTown() },
             { openTab(Tab.Today) },
             { openMailedLink(Destination.ResetPassword(token = null)) },
-            { townUnnamed() },
             { signedOut(isSessionEnded = true) },
         )
 

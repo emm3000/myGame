@@ -56,7 +56,6 @@ class NavigatorTextTest {
             { openTown() },
             { openTab(Tab.Learn) },
             { openMailedLink(Destination.ResetPassword(token = null)) },
-            { townUnnamed() },
             { signedOut(isSessionEnded = true) },
         )
 
