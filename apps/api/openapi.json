@@ -875,6 +875,10 @@
           },
           "retainedLesson": {
             "$ref": "#/components/schemas/RetainedLesson"
+          },
+          "frame": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -3071,7 +3075,7 @@
         },
         "responses": {
           "200": {
-            "description": "The verdict the server graded, a correct one naming the lesson it retained, or null; or the comparison of a different sentence, which rates nothing and waits for its grade.",
+            "description": "The verdict the server graded, a correct one naming the lesson it retained, or null, and the whole frame of a same sentence; or the comparison of a different sentence, which rates nothing and waits for its grade.",
             "content": {
               "application/json": {
                 "schema": {

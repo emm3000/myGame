@@ -56,20 +56,20 @@ const wholeNumberLiteralsTypedAsNumber = (node: unknown, path = '#'): ReadonlyAr
   ]
 }
 
-const objectsWithOptionalProperties = (node: unknown, path = '#'): ReadonlyArray<string> => {
+const optionalPropertiesOf = (node: unknown, path = '#'): ReadonlyArray<string> => {
   if (typeof node !== 'object' || node === null) {
     return []
   }
   const { properties, required } = node as Record<string, unknown>
   const requiredKeys = Array.isArray(required) ? required : []
-  const isMissingARequiredKey =
-    typeof properties === 'object' &&
-    properties !== null &&
-    Object.keys(properties).some((key) => !requiredKeys.includes(key))
+  const propertyKeys =
+    typeof properties === 'object' && properties !== null ? Object.keys(properties) : []
   return [
-    ...(isMissingARequiredKey ? [path] : []),
+    ...propertyKeys
+      .filter((key) => !requiredKeys.includes(key))
+      .map((key) => `${path}/properties/${key}`),
     ...Object.entries(node).flatMap(([key, child]) =>
-      objectsWithOptionalProperties(child, `${path}/${key}`),
+      optionalPropertiesOf(child, `${path}/${key}`),
     ),
   ]
 }
@@ -159,8 +159,10 @@ describe('the OpenAPI document', () => {
     expect(wholeNumberLiteralsTypedAsNumber(document)).toEqual([])
   })
 
-  it('requires every key of every object of the committed document, an enum-keyed record included', () => {
-    expect(objectsWithOptionalProperties(committedDocument())).toEqual([])
+  it('requires every key of every object of the committed document, an enum-keyed record included, but the frame a same sentence alone carries', () => {
+    expect(optionalPropertiesOf(committedDocument())).toEqual([
+      '#/components/schemas/CorrectVerdict/properties/frame',
+    ])
   })
 
   it('names the discriminator of every union in the learner overview and the reviews', async () => {

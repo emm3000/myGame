@@ -83,6 +83,20 @@ describe('answerReview', () => {
     expect(dueAtOf(heldCardOf(cards, 'school').card)).toEqual(minutesAfterFinish(10))
   })
 
+  it('hands over no frame at a right recognition, though its review showed one', async () => {
+    const entered = MemoryCard.entered(lessonFinish)
+    const { pendingReviews, dependencies } = arrange([ownedBy('school', entered)], lessonFinish)
+    await pendingReviews.save(learner, 'school', shownAs('I walk to ____ every day.'))
+
+    const answered = await answerReview(
+      { playerId: learner, wordId: 'school', answer: choiceIdOf('school', 'school', entered) },
+      dependencies,
+    )
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.matchedFrame).toBeNull()
+  })
+
   it('rates the wrong recognition Again', async () => {
     const entered = MemoryCard.entered(lessonFinish)
     const { dependencies } = arrange(
@@ -209,6 +223,22 @@ describe('answerReview', () => {
     assert(answered.ok)
     expect(answered.value).toMatchObject({ kind: 'rated', rating: 'good' })
     expect(reviewLog.entries()).toMatchObject([{ format: 'recall', elapsedDays: 2 }])
+  })
+
+  it('hands over no frame at a right recall, though its review showed one', async () => {
+    const { pendingReviews, dependencies } = arrange(
+      [ownedBy('school', recallCard)],
+      dueAtOf(recallCard),
+    )
+    await pendingReviews.save(learner, 'school', shownAs('I walk to ____ every day.'))
+
+    const answered = await answerReview(
+      { playerId: learner, wordId: 'school', answer: 'school' },
+      dependencies,
+    )
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.matchedFrame).toBeNull()
   })
 
   it('rates a wrong typed recall Again', async () => {

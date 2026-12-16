@@ -12,7 +12,11 @@ import { isSameSentence } from './sentenceComparisonOf'
 import { comparedFrameOf, type WordComparison, wordComparisonOf } from './wordComparisonOf'
 
 export type GradedAnswer =
-  | { readonly kind: 'graded'; readonly grade: AnswerGrade }
+  | {
+      readonly kind: 'graded'
+      readonly grade: AnswerGrade
+      readonly matchedFrame: string | null
+    }
   | { readonly kind: 'nearMiss' }
   | { readonly kind: 'compared'; readonly comparison: WordComparison }
 
@@ -27,7 +31,8 @@ const recognitionGradeOf = (
   if (chosen === undefined) {
     return err({ kind: 'UnknownChoice', wordId: review.word.id })
   }
-  return ok({ kind: 'graded', grade: chosen.wordId === review.word.id ? 'correct' : 'wrong' })
+  const grade = chosen.wordId === review.word.id ? 'correct' : 'wrong'
+  return ok({ kind: 'graded', grade, matchedFrame: null })
 }
 
 const recallGradeOf = (
@@ -38,10 +43,10 @@ const recallGradeOf = (
 ): GradedAnswer => {
   const grade = gradeTypedAnswer(answer, word.acceptedForms, (typed) => lessons.isHeadword(typed))
   if (grade !== 'nearMiss') {
-    return { kind: 'graded', grade }
+    return { kind: 'graded', grade, matchedFrame: null }
   }
   return pending !== undefined && pending.nearMissAnswer !== null
-    ? { kind: 'graded', grade: 'wrong' }
+    ? { kind: 'graded', grade: 'wrong', matchedFrame: null }
     : { kind: 'nearMiss' }
 }
 
@@ -58,7 +63,7 @@ const sentenceGradeOf = (
     return err({ kind: 'FrameNotShown', wordId: word.id })
   }
   return isSameSentence(frame, answer)
-    ? ok({ kind: 'graded', grade: 'correct' })
+    ? ok({ kind: 'graded', grade: 'correct', matchedFrame: frame })
     : ok({ kind: 'compared', comparison: wordComparisonOf(word, frame, answer) })
 }
 
