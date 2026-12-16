@@ -27,6 +27,7 @@
     <string name="review_lesson_retained">Ya sabes todas las palabras de la lección {number}:</string>
     <string name="review_lesson_title">Lección {number}</string>
     <string name="review_loading">Estamos leyendo tu repaso…</string>
+    <string name="review_missed">No tenías la palabra.</string>
     <string name="review_near_miss">Casi. Revisa cómo se escribe y vuelve a comprobar.</string>
     <string name="review_next_card">Siguiente</string>
     <string name="review_no_cards">Aún no tienes palabras que repasar.</string>

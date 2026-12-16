@@ -186,6 +186,7 @@
   "android.learning.review_lesson_retained": "You know every word of lesson {number} now:",
   "android.learning.review_lesson_title": "Lesson {number}",
   "android.learning.review_loading": "Reading your reviews…",
+  "android.learning.review_missed": "You didn''t have the word.",
   "android.learning.review_near_miss": "Almost. Check the spelling and try again.",
   "android.learning.review_next_card": "Next",
   "android.learning.review_no_cards": "You have no words to review.",

@@ -33,6 +33,10 @@ import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.SentenceGrade
+import com.emm.mygame.core.ui.ChromePhase
+import com.emm.mygame.core.ui.CopyLanguage
+import com.emm.mygame.core.ui.ProvideCopyLanguage
+import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.learning.reviews.RIGHT_ICON
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
@@ -57,6 +61,13 @@ class SentenceRecallScreenTest {
     private val intents: MutableList<ReviewIntent> = mutableListOf()
 
     private val gappedFrame: SemanticsMatcher = hasText(GAPPED_FRAME, substring = true)
+
+    private val spanishScaffold: CopyLanguage = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold)
+
+    private val noScaffold: CopyLanguage = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English)
+
+    private val missedSentence: ReviewUiState.Reviewing =
+        recallingSentence(stage = comparedStage, step = ReviewUiState.ReviewStep.Wrong(correct = "home"))
 
     @Test
     fun `reads the gloss and the gapped frame with no field`() {
@@ -243,6 +254,33 @@ class SentenceRecallScreenTest {
     }
 
     @Test
+    fun `a missed sentence is told the word was missed, not that it is not correct`() {
+        val language: MutableState<CopyLanguage> = mutableStateOf(spanishScaffold)
+        draw(mutableStateOf(missedSentence), language)
+
+        shows("No tenías la palabra.")
+        shows("La correcta: home")
+        shows("Esta palabra volverá en unos minutos.")
+        composeRule.onNode(hasText("No es correcto.", substring = true)).assertDoesNotExist()
+
+        composeRule.runOnIdle { language.value = noScaffold }
+
+        shows("You didn't have the word.")
+        shows("The right answer: home")
+        shows("This word will come back in a few minutes.")
+        composeRule.onNode(hasText("That is not correct.", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `announces once that the word was missed`() {
+        draw(missedSentence)
+
+        val announcesTheMiss: SemanticsMatcher = hasText("No tenías la palabra.") and
+            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        composeRule.onAllNodes(announcesTheMiss).assertCountEquals(1)
+    }
+
+    @Test
     fun `draws the typed sentence and its verdict once it is the same`() {
         draw(
             recallingSentence(
@@ -305,16 +343,21 @@ class SentenceRecallScreenTest {
 
     private fun draw(state: ReviewUiState): View = draw(mutableStateOf(state))
 
-    private fun draw(shown: MutableState<ReviewUiState>): View {
+    private fun draw(
+        shown: MutableState<ReviewUiState>,
+        language: MutableState<CopyLanguage> = mutableStateOf(spanishScaffold),
+    ): View {
         var hostView: View? = null
         composeRule.setContent {
             hostView = LocalView.current
-            MyGameTheme {
-                ReviewScreen(
-                    state = shown.value,
-                    onIntent = { intent: ReviewIntent -> intents += intent },
-                    onDone = {},
-                )
+            ProvideCopyLanguage(language = language.value) {
+                MyGameTheme {
+                    ReviewScreen(
+                        state = shown.value,
+                        onIntent = { intent: ReviewIntent -> intents += intent },
+                        onDone = {},
+                    )
+                }
             }
         }
         composeRule.waitForIdle()

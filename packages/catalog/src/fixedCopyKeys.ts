@@ -125,6 +125,7 @@ const fixedCopyKeyList = [
   'android.learning.review_hint',
   'android.learning.review_hint_line',
   'android.learning.review_lesson_retained',
+  'android.learning.review_missed',
   'android.learning.review_near_miss',
   'android.learning.review_next_card',
   'android.learning.review_recall_prompt',

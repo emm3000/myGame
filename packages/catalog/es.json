@@ -186,6 +186,7 @@
   "android.learning.review_lesson_retained": "Ya sabes todas las palabras de la lección {number}:",
   "android.learning.review_lesson_title": "Lección {number}",
   "android.learning.review_loading": "Estamos leyendo tu repaso…",
+  "android.learning.review_missed": "No tenías la palabra.",
   "android.learning.review_near_miss": "Casi. Revisa cómo se escribe y vuelve a comprobar.",
   "android.learning.review_next_card": "Siguiente",
   "android.learning.review_no_cards": "Aún no tienes palabras que repasar.",

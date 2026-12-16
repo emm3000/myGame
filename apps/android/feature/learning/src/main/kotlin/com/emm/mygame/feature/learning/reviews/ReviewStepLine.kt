@@ -64,7 +64,7 @@ internal fun ReviewStepLine(
         is ReviewUiState.ReviewStep.Correct -> CorrectLine(step = step, modifier = modifier)
         ReviewUiState.ReviewStep.Close -> CloseLine(modifier = modifier)
         is ReviewUiState.ReviewStep.Wrong ->
-            WrongLine(yours = reviewing.card.shownAnswer, correct = step.correct, modifier = modifier)
+            WrongLine(card = reviewing.card, correct = step.correct, modifier = modifier)
     }
 }
 
@@ -158,13 +158,13 @@ private fun CloseLine(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun WrongLine(yours: String?, correct: String, modifier: Modifier = Modifier) {
+private fun WrongLine(card: ReviewUiState.ReviewCard, correct: String, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        VerdictLine(icon = MyGameIcons.cross, tag = WRONG_ICON, text = fixedCopyResource(R.string.review_wrong))
-        yours?.let { answer: String ->
+        VerdictLine(icon = MyGameIcons.cross, tag = WRONG_ICON, text = fixedCopyResource(wrongLineOf(card)))
+        card.shownAnswer?.let { answer: String ->
             MyGameText(
                 text = fixedCopyResource(R.string.review_yours, "answer" to answer),
                 style = MyGameTypography.body,
@@ -182,6 +182,12 @@ private fun WrongLine(yours: String?, correct: String, modifier: Modifier = Modi
             color = MyGameTheme.colors.ink,
         )
     }
+}
+
+@StringRes
+private fun wrongLineOf(card: ReviewUiState.ReviewCard): Int = when (card) {
+    is ReviewUiState.ReviewCard.Recognition, is ReviewUiState.ReviewCard.Recall -> R.string.review_wrong
+    is ReviewUiState.ReviewCard.Sentence -> R.string.review_missed
 }
 
 internal fun withEnglishWords(label: String, words: List<String>): AnnotatedString = buildAnnotatedString {
