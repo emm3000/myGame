@@ -30,7 +30,7 @@ export const submitReviewAnswerDeclaration = createRoute(
     },
     responses: {
       200: jsonResponse(
-        'The verdict the server graded, a correct one naming the lesson it retained, or null; or the comparison of a different sentence, which rates nothing and waits for its grade.',
+        'The verdict the server graded, a correct one naming the lesson it retained, or null, and the whole frame of a same sentence; or the comparison of a different sentence, which rates nothing and waits for its grade.',
         ReviewAnswerSchema,
       ),
       400: malformedResponse('path or body'),

@@ -56,6 +56,24 @@ describe('answerReview of a sentence recall', () => {
     expect(answered.value).toMatchObject({ kind: 'rated', rating: 'good', sentenceGrade: null })
   })
 
+  it('hands over the whole frame of the same sentence, as the content writes it', async () => {
+    const { type } = await arrangeSentenceRecall(shownSchool)
+
+    const answered = await type('i walk to school every day')
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.matchedFrame).toBe('I walk to school every day.')
+  })
+
+  it('hands over the whole frame of the same sentence after a hint', async () => {
+    const { type } = await arrangeSentenceRecall({ ...shownSchool, hintShown: true })
+
+    const answered = await type('i walk to school every day')
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.matchedFrame).toBe('I walk to school every day.')
+  })
+
   it('logs the same sentence as it was typed, with no grade', async () => {
     const { type, written } = await arrangeSentenceRecall(shownSchool)
 

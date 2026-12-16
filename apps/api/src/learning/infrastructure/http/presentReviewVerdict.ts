@@ -27,5 +27,6 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
       view.retainedLesson === null
         ? null
         : { lessonId: view.retainedLesson.lessonId, words: [...view.retainedLesson.words] },
+    ...(view.frame === null ? {} : { frame: view.frame }),
   }
 }

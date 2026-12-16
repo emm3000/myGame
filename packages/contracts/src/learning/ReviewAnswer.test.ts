@@ -48,6 +48,20 @@ describe('ReviewAnswerSchema', () => {
     expect(verdictSchema.parse(correct)).toEqual(correct)
   })
 
+  it('parses a correct answer with the whole frame of its sentence', () => {
+    const sameSentence = { ...correct, frame: "We're at school." }
+
+    expect(verdictSchema.safeParse(sameSentence)).toEqual({ success: true, data: sameSentence })
+  })
+
+  it('rejects a correct answer whose frame is null, since a recall leaves the key out', () => {
+    expect(verdictSchema.safeParse({ ...correct, frame: null }).success).toBe(false)
+  })
+
+  it('rejects a wrong answer that names a frame', () => {
+    expect(verdictSchema.safeParse({ ...wrong, frame: "We're at home." }).success).toBe(false)
+  })
+
   it('parses the lesson a correct answer retained with the words the learner holds', () => {
     const retaining = { ...correct, retainedLesson: lessonOneRetained }
 

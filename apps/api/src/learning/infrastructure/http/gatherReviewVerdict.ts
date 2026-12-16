@@ -28,7 +28,11 @@ export type ReviewVerdictView =
   | { readonly kind: 'nearMiss' }
   | { readonly kind: 'comparison'; readonly comparison: WordComparison }
   | (ShownWord & { readonly kind: 'wrong' | 'close' })
-  | (ShownWord & { readonly kind: 'correct'; readonly retainedLesson: RetainedLessonView | null })
+  | (ShownWord & {
+      readonly kind: 'correct'
+      readonly retainedLesson: RetainedLessonView | null
+      readonly frame: string | null
+    })
 
 export const gatherReviewVerdict = (
   { answered, word, scaffold, retainedLessonWords }: ReviewOutcome,
@@ -57,7 +61,7 @@ export const gatherReviewVerdict = (
   if (answered.sentenceGrade === 'close') {
     return ok({ ...shown, kind: 'close' })
   }
-  const { retainedLesson } = answered
+  const { retainedLesson, matchedFrame } = answered
   return ok({
     ...shown,
     kind: 'correct',
@@ -65,5 +69,6 @@ export const gatherReviewVerdict = (
       retainedLesson === undefined
         ? null
         : { lessonId: retainedLesson.lessonId, words: retainedLessonWords },
+    frame: matchedFrame,
   })
 }

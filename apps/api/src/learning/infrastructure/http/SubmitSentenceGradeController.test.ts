@@ -77,6 +77,27 @@ describe('the learning routes', () => {
       })
     })
 
+    it('answers the whole frame of the same sentence, as the content writes it', async () => {
+      const player = await readToTheFirstSentenceRecall()
+
+      const { verdict } = await answered(player, 'lesson-1-2', 'we’re at school')
+
+      expect(verdict).toMatchObject({ kind: 'correct', frame: "We're at school." })
+    })
+
+    it('answers the whole frame of the same sentence after a hint too', async () => {
+      const player = await readToTheFirstSentenceRecall()
+      await hint(player, 'lesson-1-2')
+
+      const { verdict } = await answered(player, 'lesson-1-2', 'we’re at school')
+
+      expect(verdict).toMatchObject({
+        kind: 'correct',
+        dueAt: '2026-12-25T15:00:00.000Z',
+        frame: "We're at school.",
+      })
+    })
+
     it('answers a comparison for a different sentence', async () => {
       const player = await readToTheFirstSentenceRecall()
 

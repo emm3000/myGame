@@ -30,6 +30,7 @@ const RetainedLessonSchema = z
 const CorrectVerdictSchema = RatedVerdictSchema.extend({
   kind: z.literal('correct'),
   retainedLesson: RetainedLessonSchema.nullable(),
+  frame: z.string().min(1).optional(),
 }).meta({ id: 'CorrectVerdict' })
 
 const WrongVerdictSchema = RatedVerdictSchema.extend({

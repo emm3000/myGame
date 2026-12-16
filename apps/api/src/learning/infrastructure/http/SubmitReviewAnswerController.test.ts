@@ -92,6 +92,28 @@ describe('the learning routes', () => {
       expect(verdict.kind).toBe('wrong')
     })
 
+    it('leaves the frame out of a right recall, though its review showed one', async () => {
+      const player = await seedTheFirstRecall()
+      await readReviews(player)
+
+      const { verdict } = await answered(player, 'lesson-1-2', 'school')
+
+      expect([verdict.kind, 'frame' in verdict]).toEqual(['correct', false])
+    })
+
+    it('leaves the frame out of a right recognition, though its review showed one', async () => {
+      const player = await studyLessonOne()
+      const recognition = await dueReviewOf(player, 'lesson-1-5')
+
+      const { verdict } = await answered(
+        player,
+        'lesson-1-5',
+        choiceIdOf(recognition, 'lesson-1-5'),
+      )
+
+      expect([verdict.kind, 'frame' in verdict]).toEqual(['correct', false])
+    })
+
     it('grades a recognition by the choice chosen', async () => {
       const player = await studyLessonOne()
       const recognition = await dueReviewOf(player, 'lesson-1-5')
@@ -277,6 +299,7 @@ describe('the learning routes', () => {
           lessonId: 'lesson-1',
           words: ['home', 'school', 'work', 'money', 'food'],
         },
+        frame: 'We have food for you.',
       })
     })
 
