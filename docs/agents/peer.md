@@ -24,10 +24,10 @@ The one playbook a dispatched peer session reads, beside its issue and the docs 
 
 `permissions.deny` in `.claude/settings.json` binds every session, in bypass mode too. One match refuses the whole Bash call, and the message names no rule. Read the list before your first command.
 
-- Never write a command the list denies, and never hide one inside a script or another shell. `rm -rf`, `eval` and a path to an `.env` file cause most refusals. Use a new `mktemp -d` folder in place of emptying an old one, `git rm` for a tracked file, plain `rm` for a file you made, and each command written out in place of `eval`.
+- The list denies actions, not spellings. Another form with the same effect is the denied action too: `rm -r -f` or `find -delete` for `rm -rf`, `git restore <file>` for `git checkout -- <file>`. Never write one, and never hide one inside a script or another shell. `rm -rf`, `eval` and a path to an `.env` file cause most refusals. Use a new `mktemp -d` folder in place of emptying an old one, `git rm` for a tracked file, plain `rm` for a file you made, and each command written out in place of `eval`.
 - Keep a push, a `gh pr create` and a deletion each in its own call, so a refusal costs one step.
-- After a refusal, read the list. When a denied pattern was only the way you wrote the step, do the step with permitted commands and go on. When the step itself needs what the list denies, skip it, go on with the rest of the ticket, and name it in the PR body and the reply as not run.
-- When the call matches nothing on the list, the refusal came from somewhere else: do not retry the step in another form. Go on with the rest and report it to the orchestrator, who asks the owner.
+- After a refusal, read the list. When the step reaches its goal without the denied action, such as `adb` commands written out in place of `eval`, do it that way and go on. When the step needs the denied action, skip it, go on with the rest of the ticket, and name it in the PR body and the reply as not run.
+- When the call matches nothing on the list, the refusal came from somewhere else: do not retry the step in another form. Go on with the rest and report it to the orchestrator.
 - Ask the owner in your pane only for an action that cannot be undone or that leaves the machine and that this playbook and your dispatch do not already give you. Say what you will do, and go on with other work while you wait.
 
 ## Inner loop
