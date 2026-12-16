@@ -145,7 +145,6 @@ class TodayKeepGoingScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onNewsOpen = {},
                         onTextOpen = onTextOpen,
                         onRecordSettingsOpen = {},
                     ),
@@ -160,7 +159,6 @@ class TodayKeepGoingScreenTest {
         eyebrow = TodayUiState.Eyebrow.WhatIsNext,
         first = TodayUiState.FirstCard.CaughtUp(nextReview = null),
         start = TodayUiState.LessonStart.Idle,
-        town = null,
         keepGoing = keepGoing,
     )
 

@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
 import com.emm.mygame.core.designsystem.text.MyGameLabel
@@ -30,7 +29,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.ui.PlayerCopy
-import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.frameHeaderTurn
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.town.building.PlaceCard
@@ -53,7 +51,6 @@ internal fun TownGrid(
     content: TownUiState.Content,
     onIntent: (TownIntent) -> Unit,
     onPlaceOpen: (TownBuildingKind) -> Unit,
-    onNewsOpen: () -> Unit,
     ring: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -64,7 +61,6 @@ internal fun TownGrid(
                 title = rememberPlayerCopy().townTitleOf(name = content.name, label = content.label),
                 modifier = Modifier.frameHeaderTurn(),
                 ring = ring,
-                under = { MyGameTextLink(label = chromeResource(R.string.town_news_link), onClick = onNewsOpen) },
             )
             content.season?.let { season: SeasonLine -> SeasonRow(season = season) }
             TownStocks(content = content, columns = if (isNarrow) NARROW_STOCK_COLUMNS else STOCK_COLUMNS)

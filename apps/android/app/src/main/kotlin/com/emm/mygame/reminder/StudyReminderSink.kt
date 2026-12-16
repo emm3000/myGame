@@ -5,9 +5,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyAnswerSink
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.projection.StudyReminderFacts
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -25,26 +23,15 @@ class StudyReminderSink(
     }
 
     override fun reviewsAnswered(reviews: DueReviews) {
-        cardsAnswered(
-            readAt = reviews.readAt,
-            hasDueCard = reviews.due.isNotEmpty(),
-            nextDueAt = reviews.nextDueAt,
-        )
-    }
-
-    override fun reportAnswered(report: TownReport) {
-        cardsAnswered(readAt = report.readAt, hasDueCard = report.dueCount > 0, nextDueAt = report.nextDueAt)
+        val hasDueCard: Boolean = reviews.due.isNotEmpty()
+        store.value.fold { facts: StudyReminderFacts ->
+            facts.afterCardsAnswer(reviews.readAt, hasDueCard, reviews.nextDueAt)
+        }
+        if (!hasDueCard) askLearnerWhileOn()
     }
 
     override fun sessionChanged() {
         store.value.clear()
-    }
-
-    private fun cardsAnswered(readAt: Instant, hasDueCard: Boolean, nextDueAt: Instant?) {
-        store.value.fold { facts: StudyReminderFacts ->
-            facts.afterCardsAnswer(readAt, hasDueCard, nextDueAt)
-        }
-        if (!hasDueCard) askLearnerWhileOn()
     }
 
     private fun askLearnerWhileOn() {

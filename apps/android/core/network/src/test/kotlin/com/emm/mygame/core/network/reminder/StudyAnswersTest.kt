@@ -8,9 +8,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.report.ReportReadResult
-import com.emm.mygame.core.model.report.ReportRepository
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
@@ -95,23 +92,12 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `a Report answer reaches the study answer sink`() = runTest {
-        api.enqueue(json(200, REPORT))
-
-        val read: TownReport = (reports().read() as ReportReadResult.Read).report
-
-        assertEquals(listOf(StudyAnswer.Report(read)), sink.answers)
-    }
-
-    @Test
     fun `a refusal or an outage feeds nothing`() = runTest {
         api.enqueue(json(500, "{}"))
-        api.enqueue(json(503, "{}"))
         api.enqueue(json(500, "{}"))
         api.enqueue(json(409, """{"kind":"LessonAlreadyStudied"}"""))
 
         learning().reviews()
-        reports().read()
         learner().read()
         learner().startLesson(LessonId("lesson-1"))
         api.close()
@@ -183,23 +169,6 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `drops a Report answer older than the last learner answer`() = runTest {
-        val held: HeldAnswers = HeldAnswers()
-        val reportAnswer: CountDownLatch = held.holding(REPORT_PATH, json(200, REPORT))
-        held.answering(LEARNER_PATH, json(200, LEARNER))
-        api.dispatcher = held
-        val reports: ReportRepository = reports()
-
-        val staleRead: Deferred<ReportReadResult> = async(start = CoroutineStart.UNDISPATCHED) { reports.read() }
-        api.takeRequestWithin()
-        val answered: LearnerSnapshot = (learner().read() as LearnerReadResult.Read).learner
-        reportAnswer.countDown()
-        staleRead.await()
-
-        assertEquals(listOf(freshLearner(answered)), sink.answers)
-    }
-
-    @Test
     fun `keeps a reviews answer sent after a learner read that answered first`() = runTest {
         val held: HeldAnswers = HeldAnswers()
         val learnerAnswer: CountDownLatch = held.holding(LEARNER_PATH, json(200, LEARNER))
@@ -264,12 +233,6 @@ class StudyAnswersTest {
         studyAnswers = studyAnswers(),
     ).learning
 
-    private fun TestScope.reports(): ReportRepository = apiRepositories(
-        endpoint = slowMachineEndpoint(api.url("/api/").toString()),
-        tokenStore = store,
-        studyAnswers = studyAnswers(),
-    ).reports
-
     private fun json(code: Int, body: String): MockResponse =
         MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
 
@@ -277,7 +240,6 @@ class StudyAnswersTest {
         const val LEARNER_PATH: String = "/api/learner"
         const val LESSONS_PATH: String = "/api/lessons"
         const val REVIEWS_PATH: String = "/api/reviews"
-        const val REPORT_PATH: String = "/api/report"
         const val LEARNER: String =
             """{"lessons":[],"texts":[],"bandLines":[],"learning":{"retainedWords":null},""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
@@ -286,9 +248,6 @@ class StudyAnswersTest {
                 """"nextDueAt":"2026-11-07T08:00:00.000Z","readAt":"2026-11-05T10:05:00.000Z"}"""
         const val NOTHING_DUE: String =
             """{"due":[],"readFirst":[],"nextDueAt":"2026-11-10T09:10:00.000Z","readAt":"2026-11-10T09:04:00.000Z"}"""
-        const val REPORT: String =
-            """{"dueCount":0,"due":[],"readFirst":[],"nextDueAt":"2026-11-07T08:00:00.000Z",""" +
-                """"readAt":"2026-11-07T07:00:00.000Z","news":[]}"""
         const val STOCK: String = """{"amount":120,"ratePerHour":30.5,"capacity":1000,"fullAt":null}"""
         const val FLAT: String = """{"level":1,"nextLevel":null}"""
         const val TOWN: String =

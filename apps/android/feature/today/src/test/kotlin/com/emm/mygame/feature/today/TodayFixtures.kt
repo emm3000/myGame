@@ -3,20 +3,11 @@ package com.emm.mygame.feature.today
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeReportRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
-import com.emm.mygame.core.testing.townOf
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 
@@ -24,12 +15,10 @@ internal val readAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
 
 internal fun TestScope.todayViewModelOf(
     learner: FakeLearnerRepository,
-    towns: FakeTownRepository,
-    reports: FakeReportRepository,
     frames: FakeKeepGoingRepository,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
-): TodayViewModel = TodayViewModel(learner, towns, reports, frames, voice, recorder, TestClock(testScheduler, readAt))
+): TodayViewModel = TodayViewModel(learner, frames, voice, recorder, TestClock(testScheduler, readAt))
 
 internal fun newLearner(
     nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
@@ -46,64 +35,6 @@ internal fun newLearner(
     nextStep = nextStep,
     nextDueAt = nextDueAt,
     readAt = answeredAt,
-)
-
-internal fun newTown(
-    work: TownSnapshot.WorkItem? = null,
-    buildings: List<TownSnapshot.Building>? = null,
-    stocks: List<TownSnapshot.Stock> = emptyList(),
-): TownSnapshot = townOf(readAt).let { town: TownSnapshot ->
-    town.copy(
-        work = town.work.copy(slot = work),
-        buildings = buildings ?: town.buildings,
-        stocks = stocks,
-    )
-}
-
-internal fun townRowsOf(
-    whatHappened: TodayUiState.WhatHappened? = null,
-    work: TodayUiState.RunningWork? = null,
-    canDo: List<TodayUiState.CanDo> = emptyList(),
-    locked: List<TodayUiState.Locked> = emptyList(),
-    build: StartStatus = StartStatus.Idle,
-): TodayUiState.TownRows = TodayUiState.TownRows(
-    whatHappened = whatHappened,
-    work = work,
-    canDo = canDo,
-    locked = locked,
-    build = build,
-)
-
-internal fun nextLevelOf(
-    kind: TownBuildingKind,
-    money: Long,
-    people: Int = 1,
-    wordsNeeded: TownSnapshot.WordsNeeded? = null,
-): TownSnapshot.Building = TownSnapshot.Building(
-    kind = kind,
-    level = 1,
-    next = TownSnapshot.NextLevel(
-        level = 2,
-        costs = listOf(TownSnapshot.Cost(TownResourceKind.Money, money)),
-        duration = 3.minutes,
-        people = people,
-        wordsNeeded = wordsNeeded,
-    ),
-)
-
-internal fun moneyHeld(amount: Long, ratePerHour: Double = 0.0): TownSnapshot.Stock = TownSnapshot.Stock(
-    kind = TownResourceKind.Money,
-    amount = amount,
-    ratePerHour = ratePerHour,
-    capacity = 1_000,
-    fullAt = null,
-)
-
-internal fun farmWorkLasting(lasting: Duration): TownSnapshot.WorkItem = TownSnapshot.WorkItem(
-    building = TownBuildingKind.Farm,
-    level = 2,
-    startsAt = readAt,
-    finishesAt = readAt + lasting,
 )
 
 private fun learnerLessonOf(id: LessonId, isStudied: Boolean): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(

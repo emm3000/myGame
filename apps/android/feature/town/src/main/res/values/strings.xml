@@ -26,7 +26,6 @@
     <string name="town_naming_mayor">You are the mayor.</string>
     <string name="town_naming_submit">Start</string>
     <string name="town_naming_title">Name your town</string>
-    <string name="town_news_link">Town News</string>
     <string name="town_not_built">Not built</string>
     <string name="town_people">People: {free, plural, =1 {1 free} other {{free, number,0} free}}, {atWork} at work</string>
     <string name="town_people_at_work">People at work: +{people}</string>

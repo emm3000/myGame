@@ -23,7 +23,6 @@ internal fun showBetween(
             TownScreen(
                 place = place,
                 onPlaceOpen = {},
-                onNewsOpen = {},
                 state = next.contentAt(
                     now = readInstant,
                     gap = Duration.ZERO,

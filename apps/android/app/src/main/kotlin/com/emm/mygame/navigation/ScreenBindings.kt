@@ -4,7 +4,6 @@ import com.emm.mygame.account.PlayerLanguageViewModel
 import com.emm.mygame.feature.account.accountBindings
 import com.emm.mygame.feature.learning.learningBindings
 import com.emm.mygame.feature.placement.placementBindings
-import com.emm.mygame.feature.report.reportBindings
 import com.emm.mygame.feature.school.schoolBindings
 import com.emm.mygame.feature.shell.shellBindings
 import com.emm.mygame.feature.today.todayBindings
@@ -19,7 +18,6 @@ val screenBindings: Module
             accountBindings,
             learningBindings,
             placementBindings,
-            reportBindings,
             schoolBindings,
             shellBindings,
             todayBindings,

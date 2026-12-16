@@ -9,8 +9,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
-import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.town.TownReadResult
+import com.emm.mygame.core.model.town.building.TownBuildingKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +28,6 @@ class FrameLinkNavigationTest : SignedInScreenFixture() {
     }
 
     private fun assertHeaderLinkOpensTown(vararg place: NavKey) {
-        reports.answerRead(ReportReadResult.Read(nothingDue))
         showing(Destination.Today, Destination.Town, *place)
         headerLink().performClick()
 
@@ -37,13 +36,13 @@ class FrameLinkNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `the news' header draws the link that opens the town`() {
-        assertHeaderLinkOpensTown(Destination.News)
+    fun `a place's header draws the link that opens the town`() {
+        assertHeaderLinkOpensTown(Destination.Place(TownBuildingKind.Farm))
     }
 
     @Test
     fun `the system back button still pops one entry from a place screen`() {
-        showing(Destination.Today, Destination.Town, Destination.News)
+        showing(Destination.Today, Destination.Town, Destination.Place(TownBuildingKind.Farm))
         headerLink()
 
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
@@ -54,7 +53,7 @@ class FrameLinkNavigationTest : SignedInScreenFixture() {
 
     @Test
     fun `the header's link opens the town while no town is read yet`() {
-        showing(Destination.Today, Destination.Town, Destination.News, townReads = 0)
+        showing(Destination.Today, Destination.Town, Destination.Place(TownBuildingKind.Farm), townReads = 0)
 
         headerLink().performClick()
         repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(playedTown())) }

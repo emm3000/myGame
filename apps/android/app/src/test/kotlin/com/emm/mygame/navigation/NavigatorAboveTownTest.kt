@@ -5,7 +5,7 @@ import com.emm.mygame.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class NavigatorNewsAndPlacementTest : NavigatorFixture() {
+class NavigatorAboveTownTest : NavigatorFixture() {
 
     @Test
     fun `stays on the town when the town tab is tapped`() {
@@ -17,17 +17,17 @@ class NavigatorNewsAndPlacementTest : NavigatorFixture() {
     }
 
     @Test
-    fun `opens the news above the town`() {
+    fun `opens a place above the town`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
 
-        navigatorOf(backStack).openAbove(Destination.Town, Destination.News)
+        navigatorOf(backStack).openAbove(Destination.Town, farm)
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.News), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Town, farm), backStack)
     }
 
     @Test
-    fun `returns to the town on back from the news`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.News)
+    fun `returns to the town on back from a place`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, farm)
 
         navigatorOf(backStack).back()
 
@@ -35,8 +35,8 @@ class NavigatorNewsAndPlacementTest : NavigatorFixture() {
     }
 
     @Test
-    fun `returns to the town on its tab from the news`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.News)
+    fun `returns to the town on its tab from a place`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, farm)
 
         navigatorOf(backStack).openTown()
 
@@ -44,21 +44,21 @@ class NavigatorNewsAndPlacementTest : NavigatorFixture() {
     }
 
     @Test
-    fun `opens the news from the screen that asked for it only`() {
+    fun `opens a place from the screen that asked for it only`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
-        navigatorOf(backStack).openAbove(Destination.Town, Destination.News)
+        navigatorOf(backStack).openAbove(Destination.Town, farm)
 
         assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
 
     @Test
-    fun `opens no news while signing out`() {
+    fun `opens no place while signing out`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
-        navigator.openAbove(Destination.Town, Destination.News)
+        navigator.openAbove(Destination.Town, farm)
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }

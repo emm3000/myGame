@@ -8,13 +8,10 @@ import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
-import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeReportRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.voice.VoiceControlsState
@@ -39,8 +36,6 @@ class TodaySentenceVoiceViewModelTest {
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
-
-    private val towns: FakeTownRepository = FakeTownRepository()
 
     private val frames: FakeKeepGoingRepository = FakeKeepGoingRepository()
 
@@ -415,7 +410,7 @@ class TodaySentenceVoiceViewModelTest {
     @Test
     fun `listening, recording and playing ask the api nothing`() = runTest {
         val viewModel: TodayViewModel = openOn(RIVER)
-        val readsBefore: Pair<Int, Int> = frames.reads to towns.readCount
+        val readsBefore: Pair<Int, Int> = frames.reads to learner.readCount
 
         listOf(
             TodayIntent.ListenTapped,
@@ -424,15 +419,14 @@ class TodaySentenceVoiceViewModelTest {
             TodayIntent.PlayTakeTapped,
         ).forEach { intent: TodayIntent -> send(viewModel, intent) }
 
-        assertEquals(readsBefore, frames.reads to towns.readCount)
+        assertEquals(readsBefore, frames.reads to learner.readCount)
     }
 
     private fun TestScope.listing(vararg sentences: String): TodayViewModel {
         learner.answerRead(LearnerReadResult.Read(newLearner(nextStep = caughtUp)))
-        towns.answerRead(TownReadResult.Read(newTown()))
         frames.answerFrames(KeepGoingResult.Read(sentences.map(::wordWith)))
         val viewModel: TodayViewModel =
-            todayViewModelOf(learner, towns, FakeReportRepository(), frames, voice = voice, recorder = recorder)
+            todayViewModelOf(learner, frames, voice = voice, recorder = recorder)
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

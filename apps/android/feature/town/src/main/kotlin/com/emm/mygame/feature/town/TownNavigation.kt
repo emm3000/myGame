@@ -4,6 +4,5 @@ import com.emm.mygame.core.model.town.building.TownBuildingKind
 
 data class TownNavigation(
     val onPlaceOpen: (TownBuildingKind) -> Unit,
-    val onNewsOpen: () -> Unit,
     val onSchoolOpen: () -> Unit,
 )

@@ -140,7 +140,6 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onT
     townEntry(navigator)
     placeEntry(navigator)
     schoolEntry(navigator)
-    newsEntry(navigator)
     settingsEntry(navigator)
     placementEntry(navigator, onTaskAnswer)
     lessonWordsEntry(navigator)
@@ -162,7 +161,6 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     is Destination.LessonWords,
     is Destination.SchoolText,
     Destination.Review,
-    Destination.News,
     Destination.Settings,
     Destination.Placement,
     -> true

@@ -13,8 +13,6 @@ import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
-import com.emm.mygame.core.model.report.ReportReadResult
-import com.emm.mygame.core.model.report.TownReport
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +22,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
-import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = ReminderTapApplication::class)
@@ -35,20 +32,11 @@ class MainActivitySettingsRecreateTest {
 
     private val application: ReminderTapApplication = RuntimeEnvironment.getApplication() as ReminderTapApplication
 
-    private val nothingDue: TownReport = TownReport(
-        dueCount = 0,
-        readFirst = emptyList(),
-        nextDueAt = null,
-        news = emptyList(),
-        readAt = Instant.parse("2026-11-05T10:00:00Z"),
-    )
-
     @Before
     fun restoreASession() {
         val player: SignedInPlayer =
             SignedInPlayer("ines@example.com", isEmailVerified = true, scaffold = PlayerScaffold.Spanish)
         repeat(SESSION_READS) { application.sessions.answerRestore(RestoreResult.SignedIn(player)) }
-        repeat(REPORT_READS) { application.reports.answerRead(ReportReadResult.Read(nothingDue)) }
     }
 
     @Test
@@ -81,7 +69,6 @@ class MainActivitySettingsRecreateTest {
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
         const val SESSION_READS: Int = 6
-        const val REPORT_READS: Int = 3
         const val ME_TAB: String = "Yo"
         const val DARK_PICK: String = "Oscuro"
         const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"

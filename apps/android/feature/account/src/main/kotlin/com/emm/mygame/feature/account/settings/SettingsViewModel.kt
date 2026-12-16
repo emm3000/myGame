@@ -7,12 +7,11 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SessionRepository
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.reminder.StudyReminderSettings
-import com.emm.mygame.core.model.report.ReportReadResult
-import com.emm.mygame.core.model.report.ReportRepository
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +26,7 @@ class SettingsViewModel(
     private val languages: PlayerLanguageReader,
     private val reminders: StudyReminderSettings,
     private val notifications: ReminderNotifications,
-    private val reports: ReportRepository,
+    private val learner: LearnerRepository,
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<SettingsUiState> = MutableStateFlow(SettingsUiState.Loading)
@@ -38,14 +37,14 @@ class SettingsViewModel(
 
     val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()
 
-    private var isNothingDue: Boolean = false
-
-    private var reviewsReading: Job? = null
+    private val isNothingDue: Boolean
+        get() = learner.learner.value?.let { it.nextStep !is LearnerNextStep.Reviews } == true
 
     init {
         read()
         viewModelScope.launch { languages.scaffold.collect(::holdStored) }
         viewModelScope.launch { reminders.choice.collect { drawReminder(SettingsUiState.NotificationAsk.Untouched) } }
+        viewModelScope.launch { learner.learner.collect { drawReminder(shownAsk()) } }
     }
 
     fun onIntent(intent: SettingsIntent) {
@@ -56,7 +55,7 @@ class SettingsViewModel(
             is SettingsIntent.ReminderSwitched -> switchReminder(intent.isOn)
             is SettingsIntent.NotificationsAnswered -> answerAsk(intent.isGranted)
             is SettingsIntent.ReminderStepped -> stepReminder(intent.step)
-            SettingsIntent.ScreenResumed -> resume()
+            SettingsIntent.ScreenResumed -> drawReminder(shownAsk())
             SettingsIntent.SignOutTapped -> signOut()
         }
     }
@@ -68,7 +67,6 @@ class SettingsViewModel(
             val reminder: SettingsUiState.Reminder = reminderAsked(SettingsUiState.NotificationAsk.Untouched)
             _state.value = settingsOf(session, languages.scaffold.value, reminder)
         }
-        readReviewsDue()
     }
 
     private fun signOut() {
@@ -78,20 +76,6 @@ class SettingsViewModel(
             _effects.send(SettingsEffect.SigningOut)
             sessions.signOut()
             _effects.send(SettingsEffect.SignedOut)
-        }
-    }
-
-    private fun resume() {
-        drawReminder(shownAsk())
-        readReviewsDue()
-    }
-
-    private fun readReviewsDue() {
-        reviewsReading?.cancel()
-        reviewsReading = viewModelScope.launch {
-            val answer: ReportReadResult = reports.read()
-            isNothingDue = answer is ReportReadResult.Read && answer.report.dueCount == 0
-            drawReminder(shownAsk())
         }
     }
 
@@ -162,7 +146,9 @@ class SettingsViewModel(
     }
 
     private fun retry() {
-        if (_state.value == SettingsUiState.Failed) read()
+        if (_state.value != SettingsUiState.Failed) return
+        read()
+        viewModelScope.launch { learner.read() }
     }
 
     private fun change(scaffold: PlayerScaffold) {

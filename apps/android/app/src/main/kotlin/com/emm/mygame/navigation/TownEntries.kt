@@ -37,6 +37,5 @@ private fun townNavigationOf(navigator: Navigator): TownNavigation = TownNavigat
     onPlaceOpen = { building: TownBuildingKind ->
         navigator.openAbove(Destination.Town, Destination.Place(building))
     },
-    onNewsOpen = { navigator.openAbove(Destination.Town, Destination.News) },
     onSchoolOpen = { navigator.openTab(Tab.Learn) },
 )

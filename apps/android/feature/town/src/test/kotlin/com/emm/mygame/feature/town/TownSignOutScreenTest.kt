@@ -38,7 +38,6 @@ class TownSignOutScreenTest {
                     place = null,
                     onIntent = {},
                     onPlaceOpen = {},
-                    onNewsOpen = {},
                     onSchoolOpen = {},
                 )
             }

@@ -98,7 +98,6 @@ class TownPageLinesScreenTest {
                     place = place,
                     onIntent = {},
                     onPlaceOpen = {},
-                    onNewsOpen = {},
                     onSchoolOpen = {},
                 )
             }

@@ -18,15 +18,15 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignedInPlayer
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.reminder.StudyReminderSettings
-import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
 import com.emm.mygame.core.testing.FakeThemeSettings
@@ -73,7 +73,7 @@ class SettingsRouteTest {
                 single<PlayerLanguageReader> { FakePlayerLanguageReader(scaffold = heldScaffold) }
                 single<StudyReminderSettings> { FakeStudyReminderSettings(StudyReminderChoice.firstChoice) }
                 single<ReminderNotifications> { FakeReminderNotifications(areAllowed = true, canAsk = true) }
-                single<ReportRepository> { FakeReportRepository() }
+                single<LearnerRepository> { FakeLearnerRepository() }
                 single<ThemeSettings> { themes }
             },
         )

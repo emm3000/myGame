@@ -16,13 +16,11 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.townOf
@@ -43,8 +41,6 @@ abstract class SignedInScreenFixture {
 
     protected val towns: FakeTownRepository = FakeTownRepository()
 
-    protected val reports: FakeReportRepository = FakeReportRepository()
-
     protected val placements: FakePlacementRepository = FakePlacementRepository()
 
     protected val learner: FakeLearnerRepository = FakeLearnerRepository()
@@ -60,7 +56,6 @@ abstract class SignedInScreenFixture {
             towns = towns,
             learner = learner,
             learning = learning,
-            reports = reports,
             placements = placements,
         ),
     )
@@ -71,9 +66,6 @@ abstract class SignedInScreenFixture {
 
     protected val noCards: DueReviews =
         DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt)
-
-    protected val nothingDue: TownReport =
-        TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
 
     protected fun playedTown(): TownSnapshot = townOf(readAt)
 

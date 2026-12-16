@@ -3,6 +3,7 @@ package com.emm.mygame.navigation
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.town.TownReadResult
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +40,7 @@ class LearnerShellNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `the bar counts the reviews due over a door opened with no learner held`() {
-        showingStack(Destination.Today, Destination.News, learnerRead = reviewsDue)
+        showingStack(Destination.Today, Destination.SchoolText(TextId("text-1")), learnerRead = reviewsDue)
 
         waitedFor(hasContentDescription(REVIEWS_DUE)).assertIsDisplayed()
     }

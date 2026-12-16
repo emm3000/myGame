@@ -61,7 +61,6 @@ class TownNamingArtTest {
                 TownScreen(
                     place = null,
                     onPlaceOpen = {},
-                    onNewsOpen = {},
                     state = TownUiState.Naming("", NamingStatus.Idle),
                     onIntent = {},
                     onSchoolOpen = {},

@@ -180,7 +180,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `returns to sign-in alone once signed out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.News)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, farm)
 
         navigatorOf(backStack).signedOut(isSessionEnded = false)
 
@@ -232,7 +232,7 @@ class NavigatorSessionTest : NavigatorFixture() {
         val signedInStacks: List<MutableList<NavKey>> = listOf(
             mutableListOf(Destination.Today, Destination.Town),
             mutableListOf(Destination.Today, Destination.Town),
-            mutableListOf(Destination.Today, Destination.Town, Destination.News),
+            mutableListOf(Destination.Today, Destination.Town, farm),
             mutableListOf(Destination.Today, Destination.Town, Destination.School),
         )
 

@@ -1,16 +1,9 @@
 package com.emm.mygame.navigation
 
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.news.TownNews
-import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,21 +23,6 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
         link("Leer las palabras").performClick()
 
         waitForLine("I drink water.")
-    }
-
-    @Test
-    fun `opens the news from its row on Today`() {
-        sessions.answerRestore(verifiedSession)
-        reports.answerRead(ReportReadResult.Read(nothingDue.copy(news = listOf(TownNews.LessonStopped(readAt)))))
-        showingStack(Destination.Today)
-        waitForLine("Leer todas las noticias")
-        reports.answerNews(
-            TownNewsReadResult.Read(listOf(TownNews.BuildingWorkFinished(readAt, TownBuildingKind.Homes, level = 2))),
-        )
-
-        composeRule.onNodeWithText("Leer todas las noticias").performScrollTo().performClick()
-
-        waitForLine("Hogares: ahora en nivel 2.")
     }
 
     @Test

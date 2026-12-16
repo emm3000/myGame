@@ -18,13 +18,8 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.report.ReportReadResult
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.news.TownNews
-import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import com.emm.mygame.core.testing.FakeLearnerRepository
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.navigation.AppNavigation
@@ -53,33 +48,17 @@ class OpenAboveNavigationTest {
 
     private val towns: FakeTownRepository = FakeTownRepository()
 
-    private val reports: FakeReportRepository = FakeReportRepository()
-
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val app: FakeAppGraph =
-        FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, learner = learner, reports = reports))
+        FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, learner = learner))
 
     private val newestText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-31"), "The New Shop")
 
     private val learnerWithANewestText: LearnerSnapshot =
         learnerOf(readAt, texts = listOf(newestText), nextStep = LearnerNextStep.CaughtUp(newestText))
 
-    private val nothingDue: TownReport =
-        TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
-
     private var shownStack: NavBackStack<NavKey>? = null
-
-    @Test
-    fun `opens the news above Today`() {
-        reports.answerRead(ReportReadResult.Read(nothingDue.copy(news = listOf(TownNews.LessonStopped(readAt)))))
-        reports.answerNews(TownNewsReadResult.Read(emptyList()))
-        showing(Destination.Today)
-
-        waitedForLink("Leer todas las noticias").performScrollTo().performClick()
-
-        assertStackEndsWith(Destination.Today, Destination.News)
-    }
 
     @Test
     fun `opens a text above the school from its row`() {

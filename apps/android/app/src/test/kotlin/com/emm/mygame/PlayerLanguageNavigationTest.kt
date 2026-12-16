@@ -24,22 +24,18 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
-import com.emm.mygame.core.model.report.ReportReadResult
-import com.emm.mygame.core.model.report.TownReport
-import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.navigation.AppNavigation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.compose.KoinIsolatedContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en")
@@ -51,30 +47,18 @@ class PlayerLanguageNavigationTest {
 
     private val sessions: FakeSessionRepository = FakeSessionRepository()
 
-    private val reports: FakeReportRepository = FakeReportRepository()
-
     private val latestRead: MutableStateFlow<PlayerLanguage?> = MutableStateFlow(null)
 
     private val app: FakeAppGraph = FakeAppGraph(
         ports = fakePortBindings(
             sessions = sessions,
-            reports = reports,
             languages = FakePlayerLanguageReader(language = latestRead),
         ),
     )
 
-    private val nothingDue: TownReport = TownReport(
-        dueCount = 0,
-        readFirst = emptyList(),
-        nextDueAt = null,
-        news = emptyList(),
-        readAt = Instant.parse("2026-11-05T10:00:00Z"),
-    )
-
-    private fun showNews(language: PlayerLanguage) {
-        reports.answerNews(TownNewsReadResult.Read(emptyList()))
-        show(language, Destination.Today, Destination.Town, Destination.News)
-        waitForLine("No news.", "No hay noticias.")
+    private fun showLearn(language: PlayerLanguage) {
+        show(language, Destination.Today, Destination.School)
+        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Learn") + headingsOf("Aprender") > 0 }
     }
 
     private fun showMe(language: PlayerLanguage) {
@@ -84,7 +68,6 @@ class PlayerLanguageNavigationTest {
 
     private fun show(language: PlayerLanguage, vararg destinations: Destination) {
         latestRead.value = language
-        reports.answerRead(ReportReadResult.Read(nothingDue))
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -118,15 +101,14 @@ class PlayerLanguageNavigationTest {
     private fun textField(label: String): SemanticsNodeInteraction =
         composeRule.onNode(hasSetTextAction() and hasContentDescription(label))
 
-    private fun countOf(line: String): Int = composeRule.onAllNodesWithText(line).fetchSemanticsNodes().size
+    private fun headingsOf(line: String): Int =
+        composeRule.onAllNodes(hasText(line) and isHeading()).fetchSemanticsNodes().size
 
     @Test
-    fun `draws the news in Spanish on an English phone in the Spanish phase`() {
-        showNews(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+    fun `draws Learn in Spanish on an English phone in the Spanish phase`() {
+        showLearn(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
-        composeRule.onAllNodesWithText("Noticias del pueblo").assertCountEquals(1)
-        composeRule.onAllNodesWithText("Town News").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Pueblo").assertCountEquals(1)
+        assertEquals(1 to 0, headingsOf("Aprender") to headingsOf("Learn"))
     }
 
     @Test
@@ -137,7 +119,7 @@ class PlayerLanguageNavigationTest {
             ),
         )
 
-        showNews(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English))
+        showLearn(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English))
 
         waitForLine("Confirma tu correo")
         composeRule.onAllNodesWithText("Confirm your email").assertCountEquals(0)
@@ -145,17 +127,15 @@ class PlayerLanguageNavigationTest {
 
     @Test
     fun `draws the phase of the latest read over the one before it`() {
-        showNews(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+        showLearn(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
         latestRead.value = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Both)
-        waitForLine("Town News")
+        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Learn") == 1 }
 
-        composeRule.onAllNodesWithText("Town News").assertCountEquals(1)
-        composeRule.onAllNodesWithText("Noticias del pueblo").assertCountEquals(1)
+        assertEquals(1, headingsOf("Aprender"))
         latestRead.value = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English)
-        composeRule.waitUntil(WAIT_MILLIS) { countOf("Noticias del pueblo") == 0 }
-        composeRule.onAllNodesWithText("Town News").assertCountEquals(1)
-        composeRule.onAllNodesWithText("Town").assertCountEquals(1)
+        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Aprender") == 0 }
+        assertEquals(1, headingsOf("Learn"))
     }
 
     @Test

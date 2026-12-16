@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -62,31 +61,11 @@ class TownGridScreenTest : TownScreenFixture() {
     }
 
     @Test
-    fun `Town News is a door in Town's header`() {
-        show(riverton)
-
-        composeRule.onNode(hasText("Noticias del pueblo") and hasClickAction()).performClick()
-
-        assertEquals(1, newsOpens)
-    }
-
-    @Test
     @Config(qualifiers = "+w360dp-h640dp")
     fun `draws Town's title and the ring on one row`() {
         show(riverton, ring = { MyGameRing(count = 0, total = 5, countBefore = 0, label = tabRingLabel) })
 
         assertRingOnTitleRow(composeRule, title = "Riverton · Pueblo")
-    }
-
-    @Test
-    @Config(qualifiers = "+w360dp-h640dp")
-    fun `sets Town News under Town's title`() {
-        show(riverton, ring = { MyGameRing(count = 0, total = 5, countBefore = 0, label = tabRingLabel) })
-
-        val title: DpRect = composeRule.onNode(isHeading() and hasText("Riverton · Pueblo")).getUnclippedBoundsInRoot()
-        val news: DpRect = composeRule.onNodeWithText("Noticias del pueblo").getUnclippedBoundsInRoot()
-        assertEquals(title.left, news.left)
-        assertTrue("Town News sits under the title", news.top >= title.bottom)
     }
 
     @Test

@@ -23,11 +23,8 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignedInPlayer
-import com.emm.mygame.core.model.report.ReportReadResult
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeThemeSettings
 import com.emm.mygame.navigation.AppNavigation
@@ -40,7 +37,6 @@ import org.junit.runner.RunWith
 import org.koin.compose.KoinIsolatedContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en")
@@ -51,8 +47,6 @@ class SettingsNavigationTest {
         createAndroidComposeRule<ComponentActivity>()
 
     private val sessions: FakeSessionRepository = FakeSessionRepository()
-
-    private val reports: FakeReportRepository = FakeReportRepository()
 
     private val latestRead: MutableStateFlow<PlayerLanguage?> =
         MutableStateFlow(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
@@ -75,18 +69,9 @@ class SettingsNavigationTest {
     private val app: FakeAppGraph = FakeAppGraph(
         ports = fakePortBindings(
             sessions = sessionsHoldingTheAnsweredLanguage,
-            reports = reports,
             themes = themes,
             languages = FakePlayerLanguageReader(language = latestRead, scaffold = heldScaffold),
         ),
-    )
-
-    private val nothingDue: TownReport = TownReport(
-        dueCount = 0,
-        readFirst = emptyList(),
-        nextDueAt = null,
-        news = emptyList(),
-        readAt = Instant.parse("2026-11-05T10:00:00Z"),
     )
 
     private val spanishSession: RestoreResult = sessionWith(PlayerScaffold.Spanish)
@@ -99,7 +84,6 @@ class SettingsNavigationTest {
 
     private fun showReading(session: RestoreResult, vararg destinations: Destination) {
         repeat(SESSION_READS) { sessions.answerRestore(session) }
-        reports.answerRead(ReportReadResult.Read(nothingDue))
         composeRule.setContent {
             MyGameTheme {
                 val backStack: NavBackStack<NavKey> = rememberNavBackStack(*destinations)

@@ -1,26 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_news_amount">{amount} de {resource}</string>
-    <string name="ui_news_became_city">Tu pueblo ahora es una ciudad.</string>
-    <string name="ui_news_building_work_finished">{place}: ahora en nivel {level}.</string>
-    <string name="ui_news_building_work_stopped">Paraste la obra: {place}, nivel {level}.</string>
-    <string name="ui_news_day">{day}, {time}</string>
-    <string name="ui_news_lesson_stopped">Paraste el estudio de una lección.</string>
-    <string name="ui_news_lesson_studied">Estudiaste una lección.</string>
-    <string name="ui_news_place_factory">Fábrica</string>
-    <string name="ui_news_place_farm">Granja</string>
-    <string name="ui_news_place_homes">Hogares</string>
-    <string name="ui_news_place_office">Oficina</string>
-    <string name="ui_news_place_power_station">Central eléctrica</string>
-    <string name="ui_news_place_school">Escuela</string>
-    <string name="ui_news_place_storage">Almacén</string>
-    <string name="ui_news_refund">Recuperaste: {amounts}</string>
-    <string name="ui_news_resource_food">comida</string>
-    <string name="ui_news_resource_material">material</string>
-    <string name="ui_news_resource_money">dinero</string>
-    <string name="ui_news_resource_power">energía</string>
-    <string name="ui_news_skill_earned" formatted="false">Ganaste una habilidad de {resource}: +{percent} % de {resource}.</string>
-    <string name="ui_news_today">Hoy, {time}</string>
     <string name="ui_voice_listen">Escuchar</string>
     <string name="ui_voice_listen_blocked">Townword no puede usar una voz de inglés de Estados Unidos en tu teléfono ahora mismo.</string>
     <string name="ui_voice_record">Grabar</string>

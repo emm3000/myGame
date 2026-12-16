@@ -35,6 +35,17 @@ class TodayNavigationTest : AppNavigationFixture() {
     }
 
     @Test
+    fun `Today opens with the first card when the town cannot be read, and asks for no town`() {
+        signedInReading(
+            TownReadResult.Unreachable,
+            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
+        )
+
+        wayOn(STUDY_LESSON_ONE).assertIsDisplayed()
+        assertEquals(0, towns.readCount)
+    }
+
+    @Test
     fun `Read the words on the first card opens the unread lesson's words`() {
         signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }

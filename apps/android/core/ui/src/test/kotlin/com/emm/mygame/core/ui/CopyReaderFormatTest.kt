@@ -1,6 +1,7 @@
 package com.emm.mygame.core.ui
 
 import com.emm.mygame.core.designsystem.text.MyGameLabel
+import com.emm.mygame.core.ui.test.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -182,20 +183,10 @@ class CopyReaderFormatTest {
     }
 
     @Test
-    fun `writes a day of another year with a comma before the year in English`() {
-        assertEquals("Nov 8, 2026", inEnglish { dayWithYearOf(noon) })
-    }
-
-    @Test
-    fun `writes a day of another year with the year after the month in Spanish`() {
-        assertEquals("8 nov 2026", inSpanish { dayWithYearOf(noon) })
-    }
-
-    @Test
     fun `groups a number argument with the American separator in English`() {
         assertEquals(
             "Farm: now level 12,000.",
-            inEnglish { text(R.string.ui_news_building_work_finished, "place" to "Farm", "level" to 12000) },
+            inEnglish { text(R.string.core_ui_test_level_reached, "place" to "Farm", "level" to 12000) },
         )
     }
 
@@ -203,14 +194,14 @@ class CopyReaderFormatTest {
     fun `groups a number argument with the Spanish separator in Spanish`() {
         assertEquals(
             "Granja: ahora en nivel 12.000.",
-            inSpanish { text(R.string.ui_news_building_work_finished, "place" to "Granja", "level" to 12000) },
+            inSpanish { text(R.string.core_ui_test_level_reached, "place" to "Granja", "level" to 12000) },
         )
     }
 
     @Test
     fun `keeps a number passed as text ungrouped in either language`() {
         val line: CopyReader.() -> String = {
-            text(R.string.ui_news_building_work_finished, "place" to "Riverton", "level" to 12000.toString())
+            text(R.string.core_ui_test_level_reached, "place" to "Riverton", "level" to 12000.toString())
         }
 
         assertEquals(
@@ -226,7 +217,7 @@ class CopyReaderFormatTest {
     fun `writes each line of the both phase in its own language with its arguments`() {
         assertEquals(
             MyGameLabel(text = "Riverton: now level 3.", translation = "Riverton: ahora en nivel 3."),
-            both.chrome(R.string.ui_news_building_work_finished, "place" to "Riverton", "level" to 3),
+            both.chrome(R.string.core_ui_test_level_reached, "place" to "Riverton", "level" to 3),
         )
     }
 }

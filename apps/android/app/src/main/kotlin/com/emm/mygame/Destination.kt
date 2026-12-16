@@ -42,9 +42,6 @@ sealed interface Destination : NavKey {
     data object School : Destination
 
     @Serializable
-    data object News : Destination
-
-    @Serializable
     data object Settings : Destination
 
     @Serializable

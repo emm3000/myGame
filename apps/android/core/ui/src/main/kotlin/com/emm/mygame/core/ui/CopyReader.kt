@@ -17,8 +17,6 @@ import java.util.Locale
 
 private const val MONTH_AND_DAY: String = "MMMd"
 
-private const val YEAR_MONTH_AND_DAY: String = "yMMMd"
-
 private const val PREFERRED_HOUR_AND_MINUTE: String = "jmm"
 
 private const val TWO_DIGIT_TWENTY_FOUR_HOUR: String = "HHmm"
@@ -32,10 +30,6 @@ class CopyReader internal constructor(private val resources: Resources, val loca
     private val patterns: DateTimePatternGenerator by lazy { DateTimePatternGenerator.getInstance(locale) }
 
     private val dayFormat: SimpleDateFormat by lazy { wallClockFormatOf(patterns.getBestPattern(MONTH_AND_DAY)) }
-
-    private val dayWithYearFormat: SimpleDateFormat by lazy {
-        wallClockFormatOf(patterns.getBestPattern(YEAR_MONTH_AND_DAY))
-    }
 
     private val clockFormat: SimpleDateFormat by lazy { wallClockFormatOf(clockPattern()) }
 
@@ -51,8 +45,6 @@ class CopyReader internal constructor(private val resources: Resources, val loca
     fun listPhraseOf(items: List<String>): String = listFormat.format(items)
 
     fun dayOf(at: LocalDateTime): String = dayFormat.format(at.sameWallClockInGmt())
-
-    fun dayWithYearOf(at: LocalDateTime): String = dayWithYearFormat.format(at.sameWallClockInGmt())
 
     fun timeOf(at: LocalDateTime): String = clockFormat.format(at.sameWallClockInGmt())
 

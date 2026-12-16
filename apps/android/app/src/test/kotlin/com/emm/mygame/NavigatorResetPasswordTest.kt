@@ -2,11 +2,14 @@ package com.emm.mygame
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.core.model.account.PasswordResetToken
+import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.navigation.navigatorOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NavigatorResetPasswordTest {
+
+    private val farm: Destination = Destination.Place(TownBuildingKind.Farm)
 
     private val signIn: Destination.SignIn = Destination.SignIn(isSessionEnded = false)
 
@@ -27,7 +30,7 @@ class NavigatorResetPasswordTest {
 
     @Test
     fun `opens a mailed link alone in place of the town`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.News)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, farm)
 
         navigatorOf(backStack).openMailedLink(mailedLink)
 

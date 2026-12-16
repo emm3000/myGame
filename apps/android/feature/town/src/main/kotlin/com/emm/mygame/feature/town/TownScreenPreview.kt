@@ -113,7 +113,6 @@ private fun TownScreenLanguagePreview(@PreviewParameter(TownLanguages::class) la
             TownScreen(
                 place = null,
                 onPlaceOpen = {},
-                onNewsOpen = {},
                 state = previewHome,
                 onIntent = {},
                 onSchoolOpen = {},
@@ -130,7 +129,6 @@ private fun TownScreenNamingBothPreview() {
             TownScreen(
                 place = null,
                 onPlaceOpen = {},
-                onNewsOpen = {},
                 state = TownUiState.Naming(name = "Riverton", status = NamingStatus.Idle),
                 onIntent = {},
                 onSchoolOpen = {},
@@ -146,7 +144,6 @@ private fun TownScreenPreview(@PreviewParameter(TownScreenStates::class) state: 
         TownScreen(
             place = null,
             onPlaceOpen = {},
-            onNewsOpen = {},
             state = state,
             onIntent = {},
             onSchoolOpen = {},
@@ -163,7 +160,6 @@ private fun TownScreenPlacePreview() {
             place = TownBuildingKind.Factory,
             onIntent = {},
             onPlaceOpen = {},
-            onNewsOpen = {},
             onSchoolOpen = {},
         )
     }

@@ -95,7 +95,6 @@ class TownPageFocusRingTest {
                     place = TownBuildingKind.School,
                     onIntent = {},
                     onPlaceOpen = {},
-                    onNewsOpen = {},
                     onSchoolOpen = {},
                 )
             }

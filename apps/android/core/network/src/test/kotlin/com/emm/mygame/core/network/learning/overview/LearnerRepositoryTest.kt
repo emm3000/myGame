@@ -79,6 +79,13 @@ class LearnerRepositoryTest {
     }
 
     @Test
+    fun `answers unreachable for a body that is not a learner`() = runTest {
+        api.enqueue(json(200, "[]"))
+
+        assertEquals(LearnerReadResult.Unreachable, learner().read())
+    }
+
+    @Test
     fun `reads the learner from GET learner`() = runTest {
         api.enqueue(json(200, LEARNER))
 

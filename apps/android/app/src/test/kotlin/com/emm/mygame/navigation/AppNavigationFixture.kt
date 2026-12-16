@@ -35,14 +35,12 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.townOf
@@ -75,8 +73,6 @@ abstract class AppNavigationFixture {
 
     protected val learning: FakeLearningRepository = FakeLearningRepository()
 
-    protected val reports: FakeReportRepository = FakeReportRepository()
-
     protected val placements: FakePlacementRepository = FakePlacementRepository()
 
     protected val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
@@ -90,7 +86,6 @@ abstract class AppNavigationFixture {
             towns = towns,
             learner = learner,
             learning = learning,
-            reports = reports,
             placements = placements,
             voice = voice,
         ),
@@ -126,12 +121,6 @@ abstract class AppNavigationFixture {
 
     protected val wordsToRead: LearnerSnapshot
         get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)))
-
-    protected val nothingDue: TownReport =
-        TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
-
-    protected val threeDue: TownReport =
-        TownReport(dueCount = 3, readFirst = emptyList(), nextDueAt = null, news = emptyList(), readAt = readAt)
 
     protected fun playedTown(): TownSnapshot = townOf(readAt)
 
