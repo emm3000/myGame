@@ -33,6 +33,7 @@ fun TodayRoute(
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: TodayEffect ->
                 when (effect) {
+                    is TodayEffect.LessonStarted -> currentNavigation.onLessonOpen(effect.lesson)
                     TodayEffect.AskToRecord -> currentAsk()
                     TodayEffect.OpenRecordSettings -> currentNavigation.onRecordSettingsOpen()
                 }

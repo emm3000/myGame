@@ -138,8 +138,8 @@ abstract class AppNavigationFixture {
         retainedWords: LearnerSnapshot.RetainedWords? = null,
     ): LearnerSnapshot = learnerOf(readAt, lessons = lessons, nextStep = nextStep, retainedWords = retainedWords)
 
-    protected fun answeringTheLearner(read: LearnerSnapshot = playedLearner()) {
-        repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(read)) }
+    protected fun answeringTheLearner(read: LearnerSnapshot = playedLearner(), times: Int = READS_AVAILABLE) {
+        repeat(times) { learner.answerRead(LearnerReadResult.Read(read)) }
     }
 
     protected fun signedInAtTown(town: TownSnapshot = playedTown(), learnerRead: LearnerSnapshot = playedLearner()) {
@@ -151,10 +151,14 @@ abstract class AppNavigationFixture {
     protected fun tab(label: String): SemanticsNodeInteraction =
         waitedFor(hasContentDescription(label).and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction()))
 
-    protected fun signedInReading(answer: TownReadResult, learnerRead: LearnerSnapshot = playedLearner()) {
+    protected fun signedInReading(
+        answer: TownReadResult,
+        learnerRead: LearnerSnapshot = playedLearner(),
+        learnerReads: Int = READS_AVAILABLE,
+    ) {
         repeat(SESSION_READS) { sessions.answerRestore(verifiedSession) }
         repeat(READS_AVAILABLE) { towns.answerRead(answer) }
-        answeringTheLearner(learnerRead)
+        answeringTheLearner(learnerRead, times = learnerReads)
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {

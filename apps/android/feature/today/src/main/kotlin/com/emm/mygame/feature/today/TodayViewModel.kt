@@ -3,6 +3,7 @@ package com.emm.mygame.feature.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.KeepGoingRepository
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.town.TownRepository
@@ -48,8 +49,14 @@ class TodayViewModel(
 
     private val keepGoing: TodayFrames = TodayFrames(frames, frameVoice, viewModelScope, ::draw)
 
-    private val learner: TodayLearner =
-        TodayLearner(learners, viewModelScope, clock, onChange = ::draw, onNextStep = keepGoing::follow)
+    private val learner: TodayLearner = TodayLearner(
+        learner = learners,
+        scope = viewModelScope,
+        clock = clock,
+        onChange = ::draw,
+        onNextStep = keepGoing::follow,
+        onLessonStarted = { lesson: LessonId -> _effects.trySend(TodayEffect.LessonStarted(lesson)) },
+    )
 
     private val town: TodayTown =
         TodayTown(towns, viewModelScope, clock, onChange = ::draw, onReadAgain = news::read)
@@ -102,6 +109,7 @@ class TodayViewModel(
 
     private fun leave() {
         frameVoice.leave()
+        learner.leave()
         town.leave()
     }
 
