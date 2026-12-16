@@ -3,6 +3,7 @@ package com.emm.mygame.feature.school.words
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -52,7 +53,9 @@ internal fun ReadingWordBlock(
             busyDescription = chromeResource(R.string.school_waiting),
             durationCopy = schoolDurationCopy,
         )
-        OwnSentenceBlock(sentence = reading.ownSentence, onIntent = onIntent)
+        key(reading.word.id) {
+            OwnSentenceBlock(sentence = reading.ownSentence, onIntent = onIntent)
+        }
     }
 }
 
