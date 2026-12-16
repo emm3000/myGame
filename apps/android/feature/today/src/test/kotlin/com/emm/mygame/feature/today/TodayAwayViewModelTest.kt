@@ -77,6 +77,15 @@ class TodayAwayViewModelTest {
     }
 
     @Test
+    fun `keeps drawing the gains while Today gives way to another screen`() = runTest {
+        val viewModel: TodayViewModel = shownOn(newTown(away = TownSnapshot.Away(gains)))
+
+        viewModel.onIntent(TodayIntent.ScreenLeft)
+
+        assertEquals(gains, gainedOn(viewModel))
+    }
+
+    @Test
     fun `keeps the gains while Today stops and starts again with no navigation between`() = runTest {
         val viewModel: TodayViewModel = shownOn(newTown(away = TownSnapshot.Away(gains)))
         towns.answerRead(TownReadResult.Read(newTown(away = null)))

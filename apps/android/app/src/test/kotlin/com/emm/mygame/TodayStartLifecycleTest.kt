@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -93,6 +94,24 @@ class TodayStartLifecycleTest {
         assertEquals(0, composeRule.onAllNodes(hasText(FIRST_WORD_FRAME)).fetchSemanticsNodes().size)
     }
 
+    @Test
+    fun `a tab change drops the opening, even when the activity recreates before Today is gone`() {
+        val activity: ActivityController<MainActivity> = startingTheLesson()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithContentDescription(TOWN_TAB).performClick()
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+
+        composeRule.runOnUiThread { activity.recreate() }
+        composeRule.mainClock.autoAdvance = true
+        waitForLine(NAMING_TITLE)
+        answerTheStart()
+        composeRule.onNodeWithContentDescription(TODAY_TAB).performClick()
+
+        waitForLine(READ_THE_WORDS)
+        composeRule.waitForIdle()
+        assertEquals(0, composeRule.onAllNodes(hasText(FIRST_WORD_FRAME)).fetchSemanticsNodes().size)
+    }
+
     private fun startingTheLesson(): ActivityController<MainActivity> {
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
         waitForLine(STUDY_LESSON_ONE)
@@ -126,6 +145,9 @@ class TodayStartLifecycleTest {
         const val READS: Int = 6
         const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
         const val READ_THE_WORDS: String = "Leer las palabras"
+        const val TODAY_TAB: String = "Hoy"
+        const val TOWN_TAB: String = "Pueblo"
+        const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
         const val FIRST_WORD_FRAME: String = "I drink water."
     }
 }

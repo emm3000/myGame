@@ -76,7 +76,6 @@ internal class TodayTown(
 
     fun leave() {
         visit = visit.copy(away = null)
-        onChange()
     }
 
     fun build(building: TownBuildingKind) {
