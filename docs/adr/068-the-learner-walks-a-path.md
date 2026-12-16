@@ -398,7 +398,7 @@ the Good ten minutes later at 0.6598.
 | Settings hides the bar | the bar stays | Settings is no task |
 
 The prototype's line *Say it out loud first* at a sentence recall is
-ADR 067's, a proposal. Nothing here needs it.
+ADR 067's. Nothing here needs it.
 
 ### 13. Every rule of ADR 057, and its fate
 
@@ -713,7 +713,6 @@ reviews answered in one go are a *sitting*.
 Each needs its own decision before a ticket:
 
 - speech recognition, and a conversation with a model;
-- a sentence said before it is typed at a review (ADR 067, proposed);
 - the web's turn;
 - a next step that follows the topic the learner picks.
 
