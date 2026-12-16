@@ -9,19 +9,9 @@ export type ChromeCatalog = Omit<Catalog, FixedCopyFunctionName>
 
 export type FixedCopyCatalog = Pick<Catalog, FixedCopyFunctionName>
 
-export type FixedLinePieces = Pick<
-  ChromeCatalog,
-  | 'locale'
-  | 'statusTomorrow'
-  | 'namesTownResourcesMoney'
-  | 'namesTownResourcesFood'
-  | 'namesTownResourcesPower'
-  | 'namesTownResourcesMaterial'
->
+export type TimeCatalog = Pick<ChromeCatalog, 'locale' | 'statusTomorrow'>
 
 export interface PlayerCopy {
   readonly chrome: (line: (catalog: ChromeCatalog) => string) => Label
-  readonly fixedCopy: (
-    line: (catalog: FixedCopyCatalog, pieces: FixedLinePieces) => string,
-  ) => Label
+  readonly fixedCopy: (line: (catalog: FixedCopyCatalog) => string) => Label
 }

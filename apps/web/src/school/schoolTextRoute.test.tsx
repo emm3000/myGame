@@ -4,7 +4,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import {
   neverAnswering,
   revealSeconds,
@@ -14,7 +14,7 @@ import type { AppRouter } from '../router'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import { fakeRecorderPorts } from '../voice/fakeRecorderPorts.testSupport'
 
-const readAt = Date.parse(knownTown.readAt)
+const readAt = Date.parse(knownLearner.readAt)
 
 beforeEach(() => {
   vi.useFakeTimers({ now: readAt })
@@ -189,20 +189,6 @@ it('says there is nothing to read for a text the stage has not reached', async (
   await showText('text-9', async () => ({ ok: true, value: { kind: 'notOpen' } }))
 
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
-})
-
-it('opens a text for a player with no town', async () => {
-  renderAppAt(
-    '/learn/texts/text-1',
-    stubApiClient({
-      currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: false, refusal: 'TownNotFound' }),
-      text: answeringText,
-    }),
-  )
-  await passSeconds(0)
-
-  expect(screen.getByRole('heading', { level: 1, name: 'A New Course' })).toBeDefined()
 })
 
 it('reads the text again from the retry after a failed read', async () => {

@@ -4,13 +4,13 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { formatQuantity } from '../design-system/formatQuantity'
 import { markedLinesOf } from '../design-system/markedLinesOf.testSupport'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { correctVerdictOf, wrongVerdictOf } from './verdicts.testSupport'
 
-const readAt = knownTown.readAt
+const readAt = knownLearner.readAt
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(readAt) })

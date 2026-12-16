@@ -1,4 +1,4 @@
-import type { LearnerOverview, Player, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Player } from '@mygame/contracts'
 import type { ApiClient } from '../api/apiClient'
 
 export const knownPlayer: Player = {
@@ -8,46 +8,6 @@ export const knownPlayer: Player = {
   scaffold: 'es',
   scaffoldVersion: 0,
   chromePhase: 'scaffold',
-}
-
-const placeAtLevel = (level: number): TownOverview['buildings']['farm'] => ({
-  level,
-  nextLevel: {
-    level: level + 1,
-    cost: { money: 60, food: 40, power: 0, material: 80 },
-    durationSeconds: 300,
-    people: 2,
-    wordsNeeded: null,
-  },
-})
-
-export const knownTown: TownOverview = {
-  name: 'Maple Falls',
-  label: 'town',
-  site: { region: 1, area: 1, site: 1 },
-  terrain: 'fields',
-  season: null,
-  stocks: {
-    money: { amount: 500, ratePerHour: 60, capacity: 5000, fullAt: null },
-    food: { amount: 400, ratePerHour: 120, capacity: 5000, fullAt: null },
-    power: { amount: 300, ratePerHour: 20, capacity: 5000, fullAt: null },
-    material: { amount: 600, ratePerHour: 90, capacity: 5000, fullAt: null },
-  },
-  people: { supplied: 120, free: 24, atWork: 96 },
-  buildings: {
-    homes: placeAtLevel(1),
-    farm: placeAtLevel(0),
-    factory: placeAtLevel(0),
-    powerStation: placeAtLevel(0),
-    storage: placeAtLevel(0),
-    school: placeAtLevel(1),
-    office: placeAtLevel(0),
-  },
-  work: { slot: null, waitingList: [], cap: 2 },
-  skills: [],
-  stableWordCount: 0,
-  retainedWordCount: 0,
-  readAt: '2026-11-10T09:00:00.000Z',
 }
 
 export const knownLearner: LearnerOverview = {
@@ -62,7 +22,7 @@ export const knownLearner: LearnerOverview = {
   scaffold: 'es',
   scaffoldVersion: 0,
   nextDueAt: null,
-  readAt: knownTown.readAt,
+  readAt: '2026-11-10T09:00:00.000Z',
 }
 
 export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => ({
@@ -71,14 +31,9 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   signOut: async () => ({ ok: true, value: undefined }),
   currentPlayer: async () => undefined,
   changeScaffold: async (scaffold) => ({ ok: true, value: { ...knownPlayer, scaffold } }),
-  town: async () => ({ ok: true, value: knownTown }),
   learner: async () => ({ ok: true, value: knownLearner }),
-  townNews: async () => ({ ok: true, value: { items: [] } }),
   text: async () => ({ ok: true, value: { kind: 'notOpen' } }),
   keepGoingFrames: async () => ({ ok: true, value: { words: [] } }),
-  foundTown: async () => ({ ok: true, value: knownTown }),
-  startBuildingWork: async () => ({ ok: true, value: knownTown }),
-  stopBuildingWork: async () => ({ ok: true, value: knownTown }),
   startLesson: async () => ({ ok: true, value: knownLearner }),
   reviews: async () => ({
     ok: true,
@@ -86,22 +41,10 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   }),
   reviewHint: async () => ({ ok: true, value: { words: [{ firstLetter: 's', letterCount: 6 }] } }),
   answerReview: async () => ({ ok: true, value: { verdict: { kind: 'nearMiss' } } }),
-  report: async () => ({
-    ok: true,
-    value: {
-      dueCount: 0,
-      due: [],
-      readFirst: [],
-      nextDueAt: null,
-      readAt: knownTown.readAt,
-      news: [],
-    },
-  }),
   placement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
   beginPlacement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
   skipPlacement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
   answerPlacement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
-  closeReport: async () => undefined,
   verifyEmail: async () => undefined,
   resendVerification: async () => undefined,
   forgotPassword: async () => undefined,

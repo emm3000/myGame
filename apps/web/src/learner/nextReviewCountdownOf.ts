@@ -1,6 +1,6 @@
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { SlotCountdown } from '../design-system/CountdownLine'
-import { finishTimeOf } from './finishTimeOf'
+import { formatFinish } from '../time/formatFinish'
 
 export const nextReviewCountdownOf = (
   copy: PlayerCopy,
@@ -11,5 +11,5 @@ export const nextReviewCountdownOf = (
     ? undefined
     : {
         words: copy.chrome((catalog) => catalog.reviewNextReview()),
-        time: finishTimeOf(copy, nextDueSeconds, at),
+        time: copy.chrome((catalog) => formatFinish(catalog, nextDueSeconds, at)),
       }

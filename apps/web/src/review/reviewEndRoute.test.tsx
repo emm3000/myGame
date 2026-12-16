@@ -4,17 +4,12 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { goControls } from '../school/goControls.testSupport'
 import { correctVerdictOf } from './verdicts.testSupport'
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date(knownTown.readAt) })
+  vi.useFakeTimers({ now: new Date(knownLearner.readAt) })
 })
 
 afterEach(() => {
@@ -51,7 +46,7 @@ const learnerWith = (overrides: Partial<LearnerOverview>): LearnerOverview => ({
 const recallOf = (lessonId: string, word: string): DueReview => ({
   wordId: `${lessonId}-${word}`,
   lessonId,
-  dueAt: knownTown.readAt,
+  dueAt: knownLearner.readAt,
   mode: 'recall',
   gloss: `gloss of ${word}`,
   gappedFrame: [{ text: 'I walk to ____ every day.', support: null }],
@@ -61,7 +56,7 @@ const reviewsOf = (
   due: ReadonlyArray<DueReview>,
   readFirst: ReadonlyArray<string>,
   nextDueAt: string | null = null,
-): Reviews => ({ due: [...due], readFirst: [...readFirst], nextDueAt, readAt: knownTown.readAt })
+): Reviews => ({ due: [...due], readFirst: [...readFirst], nextDueAt, readAt: knownLearner.readAt })
 
 const correctSchool = correctVerdictOf({
   word: 'school',
@@ -182,10 +177,9 @@ const retainedLessonOne = lessonOf(1, {
 const pathSection = (number: number): HTMLElement =>
   screen.getByRole('region', { name: es.schoolLessonTitle({ number }) })
 
-const showEndWith = (learner: LearnerOverview, overrides: Partial<ApiClient> = {}): Promise<void> =>
+const showEndWith = (learner: LearnerOverview): Promise<void> =>
   showReviews(readingInTurn(reviewsOf([], [], laterReview)), {
     learner: async () => ({ ok: true, value: learner }),
-    ...overrides,
   })
 
 it("shows the school path at the review's end", async () => {
@@ -212,14 +206,6 @@ it('shows no school path once every studied lesson is retained', async () => {
   await showEndWith(learnerWith({ lessons: [retainedLessonOne, notStarted] }))
 
   expect(screen.queryByRole('region', { name: es.schoolLessonTitle({ number: 2 }) })).toBeNull()
-})
-
-it('shows the school path to a player with no town', async () => {
-  await showEndWith(learnerWith({ lessons: [retainedLessonOne, lessonOf(2)] }), {
-    town: async () => ({ ok: false, refusal: 'TownNotFound' }),
-  })
-
-  expect(within(pathSection(2)).getByText(es.schoolPathStudied())).toBeTruthy()
 })
 
 it('shows no school path while the learner is unread', async () => {

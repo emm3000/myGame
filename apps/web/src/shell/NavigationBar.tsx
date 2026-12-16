@@ -11,7 +11,7 @@ export interface NavigationBarProps {
 }
 
 const tabsBetweenRoomsClass =
-  'grid-cols-[minmax(0,theme(spacing.2))_repeat(4,minmax(min-content,1fr))_minmax(0,theme(spacing.2))]'
+  'grid-cols-[minmax(0,theme(spacing.2))_repeat(3,minmax(min-content,1fr))_minmax(0,theme(spacing.2))]'
 
 const tabFocusClass =
   'group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus'

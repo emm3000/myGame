@@ -19,19 +19,15 @@ import { useLearner } from '../learner/useLearner'
 import { AppShell } from '../shell/AppShell'
 import { SpokenLines } from '../shell/SpokenLines'
 import { shellFrameOf } from '../shell/shellFrameOf'
-import { TownContext } from '../town/TownContext'
-import { useTown } from '../town/useTown'
 import { useResendVerification } from '../verification/useResendVerification'
 
 const newestLanguageOf = (player: Player, learner: LearnerOverview | undefined): CopyLanguage =>
   learner === undefined || learner.scaffoldVersion < player.scaffoldVersion ? player : learner
 
-function SignedInTown({ player }: { readonly player: Player }): ReactElement {
+function SignedInShell({ player }: { readonly player: Player }): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const verification = useResendVerification(apiClient)
-  const town = useTown(apiClient)
   const learner = useLearner(apiClient)
-  const live = town.state.kind === 'live' ? town.state : undefined
   const pathname = useLocation({ select: (location) => location.pathname })
   const learnerRead = learner.state.kind === 'read' ? learner.state : undefined
   const overview = learnerRead?.learner.overview
@@ -39,24 +35,21 @@ function SignedInTown({ player }: { readonly player: Player }): ReactElement {
   const copy = useMemo(() => playerCopyOf({ scaffold, chromePhase }), [scaffold, chromePhase])
 
   return (
-    <TownContext value={town}>
-      <LearnerContext value={learner}>
-        <PlayerCopyContext value={copy}>
-          <AppShell
-            player={player}
-            verification={verification}
-            town={live?.town.overview}
-            retainedWords={overview?.learning.retainedWords ?? null}
-            ringCountBefore={learnerRead?.retainedRise?.countBefore}
-            frame={shellFrameOf(pathname, town.state.kind)}
-            dueCount={overview === undefined ? 0 : dueCountOf(overview)}
-            spokenLines={<SpokenLines copy={copy} town={live} learner={learnerRead} />}
-          >
-            <Outlet />
-          </AppShell>
-        </PlayerCopyContext>
-      </LearnerContext>
-    </TownContext>
+    <LearnerContext value={learner}>
+      <PlayerCopyContext value={copy}>
+        <AppShell
+          player={player}
+          verification={verification}
+          retainedWords={overview?.learning.retainedWords ?? null}
+          ringCountBefore={learnerRead?.retainedRise?.countBefore}
+          frame={shellFrameOf(pathname)}
+          dueCount={overview === undefined ? 0 : dueCountOf(overview)}
+          spokenLines={<SpokenLines copy={copy} learner={learnerRead} />}
+        >
+          <Outlet />
+        </AppShell>
+      </PlayerCopyContext>
+    </LearnerContext>
   )
 }
 
@@ -79,7 +72,7 @@ function SignedInLayout(): ReactElement {
     <SessionReadFailed />
   ) : (
     <PlayerContext value={session}>
-      <SignedInTown player={session} />
+      <SignedInShell player={session} />
     </PlayerContext>
   )
 }

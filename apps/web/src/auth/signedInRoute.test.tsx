@@ -7,7 +7,7 @@ import type { BrowserVoice } from '../voice/BrowserVoice'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import { fakeRecorderPorts, takeSaying } from '../voice/fakeRecorderPorts.testSupport'
 import { renderAppAt } from './renderAppAt.testSupport'
-import { knownLearner, knownPlayer, knownTown, stubApiClient } from './stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from './stubApiClient.testSupport'
 
 beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-ES')
@@ -285,11 +285,11 @@ it('reads the session again only at a tap on the retry', async () => {
   expect(client.currentPlayer).toHaveBeenCalledTimes(1)
 })
 
-it('reads nothing of the town at a failed session read', async () => {
-  const town = vi.fn<ApiClient['town']>(async () => ({ ok: true, value: knownTown }))
-  renderAppAt('/learn', { ...clientReadingSessions('unreachable'), town })
+it('reads nothing of the learner at a failed session read', async () => {
+  const learner = vi.fn<ApiClient['learner']>(async () => ({ ok: true, value: knownLearner }))
+  renderAppAt('/learn', { ...clientReadingSessions('unreachable'), learner })
 
   await retryButton()
 
-  expect(town).not.toHaveBeenCalled()
+  expect(learner).not.toHaveBeenCalled()
 })

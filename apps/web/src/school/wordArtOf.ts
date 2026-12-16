@@ -1,8 +1,9 @@
-import type { BuildingKind } from '@mygame/contracts'
 import type { ArtTag } from '../art/ArtTag'
 import { placeSilhouetteOf } from '../design-system/placeArtOf'
 
-const placesByWord: ReadonlyMap<string, BuildingKind> = new Map([
+type DrawnPlace = 'homes' | 'farm' | 'factory' | 'powerStation' | 'storage' | 'school' | 'office'
+
+const placesByWord: ReadonlyMap<string, DrawnPlace> = new Map([
   ['home', 'homes'],
   ['farm', 'farm'],
   ['factory', 'factory'],

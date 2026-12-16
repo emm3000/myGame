@@ -1,15 +1,9 @@
 import { en, es } from '@mygame/catalog'
-import type { TownOverview } from '@mygame/contracts'
 import { screen, within } from '@testing-library/react'
 import { assert, expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 
@@ -18,12 +12,8 @@ const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }
 const englishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'english' }
 const noScaffold: CopyLanguage = { scaffold: 'none', chromePhase: 'english' }
 
-const servingTownIn = (language: CopyLanguage, town: Partial<TownOverview> = {}): ApiClient =>
-  stubApiClient({
-    currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
-    learner: learnerReadIn(language),
-  })
+const servingLearnerIn = (language: CopyLanguage): ApiClient =>
+  stubApiClient({ currentPlayer: async () => knownPlayer, learner: learnerReadIn(language) })
 
 const shellHeader = async (): Promise<HTMLElement> => {
   const [header] = await screen.findAllByRole('banner')
@@ -33,9 +23,6 @@ const shellHeader = async (): Promise<HTMLElement> => {
 
 const backLinkNamed = async (name: string): Promise<HTMLElement> =>
   within(await shellHeader()).findByRole('link', { name })
-
-const townHeading = (): Promise<HTMLElement> =>
-  screen.findByRole('heading', { level: 1, name: new RegExp(knownTown.name) })
 
 const ringNamed = (name: string): Promise<HTMLElement> => screen.findByRole('img', { name })
 
@@ -52,44 +39,30 @@ const holdingThreeOfFiveIn = (language: CopyLanguage): ApiClient =>
     }),
   })
 
-it('names the way back to the town in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/town/news', servingTownIn(spanishPhase))
+it('names the way back to Learn in Spanish alone in the Spanish phase', async () => {
+  renderAppAt('/learn/texts/text-1', servingLearnerIn(spanishPhase))
 
-  expect(await backLinkNamed(es.shellNavigationTown())).toBeDefined()
+  expect(await backLinkNamed(es.shellNavigationLearn())).toBeDefined()
 })
 
-it('names the way back to the town in English over Spanish in the both phase', async () => {
-  renderAppAt('/town/news', servingTownIn(bothPhase))
+it('names the way back to Learn in English over Spanish in the both phase', async () => {
+  renderAppAt('/learn/texts/text-1', servingLearnerIn(bothPhase))
 
   expect(
-    await backLinkNamed(`${en.shellNavigationTown()} ${es.shellNavigationTown()}`),
+    await backLinkNamed(`${en.shellNavigationLearn()} ${es.shellNavigationLearn()}`),
   ).toBeDefined()
 })
 
-it('names the way back to the town in English alone in the English phase', async () => {
-  renderAppAt('/town/news', servingTownIn(englishPhase))
+it('names the way back to Learn in English alone in the English phase', async () => {
+  renderAppAt('/learn/texts/text-1', servingLearnerIn(englishPhase))
 
-  expect(await backLinkNamed(en.shellNavigationTown())).toBeDefined()
+  expect(await backLinkNamed(en.shellNavigationLearn())).toBeDefined()
 })
 
-it('names the way back to the town in English under none', async () => {
-  renderAppAt('/town/news', servingTownIn(noScaffold))
+it('names the way back to Learn in English under none', async () => {
+  renderAppAt('/learn/texts/text-1', servingLearnerIn(noScaffold))
 
-  expect(await backLinkNamed(en.shellNavigationTown())).toBeDefined()
-})
-
-it('labels a city in English over Spanish in the header in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase, { label: 'city' }))
-
-  expect((await townHeading()).textContent).toBe(
-    `${knownTown.name} · ${en.townLabelCity()} ${es.townLabelCity()}`,
-  )
-})
-
-it('labels the town in English alone in the header under none', async () => {
-  renderAppAt('/town', servingTownIn(noScaffold))
-
-  expect((await townHeading()).textContent).toBe(`${knownTown.name} · ${en.townLabelTown()}`)
+  expect(await backLinkNamed(en.shellNavigationLearn())).toBeDefined()
 })
 
 it('names the retained words in Spanish alone in the Spanish phase', async () => {
@@ -137,12 +110,12 @@ it('marks the retained words as English under none', async () => {
 
 it('draws the phase the player signed in with while the learner is still loading', async () => {
   renderAppAt(
-    '/town/news',
+    '/learn/texts/text-1',
     stubApiClient({
       currentPlayer: async () => ({ ...knownPlayer, ...englishPhase }),
       learner: () => new Promise(() => {}),
     }),
   )
 
-  expect(await backLinkNamed(en.shellNavigationTown())).toBeDefined()
+  expect(await backLinkNamed(en.shellNavigationLearn())).toBeDefined()
 })

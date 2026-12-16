@@ -4,10 +4,10 @@ import { screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { shownLinesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
 const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }
@@ -18,7 +18,7 @@ const offered: Placement = { kind: 'offered' }
 
 const closedWithScores: Placement = {
   kind: 'closed',
-  scores: [{ band: 1, score: 9, takenAt: knownTown.readAt, isPlacedOut: true }],
+  scores: [{ band: 1, score: 9, takenAt: knownLearner.readAt, isPlacedOut: true }],
 }
 
 const servingPlacementIn = (language: CopyLanguage, placement: Placement): ApiClient =>

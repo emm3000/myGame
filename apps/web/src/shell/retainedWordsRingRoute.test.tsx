@@ -70,7 +70,7 @@ it('shows the retained words in the ring', async () => {
   expect(ringOf(3, 5)).toBeTruthy()
 })
 
-it('shows the ring off Town too', async () => {
+it('shows the ring on Learn too', async () => {
   await showLearnerAt('/learn', { count: 3, total: 5 })
 
   expect(ringOf(3, 5)).toBeTruthy()
@@ -158,7 +158,7 @@ it('moves the ring at once under reduced motion', async () => {
   expect(motionClasses).toEqual(['motion-safe:transition-ring'])
 })
 
-it('speaks a word retained once, through the reads of the town that follow', async () => {
+it('speaks a word retained once', async () => {
   renderAppAt('/me', signedInClient({ learner: retainingAWordAfterAMinute }))
   await passSeconds(0)
   await passSeconds(60)

@@ -16,6 +16,9 @@ it.each([
   'map',
   'map/3',
   'report',
+  'town',
+  'town/news',
+  'town/school',
 ])('answers the old path %s with the not-found screen, never a redirect', async (oldPath) => {
   const router = renderAppAt(`/${oldPath}`, signedInClient)
 
@@ -23,13 +26,14 @@ it.each([
   expect(router.state.location.pathname).toBe(`/${oldPath}`)
 })
 
-it.each([
-  { from: '/town/school', link: es.schoolGoToLessons(), to: '/learn' },
-  { from: '/learn/texts/text-1', link: es.schoolGoToLessons(), to: '/learn' },
-])('opens $to from the link "$link" on $from', async ({ from, link, to }) => {
-  const router = renderAppAt(from, signedInClient)
+it('opens the lessons from a text with nothing to read', async () => {
+  const router = renderAppAt('/learn/texts/text-1', signedInClient)
 
-  fireEvent.click(await within(await screen.findByRole('main')).findByRole('link', { name: link }))
+  fireEvent.click(
+    await within(await screen.findByRole('main')).findByRole('link', {
+      name: es.schoolGoToLessons(),
+    }),
+  )
 
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe(to))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe('/learn'))
 })

@@ -1,7 +1,7 @@
 import type { LearnerOverview } from '@mygame/contracts'
 import type { ArtTag } from '../art/ArtTag'
+import { lessonNumberOf } from '../learner/lessonNumberOf'
 import { frameTextOf } from '../review/frameTextOf'
-import { lessonNumberOf } from '../town/lessonNumberOf'
 import { wordArtOf } from './wordArtOf'
 
 type LessonWordState = LearnerOverview['lessons'][number]['words'][number]

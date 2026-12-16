@@ -12,6 +12,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { shownLinesDrawnAlone, shownLinesHolding } from '../copy/lineDrawnAlone.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
 import { CheckIcon } from '../design-system/icons/CheckIcon'
 import { CrossIcon } from '../design-system/icons/CrossIcon'
@@ -24,7 +25,6 @@ import {
   skeletonBlocks,
 } from '../design-system/loadingSkeleton.testSupport'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
-import { shownLinesDrawnAlone, shownLinesHolding } from '../town/lineDrawnAlone.testSupport'
 import { correctVerdictOf, wrongVerdictOf } from './verdicts.testSupport'
 
 const readInstant = '2026-09-22T12:00:00.000Z'

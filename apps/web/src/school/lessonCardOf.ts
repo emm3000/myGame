@@ -2,7 +2,7 @@ import type { LearnerOverview } from '@mygame/contracts'
 import type { WordStanding } from '@mygame/domain'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { Label } from '../design-system/Label'
-import { lessonNumberOf } from '../town/lessonNumberOf'
+import { lessonNumberOf } from '../learner/lessonNumberOf'
 
 type Lesson = LearnerOverview['lessons'][number]
 

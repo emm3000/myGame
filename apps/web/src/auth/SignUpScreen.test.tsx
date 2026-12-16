@@ -2,7 +2,7 @@ import { en, es } from '@mygame/catalog'
 import type { Scaffold, SignUpRequest } from '@mygame/contracts'
 import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { linesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
+import { linesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import { renderAppAt } from './renderAppAt.testSupport'
 import { knownPlayer, stubApiClient } from './stubApiClient.testSupport'
 
@@ -121,7 +121,6 @@ it('opens Today after sign-up', async () => {
         return { ok: true, value: knownPlayer }
       },
       currentPlayer: async () => (isSignedIn ? knownPlayer : undefined),
-      town: async () => ({ ok: false, refusal: 'TownNotFound' }),
     }),
   )
 

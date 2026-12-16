@@ -1,9 +1,9 @@
 import { en, es } from '@mygame/catalog'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { linesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import type { Catalog } from '../copy/PlayerCopy'
 import type { LineLanguage } from '../design-system/Label'
-import { linesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 import { renderAppAt } from './renderAppAt.testSupport'
 import { stubApiClient } from './stubApiClient.testSupport'
 

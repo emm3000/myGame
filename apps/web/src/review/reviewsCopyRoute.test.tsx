@@ -3,13 +3,13 @@ import type { LearnerOverview, Reviews } from '@mygame/contracts'
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { shownLinesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
 import { finishSeparator } from '../time/finishSeparator'
 import { formatTimeLeft } from '../time/formatTimeLeft'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
-const readAt = Date.parse(knownTown.readAt)
+const readAt = Date.parse(knownLearner.readAt)
 
 beforeEach(() => {
   vi.useFakeTimers({ now: readAt })
@@ -28,7 +28,7 @@ const nothingDueTillTomorrow: Reviews = {
   due: [],
   readFirst: [],
   nextDueAt: new Date(readAt + 86_400_000).toISOString(),
-  readAt: knownTown.readAt,
+  readAt: knownLearner.readAt,
 }
 
 it('counts down to the next review in English under none', async () => {

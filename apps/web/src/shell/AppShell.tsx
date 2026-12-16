@@ -1,4 +1,4 @@
-import type { LearnerOverview, Player, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Player } from '@mygame/contracts'
 import type { ReactElement, ReactNode } from 'react'
 import type { ResendVerification } from '../verification/useResendVerification'
 import { VerificationBanner } from '../verification/VerificationBanner'
@@ -10,7 +10,6 @@ import type { ShellFrame } from './shellFrameOf'
 export interface AppShellProps {
   readonly player: Player
   readonly verification: ResendVerification
-  readonly town: TownOverview | undefined
   readonly retainedWords: LearnerOverview['learning']['retainedWords']
   readonly ringCountBefore: number | undefined
   readonly frame: ShellFrame
@@ -24,7 +23,6 @@ const columnClass = 'mx-auto w-full max-w-form'
 export function AppShell({
   player,
   verification,
-  town,
   retainedWords,
   ringCountBefore,
   frame,
@@ -37,7 +35,7 @@ export function AppShell({
       <header className="px-5 py-2 md:px-8">
         <div className={`${columnClass} flex items-center justify-between gap-4`}>
           <div className="flex min-h-control min-w-0 flex-1 items-center">
-            <ShellHeaderStart frame={frame} town={town} />
+            <ShellHeaderStart frame={frame} />
           </div>
           {retainedWords !== null && (
             <RetainedWordsRing
@@ -52,12 +50,8 @@ export function AppShell({
         <div className={columnClass}>{children}</div>
       </main>
       <div className="sticky bottom-0">
-        {!player.emailVerified && frame.kind !== 'loadingToday' && frame.kind !== 'task' && (
-          <VerificationBanner {...verification} />
-        )}
-        {(frame.kind === 'tabRoot' || frame.kind === 'place') && (
-          <NavigationBar openTab={frame.tab} dueCount={dueCount} />
-        )}
+        {!player.emailVerified && frame.kind !== 'task' && <VerificationBanner {...verification} />}
+        {frame.kind !== 'task' && <NavigationBar openTab={frame.tab} dueCount={dueCount} />}
       </div>
     </div>
   )

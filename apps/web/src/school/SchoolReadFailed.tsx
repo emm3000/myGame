@@ -4,12 +4,12 @@ import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { ReadFailed } from '../design-system/ReadFailed'
 import { refusalLineOf } from '../refusals/refusalLineOf'
 
-interface TownReadFailedProps {
+interface SchoolReadFailedProps {
   readonly refusal: ApiRefusal
   readonly onRetry: () => void
 }
 
-export function TownReadFailed({ refusal, onRetry }: TownReadFailedProps): ReactElement {
+export function SchoolReadFailed({ refusal, onRetry }: SchoolReadFailedProps): ReactElement {
   const copy = usePlayerCopy()
   return (
     <ReadFailed

@@ -5,8 +5,8 @@ import { expect, it, vi } from 'vitest'
 import type { ApiClient, ApiOutcome } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { shownLinesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const scaffoldLines: Readonly<Record<Scaffold, string>> = {
   es: es.scaffoldEs(),

@@ -5,10 +5,10 @@ import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
 import { NothingToRead } from '../../school/NothingToRead'
 import { SchoolColumnTitled } from '../../school/SchoolColumnTitled'
+import { SchoolReadFailed } from '../../school/SchoolReadFailed'
 import { SchoolTextScreen } from '../../school/SchoolTextScreen'
 import { SchoolTitled } from '../../school/SchoolTitled'
 import { type OpenTextHandle, useOpenText } from '../../school/useOpenText'
-import { TownReadFailed } from '../../town/TownReadFailed'
 
 function TextPage({ read }: { readonly read: TextRead }): ReactElement {
   switch (read.kind) {
@@ -33,7 +33,7 @@ function TextAnswer({ text }: { readonly text: OpenTextHandle }): ReactElement |
     case 'refused':
       return (
         <SchoolTitled>
-          <TownReadFailed refusal={state.refusal} onRetry={reread} />
+          <SchoolReadFailed refusal={state.refusal} onRetry={reread} />
         </SchoolTitled>
       )
     case 'read':

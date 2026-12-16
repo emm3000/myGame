@@ -5,10 +5,10 @@ import { CountdownLine } from '../design-system/CountdownLine'
 import { formatQuantity } from '../design-system/formatQuantity'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
+import { NextStepLink } from '../learner/NextStepLink'
+import { nextReviewCountdownOf } from '../learner/nextReviewCountdownOf'
+import { reviewsActionOf } from '../learner/reviewsActionOf'
 import type { LiveLearner } from '../learner/useLearner'
-import { NextStepLink } from '../town/NextStepLink'
-import { nextReviewCountdownOf } from '../town/nextReviewCountdownOf'
-import { reviewsActionOf } from '../town/reviewsActionOf'
 import { readWordsLabelOf } from './readWordsLabelOf'
 
 function ReviewsCard({

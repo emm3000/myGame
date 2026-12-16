@@ -1,14 +1,13 @@
-import { type ReactElement, type ReactNode, type Ref, useId } from 'react'
+import { type ReactElement, type ReactNode, useId } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { CardAction } from '../design-system/CardAction'
 import { CountdownLine } from '../design-system/CountdownLine'
 import { FormAlert } from '../design-system/FormAlert'
-import { blockFocusTargetClass, focusTargetClass } from '../design-system/focusTargetClass'
 import type { Label } from '../design-system/Label'
 import { LabelText } from '../design-system/LabelText'
+import { NextStepLink } from '../learner/NextStepLink'
 import type { LessonStart } from '../learner/useLessonStart'
 import { refusalLineOf } from '../refusals/refusalLineOf'
-import { NextStepLink } from '../town/NextStepLink'
 import { Achievement } from './Achievement'
 import type { TodayCard } from './todayCardOf'
 
@@ -17,18 +16,17 @@ type CardOf<Kind extends TodayCard['kind']> = Extract<TodayCard, { readonly kind
 export interface FirstCardProps {
   readonly card: TodayCard
   readonly eyebrow: Label
-  readonly eyebrowRef: Ref<HTMLHeadingElement>
   readonly lessonStart: LessonStart
 }
 
-interface EyebrowProps extends Pick<FirstCardProps, 'eyebrow' | 'eyebrowRef'> {
+interface EyebrowProps extends Pick<FirstCardProps, 'eyebrow'> {
   readonly id: string
   readonly toneClass: string
 }
 
-function Eyebrow({ id, eyebrow, eyebrowRef, toneClass }: EyebrowProps): ReactElement {
+function Eyebrow({ id, eyebrow, toneClass }: EyebrowProps): ReactElement {
   return (
-    <h2 id={id} ref={eyebrowRef} tabIndex={-1} className={`m-0 text-meta ${toneClass}`}>
+    <h2 id={id} className={`m-0 text-meta ${toneClass}`}>
       <LabelText label={eyebrow} />
     </h2>
   )
@@ -98,45 +96,31 @@ function PaperContent({
 
 function CaughtUpCard({
   card: { line, nextReview },
-  ...eyebrow
-}: Pick<FirstCardProps, 'eyebrow' | 'eyebrowRef'> & {
+  eyebrow,
+}: Pick<FirstCardProps, 'eyebrow'> & {
   readonly card: CardOf<'caughtUp'>
 }): ReactElement {
   const eyebrowId = useId()
   return (
     <Achievement labelledBy={eyebrowId}>
-      <Eyebrow
-        {...eyebrow}
-        id={eyebrowId}
-        toneClass={`text-on-block-muted ${blockFocusTargetClass}`}
-      />
+      <Eyebrow id={eyebrowId} eyebrow={eyebrow} toneClass="text-on-block-muted" />
       <CardLine line={line} />
       {nextReview !== undefined && <CountdownLine {...nextReview} ground="block" />}
     </Achievement>
   )
 }
 
-export function FirstCard({
-  card,
-  eyebrow,
-  eyebrowRef,
-  lessonStart,
-}: FirstCardProps): ReactElement {
+export function FirstCard({ card, eyebrow, lessonStart }: FirstCardProps): ReactElement {
   const eyebrowId = useId()
   if (card.kind === 'caughtUp') {
-    return <CaughtUpCard card={card} eyebrow={eyebrow} eyebrowRef={eyebrowRef} />
+    return <CaughtUpCard card={card} eyebrow={eyebrow} />
   }
   return (
     <section
       aria-labelledby={eyebrowId}
       className="flex flex-col gap-3 rounded-lg bg-surface-raised p-5 font-sans text-ink"
     >
-      <Eyebrow
-        id={eyebrowId}
-        eyebrow={eyebrow}
-        eyebrowRef={eyebrowRef}
-        toneClass={`text-ink-muted ${focusTargetClass}`}
-      />
+      <Eyebrow id={eyebrowId} eyebrow={eyebrow} toneClass="text-ink-muted" />
       <PaperContent card={card} lessonStart={lessonStart} />
     </section>
   )

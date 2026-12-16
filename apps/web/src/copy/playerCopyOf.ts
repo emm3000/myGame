@@ -44,6 +44,6 @@ export function playerCopyOf({ scaffold, chromePhase }: CopyLanguage): PlayerCop
   }
   return {
     chrome,
-    fixedCopy: (line) => lineLabelOf(line(scaffoldCatalog, scaffoldCatalog), scaffoldLanguage),
+    fixedCopy: (line) => lineLabelOf(line(scaffoldCatalog), scaffoldLanguage),
   }
 }

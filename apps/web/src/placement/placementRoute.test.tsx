@@ -4,10 +4,10 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: Date.parse(knownTown.readAt) })
+  vi.useFakeTimers({ now: Date.parse(knownLearner.readAt) })
 })
 
 afterEach(() => {
@@ -47,8 +47,8 @@ const firstBandAsked: Placement = {
 const closedWithScores: Placement = {
   kind: 'closed',
   scores: [
-    { band: 1, score: 21, takenAt: knownTown.readAt, isPlacedOut: true },
-    { band: 2, score: 30, takenAt: knownTown.readAt, isPlacedOut: false },
+    { band: 1, score: 21, takenAt: knownLearner.readAt, isPlacedOut: true },
+    { band: 2, score: 30, takenAt: knownLearner.readAt, isPlacedOut: false },
   ],
 }
 
@@ -259,7 +259,7 @@ it('offers a retry when the placement cannot be read', async () => {
 const secondBandAsked: Placement = {
   kind: 'asking',
   band: 2,
-  scores: [{ band: 1, score: 21, takenAt: knownTown.readAt, isPlacedOut: true }],
+  scores: [{ band: 1, score: 21, takenAt: knownLearner.readAt, isPlacedOut: true }],
   items: [
     {
       wordId: 'word-road',
