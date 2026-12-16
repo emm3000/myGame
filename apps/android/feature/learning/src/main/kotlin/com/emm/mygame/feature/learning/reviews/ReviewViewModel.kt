@@ -18,6 +18,7 @@ import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.feature.learning.reviews.sentence.turnedTo
+import com.emm.mygame.feature.learning.reviews.sitting.Sitting
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.Job
@@ -53,8 +54,6 @@ class ReviewViewModel(
 
     private var server: ReviewServerView = ReviewServerView.none
 
-    private var walked: Int = 0
-
     private var isShown: Boolean = true
 
     init {
@@ -71,11 +70,11 @@ class ReviewViewModel(
                 voice.stopOwn()
             }
             ReviewIntent.RetryTapped -> if ((_state.value as? ReviewUiState.Reviewing)?.isBusy != true) open()
-            is ReviewIntent.ChoiceChosen -> edit {
-                val chosen: ReviewUiState.ReviewCard? =
-                    (it.card as? ReviewUiState.ReviewCard.Recognition)?.copy(chosen = intent.choice)
-                it.copy(card = chosen ?: it.card)
+            ReviewIntent.StartTapped -> {
+                val end: ReviewUiState.NothingDue? = _state.value as? ReviewUiState.NothingDue
+                if (end?.isReviewDue == true) open(sitting = Sitting.none)
             }
+            is ReviewIntent.ChoiceChosen -> edit { it.withChosen(intent.choice) }
             is ReviewIntent.AnswerChanged -> drawn { it.withTyped(intent.answer) }
             is ReviewIntent.SupportTapped -> redraw { it.withSupportTapped(intent.spanIndex) }
             ReviewIntent.ListenTapped -> voice.tapListen(_state.value)
@@ -94,7 +93,7 @@ class ReviewViewModel(
         isShown = true
         when (val shown: ReviewUiState = _state.value) {
             ReviewUiState.Loading -> open()
-            is ReviewUiState.NothingDue -> wait(shown.dueAt + server.gap)
+            is ReviewUiState.NothingDue -> wait(shown.dueAt + server.gap, shown.isReviewDue)
             ReviewUiState.Failed,
             ReviewUiState.NoCards,
             is ReviewUiState.LessonReady,
@@ -103,7 +102,8 @@ class ReviewViewModel(
         }
     }
 
-    private fun open() {
+    private fun open(sitting: Sitting = server.sitting) {
+        server = server.copy(sitting = sitting)
         reads.cancel()
         voice.stopOwn()
         _state.value = ReviewUiState.Loading
@@ -117,9 +117,9 @@ class ReviewViewModel(
         reads = reads.copy(reading = reading)
     }
 
-    private fun wait(nextDueAt: Instant) {
+    private fun wait(nextDueAt: Instant, isReviewDue: Boolean) {
         voice.leaveCard()
-        val rereading: Job = viewModelScope.launch { rereadWhenDue(nextDueAt) }
+        val rereading: Job = viewModelScope.launch { rereadWhenDue(nextDueAt, isReviewDue) }
         reads = reads.copy(rereading = rereading)
     }
 
@@ -128,7 +128,7 @@ class ReviewViewModel(
         learnerReading = viewModelScope.launch {
             val read: LearnerSnapshot = learner.readTriedTwice() ?: return@launch
             server = server.copy(learner = read)
-            _state.value = _state.value.withLearner(read, server.reviewedLesson)
+            _state.value = _state.value.withLearner(read)
         }
     }
 
@@ -139,22 +139,24 @@ class ReviewViewModel(
         val nextDueAt: Instant? = reviews.nextDueAt
         when {
             lessonReady != null -> _state.value = lessonReady
-            first != null -> _state.value = ReviewUiState.Reviewing(
-                walked = walked,
-                dueCount = reviews.due.size,
+            first != null -> _state.value = server.dealing(
                 card = voice.dealtOn(reviewCardOf(first, voice.listen)),
-                step = ReviewUiState.ReviewStep.Answering,
+                dueCount = reviews.due.size,
                 isDealtFromStack = isDealtFromStack,
             )
             nextDueAt == null -> _state.value = ReviewUiState.NoCards
-            else -> wait(nextDueAt)
+            else -> wait(nextDueAt, isReviewDue = false)
         }
     }
 
-    private suspend fun rereadWhenDue(nextDueAt: Instant) {
-        _state.value = server.endAt(nextDueAt)
-        delay(countdownTo(finishesAt = nextDueAt, now = serverNow(clock, server.gap)))
-        present(measured(learning.reviewsOnceReached()), isDealtFromStack = false)
+    private suspend fun rereadWhenDue(nextDueAt: Instant, isReviewDue: Boolean) {
+        val now: Instant = serverNow(clock, server.gap)
+        val end: ReviewUiState.NothingDue = server.endAt(nextDueAt, now, isReviewDue)
+        _state.value = end
+        delay(countdownTo(finishesAt = nextDueAt, now = now))
+        val reread: DueReviews = measured(learning.reviewsOnceReached())
+        if (reread.due.isEmpty()) return present(reread, isDealtFromStack = false)
+        _state.value = end.copy(isReviewDue = true)
     }
 
     private fun edit(change: (ReviewUiState.Reviewing) -> ReviewUiState.Reviewing) {
@@ -205,9 +207,10 @@ class ReviewViewModel(
             return drawn { it.turnedTo(ReviewUiState.SentenceStage.Compared(verdict.comparison)) }
         }
         if (verdict == ReviewVerdict.NearMiss) return stepTo(step)
+        server = server.copy(sitting = server.sitting.answered(card.wordId, verdict))
         _effects.send(ReviewEffect.Answered)
         val reread: DueReviews? = (learning.reviews() as? ReviewsReadResult.Read)?.reviews?.let(::measured)
-        server = server.copy(reviewedLesson = server.dealtLesson, reread = reread)
+        server = server.copy(reread = reread)
         if (server.isLearnerReadDueAfter(verdict)) readLearner()
         stepTo(step)
     }
@@ -216,7 +219,6 @@ class ReviewViewModel(
         val reviewing: ReviewUiState.Reviewing = _state.value as? ReviewUiState.Reviewing ?: return
         if (!reviewing.isRated) return
         voice.leaveCard()
-        walked += 1
         val reviews: DueReviews = server.reread ?: return open()
         server = server.copy(reread = null)
         present(reviews, isDealtFromStack = reviewing.step is ReviewUiState.ReviewStep.Correct)

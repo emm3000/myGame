@@ -259,6 +259,8 @@ class ReviewHeardFirstViewModelTest {
 
         learning.answerRead(dueNow(spannedSchool))
         advanceTimeBy(3.seconds)
+        learning.answerRead(dueNow(spannedSchool))
+        viewModel.onIntent(ReviewIntent.StartTapped)
         runCurrent()
 
         assertTrue("the word and the frame are in sight", reviewingOf(viewModel).isHeardFirst)

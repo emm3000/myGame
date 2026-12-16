@@ -120,12 +120,11 @@ internal val coffeeRecall: DueReview.Recall = DueReview.Recall(
 internal fun lessonOf(
     id: String,
     standings: List<WordStanding> = emptyList(),
-    isRetained: Boolean = false,
 ): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = LessonId(id),
     theme = "home",
     isStudied = standings.any { standing: WordStanding -> standing != WordStanding.NotStarted },
-    isRetained = isRetained,
+    isRetained = false,
     wordCount = standings.size,
     enteringWordCount = standings.size,
     readings = emptyList(),

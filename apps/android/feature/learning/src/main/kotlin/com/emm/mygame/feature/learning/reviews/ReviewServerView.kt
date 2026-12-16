@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.feature.learning.reviews.sitting.Sitting
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -11,15 +12,13 @@ internal data class ReviewServerView(
     val gap: Duration,
     val readFirstOnArrival: List<LessonId>?,
     val reread: DueReviews?,
-    val dealtLesson: LessonId?,
     val isAnswerInDoubt: Boolean,
-    val reviewedLesson: LessonId?,
     val learner: LearnerSnapshot?,
+    val sitting: Sitting,
 ) {
 
     fun dealt(reviews: DueReviews): ReviewServerView = copy(
         readFirstOnArrival = readFirstOnArrival ?: reviews.readFirst,
-        dealtLesson = reviews.due.firstOrNull()?.lesson,
         isAnswerInDoubt = false,
     )
 
@@ -36,18 +35,30 @@ internal data class ReviewServerView(
 
     private fun isRoundEndIn(reviews: DueReviews): Boolean = reviews.due.isEmpty() || lessonReadyIn(reviews) != null
 
-    fun endAt(nextDueAt: Instant): ReviewUiState.NothingDue =
-        ReviewUiState.NothingDue(dueAt = nextDueAt - gap, path = lessonPathOf(learner, reviewedLesson))
+    fun dealing(card: ReviewUiState.ReviewCard, dueCount: Int, isDealtFromStack: Boolean): ReviewUiState.Reviewing =
+        ReviewUiState.Reviewing(
+            walked = sitting.ratedCount,
+            dueCount = dueCount,
+            card = card,
+            step = ReviewUiState.ReviewStep.Answering,
+            isDealtFromStack = isDealtFromStack,
+        )
+
+    fun endAt(nextDueAt: Instant, now: Instant, isReviewDue: Boolean): ReviewUiState.NothingDue =
+        ReviewUiState.NothingDue(
+            dueAt = nextDueAt - gap,
+            isReviewDue = isReviewDue,
+            sitting = sitting.endAt(now, gap),
+        )
 
     companion object {
         val none: ReviewServerView = ReviewServerView(
             gap = Duration.ZERO,
             readFirstOnArrival = null,
             reread = null,
-            dealtLesson = null,
             isAnswerInDoubt = false,
-            reviewedLesson = null,
             learner = null,
+            sitting = Sitting.none,
         )
     }
 }
