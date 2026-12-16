@@ -2,7 +2,6 @@ package com.emm.mygame.feature.today
 
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.formatQuantity
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.PlayerCopy
@@ -49,15 +48,6 @@ internal fun PlayerCopy.workTitleOf(work: TodayUiState.RunningWork): MyGameLabel
 
 internal fun PlayerCopy.workTimeOf(work: TodayUiState.RunningWork): MyGameLabel =
     chrome { finishLabelOf(work.remaining, work.finishesAt, todayDurationCopy) }
-
-internal fun PlayerCopy.jobTitleOf(job: TodayUiState.JobOut): MyGameLabel = when (job.phase) {
-    TownSnapshot.JobPhase.Outbound -> chrome(R.string.today_job_on_the_way)
-    TownSnapshot.JobPhase.Working -> chrome(R.string.today_job_working)
-    TownSnapshot.JobPhase.Returning -> chrome(R.string.today_job_coming_back)
-}
-
-internal fun PlayerCopy.jobTimeOf(job: TodayUiState.JobOut): MyGameLabel =
-    chrome { finishLabelOf(job.remaining, job.finishesAt, todayDurationCopy) }
 
 internal fun placeNameOf(kind: TownBuildingKind): Int = when (kind) {
     TownBuildingKind.Homes -> R.string.today_place_homes

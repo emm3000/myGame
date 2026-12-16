@@ -6,5 +6,4 @@ data class TownNavigation(
     val onPlaceOpen: (TownBuildingKind) -> Unit,
     val onNewsOpen: () -> Unit,
     val onSchoolOpen: () -> Unit,
-    val onMapOpen: () -> Unit,
 )

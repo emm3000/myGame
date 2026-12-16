@@ -2,13 +2,8 @@ import {
   type ApiError,
   type ApiErrorKind,
   ApiErrorSchema,
-  type CallJobBack,
-  type CleanUpQuote,
-  CleanUpQuoteSchema,
   type ForgotPasswordRequest,
   type FoundTown,
-  type JobQuote,
-  JobQuoteSchema,
   type KeepGoingFrames,
   KeepGoingFramesSchema,
   type LearnerOverview,
@@ -23,8 +18,6 @@ import {
   PlacementSchema,
   type Player,
   PlayerSchema,
-  type RegionMap,
-  RegionMapSchema,
   type Report,
   ReportSchema,
   type ResetPasswordRequest,
@@ -37,8 +30,6 @@ import {
   ReviewsSchema,
   type Scaffold,
   type ScaffoldChange,
-  type SendCleanUp,
-  type SendJob,
   type SignInRequest,
   type SignUpRequest,
   type StartBuildingWork,
@@ -81,12 +72,6 @@ export interface ApiClient {
   stopBuildingWork(target: StopBuildingWork): Promise<ApiOutcome<TownOverview>>
   placeHiringOrder(order: PlaceHiringOrder): Promise<ApiOutcome<TownOverview>>
   stopHiringOrder(target: StopHiringOrder): Promise<ApiOutcome<TownOverview>>
-  regionMap(area?: number): Promise<ApiOutcome<RegionMap>>
-  quoteJob(job: SendJob): Promise<ApiOutcome<JobQuote>>
-  sendJob(job: SendJob): Promise<ApiOutcome<TownOverview>>
-  callJobBack(target: CallJobBack): Promise<ApiOutcome<TownOverview>>
-  quoteCleanUp(cleanUp: SendCleanUp): Promise<ApiOutcome<CleanUpQuote>>
-  sendCleanUp(cleanUp: SendCleanUp): Promise<ApiOutcome<TownOverview>>
   startLesson(lessonId: string): Promise<ApiOutcome<LearnerOverview>>
   reviews(): Promise<ApiOutcome<Reviews>>
   reviewHint(wordId: string): Promise<ApiOutcome<ReviewHint>>
@@ -250,33 +235,6 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       const response = await send(`/town/hiring/${hire}/${encodeURIComponent(startedAt)}`, {
         method: 'DELETE',
       })
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    regionMap: async (area) => {
-      const path = area === undefined ? '/town/map' : `/town/map/${area}`
-      const response = await send(path, { method: 'GET' })
-      return response === undefined ? unexpected : bodyOf(response, RegionMapSchema)
-    },
-    quoteJob: async (job) => {
-      const response = await postJson('/town/jobs/quote', job)
-      return response === undefined ? unexpected : bodyOf(response, JobQuoteSchema)
-    },
-    sendJob: async (job) => {
-      const response = await postJson('/town/jobs', job)
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    callJobBack: async ({ sentAt }) => {
-      const response = await send(`/town/jobs/${encodeURIComponent(sentAt)}/call-back`, {
-        method: 'POST',
-      })
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    quoteCleanUp: async (cleanUp) => {
-      const response = await postJson('/town/clean-ups/quote', cleanUp)
-      return response === undefined ? unexpected : bodyOf(response, CleanUpQuoteSchema)
-    },
-    sendCleanUp: async (cleanUp) => {
-      const response = await postJson('/town/clean-ups', cleanUp)
       return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
     },
     startLesson: async (lessonId) => {

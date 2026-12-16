@@ -11,7 +11,7 @@ class NavigatorTabTest : NavigatorFixture() {
 
     @Test
     fun `a tab change cuts the stack to Today and adds the tab's root`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.News)
 
         navigatorOf(backStack).openTab(Tab.Learn)
 
@@ -29,7 +29,7 @@ class NavigatorTabTest : NavigatorFixture() {
 
     @Test
     fun `the open tab's own button returns to its root`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.News)
 
         navigatorOf(backStack).openTab(Tab.Town)
 
@@ -65,7 +65,7 @@ class NavigatorTabTest : NavigatorFixture() {
 
     @Test
     fun `the open tab is read from the stack`() {
-        assertEquals(Tab.Town, listOf(Destination.Today, Destination.Town, Destination.Map).openTab())
+        assertEquals(Tab.Town, listOf(Destination.Today, Destination.Town, Destination.News).openTab())
         assertEquals(Tab.Today, listOf<NavKey>(Destination.Today).openTab())
         assertEquals(Tab.Me, listOf(Destination.Today, Destination.Settings).openTab())
     }

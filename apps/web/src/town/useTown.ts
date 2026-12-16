@@ -5,7 +5,6 @@ import { elapsedMsSince } from '../time/elapsedMsSince'
 import { longestTimeoutMs } from '../time/longestTimeoutMs'
 import { useRereadOnFocus } from '../time/useRereadOnFocus'
 import { firstHireEntries, type HireEntries } from './hireCardOf'
-import { jobNextInstantOf } from './jobNextInstantOf'
 import { type LiveTown, liveTownAt, secondsUntil } from './liveTown'
 import { nothingRegistered, type Registered, registeredBetween } from './registeredBetween'
 import { townRepaintDelayMsOf } from './townRepaintDelayMsOf'
@@ -23,8 +22,6 @@ export type TownState =
 
 export interface TownHandle {
   readonly state: TownState
-  readonly away: TownOverview['away']
-  readonly forgetAway: () => void
   readonly adopt: (overview: TownOverview) => void
   readonly reread: () => void
   readonly hireEntries: HireEntries
@@ -49,9 +46,6 @@ const slotFinishSecondsOf = (overview: TownOverview): number =>
 const hiringEndSecondsOf = (overview: TownOverview): number =>
   overview.hiring.order === null ? 0 : secondsUntil(overview.hiring.order.endsAt, overview, 0)
 
-const jobNextSecondsOf = (overview: TownOverview): number =>
-  overview.job === null ? 0 : secondsUntil(jobNextInstantOf(overview.job), overview, 0)
-
 const seasonEndSecondsOf = (overview: TownOverview): number =>
   overview.season === null ? 0 : secondsUntil(overview.season.endsAt, overview, 0)
 
@@ -66,7 +60,6 @@ function useRereadPolicy(lastRead: LastRead | undefined, read: () => void): void
     const finishSeconds = [
       slotFinishSecondsOf(lastRead.overview),
       hiringEndSecondsOf(lastRead.overview),
-      jobNextSecondsOf(lastRead.overview),
       seasonEndSecondsOf(lastRead.overview),
     ]
     for (const seconds of finishSeconds.filter((seconds) => seconds > 0)) {
@@ -112,7 +105,6 @@ function useDisplayClock(lastRead: LastRead | undefined, hireEntries: HireEntrie
 export function useTown(apiClient: ApiClient): TownHandle {
   const [lastRead, setLastRead] = useState<LastRead>()
   const [refusal, setRefusal] = useState<ApiRefusal>()
-  const [away, setAway] = useState<TownOverview['away']>(null)
   const [hireEntries, setHireEntries] = useState(firstHireEntries)
   const isReading = useRef(false)
 
@@ -125,7 +117,6 @@ export function useTown(apiClient: ApiClient): TownHandle {
         held === undefined ? nothingRegistered : registeredBetween(held.overview, overview),
       readSequence: (held?.readSequence ?? 0) + 1,
     }))
-    setAway((held) => overview.away ?? held)
     setRefusal(undefined)
   }, [])
 
@@ -154,8 +145,7 @@ export function useTown(apiClient: ApiClient): TownHandle {
   const enterHire = useCallback((hire: HireKind, entry: string): void => {
     setHireEntries((held) => ({ ...held, [hire]: entry }))
   }, [])
-  const forgetAway = useCallback((): void => setAway(null), [])
-  const handle = { away, forgetAway, adopt, reread, hireEntries, enterHire }
+  const handle = { adopt, reread, hireEntries, enterHire }
 
   if (refusal === 'TownNotFound') {
     return { state: { kind: 'noTown' }, ...handle }

@@ -7,7 +7,6 @@ import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
@@ -40,8 +39,6 @@ class ReportRepositoryTest {
     private val occurredAt: Instant = Instant.parse("2026-11-05T09:10:00Z")
 
     private val drawnReadAt: Instant = Instant.parse("2026-11-05T10:00:00.120Z")
-
-    private val firstSite: TownSite = TownSite(region = 1, area = 2, site = 3)
 
     private val refund: List<TownAmount> =
         listOf(TownAmount(TownResourceKind.Money, 120), TownAmount(TownResourceKind.Material, 40))
@@ -162,63 +159,6 @@ class ReportRepositoryTest {
             listOf(TownNews.HiringStopped(occurredAt, TownHireKind.Truck, delivered = 1, stopped = 4, refund)),
             read().news,
         )
-    }
-
-    @Test
-    fun `reads a job back with its pay`() = runTest {
-        api.enqueue(json(200, reportOf(news = job("jobBack"))))
-
-        assertEquals(
-            listOf(TownNews.JobBack(occurredAt, firstSite, listOf(TownAmount(TownResourceKind.Food, 40)))),
-            read().news,
-        )
-    }
-
-    @Test
-    fun `reads a job called back with its pay`() = runTest {
-        api.enqueue(json(200, reportOf(news = job("jobCalledBack"))))
-
-        assertEquals(
-            listOf(TownNews.JobCalledBack(occurredAt, firstSite, listOf(TownAmount(TownResourceKind.Food, 40)))),
-            read().news,
-        )
-    }
-
-    @Test
-    fun `reads a clean-up done with its reward`() = runTest {
-        api.enqueue(json(200, reportOf(news = cleanUpDone(money = 1, food = 2, power = 3, material = 4))))
-
-        assertEquals(
-            listOf(
-                TownNews.CleanUpDone(
-                    occurredAt,
-                    firstSite,
-                    listOf(
-                        TownAmount(TownResourceKind.Money, 1),
-                        TownAmount(TownResourceKind.Food, 2),
-                        TownAmount(TownResourceKind.Power, 3),
-                        TownAmount(TownResourceKind.Material, 4),
-                    ),
-                ),
-            ),
-            read().news,
-        )
-    }
-
-    @Test
-    fun `leaves out a resource the reward does not hold`() = runTest {
-        api.enqueue(json(200, reportOf(news = cleanUpDone(money = 0, food = 0, power = 3, material = 0))))
-
-        val reward: List<TownAmount> = (read().news.single() as TownNews.CleanUpDone).reward
-
-        assertEquals(listOf(TownAmount(TownResourceKind.Power, 3)), reward)
-    }
-
-    @Test
-    fun `reads a clean-up failed`() = runTest {
-        api.enqueue(json(200, reportOf(news = cleanUpFailed())))
-
-        assertEquals(listOf(TownNews.CleanUpFailed(occurredAt, firstSite)), read().news)
     }
 
     @Test
@@ -468,23 +408,10 @@ class ReportRepositoryTest {
         """{"kind":"hiringStopped","params":{"hire":"$hire","delivered":1,"stopped":4,"refund":$REFUND},""" +
             """"occurredAt":"$OCCURRED_AT"}"""
 
-    private fun job(kind: String): String =
-        """{"kind":"$kind","params":{"site":$SITE,"pay":{"money":0,"food":40,"power":0,"material":0}},""" +
-            """"occurredAt":"$OCCURRED_AT"}"""
-
-    private fun cleanUpDone(money: Int, food: Int, power: Int, material: Int): String =
-        """{"kind":"cleanUpDone","params":{"site":$SITE,""" +
-            """"reward":{"money":$money,"food":$food,"power":$power,"material":$material}},""" +
-            """"occurredAt":"$OCCURRED_AT"}"""
-
-    private fun cleanUpFailed(): String =
-        """{"kind":"cleanUpFailed","params":{"site":$SITE},"occurredAt":"$OCCURRED_AT"}"""
-
     private fun becameCity(): String = """{"kind":"becameCity","occurredAt":"$OCCURRED_AT"}"""
 
     private companion object {
         const val OCCURRED_AT: String = "2026-11-05T09:10:00.000Z"
-        const val SITE: String = """{"region":1,"area":2,"site":3}"""
         const val REFUND: String = """{"money":120,"food":0,"power":0,"material":40}"""
     }
 }

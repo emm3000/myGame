@@ -7,9 +7,6 @@ import type { WaitingList } from '../building/domain/WaitingList'
 import type { Hires } from '../hiring/domain/Hires'
 import type { HiringSlot } from '../hiring/domain/HiringOrder'
 import { hireKinds } from '../hiring/domain/hireKinds'
-import type { Job, JobSlot } from '../jobs/domain/Job'
-import { jobInstantsOf, uncalledJobInstantsOf } from '../jobs/domain/jobInstantsOf'
-import { refuseInvalidTeam } from '../jobs/domain/refuseInvalidTeam'
 import { resourceKinds } from '../resources/domain/resourceKinds'
 import type { Stocks } from '../resources/domain/Stocks'
 import type { StoredTown } from './TownState'
@@ -102,73 +99,10 @@ const refuseInvalidHiring = (slot: HiringSlot): DomainError | undefined => {
   return refuseInvalidCost(slot.costPerHire)
 }
 
-const refuseInvalidPayPercent = (payPercent: Job['payPercent']): DomainError | undefined => {
-  const invalid = resourceKinds.find((resource) => !isWholeFromOne(payPercent[resource]))
-  return invalid === undefined
-    ? undefined
-    : { kind: 'InvalidPayPercent', resource: invalid, percent: payPercent[invalid] }
-}
-
-const refuseCallBackOutsideWork = (job: Job): DomainError | undefined => {
-  const { sentAt, calledBackAt } = job
-  if (calledBackAt === undefined) {
-    return undefined
-  }
-  if (calledBackAt.epochMilliseconds < sentAt.epochMilliseconds) {
-    return { kind: 'SlotStartsAfterFinish', startedAt: sentAt, finishesAt: calledBackAt }
-  }
-  const { leavesAt } = uncalledJobInstantsOf(job)
-  return calledBackAt.epochMilliseconds < leavesAt.epochMilliseconds
-    ? undefined
-    : { kind: 'SlotStartsAfterFinish', startedAt: calledBackAt, finishesAt: leavesAt }
-}
-
-const wasteSizes: ReadonlyArray<number> = [1, 2, 3]
-
-const refuseInvalidCleanUp = (job: Job): DomainError | undefined => {
-  const { cleanUp } = job
-  if (cleanUp === undefined) {
-    return isWholeFromOne(job.hours) ? undefined : { kind: 'InvalidJobHours', hours: job.hours }
-  }
-  if (job.hours !== 0) {
-    return { kind: 'InvalidJobHours', hours: job.hours }
-  }
-  const { size, waste, strength, hasArrived } = cleanUp
-  const isValid =
-    wasteSizes.includes(size) &&
-    isWholeFromZero(waste) &&
-    isWholeFromOne(strength) &&
-    !(hasArrived && job.calledBackAt !== undefined)
-  return isValid ? undefined : { kind: 'InvalidCleanUp', size, waste, strength }
-}
-
-const refuseInvalidJobTerms = (job: Job): DomainError | undefined =>
-  refuseInvalidTeam(job.team) ??
-  refuseInvalidCleanUp(job) ??
-  refuseInvalidDuration(job.oneWaySeconds) ??
-  refuseInvalidCost(job.pay) ??
-  refuseInvalidPayPercent(job.payPercent) ??
-  refuseCallBackOutsideWork(job)
-
-const refuseInvalidJob = (slot: JobSlot, storedAt: Instant): DomainError | undefined => {
-  if (slot.kind === 'idle') {
-    return undefined
-  }
-  const refusal = refuseInvalidJobTerms(slot)
-  if (refusal !== undefined) {
-    return refusal
-  }
-  const { returnsAt } = jobInstantsOf(slot)
-  return returnsAt.epochMilliseconds < storedAt.epochMilliseconds
-    ? { kind: 'SlotFinishesBeforeStored', storedAt, finishesAt: returnsAt }
-    : undefined
-}
-
 export const refuseInvalidTown = (stored: StoredTown): DomainError | undefined =>
   refuseInvalidStocks(stored.stocks) ??
   refuseInvalidLevels(stored.buildingLevels) ??
   refuseInvalidSlot(stored.workSlot, stored.storedAt) ??
   refuseInvalidWaitingList(stored.waitingList) ??
   refuseInvalidHires(stored.hires) ??
-  refuseInvalidHiring(stored.hiringSlot) ??
-  refuseInvalidJob(stored.jobSlot, stored.storedAt)
+  refuseInvalidHiring(stored.hiringSlot)

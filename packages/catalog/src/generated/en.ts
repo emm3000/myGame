@@ -20,44 +20,6 @@ export const mailResetSubject = (): string => `Change your password`
 export const mailResetText = ({ link }: { readonly link: string | number }): string => `Someone asked to change your Townword password. If it was you, open this link and choose a new one:\n\n${String(link)}\n\nThe link works for one hour and only once.\n\nIf you did not ask for this, ignore this email: your password stays the same.`
 export const mailVerificationSubject = (): string => `Confirm your email`
 export const mailVerificationText = ({ link }: { readonly link: string | number }): string => `Open this link to confirm this email for your town:\n\n${String(link)}\n\nThe link works for 24 hours and only once. If it expires, ask for another one from your town.\n\nIf you have not started a town, ignore this email.`
-export const mapArea = ({ area }: { readonly area: string | number }): string => `Area ${String(area)}`
-export const mapBackToOwnArea = (): string => `Back to your area`
-export const mapCleanUpAction = (): string => `Clean the waste`
-export const mapCleanUpActionTo = ({ site }: { readonly site: string | number }): string => `Clean the waste at site ${String(site)}`
-export const mapCleanUpShort = (): string => `Your team cannot clean all this waste. Send more workers or trucks.`
-export const mapCleanUpTeam = ({ strength }: { readonly strength: string | number }): string => `Your team: ${String(strength)}`
-export const mapCleanUpTitle = ({ site }: { readonly site: string | number }): string => `Cleaning at site ${String(site)}`
-export const mapCleanUpOutTitle = (): string => `Cleaning the waste`
-export const mapFree = (): string => `Free`
-export const mapJobAtHome = ({ count }: { readonly count: string | number }): string => `${String(count)} at home`
-export const mapJobCountNeeded = (): string => `Send 0, 1, 2 or more.`
-export const mapJobHours = (): string => `Hours of work`
-export const mapJobHoursNeeded = (): string => `Work for 1 hour or more.`
-export const mapJobPay = ({ amounts }: { readonly amounts: string | number }): string => `This job pays ${String(amounts)}`
-export const mapJobSend = (): string => `Send the team`
-export const mapJobTitle = ({ site }: { readonly site: string | number }): string => `Job at site ${String(site)}`
-export const mapJobTrucks = (): string => `Trucks to send`
-export const mapJobWorkers = (): string => `Workers to send`
-export const mapJobOutCallBack = (): string => `Call the team back`
-export const mapJobOutCalledBack = (): string => `Called back, coming back`
-export const mapJobOutOutbound = (): string => `On the way`
-export const mapJobOutPay = ({ amounts }: { readonly amounts: string | number }): string => `Pay: ${String(amounts)}`
-export const mapJobOutReturning = (): string => `Coming back`
-export const mapJobOutSite = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Region ${String(region)}, area ${String(area)}, site ${String(site)}`
-export const mapJobOutTeam = ({ trucks, workers }: { readonly trucks: number; readonly workers: number }): string => `Your team: ${workers === 1 ? `1 worker` : `${String(workers)} workers`}, ${trucks === 1 ? `1 truck` : `${String(trucks)} trucks`}`
-export const mapJobOutTitle = (): string => `Job`
-export const mapJobOutWorking = (): string => `Working`
-export const mapLoading = (): string => `Reading the map…`
-export const mapNext = (): string => `Next area`
-export const mapOwnTown = (): string => `Your town`
-export const mapPrevious = (): string => `Previous area`
-export const mapRowLink = (): string => `Go to the map`
-export const mapSendTeam = (): string => `Send a team`
-export const mapSendTeamTo = ({ site }: { readonly site: string | number }): string => `Send a team to site ${String(site)}`
-export const mapSite = ({ site }: { readonly site: string | number }): string => `Site ${String(site)}`
-export const mapTitle = (): string => `Map`
-export const mapWasteAmount = ({ waste }: { readonly waste: string | number }): string => `Waste: ${String(waste)}`
-export const mapWasteSize = ({ size }: { readonly size: string | number }): string => `Waste site, size ${String(size)}`
 export const namesHiresTruck = (): string => `Trucks`
 export const namesHiresWorker = (): string => `Workers`
 export const namesPlacesFactory = (): string => `Factory`
@@ -71,9 +33,6 @@ export const namesSeasonsFall = (): string => `fall`
 export const namesSeasonsSpring = (): string => `spring`
 export const namesSeasonsSummer = (): string => `summer`
 export const namesSeasonsWinter = (): string => `winter`
-export const namesTerrainsFields = (): string => `Fields`
-export const namesTerrainsHills = (): string => `Hills`
-export const namesTerrainsRiver = (): string => `River`
 export const namesTownResourcesFood = (): string => `food`
 export const namesTownResourcesMaterial = (): string => `material`
 export const namesTownResourcesMoney = (): string => `money`
@@ -114,7 +73,6 @@ export const placementSkip = (): string => `Skip the placement`
 export const placementStart = (): string => `Start the placement`
 export const placementTitle = (): string => `Placement`
 export const placementWaitForOther = (): string => `Wait until your other choice is sent.`
-export const refusalAreaNotFound = (): string => `That area is past the end of the map.`
 export const refusalBlankTownName = (): string => `Write a name for your town.`
 export const refusalBuildingWorkNotFound = ({ level }: { readonly level: string | number }): string => `The work for level ${String(level)} is no longer on the list. It may have finished.`
 export const refusalEmailTaken = (): string => `There is already an account with that email. Sign in with it or use another email.`
@@ -124,19 +82,10 @@ export const refusalHintOnRecognition = (): string => `You choose this word from
 export const refusalHiringOrderNotFound = (): string => `This hiring has already ended.`
 export const refusalHiringSlotBusy = (): string => `You are already hiring. Wait for that hiring to end.`
 export const refusalInvalidCredentials = (): string => `The email or the password is not correct.`
-export const refusalInvalidTeam = (): string => `Choose at least one worker or truck for the team.`
-export const refusalJobAlreadyReturning = (): string => `Your team is already on its way back.`
-export const refusalJobHoursOutOfRange = ({ maxHours }: { readonly maxHours: string | number }): string => `A job lasts from 1 to ${String(maxHours)} hours.`
-export const refusalJobNotFound = (): string => `This job has already ended.`
-export const refusalJobSiteOutOfBounds = (): string => `That site is not on the map.`
-export const refusalJobToOwnSite = (): string => `That site is your town. Choose another site.`
 export const refusalLessonAlreadyStudied = (): string => `You already studied that lesson: its words are in your reviews.`
 export const refusalMailNotSent = (): string => `We could not send it.`
 export const refusalMalformedEmail = (): string => `Enter a valid email, like name@example.com.`
 export const refusalNoSentenceToGrade = (): string => `There is no sentence to compare on this card. Go back to your reviews to see it again.`
-export const refusalNoWasteYet = (): string => `That site is clean for now. Come back later.`
-export const refusalNotAWasteSite = (): string => `That site has no waste. Choose a waste site.`
-export const refusalNotEnoughHiresAtHome = ({ atHome, count, hire }: { readonly atHome: string | number; readonly count: number; readonly hire: 'worker' | 'truck' }): string => `${hire === 'worker' ? `${count === 1 ? `The team needs 1 worker` : `The team needs ${String(count)} workers`} and you have ${String(atHome)} at home.` : hire === 'truck' ? `${count === 1 ? `The team needs 1 truck` : `The team needs ${String(count)} trucks`} and you have ${String(atHome)} at home.` : `${count === 1 ? `The team needs 1 truck` : `The team needs ${String(count)} trucks`} and you have ${String(atHome)} at home.`}`
 export const refusalNotEnoughPeople = ({ freePeople, requiredPeople }: { readonly freePeople: string | number; readonly requiredPeople: number }): string => `This work needs ${requiredPeople === 1 ? `1 free person` : `${String(requiredPeople)} free people`} and you have ${String(freePeople)}. Build your homes to a higher level.`
 export const refusalNotEnoughResources = (): string => `You do not have enough for this work. Wait until your town makes more.`
 export const refusalNotEnoughWords = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `This level needs ${String(needed)} ${standing === 'stable' ? `words out of learning` : standing === 'retained' ? `learned words` : `learned words`} and you have ${String(held)}. Study new lessons and review the words that are due.`
@@ -146,8 +95,6 @@ export const refusalPlayerAlreadyHoldsTown = (): string => `You already have a t
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
 export const refusalSentenceAwaitingGrade = (): string => `You already wrote this sentence. Go back to your reviews to say if you had the word.`
 export const refusalSentenceFeedbackUnavailable = (): string => `The check is not available now. Your sentence was not checked. Try again later.`
-export const refusalSiteHeld = (): string => `Another town is on that site. Choose a free site.`
-export const refusalTeamAlreadyOut = (): string => `Your team is already out. Wait for it to come back.`
 export const refusalTokenInvalid = (): string => `That link does not work: it has expired, it was already used or it was never sent. Ask for another one.`
 export const refusalTopLevelReached = ({ level }: { readonly level: string | number }): string => `This building is already at its top level, ${String(level)}.`
 export const refusalTownNotFound = (): string => `You have no town yet. Name it to start it.`
@@ -163,18 +110,13 @@ export const reportNewsAll = (): string => `Read all the news`
 export const reportNewsBecameCity = (): string => `Your town is now a city.`
 export const reportNewsBuildingWorkFinished = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}: now level ${String(level)}.`
 export const reportNewsBuildingWorkStopped = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `You stopped the work: ${String(place)}, level ${String(level)}.`
-export const reportNewsCleanUpDone = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Your team cleaned the waste at region ${String(region)}, area ${String(area)}, site ${String(site)}.`
-export const reportNewsCleanUpFailed = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Your team could not clean the waste at region ${String(region)}, area ${String(area)}, site ${String(site)}.`
 export const reportNewsClose = (): string => `Close the news`
 export const reportNewsHiringDeliveredTruck = ({ count }: { readonly count: number }): string => `${count === 1 ? `You hired 1 truck.` : `You hired ${String(count)} trucks.`}`
 export const reportNewsHiringDeliveredWorker = ({ count }: { readonly count: number }): string => `${count === 1 ? `You hired 1 worker.` : `You hired ${String(count)} workers.`}`
 export const reportNewsHiringStoppedTruck = ({ count, delivered }: { readonly count: string | number; readonly delivered: string | number }): string => `You stopped hiring trucks: ${String(delivered)} of ${String(count)} came.`
 export const reportNewsHiringStoppedWorker = ({ count, delivered }: { readonly count: string | number; readonly delivered: string | number }): string => `You stopped hiring workers: ${String(delivered)} of ${String(count)} came.`
-export const reportNewsJobBack = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `Your team came back from region ${String(region)}, area ${String(area)}, site ${String(site)}.`
-export const reportNewsJobCalledBack = ({ area, region, site }: { readonly area: string | number; readonly region: string | number; readonly site: string | number }): string => `You called your team back from region ${String(region)}, area ${String(area)}, site ${String(site)}.`
 export const reportNewsLessonStopped = (): string => `You stopped studying a lesson.`
 export const reportNewsLessonStudied = (): string => `You studied a lesson.`
-export const reportNewsPay = ({ amounts }: { readonly amounts: string | number }): string => `Pay: ${String(amounts)}`
 export const reportNewsRefund = ({ amounts }: { readonly amounts: string | number }): string => `Back to you: ${String(amounts)}`
 export const reportNewsSkillEarned = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `You earned a ${String(resource)} skill: +${String(percent)} % ${String(resource)}.`
 export const reportNewsTitle = (): string => `Town News`
@@ -261,11 +203,7 @@ export const timeToday = ({ time }: { readonly time: string | number }): string 
 export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Build for ${String(cost)}`
 export const todayCanDoNow = (): string => `You can do now`
 export const todayFailed = (): string => `We could not read your lessons.`
-export const todayGained = (): string => `What your town earned`
 export const todayInProgress = (): string => `In progress`
-export const todayJobComingBack = (): string => `Your team is coming back, home in`
-export const todayJobOnTheWay = (): string => `Your team is on the way, at work in`
-export const todayJobWorking = (): string => `Your team is working, done in`
 export const todayKeepGoing = (): string => `Read more`
 export const todayLocked = (): string => `Locked`
 export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}`
@@ -326,8 +264,7 @@ export const townStockOf = ({ capacity }: { readonly capacity: string | number }
 export const townStocks = (): string => `In storage`
 export const townTipClose = (): string => `Close the tip`
 export const townTipFullStore = (): string => `When money, food, power or material is full, your town earns no more of it. Build the storage for more.`
-export const townTipJobs = (): string => `Your workers and trucks are free. Send a team on a job on the map for pay.`
-export const townTipOffice = (): string => `At the office you can hire workers and trucks. Send them on jobs on the map.`
+export const townTipOffice = (): string => `At the office you can hire workers and trucks.`
 export const townTipPeople = (): string => `Building work needs free people. Build the homes for more people.`
 export const townTipSeasons = (): string => `In spring, summer, fall and winter, your town can earn more, or not as much.`
 export const townTipTitle = (): string => `Tip`

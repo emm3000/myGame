@@ -28,7 +28,6 @@ fun TownRoute(
         onPlaceOpen = navigation.onPlaceOpen,
         onNewsOpen = navigation.onNewsOpen,
         onSchoolOpen = navigation.onSchoolOpen,
-        onMapOpen = navigation.onMapOpen,
         modifier = modifier,
         ring = ring,
     )

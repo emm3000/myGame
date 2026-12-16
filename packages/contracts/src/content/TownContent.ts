@@ -1,16 +1,10 @@
 import { z } from 'zod'
-import {
-  DurationSecondsSchema,
-  InstantSchema,
-  QuantitySchema,
-  WholeCountSchema,
-} from '../platform/Wire'
+import { InstantSchema, QuantitySchema, WholeCountSchema } from '../platform/Wire'
 import { TipKindSchema } from '../town/guidance/TipKind'
 import { ResourceAmountsSchema } from '../town/ResourceAmounts'
 import { ResourceKindSchema } from '../town/ResourceKind'
 import { SeasonDurationPercentSchema } from '../town/SeasonDurationPercent'
 import { SeasonKindSchema } from '../town/SeasonKind'
-import { TerrainSchema } from '../town/Terrain'
 
 const TownSeasonsSchema = z.strictObject({
   epoch: InstantSchema,
@@ -20,37 +14,6 @@ const TownSeasonsSchema = z.strictObject({
     z.record(ResourceKindSchema, WholeCountSchema.positive()),
   ),
   durationPercent: z.record(SeasonKindSchema, SeasonDurationPercentSchema),
-})
-
-const JobContentSchema = z.strictObject({
-  secondsPerArea: WholeCountSchema.positive(),
-  secondsPerSite: WholeCountSchema.positive(),
-  maxHours: WholeCountSchema.positive(),
-  payPerHour: z.record(
-    TerrainSchema,
-    z.strictObject({
-      money: z.literal(0),
-      food: WholeCountSchema,
-      power: WholeCountSchema,
-      material: WholeCountSchema,
-    }),
-  ),
-})
-
-const WasteSizeContentSchema = z.strictObject({
-  maxWaste: WholeCountSchema.positive(),
-  regrowHours: WholeCountSchema.positive(),
-})
-
-const WasteContentSchema = z.strictObject({
-  siteFraction: QuantitySchema.max(1),
-  moneyPerPoint: WholeCountSchema,
-  materialPerPoint: WholeCountSchema,
-  sizes: z.strictObject({
-    1: WasteSizeContentSchema,
-    2: WasteSizeContentSchema,
-    3: WasteSizeContentSchema,
-  }),
 })
 
 const TipsContentSchema = z
@@ -72,10 +35,7 @@ export const TownContentSchema = z.strictObject({
   sitesPerArea: WholeCountSchema.positive(),
   terrainBonusPerHour: QuantitySchema,
   waitingListCap: WholeCountSchema,
-  awayAfterSeconds: DurationSecondsSchema.positive(),
   wordNeed: WordNeedContentSchema,
-  job: JobContentSchema,
-  waste: WasteContentSchema,
   seasons: TownSeasonsSchema,
   tips: TipsContentSchema,
 })

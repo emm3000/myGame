@@ -65,7 +65,6 @@ class TownNamingArtTest {
                     state = TownUiState.Naming("", NamingStatus.Idle),
                     onIntent = {},
                     onSchoolOpen = {},
-                    onMapOpen = {},
                 )
             }
         }

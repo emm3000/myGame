@@ -17,10 +17,6 @@ export interface NewsRow {
 
 type NewsOf<Kind extends TownNewsItem['kind']> = Extract<TownNewsItem, { readonly kind: Kind }>
 
-type SiteKind = 'jobBack' | 'jobCalledBack' | 'cleanUpDone' | 'cleanUpFailed'
-
-type SiteLine = (catalog: ChromeCatalog, site: NewsOf<SiteKind>['params']['site']) => string
-
 const hiresDelivered: Readonly<
   Record<HireKind, (catalog: ChromeCatalog, count: number) => string>
 > = {
@@ -38,13 +34,6 @@ const hiringStopped: Readonly<
 > = {
   worker: (catalog, counts) => catalog.reportNewsHiringStoppedWorker(counts),
   truck: (catalog, counts) => catalog.reportNewsHiringStoppedTruck(counts),
-}
-
-const siteLines: Readonly<Record<SiteKind, SiteLine>> = {
-  jobBack: (catalog, site) => catalog.reportNewsJobBack(site),
-  jobCalledBack: (catalog, site) => catalog.reportNewsJobCalledBack(site),
-  cleanUpDone: (catalog, site) => catalog.reportNewsCleanUpDone(site),
-  cleanUpFailed: (catalog, site) => catalog.reportNewsCleanUpFailed(site),
 }
 
 const buildingWorkLineOf = (
@@ -88,11 +77,6 @@ function lineOf(catalog: ChromeCatalog, item: TownNewsItem): string {
     case 'hiringDelivered':
     case 'hiringStopped':
       return hiringLineOf(catalog, item)
-    case 'jobBack':
-    case 'jobCalledBack':
-    case 'cleanUpDone':
-    case 'cleanUpFailed':
-      return siteLines[item.kind](catalog, item.params.site)
     case 'becameCity':
       return catalog.reportNewsBecameCity()
     default: {
@@ -113,11 +97,6 @@ const amountsPhraseOf = (
 
 function amountsOf(catalog: ChromeCatalog, item: TownNewsItem): string | undefined {
   switch (item.kind) {
-    case 'jobBack':
-    case 'jobCalledBack':
-      return amountsPhraseOf(catalog, catalog.reportNewsPay, item.params.pay)
-    case 'cleanUpDone':
-      return amountsPhraseOf(catalog, catalog.reportNewsPay, item.params.reward)
     case 'buildingWorkStopped':
     case 'hiringStopped':
       return amountsPhraseOf(catalog, catalog.reportNewsRefund, item.params.refund)
@@ -126,7 +105,6 @@ function amountsOf(catalog: ChromeCatalog, item: TownNewsItem): string | undefin
     case 'lessonStopped':
     case 'skillEarned':
     case 'hiringDelivered':
-    case 'cleanUpFailed':
     case 'becameCity':
       return undefined
     default: {

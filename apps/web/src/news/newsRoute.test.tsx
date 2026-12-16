@@ -23,18 +23,13 @@ const passSeconds = async (seconds: number): Promise<void> => {
 
 const at = (time: string): string => `2026-11-10T${time}:00.000Z`
 
-const site = { region: 1, area: 3, site: 12 }
-const pay = { money: 0, food: 40, power: 0, material: 0 }
+const refund = { money: 0, food: 40, power: 0, material: 0 }
 
 const everyKind: ReadonlyArray<TownNewsItem> = [
   { kind: 'becameCity', occurredAt: at('08:59') },
-  { kind: 'cleanUpFailed', params: { site }, occurredAt: at('08:58') },
-  { kind: 'cleanUpDone', params: { site, reward: pay }, occurredAt: at('08:57') },
-  { kind: 'jobCalledBack', params: { site, pay }, occurredAt: at('08:56') },
-  { kind: 'jobBack', params: { site, pay }, occurredAt: at('08:55') },
   {
     kind: 'hiringStopped',
-    params: { hire: 'worker', delivered: 2, stopped: 3, refund: pay },
+    params: { hire: 'worker', delivered: 2, stopped: 3, refund },
     occurredAt: at('08:54'),
   },
   { kind: 'hiringDelivered', params: { hire: 'truck', count: 3 }, occurredAt: at('08:53') },
@@ -47,7 +42,7 @@ const everyKind: ReadonlyArray<TownNewsItem> = [
   { kind: 'lessonStudied', params: { lessonId: 'lesson-1' }, occurredAt: at('08:50') },
   {
     kind: 'buildingWorkStopped',
-    params: { building: 'homes', level: 3, refund: pay },
+    params: { building: 'homes', level: 3, refund },
     occurredAt: at('08:49'),
   },
   {
@@ -98,10 +93,6 @@ it('writes one line per event kind with its instant', async () => {
 
   expect(rowTexts()).toEqual([
     'Hoy, 09:59Tu pueblo ahora es una ciudad.',
-    'Hoy, 09:58Tu equipo no pudo limpiar los residuos de la región 1, zona 3, sitio 12.',
-    'Hoy, 09:57Tu equipo limpió los residuos de la región 1, zona 3, sitio 12.Pago: 40 de comida',
-    'Hoy, 09:56Llamaste de vuelta a tu equipo de la región 1, zona 3, sitio 12.Pago: 40 de comida',
-    'Hoy, 09:55Tu equipo volvió de la región 1, zona 3, sitio 12.Pago: 40 de comida',
     'Hoy, 09:54Paraste la contratación de trabajadores: llegaron 2 de 5.Recuperaste: 40 de comida',
     'Hoy, 09:53Contrataste 3 camiones.',
     'Hoy, 09:52Ganaste una habilidad de comida: +5 % de comida.',

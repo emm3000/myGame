@@ -13,7 +13,7 @@ const daysAfterEpoch = (days: number): Instant =>
 
 const unscaled = { money: 100, food: 100, power: 100, material: 100 }
 
-const unscaledDurations = { build: 100, hire: 100, road: 100 }
+const unscaledDurations = { build: 100, hire: 100 }
 
 const scaledSeasonSettings: TownSettings = {
   ...plainTownSettings,

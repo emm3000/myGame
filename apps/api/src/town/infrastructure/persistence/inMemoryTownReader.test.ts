@@ -6,7 +6,6 @@ import {
   inMemoryTownReader,
   inMemoryTowns,
   MemorySeenTips,
-  MemorySeenTowns,
 } from '@mygame/domain/testing'
 import { townReaderContract } from './townReaderContract.testSupport'
 
@@ -21,7 +20,6 @@ townReaderContract('inMemoryTownReader', async () => {
       towns,
       cards: inMemoryCards([]),
       seenTips,
-      seenTowns: new MemorySeenTowns(towns),
     }),
     towns,
     seenTips,

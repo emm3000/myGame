@@ -2,7 +2,6 @@ import type { DomainError } from '#DomainError'
 import type { CardRepository } from '#learning/domain/CardRepository'
 import type { PlayerId } from '#player/PlayerId'
 import { ok, type Result } from '#Result'
-import type { Instant } from '#time/Instant'
 import type { TownReader, TownWithSchool } from '../domain/TownReader'
 import type { TownRepository } from '../domain/TownRepository'
 import type { TipKind } from '../guidance/domain/TipKind'
@@ -11,7 +10,6 @@ export type TownReaderStores = {
   readonly towns: Pick<TownRepository, 'townOf'>
   readonly cards: Pick<CardRepository, 'cardsOf'>
   readonly seenTips: { seenTipsOf(playerId: PlayerId): Promise<ReadonlyArray<TipKind>> }
-  readonly seenTowns: { seenAtOf(playerId: PlayerId): Promise<Instant | undefined> }
 }
 
 export const inMemoryTownReader = (stores: TownReaderStores): TownReader => ({
@@ -31,7 +29,6 @@ export const inMemoryTownReader = (stores: TownReaderStores): TownReader => ({
       town: town.value,
       cards: cards.value,
       seenTips: await stores.seenTips.seenTipsOf(playerId),
-      seenAt: await stores.seenTowns.seenAtOf(playerId),
     })
   },
 })

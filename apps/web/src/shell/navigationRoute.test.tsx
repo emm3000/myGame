@@ -79,7 +79,6 @@ it("keeps Townword off the signed-in header and in the browser's title", async (
 
 it.each([
   ['/town/news', es.shellNavigationTown(), '/town'],
-  ['/town/map', es.shellNavigationTown(), '/town'],
   ['/learn/texts/text-1', es.shellNavigationLearn(), '/learn'],
   ['/reviews', es.shellNavigationToday(), '/'],
   ['/placement', es.shellNavigationToday(), '/'],

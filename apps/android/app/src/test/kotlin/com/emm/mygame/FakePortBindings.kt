@@ -16,7 +16,6 @@ import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownTextRepository
-import com.emm.mygame.core.model.town.jobs.TownRegionRepository
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
@@ -37,7 +36,7 @@ import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.FakeTownTextRepository
 import kotlin.time.Clock
 import org.koin.core.module.Module
-import org.koin.dsl.binds
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 fun fakePortBindings(
@@ -63,7 +62,7 @@ fun fakePortBindings(
     single { sessionEnds }
     single { languages }
     single { sessions }
-    single { towns } binds arrayOf(TownReader::class, TownRegionRepository::class)
+    single { towns } bind TownReader::class
     single { texts }
     single { keepGoing }
     single { learner }

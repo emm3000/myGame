@@ -45,10 +45,10 @@ export const seenTipsContract = (
       const { seenTips, registerMayors, seenTipsOf } = await arrange()
       await registerMayors([ana])
 
-      await seenTips.markSeen(ana, 'jobs')
+      await seenTips.markSeen(ana, 'fullStore')
       await seenTips.markSeen(ana, 'people')
 
-      expect(await seenTipsOf(ana)).toEqual(['people', 'jobs'])
+      expect(await seenTipsOf(ana)).toEqual(['people', 'fullStore'])
     })
 
     it('keeps the seen tips of one player from another', async () => {

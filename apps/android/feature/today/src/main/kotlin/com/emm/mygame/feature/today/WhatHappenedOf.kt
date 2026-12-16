@@ -24,9 +24,5 @@ internal fun newsEventOf(news: TownNews): TodayUiState.NewsEvent = when (news) {
     is TownNews.LessonStopped,
     is TownNews.HiringDelivered,
     is TownNews.HiringStopped,
-    is TownNews.JobBack,
-    is TownNews.JobCalledBack,
-    is TownNews.CleanUpDone,
-    is TownNews.CleanUpFailed,
     -> TodayUiState.NewsEvent.Plain(news)
 }

@@ -49,8 +49,6 @@ it.each([
   ['/', 'Hoy'],
   ['/town', 'Pueblo'],
   ['/town/news', 'Pueblo'],
-  ['/town/map', 'Pueblo'],
-  ['/town/map/1', 'Pueblo'],
   ['/learn', 'Aprender'],
   ['/learn/texts/text-1', 'Aprender'],
   ['/me', 'Yo'],

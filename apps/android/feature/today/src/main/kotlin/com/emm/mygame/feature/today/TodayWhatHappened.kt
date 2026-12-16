@@ -7,13 +7,8 @@ import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
-import com.emm.mygame.core.designsystem.frame.MyGameSunkenCard
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
-import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
-import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.TownNewsAchievement
 import com.emm.mygame.core.ui.TownNewsRow
@@ -21,40 +16,13 @@ import com.emm.mygame.core.ui.rememberPlayerCopy
 
 @Composable
 internal fun TodayWhatHappened(
-    town: TodayUiState.TownRows,
+    whatHappened: TodayUiState.WhatHappened,
     onIntent: (TodayIntent) -> Unit,
     onNewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
-        if (town.gained.isNotEmpty()) Gains(town = town)
-        town.whatHappened?.let { news: TodayUiState.WhatHappened ->
-            News(whatHappened = news, onIntent = onIntent, onNewsOpen = onNewsOpen)
-        }
-    }
-}
-
-@Composable
-private fun Gains(town: TodayUiState.TownRows) {
     val copy: PlayerCopy = rememberPlayerCopy()
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
-        MyGameSectionTitle(label = copy.chrome(R.string.today_gained_title))
-        MyGameSunkenCard {
-            town.gained.forEach { gain: TownSnapshot.Cost ->
-                MyGameText(label = copy.gainOf(gain), style = MyGameTypography.body, color = MyGameTheme.colors.ink)
-            }
-        }
-    }
-}
-
-@Composable
-private fun News(
-    whatHappened: TodayUiState.WhatHappened,
-    onIntent: (TodayIntent) -> Unit,
-    onNewsOpen: () -> Unit,
-) {
-    val copy: PlayerCopy = rememberPlayerCopy()
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
         MyGameSectionTitle(label = copy.chrome(R.string.today_news_title))
         Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
             whatHappened.events.forEach { event: TodayUiState.NewsEvent ->

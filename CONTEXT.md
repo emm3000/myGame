@@ -8,11 +8,10 @@ Townword is a trainer of the American English its learner uses every day: work t
 
 - **Player** — an account; holds one town. Identified by `PlayerId`. A **learner** is a player as learning reads them: their cards, the bands they placed out of and their scaffold.
 - **Town** — the one holding a player develops, named by the player on the first signed-in visit and founded at the lowest free site; labelled **city** once its supplied people reach the content's count. Replaces *planet* (ADR 035, ADR 040).
-- **Address** — `region:area:site`, the town's place on the map. A town takes the lowest site of the first region that no town holds (ADR 040).
+- **Address** — `region:area:site`, the town's place in a region. A town takes the lowest site of the first region that no town holds (ADR 040).
 - **Region** — the great area a town lies in, a number in the data. Areas and sites inside it are numbered. Replaces *galaxy*.
 - **Area** — a numbered part of a region with the content's `sitesPerArea` sites and one terrain, shared by every site in it. Replaces *system*.
 - **Site** — the numbered place in an area that one town holds; free until a town is founded on it.
-- **Region map** — one area of the viewer's region at a time, its sites free or holding a town, the town's own area first, browsable from area 1 to one past the last area holding a town (ADR 014).
 - **Terrain** — what an area is made of: fields, river or hills. It adds the content's `terrainBonusPerHour` to the rate of the resource it favours (fields food, river power, hills material), on top of the producers, and forbids nothing.
 
 ## Resources
@@ -26,7 +25,6 @@ Townword is a trainer of the American English its learner uses every day: work t
 - **Storage** — the building that sets the capacity of all four stocks at once.
 - **Tax** — the money rate every town earns from founding, with no building.
 - **Accrual** — the amount a resource holds at a later instant, computed on read segment by segment: the span since the stored instant is split at every season boundary it crosses, and each segment accrues at the rates in force at its start as `max(amount, min(capacity, amount + rate × elapsed))`, floored on its own. A stock under the capacity fills up to it, a stock above it (after a refund) freezes, neither accruing nor clamped (ADR 005, ADR 016).
-- **Away** — what each stock rose by while the player was away, answered by an overview read an hour or more, the content's to tune, after the later of the town's **seen** instant and its stored instant, the instant of the last overview read and the last settle. It is derived from the settle that read performs, so it collects nothing and names no source and no time away; a settle made by another request in between moves the stored instant, so it reports less than the town gained, never more. Today draws it under *What your town earned* and holds it until the player leaves Today (ADR 057).
 
 ## Buildings
 
@@ -40,12 +38,9 @@ Townword is a trainer of the American English its learner uses every day: work t
 - **Stop** — the single atomic mutation that removes one building work, the one in the busy slot or one waiting, and refunds its cost in full (ADR 011, ADR 040).
 - **Resolve** — applying the finished building work to the town, on read, in the order it finished, each written to Town News in the same transaction (ADR 005, ADR 013).
 
-## Hires and jobs
+## Hires
 
-- **Hire** — a worker or a truck, hired at the office in one hiring order at a time, occupying people and eating nothing. A **team** is the hires sent out together (ADR 018, ADR 021, ADR 040).
-- **Job** — a team's trip to a free site for whole hours, coming back with **pay** fixed at dispatch from the site's terrain, never money; **called back** before it ends, it returns with the partial pay. One team out at a time; its hires stay counted and occupied while away (ADR 019, ADR 040).
-- **Waste site** — a free site holding waste of one of three **sizes**, placed by a hash of its address on the content's fraction of the free sites; its **waste** regrows from 0 at its last clean-up up to the size's most, and a site never cleaned holds the most (ADR 020, ADR 040).
-- **Clean-up** — a team's trip to a waste site with no hours there; the waste and the team's **strength** (the sum of each hire's strength) are fixed at dispatch. A team whose strength covers the waste cleans it at the arrival, the site's waste starting again from 0, and comes back with money and material per point of waste, capped by the carry; a smaller team comes back with nothing. Nobody is lost. Called back on the way out, it cleans nothing (ADR 020, ADR 040).
+- **Hire** — a worker or a truck, hired at the office in one hiring order at a time, occupying people and eating nothing (ADR 018, ADR 021, ADR 040).
 
 ## Lessons and skills
 
@@ -60,7 +55,7 @@ Townword is a trainer of the American English its learner uses every day: work t
 
 - **Instant** — a point in time from the `Clock` port; the domain never reads the wall clock.
 - **Duration** — a length of time in seconds; build times are durations. A build duration is fixed once, when the work starts, from the content's seconds and the season's percent in force at that instant, rounded up to whole seconds in one step; it never changes while the work waits or runs (ADR 011, ADR 017).
-- **Season** — one of spring, summer, fall, winter, in force over the whole world at once for a fixed number of days set by the content's calendar, from its start, included, to the instant it ends, excluded. Each season scales every resource's rate by a whole percent from content, applied last (summer raises food, winter lowers power), and scales durations by a percent from content for building, hiring and the road, fixed when the work starts (summer shortens building); there is no season before the calendar's epoch, and every percent reads 100 until then (ADR 016, ADR 017).
+- **Season** — one of spring, summer, fall, winter, in force over the whole world at once for a fixed number of days set by the content's calendar, from its start, included, to the instant it ends, excluded. Each season scales every resource's rate by a whole percent from content, applied last (summer raises food, winter lowers power), and scales durations by a percent from content for building and hiring, fixed when the work starts (summer shortens building); there is no season before the calendar's epoch, and every percent reads 100 until then (ADR 016, ADR 017).
 - **Year** — four seasons, counted from the first spring at the calendar's epoch: year 1 is the first. There is no named calendar and no era (ADR 016).
 
 ## Learning
@@ -113,11 +108,11 @@ Townword is a trainer of the American English its learner uses every day: work t
 
 The clients' own words: each names how a client draws or holds what the api answered, never a game rule (ADR 034, ADR 056, ADR 061). The entries describe the Android client. The web takes Today, the navigation bar, the picked theme, the voice and the recording, and each of those entries says what the web does not do yet; a web slice rewords the others as it ships.
 
-- **Today** — the signed-in home, and on Android the base of the one back stack: the next step, read from the learner, as its first card, then *What happened*, the away gains under *What your town earned* and the Town News not yet closed, then *In progress*. Every row but the next step is derived from the town on read; Today is not a list of daily quests (ADR 057, ADR 061, PRD W10).
+- **Today** — the signed-in home, and on Android the base of the one back stack: the next step, read from the learner, as its first card, then *What happened*, the Town News not yet closed, then *In progress*. Every row but the next step is derived from the town on read; Today is not a list of daily quests (ADR 057, ADR 061, PRD W10).
 - **Navigation bar** — the four tabs at the foot of every signed-in screen but a task screen and, on the web, the town's naming: Today, Town, Learn and Me. The open tab is told by a bar on its top edge and its label in bold, and Learn carries the count of reviews due. On Android a tab change cuts the back stack to Today and adds the tab's root, and the open tab is read from the stack; on the web a tab is a link and the open tab is read from the address (ADR 057, ADR 061).
 - **Shell** — what every signed-in screen shares around its own content: the screen frame, the navigation bar and the ring. It holds no game rule (ADR 047, ADR 056, ADR 057).
 - **Screen frame** (**frame** in the client's code) — what wraps a signed-in screen: a header with the back link to the open tab's root, drawn on no tab's root, and the ring, then the screen's content, with the navigation bar and the verification banner at the foot. Nothing stands between the header and the content, and nothing is pinned between the content and the navigation bar. A screen is framed as the town home, which draws its own header, a place screen or a **task screen** (a review, the placement, a lesson's words), which draws no navigation bar and no verification banner, and draws its way on in flow at the foot of its content. Not a word's frame, which is a sentence (ADR 047, ADR 057).
-- **Place** — one of the seven buildings, drawn as a card of Town's grid, which states its name, its level and its state in words and draws the button of a work the town can start, and as a page of its own with the building's art, its level, the words its next level needs and its work. A **place screen** is a signed-in screen that is neither a tab's root nor a task screen: a place's page, the school's texts, Town News, the region map and the settings (ADR 047, ADR 051, ADR 057).
+- **Place** — one of the seven buildings, drawn as a card of Town's grid, which states its name, its level and its state in words and draws the button of a work the town can start, and as a page of its own with the building's art, its level, the words its next level needs and its work. A **place screen** is a signed-in screen that is neither a tab's root nor a task screen: a place's page, the school's texts, Town News and the settings (ADR 047, ADR 051, ADR 057).
 - **Ring** — the figure in the screen frame's header and in the header of Town and Today: for the first lesson that is not retained, its retained words out of its words the player holds a card for. Hidden while that lesson holds no card and once every lesson is retained (ADR 047, ADR 057).
 - **Snapshot** — the town as one answer of the api states it, to a read or a mutation, at that answer's `readAt`. The client draws from it and the projection starts from it; it is never sent back (ADR 005, ADR 034).
 - **Held town** — the latest snapshot the client holds, with its gap, shared by the signed-in screens. An answer to a request sent before the held one's never replaces it, and a change of session forgets it.

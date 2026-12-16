@@ -179,7 +179,6 @@ class TodaySentenceVoiceScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = {},
                         onRecordSettingsOpen = {},

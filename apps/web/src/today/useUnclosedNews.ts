@@ -2,7 +2,6 @@ import type { Report, TownNewsItem, TownOverview } from '@mygame/contracts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient, ApiOutcome, ApiRefusal } from '../api/apiClient'
 import { type ReportClose, useReportClose } from '../report/useReportClose'
-import { jobNextInstantOf } from '../town/jobNextInstantOf'
 
 export type UnclosedNewsState =
   | { readonly kind: 'loading' }
@@ -30,12 +29,8 @@ const stateAfter = (held: UnclosedNewsState, outcome: ApiOutcome<Report>): Unclo
     : { kind: 'read', items, readAt }
 }
 
-const runningFinishesOf = ({ work, hiring, job }: TownOverview): string =>
-  [
-    work.slot?.finishesAt,
-    hiring.order?.endsAt,
-    job === null ? undefined : jobNextInstantOf(job),
-  ].join()
+const runningFinishesOf = ({ work, hiring }: TownOverview): string =>
+  [work.slot?.finishesAt, hiring.order?.endsAt].join()
 
 const unclosedStateOf = (
   held: UnclosedNewsState,

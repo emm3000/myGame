@@ -17,7 +17,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
@@ -38,33 +37,22 @@ class NewsScreenTest {
 
     private val intents: MutableList<NewsIntent> = mutableListOf()
 
-    private val site: TownSite = TownSite(region = 1, area = 3, site = 12)
-
-    private val pay: List<TownAmount> = listOf(TownAmount(TownResourceKind.Food, 40))
-
     private val refund: List<TownAmount> = listOf(TownAmount(TownResourceKind.Money, 60))
 
     private val receivedAt: Instant = localToday(10, 0)
 
     private val everyKind: List<Pair<TownNews, String>> = listOf(
         TownNews.BecameCity(localToday(9, 59)) to "Tu pueblo ahora es una ciudad.",
-        TownNews.CleanUpFailed(localToday(9, 58), site) to
-            "Tu equipo no pudo limpiar los residuos de la región 1, zona 3, sitio 12.",
-        TownNews.CleanUpDone(localToday(9, 57), site, pay) to
-            "Tu equipo limpió los residuos de la región 1, zona 3, sitio 12.",
-        TownNews.JobCalledBack(localToday(9, 56), site, pay) to
-            "Llamaste de vuelta a tu equipo de la región 1, zona 3, sitio 12.",
-        TownNews.JobBack(localToday(9, 55), site, pay) to "Tu equipo volvió de la región 1, zona 3, sitio 12.",
-        TownNews.HiringStopped(localToday(9, 54), TownHireKind.Worker, delivered = 2, stopped = 3, refund) to
+        TownNews.HiringStopped(localToday(9, 58), TownHireKind.Worker, delivered = 2, stopped = 3, refund) to
             "Paraste la contratación de trabajadores: llegaron 2 de 5.",
-        TownNews.HiringDelivered(localToday(9, 53), TownHireKind.Truck, count = 3) to "Contrataste 3 camiones.",
-        TownNews.SkillEarned(localToday(9, 52), TownResourceKind.Food, ratePercent = 5) to
+        TownNews.HiringDelivered(localToday(9, 57), TownHireKind.Truck, count = 3) to "Contrataste 3 camiones.",
+        TownNews.SkillEarned(localToday(9, 56), TownResourceKind.Food, ratePercent = 5) to
             "Ganaste una habilidad de comida: +5 % de comida.",
-        TownNews.LessonStopped(localToday(9, 51)) to "Paraste el estudio de una lección.",
-        TownNews.LessonStudied(localToday(9, 50)) to "Estudiaste una lección.",
-        TownNews.BuildingWorkStopped(localToday(9, 49), TownBuildingKind.Homes, level = 3, refund) to
+        TownNews.LessonStopped(localToday(9, 55)) to "Paraste el estudio de una lección.",
+        TownNews.LessonStudied(localToday(9, 54)) to "Estudiaste una lección.",
+        TownNews.BuildingWorkStopped(localToday(9, 53), TownBuildingKind.Homes, level = 3, refund) to
             "Paraste la obra: Hogares, nivel 3.",
-        TownNews.BuildingWorkFinished(localToday(9, 48), TownBuildingKind.Farm, level = 2) to
+        TownNews.BuildingWorkFinished(localToday(9, 52), TownBuildingKind.Farm, level = 2) to
             "Granja: ahora en nivel 2.",
     )
 
@@ -87,7 +75,7 @@ class NewsScreenTest {
             instant to line
         }
 
-        assertEquals((59 downTo 48).map { minute: Int -> "Hoy, 09:$minute" }, drawn.map { it.first })
+        assertEquals((59 downTo 52).map { minute: Int -> "Hoy, 09:$minute" }, drawn.map { it.first })
     }
 
     @Test
@@ -106,14 +94,6 @@ class NewsScreenTest {
         show(NewsUiState.Content(listOf(older, newer), receivedAt))
 
         assertEquals(true, topOf("Granja: ahora en nivel 3.") < topOf("Hogares: ahora en nivel 2."))
-    }
-
-    @Test
-    fun `draws the pay under the news that carry one`() {
-        val job: TownNews = TownNews.JobBack(localToday(9, 55), site, pay)
-        show(NewsUiState.Content(listOf(job), receivedAt))
-
-        assertEquals(true, topOf("Tu equipo volvió de la región 1, zona 3, sitio 12.") < topOf("Pago: 40 de comida"))
     }
 
     @Test

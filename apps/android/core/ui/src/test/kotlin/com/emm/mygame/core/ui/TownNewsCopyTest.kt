@@ -2,7 +2,6 @@ package com.emm.mygame.core.ui
 
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
@@ -37,14 +36,15 @@ class TownNewsCopyTest {
 
     private val at: Instant = Instant.parse("2026-11-05T14:56:00Z")
 
-    private val site: TownSite = TownSite(region = 1, area = 2, site = 3)
-
     private val lima: ZoneId = ZoneId.of("America/Lima")
 
     private val noRefund: List<TownAmount> = emptyList()
 
     private val refund: List<TownAmount> =
         listOf(TownAmount(TownResourceKind.Money, 120), TownAmount(TownResourceKind.Material, 40))
+
+    private fun stoppedWorkGiving(back: List<TownAmount>): TownNews =
+        TownNews.BuildingWorkStopped(at, TownBuildingKind.Farm, level = 3, back)
 
     @Test
     fun `tells a building work finished`() {
@@ -92,11 +92,16 @@ class TownNewsCopyTest {
     @Test
     fun `names every resource of the town`() {
         val names: List<String> = TownResourceKind.entries.map { resource: TownResourceKind ->
-            amountsLineOf(TownNews.CleanUpDone(at, site, listOf(TownAmount(resource, 2)))).orEmpty()
+            amountsLineOf(stoppedWorkGiving(listOf(TownAmount(resource, 2)))).orEmpty()
         }
 
         assertEquals(
-            listOf("Pago: 2 de dinero", "Pago: 2 de comida", "Pago: 2 de energía", "Pago: 2 de material"),
+            listOf(
+                "Recuperaste: 2 de dinero",
+                "Recuperaste: 2 de comida",
+                "Recuperaste: 2 de energía",
+                "Recuperaste: 2 de material",
+            ),
             names,
         )
     }
@@ -158,93 +163,41 @@ class TownNewsCopyTest {
     }
 
     @Test
-    fun `tells a job back with its site`() {
-        val news: TownNews = TownNews.JobBack(at, site, pay = emptyList())
-
-        assertEquals("Tu equipo volvió de la región 1, zona 2, sitio 3.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a job called back with its site`() {
-        val news: TownNews = TownNews.JobCalledBack(at, site, pay = emptyList())
-
-        assertEquals("Llamaste de vuelta a tu equipo de la región 1, zona 2, sitio 3.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a clean-up done with its site`() {
-        val news: TownNews = TownNews.CleanUpDone(at, site, reward = emptyList())
-
-        assertEquals("Tu equipo limpió los residuos de la región 1, zona 2, sitio 3.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a clean-up failed with its site`() {
-        val news: TownNews = TownNews.CleanUpFailed(at, site)
-
-        assertEquals(
-            "Tu equipo no pudo limpiar los residuos de la región 1, zona 2, sitio 3.",
-            inSpanish { newsLineOf(news) },
-        )
-    }
-
-    @Test
     fun `tells the town becoming a city`() {
         assertEquals("Tu pueblo ahora es una ciudad.", inSpanish { newsLineOf(TownNews.BecameCity(at)) })
     }
 
     @Test
-    fun `reads the pay of a job back`() {
-        val pay: List<TownAmount> = listOf(TownAmount(TownResourceKind.Food, 40))
-
-        assertEquals("Pago: 40 de comida", amountsLineOf(TownNews.JobBack(at, site, pay)))
-    }
-
-    @Test
-    fun `reads the pay of a job called back`() {
-        val pay: List<TownAmount> = listOf(TownAmount(TownResourceKind.Food, 40))
-
-        assertEquals("Pago: 40 de comida", amountsLineOf(TownNews.JobCalledBack(at, site, pay)))
-    }
-
-    @Test
-    fun `reads the reward of a clean-up as its pay`() {
-        val reward: List<TownAmount> = listOf(TownAmount(TownResourceKind.Food, 40))
-
-        assertEquals("Pago: 40 de comida", amountsLineOf(TownNews.CleanUpDone(at, site, reward)))
-    }
-
-    @Test
     fun `joins two amounts with a conjunction`() {
-        val pay: List<TownAmount> = listOf(TownAmount(TownResourceKind.Money, 1), TownAmount(TownResourceKind.Food, 2))
+        val back: List<TownAmount> = listOf(TownAmount(TownResourceKind.Money, 1), TownAmount(TownResourceKind.Food, 2))
 
-        assertEquals("Pago: 1 de dinero y 2 de comida", amountsLineOf(TownNews.JobBack(at, site, pay)))
+        assertEquals("Recuperaste: 1 de dinero y 2 de comida", amountsLineOf(stoppedWorkGiving(back)))
     }
 
     @Test
     fun `joins three amounts in the order given`() {
-        val pay: List<TownAmount> = listOf(
+        val back: List<TownAmount> = listOf(
             TownAmount(TownResourceKind.Money, 1),
             TownAmount(TownResourceKind.Power, 2),
             TownAmount(TownResourceKind.Material, 3),
         )
 
         assertEquals(
-            "Pago: 1 de dinero, 2 de energía y 3 de material",
-            amountsLineOf(TownNews.JobBack(at, site, pay)),
+            "Recuperaste: 1 de dinero, 2 de energía y 3 de material",
+            amountsLineOf(stoppedWorkGiving(back)),
         )
     }
 
     @Test
     fun `groups a large amount with a thin space`() {
-        val pay: List<TownAmount> = listOf(TownAmount(TownResourceKind.Money, 12500))
+        val back: List<TownAmount> = listOf(TownAmount(TownResourceKind.Money, 12500))
 
-        assertEquals("Pago: 12\u202F500 de dinero", amountsLineOf(TownNews.JobBack(at, site, pay)))
+        assertEquals("Recuperaste: 12\u202F500 de dinero", amountsLineOf(stoppedWorkGiving(back)))
     }
 
     @Test
-    fun `reads no pay for a job that brought nothing`() {
-        assertNull(amountsLineOf(TownNews.JobBack(at, site, pay = emptyList())))
+    fun `reads no refund for a stopped work that cost nothing`() {
+        assertNull(amountsLineOf(stoppedWorkGiving(noRefund)))
     }
 
     @Test
@@ -262,7 +215,7 @@ class TownNewsCopyTest {
     }
 
     @Test
-    fun `reads no pay for news that carry none`() {
+    fun `reads no refund for news that carry none`() {
         assertNull(amountsLineOf(TownNews.BecameCity(at)))
     }
 

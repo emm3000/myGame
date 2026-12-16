@@ -21,7 +21,6 @@
     <string name="town_level">Level {level}</string>
     <string name="town_level_in_work">{level} · {inWork}</string>
     <string name="town_loading">Reading your town…</string>
-    <string name="town_map_link">Go to the map</string>
     <string name="town_naming_field">Town name</string>
     <string name="town_naming_go_to_town">Go to your town</string>
     <string name="town_naming_mayor">You are the mayor.</string>
@@ -101,8 +100,7 @@
     <string name="town_stock_of">of {capacity}</string>
     <string name="town_tip_close">Close the tip</string>
     <string name="town_tip_full_store">When money, food, power or material is full, your town earns no more of it. Build the storage for more.</string>
-    <string name="town_tip_jobs">Your workers and trucks are free. Send a team on a job on the map for pay.</string>
-    <string name="town_tip_office">At the office you can hire workers and trucks. Send them on jobs on the map.</string>
+    <string name="town_tip_office">At the office you can hire workers and trucks.</string>
     <string name="town_tip_people">Building work needs free people. Build the homes for more people.</string>
     <string name="town_tip_seasons">In spring, summer, fall and winter, your town can earn more, or not as much.</string>
     <string name="town_tip_title">Tip</string>

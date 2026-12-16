@@ -50,22 +50,6 @@ const hiringTwoOfThreeTrucks: Pick<TownOverview, 'hiring'> = {
   },
 }
 
-const jobIn = (phase: NonNullable<TownOverview['job']>['phase']): Pick<TownOverview, 'job'> => ({
-  job: {
-    kind: 'job',
-    site: { region: 1, area: 1, site: 2 },
-    team: { worker: 1, truck: 0 },
-    pay: nothing,
-    phase,
-    sentAt: secondsAfterRead(-60),
-    arrivesAt: secondsAfterRead(180),
-    leavesAt: secondsAfterRead(360),
-    returnsAt: secondsAfterRead(540),
-    calledBackAt: null,
-    hours: 1,
-  },
-})
-
 const showToday = async (
   town: Partial<TownOverview>,
   overrides: Partial<ApiClient> = {},
@@ -112,22 +96,6 @@ it('draws no In progress while only a hiring order runs', async () => {
   await showToday(hiringTwoOfThreeTrucks)
 
   expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
-})
-
-it.each<[NonNullable<TownOverview['job']>['phase'], string]>([
-  ['outbound', `${es.todayJobOnTheWay()}3 min`],
-  ['working', `${es.todayJobWorking()}6 min`],
-  ['returning', `${es.todayJobComingBack()}9 min`],
-])('counts the %s job down in In progress', async (phase, countdown) => {
-  await showToday(jobIn(phase))
-
-  expect(countdowns()).toEqual([countdown])
-})
-
-it("opens the region map from the job's row", async () => {
-  await showToday(jobIn('outbound'))
-
-  expect(within(inProgress()).getByRole('link').getAttribute('href')).toBe('/town/map')
 })
 
 const unansweredAfter = (

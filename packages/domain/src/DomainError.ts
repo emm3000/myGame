@@ -7,7 +7,6 @@ import type { BuildingKind } from '#town/building/domain/BuildingKind'
 import type { NeededWordKind } from '#town/building/domain/NeededWordKind'
 import type { SiteAddress } from '#town/domain/SiteAddress'
 import type { HireKind } from '#town/hiring/domain/HireKind'
-import type { Hires } from '#town/hiring/domain/Hires'
 import type { ResourceKind } from '#town/resources/domain/ResourceKind'
 import type { Stocks } from '#town/resources/domain/Stocks'
 
@@ -123,32 +122,3 @@ export type DomainError =
     }
   | { readonly kind: 'HiringSlotBusy'; readonly hire: HireKind }
   | { readonly kind: 'HiringOrderNotFound'; readonly hire: HireKind; readonly startedAt: Instant }
-  | { readonly kind: 'AreaNotFound'; readonly area: number }
-  | { readonly kind: 'InvalidTeam'; readonly team: Hires }
-  | { readonly kind: 'JobHoursOutOfRange'; readonly hours: number; readonly maxHours: number }
-  | { readonly kind: 'TeamAlreadyOut' }
-  | { readonly kind: 'JobSiteOutOfBounds'; readonly area: number; readonly site: number }
-  | { readonly kind: 'JobToOwnSite' }
-  | { readonly kind: 'SiteHeld'; readonly area: number; readonly site: number }
-  | { readonly kind: 'NotAWasteSite'; readonly area: number; readonly site: number }
-  | { readonly kind: 'NoWasteYet'; readonly area: number; readonly site: number }
-  | {
-      readonly kind: 'NotEnoughHiresAtHome'
-      readonly hire: HireKind
-      readonly count: number
-      readonly atHome: number
-    }
-  | { readonly kind: 'JobNotFound'; readonly sentAt: Instant }
-  | { readonly kind: 'JobAlreadyReturning' }
-  | { readonly kind: 'InvalidJobHours'; readonly hours: number }
-  | {
-      readonly kind: 'InvalidCleanUp'
-      readonly size: number
-      readonly waste: number
-      readonly strength: number
-    }
-  | {
-      readonly kind: 'InvalidPayPercent'
-      readonly resource: ResourceKind
-      readonly percent: number
-    }

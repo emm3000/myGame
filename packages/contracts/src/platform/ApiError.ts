@@ -18,8 +18,6 @@ const BareApiErrorSchema = z
       'OfficeTooLow',
       'HiringSlotBusy',
       'HiringOrderNotFound',
-      'JobHoursOutOfRange',
-      'NotEnoughHiresAtHome',
       'FeedbackBudgetSpent',
       'OwnSentenceRefused',
     ]),
@@ -103,27 +101,6 @@ const HiringOrderNotFoundErrorSchema = z
   })
   .meta({ id: 'HiringOrderNotFoundError' })
 
-const JobHoursOutOfRangeErrorSchema = z
-  .strictObject({
-    kind: z.literal('JobHoursOutOfRange'),
-    params: z.strictObject({
-      hours: WholeCountSchema.positive(),
-      maxHours: WholeCountSchema.positive(),
-    }),
-  })
-  .meta({ id: 'JobHoursOutOfRangeError' })
-
-const NotEnoughHiresAtHomeErrorSchema = z
-  .strictObject({
-    kind: z.literal('NotEnoughHiresAtHome'),
-    params: z.strictObject({
-      hire: HireKindSchema,
-      count: WholeCountSchema,
-      atHome: WholeCountSchema,
-    }),
-  })
-  .meta({ id: 'NotEnoughHiresAtHomeError' })
-
 const FeedbackBudgetSpentErrorSchema = z
   .strictObject({
     kind: z.literal('FeedbackBudgetSpent'),
@@ -150,8 +127,6 @@ export const ApiErrorSchema = z
     OfficeTooLowErrorSchema,
     HiringSlotBusyErrorSchema,
     HiringOrderNotFoundErrorSchema,
-    JobHoursOutOfRangeErrorSchema,
-    NotEnoughHiresAtHomeErrorSchema,
     FeedbackBudgetSpentErrorSchema,
     OwnSentenceRefusedErrorSchema,
   ])

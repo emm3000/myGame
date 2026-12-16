@@ -56,25 +56,6 @@ const everyKind: ReadonlyArray<TownEvent> = [
     refund: { money: 200, food: 0, power: 0, material: 80 },
     occurredAt: at('08:06:00'),
   },
-  {
-    kind: 'jobBack',
-    site: { region: 1, area: 2, site: 3 },
-    pay: { money: 90, food: 10, power: 0, material: 0 },
-    occurredAt: at('08:07:00'),
-  },
-  {
-    kind: 'jobCalledBack',
-    site: { region: 1, area: 2, site: 4 },
-    pay: { money: 30, food: 0, power: 0, material: 0 },
-    occurredAt: at('08:08:00'),
-  },
-  {
-    kind: 'cleanUpDone',
-    site: { region: 1, area: 3, site: 1 },
-    reward: { money: 0, food: 0, power: 40, material: 70 },
-    occurredAt: at('08:09:00'),
-  },
-  { kind: 'cleanUpFailed', site: { region: 1, area: 3, site: 2 }, occurredAt: at('08:10:00') },
   { kind: 'becameCity', occurredAt: at('08:11:00') },
 ]
 

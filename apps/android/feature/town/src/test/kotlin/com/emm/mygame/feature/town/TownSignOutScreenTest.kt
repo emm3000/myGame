@@ -40,7 +40,6 @@ class TownSignOutScreenTest {
                     onPlaceOpen = {},
                     onNewsOpen = {},
                     onSchoolOpen = {},
-                    onMapOpen = {},
                 )
             }
         }

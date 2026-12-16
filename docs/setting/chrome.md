@@ -22,7 +22,6 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | city | 269 | the header past the content's people count | ciudad |
 | mayor | 2779 | *You are the mayor.* on the naming screen | none: the Spanish chrome never names the player with a gendered noun (ADR 040); the word's gloss is content |
 | name | 206 | *Name your town*, *Town name*, *Can name* on the school path | nombre |
-| map | 1212 | a row on the town home (ADR 043) | mapa |
 | news | 546 | a row on the Report (ADR 043), *Town News* | noticias |
 | report | 166 | a door on Today (ADR 061), the Report | informe |
 
@@ -74,7 +73,7 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | today | 246 | *Today, 09:10* in Town News | hoy |
 | tomorrow | 726 | *Ready tomorrow at 09:10* | mañana |
 | now | 70 | *Homes: now level 2.* in Town News | ahora |
-| hour | 247 | *Work for 4 hours* on a job; *Summer: 75 % of the hours for building work* (ADR 017) | hora |
+| hour | 247 | *Summer: 75 % of the hours for building work* (ADR 017) | hora |
 
 ### The school and the Report
 
@@ -85,11 +84,11 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | word | 217 | *5 words*, *Words in learning: 8 of 10* | palabra |
 | learn | 261 | *Words in learning* | aprender |
 | skill | 685 | *Food skill, level 1* | habilidad |
-| earn | 926 | *You earned the food skill, level 1.*, *What your town earned* on Today | ganar |
+| earn | 926 | *You earned the food skill, level 1.* | ganar |
 | review | 730 | *Reviews due: 3*, *Next review in 9 min* | repaso |
 | due | 574 | *Reviews due* | pendiente |
-| next | 151 | *Next review*, *Next goal*, *Next area* | siguiente |
-| go | 31 | *Go to the Report*, *Go to area 4* | ir |
+| next | 151 | *Next review*, *Next goal* | siguiente |
+| go | 31 | *Go to the Report* | ir |
 | start | 136 | *Start the reviews* | empezar |
 
 ### The office
@@ -99,29 +98,7 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | hire | 1514 | *Hire 5 workers*, *Hiring* | contratar |
 | worker | 673 | hire kind | trabajador |
 | truck | 2113 | hire kind | camión |
-| team | 407 | *Your team*, *Send a team* | equipo |
-
-### The map, jobs and clean-ups
-
-| Word | Rank | Where | es |
-|---|---|---|---|
-| region | 677 | *Region 1* | región |
-| area | 204 | *Area 3* | zona |
-| site | 494 | *Site 12* | sitio |
-| field | 540 | terrain *Fields* | campos |
-| river | 1176 | terrain | río |
-| hill | 1670 | terrain *Hills* | colinas |
-| job | 231 | *Send a team on a job* | trabajo |
-| pay | 220 | *Pay: 40 food, 20 material* | pago |
-| send | 323 | *Send a team* | enviar |
-| call | 105 | *Call the team back* | llamar |
-| back | 94 | *Call back*, *Coming back*, *Back to your area* | de vuelta |
-| way | 80 | *On the way* | camino |
-| come | 65 | *Coming back*, *Your team came back with 40 food.* | volver |
-| clean | 842 | *Clean the waste* | limpiar |
-| waste | 1246 | *Waste site*, *Waste: 12* | residuos |
-| size | 705 | *Size 2* | tamaño |
-| previous | 922 | *Previous area* | anterior |
+| team | 407 | *Your team* | equipo |
 
 ### Goals, tips and the screens' states
 
@@ -142,4 +119,3 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 - *hint* (2689): *tip* says it at 1659.
 - *autumn* (2792): *fall* is the season's name in American English (ADR 035).
 - *shorten*, *faster*, *sooner*, *less* and *time*: the season mark says *75 % of the hours for building work* (ADR 017, fourth amendment).
-- *strength*: a team's strength is shown as a number beside the waste's (*Waste: 12*, *Your team: 8*).

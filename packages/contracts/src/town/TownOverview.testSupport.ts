@@ -46,12 +46,10 @@ export const overview = (overrides: Record<string, unknown> = {}): Record<string
     hires: { worker: 2, truck: 0 },
     terms: { worker: workerTerms, truck: truckTerms },
   },
-  job: null,
   skills: [earnedFood],
   stableWordCount: 12,
   retainedWordCount: 4,
   tip: null,
-  away: null,
   readAt: '2026-11-10T08:58:00.000Z',
   ...overrides,
 })

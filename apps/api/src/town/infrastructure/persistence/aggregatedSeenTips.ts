@@ -11,7 +11,6 @@ export const storedTips: Readonly<Record<TipKind, StoredTip>> = {
   seasons: 'seasons',
   waitingList: 'waiting_list',
   office: 'office',
-  jobs: 'jobs',
   fullStore: 'full_store',
 }
 

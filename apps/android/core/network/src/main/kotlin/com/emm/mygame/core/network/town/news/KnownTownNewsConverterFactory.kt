@@ -3,12 +3,8 @@ package com.emm.mygame.core.network.town.news
 import com.emm.mygame.core.network.generated.models.BecameCityNews
 import com.emm.mygame.core.network.generated.models.BuildingWorkFinishedNews
 import com.emm.mygame.core.network.generated.models.BuildingWorkStoppedNews
-import com.emm.mygame.core.network.generated.models.CleanUpDoneNews
-import com.emm.mygame.core.network.generated.models.CleanUpFailedNews
 import com.emm.mygame.core.network.generated.models.HiringDeliveredNews
 import com.emm.mygame.core.network.generated.models.HiringStoppedNews
-import com.emm.mygame.core.network.generated.models.JobBackNews
-import com.emm.mygame.core.network.generated.models.JobCalledBackNews
 import com.emm.mygame.core.network.generated.models.LessonStoppedNews
 import com.emm.mygame.core.network.generated.models.LessonStudiedNews
 import com.emm.mygame.core.network.generated.models.Report
@@ -65,10 +61,6 @@ internal class KnownTownNewsConverterFactory(private val json: Json) : Converter
             SkillEarnedNews.Kind.skillEarned.value,
             HiringDeliveredNews.Kind.hiringDelivered.value,
             HiringStoppedNews.Kind.hiringStopped.value,
-            JobBackNews.Kind.jobBack.value,
-            JobCalledBackNews.Kind.jobCalledBack.value,
-            CleanUpDoneNews.Kind.cleanUpDone.value,
-            CleanUpFailedNews.Kind.cleanUpFailed.value,
             BecameCityNews.Kind.becameCity.value,
         )
     }

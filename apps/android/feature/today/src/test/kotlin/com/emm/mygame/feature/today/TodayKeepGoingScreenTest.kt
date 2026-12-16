@@ -145,7 +145,6 @@ class TodayKeepGoingScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = onTextOpen,
                         onRecordSettingsOpen = {},

@@ -1,4 +1,4 @@
-import type { LearnerOverview, Player, RegionMap, TownOverview } from '@mygame/contracts'
+import type { LearnerOverview, Player, TownOverview } from '@mygame/contracts'
 import type { ApiClient } from '../api/apiClient'
 
 export const knownPlayer: Player = {
@@ -62,12 +62,10 @@ export const knownTown: TownOverview = {
       },
     },
   },
-  job: null,
   skills: [],
   stableWordCount: 0,
   retainedWordCount: 0,
   tip: null,
-  away: null,
   readAt: '2026-11-10T09:00:00.000Z',
 }
 
@@ -86,18 +84,6 @@ export const knownLearner: LearnerOverview = {
   readAt: knownTown.readAt,
 }
 
-export const knownAreaMap: RegionMap = {
-  region: 1,
-  area: 1,
-  lastArea: 2,
-  terrain: 'fields',
-  sites: [
-    { site: 1, town: { name: 'Maple Falls', isOwn: true }, waste: null },
-    { site: 2, town: null, waste: null },
-    { site: 3, town: { name: 'Cedar Creek', isOwn: false }, waste: null },
-  ],
-}
-
 export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => ({
   signUp: async () => ({ ok: true, value: knownPlayer }),
   signIn: async () => ({ ok: true, value: knownPlayer }),
@@ -114,23 +100,6 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   stopBuildingWork: async () => ({ ok: true, value: knownTown }),
   placeHiringOrder: async () => ({ ok: true, value: knownTown }),
   stopHiringOrder: async () => ({ ok: true, value: knownTown }),
-  regionMap: async () => ({ ok: true, value: knownAreaMap }),
-  quoteJob: async () => ({
-    ok: true,
-    value: { pay: { money: 0, food: 0, power: 0, material: 0 } },
-  }),
-  sendJob: async () => ({ ok: true, value: knownTown }),
-  callJobBack: async () => ({ ok: true, value: knownTown }),
-  quoteCleanUp: async () => ({
-    ok: true,
-    value: {
-      strength: 1,
-      waste: 1,
-      pay: { money: 0, food: 0, power: 0, material: 0 },
-      covers: true,
-    },
-  }),
-  sendCleanUp: async () => ({ ok: true, value: knownTown }),
   startLesson: async () => ({ ok: true, value: knownLearner }),
   reviews: async () => ({
     ok: true,

@@ -5,8 +5,6 @@ const occurredAt = '2026-11-05T08:03:00.000Z'
 
 const refund = { money: 90, food: 0, power: 0, material: 120 }
 
-const site = { region: 1, area: 2, site: 3 }
-
 const everyKind: ReadonlyArray<Record<string, unknown>> = [
   { kind: 'buildingWorkFinished', params: { building: 'farm', level: 1 }, occurredAt },
   { kind: 'buildingWorkStopped', params: { building: 'homes', level: 2, refund }, occurredAt },
@@ -23,10 +21,6 @@ const everyKind: ReadonlyArray<Record<string, unknown>> = [
     params: { hire: 'truck', delivered: 1, stopped: 2, refund },
     occurredAt,
   },
-  { kind: 'jobBack', params: { site, pay: refund }, occurredAt },
-  { kind: 'jobCalledBack', params: { site, pay: refund }, occurredAt },
-  { kind: 'cleanUpDone', params: { site, reward: refund }, occurredAt },
-  { kind: 'cleanUpFailed', params: { site }, occurredAt },
   { kind: 'becameCity', occurredAt },
 ]
 

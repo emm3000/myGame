@@ -138,7 +138,6 @@ private fun TownScreenLanguagePreview(@PreviewParameter(TownLanguages::class) la
                 state = previewHome,
                 onIntent = {},
                 onSchoolOpen = {},
-                onMapOpen = {},
             )
         }
     }
@@ -156,7 +155,6 @@ private fun TownScreenNamingBothPreview() {
                 state = TownUiState.Naming(name = "Riverton", status = NamingStatus.Idle),
                 onIntent = {},
                 onSchoolOpen = {},
-                onMapOpen = {},
             )
         }
     }
@@ -173,7 +171,6 @@ private fun TownScreenPreview(@PreviewParameter(TownScreenStates::class) state: 
             state = state,
             onIntent = {},
             onSchoolOpen = {},
-            onMapOpen = {},
         )
     }
 }
@@ -189,7 +186,6 @@ private fun TownScreenPlacePreview() {
             onPlaceOpen = {},
             onNewsOpen = {},
             onSchoolOpen = {},
-            onMapOpen = {},
         )
     }
 }

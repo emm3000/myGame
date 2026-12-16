@@ -34,7 +34,6 @@ internal fun showBetween(
                 ),
                 onIntent = { },
                 onSchoolOpen = { },
-                onMapOpen = {},
             )
         }
     }

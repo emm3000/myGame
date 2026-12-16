@@ -1,7 +1,6 @@
 import { eq, type SQL, sql } from 'drizzle-orm'
 import { jsonAggregateOf } from '#platform/infrastructure/persistence/jsonAggregateOf'
 import { townHires, townHiringOrders } from './hiringTables'
-import { townJobs } from './jobsTables'
 import { earnedSkills } from './schoolTables'
 import { townBuildings, towns, townWaitingWork } from './townTables'
 
@@ -10,7 +9,6 @@ export type AggregatedTown = {
   readonly waitingWork: SQL<unknown>
   readonly hires: SQL<unknown>
   readonly hiringOrder: SQL<unknown>
-  readonly job: SQL<unknown>
   readonly skills: SQL<unknown>
 }
 
@@ -55,34 +53,6 @@ export const aggregatedTown: AggregatedTown = {
     },
     eq(townHiringOrders.townId, towns.id),
     sql`${townHiringOrders.townId}`,
-  ),
-  job: jsonAggregateOf(
-    townJobs,
-    {
-      region: townJobs.region,
-      area: townJobs.area,
-      site: townJobs.site,
-      workerCount: townJobs.workerCount,
-      truckCount: townJobs.truckCount,
-      hours: townJobs.hours,
-      sentAt: townJobs.sentAt,
-      oneWaySeconds: townJobs.oneWaySeconds,
-      payMoney: townJobs.payMoney,
-      payFood: townJobs.payFood,
-      payPower: townJobs.payPower,
-      payMaterial: townJobs.payMaterial,
-      payPercentMoney: townJobs.payPercentMoney,
-      payPercentFood: townJobs.payPercentFood,
-      payPercentPower: townJobs.payPercentPower,
-      payPercentMaterial: townJobs.payPercentMaterial,
-      calledBackAt: townJobs.calledBackAt,
-      wasteSize: townJobs.wasteSize,
-      waste: townJobs.waste,
-      strength: townJobs.strength,
-      hasArrived: townJobs.hasArrived,
-    },
-    eq(townJobs.townId, towns.id),
-    sql`${townJobs.townId}`,
   ),
   skills: jsonAggregateOf(
     earnedSkills,

@@ -1,1 +1,1 @@
-export type TipKind = 'people' | 'seasons' | 'waitingList' | 'office' | 'jobs' | 'fullStore'
+export type TipKind = 'people' | 'seasons' | 'waitingList' | 'office' | 'fullStore'

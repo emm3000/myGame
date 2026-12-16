@@ -15,7 +15,6 @@ import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.frame.MyGameSunkenCard
-import com.emm.mygame.core.designsystem.navigation.MyGameNavRow
 import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
@@ -98,10 +97,10 @@ private fun TodayContent(
             onAct = { onIntent.actOn(content.first, navigation) },
         )
         content.town?.let { town: TodayUiState.TownRows ->
-            if (town.hasWhatHappened()) {
-                TodayWhatHappened(town = town, onIntent = onIntent, onNewsOpen = navigation.onNewsOpen)
+            town.whatHappened?.let { news: TodayUiState.WhatHappened ->
+                TodayWhatHappened(whatHappened = news, onIntent = onIntent, onNewsOpen = navigation.onNewsOpen)
             }
-            if (town.hasInProgress()) InProgress(town = town, copy = copy, onMapOpen = navigation.onMapOpen)
+            town.work?.let { work: TodayUiState.RunningWork -> InProgress(work = work, copy = copy) }
         }
         TodayCanDo(town = content.town, onIntent = onIntent, placement = placement)
         content.keepGoing?.let { offered: TodayUiState.KeepGoing ->
@@ -113,15 +112,10 @@ private fun TodayContent(
 }
 
 @Composable
-private fun InProgress(town: TodayUiState.TownRows, copy: PlayerCopy, onMapOpen: () -> Unit) {
+private fun InProgress(work: TodayUiState.RunningWork, copy: PlayerCopy) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
         MyGameSectionTitle(label = fixedLabel(copy.fixedCopy(R.string.today_in_progress)))
-        town.work?.let { work: TodayUiState.RunningWork ->
-            WorkRow(title = copy.workTitleOf(work), status = copy.workTimeOf(work))
-        }
-        town.job?.let { job: TodayUiState.JobOut ->
-            MyGameNavRow(title = copy.jobTitleOf(job), status = copy.jobTimeOf(job), onClick = onMapOpen)
-        }
+        WorkRow(title = copy.workTitleOf(work), status = copy.workTimeOf(work))
     }
 }
 
@@ -131,10 +125,6 @@ private fun WorkRow(title: MyGameLabel, status: MyGameLabel) {
         MyGameTitleLine(title = title, status = status, modifier = Modifier.fillMaxWidth())
     }
 }
-
-private fun TodayUiState.TownRows.hasWhatHappened(): Boolean = gained.isNotEmpty() || whatHappened != null
-
-private fun TodayUiState.TownRows.hasInProgress(): Boolean = work != null || job != null
 
 private fun ((TodayIntent) -> Unit).actOn(card: TodayUiState.FirstCard, navigation: TodayNavigation) {
     when (card) {

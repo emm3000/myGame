@@ -32,7 +32,6 @@ const secondsAfterRead = (seconds: number): string =>
 
 const minutesAgo = (minutes: number): string => secondsAfterRead(-minutes * 60)
 
-const site = { region: 1, area: 3, site: 12 }
 const fortyFood = { money: 0, food: 40, power: 0, material: 0 }
 
 const farmBuilt: TownNewsItem = {
@@ -40,9 +39,9 @@ const farmBuilt: TownNewsItem = {
   params: { building: 'farm', level: 3 },
   occurredAt: minutesAgo(5),
 }
-const jobBack: TownNewsItem = {
-  kind: 'jobBack',
-  params: { site, pay: fortyFood },
+const hiringStopped: TownNewsItem = {
+  kind: 'hiringStopped',
+  params: { hire: 'worker', delivered: 2, stopped: 3, refund: fortyFood },
   occurredAt: minutesAgo(10),
 }
 const trucksHired: TownNewsItem = {
@@ -130,16 +129,16 @@ const firstCardTitle = (): HTMLElement =>
   screen.getByRole('heading', { level: 2, name: es.todayStartHere() })
 
 it('draws the Town News not yet closed, each event with its instant', async () => {
-  await showToday(reading(reportOf(farmBuilt, jobBack)))
+  await showToday(reading(reportOf(farmBuilt, hiringStopped)))
 
   expect(eventTexts()).toEqual([
     `Hoy, 09:55${farmLine}`,
-    'Hoy, 09:50Tu equipo volvió de la región 1, zona 3, sitio 12.Pago: 40 de comida',
+    'Hoy, 09:50Paraste la contratación de trabajadores: llegaron 2 de 5.Recuperaste: 40 de comida',
   ])
 })
 
 it('draws the three newest events', async () => {
-  await showToday(reading(reportOf(farmBuilt, jobBack, trucksHired, homesBuilt)))
+  await showToday(reading(reportOf(farmBuilt, hiringStopped, trucksHired, homesBuilt)))
 
   expect(eventTexts()).toHaveLength(3)
   expect(within(news()).queryByText(homesLine)).toBeNull()
@@ -171,15 +170,11 @@ it('opens all the news by a door', async () => {
 const isBefore = (earlier: Element, later: Element): boolean =>
   (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
-it('draws the gains, then the news, between the first card and the next levels', async () => {
-  await showToday(
-    reading(reportOf(farmBuilt)),
-    servingTown(() => ({ ...knownTown, away: { gained: fortyFood } })),
-  )
+it('draws the news between the first card and the next levels', async () => {
+  await showToday(reading(reportOf(farmBuilt)))
 
   const inOrder = [
     firstCardTitle(),
-    screen.getByRole('region', { name: es.todayGained() }),
     news(),
     screen.getByRole('region', { name: es.todayCanDoNow() }),
   ]
@@ -190,7 +185,7 @@ it('draws the gains, then the news, between the first card and the next levels',
       assert(earlier !== undefined)
       return isBefore(earlier, later)
     }),
-  ).toEqual([true, true, true])
+  ).toEqual([true, true])
 })
 
 const occurredAt = minutesAgo(1)
@@ -214,15 +209,7 @@ const plainEvents: ReadonlyArray<TownNewsItem> = [
   },
   { kind: 'lessonStopped', params: { lessonId: 'lesson-1' }, occurredAt },
   trucksHired,
-  {
-    kind: 'hiringStopped',
-    params: { hire: 'worker', delivered: 2, stopped: 3, refund: fortyFood },
-    occurredAt,
-  },
-  jobBack,
-  { kind: 'jobCalledBack', params: { site, pay: fortyFood }, occurredAt },
-  { kind: 'cleanUpDone', params: { site, reward: fortyFood }, occurredAt },
-  { kind: 'cleanUpFailed', params: { site }, occurredAt },
+  hiringStopped,
 ]
 
 const eventRow = (): HTMLElement => within(news()).getByRole('listitem')

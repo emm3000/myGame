@@ -25,16 +25,6 @@ const slotFreeLines: Readonly<Record<SlotFreeRefusal, (catalog: FixedCopyCatalog
   TownNotFound: (catalog) => catalog.refusalTownNotFound(),
   PlayerAlreadyHoldsTown: (catalog) => catalog.refusalPlayerAlreadyHoldsTown(),
   BlankTownName: (catalog) => catalog.refusalBlankTownName(),
-  AreaNotFound: (catalog) => catalog.refusalAreaNotFound(),
-  InvalidTeam: (catalog) => catalog.refusalInvalidTeam(),
-  JobSiteOutOfBounds: (catalog) => catalog.refusalJobSiteOutOfBounds(),
-  TeamAlreadyOut: (catalog) => catalog.refusalTeamAlreadyOut(),
-  JobToOwnSite: (catalog) => catalog.refusalJobToOwnSite(),
-  SiteHeld: (catalog) => catalog.refusalSiteHeld(),
-  JobNotFound: (catalog) => catalog.refusalJobNotFound(),
-  JobAlreadyReturning: (catalog) => catalog.refusalJobAlreadyReturning(),
-  NotAWasteSite: (catalog) => catalog.refusalNotAWasteSite(),
-  NoWasteYet: (catalog) => catalog.refusalNoWasteYet(),
   SentenceFeedbackUnavailable: (catalog) => catalog.refusalSentenceFeedbackUnavailable(),
   Unexpected: (catalog) => catalog.refusalUnexpected(),
 }
@@ -64,10 +54,6 @@ const lineWithParamsOf = (catalog: FixedCopyCatalog, error: RefusalWithParams): 
       return catalog.refusalHiringSlotBusy()
     case 'HiringOrderNotFound':
       return catalog.refusalHiringOrderNotFound()
-    case 'JobHoursOutOfRange':
-      return catalog.refusalJobHoursOutOfRange({ maxHours: error.params.maxHours })
-    case 'NotEnoughHiresAtHome':
-      return catalog.refusalNotEnoughHiresAtHome(error.params)
     case 'FeedbackBudgetSpent':
       return catalog.refusalFeedbackBudgetSpent()
     case 'OwnSentenceRefused':

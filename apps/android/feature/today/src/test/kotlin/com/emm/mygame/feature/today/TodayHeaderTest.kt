@@ -29,7 +29,6 @@ class TodayHeaderTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = {},
                         onRecordSettingsOpen = {},

@@ -49,7 +49,6 @@ class TownGuidanceRepositoryTest : TownRepositoryFixture() {
             TipKind.Seasons to "seasons",
             TipKind.WaitingList to "waitingList",
             TipKind.Office to "office",
-            TipKind.Jobs to "jobs",
             TipKind.FullStore to "fullStore",
         )
         val repository: TownRepository = town()

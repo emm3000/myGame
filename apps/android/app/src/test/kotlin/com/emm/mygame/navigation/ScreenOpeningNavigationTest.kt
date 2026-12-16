@@ -1,8 +1,5 @@
 package com.emm.mygame.navigation
 
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -12,9 +9,6 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.jobs.RegionMap
-import com.emm.mygame.core.model.town.jobs.RegionMapResult
-import com.emm.mygame.core.model.town.jobs.Terrain
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import org.junit.Test
@@ -36,20 +30,6 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
         link("Leer las palabras").performClick()
 
         waitForLine("I drink water.")
-    }
-
-    @Test
-    fun `opens the map from its row on the office's page`() {
-        val firstArea: RegionMap =
-            RegionMap(region = 1, area = 1, lastArea = 2, terrain = Terrain.Fields, sites = emptyList())
-        towns.regions.answerMap(RegionMapResult.Read(firstArea))
-        signedInAtTown()
-        waitForLine("Oficina")
-        composeRule.onNode(hasText("Oficina") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
-
-        composeRule.onNodeWithText("Ir al mapa").performScrollTo().performClick()
-
-        waitForLine("Zona 1")
     }
 
     @Test

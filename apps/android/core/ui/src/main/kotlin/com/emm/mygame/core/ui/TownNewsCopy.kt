@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import com.emm.mygame.core.designsystem.text.formatQuantity
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
@@ -30,17 +29,10 @@ internal fun CopyReader.newsLineOf(news: TownNews): String = when (news) {
         "delivered" to news.delivered,
         "count" to (news.delivered + news.stopped).toString(),
     )
-    is TownNews.JobBack -> siteLineOf(R.string.ui_news_job_back, news.site)
-    is TownNews.JobCalledBack -> siteLineOf(R.string.ui_news_job_called_back, news.site)
-    is TownNews.CleanUpDone -> siteLineOf(R.string.ui_news_clean_up_done, news.site)
-    is TownNews.CleanUpFailed -> siteLineOf(R.string.ui_news_clean_up_failed, news.site)
     is TownNews.BecameCity -> text(R.string.ui_news_became_city)
 }
 
 internal fun newsAmountsOf(news: TownNews): NewsAmounts? = when (news) {
-    is TownNews.JobBack -> paid(R.string.ui_news_pay, news.pay)
-    is TownNews.JobCalledBack -> paid(R.string.ui_news_pay, news.pay)
-    is TownNews.CleanUpDone -> paid(R.string.ui_news_pay, news.reward)
     is TownNews.BuildingWorkStopped -> paid(R.string.ui_news_refund, news.refund)
     is TownNews.HiringStopped -> paid(R.string.ui_news_refund, news.refund)
     is TownNews.BuildingWorkFinished,
@@ -48,7 +40,6 @@ internal fun newsAmountsOf(news: TownNews): NewsAmounts? = when (news) {
     is TownNews.LessonStopped,
     is TownNews.SkillEarned,
     is TownNews.HiringDelivered,
-    is TownNews.CleanUpFailed,
     is TownNews.BecameCity,
     -> null
 }
@@ -83,13 +74,6 @@ private fun localOf(instant: Instant, zone: ZoneId): LocalDateTime =
 
 private fun CopyReader.workLineOf(@StringRes line: Int, building: TownBuildingKind, level: Int): String =
     text(line, "place" to text(placeNameOf(building)), "level" to level.toString())
-
-private fun CopyReader.siteLineOf(@StringRes line: Int, site: TownSite): String = text(
-    line,
-    "region" to site.region.toString(),
-    "area" to site.area.toString(),
-    "site" to site.site.toString(),
-)
 
 @StringRes
 private fun hiringDeliveredOf(hire: TownHireKind): Int = when (hire) {

@@ -8,12 +8,9 @@ import { idleWorkSlot, type WorkSlot } from '../building/domain/BuildingWork'
 import { TownBuildingWork } from '../building/domain/TownBuildingWork'
 import type { WaitingList } from '../building/domain/WaitingList'
 import { deliveredHiresOf } from '../hiring/domain/deliveredHiresOf'
-import type { HireKind } from '../hiring/domain/HireKind'
 import { type Hires, hiresPlus, noHires } from '../hiring/domain/Hires'
 import { type HiringSlot, idleHiringSlot } from '../hiring/domain/HiringOrder'
 import { TownHiring } from '../hiring/domain/TownHiring'
-import { idleJobSlot, type JobSlot } from '../jobs/domain/Job'
-import { TownJobs } from '../jobs/domain/TownJobs'
 import { type FullSince, noStoreFull } from '../resources/domain/FullSince'
 import type { Stocks } from '../resources/domain/Stocks'
 import { refuseInvalidTown } from './refuseInvalidTown'
@@ -41,15 +38,9 @@ export type ChangedTown = {
   readonly events: ReadonlyArray<TownEvent>
 }
 
-const hiresOf = (countOf: (hire: HireKind) => number): Hires => ({
-  worker: countOf('worker'),
-  truck: countOf('truck'),
-})
-
 export class Town {
   readonly buildingWork: TownBuildingWork
   readonly hiring: TownHiring
-  readonly jobs: TownJobs
 
   private constructor(
     readonly id: TownId,
@@ -60,7 +51,6 @@ export class Town {
   ) {
     this.buildingWork = new TownBuildingWork(this)
     this.hiring = new TownHiring(this)
-    this.jobs = new TownJobs(this)
   }
 
   static found({ id, playerId, name, address, startingStocks, skills, at }: TownFounding): Town {
@@ -74,7 +64,6 @@ export class Town {
       skills,
       hires: noHires,
       hiringSlot: idleHiringSlot,
-      jobSlot: idleJobSlot,
     })
   }
 
@@ -123,10 +112,6 @@ export class Town {
     return this.state.hiringSlot
   }
 
-  get jobSlot(): JobSlot {
-    return this.state.jobSlot
-  }
-
   get staffedHires(): Hires {
     const slot = this.hiringSlot
     return slot.kind === 'busy' ? hiresPlus(this.hires, slot.hire, slot.count) : this.hires
@@ -151,12 +136,6 @@ export class Town {
     return slot.kind === 'busy'
       ? hiresPlus(this.hires, slot.hire, deliveredHiresOf(slot, at))
       : this.hires
-  }
-
-  hiresAtHomeAt(at: Instant): Hires {
-    const atHand = this.hiresAt(at)
-    const slot = this.jobSlot
-    return slot.kind === 'idle' ? atHand : hiresOf((hire) => atHand[hire] - slot.team[hire])
   }
 
   earnSkill(skill: TownSkill, stocksAtEarn: Stocks): Town {

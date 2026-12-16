@@ -8,9 +8,7 @@ import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.network.generated.models.ResourceAmounts
-import com.emm.mygame.core.network.generated.models.TownJob
 import com.emm.mygame.core.network.generated.models.TownOverview
-import com.emm.mygame.core.network.generated.models.TownOverviewAway
 import com.emm.mygame.core.network.generated.models.TownOverviewSeason
 import com.emm.mygame.core.network.generated.models.TownOverviewSkillsInner
 import com.emm.mygame.core.network.generated.models.TownOverviewStocksMoney
@@ -19,7 +17,6 @@ import com.emm.mygame.core.network.town.building.toBuildings
 import com.emm.mygame.core.network.town.building.toWork
 import com.emm.mygame.core.network.town.guidance.toTipKind
 import com.emm.mygame.core.network.town.hiring.toHiring
-import com.emm.mygame.core.network.town.jobs.toJob
 import com.emm.mygame.core.network.town.school.toEarnedSkill
 
 internal fun TownOverview.toSnapshot(): TownSnapshot? {
@@ -30,7 +27,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         skill.toEarnedSkill() ?: return null
     }
     val townHiring: TownSnapshot.Hiring = hiring.toHiring() ?: return null
-    val townJob: TownSnapshot.Job? = job?.let { out: TownJob -> out.toJob() ?: return null }
     return TownSnapshot(
         name = name,
         label = townLabel,
@@ -49,9 +45,7 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         stableWordCount = stableWordCount,
         retainedWordCount = retainedWordCount,
         hiring = townHiring,
-        job = townJob,
         tip = tip?.toTipKind(),
-        away = away?.toAway(),
         readAt = readAt.toKotlinInstant(),
     )
 }
@@ -70,7 +64,6 @@ private fun TownOverviewSeason.toSeasonInForce(): SeasonInForce? {
         durationPercent = SeasonDurationPercent(
             build = durationPercent.build,
             hire = durationPercent.hire,
-            road = durationPercent.road,
         ),
     )
 }
@@ -103,5 +96,3 @@ internal fun ResourceAmounts.toCosts(): List<TownSnapshot.Cost> = listOf(
     TownSnapshot.Cost(TownResourceKind.Power, power.toLong()),
     TownSnapshot.Cost(TownResourceKind.Material, material.toLong()),
 ).filter { cost: TownSnapshot.Cost -> cost.amount > 0 }
-
-private fun TownOverviewAway.toAway(): TownSnapshot.Away = TownSnapshot.Away(gained.toCosts())

@@ -32,7 +32,7 @@ internal class TodayTown(
 
     private var build: StartStatus = StartStatus.Idle
 
-    private var visit: TodayVisit = TodayVisit()
+    private var isShown: Boolean = false
 
     private var reading: Job? = null
 
@@ -45,7 +45,7 @@ internal class TodayTown(
 
         override suspend fun read(): ReadAnswer<TownSnapshot> {
             onReadAgain()
-            return when (val answer: TownReadResult = readTown()) {
+            return when (val answer: TownReadResult = towns.read()) {
                 is TownReadResult.Read -> ReadAnswer.Read(answer.town)
                 TownReadResult.NoTown -> ReadAnswer.Ended
                 TownReadResult.Unreachable -> ReadAnswer.Unreachable
@@ -53,7 +53,7 @@ internal class TodayTown(
         }
 
         override fun nextReadAfter(held: TownSnapshot, now: Instant): Instant? =
-            held.countdownsAt().filter { countdown: Instant -> countdown > now }.minOrNull()
+            held.work.slot?.finishesAt?.takeIf { finish: Instant -> finish > now }
 
         override fun repaintIn(held: TownSnapshot, now: Instant): Duration =
             held.shownLeftAt(now)?.let(::repaintDelay) ?: Duration.INFINITE
@@ -64,18 +64,14 @@ internal class TodayTown(
     }
 
     fun show() {
-        visit = visit.copy(isShown = true)
+        isShown = true
         follow()
         read()
     }
 
     fun hide() {
-        visit = visit.copy(isShown = false)
+        isShown = false
         following?.cancel()
-    }
-
-    fun leave() {
-        visit = visit.copy(away = null)
     }
 
     fun build(building: TownBuildingKind) {
@@ -93,31 +89,23 @@ internal class TodayTown(
     }
 
     fun rowsWith(whatHappened: TodayUiState.WhatHappened?): TodayUiState.TownRows? = held?.let { shown: HeldTown ->
-        shown.town.rowsAt(now(), shown.gap, gained = visit.away?.gained.orEmpty(), whatHappened, build)
+        shown.town.rowsAt(now(), shown.gap, whatHappened, build)
     }
 
     private fun read() {
         if (reading?.isActive == true) return
         reading = scope.launch {
-            if (readTown() == TownReadResult.Unreachable && held == null) readLater()
+            if (towns.read() == TownReadResult.Unreachable && held == null) readLater()
         }
     }
 
     private fun readLater() {
-        if (!visit.isShown) return
+        if (!isShown) return
         following?.cancel()
         following = scope.launch {
             delay(failedReadRetry)
             read()
         }
-    }
-
-    private suspend fun readTown(): TownReadResult {
-        val answer: TownReadResult = towns.read()
-        val away: TownSnapshot.Away = (answer as? TownReadResult.Read)?.town?.away ?: return answer
-        visit = visit.copy(away = away)
-        onChange()
-        return answer
     }
 
     private fun hold(next: HeldTown?) {
@@ -130,15 +118,14 @@ internal class TodayTown(
     private fun follow() {
         following?.cancel()
         val town: TownSnapshot = held?.town ?: return
-        if (!visit.isShown) return
-        following = scope.launch { follower.follow(town, firstReadAt = town.countdownsAt().minOrNull()) }
+        if (!isShown) return
+        following = scope.launch { follower.follow(town, firstReadAt = town.work.slot?.finishesAt) }
     }
 
     private fun TownSnapshot.shownLeftAt(now: Instant): Duration? {
-        val countdownsLeft: List<Duration> = countdownsAt()
-            .filter { countdown: Instant -> countdown > now }
-            .map { countdown: Instant -> countdown - now }
-        return (countdownsLeft + listOfNotNull(nearestReadyLeftAt(now, held?.gap ?: Duration.ZERO))).minOrNull()
+        val workLeft: Duration? = work.slot?.let { running: TownSnapshot.WorkItem -> running.finishesAt - now }
+            ?.takeIf(Duration::isPositive)
+        return listOfNotNull(workLeft, nearestReadyLeftAt(now, held?.gap ?: Duration.ZERO)).minOrNull()
     }
 
     private fun now(): Instant = serverNow(clock, held?.gap ?: Duration.ZERO)

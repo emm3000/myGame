@@ -5,20 +5,16 @@ import { inMemoryPendingReviews } from '#learning/reviews/testing/inMemoryPendin
 import { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'
 import { inMemoryCards } from '#learning/testing/inMemoryCards'
 import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
-import { MemorySeenTowns } from '../away/testing/MemorySeenTowns'
 import type { TownStores } from '../domain/TownStores'
 import { MemorySeenTips } from '../guidance/testing/MemorySeenTips'
-import { inMemoryCleanUps } from '../jobs/testing/inMemoryCleanUps'
-import { inMemoryRegionMap } from '../jobs/testing/inMemoryRegionMap'
 import { inMemoryEarnedSkills } from './inMemoryEarnedSkills'
 import { type InMemoryTownNews, inMemoryTownNews } from './inMemoryTownNews'
 import { inMemoryTownReader } from './inMemoryTownReader'
 import { inMemoryTowns } from './inMemoryTowns'
 import { MemoryTownNewsReader } from './MemoryTownNewsReader'
 
-export type HeldTownStores = Partial<Omit<TownStores, 'seenTips' | 'seenTowns'>> & {
+export type HeldTownStores = Partial<Omit<TownStores, 'seenTips'>> & {
   readonly seenTips?: MemorySeenTips
-  readonly seenTowns?: MemorySeenTowns
 }
 
 export const townNewsOver = (news: InMemoryTownNews): TownStores['townNews'] => {
@@ -30,23 +26,15 @@ export const townNewsOver = (news: InMemoryTownNews): TownStores['townNews'] => 
   }
 }
 
-type HeldMarks = Required<Pick<HeldTownStores, 'seenTips' | 'seenTowns'>>
-
-const heldMarksOf = (held: HeldTownStores, towns: TownStores['towns']): HeldMarks => ({
-  seenTips: held.seenTips ?? new MemorySeenTips(),
-  seenTowns: held.seenTowns ?? new MemorySeenTowns(towns),
-})
-
 export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
   const earnedSkills = held.earnedSkills ?? inMemoryEarnedSkills([])
   const towns = held.towns ?? inMemoryTowns([], earnedSkills)
   const cards = held.cards ?? inMemoryCards([])
-  const { seenTips, seenTowns } = heldMarksOf(held, towns)
+  const seenTips = held.seenTips ?? new MemorySeenTips()
   return {
     accounts: held.accounts ?? inMemoryAccounts(),
     towns,
-    townsWithSchool:
-      held.townsWithSchool ?? inMemoryTownReader({ towns, cards, seenTips, seenTowns }),
+    townsWithSchool: held.townsWithSchool ?? inMemoryTownReader({ towns, cards, seenTips }),
     townNews: held.townNews ?? townNewsOver(inMemoryTownNews()),
     cards,
     pendingReviews: held.pendingReviews ?? inMemoryPendingReviews(),
@@ -55,9 +43,6 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
     retainedLessons: held.retainedLessons ?? inMemoryRetainedLessons([]),
     bandStarts: held.bandStarts ?? inMemoryBandStarts([]),
     placements: held.placements ?? inMemoryPlacements([]),
-    regionMap: held.regionMap ?? inMemoryRegionMap([]),
-    cleanUps: held.cleanUps ?? inMemoryCleanUps(),
     seenTips,
-    seenTowns,
   }
 }

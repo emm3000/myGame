@@ -1,4 +1,3 @@
-import type { TownOverview } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
@@ -11,7 +10,6 @@ import type { LiveTown } from '../town/liveTown'
 import type { BuildStart } from '../town/useBuildStart'
 import { CanDoNow } from './CanDoNow'
 import { FirstCard } from './FirstCard'
-import { Gained } from './Gained'
 import { InProgress } from './InProgress'
 import { KeepGoing } from './KeepGoing'
 import { Locked } from './Locked'
@@ -22,7 +20,6 @@ import type { UnclosedNewsHandle } from './useUnclosedNews'
 
 export interface TodayTown {
   readonly town: LiveTown
-  readonly away: TownOverview['away']
   readonly news: UnclosedNewsHandle
   readonly buildStart: BuildStart
 }
@@ -41,7 +38,7 @@ const eyebrowOf = (copy: PlayerCopy, { overview }: LiveLearner): Label =>
     : copy.fixedCopy((catalog) => catalog.todayStartHere())
 
 function TownUpdates({
-  town: { town, away, news },
+  town: { town, news },
   onClosed,
 }: {
   readonly town: TodayTown
@@ -49,7 +46,6 @@ function TownUpdates({
 }): ReactElement {
   return (
     <>
-      <Gained away={away} />
       <UnclosedNews news={news} now={town.at} onClosed={onClosed} />
       <InProgress town={town} />
     </>

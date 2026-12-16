@@ -11,29 +11,10 @@ const productionPercent = {
 }
 
 const durationPercent = {
-  spring: { build: 100, hire: 75, road: 100 },
-  summer: { build: 75, hire: 100, road: 100 },
-  fall: { build: 100, hire: 100, road: 75 },
-  winter: { build: 100, hire: 100, road: 100 },
-}
-
-const payPerHour = {
-  fields: { money: 0, food: 3, power: 0, material: 3 },
-  river: { money: 0, food: 0, power: 3, material: 3 },
-  hills: { money: 0, food: 3, power: 0, material: 3 },
-}
-
-const job = { secondsPerArea: 600, secondsPerSite: 60, maxHours: 8, payPerHour }
-
-const waste = {
-  siteFraction: 0.2,
-  moneyPerPoint: 2,
-  materialPerPoint: 3,
-  sizes: {
-    1: { maxWaste: 6, regrowHours: 6 },
-    2: { maxWaste: 15, regrowHours: 12 },
-    3: { maxWaste: 40, regrowHours: 24 },
-  },
+  spring: { build: 100, hire: 75 },
+  summer: { build: 75, hire: 100 },
+  fall: { build: 100, hire: 100 },
+  winter: { build: 100, hire: 100 },
 }
 
 const townContent = (overrides: Record<string, unknown> = {}): unknown => ({
@@ -45,10 +26,7 @@ const townContent = (overrides: Record<string, unknown> = {}): unknown => ({
   sitesPerArea: 15,
   terrainBonusPerHour: 5,
   waitingListCap: 4,
-  awayAfterSeconds: 3600,
   wordNeed: { fromLevel: 3, perLevel: 10, retainedFromLevel: 7 },
-  job,
-  waste,
   seasons: {
     epoch: '2026-10-05T00:00:00Z',
     daysPerSeason: 7,
@@ -83,7 +61,7 @@ describe('TownContentSchema', () => {
       productionPercent,
       durationPercent: {
         ...durationPercent,
-        winter: { build: 0, hire: 100, road: 100 },
+        winter: { build: 0, hire: 100 },
       },
     }
 
@@ -95,73 +73,10 @@ describe('TownContentSchema', () => {
       epoch: '2026-10-05T00:00:00Z',
       daysPerSeason: 7,
       productionPercent,
-      durationPercent: { ...durationPercent, winter: { build: 100, road: 100 } },
+      durationPercent: { ...durationPercent, winter: { build: 100 } },
     }
 
     expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
-  })
-
-  it('refuses a season without a road percent', () => {
-    const seasons = {
-      epoch: '2026-10-05T00:00:00Z',
-      daysPerSeason: 7,
-      productionPercent,
-      durationPercent: { ...durationPercent, fall: { build: 100, hire: 100 } },
-    }
-
-    expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
-  })
-
-  it('parses the job terms with the pay per hour of each terrain', () => {
-    expect(TownContentSchema.parse(townContent()).job).toEqual(job)
-  })
-
-  it('refuses content that pays money from a job', () => {
-    const paidInMoney = {
-      ...job,
-      payPerHour: { ...payPerHour, river: { money: 2, food: 0, power: 3, material: 3 } },
-    }
-
-    expect(TownContentSchema.safeParse(townContent({ job: paidInMoney })).success).toBe(false)
-  })
-
-  it('refuses a job of no hours at most', () => {
-    expect(TownContentSchema.safeParse(townContent({ job: { ...job, maxHours: 0 } })).success).toBe(
-      false,
-    )
-  })
-
-  it('parses the waste terms with three sizes', () => {
-    expect(TownContentSchema.parse(townContent()).waste).toEqual({
-      ...waste,
-      sizes: {
-        '1': { maxWaste: 6, regrowHours: 6 },
-        '2': { maxWaste: 15, regrowHours: 12 },
-        '3': { maxWaste: 40, regrowHours: 24 },
-      },
-    })
-  })
-
-  it('refuses a waste fraction above 1', () => {
-    expect(
-      TownContentSchema.safeParse(townContent({ waste: { ...waste, siteFraction: 1.2 } })).success,
-    ).toBe(false)
-  })
-
-  it('refuses a waste size that never regrows', () => {
-    const sizes = { ...waste.sizes, 2: { maxWaste: 15, regrowHours: 0 } }
-
-    expect(TownContentSchema.safeParse(townContent({ waste: { ...waste, sizes } })).success).toBe(
-      false,
-    )
-  })
-
-  it('refuses a fourth waste size', () => {
-    const sizes = { ...waste.sizes, 4: { maxWaste: 80, regrowHours: 48 } }
-
-    expect(TownContentSchema.safeParse(townContent({ waste: { ...waste, sizes } })).success).toBe(
-      false,
-    )
   })
 
   it('parses the word need curve', () => {

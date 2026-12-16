@@ -21,7 +21,3 @@ Hand-written SVG under `apps/web/public/art/`, drawn to `art-bible.md` and check
 | `storage` | a wide shed under one shallow gable | `block-periwinkle` |
 
 The contact sheet of the family shows the seven at levels 0, 1 and 10, in light and in dark, each on the ground it is drawn on: the sheet of #863 is the reference.
-
-### Family: waste
-
-No files yet. A waste site is one single-fill silhouette, `waste/waste-<size>.svg`, sizes 1 to 3, tinted `ink-muted` by the client; #787 and #788 hand-write them with their drawables, `designsystem_waste_<size>`. The drawables' loop keeps the family.

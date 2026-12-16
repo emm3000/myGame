@@ -16,7 +16,7 @@ const townInSeason = (secondsLeft: number) =>
         year: 2,
         endsAt: finishesAfter(secondsLeft),
         productionPercent: { money: 100, food: 125, power: 100, material: 100 },
-        durationPercent: { build: 75, hire: 100, road: 100 },
+        durationPercent: { build: 75, hire: 100 },
       },
     },
     0,
@@ -30,44 +30,8 @@ it('repaints once a minute with no countdown running', () => {
   expect(townRepaintDelayMsOf(liveTownAt(knownTown, 0), firstHireEntries)).toBe(60_000)
 })
 
-const jobInstantOfPhase = {
-  outbound: 'arrivesAt',
-  working: 'leavesAt',
-  returning: 'returnsAt',
-} as const
-
-const townWithJob = (phase: keyof typeof jobInstantOfPhase, nextSeconds: number) =>
-  liveTownAt(
-    {
-      ...knownTown,
-      job: {
-        kind: 'job',
-        site: { region: 1, area: 1, site: 2 },
-        team: { worker: 2, truck: 0 },
-        hours: 1,
-        pay: { money: 0, food: 40, power: 0, material: 0 },
-        phase,
-        sentAt: finishesAfter(-600),
-        arrivesAt: finishesAfter(7200),
-        leavesAt: finishesAfter(7200),
-        returnsAt: finishesAfter(7200),
-        [jobInstantOfPhase[phase]]: finishesAfter(nextSeconds),
-        calledBackAt: null,
-      },
-    },
-    0,
-  )
-
-it("follows the countdown to a job's arrival while its team is on the way", () => {
-  expect(townRepaintDelayMsOf(townWithJob('outbound', 45), firstHireEntries)).toBe(1000)
-})
-
-it("follows the countdown to a job's leaving while its team works", () => {
-  expect(townRepaintDelayMsOf(townWithJob('working', 30), firstHireEntries)).toBe(1000)
-})
-
-it("follows the countdown to a job's return while its team comes back", () => {
-  expect(townRepaintDelayMsOf(townWithJob('returning', 90), firstHireEntries)).toBe(30_000)
+it("repaints as the season's last minute starts", () => {
+  expect(townRepaintDelayMsOf(townInSeason(90), firstHireEntries)).toBe(30_000)
 })
 
 it("repaints every second in the season's last minute", () => {

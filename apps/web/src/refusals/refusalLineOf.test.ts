@@ -99,30 +99,6 @@ it('renders a hiring order that is not there as its line', () => {
   ).toBe('Esta contratación ya terminó.')
 })
 
-it('renders a held site as its line', () => {
-  expect(refusalLineOf(es, 'SiteHeld', { kind: 'SiteHeld' })).toBe(
-    'En ese sitio hay otro pueblo. Elige un sitio libre.',
-  )
-})
-
-it('renders job hours out of range from the most allowed', () => {
-  expect(
-    refusalLineOf(es, 'JobHoursOutOfRange', {
-      kind: 'JobHoursOutOfRange',
-      params: { hours: 9, maxHours: 8 },
-    }),
-  ).toBe('Un trabajo dura de 1 a 8 horas.')
-})
-
-it('renders too few trucks at home from the count asked and the count at home', () => {
-  expect(
-    refusalLineOf(es, 'NotEnoughHiresAtHome', {
-      kind: 'NotEnoughHiresAtHome',
-      params: { hire: 'truck', count: 2, atHome: 1 },
-    }),
-  ).toBe('El equipo necesita 2 camiones y tienes 1 en casa.')
-})
-
 it('reads a refusal from the catalog it is given', () => {
   expect(refusalLineOf(en, 'InvalidCredentials')).toBe('The email or the password is not correct.')
 })

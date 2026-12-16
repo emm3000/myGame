@@ -12,12 +12,9 @@ const workerTerms = {
   cost: { money: 40, food: 0, power: 0, material: 0 },
   durationSeconds: 120,
   people: 1,
-  strength: 1,
-  carry: 50,
-  roadPercent: 100,
 }
 
-const officeHires = { worker: workerTerms, truck: { ...workerTerms, carry: 200, roadPercent: 50 } }
+const officeHires = { worker: workerTerms, truck: { ...workerTerms, people: 2 } }
 
 describe('BuildingContentSchema', () => {
   it('parses a homes level with the people it supplies', () => {

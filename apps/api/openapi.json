@@ -96,12 +96,6 @@
             "$ref": "#/components/schemas/HiringOrderNotFoundError"
           },
           {
-            "$ref": "#/components/schemas/JobHoursOutOfRangeError"
-          },
-          {
-            "$ref": "#/components/schemas/NotEnoughHiresAtHomeError"
-          },
-          {
             "$ref": "#/components/schemas/FeedbackBudgetSpentError"
           },
           {
@@ -129,16 +123,6 @@
             "TownNotFound": "#/components/schemas/BareApiError",
             "PlayerAlreadyHoldsTown": "#/components/schemas/BareApiError",
             "BlankTownName": "#/components/schemas/BareApiError",
-            "AreaNotFound": "#/components/schemas/BareApiError",
-            "InvalidTeam": "#/components/schemas/BareApiError",
-            "JobSiteOutOfBounds": "#/components/schemas/BareApiError",
-            "TeamAlreadyOut": "#/components/schemas/BareApiError",
-            "JobToOwnSite": "#/components/schemas/BareApiError",
-            "SiteHeld": "#/components/schemas/BareApiError",
-            "JobNotFound": "#/components/schemas/BareApiError",
-            "JobAlreadyReturning": "#/components/schemas/BareApiError",
-            "NotAWasteSite": "#/components/schemas/BareApiError",
-            "NoWasteYet": "#/components/schemas/BareApiError",
             "SentenceFeedbackUnavailable": "#/components/schemas/BareApiError",
             "WaitingListFull": "#/components/schemas/WaitingListFullError",
             "NotEnoughPeople": "#/components/schemas/NotEnoughPeopleError",
@@ -149,8 +133,6 @@
             "OfficeTooLow": "#/components/schemas/OfficeTooLowError",
             "HiringSlotBusy": "#/components/schemas/HiringSlotBusyError",
             "HiringOrderNotFound": "#/components/schemas/HiringOrderNotFoundError",
-            "JobHoursOutOfRange": "#/components/schemas/JobHoursOutOfRangeError",
-            "NotEnoughHiresAtHome": "#/components/schemas/NotEnoughHiresAtHomeError",
             "FeedbackBudgetSpent": "#/components/schemas/FeedbackBudgetSpentError",
             "OwnSentenceRefused": "#/components/schemas/OwnSentenceRefusedError"
           }
@@ -180,16 +162,6 @@
               "TownNotFound",
               "PlayerAlreadyHoldsTown",
               "BlankTownName",
-              "AreaNotFound",
-              "InvalidTeam",
-              "JobSiteOutOfBounds",
-              "TeamAlreadyOut",
-              "JobToOwnSite",
-              "SiteHeld",
-              "JobNotFound",
-              "JobAlreadyReturning",
-              "NotAWasteSite",
-              "NoWasteYet",
               "SentenceFeedbackUnavailable"
             ]
           }
@@ -449,64 +421,6 @@
               }
             },
             "required": ["hire", "startedAt"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "params"],
-        "additionalProperties": false
-      },
-      "JobHoursOutOfRangeError": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["JobHoursOutOfRange"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hours": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "maxHours": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              }
-            },
-            "required": ["hours", "maxHours"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "params"],
-        "additionalProperties": false
-      },
-      "NotEnoughHiresAtHomeError": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["NotEnoughHiresAtHome"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hire": {
-                "type": "string",
-                "enum": ["worker", "truck"]
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "atHome": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": ["hire", "count", "atHome"],
             "additionalProperties": false
           }
         },
@@ -1472,18 +1386,6 @@
             "$ref": "#/components/schemas/HiringStoppedNews"
           },
           {
-            "$ref": "#/components/schemas/JobBackNews"
-          },
-          {
-            "$ref": "#/components/schemas/JobCalledBackNews"
-          },
-          {
-            "$ref": "#/components/schemas/CleanUpDoneNews"
-          },
-          {
-            "$ref": "#/components/schemas/CleanUpFailedNews"
-          },
-          {
             "$ref": "#/components/schemas/BecameCityNews"
           }
         ],
@@ -1497,10 +1399,6 @@
             "skillEarned": "#/components/schemas/SkillEarnedNews",
             "hiringDelivered": "#/components/schemas/HiringDeliveredNews",
             "hiringStopped": "#/components/schemas/HiringStoppedNews",
-            "jobBack": "#/components/schemas/JobBackNews",
-            "jobCalledBack": "#/components/schemas/JobCalledBackNews",
-            "cleanUpDone": "#/components/schemas/CleanUpDoneNews",
-            "cleanUpFailed": "#/components/schemas/CleanUpFailedNews",
             "becameCity": "#/components/schemas/BecameCityNews"
           }
         }
@@ -1726,191 +1624,6 @@
         "required": ["kind", "params", "occurredAt"],
         "additionalProperties": false
       },
-      "JobBackNews": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["jobBack"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "site": {
-                "type": "object",
-                "properties": {
-                  "region": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "area": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "site": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  }
-                },
-                "required": ["region", "area", "site"],
-                "additionalProperties": false
-              },
-              "pay": {
-                "$ref": "#/components/schemas/ResourceAmounts"
-              }
-            },
-            "required": ["site", "pay"],
-            "additionalProperties": false
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["kind", "params", "occurredAt"],
-        "additionalProperties": false
-      },
-      "JobCalledBackNews": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["jobCalledBack"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "site": {
-                "type": "object",
-                "properties": {
-                  "region": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "area": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "site": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  }
-                },
-                "required": ["region", "area", "site"],
-                "additionalProperties": false
-              },
-              "pay": {
-                "$ref": "#/components/schemas/ResourceAmounts"
-              }
-            },
-            "required": ["site", "pay"],
-            "additionalProperties": false
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["kind", "params", "occurredAt"],
-        "additionalProperties": false
-      },
-      "CleanUpDoneNews": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["cleanUpDone"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "site": {
-                "type": "object",
-                "properties": {
-                  "region": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "area": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "site": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  }
-                },
-                "required": ["region", "area", "site"],
-                "additionalProperties": false
-              },
-              "reward": {
-                "$ref": "#/components/schemas/ResourceAmounts"
-              }
-            },
-            "required": ["site", "reward"],
-            "additionalProperties": false
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["kind", "params", "occurredAt"],
-        "additionalProperties": false
-      },
-      "CleanUpFailedNews": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["cleanUpFailed"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "site": {
-                "type": "object",
-                "properties": {
-                  "region": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "area": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "site": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  }
-                },
-                "required": ["region", "area", "site"],
-                "additionalProperties": false
-              }
-            },
-            "required": ["site"],
-            "additionalProperties": false
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["kind", "params", "occurredAt"],
-        "additionalProperties": false
-      },
       "BecameCityNews": {
         "type": "object",
         "properties": {
@@ -1925,81 +1638,6 @@
         },
         "required": ["kind", "occurredAt"],
         "additionalProperties": false
-      },
-      "RegionMap": {
-        "type": "object",
-        "properties": {
-          "region": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
-          "area": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
-          "lastArea": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
-          "terrain": {
-            "type": "string",
-            "enum": ["fields", "river", "hills"]
-          },
-          "sites": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "site": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-                },
-                "town": {
-                  "type": "object",
-                  "nullable": true,
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "isOwn": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": ["name", "isOwn"],
-                  "additionalProperties": false
-                },
-                "waste": {
-                  "type": "object",
-                  "nullable": true,
-                  "properties": {
-                    "size": {
-                      "$ref": "#/components/schemas/WasteSize"
-                    },
-                    "waste": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": ["size", "waste"],
-                  "additionalProperties": false
-                }
-              },
-              "required": ["site", "town", "waste"],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": ["region", "area", "lastArea", "terrain", "sites"],
-        "additionalProperties": false
-      },
-      "WasteSize": {
-        "type": "integer",
-        "enum": [1, 2, 3]
       },
       "TownOverview": {
         "type": "object",
@@ -2093,14 +1731,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "exclusiveMinimum": true
-                  },
-                  "road": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
                   }
                 },
-                "required": ["build", "hire", "road"],
+                "required": ["build", "hire"],
                 "additionalProperties": false
               }
             },
@@ -2727,16 +2360,6 @@
             "required": ["order", "hires", "terms"],
             "additionalProperties": false
           },
-          "job": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TownJob"
-              },
-              {
-                "nullable": true
-              }
-            ]
-          },
           "skills": {
             "type": "array",
             "items": {
@@ -2775,18 +2398,7 @@
           "tip": {
             "type": "string",
             "nullable": true,
-            "enum": ["people", "seasons", "waitingList", "office", "jobs", "fullStore", null]
-          },
-          "away": {
-            "type": "object",
-            "nullable": true,
-            "properties": {
-              "gained": {
-                "$ref": "#/components/schemas/ResourceAmounts"
-              }
-            },
-            "required": ["gained"],
-            "additionalProperties": false
+            "enum": ["people", "seasons", "waitingList", "office", "fullStore", null]
           },
           "readAt": {
             "type": "string",
@@ -2804,12 +2416,10 @@
           "buildings",
           "work",
           "hiring",
-          "job",
           "skills",
           "stableWordCount",
           "retainedWordCount",
           "tip",
-          "away",
           "readAt"
         ],
         "additionalProperties": false
@@ -2839,205 +2449,6 @@
           }
         },
         "required": ["building", "level", "cost", "startsAt", "finishesAt"],
-        "additionalProperties": false
-      },
-      "TownJob": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/Job"
-          },
-          {
-            "$ref": "#/components/schemas/CleanUpJob"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "job": "#/components/schemas/Job",
-            "cleanUp": "#/components/schemas/CleanUpJob"
-          }
-        }
-      },
-      "Job": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["job"]
-          },
-          "site": {
-            "type": "object",
-            "properties": {
-              "region": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "area": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "site": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              }
-            },
-            "required": ["region", "area", "site"],
-            "additionalProperties": false
-          },
-          "team": {
-            "$ref": "#/components/schemas/Team"
-          },
-          "pay": {
-            "$ref": "#/components/schemas/ResourceAmounts"
-          },
-          "phase": {
-            "$ref": "#/components/schemas/JobPhase"
-          },
-          "sentAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "arrivesAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "leavesAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "returnsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "calledBackAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "hours": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          }
-        },
-        "required": [
-          "kind",
-          "site",
-          "team",
-          "pay",
-          "phase",
-          "sentAt",
-          "arrivesAt",
-          "leavesAt",
-          "returnsAt",
-          "calledBackAt",
-          "hours"
-        ],
-        "additionalProperties": false
-      },
-      "Team": {
-        "type": "object",
-        "properties": {
-          "worker": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "truck": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "required": ["worker", "truck"],
-        "additionalProperties": false
-      },
-      "JobPhase": {
-        "type": "string",
-        "enum": ["outbound", "working", "returning"]
-      },
-      "CleanUpJob": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["cleanUp"]
-          },
-          "site": {
-            "type": "object",
-            "properties": {
-              "region": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "area": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "site": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              }
-            },
-            "required": ["region", "area", "site"],
-            "additionalProperties": false
-          },
-          "team": {
-            "$ref": "#/components/schemas/Team"
-          },
-          "pay": {
-            "$ref": "#/components/schemas/ResourceAmounts"
-          },
-          "phase": {
-            "$ref": "#/components/schemas/JobPhase"
-          },
-          "sentAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "arrivesAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "leavesAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "returnsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "calledBackAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "size": {
-            "$ref": "#/components/schemas/WasteSize"
-          },
-          "waste": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "kind",
-          "site",
-          "team",
-          "pay",
-          "phase",
-          "sentAt",
-          "arrivesAt",
-          "leavesAt",
-          "returnsAt",
-          "calledBackAt",
-          "size",
-          "waste"
-        ],
         "additionalProperties": false
       },
       "TownNewsItems": {
@@ -3090,98 +2501,6 @@
           }
         },
         "required": ["hire", "count"],
-        "additionalProperties": false
-      },
-      "SendJob": {
-        "type": "object",
-        "properties": {
-          "site": {
-            "type": "object",
-            "properties": {
-              "area": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "site": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              }
-            },
-            "required": ["area", "site"],
-            "additionalProperties": false
-          },
-          "team": {
-            "$ref": "#/components/schemas/Team"
-          },
-          "hours": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          }
-        },
-        "required": ["site", "team", "hours"],
-        "additionalProperties": false
-      },
-      "JobQuote": {
-        "type": "object",
-        "properties": {
-          "pay": {
-            "$ref": "#/components/schemas/ResourceAmounts"
-          }
-        },
-        "required": ["pay"],
-        "additionalProperties": false
-      },
-      "SendCleanUp": {
-        "type": "object",
-        "properties": {
-          "site": {
-            "type": "object",
-            "properties": {
-              "area": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "site": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              }
-            },
-            "required": ["area", "site"],
-            "additionalProperties": false
-          },
-          "team": {
-            "$ref": "#/components/schemas/Team"
-          }
-        },
-        "required": ["site", "team"],
-        "additionalProperties": false
-      },
-      "CleanUpQuote": {
-        "type": "object",
-        "properties": {
-          "strength": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
-          "waste": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          },
-          "pay": {
-            "$ref": "#/components/schemas/ResourceAmounts"
-          },
-          "covers": {
-            "type": "boolean"
-          }
-        },
-        "required": ["strength", "waste", "pay", "covers"],
         "additionalProperties": false
       },
       "LearnerOverview": {
@@ -4391,88 +3710,6 @@
         }
       }
     },
-    "/town/map": {
-      "get": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The area of the player’s town: each site free or holding a town, the own one marked.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegionMap"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/map/{area}": {
-      "get": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[1-9]\\d*$"
-            },
-            "required": true,
-            "name": "area",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The area the path names in the town’s region, from 1 to one past the last area holding a town.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RegionMap"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A malformed path. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound, or AreaNotFound for an area past the last browsable.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/town": {
       "get": {
         "security": [
@@ -4841,320 +4078,6 @@
         }
       }
     },
-    "/town/jobs": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendJob"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The town with the team out on the job, its pay fixed at dispatch.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "InvalidTeam, JobHoursOutOfRange or JobSiteOutOfBounds; any other malformed body answers an empty body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "TeamAlreadyOut, JobToOwnSite, SiteHeld or NotEnoughHiresAtHome.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/jobs/quote": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendJob"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The pay the job would fix if it were sent at this instant; nothing is sent or stored.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JobQuote"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "InvalidTeam, JobHoursOutOfRange or JobSiteOutOfBounds; any other malformed body answers an empty body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "TeamAlreadyOut, JobToOwnSite, SiteHeld or NotEnoughHiresAtHome.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/clean-ups": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendCleanUp"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The town with the team out on the clean-up, its pay fixed at dispatch: none when its strength falls short of the waste.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "InvalidTeam or JobSiteOutOfBounds; any other malformed body answers an empty body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "TeamAlreadyOut, JobToOwnSite, SiteHeld, NotAWasteSite, NoWasteYet or NotEnoughHiresAtHome.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/clean-ups/quote": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendCleanUp"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The team's strength, the site's waste and the pay the clean-up would fix if it were sent at this instant; nothing is sent or stored.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CleanUpQuote"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "InvalidTeam or JobSiteOutOfBounds; any other malformed body answers an empty body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "TeamAlreadyOut, JobToOwnSite, SiteHeld, NotAWasteSite, NoWasteYet or NotEnoughHiresAtHome.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/jobs/{sentAt}/call-back": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": true,
-            "name": "sentAt",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The town with the team on its way back, its pay cut to the work done before the call.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A malformed path. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "JobNotFound or JobAlreadyReturning.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/town/tips/{tip}": {
       "post": {
         "security": [
@@ -5166,7 +4089,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["people", "seasons", "waitingList", "office", "jobs", "fullStore"]
+              "enum": ["people", "seasons", "waitingList", "office", "fullStore"]
             },
             "required": true,
             "name": "tip",

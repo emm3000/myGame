@@ -39,5 +39,4 @@ private fun townNavigationOf(navigator: Navigator): TownNavigation = TownNavigat
     },
     onNewsOpen = { navigator.openAbove(Destination.Town, Destination.News) },
     onSchoolOpen = { navigator.openTab(Tab.Learn) },
-    onMapOpen = { navigator.openOnTab(Destination.Map) },
 )

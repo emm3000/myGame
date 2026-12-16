@@ -99,16 +99,6 @@ describe('tipOf', () => {
     expect(shownTip(readingOf(), catalogWith(['seasons']))).toBeUndefined()
   })
 
-  it('shows the jobs tip while a hire is at home', () => {
-    const reading = readingOf({ hires: { worker: 1, truck: 0 } })
-
-    expect(shownTip(reading, catalogWith(['jobs']))).toBe('jobs')
-  })
-
-  it('shows no jobs tip while the town holds no hire', () => {
-    expect(shownTip(readingOf(), catalogWith(['jobs']))).toBeUndefined()
-  })
-
   it('shows the full store tip once a stock reaches the capacity', () => {
     const reading = readingOf({ stocks: { ...noCost, money: 990 } })
 

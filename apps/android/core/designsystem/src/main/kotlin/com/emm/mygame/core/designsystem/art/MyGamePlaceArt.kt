@@ -87,10 +87,6 @@ private class PlaceArtStates : PreviewParameterProvider<PlaceArtState> {
             art = MyGameArt(drawable = R.drawable.designsystem_place_farm_3, tint = MyGameArtTint.None),
             risenFrom = MyGameArt(drawable = R.drawable.designsystem_place_farm_2, tint = MyGameArtTint.None),
         ),
-        PlaceArtState(
-            art = MyGameArt(drawable = R.drawable.designsystem_waste_2, tint = MyGameArtTint.InkMuted),
-            risenFrom = null,
-        ),
     )
 }
 

@@ -110,7 +110,6 @@ class TodayViewModel(
     private fun leave() {
         frameVoice.leave()
         learner.leave()
-        town.leave()
     }
 
     private fun draw() {
