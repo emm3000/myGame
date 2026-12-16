@@ -1046,18 +1046,19 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band lesson and a unit lesson, appended at positions 74 to 76, around a job interview. No text: `text-9` closed round 2, and a text closes every second round. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
 
 - **Work words.** Lesson 74 teaches five words of a job interview, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords of band 1 taken ahead of their order, so none is off-list and each still counts in its band: *experience* (NGSL 264), *project* (518), *apply* (611), *challenge* (766) and *interview* (784). *interview*, *experience*, *project* and *challenge* are taught as nouns, never as verbs, and *apply* only as asking for a job.
-- **Band lesson.** Lesson 75 holds *cause*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 296), and four more of its 30: *since* (336), *stand* (356), *process* (358) and *hold* (359). *stand* and *hold* are taught as verbs, which lesson 76's *stand up* and *hold up* need.
-- **Readiness.** *stand* and *hold* are taught by lesson 75, *move* by lesson 40, *put* by lesson 31 and *go* by lesson 2. *up*, *on*, *out* and *in* are frame words admitted at lesson 1.
-- **Order of the units.** Lesson 76 takes PHaVE's *stand up* (30), *hold up* (38), *move on* (50), *put out* (51) and *go in* (54), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-16 in the list its authors publish, outside the repository. Passed over, with the reason:
+- **Band lesson.** Lesson 75 holds *cause*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 296), and four more of its 30: *since* (336), *stand* (356), *process* (358) and *hold* (359). *stand* and *hold* are taught as verbs, and lesson 76's *hold up* needs the second.
+- **Readiness.** *hold* is taught by lesson 75, *break* by lesson 69, *down* by lesson 28, *move* by lesson 40, *put* by lesson 31 and *go* by lesson 2. *up*, *on*, *out* and *in* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 76 takes PHaVE's *hold up* (38), *move on* (50), *put out* (51), *go in* (54) and *break down* (55), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-16 in the list its authors publish, outside the repository. Passed over, with the reason:
   - *go down* (26): already taught by *down*'s anchor frame (lesson 28).
   - *take off* (28): still waits for a word for clothes.
+  - *stand up* (30): *get up* (lesson 62, *levantarse*, 'to stand up, or to leave your bed') already teaches its sense of the highest share, 'rise after sitting'. Every frame where somebody rises from a seat takes both units, and a frame that rules *get up* out, *for the whole meeting*, teaches 'be standing' instead. *break down* (55) takes its place.
   - *bring back* (44): already taught by *bring*'s later frame, *I'll bring it back tomorrow.*
   - *look around* (52): already taught by *around*'s later frame, *Look around you, the town has changed.*
   - *grow up* (10), *figure out* (21), *go ahead* (32), *wake up* (35), *carry out* (36), *pull out* (39), *check out* (49) and *catch up* (53) are not ready: no lesson teaches *grow*, *figure*, *ahead*, *wake*, *carry*, *pull*, *check* or *catch*.
-- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *stand up*, rise after sitting (67.5 %); *hold up*, keep a thing high so it can be seen (54 %); *move on*, start something new, such as a job (42 %); *put out*, make something known to the public (47 %); *go in*, enter a place (90 %).
-- **Pairs with earlier words and units.** *stand up* against *get up* (*levantarse*): people are asked to *stand up* when their name is called, and the definition names *get up* itself, so it is not the answer. *hold up* against *put up* (*colgar*): nobody hangs a phone on a wall. *move on* against *go on* (*pasar*, to happen): *it was time to go on* does not say that a person left a job. *challenge* against *problem*: people say *I like a challenge*, never *I like a problem*. *cause* against *make*: a change does not *make* a bug. *go in* against *come in* (*entrar*): *in there* puts the speaker outside.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *hold up*, keep a thing high so it can be seen (54 %); *move on*, start something new, such as a job (42 %); *put out*, make something known to the public (47 %); *go in*, enter a place (90 %); *break down*, stop working, as a car does (24 %).
+- **Pairs with earlier words and units.** *hold up* against *put up* (*colgar*): nobody hangs a phone on a wall. *move on* against *go on* (*pasar*, to happen): *it was time to go on* does not say that a person left a job. *challenge* against *problem*: people say *I like a challenge*, never *I like a problem*. *cause* against *make*: a change does not *make* a bug. *go in* against *come in* (*entrar*): *in there* puts the speaker outside.
 - **Later frames.** Each of the 15 entries of lessons 71 to 73 gains one later frame, written for lesson 74, or for lesson 75 when it holds a word of lesson 74.
-- **Glosses.** *stand* is glossed *estar de pie* and *stand up* *ponerse de pie*, a state and a movement. *hold* is glossed *sostener*, since *keep* (lesson 38) has *quedarse con*. *go in* is glossed *entrar (ahí)*, since *come in* (lesson 42) has *entrar*. *move on* is glossed *pasar a otra cosa*, since *go on* has *pasar*.
+- **Glosses.** *stand* is glossed *estar de pie*, a state, since *get up* has *levantarse*. *break down* is glossed *averiarse*, since *break* (lesson 69) has *romper*. *hold* is glossed *sostener*, since *keep* (lesson 38) has *quedarse con*. *go in* is glossed *entrar (ahí)*, since *come in* (lesson 42) has *entrar*. *move on* is glossed *pasar a otra cosa*, since *go on* has *pasar*.
 
 ### Lesson 74
 
@@ -1066,7 +1067,7 @@ Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band le
 | Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
 | interview | noun | work | 784 | I have a job interview tomorrow morning. Can you help me get ready? | I have a job ____ tomorrow morning. Can you help me get ready? | entrevista | a meeting where a company finds out if you are right for a job |
-| apply | verb | work | 611 | How do I apply for this job? Do I just send an email? | How do I ____ for this job? Do I just send an email? | postularse | to ask for a job in an official way |
+| apply | verb | work | 611 | How do I apply for this job? Do I just send an email? | How do I ____ for this job? Do I just send an email? | postularse | (followed by for) to ask for a job in an official way |
 | experience | noun | work | 264 | I have a lot of experience with this kind of work. | I have a lot of ____ with this kind of work. | experiencia | what you know from work you have done |
 | project | noun | work | 518 | On my last project, I worked with a small team. | On my last ____, I worked with a small team. | proyecto | a piece of work with a goal and an end |
 | challenge | noun | work | 766 | It's a hard job, but I like a challenge. | It's a hard job, but I like a ____. | reto | something hard that tests what you can do |
@@ -1089,11 +1090,11 @@ Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band le
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| stand up | phave | verb | Please stand up when I say your name, then sit down again. | Please ____ ____ when I say your name, then sit down again. | ponerse de pie | to get up from where you are sitting, so that you are on your feet |
-| hold up | phave | verb | I can't read that from here. Can you hold up your phone? | I can't read that from here. Can you ____ ____ your phone? | sostener en alto | to keep something high in your hand so that people can see it |
+| hold up | phave | verb | I can't see it from here. Can you hold up your phone? | I can't see it from here. Can you ____ ____ your phone? | sostener en alto | to keep something high in your hand so that people can see it |
 | move on | phave | verb | I learned a lot at that job, but it was time to move on. | I learned a lot at that job, but it was time to ____ ____. | pasar a otra cosa | to stop what you are doing and start something new, such as another job |
 | put out | phave | verb | Does your company put out a report every year? | Does your company ____ ____ a report every year? | publicar | to make something public, such as news or a report |
 | go in | phave | verb | You can't go in yet. They're doing an interview in there. | You can't ____ ____ yet. They're doing an interview in there. | entrar (ahí) | to enter a room or a building, said by someone who is not in it |
+| break down | phave | verb | I hope my car doesn't break down on the way to the interview. | I hope my car doesn't ____ ____ on the way to the interview. | averiarse | to stop working, as a car or a machine sometimes does |
 
 ## Texts
 
