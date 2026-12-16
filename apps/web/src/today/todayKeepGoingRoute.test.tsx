@@ -4,16 +4,11 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { answeringOnDemand, neverAnswering } from '../design-system/loadingSkeleton.testSupport'
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date(knownTown.readAt) })
+  vi.useFakeTimers({ now: new Date(knownLearner.readAt) })
 })
 
 afterEach(() => {
@@ -136,7 +131,7 @@ it('leaves the rest of Today drawn after a failed frames read', async () => {
 
   expect(
     screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent),
-  ).toEqual([es.todayStartHere(), es.todayCanDoNow(), es.todayKeepGoing()])
+  ).toEqual([es.todayStartHere(), es.todayKeepGoing()])
 })
 
 it('reads the frames again from the retry', async () => {
@@ -179,7 +174,7 @@ it('reads the frames again when the player comes back to the window', async () =
 const reviewsLead: LearnerNextStep = { kind: 'reviews', count: 3, readFirst: [] }
 
 const secondsAfterRead = (seconds: number): string =>
-  new Date(Date.parse(knownTown.readAt) + seconds * 1000).toISOString()
+  new Date(Date.parse(knownLearner.readAt) + seconds * 1000).toISOString()
 
 const learnerReadEveryTwoSecondsAs = (
   steps: ReadonlyArray<LearnerNextStep>,
@@ -253,24 +248,6 @@ it('asks for no frames while a text is open', async () => {
   await showToday(caughtUpWithText, keepGoingFrames)
 
   expect(keepGoingFrames).not.toHaveBeenCalled()
-})
-
-it('a player with no town is offered the frames when no review is due', async () => {
-  renderAppAt(
-    '/',
-    stubApiClient({
-      currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: false, refusal: 'TownNotFound' }),
-      learner: async () => ({
-        ok: true,
-        value: { ...knownLearner, nextStep: caughtUpWithoutText },
-      }),
-      keepGoingFrames: answeringFrames,
-    }),
-  )
-  await passSeconds(0)
-
-  expect(framesDrawn()).toEqual(['I live by the river río.', 'The boat is on the river río.'])
 })
 
 it('marks the read word of each frame', async () => {

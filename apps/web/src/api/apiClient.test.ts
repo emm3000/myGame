@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { knownLearner, knownPlayer, knownTown } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer } from '../auth/stubApiClient.testSupport'
 import { createApiClient } from './apiClient'
 
 afterEach(() => {
@@ -29,23 +29,29 @@ it.each([
 })
 
 it('answers a refusal that still carries a message as unexpected', async () => {
-  answeringFetch(409, { kind: 'TownNotFound', message: 'No town here.' })
+  answeringFetch(409, { kind: 'LessonAlreadyStudied', message: 'Already studied.' })
 
-  const outcome = await createApiClient('/api').startBuildingWork('farm')
+  const outcome = await createApiClient('/api').startLesson('lesson-1')
 
   expect(outcome).toEqual({ ok: false, refusal: 'Unexpected' })
 })
 
-it('answers a refused close as unexpected when the body names no kind', async () => {
+it('answers a refused resend as unexpected when the body names no kind', async () => {
   answeringFetch(401, { error: 'unauthorized' })
 
-  expect(await createApiClient('/api').closeReport('2026-11-10T09:00:00.000Z')).toBe('Unexpected')
+  expect(await createApiClient('/api').resendVerification()).toBe('Unexpected')
 })
 
-it('answers a refused close by its kind', async () => {
-  answeringFetch(404, { kind: 'TownNotFound' })
+it('answers a refused resend by its kind', async () => {
+  answeringFetch(502, { kind: 'MailNotSent' })
 
-  expect(await createApiClient('/api').closeReport('2026-11-10T09:00:00.000Z')).toBe('TownNotFound')
+  expect(await createApiClient('/api').resendVerification()).toBe('MailNotSent')
+})
+
+it('answers a resend the api accepts as no refusal', async () => {
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 204 }))
+
+  expect(await createApiClient('/api').resendVerification()).toBeUndefined()
 })
 
 it("reads the due reviews from the player's reviews", async () => {
@@ -105,8 +111,8 @@ it('posts a lesson start to the lessons route and reads the learner it answers',
   ])
 })
 
-it('answers a lesson start answered with a town as unexpected', async () => {
-  answeringFetch(200, knownTown)
+it('answers a lesson start answered with a player as unexpected', async () => {
+  answeringFetch(200, knownPlayer)
 
   expect(await createApiClient('/api').startLesson('lesson-1')).toEqual({
     ok: false,
@@ -114,120 +120,17 @@ it('answers a lesson start answered with a town as unexpected', async () => {
   })
 })
 
-it('posts the town name to the town route', async () => {
-  const fetch = answeringFetch(200, knownTown)
+it('answers a refusal with its params', async () => {
+  const spent = { kind: 'FeedbackBudgetSpent', params: { nextAt: '2026-11-10T09:00:00.000Z' } }
+  answeringFetch(409, spent)
 
-  const outcome = await createApiClient('/api').foundTown('Cedar Creek')
-
-  expect(outcome).toEqual({ ok: true, value: knownTown })
-  const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/town')
-  expect(init?.method).toBe('POST')
-  expect(JSON.parse(String(init?.body))).toEqual({ name: 'Cedar Creek' })
-})
-
-it('posts the place to the building work route of the town', async () => {
-  const fetch = answeringFetch(200, knownTown)
-
-  await createApiClient('/api').startBuildingWork('powerStation')
-
-  const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/town/work')
-  expect(init?.method).toBe('POST')
-  expect(JSON.parse(String(init?.body))).toEqual({ building: 'powerStation' })
-})
-
-it('deletes the stopped work by its place and level', async () => {
-  const fetch = answeringFetch(200, knownTown)
-
-  await createApiClient('/api').stopBuildingWork({ building: 'homes', level: 2 })
-
-  const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/town/work/homes/2')
-  expect(init?.method).toBe('DELETE')
-})
-
-it('answers a town refusal with its params', async () => {
-  answeringFetch(409, { kind: 'WaitingListFull', params: { cap: 2 } })
-
-  const outcome = await createApiClient('/api').startBuildingWork('farm')
+  const outcome = await createApiClient('/api').startLesson('lesson-1')
 
   expect(outcome).toEqual({
     ok: false,
-    refusal: 'WaitingListFull',
-    error: { kind: 'WaitingListFull', params: { cap: 2 } },
+    refusal: 'FeedbackBudgetSpent',
+    error: spent,
   })
-})
-
-const reportWithNews = {
-  nextDueAt: null,
-  readAt: knownTown.readAt,
-  dueCount: 0,
-  due: [],
-  readFirst: [],
-  news: [
-    {
-      kind: 'buildingWorkFinished',
-      params: { building: 'homes', level: 2 },
-      occurredAt: '2026-11-10T08:50:00.000Z',
-    },
-  ],
-}
-
-it('reads the Report through its schema', async () => {
-  const fetch = answeringFetch(200, reportWithNews)
-
-  const outcome = await createApiClient('/api').report()
-
-  expect(outcome).toEqual({ ok: true, value: reportWithNews })
-  const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/report')
-  expect(init?.method).toBe('GET')
-})
-
-it('reads a Report the schema refuses as unexpected', async () => {
-  answeringFetch(200, { ...reportWithNews, dueCount: -1 })
-
-  expect(await createApiClient('/api').report()).toEqual({ ok: false, refusal: 'Unexpected' })
-})
-
-it("reads the town's news through its schema", async () => {
-  const news = { items: reportWithNews.news }
-  const fetch = answeringFetch(200, news)
-
-  const outcome = await createApiClient('/api').townNews()
-
-  expect(outcome).toEqual({ ok: true, value: news })
-  const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/town/news')
-  expect(init?.method).toBe('GET')
-})
-
-it('reads Town News the schema refuses as unexpected', async () => {
-  answeringFetch(200, { items: [{ kind: 'townFounded' }] })
-
-  expect(await createApiClient('/api').townNews()).toEqual({ ok: false, refusal: 'Unexpected' })
-})
-
-it('reads the news of a player with no town as its refusal', async () => {
-  answeringFetch(404, { kind: 'TownNotFound' })
-
-  expect(await createApiClient('/api').townNews()).toMatchObject({
-    ok: false,
-    refusal: 'TownNotFound',
-  })
-})
-
-it('posts the close of the Report up to the readAt it is given', async () => {
-  const fetch = vi.fn(
-    async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }),
-  )
-  vi.stubGlobal('fetch', fetch)
-
-  expect(await createApiClient('/api').closeReport('2026-11-10T09:00:00.000Z')).toBeUndefined()
-  const [url, init] = fetch.mock.calls[0] ?? []
-  expect(url).toBe('/api/report/close?readAt=2026-11-10T09%3A00%3A00.000Z')
-  expect(init?.method).toBe('POST')
 })
 
 const openText = {

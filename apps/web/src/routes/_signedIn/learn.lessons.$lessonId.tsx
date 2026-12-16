@@ -9,11 +9,11 @@ import { LessonWordsScreen } from '../../school/LessonWordsScreen'
 import { lessonWordsOf } from '../../school/lessonWordsOf'
 import { NothingToRead } from '../../school/NothingToRead'
 import { SchoolColumnTitled } from '../../school/SchoolColumnTitled'
+import { SchoolReadFailed } from '../../school/SchoolReadFailed'
 import { SchoolTitled } from '../../school/SchoolTitled'
 import { type LessonReviewsHandle, useLessonReviews } from '../../school/useLessonReviews'
 import { useOpenedLessons } from '../../school/useOpenedLessons'
 import { wayOnOf } from '../../school/wayOnOf'
-import { TownReadFailed } from '../../town/TownReadFailed'
 
 function LessonPage({
   learner,
@@ -32,7 +32,7 @@ function LessonPage({
     case 'refused':
       return (
         <SchoolTitled>
-          <TownReadFailed refusal={state.refusal} onRetry={reread} />
+          <SchoolReadFailed refusal={state.refusal} onRetry={reread} />
         </SchoolTitled>
       )
     case 'read': {

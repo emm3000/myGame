@@ -120,13 +120,6 @@ it('starting a lesson opens its words to read at once, with no wait', async () =
   expect(within(main()).queryByRole('timer')).toBeNull()
 })
 
-it('a player with no town sees the lessons', async () => {
-  await showLearn({}, { town: async () => ({ ok: false, refusal: 'TownNotFound' }) })
-
-  expect(lessonCard(2)).toBeDefined()
-  expect(lessonRow(3)).toBeDefined()
-})
-
 it('starts the shown lesson by its id', async () => {
   const startedIds: string[] = []
   await showLearn(

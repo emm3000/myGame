@@ -1,4 +1,3 @@
-import { es } from '@mygame/catalog'
 import { expect, it } from 'vitest'
 import { playerCopyOf } from './playerCopyOf'
 
@@ -85,26 +84,4 @@ it('refuses a chrome line as fixed copy', () => {
 
   // @ts-expect-error shell.navigation.today is chrome, which follows the chrome phase
   expect(copy.fixedCopy((catalog) => catalog.shellNavigationToday()).text).toBe('Hoy')
-})
-
-it('hands a fixed-copy line the pieces of the scaffold in the English phase', () => {
-  const rates = playerCopyOf({ scaffold: 'es', chromePhase: 'english' }).fixedCopy(
-    (catalog, pieces) =>
-      catalog.reviewSkillRates({
-        resource: pieces.namesTownResourcesFood(),
-        before: 120,
-        after: 126,
-      }),
-  )
-
-  expect(rates.text).toBe(
-    es.reviewSkillRates({ resource: es.namesTownResourcesFood(), before: 120, after: 126 }),
-  )
-})
-
-it('refuses a chrome line passed as a piece of a fixed-copy line', () => {
-  const copy = playerCopyOf({ scaffold: 'es', chromePhase: 'english' })
-
-  // @ts-expect-error review.title is chrome, and a fixed line's pieces hold only its times and resource names
-  expect(copy.fixedCopy((_, pieces) => pieces.reviewTitle()).text).toBe('Repaso')
 })

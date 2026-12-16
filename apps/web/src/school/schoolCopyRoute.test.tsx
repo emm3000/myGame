@@ -5,8 +5,8 @@ import { expect, it } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { shownLinesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import type { CopyLanguage } from '../copy/playerCopyOf'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const spanishPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'scaffold' }
 const bothPhase: CopyLanguage = { scaffold: 'es', chromePhase: 'both' }

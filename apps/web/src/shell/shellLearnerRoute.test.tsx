@@ -25,10 +25,6 @@ const instantAfter = (seconds: number): string => new Date(readAt + seconds * 10
 const signedInClient = (overrides: Partial<ApiClient>): ApiClient =>
   stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides })
 
-const withNoTown: Partial<ApiClient> = {
-  town: async () => ({ ok: false, refusal: 'TownNotFound', error: undefined }),
-}
-
 const learnerHolding = (
   reviewsDue: number,
   retained: number,
@@ -51,18 +47,14 @@ const tabNames = (): ReadonlyArray<string | null> =>
     .getAllByRole('link')
     .map((tab) => tab.textContent)
 
-it('the ring, the reviews count and the chrome follow the learner read for a player with no town', async () => {
+it('the ring, the reviews count and the chrome follow the learner read', async () => {
   const learner = learnerHolding(4, 3, { scaffold: 'none', chromePhase: 'english' })
-  renderAppAt(
-    '/me',
-    signedInClient({ ...withNoTown, learner: async () => ({ ok: true, value: learner }) }),
-  )
+  renderAppAt('/me', signedInClient({ learner: async () => ({ ok: true, value: learner }) }))
   await passSeconds(0)
 
   expect(ringNames()).toEqual([en.shellRetainedWords({ count: 3, total: 5 })])
   expect(tabNames()).toEqual([
     en.shellNavigationToday(),
-    en.shellNavigationTown(),
     expect.stringContaining(en.reportReviewsDue({ count: '4' })),
     expect.any(String),
   ])
@@ -223,7 +215,6 @@ it.each<[string, ApiClient['learner']]>([
     expect(ringNames()).toEqual([])
     expect(tabNames()).toEqual([
       en.shellNavigationToday(),
-      en.shellNavigationTown(),
       en.shellNavigationLearn(),
       en.shellNavigationMe(),
     ])
@@ -434,4 +425,48 @@ it("reads the learner again once the placement's answers are sent", async () => 
   await passSeconds(0)
 
   expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])
+})
+
+const signingOutOf = (learner: ApiClient['learner']): ApiClient => {
+  let isSignedIn = true
+  return stubApiClient({
+    currentPlayer: async () => (isSignedIn ? knownPlayer : undefined),
+    signOut: async () => {
+      isSignedIn = false
+      return { ok: true, value: undefined }
+    },
+    learner,
+  })
+}
+
+const signOut = async (): Promise<void> => {
+  fireEvent.click(screen.getByRole('button', { name: es.shellSignOut() }))
+  await passSeconds(2)
+}
+
+it('leaves no timer behind once the player signs out', async () => {
+  const learner = vi.fn<ApiClient['learner']>(async () => ({
+    ok: true,
+    value: { ...knownLearner, nextDueAt: instantAfter(300) },
+  }))
+  renderAppAt('/me', signingOutOf(learner))
+  await passSeconds(0)
+  const timersBefore = vi.getTimerCount()
+
+  await signOut()
+
+  expect(timersBefore).toBeGreaterThan(0)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+it('reads the learner on no focus once the player signs out', async () => {
+  const learner = vi.fn<ApiClient['learner']>(async () => ({ ok: true, value: knownLearner }))
+  renderAppAt('/me', signingOutOf(learner))
+  await passSeconds(2)
+  await signOut()
+  learner.mockClear()
+
+  await focusWindow()
+
+  expect(learner).not.toHaveBeenCalled()
 })

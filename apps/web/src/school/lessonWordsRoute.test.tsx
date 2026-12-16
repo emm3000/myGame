@@ -8,7 +8,6 @@ import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.
 import {
   answeringOnDemand,
   holdSeconds,
-  neverAnswering,
   refusedRead,
   revealSeconds,
   skeletonBlocks,
@@ -300,14 +299,6 @@ it('counts a lesson outside readFirst as entered', async () => {
   expect(startReviews().getAttribute('href')).toBe('/reviews')
 })
 
-it('opens the lesson words with no Report read', async () => {
-  const report = vi.fn<ApiClient['report']>(neverAnswering)
-  await showLesson('/learn/lessons/lesson-1', learnerOf({}), { report })
-
-  expect(report).not.toHaveBeenCalled()
-  expect(wordHeading('first1')).toBeDefined()
-})
-
 it('sends no write while the player reads', async () => {
   const calls = new Set<string>()
   const client = stubApiClient({
@@ -329,7 +320,7 @@ it('sends no write while the player reads', async () => {
   await follow(nextLesson())
   await follow(nextWord())
 
-  const reads: ReadonlyArray<keyof ApiClient> = ['currentPlayer', 'town', 'learner', 'reviews']
+  const reads: ReadonlyArray<keyof ApiClient> = ['currentPlayer', 'learner', 'reviews']
   const allowed = new Set<string>(reads)
   expect([...calls].filter((name) => !allowed.has(name))).toEqual([])
 })

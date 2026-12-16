@@ -5,8 +5,8 @@ import { expect, it } from 'vitest'
 import type { ApiClient, ApiRefusal } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { shownLinesDrawnAlone } from '../copy/lineDrawnAlone.testSupport'
 import { learnerReadIn } from '../learner/learnerReadIn.testSupport'
-import { shownLinesDrawnAlone } from '../town/lineDrawnAlone.testSupport'
 
 const unverifiedPlayer = { ...knownPlayer, emailVerified: false }
 
@@ -24,33 +24,13 @@ it('shows the banner to a player whose email is not verified', async () => {
   expect(await resendButton()).toBeDefined()
 })
 
-const unverifiedReading = (town: ApiClient['town']): ApiClient =>
-  stubApiClient({ currentPlayer: async () => unverifiedPlayer, town })
-
-it('draws no banner at / until the town read answers', async () => {
+it('draws the banner over a failed learner read', async () => {
   renderAppAt(
     '/',
-    unverifiedReading(() => new Promise(() => {})),
-  )
-  await screen.findByText(es.townLoading())
-
-  expect(screen.queryByRole('region', { name: es.verificationBannerLine() })).toBeNull()
-})
-
-it("draws the banner on the town's naming", async () => {
-  renderAppAt(
-    '/town',
-    unverifiedReading(async () => ({ ok: false, refusal: 'TownNotFound', error: undefined })),
-  )
-  await screen.findByRole('textbox')
-
-  expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
-})
-
-it('draws the banner over a failed town read', async () => {
-  renderAppAt(
-    '/',
-    unverifiedReading(async () => ({ ok: false, refusal: 'Unexpected', error: undefined })),
+    stubApiClient({
+      currentPlayer: async () => unverifiedPlayer,
+      learner: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }),
+    }),
   )
   await screen.findByRole('button', { name: es.townTryAgain() })
 

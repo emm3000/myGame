@@ -12,12 +12,8 @@ const signedIn = (overrides: Partial<ApiClient> = {}): ApiClient =>
 const servingLearner = (learner: Partial<LearnerOverview>): ApiClient =>
   signedIn({ learner: async () => ({ ok: true, value: { ...knownLearner, ...learner } }) })
 
-const withNoTown = signedIn({
-  town: async () => ({ ok: false, refusal: 'TownNotFound', error: undefined }),
-})
-
 const withFailedRead = signedIn({
-  town: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }),
+  learner: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }),
 })
 
 const reviewsDue = (count: number): Partial<LearnerOverview> => ({
@@ -32,14 +28,13 @@ const openTabs = async (): Promise<ReadonlyArray<string | null>> =>
     .filter((tab) => tab.getAttribute('aria-current') === 'page')
     .map((tab) => tab.textContent)
 
-it('draws the bar as a nav of four anchors', async () => {
+it('the bar has Today, Learn and Me', async () => {
   renderAppAt('/', signedIn())
 
   const drawn = (await tabs()).map((tab) => [tab.textContent, tab.getAttribute('href')])
 
   expect(drawn).toEqual([
     ['Hoy', '/'],
-    ['Pueblo', '/town'],
     ['Aprender', '/learn'],
     ['Yo', '/me'],
   ])
@@ -47,8 +42,6 @@ it('draws the bar as a nav of four anchors', async () => {
 
 it.each([
   ['/', 'Hoy'],
-  ['/town', 'Pueblo'],
-  ['/town/news', 'Pueblo'],
   ['/learn', 'Aprender'],
   ['/learn/texts/text-1', 'Aprender'],
   ['/me', 'Yo'],
@@ -60,13 +53,13 @@ it.each([
 
 it("adds an entry to the browser's history at a tab", async () => {
   const router = renderAppAt('/', signedIn())
-  const [, town] = await tabs()
-  if (town === undefined) {
-    throw new Error('no Town tab')
+  const [, learn] = await tabs()
+  if (learn === undefined) {
+    throw new Error('no Learn tab')
   }
 
-  fireEvent.click(town)
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe('/town'))
+  fireEvent.click(learn)
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe('/learn'))
   act(() => router.history.back())
 
   await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
@@ -82,27 +75,6 @@ it.each(['/learn/lessons/lesson-1', '/reviews', '/placement'])(
   },
 )
 
-it("draws no bar on the town's naming", async () => {
-  renderAppAt('/town', withNoTown)
-  await screen.findByRole('textbox')
-
-  expect(screen.queryByRole('navigation', { name: 'Townword' })).toBeNull()
-})
-
-it('draws the bar on Today for a player with no town', async () => {
-  renderAppAt('/', withNoTown)
-
-  expect(await openTabs()).toEqual(['Hoy'])
-})
-
-it('draws neither the bar nor Today at / until the town read answers', async () => {
-  renderAppAt('/', signedIn({ town: () => new Promise(() => {}) }))
-  await screen.findByText(es.townLoading())
-
-  expect(screen.queryByRole('navigation', { name: 'Townword' })).toBeNull()
-  expect(screen.queryByRole('heading', { name: 'Hoy' })).toBeNull()
-})
-
 it('draws the focus ring of a tab outside its edge', async () => {
   renderAppAt('/', signedIn())
 
@@ -112,23 +84,17 @@ it('draws the focus ring of a tab outside its edge', async () => {
       .filter((name) => name.includes('outline-offset')),
   )
 
-  expect(rings).toEqual(Array(4).fill(['group-focus-visible:outline-offset-2']))
+  expect(rings).toEqual(Array(3).fill(['group-focus-visible:outline-offset-2']))
 })
 
-it('keeps the bar on Me for a player with no town', async () => {
-  renderAppAt('/me', withNoTown)
-
-  expect(await openTabs()).toEqual(['Yo'])
-})
-
-it.each(['/', '/town'])('keeps the bar over a failed town read at %s', async (path) => {
+it.each(['/', '/learn'])('keeps the bar over a failed learner read at %s', async (path) => {
   renderAppAt(path, withFailedRead)
   await screen.findByRole('button', { name: es.townTryAgain() })
 
-  expect(await tabs()).toHaveLength(4)
+  expect(await tabs()).toHaveLength(3)
 })
 
-it.each(['/', '/town'])('draws no sign-out on a failed town read at %s', async (path) => {
+it.each(['/', '/learn'])('draws no sign-out on a failed learner read at %s', async (path) => {
   renderAppAt(path, withFailedRead)
   await screen.findByRole('button', { name: es.townTryAgain() })
 

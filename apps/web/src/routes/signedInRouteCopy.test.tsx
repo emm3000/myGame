@@ -14,85 +14,75 @@ const noScaffold: CopyLanguage = { scaffold: 'none', chromePhase: 'english' }
 
 const neverAnswering = <Answer,>(): Promise<Answer> => new Promise(() => undefined)
 
-const servingTownIn = (language: CopyLanguage, overrides: Partial<ApiClient> = {}): ApiClient =>
+const servingLearnerIn = (language: CopyLanguage, overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
     learner: learnerReadIn(language),
     ...overrides,
   })
 
-const signedInWhileTownLoads = (language: CopyLanguage): ApiClient =>
+const signedInWhileLearnerLoads = (language: CopyLanguage): ApiClient =>
   stubApiClient({
     currentPlayer: async () => ({ ...knownPlayer, ...language }),
-    town: neverAnswering,
     learner: neverAnswering,
   })
 
 const loadingLine = async (): Promise<string | null> =>
   (await screen.findByRole('status')).textContent
 
-it('reads the town in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/', signedInWhileTownLoads(spanishPhase))
+it('reads Today in Spanish alone in the Spanish phase', async () => {
+  renderAppAt('/', signedInWhileLearnerLoads(spanishPhase))
 
   expect(await loadingLine()).toBe(es.townLoading())
 })
 
-it('reads the town in English under none', async () => {
-  renderAppAt('/', signedInWhileTownLoads(noScaffold))
+it('reads Today in English under none', async () => {
+  renderAppAt('/', signedInWhileLearnerLoads(noScaffold))
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
 
 it('reads the school in English over Spanish in the both phase', async () => {
-  renderAppAt('/learn', signedInWhileTownLoads(bothPhase))
+  renderAppAt('/learn', signedInWhileLearnerLoads(bothPhase))
 
   expect(await loadingLine()).toBe(`${en.townLoading()} ${es.townLoading()}`)
 })
 
 it('reads a lesson in English under none', async () => {
-  renderAppAt('/learn/lessons/lesson-1', signedInWhileTownLoads(noScaffold))
+  renderAppAt('/learn/lessons/lesson-1', signedInWhileLearnerLoads(noScaffold))
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
 
 it('reads a text in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/learn/texts/text-1', servingTownIn(spanishPhase, { text: neverAnswering }))
+  renderAppAt('/learn/texts/text-1', servingLearnerIn(spanishPhase, { text: neverAnswering }))
 
   expect(await loadingLine()).toBe(es.townLoading())
 })
 
-it('reads the news in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/town/news', servingTownIn(spanishPhase, { townNews: neverAnswering }))
-
-  expect(await loadingLine()).toBe(es.newsLoading())
-})
-
-it('reads the news in English under none', async () => {
-  renderAppAt('/town/news', servingTownIn(noScaffold, { townNews: neverAnswering }))
-
-  expect(await loadingLine()).toBe(en.newsLoading())
-})
-
 it('reads a lesson in English alone in the English phase while its way on loads', async () => {
-  renderAppAt('/learn/lessons/lesson-1', servingTownIn(englishPhase, { reviews: neverAnswering }))
+  renderAppAt(
+    '/learn/lessons/lesson-1',
+    servingLearnerIn(englishPhase, { reviews: neverAnswering }),
+  )
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
 
 it('reads a lesson in English under none while its way on loads', async () => {
-  renderAppAt('/learn/lessons/lesson-1', servingTownIn(noScaffold, { reviews: neverAnswering }))
+  renderAppAt('/learn/lessons/lesson-1', servingLearnerIn(noScaffold, { reviews: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.townLoading())
 })
 
 it('keeps the placement loading line in Spanish in the English phase', async () => {
-  renderAppAt('/placement', servingTownIn(englishPhase, { placement: neverAnswering }))
+  renderAppAt('/placement', servingLearnerIn(englishPhase, { placement: neverAnswering }))
 
   expect(await loadingLine()).toBe(es.placementLoading())
 })
 
 it('reads the placement in English under none', async () => {
-  renderAppAt('/placement', servingTownIn(noScaffold, { placement: neverAnswering }))
+  renderAppAt('/placement', servingLearnerIn(noScaffold, { placement: neverAnswering }))
 
   expect(await loadingLine()).toBe(en.placementLoading())
 })

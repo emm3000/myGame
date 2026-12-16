@@ -3,10 +3,10 @@ import type { Placement } from '@mygame/contracts'
 import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: Date.parse(knownTown.readAt) })
+  vi.useFakeTimers({ now: Date.parse(knownLearner.readAt) })
 })
 
 afterEach(() => {

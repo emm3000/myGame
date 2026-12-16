@@ -7,105 +7,73 @@ import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/
 import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
 import { useLayoutLearner } from '../../learner/useLayoutLearner'
 import type { LearnerHandle, LiveLearner } from '../../learner/useLearner'
-import { type LessonStart, useLessonStart } from '../../learner/useLessonStart'
-import { type PlacementOfferState, usePlacementOffer } from '../../placement/usePlacementOffer'
+import { useLessonStart } from '../../learner/useLessonStart'
+import { usePlacementOffer } from '../../placement/usePlacementOffer'
 import { TodayScreen } from '../../today/TodayScreen'
-import { type KeepGoingFramesHandle, useKeepGoingFrames } from '../../today/useKeepGoingFrames'
-import { useUnclosedNews } from '../../today/useUnclosedNews'
-import { TownReadFailed } from '../../town/TownReadFailed'
-import { useBuildStart } from '../../town/useBuildStart'
-import { useLayoutTown } from '../../town/useLayoutTown'
-import type { TownHandle, TownState } from '../../town/useTown'
+import { useKeepGoingFrames } from '../../today/useKeepGoingFrames'
 
 const offersFrames = (step: LearnerNextStep): boolean =>
   step.kind !== 'reviews' && step.text === null
 
-interface LearningParts {
-  readonly learner: LiveLearner
-  readonly lessonStart: LessonStart
-  readonly placementOffer: PlacementOfferState
-  readonly keepGoingFrames: KeepGoingFramesHandle
-}
-
-function TownTodayPage({
-  apiClient,
-  town,
-  live,
-  learning,
-}: {
-  readonly apiClient: ApiClient
-  readonly town: TownHandle
-  readonly live: Extract<TownState, { readonly kind: 'live' }>
-  readonly learning: LearningParts
-}): ReactElement {
-  const news = useUnclosedNews(apiClient, live.town.overview)
-  const buildStart = useBuildStart(apiClient, town.adopt, live.town.overview.readAt)
-  return <TodayScreen {...learning} town={{ town: live.town, news, buildStart }} />
-}
-
 function TodayPage({
   apiClient,
-  town,
   learner,
+  adopt,
 }: {
   readonly apiClient: ApiClient
-  readonly town: TownHandle
-  readonly learner: { readonly live: LiveLearner; readonly adopt: LearnerHandle['adopt'] }
+  readonly learner: LiveLearner
+  readonly adopt: LearnerHandle['adopt']
 }): ReactElement {
-  const learning: LearningParts = {
-    learner: learner.live,
-    lessonStart: useLessonStart(apiClient, learner.adopt),
-    placementOffer: usePlacementOffer(apiClient),
-    keepGoingFrames: useKeepGoingFrames(apiClient, offersFrames(learner.live.overview.nextStep)),
-  }
-  if (town.state.kind === 'live') {
-    return <TownTodayPage apiClient={apiClient} town={town} live={town.state} learning={learning} />
-  }
-  return <TodayScreen {...learning} town={undefined} />
+  const lessonStart = useLessonStart(apiClient, adopt)
+  const placementOffer = usePlacementOffer(apiClient)
+  const keepGoingFrames = useKeepGoingFrames(apiClient, offersFrames(learner.overview.nextStep))
+  return (
+    <TodayScreen
+      learner={learner}
+      lessonStart={lessonStart}
+      placementOffer={placementOffer}
+      keepGoingFrames={keepGoingFrames}
+    />
+  )
 }
 
 const todaySkeletonGroups: LoadingSkeletonProps['groups'] = [['place-card', 'secondary']]
 
 function TodayAnswer({
   apiClient,
-  town,
   learner,
 }: {
   readonly apiClient: ApiClient
-  readonly town: TownHandle
   readonly learner: LearnerHandle
 }): ReactElement | null {
-  if (learner.state.kind === 'refused') {
-    return <LearnerReadFailed onRetry={learner.reread} />
+  switch (learner.state.kind) {
+    case 'loading':
+      return null
+    case 'refused':
+      return <LearnerReadFailed onRetry={learner.reread} />
+    case 'read':
+      return (
+        <TodayPage apiClient={apiClient} learner={learner.state.learner} adopt={learner.adopt} />
+      )
+    default: {
+      const unreachable: never = learner.state
+      return unreachable
+    }
   }
-  if (town.state.kind === 'refused') {
-    return <TownReadFailed refusal={town.state.refusal} onRetry={town.reread} />
-  }
-  if (learner.state.kind === 'loading' || town.state.kind === 'loading') {
-    return null
-  }
-  return (
-    <TodayPage
-      apiClient={apiClient}
-      town={town}
-      learner={{ live: learner.state.learner, adopt: learner.adopt }}
-    />
-  )
 }
 
 function TodayRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
-  const town = useLayoutTown()
   const learner = useLayoutLearner()
   return (
     <LoadingSkeleton
-      isLoading={town.state.kind === 'loading' || learner.state.kind === 'loading'}
+      isLoading={learner.state.kind === 'loading'}
       line={copy.chrome((catalog) => catalog.townLoading())}
       groups={todaySkeletonGroups}
       Frame={Fragment}
     >
-      <TodayAnswer apiClient={apiClient} town={town} learner={learner} />
+      <TodayAnswer apiClient={apiClient} learner={learner} />
     </LoadingSkeleton>
   )
 }

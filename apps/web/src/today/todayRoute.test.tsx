@@ -1,18 +1,13 @@
 import { es } from '@mygame/catalog'
-import type { LearnerNextStep, LearnerOverview, TownOverview } from '@mygame/contracts'
+import type { LearnerNextStep, LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date(knownTown.readAt) })
+  vi.useFakeTimers({ now: new Date(knownLearner.readAt) })
 })
 
 afterEach(() => {
@@ -24,17 +19,10 @@ const passSeconds = async (seconds: number): Promise<void> => {
 }
 
 const secondsAfterRead = (seconds: number): string =>
-  new Date(Date.parse(knownTown.readAt) + seconds * 1000).toISOString()
+  new Date(Date.parse(knownLearner.readAt) + seconds * 1000).toISOString()
 
-const serving = (town: TownOverview, overrides: Partial<ApiClient> = {}): ApiClient =>
-  stubApiClient({
-    currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: town }),
-    ...overrides,
-  })
-
-const showToday = async (town: TownOverview, overrides: Partial<ApiClient> = {}): Promise<void> => {
-  renderAppAt('/', serving(town, overrides))
+const showToday = async (overrides: Partial<ApiClient>): Promise<void> => {
+  renderAppAt('/', stubApiClient({ currentPlayer: async () => knownPlayer, ...overrides }))
   await passSeconds(0)
 }
 
@@ -85,28 +73,13 @@ const readingLearner = (learner: LearnerOverview): Partial<ApiClient> => ({
   learner: async () => ({ ok: true, value: learner }),
 })
 
-it('renders its next step and learning rows from the learner read when the town overview carries none of them', async () => {
-  await showToday(knownTown, readingLearner(learnerToStudyLessonTwo))
+it('renders its next step and learning rows from the learner read', async () => {
+  await showToday(readingLearner(learnerToStudyLessonTwo))
 
   expect(go(es.schoolLessonStudy({ number: 2 }))).toBeDefined()
   expect(screen.getByRole('link', { name: 'A walk in the park' }).getAttribute('href')).toBe(
     '/learn/texts/text-1',
   )
-})
-
-it("a player with no town sees Today's learning rows", async () => {
-  renderAppAt(
-    '/',
-    stubApiClient({
-      currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: false, refusal: 'TownNotFound' }),
-      ...readingLearner(learnerToStudyLessonTwo),
-    }),
-  )
-  await passSeconds(0)
-
-  expect(go(es.schoolLessonStudy({ number: 2 }))).toBeDefined()
-  expect(screen.getByRole('link', { name: 'A walk in the park' })).toBeDefined()
 })
 
 const learnerAt = (
@@ -123,7 +96,7 @@ const showTodayOf = async (
   learner: LearnerOverview,
   overrides: Partial<ApiClient> = {},
 ): Promise<void> => {
-  await showToday(knownTown, { ...readingLearner(learner), ...overrides })
+  await showToday({ ...readingLearner(learner), ...overrides })
 }
 
 const caughtUpStep: LearnerNextStep = { kind: 'caughtUp', reason: 'lessonsDone', text: null }
@@ -255,20 +228,6 @@ it('says no review is due with the time of the next one', async () => {
   expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
 })
 
-it.each<[string, LearnerNextStep]>([
-  ['reviews', reviewsStep(3, [])],
-  ['caught up', caughtUpStep],
-])('draws no door to the Report at %s', async (_state, step) => {
-  await showTodayOf(learnerAt(step))
-
-  const doors = within(screen.getByRole('main'))
-    .queryAllByRole('link')
-    .map((link) => link.getAttribute('href'))
-
-  expect(card()).toBeDefined()
-  expect(doors).not.toContain('/report')
-})
-
 it("titles the first card What is next after the player's first lesson", async () => {
   await showTodayOf(
     learnerAt(reviewsStep(3, []), { lessons: [{ ...learnerLessonOf(1), isStudied: true }] }),
@@ -301,24 +260,12 @@ it('draws the next step of the learner the lesson start answers', async () => {
   expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
-it('starts a lesson for a player with no town', async () => {
-  await showTodayOf(learnerAt(lessonOneToStudy), {
-    town: async () => ({ ok: false, refusal: 'TownNotFound' }),
-    startLesson: async () => ({ ok: true, value: learnerAt(reviewsStep(1, ['lesson-1'])) }),
-  })
-
-  fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
-  await passSeconds(0)
-
-  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-1')
-})
-
 it("says the learner read failed in Today's own words and reads it again from the retry", async () => {
   const learner = vi
     .fn<ApiClient['learner']>()
     .mockResolvedValueOnce({ ok: false, refusal: 'Unexpected' })
     .mockResolvedValue({ ok: true, value: learnerAt(lessonOneToStudy) })
-  await showToday(knownTown, { learner })
+  await showToday({ learner })
 
   expect(screen.getByText(es.todayFailed())).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: es.townTryAgain() }))

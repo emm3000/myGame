@@ -3,21 +3,17 @@ import {
   type ApiErrorKind,
   ApiErrorSchema,
   type ForgotPasswordRequest,
-  type FoundTown,
   type KeepGoingFrames,
   KeepGoingFramesSchema,
   type LearnerOverview,
   LearnerOverviewSchema,
   type OpenText,
   OpenTextSchema,
-  type BuildingKind as PlaceKind,
   type Placement,
   type PlacementAnswers,
   PlacementSchema,
   type Player,
   PlayerSchema,
-  type Report,
-  ReportSchema,
   type ResetPasswordRequest,
   type ReviewAnswer,
   type ReviewAnswerRequest,
@@ -30,13 +26,7 @@ import {
   type ScaffoldChange,
   type SignInRequest,
   type SignUpRequest,
-  type StartBuildingWork,
   type StartLessonRequest,
-  type StopBuildingWork,
-  type TownNewsItems,
-  TownNewsItemsSchema,
-  type TownOverview,
-  TownOverviewSchema,
   type VerifyEmailRequest,
 } from '@mygame/contracts'
 import type { ZodType } from 'zod'
@@ -58,14 +48,9 @@ export interface ApiClient {
   signOut(): Promise<ApiOutcome<undefined>>
   currentPlayer(): Promise<Player | 'unreachable' | undefined>
   changeScaffold(scaffold: Scaffold): Promise<ApiOutcome<Player>>
-  town(): Promise<ApiOutcome<TownOverview>>
   learner(): Promise<ApiOutcome<LearnerOverview> | SignedOutRead>
-  townNews(): Promise<ApiOutcome<TownNewsItems>>
   text(textId: string): Promise<ApiOutcome<TextRead>>
   keepGoingFrames(): Promise<ApiOutcome<KeepGoingFrames>>
-  foundTown(name: string): Promise<ApiOutcome<TownOverview>>
-  startBuildingWork(place: PlaceKind): Promise<ApiOutcome<TownOverview>>
-  stopBuildingWork(target: StopBuildingWork): Promise<ApiOutcome<TownOverview>>
   startLesson(lessonId: string): Promise<ApiOutcome<LearnerOverview>>
   reviews(): Promise<ApiOutcome<Reviews>>
   reviewHint(wordId: string): Promise<ApiOutcome<ReviewHint>>
@@ -74,8 +59,6 @@ export interface ApiClient {
   beginPlacement(): Promise<ApiOutcome<Placement>>
   skipPlacement(): Promise<ApiOutcome<Placement>>
   answerPlacement(answers: PlacementAnswers): Promise<ApiOutcome<Placement>>
-  report(): Promise<ApiOutcome<Report>>
-  closeReport(readAt: Report['readAt']): Promise<ApiRefusal | undefined>
   verifyEmail(token: string): Promise<ApiRefusal | undefined>
   resendVerification(): Promise<ApiRefusal | undefined>
   forgotPassword(email: string): Promise<ApiRefusal | undefined>
@@ -186,17 +169,9 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       })
       return response === undefined ? unexpected : playerOf(response)
     },
-    town: async () => {
-      const response = await send('/town', { method: 'GET' })
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
     learner: async () => {
       const response = await send('/learner', { method: 'GET' })
       return response === undefined ? unexpected : learnerReadOf(response)
-    },
-    townNews: async () => {
-      const response = await send('/town/news', { method: 'GET' })
-      return response === undefined ? unexpected : bodyOf(response, TownNewsItemsSchema)
     },
     text: async (textId) => {
       const response = await send(`/texts/${encodeURIComponent(textId)}`, { method: 'GET' })
@@ -205,20 +180,6 @@ export const createApiClient = (baseUrl: string): ApiClient => {
     keepGoingFrames: async () => {
       const response = await send('/frames', { method: 'GET' })
       return response === undefined ? unexpected : bodyOf(response, KeepGoingFramesSchema)
-    },
-    foundTown: async (name) => {
-      const request: FoundTown = { name }
-      const response = await postJson('/town', request)
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    startBuildingWork: async (building) => {
-      const request: StartBuildingWork = { building }
-      const response = await postJson('/town/work', request)
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    stopBuildingWork: async ({ building, level }) => {
-      const response = await send(`/town/work/${building}/${level}`, { method: 'DELETE' })
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
     },
     startLesson: async (lessonId) => {
       const request: StartLessonRequest = { lessonId }
@@ -256,14 +217,6 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       const response = await postJson('/placement/answers', answers)
       return response === undefined ? unexpected : bodyOf(response, PlacementSchema)
     },
-    report: async () => {
-      const response = await send('/report', { method: 'GET' })
-      return response === undefined ? unexpected : bodyOf(response, ReportSchema)
-    },
-    closeReport: async (readAt) =>
-      refusalOrNothing(
-        await send(`/report/close?readAt=${encodeURIComponent(readAt)}`, { method: 'POST' }),
-      ),
     verifyEmail: async (token) => {
       const request: VerifyEmailRequest = { token }
       return refusalOrNothing(await postJson('/auth/verify-email', request))

@@ -4,12 +4,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
-import {
-  knownLearner,
-  knownPlayer,
-  knownTown,
-  stubApiClient,
-} from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { AppRouter } from '../router'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import {
@@ -43,7 +38,6 @@ const framesOf = (...frames: ReadonlyArray<Frame>): KeepGoingFrames => ({
 const servingReadMore = (overrides: Partial<ApiClient> = {}): ApiClient =>
   stubApiClient({
     currentPlayer: async () => knownPlayer,
-    town: async () => ({ ok: true, value: knownTown }),
     keepGoingFrames: async () => ({ ok: true, value: framesOf(riverFrame, boatFrame) }),
     ...overrides,
   })

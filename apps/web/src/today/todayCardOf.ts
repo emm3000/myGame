@@ -2,11 +2,11 @@ import type { PlayerCopy } from '../copy/PlayerCopy'
 import type { SlotCountdown } from '../design-system/CountdownLine'
 import { formatQuantity } from '../design-system/formatQuantity'
 import type { Label } from '../design-system/Label'
+import { lessonNumberOf } from '../learner/lessonNumberOf'
+import type { NextStepAction } from '../learner/NextStepAction'
+import { nextReviewCountdownOf } from '../learner/nextReviewCountdownOf'
+import { reviewsActionOf } from '../learner/reviewsActionOf'
 import type { LiveLearner } from '../learner/useLearner'
-import { lessonNumberOf } from '../town/lessonNumberOf'
-import type { NextStepAction } from '../town/NextStepAction'
-import { nextReviewCountdownOf } from '../town/nextReviewCountdownOf'
-import { reviewsActionOf } from '../town/reviewsActionOf'
 
 export type TodayCard =
   | { readonly kind: 'study'; readonly line: Label; readonly lessonId: string; readonly go: Label }

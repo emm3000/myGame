@@ -21,9 +21,6 @@ import { Route as SignedInMeRouteImport } from './routes/_signedIn/me'
 import { Route as SignedInPlacementRouteImport } from './routes/_signedIn/placement'
 import { Route as SignedInReviewsRouteImport } from './routes/_signedIn/reviews'
 import { Route as SignedInLearnIndexRouteImport } from './routes/_signedIn/learn.index'
-import { Route as SignedInTownIndexRouteImport } from './routes/_signedIn/town.index'
-import { Route as SignedInTownBuildingRouteImport } from './routes/_signedIn/town.$building'
-import { Route as SignedInTownNewsRouteImport } from './routes/_signedIn/town.news'
 import { Route as SignedInLearnLessonsLessonIdRouteImport } from './routes/_signedIn/learn.lessons.$lessonId'
 import { Route as SignedInLearnTextsTextIdRouteImport } from './routes/_signedIn/learn.texts.$textId'
 
@@ -85,21 +82,6 @@ const SignedInLearnIndexRoute = SignedInLearnIndexRouteImport.update({
   path: '/learn/',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInTownIndexRoute = SignedInTownIndexRouteImport.update({
-  id: '/town/',
-  path: '/town/',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInTownBuildingRoute = SignedInTownBuildingRouteImport.update({
-  id: '/town/$building',
-  path: '/town/$building',
-  getParentRoute: () => SignedInRoute,
-} as any)
-const SignedInTownNewsRoute = SignedInTownNewsRouteImport.update({
-  id: '/town/news',
-  path: '/town/news',
-  getParentRoute: () => SignedInRoute,
-} as any)
 const SignedInLearnLessonsLessonIdRoute =
   SignedInLearnLessonsLessonIdRouteImport.update({
     id: '/learn/lessons/$lessonId',
@@ -123,10 +105,7 @@ export interface FileRoutesByFullPath {
   '/me': typeof SignedInMeRoute
   '/placement': typeof SignedInPlacementRoute
   '/reviews': typeof SignedInReviewsRoute
-  '/town/$building': typeof SignedInTownBuildingRoute
-  '/town/news': typeof SignedInTownNewsRoute
   '/learn/': typeof SignedInLearnIndexRoute
-  '/town/': typeof SignedInTownIndexRoute
   '/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
   '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
 }
@@ -140,10 +119,7 @@ export interface FileRoutesByTo {
   '/me': typeof SignedInMeRoute
   '/placement': typeof SignedInPlacementRoute
   '/reviews': typeof SignedInReviewsRoute
-  '/town/$building': typeof SignedInTownBuildingRoute
-  '/town/news': typeof SignedInTownNewsRoute
   '/learn': typeof SignedInLearnIndexRoute
-  '/town': typeof SignedInTownIndexRoute
   '/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
   '/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
 }
@@ -160,10 +136,7 @@ export interface FileRoutesById {
   '/_signedIn/placement': typeof SignedInPlacementRoute
   '/_signedIn/reviews': typeof SignedInReviewsRoute
   '/_signedIn/': typeof SignedInIndexRoute
-  '/_signedIn/town/$building': typeof SignedInTownBuildingRoute
-  '/_signedIn/town/news': typeof SignedInTownNewsRoute
   '/_signedIn/learn/': typeof SignedInLearnIndexRoute
-  '/_signedIn/town/': typeof SignedInTownIndexRoute
   '/_signedIn/learn/lessons/$lessonId': typeof SignedInLearnLessonsLessonIdRoute
   '/_signedIn/learn/texts/$textId': typeof SignedInLearnTextsTextIdRoute
 }
@@ -179,10 +152,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/placement'
     | '/reviews'
-    | '/town/$building'
-    | '/town/news'
     | '/learn/'
-    | '/town/'
     | '/learn/lessons/$lessonId'
     | '/learn/texts/$textId'
   fileRoutesByTo: FileRoutesByTo
@@ -196,10 +166,7 @@ export interface FileRouteTypes {
     | '/me'
     | '/placement'
     | '/reviews'
-    | '/town/$building'
-    | '/town/news'
     | '/learn'
-    | '/town'
     | '/learn/lessons/$lessonId'
     | '/learn/texts/$textId'
   id:
@@ -215,10 +182,7 @@ export interface FileRouteTypes {
     | '/_signedIn/placement'
     | '/_signedIn/reviews'
     | '/_signedIn/'
-    | '/_signedIn/town/$building'
-    | '/_signedIn/town/news'
     | '/_signedIn/learn/'
-    | '/_signedIn/town/'
     | '/_signedIn/learn/lessons/$lessonId'
     | '/_signedIn/learn/texts/$textId'
   fileRoutesById: FileRoutesById
@@ -316,27 +280,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInLearnIndexRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signedIn/town/': {
-      id: '/_signedIn/town/'
-      path: '/town'
-      fullPath: '/town/'
-      preLoaderRoute: typeof SignedInTownIndexRouteImport
-      parentRoute: typeof SignedInRoute
-    }
-    '/_signedIn/town/$building': {
-      id: '/_signedIn/town/$building'
-      path: '/town/$building'
-      fullPath: '/town/$building'
-      preLoaderRoute: typeof SignedInTownBuildingRouteImport
-      parentRoute: typeof SignedInRoute
-    }
-    '/_signedIn/town/news': {
-      id: '/_signedIn/town/news'
-      path: '/town/news'
-      fullPath: '/town/news'
-      preLoaderRoute: typeof SignedInTownNewsRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signedIn/learn/lessons/$lessonId': {
       id: '/_signedIn/learn/lessons/$lessonId'
       path: '/learn/lessons/$lessonId'
@@ -373,10 +316,7 @@ interface SignedInRouteChildren {
   SignedInPlacementRoute: typeof SignedInPlacementRoute
   SignedInReviewsRoute: typeof SignedInReviewsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
-  SignedInTownBuildingRoute: typeof SignedInTownBuildingRoute
-  SignedInTownNewsRoute: typeof SignedInTownNewsRoute
   SignedInLearnIndexRoute: typeof SignedInLearnIndexRoute
-  SignedInTownIndexRoute: typeof SignedInTownIndexRoute
   SignedInLearnLessonsLessonIdRoute: typeof SignedInLearnLessonsLessonIdRoute
   SignedInLearnTextsTextIdRoute: typeof SignedInLearnTextsTextIdRoute
 }
@@ -386,10 +326,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInPlacementRoute: SignedInPlacementRoute,
   SignedInReviewsRoute: SignedInReviewsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
-  SignedInTownBuildingRoute: SignedInTownBuildingRoute,
-  SignedInTownNewsRoute: SignedInTownNewsRoute,
   SignedInLearnIndexRoute: SignedInLearnIndexRoute,
-  SignedInTownIndexRoute: SignedInTownIndexRoute,
   SignedInLearnLessonsLessonIdRoute: SignedInLearnLessonsLessonIdRoute,
   SignedInLearnTextsTextIdRoute: SignedInLearnTextsTextIdRoute,
 }

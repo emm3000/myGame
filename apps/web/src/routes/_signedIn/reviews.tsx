@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import type { PlayerCopy } from '../../copy/PlayerCopy'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import type { Label } from '../../design-system/Label'
+import { lessonNumberOf } from '../../learner/lessonNumberOf'
 import { useLayoutLearner } from '../../learner/useLayoutLearner'
 import type { LessonNumberOf } from '../../review/LessonNumberOf'
 import type { ReviewEndPath } from '../../review/ReviewEnd'
@@ -12,8 +13,6 @@ import { type ReviewHandle, useReview } from '../../review/useReview'
 import { useReviews } from '../../review/useReviews'
 import { formatFinish } from '../../time/formatFinish'
 import { secondsBetween } from '../../time/secondsBetween'
-import { lessonNumberOf } from '../../town/lessonNumberOf'
-import { useLayoutTown } from '../../town/useLayoutTown'
 
 interface ReviewRead {
   readonly reviews: Reviews
@@ -97,12 +96,10 @@ function ReviewPage(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const { state, reread } = useReviews(apiClient)
   const reviews = state.kind === 'read' ? state.reviews : undefined
-  const town = useLayoutTown()
   const copy = usePlayerCopy()
   const learnerRead = useLayoutLearner()
   const learner = learnerRead.state.kind === 'read' ? learnerRead.state.learner.overview : undefined
   const rereadAfterAnswer = async (): Promise<void> => {
-    town.reread()
     learnerRead.reread()
     await reread()
   }

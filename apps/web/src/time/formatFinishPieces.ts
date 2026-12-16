@@ -1,11 +1,11 @@
-import type { FixedLinePieces } from '../copy/PlayerCopy'
+import type { TimeCatalog } from '../copy/PlayerCopy'
 import { formatClock } from './formatClock'
 import { formatTimeLeft } from './formatTimeLeft'
 
 const secondsPerHour = 3600
 
 export function formatFinishPieces(
-  catalog: FixedLinePieces,
+  catalog: TimeCatalog,
   remainingSeconds: number,
   now: Date,
 ): ReadonlyArray<string> {

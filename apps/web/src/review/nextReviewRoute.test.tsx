@@ -3,9 +3,9 @@ import { act } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
-import { knownPlayer, knownTown, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 
-const readAt = Date.parse(knownTown.readAt)
+const readAt = Date.parse(knownLearner.readAt)
 
 beforeEach(() => {
   vi.useFakeTimers({ now: readAt })
@@ -23,7 +23,7 @@ const noReviewAhead: Reviews = {
   due: [],
   readFirst: [],
   nextDueAt: null,
-  readAt: knownTown.readAt,
+  readAt: knownLearner.readAt,
 }
 
 const showReviews = async (
@@ -38,7 +38,6 @@ const showReviews = async (
     '/reviews',
     stubApiClient({
       currentPlayer: async () => knownPlayer,
-      town: async () => ({ ok: true, value: knownTown }),
       reviews,
     }),
   )
