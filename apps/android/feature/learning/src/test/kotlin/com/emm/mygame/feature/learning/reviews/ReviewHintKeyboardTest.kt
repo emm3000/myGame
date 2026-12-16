@@ -3,7 +3,6 @@ package com.emm.mygame.feature.learning.reviews
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
@@ -16,10 +15,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -33,7 +30,6 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.feature.learning.reviews.sentence.recallingSentence
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -135,7 +131,7 @@ class ReviewHintKeyboardTest {
         askForAHint()
         answer(shown, hinted(shown.value))
 
-        assertWhollyInView(SECOND_HINT_LINE)
+        composeRule.assertWhollyInView(SECOND_HINT_LINE)
     }
 
     @Test
@@ -147,7 +143,7 @@ class ReviewHintKeyboardTest {
         askForAHint()
         answer(shown, hinted(shown.value))
 
-        assertWhollyInView(SECOND_HINT_LINE)
+        composeRule.assertWhollyInView(SECOND_HINT_LINE)
     }
 
     @Test
@@ -158,7 +154,7 @@ class ReviewHintKeyboardTest {
         askForAHint()
         answer(shown, cut(shown.value))
 
-        assertWhollyInView(CUT_LINE)
+        composeRule.assertWhollyInView(CUT_LINE)
     }
 
     @Test
@@ -169,7 +165,7 @@ class ReviewHintKeyboardTest {
         askForAHint()
         answer(shown, cut(shown.value))
 
-        assertWhollyInView(CUT_LINE)
+        composeRule.assertWhollyInView(CUT_LINE)
     }
 
     @Test
@@ -179,7 +175,7 @@ class ReviewHintKeyboardTest {
 
         askForAHint()
 
-        assertWhollyInView(CUT_LINE)
+        composeRule.assertWhollyInView(CUT_LINE)
     }
 
     @Test
@@ -189,7 +185,7 @@ class ReviewHintKeyboardTest {
 
         askForAHint()
 
-        assertWhollyInView(CUT_LINE)
+        composeRule.assertWhollyInView(CUT_LINE)
     }
 
     @Test
@@ -201,7 +197,7 @@ class ReviewHintKeyboardTest {
         askForAHint()
         answer(shown, cut(shown.value))
 
-        assertWhollyInView(CUT_LINE)
+        composeRule.assertWhollyInView(CUT_LINE)
     }
 
     @Test
@@ -212,7 +208,7 @@ class ReviewHintKeyboardTest {
         askForAHint()
         answer(shown, shown.value.copy(step = ReviewUiState.ReviewStep.Refused(ReviewRefusal.ReviewNotDue)))
 
-        assertWhollyInView("Volver a intentarlo")
+        composeRule.assertWhollyInView("Volver a intentarlo")
     }
 
     @Test
@@ -354,18 +350,9 @@ class ReviewHintKeyboardTest {
         composeRule.waitForIdle()
     }
 
-    private fun assertWhollyInView(line: String) {
-        val screen: Rect = composeRule.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
-        val drawn: SemanticsNode = composeRule.onNodeWithText(line).fetchSemanticsNode()
-        val top: Float = drawn.positionInRoot.y
-        val bottom: Float = top + drawn.size.height
-        assertTrue("$line is drawn from $top to $bottom of $screen", top >= screen.top && bottom <= screen.bottom)
-    }
-
     private companion object {
         const val OPENED: String = "opened"
         const val CLOSED: String = "closed"
-        const val CUT_LINE: String = "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
         const val FIRST_HINT_LINE: String = "Empieza por «g» y tiene 4 letras."
         const val SECOND_HINT_LINE: String = "Empieza por «u» y tiene 2 letras."
     }

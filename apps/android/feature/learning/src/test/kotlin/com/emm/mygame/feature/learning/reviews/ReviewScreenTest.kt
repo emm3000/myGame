@@ -123,6 +123,16 @@ class ReviewScreenTest {
     }
 
     @Test
+    fun `tells a wrong meaning it is not correct`() {
+        draw(
+            recognizing(chosen = ChoiceId("0a1b2c3d"))
+                .copy(step = ReviewUiState.ReviewStep.Wrong(correct = "escuela")),
+        )
+
+        composeRule.onNodeWithText("No es correcto.").assertExists()
+    }
+
+    @Test
     fun `names the retained lesson and its words right above the way on`() {
         draw(recalling(step = ReviewUiState.ReviewStep.Correct(retainedLesson = lessonThreeRetained), typed = "home"))
 

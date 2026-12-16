@@ -11,6 +11,7 @@ internal data class ReviewServerView(
     val readFirstOnArrival: List<LessonId>?,
     val reread: DueReviews?,
     val dealtLesson: LessonId?,
+    val isAnswerInDoubt: Boolean,
     val reviewedLesson: LessonId?,
     val learner: LearnerSnapshot?,
 ) {
@@ -18,6 +19,7 @@ internal data class ReviewServerView(
     fun dealt(reviews: DueReviews): ReviewServerView = copy(
         readFirstOnArrival = readFirstOnArrival ?: reviews.readFirst,
         dealtLesson = reviews.due.firstOrNull()?.lesson,
+        isAnswerInDoubt = false,
     )
 
     fun lessonReadyIn(reviews: DueReviews): ReviewUiState.LessonReady? {
@@ -35,6 +37,7 @@ internal data class ReviewServerView(
             readFirstOnArrival = null,
             reread = null,
             dealtLesson = null,
+            isAnswerInDoubt = false,
             reviewedLesson = null,
             learner = null,
         )
