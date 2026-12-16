@@ -1,5 +1,5 @@
 ---
-status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11, two word counts kept on GET /town until step 3 by the amendment of 2026-12-14, the band flag dropped from GET /learner by the amendment of 2026-12-15
+status: proposed, the learning cap dropped and step 2 run first by the amendment of 2026-12-11, two word counts kept on GET /town until step 3 by the amendment of 2026-12-14, the band flag dropped from GET /learner by the amendment of 2026-12-15, section 7's three tabs and *Keep going* on Android changed as proposed by ADR 068
 date: 2026-12-11
 ---
 # Townword drops the game and becomes an English trainer

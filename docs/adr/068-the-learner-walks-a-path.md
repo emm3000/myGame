@@ -1,0 +1,665 @@
+---
+status: proposed
+date: 2026-12-16
+---
+# The learner walks a path
+
+## Context
+
+ADR 057 gave the signed-in app a navigation bar and a home, Today, for
+a game. ADR 063 deletes the game and keeps the bar with three tabs:
+Today, Learn and Me. What is left was never designed for a learner. The
+audit on #2750, taken on an emulator at `42d8ef2a8`, found it:
+
+- no screen names the words the learner missed;
+- the end of the reviews is a dead end;
+- a studied lesson cannot be opened again;
+- Today says *review* while Learn says *study the next lesson*.
+
+The owner tried a first prototype on 2026-12-16 and asked for a design
+that already works elsewhere: *talvez podemos basarnos en un diseño de
+algo que ya existe, que esta probado y funciona muy bien?*, then *dale
+vamos con speak*. On the second version the owner said: *me gusta
+compañero, que sigue?* (#2750). That version is the approved prototype,
+*Townword on a path*:
+https://claude.ai/artifact/3dRCGnWNUudEBEbi9PDoVy
+
+This ADR turns it into rules and slices. It replaces ADR 057 on
+Android. It writes no code and no content.
+
+**The layout promises no learning gain.** It was read from Speak's help
+center and store screenshots. Nobody here used that app, and nobody
+measured what its layout does. What this ADR claims about learning is
+in section 8, with its sources.
+
+What trunk holds, checked at `ce06f2542`:
+
+- **The next step is the server's.** `learnerNextStepOf` answers
+  `reviews` with a `count` and `readFirst`, then `lessonToStudy`, then
+  `caughtUp`. `readFirst` lists the lessons that hold a due card never
+  reviewed.
+- **A lesson's cards enter at the tap on *Study***, before its words
+  are read, and are due at once (`StartLesson`, `dueInstantOf`).
+- **Any lesson may be started in any order.** `StartLesson` refuses
+  only an unknown lesson and one whose every word holds a card, and
+  Learn lets the learner pick any unstudied one.
+- **The server stores no step of a lesson.** No table knows that a word
+  was read or said. No table knows that a text was read.
+- **A word's English is sent only between its lesson's start and its
+  first review.** `isReadable` in `gatherLearnerLessons.ts` gives
+  `reading`, the word and its frame, to a held card with no
+  `lastReviewAt`. Every other word of `GET /learner` carries its
+  standing and its support, and no English word. So the words of the
+  next lesson, and of every list the prototype draws, are not sent
+  today. #2750's table says they are; the code says no.
+- **A missed word's return is already sent.** Every rated verdict
+  carries `word`, `gloss` and `dueAt` (`ReviewVerdict.ts`). #2750's
+  table says it is not.
+- **The review log is written and never read.** `ReviewLog` has one
+  method, `append`. The log holds each rating under the index
+  `review_log_player_order`.
+- **`cards.retained_at` is the latest proof, not the first.**
+  `reviewMemoryCard` sets it to the review's instant or clears it.
+- **The end of the reviews replaces itself.** `ReviewViewModel` waits
+  for the next due instant and deals the card that comes due.
+- **76 lessons, 380 words, 850 frames and 9 texts.** Lessons 68 to 76
+  are three rounds of ADR 064. No lesson file holds a topic.
+
+## Decision
+
+### 1. Three tabs: Home, Review, Me
+
+| Tab | What it answers |
+|---|---|
+| **Home** | Where am I, and what do I do now? |
+| **Review** | What is due, and which words are hard for me? |
+| **Me** | What do I know? And the door to Settings |
+
+**This departs from ADR 063**, whose section 7 fixes Today, Learn and
+Me. Today and Learn both show the next lesson, and they disagree when
+reviews are due. One path holds the lessons, so one tab can hold both.
+The second tab is free for the part of learning that comes back every
+day. ADR 063's tickets still ship Today, Learn and Me first: #2760 is a
+deletion, and slice 4 below changes the tabs.
+
+Review carries the count of reviews due, as Learn does today.
+
+### 2. Home
+
+**Home is the path of lessons, with one thing to do now.**
+
+- **Two topics, one path each**: *At work* and *Day to day*. The top of
+  Home holds both names and stays in view, with how many lessons of the
+  open topic are studied.
+- **Home opens on the topic of the next step**, scrolled to it.
+- **A lesson is a node** in one of three states, each told by its shape:
+  *done* has a check, *now* has a ring, *later* has neither.
+- **A tap on a node opens its card** in place, one at a time. A lesson's
+  card shows its theme, its words, its three parts and one button:
+  *Study lesson N*, *Go on* or *Study again*.
+- **The card of what is now opens by itself** when Home opens.
+- **Any lesson can be opened**, ahead or behind. The next step stays in
+  the curriculum's order.
+- **The reviews are a node**, drawn before the next lesson while the
+  next step is `reviews`.
+- **A text is a node** after the lesson it is written for, once it is
+  open. It has no check, since nobody stores that it was read.
+- **When now is on the other topic**, one outlined button goes there.
+- **The placement's offer** is one row above the path while the server
+  offers it.
+
+**The server decides what is now.** The client only draws it:
+
+| `nextStep` | Now is |
+|---|---|
+| `reviews`, `readFirst` holds a lesson | the first of them, its button *Go on* |
+| `reviews`, `readFirst` is empty | the reviews' node |
+| `lessonToStudy` | that lesson |
+| `caughtUp` | nothing. Home says that every lesson is studied, and the newest text is one tap away |
+
+**A topic is derived, and no file gains a key.** A lesson is *At work*
+from the first work lesson of the curriculum on, 68 today, and *Day to
+day* before it. `isWorkLesson.ts` already tells a work lesson, and ADR
+064 appends every later lesson in rounds that hold one. What the rule
+loses: lessons 8, *At the office*, 41, *An important business*, 42,
+*Taking on a new job*, and 53, *A ride to work*, stand under *Day to
+day*, and a later round about something else would stand under *At
+work*. Such a round is the moment to add a key to the lesson file.
+
+### 3. A lesson
+
+**A lesson is one task screen in three parts**, with a close button and
+a bar of three pieces:
+
+1. **Words.** One word at a time: the word, its support, its sentence
+   and *Listen*. As today's word reading.
+2. **Out loud.** The meaning, and the sentence with the word missing.
+   The learner says the whole sentence, taps *I said it. Show it*, and
+   then sees it, with *Listen*, *Record* and *Play yours*. The own
+   sentence of ADR 062 is behind a link here.
+3. **Review.** The due reviews of this lesson, and no others.
+
+- **Nothing grades the second part.** It sends nothing but an own
+  sentence, and it moves no card.
+- **A switch, *I can't talk now***, shows each sentence at once. It
+  lasts until the lesson closes.
+- **The server's cards say how far a lesson is**, and no step is stored:
+
+  | The cards | The lesson is | Its button |
+  |---|---|---|
+  | a word has no card, and the lesson is not in `readFirst` | not started, or owes a word | *Study lesson N* |
+  | the lesson is in `readFirst` | begun | *Go on*, from its words |
+  | every held card was reviewed once | studied | *Study again*: words, then out loud |
+
+  What this loses: a learner who leaves at the second part walks the
+  words again, at most four taps of *Next word*. The app also cannot say
+  that they were said aloud, so the card lists the parts with no ticks.
+  Storing the steps would cost a table and a write for each, to save
+  four taps.
+
+### 4. Review
+
+- **The reviews due**: *Reviews due: N* and *Start the reviews*. With
+  more than five, one line says how many are heard, typed and written
+  as whole sentences.
+- **With none due**: when the next one is.
+- **Words to work on**: the first three, each with how often it was
+  missed, and a button that practices them.
+- **The open texts**, newest first.
+
+**A word to work on is one with two misses or more in its last six
+reviews**, most misses first, then the latest miss, at most ten. A miss
+is a rating of Again. No study gives *two* or *six*: they are numbers
+in `curriculum.json`, beside `keepGoing`.
+
+**The practice is the lesson's second part over those words.** It grades
+nothing and moves no review.
+
+### 5. The end of the reviews
+
+**The end names what happened and offers the next thing.** It shows:
+
+- how many words the learner had at the first try, of how many;
+- each missed word, with its meaning and when it comes back;
+- each word learned in this sitting, as an achievement;
+- one way on: practice the missed words, or the next step;
+- *Go home*.
+
+**The end stays until the learner leaves it.** A word that comes due
+meanwhile adds a button and never replaces the screen.
+
+### 6. Me and Settings
+
+- **Me shows what the learner knows**: the two words learned most
+  recently in their sentences, then *Words to work on*, *Can read*,
+  *Can name* and *Learned*, each with its count and its list.
+- **A list's row** is the word, its meaning, its sentence and *Listen*.
+- **Settings is a door in Me's header.** It holds the email to confirm,
+  the reminder, the help language, the theme and the sign-out.
+- **The email notice is drawn in Settings alone.** The cost: a learner
+  who never opens Settings is never told that a lost password cannot be
+  reset until the email is confirmed (ADR 015).
+
+### 7. When an English word may be shown outside its review
+
+A recall asks for a word the learner must find. If the page showed it
+just before, the Good is not the learner's, and FSRS sends the word
+away for too long. ADR 057 kept one day between the two. That line does
+not fit here: the words a learner misses come back after one day, so
+they would never be shown.
+
+**A word and its sentence are shown outside its review in three cases**:
+
+1. it was never reviewed;
+2. its next review is 8 hours away or more;
+3. it was missed at its last review, and is not due again yet.
+
+In every other case the api does not send the word, so no client can
+draw it. The screen says how many words are kept for their review.
+
+- **8 hours is a judgment, not a finding.** No source read here gives
+  the number. It keeps a night between an evening's practice and a
+  morning's review. It is content's to tune.
+- **Case 3 is a small, known price.** The word returns within 10
+  minutes, primed. Section 11 gives the figure: a Good there moves its
+  stability from 0.61 to 0.66 days, and its next review is a day later.
+
+### 8. What the evidence supports, and how far
+
+| The claim | The source | How strong here |
+|---|---|---|
+| Recalling a word keeps it longer than reading it again. So the words missed are worth another recall, and a review should not be primed | Rowland 2014, a meta-analysis, g = 0.50; read in full for `research.md`, section 2 | Strong in general. Mostly laboratory studies, few of them on a second language |
+| With the spacing controlled, reading again helps too. So *Study again* is not wasted | Soderstrom, Kerr and Bjork 2016, two experiments, the first with 64 students; read as a search summary, not the paper | Moderate, and weaker here |
+| Producing a word from memory beats repeating it after a voice. So *Out loud* hides the word first | Kang, Gollan and Pashler 2013; read in a secondary summary, not the paper | Moderate for single words. Weak for a sentence that was read a minute before |
+| Two misses of six, eight hours, ten words | none | A judgment, each tunable in content |
+| The path, the three parts, the bar, the popup | none | No claim |
+
+### 9. What the api must send
+
+**`GET /learner` gains five fields.** It stays one call to the store
+over `players`, `cards`, `retained_lessons`, `band_starts` and
+`placement_scores`, and it writes nothing.
+
+| Field | From | Slice |
+|---|---|---|
+| `isReadWord` on each span of a word's `reading` | content, as `KeepGoingSpan` has it | 2 |
+| `topic` on a lesson, `work` or `dayToDay` | content, section 2 | 3 |
+| `word` on a lesson's word: the English word, or null | content, the cards and the clock, section 7 | 3 |
+| `fromLessonId` on a text, and `lessonId`, or null, on the `reviews` step: the lesson that would be next | content; the cards | 3 |
+| `formats` on the `reviews` step: how many `recognition`, `recall` and `sentence` | `reviewFormatOf` over the due cards | 4 |
+
+**Two reads are new.** No screen asks for either until it is opened.
+
+| | `GET /lessons/{lessonId}` | `GET /words` |
+|---|---|---|
+| For | *Study again* | the lists, the practice and the end of the reviews |
+| Answers | `lessonId`; `words[]` of `wordId`, `word`, `support` and `frame` as spans with `isReadWord`; `keptCount` | `words[]` of `wordId`, `standing`, `word`, `meaning` and `sentence`, in spans of `text` and `isReadWord`; `toWorkOn[]` of `wordId`, `missed` and `of`; `learnedLast[]`, at most two ids; `keptCounts`, one for each standing |
+| Reads | what `GET /learner` reads | `players`, `cards` and `review_log`, the last six ratings of each word |
+| Migration | none | none expected: `review_log_player_order` leads by player. The slice adds an index only if its measure asks for one |
+| Refuses | `LessonNotFound` | nothing |
+
+How they keep the rules:
+
+- **N1**: the server applies section 7, picks and orders the words to
+  work on, and counts what it keeps back. The client draws. A *learned
+  in this sitting* is a standing that the server sent before and after.
+- **N2**: each is one call to the store, and neither writes.
+- **N3**: not measured, since this ticket has no database. Slices 5 and
+  6 owe the figure. Slice 6 owes it over a log of 10 000 reviews.
+
+**Why not widen `GET /learner` instead.** Every screen reads it.
+Measured on trunk's content for a learner of `es` with 40 lessons, it
+is 53 KB of JSON and 5 KB compressed. The `word` field makes it 59 and
+7. A sentence for every word would make it 167 and 15. `GET /words` is
+92 and 12 KB for all 380 words, and only Review, Me and the end of the
+reviews ask for it.
+
+**The order of a deploy.** `app-distribution.yml` builds the phone's
+app at the push to trunk and does not wait for `deploy.yml`. A build
+that needs a field fails against an api that does not send it. So a
+slice with a field is two pull requests, and the api's is deployed
+before the phone's is merged. An older build ignores a key it does not
+know. A web tab opened before such a deploy refuses the answer until it
+reloads, as with ADR 063's.
+
+### 10. The copy
+
+`checkChrome` admits a chrome line only when the chrome lessons teach
+its words. Run over the prototype's lines:
+
+- **They pass, and are chrome**: *Home*, *Review*, *Me*, *At work*,
+  *Day to day*, *Words to work on*, *Can read*, *Can name*, *Learned*,
+  *Study again*, *Go on*, *Work on these words*, *Go home* and *Start
+  the reviews*.
+- **They fail, and are fixed copy** in the help language: any line with
+  *say*, *loud*, *settings*, *show*, *open*, *text*, *use* or *one*.
+
+### 11. Worked examples
+
+All instants UTC. Each step is `gatherLearnerView`'s, and each figure
+`reviewMemoryCard`'s and `dueInstantOf`'s, at `defaultMemoryTerms`.
+
+**Home, for a learner with lessons 1 to 67 studied and none due, on
+2026-12-16.**
+
+| When | `nextStep` | Home |
+|---|---|---|
+| 09:00 | `lessonToStudy`, `lesson-68` | *At work* opens, lesson 68 is now |
+| 09:00, after *Study lesson 68* | `reviews`, 5, `readFirst` `lesson-68` | lesson 68 is now, *Go on* |
+| 09:05, each word answered once | `lessonToStudy`, `lesson-69` | lesson 68 is done, 69 is now |
+| 09:10 | `reviews`, 5, `readFirst` empty | the reviews' node is now |
+
+**The same learner studies lesson 70 first.** At 09:20 the next step is
+`lessonToStudy`, `lesson-68`. Lesson 70 is done on the path. The stage
+has not moved, so *A Bug Before the Deadline*, written for lesson 72,
+stays closed.
+
+**A hard word, every review on time.** It enters on 2026-12-16 at
+09:00. The last two columns say until when it may be shown.
+
+| Review | Rating | Misses | Due next | 8 hours | One day |
+|---|---|---|---|---|---|
+| 12-18 09:10 | Again | 1 of 3 | 12-18 09:20 | until due, case 3 | the same |
+| 12-18 09:20 | Good | 1 of 4 | 12-19 09:20 | 12-19 01:20 | never |
+| 12-19 09:20 | Again | 2 of 5 | 12-19 09:30 | until due, case 3 | the same |
+| 12-19 09:30 | Good | 2 of 6 | 12-20 09:30 | 12-20 01:30 | never |
+| 12-20 09:30 | Good | 2 of 6 | 12-21 09:30 | 12-21 01:30 | never |
+| 12-21 09:30 | Again | 3 of 6 | 12-21 09:40 | until due, case 3 | the same |
+| 12-21 09:40 | Good | 2 of 6 | 12-22 09:40 | 12-22 01:40 | never |
+| 12-22 09:40 | Good | 2 of 6 | 12-23 09:40 | 12-23 01:40 | never |
+| 12-23 09:40 | Good | 1 of 6 | 12-25 09:40 | 12-25 01:40 | 12-24 09:40 |
+
+From its second miss it is a word to work on for four days. Under one
+day's line it would be shown in none of them but the minutes after a
+miss.
+
+**The first miss above**: Again leaves the stability at 0.6077 days and
+the Good ten minutes later at 0.6598.
+
+### 12. Where this departs from the prototype
+
+| The prototype | This ADR | Why |
+|---|---|---|
+| ticks the parts of a lesson, and goes back to the part the learner left | no ticks; back to the words | nothing stores a part, section 3 |
+| enters the cards after the words | at the tap on *Study*, as trunk | it works today, and a lesson left at its words must wait as *Go on* |
+| draws a read text as done | no check on a text | nothing stores it |
+| shows any word in any list at any time | section 7 | a primed Good |
+| *The newest ones* under *Learned* | learned most recently | `retained_at` is the latest proof |
+| *I can't talk now* makes the phone speak | the sentence is shown, and *Listen* speaks at a tap | every sound of ADR 060 has its button |
+| no place for the placement's offer | one row on Home | ADR 041 still offers it |
+
+The prototype's line *Say it out loud first* at a sentence recall is
+ADR 067's, a proposal. Nothing here needs it.
+
+### 13. Every rule of ADR 057, and its fate
+
+No reader needs ADR 057 for Android after this table. Its amendments
+are in it.
+
+| ADR 057 | Fate | On Android now |
+|---|---|---|
+| **The bar** stands at the foot of every signed-in screen but a task screen | kept | |
+| Four tabs, three by ADR 063 | changed | Home, Review, Me |
+| The open tab is told by shape: a bar on its top edge and a bold label | kept | |
+| Learn carries the count of reviews due | changed | Review carries it |
+| No tab is hidden, disabled or reordered | kept | |
+| The town's naming, before the bar, then as the Town tab's root | dropped | with the town |
+| The ring in the header of a tab's root | dropped | Home's *N of N studied*, Me's counts |
+| No status line under a header | kept | |
+| **One back stack**, the home at its base; a tab change cuts the stack to it and adds the tab's root; the open tab's own button returns to its root | kept | Home is the base |
+| The system back button shows the home on a tab's root, and leaves the app on the home | kept | |
+| A task screen is pushed above what opened it and returns there | kept | |
+| The bar is drawn outside the animated content; the open tab is read from the stack and never stored | kept | |
+| A place page is closed by a tab change | kept | true of a text, a list and Settings |
+| **A task screen** draws no bar, a back link in its header and its way on at the foot | changed | a lesson and the practice draw a close button and the bar of parts. The reviews and the placement as today |
+| The holdout check | dropped | by ADR 063 |
+| **Today** is the signed-in home, in six sections | changed | Home, section 2 |
+| The first card is the server's next step, with the one filled button | changed | the open card of what is now |
+| The eyebrow, *Start here* or *What is next* | dropped | the ring and the open card say it |
+| Reviews go through the unread words first (ADR 042) | kept | `readFirst`, section 2 |
+| *What happened*, *While you were away* and their titles | dropped | by ADR 063 |
+| *In progress*, *You can do now*, *Locked*, the running lesson as the first card | dropped | nothing runs and nothing is locked |
+| The placement's offer on Today and Learn | changed | Home alone |
+| The client decides nothing | kept | N1 |
+| Not a list of daily quests; no reward, no streak, no reset at midnight | kept | PRD W10 |
+| Never a wall | kept | any lesson opens |
+| ***Keep going***, titled *Read more*: the newest text, else frames; drawn while no review is due | dropped | a text is a node of the path and a row of Review. The frames are not drawn |
+| Its guard: the next review a day or more away | changed | section 7 |
+| Its guard: no word with no card | changed | a word not started shows its English on its lesson's card |
+| Its guard: a later frame, never the one the next recall shows | dropped | no list shows a later frame, so a recall's is always new |
+| Its order by UTC day and its ten words a read | dropped | |
+| The read word carries its own support, underlined and at weight 600 | dropped | |
+| Reading writes no rating, no card and no log row | kept | true of the practice too |
+| **Town**'s grid and `MyGamePlaceTile` | dropped | by ADR 063 |
+| **The Report** is folded away | dropped | by ADR 063 |
+| The reminder's offer is on Me, and its tap opens Today | changed | in Settings; its tap opens Home |
+| **A control** is in one of three states: *can*, *working*, *blocked* | kept | the fill or the closed outline; three dots and what is happening, still with reduced motion; the dashed frame, the lock and the reason in view |
+| A refusal is drawn beside its control | kept | |
+| **A loading screen** draws the three dots at once, the skeleton after 400 ms, and holds it 250 ms | kept | |
+| **No new token**, ADR 043's type | kept | |
+| `go` means the learner can act now: filled on the first card, an outline elsewhere | kept | filled on the open card of what is now |
+| Never green for a verdict or a figure | kept | |
+| Peach means an achievement and nothing else on a tab | changed | on the path peach is *now* and mint is *done*, each told by its ring or its check first. Elsewhere on a tab peach is an achievement |
+| An achievement is a peach block that opens with a seal | kept | a word learned, at the end of the reviews and on Me |
+| It is drawn at `caughtUp` and in *What happened* | changed | at the two places above |
+| The first card is paper, not a block | kept | the open card |
+| A task screen keeps ADR 043's blocks | kept | |
+| A closed frame means tappable (ADR 050) | kept | a node is tappable, so it may have one |
+| The measure at 360 by 640, font scale 2.0, in both languages | kept | each slice that draws a screen owes it |
+
+### 14. The web meanwhile
+
+**The web stays parked and keeps ADR 057's shell, as ADR 061 took it
+and #2759 leaves it**: Today, Learn and Me, the ring, *Read more* with
+its one-day guard, the email banner on every screen. ADR 057 and ADR
+061 still describe it. `GET /frames`, `bandLines` and
+`learning.retainedWords` stay on the wire while the web reads them. The
+web takes this ADR by a decision of its own, or not at all.
+
+### 15. The slices
+
+Each is a path the learner can use when it ships. **None adds to the
+town.** Every slice but the first starts after #2762, so that no screen
+moves under it. A slice that edits a package or a Gradle module of
+#2763, #2764, #2765 or #2766 does not share its wave. Each runs its
+rows of `verification.md` and owes the screenshots and the measure of
+its screens, beside the criteria here. A slice that adds a field also
+edits `apps/web`'s fixtures of that contract, and no screen of the web.
+
+**1. The end of the reviews names the missed words.** The phone alone:
+every value is sent today.
+
+- Modules: `feature:learning`; `packages/catalog`.
+- Blocked by #2754. Screen: the end of the reviews.
+- **It can safely go before the town's deletion ends.** It edits no
+  screen that moves and no module that is renamed. It shares the
+  catalog with #2754, #2756, #2758 and #2760, and `feature:learning`
+  with #2760, so it takes a wave of its own, best right after #2754.
+- Done when:
+  1. a word missed and then had in one sitting is listed once, with its
+     meaning and when it comes back;
+  2. the end counts the words had at the first try, of all answered;
+  3. a word that comes due adds a button, and the end stays on screen;
+  4. the four counts of the last lesson are gone from the end.
+
+**2. A lesson is one task in three parts.**
+
+- Modules: `feature:lessons`, `feature:learning`, `app`, `core:model`,
+  `core:network`, `core:designsystem`; `packages/domain`,
+  `packages/contracts`, `packages/catalog`, `apps/api`.
+- Blocked by 1 and #2762. Screens: the lesson, the reviews of a lesson.
+- Done when:
+  1. the last word leads to *Out loud*, and its sentence lacks the word
+     until *I said it. Show it*;
+  2. the third part deals only this lesson's reviews, with others due;
+  3. no request leaves the phone in the second part but an own
+     sentence's;
+  4. a lesson closed at any part opens again at its unreviewed words;
+  5. with *I can't talk now* on, each sentence is shown at once and
+     nothing sounds before a tap.
+
+**3. The path takes the place of Learn's list.**
+
+- Modules: `feature:lessons`, `app`, `core:model`, `core:network`,
+  `core:designsystem`; the four packages of slice 2.
+- Blocked by 2. Screen: Learn.
+- Done when:
+  1. what is now on the path is what Today's first card names, in the
+     four states of section 11;
+  2. lesson 67 is *Day to day* and 68 is *At work*, answered by the api;
+  3. a word that section 7 keeps back is null in `GET /learner`;
+  4. an open text stands after its lesson, with no check;
+  5. a lesson ahead of the next one can be started from its card.
+
+**4. Home, Review and Me.** Today goes, the path becomes Home, and
+Review takes the second tab.
+
+- Modules: `app`, `feature:today` (deleted), `feature:lessons`,
+  `feature:learning`, `feature:shell`, `feature:placement`,
+  `core:model`, `core:network`; the four packages of slice 2.
+- Blocked by 3. Screens: Home, Review.
+- Done when:
+  1. the bar has Home, Review and Me, and Review carries the count;
+  2. a back stack saved by the build before opens on Home and does not
+     crash;
+  3. every open text is reached from Review;
+  4. the reminder's tap opens Home;
+  5. `rg 'feature:today|RetainedWordsRing' apps/android` prints nothing.
+
+**5. A studied lesson opens again.**
+
+- Modules: `feature:lessons`, `app`, `core:model`, `core:network`; the
+  four packages of slice 2.
+- Blocked by 4. Screen: the lesson.
+- Done when:
+  1. *Study again* walks the words, then *Out loud*, and ends on Home;
+  2. no card and no log row changes;
+  3. a word less than 8 hours from its review is not in the answer, and
+     the screen says how many are kept;
+  4. the pull request gives the read's time against N3.
+
+**6. Words to work on.**
+
+- Modules: `feature:learning`, `feature:lessons`, `app`, `core:model`,
+  `core:network`; the four packages of slice 2.
+- Blocked by 5. Screens: Review, the practice.
+- Done when:
+  1. a word with two misses of its last six reviews is listed, and one
+     with one miss is not;
+  2. the hard word of section 11 is sent at 2026-12-20 01:00 and kept
+     at 02:00;
+  3. the practice sends nothing, and the next reviews do not move;
+  4. the pull request gives the read's time against N3 over a log of
+     10 000 reviews.
+
+**7. The end of the reviews leads on.**
+
+- Modules: `feature:learning`, `app`; `packages/catalog`.
+- Blocked by 6. Screen: the end of the reviews.
+- Done when:
+  1. a missed word shows its sentence, and one button practices them
+     all;
+  2. a word whose standing became `retained` in the sitting is drawn as
+     an achievement, and one that was already retained is not;
+  3. with nothing missed, the button is the next step's.
+
+**8. Me shows what the learner knows.**
+
+- Modules: `feature:learning`, `feature:account`, `app`;
+  `packages/catalog`.
+- Blocked by 6. Screens: Me, a list. Settings keeps its screen and
+  moves behind Me's door.
+- Done when:
+  1. the counts of *Can read*, *Can name* and *Learned* are the words of
+     that standing in `GET /learner`;
+  2. a list shows its words and says how many are kept for their review;
+  3. Settings, with everything it holds, is one tap from Me;
+  4. the two words on top are `learnedLast`'s.
+
+**9. The email notice moves into Settings.**
+
+- Modules: `feature:account`, `app`; `packages/catalog`.
+- Blocked by 8. Screen: Settings.
+- Done when:
+  1. an account with no confirmed email sees the notice and its resend
+     in Settings, and on no other screen;
+  2. a confirmed account sees it nowhere.
+
+### 16. What is amended
+
+This ADR changes the status lines of these ADRs, and no other file:
+
+| ADR | What changes, on Android |
+|---|---|
+| 015 | the notice of an unconfirmed email is in Settings, not on every signed-in screen |
+| 042 | a word may be read again by section 7; a lesson's four counts are not drawn; its rule on unread words stands |
+| 043 | on the path peach and mint say *now* and *done* |
+| 046 | the reminder's offer is in Settings, and its tap opens Home |
+| 047 | the ring is not drawn |
+| 049 | the band line is not drawn; a text is a node of the path and a row of Review |
+| 057 | replaced on Android |
+| 060 | the voice and the recording are also in *Out loud*, the practice and the lists, and leave with *Read more* |
+| 061 | the web does not follow this change of shell, and a new place for the voice may come to the phone alone |
+| 062 | the own sentence moves from the word reading to *Out loud* |
+| 063 | section 7's three tabs, and *Keep going* |
+
+What each slice rewrites elsewhere. None is edited here:
+
+| Slice | PRD | `CONTEXT.md` |
+|---|---|---|
+| 1 | N6, the fixed copy | **Sitting** enters: the reviews answered from opening them to their end |
+| 2 | S26, N6 | *Word reading*, *Own sentence*, *Phone's voice*, *Recording*; **Out loud** enters |
+| 3 | S22, S25 | *School path*, *Lesson path* after #2766; **Path** and **Topic** enter |
+| 4 | M1, S22, S25 | *Today*, *Navigation bar*, *Shell*, *Screen frame*, *Ring*, *Next step*, *Study reminder*; **Home** enters |
+| 5 | S22, N2, N3 | *Word reading*, *Learner read* |
+| 6 | S22, N2, N3 | **Word to work on** and **Practice** enter |
+| 7 | S22 | *Sitting* |
+| 8 | S22 | *Place*, its *place screen* |
+| 9 | S7 | *Verified email* |
+
+**Round** keeps ADR 064's meaning, three lessons appended together. The
+reviews answered in one go are a *sitting*.
+
+## Considered options
+
+- **Today, Learn and Me, as ADR 063 leaves them.** No cost. Rejected:
+  two tabs would go on naming the next lesson, and no screen would name
+  a missed word.
+- **The first prototype**, a list of cards:
+  https://claude.ai/artifact/4z9HaPWuTzxaxSau9JqBRY. The owner asked
+  for a design proven elsewhere.
+- **Store each step of a lesson.** Section 3: a table and a write, to
+  save four taps.
+- **A `topic` key in each lesson file.** Exact, and 76 files to fill
+  and to review. Not now: one rule gives the same two groups.
+- **Show any word at any time**, as the prototype does. Rejected: the
+  learner would read an answer and then be credited for it.
+- **Keep one day's line.** Rejected by the hard word of section 11: the
+  list of hard words would hide the hard words.
+- **Keep *Read more*'s frames.** They are the one place outside a recall
+  where a later frame is met. Not kept: the prototype has no place for
+  them, and the practice asks for recall where the frames ask for
+  reading. Their route stays, so a later decision can bring them back.
+- **One large slice for the new shell.** Rejected: slices 3 and 4 let
+  the path be tried before Today goes.
+- **Wait for #2762 for slice 1 too.** It keeps one order. Not chosen:
+  the learner reviews every day, and this is the change they would feel
+  first.
+
+## Consequences
+
+- **Today and Learn are built twice.** ADR 063's tickets leave them in a
+  state that slices 3 and 4 replace. Waiting would hold the deletion.
+- **A list may be shorter than its count.** It says so in words.
+- **A learner can go ahead.** The sentences of a later lesson use words
+  of earlier ones. Each carries its support, and no later frame or text
+  opens until the lessons between are studied.
+- **With practice unscheduled, some Goods will be helped ones.** The 8
+  hours limit it and do not end it. The log cannot tell them apart.
+- **The design is judged by use**: the owner's first day and second day
+  on the phone, not a screenshot.
+- **Known gap.** Fifteen lessons have a title about the game's town, its
+  mayor or its farm: 1, 2, 4, 6, 7, 17, 20, 25, 27, 28, 32, 39, 44, 56
+  and 63. The path shows every title. Whether they change is the
+  owner's, and no slice here waits for it.
+
+## Not decided
+
+Each needs its own decision before a ticket:
+
+- the 15 titles above;
+- speech recognition, and a conversation with a model;
+- a sentence said before it is typed at a review (ADR 067, proposed);
+- the web's turn;
+- a next step that follows the topic the learner picks.
+
+## References
+
+- #2750, #2751, #2621, #2754 to #2766; ADR 015, 036, 041 to 043, 046,
+  047, 049, 050, 056, 057 and 060 to 066;
+  `docs/PRODUCT_REQUIREMENTS.md`; `CONTEXT.md`.
+- `apps/api/src/learning/infrastructure/http/gatherLearnerLessons.ts`,
+  `gatherLearnerView.ts`;
+  `apps/api/src/learning/infrastructure/persistence/learningTables.ts`,
+  `DrizzleLearnerReader.ts`, `DrizzleReviewLog.ts`;
+  `apps/api/src/content/infrastructure/json/isWorkLesson.ts`;
+  `apps/api/src/content/gate/checks/checkChrome.ts`;
+  `apps/api/content/lessons/`.
+- `packages/domain/src/memory/domain/`;
+  `packages/domain/src/learning/`; `packages/contracts/src/learning/`.
+- `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/`;
+  `apps/android/feature/learning/src/main/kotlin/com/emm/mygame/feature/learning/reviews/ReviewViewModel.kt`;
+  `.github/workflows/deploy.yml`, `app-distribution.yml`.
+- Learning, read as section 8 says:
+  - Rowland, C. A. (2014). The effect of testing versus restudy on
+    retention: A meta-analytic review of the testing effect.
+    *Psychological Bulletin, 140*(6), 1432–1463.
+    https://doi.org/10.1037/a0037559
+  - Soderstrom, N. C., Kerr, T. K., & Bjork, R. A. (2016). The critical
+    importance of retrieval—and spacing—for learning. *Psychological
+    Science, 27*(2), 223–230.
+    https://doi.org/10.1177/0956797615617778
+  - Kang, S. H. K., Gollan, T. H., & Pashler, H. (2013). Don't just
+    repeat after me: Retrieval practice is better than imitation for
+    foreign vocabulary learning. *Psychonomic Bulletin & Review, 20*,
+    1259–1265. https://doi.org/10.3758/s13423-013-0450-z
