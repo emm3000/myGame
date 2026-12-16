@@ -1,3 +1,0 @@
-package com.emm.mygame.core.model.town
-
-data class SeasonDurationPercent(val build: Int)

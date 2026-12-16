@@ -16,16 +16,16 @@ class ProjectEdgesTest {
 
     private val feature: Project = ProjectBuilder.builder().withName("feature").withParent(root).build()
 
-    private val town: Project = ProjectBuilder.builder().withName("town").withParent(feature).build()
+    private val today: Project = ProjectBuilder.builder().withName("today").withParent(feature).build()
 
     init {
         ProjectBuilder.builder().withName("ui").withParent(core).build()
-        town.configurations.create("testImplementation")
+        today.configurations.create("testImplementation")
     }
 
     private fun edgesWith(dependency: DependencyHandler.() -> Dependency): List<String> {
-        town.dependencies.add("testImplementation", town.dependencies.dependency())
-        return town.projectEdges()
+        today.dependencies.add("testImplementation", today.dependencies.dependency())
+        return today.projectEdges()
     }
 
     private fun DependencyHandler.coreUi(): Dependency = project(mapOf("path" to ":core:ui"))

@@ -17,29 +17,29 @@ class ModuleBoundaryViolationsTest {
     fun `flags a feature's production configuration that reads core ui's test fixtures`() {
         assertEquals(
             listOf(
-                ":feature:town depends on :core:ui's test fixtures through implementation; " +
+                ":feature:today depends on :core:ui's test fixtures through implementation; " +
                     "only a test configuration may",
             ),
-            violationsOf(":feature:town", "implementation=:core:ui(test-fixtures)"),
+            violationsOf(":feature:today", "implementation=:core:ui(test-fixtures)"),
         )
     }
 
     @Test
     fun `passes a feature's test configuration that reads core ui's test fixtures`() {
-        assertEquals(emptyList<String>(), violationsOf(":feature:town", "testImplementation=:core:ui(test-fixtures)"))
+        assertEquals(emptyList<String>(), violationsOf(":feature:today", "testImplementation=:core:ui(test-fixtures)"))
     }
 
     @Test
     fun `flags a feature's production configuration that reads core uitesting`() {
         assertEquals(
-            listOf(":feature:town depends on :core:uitesting through implementation; only a test configuration may"),
-            violationsOf(":feature:town", "implementation=:core:uitesting"),
+            listOf(":feature:today depends on :core:uitesting through implementation; only a test configuration may"),
+            violationsOf(":feature:today", "implementation=:core:uitesting"),
         )
     }
 
     @Test
     fun `passes a feature's test configuration that reads core uitesting`() {
-        assertEquals(emptyList<String>(), violationsOf(":feature:town", "testImplementation=:core:uitesting"))
+        assertEquals(emptyList<String>(), violationsOf(":feature:today", "testImplementation=:core:uitesting"))
     }
 
     @Test

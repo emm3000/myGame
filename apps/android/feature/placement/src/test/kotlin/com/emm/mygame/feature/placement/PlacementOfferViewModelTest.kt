@@ -64,7 +64,7 @@ class PlacementOfferViewModelTest {
     }
 
     @Test
-    fun `hides the offer once the town shows again after the placement closed`() = runTest {
+    fun `hides the offer once its screen shows again after the placement closed`() = runTest {
         val viewModel: PlacementOfferViewModel = offerShowing(PlacementReadResult.Read(Placement.Offered))
         viewModel.onIntent(PlacementOfferIntent.ScreenHidden)
 
@@ -76,7 +76,7 @@ class PlacementOfferViewModelTest {
     }
 
     @Test
-    fun `reads nothing while the town is hidden`() = runTest {
+    fun `reads nothing while its screen is hidden`() = runTest {
         val viewModel: PlacementOfferViewModel = offerShowing(PlacementReadResult.Read(Placement.Offered))
 
         viewModel.onIntent(PlacementOfferIntent.ScreenHidden)

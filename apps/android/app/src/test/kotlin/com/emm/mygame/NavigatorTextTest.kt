@@ -23,6 +23,35 @@ class NavigatorTextTest {
     }
 
     @Test
+    fun `opens a text from the screen that asked for it only`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
+
+        navigatorOf(backStack).openAbove(Destination.School, courseText)
+
+        assertEquals(listOf(Destination.Today, Destination.Settings), backStack)
+    }
+
+    @Test
+    fun `opens no text while signing out`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
+        val navigator: Navigator = navigatorOf(backStack)
+        navigator.signingOut()
+
+        navigator.openAbove(Destination.School, courseText)
+
+        assertEquals(listOf(Destination.Today, Destination.School), backStack)
+    }
+
+    @Test
+    fun `returns to the school on back from a text`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, courseText)
+
+        navigatorOf(backStack).back()
+
+        assertEquals(listOf(Destination.Today, Destination.School), backStack)
+    }
+
+    @Test
     fun `keeps one text on a double tap`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
         val navigator: Navigator = navigatorOf(backStack)
@@ -53,7 +82,6 @@ class NavigatorTextTest {
             { openAbove(Destination.Today, Destination.SchoolText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
-            { openTown() },
             { openTab(Tab.Learn) },
             { openMailedLink(Destination.ResetPassword(token = null)) },
             { signedOut(isSessionEnded = true) },
@@ -69,11 +97,11 @@ class NavigatorTextTest {
     }
 
     @Test
-    fun `returns to the town from a text`() {
+    fun `returns to Today from a text`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, courseText)
 
-        navigatorOf(backStack).openTown()
+        navigatorOf(backStack).openTab(Tab.Today)
 
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
+        assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
 }

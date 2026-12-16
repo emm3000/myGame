@@ -113,7 +113,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `opens the school as the Learn tab`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
 
         navigatorOf(backStack).openTab(Tab.Learn)
 
@@ -122,7 +122,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `keeps one school when it is opened twice`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
         navigatorOf(backStack).openTab(Tab.Learn)
 
@@ -140,47 +140,47 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `stays on the school on a back gesture while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.back()
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
 
     @Test
     fun `opens no school while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openTab(Tab.Learn)
 
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Settings), backStack)
     }
 
     @Test
-    fun `returns to the town on back from the school`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+    fun `returns to Today on back from the school`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
         navigatorOf(backStack).back()
 
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
+        assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
 
     @Test
-    fun `returns to the town below the school from the town tab`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+    fun `returns to Today from the school on the Today tab`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
-        navigatorOf(backStack).openTown()
+        navigatorOf(backStack).openTab(Tab.Today)
 
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
+        assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
 
     @Test
     fun `returns to sign-in alone once signed out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, farm)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, courseText)
 
         navigatorOf(backStack).signedOut(isSessionEnded = false)
 
@@ -207,7 +207,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `disables the tabs while signing out`() {
-        val navigator: Navigator = navigatorOf(mutableListOf(Destination.Today, Destination.Town))
+        val navigator: Navigator = navigatorOf(mutableListOf(Destination.Today, Destination.Settings))
 
         navigator.signingOut()
 
@@ -216,7 +216,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `enables the tabs again for the next session`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
         navigator.signedOut(isSessionEnded = false)
@@ -228,12 +228,12 @@ class NavigatorSessionTest : NavigatorFixture() {
     }
 
     @Test
-    fun `leaves sign-in alone with the session-ended line when the session ends above the town`() = runTest {
+    fun `leaves sign-in alone with the session-ended line when the session ends on any signed-in screen`() = runTest {
         val signedInStacks: List<MutableList<NavKey>> = listOf(
-            mutableListOf(Destination.Today, Destination.Town),
-            mutableListOf(Destination.Today, Destination.Town),
-            mutableListOf(Destination.Today, Destination.Town, farm),
-            mutableListOf(Destination.Today, Destination.Town, Destination.School),
+            mutableListOf(Destination.Today),
+            mutableListOf(Destination.Today, Destination.Settings),
+            mutableListOf(Destination.Today, Destination.School, courseText),
+            mutableListOf(Destination.Today, Destination.School),
         )
 
         signedInStacks.forEach { backStack: MutableList<NavKey> ->

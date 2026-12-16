@@ -71,17 +71,17 @@ class SignOutRebuildTest {
     }
 
     @Test
-    fun `keeps the town tab shut when the activity is recreated mid-sign-out`() {
+    fun `keeps the Learn tab shut when the activity is recreated mid-sign-out`() {
         signingOutOnARecreatedMe()
 
-        composeRule.onNode(townTab).performClick()
+        composeRule.onNode(learnTab).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(hasText("Yo").and(isHeading())).assertExists()
     }
 
-    private val townTab: SemanticsMatcher =
-        hasContentDescription("Pueblo").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction())
+    private val learnTab: SemanticsMatcher =
+        hasContentDescription("Aprender").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction())
 
     private companion object {
         const val WAIT_MILLIS: Long = 5_000

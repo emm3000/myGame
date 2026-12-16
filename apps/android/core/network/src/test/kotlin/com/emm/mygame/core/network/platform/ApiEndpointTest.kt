@@ -2,15 +2,13 @@ package com.emm.mygame.core.network.platform
 
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignInResult
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownRepository
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.network.apiRepositories
-import com.emm.mygame.core.testing.TestClock
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Instant
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -47,9 +45,9 @@ class ApiEndpointTest {
 
     @Test
     fun `gives up a signed-in read when the endpoint's client stops waiting`() = runTest {
-        api.enqueue(slowAnswer(code = 404, body = """{"kind":"TownNotFound"}"""))
+        api.enqueue(slowAnswer(code = 200, body = LEARNER))
 
-        assertEquals(TownReadResult.Unreachable, town().read())
+        assertEquals(LearnerReadResult.Unreachable, learner().read())
     }
 
     @Test
@@ -59,14 +57,13 @@ class ApiEndpointTest {
         assertEquals(SignInResult.Unreachable, sessions().signIn("ines@sotoverde.es", "equivocada"))
     }
 
-    private fun TestScope.town(): TownRepository {
+    private fun TestScope.learner(): LearnerRepository {
         val store: TokenStore = signedIn()
         return apiRepositories(
             endpoint = impatientEndpoint(),
             tokenStore = store,
             sessionEnds = sessionEnds,
-            clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:00:00Z")),
-        ).towns
+        ).learner
     }
 
     private fun TestScope.sessions(): SessionRepository {
@@ -94,4 +91,13 @@ class ApiEndpointTest {
             .body(body)
             .headersDelay(1, TimeUnit.SECONDS)
             .build()
+
+    private companion object {
+        const val LEARNER: String =
+            """{"lessons":[],"texts":[],"bandLines":[],"learning":{"retainedWords":null},""" +
+                """"stableWordCount":0,"retainedWordCount":0,""" +
+                """"nextStep":{"kind":"lessonToStudy","lessonId":"lesson-2","text":null},""" +
+                """"chromePhase":"both","scaffold":"es","scaffoldVersion":3,""" +
+                """"nextDueAt":"2026-11-07T08:00:00.000Z","readAt":"2026-11-05T10:05:00.000Z"}"""
+    }
 }

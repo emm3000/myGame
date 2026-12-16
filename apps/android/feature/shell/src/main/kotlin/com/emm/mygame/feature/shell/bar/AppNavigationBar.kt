@@ -49,7 +49,6 @@ fun AppNavigationBar(
 private val Tab.icon: ImageVector
     get() = when (this) {
         Tab.Today -> MyGameIcons.today
-        Tab.Town -> MyGameIcons.town
         Tab.Learn -> MyGameIcons.learn
         Tab.Me -> MyGameIcons.me
     }

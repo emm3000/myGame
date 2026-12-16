@@ -1,5 +1,8 @@
 package com.emm.mygame.feature.shell.bar
 
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +14,7 @@ import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.shell.learnerOf
 import kotlin.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,6 +25,15 @@ class AppNavigationBarTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
+
+    @Test
+    fun `the bar has Today, Learn and Me`() {
+        showBar(CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
+
+        val spoken: List<String> = composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+            .flatMap { tab: SemanticsNode -> tab.config[SemanticsProperties.ContentDescription] }
+        assertEquals(listOf("Today", "Learn, Reviews due: 5", "Me"), spoken)
+    }
 
     @Test
     fun `the Learn tab speaks what its count counts in English`() {

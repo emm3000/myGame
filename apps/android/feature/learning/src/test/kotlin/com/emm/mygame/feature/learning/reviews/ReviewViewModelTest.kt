@@ -242,22 +242,6 @@ class ReviewViewModelTest {
     }
 
     @Test
-    fun `a rated answer asks the town status to read again`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = openReview(learning)
-        learning.answerRead(dueNow(homeRecall))
-        learning.answerReview(ReviewAnswerResult.Answered(correctHome()))
-        learning.answerRead(dueNow())
-
-        viewModel.effects.test {
-            viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
-            viewModel.onIntent(ReviewIntent.CheckTapped)
-
-            assertEquals(ReviewEffect.Answered, awaitItem())
-        }
-    }
-
-    @Test
     fun `re-reads the reviews after an answer`() = runTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = openReview(learning)

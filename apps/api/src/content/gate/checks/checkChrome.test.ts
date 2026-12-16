@@ -57,7 +57,7 @@ describe("content gate check 9, the chrome's words", () => {
 
   it('exempts an Android refusal as fixed copy', () => {
     expect(
-      checkChrome(withEnglish({ 'android.town.town_refusal_waiting_list_full': 'Leave home' })),
+      checkChrome(withEnglish({ 'android.today.today_refusal_unexpected': 'Leave home' })),
     ).toEqual([])
   })
 

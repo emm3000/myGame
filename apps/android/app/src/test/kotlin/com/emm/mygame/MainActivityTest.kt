@@ -16,7 +16,7 @@ class MainActivityTest {
     fun `reads English on an English phone before any player is read`() {
         val activity: MainActivity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertEquals("Town", activity.getString(ShellR.string.shell_navigation_town))
+        assertEquals("Learn", activity.getString(ShellR.string.shell_navigation_learn))
     }
 
     @Test
@@ -24,6 +24,6 @@ class MainActivityTest {
     fun `reads Spanish on a Spanish phone before any player is read`() {
         val activity: MainActivity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertEquals("Pueblo", activity.getString(ShellR.string.shell_navigation_town))
+        assertEquals("Aprender", activity.getString(ShellR.string.shell_navigation_learn))
     }
 }

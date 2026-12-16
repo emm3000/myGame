@@ -2,7 +2,6 @@ package com.emm.mygame.navigation
 
 import androidx.compose.ui.test.assertIsDisplayed
 import com.emm.mygame.Destination
-import com.emm.mygame.core.model.town.building.TownBuildingKind
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -12,14 +11,12 @@ class PageRingNavigationTest(private val page: Page) : AppNavigationFixture() {
 
     enum class Page(val stack: List<Destination>) {
         Today(listOf(Destination.Today)),
-        Town(listOf(Destination.Today, Destination.Town)),
         Learn(listOf(Destination.Today, Destination.School)),
         Me(listOf(Destination.Today, Destination.Settings)),
-        Place(listOf(Destination.Today, Destination.Town, Destination.Place(TownBuildingKind.Farm))),
     }
 
     @Test
-    fun `each tab's root and each place's page draws the ring and reads the learner for it`() {
+    fun `each tab's root draws the ring and reads the learner for it`() {
         showingStack(*page.stack.toTypedArray(), learnerRead = playedLearner(retainedWords = threeOfFive))
 
         waitForRing(THREE_OF_FIVE)

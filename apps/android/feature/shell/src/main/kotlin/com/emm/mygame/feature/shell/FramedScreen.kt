@@ -23,7 +23,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.frameHeaderTurn
-import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 
 @Composable
 fun FramedScreen(
@@ -42,9 +41,6 @@ fun FramedScreen(
     ) {
         when (kind) {
             FrameKind.Home -> Unit
-            FrameKind.Place -> FrameHeader(navigation = navigation) {
-                RetainedWordsRing(doesScreenReadLearner = false)
-            }
             FrameKind.Door, FrameKind.Task -> FrameHeader(navigation = navigation)
         }
         Box(
@@ -59,13 +55,12 @@ fun FramedScreen(
 }
 
 @Composable
-private fun FrameHeader(navigation: ShellNavigation, ring: @Composable () -> Unit = {}) {
+private fun FrameHeader(navigation: ShellNavigation) {
     MyGameHeader(
         modifier = Modifier
             .statusBarsPadding()
             .padding(horizontal = MyGameSpacing.step4)
             .frameHeaderTurn(),
-        end = ring,
     ) {
         if (navigation.isOnTabRoot) return@MyGameHeader
         MyGameBackLink(

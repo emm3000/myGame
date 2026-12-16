@@ -2,8 +2,6 @@ package com.emm.mygame
 
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerLanguageReader
-import com.emm.mygame.core.model.town.TownReader
-import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.platform.ApiRepositories
 import com.emm.mygame.core.network.platform.KeystoreTokenCipher
@@ -44,11 +42,9 @@ val appBindings: Module
                 sessionEnds = get(),
                 studyAnswers = get(),
                 ioDispatcher = Dispatchers.IO,
-                clock = get(),
             )
         }
         single { get<ApiRepositories>().sessions }
-        single<TownRepository> { get<ApiRepositories>().towns } bind TownReader::class
         single { get<ApiRepositories>().texts }
         single { get<ApiRepositories>().keepGoing }
         single { get<ApiRepositories>().learner }

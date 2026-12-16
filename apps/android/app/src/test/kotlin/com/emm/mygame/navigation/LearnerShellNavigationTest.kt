@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.TownReadResult
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -13,11 +12,10 @@ import org.robolectric.RobolectricTestRunner
 class LearnerShellNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `the ring shows the learner's retained words for a player with no town`() {
+    fun `the ring shows the learner's retained words`() {
         showingStack(
             Destination.Today,
             Destination.Settings,
-            townRead = TownReadResult.NoTown,
             learnerRead = playedLearner(retainedWords = threeOfFive),
         )
 
@@ -27,11 +25,10 @@ class LearnerShellNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `the bar counts the learner's reviews due for a player with no town`() {
+    fun `the bar counts the learner's reviews due over Me`() {
         showingStack(
             Destination.Today,
             Destination.Settings,
-            townRead = TownReadResult.NoTown,
             learnerRead = reviewsDue,
         )
 

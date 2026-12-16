@@ -6,16 +6,10 @@ import com.emm.mygame.Destination
 import com.emm.mygame.feature.placement.PlacementRoute
 import com.emm.mygame.feature.shell.FrameKind
 
-internal fun EntryProviderScope<NavKey>.placementEntry(
-    navigator: Navigator,
-    onTaskAnswer: () -> Unit,
-) {
+internal fun EntryProviderScope<NavKey>.placementEntry(navigator: Navigator) {
     entry<Destination.Placement> {
         SignedInFrame(kind = FrameKind.Task, navigator = navigator) {
-            PlacementRoute(
-                onEnd = onTaskAnswer,
-                onDone = navigator::back,
-            )
+            PlacementRoute(onDone = navigator::back)
         }
     }
 }

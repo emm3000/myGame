@@ -22,13 +22,10 @@ import com.emm.mygame.feature.learning.reviews.sitting.Sitting
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class ReviewViewModel(
@@ -41,10 +38,6 @@ class ReviewViewModel(
     private val _state: MutableStateFlow<ReviewUiState> = MutableStateFlow(ReviewUiState.Loading)
 
     val state: StateFlow<ReviewUiState> = _state.asStateFlow()
-
-    private val _effects: Channel<ReviewEffect> = Channel(Channel.BUFFERED)
-
-    val effects: Flow<ReviewEffect> = _effects.receiveAsFlow()
 
     private val voice = ReviewVoice(phoneVoice)
 
@@ -208,7 +201,6 @@ class ReviewViewModel(
         }
         if (verdict == ReviewVerdict.NearMiss) return stepTo(step)
         server = server.copy(sitting = server.sitting.answered(card.wordId, verdict))
-        _effects.send(ReviewEffect.Answered)
         val reread: DueReviews? = (learning.reviews() as? ReviewsReadResult.Read)?.reviews?.let(::measured)
         server = server.copy(reread = reread)
         if (server.isLearnerReadDueAfter(verdict)) readLearner()

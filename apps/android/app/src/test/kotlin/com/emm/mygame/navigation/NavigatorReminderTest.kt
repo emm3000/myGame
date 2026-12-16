@@ -11,7 +11,6 @@ class NavigatorReminderTest : NavigatorFixture() {
     fun `opens Today alone on a tap of a reminder`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.Town,
             Destination.School,
             firstWords,
         )
@@ -43,12 +42,12 @@ class NavigatorReminderTest : NavigatorFixture() {
 
     @Test
     fun `opens no reminder screen while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openReminder()
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
 }

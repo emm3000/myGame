@@ -3,7 +3,6 @@ package com.emm.mygame.navigation
 import androidx.compose.ui.test.performClick
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.town.TownReadResult
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,7 +17,7 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
                 DueReviews(due = emptyList(), readFirst = listOf(firstLesson), nextDueAt = null, readAt = readAt),
             ),
         )
-        signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
+        signedInReading(learnerRead = wordsToRead)
 
         link("Leer las palabras").performClick()
 
@@ -47,13 +46,13 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `returns to the town from a walk's lesson with nothing to read`() {
+    fun `returns to Learn from a walk's lesson with nothing to read`() {
         onTheFirstLessonOfTheWalk(secondReadings = emptyList())
         wayOn("Siguiente lección").performClick()
         waitForLine("Ahora no hay palabras para leer.")
 
         wayOn("Continuar").performClick()
 
-        waitForLine(TOWN_HEADER)
+        waitForLearn()
     }
 }

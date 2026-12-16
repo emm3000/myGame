@@ -14,17 +14,17 @@ class KoinFindingsTest {
 
     @Test
     fun `flags a core file that names Koin, its tests included`() {
-        val heldTownTest = SourceFile(
-            "core/model/src/test/kotlin/com/emm/mygame/core/model/town/HeldTownTest.kt",
-            "import org.koin.test.KoinTest\nclass HeldTownTest\n",
+        val heldLearnerTest = SourceFile(
+            "core/model/src/test/kotlin/com/emm/mygame/core/model/learning/HeldLearnerTest.kt",
+            "import org.koin.test.KoinTest\nclass HeldLearnerTest\n",
         )
 
         assertEquals(
             listOf(
-                "koin-in-core core/model/src/test/kotlin/com/emm/mygame/core/model/town/HeldTownTest.kt: " +
+                "koin-in-core core/model/src/test/kotlin/com/emm/mygame/core/model/learning/HeldLearnerTest.kt: " +
                     "names Koin, which no core module may",
             ),
-            findingsOf(heldTownTest),
+            findingsOf(heldLearnerTest),
         )
     }
 

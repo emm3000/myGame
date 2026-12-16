@@ -1,8 +1,0 @@
-package com.emm.mygame.feature.town
-
-import com.emm.mygame.core.model.town.building.TownBuildingKind
-
-data class TownNavigation(
-    val onPlaceOpen: (TownBuildingKind) -> Unit,
-    val onSchoolOpen: () -> Unit,
-)

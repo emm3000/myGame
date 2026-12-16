@@ -18,10 +18,7 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.testing.FakeLearnerRepository
-import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.navigation.AppNavigation
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
@@ -46,12 +43,10 @@ class OpenAboveNavigationTest {
         override fun now(): Instant = readAt
     }
 
-    private val towns: FakeTownRepository = FakeTownRepository()
-
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val app: FakeAppGraph =
-        FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, learner = learner))
+        FakeAppGraph(fakePortBindings(clock = fixedClock, learner = learner))
 
     private val newestText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-31"), "The New Shop")
 
@@ -62,7 +57,7 @@ class OpenAboveNavigationTest {
 
     @Test
     fun `opens a text above the school from its row`() {
-        showing(Destination.Today, Destination.Town, Destination.School)
+        showing(Destination.Today, Destination.School)
 
         waitedForLink(newestText.title).performScrollTo().performClick()
 
@@ -79,7 +74,6 @@ class OpenAboveNavigationTest {
     }
 
     private fun showing(vararg destinations: Destination) {
-        repeat(READS_AVAILABLE) { towns.answerRead(TownReadResult.Read(townOf(readAt))) }
         repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(learnerWithANewestText)) }
         composeRule.setContent {
             MyGameTheme {

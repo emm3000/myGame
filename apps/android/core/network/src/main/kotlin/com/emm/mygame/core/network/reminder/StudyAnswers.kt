@@ -24,8 +24,6 @@ class StudyAnswers(tokenStore: TokenStore, private val sink: StudyAnswerSink) {
 
     internal fun sending(): StudyRequest = StudyRequest(order = sentRequests.incrementAndGet())
 
-    internal fun isNewest(request: StudyRequest): Boolean = request.order == sentRequests.get()
-
     internal fun learnerAnswered(request: StudyRequest, learner: LearnerSnapshot) {
         synchronized(holding) {
             if (request.isForgotten() || request.wasSentBefore(lastLearnerSend)) return

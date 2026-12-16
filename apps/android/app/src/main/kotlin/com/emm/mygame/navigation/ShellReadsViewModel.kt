@@ -11,7 +11,6 @@ import com.emm.mygame.core.model.learning.reads.ReadFollower
 import com.emm.mygame.core.model.learning.reads.failedReadRetry
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.serverNow
-import com.emm.mygame.core.model.town.TownRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -19,12 +18,9 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 internal class ShellReadsViewModel(
-    private val towns: TownRepository,
     private val learner: LearnerRepository,
     private val clock: Clock,
 ) : ViewModel() {
-
-    private var reading: Job? = null
 
     private var learnerOpening: Job? = null
 
@@ -60,13 +56,7 @@ internal class ShellReadsViewModel(
         when (intent) {
             is ShellReadsIntent.ScreenShown -> show(intent.follow)
             ShellReadsIntent.ScreenHidden -> show(LearnerFollow.None)
-            ShellReadsIntent.TaskAnswered -> readAnew()
         }
-    }
-
-    private fun readAnew() {
-        reading?.cancel()
-        reading = viewModelScope.launch { towns.readSentAfterNow() }
     }
 
     private fun show(next: LearnerFollow) {

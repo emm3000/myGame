@@ -3,7 +3,6 @@ package com.emm.mygame.navigation
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.learnerOf
@@ -24,8 +23,6 @@ class ShellReadsViewModelTest {
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
-
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val deviceStart: Instant = Instant.parse("2026-11-07T10:00:00Z")
@@ -33,14 +30,6 @@ class ShellReadsViewModelTest {
     private val dueInAMinute: LearnerSnapshot = learnerOf(deviceStart, nextDueAt = deviceStart + 1.minutes)
 
     private val noneAhead: LearnerSnapshot = learnerOf(deviceStart + 1.minutes)
-
-    @Test
-    fun `a task's answer reads a town sent after it`() = runTest {
-        shellReads().onIntent(ShellReadsIntent.TaskAnswered)
-        runCurrent()
-
-        assertEquals(1, towns.sentAfterNowCount)
-    }
 
     @Test
     fun `reads the learner once when a door opens with no learner held`() = runTest {
@@ -167,5 +156,5 @@ class ShellReadsViewModelTest {
     }
 
     private fun TestScope.shellReads(deviceNow: Instant = deviceStart): ShellReadsViewModel =
-        ShellReadsViewModel(towns, learner, TestClock(testScheduler, deviceNow))
+        ShellReadsViewModel(learner, TestClock(testScheduler, deviceNow))
 }

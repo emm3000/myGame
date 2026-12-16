@@ -10,9 +10,9 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -35,24 +35,17 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
-import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.fakePortBindings
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.koin.compose.KoinIsolatedContext
 import kotlin.time.Instant
 
-internal const val TOWN_HEADER: String = "Riverton · Pueblo"
-internal const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
-internal const val STUDYING_REFUND: String = "Si lo paras, la lección queda por estudiar y puedes volver a empezarla."
 internal const val THREE_OF_FIVE: String = "3 de 5 palabras aprendidas"
 internal const val READS_AVAILABLE: Int = 5
 internal const val READS_ON_ARRIVAL: Int = 1
@@ -66,8 +59,6 @@ abstract class AppNavigationFixture {
         createAndroidComposeRule<ComponentActivity>()
 
     protected val sessions: FakeSessionRepository = FakeSessionRepository()
-
-    protected val towns: FakeTownRepository = FakeTownRepository()
 
     protected val learner: FakeLearnerRepository = FakeLearnerRepository()
 
@@ -83,7 +74,6 @@ abstract class AppNavigationFixture {
         fakePortBindings(
             clock = clock,
             sessions = sessions,
-            towns = towns,
             learner = learner,
             learning = learning,
             placements = placements,
@@ -104,6 +94,8 @@ abstract class AppNavigationFixture {
 
     protected val threeOfFive: LearnerSnapshot.RetainedWords = LearnerSnapshot.RetainedWords(count = 3, total = 5)
 
+    private val backLink: SemanticsMatcher = hasText("Aprender").and(hasClickAction())
+
     protected val firstLesson: LessonId = LessonId("lesson-1")
 
     protected val secondLesson: LessonId = LessonId("lesson-2")
@@ -122,8 +114,6 @@ abstract class AppNavigationFixture {
     protected val wordsToRead: LearnerSnapshot
         get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)))
 
-    protected fun playedTown(): TownSnapshot = townOf(readAt)
-
     protected fun playedLearner(
         lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf(firstLesson, listOf(waterToRead))),
         nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
@@ -134,22 +124,20 @@ abstract class AppNavigationFixture {
         repeat(times) { learner.answerRead(LearnerReadResult.Read(read)) }
     }
 
-    protected fun signedInAtTown(town: TownSnapshot = playedTown(), learnerRead: LearnerSnapshot = playedLearner()) {
-        signedInReading(TownReadResult.Read(town), learnerRead)
-        tab("Pueblo").performClick()
-        waitForLine(TOWN_HEADER)
+    protected fun signedInOnMe(learnerRead: LearnerSnapshot = playedLearner()) {
+        signedInReading(learnerRead)
+        tab("Yo").performClick()
+        waitForLine("Salir")
     }
 
     protected fun tab(label: String): SemanticsNodeInteraction =
         waitedFor(hasContentDescription(label).and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction()))
 
     protected fun signedInReading(
-        answer: TownReadResult,
         learnerRead: LearnerSnapshot = playedLearner(),
         learnerReads: Int = READS_AVAILABLE,
     ) {
         repeat(SESSION_READS) { sessions.answerRestore(verifiedSession) }
-        repeat(READS_AVAILABLE) { towns.answerRead(answer) }
         answeringTheLearner(learnerRead, times = learnerReads)
         composeRule.setContent {
             MyGameTheme {
@@ -166,7 +154,11 @@ abstract class AppNavigationFixture {
         }
     }
 
-    protected fun backLink(): SemanticsNodeInteraction = composeRule.onNodeWithText("Pueblo")
+    protected fun waitForLearn() {
+        waitedFor(hasText("Aprender").and(isHeading()))
+    }
+
+    protected fun backLink(): SemanticsNodeInteraction = composeRule.onNode(backLink)
 
     protected fun waitedFor(matcher: SemanticsMatcher): SemanticsNodeInteraction {
         composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
@@ -181,19 +173,16 @@ abstract class AppNavigationFixture {
         return composeRule.onNode(go).performScrollTo()
     }
 
-    protected fun assertLinksBackToTheTown() {
+    protected fun assertLinksBackToLearn() {
         backLink().performClick()
-        waitForLine(TOWN_HEADER)
-        composeRule.onAllNodesWithText("Pueblo").assertCountEquals(0)
+        waitForLearn()
+        composeRule.onAllNodes(backLink).assertCountEquals(0)
     }
 
     protected fun showingStack(
         vararg destinations: Destination,
-        town: TownSnapshot = playedTown(),
-        townRead: TownReadResult = TownReadResult.Read(town),
         learnerRead: LearnerSnapshot = playedLearner(),
     ) {
-        repeat(READS_AVAILABLE) { towns.answerRead(townRead) }
         answeringTheLearner(learnerRead)
         composeRule.setContent {
             MyGameTheme {
@@ -224,7 +213,7 @@ abstract class AppNavigationFixture {
         )
         showingStack(
             Destination.Today,
-            Destination.Town,
+            Destination.School,
             Destination.LessonWords(firstLesson, walked = emptyList()),
             learnerRead = playedLearner(lessons = walk),
         )

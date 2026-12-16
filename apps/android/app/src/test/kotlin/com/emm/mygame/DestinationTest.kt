@@ -2,7 +2,6 @@ package com.emm.mygame
 
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.building.TownBuildingKind
 import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -14,8 +13,6 @@ class DestinationTest {
     fun `keeps every signed-in destination through a serializer round trip`() {
         val signedIn: List<Destination> = listOf(
             Destination.Today,
-            Destination.Town,
-            Destination.Place(TownBuildingKind.Farm),
             Destination.School,
             Destination.Settings,
             Destination.Review,
@@ -40,8 +37,6 @@ class DestinationTest {
             "com.emm.mygame.Destination.ResetPassword",
             "com.emm.mygame.Destination.VerifyEmail",
             "com.emm.mygame.Destination.Today",
-            "com.emm.mygame.Destination.Town",
-            "com.emm.mygame.Destination.Place",
             "com.emm.mygame.Destination.School",
             "com.emm.mygame.Destination.Settings",
             "com.emm.mygame.Destination.Review",
@@ -62,8 +57,6 @@ class DestinationTest {
             "com.emm.mygame.Destination\$ResetPassword",
             "com.emm.mygame.Destination\$VerifyEmail",
             "com.emm.mygame.Destination\$Today",
-            "com.emm.mygame.Destination\$Town",
-            "com.emm.mygame.Destination\$Place",
             "com.emm.mygame.Destination\$School",
             "com.emm.mygame.Destination\$Settings",
             "com.emm.mygame.Destination\$Review",

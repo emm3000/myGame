@@ -6,7 +6,6 @@ export type AndroidModule =
   | 'school'
   | 'shell'
   | 'today'
-  | 'town'
   | 'ui'
 
 export type AndroidKey = {
@@ -22,7 +21,6 @@ export const androidModules: ReadonlyArray<AndroidModule> = [
   'school',
   'shell',
   'today',
-  'town',
   'ui',
 ]
 

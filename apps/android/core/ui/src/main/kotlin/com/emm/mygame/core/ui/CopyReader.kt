@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.icu.text.DateTimePatternGenerator
-import android.icu.text.ListFormatter
 import android.icu.text.MessageFormat
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
@@ -37,12 +36,8 @@ class CopyReader internal constructor(private val resources: Resources, val loca
 
     private val isTwentyFourHourClock: Boolean by lazy { preferredClockPattern.contains(TWENTY_FOUR_HOUR_FIELD) }
 
-    private val listFormat: ListFormatter by lazy { ListFormatter.getInstance(locale) }
-
     fun text(@StringRes id: Int, vararg arguments: Pair<String, Any>): String =
         MessageFormat(resources.getString(id), locale).format(mapOf(*arguments))
-
-    fun listPhraseOf(items: List<String>): String = listFormat.format(items)
 
     fun dayOf(at: LocalDateTime): String = dayFormat.format(at.sameWallClockInGmt())
 

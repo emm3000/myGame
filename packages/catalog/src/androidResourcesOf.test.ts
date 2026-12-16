@@ -74,7 +74,7 @@ describe('androidResourcesOf', () => {
   })
 
   it('escapes a leading question mark', () => {
-    const question = { en: { 'android.town.map_question': '?Where' }, es: {} }
+    const question = { en: { 'android.school.map_question': '?Where' }, es: {} }
 
     expect(androidResourcesOf(question)[0]?.contents).toContain(
       '<string name="map_question">\\?Where</string>',

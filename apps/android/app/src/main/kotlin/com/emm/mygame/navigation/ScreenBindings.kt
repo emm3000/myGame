@@ -7,7 +7,6 @@ import com.emm.mygame.feature.placement.placementBindings
 import com.emm.mygame.feature.school.schoolBindings
 import com.emm.mygame.feature.shell.shellBindings
 import com.emm.mygame.feature.today.todayBindings
-import com.emm.mygame.feature.town.townBindings
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -21,7 +20,6 @@ val screenBindings: Module
             schoolBindings,
             shellBindings,
             todayBindings,
-            townBindings,
         )
         viewModelOf(::PlayerLanguageViewModel)
         viewModelOf(::ShellReadsViewModel)
