@@ -243,18 +243,21 @@ adb -s emulator-<port> shell pm enable com.google.android.tts
 
 ### Recipe: a cut network
 
-Airplane mode cuts the emulator from the api and leaves `adb` connected. Type first, cut, then tap, so that the send is what fails:
+Airplane mode cuts the emulator from the api and leaves `adb` connected. Type first, cut, then tap, so that the send is what fails. The second command ends once the phone has no network, since the api can still answer for an instant after the first:
 
 ```sh
 adb -s emulator-<port> shell cmd connectivity airplane-mode enable
+/usr/bin/timeout -k 1 10 sh -c 'until adb -s emulator-<port> shell nc -z -w 1 10.0.2.2 <API_PORT> 2>&1 | rg -q "Network is unreachable"; do sleep 1; done'
 ```
 
-To put the network back, and wait at most 60 seconds until the phone has it (an exit of `124` means it never came back):
+To put the network back, and wait at most 60 seconds until the phone connects to the run's own api:
 
 ```sh
 adb -s emulator-<port> shell cmd connectivity airplane-mode disable
-/usr/bin/timeout -k 1 60 sh -c 'until adb -s emulator-<port> shell dumpsys connectivity | rg -q IS_VALIDATED; do sleep 1; done'
+/usr/bin/timeout -k 1 60 sh -c 'until adb -s emulator-<port> shell nc -z -w 1 10.0.2.2 <API_PORT> 2>/dev/null; do sleep 1; done'
 ```
+
+An exit of `124` means the wait ran out: the phone was never cut, or never reached the api. Never wait on `IS_VALIDATED` in `dumpsys connectivity`: it matches with the network cut too.
 
 `adb -s emulator-<port> shell settings get global airplane_mode_on` answers `0` when the case ends.
 
@@ -272,7 +275,7 @@ adb -s emulator-<port> shell cmd connectivity airplane-mode disable
 - **The journey rules** of the android-cli skill (`~/.claude/skills/android-cli/references/journeys.md`) apply to every case. Do each step exactly as written, and on its own. When the app disagrees with a `Verify` line, the app is wrong, and the case fails. Keep debugging to a minimum and report the failure. A crash, an exit or a freeze fails the case.
 - **A count is read from the layout text**, never from a screenshot, since Google lists counting as inconsistent for agents.
 - **A screenshot waits for the frame to settle.** After a rotation or a font-scale change, wait about 1 s, or read `android layout` first and shoot only once it shows the new orientation or scale: #1248's shot was likely a frame of the rotation, since trunk did not reproduce it. A fail that rests on one screenshot is backed by a second shot, or by a screenrecord (`adb -s emulator-<port> shell screenrecord --time-limit 10 /sdcard/<case>.mp4`, then `adb -s emulator-<port> pull /sdcard/<case>.mp4`), before it is filed.
-- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Smoke's own server waits (the farm and homes 2) take about 5 minutes before any tapping; run 13 walked the 7 cases in 27 minutes, and the 15-minute charter comes on top, so the box holds them, rather than seeding them. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. The halves of `learning` have not run yet. At that rate:
+- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Smoke's own server waits (the farm and homes 2) take about 5 minutes before any tapping; run 13 walked the 7 cases in 27 minutes, and the 15-minute charter comes on top, so the box holds them, rather than seeding them. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. Run 14 walked *Lessons and reviews* on both accounts in 38 minutes, before NET-01 held the session check; the other half of `learning` has not run yet. At run 12's rate:
   - *Lessons and reviews* is about 70 minutes of walk and 15 of charter: NET-01 is worth five cases, REV-02 three, LES-03 two and the other four one each, 14 for each of the two accounts.
   - *Layouts, bar and reminder* is about 60 minutes of walk and 15 of charter: 11 cases, and RND-02's 12 screens in two positions on two accounts, 48 looks at about 40 seconds each.
 - **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native` and, when the case needs a town, `POST /town`, as **Recipe: an account and a town by the api** runs them; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
@@ -479,7 +482,7 @@ Until #2700 merges, step 3 fails: the count does not rise until Learn is opened.
 
 #### NET-01 Each send cut before it leaves says so, and its retry counts once · P0 · learning
 
-Source: PRD S1, S26, S27; ADR 036, *The rules*, rule 8
+Source: PRD M1, S1, S26, S27; ADR 036, *The rules*, rule 8
 Setup: a fresh `none` account with no town; the word at position 7, *people*, a sentence recall due, and the word at position 6, *town*, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
 
 1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.school.school_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
@@ -489,6 +492,7 @@ Setup: a fresh `none` account with no town; the word at position 7, *people*, a 
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
 6. **Answer, a word.** On *We have a school in our ____.*, type `town`, hide the keyboard with back, cut the network and send it with *Check*, never with the keyboard's *Done*. Verify the same line, the keyboard still closed, and the word still in its field. Put the network back and check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of. Type it again and check it. Verify *Correct.*
 7. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for *town*, `good`.
+8. **Session check.** Stop the app (`adb shell am force-stop com.emm.mygame`), cut the network and open the app. Verify it shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in to your town*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
 
 ### Words open the town
 
