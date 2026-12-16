@@ -15,12 +15,8 @@ export type StorageLevel = LevelTerms & {
   readonly capacity: number
 }
 
-export type SchoolLevel = LevelTerms & {
-  readonly building: 'school'
+export type EffectlessLevel = LevelTerms & {
+  readonly building: 'school' | 'office'
 }
 
-export type OfficeLevel = LevelTerms & {
-  readonly building: 'office'
-}
-
-export type BuildingLevel = HomesLevel | ProducerLevel | StorageLevel | SchoolLevel | OfficeLevel
+export type BuildingLevel = HomesLevel | ProducerLevel | StorageLevel | EffectlessLevel
