@@ -746,12 +746,14 @@ numbers:
   frames that name the town, each one a take's name.
 - **Sentence output**, ADR 065: decided for a frame's sentence, typed
   from its gloss and graded by the server where it can prove the
-  sentence and by the learner where it cannot. Open: an own sentence as
-  a review, and a sentence said, while ADR 062's bar stands uncleared.
+  sentence and by the learner where it cannot. A sentence said is
+  ADR 067: the whole sentence is said aloud before it is typed, and
+  nobody grades the voice. Open: an own sentence as a review, while
+  ADR 062's bar stands uncleared.
 - **Audio-first review**, ADR 066: decided for a review that starts
   from the sound, a recognition heard before it is read, with no
-  dictation. Open: a review that ends in the learner's voice, with the
-  takes of ADR 060.
+  dictation. A review that ends in the learner's voice is ADR 067, with
+  no recording. Open: the takes of ADR 060 at a review.
 - **An outside measure of learning**, now that the holdout is gone.
 
 ## Amendment of 2026-12-11: no learning cap, and step 2 first

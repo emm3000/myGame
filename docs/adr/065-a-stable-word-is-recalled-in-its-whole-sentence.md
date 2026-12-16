@@ -1,5 +1,5 @@
 ---
-status: proposed, the phone's voice at a sentence recall decided by ADR 066, silent until a comparison, ADR 060's rule that no review speaks before its rated verdict kept for a recall and a sentence recall alone by ADR 066
+status: proposed, the phone's voice at a sentence recall decided by ADR 066, silent until a comparison, ADR 060's rule that no review speaks before its rated verdict kept for a recall and a sentence recall alone by ADR 066, sections 1 and 5 amended by ADR 067, section 8: the sentence is said aloud before it is typed, and a same sentence's verdict carries its frame
 date: 2026-12-11
 ---
 # A stable word is recalled in its whole sentence

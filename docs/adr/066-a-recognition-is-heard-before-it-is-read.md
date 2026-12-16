@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, section 3 amended by ADR 067, section 8: after a same sentence the phone says its frame
 date: 2026-12-11
 ---
 # A recognition is heard before it is read
