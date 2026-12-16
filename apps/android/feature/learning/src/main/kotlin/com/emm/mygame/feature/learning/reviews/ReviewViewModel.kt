@@ -174,10 +174,8 @@ class ReviewViewModel(
     }
 
     private fun check() {
-        val reviewing: ReviewUiState.Reviewing = answerable() ?: return
-        val card: ReviewUiState.ReviewCard = reviewing.card
-        val isSentence: Boolean = card is ReviewUiState.ReviewCard.Sentence
-        if (reviewing.step == ReviewUiState.ReviewStep.Unreachable && !isSentence) return open()
+        val card: ReviewUiState.ReviewCard = answerable()?.card ?: return
+        if (server.isAnswerInDoubt && card !is ReviewUiState.ReviewCard.Sentence) return open()
         val answer: String = card.sentAnswer() ?: return
         send(card) { learning.answer(card.wordId, answer) }
     }
@@ -191,7 +189,9 @@ class ReviewViewModel(
         voice.stopOwn()
         stepTo(ReviewUiState.ReviewStep.Checking)
         viewModelScope.launch {
-            when (val result: ReviewAnswerResult = request()) {
+            val result: ReviewAnswerResult = request()
+            server = server.copy(isAnswerInDoubt = result == ReviewAnswerResult.Unreachable)
+            when (result) {
                 is ReviewAnswerResult.Answered -> rated(card, result.verdict)
                 ReviewAnswerResult.Refused(ReviewRefusal.ReviewNotDue) -> open()
                 is ReviewAnswerResult.Refused -> stepTo(ReviewUiState.ReviewStep.Refused(result.refusal))

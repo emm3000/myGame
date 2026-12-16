@@ -1,12 +1,18 @@
 package com.emm.mygame.feature.learning.reviews
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.viewModelScope
 import app.cash.turbine.ReceiveTurbine
 import com.emm.mygame.core.designsystem.control.INK_PILL
@@ -31,6 +37,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import org.junit.Assert.assertTrue
 import kotlin.time.Instant
 
 internal val isPlaced: SemanticsMatcher = SemanticsMatcher("is placed") { node -> node.layoutInfo.isPlaced }
@@ -38,6 +45,17 @@ internal val isPlaced: SemanticsMatcher = SemanticsMatcher("is placed") { node -
 internal fun wayOn(label: String): SemanticsMatcher = hasTestTag(INK_PILL) and hasText(label)
 
 internal val inScroll: SemanticsMatcher = hasAnyAncestor(hasScrollAction())
+
+internal const val CUT_LINE: String =
+    "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
+
+internal fun ComposeContentTestRule.assertWhollyInView(line: String) {
+    val screen: Rect = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
+    val drawn: SemanticsNode = onNodeWithText(line).fetchSemanticsNode()
+    val top: Float = drawn.positionInRoot.y
+    val bottom: Float = top + drawn.size.height
+    assertTrue("$line is drawn from $top to $bottom of $screen", top >= screen.top && bottom <= screen.bottom)
+}
 
 internal fun TestScope.openReview(
     learning: FakeLearningRepository,
