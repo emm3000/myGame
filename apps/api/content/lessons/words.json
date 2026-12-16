@@ -8042,7 +8042,7 @@
     "gloss": {
       "es": "postularse"
     },
-    "definition": "to ask for a job in an official way"
+    "definition": "(followed by for) to ask for a job in an official way"
   },
   {
     "id": "word-363",
@@ -8174,29 +8174,13 @@
   },
   {
     "id": "word-371",
-    "lemma": "stand up",
-    "partOfSpeech": "verb",
-    "source": "phave",
-    "frames": [
-      {
-        "frame": "Please stand up when I say your name, then sit down again.",
-        "gappedFrame": "Please ____ ____ when I say your name, then sit down again."
-      }
-    ],
-    "gloss": {
-      "es": "ponerse de pie"
-    },
-    "definition": "to get up from where you are sitting, so that you are on your feet"
-  },
-  {
-    "id": "word-372",
     "lemma": "hold up",
     "partOfSpeech": "verb",
     "source": "phave",
     "frames": [
       {
-        "frame": "I can't read that from here. Can you hold up your phone?",
-        "gappedFrame": "I can't read that from here. Can you ____ ____ your phone?"
+        "frame": "I can't see it from here. Can you hold up your phone?",
+        "gappedFrame": "I can't see it from here. Can you ____ ____ your phone?"
       }
     ],
     "gloss": {
@@ -8205,7 +8189,7 @@
     "definition": "to keep something high in your hand so that people can see it"
   },
   {
-    "id": "word-373",
+    "id": "word-372",
     "lemma": "move on",
     "partOfSpeech": "verb",
     "source": "phave",
@@ -8222,7 +8206,7 @@
     "definition": "to stop what you are doing and start something new, such as another job"
   },
   {
-    "id": "word-374",
+    "id": "word-373",
     "lemma": "put out",
     "partOfSpeech": "verb",
     "source": "phave",
@@ -8238,7 +8222,7 @@
     "definition": "to make something public, such as news or a report"
   },
   {
-    "id": "word-375",
+    "id": "word-374",
     "lemma": "go in",
     "partOfSpeech": "verb",
     "source": "phave",
@@ -8252,5 +8236,21 @@
       "es": "entrar (ahí)"
     },
     "definition": "to enter a room or a building, said by someone who is not in it"
+  },
+  {
+    "id": "word-375",
+    "lemma": "break down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "I hope my car doesn't break down on the way to the interview.",
+        "gappedFrame": "I hope my car doesn't ____ ____ on the way to the interview."
+      }
+    ],
+    "gloss": {
+      "es": "averiarse"
+    },
+    "definition": "to stop working, as a car or a machine sometimes does"
   }
 ]
