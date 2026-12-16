@@ -9,7 +9,7 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `testing.md`,
 - `WEB_PORT=<port> API_PORT=<port> pnpm --filter @mygame/web dev` — dev server on `WEB_PORT`. The port has no default and `strictPort` is on: an unset or busy port fails instead of drifting. `/api/*` is proxied to the api on `API_PORT` with the `/api` prefix stripped, so the session cookie is same-origin.
 - `pnpm --filter @mygame/web test` — Vitest in happy-dom, `src/**/*.test.{ts,tsx}`, one DOM per test file.
 - `pnpm --filter @mygame/web typecheck` — `tsc --noEmit`.
-- `pnpm --filter @mygame/web drawables` — writes the Android VectorDrawable of every SVG under `public/art/places/` and `public/art/waste/` into `apps/android/core/designsystem/src/main/res/drawable/`. Run it after drawing or editing one; `src/art/townDrawables.test.ts` fails on a drift, a missing drawable or an orphan one.
+- `pnpm --filter @mygame/web drawables` — writes the Android VectorDrawable of every SVG under `public/art/places/` into `apps/android/core/designsystem/src/main/res/drawable/`. Run it after drawing or editing one; `src/art/townDrawables.test.ts` fails on a drift, a missing drawable or an orphan one.
 - `pnpm --filter @mygame/web tokens` — writes `core:designsystem`'s Kotlin token files from `src/design/tokens.ts`. Run it after editing `tokens.ts`; `src/design/android/designSystemDriftsOf.test.ts` fails on a drifted value or a missing file.
 - `pnpm --filter @mygame/web build` — production build through Nitro: `apps/web/.output/` outside Vercel, Vercel's Build Output in `.vercel/output/` at the repo root under `vercel build` (ADR 031). `WEB_PORT` and `API_PORT` are not read.
 - `pnpm gate` from the repo root before every push.
@@ -31,6 +31,6 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `testing.md`,
 - A double-click test fires both clicks in one `act` with a held promise: two separate clicks let React disable the button in between and never reach the in-flight guard.
 - `formatQuantity` groups thousands with a narrow no-break space (U+202F). Testing Library's default normalizer turns it into a plain space, so a `getByText` expectation writes `1 200` and a `textContent` expectation `1 200`.
 - Tests run in `Europe/Madrid`, set in `vitest.config.ts`: a clock or a day in an expectation is written in that zone.
-- An inner `header` answers the `banner` role beside the shell's, the navigation bar repeats a place's name as a tab, and the region map draws a second `nav`: a test takes the first `banner`, looks for a link inside `main`, and asks for the bar by its name, `Townword`.
+- An inner `header` answers the `banner` role beside the shell's, and the navigation bar repeats a place's name as a tab: a test takes the first `banner`, looks for a link inside `main`, and asks for the bar by its name, `Townword`.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.

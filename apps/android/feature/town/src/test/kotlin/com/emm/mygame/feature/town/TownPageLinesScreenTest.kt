@@ -102,7 +102,6 @@ class TownPageLinesScreenTest {
                     onPlaceOpen = {},
                     onNewsOpen = {},
                     onSchoolOpen = {},
-                    onMapOpen = {},
                 )
             }
         }

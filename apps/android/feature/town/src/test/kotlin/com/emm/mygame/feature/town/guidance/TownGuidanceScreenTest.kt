@@ -44,7 +44,7 @@ class TownGuidanceScreenTest {
 
         composeRule.onNodeWithText("CONSEJO").performScrollTo().assertExists()
         composeRule.onNodeWithText(
-            "En la oficina puedes contratar trabajadores y camiones. Envíalos a trabajos en el mapa.",
+            "En la oficina puedes contratar trabajadores y camiones.",
         ).assertExists()
     }
 
@@ -81,17 +81,17 @@ class TownGuidanceScreenTest {
 
     @Test
     fun `closes the tip it shows`() {
-        show(townOf(tip = TipKind.Jobs), place = TownBuildingKind.Office)
+        show(townOf(tip = TipKind.Office), place = TownBuildingKind.Office)
 
         composeRule.onNodeWithText("Cerrar el consejo").performScrollTo().performClick()
 
-        assertEquals(listOf<TownIntent>(TownIntent.TipClosed(TipKind.Jobs)), intents)
+        assertEquals(listOf<TownIntent>(TownIntent.TipClosed(TipKind.Office)), intents)
     }
 
     private fun tipPageOf(tip: TipKind): TownBuildingKind = when (tip) {
         TipKind.People -> TownBuildingKind.Homes
         TipKind.Seasons, TipKind.FullStore -> TownBuildingKind.Storage
-        TipKind.Office, TipKind.Jobs -> TownBuildingKind.Office
+        TipKind.Office -> TownBuildingKind.Office
         TipKind.WaitingList -> TownBuildingKind.School
     }
 
@@ -102,9 +102,7 @@ class TownGuidanceScreenTest {
             TipKind.WaitingList ->
                 "Mientras haya una obra en marcha, otras obras pueden esperar en la lista de espera. " +
                     "Empiezan cuando esa obra esté lista."
-            TipKind.Office -> "En la oficina puedes contratar trabajadores y camiones. Envíalos a trabajos en el mapa."
-            TipKind.Jobs ->
-                "Tus trabajadores y camiones están libres. Envía un equipo a un trabajo en el mapa a cambio de un pago."
+            TipKind.Office -> "En la oficina puedes contratar trabajadores y camiones."
             TipKind.FullStore ->
                 "Cuando el dinero, la comida, la energía o el material están llenos, tu pueblo no gana más. " +
                     "Construye el almacén para guardar más."
@@ -135,7 +133,6 @@ class TownGuidanceScreenTest {
             state = state,
             onIntent = { intent: TownIntent -> intents += intent },
             onSchoolOpen = {},
-            onMapOpen = {},
         )
     }
 }

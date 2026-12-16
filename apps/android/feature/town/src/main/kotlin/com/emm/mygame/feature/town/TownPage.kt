@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.art.MyGamePlacePage
 import com.emm.mygame.core.designsystem.art.MyGamePlaceWords
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
-import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.TipKind
@@ -36,7 +35,6 @@ internal fun TownPage(
     place: PlaceCard,
     onIntent: (TownIntent) -> Unit,
     onSchoolOpen: () -> Unit,
-    onMapOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val copy: PlayerCopy = rememberPlayerCopy()
@@ -56,7 +54,6 @@ internal fun TownPage(
                 place = place,
                 onIntent = onIntent,
                 onSchoolOpen = onSchoolOpen,
-                onMapOpen = onMapOpen,
             )
         },
         modifier = modifier,
@@ -69,7 +66,6 @@ private fun PageWork(
     place: PlaceCard,
     onIntent: (TownIntent) -> Unit,
     onSchoolOpen: () -> Unit,
-    onMapOpen: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4)) {
         place.next?.let { next: NextLevelLine ->
@@ -88,7 +84,6 @@ private fun PageWork(
             content = content,
             onIntent = onIntent,
             onSchoolOpen = onSchoolOpen,
-            onMapOpen = onMapOpen,
         )
         content.tip?.takeIf { shown: TipKind -> content.tipPlaceOf(shown) == place.kind }?.let { tip: TipKind ->
             TipNote(tip = tip, onIntent = onIntent)
@@ -102,7 +97,6 @@ private fun PlaceOwnParts(
     content: TownUiState.Content,
     onIntent: (TownIntent) -> Unit,
     onSchoolOpen: () -> Unit,
-    onMapOpen: () -> Unit,
 ) {
     when (place) {
         TownBuildingKind.School -> {
@@ -110,8 +104,6 @@ private fun PlaceOwnParts(
         }
         TownBuildingKind.Office -> {
             HiringSection(hiring = content.hiring, onIntent = onIntent)
-            MyGameHairline()
-            MyGameOutlinedDoor(label = chromeResource(R.string.town_map_link), onClick = onMapOpen)
         }
         TownBuildingKind.Homes, TownBuildingKind.Farm, TownBuildingKind.Factory, TownBuildingKind.PowerStation,
         TownBuildingKind.Storage,

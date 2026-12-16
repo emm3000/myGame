@@ -54,7 +54,7 @@ internal fun TipNote(tip: TipKind, onIntent: (TownIntent) -> Unit, modifier: Mod
 internal fun TownUiState.Content.tipPlaceOf(tip: TipKind): TownBuildingKind = when (tip) {
     TipKind.Seasons, TipKind.FullStore -> TownBuildingKind.Storage
     TipKind.People -> TownBuildingKind.Homes
-    TipKind.Office, TipKind.Jobs -> TownBuildingKind.Office
+    TipKind.Office -> TownBuildingKind.Office
     TipKind.WaitingList -> placeInWork() ?: TownBuildingKind.School
 }
 
@@ -69,7 +69,6 @@ private fun lineOf(tip: TipKind): Int = when (tip) {
     TipKind.Seasons -> R.string.town_tip_seasons
     TipKind.WaitingList -> R.string.town_tip_waiting_list
     TipKind.Office -> R.string.town_tip_office
-    TipKind.Jobs -> R.string.town_tip_jobs
     TipKind.FullStore -> R.string.town_tip_full_store
 }
 

@@ -119,7 +119,6 @@ class TownWordsScreenTest {
                     onPlaceOpen = {},
                     onNewsOpen = {},
                     onSchoolOpen = {},
-                    onMapOpen = {},
                 )
             }
         }

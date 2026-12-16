@@ -9,7 +9,7 @@ export type SeasonPercents = {
 
 const UNCHANGED_PERCENT = 100
 
-export const unchangedProductionPercent: ProductionPercent = {
+const unchangedProductionPercent: ProductionPercent = {
   money: UNCHANGED_PERCENT,
   food: UNCHANGED_PERCENT,
   power: UNCHANGED_PERCENT,
@@ -21,7 +21,6 @@ const percentsBeforeEpoch: SeasonPercents = {
   durationPercent: {
     build: UNCHANGED_PERCENT,
     hire: UNCHANGED_PERCENT,
-    road: UNCHANGED_PERCENT,
   },
 }
 

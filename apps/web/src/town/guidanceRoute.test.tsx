@@ -118,7 +118,6 @@ it.each<[TipKind, () => string]>([
   ['seasons', es.townTipSeasons],
   ['waitingList', es.townTipWaitingList],
   ['office', es.townTipOffice],
-  ['jobs', es.townTipJobs],
   ['fullStore', es.townTipFullStore],
 ])('shows the %s tip by its own line', async (tip, line) => {
   await showTown(tip)

@@ -72,7 +72,7 @@ abstract class TownRepositoryFixture {
             """{"name":"Riverton","label":"town","site":{"region":1,"area":1,"site":1},"terrain":"fields",""" +
                 """"season":{"kind":"fall","year":1,"endsAt":"2026-11-08T00:00:00.000Z",""" +
                 """"productionPercent":{"money":100,"food":100,"power":100,"material":100},""" +
-                """"durationPercent":{"build":100,"hire":100,"road":75}},""" +
+                """"durationPercent":{"build":100,"hire":100}},""" +
                 """"stocks":{"money":{"amount":120,"ratePerHour":30.5,"capacity":1000,""" +
                 """"fullAt":"2026-11-06T14:51:09.000Z"},""" +
                 """"food":{"amount":80,"ratePerHour":12,"capacity":1000,"fullAt":null},""" +
@@ -87,10 +87,10 @@ abstract class TownRepositoryFixture {
                 """"startsAt":"2026-11-05T10:00:00.000Z","finishesAt":"2026-11-05T10:10:00.000Z"},""" +
                 """"waitingList":[{"building":"school","level":3,"cost":$NOTHING,""" +
                 """"startsAt":"2026-11-05T10:10:00.000Z","finishesAt":"2026-11-05T10:30:00.000Z"}],"cap":2},""" +
-                """"hiring":$HIRING,"job":null,""" +
+                """"hiring":$HIRING,""" +
                 """"skills":[],""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"tip":null,"away":null,""" +
+                """"tip":null,""" +
                 """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

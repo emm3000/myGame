@@ -42,11 +42,6 @@ class FrameLinkNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `the map's header draws the link that opens the town`() {
-        assertHeaderLinkOpensTown(Destination.Map)
-    }
-
-    @Test
     fun `the system back button still pops one entry from a place screen`() {
         showing(Destination.Today, Destination.Town, Destination.News)
         headerLink()

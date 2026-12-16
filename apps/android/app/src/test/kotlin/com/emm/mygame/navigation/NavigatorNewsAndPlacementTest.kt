@@ -5,7 +5,7 @@ import com.emm.mygame.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class NavigatorNewsAndMapTest : NavigatorFixture() {
+class NavigatorNewsAndPlacementTest : NavigatorFixture() {
 
     @Test
     fun `stays on the town when the town tab is tapped`() {
@@ -59,24 +59,6 @@ class NavigatorNewsAndMapTest : NavigatorFixture() {
         navigator.signingOut()
 
         navigator.openAbove(Destination.Town, Destination.News)
-
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
-    }
-
-    @Test
-    fun `opens the map above the town`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
-
-        navigatorOf(backStack).openOnTab(Destination.Map)
-
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.Map), backStack)
-    }
-
-    @Test
-    fun `returns to the town on back from the map`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.Map)
-
-        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(Destination.Today, Destination.Town), backStack)
     }

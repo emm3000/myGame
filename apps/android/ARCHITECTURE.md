@@ -17,13 +17,12 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:jobs` | The jobs screen, flat, its screen's set still named `Map*`, after the old map screen |
 | `feature:learning` | The due reviews, in `reviews`, with the steps of a sentence recall in `reviews/sentence` |
 | `feature:placement` | The placement offer and its run |
 | `feature:report` | Town News, in `news` |
 | `feature:school` | The school at its root, the lesson's words in `words`, a text in `text` |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
-| `feature:today` | The Today tab: the first card, Keep going and While you were away |
+| `feature:today` | The Today tab: the first card, Keep going and What happened |
 | `feature:town` | The town at its root, with `building` (and its `work`), `hiring`, `guidance` and `naming` |
 
 The arrows, held by `checkModuleBoundaries` as `allowedCoreEdges` and `allowedFeatureEdges` in `apps/android/build-logic/convention/src/main/kotlin/com/emm/mygame/buildlogic/ModuleChecksConventionPlugin.kt`:
@@ -48,12 +47,11 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 |---|---|---|
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
 | `town` | `town`, and `town.building`, `town.guidance`, `town.hiring` | `feature:town` |
-| `town/jobs` | `town.jobs` | `feature:jobs` |
 | `town/school` | `town.school`, in `core:network` only | the skills in `feature:town`'s stock lines |
 | `town/news` | `town.news` | `feature:report`, `news` |
 | `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
-| `report` | `report` | `feature:report`; While you were away in `feature:today` |
+| `report` | `report` | `feature:report`; What happened in `feature:today` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |

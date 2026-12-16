@@ -4,7 +4,6 @@ import { BuildingKindSchema } from '../building/BuildingKind'
 import { HireKindSchema } from '../hiring/HireKind'
 import { ResourceAmountsSchema } from '../ResourceAmounts'
 import { ResourceKindSchema } from '../ResourceKind'
-import { SiteAddressSchema } from '../SiteAddress'
 
 const LessonIdSchema = z.string().min(1)
 
@@ -77,38 +76,6 @@ const HiringStoppedNewsSchema = z
   })
   .meta({ id: 'HiringStoppedNews' })
 
-const JobBackNewsSchema = z
-  .strictObject({
-    kind: z.literal('jobBack'),
-    params: z.strictObject({ site: SiteAddressSchema, pay: ResourceAmountsSchema }),
-    occurredAt: InstantSchema,
-  })
-  .meta({ id: 'JobBackNews' })
-
-const JobCalledBackNewsSchema = z
-  .strictObject({
-    kind: z.literal('jobCalledBack'),
-    params: z.strictObject({ site: SiteAddressSchema, pay: ResourceAmountsSchema }),
-    occurredAt: InstantSchema,
-  })
-  .meta({ id: 'JobCalledBackNews' })
-
-const CleanUpDoneNewsSchema = z
-  .strictObject({
-    kind: z.literal('cleanUpDone'),
-    params: z.strictObject({ site: SiteAddressSchema, reward: ResourceAmountsSchema }),
-    occurredAt: InstantSchema,
-  })
-  .meta({ id: 'CleanUpDoneNews' })
-
-const CleanUpFailedNewsSchema = z
-  .strictObject({
-    kind: z.literal('cleanUpFailed'),
-    params: z.strictObject({ site: SiteAddressSchema }),
-    occurredAt: InstantSchema,
-  })
-  .meta({ id: 'CleanUpFailedNews' })
-
 const BecameCityNewsSchema = z
   .strictObject({ kind: z.literal('becameCity'), occurredAt: InstantSchema })
   .meta({ id: 'BecameCityNews' })
@@ -122,10 +89,6 @@ export const TownNewsItemSchema = z
     SkillEarnedNewsSchema,
     HiringDeliveredNewsSchema,
     HiringStoppedNewsSchema,
-    JobBackNewsSchema,
-    JobCalledBackNewsSchema,
-    CleanUpDoneNewsSchema,
-    CleanUpFailedNewsSchema,
     BecameCityNewsSchema,
   ])
   .meta({ id: 'TownNewsItem' })

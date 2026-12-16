@@ -11,9 +11,6 @@ import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.model.town.guidance.TownGuidanceRepository
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.hiring.TownHiringResult
-import com.emm.mygame.core.model.town.jobs.JobTarget
-import com.emm.mygame.core.model.town.jobs.RegionReader
-import com.emm.mygame.core.model.town.jobs.TownJobResult
 import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.FoundTown
 import com.emm.mygame.core.network.generated.models.PlaceHiringOrder
@@ -26,9 +23,6 @@ import com.emm.mygame.core.network.town.building.toWireBuilding
 import com.emm.mygame.core.network.town.building.workResultOf
 import com.emm.mygame.core.network.town.hiring.hiringResultOf
 import com.emm.mygame.core.network.town.hiring.toWireHire
-import com.emm.mygame.core.network.town.jobs.jobResultOf
-import com.emm.mygame.core.network.town.jobs.sendCleanUpOf
-import com.emm.mygame.core.network.town.jobs.sendJobOf
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -46,10 +40,8 @@ internal class ApiTownRepository(
     private val clock: Clock,
     private val answers: TownAnswers,
     private val reads: TownReadFlight,
-    regionReader: RegionReader,
     guidance: TownGuidanceRepository,
 ) : TownRepository,
-    RegionReader by regionReader,
     TownGuidanceRepository by guidance {
 
     private val _town: MutableStateFlow<HeldTown?> = MutableStateFlow(null)
@@ -97,21 +89,6 @@ internal class ApiTownRepository(
                 hire = hire.toWireHire().value,
                 startedAt = startedAt.toOffsetDateTime(),
             )
-        }
-
-    override suspend fun sendJob(target: JobTarget, team: Map<TownHireKind, Int>, hours: Int): TownJobResult =
-        answering(TownJobResult.Unreachable, ::jobResultOf) {
-            apis.resent.townJobsPost(sendJobOf(target, team, hours))
-        }
-
-    override suspend fun sendCleanUp(target: JobTarget, team: Map<TownHireKind, Int>): TownJobResult =
-        answering(TownJobResult.Unreachable, ::jobResultOf) {
-            apis.resent.townCleanUpsPost(sendCleanUpOf(target, team))
-        }
-
-    override suspend fun callJobBack(sentAt: Instant): TownJobResult =
-        answering(TownJobResult.Unreachable, ::jobResultOf) {
-            apis.resent.townJobsSentAtCallBackPost(sentAt = sentAt.toOffsetDateTime())
         }
 
     private suspend fun <Answer> answering(

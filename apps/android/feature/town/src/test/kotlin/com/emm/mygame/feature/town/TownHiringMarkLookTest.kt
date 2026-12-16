@@ -147,7 +147,6 @@ class TownHiringMarkLookTest {
             state = state,
             onIntent = { },
             onSchoolOpen = { },
-            onMapOpen = { },
         )
     }
 

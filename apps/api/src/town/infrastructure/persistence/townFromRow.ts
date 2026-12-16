@@ -12,7 +12,6 @@ import { z } from 'zod'
 import { buildingLevelsFromRow, waitingListFromRow, workSlotFromRow } from './buildingWorkFromRow'
 import { byEarnedAt } from './byEarnedAt'
 import { hiresFromRow, hiringSlotFromRow } from './hiringFromRow'
-import { jobSlotFromRow } from './jobSlotFromRow'
 import { type TownRow, townResource } from './townTables'
 
 export type TownReadRow = {
@@ -21,7 +20,6 @@ export type TownReadRow = {
   readonly waitingWork: unknown
   readonly hires: unknown
   readonly hiringOrder: unknown
-  readonly job: unknown
   readonly skills: unknown
 }
 
@@ -42,7 +40,7 @@ const skillsOf = (aggregate: unknown): ReadonlyArray<TownSkill> =>
     }))
     .sort(byEarnedAt)
 
-export const instantFromColumn = (date: Date | null): Instant | null =>
+const instantFromColumn = (date: Date | null): Instant | null =>
   date === null ? null : Instant.fromEpochMilliseconds(date.getTime())
 
 const fullSinceOf = (row: TownRow): FullSince => ({
@@ -58,7 +56,6 @@ export const townFromRow = ({
   waitingWork,
   hires,
   hiringOrder,
-  job,
   skills,
 }: TownReadRow): Result<Town, DomainError> => {
   const name = TownName.create(row.name)
@@ -82,7 +79,6 @@ export const townFromRow = ({
     waitingList: waitingListFromRow(waitingWork),
     hires: hiresFromRow(row, hires),
     hiringSlot: hiringSlotFromRow(hiringOrder),
-    jobSlot: jobSlotFromRow(job),
     skills: skillsOf(skills),
   })
 }

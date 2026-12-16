@@ -33,11 +33,9 @@ const farmFinished: TownNewsItem = {
   occurredAt: knownTown.readAt,
 }
 
-const site = { region: 1, area: 3, site: 12 }
-
-const jobBack: TownNewsItem = {
-  kind: 'jobBack',
-  params: { site, pay: { money: 0, food: 40, power: 0, material: 0 } },
+const homesStopped: TownNewsItem = {
+  kind: 'buildingWorkStopped',
+  params: { building: 'homes', level: 3, refund: { money: 0, food: 40, power: 0, material: 0 } },
   occurredAt: knownTown.readAt,
 }
 
@@ -76,15 +74,15 @@ it('writes the news of a finished place in English alone in the English phase', 
   expect(await linesDrawnAlone(line, 'en')).toHaveLength(1)
 })
 
-it('writes the pay of a job in English over Spanish in the both phase', async () => {
-  renderAppAt('/town/news', servingNewsIn(bothPhase, [jobBack]))
+it('writes the refund of a stopped work in English over Spanish in the both phase', async () => {
+  renderAppAt('/town/news', servingNewsIn(bothPhase, [homesStopped]))
 
-  const pay = (catalog: typeof en | typeof es): string =>
-    catalog.reportNewsPay({
+  const refund = (catalog: typeof en | typeof es): string =>
+    catalog.reportNewsRefund({
       amounts: catalog.townAmount({ amount: '40', resource: catalog.namesTownResourcesFood() }),
     })
 
-  expect(await linesReading(`${pay(en)} ${pay(es)}`)).not.toHaveLength(0)
+  expect(await linesReading(`${refund(en)} ${refund(es)}`)).not.toHaveLength(0)
 })
 
 it('writes no news in English under none', async () => {

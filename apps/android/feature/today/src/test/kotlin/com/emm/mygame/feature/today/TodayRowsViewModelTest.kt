@@ -111,15 +111,6 @@ class TodayRowsViewModelTest {
     }
 
     @Test
-    fun `a hire, a job and a clean-up are never a row`() = runTest {
-        val jobOut: TownSnapshot = newTown(job = jobOnTheWayLasting(5.minutes))
-
-        val viewModel: TodayViewModel = shownOn(jobOut)
-
-        assertEquals(emptyList<TodayUiState.CanDo>() to emptyList<TodayUiState.Locked>(), rowsOf(viewModel))
-    }
-
-    @Test
     fun `a locked row moves to You can do now once its shortfall is covered`() = runTest {
         val viewModel: TodayViewModel = shownOn(
             townWith(nextLevelOf(TownBuildingKind.Farm, money = 100), money = moneyHeld(40, ratePerHour = 60.0)),
@@ -187,7 +178,4 @@ class TodayRowsViewModelTest {
 
     private fun rowsOn(viewModel: TodayViewModel): TodayUiState.TownRows =
         checkNotNull((viewModel.state.value as TodayUiState.Content).town) { "no town is held" }
-
-    private fun rowsOf(viewModel: TodayViewModel): Pair<List<TodayUiState.CanDo>, List<TodayUiState.Locked>> =
-        rowsOn(viewModel).let { rows: TodayUiState.TownRows -> rows.canDo to rows.locked }
 }

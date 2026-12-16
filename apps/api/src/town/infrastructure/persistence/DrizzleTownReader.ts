@@ -5,7 +5,7 @@ import type { PostgresSession } from '#platform/infrastructure/persistence/conne
 import { aggregatedCardsOf, heldCardsOf } from './aggregatedCards'
 import { aggregatedSeenTipsOf, seenTipsFrom } from './aggregatedSeenTips'
 import { aggregatedTown } from './aggregatedTown'
-import { instantFromColumn, townFromRow } from './townFromRow'
+import { townFromRow } from './townFromRow'
 import { towns } from './townTables'
 
 export class DrizzleTownReader implements TownReader {
@@ -37,7 +37,6 @@ export class DrizzleTownReader implements TownReader {
     return ok({
       town: town.value,
       cards: cards.value,
-      seenAt: instantFromColumn(row.town.seenAt) ?? undefined,
       seenTips: seenTipsFrom(row.seenTips),
     })
   }

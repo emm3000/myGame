@@ -37,10 +37,6 @@ import {
   reportRoutes,
 } from '#report/infrastructure/http/reportRoutes'
 import { type TownRouteDependencies, townRoutes } from '#town/infrastructure/http/townRoutes'
-import {
-  type RegionMapRouteDependencies,
-  regionMapRoutes,
-} from '#town/jobs/infrastructure/http/regionMapRoutes'
 import { composeUseCases, type UseCaseDependencies, type UseCases } from './composeUseCases'
 
 type RouteDependencies = AccountRouteDependencies &
@@ -52,8 +48,7 @@ type RouteDependencies = AccountRouteDependencies &
   FrameRouteDependencies &
   PlacementRouteDependencies &
   ReportRouteDependencies &
-  TownRouteDependencies &
-  RegionMapRouteDependencies & {
+  TownRouteDependencies & {
     readonly failureSink: FailureSink
   }
 
@@ -76,7 +71,6 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/', sentenceFeedbackRoutes(dependencies))
     .route('/placement', placementRoutes(dependencies))
     .route('/report', reportRoutes(dependencies))
-    .route('/town/map', regionMapRoutes(dependencies))
     .route('/town', townRoutes(dependencies))
     .route('/learner', learnerRoutes(dependencies))
     .route('/lessons', lessonRoutes(dependencies))

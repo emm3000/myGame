@@ -143,7 +143,6 @@ class TownLookTest {
                     state = home.value,
                     onIntent = { },
                     onSchoolOpen = { },
-                    onMapOpen = {},
                 )
             }
         }
@@ -481,7 +480,6 @@ class TownLookTest {
             state = state,
             onIntent = { },
             onSchoolOpen = { },
-            onMapOpen = {},
         )
     }
 

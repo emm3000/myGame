@@ -4,7 +4,6 @@ import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.model.town.jobs.TownRegionRepository
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.platform.ApiRepositories
 import com.emm.mygame.core.network.platform.KeystoreTokenCipher
@@ -22,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.bind
-import org.koin.dsl.binds
 import org.koin.dsl.module
 
 val appBindings: Module
@@ -50,9 +48,7 @@ val appBindings: Module
             )
         }
         single { get<ApiRepositories>().sessions }
-        single<TownRepository> {
-            get<ApiRepositories>().towns
-        } binds arrayOf(TownReader::class, TownRegionRepository::class)
+        single<TownRepository> { get<ApiRepositories>().towns } bind TownReader::class
         single { get<ApiRepositories>().texts }
         single { get<ApiRepositories>().keepGoing }
         single { get<ApiRepositories>().learner }

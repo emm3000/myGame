@@ -2,7 +2,6 @@ package com.emm.mygame.feature.report.news
 
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
@@ -21,11 +20,6 @@ internal val previewTownNews: List<TownNews> = listOf(
         building = TownBuildingKind.Storage,
         level = 3,
         refund = listOf(TownAmount(TownResourceKind.Money, 300L), TownAmount(TownResourceKind.Material, 150L)),
-    ),
-    TownNews.JobBack(
-        occurredAt = Instant.parse("2026-11-05T08:15:00Z"),
-        site = TownSite(region = 1, area = 2, site = 1),
-        pay = listOf(TownAmount(TownResourceKind.Money, 120L), TownAmount(TownResourceKind.Material, 40L)),
     ),
     TownNews.SkillEarned(
         occurredAt = Instant.parse("2026-11-04T18:30:00Z"),

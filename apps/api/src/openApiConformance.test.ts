@@ -13,7 +13,6 @@ import { textDeclarations } from '#learning/infrastructure/http/textRoutes'
 import { healthDeclarations } from '#platform/infrastructure/http/healthDeclarations'
 import { reportDeclarations } from '#report/infrastructure/http/reportRoutes'
 import { townDeclarations } from '#town/infrastructure/http/townRoutes'
-import { regionMapDeclarations } from '#town/jobs/infrastructure/http/regionMapRoutes'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
@@ -60,7 +59,6 @@ const mounted: ReadonlyArray<readonly [string, Readonly<Record<string, RouteConf
   ['/reviews', learningDeclarations],
   ['/report', reportDeclarations],
   ['/town', townDeclarations],
-  ['/town/map', regionMapDeclarations],
 ]
 
 const declarationsByOperation = new Map<string, RouteConfig>(

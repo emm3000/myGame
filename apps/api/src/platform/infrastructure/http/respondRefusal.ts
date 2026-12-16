@@ -75,19 +75,6 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   InvalidCellsPerRow: internalFailure,
   SlotFinishesBeforeStored: internalFailure,
   SlotStartsAfterFinish: internalFailure,
-  AreaNotFound: { status: 404, kind: 'AreaNotFound' },
-  InvalidTeam: { status: 400, kind: 'InvalidTeam' },
-  TeamAlreadyOut: { status: 409, kind: 'TeamAlreadyOut' },
-  JobSiteOutOfBounds: { status: 400, kind: 'JobSiteOutOfBounds' },
-  JobToOwnSite: { status: 409, kind: 'JobToOwnSite' },
-  SiteHeld: { status: 409, kind: 'SiteHeld' },
-  NotAWasteSite: { status: 409, kind: 'NotAWasteSite' },
-  NoWasteYet: { status: 409, kind: 'NoWasteYet' },
-  JobNotFound: { status: 409, kind: 'JobNotFound' },
-  JobAlreadyReturning: { status: 409, kind: 'JobAlreadyReturning' },
-  InvalidJobHours: internalFailure,
-  InvalidPayPercent: internalFailure,
-  InvalidCleanUp: internalFailure,
 }
 
 const slotlessBodyOf = (kind: SlotlessRefusalKind): RefusalBody => {
@@ -126,10 +113,6 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
       const { kind, hire, startedAt } = refusal
       return { status: 409, body: { kind, params: { hire, startedAt: isoOf(startedAt) } } }
     }
-    case 'JobHoursOutOfRange': {
-      const { kind, hours, maxHours } = refusal
-      return { status: 400, body: { kind, params: { hours, maxHours } } }
-    }
     case 'OwnSentenceRefused':
       return { status: 422, body: { kind: refusal.kind, params: { fault: refusal.fault } } }
     case 'FeedbackBudgetSpent':
@@ -137,10 +120,6 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
         status: 429,
         body: { kind: refusal.kind, params: { nextAt: isoOf(refusal.nextAt) } },
       }
-    case 'NotEnoughHiresAtHome': {
-      const { kind, hire, count, atHome } = refusal
-      return { status: 409, body: { kind, params: { hire, count, atHome } } }
-    }
     default:
       return slotlessBodyOf(refusal.kind)
   }

@@ -11,8 +11,6 @@ import com.emm.mygame.core.model.town.guidance.TipKind
 import com.emm.mygame.core.model.town.guidance.TownGuidanceResult
 import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.hiring.TownHiringResult
-import com.emm.mygame.core.model.town.jobs.RegionRepository
-import com.emm.mygame.core.model.town.jobs.TownJobResult
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
@@ -21,17 +19,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.yield
 
-class FakeTownRepository private constructor(
-    private val heldTown: MutableStateFlow<HeldTown?>,
-    val regions: FakeRegionRepository,
-) : TownRepository, RegionRepository by regions {
+class FakeTownRepository : TownRepository {
 
-    private constructor(town: MutableStateFlow<HeldTown?>) : this(
-        town,
-        FakeRegionRepository { answer: TownJobResult.Answered -> town.holdAnswered(answer.town) },
-    )
-
-    constructor() : this(MutableStateFlow(null))
+    private val heldTown: MutableStateFlow<HeldTown?> = MutableStateFlow(null)
 
     override val town: StateFlow<HeldTown?> = heldTown.asStateFlow()
 

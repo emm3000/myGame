@@ -17,9 +17,6 @@ const HireTermsContentSchema = z.strictObject({
   cost: ResourceAmountsSchema,
   durationSeconds: DurationSecondsSchema.positive(),
   people: WholeCountSchema.positive(),
-  strength: WholeCountSchema.positive(),
-  carry: WholeCountSchema.positive(),
-  roadPercent: WholeCountSchema.positive(),
 })
 
 const ProducerLevelsSchema = levelsWith(z.strictObject({ ratePerHour: QuantitySchema }))

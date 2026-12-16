@@ -40,7 +40,7 @@ function TownTodayPage({
 }): ReactElement {
   const news = useUnclosedNews(apiClient, live.town.overview)
   const buildStart = useBuildStart(apiClient, town.adopt, live.town.overview.readAt)
-  return <TodayScreen {...learning} town={{ town: live.town, away: town.away, news, buildStart }} />
+  return <TodayScreen {...learning} town={{ town: live.town, news, buildStart }} />
 }
 
 function TodayPage({

@@ -9,9 +9,8 @@ const noScaffold = playerCopyOf({ scaffold: 'none', chromePhase: 'english' })
 
 const now = new Date('2026-11-10T09:00:00.000Z')
 const occurredAt = '2026-11-10T08:50:00.000Z'
-const site = { region: 1, area: 3, site: 12 }
 const noAmounts = { money: 0, food: 0, power: 0, material: 0 }
-const pay = { money: 0, food: 40, power: 0, material: 1200 }
+const refund = { money: 0, food: 40, power: 0, material: 1200 }
 
 const lineOf = (item: TownNewsItem): string => newsRowOf(spanishCopy, item, now).line.text
 
@@ -29,7 +28,7 @@ it('writes a stopped building work with its place and level', () => {
   expect(
     lineOf({
       kind: 'buildingWorkStopped',
-      params: { building: 'homes', level: 3, refund: pay },
+      params: { building: 'homes', level: 3, refund },
       occurredAt,
     }),
   ).toBe('Paraste la obra: Hogares, nivel 3.')
@@ -73,7 +72,7 @@ it('writes a stopped hiring with the hires delivered of the hires ordered', () =
   expect(
     lineOf({
       kind: 'hiringStopped',
-      params: { hire: 'worker', delivered: 2, stopped: 3, refund: pay },
+      params: { hire: 'worker', delivered: 2, stopped: 3, refund },
       occurredAt,
     }),
   ).toBe('Paraste la contratación de trabajadores: llegaron 2 de 5.')
@@ -83,62 +82,14 @@ it('writes a stopped hiring with one hire delivered in the singular', () => {
   expect(
     lineOf({
       kind: 'hiringStopped',
-      params: { hire: 'truck', delivered: 1, stopped: 4, refund: pay },
+      params: { hire: 'truck', delivered: 1, stopped: 4, refund },
       occurredAt,
     }),
   ).toBe('Paraste la contratación de camiones: llegó 1 de 5.')
 })
 
-it('writes a job back with its site', () => {
-  expect(lineOf({ kind: 'jobBack', params: { site, pay }, occurredAt })).toBe(
-    'Tu equipo volvió de la región 1, zona 3, sitio 12.',
-  )
-})
-
-it('writes a job called back with its site', () => {
-  expect(lineOf({ kind: 'jobCalledBack', params: { site, pay }, occurredAt })).toBe(
-    'Llamaste de vuelta a tu equipo de la región 1, zona 3, sitio 12.',
-  )
-})
-
-it('writes a clean-up done with its site', () => {
-  expect(lineOf({ kind: 'cleanUpDone', params: { site, reward: pay }, occurredAt })).toBe(
-    'Tu equipo limpió los residuos de la región 1, zona 3, sitio 12.',
-  )
-})
-
-it('writes a failed clean-up with its site', () => {
-  expect(lineOf({ kind: 'cleanUpFailed', params: { site }, occurredAt })).toBe(
-    'Tu equipo no pudo limpiar los residuos de la región 1, zona 3, sitio 12.',
-  )
-})
-
 it('writes the town becoming a city', () => {
   expect(lineOf({ kind: 'becameCity', occurredAt })).toBe('Tu pueblo ahora es una ciudad.')
-})
-
-it("names a job's pay above zero in the resources' order", () => {
-  expect(
-    newsRowOf(spanishCopy, { kind: 'jobBack', params: { site, pay }, occurredAt }, now).amounts
-      ?.text,
-  ).toBe('Pago: 40 de comida y 1 200 de material')
-})
-
-it("names a clean-up's reward as its pay", () => {
-  expect(
-    newsRowOf(spanishCopy, { kind: 'cleanUpDone', params: { site, reward: pay }, occurredAt }, now)
-      .amounts?.text,
-  ).toBe('Pago: 40 de comida y 1 200 de material')
-})
-
-it('names no pay when every amount is zero', () => {
-  expect(
-    newsRowOf(
-      spanishCopy,
-      { kind: 'jobCalledBack', params: { site, pay: noAmounts }, occurredAt },
-      now,
-    ).amounts?.text,
-  ).toBeUndefined()
 })
 
 it('names the refund of a stopped work', () => {
@@ -147,7 +98,7 @@ it('names the refund of a stopped work', () => {
       spanishCopy,
       {
         kind: 'buildingWorkStopped',
-        params: { building: 'homes', level: 3, refund: pay },
+        params: { building: 'homes', level: 3, refund },
         occurredAt,
       },
       now,
@@ -161,7 +112,7 @@ it('names the refund of a stopped hiring', () => {
       spanishCopy,
       {
         kind: 'hiringStopped',
-        params: { hire: 'worker', delivered: 2, stopped: 3, refund: pay },
+        params: { hire: 'worker', delivered: 2, stopped: 3, refund },
         occurredAt,
       },
       now,
@@ -202,13 +153,17 @@ it('reads the instant of the news', () => {
 it('writes a news row from the copy it is given', () => {
   const row = newsRowOf(
     noScaffold,
-    { kind: 'jobBack', params: { site, pay: { ...noAmounts, money: 60 } }, occurredAt },
+    {
+      kind: 'buildingWorkStopped',
+      params: { building: 'homes', level: 3, refund: { ...noAmounts, money: 60 } },
+      occurredAt,
+    },
     now,
   )
 
   expect([row.line.text, row.amounts?.text]).toEqual([
-    'Your team came back from region 1, area 3, site 12.',
-    'Pay: 60 money',
+    'You stopped the work: Homes, level 3.',
+    'Back to you: 60 money',
   ])
 })
 

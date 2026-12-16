@@ -9,10 +9,7 @@
         "material": 0
       },
       "durationSeconds": 120,
-      "people": 1,
-      "strength": 1,
-      "carry": 50,
-      "roadPercent": 100
+      "people": 1
     },
     "truck": {
       "cost": {
@@ -22,10 +19,7 @@
         "material": 60
       },
       "durationSeconds": 360,
-      "people": 1,
-      "strength": 3,
-      "carry": 200,
-      "roadPercent": 50
+      "people": 1
     }
   },
   "levels": [

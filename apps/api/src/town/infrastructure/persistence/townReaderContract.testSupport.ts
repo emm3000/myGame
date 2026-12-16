@@ -77,18 +77,18 @@ export const townReaderContract = (
       const read = await reader.townWithSchoolOf(ana)
 
       assert(read.ok && read.value !== undefined)
-      expect(Object.keys(read.value).sort()).toEqual(['cards', 'seenAt', 'seenTips', 'town'])
+      expect(Object.keys(read.value).sort()).toEqual(['cards', 'seenTips', 'town'])
     })
 
     it('reads the tips the player has seen', async () => {
       const { reader, towns, seenTips, registerPlayers } = await arrange()
       await registerPlayers([ana])
       assert((await towns.save(anasTown())).ok)
-      await seenTips.markSeen(ana, 'jobs')
+      await seenTips.markSeen(ana, 'office')
 
       const read = await reader.townWithSchoolOf(ana)
 
-      expect(read.ok && read.value?.seenTips).toEqual(['jobs'])
+      expect(read.ok && read.value?.seenTips).toEqual(['office'])
     })
   })
 }

@@ -7,7 +7,6 @@ import type {
   LessonLibrary,
   ReadOnlyTowns,
   ReportClosings,
-  SeenTowns,
   TownNewsReader,
   TownReader,
 } from '@mygame/domain'
@@ -16,7 +15,6 @@ import {
   type AfterResponse,
   type AfterResponseDrain,
   type ChromeProgressReader,
-  type CleanUpReader,
   type Clock,
   defaultMemoryTerms,
   type FailureSink,
@@ -26,7 +24,6 @@ import {
   type MemoryTerms,
   type PasswordHasher,
   type RandomSource,
-  type RegionMapReader,
   type SentenceFeedbackService,
   type Sessions,
   type SessionTokens,
@@ -54,9 +51,6 @@ import { CryptoRandomSource } from '#platform/infrastructure/system/CryptoRandom
 import { SystemClock } from '#platform/infrastructure/system/SystemClock'
 import { VercelAfterResponse } from '#platform/infrastructure/vercel/VercelAfterResponse'
 import { DrizzleReportClosings } from '#report/infrastructure/persistence/DrizzleReportClosings'
-import { DrizzleCleanUpRepository } from '#town/infrastructure/persistence/DrizzleCleanUpRepository'
-import { DrizzleRegionMapReader } from '#town/infrastructure/persistence/DrizzleRegionMapReader'
-import { DrizzleSeenTowns } from '#town/infrastructure/persistence/DrizzleSeenTowns'
 import { DrizzleTownNews } from '#town/infrastructure/persistence/DrizzleTownNews'
 import { DrizzleTownReader } from '#town/infrastructure/persistence/DrizzleTownReader'
 import { DrizzleTownRepository } from '#town/infrastructure/persistence/DrizzleTownRepository'
@@ -137,10 +131,7 @@ export type ComposedServer = MailSettings & {
   readonly towns: ReadOnlyTowns
   readonly townsWithSchool: TownReader
   readonly learners: LearnerReader
-  readonly seenTowns: SeenTowns
   readonly townNews: TownNewsReader
-  readonly regionMap: RegionMapReader
-  readonly cleanUps: CleanUpReader
   readonly cards: CardReader
   readonly accounts: Accounts
   readonly sessions: Sessions
@@ -189,10 +180,7 @@ export function composeServer(
     towns: new DrizzleTownRepository(database, 'lockFree'),
     townsWithSchool: new DrizzleTownReader(database),
     learners: new DrizzleLearnerReader(database),
-    seenTowns: new DrizzleSeenTowns(database),
     townNews: new DrizzleTownNews(database),
-    regionMap: new DrizzleRegionMapReader(database),
-    cleanUps: new DrizzleCleanUpRepository(database),
     cards: new DrizzleCardRepository(database),
     isSessionCookieSecure,
     failureSink: standardErrorSink,

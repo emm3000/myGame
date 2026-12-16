@@ -15,7 +15,6 @@ const lineOfTip: Readonly<Record<TipKind, (catalog: ChromeCatalog) => string>> =
   seasons: (catalog) => catalog.townTipSeasons(),
   waitingList: (catalog) => catalog.townTipWaitingList(),
   office: (catalog) => catalog.townTipOffice(),
-  jobs: (catalog) => catalog.townTipJobs(),
   fullStore: (catalog) => catalog.townTipFullStore(),
 }
 

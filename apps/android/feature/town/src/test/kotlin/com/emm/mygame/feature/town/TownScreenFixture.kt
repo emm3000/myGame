@@ -36,8 +36,6 @@ abstract class TownScreenFixture {
 
     protected var schoolOpens: Int = 0
 
-    protected var mapOpens: Int = 0
-
     protected val placeOpens: MutableList<TownBuildingKind> = mutableListOf()
 
     protected var newsOpens: Int = 0
@@ -136,7 +134,6 @@ abstract class TownScreenFixture {
                 onPlaceOpen = { opened: TownBuildingKind -> placeOpens += opened },
                 onNewsOpen = { newsOpens += 1 },
                 onSchoolOpen = { schoolOpens += 1 },
-                onMapOpen = { mapOpens += 1 },
                 ring = ring,
             )
         }

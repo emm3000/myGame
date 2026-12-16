@@ -16,8 +16,8 @@ import com.emm.mygame.core.designsystem.frame.BLOCK_HUE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.town.TownSite
 import com.emm.mygame.core.model.town.building.TownBuildingKind
+import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.uitesting.outlinedDoorOf
 import com.emm.mygame.core.uitesting.textStyleOf
@@ -58,15 +58,15 @@ class TodayNewsScreenTest {
 
     @Test
     fun `every other event is a plain row`() {
-        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(jobBack))))
+        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(hired))))
 
-        composeRule.onNodeWithText(JOB_BACK).performScrollTo()
+        composeRule.onNodeWithText(HIRED).performScrollTo()
         composeRule.onNode(peach).assertDoesNotExist()
     }
 
     @Test
     fun `What happened links to all the news`() {
-        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(jobBack))))
+        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(hired))))
 
         composeRule.onNode(outlinedDoorOf(ALL_THE_NEWS), useUnmergedTree = true).performScrollTo().performClick()
 
@@ -75,7 +75,7 @@ class TodayNewsScreenTest {
 
     @Test
     fun `Close asks to close the news`() {
-        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(jobBack))))
+        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(hired))))
 
         composeRule.onNodeWithText(CLOSE_THE_NEWS).performScrollTo().performClick()
 
@@ -121,7 +121,6 @@ class TodayNewsScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onMapOpen = {},
                         onNewsOpen = { newsOpened += 1 },
                         onTextOpen = {},
                         onRecordSettingsOpen = {},
@@ -148,7 +147,7 @@ class TodayNewsScreenTest {
 
     private companion object {
         const val FARM_BUILT: String = "Granja: ahora en nivel 2."
-        const val JOB_BACK: String = "Tu equipo volvió de la región 1, zona 2, sitio 3."
+        const val HIRED: String = "Contrataste 2 trabajadores."
         const val ALL_THE_NEWS: String = "Leer todas las noticias"
         const val CLOSE_THE_NEWS: String = "Cerrar las noticias"
         const val TOWN_NEWS: String = "Noticias del pueblo"
@@ -157,8 +156,8 @@ class TodayNewsScreenTest {
         val receivedAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
         val farmBuilt: TownNews =
             TownNews.BuildingWorkFinished(receivedAt - 20.minutes, TownBuildingKind.Farm, level = 2)
-        val jobBack: TownNews =
-            TownNews.JobBack(receivedAt - 30.minutes, TownSite(region = 1, area = 2, site = 3), pay = emptyList())
+        val hired: TownNews =
+            TownNews.HiringDelivered(receivedAt - 30.minutes, TownHireKind.Worker, count = 2)
         val caughtUp: TodayUiState.FirstCard =
             TodayUiState.FirstCard.CaughtUp(nextReview = null)
     }

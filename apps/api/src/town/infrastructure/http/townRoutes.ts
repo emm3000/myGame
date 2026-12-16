@@ -21,12 +21,6 @@ import {
 } from '../../hiring/infrastructure/http/hiringRoutes'
 import { placeHiringOrderDeclaration } from '../../hiring/infrastructure/http/PlaceHiringOrderController'
 import { stopHiringOrderDeclaration } from '../../hiring/infrastructure/http/StopHiringOrderController'
-import { callJobBackDeclaration } from '../../jobs/infrastructure/http/CallJobBackController'
-import { type JobsRouteDependencies, jobsRoutes } from '../../jobs/infrastructure/http/jobsRoutes'
-import { quoteCleanUpDeclaration } from '../../jobs/infrastructure/http/QuoteCleanUpController'
-import { quoteJobDeclaration } from '../../jobs/infrastructure/http/QuoteJobController'
-import { sendCleanUpDeclaration } from '../../jobs/infrastructure/http/SendCleanUpController'
-import { sendJobDeclaration } from '../../jobs/infrastructure/http/SendJobController'
 import {
   ResolveTownNewsController,
   type ResolveTownNewsControllerDependencies,
@@ -49,7 +43,6 @@ export type TownRouteDependencies = RequirePlayerDependencies &
   FoundTownControllerDependencies &
   BuildingRouteDependencies &
   HiringRouteDependencies &
-  JobsRouteDependencies &
   GuidanceRouteDependencies
 
 export const townDeclarations = {
@@ -60,11 +53,6 @@ export const townDeclarations = {
   stopWork: stopBuildingWorkDeclaration,
   placeHiring: placeHiringOrderDeclaration,
   stopHiring: stopHiringOrderDeclaration,
-  sendJob: sendJobDeclaration,
-  quoteJob: quoteJobDeclaration,
-  sendCleanUp: sendCleanUpDeclaration,
-  quoteCleanUp: quoteCleanUpDeclaration,
-  callJobBack: callJobBackDeclaration,
   markTipSeen: markTipSeenDeclaration,
 }
 
@@ -94,7 +82,6 @@ export const townRoutes = (dependencies: TownRouteDependencies): OpenAPIHono => 
   )
   buildingRoutes(routes, dependencies)
   hiringRoutes(routes, dependencies)
-  jobsRoutes(routes, dependencies)
   guidanceRoutes(routes, dependencies)
   return routes
 }

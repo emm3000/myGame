@@ -4,7 +4,6 @@ import {
   err,
   type HiringSlot,
   hireKinds,
-  type JobSlot,
   ok,
   type PlayerId,
   type Result,
@@ -17,14 +16,7 @@ import type { PostgresSession } from '#platform/infrastructure/persistence/conne
 import { violatedUniqueConstraint } from '#platform/infrastructure/persistence/violatedUniqueConstraint'
 import { aggregatedTown } from './aggregatedTown'
 import { townHires, townHiringOrders } from './hiringTables'
-import { townJobs } from './jobsTables'
-import {
-  hiringOrderColumns,
-  jobColumns,
-  storedBuildings,
-  townColumns,
-  waitingWorkColumns,
-} from './townColumns'
+import { hiringOrderColumns, storedBuildings, townColumns, waitingWorkColumns } from './townColumns'
 import { townFromRow } from './townFromRow'
 import { townBuildings, towns, townWaitingWork } from './townTables'
 
@@ -44,22 +36,6 @@ const saveHiringSlot = async (
     .insert(townHiringOrders)
     .values({ townId, ...columns })
     .onConflictDoUpdate({ target: townHiringOrders.townId, set: columns })
-}
-
-const saveJobSlot = async (
-  database: PostgresSession,
-  townId: string,
-  slot: JobSlot,
-): Promise<void> => {
-  const columns = jobColumns(slot)
-  if (columns === undefined) {
-    await database.delete(townJobs).where(eq(townJobs.townId, townId))
-    return
-  }
-  await database
-    .insert(townJobs)
-    .values({ townId, ...columns })
-    .onConflictDoUpdate({ target: townJobs.townId, set: columns })
 }
 
 const siteOf = ({ address: { region, area, site } }: Town): SiteAddress => ({ region, area, site })
@@ -133,7 +109,6 @@ export class DrizzleTownRepository implements TownRepository {
             .onConflictDoUpdate({ target: [townHires.townId, townHires.hire], set: { count } })
         }
         await saveHiringSlot(transaction, id, town.hiringSlot)
-        await saveJobSlot(transaction, id, town.jobSlot)
       })
       return ok(undefined)
     } catch (failure) {

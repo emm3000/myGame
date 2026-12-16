@@ -59,9 +59,7 @@ class TownRegisteredTest {
         stableWordCount = 0,
         retainedWordCount = 0,
         hiring = hiringOf(),
-        job = null,
         tip = null,
-        away = null,
         readAt = firstReadAt,
     )
 }

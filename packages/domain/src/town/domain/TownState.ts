@@ -5,7 +5,6 @@ import type { WorkSlot } from '../building/domain/BuildingWork'
 import type { WaitingList } from '../building/domain/WaitingList'
 import type { Hires } from '../hiring/domain/Hires'
 import type { HiringSlot } from '../hiring/domain/HiringOrder'
-import type { JobSlot } from '../jobs/domain/Job'
 import type { FullSince } from '../resources/domain/FullSince'
 import type { Stocks } from '../resources/domain/Stocks'
 import type { TownAddress } from './TownAddress'
@@ -24,7 +23,6 @@ export type TownState = {
   readonly skills: ReadonlyArray<TownSkill>
   readonly hires: Hires
   readonly hiringSlot: HiringSlot
-  readonly jobSlot: JobSlot
 }
 
 export type StoredTown = TownState & {

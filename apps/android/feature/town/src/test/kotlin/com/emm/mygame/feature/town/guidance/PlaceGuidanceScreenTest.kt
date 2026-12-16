@@ -28,7 +28,6 @@ class PlaceGuidanceScreenTest : TownScreenFixture() {
             TipKind.FullStore to TownBuildingKind.Storage,
             TipKind.People to TownBuildingKind.Homes,
             TipKind.Office to TownBuildingKind.Office,
-            TipKind.Jobs to TownBuildingKind.Office,
         )
         val shown: MutableState<TownUiState> = mutableStateOf(riverton)
         val opened: MutableState<TownBuildingKind?> = mutableStateOf(null)

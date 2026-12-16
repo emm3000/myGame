@@ -53,7 +53,6 @@ class TownTipStripTest {
                     state = homeWithTheTip,
                     onIntent = {},
                     onSchoolOpen = {},
-                    onMapOpen = {},
                 )
             }
         }

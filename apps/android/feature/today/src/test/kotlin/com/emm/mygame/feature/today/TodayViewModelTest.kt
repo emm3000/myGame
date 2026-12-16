@@ -173,25 +173,6 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `after an unreachable reread, the town is read at the next countdown before the retry is due`() = runTest {
-        val jobBesideAWork: TownSnapshot =
-            newTown(work = farmWorkLasting(3.minutes), job = jobOnTheWayLasting(3.minutes + 30.seconds))
-        val viewModel: TodayViewModel = shownOn(town = jobBesideAWork)
-        towns.answerRead(TownReadResult.Unreachable)
-        advanceTimeBy(3.minutes)
-        runCurrent()
-        advanceTimeBy(1.seconds)
-        runCurrent()
-        assertEquals(29.seconds, contentOf(viewModel).town?.job?.remaining)
-        towns.answerRead(TownReadResult.Read(newTown()))
-
-        advanceTimeBy(29.seconds)
-        runCurrent()
-
-        assertNull(contentOf(viewModel).town?.job)
-    }
-
-    @Test
     fun `a building work's row in In progress repaints each minute, then each second in its last minute`() = runTest {
         val viewModel: TodayViewModel = shownOn(town = newTown(work = farmWorkLasting(2.minutes)))
 
@@ -205,35 +186,9 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `the job out's row in In progress counts down to its next phase, each second in its last minute`() = runTest {
-        val viewModel: TodayViewModel = shownOn(town = newTown(job = jobOnTheWayLasting(2.minutes)))
-
-        viewModel.state.test {
-            assertEquals(outboundJobLeft(2.minutes), contentOf(awaitItem()).town?.job)
-            assertEquals(outboundJobLeft(1.minutes), contentOf(awaitItem()).town?.job)
-            assertEquals(outboundJobLeft(59.seconds), contentOf(awaitItem()).town?.job)
-            assertEquals(outboundJobLeft(58.seconds), contentOf(awaitItem()).town?.job)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `beside a longer job, the work's row repaints each second in its last minute`() = runTest {
-        val viewModel: TodayViewModel = shownOn(town = workBesideALongerJob())
-
-        viewModel.state.test {
-            assertEquals(farmWorkLeft(2.minutes), contentOf(awaitItem()).town?.work)
-            assertEquals(farmWorkLeft(1.minutes), contentOf(awaitItem()).town?.work)
-            assertEquals(farmWorkLeft(59.seconds), contentOf(awaitItem()).town?.work)
-            assertEquals(farmWorkLeft(58.seconds), contentOf(awaitItem()).town?.work)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `beside a longer job, the town is read again at the work's finish`() = runTest {
-        val viewModel: TodayViewModel = shownOn(town = workBesideALongerJob())
-        towns.answerRead(TownReadResult.Read(newTown(job = jobOnTheWayLasting(10.minutes))))
+    fun `the town is read again at the work's finish`() = runTest {
+        val viewModel: TodayViewModel = shownOn(town = newTown(work = farmWorkLasting(2.minutes)))
+        towns.answerRead(TownReadResult.Read(newTown()))
 
         advanceTimeBy(2.minutes)
         runCurrent()
@@ -426,15 +381,6 @@ class TodayViewModelTest {
         remaining = remaining,
         finishesAt = readAt + 2.minutes,
     )
-
-    private fun outboundJobLeft(remaining: Duration): TodayUiState.JobOut = TodayUiState.JobOut(
-        phase = TownSnapshot.JobPhase.Outbound,
-        remaining = remaining,
-        finishesAt = readAt + 2.minutes,
-    )
-
-    private fun workBesideALongerJob(): TownSnapshot =
-        newTown(work = farmWorkLasting(2.minutes), job = jobOnTheWayLasting(10.minutes))
 
     private fun twoReviewsDueAt(answeredAt: Instant): LearnerSnapshot =
         newLearner(LearnerNextStep.Reviews(count = 2, readFirst = emptyList()), answeredAt = answeredAt)

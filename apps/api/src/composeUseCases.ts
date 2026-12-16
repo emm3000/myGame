@@ -5,26 +5,18 @@ import {
   type AskSentenceFeedbackDependencies,
   BeginPlacement,
   type BeginPlacementDependencies,
-  CallJobBack,
-  type CallJobBackDependencies,
   FoundTown,
   type FoundTownDependencies,
   MarkTipSeen,
   type MarkTipSeenDependencies,
   PlaceHiringOrder,
   type PlaceHiringOrderDependencies,
-  QuoteCleanUp,
-  type QuoteCleanUpDependencies,
-  QuoteJob,
-  type QuoteJobDependencies,
   ReadChromePhase,
   type ReadChromePhaseDependencies,
   ReadLearnerSnapshot,
   type ReadLearnerSnapshotDependencies,
   ReadPlacement,
   type ReadPlacementDependencies,
-  ReadRegionMap,
-  type ReadRegionMapDependencies,
   RequestPasswordReset,
   type RequestPasswordResetDependencies,
   RequestReviewHint,
@@ -37,10 +29,6 @@ import {
   type ResolveCurrentTownDependencies,
   ResolveTownNews,
   type ResolveTownNewsDependencies,
-  SendCleanUp,
-  type SendCleanUpDependencies,
-  SendJob,
-  type SendJobDependencies,
   ServeDueReviews,
   type ServeDueReviewsDependencies,
   ServeReport,
@@ -77,12 +65,6 @@ export type UseCaseDependencies = SignUpDependencies &
   FoundTownDependencies &
   ReadLearnerSnapshotDependencies &
   ResolveCurrentTownDependencies &
-  SendJobDependencies &
-  QuoteJobDependencies &
-  SendCleanUpDependencies &
-  QuoteCleanUpDependencies &
-  CallJobBackDependencies &
-  ReadRegionMapDependencies &
   StartBuildingWorkDependencies &
   StopBuildingWorkDependencies &
   PlaceHiringOrderDependencies &
@@ -112,12 +94,6 @@ export type UseCases = {
   readonly foundTown: FoundTown
   readonly readLearnerSnapshot: ReadLearnerSnapshot
   readonly resolveCurrentTown: ResolveCurrentTown
-  readonly sendJob: SendJob
-  readonly quoteJob: QuoteJob
-  readonly sendCleanUp: SendCleanUp
-  readonly quoteCleanUp: QuoteCleanUp
-  readonly callJobBack: CallJobBack
-  readonly readRegionMap: ReadRegionMap
   readonly startBuildingWork: StartBuildingWork
   readonly stopBuildingWork: StopBuildingWork
   readonly placeHiringOrder: PlaceHiringOrder
@@ -148,12 +124,6 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   foundTown: new FoundTown(adapters),
   readLearnerSnapshot: new ReadLearnerSnapshot(adapters),
   resolveCurrentTown: new ResolveCurrentTown(adapters),
-  sendJob: new SendJob(adapters),
-  quoteJob: new QuoteJob(adapters),
-  sendCleanUp: new SendCleanUp(adapters),
-  quoteCleanUp: new QuoteCleanUp(adapters),
-  callJobBack: new CallJobBack(adapters),
-  readRegionMap: new ReadRegionMap(adapters),
   startBuildingWork: new StartBuildingWork(adapters),
   stopBuildingWork: new StopBuildingWork(adapters),
   placeHiringOrder: new PlaceHiringOrder(adapters),

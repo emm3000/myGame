@@ -99,7 +99,6 @@ class TownPageFocusRingTest {
                     onPlaceOpen = {},
                     onNewsOpen = {},
                     onSchoolOpen = {},
-                    onMapOpen = {},
                 )
             }
         }

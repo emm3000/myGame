@@ -5,7 +5,6 @@ const everyTip: Readonly<Record<TipKind, true>> = {
   seasons: true,
   waitingList: true,
   office: true,
-  jobs: true,
   fullStore: true,
 }
 

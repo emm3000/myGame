@@ -9,9 +9,8 @@ import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
+import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
@@ -22,24 +21,16 @@ import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private val previewLesson: LessonId = LessonId("lesson-1")
 
 private val previewAt: Instant = Instant.parse("2026-11-18T23:15:00Z")
 
-private val previewGained: List<TownSnapshot.Cost> = listOf(
-    TownSnapshot.Cost(TownResourceKind.Money, 120),
-    TownSnapshot.Cost(TownResourceKind.Food, 45),
-)
-
 private val previewWhatHappened: TodayUiState.WhatHappened = TodayUiState.WhatHappened(
     events = listOf(
         TodayUiState.NewsEvent.Achievement(TownNews.BuildingWorkFinished(previewAt, TownBuildingKind.Farm, level = 2)),
-        TodayUiState.NewsEvent.Plain(
-            TownNews.JobBack(previewAt, TownSite(region = 1, area = 2, site = 3), pay = emptyList()),
-        ),
+        TodayUiState.NewsEvent.Plain(TownNews.HiringDelivered(previewAt, TownHireKind.Worker, count = 3)),
     ),
     receivedAt = previewAt,
     close = TodayUiState.NewsClose.Idle,
@@ -56,7 +47,6 @@ private val previewNextLevel: NextLevelLine = NextLevelLine(
 private val previewNavigation: TodayNavigation = TodayNavigation(
     onLessonOpen = {},
     onReviewsOpen = {},
-    onMapOpen = {},
     onNewsOpen = {},
     onTextOpen = {},
     onRecordSettingsOpen = {},
@@ -81,10 +71,8 @@ private class TodayStates : PreviewParameterProvider<TodayUiState> {
             first = TodayUiState.FirstCard.Study(previewLesson, number = 1),
             start = TodayUiState.LessonStart.Idle,
             town = TodayUiState.TownRows(
-                gained = previewGained,
                 whatHappened = previewWhatHappened,
                 work = null,
-                job = null,
                 canDo = listOf(TodayUiState.CanDo(TownBuildingKind.Farm, previewNextLevel)),
                 locked = listOf(
                     TodayUiState.Locked(
@@ -102,10 +90,8 @@ private class TodayStates : PreviewParameterProvider<TodayUiState> {
             first = TodayUiState.FirstCard.Reviews(count = 10, readFirst = previewLesson),
             start = TodayUiState.LessonStart.Idle,
             town = TodayUiState.TownRows(
-                gained = emptyList(),
                 whatHappened = null,
                 work = TodayUiState.RunningWork(TownBuildingKind.Farm, level = 2, remaining = 40.minutes, previewAt),
-                job = TodayUiState.JobOut(TownSnapshot.JobPhase.Outbound, remaining = 45.seconds, previewAt),
                 canDo = emptyList(),
                 locked = emptyList(),
                 build = StartStatus.Idle,

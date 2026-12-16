@@ -354,15 +354,6 @@ it("hires from the office's page and draws the order the api returned", async ()
   expect(town).toHaveBeenCalledTimes(1)
 })
 
-it("opens the region map from the office's page", async () => {
-  const router = await showPath('/town/office')
-
-  fireEvent.click(page().getByRole('link', { name: es.mapRowLink() }))
-  await passSeconds(0)
-
-  expect(router.state.location.pathname).toBe('/town/map')
-})
-
 it("opens the lessons from the school's page", async () => {
   const router = await showPath('/town/school')
 

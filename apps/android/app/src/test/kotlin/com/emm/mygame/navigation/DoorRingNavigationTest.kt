@@ -17,7 +17,6 @@ class DoorRingNavigationTest(private val door: Door) : AppNavigationFixture() {
 
     enum class Door(val stack: List<Destination>, val backLink: String) {
         News(listOf(Destination.Today, Destination.Town, Destination.News), "Pueblo"),
-        Map(listOf(Destination.Today, Destination.Town, Destination.Map), "Pueblo"),
         SchoolText(listOf(Destination.Today, Destination.School, Destination.SchoolText(TextId("text-1"))), "Aprender"),
     }
 

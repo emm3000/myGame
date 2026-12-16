@@ -10,8 +10,6 @@ type SchoolEvent = EventOf<'lessonStudied' | 'lessonStopped' | 'skillEarned'>
 
 type HiringEvent = EventOf<'hiringDelivered' | 'hiringStopped'>
 
-type JobsEvent = EventOf<'jobBack' | 'jobCalledBack' | 'cleanUpDone' | 'cleanUpFailed'>
-
 const buildingNewsItemOf = (event: BuildingEvent, occurredAt: string): TownNewsItem => {
   switch (event.kind) {
     case 'buildingWorkFinished':
@@ -65,26 +63,6 @@ const hiringNewsItemOf = (event: HiringEvent, occurredAt: string): TownNewsItem 
   }
 }
 
-const jobsNewsItemOf = (event: JobsEvent, occurredAt: string): TownNewsItem => {
-  switch (event.kind) {
-    case 'jobBack':
-    case 'jobCalledBack':
-      return {
-        kind: event.kind,
-        params: { site: { ...event.site }, pay: { ...event.pay } },
-        occurredAt,
-      }
-    case 'cleanUpDone':
-      return {
-        kind: event.kind,
-        params: { site: { ...event.site }, reward: { ...event.reward } },
-        occurredAt,
-      }
-    case 'cleanUpFailed':
-      return { kind: event.kind, params: { site: { ...event.site } }, occurredAt }
-  }
-}
-
 export const presentTownNewsItem = (event: TownEvent): TownNewsItem => {
   const occurredAt = isoOf(event.occurredAt)
   switch (event.kind) {
@@ -98,11 +76,6 @@ export const presentTownNewsItem = (event: TownEvent): TownNewsItem => {
     case 'hiringDelivered':
     case 'hiringStopped':
       return hiringNewsItemOf(event, occurredAt)
-    case 'jobBack':
-    case 'jobCalledBack':
-    case 'cleanUpDone':
-    case 'cleanUpFailed':
-      return jobsNewsItemOf(event, occurredAt)
     case 'becameCity':
       return { kind: event.kind, occurredAt }
   }

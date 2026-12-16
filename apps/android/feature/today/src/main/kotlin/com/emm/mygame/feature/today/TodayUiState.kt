@@ -4,7 +4,6 @@ import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.projection.town.building.BlockReason
@@ -31,10 +30,8 @@ sealed interface TodayUiState {
     ) : TodayUiState
 
     data class TownRows(
-        val gained: List<TownSnapshot.Cost>,
         val whatHappened: WhatHappened?,
         val work: RunningWork?,
-        val job: JobOut?,
         val canDo: List<CanDo>,
         val locked: List<Locked>,
         val build: StartStatus,
@@ -102,8 +99,6 @@ sealed interface TodayUiState {
     data class CanDo(val building: TownBuildingKind, val next: NextLevelLine)
 
     data class Locked(val building: TownBuildingKind, val next: NextLevelLine, val block: BlockReason)
-
-    data class JobOut(val phase: TownSnapshot.JobPhase, val remaining: Duration, val finishesAt: Instant)
 
     sealed interface LessonStart {
 

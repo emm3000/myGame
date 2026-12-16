@@ -22,7 +22,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameColors
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
@@ -66,14 +65,6 @@ class TodayRowFillsTest {
     }
 
     @Test
-    fun `draws the gains on surface-sunken`() {
-        show(rowsContent.copy(town = townRows.copy(gained = listOf(TownSnapshot.Cost(TownResourceKind.Food, 30)))))
-
-        val gain: SemanticsNodeInteraction = composeRule.onNode(hasText("comida", substring = true))
-        assertEquals(hexOf(colors?.surfaceSunken), hexOf(colorBeside(gain)))
-    }
-
-    @Test
     fun `draws no hairline between the can-do, locked and work rows`() {
         show(rowsContent)
 
@@ -98,7 +89,6 @@ class TodayRowFillsTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onMapOpen = {},
                         onNewsOpen = {},
                         onTextOpen = {},
                         onRecordSettingsOpen = {},

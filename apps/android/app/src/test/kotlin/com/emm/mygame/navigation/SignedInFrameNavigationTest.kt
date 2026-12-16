@@ -26,7 +26,6 @@ class SignedInFrameNavigationTest(private val screen: Screen) : AppNavigationFix
         School(listOf(Destination.Today, Destination.School)),
         Settings(listOf(Destination.Today, Destination.Settings)),
         News(listOf(Destination.Today, Destination.Town), doorAbove = "Noticias del pueblo"),
-        Map(listOf(Destination.Today, Destination.Town, Destination.Map)),
     }
 
     @Test

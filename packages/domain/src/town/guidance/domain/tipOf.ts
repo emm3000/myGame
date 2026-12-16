@@ -6,7 +6,6 @@ import { derivePeopleForWork } from '../../building/domain/derivePeopleForWork'
 import { seasonPercentsAt } from '../../domain/seasonPercentsAt'
 import type { Town } from '../../domain/Town'
 import type { TownCatalog } from '../../domain/TownCatalog'
-import { hireKinds } from '../../hiring/domain/hireKinds'
 import { accrueTown } from '../../resources/domain/accrueTown'
 import { resourceKinds } from '../../resources/domain/resourceKinds'
 import type { TipKind } from './TipKind'
@@ -44,11 +43,6 @@ const changesProduction: Trigger = ({ at }, catalog) => {
   return ok(resourceKinds.some((resource) => percent[resource] !== UNCHANGED_PERCENT))
 }
 
-const holdsHireAtHome: Trigger = ({ town, at }) => {
-  const atHome = town.hiresAtHomeAt(at)
-  return ok(hireKinds.some((hire) => atHome[hire] > 0))
-}
-
 const holdsFullStore: Trigger = ({ town, at }, catalog) => {
   const accrual = accrueTown(town, catalog, at)
   if (!accrual.ok) {
@@ -63,7 +57,6 @@ const triggers: Readonly<Record<TipKind, Trigger>> = {
   seasons: changesProduction,
   waitingList: ({ town }) => ok(town.workSlot.kind === 'busy'),
   office: ({ town }) => ok(town.buildingLevels.office > 0),
-  jobs: holdsHireAtHome,
   fullStore: holdsFullStore,
 }
 

@@ -21,7 +21,6 @@
     <string name="town_level">Nivel {level}</string>
     <string name="town_level_in_work">{level} · {inWork}</string>
     <string name="town_loading">Estamos leyendo tu pueblo…</string>
-    <string name="town_map_link">Ir al mapa</string>
     <string name="town_naming_field">Nombre del pueblo</string>
     <string name="town_naming_go_to_town">Ir a tu pueblo</string>
     <string name="town_naming_mayor">Ahora diriges tu propio pueblo.</string>
@@ -101,8 +100,7 @@
     <string name="town_stock_of">de {capacity}</string>
     <string name="town_tip_close">Cerrar el consejo</string>
     <string name="town_tip_full_store">Cuando el dinero, la comida, la energía o el material están llenos, tu pueblo no gana más. Construye el almacén para guardar más.</string>
-    <string name="town_tip_jobs">Tus trabajadores y camiones están libres. Envía un equipo a un trabajo en el mapa a cambio de un pago.</string>
-    <string name="town_tip_office">En la oficina puedes contratar trabajadores y camiones. Envíalos a trabajos en el mapa.</string>
+    <string name="town_tip_office">En la oficina puedes contratar trabajadores y camiones.</string>
     <string name="town_tip_people">Las obras necesitan gente libre. Construye los hogares para tener más gente.</string>
     <string name="town_tip_seasons">En primavera, verano, otoño e invierno, tu pueblo puede ganar más o menos.</string>
     <string name="town_tip_title">Consejo</string>

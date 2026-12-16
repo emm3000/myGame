@@ -136,17 +136,6 @@ describe('JsonTownCatalog', () => {
     expect(startingUpOn(directory)).toThrow(/town\.json is malformed/)
   })
 
-  it('gives a worker less carry and a slower road than a truck', () => {
-    const catalog = shippedCatalog()
-    const worker = catalog.hireTermsOf('worker')
-    const truck = catalog.hireTermsOf('truck')
-
-    expect([worker.carry < truck.carry, worker.roadPercent > truck.roadPercent]).toEqual([
-      true,
-      true,
-    ])
-  })
-
   it('fails at start-up on an office no level of which hires a kind', () => {
     const directory = withTownContent(
       rewritten('office.json', (office) => ({

@@ -25,16 +25,7 @@ export function PlaceOwnParts({
         </ButtonLink>
       )
     case 'office':
-      return (
-        <>
-          <HiringSection town={town} hiring={hiring} />
-          <div className="flex flex-col border-line border-t pt-4">
-            <ButtonLink tone="door" to="/town/map">
-              <LabelText label={copy.chrome((catalog) => catalog.mapRowLink())} />
-            </ButtonLink>
-          </div>
-        </>
-      )
+      return <HiringSection town={town} hiring={hiring} />
     case 'homes':
     case 'farm':
     case 'factory':

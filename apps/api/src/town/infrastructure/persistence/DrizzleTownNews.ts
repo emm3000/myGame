@@ -4,7 +4,6 @@ import {
   keptEventsPerTown,
   ok,
   type Result,
-  type SiteAddress,
   type Stocks,
   type TownEvent,
   type TownId,
@@ -24,12 +23,6 @@ const amountsOf = (stocks: Stocks): Partial<NewEventRow> => ({
   amountFood: stocks.food,
   amountPower: stocks.power,
   amountMaterial: stocks.material,
-})
-
-const siteColumnsOf = ({ region, area, site }: SiteAddress): Partial<NewEventRow> => ({
-  region,
-  area,
-  site,
 })
 
 const payloadOf = (event: TownEvent): Omit<NewEventRow, 'townId' | 'occurredAt'> => {
@@ -68,14 +61,6 @@ const payloadOf = (event: TownEvent): Omit<NewEventRow, 'townId' | 'occurredAt'>
         stoppedCount: event.stopped,
         ...amountsOf(event.refund),
       }
-    case 'jobBack':
-      return { kind: 'job_back', ...siteColumnsOf(event.site), ...amountsOf(event.pay) }
-    case 'jobCalledBack':
-      return { kind: 'job_called_back', ...siteColumnsOf(event.site), ...amountsOf(event.pay) }
-    case 'cleanUpDone':
-      return { kind: 'clean_up_done', ...siteColumnsOf(event.site), ...amountsOf(event.reward) }
-    case 'cleanUpFailed':
-      return { kind: 'clean_up_failed', ...siteColumnsOf(event.site) }
     case 'becameCity':
       return { kind: 'became_city' }
     default: {
@@ -120,7 +105,7 @@ export class DrizzleTownNews implements TownNews, TownNewsReader {
       .from(townEvents)
       .where(eq(townEvents.townId, townId))
       .orderBy(desc(townEvents.occurredAt), desc(townEvents.id))
-    return rows.map(townEventFromRow)
+    return rows.flatMap((row) => townEventFromRow(row) ?? [])
   }
 
   async newsAfter(townId: TownId, after: Instant): Promise<ReadonlyArray<TownEvent>> {
@@ -134,6 +119,6 @@ export class DrizzleTownNews implements TownNews, TownNewsReader {
         ),
       )
       .orderBy(desc(townEvents.occurredAt), desc(townEvents.id))
-    return rows.map(townEventFromRow)
+    return rows.flatMap((row) => townEventFromRow(row) ?? [])
   }
 }

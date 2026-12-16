@@ -34,12 +34,11 @@ Two colors come from the client, never from the file: level 0 takes `surface-sun
 - Every window sits wholly on the silhouette, since `on-block` off it is lost on a dark surface, and clear of every other window, since a window under another changes nothing at its level.
 - No people.
 - A word's silhouette is its place's, with no windows.
-- A waste site is one single-fill silhouette tinted `ink-muted` by the client, so it never reads as a place or a resource: a heap on the base line at y 140, with no windows, each size wider and taller than the one before.
 
 ## Consistency rules
 
 - Every family is checked on a contact sheet of the whole family before commit, the seven places side by side at levels 0, 1 and 10, in light and in dark; an outlier is redrawn, never kept.
-- File names: `places/<word>.svg`, the `BuildingKind` as the callers pass it (`homes.svg`, `powerStation.svg`), and `waste/waste-<size>.svg`, under `apps/web/public/art/`.
+- File names: `places/<word>.svg`, the `BuildingKind` as the callers pass it (`homes.svg`, `powerStation.svg`), under `apps/web/public/art/`.
 
 ## Model and size
 

@@ -2,7 +2,7 @@ import type { DomainError } from '#DomainError'
 import type { PlayerId } from '#player/PlayerId'
 import { err, ok, type Result } from '#Result'
 import type { Instant } from '#time/Instant'
-import { settleTownTo } from '../domain/settleTownTo'
+import { finishBuildingWork } from '../building/domain/finishBuildingWork'
 import type { ChangedTown } from '../domain/Town'
 import type { TownCatalog } from '../domain/TownCatalog'
 import type { TownRepository } from '../domain/TownRepository'
@@ -20,14 +20,14 @@ export const resolveStoredTown = async (
   if (stored.value === undefined) {
     return err({ kind: 'TownNotFound', playerId })
   }
-  const settled = settleTownTo(stored.value, catalog, now)
-  if (!settled.ok) {
-    return settled
+  const finished = finishBuildingWork(stored.value, catalog, now)
+  if (!finished.ok) {
+    return finished
   }
-  const town = settled.value.town
+  const town = finished.value.town
   const closed = town.hiring.close(now)
   return ok({
     town: town.changedBy(closed.state),
-    events: [...settled.value.events, ...closed.events],
+    events: [...finished.value.events, ...closed.events],
   })
 }

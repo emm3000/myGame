@@ -47,7 +47,6 @@ export const inMemoryTowns = (
         waitingList: town.waitingList,
         hires: town.hires,
         hiringSlot: town.hiringSlot,
-        jobSlot: town.jobSlot,
         skills: earned.value,
       })
     },

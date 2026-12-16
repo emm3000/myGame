@@ -158,7 +158,6 @@ class TownLanguageTest {
                         state = state,
                         onIntent = {},
                         onSchoolOpen = {},
-                        onMapOpen = {},
                     )
                 }
             }
@@ -203,7 +202,6 @@ class TownLanguageTest {
         show(bothPhase, home, place = TownBuildingKind.Office)
 
         assertEnglishOverSpanish("Hiring", "Contratación")
-        assertEnglishOverSpanish("Go to the map", "Ir al mapa")
     }
 
     @Test

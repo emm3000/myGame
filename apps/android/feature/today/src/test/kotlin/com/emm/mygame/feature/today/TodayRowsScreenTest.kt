@@ -218,7 +218,6 @@ class TodayRowsScreenTest {
         val navigation: TodayNavigation = TodayNavigation(
             onLessonOpen = {},
             onReviewsOpen = {},
-            onMapOpen = {},
             onNewsOpen = {},
             onTextOpen = {},
             onRecordSettingsOpen = {},

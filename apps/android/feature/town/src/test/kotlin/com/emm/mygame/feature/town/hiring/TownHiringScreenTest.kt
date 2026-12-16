@@ -405,7 +405,6 @@ class TownHiringScreenTest {
                         state = homeWith(shown.value),
                         onIntent = { intent: TownIntent -> intents += intent },
                         onSchoolOpen = {},
-                        onMapOpen = {},
                     )
                 }
             }
@@ -445,7 +444,6 @@ class TownHiringScreenTest {
                     state = homeWith(shown),
                     onIntent = { intent: TownIntent -> intents += intent },
                     onSchoolOpen = { },
-                    onMapOpen = {},
                 )
             }
         }

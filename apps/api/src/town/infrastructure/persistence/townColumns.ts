@@ -1,11 +1,8 @@
-import type { BuildingKind, HiringSlot, Instant, JobSlot, Town, WorkSlot } from '@mygame/domain'
+import type { BuildingKind, HiringSlot, Instant, Town, WorkSlot } from '@mygame/domain'
 import type { townHiringOrders } from './hiringTables'
-import type { townJobs } from './jobsTables'
 import type { TownRow, townBuilding, townWaitingWork } from './townTables'
 
 type StoredTownBuilding = (typeof townBuilding.enumValues)[number]
-
-type SavedTownRow = Omit<TownRow, 'seenAt'>
 
 type WaitingRow = typeof townWaitingWork.$inferSelect
 
@@ -22,8 +19,6 @@ type WorkSlotColumns = Pick<
 >
 
 type HiringOrderColumns = Omit<typeof townHiringOrders.$inferInsert, 'townId'>
-
-type JobColumns = Omit<typeof townJobs.$inferInsert, 'townId'>
 
 export const storedBuildings: Readonly<Record<BuildingKind, StoredTownBuilding>> = {
   homes: 'homes',
@@ -63,7 +58,7 @@ const workSlotColumnsOf = (slot: WorkSlot): WorkSlotColumns => {
   }
 }
 
-export const townColumns = (town: Town): SavedTownRow => ({
+export const townColumns = (town: Town): TownRow => ({
   id: town.id,
   playerId: town.playerId,
   region: town.address.region,
@@ -107,32 +102,4 @@ export const hiringOrderColumns = (slot: HiringSlot): HiringOrderColumns | undef
         costMaterial: slot.costPerHire.material,
         secondsPerHire: slot.secondsPerHire,
         startedAt: new Date(slot.startedAt.epochMilliseconds),
-      }
-
-export const jobColumns = (slot: JobSlot): JobColumns | undefined =>
-  slot.kind === 'idle'
-    ? undefined
-    : {
-        region: slot.site.region,
-        area: slot.site.area,
-        site: slot.site.site,
-        workerCount: slot.team.worker,
-        truckCount: slot.team.truck,
-        hours: slot.hours,
-        sentAt: new Date(slot.sentAt.epochMilliseconds),
-        oneWaySeconds: slot.oneWaySeconds,
-        payMoney: slot.pay.money,
-        payFood: slot.pay.food,
-        payPower: slot.pay.power,
-        payMaterial: slot.pay.material,
-        payPercentMoney: slot.payPercent.money,
-        payPercentFood: slot.payPercent.food,
-        payPercentPower: slot.payPercent.power,
-        payPercentMaterial: slot.payPercent.material,
-        calledBackAt:
-          slot.calledBackAt === undefined ? null : new Date(slot.calledBackAt.epochMilliseconds),
-        wasteSize: slot.cleanUp?.size ?? null,
-        waste: slot.cleanUp?.waste ?? null,
-        strength: slot.cleanUp?.strength ?? null,
-        hasArrived: slot.cleanUp?.hasArrived ?? false,
       }

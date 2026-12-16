@@ -20,7 +20,6 @@ import { AppShell } from '../shell/AppShell'
 import { SpokenLines } from '../shell/SpokenLines'
 import { shellFrameOf } from '../shell/shellFrameOf'
 import { TownContext } from '../town/TownContext'
-import { useForgetAwayOnLeavingToday } from '../town/useForgetAwayOnLeavingToday'
 import { useTown } from '../town/useTown'
 import { useResendVerification } from '../verification/useResendVerification'
 
@@ -34,7 +33,6 @@ function SignedInTown({ player }: { readonly player: Player }): ReactElement {
   const learner = useLearner(apiClient)
   const live = town.state.kind === 'live' ? town.state : undefined
   const pathname = useLocation({ select: (location) => location.pathname })
-  useForgetAwayOnLeavingToday(pathname, town.forgetAway)
   const learnerRead = learner.state.kind === 'read' ? learner.state : undefined
   const overview = learnerRead?.learner.overview
   const { scaffold, chromePhase } = newestLanguageOf(player, overview)

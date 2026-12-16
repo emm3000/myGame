@@ -4,12 +4,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.uitesting.outlinedDoorOf
 import com.emm.mygame.feature.town.TownScreenFixture
-import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,15 +33,6 @@ class HiringSectionScreenTest : TownScreenFixture() {
         show(riverton, place = TownBuildingKind.Office)
 
         composeRule.onAllNodesWithText(OFFICE, useUnmergedTree = true).assertCountEquals(1)
-    }
-
-    @Test
-    fun `opens the map from the office page's outlined door`() {
-        show(riverton, place = TownBuildingKind.Office)
-
-        composeRule.onNode(outlinedDoorOf("Ir al mapa"), useUnmergedTree = true).performScrollTo().performClick()
-
-        assertEquals(1, mapOpens)
     }
 
     private companion object {

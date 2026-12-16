@@ -4,7 +4,6 @@ import type { BuildingKind } from '../building/domain/BuildingKind'
 import type { HireKind } from '../hiring/domain/HireKind'
 import type { ResourceKind } from '../resources/domain/ResourceKind'
 import type { Stocks } from '../resources/domain/Stocks'
-import type { SiteAddress } from './SiteAddress'
 
 type Occurred = { readonly occurredAt: Instant }
 
@@ -40,18 +39,6 @@ export type TownEvent =
       readonly stopped: number
       readonly refund: Stocks
     })
-  | (Occurred & { readonly kind: 'jobBack'; readonly site: SiteAddress; readonly pay: Stocks })
-  | (Occurred & {
-      readonly kind: 'jobCalledBack'
-      readonly site: SiteAddress
-      readonly pay: Stocks
-    })
-  | (Occurred & {
-      readonly kind: 'cleanUpDone'
-      readonly site: SiteAddress
-      readonly reward: Stocks
-    })
-  | (Occurred & { readonly kind: 'cleanUpFailed'; readonly site: SiteAddress })
   | (Occurred & { readonly kind: 'becameCity' })
 
 export type TownEventKind = TownEvent['kind']

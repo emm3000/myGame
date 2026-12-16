@@ -9,7 +9,7 @@ export const placeViewBox = `0 0 ${placeWidth} ${placeHeight}`
 
 export const windowCount = 10
 
-export type PlaceShapes = {
+type PlaceShapes = {
   readonly silhouette: ReadonlyArray<ArtTag>
   readonly windows: ReadonlyArray<ArtTag>
 }

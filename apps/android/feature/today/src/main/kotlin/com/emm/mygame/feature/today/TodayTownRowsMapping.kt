@@ -3,7 +3,6 @@ package com.emm.mygame.feature.today
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.jobs.nextInstant
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.NextLevelLine
@@ -17,16 +16,13 @@ import kotlin.time.Instant
 internal fun TownSnapshot.rowsAt(
     now: Instant,
     gap: Duration,
-    gained: List<TownSnapshot.Cost>,
     whatHappened: TodayUiState.WhatHappened?,
     build: StartStatus,
 ): TodayUiState.TownRows {
     val reaches: List<Reach> = reachesAt(now, gap)
     return TodayUiState.TownRows(
-        gained = gained,
         whatHappened = whatHappened,
         work = work.slot?.runningAt(now, gap),
-        job = job?.outAt(now, gap),
         canDo = reaches.filter { reach: Reach -> reach.block == null }
             .map { reach: Reach -> TodayUiState.CanDo(reach.building, reach.next) },
         locked = reaches.mapNotNull { reach: Reach ->
@@ -35,8 +31,6 @@ internal fun TownSnapshot.rowsAt(
         build = build,
     )
 }
-
-internal fun TownSnapshot.countdownsAt(): List<Instant> = listOfNotNull(work.slot?.finishesAt, job?.nextInstant())
 
 internal fun TownSnapshot.nearestReadyLeftAt(now: Instant, gap: Duration): Duration? = reachesAt(now, gap)
     .mapNotNull { reach: Reach -> (reach.block as? BlockReason.Resources)?.ready?.remaining }
@@ -61,12 +55,3 @@ private fun TownSnapshot.WorkItem.runningAt(now: Instant, gap: Duration): TodayU
         remaining = countdownTo(finishesAt = finishesAt, now = now),
         finishesAt = finishesAt - gap,
     )
-
-private fun TownSnapshot.Job.outAt(now: Instant, gap: Duration): TodayUiState.JobOut {
-    val next: Instant = nextInstant()
-    return TodayUiState.JobOut(
-        phase = phase,
-        remaining = countdownTo(finishesAt = next, now = now),
-        finishesAt = next - gap,
-    )
-}

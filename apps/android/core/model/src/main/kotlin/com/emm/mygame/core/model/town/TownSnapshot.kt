@@ -5,7 +5,6 @@ import com.emm.mygame.core.model.town.building.NeededWordKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.guidance.TipKind
 import com.emm.mygame.core.model.town.hiring.TownHireKind
-import com.emm.mygame.core.model.town.jobs.WasteSize
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -22,13 +21,9 @@ data class TownSnapshot(
     val stableWordCount: Int,
     val retainedWordCount: Int,
     val hiring: Hiring,
-    val job: Job?,
     val tip: TipKind?,
-    val away: Away?,
     val readAt: Instant,
 ) {
-
-    data class Away(val gained: List<Cost>)
 
     data class Stock(
         val kind: TownResourceKind,
@@ -81,30 +76,4 @@ data class TownSnapshot(
     )
 
     data class HireTerms(val costs: List<Cost>, val secondsPerHire: Int, val people: Int, val requiredOfficeLevel: Int)
-
-    data class Job(
-        val site: TownSite,
-        val team: Map<TownHireKind, Int>,
-        val task: JobTask,
-        val pay: Map<TownResourceKind, Long>,
-        val phase: JobPhase,
-        val sentAt: Instant,
-        val arrivesAt: Instant,
-        val leavesAt: Instant,
-        val returnsAt: Instant,
-        val calledBackAt: Instant?,
-    )
-
-    sealed interface JobTask {
-
-        data class Hours(val hours: Int) : JobTask
-
-        data class CleanUp(val size: WasteSize, val waste: Int) : JobTask
-    }
-
-    enum class JobPhase {
-        Outbound,
-        Working,
-        Returning,
-    }
 }

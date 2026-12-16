@@ -5,6 +5,5 @@ enum class TipKind {
     Seasons,
     WaitingList,
     Office,
-    Jobs,
     FullStore,
 }

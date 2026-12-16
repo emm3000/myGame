@@ -1,7 +1,7 @@
 import { Instant, Town, TownAddress, TownName } from '@mygame/domain'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import { afterAll, assert, beforeAll } from 'vitest'
+import { afterAll, assert, beforeAll, expect, it } from 'vitest'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import { DrizzleSeenTips } from './DrizzleSeenTips'
 import { DrizzleTownReader } from './DrizzleTownReader'
@@ -67,4 +67,24 @@ seenTipsContract('DrizzleSeenTips', async () => {
       return read.value.seenTips
     },
   }
+})
+
+it('reads the seen tips of a player who saw the jobs tip, without it', async () => {
+  await emptyDatabase()
+  const database = drizzle(pool)
+  const ana = '00000000-0000-4000-8000-000000000001'
+  await pool.query(
+    `INSERT INTO players (id, email, password_hash, created_at, report_read_at, scaffold)
+     VALUES ($1, 'ana@example.com', 'argon2id-hash', '2026-11-11T08:00:00Z', '2026-11-11T08:00:00Z', 'es')`,
+    [ana],
+  )
+  assert((await new DrizzleTownRepository(database, 'lockFree').save(townOf(ana, 1))).ok)
+  await pool.query(
+    "INSERT INTO player_seen_tips (player_id, tip) VALUES ($1, 'jobs'), ($1, 'office')",
+    [ana],
+  )
+
+  const read = await new DrizzleTownReader(database).townWithSchoolOf(ana)
+
+  expect(read.ok && read.value?.seenTips).toEqual(['office'])
 })

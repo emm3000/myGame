@@ -30,7 +30,6 @@ internal fun TownScreen(
     onPlaceOpen: (TownBuildingKind) -> Unit,
     onNewsOpen: () -> Unit,
     onSchoolOpen: () -> Unit,
-    onMapOpen: () -> Unit,
     modifier: Modifier = Modifier,
     ring: @Composable () -> Unit = {},
 ) {
@@ -67,7 +66,6 @@ internal fun TownScreen(
                         place = shown,
                         onIntent = onIntent,
                         onSchoolOpen = onSchoolOpen,
-                        onMapOpen = onMapOpen,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

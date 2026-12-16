@@ -12,7 +12,6 @@ import { NeededWordKindSchema } from './building/NeededWordKind'
 import { EarnedSkillSchema } from './EarnedSkill'
 import { TipKindSchema } from './guidance/TipKind'
 import { HireKindSchema } from './hiring/HireKind'
-import { TownJobSchema } from './jobs/TownJob'
 import { ResourceAmountsSchema } from './ResourceAmounts'
 import { ResourceKindSchema } from './ResourceKind'
 import { SeasonDurationPercentSchema } from './SeasonDurationPercent'
@@ -71,8 +70,6 @@ const HireTermsStateSchema = z.strictObject({
   requiredOfficeLevel: WholeCountSchema.positive(),
 })
 
-const AwaySchema = z.strictObject({ gained: ResourceAmountsSchema })
-
 export const TownOverviewSchema = z
   .strictObject({
     name: z.string().min(1),
@@ -103,12 +100,10 @@ export const TownOverviewSchema = z
         .record(HireKindSchema, HireTermsStateSchema)
         .meta({ required: HireKindSchema.options }),
     }),
-    job: z.lazy(() => TownJobSchema).nullable(),
     skills: z.array(EarnedSkillSchema),
     stableWordCount: WholeCountSchema,
     retainedWordCount: WholeCountSchema,
     tip: TipKindSchema.nullable(),
-    away: AwaySchema.nullable(),
     readAt: InstantSchema,
   })
   .meta({ id: 'TownOverview' })

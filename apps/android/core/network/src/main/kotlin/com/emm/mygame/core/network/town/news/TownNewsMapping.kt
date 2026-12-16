@@ -19,7 +19,6 @@ import com.emm.mygame.core.network.generated.models.SkillEarnedNewsParams
 import com.emm.mygame.core.network.generated.models.TownNewsItem
 import com.emm.mygame.core.network.generated.models.TownNewsItems
 import com.emm.mygame.core.network.platform.toKotlinInstant
-import com.emm.mygame.core.network.town.toTownSite
 
 internal fun TownNewsItems.toTownNews(): List<TownNews> = items.mapNotNull(TownNewsItem::toTownNews)
 
@@ -31,23 +30,6 @@ internal fun TownNewsItem.toTownNews(): TownNews? = when (this) {
     is TownNewsItem.SkillearnedWrapper -> value.toSkillEarned()
     is TownNewsItem.HiringdeliveredWrapper -> value.toHiringDelivered()
     is TownNewsItem.HiringstoppedWrapper -> value.toHiringStopped()
-    is TownNewsItem.JobbackWrapper -> TownNews.JobBack(
-        occurredAt = value.occurredAt.toKotlinInstant(),
-        site = value.params.site.toTownSite(),
-        pay = value.params.pay.toTownAmounts(),
-    )
-    is TownNewsItem.JobcalledbackWrapper -> TownNews.JobCalledBack(
-        occurredAt = value.occurredAt.toKotlinInstant(),
-        site = value.params.site.toTownSite(),
-        pay = value.params.pay.toTownAmounts(),
-    )
-    is TownNewsItem.CleanupdoneWrapper -> TownNews.CleanUpDone(
-        occurredAt = value.occurredAt.toKotlinInstant(),
-        site = value.params.site.toTownSite(),
-        reward = value.params.reward.toTownAmounts(),
-    )
-    is TownNewsItem.CleanupfailedWrapper ->
-        TownNews.CleanUpFailed(value.occurredAt.toKotlinInstant(), value.params.site.toTownSite())
     is TownNewsItem.BecamecityWrapper -> TownNews.BecameCity(value.occurredAt.toKotlinInstant())
 }
 

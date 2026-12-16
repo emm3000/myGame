@@ -15,7 +15,6 @@ internal fun NavKey?.learnerFollow(): LearnerFollow = when (this as? Destination
     Destination.Settings,
     -> LearnerFollow.FromNextDue
     is Destination.SchoolText,
-    Destination.Map,
     Destination.News,
     -> LearnerFollow.FromOpen
     null,

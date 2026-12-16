@@ -60,7 +60,6 @@ class TownRouteTest {
                                 onPlaceOpen = {},
                                 onNewsOpen = {},
                                 onSchoolOpen = {},
-                                onMapOpen = {},
                             ),
                             place = TownBuildingKind.Office,
                         )

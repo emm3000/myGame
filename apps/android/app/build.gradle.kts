@@ -90,7 +90,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))
-    implementation(project(":feature:jobs"))
     implementation(project(":feature:learning"))
     implementation(project(":feature:placement"))
     implementation(project(":feature:report"))

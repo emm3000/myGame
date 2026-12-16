@@ -14,17 +14,11 @@ import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownResourceKind
-import com.emm.mygame.core.model.town.TownSite
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 
 @RunWith(RobolectricTestRunner::class)
 class TodayNavigationTest : AppNavigationFixture() {
@@ -146,18 +140,6 @@ class TodayNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `the job's row in In progress opens the region map, and back returns to Today`() {
-        signedInReading(TownReadResult.Read(playedTown().copy(job = jobOnTheWay())))
-
-        link(JOB_ON_THE_WAY).performClick()
-        waitForLine(MAP_TITLE)
-        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
-
-        waitForLine(JOB_ON_THE_WAY)
-        composeRule.onAllNodes(hasText(MAP_TITLE)).assertCountEquals(0)
-    }
-
-    @Test
     fun `a task screen draws no bar`() {
         signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
@@ -190,25 +172,10 @@ class TodayNavigationTest : AppNavigationFixture() {
         repeat(2) { learning.answerRead(noReviews) }
     }
 
-    private fun jobOnTheWay(): TownSnapshot.Job = TownSnapshot.Job(
-        site = TownSite(region = 1, area = 1, site = 3),
-        team = mapOf(TownHireKind.Worker to 3, TownHireKind.Truck to 1),
-        task = TownSnapshot.JobTask.Hours(hours = 2),
-        pay = TownResourceKind.entries.associateWith { 0L },
-        phase = TownSnapshot.JobPhase.Outbound,
-        sentAt = readAt,
-        arrivesAt = readAt + 10.minutes,
-        leavesAt = readAt + 2.hours,
-        returnsAt = readAt + 3.hours,
-        calledBackAt = null,
-    )
-
     private companion object {
         const val FIRST_LESSON_FRAME: String = "I drink water."
         const val REVIEWS_DUE: String = "Repasos pendientes: 5"
         const val LEARN_LESSON_ONE: String = "Lección 1"
-        const val JOB_ON_THE_WAY: String = "Tu equipo va en camino, llega en"
-        const val MAP_TITLE: String = "Mapa"
         const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
         const val READ_THE_WORDS: String = "Leer las palabras"
     }

@@ -24,8 +24,6 @@ fun townOf(readAt: Instant, hasOffice: Boolean = true): TownSnapshot = TownSnaps
     stableWordCount = 0,
     retainedWordCount = 0,
     hiring = hiringOf(),
-    job = null,
     tip = null,
-    away = null,
     readAt = readAt,
 )

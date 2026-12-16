@@ -10,11 +10,7 @@
     <string name="today_finish_day">{day} {time}</string>
     <string name="today_finish_tomorrow">tomorrow {time}</string>
     <string name="today_finish_with_clock">{timeLeft} · {clock}</string>
-    <string name="today_gained_title">What your town earned</string>
     <string name="today_in_progress">In progress</string>
-    <string name="today_job_coming_back">Your team is coming back, home in</string>
-    <string name="today_job_on_the_way">Your team is on the way, at work in</string>
-    <string name="today_job_working">Your team is working, done in</string>
     <string name="today_keep_going">Read more</string>
     <string name="today_lesson_title">Lesson {number}</string>
     <string name="today_loading">Reading your lessons…</string>

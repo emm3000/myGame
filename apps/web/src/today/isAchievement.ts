@@ -9,10 +9,6 @@ const achievements: Readonly<Record<TownNewsItem['kind'], boolean>> = {
   lessonStopped: false,
   hiringDelivered: false,
   hiringStopped: false,
-  jobBack: false,
-  jobCalledBack: false,
-  cleanUpDone: false,
-  cleanUpFailed: false,
 }
 
 export const isAchievement = ({ kind }: TownNewsItem): boolean => achievements[kind]
