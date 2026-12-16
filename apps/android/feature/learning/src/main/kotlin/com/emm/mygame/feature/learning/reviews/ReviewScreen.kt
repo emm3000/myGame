@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -40,10 +39,7 @@ internal fun ReviewScreen(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shownCard: Any? = (state as? ReviewUiState.Reviewing)?.let { shown: ReviewUiState.Reviewing ->
-        Triple(shown.card.wordId, shown.walked, (shown.card as? ReviewUiState.ReviewCard.Sentence)?.stage)
-    }
-    val scroll: ScrollState = rememberSaveable(shownCard, saver = ScrollState.Saver) { ScrollState(initial = 0) }
+    val scroll: ScrollState = rememberReviewScroll(state)
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6),
         modifier = modifier
