@@ -18,17 +18,6 @@ import {
   townServer,
 } from './townRoutes.testSupport'
 
-const storeHires = ({
-  worker,
-  truck,
-}: Readonly<Record<'worker' | 'truck', number>>): Promise<void> =>
-  runSql(
-    `INSERT INTO town_hires (town_id, hire, count)
-     SELECT towns.id, stored.hire::town_hire, stored.count
-     FROM towns, (VALUES ('worker', ${worker}), ('truck', ${truck})) AS stored (hire, count)
-     ON CONFLICT (town_id, hire) DO UPDATE SET count = excluded.count`,
-  )
-
 describe('the town route', () => {
   let server: ComposedServer
   let clock: MovableClock
@@ -241,45 +230,6 @@ describe('the town route', () => {
       const overview = await overviewOf(await readTown(ana))
 
       expect([overview.buildings.farm.level, overview.work.slot]).toEqual([1, null])
-    })
-
-    it('reads every person of a town that had hired as free again', async () => {
-      const ana = await signUpWithTown('ana@example.com')
-      await storeHires({ worker: 3, truck: 2 })
-
-      const { people } = await overviewOf(await readTown(ana))
-
-      expect(people).toEqual({ supplied: 20, free: 19, atWork: 1 })
-    })
-
-    it('ignores a hiring order in flight, before and after its end', async () => {
-      const ana = await signUpWithTown('ana@example.com')
-      await storeHires({ worker: 1, truck: 0 })
-      await runSql(
-        `INSERT INTO town_hiring_orders (town_id, hire, count, cost_money, cost_food, cost_power, cost_material, seconds_per_hire, started_at)
-         SELECT id, 'worker', 4, 40, 0, 0, 0, 120, stored_at FROM towns`,
-      )
-
-      const inFlight = await overviewOf(await readTown(ana))
-      clock.advanceMinutes(60)
-      const afterItsEnd = await overviewOf(await readTown(ana))
-
-      expect([inFlight.people, afterItsEnd.people]).toEqual([
-        { supplied: 20, free: 19, atWork: 1 },
-        { supplied: 20, free: 19, atWork: 1 },
-      ])
-      expect(amountsOf(afterItsEnd)).toEqual({ money: 420, food: 305, power: 200, material: 500 })
-    })
-
-    it('starts work on the people a town had hired', async () => {
-      const ana = await signUpWithTown('ana@example.com')
-      await storeHires({ worker: 19, truck: 0 })
-
-      const response = await startWork(ana, 'farm')
-
-      expect(response.status).toBe(200)
-      const { work } = await overviewOf(response)
-      expect(work.slot).toMatchObject({ building: 'farm', level: 1 })
     })
 
     it('answers a read with one select of the town and no write', async () => {

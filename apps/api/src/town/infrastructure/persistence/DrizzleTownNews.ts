@@ -95,7 +95,7 @@ export class DrizzleTownNews implements TownNews, TownNewsReader {
       .from(townEvents)
       .where(eq(townEvents.townId, townId))
       .orderBy(desc(townEvents.occurredAt), desc(townEvents.id))
-    return rows.flatMap((row) => townEventFromRow(row) ?? [])
+    return rows.map(townEventFromRow)
   }
 
   async newsAfter(townId: TownId, after: Instant): Promise<ReadonlyArray<TownEvent>> {
@@ -109,6 +109,6 @@ export class DrizzleTownNews implements TownNews, TownNewsReader {
         ),
       )
       .orderBy(desc(townEvents.occurredAt), desc(townEvents.id))
-    return rows.flatMap((row) => townEventFromRow(row) ?? [])
+    return rows.map(townEventFromRow)
   }
 }

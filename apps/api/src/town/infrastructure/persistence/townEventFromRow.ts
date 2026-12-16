@@ -86,7 +86,7 @@ const schoolEventFromRow = (
   }
 }
 
-export const townEventFromRow = (row: EventRow): TownEvent | undefined => {
+export const townEventFromRow = (row: EventRow): TownEvent => {
   const occurredAt = Instant.fromEpochMilliseconds(row.occurredAt.getTime())
   const { kind } = row
   switch (kind) {
@@ -103,7 +103,7 @@ export const townEventFromRow = (row: EventRow): TownEvent | undefined => {
     case 'job_called_back':
     case 'clean_up_done':
     case 'clean_up_failed':
-      return undefined
+      throw new Error(`Town event ${row.id} is of the retired kind ${kind}`)
     case 'became_city':
       return { kind: 'becameCity', occurredAt }
     default: {
