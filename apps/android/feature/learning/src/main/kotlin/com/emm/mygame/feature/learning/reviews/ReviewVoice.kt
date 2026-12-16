@@ -42,8 +42,7 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
     }
 
     fun tapListen(state: ReviewUiState) {
-        val card: ReviewUiState.ReviewCard? = (state as? ReviewUiState.Reviewing)?.card
-        val heard: SpokenFrame = card?.spokenFrame() ?: return
+        val heard: SpokenFrame = (state as? ReviewUiState.Reviewing)?.spokenFrame() ?: return
         if (voice.isSounding.value) return voice.stop()
         said = voice.say(heard.lines)
     }
@@ -61,6 +60,11 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
         if (!listen.canListen) shownWord = card.wordId
         return card.copy(isShown = card.wordId == shownWord, listen = listen)
     }
+}
+
+private fun ReviewUiState.Reviewing.spokenFrame(): SpokenFrame? {
+    val sameSentence: String = matchedFrame ?: return card.spokenFrame()
+    return SpokenFrame(wordBefore = null, text = sameSentence)
 }
 
 private fun ReviewUiState.ReviewCard.spokenFrame(): SpokenFrame? = when (this) {

@@ -98,6 +98,7 @@ private fun CorrectVerdict.toCorrect(): ReviewVerdict.Correct = ReviewVerdict.Co
     gloss = gloss,
     dueAt = dueAt.toKotlinInstant(),
     retainedLesson = retainedLesson?.toRetainedLesson(),
+    frame = frame,
 )
 
 private fun WireRetainedLesson.toRetainedLesson(): RetainedLesson =

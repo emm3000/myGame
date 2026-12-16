@@ -16,6 +16,7 @@ internal fun ratedStepOf(
         retainedLesson = verdict.retainedLesson?.let { retained: RetainedLesson ->
             ReviewUiState.RetainedLesson(number = shownNumberOf(learner, retained.lesson), words = retained.words)
         },
+        frame = verdict.frame,
     )
     is ReviewVerdict.Wrong -> ReviewUiState.ReviewStep.Wrong(correct = correctFormOf(card, verdict))
 }

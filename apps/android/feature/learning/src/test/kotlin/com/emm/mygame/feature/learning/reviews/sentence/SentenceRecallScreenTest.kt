@@ -93,6 +93,27 @@ class SentenceRecallScreenTest {
     }
 
     @Test
+    fun `asks for the whole sentence aloud before it is written`() {
+        val language: MutableState<CopyLanguage> = mutableStateOf(spanishScaffold)
+        draw(mutableStateOf(recallingSentence(stage = ReviewUiState.SentenceStage.Writing)), language)
+
+        shows("Di la frase entera en voz alta, con la palabra que faltaba. Luego escríbela.")
+
+        composeRule.runOnIdle { language.value = noScaffold }
+
+        shows("Say the whole sentence out loud, with the missing word in it. Then write it.")
+    }
+
+    @Test
+    fun `takes the typed sentence at once, with no word about the voice`() {
+        draw(recallingSentence(stage = ReviewUiState.SentenceStage.Writing))
+
+        composeRule.onNode(hasSetTextAction()).performTextInput("When")
+
+        assertEquals(listOf<ReviewIntent>(ReviewIntent.AnswerChanged("When")), intents)
+    }
+
+    @Test
     fun `goes back to read from the field`() {
         draw(recallingSentence(stage = ReviewUiState.SentenceStage.Writing, typed = "When do"))
 
