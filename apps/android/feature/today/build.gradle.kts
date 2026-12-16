@@ -12,7 +12,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
 
-    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.koin.compose.viewmodel)

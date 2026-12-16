@@ -112,6 +112,26 @@ class TodayNavigationTest : AppNavigationFixture() {
     }
 
     @Test
+    fun `a start the learner left Today during opens nothing after a return too quick to see the other tab`() {
+        onTodayWithALessonToStudy()
+        wayOn(STUDY_LESSON_ONE).performClick()
+        val learnTab: SemanticsNodeInteraction = tab("Aprender")
+        val todayTab: SemanticsNodeInteraction = tab("Hoy")
+        composeRule.mainClock.autoAdvance = false
+        learnTab.performClick()
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+        todayTab.performClick()
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+        composeRule.mainClock.autoAdvance = true
+
+        learner.answerStart(LessonStartResult.Started(wordsToRead))
+
+        waitForLine(REVIEWS_DUE)
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(hasText(FIRST_LESSON_FRAME)).assertCountEquals(0)
+    }
+
+    @Test
     fun `two taps on Study start one lesson and open its words once`() {
         onTodayWithALessonToStudy()
         wayOn(STUDY_LESSON_ONE).performTouchInput { doubleClick() }

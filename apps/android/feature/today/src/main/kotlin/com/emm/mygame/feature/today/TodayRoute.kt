@@ -1,7 +1,5 @@
 package com.emm.mygame.feature.today
 
-import android.app.Activity
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +15,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun TodayRoute(
     navigation: TodayNavigation,
+    isOpen: () -> Boolean,
     rememberRecordAsk: @Composable (onAnswer: (Boolean) -> Unit) -> () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = koinViewModel(),
@@ -40,14 +39,14 @@ fun TodayRoute(
             }
         }
     }
-    val activity: Activity? = LocalActivity.current
     LifecycleStartEffect(viewModel) {
         viewModel.onIntent(TodayIntent.ScreenShown)
         onStopOrDispose { viewModel.onIntent(TodayIntent.ScreenHidden) }
     }
-    DisposableEffect(viewModel) {
+    val currentIsOpen: () -> Boolean by rememberUpdatedState(isOpen)
+    DisposableEffect(viewModel, isOpen()) {
         onDispose {
-            if (activity?.isChangingConfigurations != true) viewModel.onIntent(TodayIntent.ScreenLeft)
+            if (!currentIsOpen()) viewModel.onIntent(TodayIntent.ScreenLeft)
         }
     }
     TodayScreen(

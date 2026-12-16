@@ -32,6 +32,7 @@ internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
                     },
                     onRecordSettingsOpen = { context.openAppSettings() },
                 ),
+                isOpen = { navigator.shown == Destination.Today },
                 rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
                 ring = { RetainedWordsRing(doesScreenReadLearner = true) },
                 placement = {
