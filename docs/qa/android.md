@@ -444,12 +444,12 @@ Setup: a fresh `none` account with two cards due for their day-2 recall, the wor
 
 #### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
 
-Source: PRD S27; ADR 065, sections 1 and 3; ADR 066, section 3
+Source: PRD S27; ADR 065, sections 1 and 3; ADR 066, section 3; ADR 067, section 1
 Setup: a fresh `none` account with no town and four sentence recalls due (*Recipe: a card in review at 7 days or more, due*); a phone with a voice
 
 1. Start the reviews. Verify the first shows the gloss, *This is my ____.* and `android.learning.review_sentence_read_prompt`, *Read the sentence and think of the missing word. Then write the whole sentence without looking.*, with no *Listen*.
-2. Go on with `android.learning.review_sentence_start`, *Write the sentence*. Verify the gloss stays and the sentence with its gap is gone. Type `this is my home`, follow `android.learning.review_sentence_read_again`, *Read the sentence again*, and come back. Verify the typed sentence is still there. Check it. Verify *Correct.*, with no *Listen*.
-3. On the second, ask for a hint. Verify *It starts with “s” and has 6 letters.* Write `we're at school`. Verify *Correct.*
+2. Go on with `android.learning.review_sentence_start`, *Write the sentence*. Verify the gloss stays, the sentence with its gap is gone, and `android.learning.review_sentence_write_prompt` reads *Say the whole sentence out loud, with the missing word in it. Then write it.* Say it, or say nothing: the field answers either way. Type `this is my home`, follow `android.learning.review_sentence_read_again`, *Read the sentence again*, and come back. Verify the typed sentence is still there. Verify there is no *Listen* yet. Check it. Verify *Correct.*, with the whole sentence *This is my home.* under `android.learning.review_comparison_frame`, *The sentence*. Tap *Listen*. Verify the voice says the sentence, and go on while it sounds: it stops at the next card.
+3. On the second, ask for a hint. Verify *It starts with “s” and has 6 letters.* Write `we're at school`. Verify *Correct.*, with *We're at school.* under *The sentence* and *Listen* below it.
 4. On the third, write `they work us`. Verify `android.learning.review_comparison_title`, *Your sentence is not the same.*, the whole sentence *They work for us.* under `android.learning.review_comparison_frame`, *The sentence*, `android.learning.review_comparison_missed`, *Missing from yours: for*, no `android.learning.review_comparison_extra` line, and `android.learning.review_grade_prompt`, *Did you have the word “work”?*
 5. Send the app to the background, kill its process (`adb shell am kill com.emm.mygame`) and reopen it from Recents. Verify the same comparison waits, with its two choices and no field.
 6. Tap *Listen*. Verify it reads `android.ui.ui_voice_record_stop`, *Stop*, while the voice sounds. Choose `android.learning.review_grade_close`, *I had the word*. Verify `android.learning.review_close`, *Close. You had the word.*, over `android.learning.review_close_returns`, *This word will come back in a whole sentence again.* Tap *Listen* again. Verify it sounds again.
