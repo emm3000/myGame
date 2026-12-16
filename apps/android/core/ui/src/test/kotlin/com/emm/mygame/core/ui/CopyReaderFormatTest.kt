@@ -119,39 +119,6 @@ class CopyReaderFormatTest {
     }
 
     @Test
-    fun `lists one item as itself in English`() {
-        assertEquals("food", inEnglish { listPhraseOf(listOf("food")) })
-    }
-
-    @Test
-    fun `joins two items with and in English`() {
-        assertEquals("food and power", inEnglish { listPhraseOf(listOf("food", "power")) })
-    }
-
-    @Test
-    fun `joins three items with a serial comma in English`() {
-        assertEquals("food, power, and money", inEnglish { listPhraseOf(listOf("food", "power", "money")) })
-    }
-
-    @Test
-    fun `lists one item as itself in Spanish`() {
-        assertEquals("comida", inSpanish { listPhraseOf(listOf("comida")) })
-    }
-
-    @Test
-    fun `joins two items with y in Spanish`() {
-        assertEquals("comida y energía", inSpanish { listPhraseOf(listOf("comida", "energía")) })
-    }
-
-    @Test
-    fun `joins three items with no comma before y in Spanish`() {
-        assertEquals(
-            "comida, energía y dinero",
-            inSpanish { listPhraseOf(listOf("comida", "energía", "dinero")) },
-        )
-    }
-
-    @Test
     fun `writes each line of the both phase on its own language's clock`() {
         assertEquals(
             MyGameLabel(text = "3:05\u202FPM", translation = "15:05"),
@@ -162,14 +129,6 @@ class CopyReaderFormatTest {
     @Test
     fun `writes each line of the both phase with its own language's day`() {
         assertEquals(MyGameLabel(text = "Nov 8", translation = "8 nov"), both.chrome { dayOf(noon) })
-    }
-
-    @Test
-    fun `joins each line of the both phase with its own language's list`() {
-        assertEquals(
-            MyGameLabel(text = "a, b, and c", translation = "a, b y c"),
-            both.chrome { listPhraseOf(listOf("a", "b", "c")) },
-        )
     }
 
     @Test

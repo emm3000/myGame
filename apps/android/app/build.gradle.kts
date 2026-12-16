@@ -95,7 +95,6 @@ dependencies {
     implementation(project(":feature:school"))
     implementation(project(":feature:shell"))
     implementation(project(":feature:today"))
-    implementation(project(":feature:town"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

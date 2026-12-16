@@ -14,11 +14,9 @@ import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
-import com.emm.mygame.core.testing.TestClock
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -280,7 +278,6 @@ class PlayerLanguagesTest {
         tokenStore = store,
         languages = languages,
         sessionEnds = sessionEnds,
-        clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:04:00Z")),
     ).learner
 
     private fun session(code: Int, scaffold: String, chromePhase: String, scaffoldVersion: Int): MockResponse =

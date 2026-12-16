@@ -89,7 +89,7 @@ internal class Navigator(
         if (!areLinksEnabled) return
         val words: Destination.LessonWords = Destination.LessonWords(lesson, walked)
         when (backStack.lastOrNull()) {
-            Destination.Today, Destination.Town, Destination.School -> backStack.add(words)
+            Destination.Today, Destination.School -> backStack.add(words)
             is Destination.LessonWords, Destination.Review -> backStack[backStack.lastIndex] = words
             else -> Unit
         }
@@ -108,7 +108,7 @@ internal class Navigator(
     fun openReviews() {
         if (!areLinksEnabled) return
         when (backStack.lastOrNull()) {
-            Destination.Today, Destination.Town, Destination.School -> backStack.add(Destination.Review)
+            Destination.Today, Destination.School -> backStack.add(Destination.Review)
             is Destination.LessonWords -> backStack[backStack.lastIndex] = Destination.Review
             else -> Unit
         }
@@ -117,14 +117,6 @@ internal class Navigator(
     fun openReminder() {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
         backStack.showAlone(listOf(Destination.Today))
-    }
-
-    fun openTown() {
-        if (backStack.lastOrNull() is Destination.MailedLink) {
-            backStack.showAlone(listOf(Destination.SignIn(isSessionEnded = false)))
-            return
-        }
-        openTab(Tab.Town)
     }
 }
 

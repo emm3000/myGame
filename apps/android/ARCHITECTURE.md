@@ -9,9 +9,9 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | Module | What it holds |
 |---|---|
 | `app` | The composition root: six files at the root (`MainActivity`, `MyGameApplication`, `StudyReminderReceiver`, `Destination`, `AppGraph`, `AppBindings`), the entry points the system starts, `Destination`, which the back stack saves, and the Koin graph (ADR 058): `AppGraph`, the interface every application object implements, whose one member is the graph, which `MyGameApplication` builds from `appBindings`, and `AppBindings`, the root bindings, which include `ScreenBindings`, `ReminderBindings`, `ThemeBindings` and `VoiceBindings` and bind the clock, the session's token store and its cipher, `SessionEnds`, the player's languages, `ApiRepositories` and the repositories it builds; and five packages: `navigation` (`AppNavigation`, `Navigator`, one `*Entries` file per feature module with destinations, `ScreenBindings`, which includes each feature's bindings and binds `ShellReadsViewModel` and `PlayerLanguageViewModel`, and `ShellReadsIntent`, `ShellReadsViewModel` and `LearnerFollow`, which only `AppNavigation` drives), `account` (the player's language around every screen), `reminder` (the study reminder's alarm, store, sink, notifications and bindings), `theme` (the picked theme, its store and its bindings) and `voice` (the phone's voice and the player's recorder, their `TextToSpeech` and `MediaRecorder` adapters, the microphone ask, the app's settings opener and their bindings) |
-| `core:model` | Pure Kotlin, JVM only: one package per feature, holding its types, the `*Result` and `*Refusal` an api answer is read into, and its ports (`TownRepository`, `LearnerRepository`) |
+| `core:model` | Pure Kotlin, JVM only: one package per feature, holding its types, the `*Result` and `*Refusal` an api answer is read into, and its ports (`TextRepository`, `LearnerRepository`) |
 | `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every `Api*` repository and which `AppBindings` binds, since the adapters stay `internal` and no `core` module names Koin |
-| `core:projection` | Pure Kotlin, JVM only: the lazy projection and the values it reads |
+| `core:projection` | Pure Kotlin, JVM only: the countdowns the screens draw and the study reminder's rule |
 | `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `field`, `frame`, `navigation`, `text` and `theme` |
 | `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`), with `voice` for Listen, Record and Play yours: the controls and `FrameVoice`, the flow of sounds and takes behind them; its `testFixtures` hold the matchers task screens' tests share |
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
@@ -22,7 +22,6 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `feature:school` | The school at its root, the lesson's words in `words`, a text in `text` |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
 | `feature:today` | The Today tab: the first card and Keep going |
-| `feature:town` | The town at its root, with `building` (and its `work`) and `naming` |
 
 The arrows, held by `checkModuleBoundaries` as `allowedCoreEdges` and `allowedFeatureEdges` in `apps/android/build-logic/convention/src/main/kotlin/com/emm/mygame/buildlogic/ModuleChecksConventionPlugin.kt`:
 
@@ -30,10 +29,10 @@ The arrows, held by `checkModuleBoundaries` as `allowedCoreEdges` and `allowedFe
 app               -> feature:*, core:*
 feature:*         -> core:model, core:projection, core:ui, core:designsystem
 core:ui           -> core:model, core:projection, core:designsystem
-core:testing      -> core:model, core:projection
+core:testing      -> core:model
 core:uitesting    -> core:designsystem
 core:network      -> core:model
-core:projection   -> core:model
+core:projection   -> nothing in the project
 core:model        -> nothing in the project
 core:designsystem -> nothing in the project
 ```
@@ -45,8 +44,6 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | Feature | `core:model` and `core:network` | Drawn in |
 |---|---|---|
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
-| `town` | `town`, and `town.building` | `feature:town` |
-| `town/school` | `town.school`, in `core:network` only | the skills in `feature:town`'s stock lines |
 | `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
@@ -94,12 +91,11 @@ Starting a lesson:
 
 ## The shell
 
-- `FramedScreen`, in `feature:shell`, draws every signed-in screen in a `FrameKind`: `Home`, a tab's root, with no header; `Place`, a header with the retained-words ring; `Door` and `Task`, the header alone.
+- `FramedScreen`, in `feature:shell`, draws every signed-in screen in a `FrameKind`: `Home`, a tab's root, with no header; `Door` and `Task`, a header with the link back.
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
-- `AppNavigationBar`, in `bar`, draws the four `Tab`s (Today, Town, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
+- `AppNavigationBar`, in `bar`, draws the three `Tab`s (Today, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
 - The ring and the bar read the held learner, `LearnerRepository.learner`, never a screen's state. The ring reads it when its screen does not (`doesScreenReadLearner`).
-- The one channel from a task screen: its answer calls `onTaskAnswer` (a review answered, a placement ended), which `AppNavigation` sends to `ShellReadsViewModel` as `TaskAnswered`, and it reads the town anew.
 - The bar's count follows the next due review on every tab: one `GET /learner` at the `nextDueAt` the api answered. Today and Learn send it themselves; over every other screen under the bar `ShellReadsViewModel` does, and `LearnerFollow` names which. It also reads the learner when a door, whose header draws no ring, opens with none held or past that instant.
 
 ## Where a new thing goes

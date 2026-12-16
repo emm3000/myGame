@@ -83,7 +83,7 @@ class MainActivityResetLinkTest {
     }
 
     @Test
-    fun `back from a mailed link returns a signed-in player to the town`() {
+    fun `back from a mailed link returns a signed-in player to Today`() {
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
         waitFor(newPasswordTitle)
@@ -95,7 +95,7 @@ class MainActivityResetLinkTest {
     }
 
     @Test
-    fun `back from a new link asked on a refused mailed link returns a signed-in player to the town`() {
+    fun `back from a new link asked on a refused mailed link returns a signed-in player to Today`() {
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
         waitFor(newPasswordTitle)

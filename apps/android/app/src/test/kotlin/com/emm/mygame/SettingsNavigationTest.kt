@@ -162,7 +162,7 @@ class SettingsNavigationTest {
         waitForLine("Saved.")
         composeRule.onAllNodes(hasText("Me") and isHeading()).assertCountEquals(1)
         composeRule.onAllNodes(hasText("Yo") and isHeading()).assertCountEquals(0)
-        composeRule.onAllNodes(hasContentDescription("Town") and hasClickAction()).assertCountEquals(1)
+        composeRule.onAllNodes(hasContentDescription("Learn") and hasClickAction()).assertCountEquals(1)
     }
 
     @Test

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performTouchInput
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.town.TownReadResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -24,30 +23,17 @@ import org.robolectric.RobolectricTestRunner
 class TodayNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `a player with no town stays on Today, its first card the learner's next step`() {
+    fun `signing in opens Today, its first card the learner's next step`() {
         signedInReading(
-            TownReadResult.NoTown,
             learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
         )
 
         wayOn(STUDY_LESSON_ONE).assertIsDisplayed()
-        composeRule.onAllNodes(hasText(NAMING_TITLE)).assertCountEquals(0)
-    }
-
-    @Test
-    fun `Today opens with the first card when the town cannot be read, and asks for no town`() {
-        signedInReading(
-            TownReadResult.Unreachable,
-            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
-        )
-
-        wayOn(STUDY_LESSON_ONE).assertIsDisplayed()
-        assertEquals(0, towns.readCount)
     }
 
     @Test
     fun `Read the words on the first card opens the unread lesson's words`() {
-        signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
+        signedInReading(learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
 
         wayOn(READ_THE_WORDS).performClick()
@@ -152,7 +138,7 @@ class TodayNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a task screen draws no bar`() {
-        signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
+        signedInReading(learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
         wayOn(READ_THE_WORDS).performClick()
         waitForLine("I drink water.")
@@ -163,7 +149,6 @@ class TodayNavigationTest : AppNavigationFixture() {
     @Test
     fun `Learn carries the count the reviews hold`() {
         signedInReading(
-            TownReadResult.Read(playedTown()),
             learnerRead = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())),
         )
 
@@ -174,7 +159,6 @@ class TodayNavigationTest : AppNavigationFixture() {
 
     private fun onTodayWithALessonToStudy() {
         signedInReading(
-            TownReadResult.NoTown,
             learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
             learnerReads = READS_ON_ARRIVAL,
         )

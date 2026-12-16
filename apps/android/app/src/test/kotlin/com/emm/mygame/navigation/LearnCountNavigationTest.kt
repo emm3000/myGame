@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasContentDescription
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
-import com.emm.mygame.core.model.town.building.TownBuildingKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,20 +16,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 class LearnCountNavigationTest : AppNavigationFixture() {
-
-    @Test
-    fun `a review falling due while the town is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.Town)
-    }
-
-    @Test
-    fun `a review falling due while a place is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(
-            Destination.Today,
-            Destination.Town,
-            Destination.Place(TownBuildingKind.Homes),
-        )
-    }
 
     @Test
     fun `a review falling due while Me is open raises the bar's count`() {

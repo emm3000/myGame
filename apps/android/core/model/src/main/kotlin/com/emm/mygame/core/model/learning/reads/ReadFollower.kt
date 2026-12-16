@@ -18,15 +18,12 @@ abstract class ReadFollower<T> {
 
     protected abstract fun repaintIn(held: T, now: Instant): Duration
 
-    protected open fun isReadDue(held: T, nextReadAt: Instant?, now: Instant): Boolean =
-        nextReadAt != null && nextReadAt <= now
-
     suspend fun follow(first: T, firstReadAt: Instant?) {
         var held: T = first
         var nextReadAt: Instant? = firstReadAt
         while (true) {
             draw(held)
-            if (isReadDue(held, nextReadAt, now())) {
+            if (nextReadAt != null && nextReadAt <= now()) {
                 when (val answer: ReadAnswer<T> = read()) {
                     is ReadAnswer.Read -> {
                         held = answer.read

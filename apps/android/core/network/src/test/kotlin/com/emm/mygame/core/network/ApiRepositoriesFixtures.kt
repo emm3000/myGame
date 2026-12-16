@@ -7,9 +7,6 @@ import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.reminder.StudyAnswers
 import com.emm.mygame.core.testing.FakeStudyAnswerSink
-import com.emm.mygame.core.testing.TestClock
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 
@@ -21,7 +18,6 @@ internal fun TestScope.apiRepositories(
     languages: PlayerLanguages = PlayerLanguages(tokenStore, onNamed = {}),
     sessionEnds: SessionEnds = SessionEnds(),
     studyAnswers: StudyAnswers = discardedStudyAnswers(tokenStore),
-    clock: Clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:00:00Z")),
 ): ApiRepositories =
     ApiRepositories(
         endpoint = endpoint,
@@ -30,5 +26,4 @@ internal fun TestScope.apiRepositories(
         sessionEnds = sessionEnds,
         studyAnswers = studyAnswers,
         ioDispatcher = UnconfinedTestDispatcher(testScheduler),
-        clock = clock,
     )

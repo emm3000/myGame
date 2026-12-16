@@ -86,7 +86,6 @@ class ReviewRouteTest {
                     MyGameTheme {
                         key(drawnTree.value) {
                             ReviewRoute(
-                                onAnswer = {},
                                 onDone = {},
                             )
                         }

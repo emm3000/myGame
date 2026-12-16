@@ -58,7 +58,7 @@ class SessionRestoreRepositoryTest : SessionRepositoryFixture() {
     fun `asks the api nothing on restore once a read has ended the session`() = runTest {
         val store: TokenStore = tokenStore().apply { write("expired-session") }
         api.enqueue(MockResponse.Builder().code(401).build())
-        townRepository(store).read()
+        learnerRepository(store).read()
 
         val result: RestoreResult = repository(store).restore()
 

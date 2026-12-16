@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -29,12 +28,8 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.account.VerificationResendResult
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeSessionRepository
-import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.navigation.AppNavigation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -46,7 +41,6 @@ import org.junit.runner.RunWith
 import org.koin.compose.KoinIsolatedContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class VerificationBannerNavigationTest {
@@ -57,14 +51,11 @@ class VerificationBannerNavigationTest {
 
     private val sessions: FakeSessionRepository = FakeSessionRepository()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
-
     private val readLanguage: MutableStateFlow<PlayerLanguage?> = MutableStateFlow(null)
 
     private val app: FakeAppGraph = FakeAppGraph(
         ports = fakePortBindings(
             sessions = sessions,
-            towns = towns,
             languages = FakePlayerLanguageReader(language = readLanguage),
         ),
     )
@@ -79,25 +70,22 @@ class VerificationBannerNavigationTest {
             SignedInPlayer("player@example.com", isEmailVerified = true, scaffold = PlayerScaffold.Spanish),
         )
 
-    private val heldTown: TownSnapshot = townOf(Instant.parse("2026-11-05T10:00:00Z"))
-
     @Test
-    fun `draws the banner at the foot of the town home, under its header`() {
-        signedIn(session = unverifiedSession, town = TownReadResult.Read(heldTown))
-        waitForLine(TOWN_HEADER)
+    fun `draws the banner at the foot of Me, under its title`() {
+        signedInOnMe(session = unverifiedSession)
 
         waitForLine(BANNER_LINE)
 
-        assertTrue(boundsOf(TOWN_HEADER).bottom <= boundsOf(BANNER_LINE).top)
+        val title: Rect = composeRule.onNode(hasText(ME_TITLE) and isHeading()).fetchSemanticsNode().boundsInRoot
+        assertTrue(title.bottom <= boundsOf(BANNER_LINE).top)
         assertTrue(isResendAtTheFoot())
     }
 
     @Test
     fun `draws the banner at the foot of the school, under the navigation bar`() {
-        signedIn(session = unverifiedSession, town = TownReadResult.Read(heldTown))
+        signedIn(session = unverifiedSession)
         waitForLine(BANNER_LINE)
-        composeRule.onNode(hasText("Escuela") and hasClickAction() and !isSelectable()).performScrollTo().performClick()
-        composeRule.onNodeWithText("Ir a tus lecciones").performScrollTo().performClick()
+        openTab(LEARN_TITLE)
         waitForHeading(LEARN_TITLE)
 
         val bar: Rect = composeRule.onNode(hasTestTag(NAVIGATION_BAR)).fetchSemanticsNode().boundsInRoot
@@ -107,9 +95,9 @@ class VerificationBannerNavigationTest {
     }
 
     @Test
-    fun `draws the banner for a player with no town`() {
-        signedIn(session = unverifiedSession, town = TownReadResult.NoTown)
-        waitForLine("Ponle nombre a tu pueblo")
+    fun `draws the banner on Today, the screen a sign-in opens`() {
+        signedIn(session = unverifiedSession)
+        waitForHeading(TODAY_TITLE)
 
         waitForLine(BANNER_LINE)
 
@@ -118,8 +106,8 @@ class VerificationBannerNavigationTest {
 
     @Test
     fun `draws no banner for a player whose email is verified`() {
-        signedIn(session = verifiedSession, town = TownReadResult.Read(heldTown))
-        waitForLine(TOWN_HEADER)
+        signedIn(session = verifiedSession)
+        waitForHeading(TODAY_TITLE)
         composeRule.waitForIdle()
 
         composeRule.onAllNodesWithText(BANNER_LINE).assertCountEquals(0)
@@ -127,7 +115,7 @@ class VerificationBannerNavigationTest {
 
     @Test
     fun `hides the banner on the return from a verify made on the web`() {
-        signedIn(session = unverifiedSession, town = TownReadResult.Read(heldTown))
+        signedIn(session = unverifiedSession)
         waitForLine(BANNER_LINE)
         sessions.answerRestore(verifiedSession)
 
@@ -137,12 +125,12 @@ class VerificationBannerNavigationTest {
             composeRule.onAllNodes(hasText(BANNER_LINE)).fetchSemanticsNodes().isEmpty()
         }
 
-        composeRule.onNodeWithText(TOWN_HEADER).assertIsDisplayed()
+        composeRule.onNode(hasText(TODAY_TITLE) and isHeading()).assertIsDisplayed()
     }
 
     @Test
     fun `draws the sent line once the api takes the resend`() {
-        signedIn(session = unverifiedSession, town = TownReadResult.Read(heldTown))
+        signedIn(session = unverifiedSession)
         waitForLine(BANNER_LINE)
 
         composeRule.onNodeWithText(RESEND).performClick()
@@ -169,7 +157,7 @@ class VerificationBannerNavigationTest {
     @Config(qualifiers = "en")
     fun `keeps the banner in the player's language on an English phone while a later read loads`() {
         readLanguage.value = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold)
-        signedIn(session = unverifiedSession, town = TownReadResult.Read(heldTown))
+        signedIn(session = unverifiedSession)
         waitForLine(BANNER_LINE)
 
         readLanguage.value = null
@@ -179,9 +167,8 @@ class VerificationBannerNavigationTest {
         composeRule.onAllNodesWithText("Confirm your email").assertCountEquals(0)
     }
 
-    private fun signedIn(session: RestoreResult, town: TownReadResult) {
+    private fun signedIn(session: RestoreResult) {
         repeat(SESSION_READS) { sessions.answerRestore(session) }
-        repeat(READS_AVAILABLE) { towns.answerRead(town) }
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -189,12 +176,11 @@ class VerificationBannerNavigationTest {
                 }
             }
         }
-        openTab("Pueblo")
     }
 
     private fun signedInOnMe(session: RestoreResult) {
-        signedIn(session = session, town = TownReadResult.Read(heldTown))
-        openTab("Yo")
+        signedIn(session = session)
+        openTab(ME_TITLE)
         waitForLine("Salir")
     }
 
@@ -226,12 +212,12 @@ class VerificationBannerNavigationTest {
     private fun boundsOf(line: String): Rect = composeRule.onNodeWithText(line).fetchSemanticsNode().boundsInRoot
 
     private companion object {
-        const val TOWN_HEADER: String = "Riverton · Pueblo"
+        const val TODAY_TITLE: String = "Hoy"
+        const val ME_TITLE: String = "Yo"
         const val BANNER_LINE: String = "Confirma tu correo"
         const val RESEND: String = "Reenviar"
         const val LEARN_TITLE: String = "Aprender"
         const val SESSION_READS: Int = 2
-        const val READS_AVAILABLE: Int = 5
         const val WAIT_MILLIS: Long = 5_000
     }
 }

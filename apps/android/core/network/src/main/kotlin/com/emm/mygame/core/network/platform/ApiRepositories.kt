@@ -7,7 +7,6 @@ import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.texts.TextRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
-import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.network.account.ApiSessionRepository
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.generated.apis.DefaultApi
@@ -20,18 +19,11 @@ import com.emm.mygame.core.network.learning.overview.LearnerAnswers
 import com.emm.mygame.core.network.learning.texts.ApiTextRepository
 import com.emm.mygame.core.network.placement.ApiPlacementRepository
 import com.emm.mygame.core.network.reminder.StudyAnswers
-import com.emm.mygame.core.network.town.ApiTownRepository
-import com.emm.mygame.core.network.town.TownApis
-import com.emm.mygame.core.network.town.TownAnswers
-import com.emm.mygame.core.network.town.TownReadFlight
 import java.util.concurrent.TimeUnit
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import okhttp3.ConnectionPool
 import okhttp3.MediaType.Companion.toMediaType
@@ -46,7 +38,6 @@ class ApiRepositories internal constructor(
     private val sessionEnds: SessionEnds,
     studyAnswers: StudyAnswers,
     ioDispatcher: CoroutineDispatcher,
-    clock: Clock,
 ) {
 
     constructor(
@@ -56,7 +47,6 @@ class ApiRepositories internal constructor(
         sessionEnds: SessionEnds,
         studyAnswers: StudyAnswers,
         ioDispatcher: CoroutineDispatcher,
-        clock: Clock,
     ) : this(
         endpoint = ApiEndpoint(baseUrl = baseUrl, newHttpClientBuilder = okHttpDefaults),
         tokenStore = tokenStore,
@@ -64,7 +54,6 @@ class ApiRepositories internal constructor(
         sessionEnds = sessionEnds,
         studyAnswers = studyAnswers,
         ioDispatcher = ioDispatcher,
-        clock = clock,
     )
 
     val sessions: SessionRepository by lazy {
@@ -76,18 +65,6 @@ class ApiRepositories internal constructor(
             tokenStore = tokenStore,
             languages = languages,
             ioDispatcher = ioDispatcher,
-        )
-    }
-
-    val towns: TownRepository by lazy {
-        val api: DefaultApi = newSignedInApi()
-        val answers = TownAnswers(tokenStore = tokenStore, studyAnswers = studyAnswers)
-        ApiTownRepository(
-            apis = TownApis(resent = api, sentOnce = newSentOnceSignedInApi()),
-            ioDispatcher = ioDispatcher,
-            clock = clock,
-            answers = answers,
-            reads = TownReadFlight(flights = CoroutineScope(SupervisorJob() + ioDispatcher), answers = answers),
         )
     }
 

@@ -76,7 +76,6 @@ internal fun AppNavigation(
         AppScreens(
             navigator = navigator,
             backStack = backStack,
-            onTaskAnswer = { reads.onIntent(ShellReadsIntent.TaskAnswered) },
             modifier = Modifier.weight(1f),
         )
         val isSessionOpen: Boolean = shown.isSignedIn()
@@ -117,7 +116,6 @@ private fun NavigatorEventsEffect(
 private fun AppScreens(
     navigator: Navigator,
     backStack: NavBackStack<NavKey>,
-    onTaskAnswer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavDisplay(
@@ -129,22 +127,20 @@ private fun AppScreens(
         ),
         entryProvider = entryProvider {
             signedOutEntries(navigator)
-            signedInEntries(navigator, onTaskAnswer)
+            signedInEntries(navigator)
         },
         modifier = modifier,
     )
 }
 
-private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onTaskAnswer: () -> Unit) {
+private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator) {
     todayEntry(navigator)
-    townEntry(navigator)
-    placeEntry(navigator)
     schoolEntry(navigator)
     settingsEntry(navigator)
-    placementEntry(navigator, onTaskAnswer)
+    placementEntry(navigator)
     lessonWordsEntry(navigator)
     schoolTextEntry(navigator)
-    reviewEntry(navigator, onTaskAnswer)
+    reviewEntry(navigator)
 }
 
 private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
@@ -155,8 +151,6 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     is Destination.MailedLink,
     -> false
     Destination.Today,
-    Destination.Town,
-    is Destination.Place,
     Destination.School,
     is Destination.LessonWords,
     is Destination.SchoolText,

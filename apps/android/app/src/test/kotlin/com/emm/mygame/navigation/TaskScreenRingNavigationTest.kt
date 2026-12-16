@@ -17,11 +17,11 @@ class TaskScreenRingNavigationTest(private val task: TaskScreen) : AppNavigation
         learning.answerRead(noReviews)
         showingStack(
             Destination.Today,
-            Destination.Town,
+            Destination.School,
             task.shown,
             learnerRead = playedLearner(retainedWords = threeOfFive),
         )
-        link("Pueblo")
+        link("Aprender")
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         composeRule.waitForIdle()
 

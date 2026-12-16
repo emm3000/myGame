@@ -4,7 +4,6 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
-import com.emm.mygame.core.model.town.TownReadResult
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,7 +14,7 @@ class LessonVoiceNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `Listen tapped while Today fades out keeps speaking once Today is gone`() {
-        signedInReading(TownReadResult.NoTown, learnerRead = wordsToRead)
+        signedInReading(learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
         val readTheWords: SemanticsNodeInteraction = wayOn("Leer las palabras")
         composeRule.mainClock.autoAdvance = false

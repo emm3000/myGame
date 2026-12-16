@@ -16,14 +16,10 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
-import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.navigation.AppNavigation
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
@@ -39,8 +35,6 @@ abstract class SignedInScreenFixture {
 
     protected val sessions: FakeSessionRepository = FakeSessionRepository()
 
-    protected val towns: FakeTownRepository = FakeTownRepository()
-
     protected val placements: FakePlacementRepository = FakePlacementRepository()
 
     protected val learner: FakeLearnerRepository = FakeLearnerRepository()
@@ -53,7 +47,6 @@ abstract class SignedInScreenFixture {
     private val app: FakeAppGraph = FakeAppGraph(
         fakePortBindings(
             sessions = sessions,
-            towns = towns,
             learner = learner,
             learning = learning,
             placements = placements,
@@ -67,17 +60,13 @@ abstract class SignedInScreenFixture {
     protected val noCards: DueReviews =
         DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt)
 
-    protected fun playedTown(): TownSnapshot = townOf(readAt)
-
     protected fun showing(
         vararg destinations: NavKey,
-        town: TownSnapshot = playedTown(),
-        townReads: Int = READS_AVAILABLE,
+        learnerReads: Int = READS_AVAILABLE,
         learnerRead: LearnerSnapshot = learnerOf(readAt, lessons = listOf(learnerLessonOf(firstLesson))),
     ) {
         repeat(SESSION_READS) { sessions.answerRestore(verifiedSession) }
-        repeat(townReads) { towns.answerRead(TownReadResult.Read(town)) }
-        repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(learnerRead)) }
+        repeat(learnerReads) { learner.answerRead(LearnerReadResult.Read(learnerRead)) }
         composeRule.setContent {
             MyGameTheme {
                 KoinIsolatedContext(context = app.graph) {
@@ -98,7 +87,6 @@ abstract class SignedInScreenFixture {
     }
 
     protected companion object {
-        const val TOWN_HEADER: String = "Riverton · Pueblo"
         const val READS_AVAILABLE: Int = 5
         const val WAIT_MILLIS: Long = 5_000
 

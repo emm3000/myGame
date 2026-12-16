@@ -20,6 +20,6 @@ private class VerifyEmailUiStates : PreviewParameterProvider<VerifyEmailUiState>
 @Composable
 private fun VerifyEmailScreenPreview(@PreviewParameter(VerifyEmailUiStates::class) state: VerifyEmailUiState) {
     MyGamePreviewSurface {
-        VerifyEmailScreen(state = state, onIntent = {}, onTownOpen = {}, onSignInOpen = {})
+        VerifyEmailScreen(state = state, onIntent = {}, onTodayOpen = {}, onSignInOpen = {})
     }
 }

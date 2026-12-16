@@ -1,16 +1,14 @@
 package com.emm.mygame.core.network.account
 
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.town.TownRepository
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.platform.twoAddressEndpoint
-import com.emm.mygame.core.testing.TestClock
 import java.io.File
-import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -56,13 +54,12 @@ abstract class SessionRepositoryFixture {
             sessionEnds = sessionEnds,
         ).sessions
 
-    protected fun TestScope.townRepository(store: TokenStore): TownRepository =
+    protected fun TestScope.learnerRepository(store: TokenStore): LearnerRepository =
         apiRepositories(
             endpoint = slowMachineEndpoint(api.url("/api/").toString()),
             tokenStore = store,
             sessionEnds = sessionEnds,
-            clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:00:00Z")),
-        ).towns
+        ).learner
 
     protected fun tokenStore(): TokenStore = tokenStore(FakeTokenCipher())
 

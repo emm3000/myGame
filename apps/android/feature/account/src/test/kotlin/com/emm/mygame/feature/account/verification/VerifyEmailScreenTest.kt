@@ -80,13 +80,13 @@ class VerifyEmailScreenTest {
     }
 
     @Test
-    fun `opens the town from the verified state`() {
-        var townOpens: Int = 0
-        draw(state = VerifyEmailUiState.Verified, onTownOpen = { townOpens += 1 })
+    fun `opens Today from the verified state`() {
+        var todayOpens: Int = 0
+        draw(state = VerifyEmailUiState.Verified, onTodayOpen = { todayOpens += 1 })
 
         composeRule.onNode(hasClickAction() and hasText("Ir a tu pueblo")).performClick()
 
-        assertEquals(1, townOpens)
+        assertEquals(1, todayOpens)
     }
 
     @Test
@@ -130,7 +130,7 @@ class VerifyEmailScreenTest {
     private fun draw(
         state: VerifyEmailUiState,
         onIntent: (VerifyEmailIntent) -> Unit = {},
-        onTownOpen: () -> Unit = {},
+        onTodayOpen: () -> Unit = {},
         onSignInOpen: () -> Unit = {},
     ) {
         shown.value = state
@@ -139,7 +139,7 @@ class VerifyEmailScreenTest {
                 VerifyEmailScreen(
                     state = shown.value,
                     onIntent = onIntent,
-                    onTownOpen = onTownOpen,
+                    onTodayOpen = onTodayOpen,
                     onSignInOpen = onSignInOpen,
                 )
             }

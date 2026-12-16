@@ -9,7 +9,6 @@ import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.town.TownReadResult
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,7 +20,7 @@ class LearnNavigationTest : AppNavigationFixture() {
     @Test
     fun `a start on Learn opens that lesson's words`() {
         val toStudy: LearnerSnapshot = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null))
-        signedInReading(TownReadResult.Read(playedTown()), learnerRead = toStudy)
+        signedInReading(learnerRead = toStudy)
         repeat(2) { learning.answerRead(noReviews) }
         learner.answerStart(LessonStartResult.Started(toStudy))
         tab(LEARN_TAB).performClick()

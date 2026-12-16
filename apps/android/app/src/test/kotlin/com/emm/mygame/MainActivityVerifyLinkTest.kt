@@ -89,7 +89,7 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
-    fun `back from a verification link returns a signed-in player to the town`() {
+    fun `back from a verification link returns a signed-in player to Today`() {
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
@@ -115,14 +115,14 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
-    fun `a confirmed email heads a signed-in player to the town`() {
+    fun `a confirmed email heads a signed-in player to Today`() {
         application.sessions.answerRestore(unverifiedSession)
         Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
         application.sessions.answerEmailVerification(EmailVerificationResult.Verified)
         waitFor(hasText(VERIFIED))
         application.sessions.answerRestore(verifiedSession)
 
-        composeRule.onNode(hasClickAction() and hasText(TO_TOWN)).performClick()
+        composeRule.onNode(hasClickAction() and hasText(TO_TODAY)).performClick()
 
         waitFor(todayLoading)
     }
@@ -135,22 +135,22 @@ class MainActivityVerifyLinkTest {
         waitFor(hasText(VERIFIED))
         application.sessions.answerRestore(RestoreResult.SignedOut)
 
-        composeRule.onNode(hasClickAction() and hasText(TO_TOWN)).performClick()
+        composeRule.onNode(hasClickAction() and hasText(TO_TODAY)).performClick()
 
         composeRule.waitForIdle()
         composeRule.onNode(hasClickAction() and hasText(SIGN_IN)).assertExists()
     }
 
     @Test
-    fun `the town draws no banner once a mailed link confirmed the email`() {
-        val activity: ActivityController<MainActivity> = openTownWithBanner()
+    fun `Today draws no banner once a mailed link confirmed the email`() {
+        val activity: ActivityController<MainActivity> = openTodayWithBanner()
         activity.newIntent(mailedLink())
         application.sessions.answerEmailVerification(EmailVerificationResult.Verified)
         waitFor(hasText(VERIFIED))
         application.sessions.answerRestore(verifiedSession)
         application.sessions.answerRestore(verifiedSession)
 
-        composeRule.onNode(hasClickAction() and hasText(TO_TOWN)).performClick()
+        composeRule.onNode(hasClickAction() and hasText(TO_TODAY)).performClick()
 
         waitFor(todayLoading)
         composeRule.waitForIdle()
@@ -158,8 +158,8 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
-    fun `the town draws the banner again when the email is still unconfirmed`() {
-        val activity: ActivityController<MainActivity> = openTownWithBanner()
+    fun `Today draws the banner again when the email is still unconfirmed`() {
+        val activity: ActivityController<MainActivity> = openTodayWithBanner()
         activity.newIntent(mailedLink())
         application.sessions.answerEmailVerification(EmailVerificationResult.LinkRefused)
         waitFor(hasText(LINK_REFUSED))
@@ -183,7 +183,7 @@ class MainActivityVerifyLinkTest {
         composeRule.onAllNodes(landingTitle).assertCountEquals(0)
     }
 
-    private fun openTownWithBanner(): ActivityController<MainActivity> {
+    private fun openTodayWithBanner(): ActivityController<MainActivity> {
         application.sessions.answerRestore(unverifiedSession)
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
@@ -209,7 +209,7 @@ class MainActivityVerifyLinkTest {
         const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
         const val BANNER_RESEND: String = "Reenviar"
         const val VERIFIED: String = "Tu correo queda confirmado."
-        const val TO_TOWN: String = "Ir a tu pueblo"
+        const val TO_TODAY: String = "Ir a tu pueblo"
         const val LINK_REFUSED: String = "Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro."
         const val TO_SIGN_IN: String = "Entra en tu pueblo"
         const val SIGN_IN: String = "Entrar"

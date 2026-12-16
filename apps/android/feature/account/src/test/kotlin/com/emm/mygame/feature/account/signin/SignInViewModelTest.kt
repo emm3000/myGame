@@ -32,7 +32,7 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun `opens the town when the stored token's session answers`() = runTest {
+    fun `opens Today when the stored token's session answers`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
 
@@ -132,7 +132,7 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun `opens the town when the api accepts the credentials`() = runTest {
+    fun `opens Today when the api accepts the credentials`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: SignInViewModel = signedOutViewModel(sessions)
         fillAndSubmit(viewModel)

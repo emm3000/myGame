@@ -8,7 +8,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.FakeTokenCipher
@@ -17,10 +16,8 @@ import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.takeRequestWithin
 import com.emm.mygame.core.testing.FakeStudyAnswerSink
 import com.emm.mygame.core.testing.StudyAnswer
-import com.emm.mygame.core.testing.TestClock
 import java.io.File
 import java.util.concurrent.CountDownLatch
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -74,15 +71,6 @@ class StudyAnswersTest {
     }
 
     @Test
-    fun `a town answer never reaches the reminder`() = runTest {
-        api.enqueue(json(200, TOWN))
-
-        town().read()
-
-        assertEquals(emptyList<StudyAnswer>(), sink.answers)
-    }
-
-    @Test
     fun `a reviews answer reaches the reminder`() = runTest {
         api.enqueue(json(200, NOTHING_DUE))
 
@@ -108,7 +96,7 @@ class StudyAnswersTest {
 
     @Test
     fun `a session change reaches the reminder`() = runTest {
-        town()
+        learner()
 
         store.write("next-session")
 
@@ -214,13 +202,6 @@ class StudyAnswersTest {
     private fun studyAnswers(): StudyAnswers =
         answers ?: StudyAnswers(store, sink).also { created: StudyAnswers -> answers = created }
 
-    private fun TestScope.town(): TownRepository = apiRepositories(
-        endpoint = slowMachineEndpoint(api.url("/api/").toString()),
-        tokenStore = store,
-        studyAnswers = studyAnswers(),
-        clock = TestClock(testScheduler, Instant.parse("2026-11-05T10:00:00Z")),
-    ).towns
-
     private fun TestScope.learner(): LearnerRepository = apiRepositories(
         endpoint = slowMachineEndpoint(api.url("/api/").toString()),
         tokenStore = store,
@@ -248,17 +229,5 @@ class StudyAnswersTest {
                 """"nextDueAt":"2026-11-07T08:00:00.000Z","readAt":"2026-11-05T10:05:00.000Z"}"""
         const val NOTHING_DUE: String =
             """{"due":[],"readFirst":[],"nextDueAt":"2026-11-10T09:10:00.000Z","readAt":"2026-11-10T09:04:00.000Z"}"""
-        const val STOCK: String = """{"amount":120,"ratePerHour":30.5,"capacity":1000,"fullAt":null}"""
-        const val FLAT: String = """{"level":1,"nextLevel":null}"""
-        const val TOWN: String =
-            """{"name":"Riverton","label":"town","site":{"region":1,"area":1,"site":1},"terrain":"fields",""" +
-                """"season":null,"stocks":{"money":$STOCK,"food":$STOCK,"power":$STOCK,"material":$STOCK},""" +
-                """"people":{"supplied":10,"free":4,"atWork":6},""" +
-                """"buildings":{"homes":$FLAT,"farm":$FLAT,"factory":$FLAT,"powerStation":$FLAT,""" +
-                """"storage":$FLAT,"school":$FLAT,"office":$FLAT},""" +
-                """"work":{"slot":null,"waitingList":[],"cap":2},""" +
-                """"skills":[],""" +
-                """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

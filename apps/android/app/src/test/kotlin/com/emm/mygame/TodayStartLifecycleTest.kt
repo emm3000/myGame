@@ -1,7 +1,9 @@
 package com.emm.mygame
 
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,7 +19,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.town.TownReadResult
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -43,12 +44,13 @@ class TodayStartLifecycleTest {
 
     private val firstLesson: LessonId = LessonId("lesson-1")
 
+    private val learnTitle: SemanticsMatcher = hasText(LEARN_TAB) and isHeading()
+
     @Before
     fun restoreASessionWithALessonToStudy() {
         val player: SignedInPlayer =
             SignedInPlayer("ines@example.com", isEmailVerified = true, scaffold = PlayerScaffold.Spanish)
         repeat(READS) { application.sessions.answerRestore(RestoreResult.SignedIn(player)) }
-        repeat(READS) { application.towns.answerRead(TownReadResult.NoTown) }
         val nothingToReview: DueReviews =
             DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt)
         repeat(READS) { application.learning.answerRead(ReviewsReadResult.Read(nothingToReview)) }
@@ -98,12 +100,12 @@ class TodayStartLifecycleTest {
     fun `a tab change drops the opening, even when the activity recreates before Today is gone`() {
         val activity: ActivityController<MainActivity> = startingTheLesson()
         composeRule.mainClock.autoAdvance = false
-        composeRule.onNodeWithContentDescription(TOWN_TAB).performClick()
+        composeRule.onNodeWithContentDescription(LEARN_TAB).performClick()
         repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
 
         composeRule.runOnUiThread { activity.recreate() }
         composeRule.mainClock.autoAdvance = true
-        waitForLine(NAMING_TITLE)
+        composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(learnTitle).fetchSemanticsNodes().isNotEmpty() }
         answerTheStart()
         composeRule.onNodeWithContentDescription(TODAY_TAB).performClick()
 
@@ -146,8 +148,7 @@ class TodayStartLifecycleTest {
         const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
         const val READ_THE_WORDS: String = "Leer las palabras"
         const val TODAY_TAB: String = "Hoy"
-        const val TOWN_TAB: String = "Pueblo"
-        const val NAMING_TITLE: String = "Ponle nombre a tu pueblo"
+        const val LEARN_TAB: String = "Aprender"
         const val FIRST_WORD_FRAME: String = "I drink water."
     }
 }

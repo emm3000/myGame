@@ -45,7 +45,7 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(navigator: Navigator) {
         BackHandler(onBack = navigator::openSignIn)
         VerifyEmailRoute(
             token = link.token,
-            onTownOpen = navigator::openTown,
+            onTodayOpen = navigator::openSignIn,
             onSignInOpen = navigator::openSignIn,
         )
     }

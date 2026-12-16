@@ -1,9 +1,7 @@
 package com.emm.mygame.navigation
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -15,34 +13,27 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-class TownExitNavigationTest : AppNavigationFixture() {
+class TabExitNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `draws no back link on the town home`() {
-        signedInAtTown()
-
-        composeRule.onAllNodesWithText("Pueblo").assertCountEquals(0)
-    }
-
-    @Test
-    fun `links back to the town from the reviews`() {
+    fun `links back to Learn from the reviews`() {
         learning.answerRead(noReviews)
-        showingStack(Destination.Today, Destination.Town, Destination.Review, learnerRead = reviewsDue)
+        showingStack(Destination.Today, Destination.School, Destination.Review, learnerRead = reviewsDue)
         waitForLine("Aún no tienes palabras que repasar.")
 
-        assertLinksBackToTheTown()
+        assertLinksBackToLearn()
     }
 
     @Test
-    fun `links back to the town from a lesson's words`() {
+    fun `links back to Learn from a lesson's words`() {
         onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
 
-        assertLinksBackToTheTown()
+        assertLinksBackToLearn()
     }
 
     @Test
     fun `signs out from the foot of Me`() {
-        onMe()
+        signedInOnMe()
 
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         sessions.answerSignOut()
@@ -53,20 +44,14 @@ class TownExitNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `keeps Me shown when the town tab is tapped while signing out`() {
-        onMe()
+    fun `keeps Me shown when the Learn tab is tapped while signing out`() {
+        signedInOnMe()
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         composeRule.waitForIdle()
 
-        tab("Pueblo").performClick()
+        tab("Aprender").performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(hasText("Yo").and(isHeading())).assertExists()
-    }
-
-    private fun onMe() {
-        signedInAtTown()
-        tab("Yo").performClick()
-        waitForLine("Salir")
     }
 }

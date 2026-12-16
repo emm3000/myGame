@@ -58,5 +58,5 @@ fun CopyReader.titledFinishLabelOf(
     copy: DurationCopy,
 ): String = "${text(title)} ${finishLabelOf(remaining, finishesAt, copy)}"
 
-fun CopyReader.finishClockLabelOf(finish: FinishClock, copy: DurationCopy): String =
+private fun CopyReader.finishClockLabelOf(finish: FinishClock, copy: DurationCopy): String =
     clockLabelOf(finish, tomorrow = copy.finishTomorrow, later = copy.finishDay)

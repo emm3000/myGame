@@ -15,8 +15,8 @@ class NavigatorVerifyEmailTest {
         Destination.VerifyEmail(EmailVerificationToken("iJN9MLrLjGkKfEnbunuO4ZCbRS0xRy0Y"))
 
     @Test
-    fun `opens a mailed verification link alone in place of the town`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+    fun `opens a mailed verification link alone in place of the school`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
         navigatorOf(backStack).openMailedLink(mailedLink)
 
@@ -48,15 +48,6 @@ class NavigatorVerifyEmailTest {
         val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
 
         navigatorOf(backStack).openSignIn()
-
-        assertEquals(listOf(signIn), backStack)
-    }
-
-    @Test
-    fun `heads to the town through a new sign-in in place of a verification link`() {
-        val backStack: MutableList<NavKey> = mutableListOf(mailedLink)
-
-        navigatorOf(backStack).openTown()
 
         assertEquals(listOf(signIn), backStack)
     }

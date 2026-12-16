@@ -32,7 +32,7 @@ import com.emm.mygame.feature.account.auth.AuthHeader
 internal fun VerifyEmailScreen(
     state: VerifyEmailUiState,
     onIntent: (VerifyEmailIntent) -> Unit,
-    onTownOpen: () -> Unit,
+    onTodayOpen: () -> Unit,
     onSignInOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -50,7 +50,7 @@ internal fun VerifyEmailScreen(
         Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4)) {
             when (state) {
                 VerifyEmailUiState.Verifying -> Verifying()
-                VerifyEmailUiState.Verified -> Verified(onTownOpen = onTownOpen)
+                VerifyEmailUiState.Verified -> Verified(onTodayOpen = onTodayOpen)
                 VerifyEmailUiState.LinkRefused -> LinkRefused(onSignInOpen = onSignInOpen)
                 VerifyEmailUiState.Unexpected -> MyGameErrorBanner(
                     message = stringResource(R.string.verify_email_unexpected),
@@ -81,7 +81,7 @@ private fun Verifying(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Verified(onTownOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun Verified(onTodayOpen: () -> Unit, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         MyGameText(
             text = stringResource(R.string.verify_email_verified),
@@ -89,7 +89,7 @@ private fun Verified(onTownOpen: () -> Unit, modifier: Modifier = Modifier) {
             color = MyGameTheme.colors.ink,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        MyGameTextLink(label = stringResource(R.string.verify_email_to_town), onClick = onTownOpen)
+        MyGameTextLink(label = stringResource(R.string.verify_email_to_town), onClick = onTodayOpen)
     }
 }
 

@@ -10,15 +10,6 @@ import org.junit.Test
 class NavigatorLessonWordsTest : NavigatorFixture() {
 
     @Test
-    fun `opens a lesson's words above the town`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
-
-        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
-
-        assertEquals(listOf(Destination.Today, Destination.Town, firstWords), backStack)
-    }
-
-    @Test
     fun `opens a lesson's words above Today`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
@@ -29,11 +20,11 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
 
     @Test
     fun `opens a lesson's words above the school`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
         navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, firstWords), backStack)
+        assertEquals(listOf(Destination.Today, Destination.School, firstWords), backStack)
     }
 
     @Test
@@ -52,14 +43,13 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `takes the place of the reviews that stopped at a finished lesson`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.Town,
             Destination.School,
             Destination.Review,
         )
 
         navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, firstWords), backStack)
+        assertEquals(listOf(Destination.Today, Destination.School, firstWords), backStack)
     }
 
     @Test
@@ -105,7 +95,6 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
             { openAbove(Destination.Today, Destination.SchoolText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
-            { openTown() },
             { openTab(Tab.Today) },
             { openMailedLink(Destination.ResetPassword(token = null)) },
             { signedOut(isSessionEnded = true) },
@@ -121,16 +110,15 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     }
 
     @Test
-    fun `returns to the town from a lesson's words`() {
+    fun `returns to Today from a lesson's words`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.Town,
             Destination.School,
             firstWords,
         )
 
-        navigatorOf(backStack).openTown()
+        navigatorOf(backStack).openTab(Tab.Today)
 
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
+        assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
 }

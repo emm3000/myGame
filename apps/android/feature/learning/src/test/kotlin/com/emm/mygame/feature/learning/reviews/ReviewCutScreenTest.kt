@@ -101,7 +101,7 @@ class ReviewCutScreenTest {
         val viewModel =
             ReviewViewModel(learning, FakeLearnerRepository(), FakePhoneVoice(canSpeak = true), FirstReadClock)
         composeRule.setContent {
-            MyGameTheme { ReviewRoute(onAnswer = {}, onDone = {}, viewModel = viewModel) }
+            MyGameTheme { ReviewRoute(onDone = {}, viewModel = viewModel) }
         }
         composeRule.waitUntil(WAIT_MILLIS) {
             composeRule.onAllNodes(hasText(due.gloss())).fetchSemanticsNodes().isNotEmpty()

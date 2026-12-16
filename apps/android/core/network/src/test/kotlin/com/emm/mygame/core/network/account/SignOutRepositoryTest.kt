@@ -2,7 +2,7 @@ package com.emm.mygame.core.network.account
 
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.town.TownRepository
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.takeRequestWithin
@@ -111,14 +111,14 @@ class SignOutRepositoryTest : SessionRepositoryFixture() {
     }
 
     @Test
-    fun `sends no bearer on a town read after signing out`() = runTest {
+    fun `sends no bearer on a learner read after signing out`() = runTest {
         val store: TokenStore = tokenStore().apply { write("opaque-session") }
-        val towns: TownRepository = townRepository(store)
+        val learner: LearnerRepository = learnerRepository(store)
         api.enqueue(MockResponse.Builder().code(204).build())
         api.enqueue(MockResponse.Builder().code(401).build())
         repository(store).signOut()
 
-        towns.read()
+        learner.read()
 
         api.takeRequestWithin()
         assertNull(api.takeRequestWithin().headers["Authorization"])

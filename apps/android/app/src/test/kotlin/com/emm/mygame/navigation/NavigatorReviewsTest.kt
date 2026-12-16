@@ -2,19 +2,11 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
+import com.emm.mygame.feature.shell.bar.Tab
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NavigatorReviewsTest : NavigatorFixture() {
-
-    @Test
-    fun `opens the reviews above the town`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town)
-
-        navigatorOf(backStack).openReviews()
-
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.Review), backStack)
-    }
 
     @Test
     fun `opens the reviews above Today`() {
@@ -27,11 +19,11 @@ class NavigatorReviewsTest : NavigatorFixture() {
 
     @Test
     fun `opens the reviews above the school`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Town, Destination.School)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
 
         navigatorOf(backStack).openReviews()
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.School, Destination.Review), backStack)
+        assertEquals(listOf(Destination.Today, Destination.School, Destination.Review), backStack)
     }
 
     @Test
@@ -61,26 +53,25 @@ class NavigatorReviewsTest : NavigatorFixture() {
     fun `returns to the school on back from a review opened there`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.Town,
             Destination.School,
             Destination.Review,
         )
 
         navigatorOf(backStack).back()
 
-        assertEquals(listOf(Destination.Today, Destination.Town, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.School), backStack)
     }
 
     @Test
-    fun `returns to the town on its tab from a review`() {
+    fun `returns to Today on its tab from a review`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
             Destination.Review,
         )
 
-        navigatorOf(backStack).openTown()
+        navigatorOf(backStack).openTab(Tab.Today)
 
-        assertEquals(listOf(Destination.Today, Destination.Town), backStack)
+        assertEquals(listOf<NavKey>(Destination.Today), backStack)
     }
 
     @Test
