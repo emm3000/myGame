@@ -51,16 +51,6 @@ const payloadOf = (event: TownEvent): Omit<NewEventRow, 'townId' | 'occurredAt'>
         resource: event.resource,
         ratePercent: event.ratePercent,
       }
-    case 'hiringDelivered':
-      return { kind: 'hiring_delivered', hire: event.hire, count: event.count }
-    case 'hiringStopped':
-      return {
-        kind: 'hiring_stopped',
-        hire: event.hire,
-        count: event.delivered,
-        stoppedCount: event.stopped,
-        ...amountsOf(event.refund),
-      }
     case 'becameCity':
       return { kind: 'became_city' }
     default: {

@@ -69,10 +69,8 @@ class TownWordsScreenTest {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = listOf(farmOffer),
-        tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
-        hiring = idleHiringLine,
     )
 
     @Test

@@ -13,7 +13,6 @@ import { PlaceWordNeed } from './PlaceWordNeed'
 import { PlaceWork } from './PlaceWork'
 import { placeCardOf } from './placeCardOf'
 import { levelBeforeOf, type Registered } from './registeredBetween'
-import type { TownHiring } from './useTownHiring'
 import type { TownWork } from './useTownWork'
 
 export interface PlacePageProps {
@@ -21,10 +20,9 @@ export interface PlacePageProps {
   readonly town: LiveTown
   readonly registered: Registered
   readonly work: TownWork
-  readonly hiring: TownHiring
 }
 
-export function PlacePage({ place, town, registered, work, hiring }: PlacePageProps): ReactElement {
+export function PlacePage({ place, town, registered, work }: PlacePageProps): ReactElement {
   const copy = usePlayerCopy()
   const title = useFocusTarget<HTMLHeadingElement>()
   const { level, nextLevel } = town.overview.buildings[place]
@@ -60,7 +58,7 @@ export function PlacePage({ place, town, registered, work, hiring }: PlacePagePr
         <PlaceNextLevel place={place} action={card.action} people={nextLevel.people} work={work} />
       )}
       <PlaceWork place={place} town={town} stop={{ work, onStopped: title.focus }} />
-      <PlaceOwnParts place={place} town={town} hiring={hiring} />
+      <PlaceOwnParts place={place} />
     </div>
   )
 }

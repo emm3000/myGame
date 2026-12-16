@@ -48,22 +48,17 @@
     },
     "durationPercent": {
       "spring": {
-        "build": 100,
-        "hire": 75
+        "build": 100
       },
       "summer": {
-        "build": 75,
-        "hire": 100
+        "build": 75
       },
       "fall": {
-        "build": 100,
-        "hire": 100
+        "build": 100
       },
       "winter": {
-        "build": 100,
-        "hire": 100
+        "build": 100
       }
     }
-  },
-  "tips": ["people", "seasons", "waitingList", "office", "fullStore"]
+  }
 }

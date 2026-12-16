@@ -1,7 +1,6 @@
 package com.emm.mygame.core.model.town
 
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.testing.hiringOf
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
@@ -58,8 +57,6 @@ class TownRegisteredTest {
         skills = emptyList(),
         stableWordCount = 0,
         retainedWordCount = 0,
-        hiring = hiringOf(),
-        tip = null,
         readAt = firstReadAt,
     )
 }

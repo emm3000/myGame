@@ -5,7 +5,6 @@ import {
   inMemoryEarnedSkills,
   inMemoryTownReader,
   inMemoryTowns,
-  MemorySeenTips,
 } from '@mygame/domain/testing'
 import { townReaderContract } from './townReaderContract.testSupport'
 
@@ -14,15 +13,9 @@ const signedUpAt = Instant.fromEpochMilliseconds(Date.parse('2026-11-04T08:00:00
 townReaderContract('inMemoryTownReader', async () => {
   const accounts = inMemoryAccounts()
   const towns = inMemoryTowns([], inMemoryEarnedSkills([]))
-  const seenTips = new MemorySeenTips()
   return {
-    reader: inMemoryTownReader({
-      towns,
-      cards: inMemoryCards([]),
-      seenTips,
-    }),
+    reader: inMemoryTownReader({ towns, cards: inMemoryCards([]) }),
     towns,
-    seenTips,
     registerPlayers: async (playerIds) => {
       for (const id of playerIds) {
         await accounts.addPlayer({

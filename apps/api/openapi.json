@@ -87,15 +87,6 @@
             "$ref": "#/components/schemas/BuildingWorkNotFoundError"
           },
           {
-            "$ref": "#/components/schemas/OfficeTooLowError"
-          },
-          {
-            "$ref": "#/components/schemas/HiringSlotBusyError"
-          },
-          {
-            "$ref": "#/components/schemas/HiringOrderNotFoundError"
-          },
-          {
             "$ref": "#/components/schemas/FeedbackBudgetSpentError"
           },
           {
@@ -130,9 +121,6 @@
             "NotEnoughResources": "#/components/schemas/NotEnoughResourcesError",
             "TopLevelReached": "#/components/schemas/TopLevelReachedError",
             "BuildingWorkNotFound": "#/components/schemas/BuildingWorkNotFoundError",
-            "OfficeTooLow": "#/components/schemas/OfficeTooLowError",
-            "HiringSlotBusy": "#/components/schemas/HiringSlotBusyError",
-            "HiringOrderNotFound": "#/components/schemas/HiringOrderNotFoundError",
             "FeedbackBudgetSpent": "#/components/schemas/FeedbackBudgetSpentError",
             "OwnSentenceRefused": "#/components/schemas/OwnSentenceRefusedError"
           }
@@ -342,85 +330,6 @@
               }
             },
             "required": ["building", "level"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "params"],
-        "additionalProperties": false
-      },
-      "OfficeTooLowError": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["OfficeTooLow"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hire": {
-                "type": "string",
-                "enum": ["worker", "truck"]
-              },
-              "requiredOfficeLevel": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "officeLevel": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": ["hire", "requiredOfficeLevel", "officeLevel"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "params"],
-        "additionalProperties": false
-      },
-      "HiringSlotBusyError": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["HiringSlotBusy"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hire": {
-                "type": "string",
-                "enum": ["worker", "truck"]
-              }
-            },
-            "required": ["hire"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["kind", "params"],
-        "additionalProperties": false
-      },
-      "HiringOrderNotFoundError": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["HiringOrderNotFound"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hire": {
-                "type": "string",
-                "enum": ["worker", "truck"]
-              },
-              "startedAt": {
-                "type": "string",
-                "format": "date-time"
-              }
-            },
-            "required": ["hire", "startedAt"],
             "additionalProperties": false
           }
         },
@@ -1380,12 +1289,6 @@
             "$ref": "#/components/schemas/SkillEarnedNews"
           },
           {
-            "$ref": "#/components/schemas/HiringDeliveredNews"
-          },
-          {
-            "$ref": "#/components/schemas/HiringStoppedNews"
-          },
-          {
             "$ref": "#/components/schemas/BecameCityNews"
           }
         ],
@@ -1397,8 +1300,6 @@
             "lessonStudied": "#/components/schemas/LessonStudiedNews",
             "lessonStopped": "#/components/schemas/LessonStoppedNews",
             "skillEarned": "#/components/schemas/SkillEarnedNews",
-            "hiringDelivered": "#/components/schemas/HiringDeliveredNews",
-            "hiringStopped": "#/components/schemas/HiringStoppedNews",
             "becameCity": "#/components/schemas/BecameCityNews"
           }
         }
@@ -1555,75 +1456,6 @@
         "required": ["kind", "params", "occurredAt"],
         "additionalProperties": false
       },
-      "HiringDeliveredNews": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["hiringDelivered"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hire": {
-                "type": "string",
-                "enum": ["worker", "truck"]
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              }
-            },
-            "required": ["hire", "count"],
-            "additionalProperties": false
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["kind", "params", "occurredAt"],
-        "additionalProperties": false
-      },
-      "HiringStoppedNews": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["hiringStopped"]
-          },
-          "params": {
-            "type": "object",
-            "properties": {
-              "hire": {
-                "type": "string",
-                "enum": ["worker", "truck"]
-              },
-              "delivered": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "stopped": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true
-              },
-              "refund": {
-                "$ref": "#/components/schemas/ResourceAmounts"
-              }
-            },
-            "required": ["hire", "delivered", "stopped", "refund"],
-            "additionalProperties": false
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": ["kind", "params", "occurredAt"],
-        "additionalProperties": false
-      },
       "BecameCityNews": {
         "type": "object",
         "properties": {
@@ -1726,14 +1558,9 @@
                     "type": "integer",
                     "minimum": 0,
                     "exclusiveMinimum": true
-                  },
-                  "hire": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
                   }
                 },
-                "required": ["build", "hire"],
+                "required": ["build"],
                 "additionalProperties": false
               }
             },
@@ -2251,115 +2078,6 @@
             "required": ["slot", "waitingList", "cap"],
             "additionalProperties": false
           },
-          "hiring": {
-            "type": "object",
-            "properties": {
-              "order": {
-                "type": "object",
-                "nullable": true,
-                "properties": {
-                  "hire": {
-                    "type": "string",
-                    "enum": ["worker", "truck"]
-                  },
-                  "count": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "delivered": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "secondsPerHire": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "exclusiveMinimum": true
-                  },
-                  "startedAt": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "endsAt": {
-                    "type": "string",
-                    "format": "date-time"
-                  }
-                },
-                "required": ["hire", "count", "delivered", "secondsPerHire", "startedAt", "endsAt"],
-                "additionalProperties": false
-              },
-              "hires": {
-                "type": "object",
-                "properties": {
-                  "worker": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "truck": {
-                    "type": "integer",
-                    "minimum": 0
-                  }
-                },
-                "required": ["worker", "truck"]
-              },
-              "terms": {
-                "type": "object",
-                "properties": {
-                  "worker": {
-                    "type": "object",
-                    "properties": {
-                      "cost": {
-                        "$ref": "#/components/schemas/ResourceAmounts"
-                      },
-                      "secondsPerHire": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      },
-                      "people": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "requiredOfficeLevel": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      }
-                    },
-                    "required": ["cost", "secondsPerHire", "people", "requiredOfficeLevel"],
-                    "additionalProperties": false
-                  },
-                  "truck": {
-                    "type": "object",
-                    "properties": {
-                      "cost": {
-                        "$ref": "#/components/schemas/ResourceAmounts"
-                      },
-                      "secondsPerHire": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      },
-                      "people": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "requiredOfficeLevel": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true
-                      }
-                    },
-                    "required": ["cost", "secondsPerHire", "people", "requiredOfficeLevel"],
-                    "additionalProperties": false
-                  }
-                },
-                "required": ["worker", "truck"]
-              }
-            },
-            "required": ["order", "hires", "terms"],
-            "additionalProperties": false
-          },
           "skills": {
             "type": "array",
             "items": {
@@ -2395,11 +2113,6 @@
             "type": "integer",
             "minimum": 0
           },
-          "tip": {
-            "type": "string",
-            "nullable": true,
-            "enum": ["people", "seasons", "waitingList", "office", "fullStore", null]
-          },
           "readAt": {
             "type": "string",
             "format": "date-time"
@@ -2415,11 +2128,9 @@
           "people",
           "buildings",
           "work",
-          "hiring",
           "skills",
           "stableWordCount",
           "retainedWordCount",
-          "tip",
           "readAt"
         ],
         "additionalProperties": false
@@ -2485,22 +2196,6 @@
           }
         },
         "required": ["building"],
-        "additionalProperties": false
-      },
-      "PlaceHiringOrder": {
-        "type": "object",
-        "properties": {
-          "hire": {
-            "type": "string",
-            "enum": ["worker", "truck"]
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true
-          }
-        },
-        "required": ["hire", "count"],
         "additionalProperties": false
       },
       "LearnerOverview": {
@@ -3950,161 +3645,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/town/hiring": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlaceHiringOrder"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The town with the hiring order placed, paid and staffed in full.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A malformed body. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "OfficeTooLow, HiringSlotBusy, NotEnoughPeople or NotEnoughResources.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/hiring/{hire}/{startedAt}": {
-      "delete": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "enum": ["worker", "truck"]
-            },
-            "required": true,
-            "name": "hire",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "required": true,
-            "name": "startedAt",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The town with the hiring order stopped: the delivered hires kept, the rest refunded in full.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TownOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "A malformed path. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
-          },
-          "404": {
-            "description": "TownNotFound: the player holds no town yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "HiringOrderNotFound.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/town/tips/{tip}": {
-      "post": {
-        "security": [
-          {
-            "sessionBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "enum": ["people", "seasons", "waitingList", "office", "fullStore"]
-            },
-            "required": true,
-            "name": "tip",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "The tip is marked seen; marking it again changes nothing."
-          },
-          "400": {
-            "description": "A malformed tip. Empty body."
-          },
-          "401": {
-            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
           }
         }
       }

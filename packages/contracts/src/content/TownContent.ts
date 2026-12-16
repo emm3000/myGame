@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { InstantSchema, QuantitySchema, WholeCountSchema } from '../platform/Wire'
-import { TipKindSchema } from '../town/guidance/TipKind'
 import { ResourceAmountsSchema } from '../town/ResourceAmounts'
 import { ResourceKindSchema } from '../town/ResourceKind'
 import { SeasonDurationPercentSchema } from '../town/SeasonDurationPercent'
@@ -15,10 +14,6 @@ const TownSeasonsSchema = z.strictObject({
   ),
   durationPercent: z.record(SeasonKindSchema, SeasonDurationPercentSchema),
 })
-
-const TipsContentSchema = z
-  .array(TipKindSchema)
-  .refine((tips) => new Set(tips).size === tips.length)
 
 const WordNeedContentSchema = z.strictObject({
   fromLevel: WholeCountSchema.positive(),
@@ -37,7 +32,6 @@ export const TownContentSchema = z.strictObject({
   waitingListCap: WholeCountSchema,
   wordNeed: WordNeedContentSchema,
   seasons: TownSeasonsSchema,
-  tips: TipsContentSchema,
 })
 
 export type TownContent = z.infer<typeof TownContentSchema>

@@ -4,8 +4,6 @@ import com.emm.mygame.core.model.town.TownRegistered
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.blockIn
@@ -18,7 +16,6 @@ import com.emm.mygame.feature.town.building.StockLine
 import com.emm.mygame.feature.town.building.WordsLine
 import com.emm.mygame.feature.town.building.work.SlotLine
 import com.emm.mygame.feature.town.building.work.WaitingLine
-import com.emm.mygame.feature.town.hiring.hiringLineAt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -30,8 +27,6 @@ internal fun TownSnapshot.contentAt(
     gap: Duration,
     requests: TownRequests,
     registered: TownRegistered,
-    hiringEntries: Map<TownHireKind, String>,
-    closedTips: Set<TipKind>,
 ): TownUiState.Content {
     val lines: List<StockLine> = stocks
         .sortedBy { stock: TownSnapshot.Stock -> stock.kind.ordinal }
@@ -50,10 +45,8 @@ internal fun TownSnapshot.contentAt(
         places = buildings
             .sortedBy { place: TownSnapshot.Building -> placeOrder.indexOf(place.kind) }
             .map { place: TownSnapshot.Building -> place.cardWith(drawn, this, registered, now, gap) },
-        tip = tip?.takeUnless { shown: TipKind -> shown in closedTips },
         start = requests.start,
         stop = requests.stop,
-        hiring = hiringLineAt(now = now, gap = gap, drawn = drawn, entries = hiringEntries, requests = requests),
     )
 }
 
@@ -67,7 +60,7 @@ internal fun TownSnapshot.nearestCountdownAt(now: Instant): Duration? =
         ?.let { instant: Instant -> instant - now }
 
 private fun TownSnapshot.changesOnTheirOwn(): List<Instant> =
-    listOfNotNull(work.slot?.finishesAt, hiring.order?.endsAt, seasonEndsAt)
+    listOfNotNull(work.slot?.finishesAt, seasonEndsAt)
 
 private fun TownSnapshot.Stock.lineAt(
     readAt: Instant,

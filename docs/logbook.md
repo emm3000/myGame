@@ -47,7 +47,6 @@ The owner deferred screenshots from PR #2105 on and chose fast mode from PR #210
   - After a correct review answer the player has to tap twice. The owner suggests advancing automatically when nothing was earned.
   - On a small phone the review's button sits below the fold.
   Both review notes touch ADR 057 and go to a fable:high decision.
-- [ ] **Server authority on hiring:** `HiringUiStateMapping.kt:71` locks a hire by comparing office levels, while the server checks the office level's `hires` list (#2078). In S46, #2134 (PR #2135) made the catalog refuse office content where a higher level drops a hire, so the two rules agree by construction. A gap in the level numbers would still split them (#2137).
 
 ### Triage 2026-11-22: every open item checked against trunk dd3e8dfc
 
@@ -128,7 +127,7 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 
 #### 4. Web (32). The web is parked by ADR 043, so check these when it is unparked.
 - [ ] #1517 (#1042): docs only; S22's not-yet-shipped mark removed. Check the S22 row against the shipped screens in the smoke.
-- [ ] #1518 (#1002): the News screen and the Report's news name a stopped build's or hire's refund (*Recuperaste: ...*); an all-zero refund draws nothing.
+- [ ] #1518 (#1002): the News screen and the Report's news name a stopped build's refund (*Recuperaste: ...*); an all-zero refund draws nothing.
 - [ ] #1524 (#1521, pending CI): the town home's stable and retained word counts, and a place card's *n of m words* need; none at top level.
 - [ ] #1516 (#1281, pending CI): the web school lists the texts reached, newest first; a text opens on its own read; a word under 7 days shows its gloss beside it, a stable word on tap, a second tap closes it; a text not reached reads *nothing to read*.
 - [ ] #1529 (#1522, pending CI): after a correct review that opens a building level, the web verdict reads *Ya tienes ... nivel N*; none on a wrong answer.
@@ -148,7 +147,7 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1564 (#1558): under none, a recognition's choices and its verdict's right answer are the English definitions, marked `lang="en"`; under es, the Spanish glosses.
 - [ ] #1566 (#1559): Settings keeps focus on the picked radio while saving; sign-up shows *You can change it at any time in Settings.*; a pick during sign-up submit is ignored.
 - [ ] #1569 (#1568): under none the recall cue is the English definition, marked `lang="en"`; under es, the Spanish gloss marked `lang="es"`.
-- [ ] #1567 (#1560): on the town home, a season ending within a minute and a card whose resources arrive within a minute count down every second. Type a hire count of 3 and watch the ready line tick. A typed count now survives leaving the town home.
+- [ ] #1567 (#1560): on the town home, a season ending within a minute and a card whose resources arrive within a minute count down every second.
 - [ ] #1572 (#1557): in the web placement walk, focus moves to the new word or end line after each step. Under none the choices are marked `lang="en"`, under es `lang="es"`. Try it with a keyboard and a screen reader.
 - [ ] #1571 (#1561): on the town home the newest text's English title is marked `lang="en"` inside its Spanish line.
 - [ ] #1590 (#854): with the device clock set 3+ s ahead, the web Report re-reads at `nextDueAt`, timed from the server's `readAt`. Screenshot waived.

@@ -50,7 +50,6 @@ fun MyGameTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     contentType: ContentType? = null,
     supportingText: String? = null,
-    isEnabled: Boolean = true,
 ) {
     MyGameTextField(
         value = value,
@@ -63,7 +62,6 @@ fun MyGameTextField(
         keyboardActions = keyboardActions,
         contentType = contentType,
         supportingText = supportingText?.let { line: String -> MyGameLabel(text = line, translation = null) },
-        isEnabled = isEnabled,
     )
 }
 
@@ -80,7 +78,6 @@ fun MyGameTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     contentType: ContentType? = null,
     supportingText: MyGameLabel? = null,
-    isEnabled: Boolean = true,
 ) {
     val colors: MyGameColors = MyGameTheme.colors
     val hiddenWhenTranslated: Modifier = if (label.translation == null) Modifier else Modifier.clearAndSetSemantics { }
@@ -94,10 +91,9 @@ fun MyGameTextField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            enabled = isEnabled,
             readOnly = isReadOnly,
             singleLine = true,
-            textStyle = MyGameTypography.body.copy(color = if (isEnabled) colors.ink else colors.inkMuted),
+            textStyle = MyGameTypography.body.copy(color = colors.ink),
             cursorBrush = SolidColor(colors.ink),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
@@ -109,14 +105,14 @@ fun MyGameTextField(
                     if (contentType != null) this.contentType = contentType
                 },
             decorationBox = { field ->
-                TextFieldFrame(isEnabled = isEnabled, supportingText = supportingText, field = field)
+                TextFieldFrame(supportingText = supportingText, field = field)
             },
         )
     }
 }
 
 @Composable
-private fun TextFieldFrame(isEnabled: Boolean, supportingText: MyGameLabel?, field: @Composable () -> Unit) {
+private fun TextFieldFrame(supportingText: MyGameLabel?, field: @Composable () -> Unit) {
     val colors: MyGameColors = MyGameTheme.colors
     val shape: Shape = RoundedCornerShape(MyGameRadii.md)
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1)) {
@@ -125,7 +121,7 @@ private fun TextFieldFrame(isEnabled: Boolean, supportingText: MyGameLabel?, fie
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = MyGameSizes.control)
-                .background(if (isEnabled) colors.surfaceRaised else colors.surfaceSunken, shape)
+                .background(colors.surfaceRaised, shape)
                 .border(MyGameStrokeWidths.hairline, colors.lineStrong, shape)
                 .padding(horizontal = MyGameSpacing.step3),
         ) {
@@ -142,23 +138,20 @@ private data class TextFieldState(
     val isSecret: Boolean,
     val isReadOnly: Boolean,
     val supportingText: String?,
-    val isEnabled: Boolean,
 )
 
 private class TextFieldStates : PreviewParameterProvider<TextFieldState> {
 
     override val values: Sequence<TextFieldState> = sequenceOf(
-        TextFieldState(value = "", isSecret = false, isReadOnly = false, supportingText = null, isEnabled = true),
-        TextFieldState(value = "maple", isSecret = false, isReadOnly = false, supportingText = null, isEnabled = true),
+        TextFieldState(value = "", isSecret = false, isReadOnly = false, supportingText = null),
+        TextFieldState(value = "maple", isSecret = false, isReadOnly = false, supportingText = null),
         TextFieldState(
             value = "secret words",
             isSecret = true,
             isReadOnly = false,
             supportingText = "At least 8 characters.",
-            isEnabled = true,
         ),
-        TextFieldState(value = "maple", isSecret = false, isReadOnly = true, supportingText = null, isEnabled = true),
-        TextFieldState(value = "12", isSecret = false, isReadOnly = false, supportingText = null, isEnabled = false),
+        TextFieldState(value = "maple", isSecret = false, isReadOnly = true, supportingText = null),
     )
 }
 
@@ -174,7 +167,6 @@ private fun MyGameTextFieldPreview(@PreviewParameter(TextFieldStates::class) sta
             keyboardOptions = KeyboardOptions.Default,
             onValueChange = {},
             supportingText = state.supportingText,
-            isEnabled = state.isEnabled,
         )
     }
 }

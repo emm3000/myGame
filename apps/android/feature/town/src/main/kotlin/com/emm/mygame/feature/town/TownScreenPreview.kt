@@ -9,8 +9,6 @@ import com.emm.mygame.core.model.town.SeasonKind
 import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.town.building.CostLine
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.StartStatus
@@ -25,11 +23,6 @@ import com.emm.mygame.feature.town.building.StockLine
 import com.emm.mygame.feature.town.building.WordsLine
 import com.emm.mygame.feature.town.building.work.SlotLine
 import com.emm.mygame.feature.town.building.work.StopStatus
-import com.emm.mygame.feature.town.hiring.HiringCard
-import com.emm.mygame.feature.town.hiring.HiringLine
-import com.emm.mygame.feature.town.hiring.HiringOrderLine
-import com.emm.mygame.feature.town.hiring.HiringPlaceStatus
-import com.emm.mygame.feature.town.hiring.HiringStopStatus
 import com.emm.mygame.feature.town.naming.NamingStatus
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -70,16 +63,8 @@ private val previewHome: TownUiState.Content = TownUiState.Content(
             block = null,
         )
     },
-    tip = TipKind.Seasons,
     start = StartStatus.Idle,
     stop = StopStatus.Idle,
-    hiring = HiringLine(
-        order = HiringOrderLine.Idle,
-        hires = emptyList(),
-        hireMark = null,
-        place = HiringPlaceStatus.Idle,
-        stop = HiringStopStatus.Idle,
-    ),
 )
 
 private class TownScreenStates : PreviewParameterProvider<TownUiState> {
@@ -106,12 +91,6 @@ private class TownScreenStates : PreviewParameterProvider<TownUiState> {
                 productionMarks = emptyList(),
             ),
             buildMark = null,
-            hiring = previewHome.hiring.copy(
-                hires = listOf(
-                    HiringCard(TownHireKind.Truck, team = 0, requiredOfficeLevel = 3, form = null),
-                ),
-                hireMark = DurationMark(SeasonKind.Spring, percent = 75),
-            ),
         ),
     )
 }

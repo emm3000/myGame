@@ -1,6 +1,6 @@
 import { en, es } from '@mygame/catalog'
 import type { TownOverview } from '@mygame/contracts'
-import { act, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
@@ -33,11 +33,13 @@ const showTownIn = async (
   language: CopyLanguage,
   town: Partial<TownOverview> = {},
   path = '/town',
+  overrides: Partial<ApiClient> = {},
 ): Promise<void> => {
   const client: ApiClient = stubApiClient({
     currentPlayer: async () => knownPlayer,
     town: async () => ({ ok: true, value: { ...knownTown, ...town } }),
     learner: learnerReadIn(language),
+    ...overrides,
   })
   renderAppAt(path, client)
   await act(() => vi.advanceTimersByTimeAsync(0))
@@ -96,31 +98,6 @@ it('titles the waiting list in English alone in the English phase', async () => 
   expect(shownLinesDrawnAlone(en.townWorkWaitingList(), 'en')).not.toHaveLength(0)
 })
 
-it('invites to hire in English over Spanish in the both phase', async () => {
-  await showTownIn(bothPhase, {}, '/town/office')
-
-  expect(linesReading(both(en.townOfficeIdle(), es.townOfficeIdle()))).not.toHaveLength(0)
-})
-
-it('names the hires on order in English under none', async () => {
-  const hiring: Partial<TownOverview> = {
-    hiring: {
-      ...knownTown.hiring,
-      order: {
-        hire: 'worker',
-        count: 3,
-        delivered: 1,
-        secondsPerHire: 60,
-        startedAt: instantAfter(-60),
-        endsAt: instantAfter(120),
-      },
-    },
-  }
-  await showTownIn(noScaffold, hiring, '/town/office')
-
-  expect(linesReading(en.townOfficeDelivered({ delivered: 1, count: 3 }))).not.toHaveLength(0)
-})
-
 const fall = capitalize(en.namesSeasonsFall())
 
 const fallOfYearTwo: Partial<TownOverview> = {
@@ -129,7 +106,7 @@ const fallOfYearTwo: Partial<TownOverview> = {
     year: 2,
     endsAt: instantAfter(3 * 86_400),
     productionPercent: { money: 100, food: 100, power: 100, material: 100 },
-    durationPercent: { build: 100, hire: 100 },
+    durationPercent: { build: 100 },
   },
 }
 
@@ -224,26 +201,29 @@ it('marks no language on the stop of the work read in both languages in the both
   expect(screen.getByRole('button', { name: stop }).hasAttribute('lang')).toBe(false)
 })
 
-it('marks the stop of the hiring as Spanish in the Spanish phase', async () => {
-  await showTownIn(
-    spanishPhase,
-    {
-      hiring: {
-        ...knownTown.hiring,
-        order: {
-          hire: 'worker',
-          count: 3,
-          delivered: 1,
-          secondsPerHire: 60,
-          startedAt: instantAfter(-60),
-          endsAt: instantAfter(120),
-        },
+const buildRefusedIn = async (language: CopyLanguage): Promise<void> => {
+  await showTownIn(language, {}, '/town/farm', {
+    startBuildingWork: async () => ({
+      ok: false,
+      refusal: 'NotEnoughResources',
+      error: {
+        kind: 'NotEnoughResources',
+        params: { missing: { money: 0, food: 0, power: 0, material: 40 } },
       },
-    },
-    '/town/office',
-  )
+    }),
+  })
+  fireEvent.click(screen.getByRole('button', { name: /^Build level/ }))
+  await act(() => vi.advanceTimersByTimeAsync(0))
+}
 
-  const stop = screen.getByRole('button', { name: es.townOfficeStopOfWorker() })
+it('keeps the refusal of a work in Spanish for an es player in the English phase', async () => {
+  await buildRefusedIn(englishPhase)
 
-  expect(stop.getAttribute('lang')).toBe('es')
+  expect(shownLinesDrawnAlone(es.refusalNotEnoughResources(), 'es')).toHaveLength(1)
+})
+
+it('writes the refusal of a work in English under none', async () => {
+  await buildRefusedIn(noScaffold)
+
+  expect(shownLinesDrawnAlone(en.refusalNotEnoughResources(), 'en')).toHaveLength(1)
 })

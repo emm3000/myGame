@@ -84,21 +84,6 @@ it('renders a second town from its line', () => {
   )
 })
 
-it('renders a busy hiring slot as its line', () => {
-  expect(
-    refusalLineOf(es, 'HiringSlotBusy', { kind: 'HiringSlotBusy', params: { hire: 'worker' } }),
-  ).toBe('Ya tienes una contratación en curso. Espera a que termine.')
-})
-
-it('renders a hiring order that is not there as its line', () => {
-  expect(
-    refusalLineOf(es, 'HiringOrderNotFound', {
-      kind: 'HiringOrderNotFound',
-      params: { hire: 'truck', startedAt: '2026-11-10T09:00:00.000Z' },
-    }),
-  ).toBe('Esta contratación ya terminó.')
-})
-
 it('reads a refusal from the catalog it is given', () => {
   expect(refusalLineOf(en, 'InvalidCredentials')).toBe('The email or the password is not correct.')
 })

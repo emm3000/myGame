@@ -15,12 +15,6 @@ const everyKind: ReadonlyArray<Record<string, unknown>> = [
     params: { lessonId: 'lesson-1', resource: 'food', ratePercent: 5 },
     occurredAt,
   },
-  { kind: 'hiringDelivered', params: { hire: 'worker', count: 4 }, occurredAt },
-  {
-    kind: 'hiringStopped',
-    params: { hire: 'truck', delivered: 1, stopped: 2, refund },
-    occurredAt,
-  },
   { kind: 'becameCity', occurredAt },
 ]
 

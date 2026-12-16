@@ -34,7 +34,7 @@ const nextLevelViewOf = (
   { town, at, cards }: TownReading,
   catalog: TownCatalog,
 ): Result<NextLevelView, DomainError> => {
-  const people = derivePeopleForWork(town.projectedLevels, town.staffedHires, next, catalog)
+  const people = derivePeopleForWork(town.projectedLevels, next, catalog)
   if (!people.ok) {
     return people
   }

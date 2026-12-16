@@ -1,4 +1,3 @@
-import type { OfficeLevel } from '../../hiring/domain/OfficeLevel'
 import type { LevelTerms } from './LevelTerms'
 
 export type HomesLevel = LevelTerms & {
@@ -18,6 +17,10 @@ export type StorageLevel = LevelTerms & {
 
 export type SchoolLevel = LevelTerms & {
   readonly building: 'school'
+}
+
+export type OfficeLevel = LevelTerms & {
+  readonly building: 'office'
 }
 
 export type BuildingLevel = HomesLevel | ProducerLevel | StorageLevel | SchoolLevel | OfficeLevel

@@ -11,15 +11,12 @@ import {
 import { z } from 'zod'
 import { buildingLevelsFromRow, waitingListFromRow, workSlotFromRow } from './buildingWorkFromRow'
 import { byEarnedAt } from './byEarnedAt'
-import { hiresFromRow, hiringSlotFromRow } from './hiringFromRow'
 import { type TownRow, townResource } from './townTables'
 
 export type TownReadRow = {
   readonly town: TownRow
   readonly levels: unknown
   readonly waitingWork: unknown
-  readonly hires: unknown
-  readonly hiringOrder: unknown
   readonly skills: unknown
 }
 
@@ -54,8 +51,6 @@ export const townFromRow = ({
   town: row,
   levels,
   waitingWork,
-  hires,
-  hiringOrder,
   skills,
 }: TownReadRow): Result<Town, DomainError> => {
   const name = TownName.create(row.name)
@@ -77,8 +72,6 @@ export const townFromRow = ({
     buildingLevels: buildingLevelsFromRow(levels),
     workSlot: workSlotFromRow(row),
     waitingList: waitingListFromRow(waitingWork),
-    hires: hiresFromRow(row, hires),
-    hiringSlot: hiringSlotFromRow(hiringOrder),
     skills: skillsOf(skills),
   })
 }

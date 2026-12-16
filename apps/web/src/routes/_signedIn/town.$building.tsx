@@ -10,7 +10,6 @@ import type { Registered } from '../../town/registeredBetween'
 import { TownReadFailed } from '../../town/TownReadFailed'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle } from '../../town/useTown'
-import { useTownHiring } from '../../town/useTownHiring'
 import { useTownWork } from '../../town/useTownWork'
 
 const placeSkeletonGroups: LoadingSkeletonProps['groups'] = [['place-card', 'control', 'secondary']]
@@ -29,8 +28,7 @@ function LivePlacePage({
   readonly handle: TownHandle
 }): ReactElement {
   const work = useTownWork(apiClient, handle.adopt, town.overview.readAt)
-  const hiring = useTownHiring(apiClient, handle, town.overview.readAt)
-  return <PlacePage place={place} town={town} registered={registered} work={work} hiring={hiring} />
+  return <PlacePage place={place} town={town} registered={registered} work={work} />
 }
 
 function PlaceAnswer({

@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { BuildingKindSchema } from '../town/building/BuildingKind'
 import { NeededWordKindSchema } from '../town/building/NeededWordKind'
-import { HireKindSchema } from '../town/hiring/HireKind'
 import { ResourceAmountsSchema } from '../town/ResourceAmounts'
 import { ApiErrorKindSchema } from './ApiErrorKind'
 import { InstantSchema, WholeCountSchema } from './Wire'
@@ -15,9 +14,6 @@ const BareApiErrorSchema = z
       'NotEnoughResources',
       'TopLevelReached',
       'BuildingWorkNotFound',
-      'OfficeTooLow',
-      'HiringSlotBusy',
-      'HiringOrderNotFound',
       'FeedbackBudgetSpent',
       'OwnSentenceRefused',
     ]),
@@ -76,31 +72,6 @@ const BuildingWorkNotFoundErrorSchema = z
   })
   .meta({ id: 'BuildingWorkNotFoundError' })
 
-const OfficeTooLowErrorSchema = z
-  .strictObject({
-    kind: z.literal('OfficeTooLow'),
-    params: z.strictObject({
-      hire: HireKindSchema,
-      requiredOfficeLevel: WholeCountSchema.positive(),
-      officeLevel: WholeCountSchema,
-    }),
-  })
-  .meta({ id: 'OfficeTooLowError' })
-
-const HiringSlotBusyErrorSchema = z
-  .strictObject({
-    kind: z.literal('HiringSlotBusy'),
-    params: z.strictObject({ hire: HireKindSchema }),
-  })
-  .meta({ id: 'HiringSlotBusyError' })
-
-const HiringOrderNotFoundErrorSchema = z
-  .strictObject({
-    kind: z.literal('HiringOrderNotFound'),
-    params: z.strictObject({ hire: HireKindSchema, startedAt: InstantSchema }),
-  })
-  .meta({ id: 'HiringOrderNotFoundError' })
-
 const FeedbackBudgetSpentErrorSchema = z
   .strictObject({
     kind: z.literal('FeedbackBudgetSpent'),
@@ -124,9 +95,6 @@ export const ApiErrorSchema = z
     NotEnoughResourcesErrorSchema,
     TopLevelReachedErrorSchema,
     BuildingWorkNotFoundErrorSchema,
-    OfficeTooLowErrorSchema,
-    HiringSlotBusyErrorSchema,
-    HiringOrderNotFoundErrorSchema,
     FeedbackBudgetSpentErrorSchema,
     OwnSentenceRefusedErrorSchema,
   ])

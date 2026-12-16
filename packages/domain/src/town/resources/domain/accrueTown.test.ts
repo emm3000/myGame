@@ -44,4 +44,14 @@ describe('accrueTown', () => {
       material: null,
     })
   })
+
+  it('refuses an instant before the town was stored', () => {
+    const storedAt = hoursAfterEpoch(1)
+    const beforeStored = hoursAfterEpoch(0)
+
+    expect(accrueTown(townOf({ storedAt }), townCatalogOf(), beforeStored)).toEqual({
+      ok: false,
+      error: { kind: 'InstantBeforeStored', storedAt, now: beforeStored },
+    })
+  })
 })

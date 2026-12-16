@@ -29,12 +29,6 @@ it('sends a blocked action when pressed, since the api holds the verdict', () =>
   ).toEqual(['Build'])
 })
 
-it('sends nothing for an entry that builds no request', () => {
-  expect(
-    pressCardAction({ kind: 'invalidEntry', reason: lineLabelOf('Enter a count.', 'en') }),
-  ).toEqual([])
-})
-
 it('waits on a blocked action while its request is in flight', () => {
   render(
     <CardAction
@@ -111,25 +105,6 @@ it('draws a blocked action with the dashed border of the mark', () => {
   expect(screen.getByRole('button', { name: 'Build' }).className.split(' ')).toContain(
     'border-dashed',
   )
-})
-
-it('keeps the reason of an entry that builds no request out of the announcement', () => {
-  render(
-    <CardAction
-      tone="goOutlined"
-      workingLine={sending}
-      type="button"
-      label={lineLabelOf('Send', 'en')}
-      state={{ kind: 'invalidEntry', reason: lineLabelOf('Enter a whole count.', 'en') }}
-      isWaiting={false}
-      announcesReason
-    />,
-  )
-
-  expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('')
-  expect(
-    screen.getByRole('button', { name: 'Send', description: 'Enter a whole count.' }),
-  ).toBeDefined()
 })
 
 it('keeps an empty announcement in the accessibility tree', () => {

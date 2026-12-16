@@ -26,9 +26,5 @@ private fun SeasonInForce.productionMarks(): List<ProductionMark> =
         }
         .filter { mark: ProductionMark -> mark.percent != UNSCALED_PERCENT }
 
-internal fun SeasonInForce.buildMark(): DurationMark? = markAt(durationPercent.build)
-
-internal fun SeasonInForce.hireMark(): DurationMark? = markAt(durationPercent.hire)
-
-private fun SeasonInForce.markAt(percent: Int): DurationMark? =
-    if (percent == UNSCALED_PERCENT) null else DurationMark(kind, percent)
+internal fun SeasonInForce.buildMark(): DurationMark? =
+    if (durationPercent.build == UNSCALED_PERCENT) null else DurationMark(kind, durationPercent.build)

@@ -18,7 +18,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,10 +41,7 @@ class NewsScreenTest {
     private val receivedAt: Instant = localToday(10, 0)
 
     private val everyKind: List<Pair<TownNews, String>> = listOf(
-        TownNews.BecameCity(localToday(9, 59)) to "Tu pueblo ahora es una ciudad.",
-        TownNews.HiringStopped(localToday(9, 58), TownHireKind.Worker, delivered = 2, stopped = 3, refund) to
-            "Paraste la contratación de trabajadores: llegaron 2 de 5.",
-        TownNews.HiringDelivered(localToday(9, 57), TownHireKind.Truck, count = 3) to "Contrataste 3 camiones.",
+        TownNews.BecameCity(localToday(9, 57)) to "Tu pueblo ahora es una ciudad.",
         TownNews.SkillEarned(localToday(9, 56), TownResourceKind.Food, ratePercent = 5) to
             "Ganaste una habilidad de comida: +5 % de comida.",
         TownNews.LessonStopped(localToday(9, 55)) to "Paraste el estudio de una lección.",
@@ -75,7 +71,7 @@ class NewsScreenTest {
             instant to line
         }
 
-        assertEquals((59 downTo 52).map { minute: Int -> "Hoy, 09:$minute" }, drawn.map { it.first })
+        assertEquals((57 downTo 52).map { minute: Int -> "Hoy, 09:$minute" }, drawn.map { it.first })
     }
 
     @Test

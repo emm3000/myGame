@@ -80,7 +80,7 @@ class TownReadRepositoryTest : TownRepositoryFixture() {
                 SeasonKind.Fall,
                 year = 1,
                 productionPercent = SeasonProductionPercent(money = 100, food = 100, power = 100, material = 100),
-                durationPercent = SeasonDurationPercent(build = 100, hire = 100),
+                durationPercent = SeasonDurationPercent(build = 100),
             ),
             read.seasonInForce,
         )
@@ -90,8 +90,8 @@ class TownReadRepositoryTest : TownRepositoryFixture() {
     fun `reads each percent the season sets as the api sends it`() = runTest {
         val unscaled: String = """{"money":100,"food":100,"power":100,"material":100}"""
         val scaled: String = """{"money":90,"food":125,"power":75,"material":110}"""
-        val shortened: String = """{"build":75,"hire":120}"""
-        val shipped: String = """{"build":100,"hire":100}"""
+        val shortened: String = """{"build":75}"""
+        val shipped: String = """{"build":100}"""
         api.enqueue(json(200, TOWN.replace(unscaled, scaled).replace(shipped, shortened)))
 
         val season: SeasonInForce? = (town().read() as TownReadResult.Read).town.seasonInForce
@@ -100,7 +100,7 @@ class TownReadRepositoryTest : TownRepositoryFixture() {
             SeasonProductionPercent(money = 90, food = 125, power = 75, material = 110),
             season?.productionPercent,
         )
-        assertEquals(SeasonDurationPercent(build = 75, hire = 120), season?.durationPercent)
+        assertEquals(SeasonDurationPercent(build = 75), season?.durationPercent)
     }
 
     @Test

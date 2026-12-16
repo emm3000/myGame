@@ -29,30 +29,6 @@ const headingNamed = (name: string): Promise<HTMLElement> => screen.findByRole('
 const paragraphReading = (text: string): Promise<HTMLElement> =>
   screen.findByText((_, element) => element?.tagName === 'P' && element.textContent === text)
 
-it('titles a tip in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/town', servingTownIn(spanishPhase, { tip: 'people' }))
-
-  expect(await headingNamed(es.townTipTitle())).toBeDefined()
-})
-
-it('titles a tip in English over Spanish in the both phase', async () => {
-  renderAppAt('/town', servingTownIn(bothPhase, { tip: 'people' }))
-
-  expect(await headingNamed(both(en.townTipTitle(), es.townTipTitle()))).toBeDefined()
-})
-
-it('writes a tip in English alone in the English phase', async () => {
-  renderAppAt('/town', servingTownIn(englishPhase, { tip: 'people' }))
-
-  expect(await linesDrawnAlone(en.townTipPeople(), 'en')).toHaveLength(1)
-})
-
-it('closes a tip by an English button under none', async () => {
-  renderAppAt('/town', servingTownIn(noScaffold, { tip: 'people' }))
-
-  expect(await screen.findByRole('button', { name: en.townTipClose() })).toBeDefined()
-})
-
 it('titles the stocks in Spanish alone in the Spanish phase', async () => {
   renderAppAt('/town', servingTownIn(spanishPhase))
 
@@ -84,25 +60,6 @@ it('links the school from its place in English under none', async () => {
   renderAppAt('/town/school', servingTownIn(noScaffold))
 
   expect(await screen.findByRole('link', { name: en.schoolGoToLessons() })).toBeDefined()
-})
-
-it('names a hire and its team in English over Spanish in the both phase', async () => {
-  renderAppAt('/town/office', servingTownIn(bothPhase))
-
-  const truck = both(en.namesHiresTruck(), es.namesHiresTruck())
-
-  expect(await headingNamed(truck)).toBeDefined()
-  expect(
-    await paragraphReading(
-      both(en.townOfficeTeamTruck({ count: 0 }), es.townOfficeTeamTruck({ count: 0 })),
-    ),
-  ).toBeDefined()
-})
-
-it('writes the office level a hire needs in English under none', async () => {
-  renderAppAt('/town/office', servingTownIn(noScaffold))
-
-  expect(await screen.findByText(en.townOfficeNeedsLevel({ level: 3 }))).toBeDefined()
 })
 
 const withNoTownIn = (language: CopyLanguage): ApiClient =>
@@ -138,10 +95,6 @@ it('founds the town by an English button under none', async () => {
 
 const linesReading = (text: string): Promise<ReadonlyArray<HTMLElement>> =>
   screen.findAllByText((_, element) => element?.textContent === text)
-
-const officeAt = (level: number): Partial<TownOverview> => ({
-  buildings: { ...knownTown.buildings, office: { ...knownTown.buildings.office, level } },
-})
 
 it('names a place in English over Spanish in the both phase', async () => {
   renderAppAt('/town', servingTownIn(bothPhase))
@@ -187,26 +140,6 @@ it('writes the resources a place is short of in English under none', async () =>
   const missing = en.townAmount({ amount: '60', resource: en.namesTownResourcesMoney() })
 
   expect((await screen.findAllByText(en.townShortfall({ missing }))).length).toBeGreaterThan(0)
-})
-
-it('labels the count of workers to hire in English alone in the English phase', async () => {
-  renderAppAt('/town/office', servingTownIn(englishPhase, officeAt(1)))
-
-  expect(await screen.findByRole('textbox', { name: en.townOfficeCountWorker() })).toBeDefined()
-})
-
-it('hires workers by an English button under none', async () => {
-  renderAppAt('/town/office', servingTownIn(noScaffold, officeAt(1)))
-
-  const hire = `${en.townOfficeHireWorker({ count: 1 })} · 1:00`
-
-  expect(await screen.findByRole('button', { name: hire })).toBeDefined()
-})
-
-it('names the people a hire takes in Spanish alone in the Spanish phase', async () => {
-  renderAppAt('/town/office', servingTownIn(spanishPhase, officeAt(1)))
-
-  expect(await linesDrawnAlone(es.townOfficePeopleName({ count: 1 }), 'es')).not.toHaveLength(0)
 })
 
 it('names each stock in English alone in the English phase', async () => {
@@ -259,12 +192,4 @@ it('marks a place named in Spanish as Spanish in the Spanish phase', async () =>
   renderAppAt('/town', servingTownIn(spanishPhase))
 
   expect(await linesDrawnAlone(es.namesPlacesFarm(), 'es')).toHaveLength(1)
-})
-
-it('marks a hire named in Spanish as Spanish in the Spanish phase', async () => {
-  renderAppAt('/town/office', servingTownIn(spanishPhase, officeAt(1)))
-
-  const worker = await screen.findByRole('listitem', { name: es.namesHiresWorker() })
-
-  expect(worker.getAttribute('lang')).toBe('es')
 })

@@ -45,8 +45,6 @@ export const inMemoryTowns = (
         buildingLevels,
         workSlot: town.workSlot,
         waitingList: town.waitingList,
-        hires: town.hires,
-        hiringSlot: town.hiringSlot,
         skills: earned.value,
       })
     },

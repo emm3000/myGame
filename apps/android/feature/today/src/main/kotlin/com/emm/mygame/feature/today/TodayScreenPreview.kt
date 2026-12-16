@@ -10,7 +10,6 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
@@ -30,7 +29,7 @@ private val previewAt: Instant = Instant.parse("2026-11-18T23:15:00Z")
 private val previewWhatHappened: TodayUiState.WhatHappened = TodayUiState.WhatHappened(
     events = listOf(
         TodayUiState.NewsEvent.Achievement(TownNews.BuildingWorkFinished(previewAt, TownBuildingKind.Farm, level = 2)),
-        TodayUiState.NewsEvent.Plain(TownNews.HiringDelivered(previewAt, TownHireKind.Worker, count = 3)),
+        TodayUiState.NewsEvent.Plain(TownNews.LessonStopped(previewAt)),
     ),
     receivedAt = previewAt,
     close = TodayUiState.NewsClose.Idle,

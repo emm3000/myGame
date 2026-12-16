@@ -12,7 +12,6 @@ import { DrizzleReviewLog } from '#learning/infrastructure/persistence/DrizzleRe
 import { DrizzlePlacementRepository } from '#placement/infrastructure/persistence/DrizzlePlacementRepository'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 import { DrizzleEarnedSkillRepository } from '#town/infrastructure/persistence/DrizzleEarnedSkillRepository'
-import { DrizzleSeenTips } from '#town/infrastructure/persistence/DrizzleSeenTips'
 import { DrizzleTownNews } from '#town/infrastructure/persistence/DrizzleTownNews'
 import { DrizzleTownReader } from '#town/infrastructure/persistence/DrizzleTownReader'
 import { DrizzleTownRepository } from '#town/infrastructure/persistence/DrizzleTownRepository'
@@ -34,6 +33,5 @@ export const composeStores = (transaction: PostgresSession): ComposedStores => (
   bandStarts: new DrizzleBandStartRepository(transaction),
   learners: new DrizzleLearnerReader(transaction),
   placements: new DrizzlePlacementRepository(transaction),
-  seenTips: new DrizzleSeenTips(transaction),
   feedbackRequests: new DrizzleFeedbackRequests(transaction),
 })

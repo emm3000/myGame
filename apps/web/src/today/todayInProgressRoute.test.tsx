@@ -36,20 +36,6 @@ const farmWorkEndingIn = (seconds: number): Pick<TownOverview, 'work'> => ({
   },
 })
 
-const hiringTwoOfThreeTrucks: Pick<TownOverview, 'hiring'> = {
-  hiring: {
-    ...knownTown.hiring,
-    order: {
-      hire: 'truck',
-      count: 3,
-      delivered: 2,
-      secondsPerHire: 180,
-      startedAt: secondsAfterRead(-420),
-      endsAt: secondsAfterRead(120),
-    },
-  },
-}
-
 const showToday = async (
   town: Partial<TownOverview>,
   overrides: Partial<ApiClient> = {},
@@ -82,18 +68,6 @@ it('counts the building work down in In progress', async () => {
 
 it('draws no In progress while nothing runs', async () => {
   await showToday({})
-
-  expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
-})
-
-it('draws no row of In progress for a hiring order', async () => {
-  await showToday({ ...farmWorkEndingIn(300), ...hiringTwoOfThreeTrucks })
-
-  expect(countdowns()).toEqual([`${farmReadyIn}5 min`])
-})
-
-it('draws no In progress while only a hiring order runs', async () => {
-  await showToday(hiringTwoOfThreeTrucks)
 
   expect(screen.queryByRole('region', { name: es.todayInProgress() })).toBeNull()
 })

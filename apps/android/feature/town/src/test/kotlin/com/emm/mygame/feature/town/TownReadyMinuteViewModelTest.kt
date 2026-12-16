@@ -4,15 +4,11 @@ import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.town.ReadyTime
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.Shortfall
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.feature.town.hiring.HiringBlock
-import com.emm.mygame.feature.town.hiring.HiringCard
-import com.emm.mygame.feature.town.hiring.HiringForm
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -97,23 +93,6 @@ class TownReadyMinuteViewModelTest {
     }
 
     @Test
-    fun `counts a hire's last minute before its ready minute down every second`() = runTest {
-        val viewModel: TownViewModel = homeViewModel(
-            townOf(stocks = stocksOf(stockOf(TownResourceKind.Money, amount = 100, ratePerHour = 60.0))),
-        )
-        viewModel.onIntent(TownIntent.HiringEntryChanged(TownHireKind.Worker, "3"))
-
-        advanceTimeBy(19.minutes + 1.seconds)
-        runCurrent()
-        val first: ReadyTime? = hireReadyOf(viewModel)
-        advanceTimeBy(1.seconds)
-        runCurrent()
-
-        assertEquals(59.seconds, first?.remaining)
-        assertEquals(58.seconds, hireReadyOf(viewModel)?.remaining)
-    }
-
-    @Test
     fun `dates the ready minute on the device clock`() = runTest {
         val viewModel: TownViewModel = homeViewModel(
             townOf(stocks = risingMoney, places = placesOf(costlyFarm)),
@@ -126,34 +105,8 @@ class TownReadyMinuteViewModelTest {
         )
     }
 
-    @Test
-    fun `names the ready minute of hires when only resources are short`() = runTest {
-        val viewModel: TownViewModel = homeViewModel(
-            townOf(stocks = stocksOf(stockOf(TownResourceKind.Money, amount = 100, ratePerHour = 60.0))),
-        )
-
-        viewModel.onIntent(TownIntent.HiringEntryChanged(TownHireKind.Worker, "3"))
-
-        assertEquals(
-            HiringBlock.Resources(
-                shortfalls = listOf(Shortfall(TownResourceKind.Money, 20)),
-                ready = ReadyTime(remaining = 20.minutes, readyAt = readInstant + 20.minutes),
-            ),
-            formOf(viewModel).block,
-        )
-    }
-
     private fun placeReadyOf(viewModel: TownViewModel): ReadyTime? =
         (placeOf(viewModel, TownBuildingKind.Farm).block as? BlockReason.Resources)?.ready
-
-    private fun hireReadyOf(viewModel: TownViewModel): ReadyTime? =
-        (formOf(viewModel).block as? HiringBlock.Resources)?.ready
-
-    private fun formOf(viewModel: TownViewModel): HiringForm = requireNotNull(
-        contentOf(viewModel).hiring.hires
-            .first { card: HiringCard -> card.kind == TownHireKind.Worker }
-            .form,
-    )
 
     private fun TestScope.homeViewModel(town: TownSnapshot, start: Instant = readInstant): TownViewModel {
         towns.answerRead(TownReadResult.Read(town))

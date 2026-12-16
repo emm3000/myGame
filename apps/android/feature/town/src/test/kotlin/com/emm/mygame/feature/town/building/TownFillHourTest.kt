@@ -128,8 +128,6 @@ class TownFillHourTest {
             gap = gap,
             requests = TownRequests.none,
             registered = TownRegistered.nothing,
-            hiringEntries = emptyMap(),
-            closedTips = emptySet(),
         )
         composeRule.setContent { MyGameTheme { PlaceStocks(place = TownBuildingKind.Storage, content = content) } }
     }

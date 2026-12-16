@@ -8,10 +8,8 @@ import {
   KeepGoingFramesSchema,
   type LearnerOverview,
   LearnerOverviewSchema,
-  type MarkTipSeen,
   type OpenText,
   OpenTextSchema,
-  type PlaceHiringOrder,
   type BuildingKind as PlaceKind,
   type Placement,
   type PlacementAnswers,
@@ -35,8 +33,6 @@ import {
   type StartBuildingWork,
   type StartLessonRequest,
   type StopBuildingWork,
-  type StopHiringOrder,
-  type TipKind,
   type TownNewsItems,
   TownNewsItemsSchema,
   type TownOverview,
@@ -70,8 +66,6 @@ export interface ApiClient {
   foundTown(name: string): Promise<ApiOutcome<TownOverview>>
   startBuildingWork(place: PlaceKind): Promise<ApiOutcome<TownOverview>>
   stopBuildingWork(target: StopBuildingWork): Promise<ApiOutcome<TownOverview>>
-  placeHiringOrder(order: PlaceHiringOrder): Promise<ApiOutcome<TownOverview>>
-  stopHiringOrder(target: StopHiringOrder): Promise<ApiOutcome<TownOverview>>
   startLesson(lessonId: string): Promise<ApiOutcome<LearnerOverview>>
   reviews(): Promise<ApiOutcome<Reviews>>
   reviewHint(wordId: string): Promise<ApiOutcome<ReviewHint>>
@@ -82,7 +76,6 @@ export interface ApiClient {
   answerPlacement(answers: PlacementAnswers): Promise<ApiOutcome<Placement>>
   report(): Promise<ApiOutcome<Report>>
   closeReport(readAt: Report['readAt']): Promise<ApiRefusal | undefined>
-  markTipSeen(tip: TipKind): Promise<ApiRefusal | undefined>
   verifyEmail(token: string): Promise<ApiRefusal | undefined>
   resendVerification(): Promise<ApiRefusal | undefined>
   forgotPassword(email: string): Promise<ApiRefusal | undefined>
@@ -227,16 +220,6 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       const response = await send(`/town/work/${building}/${level}`, { method: 'DELETE' })
       return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
     },
-    placeHiringOrder: async (order) => {
-      const response = await postJson('/town/hiring', order)
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
-    stopHiringOrder: async ({ hire, startedAt }) => {
-      const response = await send(`/town/hiring/${hire}/${encodeURIComponent(startedAt)}`, {
-        method: 'DELETE',
-      })
-      return response === undefined ? unexpected : bodyOf(response, TownOverviewSchema)
-    },
     startLesson: async (lessonId) => {
       const request: StartLessonRequest = { lessonId }
       const response = await postJson('/lessons', request)
@@ -281,10 +264,6 @@ export const createApiClient = (baseUrl: string): ApiClient => {
       refusalOrNothing(
         await send(`/report/close?readAt=${encodeURIComponent(readAt)}`, { method: 'POST' }),
       ),
-    markTipSeen: async (tip) => {
-      const request: MarkTipSeen = { tip }
-      return refusalOrNothing(await send(`/town/tips/${request.tip}`, { method: 'POST' }))
-    },
     verifyEmail: async (token) => {
       const request: VerifyEmailRequest = { token }
       return refusalOrNothing(await postJson('/auth/verify-email', request))

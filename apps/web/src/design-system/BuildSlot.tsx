@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode, Ref } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { CancelAction } from './CancelAction'
 import { CancelRow } from './CancelRow'
 import { Countdown } from './Countdown'
@@ -9,7 +9,6 @@ import { SlotHeading } from './SlotHeading'
 import { Track } from './Track'
 
 export type BuildSlotState =
-  | { readonly kind: 'idle'; readonly title: Label; readonly invitation: Label }
   | {
       readonly kind: 'busy'
       readonly title: Label
@@ -55,27 +54,16 @@ function Building({
 
 export function BuildSlot({
   state,
-  titleRef,
   children,
 }: {
   readonly state: BuildSlotState
-  readonly titleRef?: Ref<HTMLSpanElement> | undefined
   readonly children?: ReactNode
 }): ReactElement {
   switch (state.kind) {
-    case 'idle':
-      return (
-        <section className={`${frameClass} bg-surface-raised text-ink-muted`}>
-          <SlotHeading icon={<SlotIcon />} title={state.title} titleRef={titleRef} />
-          <p className="m-0 font-sans text-caption">
-            <LabelText label={state.invitation} />
-          </p>
-        </section>
-      )
     case 'busy':
       return (
         <section className={`${frameClass} bg-surface-raised text-ink-muted`}>
-          <SlotHeading icon={<SlotIcon />} title={state.title} titleRef={titleRef} />
+          <SlotHeading icon={<SlotIcon />} title={state.title} />
           <Building name={state.buildingName} levelLabel={state.levelLabel} />
           <Countdown
             remainingSeconds={state.remainingSeconds}
@@ -94,7 +82,7 @@ export function BuildSlot({
     case 'justFinished':
       return (
         <section className={`${frameClass} bg-surface-sunken text-ink`}>
-          <SlotHeading icon={<SlotIcon />} title={state.title} titleRef={titleRef} />
+          <SlotHeading icon={<SlotIcon />} title={state.title} />
           <Building name={state.buildingName} levelLabel={state.levelLabel} />
           <p className="m-0 font-sans text-caption">
             <LabelText label={state.message} />

@@ -196,7 +196,7 @@ describe('StartBuildingWork', () => {
           ...plainTownSettings.seasons,
           durationPercent: {
             ...plainTownSettings.seasons.durationPercent,
-            spring: { build: 75, hire: 100 },
+            spring: { build: 75 },
           },
         },
       },
@@ -243,15 +243,6 @@ describe('StartBuildingWork', () => {
       cost: { money: 50, food: 20, power: 0, material: 100 },
       startedAt: now,
       finishesAt: secondsAfter(now, 60),
-    })
-  })
-
-  it('counts the people the hires occupy against new work', async () => {
-    const refused = await startIn({ hires: { worker: 26, truck: 0 } }, ['farm'])
-
-    expect(refused).toEqual({
-      ok: false,
-      error: { kind: 'NotEnoughPeople', requiredPeople: 2, freePeople: 0 },
     })
   })
 

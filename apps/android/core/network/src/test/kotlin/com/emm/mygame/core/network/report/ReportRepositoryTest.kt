@@ -8,7 +8,6 @@ import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import com.emm.mygame.core.network.apiRepositories
@@ -145,23 +144,6 @@ class ReportRepositoryTest {
     }
 
     @Test
-    fun `reads a hiring delivered`() = runTest {
-        api.enqueue(json(200, reportOf(news = hiringDelivered("worker"))))
-
-        assertEquals(listOf(TownNews.HiringDelivered(occurredAt, TownHireKind.Worker, count = 4)), read().news)
-    }
-
-    @Test
-    fun `reads a hiring stopped with its refund`() = runTest {
-        api.enqueue(json(200, reportOf(news = hiringStopped("truck"))))
-
-        assertEquals(
-            listOf(TownNews.HiringStopped(occurredAt, TownHireKind.Truck, delivered = 1, stopped = 4, refund)),
-            read().news,
-        )
-    }
-
-    @Test
     fun `reads the town becoming a city`() = runTest {
         api.enqueue(json(200, reportOf(news = becameCity())))
 
@@ -200,20 +182,6 @@ class ReportRepositoryTest {
     @Test
     fun `skips a skill whose resource the client does not know`() = runTest {
         api.enqueue(json(200, reportOf(news = "${skill("coal")},${becameCity()}")))
-
-        assertEquals(listOf(TownNews.BecameCity(occurredAt)), read().news)
-    }
-
-    @Test
-    fun `skips a delivered hire the client does not know`() = runTest {
-        api.enqueue(json(200, reportOf(news = "${hiringDelivered("horse")},${becameCity()}")))
-
-        assertEquals(listOf(TownNews.BecameCity(occurredAt)), read().news)
-    }
-
-    @Test
-    fun `skips a stopped hire the client does not know`() = runTest {
-        api.enqueue(json(200, reportOf(news = "${hiringStopped("horse")},${becameCity()}")))
 
         assertEquals(listOf(TownNews.BecameCity(occurredAt)), read().news)
     }
@@ -399,13 +367,6 @@ class ReportRepositoryTest {
 
     private fun skill(resource: String): String =
         """{"kind":"skillEarned","params":{"lessonId":"lesson-1","resource":"$resource","ratePercent":5},""" +
-            """"occurredAt":"$OCCURRED_AT"}"""
-
-    private fun hiringDelivered(hire: String): String =
-        """{"kind":"hiringDelivered","params":{"hire":"$hire","count":4},"occurredAt":"$OCCURRED_AT"}"""
-
-    private fun hiringStopped(hire: String): String =
-        """{"kind":"hiringStopped","params":{"hire":"$hire","delivered":1,"stopped":4,"refund":$REFUND},""" +
             """"occurredAt":"$OCCURRED_AT"}"""
 
     private fun becameCity(): String = """{"kind":"becameCity","occurredAt":"$OCCURRED_AT"}"""

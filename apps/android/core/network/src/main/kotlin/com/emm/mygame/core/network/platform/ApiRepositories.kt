@@ -26,7 +26,6 @@ import com.emm.mygame.core.network.town.ApiTownTextRepository
 import com.emm.mygame.core.network.town.TownApis
 import com.emm.mygame.core.network.town.TownAnswers
 import com.emm.mygame.core.network.town.TownReadFlight
-import com.emm.mygame.core.network.town.guidance.ApiTownGuidance
 import com.emm.mygame.core.network.town.news.KnownTownNewsConverterFactory
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
@@ -92,7 +91,6 @@ class ApiRepositories internal constructor(
             clock = clock,
             answers = answers,
             reads = TownReadFlight(flights = CoroutineScope(SupervisorJob() + ioDispatcher), answers = answers),
-            guidance = ApiTownGuidance(api = api, ioDispatcher = ioDispatcher),
         )
     }
 

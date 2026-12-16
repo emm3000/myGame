@@ -1,12 +1,8 @@
 import {
   type EarnedSkillRepository,
   foundingLevels,
-  type Hires,
-  type HiringSlot,
   Instant,
-  idleHiringSlot,
   idleWorkSlot,
-  noHires,
   noStoreFull,
   type PlayerId,
   Town,
@@ -86,30 +82,12 @@ const waitingWork: WaitingList = [
   },
 ]
 
-const hiredStaff: Hires = { worker: 3, truck: 1 }
-
-const busyHiring: HiringSlot = {
-  kind: 'busy',
-  hire: 'truck',
-  count: 2,
-  costPerHire: { money: 150, food: 0, power: 10, material: 60 },
-  secondsPerHire: 600,
-  startedAt: grownAt,
-}
-
 type GrownTerms = {
   readonly workSlot?: WorkSlot
   readonly waitingList?: WaitingList
-  readonly hires?: Hires
-  readonly hiringSlot?: HiringSlot
 }
 
-const grownTown = ({
-  workSlot = idleWorkSlot,
-  waitingList = [],
-  hires = noHires,
-  hiringSlot = idleHiringSlot,
-}: GrownTerms = {}): Town => {
+const grownTown = ({ workSlot = idleWorkSlot, waitingList = [] }: GrownTerms = {}): Town => {
   const restored = Town.restore({
     id: anasTown.id,
     playerId: anasTown.playerId,
@@ -121,8 +99,6 @@ const grownTown = ({
     buildingLevels: { ...foundingLevels, farm: 3, storage: 1, office: 2 },
     workSlot,
     waitingList,
-    hires,
-    hiringSlot,
     skills: [],
   })
   assert(restored.ok)
@@ -176,32 +152,6 @@ export const townRepositoryContract = (
       expect(await towns.townOf(ana)).toEqual({
         ok: true,
         value: grownTown({ workSlot: busyFactory, waitingList: waitingWork.slice(0, 1) }),
-      })
-    })
-
-    it('reads back the hires and the busy hiring order with its cost per hire', async () => {
-      const { towns, registerPlayers } = await arrange()
-      await registerPlayers([ana])
-      await towns.save(anasTown)
-
-      await towns.save(grownTown({ hires: hiredStaff, hiringSlot: busyHiring }))
-
-      expect(await towns.townOf(ana)).toEqual({
-        ok: true,
-        value: grownTown({ hires: hiredStaff, hiringSlot: busyHiring }),
-      })
-    })
-
-    it('reads an idle hiring slot once a later save leaves the slot idle', async () => {
-      const { towns, registerPlayers } = await arrange()
-      await registerPlayers([ana])
-      await towns.save(grownTown({ hires: hiredStaff, hiringSlot: busyHiring }))
-
-      await towns.save(grownTown({ hires: { ...hiredStaff, truck: 3 } }))
-
-      expect(await towns.townOf(ana)).toEqual({
-        ok: true,
-        value: grownTown({ hires: { ...hiredStaff, truck: 3 } }),
       })
     })
 

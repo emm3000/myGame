@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { BuildingLevelSchema, InstantSchema, WholeCountSchema } from '../../platform/Wire'
 import { BuildingKindSchema } from '../building/BuildingKind'
-import { HireKindSchema } from '../hiring/HireKind'
 import { ResourceAmountsSchema } from '../ResourceAmounts'
 import { ResourceKindSchema } from '../ResourceKind'
 
@@ -55,27 +54,6 @@ const SkillEarnedNewsSchema = z
   })
   .meta({ id: 'SkillEarnedNews' })
 
-const HiringDeliveredNewsSchema = z
-  .strictObject({
-    kind: z.literal('hiringDelivered'),
-    params: z.strictObject({ hire: HireKindSchema, count: WholeCountSchema.positive() }),
-    occurredAt: InstantSchema,
-  })
-  .meta({ id: 'HiringDeliveredNews' })
-
-const HiringStoppedNewsSchema = z
-  .strictObject({
-    kind: z.literal('hiringStopped'),
-    params: z.strictObject({
-      hire: HireKindSchema,
-      delivered: WholeCountSchema,
-      stopped: WholeCountSchema.positive(),
-      refund: ResourceAmountsSchema,
-    }),
-    occurredAt: InstantSchema,
-  })
-  .meta({ id: 'HiringStoppedNews' })
-
 const BecameCityNewsSchema = z
   .strictObject({ kind: z.literal('becameCity'), occurredAt: InstantSchema })
   .meta({ id: 'BecameCityNews' })
@@ -87,8 +65,6 @@ export const TownNewsItemSchema = z
     LessonStudiedNewsSchema,
     LessonStoppedNewsSchema,
     SkillEarnedNewsSchema,
-    HiringDeliveredNewsSchema,
-    HiringStoppedNewsSchema,
     BecameCityNewsSchema,
   ])
   .meta({ id: 'TownNewsItem' })

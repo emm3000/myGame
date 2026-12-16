@@ -1,5 +1,4 @@
-import type { BuildingKind, HiringSlot, Instant, Town, WorkSlot } from '@mygame/domain'
-import type { townHiringOrders } from './hiringTables'
+import type { BuildingKind, Instant, Town, WorkSlot } from '@mygame/domain'
 import type { TownRow, townBuilding, townWaitingWork } from './townTables'
 
 type StoredTownBuilding = (typeof townBuilding.enumValues)[number]
@@ -17,8 +16,6 @@ type WorkSlotColumns = Pick<
   | 'workCostPower'
   | 'workCostMaterial'
 >
-
-type HiringOrderColumns = Omit<typeof townHiringOrders.$inferInsert, 'townId'>
 
 export const storedBuildings: Readonly<Record<BuildingKind, StoredTownBuilding>> = {
   homes: 'homes',
@@ -89,17 +86,3 @@ export const waitingWorkColumns = (town: Town): ReadonlyArray<WaitingRow> =>
     costMaterial: work.cost.material,
     durationSeconds: work.durationSeconds,
   }))
-
-export const hiringOrderColumns = (slot: HiringSlot): HiringOrderColumns | undefined =>
-  slot.kind === 'idle'
-    ? undefined
-    : {
-        hire: slot.hire,
-        count: slot.count,
-        costMoney: slot.costPerHire.money,
-        costFood: slot.costPerHire.food,
-        costPower: slot.costPerHire.power,
-        costMaterial: slot.costPerHire.material,
-        secondsPerHire: slot.secondsPerHire,
-        startedAt: new Date(slot.startedAt.epochMilliseconds),
-      }

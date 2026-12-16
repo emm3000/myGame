@@ -1,10 +1,9 @@
 import { type ResourceKind, ResourceKindSchema, type TownOverview } from '@mygame/contracts'
 import { skillLevelOf } from '@mygame/domain'
-import { type ReactElement, type Ref, useId } from 'react'
+import { type ReactElement, useId } from 'react'
 import type { ChromeCatalog } from '../copy/PlayerCopy'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { capitalize } from '../design-system/capitalize'
-import { focusTargetClass } from '../design-system/focusTargetClass'
 import { formatQuantity } from '../design-system/formatQuantity'
 import { LabelText } from '../design-system/LabelText'
 import { resourceAccent } from '../design-system/resourceAccent'
@@ -136,12 +135,7 @@ function TownSeason({ town }: { readonly town: LiveTown }): ReactElement | null 
   )
 }
 
-export interface TownStocksProps {
-  readonly town: LiveTown
-  readonly titleRef: Ref<HTMLHeadingElement>
-}
-
-export function TownStocks({ town, titleRef }: TownStocksProps): ReactElement {
+export function TownStocks({ town }: { readonly town: LiveTown }): ReactElement {
   const { overview, stocks } = town
   const titleId = useId()
   const Icon = resourceAccent.people
@@ -151,12 +145,7 @@ export function TownStocks({ town, titleRef }: TownStocksProps): ReactElement {
       aria-labelledby={titleId}
       className="flex flex-col gap-3 rounded-md bg-surface-raised p-5"
     >
-      <h2
-        id={titleId}
-        ref={titleRef}
-        tabIndex={-1}
-        className={`m-0 font-sans text-heading text-ink ${focusTargetClass}`}
-      >
+      <h2 id={titleId} className="m-0 font-sans text-heading text-ink">
         <LabelText label={copy.chrome((catalog) => catalog.townStocks())} />
       </h2>
       <ul

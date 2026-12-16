@@ -13,7 +13,6 @@ import { useBuildStart } from '../../town/useBuildStart'
 import { useFoundTown } from '../../town/useFoundTown'
 import { useLayoutTown } from '../../town/useLayoutTown'
 import type { TownHandle } from '../../town/useTown'
-import { useTownGuidance } from '../../town/useTownGuidance'
 
 function NameTownPage({
   apiClient,
@@ -39,20 +38,15 @@ function TownGridPage({
   apiClient,
   town,
   registered,
-  readSequence,
   adopt,
 }: {
   readonly apiClient: ApiClient
   readonly town: LiveTown
   readonly registered: Registered
-  readonly readSequence: number
   readonly adopt: TownHandle['adopt']
 }): ReactElement {
   const buildStart = useBuildStart(apiClient, adopt, town.overview.readAt)
-  const guidance = useTownGuidance(apiClient, town.overview, readSequence)
-  return (
-    <TownGrid town={town} registered={registered} buildStart={buildStart} guidance={guidance} />
-  )
+  return <TownGrid town={town} registered={registered} buildStart={buildStart} />
 }
 
 const townSkeletonGroups: LoadingSkeletonProps['groups'] = [
@@ -84,7 +78,6 @@ function TownAnswer({
           apiClient={apiClient}
           town={town.state.town}
           registered={town.state.registered}
-          readSequence={town.state.readSequence}
           adopt={town.adopt}
         />
       )

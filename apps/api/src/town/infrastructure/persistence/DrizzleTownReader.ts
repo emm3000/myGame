@@ -3,7 +3,6 @@ import { type DomainError, ok, type PlayerId, type Result } from '@mygame/domain
 import { eq } from 'drizzle-orm'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 import { aggregatedCardsOf, heldCardsOf } from './aggregatedCards'
-import { aggregatedSeenTipsOf, seenTipsFrom } from './aggregatedSeenTips'
 import { aggregatedTown } from './aggregatedTown'
 import { townFromRow } from './townFromRow'
 import { towns } from './townTables'
@@ -19,7 +18,6 @@ export class DrizzleTownReader implements TownReader {
         town: towns,
         ...aggregatedTown,
         cards: aggregatedCardsOf(towns.playerId),
-        seenTips: aggregatedSeenTipsOf(towns.playerId),
       })
       .from(towns)
       .where(eq(towns.playerId, playerId))
@@ -34,10 +32,6 @@ export class DrizzleTownReader implements TownReader {
     if (!cards.ok) {
       return cards
     }
-    return ok({
-      town: town.value,
-      cards: cards.value,
-      seenTips: seenTipsFrom(row.seenTips),
-    })
+    return ok({ town: town.value, cards: cards.value })
   }
 }

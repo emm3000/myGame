@@ -8,15 +8,9 @@ import com.emm.mygame.core.model.town.TownRegistered
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.feature.town.building.PlaceStocks
 import com.emm.mygame.feature.town.building.work.PlaceBuildingWork
 import com.emm.mygame.feature.town.building.work.SlotLine
-import com.emm.mygame.feature.town.hiring.HiringLine
-import com.emm.mygame.feature.town.hiring.HiringOrderLine
-import com.emm.mygame.feature.town.hiring.HiringPlaceStatus
-import com.emm.mygame.feature.town.hiring.HiringSection
-import com.emm.mygame.feature.town.hiring.HiringStopStatus
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,13 +32,6 @@ class TownCaptionFiguresTest {
     private val localRead: Instant = Instant.fromEpochMilliseconds(
         LocalDateTime.of(2026, 11, 12, 11, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
     )
-
-    @Test
-    fun `sets tabular figures on the hired counts and never on their words`() {
-        showHiring(HiringOrderLine.Done(TownHireKind.Worker, count = 3, delivered = 1))
-
-        assertEquals(listOf("1", "3"), composeRule.tabularRunsOf("de 3 contratados"))
-    }
 
     @Test
     fun `sets tabular figures on a stock's capacity and never on its words`() {
@@ -98,25 +85,12 @@ class TownCaptionFiguresTest {
         assertEquals(listOf("2"), composeRule.tabularRunsOf("Nivel"))
     }
 
-    private fun showHiring(order: HiringOrderLine) {
-        val hiring = HiringLine(
-            order = order,
-            hires = emptyList(),
-            hireMark = null,
-            place = HiringPlaceStatus.Idle,
-            stop = HiringStopStatus.Idle,
-        )
-        composeRule.setContent { MyGameTheme { HiringSection(hiring = hiring, onIntent = {}) } }
-    }
-
     private fun showStock(money: TownSnapshot.Stock) {
         val content: TownUiState.Content = townOf(stocks = listOf(money), readAt = localRead).contentAt(
             now = localRead,
             gap = Duration.ZERO,
             requests = TownRequests.none,
             registered = TownRegistered.nothing,
-            hiringEntries = emptyMap(),
-            closedTips = emptySet(),
         )
         composeRule.setContent { MyGameTheme { PlaceStocks(place = TownBuildingKind.Storage, content = content) } }
     }
@@ -127,8 +101,6 @@ class TownCaptionFiguresTest {
             gap = Duration.ZERO,
             requests = TownRequests.none,
             registered = TownRegistered.nothing,
-            hiringEntries = emptyMap(),
-            closedTips = emptySet(),
         ).copy(slot = slot)
         composeRule.setContent {
             MyGameTheme { PlaceBuildingWork(place = TownBuildingKind.Farm, content = content, onIntent = {}) }

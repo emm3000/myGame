@@ -77,10 +77,8 @@ class TownPageFocusRingTest {
                 block = null,
             )
         },
-        tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
-        hiring = idleHiringLine,
     )
 
     @OptIn(ExperimentalComposeUiApi::class)

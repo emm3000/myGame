@@ -5,10 +5,6 @@
     <string name="ui_news_building_work_finished">{place}: ahora en nivel {level}.</string>
     <string name="ui_news_building_work_stopped">Paraste la obra: {place}, nivel {level}.</string>
     <string name="ui_news_day">{day}, {time}</string>
-    <string name="ui_news_hiring_delivered_truck">{count, plural, =1 {Contrataste 1 camión.} other {Contrataste {count, number,0} camiones.}}</string>
-    <string name="ui_news_hiring_delivered_worker">{count, plural, =1 {Contrataste 1 trabajador.} other {Contrataste {count, number,0} trabajadores.}}</string>
-    <string name="ui_news_hiring_stopped_truck">Paraste la contratación de camiones: {delivered, plural, =1 {llegó 1} other {llegaron {delivered, number,0}}} de {count}.</string>
-    <string name="ui_news_hiring_stopped_worker">Paraste la contratación de trabajadores: {delivered, plural, =1 {llegó 1} other {llegaron {delivered, number,0}}} de {count}.</string>
     <string name="ui_news_lesson_stopped">Paraste el estudio de una lección.</string>
     <string name="ui_news_lesson_studied">Estudiaste una lección.</string>
     <string name="ui_news_place_factory">Fábrica</string>

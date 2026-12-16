@@ -1,4 +1,4 @@
-import type { BuildingKind, HireKind, ResourceKind, TownOverview } from '@mygame/contracts'
+import type { BuildingKind, ResourceKind, TownOverview } from '@mygame/contracts'
 
 export type LiveStocks = Readonly<Record<ResourceKind, number>>
 
@@ -8,21 +8,12 @@ export interface LiveWork {
   readonly remainingSeconds: number
 }
 
-export interface LiveHiringOrder {
-  readonly hire: HireKind
-  readonly count: number
-  readonly delivered: number
-  readonly remainingSeconds: number
-  readonly totalSeconds: number
-}
-
 export interface LiveTown {
   readonly overview: TownOverview
   readonly at: Date
   readonly stocks: LiveStocks
   readonly slot: (LiveWork & { readonly totalSeconds: number }) | null
   readonly waitingList: ReadonlyArray<LiveWork>
-  readonly hiringOrder: LiveHiringOrder | null
   readonly seasonRemainingSeconds: number | null
 }
 
@@ -65,20 +56,6 @@ const slotAt = (overview: TownOverview, elapsedSeconds: number): LiveTown['slot'
   }
 }
 
-const hiringOrderAt = (overview: TownOverview, elapsedSeconds: number): LiveHiringOrder | null => {
-  const { order } = overview.hiring
-  if (order === null) {
-    return null
-  }
-  return {
-    hire: order.hire,
-    count: order.count,
-    delivered: order.delivered,
-    remainingSeconds: secondsUntil(order.endsAt, overview, elapsedSeconds),
-    totalSeconds: (Date.parse(order.endsAt) - Date.parse(order.startedAt)) / 1000,
-  }
-}
-
 export function liveTownAt(overview: TownOverview, elapsedSeconds: number): LiveTown {
   return {
     overview,
@@ -90,7 +67,6 @@ export function liveTownAt(overview: TownOverview, elapsedSeconds: number): Live
       level,
       remainingSeconds: secondsUntil(finishesAt, overview, elapsedSeconds),
     })),
-    hiringOrder: hiringOrderAt(overview, elapsedSeconds),
     seasonRemainingSeconds:
       overview.season === null
         ? null

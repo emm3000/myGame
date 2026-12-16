@@ -17,7 +17,6 @@ import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.uitesting.outlinedDoorOf
 import com.emm.mygame.core.uitesting.textStyleOf
@@ -58,15 +57,15 @@ class TodayNewsScreenTest {
 
     @Test
     fun `every other event is a plain row`() {
-        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(hired))))
+        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(farmStopped))))
 
-        composeRule.onNodeWithText(HIRED).performScrollTo()
+        composeRule.onNodeWithText(FARM_STOPPED).performScrollTo()
         composeRule.onNode(peach).assertDoesNotExist()
     }
 
     @Test
     fun `What happened links to all the news`() {
-        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(hired))))
+        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(farmStopped))))
 
         composeRule.onNode(outlinedDoorOf(ALL_THE_NEWS), useUnmergedTree = true).performScrollTo().performClick()
 
@@ -75,7 +74,7 @@ class TodayNewsScreenTest {
 
     @Test
     fun `Close asks to close the news`() {
-        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(hired))))
+        show(contentWith(events = listOf(TodayUiState.NewsEvent.Plain(farmStopped))))
 
         composeRule.onNodeWithText(CLOSE_THE_NEWS).performScrollTo().performClick()
 
@@ -147,7 +146,7 @@ class TodayNewsScreenTest {
 
     private companion object {
         const val FARM_BUILT: String = "Granja: ahora en nivel 2."
-        const val HIRED: String = "Contrataste 2 trabajadores."
+        const val FARM_STOPPED: String = "Paraste la obra: Granja, nivel 2."
         const val ALL_THE_NEWS: String = "Leer todas las noticias"
         const val CLOSE_THE_NEWS: String = "Cerrar las noticias"
         const val TOWN_NEWS: String = "Noticias del pueblo"
@@ -156,8 +155,8 @@ class TodayNewsScreenTest {
         val receivedAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
         val farmBuilt: TownNews =
             TownNews.BuildingWorkFinished(receivedAt - 20.minutes, TownBuildingKind.Farm, level = 2)
-        val hired: TownNews =
-            TownNews.HiringDelivered(receivedAt - 30.minutes, TownHireKind.Worker, count = 2)
+        val farmStopped: TownNews =
+            TownNews.BuildingWorkStopped(receivedAt - 30.minutes, TownBuildingKind.Farm, level = 2, refund = emptyList())
         val caughtUp: TodayUiState.FirstCard =
             TodayUiState.FirstCard.CaughtUp(nextReview = null)
     }

@@ -13,11 +13,9 @@ import {
   type Result,
   retainedWordCountOf,
   stableWordCountOf,
-  type TipKind,
   type TownCatalog,
   type TownLabel,
   type TownSeason,
-  tipOf,
   townLabelOf,
   townSeasonAt,
 } from '@mygame/domain'
@@ -41,7 +39,6 @@ export type TownView = {
   readonly buildings: BuildingsView
   readonly work: WorkView
   readonly season: TownSeason | null
-  readonly tip: TipKind | null
   readonly stableWordCount: number
   readonly retainedWordCount: number
 }
@@ -85,7 +82,7 @@ const gatherBuildingsAndPeople = (
   catalog: TownCatalog,
 ): Result<Pick<TownView, 'people' | 'label' | 'buildings' | 'work'>, DomainError> => {
   const { town } = reading
-  const people = derivePeople(town.buildingLevels, town.staffedHires, catalog)
+  const people = derivePeople(town.buildingLevels, catalog)
   if (!people.ok) {
     return people
   }
@@ -122,15 +119,10 @@ export const gatherTownView = (
   if (!buildingsAndPeople.ok) {
     return buildingsAndPeople
   }
-  const tip = tipOf(reading, catalog)
-  if (!tip.ok) {
-    return tip
-  }
   return ok({
     ...buildingsAndPeople.value,
     stocks: stocks.value,
     season: townSeasonAt(at, catalog.townSettings()) ?? null,
-    tip: tip.value ?? null,
     stableWordCount: stableWordCountOf(cards),
     retainedWordCount: retainedWordCountOf(cards),
   })

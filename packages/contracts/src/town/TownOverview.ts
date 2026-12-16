@@ -10,8 +10,6 @@ import { BuildingKindSchema } from './building/BuildingKind'
 import { BuildingWorkSchema } from './building/BuildingWork'
 import { NeededWordKindSchema } from './building/NeededWordKind'
 import { EarnedSkillSchema } from './EarnedSkill'
-import { TipKindSchema } from './guidance/TipKind'
-import { HireKindSchema } from './hiring/HireKind'
 import { ResourceAmountsSchema } from './ResourceAmounts'
 import { ResourceKindSchema } from './ResourceKind'
 import { SeasonDurationPercentSchema } from './SeasonDurationPercent'
@@ -54,22 +52,6 @@ const TownSeasonSchema = z.strictObject({
   durationPercent: SeasonDurationPercentSchema,
 })
 
-const HiringOrderStateSchema = z.strictObject({
-  hire: HireKindSchema,
-  count: WholeCountSchema.positive(),
-  delivered: WholeCountSchema,
-  secondsPerHire: DurationSecondsSchema.positive(),
-  startedAt: InstantSchema,
-  endsAt: InstantSchema,
-})
-
-const HireTermsStateSchema = z.strictObject({
-  cost: ResourceAmountsSchema,
-  secondsPerHire: DurationSecondsSchema.positive(),
-  people: WholeCountSchema,
-  requiredOfficeLevel: WholeCountSchema.positive(),
-})
-
 export const TownOverviewSchema = z
   .strictObject({
     name: z.string().min(1),
@@ -93,17 +75,9 @@ export const TownOverviewSchema = z
       waitingList: z.array(BuildingWorkSchema),
       cap: WholeCountSchema,
     }),
-    hiring: z.strictObject({
-      order: HiringOrderStateSchema.nullable(),
-      hires: z.record(HireKindSchema, WholeCountSchema).meta({ required: HireKindSchema.options }),
-      terms: z
-        .record(HireKindSchema, HireTermsStateSchema)
-        .meta({ required: HireKindSchema.options }),
-    }),
     skills: z.array(EarnedSkillSchema),
     stableWordCount: WholeCountSchema,
     retainedWordCount: WholeCountSchema,
-    tip: TipKindSchema.nullable(),
     readAt: InstantSchema,
   })
   .meta({ id: 'TownOverview' })

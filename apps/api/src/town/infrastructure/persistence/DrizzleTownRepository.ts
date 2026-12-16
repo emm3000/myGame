@@ -2,8 +2,6 @@ import {
   buildingKinds,
   type DomainError,
   err,
-  type HiringSlot,
-  hireKinds,
   ok,
   type PlayerId,
   type Result,
@@ -15,28 +13,11 @@ import { eq } from 'drizzle-orm'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 import { violatedUniqueConstraint } from '#platform/infrastructure/persistence/violatedUniqueConstraint'
 import { aggregatedTown } from './aggregatedTown'
-import { townHires, townHiringOrders } from './hiringTables'
-import { hiringOrderColumns, storedBuildings, townColumns, waitingWorkColumns } from './townColumns'
+import { storedBuildings, townColumns, waitingWorkColumns } from './townColumns'
 import { townFromRow } from './townFromRow'
 import { townBuildings, towns, townWaitingWork } from './townTables'
 
 export type TownRead = 'lockedForUpdate' | 'lockFree'
-
-const saveHiringSlot = async (
-  database: PostgresSession,
-  townId: string,
-  slot: HiringSlot,
-): Promise<void> => {
-  const columns = hiringOrderColumns(slot)
-  if (columns === undefined) {
-    await database.delete(townHiringOrders).where(eq(townHiringOrders.townId, townId))
-    return
-  }
-  await database
-    .insert(townHiringOrders)
-    .values({ townId, ...columns })
-    .onConflictDoUpdate({ target: townHiringOrders.townId, set: columns })
-}
 
 const siteOf = ({ address: { region, area, site } }: Town): SiteAddress => ({ region, area, site })
 
@@ -101,14 +82,6 @@ export class DrizzleTownRepository implements TownRepository {
         if (waitingRows.length > 0) {
           await transaction.insert(townWaitingWork).values([...waitingRows])
         }
-        for (const hire of hireKinds) {
-          const count = town.hires[hire]
-          await transaction
-            .insert(townHires)
-            .values({ townId: id, hire, count })
-            .onConflictDoUpdate({ target: [townHires.townId, townHires.hire], set: { count } })
-        }
-        await saveHiringSlot(transaction, id, town.hiringSlot)
       })
       return ok(undefined)
     } catch (failure) {

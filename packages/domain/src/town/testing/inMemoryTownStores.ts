@@ -6,16 +6,13 @@ import { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'
 import { inMemoryCards } from '#learning/testing/inMemoryCards'
 import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
 import type { TownStores } from '../domain/TownStores'
-import { MemorySeenTips } from '../guidance/testing/MemorySeenTips'
 import { inMemoryEarnedSkills } from './inMemoryEarnedSkills'
 import { type InMemoryTownNews, inMemoryTownNews } from './inMemoryTownNews'
 import { inMemoryTownReader } from './inMemoryTownReader'
 import { inMemoryTowns } from './inMemoryTowns'
 import { MemoryTownNewsReader } from './MemoryTownNewsReader'
 
-export type HeldTownStores = Partial<Omit<TownStores, 'seenTips'>> & {
-  readonly seenTips?: MemorySeenTips
-}
+export type HeldTownStores = Partial<TownStores>
 
 export const townNewsOver = (news: InMemoryTownNews): TownStores['townNews'] => {
   const reader = new MemoryTownNewsReader((townId) => news.recordedEventsOf(townId))
@@ -30,11 +27,10 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
   const earnedSkills = held.earnedSkills ?? inMemoryEarnedSkills([])
   const towns = held.towns ?? inMemoryTowns([], earnedSkills)
   const cards = held.cards ?? inMemoryCards([])
-  const seenTips = held.seenTips ?? new MemorySeenTips()
   return {
     accounts: held.accounts ?? inMemoryAccounts(),
     towns,
-    townsWithSchool: held.townsWithSchool ?? inMemoryTownReader({ towns, cards, seenTips }),
+    townsWithSchool: held.townsWithSchool ?? inMemoryTownReader({ towns, cards }),
     townNews: held.townNews ?? townNewsOver(inMemoryTownNews()),
     cards,
     pendingReviews: held.pendingReviews ?? inMemoryPendingReviews(),
@@ -43,6 +39,5 @@ export const inMemoryTownStores = (held: HeldTownStores): TownStores => {
     retainedLessons: held.retainedLessons ?? inMemoryRetainedLessons([]),
     bandStarts: held.bandStarts ?? inMemoryBandStarts([]),
     placements: held.placements ?? inMemoryPlacements([]),
-    seenTips,
   }
 }

@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TownOverviewSchema } from '../index'
-import { earnedFood, overview, stock, truckTerms, workerTerms } from './TownOverview.testSupport'
-
-const openOrder = {
-  hire: 'worker',
-  count: 3,
-  delivered: 1,
-  secondsPerHire: 60,
-  startedAt: '2026-11-10T08:55:00.000Z',
-  endsAt: '2026-11-10T08:58:00.000Z',
-}
+import { earnedFood, overview, stock } from './TownOverview.testSupport'
 
 const farmLevelThree = {
   level: 3,
@@ -28,7 +19,7 @@ const summer = {
   year: 2,
   endsAt: '2026-11-16T00:00:00.000Z',
   productionPercent: { money: 100, food: 125, power: 100, material: 100 },
-  durationPercent: { build: 75, hire: 100 },
+  durationPercent: { build: 75 },
 }
 
 describe('TownOverviewSchema', () => {
@@ -47,41 +38,11 @@ describe('TownOverviewSchema', () => {
   })
 
   it('rejects a season duration percent of 0', () => {
-    const durationPercent = { ...summer.durationPercent, hire: 0 }
+    const durationPercent = { build: 0 }
 
     expect(
       TownOverviewSchema.safeParse(overview({ season: { ...summer, durationPercent } })).success,
     ).toBe(false)
-  })
-
-  it('parses an open hiring order with its delivered count', () => {
-    const hiring = {
-      order: openOrder,
-      hires: { worker: 1, truck: 0 },
-      terms: { worker: workerTerms, truck: truckTerms },
-    }
-
-    expect(TownOverviewSchema.parse(overview({ hiring })).hiring).toEqual(hiring)
-  })
-
-  it('rejects hires missing a kind', () => {
-    const hiring = {
-      order: null,
-      hires: { worker: 1 },
-      terms: { worker: workerTerms, truck: truckTerms },
-    }
-
-    expect(TownOverviewSchema.safeParse(overview({ hiring })).success).toBe(false)
-  })
-
-  it('rejects a hiring order of no hires', () => {
-    const hiring = {
-      order: { ...openOrder, count: 0, delivered: 0 },
-      hires: { worker: 0, truck: 0 },
-      terms: { worker: workerTerms, truck: truckTerms },
-    }
-
-    expect(TownOverviewSchema.safeParse(overview({ hiring })).success).toBe(false)
   })
 
   it('parses the town with the skills earned and its two word counts', () => {
@@ -152,22 +113,6 @@ describe('TownOverviewSchema and the learner', () => {
     expect(TownOverviewSchema.safeParse(overview({ [field]: value })).error?.issues).toMatchObject([
       { code: 'unrecognized_keys', keys: [field] },
     ])
-  })
-})
-
-describe('TownOverviewSchema tip', () => {
-  it('reads the tip to show', () => {
-    expect(TownOverviewSchema.parse(overview({ tip: 'waitingList' })).tip).toBe('waitingList')
-  })
-
-  it('refuses a tip the town does not know', () => {
-    expect(TownOverviewSchema.safeParse(overview({ tip: 'peasants' })).success).toBe(false)
-  })
-
-  it('refuses an overview without its tip', () => {
-    const { tip: _, ...withoutTip } = overview()
-
-    expect(TownOverviewSchema.safeParse(withoutTip).success).toBe(false)
   })
 })
 

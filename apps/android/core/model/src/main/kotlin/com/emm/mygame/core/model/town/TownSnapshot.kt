@@ -3,8 +3,6 @@ package com.emm.mygame.core.model.town
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.town.building.NeededWordKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -20,8 +18,6 @@ data class TownSnapshot(
     val skills: List<EarnedSkill>,
     val stableWordCount: Int,
     val retainedWordCount: Int,
-    val hiring: Hiring,
-    val tip: TipKind?,
     val readAt: Instant,
 ) {
 
@@ -59,21 +55,4 @@ data class TownSnapshot(
     )
 
     data class EarnedSkill(val lesson: LessonId, val resource: TownResourceKind, val ratePercent: Int)
-
-    data class Hiring(
-        val order: HiringOrder?,
-        val hires: Map<TownHireKind, Int>,
-        val terms: Map<TownHireKind, HireTerms>,
-    )
-
-    data class HiringOrder(
-        val hire: TownHireKind,
-        val count: Int,
-        val delivered: Int,
-        val secondsPerHire: Int,
-        val startedAt: Instant,
-        val endsAt: Instant,
-    )
-
-    data class HireTerms(val costs: List<Cost>, val secondsPerHire: Int, val people: Int, val requiredOfficeLevel: Int)
 }

@@ -10,7 +10,6 @@ import { saveChangedTown } from '../../application/saveChangedTown'
 import type { Town } from '../../domain/Town'
 import type { TownCatalog } from '../../domain/TownCatalog'
 import type { TownReading } from '../../domain/TownReading'
-import type { Hires } from '../../hiring/domain/Hires'
 import { accrueTown } from '../../resources/domain/accrueTown'
 import { rebaseFullSince } from '../../resources/domain/rebaseFullSince'
 import type { BuildingKind } from '../domain/BuildingKind'
@@ -47,11 +46,10 @@ const nextLevelOf = (
 
 const staffWork = (
   projected: BuildingLevels,
-  hires: Hires,
   next: BuildingLevel,
   catalog: TownCatalog,
 ): Result<void, DomainError> => {
-  const people = derivePeopleForWork(projected, hires, next, catalog)
+  const people = derivePeopleForWork(projected, next, catalog)
   if (!people.ok) {
     return people
   }
@@ -84,7 +82,7 @@ const admitWork = (
   if (!next.ok) {
     return next
   }
-  const staffed = staffWork(town.projectedLevels, town.staffedHires, next.value, catalog)
+  const staffed = staffWork(town.projectedLevels, next.value, catalog)
   if (!staffed.ok) {
     return staffed
   }

@@ -4,16 +4,11 @@ import type { BuildingLevels } from '../building/domain/BuildingLevels'
 import type { PaidWork, WorkSlot } from '../building/domain/BuildingWork'
 import { buildingKinds } from '../building/domain/buildingKinds'
 import type { WaitingList } from '../building/domain/WaitingList'
-import type { Hires } from '../hiring/domain/Hires'
-import type { HiringSlot } from '../hiring/domain/HiringOrder'
-import { hireKinds } from '../hiring/domain/hireKinds'
 import { resourceKinds } from '../resources/domain/resourceKinds'
 import type { Stocks } from '../resources/domain/Stocks'
 import type { StoredTown } from './TownState'
 
 const isWholeFromZero = (value: number): boolean => Number.isInteger(value) && value >= 0
-
-const isWholeFromOne = (value: number): boolean => Number.isInteger(value) && value >= 1
 
 const refuseInvalidStocks = (stocks: Stocks): DomainError | undefined => {
   const invalid = resourceKinds.find((resource) => !isWholeFromZero(stocks[resource]))
@@ -78,31 +73,8 @@ const refuseInvalidWaitingList = (waitingList: WaitingList): DomainError | undef
   return undefined
 }
 
-const refuseInvalidHires = (hires: Hires): DomainError | undefined => {
-  const invalid = hireKinds.find((hire) => !isWholeFromZero(hires[hire]))
-  return invalid === undefined
-    ? undefined
-    : { kind: 'InvalidHireCount', hire: invalid, count: hires[invalid] }
-}
-
-const refuseInvalidHiring = (slot: HiringSlot): DomainError | undefined => {
-  if (slot.kind === 'idle') {
-    return undefined
-  }
-  const { hire, count, secondsPerHire } = slot
-  if (!isWholeFromOne(count)) {
-    return { kind: 'InvalidHireCount', hire, count }
-  }
-  if (!isWholeFromOne(secondsPerHire)) {
-    return { kind: 'InvalidHireDuration', hire, secondsPerHire }
-  }
-  return refuseInvalidCost(slot.costPerHire)
-}
-
 export const refuseInvalidTown = (stored: StoredTown): DomainError | undefined =>
   refuseInvalidStocks(stored.stocks) ??
   refuseInvalidLevels(stored.buildingLevels) ??
   refuseInvalidSlot(stored.workSlot, stored.storedAt) ??
-  refuseInvalidWaitingList(stored.waitingList) ??
-  refuseInvalidHires(stored.hires) ??
-  refuseInvalidHiring(stored.hiringSlot)
+  refuseInvalidWaitingList(stored.waitingList)

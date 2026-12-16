@@ -7,12 +7,7 @@ import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkResult
-import com.emm.mygame.core.model.town.guidance.TipKind
-import com.emm.mygame.core.model.town.guidance.TownGuidanceResult
-import com.emm.mygame.core.model.town.hiring.TownHireKind
-import com.emm.mygame.core.model.town.hiring.TownHiringResult
 import kotlin.time.Duration
-import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,30 +26,17 @@ class FakeTownRepository : TownRepository {
 
     private val workAnswers: Channel<TownWorkResult> = Channel(Channel.UNLIMITED)
 
-    private val hiringAnswers: Channel<TownHiringResult> = Channel(Channel.UNLIMITED)
-
-    private val guidanceAnswers: Channel<TownGuidanceResult> = Channel(Channel.UNLIMITED)
-
     private val _foundings: MutableList<String> = mutableListOf()
 
     private val _starts: MutableList<TownBuildingKind> = mutableListOf()
 
     private val _stops: MutableList<StopRequest> = mutableListOf()
 
-    private val _hirings: MutableList<HiringRequest> = mutableListOf()
-
-    private val _hiringStops: MutableList<HiringStopRequest> = mutableListOf()
-
-    private val _seenTips: MutableList<TipKind> = mutableListOf()
-
     var readCount: Int = 0
         private set
 
     var sentAfterNowCount: Int = 0
         private set
-
-    val seenTips: List<TipKind>
-        get() = _seenTips.toList()
 
     val foundings: List<String>
         get() = _foundings.toList()
@@ -64,12 +46,6 @@ class FakeTownRepository : TownRepository {
 
     val stops: List<StopRequest>
         get() = _stops.toList()
-
-    val hirings: List<HiringRequest>
-        get() = _hirings.toList()
-
-    val hiringStops: List<HiringStopRequest>
-        get() = _hiringStops.toList()
 
     fun hold(held: HeldTown) {
         heldTown.value = held
@@ -85,14 +61,6 @@ class FakeTownRepository : TownRepository {
 
     fun answerWork(result: TownWorkResult) {
         workAnswers.trySend(result)
-    }
-
-    fun answerHiring(result: TownHiringResult) {
-        hiringAnswers.trySend(result)
-    }
-
-    fun answerGuidance(result: TownGuidanceResult) {
-        guidanceAnswers.trySend(result)
     }
 
     override suspend fun read(): TownReadResult {
@@ -127,26 +95,7 @@ class FakeTownRepository : TownRepository {
         return workAnswers.answered(heldTown, TownWorkResult::answeredTown)
     }
 
-    override suspend fun placeHiring(hire: TownHireKind, count: Int): TownHiringResult {
-        _hirings += HiringRequest(hire, count)
-        return hiringAnswers.answered(heldTown, TownHiringResult::answeredTown)
-    }
-
-    override suspend fun stopHiring(hire: TownHireKind, startedAt: Instant): TownHiringResult {
-        _hiringStops += HiringStopRequest(hire, startedAt)
-        return hiringAnswers.answered(heldTown, TownHiringResult::answeredTown)
-    }
-
-    override suspend fun markTipSeen(tip: TipKind): TownGuidanceResult {
-        _seenTips += tip
-        return guidanceAnswers.receive()
-    }
-
     data class StopRequest(val building: TownBuildingKind, val level: Int)
-
-    data class HiringRequest(val hire: TownHireKind, val count: Int)
-
-    data class HiringStopRequest(val hire: TownHireKind, val startedAt: Instant)
 }
 
 private suspend fun <Answer> Channel<Answer>.answered(
@@ -161,5 +110,3 @@ private fun MutableStateFlow<HeldTown?>.holdAnswered(town: TownSnapshot) {
 private fun TownFoundResult.answeredTown(): TownSnapshot? = (this as? TownFoundResult.Founded)?.town
 
 private fun TownWorkResult.answeredTown(): TownSnapshot? = (this as? TownWorkResult.Answered)?.town
-
-private fun TownHiringResult.answeredTown(): TownSnapshot? = (this as? TownHiringResult.Answered)?.town

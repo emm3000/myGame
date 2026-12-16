@@ -5,10 +5,6 @@
     <string name="ui_news_building_work_finished">{place}: now level {level}.</string>
     <string name="ui_news_building_work_stopped">You stopped the work: {place}, level {level}.</string>
     <string name="ui_news_day">{day}, {time}</string>
-    <string name="ui_news_hiring_delivered_truck">{count, plural, =1 {You hired 1 truck.} other {You hired {count, number,0} trucks.}}</string>
-    <string name="ui_news_hiring_delivered_worker">{count, plural, =1 {You hired 1 worker.} other {You hired {count, number,0} workers.}}</string>
-    <string name="ui_news_hiring_stopped_truck">You stopped hiring trucks: {delivered} of {count} came.</string>
-    <string name="ui_news_hiring_stopped_worker">You stopped hiring workers: {delivered} of {count} came.</string>
     <string name="ui_news_lesson_stopped">You stopped studying a lesson.</string>
     <string name="ui_news_lesson_studied">You studied a lesson.</string>
     <string name="ui_news_place_factory">Factory</string>

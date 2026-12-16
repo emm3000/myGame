@@ -5,7 +5,6 @@ import com.emm.mygame.core.designsystem.text.formatQuantity
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -23,23 +22,15 @@ internal fun CopyReader.newsLineOf(news: TownNews): String = when (news) {
         "resource" to text(resourceNameOf(news.resource)),
         "percent" to news.ratePercent.toString(),
     )
-    is TownNews.HiringDelivered -> text(hiringDeliveredOf(news.hire), "count" to news.count)
-    is TownNews.HiringStopped -> text(
-        hiringStoppedOf(news.hire),
-        "delivered" to news.delivered,
-        "count" to (news.delivered + news.stopped).toString(),
-    )
     is TownNews.BecameCity -> text(R.string.ui_news_became_city)
 }
 
 internal fun newsAmountsOf(news: TownNews): NewsAmounts? = when (news) {
     is TownNews.BuildingWorkStopped -> paid(R.string.ui_news_refund, news.refund)
-    is TownNews.HiringStopped -> paid(R.string.ui_news_refund, news.refund)
     is TownNews.BuildingWorkFinished,
     is TownNews.LessonStudied,
     is TownNews.LessonStopped,
     is TownNews.SkillEarned,
-    is TownNews.HiringDelivered,
     is TownNews.BecameCity,
     -> null
 }
@@ -74,18 +65,6 @@ private fun localOf(instant: Instant, zone: ZoneId): LocalDateTime =
 
 private fun CopyReader.workLineOf(@StringRes line: Int, building: TownBuildingKind, level: Int): String =
     text(line, "place" to text(placeNameOf(building)), "level" to level.toString())
-
-@StringRes
-private fun hiringDeliveredOf(hire: TownHireKind): Int = when (hire) {
-    TownHireKind.Worker -> R.string.ui_news_hiring_delivered_worker
-    TownHireKind.Truck -> R.string.ui_news_hiring_delivered_truck
-}
-
-@StringRes
-private fun hiringStoppedOf(hire: TownHireKind): Int = when (hire) {
-    TownHireKind.Worker -> R.string.ui_news_hiring_stopped_worker
-    TownHireKind.Truck -> R.string.ui_news_hiring_stopped_truck
-}
 
 @StringRes
 private fun placeNameOf(building: TownBuildingKind): Int = when (building) {

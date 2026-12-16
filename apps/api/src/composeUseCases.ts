@@ -7,10 +7,6 @@ import {
   type BeginPlacementDependencies,
   FoundTown,
   type FoundTownDependencies,
-  MarkTipSeen,
-  type MarkTipSeenDependencies,
-  PlaceHiringOrder,
-  type PlaceHiringOrderDependencies,
   ReadChromePhase,
   type ReadChromePhaseDependencies,
   ReadLearnerSnapshot,
@@ -45,8 +41,6 @@ import {
   type StartLessonDependencies,
   StopBuildingWork,
   type StopBuildingWorkDependencies,
-  StopHiringOrder,
-  type StopHiringOrderDependencies,
   SubmitReviewAnswer,
   type SubmitReviewAnswerDependencies,
   SubmitSentenceGrade,
@@ -67,11 +61,8 @@ export type UseCaseDependencies = SignUpDependencies &
   ResolveCurrentTownDependencies &
   StartBuildingWorkDependencies &
   StopBuildingWorkDependencies &
-  PlaceHiringOrderDependencies &
-  StopHiringOrderDependencies &
   StartLessonDependencies &
   ResolveTownNewsDependencies &
-  MarkTipSeenDependencies &
   ReadPlacementDependencies &
   BeginPlacementDependencies &
   SkipPlacementDependencies &
@@ -96,11 +87,8 @@ export type UseCases = {
   readonly resolveCurrentTown: ResolveCurrentTown
   readonly startBuildingWork: StartBuildingWork
   readonly stopBuildingWork: StopBuildingWork
-  readonly placeHiringOrder: PlaceHiringOrder
-  readonly stopHiringOrder: StopHiringOrder
   readonly startLesson: StartLesson
   readonly resolveTownNews: ResolveTownNews
-  readonly markTipSeen: MarkTipSeen
   readonly readPlacement: ReadPlacement
   readonly beginPlacement: BeginPlacement
   readonly skipPlacement: SkipPlacement
@@ -126,11 +114,8 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   resolveCurrentTown: new ResolveCurrentTown(adapters),
   startBuildingWork: new StartBuildingWork(adapters),
   stopBuildingWork: new StopBuildingWork(adapters),
-  placeHiringOrder: new PlaceHiringOrder(adapters),
-  stopHiringOrder: new StopHiringOrder(adapters),
   startLesson: new StartLesson(adapters),
   resolveTownNews: new ResolveTownNews(adapters),
-  markTipSeen: new MarkTipSeen(adapters),
   readPlacement: new ReadPlacement(adapters),
   beginPlacement: new BeginPlacement(adapters),
   skipPlacement: new SkipPlacement(adapters),

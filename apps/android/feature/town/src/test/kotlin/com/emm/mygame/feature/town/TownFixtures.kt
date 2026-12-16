@@ -9,18 +9,12 @@ import com.emm.mygame.core.model.town.TownLabel
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.TipKind
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.Shortfall
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.TestClock
-import com.emm.mygame.core.testing.hiringOf
 import com.emm.mygame.feature.town.building.PlaceCard
 import com.emm.mygame.feature.town.building.StockLine
-import com.emm.mygame.feature.town.hiring.HiringLine
-import com.emm.mygame.feature.town.hiring.HiringOrderLine
-import com.emm.mygame.feature.town.hiring.HiringPlaceStatus
-import com.emm.mygame.feature.town.hiring.HiringStopStatus
 import com.emm.mygame.feature.town.naming.NamingStatus
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -79,12 +73,11 @@ internal fun seasonOf(
     kind: SeasonKind,
     production: SeasonProductionPercent = unscaledProduction,
     build: Int = 100,
-    hire: Int = 100,
 ): SeasonInForce = SeasonInForce(
     kind = kind,
     year = 1,
     productionPercent = production,
-    durationPercent = SeasonDurationPercent(build = build, hire = hire),
+    durationPercent = SeasonDurationPercent(build = build),
 )
 
 internal fun townOf(
@@ -100,8 +93,6 @@ internal fun townOf(
     seasonEndsAt: Instant? = null,
     readAt: Instant = readInstant,
     skills: List<TownSnapshot.EarnedSkill> = emptyList(),
-    hiring: TownSnapshot.Hiring = hiringOf(),
-    tip: TipKind? = null,
     stableWordCount: Int = 0,
     retainedWordCount: Int = 0,
 ): TownSnapshot = TownSnapshot(
@@ -116,26 +107,7 @@ internal fun townOf(
     skills = skills,
     stableWordCount = stableWordCount,
     retainedWordCount = retainedWordCount,
-    hiring = hiring,
-    tip = tip,
     readAt = readAt,
-)
-
-internal val idleHiringLine: HiringLine = HiringLine(
-    order = HiringOrderLine.Idle,
-    hires = emptyList(),
-    hireMark = null,
-    place = HiringPlaceStatus.Idle,
-    stop = HiringStopStatus.Idle,
-)
-
-internal val bareOffice: PlaceCard = PlaceCard(
-    kind = TownBuildingKind.Office,
-    level = 1,
-    raisedFrom = null,
-    isInWork = false,
-    next = null,
-    block = null,
 )
 
 internal fun shortOf(kind: TownResourceKind, amount: Long): BlockReason.Resources =
