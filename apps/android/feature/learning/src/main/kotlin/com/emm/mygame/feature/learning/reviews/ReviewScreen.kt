@@ -31,6 +31,8 @@ import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.sentence.SentenceCard
+import com.emm.mygame.feature.learning.reviews.sitting.LessonReady
+import com.emm.mygame.feature.learning.reviews.sitting.ReviewEnd
 
 @Composable
 internal fun ReviewScreen(
@@ -77,7 +79,10 @@ private fun ReviewState(
             onAction = { onIntent(ReviewIntent.RetryTapped) },
         )
         ReviewUiState.NoCards -> ReviewEnd(line = copy.chrome(R.string.review_no_cards))
-        is ReviewUiState.NothingDue -> ReviewEnd(line = copy.chrome(R.string.review_nothing_due), path = state.path)
+        is ReviewUiState.NothingDue -> ReviewEnd(
+            line = copy.chrome(if (state.isReviewDue) R.string.review_due_again else R.string.review_nothing_due),
+            sitting = state.sitting,
+        )
         is ReviewUiState.LessonReady -> LessonReady(ready = state)
         is ReviewUiState.Reviewing -> Reviewing(reviewing = state, onIntent = onIntent)
     }

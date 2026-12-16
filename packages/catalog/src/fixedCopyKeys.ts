@@ -104,6 +104,8 @@ const fixedCopyKeyList = [
   'android.learning.review_continue',
   'android.learning.review_correct',
   'android.learning.review_correct_form',
+  'android.learning.review_end_count',
+  'android.learning.review_end_missed',
   'android.learning.review_grade_close',
   'android.learning.review_grade_missed',
   'android.learning.review_grade_prompt',

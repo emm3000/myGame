@@ -18,7 +18,6 @@ import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
@@ -95,10 +94,8 @@ class ReviewLanguageTest {
 
     private val nothingDueInThreeDays: ReviewUiState.NothingDue = ReviewUiState.NothingDue(
         dueAt = Instant.parse("2026-11-08T12:00:00Z"),
-        path = ReviewUiState.LessonPath(
-            number = 1,
-            counts = PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
-        ),
+        isReviewDue = false,
+        sitting = null,
     )
 
     private fun show(language: CopyLanguage, state: ReviewUiState) {
@@ -211,14 +208,14 @@ class ReviewLanguageTest {
     fun `draws the review's end in English in the English phase`() {
         show(englishPhase, nothingDueInThreeDays)
 
-        assertDrawn("No reviews due now.", "Lesson 1")
+        assertDrawn("No reviews due now.")
     }
 
     @Test
     fun `draws the review's end in Spanish in the Spanish phase`() {
         show(spanishPhase, nothingDueInThreeDays)
 
-        assertDrawn("No tienes nada que repasar ahora.", "Lección 1")
+        assertDrawn("No tienes nada que repasar ahora.")
     }
 
     @Test
@@ -268,14 +265,6 @@ class ReviewLanguageTest {
 
         assertDrawn("Lesson 2 is ready")
         assertNotDrawn("La lección 2 está lista")
-    }
-
-    @Test
-    fun `draws the lesson path in English in the English phase`() {
-        show(englishPhase, nothingDueInThreeDays)
-
-        assertDrawn("Studied", "Can read", "Can name", "Learned", "3 of 5")
-        assertNotDrawn("Estudiadas", "Puedes nombrar", "3 de 5")
     }
 
     @Test

@@ -5,7 +5,6 @@ import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
-import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -16,7 +15,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -137,146 +136,25 @@ class ReviewEndViewModelTest {
             learning.answerRead(dueNow(schoolRecognition))
             advanceTimeBy(1.seconds)
             runCurrent()
-            assertEquals(schoolRecognition.wordId, awaitReviewing().card.wordId)
+            assertTrue((awaitItem() as ReviewUiState.NothingDue).isReviewDue)
             assertEquals(2, learning.readCount)
         }
     }
 
     @Test
-    fun `shows the school path at the review's end`() = runTest {
+    fun `reads the learner again a minute after the round's last read is lost`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
         val learner: FakeLearnerRepository = FakeLearnerRepository()
         learner.answerRead(twoLessons)
-
-        assertEquals(
-            ReviewUiState.LessonPath(
-                number = 1,
-                counts = PathCounts(held = 2, read = 1, reviewed = 1, learned = 0),
-            ),
-            pathAtTheEnd(learner),
-        )
-    }
-
-    @Test
-    fun `shows the school path once the learner is read`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        val viewModel: ReviewViewModel = openReview(learning, learner = learner)
-        learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
-        runCurrent()
-
+        learner.answerRead(LearnerReadResult.Unreachable)
         learner.answerRead(twoLessons)
-        runCurrent()
-
-        assertEquals(1, (viewModel.state.value as ReviewUiState.NothingDue).path?.number)
-    }
-
-    @Test
-    fun `names the lesson of the reviewed word at the review's end`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        val reviewedStandings: List<WordStanding> = listOf(WordStanding.Hold, WordStanding.Recognize)
-        learner.answerRead(
-            learnerReading(lessonOf("lesson-1", heldStandings), lessonOf("lesson-2", reviewedStandings)),
-        )
         learning.answerRead(dueNow(coffeeRecall))
         learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
-
-        val end: ReviewUiState = nextAfterOneAnswer(learning, learner)
-
-        assertEquals(
-            ReviewUiState.LessonPath(
-                number = 2,
-                counts = PathCounts(held = 2, read = 1, reviewed = 1, learned = 0),
-            ),
-            (end as ReviewUiState.NothingDue).path,
-        )
-    }
-
-    @Test
-    fun `names the reviewed lesson even once it is retained`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(
-            learnerReading(
-                lessonOf("lesson-1", heldStandings),
-                lessonOf("lesson-2", heldStandings, isRetained = true),
-            ),
-        )
-        learning.answerRead(dueNow(coffeeRecall))
-        learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
-
-        val end: ReviewUiState = nextAfterOneAnswer(learning, learner)
-
-        assertEquals(2, (end as ReviewUiState.NothingDue).path?.number)
-    }
-
-    @Test
-    fun `shows the path of the first lesson not retained`() = runTest {
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(
-            learnerReading(
-                lessonOf("lesson-1", heldStandings, isRetained = true),
-                lessonOf("lesson-2", heldStandings),
-            ),
-        )
-
-        assertEquals(2, pathAtTheEnd(learner)?.number)
-    }
-
-    @Test
-    fun `skips a lesson whose words the player holds none of`() = runTest {
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(
-            learnerReading(lessonOf("lesson-1", unreadStandings), lessonOf("lesson-2", heldStandings)),
-        )
-
-        assertEquals(2, pathAtTheEnd(learner)?.number)
-    }
-
-    @Test
-    fun `shows no school path once every studied lesson is retained`() = runTest {
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(learnerReading(lessonOf("lesson-1", heldStandings, isRetained = true)))
-
-        assertNull(pathAtTheEnd(learner))
-    }
-
-    @Test
-    fun `shows no school path while the learner read is unreachable`() = runTest {
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(LearnerReadResult.Unreachable)
-
-        assertNull(pathAtTheEnd(learner))
-    }
-
-    @Test
-    fun `counts the reviewed lesson's words as the answer left them`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2", listOf(WordStanding.Recognize))))
-        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2", listOf(WordStanding.Recall))))
-        learning.answerRead(dueNow(coffeeRecall))
-        learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
-
-        val end: ReviewUiState = nextAfterOneAnswer(learning, learner)
-
-        assertEquals(1, (end as ReviewUiState.NothingDue).path?.counts?.read)
-    }
-
-    @Test
-    fun `reads the reviewed lesson's words again a minute after the round's last read is lost`() = runTest {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val learner: FakeLearnerRepository = FakeLearnerRepository()
-        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2", listOf(WordStanding.Recognize))))
-        learner.answerRead(LearnerReadResult.Unreachable)
-        learner.answerRead(learnerReading(lessonOf("lesson-1"), lessonOf("lesson-2", listOf(WordStanding.Recall))))
-        learning.answerRead(dueNow(coffeeRecall))
-        learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
-        val viewModel: ReviewViewModel = answeredOnce(learning, learner)
+        answeredOnce(learning, learner)
 
         advanceTimeBy(1.minutes + 1.seconds)
 
-        assertEquals(1, (viewModel.state.value as ReviewUiState.NothingDue).path?.counts?.read)
+        assertEquals(3, learner.readCount)
     }
 
     private suspend fun TestScope.nextAfterOneAnswer(
@@ -299,16 +177,5 @@ class ReviewEndViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         return viewModel
-    }
-
-    private suspend fun TestScope.pathAtTheEnd(learner: FakeLearnerRepository): ReviewUiState.LessonPath? {
-        val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = openReview(learning, learner = learner)
-        learning.answerRead(nothingDueUntil(firstReadAt + 9.minutes))
-        var end: ReviewUiState = ReviewUiState.Loading
-        viewModel.state.test {
-            end = expectMostRecentItem()
-        }
-        return (end as ReviewUiState.NothingDue).path
     }
 }

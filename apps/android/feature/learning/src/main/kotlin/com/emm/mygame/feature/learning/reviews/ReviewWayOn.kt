@@ -1,11 +1,16 @@
 package com.emm.mygame.feature.learning.reviews
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
+import com.emm.mygame.core.designsystem.control.MyGameGoOutlinedButton
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
 import com.emm.mygame.core.designsystem.text.MyGameLabel
+import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.learning.R
@@ -16,15 +21,39 @@ internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit,
     when (state) {
         ReviewUiState.Loading, ReviewUiState.Failed -> Unit
         is ReviewUiState.Reviewing -> ReviewingWayOn(reviewing = state, onIntent = onIntent)
-        ReviewUiState.NoCards,
-        is ReviewUiState.NothingDue,
-        is ReviewUiState.LessonReady,
-        -> MyGameWayOn(
-            label = fixedLabel(R.string.review_continue),
-            isBusy = false,
-            busyDescription = waitingLabel(),
-            onClick = onDone,
-        )
+        ReviewUiState.NoCards, is ReviewUiState.LessonReady -> ContinueWayOn(onDone = onDone)
+        is ReviewUiState.NothingDue -> EndWayOn(end = state, onIntent = onIntent, onDone = onDone)
+    }
+}
+
+@Composable
+private fun ContinueWayOn(onDone: () -> Unit, modifier: Modifier = Modifier) {
+    MyGameWayOn(
+        label = fixedLabel(R.string.review_continue),
+        isBusy = false,
+        busyDescription = waitingLabel(),
+        onClick = onDone,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun EndWayOn(
+    end: ReviewUiState.NothingDue,
+    onIntent: (ReviewIntent) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
+        ContinueWayOn(onDone = onDone)
+        if (end.isReviewDue) {
+            MyGameGoOutlinedButton(
+                label = chromeResource(R.string.review_start),
+                isBusy = false,
+                busyDescription = waitingLabel(),
+                onClick = { onIntent(ReviewIntent.StartTapped) },
+            )
+        }
     }
 }
 

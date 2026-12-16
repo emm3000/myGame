@@ -15,7 +15,13 @@
     <string name="review_continue">Continue</string>
     <string name="review_correct">Correct.</string>
     <string name="review_correct_form">The right answer: {answer}</string>
+    <string name="review_due_again">You have words to review now.</string>
     <string name="review_due_count">Reviews due: {count}</string>
+    <string name="review_end_count">You had {had} of {total, plural, =1 {{total, number,0} word} other {{total, number,0} words}} on the first try.</string>
+    <string name="review_end_missed">Words you missed</string>
+    <string name="review_end_returns">Next review: {when}</string>
+    <string name="review_end_returns_day">{day} {time}</string>
+    <string name="review_end_returns_tomorrow">tomorrow {time}</string>
     <string name="review_failed">We could not read your reviews.</string>
     <string name="review_grade_close">I had the word</string>
     <string name="review_grade_missed">I didn\'\'t have the word</string>
@@ -25,18 +31,12 @@
     <string name="review_hint_line">{letters, plural, =1 {It starts with “{first}” and has {letters, number,0} letter.} other {It starts with “{first}” and has {letters, number,0} letters.}}</string>
     <string name="review_lesson_ready">Lesson {number} is ready</string>
     <string name="review_lesson_retained">You know every word of lesson {number} now:</string>
-    <string name="review_lesson_title">Lesson {number}</string>
     <string name="review_loading">Reading your reviews…</string>
     <string name="review_missed">You didn\'\'t have the word.</string>
     <string name="review_near_miss">Almost. Check the spelling and try again.</string>
     <string name="review_next_card">Next</string>
     <string name="review_no_cards">You have no words to review.</string>
     <string name="review_nothing_due">No reviews due now.</string>
-    <string name="review_path_count">{count} of {total}</string>
-    <string name="review_path_learned">Learned</string>
-    <string name="review_path_read">Can read</string>
-    <string name="review_path_reviewed">Can name</string>
-    <string name="review_path_studied">Studied</string>
     <string name="review_recall_prompt">How do you say it in English?</string>
     <string name="review_recognition_prompt">What does it mean?</string>
     <string name="review_refusal_frame_not_shown">This sentence was not ready to compare. Go back to your reviews to see it again.</string>
@@ -54,6 +54,7 @@
     <string name="review_sentence_start">Write the sentence</string>
     <string name="review_sentence_write_prompt">Write the whole sentence, with the missing word in it.</string>
     <string name="review_show_sentence">Show the sentence</string>
+    <string name="review_start">Start the reviews</string>
     <string name="review_this_lesson_retained">You know every word of this lesson now:</string>
     <string name="review_title">Reviews</string>
     <string name="review_unreachable">We could not reach the server. Try again in a moment.</string>

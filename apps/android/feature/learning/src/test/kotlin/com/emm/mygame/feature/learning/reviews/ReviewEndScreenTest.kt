@@ -21,7 +21,6 @@ import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.frame.BLOCK_HUE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -41,16 +40,11 @@ class ReviewEndScreenTest {
 
     private var doneTaps: Int = 0
 
-    private val lessonTwoPath: ReviewUiState.LessonPath = ReviewUiState.LessonPath(
-        number = 2,
-        counts = PathCounts(held = 4, read = 3, reviewed = 1, learned = 0),
-    )
-
     private val theBlock: SemanticsMatcher = SemanticsMatcher.keyIsDefined(BLOCK_HUE)
 
     @Test
     fun `Continue calls onDone at the review's end`() {
-        draw(nothingDue(path = lessonTwoPath))
+        draw(nothingDue(sitting = null))
 
         composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
 
@@ -71,7 +65,7 @@ class ReviewEndScreenTest {
         composeRule.setContent {
             MyGameTheme {
                 ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.English)) {
-                    ReviewScreen(state = nothingDue(path = lessonTwoPath), onIntent = {}, onDone = {})
+                    ReviewScreen(state = nothingDue(sitting = null), onIntent = {}, onDone = {})
                 }
             }
         }
@@ -82,45 +76,14 @@ class ReviewEndScreenTest {
 
     @Test
     fun `keeps the nothing-due line on the card at the review's end`() {
-        draw(nothingDue(path = lessonTwoPath))
+        draw(nothingDue(sitting = null))
 
         composeRule.onNodeWithText("No tienes nada que repasar ahora.").assertIsDisplayed()
     }
 
     @Test
-    fun `draws the school path at the review's end`() {
-        draw(nothingDue(path = lessonTwoPath))
-
-        listOf(
-            "Lección 2",
-            "Estudiadas",
-            "4 de 4",
-            "Puedes leer",
-            "3 de 4",
-            "Puedes nombrar",
-            "1 de 4",
-        ).forEach { line: String ->
-            composeRule.onNodeWithText(line).performScrollTo().assertIsDisplayed()
-        }
-    }
-
-    @Test
-    fun `shows no school path with no path to show`() {
-        draw(nothingDue(path = null))
-
-        composeRule.onAllNodesWithText("Estudiadas").assertCountEquals(0)
-    }
-
-    @Test
-    fun `shows no school path to a player with no cards`() {
-        draw(ReviewUiState.NoCards)
-
-        composeRule.onAllNodesWithText("Estudiadas").assertCountEquals(0)
-    }
-
-    @Test
     fun `draws one way on, in the review's flow, at the review's end`() {
-        draw(nothingDue(path = lessonTwoPath))
+        draw(nothingDue(sitting = null))
 
         composeRule.onAllNodesWithTag(INK_PILL).assertCountEquals(1)
         composeRule.onNode(wayOn(CONTINUE) and inScroll).assertExists()
@@ -168,8 +131,8 @@ class ReviewEndScreenTest {
         assertEquals("home, school", words.text.substring(english.start, english.end))
     }
 
-    private fun nothingDue(path: ReviewUiState.LessonPath?): ReviewUiState.NothingDue =
-        ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, path = path)
+    private fun nothingDue(sitting: ReviewUiState.SittingEnd?): ReviewUiState.NothingDue =
+        ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, isReviewDue = false, sitting = sitting)
 
     private val lessonTwoRetained: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
         walked = 0,

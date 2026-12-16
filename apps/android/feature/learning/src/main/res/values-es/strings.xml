@@ -15,7 +15,13 @@
     <string name="review_continue">Continuar</string>
     <string name="review_correct">Correcto.</string>
     <string name="review_correct_form">La correcta: {answer}</string>
+    <string name="review_due_again">Ya tienes palabras que repasar.</string>
     <string name="review_due_count">Por repasar: {count}</string>
+    <string name="review_end_count">Tenías {had} de {total, plural, =1 {{total, number,0} palabra} other {{total, number,0} palabras}} a la primera.</string>
+    <string name="review_end_missed">Palabras que fallaste</string>
+    <string name="review_end_returns">Siguiente repaso: {when}</string>
+    <string name="review_end_returns_day">{day} {time}</string>
+    <string name="review_end_returns_tomorrow">mañana {time}</string>
     <string name="review_failed">No hemos podido leer tu repaso.</string>
     <string name="review_grade_close">Tenía la palabra</string>
     <string name="review_grade_missed">No tenía la palabra</string>
@@ -25,18 +31,12 @@
     <string name="review_hint_line">{letters, plural, =1 {Empieza por «{first}» y tiene {letters, number,0} letra.} other {Empieza por «{first}» y tiene {letters, number,0} letras.}}</string>
     <string name="review_lesson_ready">La lección {number} está lista</string>
     <string name="review_lesson_retained">Ya sabes todas las palabras de la lección {number}:</string>
-    <string name="review_lesson_title">Lección {number}</string>
     <string name="review_loading">Estamos leyendo tu repaso…</string>
     <string name="review_missed">No tenías la palabra.</string>
     <string name="review_near_miss">Casi. Revisa cómo se escribe y vuelve a comprobar.</string>
     <string name="review_next_card">Siguiente</string>
     <string name="review_no_cards">Aún no tienes palabras que repasar.</string>
     <string name="review_nothing_due">No tienes nada que repasar ahora.</string>
-    <string name="review_path_count">{count} de {total}</string>
-    <string name="review_path_learned">Aprendidas</string>
-    <string name="review_path_read">Puedes leer</string>
-    <string name="review_path_reviewed">Puedes nombrar</string>
-    <string name="review_path_studied">Estudiadas</string>
     <string name="review_recall_prompt">¿Cómo se dice en inglés?</string>
     <string name="review_recognition_prompt">¿Qué significa?</string>
     <string name="review_refusal_frame_not_shown">Esta frase aún no se podía comparar. Vuelve al repaso para verla de nuevo.</string>
@@ -54,6 +54,7 @@
     <string name="review_sentence_start">Escribir la frase</string>
     <string name="review_sentence_write_prompt">Escribe la frase entera, con la palabra que faltaba.</string>
     <string name="review_show_sentence">Mostrar la frase</string>
+    <string name="review_start">Empezar los repasos</string>
     <string name="review_this_lesson_retained">Ya sabes todas las palabras de esta lección:</string>
     <string name="review_title">Repaso</string>
     <string name="review_unreachable">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>

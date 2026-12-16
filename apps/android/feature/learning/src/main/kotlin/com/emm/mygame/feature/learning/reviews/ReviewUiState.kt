@@ -7,8 +7,8 @@ import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.ChoiceId
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 sealed interface ReviewUiState {
@@ -19,7 +19,7 @@ sealed interface ReviewUiState {
 
     data object NoCards : ReviewUiState
 
-    data class NothingDue(val dueAt: Instant, val path: LessonPath?) : ReviewUiState
+    data class NothingDue(val dueAt: Instant, val isReviewDue: Boolean, val sitting: SittingEnd?) : ReviewUiState
 
     data class LessonReady(val lesson: LessonId, val number: Int?) : ReviewUiState
 
@@ -146,5 +146,7 @@ sealed interface ReviewUiState {
 
     data class RetainedLesson(val number: Int?, val words: List<String>)
 
-    data class LessonPath(val number: Int, val counts: PathCounts)
+    data class SittingEnd(val firstTryCount: Int, val answeredCount: Int, val missed: List<MissedWord>)
+
+    data class MissedWord(val word: String, val gloss: String, val remaining: Duration, val dueAt: Instant)
 }

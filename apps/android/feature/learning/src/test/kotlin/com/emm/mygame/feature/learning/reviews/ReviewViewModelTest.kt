@@ -97,7 +97,7 @@ class ReviewViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                ReviewUiState.NothingDue(dueAt = skewedDevice + 9.minutes, path = null),
+                ReviewUiState.NothingDue(dueAt = skewedDevice + 9.minutes, isReviewDue = false, sitting = null),
                 expectMostRecentItem(),
             )
         }
@@ -110,11 +110,10 @@ class ReviewViewModelTest {
         learning.answerRead(nothingDueUntil(firstReadAt + 2.seconds))
         learning.answerRead(dueNow(schoolRecognition))
 
-        viewModel.state.test {
-            advanceTimeBy(2.seconds)
-            runCurrent()
-            awaitReviewing()
-        }
+        advanceTimeBy(2.seconds)
+        runCurrent()
+
+        assertTrue((viewModel.state.value as ReviewUiState.NothingDue).isReviewDue)
         assertEquals(2, learning.readCount)
     }
 
@@ -423,7 +422,7 @@ class ReviewViewModelTest {
             viewModel.onIntent(ReviewIntent.CheckTapped)
             runCurrent()
             assertEquals(
-                ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, path = null),
+                ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, isReviewDue = false, sitting = null),
                 expectMostRecentItem(),
             )
         }

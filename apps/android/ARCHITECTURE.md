@@ -17,7 +17,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:learning` | The due reviews, in `reviews`, with the steps of a sentence recall in `reviews/sentence` |
+| `feature:learning` | The due reviews, in `reviews`, with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
 | `feature:placement` | The placement offer and its run |
 | `feature:report` | Town News, in `news` |
 | `feature:school` | The school at its root, the lesson's words in `words`, a text in `text` |

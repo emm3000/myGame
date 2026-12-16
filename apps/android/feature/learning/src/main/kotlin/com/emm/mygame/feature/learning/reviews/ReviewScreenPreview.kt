@@ -13,12 +13,13 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.learning.overview.PathCounts
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private val previewListen: ReviewUiState.ListenState = ReviewUiState.ListenState(canListen = true, isSounding = false)
@@ -126,6 +127,31 @@ private val previewReviewing: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
     isDealtFromStack = false,
 )
 
+private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
+    firstTryCount = 2,
+    answeredCount = 4,
+    missed = listOf(
+        ReviewUiState.MissedWord(
+            word = "school",
+            gloss = "escuela",
+            remaining = 10.minutes,
+            dueAt = Instant.parse("2026-11-05T13:00:00Z"),
+        ),
+        ReviewUiState.MissedWord(
+            word = "that sort of thing",
+            gloss = "ese tipo de cosas",
+            remaining = 1.days,
+            dueAt = Instant.parse("2026-11-06T12:50:00Z"),
+        ),
+    ),
+)
+
+private val previewEnd: ReviewUiState.NothingDue = ReviewUiState.NothingDue(
+    dueAt = Instant.parse("2026-11-05T13:00:00Z"),
+    isReviewDue = false,
+    sitting = previewSitting,
+)
+
 private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
 
     override val values: Sequence<ReviewUiState> = sequenceOf(
@@ -154,13 +180,10 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
             step = ReviewUiState.ReviewStep.Wrong(correct = "home"),
         ),
         previewReviewing.copy(step = ReviewUiState.ReviewStep.Unreachable),
-        ReviewUiState.NothingDue(
-            dueAt = Instant.parse("2026-11-05T13:00:00Z"),
-            path = ReviewUiState.LessonPath(
-                number = 1,
-                counts = PathCounts(held = 5, read = 5, reviewed = 3, learned = 1),
-            ),
-        ),
+        previewEnd.copy(sitting = null),
+        previewEnd.copy(sitting = previewSitting.copy(firstTryCount = 4, missed = emptyList())),
+        previewEnd,
+        previewEnd.copy(isReviewDue = true),
         ReviewUiState.LessonReady(lesson = LessonId("lesson-2"), number = 2),
         ReviewUiState.NoCards,
         ReviewUiState.Loading,
