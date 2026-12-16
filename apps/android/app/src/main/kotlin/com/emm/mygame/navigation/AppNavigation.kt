@@ -22,7 +22,6 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.emm.mygame.Destination
@@ -47,7 +46,7 @@ internal fun AppNavigation(
     reminderTaps: Flow<Unit>,
     mailedLinks: Flow<Destination.MailedLink>,
     modifier: Modifier = Modifier,
-    backStack: NavBackStack<NavKey> = rememberNavBackStack(Destination.SignIn(isSessionEnded = false)),
+    backStack: NavBackStack<NavKey> = rememberBackStack(Destination.SignIn(isSessionEnded = false)),
     reads: ShellReadsViewModel = koinViewModel(),
     bannerLanguage: PlayerLanguageViewModel = koinViewModel(),
 ) {
