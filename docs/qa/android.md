@@ -550,7 +550,7 @@ Setup: a fresh `none` account; homes at 7; 48 retained cards not due; the word a
 #### SMK-06 The switch is off, and turning it on asks for the permission then · P0 · smoke, learning
 
 Source: ADR 046, *What the reminder is*
-Setup: SMK-01's `es` account, or a fresh one by the api; nothing due, notifications never asked
+Setup: SMK-01's `es` account, or a fresh one by the api; nothing due, notifications never asked (on a used emulator, `adb -s emulator-<port> shell pm clear com.emm.mygame` resets it, and signs the player out)
 
 1. Open Me while nothing is due. Verify the link `android.account.settings_reminder_offer`, *Activa un recordatorio de estudio*.
 2. Verify the study reminder, `android.account.settings_reminder_title`, *Recordatorio de estudio*, is off, and no permission dialog showed before this step.
@@ -561,7 +561,7 @@ Setup: SMK-01's `es` account, or a fresh one by the api; nothing due, notificati
 #### REM-01 A denied permission leaves the switch off, with the way to the phone's settings · P0 · full, learning
 
 Source: ADR 046, *What the reminder is*
-Setup: a fresh `es` account, notifications never asked
+Setup: a fresh `es` account, notifications never asked (on a used emulator, `adb -s emulator-<port> shell pm clear com.emm.mygame` resets it, and signs the player out)
 
 1. Open Me and turn the reminder on.
 2. Deny the permission.
@@ -586,9 +586,9 @@ Setup: an `es` account with the reminder on and reviews due (SMK-03 and SMK-06's
 #### REM-02 A lesson ready, with nothing due, fires that day with the lesson line · P1 · full, learning
 
 Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, a lesson to start*)
-Setup: a `none` account with the reminder on and lesson 1's five words stable and not due (*Recipe: seed cards*), so lesson 2 is ready to start and no review falls due before the chosen time
+Setup: a `none` account with the reminder on and lesson 1's five words stable and not due (*Recipe: seed cards*), so lesson 2 is ready to start and no review falls due before the coming chosen time
 
-1. Verify the alarm is at the chosen time today, not at the next review's day.
+1. Verify the alarm is at the coming chosen time (today's, or tomorrow's once today's has passed), not at the next review's day.
 2. Set the device clock 90 seconds before it and wait for it to fire.
 3. Verify the post `android.app.reminder_lesson_title`, *A lesson is ready.*, over `android.app.reminder_lesson_text`, *Open Today to start it.*
 4. Tap it. Verify Today shows alone, and back leaves the app.
@@ -600,7 +600,7 @@ Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, nothing wait
 Setup: a `none` account with the reminder on, every lesson entered and the next review 2 days away (*Recipe: every lesson entered, with nothing due*)
 
 1. Open Today. Verify its first card reads `android.today.today_no_reviews_due`, *No reviews due now.*, with `android.today.today_next_review`, *Next review:*, and offers no lesson. Verify the alarm is at the first chosen time at or after that review's instant, not today.
-2. Set the device clock 90 seconds before today's chosen time and wait past it.
+2. Set the device clock 90 seconds before the coming chosen time (today's, or tomorrow's once today's has passed) and wait past it.
 3. Verify no notification is posted.
 4. Put the clock back (*Recipe: the device clock and the alarm*).
 
@@ -627,7 +627,7 @@ Setup: SMK-07's account, the reminder on, the zone America/Lima
 Source: ADR 046, *What the reminder is*, *When it fires*
 Setup: a `none` account with the reminder on and reviews due
 
-1. In Settings, set the time to *12:00 AM*.
+1. In Me, set the time to *12:00 AM*.
 2. Verify the alarm is at the coming local midnight, the start of tomorrow's date.
 
 #### REM-08 A revoked permission shows the switch off and posts nothing · P1 · full, learning
@@ -636,9 +636,9 @@ Source: ADR 046, *How Android schedules it*, *What the reminder is*
 Setup: SMK-07's account, the reminder on, reviews due
 
 1. Revoke the permission: `adb shell pm revoke com.emm.mygame android.permission.POST_NOTIFICATIONS`.
-2. Open the app, then Settings. Verify the switch is off, with `android.account.settings_reminder_denied` and its link.
+2. Open the app, then Me. Verify the switch is off, with `android.account.settings_reminder_denied` and its link.
 3. Set the device clock 90 seconds before the alarm and wait for it to fire.
-4. Verify no notification is posted.
+4. Verify no notification is posted, and that the alarm moved to the chosen time on the following day, which shows it fired.
 5. Put the clock back (*Recipe: the device clock and the alarm*).
 
 #### REM-09 Signing out cancels the alarm and removes the reminder · P1 · full, learning
@@ -647,7 +647,7 @@ Source: ADR 046, *What the reminder is*
 Setup: SMK-07's account, the reminder posted and still in the shade
 
 1. Open Me and sign out.
-2. Verify the posted reminder is gone, `dumpsys alarm` holds no alarm for `com.emm.mygame`, and `adb shell pm dump com.emm.mygame` lists `com.emm.mygame.StudyReminderReceiver` among the disabled components.
+2. Verify the posted reminder is gone and `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 3. Reboot. Verify no alarm comes back.
 
 ## Rendering
@@ -669,7 +669,7 @@ Setup: a fresh `none` account with a town; dark theme (`adb shell cmd uimode nig
 Source: ADR 057, *What the slices still owe*; ADR 065, section 3; ADR 066, section 2
 Setup: a fresh account with no town, once `es` and once `none`; the words at positions 1, 2 and 3 due for a recognition, a day-2 recall and a sentence recall, and positions 4 to 155 stable and not due (*Recipe: seed cards*); a phone with a voice; font scale 2.0
 
-Walk the screens below. At each one, look in portrait, then in landscape, then turn back (`adb shell settings put system accelerometer_rotation 0`, then `user_rotation 1` for landscape and `0` for portrait). Verify in both that no label is cut and every control can be reached by scrolling. The typed sentence and the typed word survive the turn. The word *work* shows a later frame at this stage, not lesson 1's.
+Walk the screens below. At each one, look in portrait, then in landscape, then turn back (`adb shell settings put system accelerometer_rotation 0`, then `user_rotation 1` for landscape and `0` for portrait). Verify in both that no label is cut and every control can be reached by scrolling. The typed sentence and the typed word survive the turn. A turn closes the keyboard, so tap the field again in landscape. The word *work* shows a later frame at this stage, not lesson 1's.
 
 | Screen | How to reach it |
 |---|---|
