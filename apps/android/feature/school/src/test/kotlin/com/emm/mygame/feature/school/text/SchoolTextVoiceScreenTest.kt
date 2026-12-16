@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.FrameSpan
-import com.emm.mygame.core.model.town.OpenText
+import com.emm.mygame.core.model.learning.texts.OpenText
 import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder

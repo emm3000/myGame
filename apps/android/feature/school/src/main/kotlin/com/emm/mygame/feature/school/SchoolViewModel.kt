@@ -8,11 +8,11 @@ import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.learning.overview.nextDueAfter
-import com.emm.mygame.core.model.town.ReadAnswer
-import com.emm.mygame.core.model.town.ReadFollower
-import com.emm.mygame.core.model.town.gapOf
-import com.emm.mygame.core.model.town.readUntilReached
-import com.emm.mygame.core.model.town.serverNow
+import com.emm.mygame.core.model.learning.reads.ReadAnswer
+import com.emm.mygame.core.model.learning.reads.ReadFollower
+import com.emm.mygame.core.model.learning.reads.gapOf
+import com.emm.mygame.core.model.learning.reads.readUntilReached
+import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.projection.repaintDelay
 import kotlin.time.Clock
 import kotlin.time.Duration

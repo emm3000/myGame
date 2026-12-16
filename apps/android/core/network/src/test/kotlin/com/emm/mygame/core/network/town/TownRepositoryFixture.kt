@@ -1,42 +1,20 @@
 package com.emm.mygame.core.network.town
 
 import com.emm.mygame.core.model.town.TownRepository
+import com.emm.mygame.core.network.SignedInRepositoryFixture
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.ApiEndpoint
-import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.platform.twoAddressEndpoint
 import com.emm.mygame.core.testing.TestClock
-import java.io.File
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
-import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import org.junit.After
-import org.junit.Before
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 
-abstract class TownRepositoryFixture {
-
-    @get:Rule
-    val folder: TemporaryFolder = TemporaryFolder()
-
-    protected val api: MockWebServer = MockWebServer()
+abstract class TownRepositoryFixture : SignedInRepositoryFixture() {
 
     protected val sessionEnds: SessionEnds = SessionEnds()
-
-    @Before
-    fun startApi() {
-        api.start()
-    }
-
-    @After
-    fun stopApi() {
-        api.close()
-    }
 
     protected fun TestScope.town(store: TokenStore = signedIn()): TownRepository =
         town(store = store, endpoint = slowMachineEndpoint(api.url("/api/").toString()))
@@ -50,12 +28,6 @@ abstract class TownRepositoryFixture {
         sessionEnds = sessionEnds,
         clock = TestClock(testScheduler, aMinuteBeforeTheRead),
     ).towns
-
-    protected fun signedIn(): TokenStore =
-        TokenStore(File(folder.root, "session"), FakeTokenCipher()).apply { write("opaque-session") }
-
-    protected fun json(code: Int, body: String): MockResponse =
-        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
 
     protected companion object {
         val aMinuteBeforeTheRead: Instant = Instant.parse("2026-11-05T10:04:00Z")

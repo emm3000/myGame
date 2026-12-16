@@ -1,4 +1,4 @@
-package com.emm.mygame.core.model.town
+package com.emm.mygame.core.model.learning.reads
 
 import kotlin.time.Clock
 import kotlin.time.Duration

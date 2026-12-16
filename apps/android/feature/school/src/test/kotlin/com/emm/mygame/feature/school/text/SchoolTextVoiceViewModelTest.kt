@@ -1,10 +1,10 @@
 package com.emm.mygame.feature.school.text
 
 import app.cash.turbine.test
-import com.emm.mygame.core.model.town.TownTextResult
+import com.emm.mygame.core.model.learning.texts.TextResult
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownTextRepository
+import com.emm.mygame.core.testing.FakeTextRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
@@ -24,7 +24,7 @@ class SchoolTextVoiceViewModelTest {
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
-    private val texts: FakeTownTextRepository = FakeTownTextRepository()
+    private val texts: FakeTextRepository = FakeTextRepository()
 
     private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
@@ -254,7 +254,7 @@ class SchoolTextVoiceViewModelTest {
     }
 
     private fun TestScope.reading(): SchoolTextViewModel {
-        texts.answerText(TownTextResult.Read(courseText))
+        texts.answerText(TextResult.Read(courseText))
         return schoolTextViewModelOf(texts, voice, recorder)
     }
 

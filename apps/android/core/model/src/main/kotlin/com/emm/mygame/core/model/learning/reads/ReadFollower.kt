@@ -1,4 +1,4 @@
-package com.emm.mygame.core.model.town
+package com.emm.mygame.core.model.learning.reads
 
 import kotlinx.coroutines.delay
 import kotlin.time.Duration

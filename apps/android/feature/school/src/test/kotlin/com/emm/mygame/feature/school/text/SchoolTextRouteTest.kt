@@ -13,13 +13,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.TownTextRepository
-import com.emm.mygame.core.model.town.TownTextResult
+import com.emm.mygame.core.model.learning.texts.TextRepository
+import com.emm.mygame.core.model.learning.texts.TextResult
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownTextRepository
+import com.emm.mygame.core.testing.FakeTextRepository
 import com.emm.mygame.feature.school.schoolBindings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,7 +39,7 @@ class SchoolTextRouteTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private val texts: FakeTownTextRepository = FakeTownTextRepository()
+    private val texts: FakeTextRepository = FakeTextRepository()
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
@@ -52,7 +52,7 @@ class SchoolTextRouteTest {
         modules(
             schoolBindings,
             module {
-                single<TownTextRepository> { texts }
+                single<TextRepository> { texts }
                 single<Clock> { Clock.System }
                 single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
                 single<PhoneRecorder> { recorder }
@@ -62,7 +62,7 @@ class SchoolTextRouteTest {
 
     @Test
     fun `draws the text the route was opened on`() {
-        texts.answerText(TownTextResult.Read(courseText))
+        texts.answerText(TextResult.Read(courseText))
 
         showRoute(courseTextId)
 
@@ -72,7 +72,7 @@ class SchoolTextRouteTest {
     @Test
     fun `opens the text its destination gives`() {
         val destinationText: TextId = TextId("text-7")
-        texts.answerText(TownTextResult.Read(courseText.copy(id = destinationText)))
+        texts.answerText(TextResult.Read(courseText.copy(id = destinationText)))
 
         showRoute(destinationText)
         composeRule.waitUntil { texts.reads.isNotEmpty() }
@@ -112,7 +112,7 @@ class SchoolTextRouteTest {
     }
 
     private fun recordingTheRiver(answer: Boolean = true) {
-        texts.answerText(TownTextResult.Read(courseText))
+        texts.answerText(TextResult.Read(courseText))
         showRoute(courseTextId, answer)
         composeRule.waitUntil { isTitleShown() }
         composeRule.onAllNodesWithText("Dilo")[0].performScrollTo().performClick()

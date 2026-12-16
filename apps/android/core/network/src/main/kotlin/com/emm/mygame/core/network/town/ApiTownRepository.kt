@@ -1,5 +1,6 @@
 package com.emm.mygame.core.network.town
 
+import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.town.HeldTown
 import com.emm.mygame.core.model.town.TownFoundResult
 import com.emm.mygame.core.model.town.TownReadResult
@@ -7,7 +8,6 @@ import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkResult
-import com.emm.mygame.core.model.town.gapOf
 import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.FoundTown
 import com.emm.mygame.core.network.generated.models.StartBuildingWork

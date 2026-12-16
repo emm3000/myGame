@@ -7,18 +7,18 @@ import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
+import com.emm.mygame.core.network.SignedInRepositoryFixture
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.methodAndPath
 import com.emm.mygame.core.network.takeRequestWithin
-import com.emm.mygame.core.network.town.TownRepositoryFixture
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class KeepGoingRepositoryTest : TownRepositoryFixture() {
+class KeepGoingRepositoryTest : SignedInRepositoryFixture() {
 
     @Test
     fun `reads each word's frames with the support of their spans`() = runTest {
