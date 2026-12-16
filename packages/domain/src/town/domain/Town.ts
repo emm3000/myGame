@@ -7,10 +7,6 @@ import { foundingLevels } from '../building/domain/BuildingLevels'
 import { idleWorkSlot, type WorkSlot } from '../building/domain/BuildingWork'
 import { TownBuildingWork } from '../building/domain/TownBuildingWork'
 import type { WaitingList } from '../building/domain/WaitingList'
-import { deliveredHiresOf } from '../hiring/domain/deliveredHiresOf'
-import { type Hires, hiresPlus, noHires } from '../hiring/domain/Hires'
-import { type HiringSlot, idleHiringSlot } from '../hiring/domain/HiringOrder'
-import { TownHiring } from '../hiring/domain/TownHiring'
 import { type FullSince, noStoreFull } from '../resources/domain/FullSince'
 import type { Stocks } from '../resources/domain/Stocks'
 import { refuseInvalidTown } from './refuseInvalidTown'
@@ -40,7 +36,6 @@ export type ChangedTown = {
 
 export class Town {
   readonly buildingWork: TownBuildingWork
-  readonly hiring: TownHiring
 
   private constructor(
     readonly id: TownId,
@@ -50,7 +45,6 @@ export class Town {
     private readonly state: TownState,
   ) {
     this.buildingWork = new TownBuildingWork(this)
-    this.hiring = new TownHiring(this)
   }
 
   static found({ id, playerId, name, address, startingStocks, skills, at }: TownFounding): Town {
@@ -62,8 +56,6 @@ export class Town {
       workSlot: idleWorkSlot,
       waitingList: [],
       skills,
-      hires: noHires,
-      hiringSlot: idleHiringSlot,
     })
   }
 
@@ -104,19 +96,6 @@ export class Town {
     return this.state.skills
   }
 
-  get hires(): Hires {
-    return this.state.hires
-  }
-
-  get hiringSlot(): HiringSlot {
-    return this.state.hiringSlot
-  }
-
-  get staffedHires(): Hires {
-    const slot = this.hiringSlot
-    return slot.kind === 'busy' ? hiresPlus(this.hires, slot.hire, slot.count) : this.hires
-  }
-
   get projectedLevels(): BuildingLevels {
     const projected = { ...this.buildingLevels }
     const slot = this.workSlot
@@ -129,13 +108,6 @@ export class Town {
 
   get terrain(): Terrain {
     return terrainOf(this.address.area)
-  }
-
-  hiresAt(at: Instant): Hires {
-    const slot = this.hiringSlot
-    return slot.kind === 'busy'
-      ? hiresPlus(this.hires, slot.hire, deliveredHiresOf(slot, at))
-      : this.hires
   }
 
   earnSkill(skill: TownSkill, stocksAtEarn: Stocks): Town {

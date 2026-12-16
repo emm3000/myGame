@@ -2,7 +2,6 @@ import type { DomainError } from '#DomainError'
 import { ok, type Result } from '#Result'
 import { derivePeople } from '../../domain/derivePeople'
 import type { TownCatalog } from '../../domain/TownCatalog'
-import type { Hires } from '../../hiring/domain/Hires'
 import type { BuildingLevels } from './BuildingLevels'
 import type { WorkSlot } from './BuildingWork'
 import type { WaitingList, WaitingWork } from './WaitingList'
@@ -14,14 +13,13 @@ export type RecheckedWaitingList = {
 
 const fitsProjection = (
   projected: BuildingLevels,
-  hires: Hires,
   work: WaitingWork,
   catalog: TownCatalog,
 ): Result<boolean, DomainError> => {
   if (work.level !== projected[work.building] + 1) {
     return ok(false)
   }
-  const people = derivePeople({ ...projected, [work.building]: work.level }, hires, catalog)
+  const people = derivePeople({ ...projected, [work.building]: work.level }, catalog)
   if (!people.ok) {
     return people
   }
@@ -32,7 +30,6 @@ export const recheckWaitingList = (
   buildingLevels: BuildingLevels,
   workSlot: WorkSlot,
   waitingList: WaitingList,
-  hires: Hires,
   catalog: TownCatalog,
 ): Result<RecheckedWaitingList, DomainError> => {
   const projected = { ...buildingLevels }
@@ -42,7 +39,7 @@ export const recheckWaitingList = (
   const kept: Array<WaitingWork> = []
   const stopped: Array<WaitingWork> = []
   for (const work of waitingList) {
-    const fits = fitsProjection(projected, hires, work, catalog)
+    const fits = fitsProjection(projected, work, catalog)
     if (!fits.ok) {
       return fits
     }

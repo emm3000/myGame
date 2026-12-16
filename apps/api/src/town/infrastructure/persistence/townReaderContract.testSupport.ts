@@ -1,6 +1,5 @@
 import {
   Instant,
-  type SeenTips,
   Town,
   TownAddress,
   TownName,
@@ -12,7 +11,6 @@ import { assert, describe, expect, it } from 'vitest'
 export type TownReaderArrangement = {
   readonly reader: TownReader
   readonly towns: TownRepository
-  readonly seenTips: SeenTips
   readonly registerPlayers: (playerIds: ReadonlyArray<string>) => Promise<void>
 }
 
@@ -77,18 +75,7 @@ export const townReaderContract = (
       const read = await reader.townWithSchoolOf(ana)
 
       assert(read.ok && read.value !== undefined)
-      expect(Object.keys(read.value).sort()).toEqual(['cards', 'seenTips', 'town'])
-    })
-
-    it('reads the tips the player has seen', async () => {
-      const { reader, towns, seenTips, registerPlayers } = await arrange()
-      await registerPlayers([ana])
-      assert((await towns.save(anasTown())).ok)
-      await seenTips.markSeen(ana, 'office')
-
-      const read = await reader.townWithSchoolOf(ana)
-
-      expect(read.ok && read.value?.seenTips).toEqual(['office'])
+      expect(Object.keys(read.value).sort()).toEqual(['cards', 'town'])
     })
   })
 }

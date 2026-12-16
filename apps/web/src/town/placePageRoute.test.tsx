@@ -324,36 +324,6 @@ it('draws a refused stop on the page', async () => {
   expect(page().getByRole('alert')).toBeDefined()
 })
 
-const builtOffice = withPlace('office', { level: 1 })
-
-const hiringWorkers: TownOverview = {
-  ...builtOffice,
-  hiring: {
-    ...builtOffice.hiring,
-    order: {
-      hire: 'worker',
-      count: 3,
-      delivered: 0,
-      secondsPerHire: 60,
-      startedAt: instantAfter(0),
-      endsAt: instantAfter(180),
-    },
-  },
-}
-
-it("hires from the office's page and draws the order the api returned", async () => {
-  const town = vi.fn(async () => ({ ok: true as const, value: builtOffice }))
-  const placeHiringOrder = vi.fn(async () => ({ ok: true as const, value: hiringWorkers }))
-  await showPath('/town/office', builtOffice, { town, placeHiringOrder })
-
-  fireEvent.click(page().getByRole('button', { name: /^Contratar 1 trabajador/ }))
-  await passSeconds(0)
-
-  expect(placeHiringOrder.mock.calls).toEqual([[{ hire: 'worker', count: 1 }]])
-  expect(page().getByRole('button', { name: es.townOfficeStopOfWorker() })).toBeDefined()
-  expect(town).toHaveBeenCalledTimes(1)
-})
-
 it("opens the lessons from the school's page", async () => {
   const router = await showPath('/town/school')
 
@@ -363,10 +333,9 @@ it("opens the lessons from the school's page", async () => {
   expect(router.state.location.pathname).toBe('/learn')
 })
 
-it("keeps the hiring and the doors off another place's page", async () => {
-  await showPath('/town/farm')
+it.each(['farm', 'office'])("keeps the school's door off the page of the %s", async (place) => {
+  await showPath(`/town/${place}`)
 
-  expect(page().queryByText(es.townOfficeHiring())).toBeNull()
   expect(page().queryByRole('link')).toBeNull()
 })
 

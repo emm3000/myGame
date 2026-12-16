@@ -3,19 +3,8 @@ import type { ReactElement } from 'react'
 import { usePlayerCopy } from '../copy/usePlayerCopy'
 import { ButtonLink } from '../design-system/ButtonLink'
 import { LabelText } from '../design-system/LabelText'
-import { HiringSection } from './HiringSection'
-import type { LiveTown } from './liveTown'
-import type { TownHiring } from './useTownHiring'
 
-export function PlaceOwnParts({
-  place,
-  town,
-  hiring,
-}: {
-  readonly place: BuildingKind
-  readonly town: LiveTown
-  readonly hiring: TownHiring
-}): ReactElement | null {
+export function PlaceOwnParts({ place }: { readonly place: BuildingKind }): ReactElement | null {
   const copy = usePlayerCopy()
   switch (place) {
     case 'school':
@@ -24,13 +13,12 @@ export function PlaceOwnParts({
           <LabelText label={copy.chrome((catalog) => catalog.schoolGoToLessons())} />
         </ButtonLink>
       )
-    case 'office':
-      return <HiringSection town={town} hiring={hiring} />
     case 'homes':
     case 'farm':
     case 'factory':
     case 'powerStation':
     case 'storage':
+    case 'office':
       return null
   }
 }

@@ -1,7 +1,5 @@
 package com.emm.mygame.feature.town
 
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
@@ -17,8 +15,6 @@ import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkRefusal
-import com.emm.mygame.core.model.town.hiring.TownHireKind
-import com.emm.mygame.core.model.town.hiring.TownHiringRefusal
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.StartStatus
 import com.emm.mygame.core.ui.ChromePhase
@@ -29,12 +25,6 @@ import com.emm.mygame.feature.town.building.PlaceCard
 import com.emm.mygame.feature.town.building.work.SlotLine
 import com.emm.mygame.feature.town.building.work.StopStatus
 import com.emm.mygame.feature.town.building.work.WorkTarget
-import com.emm.mygame.feature.town.hiring.HiringCard
-import com.emm.mygame.feature.town.hiring.HiringForm
-import com.emm.mygame.feature.town.hiring.HiringOrderLine
-import com.emm.mygame.feature.town.hiring.HiringPlaceStatus
-import com.emm.mygame.feature.town.hiring.HiringStopStatus
-import com.emm.mygame.feature.town.hiring.HiringTarget
 import com.emm.mygame.feature.town.naming.NamingStatus
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -108,27 +98,6 @@ class TownLanguageTest {
 
     private val listFull: BlockReason = BlockReason.WaitingListFull(cap = 2)
 
-    private val workers: HiringCard = HiringCard(
-        kind = TownHireKind.Worker,
-        team = 2,
-        requiredOfficeLevel = 1,
-        form = HiringForm(entry = "3", isEntryDisabled = false, offer = null, block = null),
-    )
-
-    private val homeWithWorkers: TownUiState.Content = home.copy(hiring = home.hiring.copy(hires = listOf(workers)))
-
-    private val hiringWorkers: HiringOrderLine.Busy = HiringOrderLine.Busy(
-        target = HiringTarget(TownHireKind.Worker, readInstant),
-        count = 3,
-        delivered = 1,
-        remaining = 2.minutes,
-        total = 3.minutes,
-        finishesAt = readInstant + 2.minutes,
-    )
-
-    private val homeHiringWorkers: TownUiState.Content =
-        homeWithWorkers.copy(hiring = homeWithWorkers.hiring.copy(order = hiringWorkers))
-
     private val blankNameRefused: TownUiState.Naming =
         TownUiState.Naming(name = "", status = NamingStatus.Refused(TownFoundRefusal.BlankTownName))
 
@@ -144,15 +113,12 @@ class TownLanguageTest {
         TimeZone.setDefault(phoneZone)
     }
 
-    private val opened: MutableState<TownBuildingKind?> = mutableStateOf(null)
-
     private fun show(language: CopyLanguage, state: TownUiState = home, place: TownBuildingKind? = null) {
-        opened.value = place
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
                     TownScreen(
-                        place = opened.value,
+                        place = place,
                         onPlaceOpen = {},
                         onNewsOpen = {},
                         state = state,
@@ -195,13 +161,6 @@ class TownLanguageTest {
         assertEnglishOverSpanish("Riverton · Town", "Riverton · Pueblo")
         assertEnglishOverSpanish("Town News", "Noticias del pueblo")
         assertEnglishOverSpanish("Farm", "Granja")
-    }
-
-    @Test
-    fun `draws the office English over Spanish in the both phase`() {
-        show(bothPhase, home, place = TownBuildingKind.Office)
-
-        assertEnglishOverSpanish("Hiring", "Contratación")
     }
 
     @Test
@@ -335,51 +294,15 @@ class TownLanguageTest {
     }
 
     @Test
-    fun `draws a refused hire in Spanish for an es player in the English phase`() {
-        val refused: TownUiState.Content = homeWithWorkers.copy(
-            hiring = homeWithWorkers.hiring.copy(
-                place = HiringPlaceStatus.Refused(TownHireKind.Worker, TownHiringRefusal.HiringSlotBusy),
-            ),
-        )
-
-        show(englishPhase, refused, place = TownBuildingKind.Office)
-
-        assertDrawn(HIRING_BUSY_IN_SPANISH)
-        assertNotDrawn(HIRING_BUSY_IN_ENGLISH)
-    }
-
-    @Test
-    fun `draws a refused stop of hiring in Spanish for an es player in the English phase`() {
-        val refused: TownUiState.Content = homeHiringWorkers.copy(
-            hiring = homeHiringWorkers.hiring.copy(
-                stop = HiringStopStatus.Refused(TownHiringRefusal.HiringSlotBusy),
-            ),
-        )
-
-        show(englishPhase, refused, place = TownBuildingKind.Office)
-
-        assertDrawn(HIRING_BUSY_IN_SPANISH)
-        assertNotDrawn(HIRING_BUSY_IN_ENGLISH)
-    }
-
-    @Test
     fun `draws every unreachable answer in Spanish for an es player in the English phase`() {
-        val unreachable: TownUiState.Content = homeHiringWorkers.copy(
-            slot = busyFarm,
+        val unreachable: TownUiState.Content = homeBuildingTheFarm.copy(
             start = StartStatus.Unreachable(TownBuildingKind.Farm),
             stop = StopStatus.Unreachable(farmAtLevelTwo),
-            hiring = homeHiringWorkers.hiring.copy(
-                place = HiringPlaceStatus.Unreachable(TownHireKind.Worker),
-                stop = HiringStopStatus.Unreachable,
-            ),
         )
 
         show(englishPhase, unreachable, place = TownBuildingKind.Farm)
-        val onFarm: Int = unreachableLines()
-        opened.value = TownBuildingKind.Office
-        composeRule.waitForIdle()
 
-        assertEquals(4, onFarm + unreachableLines())
+        assertEquals(2, unreachableLines())
         assertNotDrawn("We could not reach the server. Try again in a moment.")
     }
 
@@ -399,8 +322,6 @@ class TownLanguageTest {
         composeRule.onAllNodesWithText(UNREACHABLE_IN_SPANISH, useUnmergedTree = true).fetchSemanticsNodes().size
 
     private companion object {
-        const val HIRING_BUSY_IN_SPANISH: String = "Ya tienes una contratación en curso. Espera a que termine."
-        const val HIRING_BUSY_IN_ENGLISH: String = "You are already hiring. Wait for that hiring to end."
         const val UNREACHABLE_IN_SPANISH: String =
             "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
     }
@@ -410,7 +331,5 @@ class TownLanguageTest {
         gap = Duration.ZERO,
         requests = TownRequests.none,
         registered = TownRegistered.nothing,
-        hiringEntries = emptyMap(),
-        closedTips = emptySet(),
     )
 }

@@ -88,11 +88,17 @@ describe('JsonTownCatalog', () => {
     ])
   })
 
-  it('reads the hires of an office level and no effect of a school level', () => {
+  it('reads no effect of a school level and of an office level', () => {
     const catalog = shippedCatalog()
 
     expect([catalog.levelOf('office', 3), catalog.levelOf('school', 1)]).toEqual([
-      expect.objectContaining({ hires: ['worker', 'truck'] }),
+      {
+        building: 'office',
+        level: 3,
+        cost: { money: 450, food: 0, power: 135, material: 270 },
+        durationSeconds: 922,
+        people: 3,
+      },
       {
         building: 'school',
         level: 1,
@@ -134,33 +140,5 @@ describe('JsonTownCatalog', () => {
     )
 
     expect(startingUpOn(directory)).toThrow(/town\.json is malformed/)
-  })
-
-  it('fails at start-up on an office no level of which hires a kind', () => {
-    const directory = withTownContent(
-      rewritten('office.json', (office) => ({
-        ...office,
-        levels: (office.levels as ReadonlyArray<Record<string, unknown>>).map((level) => ({
-          ...level,
-          effect: { hires: ['worker'] },
-        })),
-      })),
-    )
-
-    expect(startingUpOn(directory)).toThrow(/No office level offers truck/)
-  })
-
-  it('fails at start-up unless an office level keeps every hire a lower level offers', () => {
-    const directory = withTownContent(
-      rewritten('office.json', (office) => ({
-        ...office,
-        levels: (office.levels as ReadonlyArray<Record<string, unknown>>).map((level) => ({
-          ...level,
-          effect: { hires: (level.level as number) < 3 ? ['worker'] : ['truck'] },
-        })),
-      })),
-    )
-
-    expect(startingUpOn(directory)).toThrow(/Office level 3 drops worker/)
   })
 })

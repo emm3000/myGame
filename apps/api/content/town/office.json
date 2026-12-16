@@ -1,27 +1,5 @@
 {
   "building": "office",
-  "hires": {
-    "worker": {
-      "cost": {
-        "money": 40,
-        "food": 0,
-        "power": 0,
-        "material": 0
-      },
-      "durationSeconds": 120,
-      "people": 1
-    },
-    "truck": {
-      "cost": {
-        "money": 80,
-        "food": 40,
-        "power": 40,
-        "material": 60
-      },
-      "durationSeconds": 360,
-      "people": 1
-    }
-  },
   "levels": [
     {
       "level": 1,
@@ -32,10 +10,7 @@
         "material": 120
       },
       "durationSeconds": 360,
-      "people": 1,
-      "effect": {
-        "hires": ["worker"]
-      }
+      "people": 1
     },
     {
       "level": 2,
@@ -46,10 +21,7 @@
         "material": 180
       },
       "durationSeconds": 576,
-      "people": 2,
-      "effect": {
-        "hires": ["worker"]
-      }
+      "people": 2
     },
     {
       "level": 3,
@@ -60,10 +32,7 @@
         "material": 270
       },
       "durationSeconds": 922,
-      "people": 3,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 3
     },
     {
       "level": 4,
@@ -74,10 +43,7 @@
         "material": 405
       },
       "durationSeconds": 1475,
-      "people": 4,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 4
     },
     {
       "level": 5,
@@ -88,10 +54,7 @@
         "material": 608
       },
       "durationSeconds": 2360,
-      "people": 5,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 5
     },
     {
       "level": 6,
@@ -102,10 +65,7 @@
         "material": 911
       },
       "durationSeconds": 3776,
-      "people": 6,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 6
     },
     {
       "level": 7,
@@ -116,10 +76,7 @@
         "material": 1367
       },
       "durationSeconds": 6042,
-      "people": 7,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 7
     },
     {
       "level": 8,
@@ -130,10 +87,7 @@
         "material": 2050
       },
       "durationSeconds": 9667,
-      "people": 8,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 8
     },
     {
       "level": 9,
@@ -144,10 +98,7 @@
         "material": 3075
       },
       "durationSeconds": 15467,
-      "people": 9,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 9
     },
     {
       "level": 10,
@@ -158,10 +109,7 @@
         "material": 4613
       },
       "durationSeconds": 24747,
-      "people": 10,
-      "effect": {
-        "hires": ["worker", "truck"]
-      }
+      "people": 10
     }
   ]
 }

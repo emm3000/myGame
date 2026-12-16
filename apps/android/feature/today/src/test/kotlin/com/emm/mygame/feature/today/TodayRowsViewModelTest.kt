@@ -8,7 +8,6 @@ import com.emm.mygame.core.model.town.building.NeededWordKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkRefusal
 import com.emm.mygame.core.model.town.building.TownWorkResult
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.projection.town.ReadyTime
 import com.emm.mygame.core.projection.town.building.BlockReason
 import com.emm.mygame.core.projection.town.building.CostLine
@@ -20,7 +19,6 @@ import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
-import com.emm.mygame.core.testing.hiringOf
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -110,23 +108,6 @@ class TodayRowsViewModelTest {
             listOf<BlockReason>(BlockReason.WordsShort(needed = 5, held = 2, standing = NeededWordKind.Retained)),
             rowsOn(viewModel).locked.map(TodayUiState.Locked::block),
         )
-    }
-
-    @Test
-    fun `a hire is never a row`() = runTest {
-        val order: TownSnapshot.HiringOrder = TownSnapshot.HiringOrder(
-            hire = TownHireKind.Worker,
-            count = 3,
-            delivered = 1,
-            secondsPerHire = 60,
-            startedAt = readAt,
-            endsAt = readAt + 3.minutes,
-        )
-        val hiringTown: TownSnapshot = newTown().copy(hiring = hiringOf(order = order, workers = 1))
-
-        val viewModel: TodayViewModel = shownOn(hiringTown)
-
-        assertEquals(townRowsOf(), rowsOn(viewModel))
     }
 
     @Test

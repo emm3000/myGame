@@ -11,17 +11,6 @@ import {
 import { startBuildingWorkDeclaration } from '../../building/infrastructure/http/StartBuildingWorkController'
 import { stopBuildingWorkDeclaration } from '../../building/infrastructure/http/StopBuildingWorkController'
 import {
-  type GuidanceRouteDependencies,
-  guidanceRoutes,
-} from '../../guidance/infrastructure/http/guidanceRoutes'
-import { markTipSeenDeclaration } from '../../guidance/infrastructure/http/MarkTipSeenController'
-import {
-  type HiringRouteDependencies,
-  hiringRoutes,
-} from '../../hiring/infrastructure/http/hiringRoutes'
-import { placeHiringOrderDeclaration } from '../../hiring/infrastructure/http/PlaceHiringOrderController'
-import { stopHiringOrderDeclaration } from '../../hiring/infrastructure/http/StopHiringOrderController'
-import {
   ResolveTownNewsController,
   type ResolveTownNewsControllerDependencies,
   resolveTownNewsDeclaration,
@@ -41,9 +30,7 @@ export type TownRouteDependencies = RequirePlayerDependencies &
   ResolveCurrentTownControllerDependencies &
   ResolveTownNewsControllerDependencies &
   FoundTownControllerDependencies &
-  BuildingRouteDependencies &
-  HiringRouteDependencies &
-  GuidanceRouteDependencies
+  BuildingRouteDependencies
 
 export const townDeclarations = {
   overview: resolveCurrentTownDeclaration,
@@ -51,9 +38,6 @@ export const townDeclarations = {
   found: foundTownDeclaration,
   startWork: startBuildingWorkDeclaration,
   stopWork: stopBuildingWorkDeclaration,
-  placeHiring: placeHiringOrderDeclaration,
-  stopHiring: stopHiringOrderDeclaration,
-  markTipSeen: markTipSeenDeclaration,
 }
 
 export const townRoutes = (dependencies: TownRouteDependencies): OpenAPIHono => {
@@ -81,7 +65,5 @@ export const townRoutes = (dependencies: TownRouteDependencies): OpenAPIHono => 
     foundTownController.handle(c),
   )
   buildingRoutes(routes, dependencies)
-  hiringRoutes(routes, dependencies)
-  guidanceRoutes(routes, dependencies)
   return routes
 }

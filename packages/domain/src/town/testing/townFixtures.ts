@@ -9,8 +9,6 @@ import { TownAddress } from '../domain/TownAddress'
 import { TownName } from '../domain/TownName'
 import type { TownSkill } from '../domain/TownSkill'
 import type { StoredTown } from '../domain/TownState'
-import { type Hires, noHires } from '../hiring/domain/Hires'
-import { type HiringSlot, idleHiringSlot } from '../hiring/domain/HiringOrder'
 import { noStoreFull } from '../resources/domain/FullSince'
 import type { Stocks } from '../resources/domain/Stocks'
 
@@ -26,8 +24,6 @@ export type TownShape = {
   readonly workSlot?: WorkSlot
   readonly waitingList?: WaitingList
   readonly skills?: ReadonlyArray<TownSkill>
-  readonly hires?: Hires
-  readonly hiringSlot?: HiringSlot
 }
 
 export const storedTownOf = ({
@@ -42,8 +38,6 @@ export const storedTownOf = ({
   workSlot = idleWorkSlot,
   waitingList = [],
   skills = [],
-  hires = noHires,
-  hiringSlot = idleHiringSlot,
 }: TownShape): StoredTown => {
   const address = TownAddress.create(1, area, site)
   const name = TownName.create(chosenName)
@@ -60,8 +54,6 @@ export const storedTownOf = ({
     workSlot,
     waitingList,
     skills,
-    hires,
-    hiringSlot,
   }
 }
 

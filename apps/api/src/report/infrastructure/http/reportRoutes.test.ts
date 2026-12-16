@@ -264,6 +264,29 @@ describe('the Report routes', () => {
     expect(ReportSchema.parse(await reportResponse.json()).news).toEqual([farmFinished])
   })
 
+  it('answers the news and the Report of a town whose news holds a finished hiring order, without that item', async () => {
+    const ana = await signUpWithATown()
+    const farmDoneAt = await workFinishOf(ana, 'farm')
+    clock.setTo(firstWorkDoneAt)
+    await runSql(
+      `INSERT INTO town_events (town_id, kind, hire, count, stopped_count, amount_money, occurred_at)
+       SELECT towns.id, stored.kind::town_event_kind, 'worker', 2, stored.stopped, stored.money, '${signedUpAt}'::timestamptz + interval '10 minutes'
+       FROM towns, (VALUES ('hiring_delivered', NULL::integer, 0), ('hiring_stopped', 1, 40)) AS stored (kind, stopped, money)`,
+    )
+
+    const newsResponse = await send(ana.cookie, 'GET', '/town/news')
+    const reportResponse = await send(ana.cookie, 'GET', '/report')
+
+    const farmFinished = {
+      kind: 'buildingWorkFinished',
+      params: { building: 'farm', level: 1 },
+      occurredAt: farmDoneAt,
+    }
+    expect([newsResponse.status, reportResponse.status]).toEqual([200, 200])
+    expect(TownNewsItemsSchema.parse(await newsResponse.json()).items).toEqual([farmFinished])
+    expect(ReportSchema.parse(await reportResponse.json()).news).toEqual([farmFinished])
+  })
+
   it('answers the reviews due and their count', async () => {
     const ana = await signUpWithATown()
     clock.setTo(lessonStudiedAt)

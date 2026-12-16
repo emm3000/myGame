@@ -72,10 +72,8 @@ abstract class TownScreenFixture {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = placeCards,
-        tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
-        hiring = idleHiringLine,
     )
 
     protected val busyFarm: SlotLine.Busy = SlotLine.Busy(

@@ -3,21 +3,6 @@ import { expect, it } from 'vitest'
 import { BuildSlot } from './BuildSlot'
 import { lineLabelOf } from './lineLabelOf'
 
-it('shows the idle slot with no countdown', () => {
-  render(
-    <BuildSlot
-      state={{
-        kind: 'idle',
-        title: lineLabelOf('Free slot', 'en'),
-        invitation: lineLabelOf('Pick a building to upgrade.', 'en'),
-      }}
-    />,
-  )
-
-  expect(screen.getByText('Pick a building to upgrade.')).toBeDefined()
-  expect(screen.queryByRole('timer')).toBeNull()
-})
-
 it('shows the busy slot with its countdown', () => {
   render(
     <BuildSlot
@@ -49,19 +34,21 @@ it('draws a both-phase title as English over Spanish, each line marked with its 
   render(
     <BuildSlot
       state={{
-        kind: 'idle',
+        kind: 'justFinished',
         title: {
-          text: 'Free slot',
+          text: 'Building',
           language: 'en',
-          translation: { text: 'Hueco libre', language: 'es' },
+          translation: { text: 'Obra', language: 'es' },
         },
-        invitation: lineLabelOf('Pick a building to upgrade.', 'en'),
+        buildingName: lineLabelOf('Sawmill', 'en'),
+        levelLabel: lineLabelOf('Lv. 5', 'en'),
+        message: lineLabelOf('Done.', 'en'),
       }}
     />,
   )
 
-  const english = screen.getByText('Free slot')
-  const translation = screen.getByText('Hueco libre')
+  const english = screen.getByText('Building')
+  const translation = screen.getByText('Obra')
 
   expect(english.compareDocumentPosition(translation)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   expect([english.getAttribute('lang'), translation.getAttribute('lang')]).toEqual(['en', 'es'])

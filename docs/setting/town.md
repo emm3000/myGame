@@ -4,7 +4,7 @@ Status: proposal. Every row whose source reads *proposal* is invented here and w
 
 The player is the new **mayor** (2779) of a small present-day **town** (364) in a neutral, unnamed English-speaking country, and grows it into a **city** (269) (ADR 035). The country is never named; the town carries the name the player gives it, shown as written in every language (ADR 040, `decisions.md` §10.4). No real place, brand, politics or person appears, and nothing is magic (`docs/setting/README.md`, Rules).
 
-Every rank is the `SFI Rank` of `apps/api/content/lessons/ngsl-1.2.csv`. *Mayor*, *storage* and *truck* are ADR 035's game nouns. A word marked **graded reading only** is on no screen: it is not in `docs/setting/chrome.md`, so it waits for the graded texts of `decisions.md` §14, order 2, and is taught by the band lesson that holds it, never by a chrome lesson (ADR 037).
+Every rank is the `SFI Rank` of `apps/api/content/lessons/ngsl-1.2.csv`. *Mayor* and *storage* are ADR 035's game nouns. A word marked **graded reading only** is on no screen: it is not in `docs/setting/chrome.md`, so it waits for the graded texts of `decisions.md` §14, order 2, and is taught by the band lesson that holds it, never by a chrome lesson (ADR 037).
 
 ## The town
 
@@ -13,7 +13,7 @@ Every rank is the `SFI Rank` of `apps/api/content/lessons/ngsl-1.2.csv`. *Mayor*
 | town | 364 | The header's label beside the name the player gives the town; *Name your town* founds it on the first signed-in visit. | ADR 040 |
 | city | 269 | The header reads *city* once the town's supplied people reach the content's count; nothing else changes. | ADR 040 |
 | mayor | 2779 | The player, met once as *You are the mayor.* on the naming screen and addressed as *you* everywhere else; never given a name. | ADR 040, `chrome.md` |
-| people | 57 | *People: 24 free, 96 at work*: supplied by a base count and the homes, occupied by every building level and every hire. | ADR 040 |
+| people | 57 | *People: 24 free, 96 at work*: supplied by a base count and the homes, occupied by every building level. | ADR 040 |
 
 ## The seven places
 
@@ -27,7 +27,7 @@ A new town starts with homes and the school at level 1 (ADR 040). Each place is 
 | `powerStation` | *Power station* | power 331, station 709 | A small station with steel poles and power lines; produces power. | ADR 040 |
 | `storage` | *Storage* | 2707 | A wide shed with large doors; one capacity for all four stocks. | ADR 040 |
 | `school` | *School* | 146 | A two-floor school with tall windows; runs one lesson at a time, shortens it and raises the learning cap with its level. | ADR 040 |
-| `office` | *Office* | 343 | An office block with a glass front; hires workers from level 1 and trucks from level 3. | ADR 040 |
+| `office` | *Office* | 343 | An office block with a glass front; its levels change nothing else. | ADR 040 |
 
 Money has no place: it comes from **tax** (787, graded reading only), a base rate in content (ADR 040, `decisions.md` §9). The money card shows *Money* alone.
 
@@ -52,14 +52,6 @@ An area's terrain is set by its number (ADR 040). The rotation below is the one 
 | *Hills* | hill 1670 | 3, 6, 9 … | Low rolling hills; a town here gains material. | ADR 040; areas: `terrainOf` |
 
 The gain is the bonus to the town's own site (ADR 040).
-
-## The hires
-
-| Name | Rank | What the player sees | Source |
-|---|---|---|---|
-| worker | 673 | *Hire 5 workers*: the cheap, quick hire, hired from office level 1. | ADR 040 |
-| truck | 2113 | The dearer, slower hire, hired from office level 3. | ADR 040 |
-| team | 407 | *Your team: 5 workers*: the hires of one kind the town holds. | ADR 040, `chrome.md` |
 
 ## The people in the news
 

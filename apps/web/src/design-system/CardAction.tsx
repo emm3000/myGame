@@ -8,7 +8,6 @@ import { LabelText } from './LabelText'
 export type CardActionState =
   | { readonly kind: 'affordable' }
   | ({ readonly kind: 'blocked' } & HeldReason)
-  | { readonly kind: 'invalidEntry'; readonly reason: Label }
 
 export interface CardActionProps {
   readonly type: 'button' | 'submit'
@@ -26,9 +25,6 @@ const buttonStateOf = ({
   isWaiting,
   workingLine,
 }: Pick<CardActionProps, 'state' | 'isWaiting' | 'workingLine'>): ButtonState => {
-  if (state.kind === 'invalidEntry') {
-    return { kind: 'blocked', reason: state.reason }
-  }
   if (isWaiting) {
     return { kind: 'working', line: workingLine }
   }

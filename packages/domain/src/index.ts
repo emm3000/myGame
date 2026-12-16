@@ -323,46 +323,10 @@ export { terrainOf } from '#town/domain/terrainOf'
 export { townLabelOf } from '#town/domain/townLabelOf'
 export { type TownSeason, townSeasonAt } from '#town/domain/townSeasonAt'
 export {
-  MarkTipSeen,
-  type MarkTipSeenCommand,
-  type MarkTipSeenDependencies,
-} from '#town/guidance/application/MarkTipSeen'
-export {
   type ReadyStock,
   type ResourceNeed,
   readyMinuteOf,
 } from '#town/guidance/domain/readyMinuteOf'
-export type { SeenTips } from '#town/guidance/domain/SeenTips'
-export type { TipKind } from '#town/guidance/domain/TipKind'
-export { tipKinds } from '#town/guidance/domain/tipKinds'
-export { type TipReading, tipOf } from '#town/guidance/domain/tipOf'
-export {
-  PlaceHiringOrder,
-  type PlaceHiringOrderCommand,
-  type PlaceHiringOrderDependencies,
-} from '#town/hiring/application/PlaceHiringOrder'
-export {
-  StopHiringOrder,
-  type StopHiringOrderCommand,
-  type StopHiringOrderDependencies,
-} from '#town/hiring/application/StopHiringOrder'
-export { deliveredHiresOf } from '#town/hiring/domain/deliveredHiresOf'
-export { deriveHireDurationSeconds } from '#town/hiring/domain/deriveHireDurationSeconds'
-export type { HireKind } from '#town/hiring/domain/HireKind'
-export { type Hires, noHires } from '#town/hiring/domain/Hires'
-export type { HireTerms } from '#town/hiring/domain/HireTerms'
-export {
-  type HiringOrder,
-  type HiringSlot,
-  type HiringTarget,
-  idleHiringSlot,
-} from '#town/hiring/domain/HiringOrder'
-export { hireKinds } from '#town/hiring/domain/hireKinds'
-export { hirePercentAt } from '#town/hiring/domain/hirePercentAt'
-export { hiringEndsAt } from '#town/hiring/domain/hiringEndsAt'
-export { lowestFreePeopleOf } from '#town/hiring/domain/lowestFreePeopleOf'
-export type { OfficeLevel } from '#town/hiring/domain/OfficeLevel'
-export { requiredOfficeLevelOf } from '#town/hiring/domain/requiredOfficeLevelOf'
 export {
   ResolveTownNews,
   type ResolveTownNewsDependencies,

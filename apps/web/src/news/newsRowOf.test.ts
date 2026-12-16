@@ -56,38 +56,6 @@ it('writes an earned skill with its resource and percent', () => {
   ).toBe('Ganaste una habilidad de comida: +5 % de comida.')
 })
 
-it('writes delivered workers agreeing with the count', () => {
-  expect(
-    lineOf({ kind: 'hiringDelivered', params: { hire: 'worker', count: 1 }, occurredAt }),
-  ).toBe('Contrataste 1 trabajador.')
-})
-
-it('writes delivered trucks agreeing with the count', () => {
-  expect(lineOf({ kind: 'hiringDelivered', params: { hire: 'truck', count: 3 }, occurredAt })).toBe(
-    'Contrataste 3 camiones.',
-  )
-})
-
-it('writes a stopped hiring with the hires delivered of the hires ordered', () => {
-  expect(
-    lineOf({
-      kind: 'hiringStopped',
-      params: { hire: 'worker', delivered: 2, stopped: 3, refund },
-      occurredAt,
-    }),
-  ).toBe('Paraste la contratación de trabajadores: llegaron 2 de 5.')
-})
-
-it('writes a stopped hiring with one hire delivered in the singular', () => {
-  expect(
-    lineOf({
-      kind: 'hiringStopped',
-      params: { hire: 'truck', delivered: 1, stopped: 4, refund },
-      occurredAt,
-    }),
-  ).toBe('Paraste la contratación de camiones: llegó 1 de 5.')
-})
-
 it('writes the town becoming a city', () => {
   expect(lineOf({ kind: 'becameCity', occurredAt })).toBe('Tu pueblo ahora es una ciudad.')
 })
@@ -99,20 +67,6 @@ it('names the refund of a stopped work', () => {
       {
         kind: 'buildingWorkStopped',
         params: { building: 'homes', level: 3, refund },
-        occurredAt,
-      },
-      now,
-    ).amounts?.text,
-  ).toBe(es.reportNewsRefund({ amounts: '40 de comida y 1\u202f200 de material' }))
-})
-
-it('names the refund of a stopped hiring', () => {
-  expect(
-    newsRowOf(
-      spanishCopy,
-      {
-        kind: 'hiringStopped',
-        params: { hire: 'worker', delivered: 2, stopped: 3, refund },
         occurredAt,
       },
       now,

@@ -44,28 +44,9 @@ export const knownTown: TownOverview = {
     office: placeAtLevel(0),
   },
   work: { slot: null, waitingList: [], cap: 2 },
-  hiring: {
-    order: null,
-    hires: { worker: 0, truck: 0 },
-    terms: {
-      worker: {
-        cost: { money: 40, food: 0, power: 0, material: 0 },
-        secondsPerHire: 60,
-        people: 1,
-        requiredOfficeLevel: 1,
-      },
-      truck: {
-        cost: { money: 80, food: 40, power: 40, material: 60 },
-        secondsPerHire: 180,
-        people: 1,
-        requiredOfficeLevel: 3,
-      },
-    },
-  },
   skills: [],
   stableWordCount: 0,
   retainedWordCount: 0,
-  tip: null,
   readAt: '2026-11-10T09:00:00.000Z',
 }
 
@@ -98,8 +79,6 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   foundTown: async () => ({ ok: true, value: knownTown }),
   startBuildingWork: async () => ({ ok: true, value: knownTown }),
   stopBuildingWork: async () => ({ ok: true, value: knownTown }),
-  placeHiringOrder: async () => ({ ok: true, value: knownTown }),
-  stopHiringOrder: async () => ({ ok: true, value: knownTown }),
   startLesson: async () => ({ ok: true, value: knownLearner }),
   reviews: async () => ({
     ok: true,
@@ -123,7 +102,6 @@ export const stubApiClient = (overrides: Partial<ApiClient> = {}): ApiClient => 
   skipPlacement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
   answerPlacement: async () => ({ ok: true, value: { kind: 'closed', scores: [] } }),
   closeReport: async () => undefined,
-  markTipSeen: async () => undefined,
   verifyEmail: async () => undefined,
   resendVerification: async () => undefined,
   forgotPassword: async () => undefined,

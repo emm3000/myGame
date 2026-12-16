@@ -20,8 +20,6 @@ export const mailResetSubject = (): string => `Change your password`
 export const mailResetText = ({ link }: { readonly link: string | number }): string => `Someone asked to change your Townword password. If it was you, open this link and choose a new one:\n\n${String(link)}\n\nThe link works for one hour and only once.\n\nIf you did not ask for this, ignore this email: your password stays the same.`
 export const mailVerificationSubject = (): string => `Confirm your email`
 export const mailVerificationText = ({ link }: { readonly link: string | number }): string => `Open this link to confirm this email for your town:\n\n${String(link)}\n\nThe link works for 24 hours and only once. If it expires, ask for another one from your town.\n\nIf you have not started a town, ignore this email.`
-export const namesHiresTruck = (): string => `Trucks`
-export const namesHiresWorker = (): string => `Workers`
 export const namesPlacesFactory = (): string => `Factory`
 export const namesPlacesFarm = (): string => `Farm`
 export const namesPlacesHomes = (): string => `Homes`
@@ -79,8 +77,6 @@ export const refusalEmailTaken = (): string => `There is already an account with
 export const refusalFeedbackBudgetSpent = (): string => `You have used today's sentence checks. Try again later.`
 export const refusalFrameNotShown = (): string => `This sentence was not ready to compare. Go back to your reviews to see it again.`
 export const refusalHintOnRecognition = (): string => `You choose this word from a list, so it has no hint. The hint comes when you have to write it.`
-export const refusalHiringOrderNotFound = (): string => `This hiring has already ended.`
-export const refusalHiringSlotBusy = (): string => `You are already hiring. Wait for that hiring to end.`
 export const refusalInvalidCredentials = (): string => `The email or the password is not correct.`
 export const refusalLessonAlreadyStudied = (): string => `You already studied that lesson: its words are in your reviews.`
 export const refusalMailNotSent = (): string => `We could not send it.`
@@ -89,7 +85,6 @@ export const refusalNoSentenceToGrade = (): string => `There is no sentence to c
 export const refusalNotEnoughPeople = ({ freePeople, requiredPeople }: { readonly freePeople: string | number; readonly requiredPeople: number }): string => `This work needs ${requiredPeople === 1 ? `1 free person` : `${String(requiredPeople)} free people`} and you have ${String(freePeople)}. Build your homes to a higher level.`
 export const refusalNotEnoughResources = (): string => `You do not have enough for this work. Wait until your town makes more.`
 export const refusalNotEnoughWords = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `This level needs ${String(needed)} ${standing === 'stable' ? `words out of learning` : standing === 'retained' ? `learned words` : `learned words`} and you have ${String(held)}. Study new lessons and review the words that are due.`
-export const refusalOfficeTooLow = ({ officeLevel, requiredOfficeLevel }: { readonly officeLevel: string | number; readonly requiredOfficeLevel: string | number }): string => `Your office is at level ${String(officeLevel)}. This hire needs level ${String(requiredOfficeLevel)}.`
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Write a sentence first.` : fault === 'tooLong' ? `Write 200 characters or fewer.` : fault === 'noLetter' ? `Write your sentence with words.` : fault === 'notLatin' ? `Write your sentence with English letters.` : `Write your sentence with English letters.`}`
 export const refusalPlayerAlreadyHoldsTown = (): string => `You already have a town. You can have only one.`
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
@@ -104,17 +99,11 @@ export const refusalUnknownWord = (): string => `That word is not in your lesson
 export const refusalWaitingListFull = ({ cap }: { readonly cap: number }): string => `${cap === 1 ? `The waiting list already holds 1 work.` : `The waiting list already holds ${String(cap)} works.`} Wait for one to finish.`
 export const refusalWeakPassword = (): string => `Your password needs at least 8 characters.`
 export const refusalWordNotHeld = (): string => `That word is not in your lessons. Go back to your reviews.`
-export const refusalHiringNotEnoughPeople = ({ freePeople, requiredPeople }: { readonly freePeople: string | number; readonly requiredPeople: string | number }): string => `This hire needs ${String(requiredPeople)} of your free people and you have ${String(freePeople)}. Build the next level of your homes.`
-export const refusalHiringNotEnoughResources = (): string => `You do not have what you need to pay for this hire. Wait and try again.`
 export const reportNewsAll = (): string => `Read all the news`
 export const reportNewsBecameCity = (): string => `Your town is now a city.`
 export const reportNewsBuildingWorkFinished = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}: now level ${String(level)}.`
 export const reportNewsBuildingWorkStopped = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `You stopped the work: ${String(place)}, level ${String(level)}.`
 export const reportNewsClose = (): string => `Close the news`
-export const reportNewsHiringDeliveredTruck = ({ count }: { readonly count: number }): string => `${count === 1 ? `You hired 1 truck.` : `You hired ${String(count)} trucks.`}`
-export const reportNewsHiringDeliveredWorker = ({ count }: { readonly count: number }): string => `${count === 1 ? `You hired 1 worker.` : `You hired ${String(count)} workers.`}`
-export const reportNewsHiringStoppedTruck = ({ count, delivered }: { readonly count: string | number; readonly delivered: string | number }): string => `You stopped hiring trucks: ${String(delivered)} of ${String(count)} came.`
-export const reportNewsHiringStoppedWorker = ({ count, delivered }: { readonly count: string | number; readonly delivered: string | number }): string => `You stopped hiring workers: ${String(delivered)} of ${String(count)} came.`
 export const reportNewsLessonStopped = (): string => `You stopped studying a lesson.`
 export const reportNewsLessonStudied = (): string => `You studied a lesson.`
 export const reportNewsRefund = ({ amounts }: { readonly amounts: string | number }): string => `Back to you: ${String(amounts)}`
@@ -229,26 +218,6 @@ export const townNamingTitle = (): string => `Name your town`
 export const townNextLessonReadyIn = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} ready in`
 export const townNextTitle = (): string => `What is next`
 export const townNotBuilt = (): string => `Not built`
-export const townOfficeBusy = (): string => `Wait for this hiring to end.`
-export const townOfficeCountTruck = (): string => `Trucks to hire`
-export const townOfficeCountWorker = (): string => `Workers to hire`
-export const townOfficeCountNeeded = (): string => `Hire 1 or more.`
-export const townOfficeDelivered = ({ count, delivered }: { readonly count: string | number; readonly delivered: string | number }): string => `${String(delivered)} of ${String(count)} hired`
-export const townOfficeDone = (): string => `The hiring is done. Reading your town again…`
-export const townOfficeHireTruck = ({ count }: { readonly count: number }): string => `${count === 1 ? `Hire 1 truck` : `Hire ${String(count)} trucks`}`
-export const townOfficeHireWorker = ({ count }: { readonly count: number }): string => `${count === 1 ? `Hire 1 worker` : `Hire ${String(count)} workers`}`
-export const townOfficeHireAnyTruck = (): string => `Hire trucks`
-export const townOfficeHireAnyWorker = (): string => `Hire workers`
-export const townOfficeHiring = (): string => `Hiring`
-export const townOfficeIdle = (): string => `No hiring now.`
-export const townOfficeNeedsLevel = ({ level }: { readonly level: string | number }): string => `Needs office level ${String(level)}`
-export const townOfficePeopleName = ({ count }: { readonly count: number }): string => `${count === 1 ? `of your people` : `people`}`
-export const townOfficeRefund = (): string => `Stop it and the cost of the hires that did not come comes back to you.`
-export const townOfficeStop = (): string => `Stop hiring`
-export const townOfficeStopOfTruck = (): string => `Stop hiring trucks`
-export const townOfficeStopOfWorker = (): string => `Stop hiring workers`
-export const townOfficeTeamTruck = ({ count }: { readonly count: number }): string => `Your team: ${count === 1 ? `1 truck` : `${String(count)} trucks`}`
-export const townOfficeTeamWorker = ({ count }: { readonly count: number }): string => `Your team: ${count === 1 ? `1 worker` : `${String(count)} workers`}`
 export const townPeople = ({ atWork, free }: { readonly atWork: string | number; readonly free: string | number }): string => `People: ${String(free)} free, ${String(atWork)} at work`
 export const townPeopleAtWork = ({ people }: { readonly people: string | number }): string => `People at work: +${String(people)}`
 export const townPeopleShort = ({ free, needed }: { readonly free: string | number; readonly needed: string | number }): string => `People needed: ${String(needed)}. Free: ${String(free)}.`
@@ -262,13 +231,6 @@ export const townShortMark = (): string => `, you need more`
 export const townShortfall = ({ missing }: { readonly missing: string | number }): string => `You need ${String(missing)} more.`
 export const townStockOf = ({ capacity }: { readonly capacity: string | number }): string => `of ${String(capacity)}`
 export const townStocks = (): string => `In storage`
-export const townTipClose = (): string => `Close the tip`
-export const townTipFullStore = (): string => `When money, food, power or material is full, your town earns no more of it. Build the storage for more.`
-export const townTipOffice = (): string => `At the office you can hire workers and trucks.`
-export const townTipPeople = (): string => `Building work needs free people. Build the homes for more people.`
-export const townTipSeasons = (): string => `In spring, summer, fall and winter, your town can earn more, or not as much.`
-export const townTipTitle = (): string => `Tip`
-export const townTipWaitingList = (): string => `When building work is on, other building work can wait on the waiting list. It starts when that work is ready.`
 export const townTopLevel = (): string => `Top level`
 export const townTryAgain = (): string => `Try again`
 export const townWordsLearned = ({ count }: { readonly count: string | number }): string => `Learned words: ${String(count)}`

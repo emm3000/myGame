@@ -28,12 +28,6 @@ const refund = { money: 0, food: 40, power: 0, material: 0 }
 const everyKind: ReadonlyArray<TownNewsItem> = [
   { kind: 'becameCity', occurredAt: at('08:59') },
   {
-    kind: 'hiringStopped',
-    params: { hire: 'worker', delivered: 2, stopped: 3, refund },
-    occurredAt: at('08:54'),
-  },
-  { kind: 'hiringDelivered', params: { hire: 'truck', count: 3 }, occurredAt: at('08:53') },
-  {
     kind: 'skillEarned',
     params: { lessonId: 'lesson-1', resource: 'food', ratePercent: 5 },
     occurredAt: at('08:52'),
@@ -93,8 +87,6 @@ it('writes one line per event kind with its instant', async () => {
 
   expect(rowTexts()).toEqual([
     'Hoy, 09:59Tu pueblo ahora es una ciudad.',
-    'Hoy, 09:54Paraste la contratación de trabajadores: llegaron 2 de 5.Recuperaste: 40 de comida',
-    'Hoy, 09:53Contrataste 3 camiones.',
     'Hoy, 09:52Ganaste una habilidad de comida: +5 % de comida.',
     'Hoy, 09:51Paraste el estudio de una lección.',
     'Hoy, 09:50Estudiaste una lección.',

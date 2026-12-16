@@ -31,8 +31,6 @@ class TownPageLinesScreenTest {
         gap = Duration.ZERO,
         requests = TownRequests.none,
         registered = TownRegistered.nothing,
-        hiringEntries = emptyMap(),
-        closedTips = emptySet(),
     )
 
     @Test

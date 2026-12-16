@@ -5,7 +5,6 @@ import type { RetainedLessonRepository } from '#learning/retention/domain/Retain
 import type { PendingReviewRepository } from '#learning/reviews/domain/PendingReviewRepository'
 import type { ReviewLog } from '#learning/reviews/domain/ReviewLog'
 import type { PlacementRepository } from '#placement/domain/PlacementRepository'
-import type { SeenTips } from '../guidance/domain/SeenTips'
 import type { EarnedSkillRepository } from './EarnedSkillRepository'
 import type { TownNews } from './TownNews'
 import type { TownNewsReader } from './TownNewsReader'
@@ -24,5 +23,4 @@ export type TownStores = {
   readonly retainedLessons: RetainedLessonRepository
   readonly bandStarts: BandStartRepository
   readonly placements: PlacementRepository
-  readonly seenTips: SeenTips
 }

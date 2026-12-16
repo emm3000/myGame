@@ -1,7 +1,6 @@
 import type { LessonId } from '#learning/domain/Lesson'
 import type { Instant } from '#time/Instant'
 import type { BuildingKind } from '../building/domain/BuildingKind'
-import type { HireKind } from '../hiring/domain/HireKind'
 import type { ResourceKind } from '../resources/domain/ResourceKind'
 import type { Stocks } from '../resources/domain/Stocks'
 
@@ -26,18 +25,6 @@ export type TownEvent =
       readonly lessonId: LessonId
       readonly resource: ResourceKind
       readonly ratePercent: number
-    })
-  | (Occurred & {
-      readonly kind: 'hiringDelivered'
-      readonly hire: HireKind
-      readonly count: number
-    })
-  | (Occurred & {
-      readonly kind: 'hiringStopped'
-      readonly hire: HireKind
-      readonly delivered: number
-      readonly stopped: number
-      readonly refund: Stocks
     })
   | (Occurred & { readonly kind: 'becameCity' })
 

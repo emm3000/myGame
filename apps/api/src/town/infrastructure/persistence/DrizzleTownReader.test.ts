@@ -1,7 +1,6 @@
 import { Instant, MemoryCard, type PlayerId, Town, TownAddress, TownName } from '@mygame/domain'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest'
-import { DrizzleSeenTips } from './DrizzleSeenTips'
 import { DrizzleTownReader } from './DrizzleTownReader'
 import { DrizzleTownRepository } from './DrizzleTownRepository'
 import { townReaderContract } from './townReaderContract.testSupport'
@@ -62,7 +61,6 @@ townReaderContract('DrizzleTownReader', async () => {
   return {
     reader: new DrizzleTownReader(session),
     towns: new DrizzleTownRepository(session, 'lockFree'),
-    seenTips: new DrizzleSeenTips(session),
     registerPlayers,
   }
 })

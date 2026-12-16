@@ -192,47 +192,31 @@ class CopyReaderFormatTest {
     }
 
     @Test
-    fun `picks the one-worker plural in English`() {
-        assertEquals(
-            "You hired 1 worker.",
-            inEnglish { text(R.string.ui_news_hiring_delivered_worker, "count" to 1) },
-        )
-    }
-
-    @Test
-    fun `picks the many-trucks plural without grouping in English`() {
-        assertEquals(
-            "You hired 10000 trucks.",
-            inEnglish { text(R.string.ui_news_hiring_delivered_truck, "count" to 10000) },
-        )
-    }
-
-    @Test
     fun `groups a number argument with the American separator in English`() {
         assertEquals(
-            "You stopped hiring workers: 2 of 12,000 came.",
-            inEnglish { text(R.string.ui_news_hiring_stopped_worker, "delivered" to 2, "count" to 12000) },
+            "Farm: now level 12,000.",
+            inEnglish { text(R.string.ui_news_building_work_finished, "place" to "Farm", "level" to 12000) },
         )
     }
 
     @Test
     fun `groups a number argument with the Spanish separator in Spanish`() {
         assertEquals(
-            "Paraste la contratación de trabajadores: llegaron 2 de 12.000.",
-            inSpanish { text(R.string.ui_news_hiring_stopped_worker, "delivered" to 2, "count" to 12000) },
+            "Granja: ahora en nivel 12.000.",
+            inSpanish { text(R.string.ui_news_building_work_finished, "place" to "Granja", "level" to 12000) },
         )
     }
 
     @Test
     fun `keeps a number passed as text ungrouped in either language`() {
         val line: CopyReader.() -> String = {
-            text(R.string.ui_news_hiring_stopped_worker, "delivered" to 2, "count" to 12000.toString())
+            text(R.string.ui_news_building_work_finished, "place" to "Riverton", "level" to 12000.toString())
         }
 
         assertEquals(
             listOf(
-                "You stopped hiring workers: 2 of 12000 came.",
-                "Paraste la contratación de trabajadores: llegaron 2 de 12000.",
+                "Riverton: now level 12000.",
+                "Riverton: ahora en nivel 12000.",
             ),
             listOf(inEnglish(line), inSpanish(line)),
         )
@@ -241,8 +225,8 @@ class CopyReaderFormatTest {
     @Test
     fun `writes each line of the both phase in its own language with its arguments`() {
         assertEquals(
-            MyGameLabel(text = "You hired 3 trucks.", translation = "Contrataste 3 camiones."),
-            both.chrome(R.string.ui_news_hiring_delivered_truck, "count" to 3),
+            MyGameLabel(text = "Riverton: now level 3.", translation = "Riverton: ahora en nivel 3."),
+            both.chrome(R.string.ui_news_building_work_finished, "place" to "Riverton", "level" to 3),
         )
     }
 }

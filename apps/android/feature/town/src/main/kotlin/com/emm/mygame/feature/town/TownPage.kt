@@ -9,7 +9,6 @@ import com.emm.mygame.core.designsystem.art.MyGamePlaceWords
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.guidance.TipKind
 import com.emm.mygame.core.projection.town.building.NextLevelLine
 import com.emm.mygame.core.projection.town.building.WordNeedLine
 import com.emm.mygame.core.ui.CopyReader
@@ -25,9 +24,6 @@ import com.emm.mygame.feature.town.building.PlaceCard
 import com.emm.mygame.feature.town.building.PlaceStocks
 import com.emm.mygame.feature.town.building.placeArtOf
 import com.emm.mygame.feature.town.building.work.PlaceBuildingWork
-import com.emm.mygame.feature.town.guidance.TipNote
-import com.emm.mygame.feature.town.guidance.tipPlaceOf
-import com.emm.mygame.feature.town.hiring.HiringSection
 
 @Composable
 internal fun TownPage(
@@ -79,35 +75,9 @@ private fun PageWork(
         }
         PlaceBuildingWork(place = place.kind, content = content, onIntent = onIntent)
         PlaceStocks(place = place.kind, content = content)
-        PlaceOwnParts(
-            place = place.kind,
-            content = content,
-            onIntent = onIntent,
-            onSchoolOpen = onSchoolOpen,
-        )
-        content.tip?.takeIf { shown: TipKind -> content.tipPlaceOf(shown) == place.kind }?.let { tip: TipKind ->
-            TipNote(tip = tip, onIntent = onIntent)
-        }
-    }
-}
-
-@Composable
-private fun PlaceOwnParts(
-    place: TownBuildingKind,
-    content: TownUiState.Content,
-    onIntent: (TownIntent) -> Unit,
-    onSchoolOpen: () -> Unit,
-) {
-    when (place) {
-        TownBuildingKind.School -> {
+        if (place.kind == TownBuildingKind.School) {
             MyGameOutlinedDoor(label = chromeResource(R.string.town_go_to_lessons), onClick = onSchoolOpen)
         }
-        TownBuildingKind.Office -> {
-            HiringSection(hiring = content.hiring, onIntent = onIntent)
-        }
-        TownBuildingKind.Homes, TownBuildingKind.Farm, TownBuildingKind.Factory, TownBuildingKind.PowerStation,
-        TownBuildingKind.Storage,
-        -> Unit
     }
 }
 

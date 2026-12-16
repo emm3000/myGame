@@ -11,10 +11,10 @@ const productionPercent = {
 }
 
 const durationPercent = {
-  spring: { build: 100, hire: 75 },
-  summer: { build: 75, hire: 100 },
-  fall: { build: 100, hire: 100 },
-  winter: { build: 100, hire: 100 },
+  spring: { build: 100 },
+  summer: { build: 75 },
+  fall: { build: 100 },
+  winter: { build: 100 },
 }
 
 const townContent = (overrides: Record<string, unknown> = {}): unknown => ({
@@ -33,7 +33,6 @@ const townContent = (overrides: Record<string, unknown> = {}): unknown => ({
     productionPercent,
     durationPercent,
   },
-  tips: ['people', 'waitingList'],
   ...overrides,
 })
 
@@ -61,19 +60,19 @@ describe('TownContentSchema', () => {
       productionPercent,
       durationPercent: {
         ...durationPercent,
-        winter: { build: 0, hire: 100 },
+        winter: { build: 0 },
       },
     }
 
     expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
   })
 
-  it('refuses a season without a hire percent', () => {
+  it('refuses a season that still has a hire percent', () => {
     const seasons = {
       epoch: '2026-10-05T00:00:00Z',
       daysPerSeason: 7,
       productionPercent,
-      durationPercent: { ...durationPercent, winter: { build: 100 } },
+      durationPercent: { ...durationPercent, winter: { build: 100, hire: 100 } },
     }
 
     expect(TownContentSchema.safeParse(townContent({ seasons })).success).toBe(false)
@@ -117,19 +116,7 @@ describe('TownContentSchema', () => {
     expect(TownContentSchema.safeParse(townContent({ goals })).success).toBe(false)
   })
 
-  it('parses the tips in their order', () => {
-    expect(TownContentSchema.parse(townContent()).tips).toEqual(['people', 'waitingList'])
-  })
-
-  it('refuses a tip the town does not know', () => {
-    const tips = ['peasants']
-
-    expect(TownContentSchema.safeParse(townContent({ tips })).success).toBe(false)
-  })
-
-  it('refuses a tip listed twice', () => {
-    const tips = ['people', 'office', 'people']
-
-    expect(TownContentSchema.safeParse(townContent({ tips })).success).toBe(false)
+  it('refuses settings that list tips', () => {
+    expect(TownContentSchema.safeParse(townContent({ tips: ['people'] })).success).toBe(false)
   })
 })

@@ -17,7 +17,7 @@ docs/setting/
 
 ## Rules
 
-- Every name and every word a player reads is an NGSL 1.2 word where one exists, with its rank recorded beside it (ADR 035). *Mayor*, *storage* and *truck* are the accepted game nouns outside the first bands, taught and never counted toward progress.
+- Every name and every word a player reads is an NGSL 1.2 word where one exists, with its rank recorded beside it (ADR 035). *Mayor* and *storage* are the accepted game nouns outside the first bands, taught and never counted toward progress.
 - American English; the season is *fall*.
 - No real places, brands, politics or people, and no magic.
 - A scaffold gloss in Spanish addresses the reader as tú, never vos.

@@ -3,15 +3,13 @@ import {
   check,
   doublePrecision,
   integer,
-  pgEnum,
   pgTable,
   primaryKey,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
+import { townHire } from './newsTables'
 import { towns, wholeAmount } from './townTables'
-
-export const townHire = pgEnum('town_hire', ['worker', 'truck'])
 
 export const townHires = pgTable(
   'town_hires',

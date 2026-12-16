@@ -18,10 +18,7 @@ const unchangedProductionPercent: ProductionPercent = {
 
 const percentsBeforeEpoch: SeasonPercents = {
   productionPercent: unchangedProductionPercent,
-  durationPercent: {
-    build: UNCHANGED_PERCENT,
-    hire: UNCHANGED_PERCENT,
-  },
+  durationPercent: { build: UNCHANGED_PERCENT },
 }
 
 export const seasonPercentsAt = (instant: Instant, settings: TownSettings): SeasonPercents => {

@@ -18,7 +18,7 @@ const respondOverview = (
   if (!view.ok) {
     return respondRefusal(c, view.error)
   }
-  const body: TownOverview = presentTownOverview(reading, view.value, townCatalog)
+  const body: TownOverview = presentTownOverview(reading, view.value)
   return c.json(body)
 }
 

@@ -1,16 +1,8 @@
 import type { TownOverview } from '@mygame/contracts'
-import type {
-  Instant,
-  ResourceKind,
-  TownCatalog,
-  TownReading,
-  TownSeason,
-  TownSkill,
-} from '@mygame/domain'
+import type { Instant, ResourceKind, TownReading, TownSeason, TownSkill } from '@mygame/domain'
 import { isoOf } from '#platform/infrastructure/http/isoOf'
 import { presentTownBuildings } from '../../building/infrastructure/http/presentTownBuildings'
 import { presentTownWork } from '../../building/infrastructure/http/presentTownWork'
-import { presentTownHiring } from '../../hiring/infrastructure/http/presentTownHiring'
 import type { StockView, TownView } from './gatherTownView'
 
 const isoOrNullOf = (instant: Instant | null): string | null =>
@@ -58,11 +50,7 @@ const presentSkill = ({
   earnedAt: isoOf(earnedAt),
 })
 
-export const presentTownOverview = (
-  reading: TownReading,
-  view: TownView,
-  catalog: TownCatalog,
-): TownOverview => {
+export const presentTownOverview = (reading: TownReading, view: TownView): TownOverview => {
   const { town, at } = reading
   const { region, area, site } = town.address
   return {
@@ -79,11 +67,9 @@ export const presentTownOverview = (
     },
     buildings: presentTownBuildings(view.buildings),
     work: presentTownWork(view.work),
-    hiring: presentTownHiring(reading, catalog),
     skills: town.skills.map((skill) => presentSkill(skill)),
     stableWordCount: view.stableWordCount,
     retainedWordCount: view.retainedWordCount,
-    tip: view.tip,
     readAt: isoOf(at),
   }
 }

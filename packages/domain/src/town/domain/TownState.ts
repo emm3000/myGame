@@ -3,8 +3,6 @@ import type { Instant } from '#time/Instant'
 import type { BuildingLevels } from '../building/domain/BuildingLevels'
 import type { WorkSlot } from '../building/domain/BuildingWork'
 import type { WaitingList } from '../building/domain/WaitingList'
-import type { Hires } from '../hiring/domain/Hires'
-import type { HiringSlot } from '../hiring/domain/HiringOrder'
 import type { FullSince } from '../resources/domain/FullSince'
 import type { Stocks } from '../resources/domain/Stocks'
 import type { TownAddress } from './TownAddress'
@@ -21,8 +19,6 @@ export type TownState = {
   readonly workSlot: WorkSlot
   readonly waitingList: WaitingList
   readonly skills: ReadonlyArray<TownSkill>
-  readonly hires: Hires
-  readonly hiringSlot: HiringSlot
 }
 
 export type StoredTown = TownState & {

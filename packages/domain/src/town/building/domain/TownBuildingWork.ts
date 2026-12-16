@@ -4,7 +4,6 @@ import type { Instant } from '#time/Instant'
 import type { TownCatalog } from '../../domain/TownCatalog'
 import type { TownEvent } from '../../domain/TownEvent'
 import type { TownState, TownStateChange } from '../../domain/TownState'
-import type { Hires } from '../../hiring/domain/Hires'
 import { chargedStocks } from '../../resources/domain/chargedStocks'
 import { creditedStocks, type Stocks, stocksOf } from '../../resources/domain/Stocks'
 import { idleWorkSlot, type PaidWork, type WorkSlot, type WorkTarget } from './BuildingWork'
@@ -47,9 +46,7 @@ const workStoppedAt = (work: PaidWork, at: Instant): TownEvent => ({
 
 export class TownBuildingWork {
   constructor(
-    private readonly town: Pick<TownState, 'buildingLevels' | 'workSlot' | 'waitingList'> & {
-      readonly staffedHires: Hires
-    },
+    private readonly town: Pick<TownState, 'buildingLevels' | 'workSlot' | 'waitingList'>,
   ) {}
 
   room(waitingListCap: number): Result<void, DomainError> {
@@ -140,13 +137,7 @@ export class TownBuildingWork {
     now: Instant,
     catalog: TownCatalog,
   ): Result<TownStateChange, DomainError> {
-    const rechecked = recheckWaitingList(
-      this.town.buildingLevels,
-      workSlot,
-      rest,
-      this.town.staffedHires,
-      catalog,
-    )
+    const rechecked = recheckWaitingList(this.town.buildingLevels, workSlot, rest, catalog)
     if (!rechecked.ok) {
       return rechecked
     }

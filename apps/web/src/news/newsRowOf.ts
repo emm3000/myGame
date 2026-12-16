@@ -1,4 +1,4 @@
-import type { HireKind, ResourceAmounts, TownNewsItem } from '@mygame/contracts'
+import type { ResourceAmounts, TownNewsItem } from '@mygame/contracts'
 import type { ChromeCatalog, PlayerCopy } from '../copy/PlayerCopy'
 import type { Label } from '../design-system/Label'
 import { amountsLineOf } from '../resources/amountsLineOf'
@@ -17,25 +17,6 @@ export interface NewsRow {
 
 type NewsOf<Kind extends TownNewsItem['kind']> = Extract<TownNewsItem, { readonly kind: Kind }>
 
-const hiresDelivered: Readonly<
-  Record<HireKind, (catalog: ChromeCatalog, count: number) => string>
-> = {
-  worker: (catalog, count) => catalog.reportNewsHiringDeliveredWorker({ count }),
-  truck: (catalog, count) => catalog.reportNewsHiringDeliveredTruck({ count }),
-}
-
-interface StoppedCounts {
-  readonly delivered: number
-  readonly count: number
-}
-
-const hiringStopped: Readonly<
-  Record<HireKind, (catalog: ChromeCatalog, counts: StoppedCounts) => string>
-> = {
-  worker: (catalog, counts) => catalog.reportNewsHiringStoppedWorker(counts),
-  truck: (catalog, counts) => catalog.reportNewsHiringStoppedTruck(counts),
-}
-
 const buildingWorkLineOf = (
   catalog: ChromeCatalog,
   { kind, params }: NewsOf<'buildingWorkFinished' | 'buildingWorkStopped'>,
@@ -45,17 +26,6 @@ const buildingWorkLineOf = (
     ? catalog.reportNewsBuildingWorkFinished(subject)
     : catalog.reportNewsBuildingWorkStopped(subject)
 }
-
-const hiringLineOf = (
-  catalog: ChromeCatalog,
-  item: NewsOf<'hiringDelivered' | 'hiringStopped'>,
-): string =>
-  item.kind === 'hiringDelivered'
-    ? hiresDelivered[item.params.hire](catalog, item.params.count)
-    : hiringStopped[item.params.hire](catalog, {
-        delivered: item.params.delivered,
-        count: item.params.delivered + item.params.stopped,
-      })
 
 const skillLineOf = (catalog: ChromeCatalog, { params }: NewsOf<'skillEarned'>): string =>
   catalog.reportNewsSkillEarned({
@@ -74,9 +44,6 @@ function lineOf(catalog: ChromeCatalog, item: TownNewsItem): string {
       return catalog.reportNewsLessonStopped()
     case 'skillEarned':
       return skillLineOf(catalog, item)
-    case 'hiringDelivered':
-    case 'hiringStopped':
-      return hiringLineOf(catalog, item)
     case 'becameCity':
       return catalog.reportNewsBecameCity()
     default: {
@@ -98,13 +65,11 @@ const amountsPhraseOf = (
 function amountsOf(catalog: ChromeCatalog, item: TownNewsItem): string | undefined {
   switch (item.kind) {
     case 'buildingWorkStopped':
-    case 'hiringStopped':
       return amountsPhraseOf(catalog, catalog.reportNewsRefund, item.params.refund)
     case 'buildingWorkFinished':
     case 'lessonStudied':
     case 'lessonStopped':
     case 'skillEarned':
-    case 'hiringDelivered':
     case 'becameCity':
       return undefined
     default: {

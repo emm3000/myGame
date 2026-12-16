@@ -39,14 +39,14 @@ const farmBuilt: TownNewsItem = {
   params: { building: 'farm', level: 3 },
   occurredAt: minutesAgo(5),
 }
-const hiringStopped: TownNewsItem = {
-  kind: 'hiringStopped',
-  params: { hire: 'worker', delivered: 2, stopped: 3, refund: fortyFood },
+const schoolStopped: TownNewsItem = {
+  kind: 'buildingWorkStopped',
+  params: { building: 'school', level: 2, refund: fortyFood },
   occurredAt: minutesAgo(10),
 }
-const trucksHired: TownNewsItem = {
-  kind: 'hiringDelivered',
-  params: { hire: 'truck', count: 3 },
+const officeBuilt: TownNewsItem = {
+  kind: 'buildingWorkFinished',
+  params: { building: 'office', level: 2 },
   occurredAt: minutesAgo(20),
 }
 const homesBuilt: TownNewsItem = {
@@ -57,7 +57,7 @@ const homesBuilt: TownNewsItem = {
 
 const farmLine = 'Granja: ahora en nivel 3.'
 const homesLine = 'Hogares: ahora en nivel 2.'
-const trucksLine = 'Contrataste 3 camiones.'
+const officeLine = 'Oficina: ahora en nivel 2.'
 
 const reportOf = (...news: ReadonlyArray<TownNewsItem>): Report => ({
   dueCount: 0,
@@ -129,16 +129,16 @@ const firstCardTitle = (): HTMLElement =>
   screen.getByRole('heading', { level: 2, name: es.todayStartHere() })
 
 it('draws the Town News not yet closed, each event with its instant', async () => {
-  await showToday(reading(reportOf(farmBuilt, hiringStopped)))
+  await showToday(reading(reportOf(farmBuilt, schoolStopped)))
 
   expect(eventTexts()).toEqual([
     `Hoy, 09:55${farmLine}`,
-    'Hoy, 09:50Paraste la contratación de trabajadores: llegaron 2 de 5.Recuperaste: 40 de comida',
+    'Hoy, 09:50Paraste la obra: Escuela, nivel 2.Recuperaste: 40 de comida',
   ])
 })
 
 it('draws the three newest events', async () => {
-  await showToday(reading(reportOf(farmBuilt, hiringStopped, trucksHired, homesBuilt)))
+  await showToday(reading(reportOf(farmBuilt, schoolStopped, officeBuilt, homesBuilt)))
 
   expect(eventTexts()).toHaveLength(3)
   expect(within(news()).queryByText(homesLine)).toBeNull()
@@ -208,8 +208,6 @@ const plainEvents: ReadonlyArray<TownNewsItem> = [
     occurredAt,
   },
   { kind: 'lessonStopped', params: { lessonId: 'lesson-1' }, occurredAt },
-  trucksHired,
-  hiringStopped,
 ]
 
 const eventRow = (): HTMLElement => within(news()).getByRole('listitem')
@@ -233,13 +231,13 @@ it.each(plainEvents.map(named))('draws %s as a plain row', async (_kind, item) =
 })
 
 it('drops the events and the achievements once the news is closed', async () => {
-  await showToday(reading(reportOf(farmBuilt, trucksHired)))
+  await showToday(reading(reportOf(farmBuilt, officeBuilt)))
 
   await closeNews()
 
   expect(queryNews()).toBeNull()
   expect(screen.queryByText(farmLine)).toBeNull()
-  expect(screen.queryByText(trucksLine)).toBeNull()
+  expect(screen.queryByText(officeLine)).toBeNull()
 })
 
 it('moves the focus to the first card once the news is closed', async () => {
@@ -287,7 +285,7 @@ it('closes up to the readAt of the Report drawn at the click', async () => {
   await showToday(
     reading(
       servedAt(minutesAgo(25), homesBuilt),
-      servedAt(minutesAgo(15), trucksHired, homesBuilt),
+      servedAt(minutesAgo(15), officeBuilt, homesBuilt),
     ),
     { closeReport },
   )
@@ -399,9 +397,9 @@ it('draws the news of a focus read while an earlier read hangs', async () => {
 })
 
 it('draws only the event that came after the drawn Report from a read answered after the close', async () => {
-  const report = reading(servedAt(minutesAgo(15), trucksHired))
+  const report = reading(servedAt(minutesAgo(15), officeBuilt))
   await showToday(report)
-  const late = answeringOnDemand(reportOf(farmBuilt, trucksHired))
+  const late = answeringOnDemand(reportOf(farmBuilt, officeBuilt))
   report.mockImplementation(late.read)
   await focusWindow()
   await closeNews()
@@ -415,7 +413,7 @@ it('draws only the event that came after the drawn Report from a read answered a
 it('keeps the event that came after the Report drawn at the click once the close answers', async () => {
   const { closeReport, answer } = heldClose()
   await showToday(
-    reading(servedAt(minutesAgo(15), trucksHired), reportOf(farmBuilt, trucksHired)),
+    reading(servedAt(minutesAgo(15), officeBuilt), reportOf(farmBuilt, officeBuilt)),
     { closeReport },
   )
   await closeNews()
@@ -430,7 +428,7 @@ it('keeps the event that came after the Report drawn at the click once the close
 it('closes the event that came after the last close on the next ask', async () => {
   const closeReport = vi.fn<ApiClient['closeReport']>(async () => undefined)
   await showToday(
-    reading(servedAt(minutesAgo(15), trucksHired), servedAt(minutesAgo(2), farmBuilt)),
+    reading(servedAt(minutesAgo(15), officeBuilt), servedAt(minutesAgo(2), farmBuilt)),
     { closeReport },
   )
   await closeNews()
@@ -443,8 +441,8 @@ it('closes the event that came after the last close on the next ask', async () =
 })
 
 it('drops a Report older than the one drawn', async () => {
-  const late = answeringOnDemand(servedAt(minutesAgo(15), trucksHired))
-  const report = reading(reportOf(farmBuilt, trucksHired)).mockImplementationOnce(late.read)
+  const late = answeringOnDemand(servedAt(minutesAgo(15), officeBuilt))
+  const report = reading(reportOf(farmBuilt, officeBuilt)).mockImplementationOnce(late.read)
   await showToday(report)
   await focusWindow()
 

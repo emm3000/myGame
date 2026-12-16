@@ -3,7 +3,6 @@ package com.emm.mygame.core.model.town.news
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import kotlin.time.Instant
 
 sealed interface TownNews {
@@ -31,20 +30,6 @@ sealed interface TownNews {
         override val occurredAt: Instant,
         val resource: TownResourceKind,
         val ratePercent: Int,
-    ) : TownNews
-
-    data class HiringDelivered(
-        override val occurredAt: Instant,
-        val hire: TownHireKind,
-        val count: Int,
-    ) : TownNews
-
-    data class HiringStopped(
-        override val occurredAt: Instant,
-        val hire: TownHireKind,
-        val delivered: Int,
-        val stopped: Int,
-        val refund: List<TownAmount>,
     ) : TownNews
 
     data class BecameCity(override val occurredAt: Instant) : TownNews

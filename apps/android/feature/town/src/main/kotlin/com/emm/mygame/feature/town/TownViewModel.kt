@@ -14,8 +14,6 @@ import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.projection.repaintDelay
 import com.emm.mygame.feature.town.building.BuildingRequests
 import com.emm.mygame.feature.town.building.work.WorkTarget
-import com.emm.mygame.feature.town.guidance.GuidanceRequests
-import com.emm.mygame.feature.town.hiring.HiringRequests
 import com.emm.mygame.feature.town.naming.NamingRequests
 import com.emm.mygame.feature.town.naming.NamingStatus
 import com.emm.mygame.feature.town.naming.updateNaming
@@ -65,20 +63,6 @@ class TownViewModel(
         onAnswered = ::restartFrom,
     )
 
-    private val hiring: HiringRequests = HiringRequests(
-        towns = towns,
-        scope = viewModelScope,
-        requests = { requests },
-        onDrawn = ::drawRequests,
-        onAnswered = ::restartFrom,
-    )
-
-    private val guidance: GuidanceRequests = GuidanceRequests(
-        towns = towns,
-        scope = viewModelScope,
-        onClosed = { drawRequests(requests) },
-    )
-
     private val follower: ReadFollower<TownSnapshot> = object : ReadFollower<TownSnapshot>() {
         override fun now(): Instant = serverNow(clock, gap)
 
@@ -123,10 +107,6 @@ class TownViewModel(
             TownIntent.NameSubmitted -> naming.found()
             is TownIntent.BuildTapped -> ifTownShown { building.start(intent.building) }
             is TownIntent.StopTapped -> ifTownShown { building.stop(WorkTarget(intent.building, intent.level)) }
-            is TownIntent.HiringEntryChanged -> hiring.enter(intent.hire, intent.entry)
-            is TownIntent.PlaceHiringTapped -> ifTownShown { hiring.place(intent.hire) }
-            is TownIntent.StopHiringTapped -> ifTownShown { hiring.stop(intent.target) }
-            is TownIntent.TipClosed -> ifTownShown { guidance.closeTip(intent.tip) }
         }
     }
 
@@ -204,15 +184,12 @@ class TownViewModel(
             gap = gap,
             requests = requests,
             registered = drawn.registered,
-            hiringEntries = hiring.entries,
-            closedTips = guidance.closedTips,
         )
     }
 
     private fun registerRead(read: TownSnapshot): ShownTown {
         val next: ShownTown = shown?.followedBy(read) ?: ShownTown.firstOf(read)
         shown = next
-        guidance.resendUnsent()
         return next
     }
 

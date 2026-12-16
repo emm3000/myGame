@@ -272,7 +272,7 @@ describe('StopBuildingWork', () => {
 
   it('keeps the stored duration of waiting work it starts in a season that scales builds', async () => {
     const now = minutesAfterEpoch(90)
-    const halfBuilds = { build: 50, hire: 100 }
+    const halfBuilds = { build: 50 }
     const fastBuilds = townCatalogOf({
       ...plainTownSettings,
       seasons: {
@@ -314,38 +314,6 @@ describe('StopBuildingWork', () => {
     expect([stopped.value.town.workSlot, stopped.value.town.waitingList]).toEqual([
       expect.objectContaining({ kind: 'busy', building: 'office', level: 1, startedAt: now }),
       [],
-    ])
-  })
-
-  it('stops in cascade the waiting work the hires leave no people for', async () => {
-    const now = minutesAfterEpoch(90)
-    const hiredTown = townOf({
-      stocks: startingStocks,
-      storedAt,
-      workSlot: busyHomes,
-      waitingList: [waitingOffice(1)],
-      hires: { worker: 22, truck: 0 },
-    })
-
-    const dependencies = dependenciesAt(now, hiredTown)
-
-    const stopped = await stopWork(
-      { playerId: 'player-1', building: 'homes', level: 2 },
-      dependencies,
-    )
-
-    assert(stopped.ok)
-    expect([
-      stopped.value.town.workSlot,
-      dependencies.news
-        .recordedEventsOf('town-1')
-        .map(({ kind, ...work }) => [kind, 'level' in work && work.level]),
-    ]).toEqual([
-      { kind: 'idle' },
-      [
-        ['buildingWorkStopped', 2],
-        ['buildingWorkStopped', 1],
-      ],
     ])
   })
 

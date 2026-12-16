@@ -21,7 +21,7 @@ Townword is a trainer of the American English its learner uses every day: work t
 - **Food** — a stock like the others, produced by the farm; the homes pay for it from level 2 (ADR 042).
 - **Power** — a stock like the others, produced by the power station.
 - **Material** — the building material, produced by the factory.
-- **People** — the town's workforce, derived and never stored: supplied by a base count and the homes, occupied by building levels and, when the office ships, by hires; **free** or **at work** (ADR 007, ADR 040).
+- **People** — the town's workforce, derived and never stored: supplied by a base count and the homes, occupied by building levels; **free** or **at work** (ADR 007, ADR 040).
 - **Storage** — the building that sets the capacity of all four stocks at once.
 - **Tax** — the money rate every town earns from founding, with no building.
 - **Accrual** — the amount a resource holds at a later instant, computed on read segment by segment: the span since the stored instant is split at every season boundary it crosses, and each segment accrues at the rates in force at its start as `max(amount, min(capacity, amount + rate × elapsed))`, floored on its own. A stock under the capacity fills up to it, a stock above it (after a refund) freezes, neither accruing nor clamped (ADR 005, ADR 016).
@@ -32,15 +32,11 @@ Townword is a trainer of the American English its learner uses every day: work t
 - **Homes** — supply people.
 - **Farm / Factory / Power station** — the producers of food, material and power.
 - **School** — a building of the town whose levels each hold a cost, a duration and people and no effect of their own. Starting a lesson needs no school (ADR 063).
-- **Office** — the building where workers and trucks are hired.
+- **Office** — a building of the town whose levels each hold a cost, a duration and people and no effect of their own (ADR 063).
 - **Build slot** — the single place on a town where the building work in progress builds; one at a time. A slot with work in progress is **busy**.
 - **Building work** — raising one building one level, charged at its start. The **waiting list** holds the work queued behind the busy slot, at most the content's cap; each entry keeps the building, the target level, the cost it charged and the duration fixed when it was queued, and starts the instant the slot frees (ADR 011, ADR 040).
 - **Stop** — the single atomic mutation that removes one building work, the one in the busy slot or one waiting, and refunds its cost in full (ADR 011, ADR 040).
 - **Resolve** — applying the finished building work to the town, on read, in the order it finished, each written to Town News in the same transaction (ADR 005, ADR 013).
-
-## Hires
-
-- **Hire** — a worker or a truck, hired at the office in one hiring order at a time, occupying people and eating nothing (ADR 018, ADR 021, ADR 040).
 
 ## Lessons and skills
 
@@ -55,7 +51,7 @@ Townword is a trainer of the American English its learner uses every day: work t
 
 - **Instant** — a point in time from the `Clock` port; the domain never reads the wall clock.
 - **Duration** — a length of time in seconds; build times are durations. A build duration is fixed once, when the work starts, from the content's seconds and the season's percent in force at that instant, rounded up to whole seconds in one step; it never changes while the work waits or runs (ADR 011, ADR 017).
-- **Season** — one of spring, summer, fall, winter, in force over the whole world at once for a fixed number of days set by the content's calendar, from its start, included, to the instant it ends, excluded. Each season scales every resource's rate by a whole percent from content, applied last (summer raises food, winter lowers power), and scales durations by a percent from content for building and hiring, fixed when the work starts (summer shortens building); there is no season before the calendar's epoch, and every percent reads 100 until then (ADR 016, ADR 017).
+- **Season** — one of spring, summer, fall, winter, in force over the whole world at once for a fixed number of days set by the content's calendar, from its start, included, to the instant it ends, excluded. Each season scales every resource's rate by a whole percent from content, applied last (summer raises food, winter lowers power), and scales durations by a percent from content for building, fixed when the work starts (summer shortens building); there is no season before the calendar's epoch, and every percent reads 100 until then (ADR 016, ADR 017).
 - **Year** — four seasons, counted from the first spring at the calendar's epoch: year 1 is the first. There is no named calendar and no era (ADR 016).
 
 ## Learning
@@ -96,13 +92,12 @@ Townword is a trainer of the American English its learner uses every day: work t
 - **Feedback budget** — the own sentences the api sends on in any 24 hours, counted on read from the stored requests: 20 a player and 30 for the game. Not built yet (ADR 062).
 - **School path** — a lesson's words on the way to its retained lesson, counted by each word's **standing**: not started, recognize, recall, hold, retained. A standing is derived from the card, so a lapse moves it back, and so does a Hard on a retained word (ADR 042). The standing a building work refused for words names is not this one: it is *stable* or *retained*, the kind of word the level counts, and a stable word can stand at hold or retained on the path (ADR 045).
 - **Next step** — the one place the learner goes next: reviews, a lesson to study, or caught up, the first that holds, answered by the server with the learner, never with the town (#1056, ADR 063). It is Today's first card, under the eyebrow *Start here* until the player starts a first lesson and *What is next* after (ADR 057). A lesson to study and caught up carry the newest open text, by its id and title (ADR 049). Its screen title is *What is next* (ADR 042).
-- **Guidance** — what tells the player what to do next: the learner's next step and the town's tips. Its folder, `guidance`, exists in the domain, the api and the contracts.
+- **Guidance** — what tells the player what to do next: the learner's next step, and the minute a blocked building work's resources arrive. Its folder, `guidance`, exists in the domain alone.
 
 ## The Report and Town News
 
 - **The Report** — the api's read of the reviews due and the Town News since the player last closed it, with the close that stores that instant (ADR 027, ADR 040). No client draws it as a screen: Today holds its reviews due and its Town News (ADR 057, ADR 061).
 - **Town News** — the town's events, each with its instant, written in the transaction that applies them (ADR 013, ADR 040).
-- **Tip** — one dismissible line shown the first time a concept matters, seen tips stored per player (ADR 027, ADR 040).
 - **Study reminder** — an opt-in notification on the player's phone, at most once a day at a time the player picks, posted when the phone's last reads show words due or a lesson ready to start by then, whichever comes first. It carries no count, no streak and no days away, and it is never pushed by the server (ADR 046). The web has none (ADR 061).
 
 ## The clients

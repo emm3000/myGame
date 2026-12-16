@@ -291,12 +291,6 @@ class StudyAnswersTest {
                 """"readAt":"2026-11-07T07:00:00.000Z","news":[]}"""
         const val STOCK: String = """{"amount":120,"ratePerHour":30.5,"capacity":1000,"fullAt":null}"""
         const val FLAT: String = """{"level":1,"nextLevel":null}"""
-        const val HIRING: String =
-            """{"order":null,"hires":{"worker":0,"truck":0},"terms":{""" +
-                """"worker":{"cost":{"money":40,"food":0,"power":0,"material":0},"secondsPerHire":60,""" +
-                """"people":1,"requiredOfficeLevel":1},""" +
-                """"truck":{"cost":{"money":80,"food":40,"power":40,"material":60},"secondsPerHire":180,""" +
-                """"people":1,"requiredOfficeLevel":3}}}"""
         const val TOWN: String =
             """{"name":"Riverton","label":"town","site":{"region":1,"area":1,"site":1},"terrain":"fields",""" +
                 """"season":null,"stocks":{"money":$STOCK,"food":$STOCK,"power":$STOCK,"material":$STOCK},""" +
@@ -304,10 +298,8 @@ class StudyAnswersTest {
                 """"buildings":{"homes":$FLAT,"farm":$FLAT,"factory":$FLAT,"powerStation":$FLAT,""" +
                 """"storage":$FLAT,"school":$FLAT,"office":$FLAT},""" +
                 """"work":{"slot":null,"waitingList":[],"cap":2},""" +
-                """"hiring":$HIRING,"job":null,""" +
                 """"skills":[],""" +
                 """"stableWordCount":0,"retainedWordCount":0,""" +
-                """"tip":null,"away":null,""" +
                 """"readAt":"2026-11-05T10:05:00.000Z"}"""
     }
 }

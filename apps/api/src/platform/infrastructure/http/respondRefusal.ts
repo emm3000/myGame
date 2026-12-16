@@ -40,8 +40,6 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   PlacementAlreadyTaken: { status: 409 },
   PlacementBandNotAsked: { status: 409 },
   InvalidPlacementAnswers: { status: 400 },
-  InvalidHireCount: { status: 400 },
-  InvalidHireDuration: internalFailure,
   SignedOut: { status: 401 },
   TokenInvalid: { status: 400, kind: 'TokenInvalid' },
   MailNotSent: { status: 503, kind: 'MailNotSent' },
@@ -102,16 +100,6 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
     case 'BuildingWorkNotFound': {
       const { kind, building, level } = refusal
       return { status: 409, body: { kind, params: { building, level } } }
-    }
-    case 'OfficeTooLow': {
-      const { kind, hire, requiredOfficeLevel, officeLevel } = refusal
-      return { status: 409, body: { kind, params: { hire, requiredOfficeLevel, officeLevel } } }
-    }
-    case 'HiringSlotBusy':
-      return { status: 409, body: { kind: refusal.kind, params: { hire: refusal.hire } } }
-    case 'HiringOrderNotFound': {
-      const { kind, hire, startedAt } = refusal
-      return { status: 409, body: { kind, params: { hire, startedAt: isoOf(startedAt) } } }
     }
     case 'OwnSentenceRefused':
       return { status: 422, body: { kind: refusal.kind, params: { fault: refusal.fault } } }

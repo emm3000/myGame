@@ -11,7 +11,6 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
-import { townHire } from './hiringTables'
 import { townBuilding, townResource, towns, wholeAmount } from './townTables'
 
 export const townEventKind = pgEnum('town_event_kind', [
@@ -28,6 +27,8 @@ export const townEventKind = pgEnum('town_event_kind', [
   'clean_up_failed',
   'became_city',
 ])
+
+export const townHire = pgEnum('town_hire', ['worker', 'truck'])
 
 export const townEvents = pgTable(
   'town_events',

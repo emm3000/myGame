@@ -99,10 +99,8 @@ class TownLookTest {
         slot = SlotLine.Idle,
         waitingList = emptyList(),
         places = listOf(farmOffer),
-        tip = null,
         start = StartStatus.Idle,
         stop = StopStatus.Idle,
-        hiring = idleHiringLine,
     )
 
     private val everyStock: List<StockLine> = TownResourceKind.entries.map { kind: TownResourceKind ->
@@ -496,7 +494,5 @@ class TownLookTest {
         gap = Duration.ZERO,
         requests = idleRequests,
         registered = TownRegistered.nothing,
-        hiringEntries = emptyMap(),
-        closedTips = emptySet(),
     )
 }

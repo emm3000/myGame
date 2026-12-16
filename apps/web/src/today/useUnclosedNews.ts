@@ -29,9 +29,6 @@ const stateAfter = (held: UnclosedNewsState, outcome: ApiOutcome<Report>): Unclo
     : { kind: 'read', items, readAt }
 }
 
-const runningFinishesOf = ({ work, hiring }: TownOverview): string =>
-  [work.slot?.finishesAt, hiring.order?.endsAt].join()
-
 const unclosedStateOf = (
   held: UnclosedNewsState,
   closedUpTo: Report['readAt'] | undefined,
@@ -48,15 +45,15 @@ export function useUnclosedNews(apiClient: ApiClient, overview: TownOverview): U
     void apiClient.report().then((outcome) => setHeld((drawn) => stateAfter(drawn, outcome)))
   }, [apiClient])
 
-  const runningFinishes = runningFinishesOf(overview)
-  const readWith = useRef<string>(undefined)
+  const workFinishesAt = overview.work.slot?.finishesAt ?? null
+  const readWith = useRef<string | null>(undefined)
   useEffect(() => {
-    if (readWith.current === runningFinishes) {
+    if (readWith.current === workFinishesAt) {
       return
     }
-    readWith.current = runningFinishes
+    readWith.current = workFinishesAt
     reread()
-  }, [runningFinishes, reread])
+  }, [workFinishesAt, reread])
 
   useEffect(() => {
     window.addEventListener('focus', reread)

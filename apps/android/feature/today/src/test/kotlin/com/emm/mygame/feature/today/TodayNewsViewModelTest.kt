@@ -8,7 +8,6 @@ import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -43,9 +42,9 @@ class TodayNewsViewModelTest {
 
     @Test
     fun `What happened draws the three newest events not yet closed`() = runTest {
-        val viewModel: TodayViewModel = shownWith(listOf(farmBuilt, hired, lessonStudied, becameCity))
+        val viewModel: TodayViewModel = shownWith(listOf(farmBuilt, farmStopped, lessonStudied, becameCity))
 
-        assertEquals(listOf(farmBuilt, hired, lessonStudied), whatHappenedOf(viewModel)?.events?.map { it.news })
+        assertEquals(listOf(farmBuilt, farmStopped, lessonStudied), whatHappenedOf(viewModel)?.events?.map { it.news })
     }
 
     @Test
@@ -68,10 +67,8 @@ class TodayNewsViewModelTest {
     @Test
     fun `every other event is a plain row`() {
         val others: List<TownNews> = listOf(
-            hired,
-            TownNews.BuildingWorkStopped(at, TownBuildingKind.Farm, level = 2, refund = emptyList()),
+            farmStopped,
             TownNews.LessonStopped(at),
-            TownNews.HiringStopped(at, TownHireKind.Truck, delivered = 1, stopped = 1, refund = emptyList()),
         )
 
         assertEquals(others.map { news: TownNews -> TodayUiState.NewsEvent.Plain(news) }, others.map(::newsEventOf))
@@ -107,7 +104,7 @@ class TodayNewsViewModelTest {
         runCurrent()
 
         assertEquals(
-            TodayUiState.WhatHappened(listOf(TodayUiState.NewsEvent.Plain(laterHired)), readAt, idle),
+            TodayUiState.WhatHappened(listOf(TodayUiState.NewsEvent.Plain(laterStopped)), readAt, idle),
             whatHappenedOf(viewModel),
         )
     }
@@ -122,7 +119,7 @@ class TodayNewsViewModelTest {
         reports.answerRead(laterReport)
         runCurrent()
 
-        assertEquals(listOf(laterHired), whatHappenedOf(viewModel)?.events?.map { it.news })
+        assertEquals(listOf(laterStopped), whatHappenedOf(viewModel)?.events?.map { it.news })
     }
 
     @Test
@@ -252,12 +249,13 @@ class TodayNewsViewModelTest {
         val idle: TodayUiState.NewsClose = TodayUiState.NewsClose.Idle
         val unreachable: TodayUiState.NewsClose = TodayUiState.NewsClose.Unreachable
         val farmBuilt: TownNews = TownNews.BuildingWorkFinished(at, TownBuildingKind.Farm, level = 2)
-        val hired: TownNews = TownNews.HiringDelivered(at, TownHireKind.Worker, count = 2)
+        val farmStopped: TownNews =
+            TownNews.BuildingWorkStopped(at, TownBuildingKind.Farm, level = 2, refund = emptyList())
         val lessonStudied: TownNews = TownNews.LessonStudied(at)
         val skillEarned: TownNews = TownNews.SkillEarned(at, TownResourceKind.Food, ratePercent = 5)
         val becameCity: TownNews = TownNews.BecameCity(at)
-        val laterHired: TownNews = TownNews.HiringDelivered(readAt + 1.minutes, TownHireKind.Worker, count = 1)
-        val laterReport: ReportReadResult = ReportReadResult.Read(reportOf(listOf(laterHired, farmBuilt), laterReadAt))
+        val laterStopped: TownNews = TownNews.LessonStopped(readAt + 1.minutes)
+        val laterReport: ReportReadResult = ReportReadResult.Read(reportOf(listOf(laterStopped, farmBuilt), laterReadAt))
 
         fun reportOf(news: List<TownNews>, servedAt: Instant = readAt): TownReport =
             TownReport(dueCount = 0, readFirst = emptyList(), nextDueAt = null, news = news, readAt = servedAt)

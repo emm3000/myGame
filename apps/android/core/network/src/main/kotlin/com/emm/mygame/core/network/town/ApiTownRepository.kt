@@ -8,24 +8,16 @@ import com.emm.mygame.core.model.town.TownSnapshot
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.model.town.building.TownWorkResult
 import com.emm.mygame.core.model.town.gapOf
-import com.emm.mygame.core.model.town.guidance.TownGuidanceRepository
-import com.emm.mygame.core.model.town.hiring.TownHireKind
-import com.emm.mygame.core.model.town.hiring.TownHiringResult
 import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.FoundTown
-import com.emm.mygame.core.network.generated.models.PlaceHiringOrder
 import com.emm.mygame.core.network.generated.models.StartBuildingWork
 import com.emm.mygame.core.network.generated.models.TownOverview
 import com.emm.mygame.core.network.platform.bareKind
-import com.emm.mygame.core.network.platform.toOffsetDateTime
 import com.emm.mygame.core.network.platform.wireRefusal
 import com.emm.mygame.core.network.town.building.toWireBuilding
 import com.emm.mygame.core.network.town.building.workResultOf
-import com.emm.mygame.core.network.town.hiring.hiringResultOf
-import com.emm.mygame.core.network.town.hiring.toWireHire
 import java.io.IOException
 import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,9 +32,7 @@ internal class ApiTownRepository(
     private val clock: Clock,
     private val answers: TownAnswers,
     private val reads: TownReadFlight,
-    guidance: TownGuidanceRepository,
-) : TownRepository,
-    TownGuidanceRepository by guidance {
+) : TownRepository {
 
     private val _town: MutableStateFlow<HeldTown?> = MutableStateFlow(null)
 
@@ -75,19 +65,6 @@ internal class ApiTownRepository(
             apis.resent.townWorkBuildingLevelDelete(
                 building = building.toWireBuilding().value,
                 level = level.toString(),
-            )
-        }
-
-    override suspend fun placeHiring(hire: TownHireKind, count: Int): TownHiringResult =
-        answering(TownHiringResult.Unreachable, ::hiringResultOf) {
-            apis.resent.townHiringPost(PlaceHiringOrder(hire = hire.toWireHire(), count = count))
-        }
-
-    override suspend fun stopHiring(hire: TownHireKind, startedAt: Instant): TownHiringResult =
-        answering(TownHiringResult.Unreachable, ::hiringResultOf) {
-            apis.resent.townHiringHireStartedAtDelete(
-                hire = hire.toWireHire().value,
-                startedAt = startedAt.toOffsetDateTime(),
             )
         }
 

@@ -8,14 +8,6 @@ const levelOne = {
   people: 2,
 }
 
-const workerTerms = {
-  cost: { money: 40, food: 0, power: 0, material: 0 },
-  durationSeconds: 120,
-  people: 1,
-}
-
-const officeHires = { worker: workerTerms, truck: { ...workerTerms, people: 2 } }
-
 describe('BuildingContentSchema', () => {
   it('parses a homes level with the people it supplies', () => {
     const homes = { building: 'homes', levels: [{ ...levelOne, effect: { peopleSupplied: 20 } }] }
@@ -44,42 +36,15 @@ describe('BuildingContentSchema', () => {
     expect(BuildingContentSchema.safeParse(school).success).toBe(false)
   })
 
-  it('refuses an office level that hires nobody', () => {
-    const office = {
-      building: 'office',
-      hires: officeHires,
-      levels: [{ ...levelOne, effect: { hires: [] } }],
-    }
-
-    expect(BuildingContentSchema.safeParse(office).success).toBe(false)
-  })
-
-  it('parses the office with the terms of each hire kind', () => {
-    const office = {
-      building: 'office',
-      hires: officeHires,
-      levels: [{ ...levelOne, effect: { hires: ['worker'] } }],
-    }
+  it('parses an office level that names no effect', () => {
+    const office = { building: 'office', levels: [levelOne] }
 
     expect(BuildingContentSchema.parse(office)).toEqual(office)
   })
 
-  it('refuses an office missing the terms of a hire kind', () => {
-    const office = {
-      building: 'office',
-      hires: { worker: workerTerms },
-      levels: [{ ...levelOne, effect: { hires: ['worker'] } }],
-    }
-
-    expect(BuildingContentSchema.safeParse(office).success).toBe(false)
-  })
-
-  it('refuses a hire that takes no time', () => {
-    const office = {
-      building: 'office',
-      hires: { ...officeHires, worker: { ...workerTerms, durationSeconds: 0 } },
-      levels: [{ ...levelOne, effect: { hires: ['worker'] } }],
-    }
+  it('refuses an office that still hires', () => {
+    const hires = { worker: { cost: levelOne.cost, durationSeconds: 120, people: 1 } }
+    const office = { building: 'office', hires, levels: [levelOne] }
 
     expect(BuildingContentSchema.safeParse(office).success).toBe(false)
   })

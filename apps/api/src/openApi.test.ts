@@ -257,8 +257,6 @@ describe('the OpenAPI document', () => {
             lessonStudied: 'LessonStudiedNews',
             lessonStopped: 'LessonStoppedNews',
             skillEarned: 'SkillEarnedNews',
-            hiringDelivered: 'HiringDeliveredNews',
-            hiringStopped: 'HiringStoppedNews',
             becameCity: 'BecameCityNews',
           }),
           TownNewsItems: {

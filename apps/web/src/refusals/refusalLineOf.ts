@@ -48,12 +48,6 @@ const lineWithParamsOf = (catalog: FixedCopyCatalog, error: RefusalWithParams): 
       return catalog.refusalTopLevelReached({ level: error.params.level })
     case 'BuildingWorkNotFound':
       return catalog.refusalBuildingWorkNotFound({ level: error.params.level })
-    case 'OfficeTooLow':
-      return catalog.refusalOfficeTooLow(error.params)
-    case 'HiringSlotBusy':
-      return catalog.refusalHiringSlotBusy()
-    case 'HiringOrderNotFound':
-      return catalog.refusalHiringOrderNotFound()
     case 'FeedbackBudgetSpent':
       return catalog.refusalFeedbackBudgetSpent()
     case 'OwnSentenceRefused':

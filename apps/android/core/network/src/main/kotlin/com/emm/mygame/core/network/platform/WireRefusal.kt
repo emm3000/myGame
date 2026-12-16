@@ -5,12 +5,9 @@ import com.emm.mygame.core.network.generated.models.ApiError
 import com.emm.mygame.core.network.generated.models.BareApiError
 import com.emm.mygame.core.network.generated.models.BuildingWorkNotFoundError
 import com.emm.mygame.core.network.generated.models.FeedbackBudgetSpentError
-import com.emm.mygame.core.network.generated.models.HiringOrderNotFoundError
-import com.emm.mygame.core.network.generated.models.HiringSlotBusyError
 import com.emm.mygame.core.network.generated.models.NotEnoughPeopleError
 import com.emm.mygame.core.network.generated.models.NotEnoughResourcesError
 import com.emm.mygame.core.network.generated.models.NotEnoughWordsError
-import com.emm.mygame.core.network.generated.models.OfficeTooLowError
 import com.emm.mygame.core.network.generated.models.OwnSentenceRefusedError
 import com.emm.mygame.core.network.generated.models.TopLevelReachedError
 import com.emm.mygame.core.network.generated.models.WaitingListFullError
@@ -50,9 +47,6 @@ internal val kindsWithParams: Set<String> = setOf(
     NotEnoughResourcesError.Kind.NotEnoughResources.value,
     TopLevelReachedError.Kind.TopLevelReached.value,
     BuildingWorkNotFoundError.Kind.BuildingWorkNotFound.value,
-    OfficeTooLowError.Kind.OfficeTooLow.value,
-    HiringSlotBusyError.Kind.HiringSlotBusy.value,
-    HiringOrderNotFoundError.Kind.HiringOrderNotFound.value,
     FeedbackBudgetSpentError.Kind.FeedbackBudgetSpent.value,
     OwnSentenceRefusedError.Kind.OwnSentenceRefused.value,
 )

@@ -15,8 +15,6 @@ import com.emm.mygame.core.network.generated.models.TownOverviewStocksMoney
 import com.emm.mygame.core.network.platform.toKotlinInstant
 import com.emm.mygame.core.network.town.building.toBuildings
 import com.emm.mygame.core.network.town.building.toWork
-import com.emm.mygame.core.network.town.guidance.toTipKind
-import com.emm.mygame.core.network.town.hiring.toHiring
 import com.emm.mygame.core.network.town.school.toEarnedSkill
 
 internal fun TownOverview.toSnapshot(): TownSnapshot? {
@@ -26,7 +24,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
     val earnedSkills: List<TownSnapshot.EarnedSkill> = skills.map { skill: TownOverviewSkillsInner ->
         skill.toEarnedSkill() ?: return null
     }
-    val townHiring: TownSnapshot.Hiring = hiring.toHiring() ?: return null
     return TownSnapshot(
         name = name,
         label = townLabel,
@@ -44,8 +41,6 @@ internal fun TownOverview.toSnapshot(): TownSnapshot? {
         skills = earnedSkills,
         stableWordCount = stableWordCount,
         retainedWordCount = retainedWordCount,
-        hiring = townHiring,
-        tip = tip?.toTipKind(),
         readAt = readAt.toKotlinInstant(),
     )
 }
@@ -61,10 +56,7 @@ private fun TownOverviewSeason.toSeasonInForce(): SeasonInForce? {
             power = productionPercent.power,
             material = productionPercent.material,
         ),
-        durationPercent = SeasonDurationPercent(
-            build = durationPercent.build,
-            hire = durationPercent.hire,
-        ),
+        durationPercent = SeasonDurationPercent(build = durationPercent.build),
     )
 }
 

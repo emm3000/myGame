@@ -9,20 +9,6 @@ export const earnedFood = {
   earnedAt: '2026-11-23T09:10:00.000Z',
 }
 
-export const workerTerms = {
-  cost: { money: 40, food: 0, power: 0, material: 0 },
-  secondsPerHire: 60,
-  people: 1,
-  requiredOfficeLevel: 1,
-}
-
-export const truckTerms = {
-  cost: { money: 80, food: 40, power: 40, material: 60 },
-  secondsPerHire: 180,
-  people: 1,
-  requiredOfficeLevel: 3,
-}
-
 export const overview = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   name: 'Maple Falls',
   label: 'town',
@@ -41,15 +27,9 @@ export const overview = (overrides: Record<string, unknown> = {}): Record<string
     office: idle,
   },
   work: { slot: null, waitingList: [], cap: 4 },
-  hiring: {
-    order: null,
-    hires: { worker: 2, truck: 0 },
-    terms: { worker: workerTerms, truck: truckTerms },
-  },
   skills: [earnedFood],
   stableWordCount: 12,
   retainedWordCount: 4,
-  tip: null,
   readAt: '2026-11-10T08:58:00.000Z',
   ...overrides,
 })

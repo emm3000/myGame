@@ -29,8 +29,6 @@ internal fun showBetween(
                     gap = Duration.ZERO,
                     requests = TownRequests.none,
                     registered = registered,
-                    hiringEntries = emptyMap(),
-                    closedTips = emptySet(),
                 ),
                 onIntent = { },
                 onSchoolOpen = { },

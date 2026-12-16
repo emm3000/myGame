@@ -3,8 +3,6 @@ import type { BuildingKind } from '../building/domain/BuildingKind'
 import type { BuildingLevel } from '../building/domain/BuildingLevel'
 import type { TownCatalog } from '../domain/TownCatalog'
 import type { ProductionPercent, TownSettings } from '../domain/TownSettings'
-import type { HireKind } from '../hiring/domain/HireKind'
-import type { HireTerms } from '../hiring/domain/HireTerms'
 
 const unscaled: ProductionPercent = { money: 100, food: 100, power: 100, material: 100 }
 
@@ -25,13 +23,12 @@ export const plainTownSettings: TownSettings = {
     daysPerSeason: 7,
     productionPercent: { spring: unscaled, summer: unscaled, fall: unscaled, winter: unscaled },
     durationPercent: {
-      spring: { build: 100, hire: 100 },
-      summer: { build: 100, hire: 100 },
-      fall: { build: 100, hire: 100 },
-      winter: { build: 100, hire: 100 },
+      spring: { build: 100 },
+      summer: { build: 100 },
+      fall: { build: 100 },
+      winter: { build: 100 },
     },
   },
-  tips: [],
 }
 
 const levelTerms = (level: number): Pick<BuildingLevel, 'level' | 'cost' | 'durationSeconds'> => ({
@@ -47,33 +44,18 @@ export const plainTownLevels: ReadonlyArray<BuildingLevel> = [1, 2].flatMap((lev
   { ...levelTerms(level), building: 'powerStation', people: 2 * level, ratePerHour: 25 * level },
   { ...levelTerms(level), building: 'storage', people: level, capacity: 1500 * level },
   { ...levelTerms(level), building: 'school', people: 4 * level },
-  { ...levelTerms(level), building: 'office', people: 5 * level, hires: ['worker'] },
+  { ...levelTerms(level), building: 'office', people: 5 * level },
 ])
-
-export const plainHireTerms: Readonly<Record<HireKind, HireTerms>> = {
-  worker: {
-    cost: { money: 20, food: 10, power: 0, material: 0 },
-    durationSeconds: 120,
-    people: 1,
-  },
-  truck: {
-    cost: { money: 60, food: 0, power: 20, material: 40 },
-    durationSeconds: 600,
-    people: 2,
-  },
-}
 
 const keyOf = (building: BuildingKind, level: number): string => `${building}:${level}`
 
 export const townCatalogOf = (
   settings: TownSettings = plainTownSettings,
   levels: ReadonlyArray<BuildingLevel> = plainTownLevels,
-  hireTerms: Readonly<Record<HireKind, HireTerms>> = plainHireTerms,
 ): TownCatalog => {
   const byKey = new Map(levels.map((line) => [keyOf(line.building, line.level), line]))
   return {
     levelOf: (building, level) => byKey.get(keyOf(building, level)),
-    hireTermsOf: (hire) => hireTerms[hire],
     townSettings: () => settings,
   }
 }

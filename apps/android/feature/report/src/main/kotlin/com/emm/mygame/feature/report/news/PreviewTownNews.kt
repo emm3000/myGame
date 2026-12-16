@@ -3,7 +3,6 @@ package com.emm.mygame.feature.report.news
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import kotlin.time.Instant
 
@@ -25,17 +24,5 @@ internal val previewTownNews: List<TownNews> = listOf(
         occurredAt = Instant.parse("2026-11-04T18:30:00Z"),
         resource = TownResourceKind.Food,
         ratePercent = 5,
-    ),
-    TownNews.HiringDelivered(
-        occurredAt = Instant.parse("2026-11-04T17:00:00Z"),
-        hire = TownHireKind.Worker,
-        count = 2,
-    ),
-    TownNews.HiringStopped(
-        occurredAt = Instant.parse("2026-11-04T16:10:00Z"),
-        hire = TownHireKind.Truck,
-        delivered = 1,
-        stopped = 2,
-        refund = listOf(TownAmount(TownResourceKind.Money, 400L), TownAmount(TownResourceKind.Power, 60L)),
     ),
 )

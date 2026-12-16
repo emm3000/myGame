@@ -13,7 +13,7 @@ const daysAfterEpoch = (days: number): Instant =>
 
 const unscaled = { money: 100, food: 100, power: 100, material: 100 }
 
-const unscaledDurations = { build: 100, hire: 100 }
+const unscaledDurations = { build: 100 }
 
 const scaledSeasonSettings: TownSettings = {
   ...plainTownSettings,
@@ -26,8 +26,8 @@ const scaledSeasonSettings: TownSettings = {
       winter: unscaled,
     },
     durationPercent: {
-      spring: { ...unscaledDurations, hire: 75 },
-      summer: { ...unscaledDurations, build: 75 },
+      spring: { build: 50 },
+      summer: { build: 75 },
       fall: unscaledDurations,
       winter: unscaledDurations,
     },
@@ -41,7 +41,7 @@ describe('townSeasonAt', () => {
       year: 1,
       endsAt: daysAfterEpoch(14),
       productionPercent: { ...unscaled, food: 125 },
-      durationPercent: { ...unscaledDurations, build: 75 },
+      durationPercent: { build: 75 },
     })
   })
 
@@ -51,8 +51,7 @@ describe('townSeasonAt', () => {
     )
 
     expect(townSeasonAt(lastInstantOfSpring, scaledSeasonSettings)?.durationPercent).toEqual({
-      ...unscaledDurations,
-      hire: 75,
+      build: 50,
     })
   })
 

@@ -3,7 +3,6 @@ package com.emm.mygame.core.ui
 import com.emm.mygame.core.model.town.TownAmount
 import com.emm.mygame.core.model.town.TownResourceKind
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.hiring.TownHireKind
 import com.emm.mygame.core.model.town.news.TownNews
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -107,62 +106,6 @@ class TownNewsCopyTest {
     }
 
     @Test
-    fun `tells one worker hired`() {
-        val news: TownNews = TownNews.HiringDelivered(at, TownHireKind.Worker, count = 1)
-
-        assertEquals("Contrataste 1 trabajador.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells many workers hired`() {
-        val news: TownNews = TownNews.HiringDelivered(at, TownHireKind.Worker, count = 10000)
-
-        assertEquals("Contrataste 10000 trabajadores.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells one truck hired`() {
-        val news: TownNews = TownNews.HiringDelivered(at, TownHireKind.Truck, count = 1)
-
-        assertEquals("Contrataste 1 camión.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells many trucks hired`() {
-        val news: TownNews = TownNews.HiringDelivered(at, TownHireKind.Truck, count = 3)
-
-        assertEquals("Contrataste 3 camiones.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a stopped hiring of workers with one come`() {
-        val news: TownNews = TownNews.HiringStopped(at, TownHireKind.Worker, delivered = 1, stopped = 4, noRefund)
-
-        assertEquals("Paraste la contratación de trabajadores: llegó 1 de 5.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a stopped hiring of workers with many come`() {
-        val news: TownNews = TownNews.HiringStopped(at, TownHireKind.Worker, delivered = 3, stopped = 2, noRefund)
-
-        assertEquals("Paraste la contratación de trabajadores: llegaron 3 de 5.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a stopped hiring of trucks with one come`() {
-        val news: TownNews = TownNews.HiringStopped(at, TownHireKind.Truck, delivered = 1, stopped = 1, noRefund)
-
-        assertEquals("Paraste la contratación de camiones: llegó 1 de 2.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
-    fun `tells a stopped hiring of trucks with none come`() {
-        val news: TownNews = TownNews.HiringStopped(at, TownHireKind.Truck, delivered = 0, stopped = 2, noRefund)
-
-        assertEquals("Paraste la contratación de camiones: llegaron 0 de 2.", inSpanish { newsLineOf(news) })
-    }
-
-    @Test
     fun `tells the town becoming a city`() {
         assertEquals("Tu pueblo ahora es una ciudad.", inSpanish { newsLineOf(TownNews.BecameCity(at)) })
     }
@@ -203,13 +146,6 @@ class TownNewsCopyTest {
     @Test
     fun `names the refund of a stopped work`() {
         val news: TownNews = TownNews.BuildingWorkStopped(at, TownBuildingKind.Farm, level = 3, refund)
-
-        assertEquals("Recuperaste: 120 de dinero y 40 de material", amountsLineOf(news))
-    }
-
-    @Test
-    fun `names the refund of a stopped hiring`() {
-        val news: TownNews = TownNews.HiringStopped(at, TownHireKind.Worker, delivered = 1, stopped = 2, refund)
 
         assertEquals("Recuperaste: 120 de dinero y 40 de material", amountsLineOf(news))
     }

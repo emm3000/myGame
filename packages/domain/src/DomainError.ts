@@ -6,7 +6,6 @@ import type { Instant } from '#time/Instant'
 import type { BuildingKind } from '#town/building/domain/BuildingKind'
 import type { NeededWordKind } from '#town/building/domain/NeededWordKind'
 import type { SiteAddress } from '#town/domain/SiteAddress'
-import type { HireKind } from '#town/hiring/domain/HireKind'
 import type { ResourceKind } from '#town/resources/domain/ResourceKind'
 import type { Stocks } from '#town/resources/domain/Stocks'
 
@@ -108,17 +107,3 @@ export type DomainError =
       readonly startedAt: Instant
       readonly finishesAt: Instant
     }
-  | { readonly kind: 'InvalidHireCount'; readonly hire: HireKind; readonly count: number }
-  | {
-      readonly kind: 'InvalidHireDuration'
-      readonly hire: HireKind
-      readonly secondsPerHire: number
-    }
-  | {
-      readonly kind: 'OfficeTooLow'
-      readonly hire: HireKind
-      readonly requiredOfficeLevel: number
-      readonly officeLevel: number
-    }
-  | { readonly kind: 'HiringSlotBusy'; readonly hire: HireKind }
-  | { readonly kind: 'HiringOrderNotFound'; readonly hire: HireKind; readonly startedAt: Instant }

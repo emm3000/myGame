@@ -47,15 +47,6 @@ const everyKind: ReadonlyArray<TownEvent> = [
     ratePercent: 5,
     occurredAt: at('08:04:00'),
   },
-  { kind: 'hiringDelivered', hire: 'worker', count: 4, occurredAt: at('08:05:00') },
-  {
-    kind: 'hiringStopped',
-    hire: 'truck',
-    delivered: 1,
-    stopped: 2,
-    refund: { money: 200, food: 0, power: 0, material: 80 },
-    occurredAt: at('08:06:00'),
-  },
   { kind: 'becameCity', occurredAt: at('08:11:00') },
 ]
 

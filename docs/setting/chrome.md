@@ -4,7 +4,7 @@ Status: proposal, decided under the owner's delegation by ADR 040 and signed off
 
 The **chrome** is the copy of the game's screens (ADR 038). Its English uses only the card words below and frame words (ADR 037). The list is closed: the chrome lessons teach exactly these 80 words, lesson 1's five among them, so there are 16 chrome lessons of 5 (#741). No chrome lesson is ever appended, since ADR 037 keeps the chrome lessons first and a player already in the bands would meet the new word untaught: a line that seems to need a word not on this list is rewritten with words that are, and only an ADR that amends ADR 037's order could add one (ADR 040, The chrome and its words).
 
-Every rank is the `SFI Rank` of `apps/api/content/lessons/ngsl-1.2.csv`. Every word is an NGSL 1.2 headword; none is off the list. Three are in band 3, ADR 035's game nouns *mayor*, *storage* and *truck*; eleven are in band 2; the other 66 are in band 1.
+Every rank is the `SFI Rank` of `apps/api/content/lessons/ngsl-1.2.csv`. Every word is an NGSL 1.2 headword; none is off the list. Two are in band 3, ADR 035's game nouns *mayor* and *storage*; five are in band 2; the other 50 are in band 1.
 
 ## Exempt from check 9
 
@@ -57,7 +57,7 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | ready | 774 | *Ready at 18:40*, *Ready in 12 min* | listo |
 | wait | 403 | *Waiting list* | esperar |
 | list | 523 | *Waiting list* | lista |
-| stop | 347 | *Stop the work*, *Stop studying*, *Stop hiring* | parar |
+| stop | 347 | *Stop the work*, *Stop studying* | parar |
 
 ### Time and seasons
 
@@ -91,22 +91,12 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 | go | 31 | *Go to the Report* | ir |
 | start | 136 | *Start the reviews* | empezar |
 
-### The office
-
-| Word | Rank | Where | es |
-|---|---|---|---|
-| hire | 1514 | *Hire 5 workers*, *Hiring* | contratar |
-| worker | 673 | hire kind | trabajador |
-| truck | 2113 | hire kind | camión |
-| team | 407 | *Your team* | equipo |
-
-### Goals, tips and the screens' states
+### Goals and the screens' states
 
 | Word | Rank | Where | es |
 |---|---|---|---|
 | goal | 856 | *Next goal* | meta |
-| tip | 1659 | a tip's heading | consejo |
-| close | 239 | dismisses a tip, a goal or the Report's news | cerrar |
+| close | 239 | dismisses a goal or the Report's news | cerrar |
 | read | 207 | *Reading your town…*, *We could not read your town.*, *Can read* on the school path | leer |
 | try | 125 | *Try again* | intentar |
 | again | 175 | *Try again* | otra vez |
@@ -116,6 +106,5 @@ ADR 037's rule that a lesson is never a semantic set applies when #741 groups th
 - *cancel* (2390): *stop* says it at rank 347.
 - *upgrade*: no NGSL word; *Build level 3* says it.
 - *queue* and *warehouse*: no NGSL words; *waiting list* and *storage* say them (`docs/research/english-pivot/decisions.md` §9).
-- *hint* (2689): *tip* says it at 1659.
 - *autumn* (2792): *fall* is the season's name in American English (ADR 035).
 - *shorten*, *faster*, *sooner*, *less* and *time*: the season mark says *75 % of the hours for building work* (ADR 017, fourth amendment).

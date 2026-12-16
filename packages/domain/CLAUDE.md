@@ -21,8 +21,7 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `principles.m
 - `deriveResourceRates` multiplies the whole percents and divides once, `rate × product / 100 ** count`: decimal factors and chained divisions drift in floating point (ADR 016).
 - A season's percents are read only through `seasonPercentsAt` and `townSeasonAt`, so the percent a read answers is the one its durations and rates use. Nothing else reads `seasons.productionPercent` or `seasons.durationPercent`.
 - A new projection rule is a new case in `src/town/projection-cases.json` first: `town/domain/projectionCases.test.ts` and Android's `SharedProjectionCasesTest` read that one file, and a rule with no case there can differ between the two unseen.
-- Every `derivePeople` call that judges whether work fits passes `town.staffedHires`, which counts a whole hiring order from the instant it is placed, never the hires delivered so far.
-- Building work and a hiring order store their cost and duration when they start. Nothing reads the catalog again for stored work, so a content change never touches it.
+- Building work stores its cost and duration when it starts. Nothing reads the catalog again for stored work, so a content change never touches it.
 - A use case whose change answers events saves through `saveChangedTown`, which saves the town, then records the events in `TownNews`, so they commit with the change that wrote them.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.

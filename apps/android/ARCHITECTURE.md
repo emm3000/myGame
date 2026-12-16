@@ -23,7 +23,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `feature:school` | The school at its root, the lesson's words in `words`, a text in `text` |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
 | `feature:today` | The Today tab: the first card, Keep going and What happened |
-| `feature:town` | The town at its root, with `building` (and its `work`), `hiring`, `guidance` and `naming` |
+| `feature:town` | The town at its root, with `building` (and its `work`) and `naming` |
 
 The arrows, held by `checkModuleBoundaries` as `allowedCoreEdges` and `allowedFeatureEdges` in `apps/android/build-logic/convention/src/main/kotlin/com/emm/mygame/buildlogic/ModuleChecksConventionPlugin.kt`:
 
@@ -46,7 +46,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | Feature | `core:model` and `core:network` | Drawn in |
 |---|---|---|
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
-| `town` | `town`, and `town.building`, `town.guidance`, `town.hiring` | `feature:town` |
+| `town` | `town`, and `town.building` | `feature:town` |
 | `town/school` | `town.school`, in `core:network` only | the skills in `feature:town`'s stock lines |
 | `town/news` | `town.news` | `feature:report`, `news` |
 | `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
