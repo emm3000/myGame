@@ -200,7 +200,7 @@ class PlayerLanguageNavigationTest {
         composeRule.waitForIdle()
         latestRead.value = null
         sessions.answerSignOut()
-        waitForLine("Sign in to your town")
+        waitForLine("Checking your session…")
         composeRule.waitForIdle()
         sessions.answerRestore(RestoreResult.SignedOut)
         composeRule.waitUntilAtLeastOneExists(hasSetTextAction() and hasContentDescription("Email"), WAIT_MILLIS)
