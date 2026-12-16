@@ -21,9 +21,10 @@ private class SignInUiStates : PreviewParameterProvider<SignInUiState> {
         previewSignInForm,
         previewSignInForm.copy(status = SignInUiState.FormStatus.Submitting),
         previewSignInForm.copy(status = SignInUiState.FormStatus.Refused(SignInRefusal.InvalidCredentials)),
-        previewSignInForm.copy(status = SignInUiState.FormStatus.Unreachable(SignInUiState.Attempt.SignIn)),
+        previewSignInForm.copy(status = SignInUiState.FormStatus.Unreachable),
         previewSignInForm.copy(email = "", password = "", isSessionEnded = true),
         SignInUiState.CheckingSession,
+        SignInUiState.SessionUnreachable,
     )
 }
 

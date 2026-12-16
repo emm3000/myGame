@@ -13,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.emm.mygame.core.designsystem.control.MyGameButton
@@ -26,6 +30,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.feature.account.R
+import com.emm.mygame.feature.account.auth.AuthBrand
 import com.emm.mygame.feature.account.auth.AuthHeader
 import com.emm.mygame.feature.account.auth.AuthSwitch
 
@@ -49,6 +54,7 @@ internal fun SignInScreen(
     ) {
         when (state) {
             SignInUiState.CheckingSession -> CheckingSession()
+            SignInUiState.SessionUnreachable -> SessionUnreachable(onIntent = onIntent)
             is SignInUiState.Form -> SignInForm(
                 form = state,
                 onIntent = onIntent,
@@ -62,12 +68,21 @@ internal fun SignInScreen(
 @Composable
 private fun CheckingSession(modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step8), modifier = modifier) {
-        AuthHeader(title = stringResource(R.string.sign_in_title))
+        AuthBrand(modifier = Modifier.semantics { heading() })
         MyGameText(
             text = stringResource(R.string.sign_in_checking_session),
             style = MyGameTypography.body,
             color = MyGameTheme.colors.inkMuted,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
+    }
+}
+
+@Composable
+private fun SessionUnreachable(onIntent: (SignInIntent) -> Unit, modifier: Modifier = Modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step8), modifier = modifier) {
+        AuthBrand(modifier = Modifier.semantics { heading() })
+        UnreachableBanner(onIntent = onIntent)
     }
 }
 
@@ -135,13 +150,18 @@ private fun FormStatusMessage(
         SignInUiState.FormStatus.Idle, SignInUiState.FormStatus.Submitting -> Unit
         is SignInUiState.FormStatus.Refused ->
             MyGameInlineAlert(message = stringResource(refusalMessageOf(status.kind)), modifier = modifier)
-        is SignInUiState.FormStatus.Unreachable -> MyGameErrorBanner(
-            message = stringResource(R.string.sign_in_unreachable),
-            actionLabel = stringResource(R.string.sign_in_retry),
-            onAction = { onIntent(SignInIntent.RetryTapped) },
-            modifier = modifier,
-        )
+        SignInUiState.FormStatus.Unreachable -> UnreachableBanner(onIntent = onIntent, modifier = modifier)
     }
+}
+
+@Composable
+private fun UnreachableBanner(onIntent: (SignInIntent) -> Unit, modifier: Modifier = Modifier) {
+    MyGameErrorBanner(
+        message = stringResource(R.string.sign_in_unreachable),
+        actionLabel = stringResource(R.string.sign_in_retry),
+        onAction = { onIntent(SignInIntent.RetryTapped) },
+        modifier = modifier,
+    )
 }
 
 private fun refusalMessageOf(kind: SignInRefusal): Int = when (kind) {

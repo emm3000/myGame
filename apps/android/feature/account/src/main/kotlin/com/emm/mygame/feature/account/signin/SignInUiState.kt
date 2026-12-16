@@ -9,6 +9,8 @@ sealed interface SignInUiState {
 
     data object CheckingSession : SignInUiState
 
+    data object SessionUnreachable : SignInUiState
+
     data class Form(
         val email: String,
         val password: String,
@@ -24,11 +26,6 @@ sealed interface SignInUiState {
 
         data class Refused(val kind: SignInRefusal) : FormStatus
 
-        data class Unreachable(val failedAttempt: Attempt) : FormStatus
-    }
-
-    enum class Attempt {
-        SessionCheck,
-        SignIn,
+        data object Unreachable : FormStatus
     }
 }

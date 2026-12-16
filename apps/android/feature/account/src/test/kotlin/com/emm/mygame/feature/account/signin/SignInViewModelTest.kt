@@ -55,18 +55,13 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun `offers a retry when the session check cannot reach the api`() = runTest {
+    fun `a session check that cannot reach the api shows no form`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
 
-        viewModel.state.test {
-            skipItems(1)
-            sessions.answerRestore(RestoreResult.Unreachable)
-            assertEquals(
-                blankForm(SignInUiState.FormStatus.Unreachable(SignInUiState.Attempt.SessionCheck)),
-                awaitItem(),
-            )
-        }
+        sessions.answerRestore(RestoreResult.Unreachable)
+
+        assertEquals(SignInUiState.SessionUnreachable, viewModel.state.value)
     }
 
     @Test
@@ -84,6 +79,18 @@ class SignInViewModelTest {
             sessions.answerRestore(RestoreResult.SignedIn(ines))
             assertEquals(SignInEffect.SignedIn, awaitItem())
         }
+    }
+
+    @Test
+    fun `sends one session check for two taps on retry`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
+        sessions.answerRestore(RestoreResult.Unreachable)
+
+        viewModel.onIntent(SignInIntent.RetryTapped)
+        viewModel.onIntent(SignInIntent.RetryTapped)
+
+        assertEquals(2, sessions.restoreCount)
     }
 
     @Test
@@ -156,7 +163,7 @@ class SignInViewModelTest {
         sessions.answerSignIn(SignInResult.Unreachable)
 
         assertEquals(
-            filledForm(SignInUiState.FormStatus.Unreachable(SignInUiState.Attempt.SignIn)),
+            filledForm(SignInUiState.FormStatus.Unreachable),
             viewModel.state.value,
         )
     }
