@@ -212,7 +212,6 @@ private fun ApiEndpoint.defaultApi(client: OkHttpClient): DefaultApi {
     val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
         .client(client)
-        .addConverterFactory(IsoInstantConverterFactory())
         .addConverterFactory(MalformedBodyConverterFactory(json.asConverterFactory("application/json".toMediaType())))
         .build()
     return retrofit.create(DefaultApi::class.java)
