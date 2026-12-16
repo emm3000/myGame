@@ -1,5 +1,5 @@
 ---
-status: accepted, the feedback budget's home amended by ADR 063 to the curriculum
+status: accepted, the feedback budget's home amended by ADR 063 to the curriculum, the own sentence's move to a lesson's second part proposed by ADR 068
 date: 2026-12-03
 ---
 # Sentence feedback is the first runtime model call

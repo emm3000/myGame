@@ -1,5 +1,5 @@
 ---
-status: accepted, the pick of the browser's voice and its rate amended 2026-12-08, the Town tab removed by ADR 063
+status: accepted, the pick of the browser's voice and its rate amended 2026-12-08, the Town tab removed by ADR 063, the web's shell kept while Android leaves it, and a new place for the voice on the phone alone, proposed by ADR 068
 date: 2026-12-03
 ---
 # The web takes Android's shell and look
