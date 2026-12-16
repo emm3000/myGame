@@ -57,6 +57,13 @@ internal fun ComposeContentTestRule.assertWhollyInView(line: String) {
     assertTrue("$line is drawn from $top to $bottom of $screen", top >= screen.top && bottom <= screen.bottom)
 }
 
+internal const val PAST_A_DOUBLE_TAP: Long = 400
+
+internal fun ComposeContentTestRule.waitPastADoubleTap() {
+    mainClock.advanceTimeBy(PAST_A_DOUBLE_TAP)
+    waitForIdle()
+}
+
 internal fun TestScope.openReview(
     learning: FakeLearningRepository,
     deviceNow: Instant = firstReadAt,

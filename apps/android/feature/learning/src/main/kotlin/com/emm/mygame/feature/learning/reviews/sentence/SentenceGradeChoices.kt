@@ -40,7 +40,7 @@ internal fun SentenceGradeChoices(
                 isBusy = reviewing.isBusy,
                 busyDescription = chromeResource(R.string.review_waiting),
                 onClick = { onIntent(ReviewIntent.GradeTapped(grade)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().ignoringADoubleTap(),
             )
         }
     }

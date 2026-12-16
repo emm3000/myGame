@@ -17,6 +17,7 @@ import com.emm.mygame.feature.learning.reviews.homeRecall
 import com.emm.mygame.feature.learning.reviews.isButton
 import com.emm.mygame.feature.learning.reviews.quietListen
 import com.emm.mygame.feature.learning.reviews.reviewCardOf
+import com.emm.mygame.feature.learning.reviews.waitPastADoubleTap
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +78,7 @@ class SentenceListenScreenTest {
     fun `a phone with no voice leaves the grade to be tapped`() {
         draw(recallingSentence(stage = comparedStage, listen = mutedListen))
 
+        composeRule.waitPastADoubleTap()
         composeRule.onNodeWithText("Tenía la palabra").performScrollTo().performClick()
 
         assertEquals(listOf<ReviewIntent>(ReviewIntent.GradeTapped(SentenceGrade.Close)), intents)

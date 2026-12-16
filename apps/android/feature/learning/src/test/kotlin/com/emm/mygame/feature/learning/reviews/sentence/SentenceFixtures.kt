@@ -38,6 +38,22 @@ internal val homeComparison: SentenceComparison = SentenceComparison(
 
 internal val comparedStage: ReviewUiState.SentenceStage = ReviewUiState.SentenceStage.Compared(homeComparison)
 
+internal val longComparedStage: ReviewUiState.SentenceStage = ReviewUiState.SentenceStage.Compared(
+    SentenceComparison(
+        word = "such as",
+        frame = listOf(
+            SentenceComparison.FrameSpan(text = "The town needs workers for places ", isMissed = false),
+            SentenceComparison.FrameSpan(text = "such as", isMissed = true),
+            SentenceComparison.FrameSpan(text = " the farm and the factory.", isMissed = false),
+        ),
+        typed = listOf(
+            SentenceComparison.TypedSpan(text = "The town needs workers for places ", isExtra = false),
+            SentenceComparison.TypedSpan(text = "like", isExtra = true),
+            SentenceComparison.TypedSpan(text = " the farm and the factory.", isExtra = false),
+        ),
+    ),
+)
+
 internal fun recallingSentence(
     stage: ReviewUiState.SentenceStage,
     typed: String = "",

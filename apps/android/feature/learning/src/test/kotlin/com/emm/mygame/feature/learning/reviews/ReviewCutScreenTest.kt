@@ -77,6 +77,7 @@ class ReviewCutScreenTest {
         openOn(homeSentence.copy(comparison = homeComparison))
         learning.answerReview(ReviewAnswerResult.Unreachable)
 
+        composeRule.waitPastADoubleTap()
         composeRule.onNodeWithText("Tenía la palabra").performScrollTo().performClick()
         composeRule.waitForIdle()
 

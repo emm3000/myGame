@@ -20,11 +20,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.learning.SentenceComparison
+import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
+import com.emm.mygame.feature.learning.reviews.CUT_LINE
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.quietListen
@@ -107,7 +108,7 @@ class SentenceComparisonOpeningTest {
         scrollToTheTop()
 
         val sounding: ReviewUiState.ListenState = quietListen.copy(isSounding = true)
-        composeRule.runOnIdle { shown.value = recallingSentence(stage = longStage, listen = sounding) }
+        composeRule.runOnIdle { shown.value = recallingSentence(stage = longComparedStage, listen = sounding) }
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText("Repaso").assertIsDisplayed()
@@ -169,7 +170,78 @@ class SentenceComparisonOpeningTest {
         composeRule.onNodeWithText("Repaso").assertIsDisplayed()
     }
 
+    @Test
+    fun `keeps both grades in view when the comparison replaces a drawn skeleton`() {
+        composeRule.mainClock.autoAdvance = false
+        shown.value = ReviewUiState.Loading
+        draw(phone = smallPage)
+        composeRule.mainClock.advanceTimeBy(SLOW_READ_MILLIS)
+
+        shown.value = comparing
+        composeRule.mainClock.advanceTimeBy(MyGameTransitions.HOLD_MILLIS.toLong() * 2)
+
+        composeRule.onNodeWithText("Tu frase no es igual.").assertExists()
+        assertGradesInView()
+    }
+
+    @Test
+    fun `keeps both grades in view when the voice is found missing`() {
+        open(phone = smallPage)
+
+        showMissingVoice()
+
+        assertGradesInView()
+    }
+
+    @Test
+    fun `leaves the learner's scroll alone when the voice is found missing`() {
+        open(phone = smallPage)
+        scrollToTheTop()
+
+        showMissingVoice()
+
+        composeRule.onNodeWithText("Repaso").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun `keeps both grades in view under the line of a cut grade`() {
+        open(phone = smallPage)
+
+        cutTheGrade()
+
+        assertGradesInView()
+        assertInView(CUT_LINE)
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun `brings the line of a cut grade into view where the grades do not fit under it`() {
+        open(phone = smallPageOnItsSide)
+
+        cutTheGrade()
+
+        assertInView(CUT_LINE)
+    }
+
+    private fun showMissingVoice() {
+        val muted: ReviewUiState.ListenState = quietListen.copy(canListen = false)
+        composeRule.runOnIdle { shown.value = recallingSentence(stage = longComparedStage, listen = muted) }
+        composeRule.waitForIdle()
+    }
+
+    private fun cutTheGrade() {
+        composeRule.runOnIdle { shown.value = comparing.copy(step = ReviewUiState.ReviewStep.Unreachable) }
+        composeRule.waitForIdle()
+    }
+
     private fun open(phone: DpSize, language: CopyLanguage = spanishScaffold) {
+        draw(phone, language)
+        composeRule.runOnIdle { shown.value = comparing }
+        composeRule.waitForIdle()
+    }
+
+    private fun draw(phone: DpSize, language: CopyLanguage = spanishScaffold) {
         window = phone
         restoration.setContent {
             val drawnIn: DpSize = remember { window }
@@ -181,8 +253,6 @@ class SentenceComparisonOpeningTest {
                 }
             }
         }
-        composeRule.runOnIdle { shown.value = comparing }
-        composeRule.waitForIdle()
     }
 
     private fun turnTo(turned: DpSize) {
@@ -199,32 +269,18 @@ class SentenceComparisonOpeningTest {
         question: String = "¿Tenías la palabra «such as»?",
         grades: List<String> = listOf("Tenía la palabra", "No tenía la palabra"),
     ) {
-        val page: Rect = composeRule.onNode(hasScrollAction()).fetchSemanticsNode().boundsInRoot
-        (grades + question).forEach { line: String ->
-            val drawn: SemanticsNode = composeRule.onNode(hasText(line)).fetchSemanticsNode()
-            val top: Float = drawn.positionInRoot.y
-            val bottom: Float = top + drawn.size.height
-            assertTrue("$line is drawn from $top to $bottom of $page", top >= page.top && bottom <= page.bottom)
-        }
+        (grades + question).forEach(::assertInView)
     }
 
-    private val longStage: ReviewUiState.SentenceStage = ReviewUiState.SentenceStage.Compared(
-        SentenceComparison(
-            word = "such as",
-            frame = listOf(
-                SentenceComparison.FrameSpan(text = "The town needs workers for places ", isMissed = false),
-                SentenceComparison.FrameSpan(text = "such as", isMissed = true),
-                SentenceComparison.FrameSpan(text = " the farm and the factory.", isMissed = false),
-            ),
-            typed = listOf(
-                SentenceComparison.TypedSpan(text = "The town needs workers for places ", isExtra = false),
-                SentenceComparison.TypedSpan(text = "like", isExtra = true),
-                SentenceComparison.TypedSpan(text = " the farm and the factory.", isExtra = false),
-            ),
-        ),
-    )
+    private fun assertInView(line: String) {
+        val page: Rect = composeRule.onNode(hasScrollAction()).fetchSemanticsNode().boundsInRoot
+        val drawn: SemanticsNode = composeRule.onNode(hasText(line)).fetchSemanticsNode()
+        val top: Float = drawn.positionInRoot.y
+        val bottom: Float = top + drawn.size.height
+        assertTrue("$line is drawn from $top to $bottom of $page", top >= page.top && bottom <= page.bottom)
+    }
 
-    private val comparing: ReviewUiState.Reviewing = recallingSentence(stage = longStage)
+    private val comparing: ReviewUiState.Reviewing = recallingSentence(stage = longComparedStage)
 
     private val spanishScaffold: CopyLanguage = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold)
 
@@ -234,5 +290,8 @@ class SentenceComparisonOpeningTest {
         val phone: DpSize = DpSize(width = 411.dp, height = 891.dp)
         val phoneOnItsSide: DpSize = DpSize(width = 891.dp, height = 411.dp)
         val smallPhone: DpSize = DpSize(width = 360.dp, height = 640.dp)
+        val smallPage: DpSize = DpSize(width = 360.dp, height = 544.dp)
+        val smallPageOnItsSide: DpSize = DpSize(width = 640.dp, height = 264.dp)
+        const val SLOW_READ_MILLIS: Long = 500
     }
 }

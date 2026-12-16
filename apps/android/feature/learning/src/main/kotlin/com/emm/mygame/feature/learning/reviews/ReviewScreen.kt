@@ -46,6 +46,7 @@ internal fun ReviewScreen(
             .fillMaxSize()
             .background(MyGameTheme.colors.surface)
             .safeDrawingPadding()
+            .then(if (state.isAwaitingGrade) Modifier.followingItsEnd(scroll) else Modifier)
             .verticalScroll(scroll)
             .padding(start = MyGameSpacing.step4, end = MyGameSpacing.step4, top = MyGameSpacing.step8)
             .padding(bottom = MyGameSpacing.step8),
