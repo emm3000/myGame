@@ -6,7 +6,7 @@ A QA peer walks the short written cases below on its own emulator, with Google's
 
 The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). A case here covers only what the gate cannot see:
 
-- **The real api and database, end to end**: the acceptance criterion (`docs/PRODUCT_REQUIREMENTS.md`) and every verdict the server gives.
+- **The real api and database, end to end**: every verdict the server gives.
 - **System services**: the alarm, the notification, the permission dialog, a reboot, a time or time zone change (ADR 046, *How Android schedules it*).
 - **The real lifecycle**: background and return, rotation, process death, the real keyboard.
 - **The phone's voice and the network**: an engine with no voice (ADR 060, ADR 066), and a send that never leaves the phone.
@@ -16,9 +16,9 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 ## Admission
 
 - A case is admitted only if it cites a PRD row or an ADR section that exists on trunk, and only if it needs a device. A check a Robolectric test can make becomes a ticket for a gate test instead (`.claude/rules/android-testing.md`).
-- The plan holds at most 30 cases, and 6 to 8 of them are the smoke suite. It holds 30 today, 7 of them smoke. A new case replaces one, and the id of a case that leaves is never used again.
-- Edge cases come from the numbers the ADRs already hold: the levels on each side of 3 and of 7 (ADR 045), the 7 days of stability where a recall becomes a sentence recall (ADR 065), and midnight for the reminder's time (ADR 046).
-- **Main Street.** ADR 057 replaced the old home screen with the Today and Town tabs (*One back stack, Today at its base*) and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
+- The plan holds at most 30 cases, and at most 8 of them are the smoke suite. It holds 27 today, 5 of them smoke: SMK-02, SMK-05 and WRD-01 left with the town's screens (#2760). A new case replaces one, and the id of a case that leaves is never used again.
+- Edge cases come from the numbers the ADRs already hold: the 7 days of stability where a recall becomes a sentence recall (ADR 065), and midnight for the reminder's time (ADR 046).
+- **Main Street.** ADR 057 replaced the old home screen with the tabs (*One back stack, Today at its base*) and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
 - Every expected result below was checked against trunk's code, the catalog keys in `packages/catalog/en.json` and `es.json`, and the ADRs, never against a comment.
 
 ## The case format
@@ -29,13 +29,13 @@ A case is written as steps and `Verify` lines, in the player's terms, never as t
 - its **Source**, a PRD row or an ADR section;
 - its **Setup**, which names a recipe below or says *none*.
 
-A `Verify` line names the catalog key it reads, with its full namespace (`android.town.town_words_needed`), and gives the text in the account's scaffold language. A line in braces, such as `{count}`, is an ICU argument the server's answer fills.
+A `Verify` line names the catalog key it reads, with its full namespace (`android.today.today_reviews_due`), and gives the text in the account's scaffold language. A line in braces, such as `{count}`, is an ICU argument the server's answer fills.
 
 ### The suites
 
 | Suite | Its cases | Its box |
 |---|---|---|
-| `smoke` | the 7 SMK cases | 50 min |
+| `smoke` | the 5 SMK cases | 50 min |
 | `full` | the smoke cases and every case marked `full` | 90 min |
 | `learning`, *Lessons and reviews* | SMK-03, SMK-04, LES-03, REV-01, REV-02, REV-03, NET-01 | 90 min |
 | `learning`, *Layouts, bar and reminder* | RND-02, BAR-01, SMK-06, SMK-07, REM-01, REM-02, REM-04 to REM-09 | 90 min |
@@ -52,45 +52,28 @@ A run takes one row, its charter inside the box. The two `learning` halves are t
 - **The api** runs from the peer's worktree on the dispatch's `API_PORT`, over the peer's own Postgres and Mailpit containers, as `apps/api/CLAUDE.md` (*Local database*, *Local mail*) and `docs/agents/multi-session.md` (*Isolation*) describe. Never on Neon. On a fresh container, run `pnpm --filter @mygame/api db:migrate` before `pnpm --filter @mygame/api dev`.
 - **The app** is the debug APK pointed at that api: `taskpolicy -c utility ./gradlew assembleDebug -Pmygame.apiBaseUrl=http://10.0.2.2:<API_PORT>/` in `apps/android`, then `adb -s emulator-<port> install -r app/build/outputs/apk/debug/app-debug.apk`.
 - **The emulator** is the peer's own AVD, `mygame-<name>`, on API 36 (`apps/android/CLAUDE.md`, *Commands*). Every `adb` command carries `-s emulator-<port>`.
-- **Accounts.** Each case that changes state starts on a fresh account, `qa-<scaffold>-<case>@qa.test` with the password `qa-password-1`, signed up in the app, or by the shortcut in **Shortcuts that keep the box** when the case only needs the account in its Setup. `<scaffold>` is `es` or `none`, as the case's Setup says. `<town name>` is any name that is not blank, as `FoundTown` takes it.
+- **Accounts.** Each case that changes state starts on a fresh account, `qa-<scaffold>-<case>@qa.test` with the password `qa-password-1`, signed up in the app, or by the shortcut in **Shortcuts that keep the box** when the case only needs the account in its Setup. `<scaffold>` is `es` or `none`, as the case's Setup says.
 - **A bearer for the api**, when a Verify line reads the api: `curl -s -X POST http://localhost:<API_PORT>/auth/sign-in/native -H 'content-type: application/json' -d '{"email":"…","password":"qa-password-1"}' | jq -r .token`. That opens a second session and leaves the phone's alone.
 - **Typing.** The recall and the sentence recall fields ask the keyboard to leave an answer as typed (ADR 036, rule 9); the own-sentence field and every other field do not, so the keyboard may still correct there. What was seen on an emulator is in PR #2721: Gboard 15.1.08 on API 36, with the keys tapped on those two fields, never `adb shell input text`, so tap a string that must stay misspelled; no other keyboard was tried. The whole sentences of REV-02, NET-01 and WRD-03 need `%s` for each space and `\'` for an apostrophe, the command in double quotes: `adb -s emulator-<port> shell "input text we\'re%sat%sschool"` types `we're at school`.
 - **The database**: `docker exec -i mygame-<name>-pg psql -U postgres -d mygame_<name>`. Every SQL below runs there.
 
-### Recipe: an account and a town by the api
+### Recipe: an account by the api
 
-The shortcut in **Shortcuts that keep the box**. An account that only learns needs no town: it stops after the first call (ADR 063, section 4). `SignUpRequestSchema` requires `scaffold`, `es` or `none`, beside the email and the password. `POST /town` is signed in: native sign-up sets no cookie and answers the session token, which the second call sends as an `Authorization` bearer. The first call prints `201`, the second `200`:
+The shortcut in **Shortcuts that keep the box**. `SignUpRequestSchema` requires `scaffold`, `es` or `none`, beside the email and the password. Native sign-up sets no cookie and answers the session token. The call prints `201`:
 
 ```sh
 answer=$(mktemp)
 curl -s -o "$answer" -w '%{http_code}\n' -X POST http://localhost:<API_PORT>/auth/sign-up/native \
   -H 'content-type: application/json' \
   -d '{"email":"qa-<scaffold>-<case>@qa.test","password":"qa-password-1","scaffold":"<scaffold>"}'
-curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:<API_PORT>/town \
-  -H "authorization: Bearer $(jq -r .token "$answer")" \
-  -H 'content-type: application/json' -d '{"name":"<town name>"}'
 ```
 
 A sign-up body without `scaffold` answers `400` with an empty body, and a taken email `409`. The token in `$answer` is a session of its own, so it also serves as the case's bearer for the api.
 
-### Recipe: find the player and the town
+### Recipe: find the player
 
 ```sql
-SELECT p.id AS player_id, t.id AS town_id
-FROM players p LEFT JOIN towns t ON t.player_id = p.id
-WHERE lower(p.email) = lower('qa-none-wrd02@qa.test');
-```
-
-### Recipe: seed levels and stocks
-
-Storage level 3 holds 3400 of each stock (`content/town/storage.json`), so the stocks never bind a word case. Replace `<homes_level>` with the level the case's Setup names: SMK-05 needs 1, WRD-01 needs 2, WRD-02 needs 6 and WRD-03 needs 7.
-
-```sql
-INSERT INTO town_buildings (town_id, building, level)
-VALUES ('<town_id>', 'homes', <homes_level>), ('<town_id>', 'storage', 3)
-ON CONFLICT (town_id, building) DO UPDATE SET level = excluded.level;
-UPDATE towns SET money = 3000, food = 3000, power = 3000, material = 3000, stored_at = now()
-WHERE id = '<town_id>';
+SELECT id AS player_id FROM players WHERE lower(email) = lower('qa-none-wrd02@qa.test');
 ```
 
 ### Recipe: seed cards
@@ -219,7 +202,7 @@ BEGIN
 END $$;
 ```
 
-Edit the interval to suit the case. The season calendar is content (`town.json`'s `seasons.epoch`), so the shift does not move it. The state is that of a wait that ends now: it began one interval ago, under the seasons that ran then.
+Edit the interval to suit the case. The state is that of a wait that ends now: it began one interval ago.
 
 **Risk: a shift can be silently incomplete.** #1179's shift listed its 14 tables by hand, so a migration that added a timestamp column would have left that column unshifted, with no error. This recipe reads the columns from `information_schema`, but it still misses any instant that is not stored as `timestamp with time zone`: a `date`, a timestamp without a zone, an epoch number or text. Before each run, `rg -n 'timestamp\(|date\(|bigint\(|integer\(' apps/api/src -g '*Tables.ts'` must show every instant column as `timestamp(…, { withTimezone: true })`. Today the only `bigint` columns are identity ids. A shift that misses a column still runs cleanly and gives a state no real wait can reach. So a case that fails right after a shift is first checked against this rule before it is filed.
 
@@ -275,10 +258,10 @@ An exit of `124` means the wait ran out: after the cut, the phone never lost its
 - **The journey rules** of the android-cli skill (`~/.claude/skills/android-cli/references/journeys.md`) apply to every case. Do each step exactly as written, and on its own. When the app disagrees with a `Verify` line, the app is wrong, and the case fails. Keep debugging to a minimum and report the failure. A crash, an exit or a freeze fails the case.
 - **A count is read from the layout text**, never from a screenshot, since Google lists counting as inconsistent for agents.
 - **A screenshot waits for the frame to settle.** After a rotation or a font-scale change, wait about 1 s, or read `android layout` first and shoot only once it shows the new orientation or scale: #1248's shot was likely a frame of the rotation, since trunk did not reproduce it. A fail that rests on one screenshot is backed by a second shot, or by a screenrecord (`adb -s emulator-<port> shell screenrecord --time-limit 10 /sdcard/<case>.mp4`, then `adb -s emulator-<port> pull /sdcard/<case>.mp4`), before it is filed.
-- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Smoke's own server waits (the farm and homes 2) take about 5 minutes before any tapping; run 13 walked the 7 cases in 27 minutes, and the 15-minute charter comes on top, so the box holds them, rather than seeding them. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. Run 14 walked *Lessons and reviews* on both accounts in 38 minutes, before NET-01 held the session check; the other half of `learning` has not run yet. At run 12's rate:
+- **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Run 13 walked smoke's 7 cases of then in 27 minutes, about 5 of them server waits of the two that left, and the 15-minute charter comes on top, so the box holds the 5 of today. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. Run 14 walked *Lessons and reviews* on both accounts in 38 minutes, before NET-01 held the session check; the other half of `learning` has not run yet. At run 12's rate:
   - *Lessons and reviews* is about 70 minutes of walk and 15 of charter: NET-01 is worth five cases, REV-02 three, LES-03 two and the other four one each, 14 for each of the two accounts.
   - *Layouts, bar and reminder* is about 60 minutes of walk and 15 of charter: 11 cases, and RND-02's 12 screens in two positions on two accounts, 48 looks at about 40 seconds each.
-- **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native` and, when the case needs a town, `POST /town`, as **Recipe: an account and a town by the api** runs them; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
+- **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native`, as **Recipe: an account by the api** runs it; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
 - **Every run ends with one 15-minute exploratory charter** on what changed since the last run, which `git log --oneline <last run's SHA>..HEAD -- apps/android apps/api packages` lists. Repeated cases stop finding bugs. Record the charter in one line, and file what it finds as for any fail.
 
 ## Recording a run
@@ -325,19 +308,17 @@ For more than one image, write one `mktree` line per file. Link an image as `htt
 
 ### Sessions
 
-#### SMK-01 Sign up with Spanish help, then name the town · P0 · smoke
+#### SMK-01 Sign up with Spanish help, and be asked for no town · P0 · smoke
 
-Source: PRD M1, M2; ADR 038, *The setting*; ADR 063, section 4
+Source: PRD M1; ADR 038, *The setting*; ADR 063, section 4
 Setup: none; the app signed out, the phone in English
 
 1. Create an account, choosing Spanish as the help language.
-2. Verify the app opens on Today, its first card reading `android.today.today_study`, *Study lesson 1*, with no row of a town and no naming screen (ADR 063, section 4).
-3. Open the Town tab. Verify the naming screen reads `android.town.town_naming_title`, *Ponle nombre a tu pueblo*, over the navigation bar. Press system Back, verify Today shows, and open the Town tab again (ADR 057, *The navigation bar*).
-4. Name the town `Qaville` and start it. Verify the Town tab opens the town.
-5. Verify it shows `Qaville`, with money, food, power and material at or just above 400, 300, 200 and 500 (`town.json`'s `startingStocks`), read on the Storage place (`android.town.town_place_storage`), the only place that draws all four.
-6. Verify `players.scaffold` is `es` for that email.
+2. Verify the app opens on Today, its first card reading `android.today.today_study`, *Estudiar la lección 1*.
+3. Verify the bar holds three tabs, `android.shell.shell_navigation_today`, *Hoy*, `android.shell.shell_navigation_learn`, *Aprender*, and `android.shell.shell_navigation_me`, *Yo*. Open each. Verify none asks for a name, and that system Back from Learn and from Me shows Today (ADR 057, *The navigation bar*).
+4. Verify `players.scaffold` is `es` for that email.
 
-#### SES-01 Sign out, then sign in to the same town · P1 · full
+#### SES-01 Sign out, then sign in to the same account · P1 · full
 
 Source: PRD M1; ADR 046, *What the reminder is*
 Setup: SMK-01's account, the reminder on (REM-01)
@@ -346,7 +327,7 @@ Setup: SMK-01's account, the reminder on (REM-01)
 2. Verify the sign-in screen shows, with no `android.account.sign_in_session_ended` line.
 3. Verify `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 4. Sign in with the same email and password.
-5. Open the Town tab. Verify it shows the same town, with its levels kept.
+5. Open Learn. Verify each lesson reads as it did before the sign-out.
 6. Open Me. Verify the study reminder is off, so signing out cleared the switch.
 
 #### SES-02 A scaffold change redraws the frame and keeps the words · P1 · full
@@ -356,14 +337,14 @@ Setup: a `none` account with lesson 1 studied
 
 1. Open Me and choose Spanish as the help language.
 2. Verify `android.account.settings_saved`, *Guardado.*, and `android.account.settings_cards_kept`, *Tus palabras y tu progreso no cambian.*, both in Spanish.
-3. Go back to the town. Verify its frame is drawn in Spanish.
+3. Go back to Today. Verify its frame is drawn in Spanish.
 4. Verify `players.scaffold_version` went up by 1 and the player's card count did not change.
 5. Choose None again. Verify `android.account.settings_saved`, *Saved.*, and the frame back in English.
 
 #### SES-03 Process death returns to the same screen, signed in · P1 · full
 
 Source: PRD M1
-Setup: any account with a town
+Setup: any account
 
 1. Open Me.
 2. Send the app to the background, then kill its process: `adb shell am kill com.emm.mygame`.
@@ -371,38 +352,23 @@ Setup: any account with a town
 4. Verify Me shows, with no sign-in screen in between.
 5. Go back. Verify Today shows.
 
-### The acceptance criterion
-
-#### SMK-02 Building work finishes while the app is closed · P0 · smoke
-
-Source: PRD acceptance criterion; PRD M3, M6
-Setup: a fresh `none` account with a named town, and a bearer for it
-
-1. Start building work on the farm.
-2. Note the countdown's finish, then close the app and swipe it out of Recents.
-3. Wait until the finish has passed, plus one minute.
-4. Open the app.
-5. Verify the farm reads level 1, and the food rate is higher than it was before the work.
-6. Verify each of the four stocks drawn matches `GET /town`'s `amount` for that resource, read with the bearer in the same minute, to within one minute's `ratePerHour`.
-
 ### Lessons
 
-#### SMK-03 Lesson 1 starts with no town, and its reviews are due at once · P0 · smoke, learning
+#### SMK-03 Lesson 1 starts at once, and its reviews are due at once · P0 · smoke, learning
 
 Source: PRD S1; ADR 063, section 4; ADR 042, *A lesson's minutes teach its words*
-Setup: a fresh `none` account with no town
+Setup: a fresh `none` account
 
 1. Open Learn. Verify lesson 1 reads `android.school.school_lesson_words`, *5 words*, over `android.school.school_lesson_study`, *Study lesson 1*.
 2. Open Today and tap `android.today.today_study`, *Study lesson 1*, on its first card. Verify the lesson's words open at once, one at a time, with `android.school.school_lesson_word_position`, *Word 1 of 5*, and no countdown.
 3. Walk to the fifth word, scrolling down to `android.school.school_lesson_word_next`, *Next word*, where it is out of view. Verify each new word opens at its top, *Word 2 of 5* in view with no scroll, and the way on at the fifth reads `android.school.school_start_reviews`, *Start the reviews*.
 4. Go back without starting them. Verify Today shows, its first card `android.today.today_reviews_due`, *Reviews due: 5*, over `android.today.today_read_words`, *Read the words*.
 5. Open Learn. Verify it reads `android.school.school_reviews_due`, *Reviews due: 5*, and lesson 1 `android.school.school_lesson_studied`, *Studied*.
-6. Open the Town tab. Verify it is still the naming screen, `android.town.town_naming_title`, *Name your town*.
 
 #### LES-03 Read more, a text and a lesson's words can be read · P1 · learning
 
 Source: PRD S25; ADR 049, *Texts*; ADR 057, *What Keep going offers*; ADR 060, *Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen*
-Setup: a fresh `none` account with no town; the words of lessons 1 and 2, positions 1 to 10, stable and not due (*Recipe: seed cards*)
+Setup: a fresh `none` account; the words of lessons 1 and 2, positions 1 to 10, stable and not due (*Recipe: seed cards*)
 
 1. Open Today. Verify its first card is *Study lesson 3* and, under `android.today.today_keep_going`, *Read more*, sentences are drawn, each with `android.ui.ui_voice_sentence_say`, *Say it*.
 2. Tap *Say it* under one sentence. Verify `android.ui.ui_voice_listen`, *Listen*, and `android.ui.ui_voice_record`, *Record*, are drawn under it. Tap *Say it* under another. Verify the controls are under that one alone.
@@ -429,7 +395,7 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
 Source: ADR 036, *The rules*, rules 4, 5 and 9
-Setup: a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, *town*, its `last_review_at` one minute later (*Recipe: seed cards*); no town is needed
+Setup: a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, *town*, its `last_review_at` one minute later (*Recipe: seed cards*)
 
 1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
@@ -444,7 +410,7 @@ Setup: a fresh `none` account with two cards due for their day-2 recall, the wor
 #### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
 
 Source: PRD S27; ADR 065, sections 1 and 3; ADR 066, section 3; ADR 067, section 1
-Setup: a fresh `none` account with no town and four sentence recalls due (*Recipe: a card in review at 7 days or more, due*); a phone with a voice
+Setup: a fresh `none` account with four sentence recalls due (*Recipe: a card in review at 7 days or more, due*); a phone with a voice
 
 1. Start the reviews. Verify the first shows the gloss, *This is my ____.* and `android.learning.review_sentence_read_prompt`, *Read the sentence and think of the missing word. Then write the whole sentence without looking.*, with no *Listen*.
 2. Go on with `android.learning.review_sentence_start`, *Write the sentence*. Verify the gloss stays, the sentence with its gap is gone, and `android.learning.review_sentence_write_prompt` reads *Say the whole sentence out loud, with the missing word in it. Then write it.* Say it, or say nothing: the field answers either way. Type `this is my home`, follow `android.learning.review_sentence_read_again`, *Read the sentence again*, and come back. Verify the typed sentence is still there. Verify there is no *Listen* yet. Check it. Verify *Correct.*, with the whole sentence *This is my home.* under `android.learning.review_comparison_frame`, *The sentence*. Tap *Listen*. Verify the voice says the sentence, and go on while it sounds: it stops at the next card.
@@ -458,7 +424,7 @@ Setup: a fresh `none` account with no town and four sentence recalls due (*Recip
 #### REV-03 With no voice a recognition is a page, and every review can still be answered · P1 · learning
 
 Source: ADR 066, section 5; ADR 060, *The phone's voice*
-Setup: a fresh `none` account with no town; the word at position 1 a sentence recall due, and the word at position 2 in learning, due for its second recognition (*Recipe: seed cards*); a phone with no voice
+Setup: a fresh `none` account; the word at position 1 a sentence recall due, and the word at position 2 in learning, due for its second recognition (*Recipe: seed cards*); a phone with no voice
 
 1. Start the reviews. On the sentence recall, write `this is home`. Verify the comparison, with *Listen* blocked over its reason, `android.ui.ui_voice_listen_blocked`, *Townword can't use a US English voice on your phone right now.* Read the reason on a screenshot: `android layout` does not print it.
 2. Choose *I had the word*. Verify *Close. You had the word.*
@@ -466,14 +432,14 @@ Setup: a fresh `none` account with no town; the word at position 1 a sentence re
 4. Choose the right meaning. Verify *Correct.*
 5. Put the voice back (*Recipe: a phone with a voice, and one with none*).
 
-#### BAR-01 A review falling due raises the bar's count while the Town tab is open · P1 · learning
+#### BAR-01 A review falling due raises the bar's count while Me is open · P1 · learning
 
 Source: ADR 057, *The navigation bar*; PRD S22
-Setup: a fresh `none` account with a named town; the words at positions 2 to 5 stable and not due, and the word at position 1 in learning, its `last_review_at` 7 minutes ago, so it falls due in 3 minutes (*Recipe: seed cards*)
+Setup: a fresh `none` account; the words at positions 2 to 5 stable and not due, and the word at position 1 in learning, its `last_review_at` 7 minutes ago, so it falls due in 3 minutes (*Recipe: seed cards*)
 Until #2700 merges, step 3 fails: the count does not rise until Learn is opened. That fail is expected. Record it with `#2700` in the Note column and file nothing.
 
 1. Open Learn. Verify *No reviews due now.*, and no count on the bar's Learn tab.
-2. Open the Town tab and stay on it, with no tap, until the review has fallen due, plus one minute.
+2. Open Me and stay on it, with no tap, until the review has fallen due, plus one minute.
 3. Verify the Learn tab now carries `android.shell.shell_navigation_reviews_due`, *Reviews due: 1*.
 4. Open Learn. Verify it reads *Reviews due: 1*.
 
@@ -482,7 +448,7 @@ Until #2700 merges, step 3 fails: the count does not rise until Learn is opened.
 #### NET-01 Each send cut before it leaves says so, and its retry counts once · P0 · learning
 
 Source: PRD M1, S1, S26, S27; ADR 036, *The rules*, rule 8
-Setup: a fresh `none` account with no town; the word at position 7, *people*, a sentence recall due, and the word at position 6, *town*, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
+Setup: a fresh `none` account; the word at position 7, *people*, a sentence recall due, and the word at position 6, *town*, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
 
 1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.school.school_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
 2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.school.school_sentence_check`, *Check my sentence*. Verify `android.school.school_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
@@ -494,55 +460,28 @@ Setup: a fresh `none` account with no town; the word at position 7, *people*, a 
 8. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for *town*, `hard`, with `near_miss_answer = 'twon'`.
 9. **Session check.** Stop the app (`adb -s emulator-<port> shell am force-stop com.emm.mygame`), cut the network and open the app (`adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity`). It may read `android.account.sign_in_checking_session`, *Checking your session…*, for a moment. Verify it then shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in to your town*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
 
-### Words open the town
+### Learned words
 
-The word cases run on `none` accounts, so that every line is in English whatever the chrome phase.
+The word cases run on `none` accounts, so that every line is in English whatever the chrome phase. A learned word is a retained one: count them with `SELECT count(*) FROM cards WHERE player_id = '<player_id>' AND retained_at IS NOT NULL;`.
 
-#### SMK-05 Level 2 needs no words, and level 3 is refused with none · P0 · smoke
+#### WRD-02 The review that retains a lesson's last word says so · P0 · full
 
-Source: ADR 045, *Words open building levels from 3*; PRD M4, M5
-Setup: a fresh `none` account; homes at level 1 and storage at 3, with 3000 of each stock (*Recipe: seed levels and stocks*)
+Source: ADR 045, *What the player sees*; ADR 065, section 1
+Setup: a fresh `none` account; 49 retained cards not due, and the word at position 50, *tomorrow*, stable and due for the sentence recall that retains it (*Recipe: seed cards*)
 
-1. On the Town tab, verify the homes' next level shows no `android.town.town_words_needed` line for level 2.
-2. Start homes 2. Verify it is admitted, and let it finish.
-3. Verify the homes' next level now reads `android.town.town_words_needed`, *Needs 10 words out of learning: 0 of 10*.
-4. Verify the town reads `android.town.town_words_reviewed`, *Words out of learning: 0*, and `android.town.town_words_learned`, *Learned words: 0*.
-5. Start homes 3. Verify the refusal `android.town.town_refusal_not_enough_words`, *This level needs 10 words out of learning and you have 0. Study new lessons and review the words that are due.*
-6. Verify the money drawn is unchanged and the build slot is still empty.
+1. Answer the due review with its whole sentence, *The mayor will come tomorrow.*, unaided.
+2. Verify `android.learning.review_correct`, then `android.learning.review_lesson_retained`, *You know every word of lesson 10 now:*, with the words of lesson 10.
+3. Verify the player has 50 learned words.
 
-#### WRD-01 The recall that holds the 10th stable word opens level 3 · P0 · full
+#### WRD-03 A hint keeps a word from being learned, and a miss takes one out · P1 · full
 
-Source: ADR 045, *What the player sees*
-Setup: a fresh `none` account; homes at 2; 9 stable cards not due, and 1 card due for its day-2 recall (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
+Source: ADR 045, *Considered options* (*The decision, together*), *The words a town holds*; ADR 036, *The rules*, rule 5; ADR 065, section 3
+Setup: a fresh `none` account; 48 retained cards not due; the word at position 49, *level*, retained and due, and the word at position 50, *tomorrow*, stable, not retained and due, its `last_review_at` one minute later (*Recipe: seed cards*)
 
-1. Verify the homes' next level reads *Needs 10 words out of learning: 9 of 10*.
-2. Start homes 3. Verify the refusal says *…needs 10 words out of learning and you have 9…*.
-3. Answer the due recall with its word, unaided.
-4. Verify `android.learning.review_correct`, *Correct.*, and no `android.learning.review_lesson_retained` line.
-5. Go to the town. Verify *Words out of learning: 10*, and no `android.town.town_words_needed` line on the homes' next level.
-6. Start homes 3. Verify it is admitted.
-
-#### WRD-02 The standing switches at level 7, and the 50th retained word opens it · P0 · full
-
-Source: ADR 045, *Words open building levels from 3*, *What the player sees*; ADR 065, section 1
-Setup: a fresh `none` account; homes at 6; 49 retained cards not due, and the word at position 50, *tomorrow*, stable and due for the sentence recall that retains it (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
-
-1. Verify the homes' next level reads `android.town.town_words_needed` with the retained standing, *Needs 50 learned words: 49 of 50*.
-2. Verify the town reads *Words out of learning: 50* and *Learned words: 49*.
-3. Start homes 7. Verify the refusal *This level needs 50 learned words and you have 49. Study new lessons and review the words that are due.*
-4. Answer the due review with its whole sentence, *The mayor will come tomorrow.*, unaided.
-5. Verify `android.learning.review_correct`, then `android.learning.review_lesson_retained`, *You know every word of lesson 10 now:*, with the words of lesson 10.
-6. Go to the town. Verify *Learned words: 50*. Start homes 7. Verify it is admitted.
-
-#### WRD-03 A hint keeps a word from being learned, and a miss takes one out and keeps the level · P1 · full
-
-Source: ADR 045, *Considered options* (*The decision, together*), *The words a town holds*, *Words open building levels from 3*; ADR 036, *The rules*, rule 5; ADR 065, section 3
-Setup: a fresh `none` account; homes at 7; 48 retained cards not due; the word at position 49, *level*, retained and due, and the word at position 50, *tomorrow*, stable, not retained and due, its `last_review_at` one minute later (*Recipe: seed levels and stocks*, *Recipe: seed cards*)
-
-1. Verify *Learned words: 49*, and the homes' next level reading *Needs 60 learned words: 49 of 60*.
+1. Verify the player has 49 learned words.
 2. On the first due review, *What ____ is your team?*, write `What thing is your team?`. Verify the comparison, *Missing from yours: level*. Choose *I didn't have the word*. Verify `android.learning.review_missed`, *You didn't have the word.*, *The right answer: level* and `android.learning.review_returns`, *This word will come back in a few minutes.*
 3. On the second, *The mayor will come ____.*, ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “t” and has 8 letters.* Write the whole sentence. Verify `android.learning.review_correct` and no `android.learning.review_lesson_retained` line.
-4. Go to the town. Verify *Learned words: 48*: the missed word left the count and the helped one did not enter it. Verify the homes are still at level 7, reading *Needs 60 learned words: 48 of 60*.
+4. Verify the player has 48 learned words: the missed word left the count and the helped one did not enter it.
 
 ### The study reminder
 
@@ -656,17 +595,17 @@ Each one owes its checks in light, in dark and at font scale 2.0 (`adb shell set
 #### RND-01 At font scale 2.0 the screens keep every label whole · P1 · full
 
 Source: ADR 057, *What the slices still owe*
-Setup: a fresh `none` account with a town; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
+Setup: a fresh `none` account; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
 
-1. Walk Today, Town and a place's page.
-2. Verify no text is cut, and the place page's art is no larger than at font scale 1.0.
-3. Verify the navigation bar's four labels and the button on Today's first card, which a fresh account's setup makes the lesson 1 offer (`FirstCard.Study`), show whole.
+1. Walk Today, Learn and Me.
+2. Verify no text is cut.
+3. Verify the navigation bar's three labels and the button on Today's first card, which a fresh account's setup makes the lesson 1 offer (`FirstCard.Study`), show whole.
 4. Turn the phone to landscape. Verify the same.
 
 #### RND-02 At font scale 2.0 every learning screen keeps its labels whole, upright and on its side · P1 · learning
 
 Source: ADR 057, *What the slices still owe*; ADR 065, section 3; ADR 066, section 2
-Setup: a fresh account with no town, once `es` and once `none`; the words at positions 1, 2 and 3 due for a recognition, a day-2 recall and a sentence recall, and positions 4 to 155 stable and not due (*Recipe: seed cards*); a phone with a voice; font scale 2.0
+Setup: a fresh account, once `es` and once `none`; the words at positions 1, 2 and 3 due for a recognition, a day-2 recall and a sentence recall, and positions 4 to 155 stable and not due (*Recipe: seed cards*); a phone with a voice; font scale 2.0
 
 Walk the screens below. At each one, look in portrait, then in landscape, then turn back (`adb shell settings put system accelerometer_rotation 0`, then `user_rotation 1` for landscape and `0` for portrait). Verify in both that no label is cut and every control can be reached by scrolling. The typed sentence and the typed word survive the turn. A turn closes the keyboard, so tap the field again in landscape. The word *work* shows a later frame at this stage, not lesson 1's.
 
