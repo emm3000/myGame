@@ -257,7 +257,7 @@ adb -s emulator-<port> shell cmd connectivity airplane-mode disable
 /usr/bin/timeout -k 1 60 sh -c 'until adb -s emulator-<port> shell nc -z -w 1 10.0.2.2 <API_PORT> 2>/dev/null; do sleep 1; done'
 ```
 
-An exit of `124` means the wait ran out: the phone was never cut, or never reached the api. Never wait on `IS_VALIDATED` in `dumpsys connectivity`: it matches with the network cut too.
+An exit of `124` means the wait ran out: after the cut, the phone never lost its network; after the return, it never reached the api. `137` means the same, the loop killed by `-k`. Never wait on `IS_VALIDATED` in `dumpsys connectivity`: it matches with the network cut too.
 
 `adb -s emulator-<port> shell settings get global airplane_mode_on` answers `0` when the case ends.
 
@@ -492,7 +492,7 @@ Setup: a fresh `none` account with no town; the word at position 7, *people*, a 
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
 6. **Answer, a word.** On *We have a school in our ____.*, type `town`, hide the keyboard with back, cut the network and send it with *Check*, never with the keyboard's *Done*. Verify the same line, the keyboard still closed, and the word still in its field. Put the network back and check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of. Type it again and check it. Verify *Correct.*
 7. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for *town*, `good`.
-8. **Session check.** Stop the app (`adb shell am force-stop com.emm.mygame`), cut the network and open the app. Verify it shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in to your town*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
+8. **Session check.** Stop the app (`adb -s emulator-<port> shell am force-stop com.emm.mygame`), cut the network and open the app (`adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity`). It may read `android.account.sign_in_checking_session`, *Checking your session…*, for a moment. Verify it then shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in to your town*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
 
 ### Words open the town
 
