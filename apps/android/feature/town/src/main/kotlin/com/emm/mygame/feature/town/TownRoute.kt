@@ -26,7 +26,6 @@ fun TownRoute(
         place = place,
         onIntent = viewModel::onIntent,
         onPlaceOpen = navigation.onPlaceOpen,
-        onNewsOpen = navigation.onNewsOpen,
         onSchoolOpen = navigation.onSchoolOpen,
         modifier = modifier,
         ring = ring,

@@ -11,13 +11,11 @@ internal fun LearnerSnapshot.todayAt(
     now: Instant,
     gap: Duration,
     start: TodayUiState.LessonStart,
-    town: TodayUiState.TownRows?,
     keepGoing: TodayUiState.KeepGoing?,
 ): TodayUiState.Content = TodayUiState.Content(
     eyebrow = if (hasStudiedALesson()) TodayUiState.Eyebrow.WhatIsNext else TodayUiState.Eyebrow.StartHere,
     first = firstCardAt(now, gap),
     start = start,
-    town = town,
     keepGoing = keepGoing,
 )
 

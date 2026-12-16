@@ -115,7 +115,6 @@ class TownWordsScreenTest {
                     place = TownBuildingKind.Farm,
                     onIntent = {},
                     onPlaceOpen = {},
-                    onNewsOpen = {},
                     onSchoolOpen = {},
                 )
             }

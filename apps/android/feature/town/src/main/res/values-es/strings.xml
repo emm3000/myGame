@@ -26,7 +26,6 @@
     <string name="town_naming_mayor">Ahora diriges tu propio pueblo.</string>
     <string name="town_naming_submit">Empezar</string>
     <string name="town_naming_title">Ponle nombre a tu pueblo</string>
-    <string name="town_news_link">Noticias del pueblo</string>
     <string name="town_not_built">Sin construir</string>
     <string name="town_people">Gente: {free, plural, =1 {1 libre} other {{free, number,0} libres}}, {atWork} trabajando</string>
     <string name="town_people_at_work">Gente trabajando: +{people}</string>

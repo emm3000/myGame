@@ -3,7 +3,6 @@ package com.emm.mygame.core.network.reminder
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyAnswerSink
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.network.platform.TokenStore
 import java.util.concurrent.atomic.AtomicLong
 
@@ -42,14 +41,6 @@ class StudyAnswers(tokenStore: TokenStore, private val sink: StudyAnswerSink) {
             if (request.isForgotten() || request.wasSentBefore(lastCardsSend)) return
             lastCardsSend = request.order
             sink.reviewsAnswered(reviews)
-        }
-    }
-
-    internal fun reportAnswered(request: StudyRequest, report: TownReport) {
-        synchronized(holding) {
-            if (request.isForgotten() || request.wasSentBefore(lastCardsSend)) return
-            lastCardsSend = request.order
-            sink.reportAnswered(report)
         }
     }
 

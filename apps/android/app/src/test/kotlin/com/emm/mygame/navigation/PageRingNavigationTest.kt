@@ -2,9 +2,7 @@ package com.emm.mygame.navigation
 
 import androidx.compose.ui.test.assertIsDisplayed
 import com.emm.mygame.Destination
-import com.emm.mygame.core.model.report.ReportReadResult
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -22,8 +20,6 @@ class PageRingNavigationTest(private val page: Page) : AppNavigationFixture() {
 
     @Test
     fun `each tab's root and each place's page draws the ring and reads the learner for it`() {
-        reports.answerRead(ReportReadResult.Read(nothingDue))
-        reports.answerNews(TownNewsReadResult.Read(emptyList()))
         showingStack(*page.stack.toTypedArray(), learnerRead = playedLearner(retainedWords = threeOfFive))
 
         waitForRing(THREE_OF_FIVE)

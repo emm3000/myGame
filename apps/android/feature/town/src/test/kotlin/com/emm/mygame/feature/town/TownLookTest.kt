@@ -137,7 +137,6 @@ class TownLookTest {
                 TownScreen(
                     place = null,
                     onPlaceOpen = {},
-                    onNewsOpen = {},
                     state = home.value,
                     onIntent = { },
                     onSchoolOpen = { },
@@ -474,7 +473,6 @@ class TownLookTest {
         TownScreen(
             place = place,
             onPlaceOpen = {},
-            onNewsOpen = {},
             state = state,
             onIntent = { },
             onSchoolOpen = { },

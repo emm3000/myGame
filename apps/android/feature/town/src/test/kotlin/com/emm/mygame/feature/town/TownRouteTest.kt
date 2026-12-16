@@ -54,7 +54,6 @@ class TownRouteTest {
                         TownRoute(
                             navigation = TownNavigation(
                                 onPlaceOpen = {},
-                                onNewsOpen = {},
                                 onSchoolOpen = {},
                             ),
                             place = TownBuildingKind.Office,

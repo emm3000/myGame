@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.DpRect
 import com.emm.mygame.core.designsystem.navigation.MyGameRing
 import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
 import com.emm.mygame.core.designsystem.text.MyGameLabel
-import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import org.junit.Assert.assertEquals
@@ -62,31 +61,19 @@ class MyGameTabHeaderTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp")
-    fun `sets the line under the title on the title's side`() {
-        drawHeader(title = MyGameLabel(text = TITLE, translation = null), under = { Under() })
-
-        val title: DpRect = boundsOf(TITLE)
-        val under: DpRect = boundsOf(UNDER)
-        assertEquals(title.left, under.left)
-        assertTrue("the line sits under the title", under.top >= title.bottom)
-        assertTrue("the line ends before the ring", under.right <= boundsOf(RING_NAME).left)
-    }
-
-    @Test
     @Config(qualifiers = "w360dp-h640dp", fontScale = 2.0f)
-    fun `stacks the ring under the title and its line when a word would break beside it`() {
-        drawHeader(title = MyGameLabel(text = TITLE, translation = null), under = { Under() })
+    fun `stacks the ring under the title when a word would break beside it`() {
+        drawHeader(title = MyGameLabel(text = TITLE, translation = null))
 
         val ring: DpRect = boundsOf(RING_NAME)
         assertEquals(0f, ring.left.value, HALF_PIXEL)
-        assertTrue("the ring sits under the line", ring.top >= boundsOf(UNDER).bottom)
+        assertTrue("the ring sits under the title", ring.top >= boundsOf(TITLE).bottom)
     }
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
     fun `gives the title its width before the ring's line`() {
-        drawHeader(title = MyGameLabel(text = TOWN_TITLE, translation = null), under = { Under() })
+        drawHeader(title = MyGameLabel(text = TOWN_TITLE, translation = null))
 
         assertEquals(1, titleLayout(TOWN_TITLE).lineCount)
         assertTrue("the ring ends the title's row", boundsOf(RING_NAME).left >= boundsOf(TOWN_TITLE).right)
@@ -95,31 +82,13 @@ class MyGameTabHeaderTest {
     @Test
     @Config(qualifiers = "w360dp-h640dp", fontScale = 2.0f)
     fun `sets a town title beside the ring on at most two lines or stacks the ring under it`() {
-        drawHeader(title = MyGameLabel(text = TOWN_TITLE, translation = null), under = { Under() })
+        drawHeader(title = MyGameLabel(text = TOWN_TITLE, translation = null))
 
         val ring: DpRect = boundsOf(RING_NAME)
         val isBesideOnTwoLines: Boolean =
             titleLayout(TOWN_TITLE).lineCount <= 2 && ring.left >= boundsOf(TOWN_TITLE).right
-        val isStacked: Boolean = ring.left.value < HALF_PIXEL && ring.top >= boundsOf(UNDER).bottom
+        val isStacked: Boolean = ring.left.value < HALF_PIXEL && ring.top >= boundsOf(TOWN_TITLE).bottom
         assertTrue("the title sits beside the ring on two lines at most, or stacks", isBesideOnTwoLines || isStacked)
-    }
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp")
-    fun `sets the line right under the title when the ring beside it takes three lines`() {
-        drawHeader(
-            title = MyGameLabel(text = TOWN_TITLE, translation = null),
-            under = { Under() },
-            ringName = LONG_RING_NAME,
-        )
-
-        val title: DpRect = boundsOf(TOWN_TITLE)
-        val under: DpRect = boundsOf(UNDER)
-        val ring: DpRect = boundsOf(LONG_RING_NAME)
-        val header: DpRect = composeRule.onNodeWithTag(HEADER).getUnclippedBoundsInRoot()
-        assertEquals(3, titleLayout(LONG_RING_NAME).lineCount)
-        assertEquals(title.bottom.value, under.top.value, ONE_DP)
-        assertEquals(maxOf(under.bottom, ring.bottom).value, header.bottom.value, ONE_DP)
     }
 
     @Test
@@ -168,14 +137,12 @@ class MyGameTabHeaderTest {
         return layouts.single()
     }
 
-    private fun drawHeader(title: MyGameLabel, under: @Composable () -> Unit = {}, ringName: String = RING_NAME) {
+    private fun drawHeader(title: MyGameLabel) {
         composeRule.setContent {
             MyGameTheme {
                 MyGameTabHeader(
                     title = title,
-                    modifier = Modifier.testTag(HEADER),
-                    ring = { Ring(name = ringName) },
-                    under = under,
+                    ring = { Ring(name = RING_NAME) },
                 )
             }
         }
@@ -198,23 +165,14 @@ class MyGameTabHeaderTest {
         MyGameRing(count = 0, total = 5, countBefore = 0, label = MyGameLabel(text = name, translation = null))
     }
 
-    @Composable
-    private fun Under() {
-        MyGameText(text = UNDER, style = MyGameTypography.label, color = MyGameTheme.colors.ink)
-    }
-
     private companion object {
         const val HALF_PIXEL: Float = 0.5f
-        const val ONE_DP: Float = 1f
-        const val HEADER: String = "header"
         const val RING: String = "ring"
         const val ODD_RING_PIXELS: Int = 21
         const val TITLE: String = "Aprender"
         const val TRANSLATION: String = "Learn"
         const val LONG_TITLE: String = "Saint Bartholomew of the Rivers · Pueblo"
         const val TOWN_TITLE: String = "Qaville · Pueblo"
-        const val UNDER: String = "Noticias del pueblo"
         const val RING_NAME: String = "0 de 5 palabras aprendidas"
-        const val LONG_RING_NAME: String = "12 de 40 palabras aprendidas"
     }
 }

@@ -11,11 +11,8 @@ import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
-import com.emm.mygame.core.testing.FakeReportRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.ReadingSpan
 import org.junit.Assert.assertEquals
@@ -36,8 +33,6 @@ class TodayKeepGoingViewModelTest {
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
-
-    private val towns: FakeTownRepository = FakeTownRepository()
 
     private val frames: FakeKeepGoingRepository = FakeKeepGoingRepository()
 
@@ -163,8 +158,7 @@ class TodayKeepGoingViewModelTest {
 
     private fun TestScope.shownOn(read: LearnerSnapshot): TodayViewModel {
         learner.answerRead(LearnerReadResult.Read(read))
-        towns.answerRead(TownReadResult.NoTown)
-        val viewModel: TodayViewModel = todayViewModelOf(learner, towns, FakeReportRepository(), frames)
+        val viewModel: TodayViewModel = todayViewModelOf(learner, frames)
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

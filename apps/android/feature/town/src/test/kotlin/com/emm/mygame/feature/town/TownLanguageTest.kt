@@ -120,7 +120,6 @@ class TownLanguageTest {
                     TownScreen(
                         place = place,
                         onPlaceOpen = {},
-                        onNewsOpen = {},
                         state = state,
                         onIntent = {},
                         onSchoolOpen = {},
@@ -149,9 +148,9 @@ class TownLanguageTest {
     fun `draws the town home in Spanish in the Spanish phase`() {
         show(spanishPhase)
 
-        assertDrawn("Riverton · Pueblo", "Noticias del pueblo", "Granja")
+        assertDrawn("Riverton · Pueblo", "Granja")
         assertDrawn("Necesitas 300 de dinero y 200 de comida más.")
-        assertNotDrawn("Riverton · Town", "Town News", "Farm")
+        assertNotDrawn("Riverton · Town", "Farm")
     }
 
     @Test
@@ -159,7 +158,6 @@ class TownLanguageTest {
         show(bothPhase)
 
         assertEnglishOverSpanish("Riverton · Town", "Riverton · Pueblo")
-        assertEnglishOverSpanish("Town News", "Noticias del pueblo")
         assertEnglishOverSpanish("Farm", "Granja")
     }
 
@@ -177,9 +175,9 @@ class TownLanguageTest {
     fun `draws the town home in English in the English phase`() {
         show(englishPhase)
 
-        assertDrawn("Riverton · Town", "Town News", "Farm")
+        assertDrawn("Riverton · Town", "Farm")
         assertDrawn("You need 300 money and 200 food more.")
-        assertNotDrawn("Riverton · Pueblo", "Noticias del pueblo", "Granja")
+        assertNotDrawn("Riverton · Pueblo", "Granja")
     }
 
     @Test
@@ -214,9 +212,9 @@ class TownLanguageTest {
     fun `draws the town home in English under none`() {
         show(noScaffold)
 
-        assertDrawn("Riverton · Town", "Town News", "Farm")
+        assertDrawn("Riverton · Town", "Farm")
         assertDrawn("You need 300 money and 200 food more.")
-        assertNotDrawn("Riverton · Pueblo", "Noticias del pueblo", "Granja")
+        assertNotDrawn("Riverton · Pueblo", "Granja")
     }
 
     @Test

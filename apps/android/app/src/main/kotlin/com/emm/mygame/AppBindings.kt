@@ -54,7 +54,6 @@ val appBindings: Module
         single { get<ApiRepositories>().learner }
         single { get<ApiRepositories>().learning }
         single { get<ApiRepositories>().sentenceFeedback }
-        single { get<ApiRepositories>().reports }
         single { get<ApiRepositories>().placements }
     }
 

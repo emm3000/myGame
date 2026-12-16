@@ -1,5 +1,6 @@
 package com.emm.mygame
 
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -12,11 +13,11 @@ import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.placement.Placement
 import com.emm.mygame.core.model.placement.PlacementChangeResult
 import com.emm.mygame.core.model.placement.PlacementReadResult
-import com.emm.mygame.core.model.town.news.TownNewsReadResult
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,11 +65,9 @@ class TownReadAgainNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `news opened with no town held reads no town`() {
-        reports.answerNews(TownNewsReadResult.Read(emptyList()))
-
-        showing(Destination.Today, Destination.Town, Destination.News)
-        waitFor(hasText(NO_NEWS))
+    fun `a text opened with no town held reads no town`() {
+        showing(Destination.Today, Destination.School, Destination.SchoolText(TextId("text-1")))
+        waitFor(hasText(LEARN_LINK).and(hasClickAction()))
         composeRule.waitForIdle()
 
         assertEquals(0, towns.readCount)
@@ -76,6 +75,6 @@ class TownReadAgainNavigationTest : SignedInScreenFixture() {
 
     private companion object {
         const val SKIP_PLACEMENT: String = "Saltar la prueba"
-        const val NO_NEWS: String = "No hay noticias."
+        const val LEARN_LINK: String = "Aprender"
     }
 }

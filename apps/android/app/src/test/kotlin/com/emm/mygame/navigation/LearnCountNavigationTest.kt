@@ -3,6 +3,7 @@ package com.emm.mygame.navigation
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.town.building.TownBuildingKind
 import org.junit.Assert.assertEquals
@@ -38,7 +39,7 @@ class LearnCountNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a review falling due while a door is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.News)
+        assertOneReadRaisesTheCountOver(Destination.Today, Destination.SchoolText(TextId("text-1")))
     }
 
     @Test

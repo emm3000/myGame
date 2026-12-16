@@ -6,7 +6,6 @@ import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
-import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownTextRepository
 import com.emm.mygame.core.network.account.ApiSessionRepository
@@ -20,13 +19,11 @@ import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
 import com.emm.mygame.core.network.learning.overview.LearnerAnswers
 import com.emm.mygame.core.network.placement.ApiPlacementRepository
 import com.emm.mygame.core.network.reminder.StudyAnswers
-import com.emm.mygame.core.network.report.ApiReportRepository
 import com.emm.mygame.core.network.town.ApiTownRepository
 import com.emm.mygame.core.network.town.ApiTownTextRepository
 import com.emm.mygame.core.network.town.TownApis
 import com.emm.mygame.core.network.town.TownAnswers
 import com.emm.mygame.core.network.town.TownReadFlight
-import com.emm.mygame.core.network.town.news.KnownTownNewsConverterFactory
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -137,14 +134,6 @@ class ApiRepositories internal constructor(
         )
     }
 
-    val reports: ReportRepository by lazy {
-        ApiReportRepository(
-            api = newSignedInApi(),
-            studyAnswers = studyAnswers,
-            ioDispatcher = ioDispatcher,
-        )
-    }
-
     val placements: PlacementRepository by lazy {
         ApiPlacementRepository(
             api = newSignedInApi(),
@@ -224,7 +213,6 @@ private fun ApiEndpoint.defaultApi(client: OkHttpClient): DefaultApi {
         .baseUrl(baseUrl)
         .client(client)
         .addConverterFactory(IsoInstantConverterFactory())
-        .addConverterFactory(MalformedBodyConverterFactory(KnownTownNewsConverterFactory(json)))
         .addConverterFactory(MalformedBodyConverterFactory(json.asConverterFactory("application/json".toMediaType())))
         .build()
     return retrofit.create(DefaultApi::class.java)

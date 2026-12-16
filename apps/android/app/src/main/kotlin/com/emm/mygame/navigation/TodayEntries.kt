@@ -25,7 +25,6 @@ internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
                         navigator.openAbove(Destination.Today, Destination.LessonWords(lesson, walked = emptyList()))
                     },
                     onReviewsOpen = navigator::openReviews,
-                    onNewsOpen = { navigator.openAbove(Destination.Today, Destination.News) },
                     onTextOpen = { text: TextId ->
                         navigator.openAbove(Destination.Today, Destination.SchoolText(text))
                     },

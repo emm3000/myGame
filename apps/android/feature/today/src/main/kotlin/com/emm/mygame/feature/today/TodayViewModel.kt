@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
-import com.emm.mygame.core.model.report.ReportRepository
-import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.voice.FrameVoice
@@ -20,8 +18,6 @@ import kotlin.time.Clock
 
 class TodayViewModel(
     learners: LearnerRepository,
-    towns: TownRepository,
-    reports: ReportRepository,
     frames: KeepGoingRepository,
     voice: PhoneVoice,
     recorder: PhoneRecorder,
@@ -35,8 +31,6 @@ class TodayViewModel(
     private val _effects: Channel<TodayEffect> = Channel(Channel.BUFFERED)
 
     val effects: Flow<TodayEffect> = _effects.receiveAsFlow()
-
-    private val news: TodayNews = TodayNews(reports, viewModelScope, clock, ::draw)
 
     private val frameVoice = FrameVoice(
         voice = voice,
@@ -58,12 +52,8 @@ class TodayViewModel(
         onLessonStarted = { lesson: LessonId -> _effects.trySend(TodayEffect.LessonStarted(lesson)) },
     )
 
-    private val town: TodayTown =
-        TodayTown(towns, viewModelScope, clock, onChange = ::draw, onReadAgain = news::read)
-
     init {
         learner.followAnswers()
-        town.followAnswers()
         frameVoice.followSounds()
     }
 
@@ -74,8 +64,6 @@ class TodayViewModel(
             TodayIntent.ScreenLeft -> leave()
             TodayIntent.RetryTapped -> learner.retry()
             is TodayIntent.StudyTapped -> learner.study(intent.lesson)
-            is TodayIntent.BuildTapped -> town.build(intent.building)
-            TodayIntent.NewsCloseTapped -> news.close()
             is TodayIntent.FrameWordTapped -> keepGoing.tap(intent.at)
             is TodayIntent.SayTapped -> keepGoing.say(intent.sentence)
             is TodayIntent.RecordAnswered -> frameVoice.answerAsk(intent.isGranted)
@@ -97,13 +85,10 @@ class TodayViewModel(
         frameVoice.show()
         keepGoing.expire()
         learner.show()
-        town.show()
-        news.read()
     }
 
     private fun hide() {
         learner.hide()
-        town.hide()
         frameVoice.hide()
     }
 
@@ -113,7 +98,7 @@ class TodayViewModel(
     }
 
     private fun draw() {
-        _state.value = learner.contentWith(town.rowsWith(news.whatHappened), keepGoing::offeredOn)
+        _state.value = learner.contentWith(keepGoing::offeredOn)
             ?: if (learner.isUnreachable) TodayUiState.Failed else TodayUiState.Loading
     }
 }

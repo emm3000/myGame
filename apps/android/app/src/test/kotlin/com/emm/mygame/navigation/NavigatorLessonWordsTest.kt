@@ -2,6 +2,7 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.shell.bar.Tab
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -101,7 +102,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
         val waysOn: List<Navigator.() -> Unit> = listOf(
             { openLesson(secondLesson, walked = listOf(firstLesson)) },
             { openReviews() },
-            { openAbove(Destination.Today, Destination.News) },
+            { openAbove(Destination.Today, Destination.SchoolText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
             { openTown() },

@@ -2,10 +2,8 @@ package com.emm.mygame.feature.today
 
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.formatQuantity
-import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.PlayerCopy
-import com.emm.mygame.core.ui.finishLabelOf
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.core.ui.titledFinishLabelOf
 
@@ -40,23 +38,6 @@ internal fun PlayerCopy.actionOf(card: TodayUiState.FirstCard): MyGameLabel? = w
 
 internal fun PlayerCopy.nextReviewOf(time: TodayUiState.TimeAt): MyGameLabel = chrome {
     titledFinishLabelOf(R.string.today_next_review, time.remaining, time.at, todayDurationCopy)
-}
-
-internal fun PlayerCopy.workTitleOf(work: TodayUiState.RunningWork): MyGameLabel = chrome {
-    text(R.string.today_work_ready_in, "place" to text(placeNameOf(work.building)), "level" to work.level.toString())
-}
-
-internal fun PlayerCopy.workTimeOf(work: TodayUiState.RunningWork): MyGameLabel =
-    chrome { finishLabelOf(work.remaining, work.finishesAt, todayDurationCopy) }
-
-internal fun placeNameOf(kind: TownBuildingKind): Int = when (kind) {
-    TownBuildingKind.Homes -> R.string.today_place_homes
-    TownBuildingKind.Farm -> R.string.today_place_farm
-    TownBuildingKind.Factory -> R.string.today_place_factory
-    TownBuildingKind.PowerStation -> R.string.today_place_power_station
-    TownBuildingKind.Storage -> R.string.today_place_storage
-    TownBuildingKind.School -> R.string.today_place_school
-    TownBuildingKind.Office -> R.string.today_place_office
 }
 
 internal fun PlayerCopy.startRefusalOf(start: TodayUiState.LessonStart): String? = when (start) {

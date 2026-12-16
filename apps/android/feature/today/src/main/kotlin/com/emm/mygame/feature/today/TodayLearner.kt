@@ -82,12 +82,10 @@ internal class TodayLearner(
 
     fun study(lesson: LessonId): Unit = start.study(lesson)
 
-    fun contentWith(
-        town: TodayUiState.TownRows?,
-        keepGoingOn: (LearnerNextStep) -> TodayUiState.KeepGoing?,
-    ): TodayUiState.Content? = held?.let { shown: LearnerSnapshot ->
-        shown.todayAt(now(), gap, start.status, town, keepGoing = keepGoingOn(shown.nextStep))
-    }
+    fun contentWith(keepGoingOn: (LearnerNextStep) -> TodayUiState.KeepGoing?): TodayUiState.Content? =
+        held?.let { shown: LearnerSnapshot ->
+            shown.todayAt(now(), gap, start.status, keepGoing = keepGoingOn(shown.nextStep))
+        }
 
     private fun readFirst() {
         isUnreachable = false

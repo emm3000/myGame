@@ -38,8 +38,6 @@ abstract class TownScreenFixture {
 
     protected val placeOpens: MutableList<TownBuildingKind> = mutableListOf()
 
-    protected var newsOpens: Int = 0
-
     protected val levelTwo: NextLevelLine = NextLevelLine(
         level = 2,
         costs = listOf(CostLine(TownResourceKind.Money, 150, isShort = false)),
@@ -130,7 +128,6 @@ abstract class TownScreenFixture {
                 place = place,
                 onIntent = { intent: TownIntent -> intents += intent },
                 onPlaceOpen = { opened: TownBuildingKind -> placeOpens += opened },
-                onNewsOpen = { newsOpens += 1 },
                 onSchoolOpen = { schoolOpens += 1 },
                 ring = ring,
             )

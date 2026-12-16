@@ -28,7 +28,6 @@ internal fun TownScreen(
     place: TownBuildingKind?,
     onIntent: (TownIntent) -> Unit,
     onPlaceOpen: (TownBuildingKind) -> Unit,
-    onNewsOpen: () -> Unit,
     onSchoolOpen: () -> Unit,
     modifier: Modifier = Modifier,
     ring: @Composable () -> Unit = {},
@@ -57,7 +56,6 @@ internal fun TownScreen(
                         content = content,
                         onIntent = onIntent,
                         onPlaceOpen = onPlaceOpen,
-                        onNewsOpen = onNewsOpen,
                         ring = ring,
                     )
                 } else {

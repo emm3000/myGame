@@ -179,7 +179,6 @@ class TodaySentenceVoiceScreenTest {
                     navigation = TodayNavigation(
                         onLessonOpen = {},
                         onReviewsOpen = {},
-                        onNewsOpen = {},
                         onTextOpen = {},
                         onRecordSettingsOpen = {},
                     ),
@@ -192,7 +191,6 @@ class TodaySentenceVoiceScreenTest {
         eyebrow = TodayUiState.Eyebrow.WhatIsNext,
         first = TodayUiState.FirstCard.CaughtUp(nextReview = null),
         start = TodayUiState.LessonStart.Idle,
-        town = null,
         keepGoing = TodayUiState.KeepGoing.Frames(
             sentences = sentences.map { sentence: String -> listOf(FrameSpan(text = sentence, support = null)) },
             readWordSpans = emptySet(),

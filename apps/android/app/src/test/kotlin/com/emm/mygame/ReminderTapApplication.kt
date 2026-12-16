@@ -4,7 +4,6 @@ import android.app.Application
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeThemeSettings
 import com.emm.mygame.core.testing.FakeTownRepository
@@ -20,8 +19,6 @@ class ReminderTapApplication : Application(), AppGraph {
 
     val learning: FakeLearningRepository = FakeLearningRepository()
 
-    val reports: FakeReportRepository = FakeReportRepository()
-
     val themes: FakeThemeSettings = FakeThemeSettings(ThemePick.System)
 
     override val graph: KoinApplication = fakeGraphOf(
@@ -30,7 +27,6 @@ class ReminderTapApplication : Application(), AppGraph {
             towns = towns,
             learner = learner,
             learning = learning,
-            reports = reports,
             themes = themes,
         ),
     )

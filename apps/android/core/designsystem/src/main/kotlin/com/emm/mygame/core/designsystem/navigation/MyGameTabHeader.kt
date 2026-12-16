@@ -13,7 +13,6 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
-import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
@@ -27,13 +26,11 @@ fun MyGameTabHeader(
     title: String,
     modifier: Modifier = Modifier,
     ring: @Composable () -> Unit = {},
-    under: @Composable () -> Unit = {},
 ) {
     MyGameTabHeader(
         title = MyGameLabel(text = title, translation = null),
         modifier = modifier,
         ring = ring,
-        under = under,
     )
 }
 
@@ -42,10 +39,9 @@ fun MyGameTabHeader(
     title: MyGameLabel,
     modifier: Modifier = Modifier,
     ring: @Composable () -> Unit = {},
-    under: @Composable () -> Unit = {},
 ) {
     Layout(
-        contents = listOf({ TabTitle(title = title) }, ring, under),
+        contents = listOf({ TabTitle(title = title) }, ring),
         measurePolicy = tabHeaderMeasurePolicy,
         modifier = modifier.fillMaxWidth(),
     )
@@ -58,11 +54,11 @@ private fun TabTitle(title: MyGameLabel) {
     }
 }
 
-private class TabHeaderParts(val titles: List<Measurable>, val rings: List<Measurable>, val unders: List<Measurable>)
+private class TabHeaderParts(val titles: List<Measurable>, val rings: List<Measurable>)
 
 private val tabHeaderMeasurePolicy: MultiContentMeasurePolicy =
     MultiContentMeasurePolicy { measurables: List<List<Measurable>>, constraints: Constraints ->
-        val parts = TabHeaderParts(titles = measurables[0], rings = measurables[1], unders = measurables[2])
+        val parts = TabHeaderParts(titles = measurables[0], rings = measurables[1])
         val width: Int = constraints.maxWidth
         val gap: Int = MyGameSpacing.step4.roundToPx()
         val startMaxWidth: Int = if (parts.rings.isEmpty()) width else width - gap - parts.rings.minIntrinsicWidthOf()
@@ -71,41 +67,34 @@ private val tabHeaderMeasurePolicy: MultiContentMeasurePolicy =
     }
 
 private fun TabHeaderParts.fitsStartIn(startMaxWidth: Int): Boolean {
-    val startMinWidth: Int = maxOf(titles.minIntrinsicWidthOf(), unders.minIntrinsicWidthOf())
     val oneLineHeight: Int = titles.minIntrinsicHeightAt(Constraints.Infinity)
     val wrappedHeight: Int = titles.minIntrinsicHeightAt(startMaxWidth)
-    return startMinWidth <= startMaxWidth && wrappedHeight <= TITLE_LINES_BESIDE_RING * oneLineHeight
+    return titles.minIntrinsicWidthOf() <= startMaxWidth && wrappedHeight <= TITLE_LINES_BESIDE_RING * oneLineHeight
 }
 
 private fun MeasureScope.oneRow(parts: TabHeaderParts, width: Int, startMaxWidth: Int, gap: Int): MeasureResult {
     val startConstraints = Constraints(maxWidth = maxOf(0, startMaxWidth))
     val titles: List<Placeable> = parts.titles.measureEach(startConstraints)
-    val unders: List<Placeable> = parts.unders.measureEach(startConstraints)
-    val startShare: Int = maxOf(titles.maxWidth(), unders.maxWidth()) + gap
+    val startShare: Int = titles.maxWidth() + gap
     val rings: List<Placeable> = parts.rings.measureEach(Constraints(maxWidth = maxOf(0, width - startShare)))
     val titleHeight: Int = titles.maxHeight()
     val ringHeight: Int = rings.maxHeight()
     val rowHeight: Int = maxOf(titleHeight, ringHeight)
     val titleTop: Int = (rowHeight - titleHeight) / 2
     val ringTop: Int = (rowHeight - ringHeight) / 2
-    val underTop: Int = titleTop + titleHeight
-    return layout(width, maxOf(underTop + unders.maxHeight(), ringTop + ringHeight)) {
+    return layout(width, rowHeight) {
         titles.forEach { placeable: Placeable -> placeable.place(0, titleTop) }
         rings.forEach { placeable: Placeable -> placeable.place(width - placeable.width, ringTop) }
-        unders.forEach { placeable: Placeable -> placeable.place(0, underTop) }
     }
 }
 
 private fun MeasureScope.stacked(parts: TabHeaderParts, width: Int): MeasureResult {
     val rowConstraints = Constraints(maxWidth = width)
     val titles: List<Placeable> = parts.titles.measureEach(rowConstraints)
-    val unders: List<Placeable> = parts.unders.measureEach(rowConstraints)
     val rings: List<Placeable> = parts.rings.measureEach(rowConstraints)
-    val underTop: Int = titles.maxHeight()
-    val ringTop: Int = underTop + unders.maxHeight() + MyGameSpacing.step2.roundToPx()
+    val ringTop: Int = titles.maxHeight() + MyGameSpacing.step2.roundToPx()
     return layout(width, ringTop + rings.maxHeight()) {
         titles.forEach { placeable: Placeable -> placeable.place(0, 0) }
-        unders.forEach { placeable: Placeable -> placeable.place(0, underTop) }
         rings.forEach { placeable: Placeable -> placeable.place(0, ringTop) }
     }
 }
@@ -139,7 +128,6 @@ private fun MyGameTabHeaderPreview() {
                     label = MyGameLabel(text = "0 of 5 words learned", translation = null),
                 )
             },
-            under = { MyGameTextLink(label = "Town News", onClick = {}) },
         )
     }
 }

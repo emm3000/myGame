@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="report_news_loading">Reading the news…</string>
-    <string name="report_news_none">No news.</string>
-    <string name="report_news_title">Town News</string>
-    <string name="report_refusal_unexpected">We could not reach the server. Try again in a moment.</string>
-    <string name="report_try_again">Try again</string>
-</resources>

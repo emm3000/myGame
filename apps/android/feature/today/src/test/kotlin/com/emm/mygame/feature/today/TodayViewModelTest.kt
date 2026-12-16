@@ -6,13 +6,8 @@ import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.town.TownReadResult
-import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.building.TownBuildingKind
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
-import com.emm.mygame.core.testing.FakeReportRepository
-import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -22,7 +17,6 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration
@@ -38,12 +32,9 @@ class TodayViewModelTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val towns: FakeTownRepository = FakeTownRepository()
-
     @Test
-    fun `Today shows the learner's next step with no town`() = runTest {
+    fun `Today shows the learner's next step`() = runTest {
         learner.answerRead(LearnerReadResult.Read(newLearner(lessonToStudy)))
-        towns.answerRead(TownReadResult.NoTown)
 
         val viewModel: TodayViewModel = shown()
 
@@ -51,20 +42,6 @@ class TodayViewModelTest {
             TodayUiState.FirstCard.Study(firstLesson, number = 1),
             (viewModel.state.value as? TodayUiState.Content)?.first,
         )
-    }
-
-    @Test
-    fun `the town rows hide when the player has no town`() = runTest {
-        repeat(2) { learner.answerRead(LearnerReadResult.Read(newLearner())) }
-        towns.answerRead(TownReadResult.Read(newTown(work = farmWorkLasting(2.minutes))))
-        val viewModel: TodayViewModel = shown()
-        towns.answerRead(TownReadResult.NoTown)
-
-        viewModel.onIntent(TodayIntent.ScreenHidden)
-        viewModel.onIntent(TodayIntent.ScreenShown)
-        runCurrent()
-
-        assertNull(contentOf(viewModel).town)
     }
 
     @Test
@@ -173,32 +150,8 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `a building work's row in In progress repaints each minute, then each second in its last minute`() = runTest {
-        val viewModel: TodayViewModel = shownOn(town = newTown(work = farmWorkLasting(2.minutes)))
-
-        viewModel.state.test {
-            assertEquals(farmWorkLeft(2.minutes), contentOf(awaitItem()).town?.work)
-            assertEquals(farmWorkLeft(1.minutes), contentOf(awaitItem()).town?.work)
-            assertEquals(farmWorkLeft(59.seconds), contentOf(awaitItem()).town?.work)
-            assertEquals(farmWorkLeft(58.seconds), contentOf(awaitItem()).town?.work)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `the town is read again at the work's finish`() = runTest {
-        val viewModel: TodayViewModel = shownOn(town = newTown(work = farmWorkLasting(2.minutes)))
-        towns.answerRead(TownReadResult.Read(newTown()))
-
-        advanceTimeBy(2.minutes)
-        runCurrent()
-
-        assertNull(contentOf(viewModel).town?.work)
-    }
-
-    @Test
-    fun `studying the lesson asks the learner's api to start it for a player with no town`() = runTest {
-        val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy), town = null)
+    fun `studying the lesson asks the learner's api to start it`() = runTest {
+        val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
 
         viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
         runCurrent()
@@ -310,49 +263,21 @@ class TodayViewModelTest {
         assertEquals(TodayUiState.FirstCard.Study(firstLesson, number = 1), contentOf(viewModel).first)
     }
 
-    @Test
-    fun `the first card is drawn while the town has not answered`() = runTest {
-        learner.answerRead(LearnerReadResult.Read(newLearner(lessonToStudy)))
-
-        val viewModel: TodayViewModel = shown()
-
-        assertEquals(TodayUiState.FirstCard.Study(firstLesson, number = 1), contentOf(viewModel).first)
-    }
-
-    @Test
-    fun `a town the first read could not reach joins Today at the retry`() = runTest {
-        learner.answerRead(LearnerReadResult.Read(newLearner()))
-        towns.answerRead(TownReadResult.Unreachable)
-        val viewModel: TodayViewModel = shown()
-        towns.answerRead(TownReadResult.Read(newTown(work = farmWorkLasting(5.minutes))))
-
-        advanceTimeBy(1.minutes)
-        runCurrent()
-
-        assertEquals(TownBuildingKind.Farm, contentOf(viewModel).town?.work?.building)
-    }
-
     private fun TestScope.shown(): TodayViewModel {
-        val viewModel: TodayViewModel =
-            todayViewModelOf(learner, towns, FakeReportRepository(), FakeKeepGoingRepository())
+        val viewModel: TodayViewModel = todayViewModelOf(learner, FakeKeepGoingRepository())
         stopsWithTheTest(viewModel)
         viewModel.onIntent(TodayIntent.ScreenShown)
         runCurrent()
         return viewModel
     }
 
-    private fun TestScope.shownOn(
-        read: LearnerSnapshot = newLearner(),
-        town: TownSnapshot? = newTown(),
-    ): TodayViewModel {
+    private fun TestScope.shownOn(read: LearnerSnapshot): TodayViewModel {
         learner.answerRead(LearnerReadResult.Read(read))
-        towns.answerRead(if (town == null) TownReadResult.NoTown else TownReadResult.Read(town))
         return shown()
     }
 
     private fun TestScope.shownOnUnreachable(): TodayViewModel {
         learner.answerRead(LearnerReadResult.Unreachable)
-        towns.answerRead(TownReadResult.Unreachable)
         return shown()
     }
 
@@ -374,13 +299,6 @@ class TodayViewModelTest {
 
     private fun nextReviewLeftOn(state: TodayUiState): Duration? =
         (contentOf(state).first as? TodayUiState.FirstCard.CaughtUp)?.nextReview?.remaining
-
-    private fun farmWorkLeft(remaining: Duration): TodayUiState.RunningWork = TodayUiState.RunningWork(
-        building = TownBuildingKind.Farm,
-        level = 2,
-        remaining = remaining,
-        finishesAt = readAt + 2.minutes,
-    )
 
     private fun twoReviewsDueAt(answeredAt: Instant): LearnerSnapshot =
         newLearner(LearnerNextStep.Reviews(count = 2, readFirst = emptyList()), answeredAt = answeredAt)

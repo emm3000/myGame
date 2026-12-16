@@ -9,7 +9,6 @@ import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
-import com.emm.mygame.core.model.report.TownReport
 import com.emm.mygame.core.projection.StudyReminderFacts
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.reminder.StudyReminderSink
@@ -96,15 +95,6 @@ class StudyReminderSinkTest {
     }
 
     @Test
-    fun `a Report answer with due cards waits from its read`() = runTest {
-        val reportReadAt: Instant = Instant.parse("2026-11-17T09:00:42Z")
-
-        sink().reportAnswered(reportOf(dueCount = 2, readAt = reportReadAt))
-
-        assertEquals(StudyReminderFacts(cardsWaitingFrom = reportReadAt), store.facts.value)
-    }
-
-    @Test
     fun `asks the learner once after a reviews answer with nothing due while on`() = runTest {
         store.choose(reminderOn)
 
@@ -112,26 +102,6 @@ class StudyReminderSinkTest {
         runCurrent()
 
         assertEquals(1, learner.readCount)
-    }
-
-    @Test
-    fun `asks the learner once after a Report answer with nothing due while on`() = runTest {
-        store.choose(reminderOn)
-
-        sink().reportAnswered(reportOf(dueCount = 0, readAt = readAt))
-        runCurrent()
-
-        assertEquals(1, learner.readCount)
-    }
-
-    @Test
-    fun `asks nothing after a Report with due cards`() = runTest {
-        store.choose(reminderOn)
-
-        sink().reportAnswered(reportOf(dueCount = 2, readAt = readAt))
-        runCurrent()
-
-        assertEquals(0, learner.readCount)
     }
 
     @Test
@@ -146,10 +116,7 @@ class StudyReminderSinkTest {
 
     @Test
     fun `asks nothing while off`() = runTest {
-        val sink: StudyReminderSink = sink()
-
-        sink.reviewsAnswered(nothingDue)
-        sink.reportAnswered(reportOf(dueCount = 0, readAt = readAt))
+        sink().reviewsAnswered(nothingDue)
         runCurrent()
 
         assertEquals(0, learner.readCount)
@@ -169,7 +136,7 @@ class StudyReminderSinkTest {
     fun `a session change clears the switch, the time and the facts`() = runTest {
         store.choose(StudyReminderChoice(isOn = true, time = LocalTime.of(7, 30)))
         val sink: StudyReminderSink = sink()
-        sink.reportAnswered(reportOf(dueCount = 2, readAt = readAt))
+        sink.learnerAnswered(answeredLearner(reviewsStep), areCardsFresh = true)
 
         sink.sessionChanged()
 
@@ -209,14 +176,6 @@ class StudyReminderSinkTest {
         dueAt = readAt,
         gloss = "hogar",
         gappedFrame = emptyList(),
-    )
-
-    private fun reportOf(dueCount: Int, readAt: Instant): TownReport = TownReport(
-        dueCount = dueCount,
-        readFirst = emptyList(),
-        nextDueAt = nextDueAt,
-        news = emptyList(),
-        readAt = readAt,
     )
 
     private fun answeredLearner(nextStep: LearnerNextStep): LearnerSnapshot =

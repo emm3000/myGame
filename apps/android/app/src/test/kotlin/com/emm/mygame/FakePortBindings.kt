@@ -10,7 +10,6 @@ import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.reminder.StudyReminderSettings
-import com.emm.mygame.core.model.report.ReportRepository
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.core.model.town.TownReader
@@ -27,7 +26,6 @@ import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
@@ -50,7 +48,6 @@ fun fakePortBindings(
     learner: LearnerRepository = FakeLearnerRepository(),
     learning: LearningRepository = FakeLearningRepository(),
     sentenceFeedback: SentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
-    reports: ReportRepository = FakeReportRepository(),
     placements: PlacementRepository = FakePlacementRepository(),
     studyReminders: StudyReminderSettings = FakeStudyReminderSettings(StudyReminderChoice.firstChoice),
     reminderNotifications: ReminderNotifications = FakeReminderNotifications(areAllowed = true, canAsk = true),
@@ -68,7 +65,6 @@ fun fakePortBindings(
     single { learner }
     single { learning }
     single { sentenceFeedback }
-    single { reports }
     single { placements }
     single { studyReminders }
     single { reminderNotifications }

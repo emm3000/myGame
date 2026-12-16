@@ -9,7 +9,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | Module | What it holds |
 |---|---|
 | `app` | The composition root: six files at the root (`MainActivity`, `MyGameApplication`, `StudyReminderReceiver`, `Destination`, `AppGraph`, `AppBindings`), the entry points the system starts, `Destination`, which the back stack saves, and the Koin graph (ADR 058): `AppGraph`, the interface every application object implements, whose one member is the graph, which `MyGameApplication` builds from `appBindings`, and `AppBindings`, the root bindings, which include `ScreenBindings`, `ReminderBindings`, `ThemeBindings` and `VoiceBindings` and bind the clock, the session's token store and its cipher, `SessionEnds`, the player's languages, `ApiRepositories` and the repositories it builds; and five packages: `navigation` (`AppNavigation`, `Navigator`, one `*Entries` file per feature module with destinations, `ScreenBindings`, which includes each feature's bindings and binds `ShellReadsViewModel` and `PlayerLanguageViewModel`, and `ShellReadsIntent`, `ShellReadsViewModel` and `LearnerFollow`, which only `AppNavigation` drives), `account` (the player's language around every screen), `reminder` (the study reminder's alarm, store, sink, notifications and bindings), `theme` (the picked theme, its store and its bindings) and `voice` (the phone's voice and the player's recorder, their `TextToSpeech` and `MediaRecorder` adapters, the microphone ask, the app's settings opener and their bindings) |
-| `core:model` | Pure Kotlin, JVM only: one package per feature, holding its types, the `*Result` and `*Refusal` an api answer is read into, and its ports (`TownRepository`, `ReportRepository`) |
+| `core:model` | Pure Kotlin, JVM only: one package per feature, holding its types, the `*Result` and `*Refusal` an api answer is read into, and its ports (`TownRepository`, `LearnerRepository`) |
 | `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every `Api*` repository and which `AppBindings` binds, since the adapters stay `internal` and no `core` module names Koin |
 | `core:projection` | Pure Kotlin, JVM only: the lazy projection and the values it reads |
 | `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `field`, `frame`, `navigation`, `text` and `theme` |
@@ -19,10 +19,9 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
 | `feature:learning` | The due reviews, in `reviews`, with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
 | `feature:placement` | The placement offer and its run |
-| `feature:report` | Town News, in `news` |
 | `feature:school` | The school at its root, the lesson's words in `words`, a text in `text` |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
-| `feature:today` | The Today tab: the first card, Keep going and What happened |
+| `feature:today` | The Today tab: the first card and Keep going |
 | `feature:town` | The town at its root, with `building` (and its `work`) and `naming` |
 
 The arrows, held by `checkModuleBoundaries` as `allowedCoreEdges` and `allowedFeatureEdges` in `apps/android/build-logic/convention/src/main/kotlin/com/emm/mygame/buildlogic/ModuleChecksConventionPlugin.kt`:
@@ -48,10 +47,8 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
 | `town` | `town`, and `town.building` | `feature:town` |
 | `town/school` | `town.school`, in `core:network` only | the skills in `feature:town`'s stock lines |
-| `town/news` | `town.news` | `feature:report`, `news` |
 | `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
-| `report` | `report` | `feature:report`; What happened in `feature:today` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |

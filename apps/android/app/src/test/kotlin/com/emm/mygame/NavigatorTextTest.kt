@@ -50,7 +50,7 @@ class NavigatorTextTest {
             { openLesson(lesson, walked = emptyList()) },
             { openReviews() },
             { openAbove(Destination.School, Destination.SchoolText(TextId("text-2"))) },
-            { openAbove(Destination.Today, Destination.News) },
+            { openAbove(Destination.Today, Destination.SchoolText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
             { openTown() },

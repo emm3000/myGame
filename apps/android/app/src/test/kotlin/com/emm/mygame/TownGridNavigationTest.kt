@@ -17,8 +17,6 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.building.TownBuildingKind
-import com.emm.mygame.core.model.town.news.TownNewsReadResult
-import com.emm.mygame.core.testing.FakeReportRepository
 import com.emm.mygame.core.testing.FakeTownRepository
 import com.emm.mygame.core.testing.townOf
 import com.emm.mygame.navigation.AppNavigation
@@ -47,9 +45,7 @@ class TownGridNavigationTest {
 
     private val towns: FakeTownRepository = FakeTownRepository()
 
-    private val reports: FakeReportRepository = FakeReportRepository()
-
-    private val app: FakeAppGraph = FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns, reports = reports))
+    private val app: FakeAppGraph = FakeAppGraph(fakePortBindings(clock = fixedClock, towns = towns))
 
     private var shownStack: NavBackStack<NavKey>? = null
 
@@ -60,16 +56,6 @@ class TownGridNavigationTest {
         waitedFor("Escuela").performScrollTo().performClick()
 
         assertStackIs(Destination.Today, Destination.Town, Destination.Place(TownBuildingKind.School))
-    }
-
-    @Test
-    fun `Town News opens above Town from Town's header`() {
-        reports.answerNews(TownNewsReadResult.Read(emptyList()))
-        showing(Destination.Today, Destination.Town)
-
-        waitedFor("Noticias del pueblo").performClick()
-
-        assertStackIs(Destination.Today, Destination.Town, Destination.News)
     }
 
     @Test
