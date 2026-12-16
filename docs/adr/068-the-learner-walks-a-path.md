@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-16
 ---
 # The learner walks a path
@@ -25,7 +25,9 @@ compañero, que sigue?* (#2750). That version is the approved prototype,
 https://claude.ai/artifact/3dRCGnWNUudEBEbi9PDoVy
 
 This ADR turns it into rules and slices. It replaces ADR 057 on
-Android. It writes no code and no content.
+Android. It writes no code and no content. The owner accepted it on
+2026-12-16, with its recommendation on each of the six questions of
+#2767: *todo*. Each answer stands beside the rule it settles.
 
 **The layout promises no learning gain.** It was read from Speak's help
 center and store screenshots. Nobody here used that app, and nobody
@@ -121,10 +123,14 @@ Review carries the count of reviews due, as Learn does today.
 from the first work lesson of the curriculum on, 68 today, and *Day to
 day* before it. `isWorkLesson.ts` already tells a work lesson, and ADR
 064 appends every later lesson in rounds that hold one. What the rule
-loses: lessons 8, *At the office*, 41, *An important business*, 42,
-*Taking on a new job*, and 53, *A ride to work*, stand under *Day to
-day*, and a later round about something else would stand under *At
-work*. Such a round is the moment to add a key to the lesson file.
+loses: eight earlier lessons with a title about work stay under *Day to
+day*. They are 3, *A job in spring*, 8, *At the office*, 9, *Work by the
+river*, 26, *Even more work*, 41, *An important business*, 42, *Taking
+on a new job*, 47, *A new team*, and 53, *A ride to work*. So do 7, 25
+and 63, which name a team, a company and an office and are among the 15
+titles that change (section 15). A later round about something else
+would stand under *At work*. Such a round is the moment to add a key to
+the lesson file. The owner accepted this rule on 2026-12-16.
 
 ### 3. A lesson
 
@@ -235,7 +241,8 @@ meanwhile adds a button and never replaces the screen.
   the reminder, the help language, the theme and the sign-out.
 - **The email notice is drawn in Settings alone.** The cost: a learner
   who never opens Settings is never told that a lost password cannot be
-  reset until the email is confirmed (ADR 015).
+  reset until the email is confirmed (ADR 015). The owner accepted it on
+  2026-12-16.
 
 ### 7. When an English word may be shown outside its review
 
@@ -256,7 +263,9 @@ draw it. The screen says how many words are kept for their review.
 
 - **8 hours is a judgment, not a finding.** No source read here gives
   the number. It keeps a night between an evening's practice and a
-  morning's review. It is content's to tune.
+  morning's review. It is content's to tune. The owner accepted on
+  2026-12-16 that a word this close to its review is neither shown nor
+  practiced.
 - **Case 3 is a small, known price.** The word returns within 10
   minutes, primed. Section 11 gives the figure: a Good there moves its
   stability from 0.61 to 0.66 days, and its next review is a day later.
@@ -503,6 +512,7 @@ every value is sent today.
   screen that moves and no module that is renamed. It shares the
   catalog with #2754, #2756, #2758 and #2760, and `feature:learning`
   with #2760, so it takes a wave of its own, best right after #2754.
+  The owner accepted that order on 2026-12-16.
 - Done when:
   1. a word missed and then had in one sitting is listed once, with its
      meaning and when it comes back;
@@ -615,6 +625,12 @@ Review takes the second tab.
      in Settings, and on no other screen;
   2. a confirmed account sees it nowhere.
 
+**Beside the nine, a content ticket of its own: the 15 titles.** Fifteen
+lessons have a title about the game's town, its mayor or its farm: 1, 2,
+4, 6, 7, 17, 20, 25, 27, 28, 32, 39, 44, 56 and 63. The owner accepted on
+2026-12-16 that they change, the titles only: the words and the
+sentences stay. No slice waits for it, and it waits for no slice.
+
 ### 16. What is amended
 
 This ADR changes the status lines of these ADRs, and no other file:
@@ -670,6 +686,7 @@ reviews answered in one go are a *sitting*.
   where a later frame is met. Not kept: the prototype has no place for
   them, and the practice asks for recall where the frames ask for
   reading. Their route stays, so a later decision can bring them back.
+  The owner accepted on 2026-12-16 that they leave the phone.
 - **One large slice for the new shell.** Rejected: slices 3 and 4 let
   the path be tried before Today goes.
 - **Wait for #2762 for slice 1 too.** It keeps one order. Not chosen:
@@ -688,16 +705,13 @@ reviews answered in one go are a *sitting*.
   hours limit it and do not end it. The log cannot tell them apart.
 - **The design is judged by use**: the owner's first day and second day
   on the phone, not a screenshot.
-- **Known gap.** Fifteen lessons have a title about the game's town, its
-  mayor or its farm: 1, 2, 4, 6, 7, 17, 20, 25, 27, 28, 32, 39, 44, 56
-  and 63. The path shows every title. Whether they change is the
-  owner's, and no slice here waits for it.
+- **Known gap.** The path shows every title, and 15 of them are about
+  the game's town until their content ticket ships (section 15).
 
 ## Not decided
 
 Each needs its own decision before a ticket:
 
-- the 15 titles above;
 - speech recognition, and a conversation with a model;
 - a sentence said before it is typed at a review (ADR 067, proposed);
 - the web's turn;
