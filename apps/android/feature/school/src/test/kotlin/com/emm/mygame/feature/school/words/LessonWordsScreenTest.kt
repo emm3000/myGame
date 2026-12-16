@@ -8,19 +8,25 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -30,8 +36,11 @@ import com.emm.mygame.core.designsystem.frame.FRAME_STYLE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.SentenceFeedbackResult
+import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.uitesting.outlinedDoorOf
 import com.emm.mygame.feature.school.secondLesson
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -175,6 +184,90 @@ class LessonWordsScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "+w360dp-h480dp")
+    fun `the next word opens at the top`() {
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
+        composeRule.setContent {
+            MyGameTheme {
+                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+            }
+        }
+        composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
+        composeRule.onNodeWithText("Lección 1").assertIsNotDisplayed()
+
+        state.value = finishedLastWord
+
+        composeRule.onNodeWithText("Lección 1").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h480dp")
+    fun `the next word opens at the top after a sentence left in its field`() {
+        val written: OwnSentence = OwnSentence("I go home after work.", OwnSentence.Check.Unasked)
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord.copy(ownSentence = written))
+        composeRule.setContent {
+            MyGameTheme {
+                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+            }
+        }
+        composeRule.onNode(hasSetTextAction()).performScrollTo().performClick()
+        composeRule.onNodeWithText("Lección 1").assertIsNotDisplayed()
+
+        state.value = finishedLastWord
+
+        composeRule.waitForIdle()
+        assertEquals(0f, scrolled())
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h480dp")
+    fun `the scroll stays while the learner works on one word`() {
+        val sentence: OwnSentence = OwnSentence("I go home after work.", OwnSentence.Check.Unasked)
+        val answer: OwnSentence.Check = OwnSentence.Check.Answered(SentenceFeedbackResult.Natural, answeredAt)
+        val recorded: VoiceControlsState = quietVoice.copy(hasTake = true)
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
+        composeRule.setContent {
+            MyGameTheme {
+                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+            }
+        }
+        composeRule.onNode(hasSetTextAction()).performScrollTo()
+        val scrolledBefore: Float = scrolled()
+
+        val scrolledAfter: List<Float> = listOf(
+            finishedFirstWord.copy(shownSupport = LessonWordsUiState.ShownSupport.Word),
+            finishedFirstWord.copy(ownSentence = sentence.copy(check = OwnSentence.Check.Sending)),
+            finishedFirstWord.copy(ownSentence = sentence.copy(check = answer)),
+            finishedFirstWord.copy(voice = recorded),
+        ).map { next: LessonWordsUiState ->
+            state.value = next
+            composeRule.waitForIdle()
+            scrolled()
+        }
+
+        assertTrue("the word is scrolled", scrolledBefore > 0f)
+        assertEquals(List(scrolledAfter.size) { scrolledBefore }, scrolledAfter)
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h480dp")
+    fun `the scroll stays when the screen is restored on the same word`() {
+        val restoration: StateRestorationTester = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MyGameTheme {
+                LessonWordsScreen(state = finishedLastWord, onIntent = {}, onWayOn = {}, onDone = {})
+            }
+        }
+        composeRule.onNode(hasSetTextAction()).performScrollTo()
+        val scrolledBefore: Float = scrolled()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertTrue("the word is scrolled", scrolledBefore > 0f)
+        assertEquals(scrolledBefore, scrolled())
+    }
+
+    @Test
     fun `opens the reviews from the way on's outlined door before the last word`() {
         draw(finishedFirstWord)
 
@@ -268,6 +361,9 @@ class LessonWordsScreenTest {
         hasTestTag(INK_PILL) and (hasContentDescription(label, substring = true) or hasText(label)) and inScroll,
     )
 
+    private fun scrolled(): Float = composeRule.onNode(hasScrollAction())
+        .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+
     private fun inkPills(): SemanticsNodeInteractionCollection = composeRule.onAllNodesWithTag(INK_PILL)
 
     private fun headingFontSize(): TextUnit =
@@ -275,6 +371,7 @@ class LessonWordsScreenTest {
             .fetchSemanticsNode().config[FRAME_STYLE].fontSize
 
     private companion object {
+        val answeredAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
         val halfWay: ProgressBarRangeInfo = ProgressBarRangeInfo(0.5f, 0f..1f)
     }
 }
