@@ -123,7 +123,11 @@ const retainingAWordAfterAMinute: ApiClient['learner'] = async () => ({
   value:
     Date.now() < Date.parse(instantAfter(60))
       ? { ...learnerHolding({ count: 1, total: 5 }), nextDueAt: instantAfter(60) }
-      : { ...learnerHolding({ count: 2, total: 5 }), readAt: instantAfter(60) },
+      : {
+          ...learnerHolding({ count: 2, total: 5 }),
+          readAt: instantAfter(60),
+          nextDueAt: instantAfter(660),
+        },
 })
 
 const segmentsRising = (): ReadonlyArray<Element> => [
@@ -158,7 +162,7 @@ it('moves the ring at once under reduced motion', async () => {
   expect(motionClasses).toEqual(['motion-safe:transition-ring'])
 })
 
-it('speaks a word retained once', async () => {
+it('speaks a word retained once, through the repaints that follow', async () => {
   renderAppAt('/me', signedInClient({ learner: retainingAWordAfterAMinute }))
   await passSeconds(0)
   await passSeconds(60)

@@ -191,6 +191,12 @@ it('says there is nothing to read for a text the stage has not reached', async (
   expect(screen.getByText(es.schoolLessonNothingToRead())).toBeDefined()
 })
 
+it('says why a text could not be read', async () => {
+  await showText('text-1', async () => ({ ok: false, refusal: 'Unexpected' }))
+
+  expect(screen.getByRole('alert').textContent).toBe(es.refusalUnexpected())
+})
+
 it('reads the text again from the retry after a failed read', async () => {
   const answers: Array<Awaited<ReturnType<ApiClient['text']>>> = [
     { ok: false, refusal: 'Unexpected' },
