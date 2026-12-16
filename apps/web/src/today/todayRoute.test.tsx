@@ -162,6 +162,14 @@ it('counts the last minute of the next review by the second', async () => {
   expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}0:35`)
 })
 
+it('starts counting the next review by the second as its last minute starts', async () => {
+  await showTodayOf(learnerAt(caughtUpStep, { nextDueAt: secondsAfterRead(90) }))
+
+  await passSeconds(40)
+
+  expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}0:50`)
+})
+
 it('re-reads the learner at its nextDueAt', async () => {
   const dueSoon = learnerAt(caughtUpStep, { nextDueAt: secondsAfterRead(30) })
   const learner = vi.fn<ApiClient['learner']>().mockResolvedValue({ ok: true, value: dueSoon })
