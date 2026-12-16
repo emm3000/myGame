@@ -1,9 +1,9 @@
-package com.emm.mygame.core.network.town
+package com.emm.mygame.core.network.learning.texts
 
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.OpenText
-import com.emm.mygame.core.model.town.TownTextRepository
-import com.emm.mygame.core.model.town.TownTextResult
+import com.emm.mygame.core.model.learning.texts.OpenText
+import com.emm.mygame.core.model.learning.texts.TextRepository
+import com.emm.mygame.core.model.learning.texts.TextResult
 import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.models.FrameSpan as WireFrameSpan
 import com.emm.mygame.core.network.generated.models.OpenText as WireOpenText
@@ -15,29 +15,29 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
 
-internal class ApiTownTextRepository(
+internal class ApiTextRepository(
     private val api: DefaultApi,
     private val ioDispatcher: CoroutineDispatcher,
-) : TownTextRepository {
+) : TextRepository {
 
-    override suspend fun readText(text: TextId): TownTextResult = withContext(ioDispatcher) {
+    override suspend fun readText(text: TextId): TextResult = withContext(ioDispatcher) {
         try {
             textResultOf(api.textsTextIdGet(textId = text.value))
         } catch (expectedOutage: IOException) {
-            TownTextResult.Unreachable
+            TextResult.Unreachable
         } catch (expectedMalformedBody: SerializationException) {
-            TownTextResult.Unreachable
+            TextResult.Unreachable
         }
     }
 }
 
-private fun textResultOf(response: Response<WireOpenText>): TownTextResult {
+private fun textResultOf(response: Response<WireOpenText>): TextResult {
     if (response.isSuccessful) {
-        val text: WireOpenText = response.body() ?: return TownTextResult.Unreachable
-        return TownTextResult.Read(text.toOpenText())
+        val text: WireOpenText = response.body() ?: return TextResult.Unreachable
+        return TextResult.Read(text.toOpenText())
     }
     val isNotOpen: Boolean = response.code() == HttpURLConnection.HTTP_NOT_FOUND
-    return if (isNotOpen) TownTextResult.NotOpen else TownTextResult.Unreachable
+    return if (isNotOpen) TextResult.NotOpen else TextResult.Unreachable
 }
 
 private fun WireOpenText.toOpenText(): OpenText = OpenText(

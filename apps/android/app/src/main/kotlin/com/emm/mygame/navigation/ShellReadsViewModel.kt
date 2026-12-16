@@ -6,12 +6,12 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.nextDueAfter
-import com.emm.mygame.core.model.town.ReadAnswer
-import com.emm.mygame.core.model.town.ReadFollower
+import com.emm.mygame.core.model.learning.reads.ReadAnswer
+import com.emm.mygame.core.model.learning.reads.ReadFollower
+import com.emm.mygame.core.model.learning.reads.failedReadRetry
+import com.emm.mygame.core.model.learning.reads.gapOf
+import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.model.town.failedReadRetry
-import com.emm.mygame.core.model.town.gapOf
-import com.emm.mygame.core.model.town.serverNow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.time.Clock

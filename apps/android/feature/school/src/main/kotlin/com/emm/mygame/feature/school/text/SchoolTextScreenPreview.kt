@@ -8,7 +8,7 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.OpenText
+import com.emm.mygame.core.model.learning.texts.OpenText
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.voice.OpenSentence
 import com.emm.mygame.core.ui.voice.VoiceControlsState

@@ -13,8 +13,8 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.SentenceGrade
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.gapOf
-import com.emm.mygame.core.model.town.serverNow
+import com.emm.mygame.core.model.learning.reads.gapOf
+import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.feature.learning.reviews.sentence.turnedTo

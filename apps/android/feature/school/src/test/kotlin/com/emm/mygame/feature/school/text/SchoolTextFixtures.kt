@@ -3,11 +3,11 @@ package com.emm.mygame.feature.school.text
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.town.OpenText
-import com.emm.mygame.core.model.town.TownTextResult
+import com.emm.mygame.core.model.learning.texts.OpenText
+import com.emm.mygame.core.model.learning.texts.TextResult
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.FakeTownTextRepository
+import com.emm.mygame.core.testing.FakeTextRepository
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.feature.school.readInstant
@@ -40,7 +40,7 @@ internal val houseTap: ReadingSpan = ReadingSpan(sentence = 1, span = 1)
 internal val fieldTap: ReadingSpan = ReadingSpan(sentence = 2, span = 1)
 
 internal fun TestScope.schoolTextViewModelOf(
-    texts: FakeTownTextRepository,
+    texts: FakeTextRepository,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
 ): SchoolTextViewModel {
@@ -49,8 +49,8 @@ internal fun TestScope.schoolTextViewModelOf(
     return viewModel
 }
 
-internal fun TestScope.schoolTextReadingFrom(texts: FakeTownTextRepository, text: OpenText): SchoolTextViewModel {
-    texts.answerText(TownTextResult.Read(text))
+internal fun TestScope.schoolTextReadingFrom(texts: FakeTextRepository, text: OpenText): SchoolTextViewModel {
+    texts.answerText(TextResult.Read(text))
     return schoolTextViewModelOf(texts)
 }
 

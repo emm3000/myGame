@@ -1,7 +1,7 @@
 package com.emm.mygame.feature.school.text
 
-import com.emm.mygame.core.model.town.TownTextResult
-import com.emm.mygame.core.testing.FakeTownTextRepository
+import com.emm.mygame.core.model.learning.texts.TextResult
+import com.emm.mygame.core.testing.FakeTextRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.ReadingSpan
 import org.junit.Assert.assertEquals
@@ -16,7 +16,7 @@ class SchoolTextViewModelTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
-    private val texts: FakeTownTextRepository = FakeTownTextRepository()
+    private val texts: FakeTextRepository = FakeTextRepository()
 
     @Test
     fun `draws the text the school opened`() = runTest {
@@ -27,7 +27,7 @@ class SchoolTextViewModelTest {
 
     @Test
     fun `draws the text as not open while the stage has not reached it`() = runTest {
-        texts.answerText(TownTextResult.NotOpen)
+        texts.answerText(TextResult.NotOpen)
 
         val viewModel: SchoolTextViewModel = schoolTextViewModelOf(texts)
 
@@ -36,7 +36,7 @@ class SchoolTextViewModelTest {
 
     @Test
     fun `draws the error when the api cannot be reached`() = runTest {
-        texts.answerText(TownTextResult.Unreachable)
+        texts.answerText(TextResult.Unreachable)
 
         val viewModel: SchoolTextViewModel = schoolTextViewModelOf(texts)
 
@@ -52,9 +52,9 @@ class SchoolTextViewModelTest {
 
     @Test
     fun `reads the text again on retry`() = runTest {
-        texts.answerText(TownTextResult.Unreachable)
+        texts.answerText(TextResult.Unreachable)
         val viewModel: SchoolTextViewModel = schoolTextViewModelOf(texts)
-        texts.answerText(TownTextResult.Read(courseText))
+        texts.answerText(TextResult.Read(courseText))
 
         viewModel.onIntent(SchoolTextIntent.RetryTapped)
         runCurrent()
@@ -111,7 +111,7 @@ class SchoolTextViewModelTest {
 
     @Test
     fun `ignores a tap before the text is drawn`() = runTest {
-        texts.answerText(TownTextResult.Unreachable)
+        texts.answerText(TextResult.Unreachable)
         val viewModel: SchoolTextViewModel = schoolTextViewModelOf(texts)
 
         viewModel.onIntent(SchoolTextIntent.WordTapped(houseTap))

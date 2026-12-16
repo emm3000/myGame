@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.texts.TextRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
@@ -14,7 +15,6 @@ import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.core.model.town.TownReader
 import com.emm.mygame.core.model.town.TownRepository
-import com.emm.mygame.core.model.town.TownTextRepository
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
@@ -29,9 +29,9 @@ import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
+import com.emm.mygame.core.testing.FakeTextRepository
 import com.emm.mygame.core.testing.FakeThemeSettings
 import com.emm.mygame.core.testing.FakeTownRepository
-import com.emm.mygame.core.testing.FakeTownTextRepository
 import kotlin.time.Clock
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -43,7 +43,7 @@ fun fakePortBindings(
     languages: PlayerLanguageReader = FakePlayerLanguageReader(),
     sessions: SessionRepository = FakeSessionRepository(),
     towns: TownRepository = FakeTownRepository(),
-    texts: TownTextRepository = FakeTownTextRepository(),
+    texts: TextRepository = FakeTextRepository(),
     keepGoing: KeepGoingRepository = FakeKeepGoingRepository(),
     learner: LearnerRepository = FakeLearnerRepository(),
     learning: LearningRepository = FakeLearningRepository(),

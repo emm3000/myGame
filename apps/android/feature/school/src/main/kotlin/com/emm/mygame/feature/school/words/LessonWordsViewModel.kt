@@ -11,8 +11,8 @@ import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.gapOf
-import com.emm.mygame.core.model.town.serverNow
+import com.emm.mygame.core.model.learning.reads.gapOf
+import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.voice.FrameVoice

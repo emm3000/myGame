@@ -3,8 +3,8 @@ package com.emm.mygame.feature.school.text
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.core.model.town.TownTextRepository
-import com.emm.mygame.core.model.town.TownTextResult
+import com.emm.mygame.core.model.learning.texts.TextRepository
+import com.emm.mygame.core.model.learning.texts.TextResult
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.ReadingSpan
@@ -23,7 +23,7 @@ import kotlin.time.Clock
 
 class SchoolTextViewModel(
     private val text: TextId,
-    private val texts: TownTextRepository,
+    private val texts: TextRepository,
     voice: PhoneVoice,
     recorder: PhoneRecorder,
     clock: Clock,
@@ -70,11 +70,11 @@ class SchoolTextViewModel(
     private fun open() {
         _state.value = SchoolTextUiState.Loading
         viewModelScope.launch {
-            when (val answer: TownTextResult = texts.readText(text)) {
-                is TownTextResult.Read ->
+            when (val answer: TextResult = texts.readText(text)) {
+                is TextResult.Read ->
                     _state.value = SchoolTextUiState.Reading(answer.text, tapped = null, open = null)
-                TownTextResult.NotOpen -> _state.value = SchoolTextUiState.NotOpen
-                TownTextResult.Unreachable -> _state.value = SchoolTextUiState.Failed
+                TextResult.NotOpen -> _state.value = SchoolTextUiState.NotOpen
+                TextResult.Unreachable -> _state.value = SchoolTextUiState.Failed
             }
         }
     }

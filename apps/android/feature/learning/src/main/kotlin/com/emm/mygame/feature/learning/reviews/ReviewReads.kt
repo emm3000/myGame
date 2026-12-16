@@ -6,7 +6,7 @@ import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.town.failedReadRetry
+import com.emm.mygame.core.model.learning.reads.failedReadRetry
 import com.emm.mygame.core.projection.repaintDelay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

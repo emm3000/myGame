@@ -2,15 +2,15 @@ package com.emm.mygame.feature.town
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.learning.reads.ReadAnswer
+import com.emm.mygame.core.model.learning.reads.ReadFollower
+import com.emm.mygame.core.model.learning.reads.failedReadRetry
+import com.emm.mygame.core.model.learning.reads.gapOf
+import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.model.town.HeldTown
-import com.emm.mygame.core.model.town.ReadAnswer
-import com.emm.mygame.core.model.town.ReadFollower
 import com.emm.mygame.core.model.town.TownReadResult
 import com.emm.mygame.core.model.town.TownRepository
 import com.emm.mygame.core.model.town.TownSnapshot
-import com.emm.mygame.core.model.town.failedReadRetry
-import com.emm.mygame.core.model.town.gapOf
-import com.emm.mygame.core.model.town.serverNow
 import com.emm.mygame.core.projection.repaintDelay
 import com.emm.mygame.feature.town.building.BuildingRequests
 import com.emm.mygame.feature.town.building.work.WorkTarget
