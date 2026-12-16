@@ -334,7 +334,7 @@ describe('readJsonLessonLibrary', () => {
 
     expect({ ...lesson, words: undefined }).toEqual({
       id: 'lesson-1',
-      theme: 'A day in town',
+      theme: 'At home and at work',
       words: undefined,
     })
   })

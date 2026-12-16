@@ -22,7 +22,7 @@ describe('the lessons on the learner read', () => {
 
     expect(lessonOne).toEqual({
       id: 'lesson-1',
-      theme: 'A day in town',
+      theme: 'At home and at work',
       isStudied: false,
       isRetained: false,
       words: wordIds.map((wordId, index) => ({

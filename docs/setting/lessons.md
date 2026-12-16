@@ -10,7 +10,7 @@ Every rank on this page is the `SFI Rank` of `NGSL_12_stats.csv`, the NGSL 1.2 (
 
 ## Lesson 1
 
-**Theme:** *A day in town*, es *Un día en el pueblo*. The five words name the places and things of an ordinary day, where the player lives, studies, works, pays and eats, not five members of one category (§3.2, `decisions.md` §14.1). Lesson 1 is the first of the 16 chrome lessons (ADR 037): its five words name the town's homes, school, work, money and food.
+**Theme:** *At home and at work*, es *En casa y en el trabajo*. The five words name the places and things of an ordinary day, where the player lives, studies, works, pays and eats, not five members of one category (§3.2, `decisions.md` §14.1). Lesson 1 is the first of the 16 chrome lessons (ADR 037): its five words name the town's homes, school, work, money and food.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -63,7 +63,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 2
 
-**Theme:** *A town for people*, es *Un pueblo para la gente*. **Skill:** material, 5 %.
+**Theme:** *What people need*, es *Lo que la gente necesita*. **Skill:** material, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -87,7 +87,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 4
 
-**Theme:** *Summer on the farm*, es *Verano en la granja*. **Skill:** money, 5 %.
+**Theme:** *Summer work*, es *Trabajo de verano*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -111,7 +111,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 6
 
-**Theme:** *News from the city*, es *Noticias de la ciudad*. **Skill:** material, 5 %.
+**Theme:** *News to read*, es *Noticias para leer*. **Skill:** material, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -123,7 +123,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 7
 
-**Theme:** *A team for the town*, es *Un equipo para el pueblo*. **Skill:** power, 5 %.
+**Theme:** *The team starts today*, es *El equipo empieza hoy*. **Skill:** power, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -257,7 +257,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 17
 
-**Theme:** *A talk with the mayor*, es *Una charla con el alcalde o la alcaldesa*. **Skill:** food, 5 %.
+**Theme:** *Good to know*, es *Es bueno saberlo*. **Skill:** food, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -293,7 +293,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 20
 
-**Theme:** *The town show*, es *La feria del pueblo*. **Skill:** money, 5 %.
+**Theme:** *Things you like*, es *Cosas que te gustan*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -353,7 +353,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 25
 
-**Theme:** *A company in town*, es *Una empresa en el pueblo*. **Skill:** food, 5 %.
+**Theme:** *How you feel at work*, es *Cómo te sientes en el trabajo*. **Skill:** food, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -381,7 +381,7 @@ A **unit lesson** teaches 5 multi-word units under one theme, never a semantic s
 
 ### Lesson 27
 
-**Theme:** *What is new in town*, es *Qué hay de nuevo en el pueblo*. **Skill:** power, 5 %. The first unit lesson, drafted by Claude Opus 5.5 and appended after lesson 26 (#1008). Its units are the most frequent ready ones of each list: the three most frequent ready PHaVE phrasal verbs that share no verb, and the two most frequent ready PHRASE phrases that are not structures of the grammar inventory.
+**Theme:** *What's going on?*, es *¿Qué está pasando?*. **Skill:** power, 5 %. The first unit lesson, drafted by Claude Opus 5.5 and appended after lesson 26 (#1008). Its units are the most frequent ready ones of each list: the three most frequent ready PHaVE phrasal verbs that share no verb, and the two most frequent ready PHRASE phrases that are not structures of the grammar inventory.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -410,7 +410,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 28
 
-**Theme:** *Getting around town*, es *Moverse por el pueblo*. **Skill:** money, 5 %.
+**Theme:** *Finding your way*, es *Encontrar el camino*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -458,7 +458,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 32
 
-**Theme:** *Ideas for the town*, es *Ideas para el pueblo*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *Coming up with ideas*, es *Generar ideas*. **Skill:** money, 5 %. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -542,7 +542,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 39
 
-**Theme:** *A friend in town*, es *Un amigo en el pueblo*. **Skill:** money, 5 %.
+**Theme:** *A good friend*, es *Un buen amigo*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -602,7 +602,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 44
 
-**Theme:** *The town plan*, es *El plan del pueblo*. **Skill:** money, 5 %.
+**Theme:** *A change of plans*, es *Un cambio de planes*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -770,7 +770,7 @@ The part also gives each of `word-201` to `word-230` its second later frame, wri
 
 ### Lesson 56
 
-**Theme:** *A town meeting*, es *Una reunión del pueblo*. **Skill:** money, 5 %.
+**Theme:** *Working together*, es *Trabajar juntos*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -874,7 +874,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 ### Lesson 63
 
-**Theme:** *At the mayor's office*, es *En la oficina de la alcaldía*. **Skill:** money, 5 %.
+**Theme:** *On the phone*, es *Al teléfono*. **Skill:** money, 5 %.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
