@@ -388,12 +388,12 @@ A **unit lesson** teaches 5 multi-word units under one theme, never a semantic s
 | go on | phave | verb | Things like this go on in many towns. | Things like this ____ ____ in many towns. | pasar | to happen |
 | come back | phave | verb | When will the mayor come back from the city? | When will the mayor ____ ____ from the city? | volver | to return to a place |
 | find out | phave | verb | Can you find out what time the office closes? | Can you ____ ____ what time the office closes? | averiguar | to learn something that you did not know |
-| such as | phrase | adverb | The town needs workers for places such as the farm and the factory. | The town needs workers for places ____ ____ the farm and the factory. | como por ejemplo | for example |
-| I mean | phrase | adverb | She's at the school, I mean, at the office. | She's at the school, ____ ____, at the office. | quiero decir | said when you change what you just said, or say it in a clearer way |
+| such as | phrase | phrase | The town needs workers for places such as the farm and the factory. | The town needs workers for places ____ ____ the farm and the factory. | como por ejemplo | for example |
+| I mean | phrase | phrase | She's at the school, I mean, at the office. | She's at the school, ____ ____, at the office. | quiero decir | said when you change what you just said, or say it in a clearer way |
 
 - **Readiness.** *go* is taught by lesson 2, *come* by lesson 4, *back* by lesson 11, *find* by lesson 22 and *mean* by lesson 23; *on*, *out* and *I* are frame words admitted at lesson 1, *such* and *as* at lesson 16.
 - **Senses.** *go on* is taught as 'happen', *come back* as 'return to a place' and *find out* as 'learn a fact', each its list's most frequent sense. *I mean* is taught as the marker that corrects or restates what was just said, glossed *quiero decir*, which covers both.
-- **Part of speech.** The lexicon's part of speech is one of noun, verb, adjective or adverb; *such as* and *I mean* are filed as adverbs, the nearest of the four, since neither is a noun, a verb or an adjective.
+- **Part of speech.** *such as* and *I mean* are filed as `phrase`, since neither is a noun, a verb, an adjective or an adverb on its own.
 
 ## Lessons 28 to 47
 
@@ -405,7 +405,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 - **Readiness.** *point out* is ready from lesson 32, because *point* is taught by lesson 31. *of course* is ready from lesson 32 (*course*, lesson 31), *a little* from lesson 37 (*little*, lesson 31), *a few* from lesson 42 (*few*, lesson 39) and *a number of* from lesson 42 (*number*, lesson 30). *set up* is ready from lesson 47 (*set*, lesson 43), *turn out* from lesson 47 (*turn*, lesson 44) and *in fact* from lesson 47 (*fact*, lesson 45). Every other word of a unit is a frame word or a card word taught by lesson 27 or earlier.
 - **Senses.** Each phrasal verb is taught in its PHaVE sense of the highest share: *come up* as *come up with*, 'produce an idea', so its gloss names the *with* every frame holds; *go back*, 'return'; *point out*, 'direct attention to'; *come out*, 'leave a place or appear from it'; *go out*, 'leave home for a social event'; *get out*, 'leave a vehicle or a room'; *come in*, 'enter'; *take on*, 'undertake a task'; *give up*, 'stop doing or having'; *set up*, 'establish'; *turn out*, 'prove to be'; *make up*, 'form the whole of'.
-- **Part of speech.** The lexicon's part of speech is one of noun, verb, adjective or adverb. So the prepositions *through*, *between* and *around*, and the conjunction *while*, are filed as adverbs. The determiners *both*, *another*, *each*, *few* and *every* are filed as adjectives, and the modals *might* and *must* as verbs. The phrases are filed as adverbs, as in lesson 27.
+- **Part of speech.** The lexicon's part of speech is one of noun, verb, adjective, adverb or phrase. So the prepositions *through*, *between* and *around*, and the conjunction *while*, are filed as adverbs. The determiners *both*, *another*, *each*, *few* and *every* are filed as adjectives, and the modals *might* and *must* as verbs. The phrases are filed as `phrase`, as in lesson 27.
 - **Shared glosses.** *each* and *every* are both glossed *cada*. They are taught in different lessons, and *each*'s frame, *Each of the workers has a job.*, leaves a gap that *every* cannot fill. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss.
 
 ### Lesson 28
@@ -417,7 +417,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 | through | adverb | 108 | The truck goes through the city. | The truck goes ____ the city. | a través de | from one side of something to the other side |
 | down | adverb | 109 | Go down the hill to the river. | Go ____ the hill to the river. | abajo | to a lower place |
 | between | adverb | 116 | The school is between the farm and the river. | The school is ____ the farm and the river. | entre | with one thing on one side and another thing on the other side |
-| leave | verb | 126 | When do you leave the office? | When do you ____ the office? | salir de | to go away from a place |
+| leave | verb | 126 | When do you leave the office? | When do you ____ the office? | irse de | to go away from a place |
 | off | adverb | 150 | The power is off at the factory. | The power is ____ at the factory. | apagado | not on, so you cannot use it |
 
 ### Lesson 29
@@ -426,7 +426,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| great | adjective | 124 | You did a great job today. | You did a ____ job today. | estupendo | very good |
+| great | adjective | 124 | You did a great job today. | You did a ____ job today. | excelente | very good |
 | meet | verb | 135 | I want you to meet the mayor. | I want you to ____ the mayor. | conocer | to see and talk with someone for the first time |
 | talk | verb | 137 | Can we talk after the lesson? | Can we ____ after the lesson? | hablar | to speak with someone |
 | ask | verb | 134 | Ask the mayor about the job. | ____ the mayor about the job. | preguntar | to say something because you want to know the answer |
@@ -464,9 +464,9 @@ A later frame puts its word in new company: no two frames of one entry share the
 |---|---|---|---|---|---|---|
 | come up | phave | verb | Can you come up with a name for the team? | Can you ____ ____ with a name for the team? | idear (le sigue «with») | (followed by with) to think of something new, such as a plan |
 | go back | phave | verb | I want to go back to the city. | I want to ____ ____ to the city. | regresar | to return to a place where you were before |
-| point out | phave | verb | Can you point out the problem? | Can you ____ ____ the problem? | hacer notar | to tell someone about something they did not see |
-| of course | phrase | adverb | Of course you can come with us. | ____ ____ you can come with us. | por supuesto | a way to say yes, or to say that something is clear |
-| so that | phrase | adverb | Tell the mayor so that she can help. | Tell the mayor ____ ____ she can help. | para que | a way to say what you want to happen because of what you do |
+| point out | phave | verb | Can you point out the problem? | Can you ____ ____ the problem? | indicar | to tell someone about something they did not see |
+| of course | phrase | phrase | Of course you can come with us. | ____ ____ you can come with us. | por supuesto | a way to say yes, or to say that something is clear |
+| so that | phrase | phrase | Tell the mayor so that she can help. | Tell the mayor ____ ____ she can help. | para que | a way to say what you want to happen because of what you do |
 
 ### Lesson 33
 
@@ -522,11 +522,11 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| come out | phave | verb | When will she come out of the office? | When will she ____ ____ of the office? | salir | to leave a place and be seen |
+| come out | phave | verb | When will she come out of the office? | When will she ____ ____ of the office? | salir de | to leave a place and be seen |
 | go out | phave | verb | Do you want to go out after the lesson? | Do you want to ____ ____ after the lesson? | salir a divertirse | to leave home to meet people or have a good time |
-| get out | phave | verb | Get out of the truck here. | ____ ____ of the truck here. | bajarse | to leave a car or a room |
-| a little | phrase | adverb | Can you wait a little longer? | Can you wait ____ ____ longer? | un poco | not much, but some |
-| as well as | phrase | adverb | She works at the farm as well as the factory. | She works at the farm ____ ____ ____ the factory. | además de | and also |
+| get out | phave | verb | Get out of the truck here. | ____ ____ of the truck here. | bajarse | to leave a car |
+| a little | phrase | phrase | Can you wait a little longer? | Can you wait ____ ____ longer? | un poco | not much, but some |
+| as well as | phrase | phrase | She works at the farm as well as the factory. | She works at the farm ____ ____ ____ the factory. | además de | and also |
 
 ### Lesson 38
 
@@ -549,7 +549,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 | high | adjective | 148 | The hill is very high. | The hill is very ____. | alto | far up from the ground |
 | friend | noun | 208 | She's my best friend. | She's my best ____. | amigo o amiga | a person you know well and like |
 | few | adjective | 195 | Few people live here. | ____ people live here. | pocos | not many |
-| every | adjective | 180 | I go to school every day. | I go to school ____ day. | cada | each one of all |
+| every | adjective | 180 | I go to school every day. | I go to school ____ day. | cada | all of a group, with not one left out |
 | let | verb | 174 | Let me help you. | ____ me help you. | dejar | to say that someone can do something |
 
 ### Lesson 40
@@ -584,9 +584,9 @@ A later frame puts its word in new company: no two frames of one entry share the
 |---|---|---|---|---|---|---|
 | come in | phave | verb | You can come in now. | You can ____ ____ now. | entrar | to go into a room or a building |
 | take on | phave | verb | I want to take on a bigger job. | I want to ____ ____ a bigger job. | asumir | to agree to do a job or to deal with a problem |
-| give up | phave | verb | She doesn't want to give up her job. | She doesn't want to ____ ____ her job. | abandonar | to stop doing or having something |
-| a few | phrase | adverb | I have a few friends in town. | I have ____ ____ friends in town. | unos cuantos | a small number of; some |
-| a number of | phrase | adverb | A number of workers came to the office. | ____ ____ ____ workers came to the office. | varios | some; more than 2 |
+| give up | phave | verb | She doesn't want to give up her job. | She doesn't want to ____ ____ her job. | renunciar a | to stop doing or having something |
+| a few | phrase | phrase | I have a few friends in town. | I have ____ ____ friends in town. | unos cuantos | a small number of; some |
+| a number of | phrase | phrase | A number of workers came to the office. | ____ ____ ____ workers came to the office. | varios | some; more than 2 |
 
 ### Lesson 43
 
@@ -610,7 +610,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 | run | verb | 192 | The children run to school. | The children ____ to school. | correr | to move fast on your feet |
 | government | noun | 216 | The government will build a new station. | The ____ will build a new station. | gobierno | the people who control a country |
 | plan | noun | 232 | What's the plan for today? | What's the ____ for today? | plan | an idea of what you will do |
-| turn | verb | 194 | Turn here for the farm. | ____ here for the farm. | girar | to change the way you are going |
+| turn | verb | 194 | Turn here for the farm. | ____ here for the farm. | doblar | to change the way you are going |
 
 ### Lesson 45
 
@@ -642,11 +642,11 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| set up | phave | verb | We want to set up a business in town. | We want to ____ ____ a business in town. | crear | to start something new, such as a company |
+| set up | phave | verb | We want to set up a business in town. | We want to ____ ____ a business in town. | montar | to start something new, such as a company |
 | turn out | phave | verb | It might turn out to be a problem. | It might ____ ____ to be a problem. | resultar | to be shown in the end to be something |
 | make up | phave | verb | Workers from the city make up most of the team. | Workers from the city ____ ____ most of the team. | formar | to be all the parts of a whole |
-| in fact | phrase | adverb | It isn't a small town; in fact, it's a city. | It isn't a small town; ____ ____, it's a city. | de hecho | a way to say that something is true, often more than you think |
-| at all | phrase | adverb | I don't like it at all. | I don't like it ____ ____. | para nada | in any way |
+| in fact | phrase | phrase | It isn't a small town; in fact, it's a city. | It isn't a small town; ____ ____, it's a city. | de hecho | a way to say that something is true, often more than you think |
+| at all | phrase | phrase | I don't like it at all. | I don't like it ____ ____. | para nada | in any way |
 
 ## Lessons 48 to 52
 
