@@ -42,6 +42,7 @@ import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.WRONG_ICON
+import com.emm.mygame.feature.learning.reviews.waitPastADoubleTap
 import com.emm.mygame.feature.learning.reviews.wayOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -222,6 +223,7 @@ class SentenceRecallScreenTest {
         composeRule.onNodeWithText("¿Tenías la palabra «home»?").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag(INK_PILL).assertDoesNotExist()
         composeRule.onNode(hasText("Pedir una pista")).assertDoesNotExist()
+        composeRule.waitPastADoubleTap()
         tap("Tenía la palabra")
         tap("No tenía la palabra")
         assertEquals(
