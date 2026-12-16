@@ -7695,6 +7695,11 @@
         "frame": "Can you give me some feedback on my change?",
         "gappedFrame": "Can you give me some ____ on my change?",
         "noCardSense": ["change"]
+      },
+      {
+        "frame": "I got a lot of good feedback on my project.",
+        "gappedFrame": "I got a lot of good ____ on my project.",
+        "fromLessonId": "lesson-75"
       }
     ],
     "gloss": {
@@ -7714,6 +7719,12 @@
         "frame": "It's a small change. Do I need a review before I merge?",
         "gappedFrame": "It's a small change. Do I need a review before I ____?",
         "noCardSense": ["change", "review", "before"]
+      },
+      {
+        "frame": "They approved my change, so I can merge it today.",
+        "gappedFrame": "They approved my change, so I can ____ it today.",
+        "fromLessonId": "lesson-74",
+        "noCardSense": ["change"]
       }
     ],
     "gloss": {
@@ -7731,6 +7742,11 @@
         "frame": "The site's down again. Do you know how to fix it?",
         "gappedFrame": "The site's down again. Do you know how to ____ it?",
         "noCardSense": ["site", "down"]
+      },
+      {
+        "frame": "I can fix that bug, but not today.",
+        "gappedFrame": "I can ____ that bug, but not today.",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7747,6 +7763,11 @@
       {
         "frame": "Did they approve our plan, or do they want to change it?",
         "gappedFrame": "Did they ____ our plan, or do they want to change it?"
+      },
+      {
+        "frame": "If they approve the project, can we start next week?",
+        "gappedFrame": "If they ____ the project, can we start next week?",
+        "fromLessonId": "lesson-75"
       }
     ],
     "gloss": {
@@ -7763,6 +7784,11 @@
       {
         "frame": "Do you have an update on the bug?",
         "gappedFrame": "Do you have an ____ on the bug?"
+      },
+      {
+        "frame": "I'm still waiting for an update from the company.",
+        "gappedFrame": "I'm still waiting for an ____ from the company.",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7779,6 +7805,11 @@
         "frame": "We obviously can't deploy it with a bug like this.",
         "gappedFrame": "We ____ can't deploy it with a bug like this.",
         "noCardSense": ["like"]
+      },
+      {
+        "frame": "I'm new here, so obviously I have a lot of questions.",
+        "gappedFrame": "I'm new here, so ____ I have a lot of questions.",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7795,6 +7826,11 @@
         "frame": "Why isn't the site ready yet? The deadline is tomorrow.",
         "gappedFrame": "Why isn't the site ready ____? The deadline is tomorrow.",
         "noCardSense": ["site"]
+      },
+      {
+        "frame": "Don't send the email yet. I want to read it first.",
+        "gappedFrame": "Don't send the email ____. I want to read it first.",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7810,6 +7846,11 @@
       {
         "frame": "I agree with you, but we don't have enough time.",
         "gappedFrame": "I ____ with you, but we don't have enough time."
+      },
+      {
+        "frame": "We still don't agree on the deadline.",
+        "gappedFrame": "We still don't ____ on the deadline.",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7826,6 +7867,12 @@
         "frame": "I hope to hear back from you this week.",
         "gappedFrame": "I ____ to hear back from you this week.",
         "noCardSense": ["hear", "back"]
+      },
+      {
+        "frame": "I hope your interview goes well.",
+        "gappedFrame": "I ____ your interview goes well.",
+        "fromLessonId": "lesson-75",
+        "noCardSense": ["goes"]
       }
     ],
     "gloss": {
@@ -7842,6 +7889,12 @@
         "frame": "That makes sense. Let's do it.",
         "gappedFrame": "That makes ____. Let's do it.",
         "noCardSense": ["makes", "let"]
+      },
+      {
+        "frame": "Does this make sense to you, or should I say it again?",
+        "gappedFrame": "Does this make ____ to you, or should I say it again?",
+        "fromLessonId": "lesson-74",
+        "noCardSense": ["make"]
       }
     ],
     "gloss": {
@@ -7858,6 +7911,11 @@
       {
         "frame": "I think our costs will go up next year.",
         "gappedFrame": "I think our costs will ____ ____ next year."
+      },
+      {
+        "frame": "Did your pay go up this year?",
+        "gappedFrame": "Did your pay ____ ____ this year?",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7874,6 +7932,12 @@
       {
         "frame": "I don't want to take up too much of your time.",
         "gappedFrame": "I don't want to ____ ____ too much of your time."
+      },
+      {
+        "frame": "The meeting might take up the whole morning.",
+        "gappedFrame": "The meeting might ____ ____ the whole morning.",
+        "fromLessonId": "lesson-74",
+        "noCardSense": ["meeting"]
       }
     ],
     "gloss": {
@@ -7891,6 +7955,11 @@
         "frame": "Let's put up the schedule in the office, where everybody can see it.",
         "gappedFrame": "Let's ____ ____ the schedule in the office, where everybody can see it.",
         "noCardSense": ["let"]
+      },
+      {
+        "frame": "Where should we put up the map?",
+        "gappedFrame": "Where should we ____ ____ the map?",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
@@ -7907,6 +7976,12 @@
       {
         "frame": "From our office, you can look out at the river.",
         "gappedFrame": "From our office, you can ____ ____ at the river."
+      },
+      {
+        "frame": "I like to look out at the city when I'm on a call.",
+        "gappedFrame": "I like to ____ ____ at the city when I'm on a call.",
+        "fromLessonId": "lesson-74",
+        "noCardSense": ["call"]
       }
     ],
     "gloss": {
@@ -7923,11 +7998,259 @@
       {
         "frame": "I'll bring in my own food tomorrow. The food here isn't great.",
         "gappedFrame": "I'll ____ ____ my own food tomorrow. The food here isn't great."
+      },
+      {
+        "frame": "Do I need to bring in anything on my first day?",
+        "gappedFrame": "Do I need to ____ ____ anything on my first day?",
+        "fromLessonId": "lesson-74"
       }
     ],
     "gloss": {
       "es": "traer (al trabajo)"
     },
     "definition": "to have something with you when you come to a place, such as your office"
+  },
+  {
+    "id": "word-361",
+    "lemma": "interview",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "I have a job interview tomorrow morning. Can you help me get ready?",
+        "gappedFrame": "I have a job ____ tomorrow morning. Can you help me get ready?",
+        "noCardSense": ["get"]
+      }
+    ],
+    "gloss": {
+      "es": "entrevista"
+    },
+    "definition": "a meeting where a company finds out if you are right for a job"
+  },
+  {
+    "id": "word-362",
+    "lemma": "apply",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "How do I apply for this job? Do I just send an email?",
+        "gappedFrame": "How do I ____ for this job? Do I just send an email?",
+        "noCardSense": ["just"]
+      }
+    ],
+    "gloss": {
+      "es": "postularse"
+    },
+    "definition": "to ask for a job in an official way"
+  },
+  {
+    "id": "word-363",
+    "lemma": "experience",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "I have a lot of experience with this kind of work.",
+        "gappedFrame": "I have a lot of ____ with this kind of work.",
+        "noCardSense": ["work"]
+      }
+    ],
+    "gloss": {
+      "es": "experiencia"
+    },
+    "definition": "what you know from work you have done"
+  },
+  {
+    "id": "word-364",
+    "lemma": "project",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "On my last project, I worked with a small team.",
+        "gappedFrame": "On my last ____, I worked with a small team.",
+        "noCardSense": ["last"]
+      }
+    ],
+    "gloss": {
+      "es": "proyecto"
+    },
+    "definition": "a piece of work with a goal and an end"
+  },
+  {
+    "id": "word-365",
+    "lemma": "challenge",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "It's a hard job, but I like a challenge.",
+        "gappedFrame": "It's a hard job, but I like a ____."
+      }
+    ],
+    "gloss": {
+      "es": "reto"
+    },
+    "definition": "something hard that tests what you can do"
+  },
+  {
+    "id": "word-366",
+    "lemma": "cause",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "Sorry, did my change cause the bug?",
+        "gappedFrame": "Sorry, did my change ____ the bug?",
+        "noCardSense": ["change"]
+      }
+    ],
+    "gloss": {
+      "es": "causar"
+    },
+    "definition": "to be the reason that something happens, often something bad"
+  },
+  {
+    "id": "word-367",
+    "lemma": "since",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "We haven't had an update since last week.",
+        "gappedFrame": "We haven't had an update ____ last week.",
+        "noCardSense": ["last"]
+      }
+    ],
+    "gloss": {
+      "es": "desde"
+    },
+    "definition": "from a time in the past up to now"
+  },
+  {
+    "id": "word-368",
+    "lemma": "stand",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "You can sit here. I don't mind, I can stand.",
+        "gappedFrame": "You can sit here. I don't mind, I can ____."
+      }
+    ],
+    "gloss": {
+      "es": "estar de pie"
+    },
+    "definition": "to be on your feet, not sitting"
+  },
+  {
+    "id": "word-369",
+    "lemma": "process",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "How long does the interview process take?",
+        "gappedFrame": "How long does the interview ____ take?",
+        "noCardSense": ["how", "take"]
+      }
+    ],
+    "gloss": {
+      "es": "proceso"
+    },
+    "definition": "the steps you follow, one after another, to get something done"
+  },
+  {
+    "id": "word-370",
+    "lemma": "hold",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "Can you hold my phone for a second?",
+        "gappedFrame": "Can you ____ my phone for a second?"
+      }
+    ],
+    "gloss": {
+      "es": "sostener"
+    },
+    "definition": "to have something in your hand or your arms"
+  },
+  {
+    "id": "word-371",
+    "lemma": "stand up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Please stand up when I say your name, then sit down again.",
+        "gappedFrame": "Please ____ ____ when I say your name, then sit down again."
+      }
+    ],
+    "gloss": {
+      "es": "ponerse de pie"
+    },
+    "definition": "to get up from where you are sitting, so that you are on your feet"
+  },
+  {
+    "id": "word-372",
+    "lemma": "hold up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "I can't read that from here. Can you hold up your phone?",
+        "gappedFrame": "I can't read that from here. Can you ____ ____ your phone?"
+      }
+    ],
+    "gloss": {
+      "es": "sostener en alto"
+    },
+    "definition": "to keep something high in your hand so that people can see it"
+  },
+  {
+    "id": "word-373",
+    "lemma": "move on",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "I learned a lot at that job, but it was time to move on.",
+        "gappedFrame": "I learned a lot at that job, but it was time to ____ ____.",
+        "noCardSense": ["time"]
+      }
+    ],
+    "gloss": {
+      "es": "pasar a otra cosa"
+    },
+    "definition": "to stop what you are doing and start something new, such as another job"
+  },
+  {
+    "id": "word-374",
+    "lemma": "put out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Does your company put out a report every year?",
+        "gappedFrame": "Does your company ____ ____ a report every year?"
+      }
+    ],
+    "gloss": {
+      "es": "publicar"
+    },
+    "definition": "to make something public, such as news or a report"
+  },
+  {
+    "id": "word-375",
+    "lemma": "go in",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "You can't go in yet. They're doing an interview in there.",
+        "gappedFrame": "You can't ____ ____ yet. They're doing an interview in there."
+      }
+    ],
+    "gloss": {
+      "es": "entrar (ahí)"
+    },
+    "definition": "to enter a room or a building, said by someone who is not in it"
   }
 ]
