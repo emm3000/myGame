@@ -264,6 +264,69 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun `a started lesson opens its words once, however often Study was tapped`() = runTest {
+        val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
+
+        viewModel.effects.test {
+            viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
+            viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
+            learner.answerStart(LessonStartResult.Started(newLearner()))
+            runCurrent()
+
+            assertEquals(TodayEffect.LessonStarted(firstLesson), awaitItem())
+            expectNoEvents()
+        }
+        assertEquals(listOf(firstLesson), learner.lessonStarts)
+    }
+
+    @Test
+    fun `a start the learner left Today during opens nothing, even answered after their return`() = runTest {
+        val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
+        viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
+        viewModel.onIntent(TodayIntent.ScreenHidden)
+        viewModel.onIntent(TodayIntent.ScreenLeft)
+        viewModel.onIntent(TodayIntent.ScreenShown)
+
+        learner.answerStart(LessonStartResult.Started(newLearner()))
+        runCurrent()
+
+        viewModel.effects.test { expectNoEvents() }
+    }
+
+    @Test
+    fun `a start that was not made opens nothing`() = runTest {
+        val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
+        val notStarted: List<LessonStartResult> = listOf(
+            LessonStartResult.LessonNotFound,
+            LessonStartResult.LessonAlreadyStudied,
+            LessonStartResult.Unreachable,
+        )
+
+        viewModel.effects.test {
+            notStarted.forEach { answer: LessonStartResult ->
+                learner.answerStart(answer)
+                viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
+                runCurrent()
+            }
+
+            expectNoEvents()
+        }
+        assertEquals(notStarted.size, learner.lessonStarts.size)
+    }
+
+    @Test
+    fun `an unreachable start stays on the first card`() = runTest {
+        val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
+        learner.answerStart(LessonStartResult.Unreachable)
+
+        viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
+        runCurrent()
+
+        assertEquals(TodayUiState.LessonStart.Unreachable, contentOf(viewModel).start)
+        assertEquals(TodayUiState.FirstCard.Study(firstLesson, number = 1), contentOf(viewModel).first)
+    }
+
+    @Test
     fun `a refused start stays on the first card`() = runTest {
         val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
         learner.answerStart(LessonStartResult.LessonAlreadyStudied)

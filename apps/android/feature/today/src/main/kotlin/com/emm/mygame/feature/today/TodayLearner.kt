@@ -5,7 +5,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.learning.overview.nextDueAfter
 import com.emm.mygame.core.model.town.ReadAnswer
 import com.emm.mygame.core.model.town.ReadFollower
@@ -26,6 +25,7 @@ internal class TodayLearner(
     private val clock: Clock,
     private val onChange: () -> Unit,
     private val onNextStep: (LearnerNextStep) -> Unit,
+    onLessonStarted: (LessonId) -> Unit,
 ) {
 
     var isUnreachable: Boolean = false
@@ -35,7 +35,7 @@ internal class TodayLearner(
 
     private var gap: Duration = Duration.ZERO
 
-    private var start: TodayUiState.LessonStart = TodayUiState.LessonStart.Idle
+    private val start = TodayLessonStart(learner, scope, onChange, onStarted = onLessonStarted)
 
     private var isShown: Boolean = false
 
@@ -74,30 +74,19 @@ internal class TodayLearner(
         following?.cancel()
     }
 
+    fun leave(): Unit = start.leave()
+
     fun retry() {
         if (isUnreachable) readFirst()
     }
 
-    fun study(lesson: LessonId) {
-        if (start == TodayUiState.LessonStart.Starting) return
-        start = TodayUiState.LessonStart.Starting
-        onChange()
-        scope.launch {
-            start = when (learner.startLesson(lesson)) {
-                is LessonStartResult.Started -> TodayUiState.LessonStart.Idle
-                LessonStartResult.LessonNotFound -> TodayUiState.LessonStart.LessonNotFound
-                LessonStartResult.LessonAlreadyStudied -> TodayUiState.LessonStart.LessonAlreadyStudied
-                LessonStartResult.Unreachable -> TodayUiState.LessonStart.Unreachable
-            }
-            onChange()
-        }
-    }
+    fun study(lesson: LessonId): Unit = start.study(lesson)
 
     fun contentWith(
         town: TodayUiState.TownRows?,
         keepGoingOn: (LearnerNextStep) -> TodayUiState.KeepGoing?,
     ): TodayUiState.Content? = held?.let { shown: LearnerSnapshot ->
-        shown.todayAt(now(), gap, start, town, keepGoing = keepGoingOn(shown.nextStep))
+        shown.todayAt(now(), gap, start.status, town, keepGoing = keepGoingOn(shown.nextStep))
     }
 
     private fun readFirst() {
@@ -115,7 +104,7 @@ internal class TodayLearner(
         if (next != held) gap = gapOf(next.readAt, clock)
         held = next
         isUnreachable = false
-        if (start != TodayUiState.LessonStart.Starting) start = TodayUiState.LessonStart.Idle
+        start.forgetRefusal()
         onChange()
         onNextStep(next.nextStep)
         if (isShown) follow(next, firstReadAt = next.nextDueAfter(now()))

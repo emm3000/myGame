@@ -21,7 +21,9 @@ internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
             val context: Context = LocalContext.current
             TodayRoute(
                 navigation = TodayNavigation(
-                    onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
+                    onLessonOpen = { lesson: LessonId ->
+                        navigator.openAbove(Destination.Today, Destination.LessonWords(lesson, walked = emptyList()))
+                    },
                     onReviewsOpen = navigator::openReviews,
                     onMapOpen = { navigator.openOnTab(Destination.Map) },
                     onNewsOpen = { navigator.openAbove(Destination.Today, Destination.News) },
