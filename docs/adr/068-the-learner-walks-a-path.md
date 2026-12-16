@@ -115,7 +115,7 @@ Review carries the count of reviews due, as Learn does today.
 | `reviews`, `readFirst` holds a lesson | the first of them, its button *Go on* |
 | `reviews`, `readFirst` is empty | the reviews' node |
 | `lessonToStudy` | that lesson |
-| `caughtUp` | nothing. Home says that every lesson is studied, and the newest text is one tap away |
+| `caughtUp` | nothing. Home says that every lesson is studied and when the next review is due (`nextDueAt`, sent today), and the newest text is one tap away |
 
 **A topic is derived, and no file gains a key.** A lesson is *At work*
 from the first work lesson of the curriculum on, 68 today, and *Day to
@@ -135,7 +135,8 @@ a bar of three pieces:
    and *Listen*. As today's word reading.
 2. **Out loud.** The meaning, and the sentence with the word missing.
    The learner says the whole sentence, taps *I said it. Show it*, and
-   then sees it, with *Listen*, *Record* and *Play yours*. The own
+   then sees it, with *Listen*, *Record* and *Play yours*. A unit
+   leaves one gap for each of its words, as a recall does. The own
    sentence of ADR 062 is behind a link here.
 3. **Review.** The due reviews of this lesson, and no others.
 
@@ -164,7 +165,7 @@ a bar of three pieces:
   as whole sentences.
 - **With none due**: when the next one is.
 - **Words to work on**: the first three, each with how often it was
-  missed, and a button that practices them.
+  missed, and a button that practices all of them, ten at most.
 - **The open texts**, newest first.
 
 **A word to work on is one with two misses or more in its last six
@@ -174,6 +175,21 @@ in `curriculum.json`, beside `keepGoing`.
 
 **The practice is the lesson's second part over those words.** It grades
 nothing and moves no review.
+
+**A word to work on that section 7 keeps back is counted, and neither
+listed nor practiced.** The api leaves it out of `toWorkOn` before it
+takes the ten, and sends how many it left out:
+
+| The words to work on | The block on Review |
+|---|---|
+| some may be shown | the first three of them, the button, and, when some are kept, *N more are close to their review* |
+| all are kept | that line alone, with no word and no button |
+| none | no block |
+
+The practice takes its words from a read made as it opens, so a list
+left on the screen overnight practices nothing that is kept by then. A
+word that comes back to its review returns to the list after it, while
+it still has two misses in its last six.
 
 ### 5. The end of the reviews
 
@@ -185,6 +201,11 @@ nothing and moves no review.
 - one way on: practice the missed words, or the next step;
 - *Go home*.
 
+**A missed word that is due again is not practiced.** The end reads
+`GET /words` as it opens, and the practice reads it again. A missed
+word that section 7 keeps back shows no sentence and stays out of the
+practice. With none left to practice, the way on is the next step.
+
 **The end stays until the learner leaves it.** A word that comes due
 meanwhile adds a button and never replaces the screen.
 
@@ -193,7 +214,23 @@ meanwhile adds a button and never replaces the screen.
 - **Me shows what the learner knows**: the two words learned most
   recently in their sentences, then *Words to work on*, *Can read*,
   *Can name* and *Learned*, each with its count and its list.
+- **Each word stands in one list, by the standing the server sends**:
+
+  | The list | `standing` | What it says of the word |
+  |---|---|---|
+  | none | `notStarted`, `recognize` | not started, or still in its first reviews |
+  | *Can read* | `recall` | past `learning`, under 7 days of stability |
+  | *Can name* | `hold` | 7 days of stability or more, not retained |
+  | *Learned* | `retained` | retained |
+
+  A list's count is how many words have that standing. This is not how
+  a lesson's path counts: there *Can read* holds every word past
+  `recognize`, so a retained word counts three times (ADR 042,
+  `pathCountsOf`).
+- ***Words to work on* cuts across the three**: its count is the words
+  listed plus those kept back, and section 4 says how it draws them.
 - **A list's row** is the word, its meaning, its sentence and *Listen*.
+  The sentence carries no support on its other words.
 - **Settings is a door in Me's header.** It holds the email to confirm,
   the reminder, the help language, the theme and the sign-out.
 - **The email notice is drawn in Settings alone.** The cost: a learner
@@ -253,7 +290,7 @@ over `players`, `cards`, `retained_lessons`, `band_starts` and
 | | `GET /lessons/{lessonId}` | `GET /words` |
 |---|---|---|
 | For | *Study again* | the lists, the practice and the end of the reviews |
-| Answers | `lessonId`; `words[]` of `wordId`, `word`, `support` and `frame` as spans with `isReadWord`; `keptCount` | `words[]` of `wordId`, `standing`, `word`, `meaning` and `sentence`, in spans of `text` and `isReadWord`; `toWorkOn[]` of `wordId`, `missed` and `of`; `learnedLast[]`, at most two ids; `keptCounts`, one for each standing |
+| Answers | `lessonId`; `words[]` of `wordId`, `word`, `support` and `frame` as spans with `isReadWord`; `keptCount` | `words[]` of `wordId`, `standing`, `word`, `meaning` and `sentence`, in spans of `text` and `isReadWord`; `toWorkOn[]` of `wordId`, `missed` and `of`, each also in `words[]`; `toWorkOnKeptCount`; `learnedLast[]`, at most two ids, each also in `words[]`; `keptCounts`, one for each of `recall`, `hold` and `retained` |
 | Reads | what `GET /learner` reads | `players`, `cards` and `review_log`, the last six ratings of each word |
 | Migration | none | none expected: `review_log_player_order` leads by player. The slice adds an index only if its measure asks for one |
 | Refuses | `LessonNotFound` | nothing |
@@ -289,8 +326,8 @@ its words. Run over the prototype's lines:
 
 - **They pass, and are chrome**: *Home*, *Review*, *Me*, *At work*,
   *Day to day*, *Words to work on*, *Can read*, *Can name*, *Learned*,
-  *Study again*, *Go on*, *Work on these words*, *Go home* and *Start
-  the reviews*.
+  *Study again*, *Go on*, *Work on these words*, *Go home*, *Start the
+  reviews* and *N more are close to their review*.
 - **They fail, and are fixed copy** in the help language: any line with
   *say*, *loud*, *settings*, *show*, *open*, *text*, *use* or *one*.
 
@@ -347,65 +384,96 @@ the Good ten minutes later at 0.6598.
 | *The newest ones* under *Learned* | learned most recently | `retained_at` is the latest proof |
 | *I can't talk now* makes the phone speak | the sentence is shown, and *Listen* speaks at a tap | every sound of ADR 060 has its button |
 | no place for the placement's offer | one row on Home | ADR 041 still offers it |
+| a word whose lesson just began is in *Can read* | it is in no list until it leaves `recognize` | it was read, and never recognized (ADR 042) |
+| the open card is a colored block | it is paper | one color on it, its `go` button |
+| Settings hides the bar | the bar stays | Settings is no task |
 
 The prototype's line *Say it out loud first* at a sentence recall is
 ADR 067's, a proposal. Nothing here needs it.
 
 ### 13. Every rule of ADR 057, and its fate
 
-No reader needs ADR 057 for Android after this table. Its amendments
-are in it.
+No reader needs ADR 057 for Android after this table. It follows ADR
+057's order, and its amendments are in it.
 
 | ADR 057 | Fate | On Android now |
 |---|---|---|
-| **The bar** stands at the foot of every signed-in screen but a task screen | kept | |
+| **The bar** stands at the foot of every signed-in screen but a task screen, in place of the dock, the pager and the street strip | kept | none of the three comes back |
 | Four tabs, three by ADR 063 | changed | Home, Review, Me |
 | The open tab is told by shape: a bar on its top edge and a bold label | kept | |
-| Learn carries the count of reviews due | changed | Review carries it |
+| Learn carries the count of reviews due | changed | Review carries it, from the same `reviews` step |
 | No tab is hidden, disabled or reordered | kept | |
-| The town's naming, before the bar, then as the Town tab's root | dropped | with the town |
-| The ring in the header of a tab's root | dropped | Home's *N of N studied*, Me's counts |
-| No status line under a header | kept | |
+| The town's naming comes before the bar; since 2026-12-16 it is the Town tab's root, with the bar | dropped | with the town |
+| The ring in the header of a tab's root and of a place's page | dropped | Home's *N of N studied*, Me's counts |
+| No status line under a header; a running lesson is a row, its finish Learn's count | kept, the line | the row is dropped: no lesson runs |
+| **A task screen** draws no bar: the placement, a lesson's words, the reviews | kept | and the practice |
+| It keeps a back link in its header | changed | a lesson, its reviews and the practice draw a close button and the bar of parts. The placement and the reviews opened from Review keep the link |
+| It draws its way on in flow, at the foot of its content | kept | |
+| The holdout check is a task screen | dropped | by ADR 063 |
+| **Today** holds what the player can do now | changed | Home |
+| **Town** holds the stocks and the places | dropped | by ADR 063 |
+| **Learn** holds the lessons, the reviews, the texts and the learning card with its counts | changed | the lessons are Home's path, the reviews and the texts are on Review. The card left with the cap (ADR 063) |
+| *No screen lists the words held* | changed | Me lists them by standing, under section 7. #2750 found the cost of the old rule: no screen says what the learner knows |
+| **Me** holds the settings screen, the reminder's offer and the sign-out | changed | Me holds the words; the three are in Settings, one tap from Me |
 | **One back stack**, the home at its base; a tab change cuts the stack to it and adds the tab's root; the open tab's own button returns to its root | kept | Home is the base |
 | The system back button shows the home on a tab's root, and leaves the app on the home | kept | |
 | A task screen is pushed above what opened it and returns there | kept | |
-| The bar is drawn outside the animated content; the open tab is read from the stack and never stored | kept | |
-| A place page is closed by a tab change | kept | true of a text, a list and Settings |
-| **A task screen** draws no bar, a back link in its header and its way on at the foot | changed | a lesson and the practice draw a close button and the bar of parts. The reviews and the placement as today |
-| The holdout check | dropped | by ADR 063 |
-| **Today** is the signed-in home, in six sections | changed | Home, section 2 |
-| The first card is the server's next step, with the one filled button | changed | the open card of what is now |
-| The eyebrow, *Start here* or *What is next* | dropped | the ring and the open card say it |
-| Reviews go through the unread words first (ADR 042) | kept | `readFirst`, section 2 |
-| *What happened*, *While you were away* and their titles | dropped | by ADR 063 |
-| *In progress*, *You can do now*, *Locked*, the running lesson as the first card | dropped | nothing runs and nothing is locked |
-| The placement's offer on Today and Learn | changed | Home alone |
+| The shell draws the bar outside the animated content; the open tab and whether the bar is drawn are read from the stack and never stored | kept | |
+| A place page left open is closed by a tab change | kept | true of a text, a list and Settings |
+| **Today is the signed-in home**, six sections from top to bottom | changed | Home, section 2 |
+| A section is drawn only while it holds something | kept | on Home, Review and Me |
+| The first card is the server's next step as sent, with the screen's one filled button at `action` height | changed | the open card of what is now |
+| Its eyebrow, *Start here* or *What is next* | dropped | the ring and the open card say it |
+| `lessonToStudy`: the card says *Study lesson N* | kept | on that lesson's open card |
+| `reviews`: the card says *Review N words*, through the unread words first (ADR 042) | changed | a begun lesson's card, *Go on*; else the reviews' node, *Start the reviews* |
+| `caughtUp`: the card says what was done today, the reason, and when the next review is due | changed | Home says that every lesson is studied, which is the one reason left, and when the next review is due. *What was done today* is dropped: trunk's card does not say it (`TodayFirstCard.kt`) |
+| `releasedLesson`, `holdoutCheck` and `lessonRunning`, its first card of 2026-11-26 with *Read the words* among them | dropped | by ADR 063 |
+| *What happened* and *While you were away*, titled *Town News* and *What your town earned*, with `seen_at`, `away` and its one hour | dropped | by ADR 063 |
+| *In progress*, *You can do now* or *While you wait*, *Locked*, and the goal that leads its section | dropped | nothing runs and nothing is locked |
 | The client decides nothing | kept | N1 |
-| Not a list of daily quests; no reward, no streak, no reset at midnight | kept | PRD W10 |
-| Never a wall | kept | any lesson opens |
-| ***Keep going***, titled *Read more*: the newest text, else frames; drawn while no review is due | dropped | a text is a node of the path and a row of Review. The frames are not drawn |
-| Its guard: the next review a day or more away | changed | section 7 |
+| The placement's offer is a row of Today and of Learn while the server offers it | changed | Home alone |
+| Not a list of daily quests: no reward for a row, no reset at midnight, no streak, no count of days away | kept | PRD W10 |
+| Never a wall | kept | any lesson opens, and *Study again* does after the last |
+| When nothing is left, the screen says when the next review is due | kept | Home at `caughtUp`, and Review whenever none is due |
+| ***Keep going***, titled *Read more*, at `caughtUp` and since 2026-12-11 whenever no review is due | dropped | the two rows below |
+| It offers the newest open text | changed | a text is a node of the path and a row of Review, with reviews due or not |
+| Else it offers the frames of the words held | dropped | not drawn. Me's lists and *Study again* show the anchor frames |
+| Its guard: a word is offered once its next review is a day or more away | changed | section 7: 8 hours, or just missed |
 | Its guard: no word with no card | changed | a word not started shows its English on its lesson's card |
-| Its guard: a later frame, never the one the next recall shows | dropped | no list shows a later frame, so a recall's is always new |
-| Its order by UTC day and its ten words a read | dropped | |
-| The read word carries its own support, underlined and at weight 600 | dropped | |
+| It offers the anchor frame and the later frames the stage admits, except the one the next recall shows (ADR 044) | changed | the anchor frame alone, so a later frame is new at its recall |
+| Every card-word token of a frame carries its own support (ADR 038) | changed | kept in a lesson and in *Study again*, for every token but the read word's. Dropped in a list and in the practice, whose `sentence` has no support, only the word's `meaning` beside it |
+| The read word's own token carries its support too, by its own card's level (2026-11-27) | dropped | the word's support stands beside the sentence in a lesson, and its meaning in a list |
+| The unit exception: none of a unit's own tokens carries a support, since the glosses of its single words are not its sense (2026-11-27) | kept | and now no exception: the read word's tokens carry none, a unit's or a word's |
+| The content load gives a frame's own tokens the word's id, each word of a unit included, and the domain withholds their support | kept | `readingFrameOf` does it today |
+| `isReadWord` marks the read word on the wire, and the client draws the mark only there (2026-11-27) | changed | slice 2 adds the same field to a lesson's `reading`, and `GET /words` carries it. It says where the gap is, one for each word of a unit, and which word to draw at weight 600 |
+| The read word is drawn at weight 600, its line dotted with its support beside it and solid with it on tap (2026-11-27) | changed | weight 600 stays. No line: the word has no support to tell |
+| The server answers the list on read, from the cards and the clock | kept | section 9 |
 | Reading writes no rating, no card and no log row | kept | true of the practice too |
-| **Town**'s grid and `MyGamePlaceTile` | dropped | by ADR 063 |
-| **The Report** is folded away | dropped | by ADR 063 |
+| Its own route, an order fixed by UTC day, and ten words a read | dropped | on Android. `GET /frames` stays for the web. `toWorkOn` has an order and a ten of its own, section 4 |
+| In the day before the first recalls *Keep going* is empty | changed | Home is never empty. A list can be, and says why |
+| **Town**'s grid, a place's page, `MyGamePlaceTile`, and the doors to Town News and the region map | dropped | by ADR 063 |
+| **The Report** is folded away, and its routes stay | dropped | by ADR 063 |
 | The reminder's offer is on Me, and its tap opens Today | changed | in Settings; its tap opens Home |
-| **A control** is in one of three states: *can*, *working*, *blocked* | kept | the fill or the closed outline; three dots and what is happening, still with reduced motion; the dashed frame, the lock and the reason in view |
-| A refusal is drawn beside its control | kept | |
-| **A loading screen** draws the three dots at once, the skeleton after 400 ms, and holds it 250 ms | kept | |
-| **No new token**, ADR 043's type | kept | |
+| **A control is in one of three states.** *Can*: the solid fill or the closed outline, with a label that names the verb | kept | |
+| *Working*: three dots that rise in turn, still with reduced motion, and in view what is happening | kept | |
+| *Blocked*: the dashed frame, a lock, and in view the reason and what lifts it | kept | |
+| A refusal is drawn beside the control whose tap was refused | kept | |
+| **A loading screen** draws the three dots at once and speaks the loading line. After 400 ms the skeleton and the line join them, and the blocks hold 250 ms. A faster read shows the dots alone | kept | |
+| **ADR 043's tokens and type stand**, and no token enters | kept | |
 | `go` means the learner can act now: filled on the first card, an outline elsewhere | kept | filled on the open card of what is now |
-| Never green for a verdict or a figure | kept | |
-| Peach means an achievement and nothing else on a tab | changed | on the path peach is *now* and mint is *done*, each told by its ring or its check first. Elsewhere on a tab peach is an achievement |
-| An achievement is a peach block that opens with a seal | kept | a word learned, at the end of the reviews and on Me |
-| It is drawn at `caughtUp` and in *What happened* | changed | at the two places above |
-| The first card is paper, not a block | kept | the open card |
-| A task screen keeps ADR 043's blocks | kept | |
-| A closed frame means tappable (ADR 050) | kept | a node is tappable, so it may have one |
-| The measure at 360 by 640, font scale 2.0, in both languages | kept | each slice that draws a screen owes it |
+| Never `go` for a right answer or a figure | kept | |
+| On a tab peach means an achievement and nothing else is a block | changed | on the path peach is *now* and mint is *done*, each told by its ring or its check first. Elsewhere on a tab peach is an achievement |
+| An achievement is a block on `block-peach` with `on-block` text, radius `lg`, no frame and no control, opened by a seal: a check cut out of a solid disc | kept | a word learned |
+| It is drawn at `caughtUp` and in *What happened*, until the Town News is closed | changed | at the end of the reviews and on Me |
+| The first card is paper, `surface-raised`, its one color its `go` button | kept | the open card |
+| A task screen keeps ADR 043's blocks for the word and the review | kept | |
+| A closed frame means tappable, and a row that only holds a button has none (ADR 050) | kept | a node is tappable, so it may have one |
+| A gain laid on its source, and gains above the first card: not adopted | dropped | by ADR 063, no gain is left |
+| A title on a tab is chrome and passes check 9 (2026-11-26) | kept | section 10 |
+| What it amends in ADR 005, 037, 042, 043, 046, 047, 050 and 051 | kept where its subject stands | section 16 says what changes again. ADR 005's `seen_at` and ADR 037's comparison left with ADR 063 |
+| The measure at 360 by 640, font scale 2.0, in both languages: the bar and the home's tallest state | kept | each slice that draws a screen owes it |
+| It is judged by walking a new player's first session and second day | kept | Consequences |
+| The web takes this shell (2026-12-03) | kept | section 14 |
 
 ### 14. The web meanwhile
 
@@ -504,10 +572,11 @@ Review takes the second tab.
   `core:network`; the four packages of slice 2.
 - Blocked by 5. Screens: Review, the practice.
 - Done when:
-  1. a word with two misses of its last six reviews is listed, and one
-     with one miss is not;
-  2. the hard word of section 11 is sent at 2026-12-20 01:00 and kept
-     at 02:00;
+  1. of two words that section 7 shows, the one with two misses in its
+     last six reviews is in `toWorkOn`, and the one with one miss is not;
+  2. the hard word of section 11 is in `toWorkOn` and `words` at
+     2026-12-20 01:00. At 02:00 it is in neither, `toWorkOnKeptCount` is
+     1, and Review draws the line with no word and no button;
   3. the practice sends nothing, and the next reviews do not move;
   4. the pull request gives the read's time against N3 over a log of
      10 000 reviews.
@@ -517,11 +586,11 @@ Review takes the second tab.
 - Modules: `feature:learning`, `app`; `packages/catalog`.
 - Blocked by 6. Screen: the end of the reviews.
 - Done when:
-  1. a missed word shows its sentence, and one button practices them
-     all;
+  1. a missed word that `GET /words` sends shows its sentence and is
+     practiced; one that is due again shows its meaning alone and is not;
   2. a word whose standing became `retained` in the sitting is drawn as
      an achievement, and one that was already retained is not;
-  3. with nothing missed, the button is the next step's.
+  3. with nothing left to practice, the button is the next step's.
 
 **8. Me shows what the learner knows.**
 
@@ -530,8 +599,9 @@ Review takes the second tab.
 - Blocked by 6. Screens: Me, a list. Settings keeps its screen and
   moves behind Me's door.
 - Done when:
-  1. the counts of *Can read*, *Can name* and *Learned* are the words of
-     that standing in `GET /learner`;
+  1. for one word in each standing, *Can read*, *Can name* and *Learned*
+     each count 1: `recall`, `hold` and `retained`, and no list counts
+     `notStarted` or `recognize`;
   2. a list shows its words and says how many are kept for their review;
   3. Settings, with everything it holds, is one tap from Me;
   4. the two words on top are `learnedLast`'s.
