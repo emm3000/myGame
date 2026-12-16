@@ -23,7 +23,7 @@ class NamingReadOnOpenNavigationTest : AppNavigationFixture() {
                     AppNavigation(
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
-                        backStack = rememberNavBackStack(Destination.Naming),
+                        backStack = rememberNavBackStack(Destination.Today, Destination.Town),
                     )
                 }
             }

@@ -137,7 +137,6 @@ private fun AppScreens(
 
 private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, onTaskAnswer: () -> Unit) {
     todayEntry(navigator)
-    namingEntry(navigator)
     townEntry(navigator)
     placeEntry(navigator)
     schoolEntry(navigator)
@@ -157,7 +156,6 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     Destination.ForgotPassword,
     is Destination.MailedLink,
     -> false
-    Destination.Naming,
     Destination.Today,
     Destination.Town,
     is Destination.Place,

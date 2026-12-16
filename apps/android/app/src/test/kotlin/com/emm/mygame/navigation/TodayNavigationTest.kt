@@ -41,16 +41,6 @@ class TodayNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `the Town tab of a player with no town shows the naming alone with no bar`() {
-        signedInReading(TownReadResult.NoTown)
-
-        tab("Pueblo").performClick()
-        waitForLine(NAMING_TITLE)
-
-        composeRule.onAllNodes(hasTestTag(NAVIGATION_BAR)).assertCountEquals(0)
-    }
-
-    @Test
     fun `Read the words on the first card opens the unread lesson's words`() {
         signedInReading(TownReadResult.Read(playedTown()), learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }

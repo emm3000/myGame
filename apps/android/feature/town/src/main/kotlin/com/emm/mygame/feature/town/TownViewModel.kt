@@ -20,12 +20,9 @@ import com.emm.mygame.feature.town.naming.NamingRequests
 import com.emm.mygame.feature.town.naming.NamingStatus
 import com.emm.mygame.feature.town.naming.updateNaming
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -39,10 +36,6 @@ class TownViewModel(
     private val _state: MutableStateFlow<TownUiState> = MutableStateFlow(TownUiState.Loading)
 
     val state: StateFlow<TownUiState> = _state.asStateFlow()
-
-    private val _effects: Channel<TownEffect> = Channel(Channel.BUFFERED)
-
-    val effects: Flow<TownEffect> = _effects.receiveAsFlow()
 
     private var projection: Job? = null
 
@@ -61,10 +54,7 @@ class TownViewModel(
         onStatus = { status: NamingStatus ->
             _state.updateNaming { current: TownUiState.Naming -> current.copy(status = status) }
         },
-        onFounded = { town: TownSnapshot ->
-            restartFrom(measured(town), TownRequests.none)
-            _effects.trySend(TownEffect.Named)
-        },
+        onFounded = { town: TownSnapshot -> restartFrom(measured(town), TownRequests.none) },
     )
 
     private val building: BuildingRequests = BuildingRequests(
@@ -127,7 +117,7 @@ class TownViewModel(
                 projection?.cancel()
             }
             TownIntent.RetryTapped -> if (_state.value == TownUiState.Failed) open()
-            TownIntent.GoToTownTapped -> open().also { _effects.trySend(TownEffect.Named) }
+            TownIntent.GoToTownTapped -> open()
             is TownIntent.NameChanged ->
                 _state.updateNaming { current: TownUiState.Naming -> current.copy(name = intent.name) }
             TownIntent.NameSubmitted -> naming.found()
@@ -192,7 +182,6 @@ class TownViewModel(
     private fun askName() {
         shown = null
         _state.value = TownUiState.Naming(name = "", status = NamingStatus.Idle)
-        _effects.trySend(TownEffect.Unnamed)
     }
 
     private fun restartFrom(snapshot: TownSnapshot, kept: TownRequests) {
