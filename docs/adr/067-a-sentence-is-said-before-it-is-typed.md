@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-16
 ---
 # A sentence is said before it is typed
@@ -15,6 +15,12 @@ left *a review that ends in the learner's voice* undecided. #2719 asks
 which speaking practice comes first, how small its first slice can be,
 and how the learner would know after a month that it helped. This ADR
 writes no code and no content.
+
+The owner accepted this ADR on 2026-12-16. Asked whether a whole
+sentence should be said aloud before it is typed, with no recording and
+no grade, they answered *vamos*. Two questions of its pull request stay
+open with them: whether they review where they can talk aloud, and who
+would listen to the check of section 6.
 
 What trunk holds, checked at `9b5200f60`:
 
