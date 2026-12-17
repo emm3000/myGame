@@ -115,6 +115,8 @@ export const exchanges: ReadonlyArray<Exchange> = [
   { operation: 'GET /texts/{textId}', caller: 'ana', params: { textId: 'text-1' }, status: 404 },
   { operation: 'GET /frames', caller: 'signedOut', status: 401 },
   { operation: 'GET /frames', caller: 'ana', status: 200 },
+  { operation: 'GET /words', caller: 'signedOut', status: 401 },
+  { operation: 'GET /words', caller: 'ana', status: 200 },
   { operation: 'GET /reviews', caller: 'ana', status: 200 },
   {
     operation: 'POST /reviews/{wordId}/hint',

@@ -22,6 +22,7 @@ import {
   sentenceFeedbackRoutes,
 } from '#learning/infrastructure/http/sentenceFeedbackRoutes'
 import { type TextRouteDependencies, textRoutes } from '#learning/infrastructure/http/textRoutes'
+import { type WordRouteDependencies, wordRoutes } from '#learning/infrastructure/http/wordRoutes'
 import {
   type PlacementRouteDependencies,
   placementRoutes,
@@ -41,6 +42,7 @@ type RouteDependencies = AccountRouteDependencies &
   SentenceFeedbackRouteDependencies &
   TextRouteDependencies &
   FrameRouteDependencies &
+  WordRouteDependencies &
   PlacementRouteDependencies & {
     readonly failureSink: FailureSink
   }
@@ -67,6 +69,7 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/lessons', lessonRoutes(dependencies))
     .route('/texts', textRoutes(dependencies))
     .route('/frames', frameRoutes(dependencies))
+    .route('/words', wordRoutes(dependencies))
   app.doc('/openapi.json', {
     openapi: '3.0.0',
     info: { title: 'myGame api', version: '0.0.0' },
