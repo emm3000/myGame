@@ -43,7 +43,8 @@ class StudyReminderSinkTest {
 
     private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
 
-    private val reviewsStep: LearnerNextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())
+    private val reviewsStep: LearnerNextStep =
+        LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null)
 
     @Test
     fun `a learner with a lesson to study stores the next due instant with the lesson ready`() = runTest {

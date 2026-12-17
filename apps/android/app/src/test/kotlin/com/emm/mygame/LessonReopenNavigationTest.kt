@@ -44,7 +44,7 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
     private fun neverReviewed(vararg words: LearnerSnapshot.WordReading): LearnerSnapshot = learnerOf(
         readAt,
         lessons = listOf(learnerLessonOf(firstLesson, words.toList())),
-        nextStep = LearnerNextStep.Reviews(count = words.size, readFirst = listOf(firstLesson)),
+        nextStep = LearnerNextStep.Reviews(count = words.size, readFirst = listOf(firstLesson), nextLesson = null),
     )
 
     private fun tapWaysOn(vararg labels: String) {

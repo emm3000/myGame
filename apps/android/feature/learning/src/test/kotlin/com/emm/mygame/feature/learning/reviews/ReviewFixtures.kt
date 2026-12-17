@@ -124,12 +124,14 @@ internal fun lessonOf(
 ): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = LessonId(id),
     theme = "home",
+    topic = LearnerSnapshot.Topic.DayToDay,
     isStudied = standings.any { standing: WordStanding -> standing != WordStanding.NotStarted },
     isRetained = false,
-    wordCount = standings.size,
     enteringWordCount = standings.size,
     readings = emptyList(),
-    standings = standings,
+    words = standings.mapIndexed { index: Int, standing: WordStanding ->
+        LearnerSnapshot.Word(WordId("$id-${index + 1}"), word = null, standing)
+    },
 )
 
 internal fun learnerReading(vararg lessons: LearnerSnapshot.Lesson): LearnerReadResult = LearnerReadResult.Read(

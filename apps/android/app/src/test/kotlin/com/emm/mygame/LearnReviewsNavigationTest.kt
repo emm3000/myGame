@@ -19,7 +19,10 @@ class LearnReviewsNavigationTest : SignedInScreenFixture() {
         showing(
             Destination.Today,
             Destination.Lessons,
-            learnerRead = learnerOf(readAt, nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())),
+            learnerRead = learnerOf(
+                readAt,
+                nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null),
+            ),
         )
         waitFor(hasText(START_REVIEWS))
 

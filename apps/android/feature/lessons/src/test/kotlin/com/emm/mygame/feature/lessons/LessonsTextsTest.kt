@@ -78,5 +78,5 @@ class LessonsTextsTest {
         .map { title: AnnotatedString -> title.text }
 
     private fun textTitleOf(id: String, title: String): LearnerSnapshot.TextTitle =
-        LearnerSnapshot.TextTitle(id = TextId(id), title = title)
+        LearnerSnapshot.TextTitle(id = TextId(id), title = title, fromLesson = firstLesson)
 }

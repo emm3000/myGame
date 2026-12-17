@@ -64,6 +64,7 @@ class AppNavigationBarTest {
     }
 }
 
-private val fiveReviewsDue: LearnerNextStep = LearnerNextStep.Reviews(count = 5, readFirst = emptyList())
+private val fiveReviewsDue: LearnerNextStep =
+    LearnerNextStep.Reviews(count = 5, readFirst = emptyList(), nextLesson = null)
 
 private val readAt: Instant = Instant.parse("2026-11-07T10:00:00Z")

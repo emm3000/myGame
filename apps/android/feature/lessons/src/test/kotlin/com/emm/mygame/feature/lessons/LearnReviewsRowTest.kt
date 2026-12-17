@@ -50,7 +50,7 @@ class LearnReviewsRowTest {
     private fun goButton(label: String): SemanticsMatcher = hasTestTag(GO_OUTLINED_PILL).and(hasText(label))
 
     private val reviewsDue: LearnerSnapshot =
-        learnerOf(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList()))
+        learnerOf(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null))
 
     @Test
     fun `while reviews are due Learn's row reads their count`() {
@@ -70,7 +70,11 @@ class LearnReviewsRowTest {
 
     @Test
     fun `while unread words come first Learn's outlined go button reads Read the words and opens that lesson`() {
-        show(learnerOf(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = listOf(firstLesson))))
+        show(
+            learnerOf(
+                nextStep = LearnerNextStep.Reviews(count = 3, readFirst = listOf(firstLesson), nextLesson = null),
+            ),
+        )
 
         composeRule.onNode(goButton(READ_THE_WORDS)).performScrollTo().performClick()
 

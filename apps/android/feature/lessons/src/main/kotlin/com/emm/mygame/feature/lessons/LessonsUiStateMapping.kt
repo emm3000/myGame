@@ -24,8 +24,8 @@ private fun LearnerSnapshot.Lesson.cardAt(index: Int): LessonsUiState.LessonCard
     lesson = id,
     number = index + 1,
     theme = theme,
-    wordCount = wordCount,
-    path = pathCountsOf(standings),
+    wordCount = words.size,
+    path = pathCountsOf(words.mapNotNull(LearnerSnapshot.Word::standing)),
     isStudied = isStudied,
 )
 

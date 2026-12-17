@@ -149,7 +149,9 @@ class TodayNavigationTest : AppNavigationFixture() {
     @Test
     fun `Learn carries the count the reviews hold`() {
         signedInReading(
-            learnerRead = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())),
+            learnerRead = playedLearner(
+                nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null),
+            ),
         )
 
         waitedFor(

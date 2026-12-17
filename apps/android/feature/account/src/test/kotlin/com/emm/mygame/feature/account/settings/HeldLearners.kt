@@ -7,7 +7,7 @@ import kotlin.time.Instant
 internal val nothingDue: LearnerSnapshot = learnerOn(LearnerNextStep.CaughtUp(text = null))
 
 internal val twoReviewsDue: LearnerSnapshot =
-    learnerOn(LearnerNextStep.Reviews(count = 2, readFirst = emptyList()))
+    learnerOn(LearnerNextStep.Reviews(count = 2, readFirst = emptyList(), nextLesson = null))
 
 internal fun learnerOn(nextStep: LearnerNextStep): LearnerSnapshot = LearnerSnapshot(
     lessons = emptyList(),

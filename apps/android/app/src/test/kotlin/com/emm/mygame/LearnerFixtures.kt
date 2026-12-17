@@ -34,12 +34,12 @@ internal fun learnerLessonOf(
 ): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = id,
     theme = "A day at work",
+    topic = LearnerSnapshot.Topic.DayToDay,
     isStudied = false,
     isRetained = false,
-    wordCount = 5,
     enteringWordCount = 5,
     readings = readings,
-    standings = emptyList(),
+    words = emptyList(),
 )
 
 internal fun learnerWordOf(word: String, gloss: String, frame: String): LearnerSnapshot.WordReading =

@@ -40,10 +40,10 @@ internal fun newLearner(
 private fun learnerLessonOf(id: LessonId, isStudied: Boolean): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = id,
     theme = "A day at work",
+    topic = LearnerSnapshot.Topic.DayToDay,
     isStudied = isStudied,
     isRetained = false,
-    wordCount = 5,
     enteringWordCount = 5,
     readings = emptyList(),
-    standings = emptyList(),
+    words = emptyList(),
 )
