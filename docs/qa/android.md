@@ -18,7 +18,7 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 - A case is admitted only if it cites a PRD row or an ADR section that exists on trunk, and only if it needs a device. A check a Robolectric test can make becomes a ticket for a gate test instead (`.claude/rules/android-testing.md`).
 - The plan holds at most 30 cases, and at most 8 of them are the smoke suite. It holds 27 today, 5 of them smoke: SMK-02, SMK-05 and WRD-01 left in #2760. A new case replaces one, and the id of a case that leaves is never used again.
 - Edge cases come from the numbers the ADRs already hold: the 7 days of stability where a recall becomes a sentence recall (ADR 065), and midnight for the reminder's time (ADR 046).
-- **Main Street.** ADR 057 replaced the old home screen with the tabs (*One back stack, Today at its base*) and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
+- **Main Street.** ADR 057 replaced the old home screen with the tabs (*One back stack, Today at its base*), which ADR 068 makes Home, Review and Me with Home at the base, and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
 - Every expected result below was checked against trunk's code, the catalog keys in `packages/catalog/en.json` and `es.json`, and the ADRs, never against a comment.
 
 ## The case format
@@ -29,7 +29,7 @@ A case is written as steps and `Verify` lines, in the player's terms, never as t
 - its **Source**, a PRD row or an ADR section;
 - its **Setup**, which names a recipe below or says *none*.
 
-A `Verify` line names the catalog key it reads, with its full namespace (`android.today.today_reviews_due`), and gives the text in the account's scaffold language. A line in braces, such as `{count}`, is an ICU argument the server's answer fills.
+A `Verify` line names the catalog key it reads, with its full namespace (`android.learning.review_tab_due`), and gives the text in the account's scaffold language. A line in braces, such as `{count}`, is an ICU argument the server's answer fills.
 
 ### The suites
 
@@ -106,7 +106,7 @@ Change the selected values for the other kinds, and the `position` range for the
 | Stable, not retained, due for the review that retains it | `review`, NULL | 8 | now − 9 days | NULL | yes | a sentence recall |
 | Retained, due | `review`, NULL | 8 | now − 9 days | `last_review_at` | yes | a sentence recall |
 
-The day-2 figures come from ADR 045's *Context*. A review rated Good 7 or more whole days after the last one retains the word (`retainedAtOf`). The due cards come in the order of their due instants (`dueCardsAt`). After seeding, open Today. A card the table marks due must be counted in `android.today.today_reviews_due`, *Reviews due: {count}*. If it is not, move its `last_review_at` back by one more day and look again.
+The day-2 figures come from ADR 045's *Context*. A review rated Good 7 or more whole days after the last one retains the word (`retainedAtOf`). The due cards come in the order of their due instants (`dueCardsAt`). After seeding, open Review. A card the table marks due must be counted in `android.learning.review_tab_due`, *Reviews due: {count}*. If it is not, move its `last_review_at` back by one more day and look again.
 
 **The format follows the card alone** (`reviewFormatOf`): a recognition in `learning`, a sentence recall in `review` at 7 days of stability or more, and a recall otherwise. What to type:
 
@@ -308,14 +308,14 @@ For more than one image, write one `mktree` line per file. Link an image as `htt
 
 ### Sessions
 
-#### SMK-01 Sign up with Spanish help, and land on Today · P0 · smoke
+#### SMK-01 Sign up with Spanish help, and land on Home · P0 · smoke
 
-Source: PRD M1; ADR 038, *The setting*; ADR 063, section 4
+Source: PRD M1; ADR 038, *The setting*; ADR 068, sections 1 and 2
 Setup: none; the app signed out, the phone in English
 
 1. Create an account, choosing Spanish as the help language.
-2. Verify the app opens on Today, its first card reading `android.today.today_study`, *Estudiar la lección 1*.
-3. Verify the bar holds three tabs, `android.shell.shell_navigation_today`, *Hoy*, `android.shell.shell_navigation_learn`, *Aprender*, and `android.shell.shell_navigation_me`, *Yo*. Open each. Verify that system Back from Learn and from Me shows Today (ADR 057, *The navigation bar*).
+2. Verify the app opens on Home, `android.lessons.lessons_title`, *Inicio*, with the card of lesson 1 open and its button reading `android.lessons.lessons_lesson_study`, *Estudiar la lección 1*.
+3. Verify the bar holds three tabs, `android.shell.shell_navigation_home`, *Inicio*, `android.shell.shell_navigation_review`, *Repaso*, and `android.shell.shell_navigation_me`, *Yo*. Open each. Verify that system Back from Review and from Me shows Home (ADR 068, section 13).
 4. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same account · P1 · full
@@ -327,7 +327,7 @@ Setup: SMK-01's account, the reminder on (REM-01)
 2. Verify the sign-in screen shows, with no `android.account.sign_in_session_ended` line.
 3. Verify `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 4. Sign in with the same email and password.
-5. Open Learn. Verify each topic counts the lessons it did before the sign-out, and the same lesson is now.
+5. On Home, verify each topic counts the lessons it did before the sign-out, and the same lesson is now.
 6. Open Me. Verify the study reminder is off, so signing out cleared the switch.
 
 #### SES-02 A scaffold change redraws the frame and keeps the words · P1 · full
@@ -337,7 +337,7 @@ Setup: a `none` account with lesson 1 studied
 
 1. Open Me and choose Spanish as the help language.
 2. Verify `android.account.settings_saved`, *Guardado.*, and `android.account.settings_cards_kept`, *Tus palabras y tu progreso no cambian.*, both in Spanish.
-3. Go back to Today. Verify its frame is drawn in Spanish.
+3. Go back to Home. Verify its frame is drawn in Spanish.
 4. Verify `players.scaffold_version` went up by 1 and the player's card count did not change.
 5. Choose None again. Verify `android.account.settings_saved`, *Saved.*, and the frame back in English.
 
@@ -350,7 +350,7 @@ Setup: any account
 2. Send the app to the background, then kill its process: `adb shell am kill com.emm.mygame`.
 3. Reopen the app from Recents.
 4. Verify Me shows, with no sign-in screen in between.
-5. Go back. Verify Today shows.
+5. Go back. Verify Home shows.
 
 ### Lessons
 
@@ -359,39 +359,39 @@ Setup: any account
 Source: PRD S1; ADR 063, section 4; ADR 042, *A lesson's minutes teach its words*; ADR 068, section 3
 Setup: a fresh `none` account
 
-1. Open Learn. Verify `android.lessons.lessons_topic_day_to_day`, *Day to day*, is chosen over `android.lessons.lessons_topic_studied`, *0 of 67 lessons studied*, and lesson 1 has a ring and its card is open: its five words, `android.lessons.lessons_part_words`, *Words*, `android.lessons.lessons_part_aloud`, *Out loud*, `android.lessons.lessons_part_review`, *Review*, and `android.lessons.lessons_lesson_study`, *Study lesson 1*. Tap `android.lessons.lessons_topic_work`, *At work*. Verify `android.lessons.lessons_go_to_lesson`, *Go to lesson 1*, above lesson 68. Tap it, and verify lesson 1 and its card again.
-2. Open Today and tap `android.today.today_study`, *Study lesson 1*, on its first card. Verify the lesson's words open at once, one at a time, with `android.lessons.lessons_lesson_word_position`, *Word 1 of 5*, and no countdown.
+1. On Home, verify `android.lessons.lessons_topic_day_to_day`, *Day to day*, is chosen over `android.lessons.lessons_topic_studied`, *0 of 67 lessons studied*, and lesson 1 has a ring and its card is open: its five words, `android.lessons.lessons_part_words`, *Words*, `android.lessons.lessons_part_aloud`, *Out loud*, `android.lessons.lessons_part_review`, *Review*, and `android.lessons.lessons_lesson_study`, *Study lesson 1*. Tap `android.lessons.lessons_topic_work`, *At work*. Verify `android.lessons.lessons_go_to_lesson`, *Go to lesson 1*, above lesson 68. Tap it, and verify lesson 1 and its card again.
+2. Tap *Study lesson 1*. Verify the lesson's words open at once, one at a time, with `android.lessons.lessons_lesson_word_position`, *Word 1 of 5*, and no countdown.
 3. Walk to the fifth word, scrolling down to `android.lessons.lessons_lesson_word_next`, *Next word*, where it is out of view. Verify each new word opens at its top, *Word 2 of 5* in view with no scroll, and the way on at the fifth reads `android.lessons.lessons_lesson_aloud`, *Now say them out loud*.
 4. Tap it. Verify the first word's meaning over its sentence with a gap in the word's place, and no *Listen*. Tap `android.lessons.lessons_aloud_show`, *I said it. Show it*. Verify the whole sentence, with *Listen* and *Record*. Turn on `android.lessons.lessons_aloud_quiet`, *I can't talk now*, and go to the next sentence. Verify it is shown at once, with *Listen* and no *Record*. Walk to the fifth. Verify the way on reads `android.lessons.lessons_start_reviews`, *Start the reviews*.
-5. Close the lesson without starting them. Verify Today shows, its first card `android.today.today_reviews_due`, *Reviews due: 5*, over `android.today.today_read_words`, *Read the words*.
-6. Open Learn. Verify lesson 1 still has the ring, its card offers `android.lessons.lessons_go_on`, *Go on*, and after it stands a node that reads `android.lessons.lessons_reviews_due`, *Reviews due: 5*, before lesson 2.
+5. Close the lesson without starting them. Verify Home shows, lesson 1 still has the ring, its card offers `android.lessons.lessons_go_on`, *Go on*, and after it stands a node that reads `android.lessons.lessons_reviews_due`, *Reviews due: 5*, before lesson 2.
+6. Open Review. Verify `android.learning.review_tab_due`, *Reviews due: 5*, over `android.learning.review_tab_read_words`, *Read the words*, with no line that counts the formats.
 
-#### LES-03 Read more, a text and a lesson's words can be read · P1 · learning
+#### LES-03 A text and a lesson's words can be read · P1 · learning
 
-Source: PRD S25; ADR 049, *Texts*; ADR 057, *What Keep going offers*; ADR 060, *Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen*
+Source: PRD S25; ADR 049, *Texts*; ADR 068, sections 2 and 4; ADR 060, *Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen*
 Setup: a fresh `none` account; the words of lessons 1 and 2, positions 1 to 10, stable and not due (*Recipe: seed cards*)
 
-1. Open Today. Verify its first card is *Study lesson 3* and, under `android.today.today_keep_going`, *Read more*, sentences are drawn, each with `android.ui.ui_voice_sentence_say`, *Say it*.
-2. Tap *Say it* under one sentence. Verify `android.ui.ui_voice_listen`, *Listen*, and `android.ui.ui_voice_record`, *Record*, are drawn under it. Tap *Say it* under another. Verify the controls are under that one alone.
-3. Close the app, seed positions 11 to 155 the same way, so the stage reaches lesson 31, and open it again. Coming back from the background reads nothing new. Verify *Read more* now holds one door, *A New Course*, and no sentence.
-4. Open it. Verify the text's title and its sentences are drawn. Tap the word *live*. Verify its support is drawn: *to have your home in a place*, and on the `es` account *vivir* in its place.
-5. Follow `android.lessons.lessons_go_to_lessons`, *Go to your lessons*, at the text's foot. Verify Learn opens on lesson 32, and *A New Course* stands right before it, after lesson 31, with no check. Tap it. Verify its card offers `android.lessons.lessons_read_text`, *Read*, whole above the navigation bar, and the card of lesson 32 is closed.
+1. On Home, verify lesson 3 has the ring and its card offers *Study lesson 3*.
+2. Open Review. Verify `android.learning.review_tab_none_due`, *No reviews due now.*, with `android.learning.review_tab_next`, *Next review:*, and no `android.learning.review_tab_texts`, *Read*.
+3. Close the app, seed positions 11 to 155 the same way, so the stage reaches lesson 31, and open it again. Coming back from the background reads nothing new. Open Review. Verify *Read* now holds one door, *A New Course*.
+4. Open it. Verify the text's title and its sentences are drawn, each with `android.ui.ui_voice_sentence_say`, *Say it*. Tap *Say it* under one. Verify `android.ui.ui_voice_listen`, *Listen*, and `android.ui.ui_voice_record`, *Record*, are drawn under it. Tap *Say it* under another. Verify the controls are under that one alone. Tap the word *live*. Verify its support is drawn: *to have your home in a place*, and on the `es` account *vivir* in its place.
+5. Follow `android.lessons.lessons_go_to_lessons`, *Go to your lessons*, at the text's foot. Verify Home opens on lesson 32, and *A New Course* stands right before it, after lesson 31, with no check. Tap it. Verify its card offers `android.lessons.lessons_read_text`, *Read*, whole above the navigation bar, and the card of lesson 32 is closed.
 6. Open the card of lesson 32 and study it. Verify *Word 1 of 5* with the word, its sentence and its support, then `android.lessons.lessons_lesson_word_next`, *Next word*, to the fifth.
 
 ### Reviews
 
-#### SMK-04 The first recognitions are heard first, and lesson 2 is now on Learn after them · P0 · smoke, learning
+#### SMK-04 The first recognitions are heard first, and lesson 2 is now on Home after them · P0 · smoke, learning
 
 Source: ADR 066, section 2; ADR 036, *The rules*, rules 2 and 5; PRD S22
 Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: a phone with a voice, and one with none*)
 
-1. On Today, read the words. At the fifth, tap *Now say them out loud*, turn on *I can't talk now* and walk to the fifth sentence. Start the reviews.
+1. On Home, tap *Go on* in the card of lesson 1 and read the words. At the fifth, tap *Now say them out loud*, turn on *I can't talk now* and walk to the fifth sentence. Start the reviews.
 2. Verify the first review reads `android.learning.review_heard_prompt`, *Listen. What does the word mean?*, with the meanings, `android.ui.ui_voice_listen`, *Listen*, and `android.learning.review_show_sentence`, *Show the sentence*, and that neither the word nor its sentence is in the layout.
 3. Choose the right meaning and check it without showing the sentence. Verify `android.learning.review_correct`, *Correct.*, and that the word and its sentence are now drawn, with *Listen* still there.
 4. On the second review, tap *Show the sentence* before choosing. Verify the word and its sentence are drawn over `android.learning.review_recognition_prompt`, *What does it mean?*, with *Listen* kept and the link gone. Choose the right meaning. Verify *Correct.*
 5. Answer the other three with their right meanings. Verify the round ends on `android.learning.review_lesson_nothing_due`, *No reviews due now in this lesson.*
-6. Close the lesson. Verify Today shows, its first card is `android.today.today_study`, *Study lesson 2* (ADR 057, first card table).
-7. Open Learn. Verify lesson 1 has a check, `android.lessons.lessons_topic_studied` reads *1 of 67 lessons studied*, lesson 2 has the ring with its card open, and no node reads *Reviews due*.
+6. Close the lesson. Verify Home shows, lesson 1 has a check, `android.lessons.lessons_topic_studied` reads *1 of 67 lessons studied*, lesson 2 has the ring with its card open on *Study lesson 2*, and no node reads *Reviews due*.
+7. Open Review. Verify *No reviews due now.*, and no count on the bar.
 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
@@ -435,14 +435,14 @@ Setup: a fresh `none` account; the word at position 1 a sentence recall due, and
 
 #### BAR-01 A review falling due raises the bar's count while Me is open · P1 · learning
 
-Source: ADR 057, *The navigation bar*; PRD S22
+Source: ADR 068, section 1; PRD S22
 Setup: a fresh `none` account; the words at positions 2 to 5 stable and not due, and the word at position 1 in learning, its `last_review_at` 7 minutes ago, so it falls due in 3 minutes (*Recipe: seed cards*)
-Until #2700 merges, step 3 fails: the count does not rise until Learn is opened. That fail is expected. Record it with `#2700` in the Note column and file nothing.
+Until #2700 merges, step 3 fails: the count does not rise until Home or Review is opened. That fail is expected. Record it with `#2700` in the Note column and file nothing.
 
-1. Open Learn. Verify no node reads *Reviews due*, and no count on the bar's Learn tab.
+1. On Home, verify no node reads *Reviews due*, and no count on the bar's Review tab.
 2. Open Me and stay on it, with no tap, until the review has fallen due, plus one minute.
-3. Verify the Learn tab now carries `android.shell.shell_navigation_reviews_due`, *Reviews due: 1*.
-4. Open Learn. Verify the node that reads *Reviews due: 1* has the ring, and its card offers *Start the reviews*.
+3. Verify the Review tab now carries `android.shell.shell_navigation_reviews_due`, *Reviews due: 1*.
+4. Open Review. Verify *Reviews due: 1* over *Start the reviews*. Open Home. Verify the node that reads *Reviews due: 1* has the ring, and its card offers *Start the reviews*.
 
 ### The network
 
@@ -451,15 +451,15 @@ Until #2700 merges, step 3 fails: the count does not rise until Learn is opened.
 Source: PRD M1, S1, S26, S27; ADR 036, *The rules*, rule 8
 Setup: a fresh `none` account; the word at position 7, *people*, a sentence recall due, and the word at position 6, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
 
-1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.lessons.lessons_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the button, in the card of lesson 1. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
+1. **Lesson start.** On Home, cut the network and study lesson 1. Verify `android.lessons.lessons_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the button, in the card of lesson 1. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
 2. **Own sentence.** Walk to the fifth word, tap *Now say them out loud* and *I said it. Show it*, and open `android.lessons.lessons_sentence_open`, *Write your own sentence*. Type `I go home at five.`, cut the network and tap `android.lessons.lessons_sentence_check`, *Check my sentence*. Verify `android.lessons.lessons_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
-3. **Hint.** Close the lesson, open Learn and start the reviews from their node there, since a lesson's own reviews hold no other lesson's word. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.*, in view with no scroll. Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint; step 6 cuts a recall's.
+3. **Hint.** Close the lesson and start the reviews from their node on Home, since a lesson's own reviews hold no other lesson's word. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.*, in view with no scroll. Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint; step 6 cuts a recall's.
 4. **Answer, a sentence.** Write `many people work at school`, cut the network and check it. Verify the same line and the sentence still in its field. Put the network back and check again. Verify the comparison, *Missing from yours: the*.
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
 6. **Hint, then an answer, a word.** On *We have a school in our ____.*, cut the network and ask for a hint. Verify the same line. Put the network back, type the word at position 6 with its second and third letters swapped and send it with *Check*. Verify `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*, and the word still in its field: a cut hint sent no answer, so the word is sent at once.
 7. Correct the word, hide the keyboard with back, cut the network and send it with *Check*, never with the keyboard's *Done*. Verify the same line, the keyboard still closed, and the word still in its field. Put the network back and ask for a hint. Verify *It starts with “t” and has 4 letters.* Check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of, whatever was asked since. Type it again and check it. Verify *Correct.*
 8. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for the word at position 6, `hard`, with `near_miss_answer` holding the swapped spelling.
-9. **Session check.** Stop the app (`adb -s emulator-<port> shell am force-stop com.emm.mygame`), cut the network and open the app (`adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity`). It may read `android.account.sign_in_checking_session`, *Checking your session…*, for a moment. Verify it then shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
+9. **Session check.** Stop the app (`adb -s emulator-<port> shell am force-stop com.emm.mygame`), cut the network and open the app (`adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity`). It may read `android.account.sign_in_checking_session`, *Checking your session…*, for a moment. Verify it then shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Home opens, still signed in.
 
 ### Learned words
 
@@ -509,17 +509,17 @@ Setup: a fresh `es` account, notifications never asked (on a used emulator, `adb
 5. Allow notifications there and come back. Verify the denied line is gone.
 6. Turn the reminder on. Verify it turns on with no dialog.
 
-#### SMK-07 It fires with words waiting, and the tap opens Today · P0 · smoke, learning
+#### SMK-07 It fires with words waiting, and the tap opens Home · P0 · smoke, learning
 
 Source: ADR 046, *When it fires*, *How Android schedules it*, *What it says*
 Setup: an `es` account with the reminder on and reviews due (SMK-03 and SMK-06's steps, in Spanish)
 
 1. Read the alarm. Verify one `RTC_WAKEUP` alarm for `com.emm.mygame` at the chosen time today, or tomorrow if that has passed.
 2. Send the app to the background, set the device clock 90 seconds before the alarm and wait for it to fire (*Recipe: the device clock and the alarm*).
-3. Verify one notification is posted: `android.app.reminder_cards_title`, *Tus palabras están listas.*, over `android.app.reminder_cards_text`, *Abre Hoy para repasarlas.*, on the channel `android.app.reminder_channel`, *Recordatorios de estudio*.
+3. Verify one notification is posted: `android.app.reminder_cards_title`, *Tus palabras están listas.*, over `android.app.reminder_cards_text`, *Abre Inicio para repasarlas.*, on the channel `android.app.reminder_channel`, *Recordatorios de estudio*.
 4. Verify the next alarm is at the chosen time on the following day.
-5. Tap the notification. Verify Today opens alone with `android.today.today_reviews_due`, *Repasos pendientes: {count}*, and the notification is gone.
-6. Go back. Verify the app closes, since Today is the only screen.
+5. Tap the notification. Verify Home opens alone, its node that is now reading `android.lessons.lessons_reviews_due`, *Repasos pendientes: {count}*, and the notification is gone.
+6. Go back. Verify the app closes, since Home is the only screen.
 7. Put the clock back (*Recipe: the device clock and the alarm*).
 
 #### REM-02 A lesson ready, with nothing due, fires that day with the lesson line · P1 · full, learning
@@ -529,8 +529,8 @@ Setup: a `none` account with the reminder on and lesson 1's five words stable an
 
 1. Verify the alarm is at the coming chosen time (today's, or tomorrow's once today's has passed), not at the next review's day.
 2. Set the device clock 90 seconds before it and wait for it to fire.
-3. Verify the post `android.app.reminder_lesson_title`, *A lesson is ready.*, over `android.app.reminder_lesson_text`, *Open Today to start it.*
-4. Tap it. Verify Today shows alone, and back leaves the app.
+3. Verify the post `android.app.reminder_lesson_title`, *A lesson is ready.*, over `android.app.reminder_lesson_text`, *Open Home to start it.*
+4. Tap it. Verify Home shows alone, and back leaves the app.
 5. Put the clock back (*Recipe: the device clock and the alarm*).
 
 #### REM-04 Nothing to study by the chosen time posts nothing that day · P1 · full, learning
@@ -538,7 +538,7 @@ Setup: a `none` account with the reminder on and lesson 1's five words stable an
 Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, nothing waiting*); ADR 063, *Amendment of 2026-12-11*, section 1
 Setup: a `none` account with the reminder on, every lesson entered and the next review 2 days away (*Recipe: every lesson entered, with nothing due*)
 
-1. Open Today. Verify its first card reads `android.today.today_no_reviews_due`, *No reviews due now.*, with `android.today.today_next_review`, *Next review:*, and offers no lesson. Verify the alarm is at the first chosen time at or after that review's instant, not today.
+1. On Home, verify the card above the path reads `android.lessons.lessons_caught_up`, *You studied every lesson.*, with `android.lessons.lessons_next_review`, *Next review:*, and no node has the ring. Verify the alarm is at the first chosen time at or after that review's instant, not today.
 2. Set the device clock 90 seconds before the coming chosen time (today's, or tomorrow's once today's has passed) and wait past it.
 3. Verify no notification is posted.
 4. Put the clock back (*Recipe: the device clock and the alarm*).
@@ -598,9 +598,9 @@ Each one owes its checks in light, in dark and at font scale 2.0 (`adb shell set
 Source: ADR 057, *What the slices still owe*
 Setup: a fresh `none` account; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
 
-1. Walk Today, Learn and Me.
+1. Walk Home, Review and Me.
 2. Verify no text is cut.
-3. Verify the navigation bar's three labels and the button on Today's first card, which a fresh account's setup makes the lesson 1 offer (`FirstCard.Study`), show whole.
+3. Verify the navigation bar's three labels and the button on the card of lesson 1, which Home opens on a fresh account, show whole.
 4. Turn the phone to landscape. Verify the same.
 
 #### RND-02 At font scale 2.0 every learning screen keeps its labels whole, upright and on its side · P1 · learning
@@ -612,9 +612,9 @@ Walk the screens below. At each one, look in portrait, then in landscape, then t
 
 | Screen | How to reach it |
 |---|---|
-| Today | open the app |
-| Learn | its tab |
-| A text | Learn, *Day to day*, the node *A New Course*, *Read* |
+| Home | open the app |
+| Review | its tab |
+| A text | Review, *A New Course* |
 | The sentence recall, to read | start the reviews |
 | The sentence recall, to write | *Write the sentence*, the keyboard up, any sentence typed that is not the same |
 | A send that was cut | cut the network and check the sentence (*Recipe: a cut network*) |
@@ -623,7 +623,7 @@ Walk the screens below. At each one, look in portrait, then in landscape, then t
 | The recall, the keyboard up | the next review, its word typed |
 | The recognition, heard first | the next review |
 | The recognition, shown | *Show the sentence* |
-| A lesson's words | Learn, the node of lesson 32, *Study lesson 32* |
+| A lesson's words | Home, *Day to day*, the node of lesson 32, *Study lesson 32* |
 | *Out loud*, the sentence to say | the fifth word's *Now say them out loud* |
 | *Out loud*, the sentence shown | *I said it. Show it* |
 
@@ -631,13 +631,13 @@ When the case ends, put `font_scale` back to 1.0 and `accelerometer_rotation` ba
 
 #### TB-01 TalkBack meets the next step first · P1 · full · owner's phone
 
-Source: ADR 057, *The navigation bar*; #1112
+Source: ADR 068, sections 1 and 2; #1112
 Setup: the owner's phone with TalkBack on
 
-1. Open Today and swipe forward from the top.
-2. Verify the order is the header, Today's first card, the rest of the screen, then the navigation bar.
-3. Verify the Learn tab reads its label and, while reviews are due, how many.
-   Open it. Verify each lesson's node reads its number, its theme and its state, *Studied*, *Now* or *Not studied*, that a text's reads no state, and that each can be expanded or collapsed.
+1. Open Home and swipe forward from the top.
+2. Verify the order is the title, the two topics, the path, then the navigation bar.
+3. Verify the Review tab reads its label and, while reviews are due, how many.
+   On Home, verify each lesson's node reads its number, its theme and its state, *Studied*, *Now* or *Not studied*, that a text's reads no state, and that each can be expanded or collapsed.
 4. Run a review. Verify the card comes before the way on, and the verdict is spoken once.
 
 ## Only a phone proves
