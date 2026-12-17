@@ -20,9 +20,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.Destination
 import com.emm.mygame.FakeAppGraph
-import com.emm.mygame.learnerLessonOf
-import com.emm.mygame.learnerOf
-import com.emm.mygame.learnerWordOf
 import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
@@ -40,11 +37,15 @@ import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
+import com.emm.mygame.core.testing.reviewsStepOf
 import com.emm.mygame.fakePortBindings
+import com.emm.mygame.learnerLessonOf
+import com.emm.mygame.learnerOf
+import com.emm.mygame.learnerWordOf
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.koin.compose.KoinIsolatedContext
-import kotlin.time.Instant
 
 internal const val THREE_OF_FIVE: String = "3 de 5 palabras aprendidas"
 internal const val READS_AVAILABLE: Int = 5
@@ -101,11 +102,11 @@ abstract class AppNavigationFixture {
     protected val waterToRead: LearnerSnapshot.WordReading = learnerWordOf("water", "agua", "I drink water.")
 
     protected val reviewsDue: LearnerSnapshot
-        get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null))
+        get() = playedLearner(nextStep = reviewsStepOf(count = 3))
 
     protected val wordsToRead: LearnerSnapshot
         get() = playedLearner(
-            nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null),
+            nextStep = reviewsStepOf(count = 5, readFirst = listOf(firstLesson)),
         )
 
     protected fun playedLearner(

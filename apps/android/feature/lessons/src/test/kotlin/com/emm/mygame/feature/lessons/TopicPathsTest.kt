@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.testing.reviewsStepOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -31,7 +32,7 @@ class TopicPathsTest {
     private fun reviewsStep(
         readFirst: List<LessonId> = emptyList(),
         nextLesson: LessonId? = thirdLesson,
-    ): LearnerNextStep = LearnerNextStep.Reviews(count = 5, readFirst = readFirst, nextLesson = nextLesson)
+    ): LearnerNextStep = reviewsStepOf(count = 5, readFirst = readFirst, nextLesson = nextLesson)
 
     private fun pathOf(topic: LearnerSnapshot.Topic, read: LearnerSnapshot): TopicPath =
         read.topicPaths().single { path: TopicPath -> path.topic == topic }

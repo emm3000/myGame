@@ -11,10 +11,10 @@ import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.placement.ChoiceId
+import com.emm.mygame.core.testing.reviewsStepOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +44,7 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
     private fun neverReviewed(vararg words: LearnerSnapshot.WordReading): LearnerSnapshot = learnerOf(
         readAt,
         lessons = listOf(learnerLessonOf(firstLesson, words.toList())),
-        nextStep = LearnerNextStep.Reviews(count = words.size, readFirst = listOf(firstLesson), nextLesson = null),
+        nextStep = reviewsStepOf(count = words.size, readFirst = listOf(firstLesson)),
     )
 
     private fun tapWaysOn(vararg labels: String) {

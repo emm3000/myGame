@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.testing.reviewsStepOf
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -65,6 +66,6 @@ class AppNavigationBarTest {
 }
 
 private val fiveReviewsDue: LearnerNextStep =
-    LearnerNextStep.Reviews(count = 5, readFirst = emptyList(), nextLesson = null)
+    reviewsStepOf(count = 5)
 
 private val readAt: Instant = Instant.parse("2026-11-07T10:00:00Z")

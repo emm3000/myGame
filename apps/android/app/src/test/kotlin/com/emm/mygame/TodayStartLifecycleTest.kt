@@ -19,6 +19,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
+import com.emm.mygame.core.testing.reviewsStepOf
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -128,7 +129,7 @@ class TodayStartLifecycleTest {
     }
 
     private fun wordsToRead(): LearnerSnapshot =
-        learnerAt(LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null))
+        learnerAt(reviewsStepOf(count = 5, readFirst = listOf(firstLesson)))
 
     private fun learnerAt(nextStep: LearnerNextStep): LearnerSnapshot = learnerOf(
         readAt,

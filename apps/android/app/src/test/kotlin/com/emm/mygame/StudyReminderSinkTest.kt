@@ -11,8 +11,11 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.projection.StudyReminderFacts
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.reviewsStepOf
 import com.emm.mygame.reminder.StudyReminderSink
 import com.emm.mygame.reminder.StudyReminderStore
+import java.time.LocalTime
+import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -21,8 +24,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.time.LocalTime
-import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class StudyReminderSinkTest {
@@ -44,7 +45,7 @@ class StudyReminderSinkTest {
     private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
 
     private val reviewsStep: LearnerNextStep =
-        LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null)
+        reviewsStepOf(count = 3)
 
     @Test
     fun `a learner with a lesson to study stores the next due instant with the lesson ready`() = runTest {
