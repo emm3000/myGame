@@ -18,7 +18,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
 | `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
-| `feature:lessons` | The lessons at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, a text in `text` |
+| `feature:lessons` | The path of lessons for each topic at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, a text in `text` |
 | `feature:placement` | The placement offer and its run |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
 | `feature:today` | The Today tab: the first card and Keep going |
@@ -59,7 +59,7 @@ A feature module: the package names a screen or a sub-area, the file's suffix th
 feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/
   LessonsRoute.kt  LessonsScreen.kt  LessonsViewModel.kt  LessonsUiState.kt   the root screen's set
   LessonsIntent.kt  LessonsEffect.kt  LessonsUiStateMapping.kt  LessonsScreenPreview.kt
-  LessonRows.kt  ShownLesson.kt                                             a composable, named for it
+  LessonsPath.kt  LessonCard.kt                                             a composable, named for it
   words/  text/                                                             another screen, its own set
 ```
 
@@ -83,7 +83,7 @@ A file is named for the one declaration it holds, or carries a suffix (ADR 056, 
 
 Starting a lesson:
 
-1. `apps/android/feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/LessonsScreen.kt` draws `LessonRows.kt`, whose Study button sends `LessonsIntent.StudyTapped` through the `onIntent` that `LessonsRoute.kt` hands it.
+1. `apps/android/feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/LessonsScreen.kt` draws `LessonsPath.kt`, where the open card of a lesson, `LessonCard.kt`, has the Study button that sends `LessonsIntent.StudyTapped` through the `onIntent` that `LessonsRoute.kt` hands it.
 2. `apps/android/feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/LessonsViewModel.kt`, which `LessonsRoute.kt` opens with `koinViewModel()` from the line of `LessonsBindings.kt` that builds it with the graph's `LearnerRepository` and clock, marks the start waiting and asks the port `startLesson` of `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/learning/overview/LearnerRepository.kt`.
 3. `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/learning/overview/ApiLearnerRepository.kt`, built once by `ApiRepositories`, which `AppBindings` binds, posts a `StartLessonRequest` through the generated client, off the main thread.
 4. The `LearnerOverview` it answers passes `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/learning/overview/LearnerMapping.kt` into a `LearnerSnapshot`, held as the `learner` every screen that reads `LearnerRepository.learner` sees, and the repository answers a `LessonStartResult`: started, already studied, not found or unreachable.
