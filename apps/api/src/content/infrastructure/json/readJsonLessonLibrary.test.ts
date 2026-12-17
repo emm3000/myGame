@@ -66,6 +66,7 @@ const contentOfLessons = (lessonIds: ReadonlyArray<string>): string => {
     chromeLessonCount: 1,
     lessonIds,
     keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
+    keptSecondsBeforeDue: 28_800,
     feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
   })
   return directory
@@ -137,6 +138,12 @@ describe('readJsonLessonLibrary', () => {
     const catalog = readJsonLessonLibrary(shippedContent)
 
     expect(catalog.feedbackBudget()).toEqual({ requestsPerPlayer: 20, requestsPerGame: 30 })
+  })
+
+  it('keeps a word for its review from 8 hours before it is due', () => {
+    const catalog = readJsonLessonLibrary(shippedContent)
+
+    expect(catalog.keptSecondsBeforeDue()).toBe(28_800)
   })
 
   it('places no chrome lesson in a band', () => {

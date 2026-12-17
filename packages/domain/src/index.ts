@@ -169,6 +169,10 @@ export {
 } from '#learning/reviews/domain/reviewPromptOf'
 export type { SentenceGrade } from '#learning/reviews/domain/SentenceGrade'
 export type { WordComparison } from '#learning/reviews/domain/wordComparisonOf'
+export {
+  type KeptWordTerms,
+  wordsKeptForReviewOf,
+} from '#learning/reviews/domain/wordsKeptForReviewOf'
 export { type ChromePhase, chromePhaseOf } from '#learning/scaffold/domain/chromePhaseOf'
 export { glossOf } from '#learning/scaffold/domain/glossOf'
 export type { Scaffold } from '#learning/scaffold/domain/Scaffold'

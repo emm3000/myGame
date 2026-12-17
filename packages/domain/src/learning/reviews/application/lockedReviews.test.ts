@@ -41,6 +41,7 @@ const lessonOneLibrary: LessonLibrary = {
   lessons: () => [shelvedLessonOne],
   chromeLessons: () => [shelvedLessonOne],
   keepGoingTerms: () => ({ wordsPerRead: 10, secondsBeforeDue: 3_600 }),
+  keptSecondsBeforeDue: () => 28_800,
 }
 
 const learnerHolding = (schoolCard: MemoryCard) => {

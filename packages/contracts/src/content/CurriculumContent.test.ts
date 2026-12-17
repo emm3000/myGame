@@ -5,6 +5,7 @@ const curriculum = {
   chromeLessonCount: 1,
   lessonIds: ['lesson-1'],
   keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
+  keptSecondsBeforeDue: 28_800,
   feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
 }
 
@@ -27,6 +28,12 @@ describe('CurriculumContentSchema', () => {
     const keepGoing = { wordsPerRead: 0, secondsBeforeDue: 86_400 }
 
     expect(CurriculumContentSchema.safeParse({ ...curriculum, keepGoing }).success).toBe(false)
+  })
+
+  it('rejects a curriculum that does not say how long a word is kept for its review', () => {
+    const { keptSecondsBeforeDue: _, ...withoutKeptSeconds } = curriculum
+
+    expect(CurriculumContentSchema.safeParse(withoutKeptSeconds).success).toBe(false)
   })
 
   it('rejects a key the curriculum does not know', () => {

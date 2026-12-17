@@ -71,6 +71,7 @@ const delegatingTo = (lessons: LessonLibrary): LessonLibrary => ({
   texts: () => lessons.texts(),
   textTokensOf: (textId, passage) => lessons.textTokensOf(textId, passage),
   keepGoingTerms: () => lessons.keepGoingTerms(),
+  keptSecondsBeforeDue: () => lessons.keptSecondsBeforeDue(),
   feedbackBudget: () => lessons.feedbackBudget(),
 })
 

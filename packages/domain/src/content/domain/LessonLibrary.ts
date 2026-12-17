@@ -20,4 +20,5 @@ export type LessonLibrary = LessonCatalog &
     lessons(): ReadonlyArray<ShelvedLesson>
     chromeLessons(): ReadonlyArray<ShelvedLesson>
     keepGoingTerms(): KeepGoingTerms
+    keptSecondsBeforeDue(): number
   }
