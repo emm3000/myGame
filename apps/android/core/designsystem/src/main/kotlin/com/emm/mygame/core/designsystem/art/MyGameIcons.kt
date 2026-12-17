@@ -33,6 +33,13 @@ object MyGameIcons {
         "M3.5 5.5c3-1 6-1 8.5.5 2.5-1.5 5.5-1.5 8.5-.5V19c-3-1-6-1-8.5.5-2.5-1.5-5.5-1.5-8.5-.5z",
         "M12 6v13.5",
     )
+    val review: ImageVector = strokedIcon(
+        name = "review",
+        "M4.5 12a7.5 7.5 0 0 1 13-5.1l2 2.1",
+        "M19.5 4.5V9H15",
+        "M19.5 12a7.5 7.5 0 0 1-13 5.1l-2-2.1",
+        "M4.5 19.5V15H9",
+    )
     val me: ImageVector = strokedIcon(
         name = "me",
         "M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0",

@@ -79,9 +79,9 @@ private fun PathRing(color: Color) {
     )
 }
 
-private fun Modifier.speaks(mark: MyGamePathMark): Modifier = when (mark) {
-    is MyGamePathMark.Number -> semantics { text = AnnotatedString(mark.spoken) }
-    is MyGamePathMark.Symbol -> this
+private fun Modifier.speaks(mark: MyGamePathMark): Modifier {
+    val spoken: String = mark.spoken ?: return this
+    return semantics { text = AnnotatedString(spoken) }
 }
 
 private fun groundOf(step: MyGamePathStep, colors: MyGameColors): Color = when (step) {

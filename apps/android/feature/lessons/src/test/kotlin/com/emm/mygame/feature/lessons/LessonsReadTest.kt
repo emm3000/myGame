@@ -1,8 +1,8 @@
 package com.emm.mygame.feature.lessons
 
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlin.time.Duration.Companion.minutes
@@ -24,6 +24,9 @@ class LessonsReadTest {
 
     private val twoLessons: LearnerSnapshot =
         learnerOf(lessons = listOf(learnerLessonOf(), learnerLessonOf(id = secondLesson)))
+
+    private val caughtUpLearner: LearnerSnapshot =
+        learnerOf(nextStep = LearnerNextStep.CaughtUp(text = null), nextDueAt = readInstant + 30.minutes)
 
     private fun TestScope.lessonsReading(read: LearnerSnapshot): LessonsViewModel = lessonsReadingFrom(learner, read)
 
@@ -67,7 +70,7 @@ class LessonsReadTest {
         advanceTimeBy(1.minutes)
         runCurrent()
 
-        assertEquals(2, contentOf(viewModel).lessons.size)
+        assertEquals(2, lessonsOf(viewModel).size)
     }
 
     @Test
@@ -78,7 +81,7 @@ class LessonsReadTest {
         viewModel.onIntent(LessonsIntent.RetryTapped)
         runCurrent()
 
-        assertEquals(2, contentOf(viewModel).lessons.size)
+        assertEquals(2, lessonsOf(viewModel).size)
     }
 
     @Test
@@ -90,14 +93,6 @@ class LessonsReadTest {
         runCurrent()
 
         assertEquals(2, learner.readCount)
-    }
-
-    @Test
-    fun `carries the held words of each started band`() = runTest {
-        val firstBand: LearnerSnapshot.BandLine = LearnerSnapshot.BandLine(PlacementBand.First, count = 12, total = 875)
-        val viewModel: LessonsViewModel = lessonsReading(learnerOf(bandLines = listOf(firstBand)))
-
-        assertEquals(listOf(firstBand), contentOf(viewModel).bandLines)
     }
 
     @Test
@@ -146,24 +141,20 @@ class LessonsReadTest {
 
     @Test
     fun `counts the next review down between reads`() = runTest {
-        val viewModel: LessonsViewModel = lessonsReading(learnerOf(nextDueAt = readInstant + 30.minutes))
+        val viewModel: LessonsViewModel = lessonsReading(caughtUpLearner)
 
         advanceTimeBy(10.minutes)
         runCurrent()
 
-        val reviews: LessonsUiState.ReviewsLine.NoneDue =
-            contentOf(viewModel).reviews as LessonsUiState.ReviewsLine.NoneDue
-        assertEquals(20.minutes, reviews.nextReview?.remaining)
+        assertEquals(20.minutes, contentOf(viewModel).caughtUp?.nextReview?.remaining)
     }
 
     @Test
     fun `projects the next review from the server's instant on a skewed device`() = runTest {
-        learner.answerRead(LearnerReadResult.Read(learnerOf(nextDueAt = readInstant + 30.minutes)))
+        learner.answerRead(LearnerReadResult.Read(caughtUpLearner))
         val viewModel: LessonsViewModel = lessonsViewModelOf(learner, start = readInstant + 2.minutes)
         runCurrent()
 
-        val reviews: LessonsUiState.ReviewsLine.NoneDue =
-            contentOf(viewModel).reviews as LessonsUiState.ReviewsLine.NoneDue
-        assertEquals(30.minutes, reviews.nextReview?.remaining)
+        assertEquals(30.minutes, contentOf(viewModel).caughtUp?.nextReview?.remaining)
     }
 }

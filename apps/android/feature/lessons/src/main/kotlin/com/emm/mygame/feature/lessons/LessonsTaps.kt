@@ -1,15 +1,25 @@
 package com.emm.mygame.feature.lessons
 
-import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 
-internal data class LessonsTaps(val start: LessonsUiState.LessonRequestStatus, val selected: LessonId?) {
+internal data class LessonsTaps(
+    val start: LessonsUiState.LessonRequestStatus,
+    val place: LessonsUiState.PathPlace?,
+    val isReturning: Boolean,
+) {
 
-    fun keptAfterRead(): LessonsTaps {
-        if (start == LessonsUiState.LessonRequestStatus.Waiting) return this
-        return copy(start = LessonsUiState.LessonRequestStatus.Idle)
+    fun keptAfterRead(read: LearnerSnapshot): LessonsTaps {
+        val isWaiting: Boolean = start == LessonsUiState.LessonRequestStatus.Waiting
+        val hasNowMoved: Boolean = place?.openedOn != read.nowOnPath()
+        return LessonsTaps(
+            start = if (isWaiting) start else LessonsUiState.LessonRequestStatus.Idle,
+            place = if (isReturning && hasNowMoved) null else place,
+            isReturning = false,
+        )
     }
 
     companion object {
-        val none: LessonsTaps = LessonsTaps(LessonsUiState.LessonRequestStatus.Idle, selected = null)
+        val none: LessonsTaps =
+            LessonsTaps(LessonsUiState.LessonRequestStatus.Idle, place = null, isReturning = false)
     }
 }

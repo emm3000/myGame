@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.lessons
 
 import com.emm.mygame.core.designsystem.text.MyGameLabel
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.CopyReader
 import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.PlayerCopy
@@ -16,14 +17,24 @@ internal fun PlayerCopy.requestAnswerOf(request: LessonsUiState.LessonRequestSta
     LessonsUiState.LessonRequestStatus.Idle, LessonsUiState.LessonRequestStatus.Waiting -> null
 }
 
-internal fun PlayerCopy.wordsLineOf(card: LessonsUiState.LessonCard): MyGameLabel =
-    chrome(R.string.lessons_lesson_words, "count" to card.wordCount)
-
 internal fun PlayerCopy.lessonTitleOf(number: Int): MyGameLabel =
     chrome(R.string.lessons_lesson_title, "number" to number.toString())
 
-internal fun PlayerCopy.studyLabelOf(card: LessonsUiState.LessonCard): MyGameLabel =
-    chrome(R.string.lessons_lesson_study, "number" to card.number.toString())
+internal fun PlayerCopy.actionLabelOf(action: LessonAction, number: Int): MyGameLabel = when (action) {
+    LessonAction.Study -> chrome(R.string.lessons_lesson_study, "number" to number.toString())
+    LessonAction.GoOn -> chrome(R.string.lessons_go_on)
+}
+
+internal fun PlayerCopy.topicLabelOf(topic: LearnerSnapshot.Topic): MyGameLabel = when (topic) {
+    LearnerSnapshot.Topic.Work -> chrome(R.string.lessons_topic_work)
+    LearnerSnapshot.Topic.DayToDay -> chrome(R.string.lessons_topic_day_to_day)
+}
+
+internal fun PlayerCopy.keptWordsLineOf(node: PathNode.Lesson): MyGameLabel? = when {
+    node.keptWordCount == 0 -> null
+    node.words.isEmpty() -> chrome(R.string.lessons_kept_every_word)
+    else -> chrome(R.string.lessons_kept_words, "count" to node.keptWordCount)
+}
 
 internal val lessonsDurationCopy: DurationCopy = DurationCopy(
     minutesSeconds = R.string.lessons_duration_minutes_seconds,

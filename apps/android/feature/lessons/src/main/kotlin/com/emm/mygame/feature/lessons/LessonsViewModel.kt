@@ -52,11 +52,7 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
 
         override fun draw(held: LearnerSnapshot): Unit = this@LessonsViewModel.draw(held)
 
-        override suspend fun read(): ReadAnswer<LearnerSnapshot> {
-            val answer: ReadAnswer<LearnerSnapshot> = readLearner()
-            if (answer is ReadAnswer.Read) taps = taps.keptAfterRead()
-            return answer
-        }
+        override suspend fun read(): ReadAnswer<LearnerSnapshot> = readLearner()
 
         override fun nextReadAfter(held: LearnerSnapshot, now: Instant): Instant? = held.nextDueAfter(now)
 
@@ -73,7 +69,9 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
             LessonsIntent.ScreenShown -> show()
             LessonsIntent.ScreenHidden -> hide()
             LessonsIntent.RetryTapped -> if (_state.value == LessonsUiState.Failed) open()
-            is LessonsIntent.LessonSelected -> select(intent.lesson)
+            is LessonsIntent.TopicTapped -> move { content -> content.placeOn(intent.topic) }
+            is LessonsIntent.NodeTapped -> move { content -> content.place.withTapped(intent.node) }
+            LessonsIntent.NowTapped -> move { null }
             is LessonsIntent.StudyTapped -> start(intent.lesson)
         }
     }
@@ -81,6 +79,7 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
     private fun show() {
         if (isShown) return
         isShown = true
+        taps = taps.copy(isReturning = true)
         val last: LearnerSnapshot? = shown
         when {
             last != null ->
@@ -112,17 +111,22 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
 
     private suspend fun readLearner(): ReadAnswer<LearnerSnapshot> =
         when (val answer: LearnerReadResult = learner.read()) {
-            is LearnerReadResult.Read -> ReadAnswer.Read(measured(answer.learner))
+            is LearnerReadResult.Read -> {
+                taps = taps.keptAfterRead(answer.learner)
+                ReadAnswer.Read(measured(answer.learner))
+            }
             LearnerReadResult.Unreachable -> ReadAnswer.Unreachable
         }
 
-    private fun select(lesson: LessonId) {
-        taps = taps.copy(selected = lesson)
+    private fun move(placeOf: (LessonsUiState.Content) -> LessonsUiState.PathPlace?) {
+        val content: LessonsUiState.Content = _state.value as? LessonsUiState.Content ?: return
+        taps = taps.copy(place = placeOf(content), isReturning = false)
         shown?.let(::draw)
     }
 
     private fun start(lesson: LessonId) {
         if (taps.start == LessonsUiState.LessonRequestStatus.Waiting) return
+        taps = taps.copy(isReturning = false)
         drawStart(LessonsUiState.LessonRequestStatus.Waiting)
         viewModelScope.launch {
             when (val answer: LessonStartResult = learner.startLesson(lesson)) {
@@ -144,7 +148,7 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
 
     private fun restartFrom(read: LearnerSnapshot) {
         following?.cancel()
-        taps = taps.copy(start = LessonsUiState.LessonRequestStatus.Idle)
+        taps = taps.copy(start = LessonsUiState.LessonRequestStatus.Idle, place = null)
         draw(read)
         if (!isShown) return
         following = viewModelScope.launch {
@@ -161,7 +165,9 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
 
     private fun draw(read: LearnerSnapshot) {
         shown = read
-        _state.value = read.contentAt(now = serverNow(clock, gap), gap = gap, taps = taps)
+        val content: LessonsUiState.Content = read.contentAt(now = serverNow(clock, gap), gap = gap, taps = taps)
+        taps = taps.copy(place = content.place)
+        _state.value = content
     }
 
     private fun measured(read: LearnerSnapshot): LearnerSnapshot {

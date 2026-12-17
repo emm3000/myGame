@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameColors
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
@@ -100,7 +101,7 @@ private fun Segment(segment: MyGameSegment, modifier: Modifier = Modifier) {
             .padding(horizontal = MyGameSpacing.step2, vertical = MyGameSpacing.step1),
     ) {
         MyGameText(
-            text = segment.label,
+            label = segment.label,
             style = MyGameTypography.label.copy(textAlign = TextAlign.Center),
             color = if (segment.isChosen) colors.surface else colors.ink,
         )
@@ -114,11 +115,13 @@ private fun MyGameSegmentedChoicePreview() {
         MyGameSegmentedChoice(
             groupName = "Theme",
             segments = MyGameSegments(
-                listOf(
-                    MyGameSegment(label = "System", isChosen = true, onClick = {}),
-                    MyGameSegment(label = "Light", isChosen = false, onClick = {}),
-                    MyGameSegment(label = "Dark", isChosen = false, onClick = {}),
-                ),
+                listOf("System", "Light", "Dark").map { theme: String ->
+                    MyGameSegment(
+                        label = MyGameLabel(text = theme, translation = null),
+                        isChosen = theme == "System",
+                        onClick = {},
+                    )
+                },
             ),
         )
     }

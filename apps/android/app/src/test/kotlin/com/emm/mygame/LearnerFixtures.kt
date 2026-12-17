@@ -19,7 +19,6 @@ internal fun learnerOf(
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons,
     texts = texts,
-    bandLines = emptyList(),
     retainedWords = retainedWords,
     stableWordCount = 0,
     retainedWordCount = 0,

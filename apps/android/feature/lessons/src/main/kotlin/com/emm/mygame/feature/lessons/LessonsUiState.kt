@@ -1,9 +1,7 @@
 package com.emm.mygame.feature.lessons
 
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.learning.overview.PathCounts
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -14,37 +12,36 @@ sealed interface LessonsUiState {
     data object Failed : LessonsUiState
 
     data class Content(
-        val lessons: List<LessonCard>,
-        val texts: List<TextCard>,
+        val paths: List<TopicPath>,
+        val now: PathNodeId?,
+        val place: PathPlace,
         val start: LessonRequestStatus,
-        val bandLines: List<LearnerSnapshot.BandLine>,
-        val reviews: ReviewsLine,
-        val selected: LessonId? = null,
+        val caughtUp: CaughtUp?,
     ) : LessonsUiState {
 
-        val shown: LessonCard?
-            get() = lessons.featuredWith(selected)
+        val openPath: TopicPath
+            get() = paths.first { path: TopicPath -> path.topic == place.topic }
+
+        val nowElsewhere: PathNode?
+            get() = paths.filterNot { path: TopicPath -> path.topic == place.topic }
+                .flatMap(TopicPath::nodes)
+                .firstOrNull { node: PathNode -> node.id == now }
+
+        fun placeOn(topic: LearnerSnapshot.Topic): PathPlace {
+            if (topic == place.topic) return place
+            val isNowThere: Boolean = paths.any { path: TopicPath -> path.topic == topic && path.holds(now) }
+            return PathPlace(openedOn = now, topic = topic, card = now.takeIf { isNowThere })
+        }
     }
 
-    data class TextCard(val text: TextId, val title: String)
+    data class PathPlace(val openedOn: PathNodeId?, val topic: LearnerSnapshot.Topic, val card: PathNodeId?) {
 
-    sealed interface ReviewsLine {
-
-        data class Due(val count: Int, val readFirst: LessonId?) : ReviewsLine
-
-        data class NoneDue(val nextReview: NextReview?) : ReviewsLine
+        fun withTapped(node: PathNodeId): PathPlace = copy(card = node.takeIf { card != node })
     }
+
+    data class CaughtUp(val nextReview: NextReview?, val newestText: PathNode.Text?)
 
     data class NextReview(val remaining: Duration, val at: Instant)
-
-    data class LessonCard(
-        val lesson: LessonId,
-        val number: Int,
-        val theme: String,
-        val wordCount: Int,
-        val path: PathCounts,
-        val isStudied: Boolean,
-    )
 
     sealed interface LessonRequestStatus {
 
@@ -61,11 +58,4 @@ sealed interface LessonsUiState {
         LessonNotFound,
         LessonAlreadyStudied,
     }
-}
-
-internal fun List<LessonsUiState.LessonCard>.featuredWith(selected: LessonId?): LessonsUiState.LessonCard? {
-    val unstudied: List<LessonsUiState.LessonCard> = filterNot(LessonsUiState.LessonCard::isStudied)
-    val chosen: LessonsUiState.LessonCard? =
-        unstudied.firstOrNull { card: LessonsUiState.LessonCard -> card.lesson == selected }
-    return chosen ?: unstudied.firstOrNull()
 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.emm.mygame.core.designsystem.control.MyGameSegment
 import com.emm.mygame.core.designsystem.control.MyGameSegmentedChoice
 import com.emm.mygame.core.designsystem.control.MyGameSegments
+import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.feature.account.R
@@ -23,7 +24,7 @@ internal fun ThemeChoiceScreen(
     val question: String = stringResource(R.string.settings_theme_title)
     val segments: List<MyGameSegment> = ThemePick.entries.map { pick: ThemePick ->
         MyGameSegment(
-            label = stringResource(optionOf(pick)),
+            label = MyGameLabel(text = stringResource(optionOf(pick)), translation = null),
             isChosen = pick == state.picked,
             onClick = { onIntent(ThemeChoiceIntent.Picked(pick)) },
         )

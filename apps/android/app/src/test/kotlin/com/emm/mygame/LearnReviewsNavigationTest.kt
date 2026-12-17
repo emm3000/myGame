@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -21,6 +22,7 @@ class LearnReviewsNavigationTest : SignedInScreenFixture() {
             Destination.Lessons,
             learnerRead = learnerOf(
                 readAt,
+                lessons = listOf(learnerLessonOf(LessonId("lesson-1"))),
                 nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null),
             ),
         )

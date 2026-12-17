@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.lessons
 
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 
 sealed interface LessonsIntent {
 
@@ -10,7 +11,11 @@ sealed interface LessonsIntent {
 
     data object RetryTapped : LessonsIntent
 
-    data class LessonSelected(val lesson: LessonId) : LessonsIntent
+    data class TopicTapped(val topic: LearnerSnapshot.Topic) : LessonsIntent
+
+    data class NodeTapped(val node: PathNodeId) : LessonsIntent
+
+    data object NowTapped : LessonsIntent
 
     data class StudyTapped(val lesson: LessonId) : LessonsIntent
 }
