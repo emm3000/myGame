@@ -82,6 +82,7 @@
     "wordsPerRead": 10,
     "secondsBeforeDue": 86400
   },
+  "keptSecondsBeforeDue": 28800,
   "feedbackBudget": {
     "requestsPerPlayer": 20,
     "requestsPerGame": 30

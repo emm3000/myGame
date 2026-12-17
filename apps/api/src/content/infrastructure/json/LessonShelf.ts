@@ -20,5 +20,6 @@ export type LessonShelf = {
   readonly resolvedFrames: ResolvedFrames
   readonly texts: ReadonlyArray<Text>
   readonly keepGoing: KeepGoingTerms
+  readonly keptSecondsBeforeDue: number
   readonly feedbackBudget: FeedbackBudget
 }
