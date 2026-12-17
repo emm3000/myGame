@@ -67,3 +67,34 @@ export const migratedThroughNext = async (
   await seed()
   await applyMigrations(client, migrations.slice(appliedCount, appliedCount + 1))
 }
+
+export type StoredRow = Readonly<Record<string, unknown>>
+
+export type StoredTables = Readonly<Record<string, ReadonlyArray<StoredRow>>>
+
+export const insertRows = async (client: Client, tables: StoredTables): Promise<void> => {
+  for (const [table, rows] of Object.entries(tables)) {
+    for (const row of rows) {
+      const columns = Object.keys(row).join(', ')
+      await client.query(
+        `INSERT INTO ${table} (${columns})
+         SELECT ${columns} FROM jsonb_populate_record(NULL::${table}, $1)`,
+        [JSON.stringify(row)],
+      )
+    }
+  }
+}
+
+export const readStoredRows = async (
+  client: Client,
+  tables: ReadonlyArray<string>,
+): Promise<StoredTables> => {
+  const stored: Record<string, ReadonlyArray<StoredRow>> = {}
+  for (const table of tables) {
+    const found = await client.query<{ row: StoredRow }>(
+      `SELECT to_jsonb(stored) AS row FROM ${table} AS stored ORDER BY to_jsonb(stored)::text`,
+    )
+    stored[table] = found.rows.map(({ row }) => row)
+  }
+  return stored
+}

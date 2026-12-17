@@ -156,14 +156,12 @@
                       "#content/**",
                       "**/account/**",
                       "#account/**",
-                      "**/town/**",
-                      "#town/**",
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**"
                     ],
-                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -185,14 +183,12 @@
                     "group": [
                       "**/account/**",
                       "#account/**",
-                      "**/town/**",
-                      "#town/**",
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**"
                     ],
-                    "message": "ADR 052: content imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: content imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -211,35 +207,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/town/**",
-                      "#town/**",
-                      "**/learning/**",
-                      "#learning/**",
-                      "**/placement/**",
-                      "#placement/**"
-                    ],
-                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/town/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
                     "group": ["**/learning/**", "#learning/**", "**/placement/**", "#placement/**"],
-                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -259,7 +228,7 @@
                 "patterns": [
                   {
                     "group": ["**/placement/**", "#placement/**"],
-                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -283,8 +252,6 @@
                       "#content/**",
                       "**/account/**",
                       "#account/**",
-                      "**/town/**",
-                      "#town/**",
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
@@ -293,7 +260,7 @@
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -313,8 +280,6 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/town/**",
-                      "#town/**",
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
@@ -323,35 +288,7 @@
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/town/**/infrastructure/persistence/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**/learning/**",
-                      "#learning/**",
-                      "**/placement/**",
-                      "#placement/**",
-                      "!**/infrastructure/persistence/*Tables",
-                      "!**/infrastructure/persistence/*FromRow",
-                      "!**/infrastructure/persistence/*Columns"
-                    ],
-                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -377,7 +314,7 @@
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
+                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }

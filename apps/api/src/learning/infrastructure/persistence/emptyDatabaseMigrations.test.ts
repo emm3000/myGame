@@ -15,7 +15,6 @@ import {
   openEmptyDatabase,
   uniqueViolation,
 } from '#platform/infrastructure/persistence/migrationDatabase.testSupport'
-import { earnedSkills } from '#town/infrastructure/persistence/schoolTables'
 import { cards, pendingReviews, reviewLog } from './learningTables'
 
 const lessonFinishedAt = new Date('2026-11-10T09:00:00Z')
@@ -60,16 +59,6 @@ function firstReviewOf(playerId: string): typeof reviewLog.$inferInsert {
   }
 }
 
-function foodSkillOf(playerId: string): typeof earnedSkills.$inferInsert {
-  return {
-    playerId,
-    lessonId: 'lesson-1',
-    resource: 'food',
-    ratePercent: 5,
-    earnedAt: new Date('2026-11-23T09:10:00Z'),
-  }
-}
-
 describe('the migrations', () => {
   let client: Client
   let db: NodePgDatabase
@@ -93,7 +82,6 @@ describe('the migrations', () => {
       'account_tokens',
       'band_starts',
       'cards',
-      'earned_skills',
       'pending_reviews',
       'placement_scores',
       'placement_words',
@@ -103,10 +91,6 @@ describe('the migrations', () => {
       'review_log',
       'sentence_feedback_requests',
       'sessions',
-      'town_buildings',
-      'town_events',
-      'town_waiting_work',
-      'towns',
     ])
   })
 
@@ -186,28 +170,6 @@ describe('the migrations', () => {
     ).rejects.toMatchObject({
       cause: { code: checkViolation, constraint: 'cards_retained_at_last_review' },
     })
-  })
-
-  it('refuses a skill a player earned twice from one lesson', async () => {
-    await db.insert(players).values(ana)
-    await db.insert(earnedSkills).values({ ...foodSkillOf(ana.id), resource: 'material' })
-
-    await expect(
-      db.insert(earnedSkills).values({ ...foodSkillOf(ana.id), resource: 'material' }),
-    ).rejects.toMatchObject({ cause: { code: uniqueViolation, constraint: 'earned_skills_pkey' } })
-  })
-
-  it("drops a deleted player's earned skills", async () => {
-    await db.insert(players).values([ana, bruno])
-    for (const playerId of [ana.id, bruno.id]) {
-      await db.insert(earnedSkills).values({ ...foodSkillOf(playerId), resource: 'food' })
-    }
-
-    await db.delete(players).where(eq(players.id, ana.id))
-
-    expect(await db.select({ playerId: earnedSkills.playerId }).from(earnedSkills)).toEqual([
-      { playerId: bruno.id },
-    ])
   })
 
   it('refuses a review logged with elapsed days before any earlier review', async () => {
