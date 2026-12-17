@@ -1,5 +1,5 @@
 ---
-status: accepted, the replacement of Drizzle by JPA and Flyway, Postgres kept, proposed by ADR 069
+status: accepted, the replacement of Drizzle by JPA and Flyway, Postgres kept, decided by ADR 069
 date: 2026-09-22
 ---
 # Postgres with Drizzle for persistence

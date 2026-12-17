@@ -1,5 +1,5 @@
 ---
-status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03, phase 3 decided and section 9 answered by ADR 062, amendment of 2026-12-03: the service is deployed and answers the api for sentence feedback, the reversal of its principle that Townword is never rewritten proposed by ADR 069
+status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03, phase 3 decided and section 9 answered by ADR 062, amendment of 2026-12-03: the service is deployed and answers the api for sentence feedback, the reversal of its principle that Townword is never rewritten decided by ADR 069
 date: 2026-12-01
 ---
 # The AI service sits beside the api

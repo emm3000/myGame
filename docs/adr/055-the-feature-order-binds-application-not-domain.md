@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the order read in the Java backend's core module and section 3's check replaced by an ArchUnit rule decided by ADR 069
 date: 2026-11-22
 ---
 # The feature order binds `application/`, not `domain/`
