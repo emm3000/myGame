@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-17
 ---
 # The backend moves to Spring Boot, in Java
@@ -33,6 +33,8 @@ What trunk holds, checked at `e81a0d593`; each section names the rest:
 a Gradle build of its own. It answers the same wire on the same
 database. One cutover moves every request to it, and then Hono is
 deleted. It starts when ADR 068's tickets, #2772 to #2785, are merged.**
+The owner accepted it on 2026-12-17, on a summary of the freeze, the
+bar with Hono as the fallback, the slices, the rollback and the gate.
 
 ### 1. The project
 
@@ -62,7 +64,7 @@ Boot 4.1.3. Its advice answers `ProblemDetail`, which section 3 forbids.
 | No interface for one implementation, no `port/in` or `port/out` folder, no unit-of-work port | `@Transactional` is the unit of work, and Spring builds the classes: no `composeUseCases` file |
 | A repository interface lives in `domain` (`CardRepository`). `infrastructure/persistence` holds `CardRepositoryAdapter`, `CardJpaRepository`, `CardEntity` and `CardMapper` | a domain object and a JPA entity are two classes, so Hibernate shapes no rule |
 | `infrastructure/http` holds one controller per endpoint with its request and response records. A simple read goes from the controller to a read port | the use-case admission of `architecture.md`, unchanged |
-| A failure is a domain exception in one sealed hierarchy per feature, mapped in a `@RestControllerAdvice`. This replaces `Result` on the server | the advice switches over the sealed type, so an unmapped refusal does not compile |
+| A failure is an unchecked domain exception in one sealed hierarchy per feature, mapped in a `@RestControllerAdvice`. This replaces `Result` on the server | the advice switches over the sealed type, so an unmapped refusal does not compile. Unchecked, because by default Spring rolls back on a `RuntimeException` and not on a checked one: *a refusal writes nothing* (ADR 065) holds with no rule per method |
 | An event only for a reaction that may come later. The one event is `PlayerSignedUp`, published through `DomainEventPublisher`, a port of the domain. Its `@TransactionalEventListener` sends the verification mail after the commit | answering a review stays direct calls in one transaction |
 | A mutating use case's transaction starts by locking the player's row. `AskSentenceFeedback` is not `@Transactional` | N4; and no transaction may stay open while it calls the AI service (ADR 062, section 2) |
 | Time is an injected `java.time.Clock`. No `@Scheduled` | ADR 005 and N2 stand |
@@ -121,9 +123,9 @@ client build always means that the server differs.
 | `apps/api`, Hono, Drizzle | deleted in the last slice | the goal |
 | `packages/domain` | deleted. The web's one import, the type `WordStanding`, moves to `packages/contracts`, which already declares its values and imports nothing of the domain | nothing else reads it once the gate moves |
 | `packages/contracts` | stays, for the web. It gains the emitter and loses the content files' schemas | section 3 |
-| `packages/catalog` | stays the only source of copy. Its generator writes one more file, the four `mail.*` keys for Java, under its drift test, as it writes each `strings.xml` | the server ships no ICU runtime either |
+| `packages/catalog` | stays the only source of copy. Its generator writes two more files for Java, under its drift test, as it writes each `strings.xml`: the four `mail.*` keys, and the keys of `fixedCopyKeys.ts`, which the gate's chrome check reads | the server ships no ICU runtime either |
 | `apps/api/content` | stays until the deletion, since Hono's bundle reads it there; then it moves to `apps/backend/content`. One copy in git at all times | Vercel builds the image from the project's root |
-| The content gate, 57 files | ported in the `content` slice: plain Java in `core`, run by a JUnit test over the shipped lessons | it calls the domain's `headwordOf`, `lemmaWordsOf`, `isUnitLemma` and `bandOf`. Left in TypeScript, it would keep those alive and write the lexicon's rules twice |
+| The content gate, 57 files | ported in the `content` slice: plain Java in `core`, run by a JUnit test over the shipped lessons. One check differs: the chrome check parses each message of `packages/catalog/en.json` with `@formatjs/icu-messageformat-parser`, so in Java it lives with the test, and its parser is a test dependency (Open question 3) | it calls the domain's `headwordOf`, `lemmaWordsOf`, `isUnitLemma` and `bandOf`. Left in TypeScript, it would keep those alive and write the lexicon's rules twice |
 | The files printed for `apps/ai` | Gradle tasks print them, byte for byte what `content:worksheet-rows`, `content:briefs` and `content:drafts` print on trunk's content | `apps/ai` parses them at its edge (ADR 059, section 4) |
 
 ### 7. Hosting, and the bar
@@ -150,8 +152,8 @@ down after 5 idle minutes, so each sitting starts cold. Slice 1 measures.
 | # | Slice | What it owes |
 |---|---|---|
 | 1 | Skeleton | the build, ArchUnit, the size check, CI's `backend` job, the image and `mygame-backend`. It starts all the api will start: MVC, Security, JPA over Hikari on a Neon branch, and `/health` with Hono's body. Section 7's bars decide whether slice 2 starts |
-| 2 | `account` | `V1` and the schema test; the filter; both password tests; `PlayerSignedUp`; the mailer; the record's command. The reset mail must still leave after the response: unverified on a container |
-| 3 | `placement` | the lesson reader, and the parts of `learning` it reads. Trunk's `placement` imports `learning` in 39 places: the bands, the band start, the player's lock |
+| 2 | `account` | `V1` and the schema test; the filter; both password tests; `PlayerSignedUp`; the mailer; the record's command. With them, what trunk's `account` reads of `learning`: `Scaffold`, `Lesson`'s ids and `chromePhaseOf`, all `domain`, and the tables `cards` and `retained_lessons` behind its chrome reader (ADR 052's schema exemption). The reset mail must still leave after the response: unverified on a container |
+| 3 | `placement` | the lesson reader, and the 12 files of `learning` that trunk's `placement` imports, in 39 lines. Eleven are `domain`: `Band`, `BandCatalog`, `bands`, `BandStart`, `BandStartRepository`, `BandWord` and `Headword` of `curriculum`; `Lesson`, with the `WordFrame` it imports, and `compareWordIds`; `Scaffold` and `glossOf` of `scaffold`. One is `application`, `mutateLearner`, which is not ported: it is `@Transactional` and `Accounts.lockPlayer`, slice 2's. So `placement` reads `learning`'s `domain` alone, and the ArchUnit rule is ADR 055's as written: a class reads another feature's `application` package only when that feature is to its left in `platform <- content <- account <- learning <- placement`, and `domain` packages are not ordered. They do cross back: trunk's `learning` reads `PlacementRepository`, `PlacementScore`, `placedOutBandsOf` and `placementScoresOf`, and `content` reads `PlacementWordCatalog`, all `domain` of `placement` |
 | 4 | `learning` | the FSRS cases; reviews, lessons, texts, frames, the learner read, sentence feedback; N3's figure, warm |
 | 5 | `content` | the gate and the three printed files |
 | 6 | Cutover | below |
@@ -173,18 +175,27 @@ down after 5 idle minutes, so each sitting starts cold. Slice 1 measures.
 
 ### 9. What is amended, and the edits that follow
 
-This pull request changes these ADRs' status lines and no other file.
-ADR 005, 036, 037's checks, 038, 055, 062, 063 and 068 are untouched.
+This pull request changes the status lines of the ADRs it amends, and
+no other file. Every ADR was searched for `packages/domain`, Hono,
+Drizzle, esbuild, `Result`, the composition root and Vitest.
 
 | ADR | What changes |
 |---|---|
 | 001 | the api leaves the pnpm workspace, at the deletion; one repository stands |
+| 004 | the rule stands and moves: the rules live in a layer no framework enters, `domain` in `core`, plain Java, with its port interfaces, time through a clock and no use case for a pass-through. The module's dependencies and ArchUnit replace the leak check. What goes: the package, its TypeScript and the web's reuse of it; *zero runtime dependencies*, since `core` carries `spring-context` and `spring-tx` for `application`; *use cases return `Result<T, DomainError>` and never throw*, for sealed exceptions; *composes them in one file*, for Spring; the arrow from `packages/contracts` to the domain |
 | 006 | Postgres stands; JPA and Flyway replace Drizzle |
+| 008 | the lessons stay JSON files, read at start-up through a port of the domain; the folder becomes `apps/backend/content` at the deletion, and Java parses them in place of the zod schema of `packages/contracts` |
 | 031 | *The api is one function built from a JavaScript bundle* gives way to a container; `mygame-backend` replaces `mygame-api`; the migrate step runs Flyway. Neon and its two URLs stand |
 | 034 | *The server stays in TypeScript* is reversed; its contract and its bearer stand |
-| 052 | sections 1 and 2 stand; 3 and 5 to 8, the grammars, the limits, the checks and the map, are rewritten for Java |
-| 054 | sections 1 and 6 stand; 3's steps, 4's unit-of-work port and 5's `composeUseCases.ts` give way to section 2 |
+| 036 | the scheduler and its rules stand, py-fsrs 6.3.2 still winning a difference; *a pure function in `packages/domain`, ported to TypeScript* becomes Java in `core`, under section 5's proof |
+| 037 | the checks stand; *a Vitest suite in `apps/api`* becomes a JUnit suite that CI's `backend` job runs, not `pnpm gate` (section 6) |
+| 038 | the catalog, its key set and its generator stand; the api's typed TypeScript functions give way to the generated Java of section 6, and `apps/api -> packages/catalog` leaves the workspace's arrows |
+| 052 | sections 1 and 2 stand; 3 was superseded by ADR 054; 4 keeps the one line ADR 054 left it, *a pass-through earns no file*; 5 to 9, the file names, the limits, the checks, the map and the standards' homes, are rewritten for Java |
+| 054 | sections 1, 6 and 7 stand, on `core` and `app`: the three layers, the controller class, the gatherers in `infrastructure/http`. 3 keeps its class and loses its steps; 4's unit-of-work port and 5's `composeUseCases.ts` give way to section 2; 2, 9, 10 and 12, the folders, what stays a function, the tests and the checks, are rewritten for Java; 8, 11, 13 and 14 record a migration that is done |
+| 055 | sections 1 and 2 stand, read in `core`; section 3's Biome overrides give way to the ArchUnit rule of section 8, slice 3 |
 | 059 | *Townword is never rewritten* is reversed; section 4 stands, printed by Java. `apps/ai` keeps its own laws |
+| 015, 035, 041 to 045, 048, 049, 062 to 068 | untouched. Each names a `DomainError` member, a Drizzle adapter or a path of `packages/domain` or `apps/api` as the place of a rule: Java ports the rule, and a refusal keeps its `kind` |
+| 002, 027, 028, 046, 056, 061 | untouched: they name those in passing. No other ADR in force names them, and a superseded one takes no clause |
 
 Edits that follow, none made here. New: `backend-architecture.md` and
 `java-style.md` in `.claude/rules/`; `apps/backend`'s `CLAUDE.md` and
@@ -230,13 +241,15 @@ behind a `backend-changed.sh`; two jobs for it in `deploy.yml`;
 1. **Who writes the Java.** The orchestrator recommends that a session
    writes the skeleton and `account` as the example and the owner
    writes the rest with review, since learning is the goal. Unanswered.
-2. **The bar's numbers.** 5 s, 10 s and 2 hours are this ADR's.
-3. **The Java's formatter and linter.** Slice 1's ticket names them.
+2. **The CPU bar's number.** The owner accepted 5 s and 10 s. The 2
+   hours of section 7 were not in what the owner read: unanswered.
+3. **The Java's formatter and linter**, and the ICU parser of the gate's
+   chrome check. The tickets of slices 1 and 5 name them.
 
 ## References
 
-- ADR 001, 005, 006, 031, 034, 036 to 038, 040, 052 to 055, 059, 062,
-  063, 068; #2423, #2772 to #2785; PRD rows N2 to N4 and W7.
+- ADR 001, 004 to 006, 008, 031, 034, 036 to 038, 040, 052 to 055, 059,
+  062, 063, 068; #2423, #2772 to #2785; PRD rows N2 to N4 and W7.
 - `apps/api/openapi.json`; `app.ts`, `Argon2PasswordHasher.ts` and
   `tokenDigest.ts` in `apps/api/src`; `apps/web/vercel.json`.
 - Read on 2026-12-17:
@@ -247,4 +260,5 @@ behind a `backend-changed.sh`; two jobs for it in `deploy.yml`;
   - https://documentation.red-gate.com/fd/flyway-baseline-on-migrate-setting-277578974.html
   - https://docs.spring.io/spring-boot/reference/features/spring-application.html
   - https://docs.spring.io/spring-framework/reference/integration/aot-cache.html
+  - https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
   - https://raw.githubusercontent.com/spring-projects/spring-security/main/crypto/src/main/java/org/springframework/security/crypto/argon2/Argon2PasswordEncoder.java

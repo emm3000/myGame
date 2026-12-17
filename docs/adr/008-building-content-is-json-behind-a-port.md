@@ -1,5 +1,5 @@
 ---
-status: accepted, the building files deleted and the port kept for the lessons by ADR 063
+status: accepted, the building files deleted and the port kept for the lessons by ADR 063, the folder's move to apps/backend/content and the zod parse replaced by Java's decided by ADR 069
 date: 2026-09-22
 ---
 # Building content is JSON in the api, read by the domain through a port

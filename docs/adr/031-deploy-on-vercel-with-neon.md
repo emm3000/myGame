@@ -1,5 +1,5 @@
 ---
-status: accepted, the api's move from a JavaScript function to a container, mygame-backend in place of mygame-api and Flyway in the migrate step proposed by ADR 069
+status: accepted, the api's move from a JavaScript function to a container, mygame-backend in place of mygame-api and Flyway in the migrate step decided by ADR 069
 date: 2026-10-22
 ---
 # Deploy on Vercel with Neon
