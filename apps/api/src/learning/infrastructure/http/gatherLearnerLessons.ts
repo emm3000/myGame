@@ -11,13 +11,11 @@ import {
   type LessonWord,
   readingFrameOf,
   type ShelvedLesson,
-  type SupportLevel,
-  type SupportText,
-  supportLevelOf,
-  supportTextOf,
   type WordId,
   type WordStanding,
+  type WordSupport,
   wordStandingOf,
+  wordSupportOf,
 } from '@mygame/domain'
 
 export type LearnerLessonWordView = {
@@ -25,7 +23,7 @@ export type LearnerLessonWordView = {
   readonly word: string | null
   readonly standing: WordStanding
   readonly reading: { readonly word: string; readonly frame: KeepGoingSpans } | null
-  readonly support: Pick<SupportLevel, 'shown'> & SupportText
+  readonly support: WordSupport
 }
 
 export type LearnerLessonView = {
@@ -49,7 +47,6 @@ const wordViewOf = (
   learner: LessonWordLearner,
 ): LearnerLessonWordView => {
   const held = learner.cards.get(word.id)
-  const support = supportLevelOf(held, isPlacedOut, learner.scaffold)
   return {
     wordId: word.id,
     word: learner.keptWordIds.has(word.id) ? null : word.acceptedForms[0],
@@ -57,7 +54,7 @@ const wordViewOf = (
     reading: isReadable(held)
       ? { word: word.acceptedForms[0], frame: readingFrameOf(word, learner) }
       : null,
-    support: { shown: support.shown, ...supportTextOf(word, support) },
+    support: wordSupportOf(word, held, isPlacedOut, learner.scaffold),
   }
 }
 

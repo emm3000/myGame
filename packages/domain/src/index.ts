@@ -176,9 +176,8 @@ export {
 export { type ChromePhase, chromePhaseOf } from '#learning/scaffold/domain/chromePhaseOf'
 export { glossOf } from '#learning/scaffold/domain/glossOf'
 export type { Scaffold } from '#learning/scaffold/domain/Scaffold'
-export { type SupportLevel, supportLevelOf } from '#learning/scaffold/domain/supportLevelOf'
-export { type SupportText, supportTextOf } from '#learning/scaffold/domain/supportTextOf'
 export type { WordSupport } from '#learning/scaffold/domain/WordSupport'
+export { wordSupportOf } from '#learning/scaffold/domain/wordSupportOf'
 export { dueInstantOf } from '#memory/domain/dueInstantOf'
 export {
   MemoryCard,
