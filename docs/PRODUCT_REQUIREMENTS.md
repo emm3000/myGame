@@ -25,7 +25,7 @@ Townword, a persistent trainer of the American English its learner uses every da
 | S4 | Superseded by ADR 063. |
 | S5 | Superseded by ADR 063. |
 | S6 | Superseded by ADR 063. |
-| S7 | Password reset and email verification: single-use mailed links, a reset only to a verified email, an unverified email a banner and never a block (ADR 015); each mail in the player's scaffold language (ADR 038). |
+| S7 | Password reset and email verification: single-use mailed links, a reset only to a verified email, an unverified email a notice with its resend and never a block, in Settings alone on Android and a banner on the web (ADR 015, ADR 068); each mail in the player's scaffold language (ADR 038). |
 | S8 | Superseded by ADR 063. |
 | S9 | Superseded by ADR 063. |
 | S10 | Superseded by ADR 063. |
