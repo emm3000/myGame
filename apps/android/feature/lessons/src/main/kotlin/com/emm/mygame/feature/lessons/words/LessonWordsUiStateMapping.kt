@@ -2,6 +2,7 @@ package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.lessons.LessonReading
 import com.emm.mygame.core.model.learning.lessons.LessonReadingResult
@@ -56,10 +57,26 @@ internal fun LearnerWordsResult.firstPartToPractice(voice: VoiceControlsState): 
 
 private fun LearnerWords.firstPartToPractice(voice: VoiceControlsState): LessonWordsUiState {
     if (toWorkOn.isEmpty()) return LessonWordsUiState.NothingToPractice(keptCount = toWorkOnKeptCount)
-    val readings: List<LearnerSnapshot.WordReading> =
-        toWorkOn.map { listed: LearnerWords.WordToWorkOn -> listed.word.toWordReading() }
-    return outLoudOver(words = readings, voice = voice, offersOwnSentence = false)
+    return practiceOver(toWorkOn.map(LearnerWords.WordToWorkOn::word), voice)
 }
+
+internal fun LessonVisit.PracticeMissed.firstPartOf(
+    answer: LearnerWordsResult,
+    voice: VoiceControlsState,
+): LessonWordsUiState = when (answer) {
+    is LearnerWordsResult.Read -> firstPartOf(answer.words, voice)
+    LearnerWordsResult.Unreachable -> LessonWordsUiState.Failed
+}
+
+private fun LessonVisit.PracticeMissed.firstPartOf(read: LearnerWords, voice: VoiceControlsState): LessonWordsUiState {
+    val sent: List<LearnerWords.Word> =
+        words.mapNotNull { id: WordId -> read.words.firstOrNull { word: LearnerWords.Word -> word.id == id } }
+    if (sent.isEmpty()) return LessonWordsUiState.NothingToPractice(keptCount = words.size)
+    return practiceOver(sent, voice)
+}
+
+private fun practiceOver(words: List<LearnerWords.Word>, voice: VoiceControlsState): LessonWordsUiState.OutLoud =
+    outLoudOver(words = words.map { word: LearnerWords.Word -> word.toWordReading() }, voice, offersOwnSentence = false)
 
 private fun LearnerWords.Word.toWordReading(): LearnerSnapshot.WordReading = LearnerSnapshot.WordReading(
     id = id,

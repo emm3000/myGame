@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.ui.LessonPart
 
 sealed interface LessonVisit {
@@ -26,6 +27,11 @@ sealed interface LessonVisit {
     }
 
     data object Practice : LessonVisit {
+        override val firstPart: LessonPart = LessonPart.OutLoud
+        override val lastPart: LessonPart = LessonPart.OutLoud
+    }
+
+    data class PracticeMissed(val words: List<WordId>) : LessonVisit {
         override val firstPart: LessonPart = LessonPart.OutLoud
         override val lastPart: LessonPart = LessonPart.OutLoud
     }
