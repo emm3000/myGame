@@ -22,7 +22,7 @@ internal fun LessonWordsWayOn(
         is LessonWordsUiState.EveryWordKept -> GoHomeWayOn(onClose = onClose)
         is LessonWordsUiState.Reading -> ReadingWayOn(reading = state, onIntent = onIntent)
         is LessonWordsUiState.OutLoud -> OutLoudWayOn(outLoud = state, onIntent = onIntent) {
-            if (visit.lastPart == LessonPart.Reviews) ReviewsWayOn(onReviewsOpen) else GoHomeWayOn(onClose)
+            if (visit.parts.last() == LessonPart.Reviews) ReviewsWayOn(onReviewsOpen) else GoHomeWayOn(onClose)
         }
     }
 }

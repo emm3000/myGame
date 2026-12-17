@@ -84,7 +84,7 @@ internal fun TestScope.lessonWordsViewModelOf(
     clock: Clock = TestClock(testScheduler, start),
 ): LessonWordsViewModel {
     val viewModel: LessonWordsViewModel =
-        LessonWordsViewModel(visit, learner, readings, feedback, voice, recorder, clock)
+        LessonWordsViewModel(visit, LessonWordsReads(learner, readings, clock), feedback, voice, recorder, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
