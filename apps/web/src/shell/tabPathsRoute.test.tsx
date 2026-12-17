@@ -31,7 +31,7 @@ it('opens the lessons from a text with nothing to read', async () => {
 
   fireEvent.click(
     await within(await screen.findByRole('main')).findByRole('link', {
-      name: es.schoolGoToLessons(),
+      name: es.lessonsGoToLessons(),
     }),
   )
 

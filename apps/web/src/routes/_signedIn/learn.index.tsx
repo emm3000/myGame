@@ -8,14 +8,14 @@ import { LearnerReadFailed } from '../../learner/LearnerReadFailed'
 import { useLayoutLearner } from '../../learner/useLayoutLearner'
 import type { LearnerHandle, LiveLearner } from '../../learner/useLearner'
 import { useLessonStart } from '../../learner/useLessonStart'
+import { LessonsScreen } from '../../lessons/LessonsScreen'
 import { usePlacementOffer } from '../../placement/usePlacementOffer'
-import { SchoolScreen } from '../../school/SchoolScreen'
 
 interface LearnSearch {
   readonly lesson?: string
 }
 
-function SchoolPage({
+function LessonsPage({
   apiClient,
   learner,
   adopt,
@@ -36,7 +36,7 @@ function SchoolPage({
   const placementOffer = usePlacementOffer(apiClient)
   const { lesson } = Route.useSearch()
   return (
-    <SchoolScreen
+    <LessonsScreen
       learner={learner}
       lessonStart={lessonStart}
       placementOffer={placementOffer}
@@ -45,12 +45,12 @@ function SchoolPage({
   )
 }
 
-const schoolSkeletonGroups: LoadingSkeletonProps['groups'] = [
+const lessonsSkeletonGroups: LoadingSkeletonProps['groups'] = [
   ['place-card', 'thumbnail', 'action'],
   ['thumbnail', 'thumbnail', 'thumbnail'],
 ]
 
-function SchoolAnswer({
+function LessonsAnswer({
   apiClient,
   learner,
 }: {
@@ -64,7 +64,7 @@ function SchoolAnswer({
       return <LearnerReadFailed onRetry={learner.reread} />
     case 'read':
       return (
-        <SchoolPage apiClient={apiClient} learner={learner.state.learner} adopt={learner.adopt} />
+        <LessonsPage apiClient={apiClient} learner={learner.state.learner} adopt={learner.adopt} />
       )
     default: {
       const unreachable: never = learner.state
@@ -73,18 +73,18 @@ function SchoolAnswer({
   }
 }
 
-function SchoolRoute(): ReactElement {
+function LessonsRoute(): ReactElement {
   const { apiClient } = Route.useRouteContext()
   const copy = usePlayerCopy()
   const learner = useLayoutLearner()
   return (
     <LoadingSkeleton
       isLoading={learner.state.kind === 'loading'}
-      line={copy.chrome((catalog) => catalog.townLoading())}
-      groups={schoolSkeletonGroups}
+      line={copy.chrome((catalog) => catalog.lessonsLoading())}
+      groups={lessonsSkeletonGroups}
       Frame={Fragment}
     >
-      <SchoolAnswer apiClient={apiClient} learner={learner} />
+      <LessonsAnswer apiClient={apiClient} learner={learner} />
     </LoadingSkeleton>
   )
 }
@@ -92,5 +92,5 @@ function SchoolRoute(): ReactElement {
 export const Route = createFileRoute('/_signedIn/learn/')({
   validateSearch: ({ lesson }: Record<string, unknown>): LearnSearch =>
     typeof lesson === 'string' ? { lesson } : {},
-  component: SchoolRoute,
+  component: LessonsRoute,
 })

@@ -42,7 +42,7 @@ class TaskScreenBannerNavigationTest(private val task: TaskScreen) : AppNavigati
     private fun showingTask() {
         learning.answerRead(noReviews)
         sessions.answerRestore(unverifiedSession)
-        showingStack(Destination.Today, Destination.School, task.shown)
+        showingStack(Destination.Today, Destination.Lessons, task.shown)
         link("Aprender")
         composeRule.waitForIdle()
     }

@@ -16,6 +16,33 @@ export const authSignUpSwitchLink = (): string => `Sign in`
 export const authSignUpSwitchPrompt = (): string => `Already have an account?`
 export const authSignUpTitle = (): string => `Create your account`
 export const authTagline = (): string => `Learn the English you use every day.`
+export const lessonsBandLine = ({ band, count, total }: { readonly band: string | number; readonly count: string | number; readonly total: string | number }): string => `Band ${String(band)}: ${String(count)} of ${String(total)} words studied`
+export const lessonsGoToLessons = (): string => `Go to your lessons`
+export const lessonsLessonNext = (): string => `Next lesson`
+export const lessonsLessonNothingToRead = (): string => `No words to read now.`
+export const lessonsLessonReadWords = (): string => `Read the words`
+export const lessonsLessonStudied = (): string => `Studied`
+export const lessonsLessonStudy = ({ number }: { readonly number: string | number }): string => `Study lesson ${String(number)}`
+export const lessonsLessonTitle = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)}`
+export const lessonsLessonWordListen = (): string => `Listen`
+export const lessonsLessonWordListenBlocked = (): string => `Your browser has no US English voice that works offline.`
+export const lessonsLessonWordNext = (): string => `Next word`
+export const lessonsLessonWordPosition = ({ count, number }: { readonly count: string | number; readonly number: string | number }): string => `Word ${String(number)} of ${String(count)}`
+export const lessonsLessonWordRecord = (): string => `Record`
+export const lessonsLessonWordRecordDenied = (): string => `Recording needs your microphone. Allow it in your browser's settings for this site, then reload the page.`
+export const lessonsLessonWordRecordStop = (): string => `Stop`
+export const lessonsLessonWordRecordUnreachable = (): string => `Townword can't reach a microphone right now.`
+export const lessonsLessonWordTakePlay = (): string => `Play yours`
+export const lessonsLessonWords = ({ count }: { readonly count: number }): string => `${count === 1 ? `1 word` : `${String(count)} words`}`
+export const lessonsLessons = (): string => `Lessons`
+export const lessonsLoading = (): string => `Reading your lessons…`
+export const lessonsPathCount = ({ count, total }: { readonly count: string | number; readonly total: string | number }): string => `${String(count)} of ${String(total)}`
+export const lessonsPathLearned = (): string => `Learned`
+export const lessonsPathRead = (): string => `Can read`
+export const lessonsPathReviewed = (): string => `Can name`
+export const lessonsPathStudied = (): string => `Studied`
+export const lessonsTexts = (): string => `Read`
+export const lessonsTryAgain = (): string => `Try again`
 export const mailResetSubject = (): string => `Change your password`
 export const mailResetText = ({ link }: { readonly link: string | number }): string => `Someone asked to change your Townword password. If it was you, open this link and choose a new one:\n\n${String(link)}\n\nThe link works for one hour and only once.\n\nIf you did not ask for this, ignore this email: your password stays the same.`
 export const mailVerificationSubject = (): string => `Confirm your email`
@@ -109,18 +136,16 @@ export const reportNewsLessonStudied = (): string => `You studied a lesson.`
 export const reportNewsRefund = ({ amounts }: { readonly amounts: string | number }): string => `Back to you: ${String(amounts)}`
 export const reportNewsSkillEarned = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `You earned a ${String(resource)} skill: +${String(percent)} % ${String(resource)}.`
 export const reportNewsTitle = (): string => `Town News`
-export const reportNoReviewsDue = (): string => `No reviews due now.`
-export const reportReviewsDue = ({ count }: { readonly count: string | number }): string => `Reviews due: ${String(count)}`
-export const reportStartReviews = (): string => `Start the reviews`
 export const reviewAnswerField = (): string => `Your answer in English`
 export const reviewAskHint = (): string => `Ask for a hint`
-export const reviewBackToTown = (): string => `Back to Today`
+export const reviewBackToToday = (): string => `Back to Today`
 export const reviewCheck = (): string => `Check`
 export const reviewCheckEmpty = (): string => `Enter your answer to check it.`
 export const reviewCheckNoChoice = (): string => `Choose a meaning to check your answer.`
 export const reviewChecking = (): string => `Checking…`
 export const reviewComesBack = (): string => `This word will come back in a few minutes.`
 export const reviewCorrect = (): string => `Correct.`
+export const reviewDue = ({ count }: { readonly count: string | number }): string => `Reviews due: ${String(count)}`
 export const reviewDueCount = ({ count }: { readonly count: string | number }): string => `Reviews due: ${String(count)}`
 export const reviewFailed = (): string => `We could not read your reviews.`
 export const reviewHint = ({ firstLetter, letterCount }: { readonly firstLetter: string | number; readonly letterCount: number }): string => `It starts with “${String(firstLetter)}” and has ${letterCount === 1 ? `${String(letterCount)} letter` : `${String(letterCount)} letters`}.`
@@ -131,6 +156,7 @@ export const reviewNearMiss = (): string => `Almost. Check the spelling and try 
 export const reviewNext = (): string => `Next`
 export const reviewNextReview = (): string => `Next review:`
 export const reviewNoCards = (): string => `You have no words to review.`
+export const reviewNoneDue = (): string => `No reviews due now.`
 export const reviewNothingDue = (): string => `No reviews due now.`
 export const reviewRecallPrompt = (): string => `How do you say it in English?`
 export const reviewRecognitionPrompt = (): string => `What does it mean?`
@@ -138,6 +164,7 @@ export const reviewRetry = (): string => `Try again`
 export const reviewRightAnswer = (): string => `The right answer:`
 export const reviewSentencesOnPhone = (): string => `The reviews left ask you to write a whole sentence. Do them in the app on your phone.`
 export const reviewSkillRates = ({ after, before, resource }: { readonly after: string | number; readonly before: string | number; readonly resource: string | number }): string => `${String(resource)}: +${String(before)} / h, now +${String(after)} / h`
+export const reviewStart = (): string => `Start the reviews`
 export const reviewThisLessonRetained = (): string => `You know every word of this lesson now:`
 export const reviewTitle = (): string => `Reviews`
 export const reviewWrong = (): string => `That is not correct.`
@@ -145,32 +172,6 @@ export const reviewYourAnswer = (): string => `Your answer:`
 export const scaffoldEs = (): string => `Spanish: a translation beside each new word`
 export const scaffoldLabel = (): string => `Help language`
 export const scaffoldNone = (): string => `None: everything in English, with English definitions`
-export const schoolBandLine = ({ band, count, total }: { readonly band: string | number; readonly count: string | number; readonly total: string | number }): string => `Band ${String(band)}: ${String(count)} of ${String(total)} words studied`
-export const schoolGoToLessons = (): string => `Go to your lessons`
-export const schoolLessonNext = (): string => `Next lesson`
-export const schoolLessonNothingToRead = (): string => `No words to read now.`
-export const schoolLessonReadWords = (): string => `Read the words`
-export const schoolLessonStudied = (): string => `Studied`
-export const schoolLessonStudy = ({ number }: { readonly number: string | number }): string => `Study lesson ${String(number)}`
-export const schoolLessonTitle = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)}`
-export const schoolLessonWordListen = (): string => `Listen`
-export const schoolLessonWordListenBlocked = (): string => `Your browser has no US English voice that works offline.`
-export const schoolLessonWordNext = (): string => `Next word`
-export const schoolLessonWordPosition = ({ count, number }: { readonly count: string | number; readonly number: string | number }): string => `Word ${String(number)} of ${String(count)}`
-export const schoolLessonWordRecord = (): string => `Record`
-export const schoolLessonWordRecordDenied = (): string => `Recording needs your microphone. Allow it in your browser's settings for this site, then reload the page.`
-export const schoolLessonWordRecordStop = (): string => `Stop`
-export const schoolLessonWordRecordUnreachable = (): string => `Townword can't reach a microphone right now.`
-export const schoolLessonWordTakePlay = (): string => `Play yours`
-export const schoolLessonWords = ({ count }: { readonly count: number }): string => `${count === 1 ? `1 word` : `${String(count)} words`}`
-export const schoolLessons = (): string => `Lessons`
-export const schoolPathCount = ({ count, total }: { readonly count: string | number; readonly total: string | number }): string => `${String(count)} of ${String(total)}`
-export const schoolPathLearned = (): string => `Learned`
-export const schoolPathRead = (): string => `Can read`
-export const schoolPathReviewed = (): string => `Can name`
-export const schoolPathStudied = (): string => `Studied`
-export const schoolSkillName = ({ level, resource }: { readonly level: string | number; readonly resource: string | number }): string => `Level ${String(level)} ${String(resource)} skill`
-export const schoolTexts = (): string => `Read`
 export const settingsCardsKept = (): string => `Your words and progress stay as they are.`
 export const settingsSaved = (): string => `Saved.`
 export const settingsSaving = (): string => `Saving…`
@@ -195,6 +196,7 @@ export const todayFailed = (): string => `We could not read your lessons.`
 export const todayInProgress = (): string => `In progress`
 export const todayKeepGoing = (): string => `Read more`
 export const todayLocked = (): string => `Locked`
+export const todayNextTitle = (): string => `What is next`
 export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}`
 export const todaySentenceSay = (): string => `Say it`
 export const todayStartHere = (): string => `Start here`
@@ -209,14 +211,10 @@ export const townInWork = (): string => `In work`
 export const townLabelCity = (): string => `City`
 export const townLabelTown = (): string => `Town`
 export const townLevel = ({ level }: { readonly level: string | number }): string => `Level ${String(level)}`
-export const townLoading = (): string => `Reading your lessons…`
 export const townNamingField = (): string => `Town name`
-export const townNamingGoToTown = (): string => `Go to your town`
 export const townNamingMayor = (): string => `You are the mayor.`
 export const townNamingSubmit = (): string => `Start`
 export const townNamingTitle = (): string => `Name your town`
-export const townNextLessonReadyIn = ({ number }: { readonly number: string | number }): string => `Lesson ${String(number)} ready in`
-export const townNextTitle = (): string => `What is next`
 export const townNotBuilt = (): string => `Not built`
 export const townPeople = ({ atWork, free }: { readonly atWork: string | number; readonly free: string | number }): string => `People: ${String(free)} free, ${String(atWork)} at work`
 export const townPeopleAtWork = ({ people }: { readonly people: string | number }): string => `People at work: +${String(people)}`
@@ -232,7 +230,6 @@ export const townShortfall = ({ missing }: { readonly missing: string | number }
 export const townStockOf = ({ capacity }: { readonly capacity: string | number }): string => `of ${String(capacity)}`
 export const townStocks = (): string => `In storage`
 export const townTopLevel = (): string => `Top level`
-export const townTryAgain = (): string => `Try again`
 export const townWordsLearned = ({ count }: { readonly count: string | number }): string => `Learned words: ${String(count)}`
 export const townWordsNeeded = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `${standing === 'stable' ? `Needs ${String(needed)} words out of learning: ${String(held)} of ${String(needed)}` : standing === 'retained' ? `Needs ${String(needed)} learned words: ${String(held)} of ${String(needed)}` : `Needs ${String(needed)} learned words: ${String(held)} of ${String(needed)}`}`
 export const townWordsReviewed = ({ count }: { readonly count: string | number }): string => `Words out of learning: ${String(count)}`
@@ -247,6 +244,6 @@ export const verificationBannerLine = (): string => `Confirm your email`
 export const verificationBannerResend = (): string => `Send again`
 export const verificationBannerSent = (): string => `Sent. Check your email.`
 export const verificationVerifyTitle = (): string => `Confirm your email`
-export const verificationVerifyToTown = (): string => `Go to Today`
+export const verificationVerifyToToday = (): string => `Go to Today`
 export const verificationVerifyVerified = (): string => `Your email is confirmed.`
 export const verificationVerifyVerifying = (): string => `Confirming your email…`

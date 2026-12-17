@@ -7,5 +7,5 @@ export const reviewsActionOf = (
   [firstUnread]: ReadonlyArray<string>,
 ): NextStepAction =>
   firstUnread === undefined
-    ? { label: copy.chrome((catalog) => catalog.reportStartReviews()), to: '/reviews' }
+    ? { label: copy.chrome((catalog) => catalog.reviewStart()), to: '/reviews' }
     : readWordsActionOf(copy, firstUnread)

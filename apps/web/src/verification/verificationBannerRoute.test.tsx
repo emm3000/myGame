@@ -32,7 +32,7 @@ it('draws the banner over a failed learner read', async () => {
       learner: async () => ({ ok: false, refusal: 'Unexpected', error: undefined }),
     }),
   )
-  await screen.findByRole('button', { name: es.townTryAgain() })
+  await screen.findByRole('button', { name: es.lessonsTryAgain() })
 
   expect(screen.getByRole('region', { name: es.verificationBannerLine() })).toBeDefined()
 })

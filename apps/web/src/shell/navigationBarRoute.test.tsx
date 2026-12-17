@@ -89,14 +89,14 @@ it('draws the focus ring of a tab outside its edge', async () => {
 
 it.each(['/', '/learn'])('keeps the bar over a failed learner read at %s', async (path) => {
   renderAppAt(path, withFailedRead)
-  await screen.findByRole('button', { name: es.townTryAgain() })
+  await screen.findByRole('button', { name: es.lessonsTryAgain() })
 
   expect(await tabs()).toHaveLength(3)
 })
 
 it.each(['/', '/learn'])('draws no sign-out on a failed learner read at %s', async (path) => {
   renderAppAt(path, withFailedRead)
-  await screen.findByRole('button', { name: es.townTryAgain() })
+  await screen.findByRole('button', { name: es.lessonsTryAgain() })
 
   expect(screen.queryByRole('button', { name: es.shellSignOut() })).toBeNull()
 })
@@ -109,7 +109,7 @@ it('counts the reviews due on Learn', async () => {
 
 it('draws no count on Learn with no review due', async () => {
   renderAppAt('/', servingLearner({}))
-  await screen.findByText(es.reportNoReviewsDue())
+  await screen.findByText(es.reviewNoneDue())
 
   expect((await tabs()).map((tab) => tab.textContent)).toContain('Aprender')
 })
@@ -124,6 +124,6 @@ it('names the tabs in English under none', async () => {
   renderAppAt('/me', servingLearner({ scaffold: 'none', chromePhase: 'english', ...reviewsDue(1) }))
 
   expect(
-    await screen.findByRole('link', { name: `Learn ${en.reportReviewsDue({ count: '1' })}` }),
+    await screen.findByRole('link', { name: `Learn ${en.reviewDue({ count: '1' })}` }),
   ).toBeDefined()
 })

@@ -140,7 +140,7 @@ it('reads the frames again from the retry', async () => {
     .mockImplementationOnce(refusingFrames)
   await showToday(caughtUpWithoutText, keepGoingFrames)
 
-  fireEvent.click(within(readMore()).getByRole('button', { name: es.townTryAgain() }))
+  fireEvent.click(within(readMore()).getByRole('button', { name: es.lessonsTryAgain() }))
   await passSeconds(0)
 
   expect(framesDrawn()).toHaveLength(2)

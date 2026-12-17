@@ -23,8 +23,8 @@ export function SessionReadFailedScreen({
         </div>
         <ReadFailed
           message={lineLabelOf(catalog.refusalUnexpected(), language)}
-          retryLabel={lineLabelOf(catalog.townTryAgain(), language)}
-          retryState={workingStateOf(isRetrying, lineLabelOf(catalog.townLoading(), language))}
+          retryLabel={lineLabelOf(catalog.lessonsTryAgain(), language)}
+          retryState={workingStateOf(isRetrying, lineLabelOf(catalog.lessonsLoading(), language))}
           onRetry={onRetry}
         />
       </div>

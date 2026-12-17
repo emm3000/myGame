@@ -24,7 +24,7 @@ class LearnCountNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a review falling due while a door is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.SchoolText(TextId("text-1")))
+        assertOneReadRaisesTheCountOver(Destination.Today, Destination.LessonsText(TextId("text-1")))
     }
 
     @Test
@@ -34,7 +34,7 @@ class LearnCountNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a review falling due while Learn is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.School)
+        assertOneReadRaisesTheCountOver(Destination.Today, Destination.Lessons)
     }
 
     private fun assertOneReadRaisesTheCountOver(vararg opened: Destination) {

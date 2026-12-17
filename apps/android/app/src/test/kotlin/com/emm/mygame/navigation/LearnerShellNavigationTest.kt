@@ -37,7 +37,7 @@ class LearnerShellNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `the bar counts the reviews due over a door opened with no learner held`() {
-        showingStack(Destination.Today, Destination.SchoolText(TextId("text-1")), learnerRead = reviewsDue)
+        showingStack(Destination.Today, Destination.LessonsText(TextId("text-1")), learnerRead = reviewsDue)
 
         waitedFor(hasContentDescription(REVIEWS_DUE)).assertIsDisplayed()
     }

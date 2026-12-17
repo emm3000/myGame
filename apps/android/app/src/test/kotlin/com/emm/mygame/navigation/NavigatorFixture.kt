@@ -12,7 +12,7 @@ abstract class NavigatorFixture {
 
     protected val sessionEndedSignIn: Destination.SignIn = Destination.SignIn(isSessionEnded = true)
 
-    protected val courseText: Destination = Destination.SchoolText(TextId("text-1"))
+    protected val courseText: Destination = Destination.LessonsText(TextId("text-1"))
 
     protected val firstLesson: LessonId = LessonId("lesson-1")
 

@@ -18,8 +18,8 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
 | `feature:learning` | The due reviews, in `reviews`, with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
+| `feature:lessons` | The lessons at its root, a lesson's words in `words`, a text in `text` |
 | `feature:placement` | The placement offer and its run |
-| `feature:school` | The school at its root, the lesson's words in `words`, a text in `text` |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
 | `feature:today` | The Today tab: the first card and Keep going |
 
@@ -44,23 +44,23 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | Feature | `core:model` and `core:network` | Drawn in |
 |---|---|---|
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
-| `learning` | `learning` | `feature:learning`; the lessons in `feature:school`; the first card and Keep going in `feature:today` |
+| `learning` | `learning` | `feature:learning`; the lessons in `feature:lessons`; the first card and Keep going in `feature:today` |
 | `placement` | `placement` | `feature:placement` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |
-| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:school`'s `words` and `text` and by `feature:today` at Read more, with Listen alone drawn by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
+| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words` and `text` and by `feature:today` at Read more, with Listen alone drawn by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
 
 ## The grammars
 
 A feature module: the package names a screen or a sub-area, the file's suffix the role. The screen a module is named for sits at its root; another screen, or a sub-area drawn inside a screen, is a package. A piece two screens draw sits in a package named for what it draws, never in a third screen's.
 
 ```
-feature/school/src/main/kotlin/com/emm/mygame/feature/school/
-  SchoolRoute.kt  SchoolScreen.kt  SchoolViewModel.kt  SchoolUiState.kt   the root screen's set
-  SchoolIntent.kt  SchoolEffect.kt  SchoolUiStateMapping.kt  SchoolScreenPreview.kt
-  LessonRows.kt  ShownLesson.kt                                         a composable, named for it
-  words/  text/                                                         another screen, its own set
+feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/
+  LessonsRoute.kt  LessonsScreen.kt  LessonsViewModel.kt  LessonsUiState.kt   the root screen's set
+  LessonsIntent.kt  LessonsEffect.kt  LessonsUiStateMapping.kt  LessonsScreenPreview.kt
+  LessonRows.kt  ShownLesson.kt                                             a composable, named for it
+  words/  text/                                                             another screen, its own set
 ```
 
 `core:model` and `core:network` hold `<feature>/` and `<feature>/<sub-area>/`, a port beside what it reads; no `ports/`, `common` or `shared` package anywhere.
@@ -83,11 +83,11 @@ A file is named for the one declaration it holds, or carries a suffix (ADR 056, 
 
 Starting a lesson:
 
-1. `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolScreen.kt` draws `LessonRows.kt`, whose Study button sends `SchoolIntent.StudyTapped` through the `onIntent` that `SchoolRoute.kt` hands it.
-2. `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolViewModel.kt`, which `SchoolRoute.kt` opens with `koinViewModel()` from the line of `SchoolBindings.kt` that builds it with the graph's `LearnerRepository` and clock, marks the start waiting and asks the port `startLesson` of `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/learning/overview/LearnerRepository.kt`.
+1. `apps/android/feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/LessonsScreen.kt` draws `LessonRows.kt`, whose Study button sends `LessonsIntent.StudyTapped` through the `onIntent` that `LessonsRoute.kt` hands it.
+2. `apps/android/feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/LessonsViewModel.kt`, which `LessonsRoute.kt` opens with `koinViewModel()` from the line of `LessonsBindings.kt` that builds it with the graph's `LearnerRepository` and clock, marks the start waiting and asks the port `startLesson` of `apps/android/core/model/src/main/kotlin/com/emm/mygame/core/model/learning/overview/LearnerRepository.kt`.
 3. `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/learning/overview/ApiLearnerRepository.kt`, built once by `ApiRepositories`, which `AppBindings` binds, posts a `StartLessonRequest` through the generated client, off the main thread.
 4. The `LearnerOverview` it answers passes `apps/android/core/network/src/main/kotlin/com/emm/mygame/core/network/learning/overview/LearnerMapping.kt` into a `LearnerSnapshot`, held as the `learner` every screen that reads `LearnerRepository.learner` sees, and the repository answers a `LessonStartResult`: started, already studied, not found or unreachable.
-5. The ViewModel draws the answered learner through `apps/android/feature/school/src/main/kotlin/com/emm/mygame/feature/school/SchoolUiStateMapping.kt` into a `SchoolUiState`, then sends `SchoolEffect.LessonStarted`, which `SchoolRoute.kt` hands to `app` as `onLessonStart`.
+5. The ViewModel draws the answered learner through `apps/android/feature/lessons/src/main/kotlin/com/emm/mygame/feature/lessons/LessonsUiStateMapping.kt` into a `LessonsUiState`, then sends `LessonsEffect.LessonStarted`, which `LessonsRoute.kt` hands to `app` as `onLessonStart`.
 
 ## The shell
 

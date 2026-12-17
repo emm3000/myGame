@@ -74,7 +74,7 @@ it('sends the learner to the phone when only sentence recalls are due, with a li
 
   expect(within(review).getByText(es.reviewSentencesOnPhone())).toBeTruthy()
   expect(
-    within(review).getByRole('link', { name: es.reviewBackToTown() }).getAttribute('href'),
+    within(review).getByRole('link', { name: es.reviewBackToToday() }).getAttribute('href'),
   ).toBe('/')
   expect(within(review).queryByRole('textbox')).toBeNull()
 })

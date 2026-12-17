@@ -86,7 +86,7 @@ it('a new account opens on Today with lesson 1 and is asked for no town', async 
   fireEvent.click(screen.getByRole('button', { name: es.authSignUpSubmit() }))
   await everyReadAnswers()
 
-  expect(screen.getByRole('button', { name: es.schoolLessonStudy({ number: 1 }) })).toBeDefined()
+  expect(screen.getByRole('button', { name: es.lessonsLessonStudy({ number: 1 }) })).toBeDefined()
   expect(router.state.location.pathname).toBe('/')
   expect(screen.queryByRole('textbox')).toBeNull()
   expect(gameReadsIn(asked)).toEqual([])

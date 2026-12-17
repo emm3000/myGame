@@ -82,7 +82,7 @@ class VerificationBannerNavigationTest {
     }
 
     @Test
-    fun `draws the banner at the foot of the school, under the navigation bar`() {
+    fun `draws the banner at the foot of the lessons, under the navigation bar`() {
         signedIn(session = unverifiedSession)
         waitForLine(BANNER_LINE)
         openTab(LEARN_TITLE)

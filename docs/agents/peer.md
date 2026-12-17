@@ -40,8 +40,8 @@ The commands that run one file or one module, each with one measured run (#1200)
 | `pnpm --filter @mygame/domain test src/town` | 1.2 s |
 | `pnpm --filter @mygame/api test src/placement/infrastructure/http/placementRoutes.test.ts` | 2.9 s |
 | `pnpm --filter @mygame/web test src/today/todayRoute.test.tsx` | 2.1 s |
-| `taskpolicy -c utility ./gradlew :feature:school:testDebugUnitTest --tests '<Class>'` | 2.0 s JVM, 6.1 s Robolectric |
-| `taskpolicy -c utility ./gradlew :feature:school:testDebugUnitTest` | 12.3 s |
+| `taskpolicy -c utility ./gradlew :feature:lessons:testDebugUnitTest --tests '<Class>'` | 2.0 s JVM, 6.1 s Robolectric |
+| `taskpolicy -c utility ./gradlew :feature:lessons:testDebugUnitTest` | 12.3 s |
 
 A path is relative to its package; the Gradle rows run in `apps/android`; an api test needs `DATABASE_URL` on your container. `pnpm gate` and the Android leg run before the push. A docs-only ticket, one whose every changed path `.github/scripts/code-changed.sh` prints `false` for, owes no local `pnpm gate`; commit first, then `bash .github/scripts/code-changed.sh "$(git merge-base origin/trunk HEAD)" HEAD` answers.
 

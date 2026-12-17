@@ -76,7 +76,7 @@ const readingLearner = (learner: LearnerOverview): Partial<ApiClient> => ({
 it('renders its next step and learning rows from the learner read', async () => {
   await showToday(readingLearner(learnerToStudyLessonTwo))
 
-  expect(go(es.schoolLessonStudy({ number: 2 }))).toBeDefined()
+  expect(go(es.lessonsLessonStudy({ number: 2 }))).toBeDefined()
   expect(screen.getByRole('link', { name: 'A walk in the park' }).getAttribute('href')).toBe(
     '/learn/texts/text-1',
   )
@@ -110,10 +110,10 @@ const lessonOneToStudy: LearnerNextStep = {
 it('opens the unread lesson first from the reviews state', async () => {
   await showTodayOf(learnerAt(reviewsStep(5, ['lesson-2', 'lesson-1'])))
 
-  const link = go(es.schoolLessonReadWords())
+  const link = go(es.lessonsLessonReadWords())
 
   expect(link.getAttribute('href')).toBe('/learn/lessons/lesson-2')
-  expect(screen.queryByRole('link', { name: es.reportStartReviews() })).toBeNull()
+  expect(screen.queryByRole('link', { name: es.reviewStart() })).toBeNull()
 })
 
 it('groups the thousands of the reviews due', async () => {
@@ -125,19 +125,19 @@ it('groups the thousands of the reviews due', async () => {
 it('opens the reviews when no word is unread', async () => {
   await showTodayOf(learnerAt(reviewsStep(5, [])))
 
-  expect(go(es.reportStartReviews()).getAttribute('href')).toBe('/reviews')
+  expect(go(es.reviewStart()).getAttribute('href')).toBe('/reviews')
 })
 
 it('counts the reviews due', async () => {
   await showTodayOf(learnerAt(reviewsStep(3, [])))
 
-  expect(within(card()).getByText(es.reportReviewsDue({ count: '3' }))).toBeDefined()
+  expect(within(card()).getByText(es.reviewDue({ count: '3' }))).toBeDefined()
 })
 
 it('counts a single review due', async () => {
   await showTodayOf(learnerAt(reviewsStep(1, [])))
 
-  expect(within(card()).getByText(es.reportReviewsDue({ count: '1' }))).toBeDefined()
+  expect(within(card()).getByText(es.reviewDue({ count: '1' }))).toBeDefined()
 })
 
 it('counts the next review down between reads', async () => {
@@ -183,9 +183,9 @@ it('re-reads the learner at its nextDueAt', async () => {
 })
 
 it.each<[string, LearnerNextStep, () => string]>([
-  ['the reviews', reviewsStep(3, []), es.reportStartReviews],
-  ['an unread lesson', reviewsStep(3, ['lesson-1']), es.schoolLessonReadWords],
-  ['a lesson to study', lessonOneToStudy, () => es.schoolLessonStudy({ number: 1 })],
+  ['the reviews', reviewsStep(3, []), es.reviewStart],
+  ['an unread lesson', reviewsStep(3, ['lesson-1']), es.lessonsLessonReadWords],
+  ['a lesson to study', lessonOneToStudy, () => es.lessonsLessonStudy({ number: 1 })],
 ])('holds one go on Today at %s, inside the first card', async (_state, step, label) => {
   await showTodayOf(learnerAt(step))
 
@@ -232,7 +232,7 @@ it('holds no control inside the achievement', async () => {
 it('says no review is due with the time of the next one', async () => {
   await showTodayOf(learnerAt(caughtUpStep, { nextDueAt: secondsAfterRead(540) }))
 
-  expect(within(card()).getByText(es.reportNoReviewsDue())).toBeDefined()
+  expect(within(card()).getByText(es.reviewNoneDue())).toBeDefined()
   expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
 })
 
@@ -241,7 +241,7 @@ it("titles the first card What is next after the player's first lesson", async (
     learnerAt(reviewsStep(3, []), { lessons: [{ ...learnerLessonOf(1), isStudied: true }] }),
   )
 
-  expect(screen.getByRole('region', { name: es.townNextTitle() })).toBeDefined()
+  expect(screen.getByRole('region', { name: es.todayNextTitle() })).toBeDefined()
 })
 
 it('starts the lesson to study from the first card', async () => {
@@ -251,7 +251,7 @@ it('starts the lesson to study from the first card', async () => {
   }))
   await showTodayOf(learnerAt(lessonOneToStudy), { startLesson })
 
-  fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
+  fireEvent.click(go(es.lessonsLessonStudy({ number: 1 })))
   await passSeconds(0)
 
   expect(startLesson.mock.calls).toEqual([['lesson-1']])
@@ -262,10 +262,10 @@ it('draws the next step of the learner the lesson start answers', async () => {
     startLesson: async () => ({ ok: true, value: learnerAt(reviewsStep(1, ['lesson-1'])) }),
   })
 
-  fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
+  fireEvent.click(go(es.lessonsLessonStudy({ number: 1 })))
   await passSeconds(0)
 
-  expect(go(es.schoolLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-1')
+  expect(go(es.lessonsLessonReadWords()).getAttribute('href')).toBe('/learn/lessons/lesson-1')
 })
 
 it("says the learner read failed in Today's own words and reads it again from the retry", async () => {
@@ -276,10 +276,10 @@ it("says the learner read failed in Today's own words and reads it again from th
   await showToday({ learner })
 
   expect(screen.getByText(es.todayFailed())).toBeDefined()
-  fireEvent.click(screen.getByRole('button', { name: es.townTryAgain() }))
+  fireEvent.click(screen.getByRole('button', { name: es.lessonsTryAgain() }))
   await passSeconds(0)
 
-  expect(go(es.schoolLessonStudy({ number: 1 }))).toBeDefined()
+  expect(go(es.lessonsLessonStudy({ number: 1 }))).toBeDefined()
 })
 
 it('says a refused start inside the first card', async () => {
@@ -287,7 +287,7 @@ it('says a refused start inside the first card', async () => {
     startLesson: async () => ({ ok: false, refusal: 'Unexpected' }),
   })
 
-  fireEvent.click(go(es.schoolLessonStudy({ number: 1 })))
+  fireEvent.click(go(es.lessonsLessonStudy({ number: 1 })))
   await passSeconds(0)
 
   expect(within(card()).getByText(es.refusalUnexpected())).toBeDefined()

@@ -19,12 +19,12 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     }
 
     @Test
-    fun `opens a lesson's words above the school`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
+    fun `opens a lesson's words above the lessons`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
 
         navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
-        assertEquals(listOf(Destination.Today, Destination.School, firstWords), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons, firstWords), backStack)
     }
 
     @Test
@@ -43,13 +43,13 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `takes the place of the reviews that stopped at a finished lesson`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             Destination.Review,
         )
 
         navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
 
-        assertEquals(listOf(Destination.Today, Destination.School, firstWords), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons, firstWords), backStack)
     }
 
     @Test
@@ -76,7 +76,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     }
 
     @Test
-    fun `goes back to the school from a lesson's words`() {
+    fun `goes back to the lessons from a lesson's words`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
             firstWords,
@@ -84,7 +84,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
 
         navigatorOf(backStack).openTab(Tab.Learn)
 
-        assertEquals(listOf(Destination.Today, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
     }
 
     @Test
@@ -92,7 +92,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
         val waysOn: List<Navigator.() -> Unit> = listOf(
             { openLesson(secondLesson, walked = listOf(firstLesson)) },
             { openReviews() },
-            { openAbove(Destination.Today, Destination.SchoolText(TextId("text-2"))) },
+            { openAbove(Destination.Today, Destination.LessonsText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
             { openTab(Tab.Today) },
@@ -113,7 +113,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `returns to Today from a lesson's words`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             firstWords,
         )
 

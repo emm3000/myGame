@@ -21,7 +21,7 @@ it('verifies the email from the link', async () => {
     }),
   )
 
-  const link = await screen.findByRole('link', { name: es.verificationVerifyToTown() })
+  const link = await screen.findByRole('link', { name: es.verificationVerifyToToday() })
 
   expect(screen.getByRole('status').textContent).toBe(es.verificationVerifyVerified())
   expect(link.getAttribute('href')).toBe('/')
@@ -41,7 +41,7 @@ it('posts the link token once', async () => {
     { isStrict: true },
   )
 
-  await screen.findByRole('link', { name: es.verificationVerifyToTown() })
+  await screen.findByRole('link', { name: es.verificationVerifyToToday() })
 
   expect(posts).toBe(1)
 })

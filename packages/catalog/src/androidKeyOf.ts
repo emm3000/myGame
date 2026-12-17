@@ -2,8 +2,8 @@ export type AndroidModule =
   | 'account'
   | 'app'
   | 'learning'
+  | 'lessons'
   | 'placement'
-  | 'school'
   | 'shell'
   | 'today'
   | 'ui'
@@ -17,8 +17,8 @@ export const androidModules: ReadonlyArray<AndroidModule> = [
   'account',
   'app',
   'learning',
+  'lessons',
   'placement',
-  'school',
   'shell',
   'today',
   'ui',

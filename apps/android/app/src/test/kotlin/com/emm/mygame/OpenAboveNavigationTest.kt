@@ -56,12 +56,12 @@ class OpenAboveNavigationTest {
     private var shownStack: NavBackStack<NavKey>? = null
 
     @Test
-    fun `opens a text above the school from its row`() {
-        showing(Destination.Today, Destination.School)
+    fun `opens a text above the lessons from its row`() {
+        showing(Destination.Today, Destination.Lessons)
 
         waitedForLink(newestText.title).performScrollTo().performClick()
 
-        assertStackEndsWith(Destination.School, Destination.SchoolText(newestText.id))
+        assertStackEndsWith(Destination.Lessons, Destination.LessonsText(newestText.id))
     }
 
     @Test
@@ -70,7 +70,7 @@ class OpenAboveNavigationTest {
 
         waitedForLink(newestText.title).performScrollTo().performClick()
 
-        assertStackEndsWith(Destination.Today, Destination.SchoolText(newestText.id))
+        assertStackEndsWith(Destination.Today, Destination.LessonsText(newestText.id))
     }
 
     private fun showing(vararg destinations: Destination) {

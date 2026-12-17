@@ -22,7 +22,7 @@ class FrameLinkNavigationTest : SignedInScreenFixture() {
     private val learnLink: SemanticsMatcher =
         hasText(LEARN_LINK).and(hasClickAction()).and(!hasAnyAncestor(hasTestTag(NAVIGATION_BAR)))
 
-    private val text: Destination = Destination.SchoolText(TextId("text-1"))
+    private val text: Destination = Destination.LessonsText(TextId("text-1"))
 
     private fun headerLink(): SemanticsNodeInteraction {
         waitFor(learnLink)
@@ -31,28 +31,28 @@ class FrameLinkNavigationTest : SignedInScreenFixture() {
 
     @Test
     fun `a text's header draws the link that opens Learn`() {
-        showing(Destination.Today, Destination.School, text)
+        showing(Destination.Today, Destination.Lessons, text)
 
         headerLink().performClick()
 
         waitFor(hasText(LEARN_LINK).and(isHeading()))
-        assertEquals(listOf<NavKey>(Destination.Today, Destination.School), shownStack?.toList())
+        assertEquals(listOf<NavKey>(Destination.Today, Destination.Lessons), shownStack?.toList())
     }
 
     @Test
     fun `the system back button still pops one entry from a text`() {
-        showing(Destination.Today, Destination.School, text)
+        showing(Destination.Today, Destination.Lessons, text)
         headerLink()
 
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
 
-        assertEquals(listOf<NavKey>(Destination.Today, Destination.School), shownStack?.toList())
+        assertEquals(listOf<NavKey>(Destination.Today, Destination.Lessons), shownStack?.toList())
     }
 
     @Test
     fun `the header's link opens Learn while no learner is read yet`() {
-        showing(Destination.Today, Destination.School, text, learnerReads = 0)
+        showing(Destination.Today, Destination.Lessons, text, learnerReads = 0)
 
         headerLink().performClick()
 

@@ -11,7 +11,7 @@ export function useMicrophoneDenial(): MicrophoneDenial {
   const [isDenied, setDenied] = useState(false)
   const { fixedCopy } = usePlayerCopy()
   return {
-    reason: isDenied ? fixedCopy((catalog) => catalog.schoolLessonWordRecordDenied()) : undefined,
+    reason: isDenied ? fixedCopy((catalog) => catalog.lessonsLessonWordRecordDenied()) : undefined,
     deny: () => setDenied(true),
   }
 }

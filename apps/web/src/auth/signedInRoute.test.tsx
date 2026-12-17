@@ -79,7 +79,7 @@ it('draws the failed read at a signed-in address whose session read fails', asyn
 
   expect(await screen.findByRole('heading', { level: 1, name: es.shellTitle() })).toBeDefined()
   expect(screen.getByRole('alert').textContent).toBe(es.refusalUnexpected())
-  expect(screen.getByRole('button', { name: es.townTryAgain() })).toBeDefined()
+  expect(screen.getByRole('button', { name: es.lessonsTryAgain() })).toBeDefined()
 })
 
 const homeLesson: LearnerOverview['lessons'][number] = {
@@ -117,7 +117,7 @@ it('leaves an error a signed-in screen throws to the app, never to the failed re
   )
 
   expect(await screen.findByText('Something went wrong!')).toBeDefined()
-  expect(screen.queryByRole('button', { name: es.townTryAgain() })).toBeNull()
+  expect(screen.queryByRole('button', { name: es.lessonsTryAgain() })).toBeNull()
 })
 
 type SessionRead = Awaited<ReturnType<ApiClient['currentPlayer']>>
@@ -131,7 +131,7 @@ const clientReadingSessions = (
 }
 
 const retryButton = (): Promise<HTMLElement> =>
-  screen.findByRole('button', { name: es.townTryAgain() })
+  screen.findByRole('button', { name: es.lessonsTryAgain() })
 
 const tap = (control: HTMLElement): Promise<void> => act(async () => void fireEvent.click(control))
 
@@ -188,7 +188,7 @@ it('leads to the sign-in screen once a retry finds no session', async () => {
 })
 
 const retryIsWorking = (): string | null =>
-  screen.getByRole('button', { name: es.townTryAgain() }).getAttribute('aria-busy')
+  screen.getByRole('button', { name: es.lessonsTryAgain() }).getAttribute('aria-busy')
 
 const heldSessionRead = (): {
   readonly read: Promise<SessionRead>
@@ -266,7 +266,7 @@ it('keeps the failed read drawn, its button working, while a retry is unanswered
   await tap(await retryButton())
   await act(() => vi.advanceTimersByTimeAsync(5000))
 
-  expect(screen.getByRole('button', { name: es.townTryAgain() }).getAttribute('aria-busy')).toBe(
+  expect(screen.getByRole('button', { name: es.lessonsTryAgain() }).getAttribute('aria-busy')).toBe(
     'true',
   )
 })
