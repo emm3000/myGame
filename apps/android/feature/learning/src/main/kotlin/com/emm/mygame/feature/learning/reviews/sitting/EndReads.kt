@@ -33,6 +33,8 @@ internal class EndReads(
 
     private var wordsReading: Job? = null
 
+    fun newSitting(): Sitting = Sitting.openedOn(learner.learner.value)
+
     fun readLearner() {
         learnerReading?.cancel()
         onAnswer(ReviewServerView::readingLearner)

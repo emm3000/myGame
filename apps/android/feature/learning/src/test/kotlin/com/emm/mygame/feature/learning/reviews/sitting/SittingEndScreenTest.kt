@@ -55,12 +55,14 @@ class SittingEndScreenTest {
         firstTryCount = 2,
         answeredCount = 4,
         missed = listOf(missedCoffee, missedOf("school", "escuela", dueAt = endedAt + 1.days)),
+        learned = emptyList(),
     )
 
     private val missedTwenty: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
         firstTryCount = 0,
         answeredCount = 20,
         missed = (1..20).map { number: Int -> missedOf("word $number", "palabra $number", dueAt = endedAt + 3.days) },
+        learned = emptyList(),
     )
 
     @Before
@@ -82,7 +84,7 @@ class SittingEndScreenTest {
 
     @Test
     fun `counts one word in the singular`() {
-        draw(endOf(ReviewUiState.SittingEnd(firstTryCount = 1, answeredCount = 1, missed = emptyList())))
+        draw(endOf(endWithNoneMissed(wordCount = 1)))
 
         composeRule.onNodeWithText("Tenías 1 de 1 palabra a la primera.").assertIsDisplayed()
     }
@@ -114,7 +116,7 @@ class SittingEndScreenTest {
 
     @Test
     fun `heads no list of missed words when none was missed`() {
-        draw(endOf(ReviewUiState.SittingEnd(firstTryCount = 4, answeredCount = 4, missed = emptyList())))
+        draw(endOf(endWithNoneMissed(wordCount = 4)))
 
         composeRule.onAllNodesWithText("Palabras que fallaste").assertCountEquals(0)
     }

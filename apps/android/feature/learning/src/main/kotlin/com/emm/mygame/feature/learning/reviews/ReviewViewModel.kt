@@ -59,7 +59,7 @@ class ReviewViewModel(
     private var isShown: Boolean = true
 
     init {
-        open()
+        open(sitting = endReads.newSitting())
         voice.follow(viewModelScope) { redraw(voice::drawnOn) }
     }
 
@@ -72,7 +72,7 @@ class ReviewViewModel(
                 voice.stopOwn()
             }
             ReviewIntent.RetryTapped -> if ((_state.value as? ReviewUiState.Reviewing)?.isBusy != true) open()
-            ReviewIntent.StartTapped -> if (ended?.canStartReviews == true) open(sitting = Sitting.none)
+            ReviewIntent.StartTapped -> if (ended?.canStartReviews == true) open(sitting = endReads.newSitting())
             ReviewIntent.StudyTapped -> ended?.lessonToStart?.let(endReads::startLesson)
             is ReviewIntent.ChoiceChosen -> edit { it.withChosen(intent.choice) }
             is ReviewIntent.AnswerChanged -> drawn { it.withTyped(intent.answer) }

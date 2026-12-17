@@ -165,7 +165,14 @@ sealed interface ReviewUiState {
 
     data class RetainedLesson(val number: Int?, val words: List<String>)
 
-    data class SittingEnd(val firstTryCount: Int, val answeredCount: Int, val missed: List<MissedWord>)
+    data class SittingEnd(
+        val firstTryCount: Int,
+        val answeredCount: Int,
+        val missed: List<MissedWord>,
+        val learned: List<LearnedWord>,
+    )
+
+    data class LearnedWord(val word: String, val sentence: List<KeepGoingSpan>?)
 
     data class MissedWord(
         val id: WordId,
