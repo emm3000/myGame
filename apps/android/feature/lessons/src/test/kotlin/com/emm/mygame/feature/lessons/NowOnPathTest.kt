@@ -50,7 +50,7 @@ class NowOnPathTest {
 
     @Test
     fun `what is now on the path is the server's next step, the lesson to study`() {
-        val read: LearnerSnapshot = learnerAt(LearnerNextStep.LessonToStudy(nextLesson, text = null))
+        val read: LearnerSnapshot = learnerAt(LearnerNextStep.LessonToStudy(nextLesson))
 
         assertEquals(PathNodeId.Lesson(nextLesson), read.nowOnPath())
         assertEquals(listOf(nextLesson), lessonsAt(LessonStep.Now, read))

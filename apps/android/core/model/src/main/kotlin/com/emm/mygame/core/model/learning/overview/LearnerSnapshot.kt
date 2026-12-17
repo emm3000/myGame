@@ -10,7 +10,6 @@ import kotlin.time.Instant
 data class LearnerSnapshot(
     val lessons: List<Lesson>,
     val texts: List<TextTitle>,
-    val retainedWords: RetainedWords?,
     val stableWordCount: Int,
     val retainedWordCount: Int,
     val nextStep: LearnerNextStep,
@@ -52,6 +51,4 @@ data class LearnerSnapshot(
     }
 
     data class TextTitle(val id: TextId, val title: String, val fromLesson: LessonId)
-
-    data class RetainedWords(val count: Int, val total: Int)
 }

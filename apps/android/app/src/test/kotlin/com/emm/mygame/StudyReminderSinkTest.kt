@@ -40,7 +40,7 @@ class StudyReminderSinkTest {
 
     private val reminderOn: StudyReminderChoice = StudyReminderChoice(isOn = true, time = LocalTime.of(19, 0))
 
-    private val lessonToStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"), text = null)
+    private val lessonToStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"))
 
     private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
 

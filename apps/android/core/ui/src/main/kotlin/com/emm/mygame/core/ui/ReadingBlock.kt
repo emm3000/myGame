@@ -49,7 +49,7 @@ private fun ReadingSentence(
     Column(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
             MyGameFrameText(
-                frame = sentences.sentences[sentence].toMyGameFrame(markedSpans = sentences.readWordSpansOf(sentence)),
+                frame = sentences.sentences[sentence].toMyGameFrame(),
                 openPiece = tappedSpan,
                 style = MyGameTypography.reading,
                 onPieceTap = { span: Int -> onSpanTap(ReadingSpan(sentence, span)) },

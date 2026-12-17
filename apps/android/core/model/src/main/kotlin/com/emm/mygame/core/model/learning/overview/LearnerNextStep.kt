@@ -11,7 +11,7 @@ sealed interface LearnerNextStep {
         val nextLesson: LessonId?,
     ) : LearnerNextStep
 
-    data class LessonToStudy(val lesson: LessonId, val text: LearnerSnapshot.TextTitle?) : LearnerNextStep
+    data class LessonToStudy(val lesson: LessonId) : LearnerNextStep
 
     data class CaughtUp(val text: LearnerSnapshot.TextTitle?) : LearnerNextStep
 }

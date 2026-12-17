@@ -16,7 +16,7 @@ class TopicPathsTest {
     private val workLesson: LessonId = LessonId("lesson-4")
 
     private fun learnerAt(
-        nextStep: LearnerNextStep = LearnerNextStep.LessonToStudy(thirdLesson, text = null),
+        nextStep: LearnerNextStep = LearnerNextStep.LessonToStudy(thirdLesson),
         texts: List<LearnerSnapshot.TextTitle> = emptyList(),
     ): LearnerSnapshot = learnerOf(
         lessons = listOf(
@@ -92,7 +92,7 @@ class TopicPathsTest {
         val owing: LearnerSnapshot.Lesson = learnerLessonOf(firstLesson, isStudied = true).copy(enteringWordCount = 1)
         val read: LearnerSnapshot = learnerOf(
             lessons = listOf(owing, learnerLessonOf(secondLesson)),
-            nextStep = LearnerNextStep.LessonToStudy(secondLesson, text = null),
+            nextStep = LearnerNextStep.LessonToStudy(secondLesson),
         )
 
         assertEquals(LessonStep.Ahead, lessonNode(firstLesson, read).step)

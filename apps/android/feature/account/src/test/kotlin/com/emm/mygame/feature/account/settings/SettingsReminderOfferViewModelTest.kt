@@ -62,7 +62,7 @@ class SettingsReminderOfferViewModelTest {
 
     @Test
     fun `offers the reminder with nothing due and a lesson to study`() = runTest {
-        val lessonToStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"), text = null)
+        val lessonToStudy: LearnerNextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"))
 
         val viewModel: SettingsViewModel = shownWith(offReminder, learnerOn(lessonToStudy))
         runCurrent()

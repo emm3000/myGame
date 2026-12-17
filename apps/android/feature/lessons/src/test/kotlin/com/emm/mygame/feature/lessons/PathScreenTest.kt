@@ -64,7 +64,7 @@ class PathScreenTest {
         nextStep = nextStep,
     )
 
-    private val studying: LearnerSnapshot = learnerAt(LearnerNextStep.LessonToStudy(secondLesson, text = null))
+    private val studying: LearnerSnapshot = learnerAt(LearnerNextStep.LessonToStudy(secondLesson))
 
     private fun reviewing(readFirst: List<LessonId>): LearnerSnapshot =
         learnerAt(reviewsStepOf(count = 5, readFirst = readFirst, nextLesson = secondLesson))
@@ -257,7 +257,7 @@ class PathScreenTest {
         screen.show(
             learnerOf(
                 lessons = lessons,
-                nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-50"), text = null),
+                nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-50")),
             ),
         )
 
@@ -270,7 +270,7 @@ class PathScreenTest {
         lessons = (1..67).map { number: Int ->
             learnerLessonOf(LessonId("lesson-$number"), isStudied = number < 3, theme = "Theme $number")
         } + learnerLessonOf(LessonId("lesson-68"), theme = "A busy week", topic = LearnerSnapshot.Topic.Work),
-        nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-$now"), text = null),
+        nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-$now")),
     )
 
     private fun lastNodeInView(): String {
@@ -321,7 +321,7 @@ class PathScreenTest {
         screen.show(
             learnerOf(
                 lessons = listOf(learnerLessonOf(firstLesson, isStudied = true)) + workLessons,
-                nextStep = LearnerNextStep.LessonToStudy(secondLesson, text = null),
+                nextStep = LearnerNextStep.LessonToStudy(secondLesson),
             ),
         )
 

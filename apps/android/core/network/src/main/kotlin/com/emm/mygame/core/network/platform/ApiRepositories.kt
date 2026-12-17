@@ -1,7 +1,6 @@
 package com.emm.mygame.core.network.platform
 
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
@@ -11,7 +10,6 @@ import com.emm.mygame.core.network.account.ApiSessionRepository
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.infrastructure.Serializer
-import com.emm.mygame.core.network.learning.ApiKeepGoingRepository
 import com.emm.mygame.core.network.learning.ApiLearningRepository
 import com.emm.mygame.core.network.learning.ApiSentenceFeedbackRepository
 import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
@@ -70,13 +68,6 @@ class ApiRepositories internal constructor(
 
     val texts: TextRepository by lazy {
         ApiTextRepository(
-            api = newSignedInApi(),
-            ioDispatcher = ioDispatcher,
-        )
-    }
-
-    val keepGoing: KeepGoingRepository by lazy {
-        ApiKeepGoingRepository(
             api = newSignedInApi(),
             ioDispatcher = ioDispatcher,
         )
