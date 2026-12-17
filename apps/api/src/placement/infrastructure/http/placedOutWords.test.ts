@@ -5,13 +5,13 @@ import { learningWorld, runSql } from '#learning/infrastructure/http/learningRou
 const placedOutAt = '2026-11-10T08:55:00.000Z'
 
 describe('the placement on the learner read', () => {
-  const { signUpWithATown, readLearner } = learningWorld()
+  const { signUp, readLearner } = learningWorld()
 
   describe('the support level of a placed-out word', () => {
     const { chromeLessonCount } = shippedCurriculum
 
     it('reads a word of a lesson past the chrome on tap once its band is placed out', async () => {
-      const player = await signUpWithATown()
+      const player = await signUp()
       await runSql(
         `INSERT INTO placements (player_id, kind, decided_at) SELECT id, 'taken', '${placedOutAt}' FROM players`,
       )

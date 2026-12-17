@@ -8,7 +8,6 @@ import {
   lemmaOf,
   pausingFirstUnitOfWork,
   pendingFramesOf,
-  runSql,
   secondLearningStepAt,
   signal,
   stringsIn,
@@ -29,7 +28,7 @@ describe('the learning routes', () => {
   } = world
 
   describe('the reviews route', () => {
-    it('answers no review to a player who holds no town and no card', async () => {
+    it('answers no review to a player who holds no card', async () => {
       const player = await signUp()
 
       expect(await readReviews(player)).toMatchObject({ due: [], nextDueAt: null })
@@ -143,14 +142,6 @@ describe('the learning routes', () => {
         'what people and animals eat',
         'what you pay with to buy things',
       ])
-    })
-
-    it('reads the reviews of a player whose town is gone', async () => {
-      const player = await studyLessonOne()
-      await readReviews(player)
-      await runSql('DELETE FROM towns')
-
-      expect((await readReviews(player)).due).toHaveLength(5)
     })
 
     it('stores one frame for two concurrent reads of one due card', async () => {

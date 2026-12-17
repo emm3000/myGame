@@ -1,8 +1,11 @@
 import type { TownReader, TownWithSchool } from '@mygame/domain'
 import { type DomainError, ok, type PlayerId, type Result } from '@mygame/domain'
 import { eq } from 'drizzle-orm'
+import {
+  aggregatedCardsOf,
+  heldCardsOf,
+} from '#learning/infrastructure/persistence/aggregatedCards'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
-import { aggregatedCardsOf, heldCardsOf } from './aggregatedCards'
 import { aggregatedTown } from './aggregatedTown'
 import { townFromRow } from './townFromRow'
 import { towns } from './townTables'

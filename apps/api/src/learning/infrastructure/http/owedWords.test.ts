@@ -15,7 +15,7 @@ import { bandLessonFixtures } from './owedWords.testSupport'
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { signUpWithATown, readReviews, answered } = world
+  const { signUp, readReviews, answered } = world
 
   describe('an owed word', () => {
     const { libraryWithBandLesson } = bandLessonFixtures(world)
@@ -29,7 +29,7 @@ describe('the learning routes', () => {
     })
 
     const oweSay = async (): Promise<Player> => {
-      const player = await signUpWithATown()
+      const player = await signUp()
       world.clock.setTo(lessonStudiedAt)
       await runSql(
         `INSERT INTO band_starts (player_id, band, started_at) SELECT id, 1, '${lessonStudiedAt}' FROM players`,

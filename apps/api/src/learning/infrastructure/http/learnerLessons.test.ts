@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { learningWorld, wordIds } from './learningRoutes.testSupport'
 
 describe('the lessons on the learner read', () => {
-  const { send, signUpWithATown, readLearner, studyLessonOne } = learningWorld()
+  const { send, signUp, readLearner, studyLessonOne } = learningWorld()
 
   const lessonOneGlosses = ['hogar', 'escuela', 'trabajar', 'dinero', 'comida']
 
@@ -14,7 +14,7 @@ describe('the lessons on the learner read', () => {
   ]
 
   it('answers lesson 1 with its glosses and no reading before it is studied', async () => {
-    const player = await signUpWithATown()
+    const player = await signUp()
 
     const {
       lessons: [lessonOne],
@@ -70,7 +70,7 @@ describe('the lessons on the learner read', () => {
   })
 
   it('reads nothing of an unstudied lesson', async () => {
-    const player = await signUpWithATown()
+    const player = await signUp()
 
     const { lessons } = await readLearner(player)
 
@@ -80,7 +80,7 @@ describe('the lessons on the learner read', () => {
   })
 
   it('answers the scaffold, its version and the chrome phase the session answers', async () => {
-    const player = await signUpWithATown()
+    const player = await signUp()
     await send(player, 'PUT', '/player/scaffold', { scaffold: 'none' })
 
     const session = PlayerSchema.parse(await (await send(player, 'GET', '/auth/session')).json())

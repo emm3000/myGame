@@ -62,7 +62,7 @@ describe('the scaffold and the chrome over held cards', () => {
 
   const { chromePhaseOfSession } = accountRequests(() => app)
 
-  it('answers the chrome English on the session of a player with no town who retained every chrome lesson', async () => {
+  it('answers the chrome English on the session of a player who retained every chrome lesson', async () => {
     const ana = await signUpInSpanish()
     const chromeLessons = server.lessons.chromeLessons()
     await readRows(
