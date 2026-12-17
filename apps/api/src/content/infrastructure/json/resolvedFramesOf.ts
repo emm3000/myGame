@@ -1,5 +1,6 @@
 import type { TextsContent } from '@mygame/contracts'
 import { type FrameToken, headwordOf, lemmaWordsOf, type TextId, type WordId } from '@mygame/domain'
+import { frameGap } from './frameGap'
 import { readingOf } from './readingOf'
 import { type ReadingTerms, readingTermsOf } from './readingTermsOf'
 import type { LessonContentFiles, LexiconEntry } from './readLessonContentFiles'
@@ -19,7 +20,8 @@ type FrameTerms = {
 
 type OwnWord = {
   readonly wordId: WordId
-  readonly words: ReadonlyArray<string>
+  readonly startsAt: number
+  readonly endsAt: number
 }
 
 type Passage = {
@@ -40,9 +42,18 @@ const cardWordsOf = ({
   return cardWords
 }
 
+const ownWordOf = (
+  wordId: WordId,
+  { frame, gappedFrame }: LexiconEntry['frames'][number],
+): OwnWord => {
+  const [opening = '', ...rest] = gappedFrame.split(frameGap)
+  const closing = rest.at(-1) ?? opening
+  return { wordId, startsAt: opening.length, endsAt: frame.length - closing.length }
+}
+
 const cardWordOf = (
   token: string,
-  { homographs, own, noCardSense }: Passage,
+  { homographs, noCardSense }: Passage,
   terms: FrameTerms,
 ): WordId | null => {
   if (noCardSense.has(token)) {
@@ -52,11 +63,20 @@ const cardWordOf = (
   if (reading.kind !== 'word') {
     return null
   }
-  if (own?.words.includes(reading.word)) {
-    return own.wordId
-  }
   const [wordId, ...others] = terms.cardWords.get(reading.word) ?? []
   return wordId !== undefined && others.length === 0 ? wordId : null
+}
+
+const tokenWordOf = (
+  form: string,
+  index: number,
+  passage: Passage,
+  terms: FrameTerms,
+): WordId | null => {
+  const { own } = passage
+  return own !== null && own.startsAt <= index && index < own.endsAt
+    ? own.wordId
+    : cardWordOf(form.toLowerCase(), passage, terms)
 }
 
 const tokensOfPassage = (passage: Passage, terms: FrameTerms): ReadonlyArray<FrameToken> => {
@@ -64,7 +84,7 @@ const tokensOfPassage = (passage: Passage, terms: FrameTerms): ReadonlyArray<Fra
   const tokens: Array<FrameToken> = []
   let at = 0
   for (const { 0: form, index } of text.matchAll(/[a-z]+/gi)) {
-    const wordId = cardWordOf(form.toLowerCase(), passage, terms)
+    const wordId = tokenWordOf(form, index, passage, terms)
     if (wordId === null) {
       continue
     }
@@ -80,17 +100,15 @@ const tokensOfPassage = (passage: Passage, terms: FrameTerms): ReadonlyArray<Fra
 
 const framesOfEntry = (entry: LexiconEntry, terms: FrameTerms): PassageTokens =>
   new Map(
-    entry.frames.flatMap(({ frame, gappedFrame, noCardSense = [] }) =>
-      [frame, gappedFrame].map((text) => {
-        const passage = {
-          text,
-          homographs: entry.homographs,
-          own: { wordId: entry.id, words: lemmaWordsOf(entry.lemma) },
-          noCardSense: new Set(noCardSense),
-        }
-        return [text, tokensOfPassage(passage, terms)] as const
-      }),
-    ),
+    entry.frames.flatMap((wordFrame) => {
+      const { frame, gappedFrame, noCardSense = [] } = wordFrame
+      const shared = { homographs: entry.homographs, noCardSense: new Set(noCardSense) }
+      const read = { ...shared, text: frame, own: ownWordOf(entry.id, wordFrame) }
+      const recalled = { ...shared, text: gappedFrame, own: null }
+      return [read, recalled].map(
+        (passage) => [passage.text, tokensOfPassage(passage, terms)] as const,
+      )
+    }),
   )
 
 const passagesOfText = (
