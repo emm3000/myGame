@@ -4,9 +4,9 @@ Operating manifest for this repo. Loaded in every session.
 
 ## Mandatory state
 
-The product is **Townword**, a **server-authoritative** trainer of the American English its learner uses every day: work talk, messages, phrasal verbs and speaking. The owner dropped the game on 2026-12-11 (ADR 063). The code is still that game, a present-day town on OGame's mechanics whose skills raise production (ADR 035), until ADR 063's three steps delete it. The server is the only source of truth for every card, lesson and review, and for every resource, queue and timer the town still holds; the clients render and ask. Memory and the town's resources are derived by **lazy evaluation** (ADR 005, ADR 036): state is derived on read from stored timestamps and rates, never advanced by a background timer. The repo, the packages and every identifier keep `myGame`.
+The product is **Townword**, a **server-authoritative** trainer of the American English its learner uses every day: work talk, messages, phrasal verbs and speaking. The owner dropped the game on 2026-12-11 (ADR 063), and its code is deleted. The server is the only source of truth for every card, lesson and review; the clients render and ask. Memory is derived by **lazy evaluation** (ADR 005, ADR 036): state is derived on read from stored timestamps, never advanced by a background timer. The repo, the packages and every identifier keep `myGame`.
 
-No third-party users yet, but the author uses it from day one, so a schema change is a migration and never a reset, with one signed exception, already spent: the one-time reset of the game state for the Townword pivot, accounts kept, which migration `0035_the_reset.sql` ran (ADR 035). ADR 063 opens no second one: the learner's state survives each step by migration, and the town's state is deleted with its tables.
+No third-party users yet, but the author uses it from day one, so a schema change is a migration and never a reset, with one signed exception, already spent: the one-time reset of the game state for the Townword pivot, accounts kept, which migration `0035_the_reset.sql` ran (ADR 035). ADR 063 opened no second one: the learner's state survived each step by migration, and the game's state went with its tables.
 
 ## Workspace
 
@@ -34,7 +34,7 @@ Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the
 
 ## Product
 
-A learner studies lessons of words and multi-word units, reviews them on FSRS's schedule and reads them in frames and texts. Every player-facing text is American English; the player picks a scaffold language, `es` or `none` at launch, which fades per word. The town is deleted in ADR 063's order: what learning never reads, then what learning reads, each part with its replacement, then the town. Read ADR 063 before a ticket that touches the town: every change to the town deletes. Until a step ships, its code is the town, one per player, `CONTEXT.md` holds the town's vocabulary, and the PRD's M and S rows describe the town and mark each row whose slice has not shipped *not yet shipped (ADR 041)*; the slice that ships it removes the mark. The Won't-have rows, the NFRs and the acceptance criterion: `docs/PRODUCT_REQUIREMENTS.md`. Learning content and town names come from `docs/setting/`.
+A learner studies lessons of words and multi-word units, reviews them on FSRS's schedule and reads them in frames and texts. Every player-facing text is American English; the player picks a scaffold language, `es` or `none` at launch, which fades per word. A PRD row whose slice has not shipped is marked *not yet shipped (ADR 041)*; the slice that ships it removes the mark. The Won't-have rows, the NFRs and the acceptance criterion: `docs/PRODUCT_REQUIREMENTS.md`. Learning content comes from `docs/setting/`.
 
 ## Non-negotiable rules
 
@@ -44,7 +44,7 @@ These bind on every change, including a new file created before any TypeScript h
 - **Explicit return types on every exported function and method.** Locals infer in TypeScript; Kotlin types them too (`kotlin-style.md`).
 - **`packages/domain` stays pure.** If it needs to reach outward, invert with a port interface in `packages/domain`. Failure modes are members of the sealed `DomainError` union, never a thrown `Error`.
 - **Time is injected.** A use case takes a `Clock` port; nothing in `packages/domain` or a use case calls `Date.now()` or `new Date()`.
-- **Lazy evaluation.** Resource amounts are computed from `(storedAmount, storedAt, rate, capacity, now)`. No cron, no `setInterval`, no worker advancing state.
+- **Lazy evaluation.** A card's retrievability and due instant are computed from its stored state and `now`. No cron, no `setInterval`, no worker advancing state.
 - **Rebuild, never adapt.** When existing code, config or structure does not fit the target architecture, replace it with a clean implementation. No shims, wrappers or compatibility patches over legacy.
 - **`pnpm gate` green** before every push, except a docs-only one: every changed path is one `.github/scripts/code-changed.sh` prints `false` for. Its definition is the `gate` script in the root `package.json`, never a prose copy.
 - **English for every identifier, file name, commit and doc. Player-facing text is American English; scaffold copy lives only in the scaffold language's catalog and glosses**, and Spanish scaffold copy addresses the reader as tú, never vos.
@@ -64,8 +64,8 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/github-workflows.md` | CI, the gate's definition, pinned actions |
 | `.claude/rules/kotlin-style.md` | Kotlin in `apps/android` and `apps/ai`: comment policy, explicit types, idioms, names, detekt |
 | `.claude/rules/ai-architecture.md` | `apps/ai`: modules, the drafting run, the sentence feedback, failures, vendors, the key, the cap |
-| `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, the lazy projection, MVI |
-| `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks, the shared projection fixture |
+| `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, time and the projection, MVI |
+| `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks |
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |
 | `.claude/rules/verification.md` | Required evidence per changed area and how to report it |
 
@@ -90,7 +90,7 @@ pnpm refuses a package younger than its minimum release age: pin the newest vers
 
 ## Test stack
 
-Vitest, plain assertions from `vitest`, no mocking library until a ticket proves the need. Test names are sentences naming the rule (`it('refuses a second build while the queue is busy')`). Fixture locals are named by role. A test that waits observes the transition, never samples the state. A getter whose deletion leaves the suite green is not covered. No snapshot tests of UI markup.
+Vitest, plain assertions from `vitest`, no mocking library until a ticket proves the need. Test names are sentences naming the rule (`it('refuses a lesson whose every word holds a card')`). Fixture locals are named by role. A test that waits observes the transition, never samples the state. A getter whose deletion leaves the suite green is not covered. No snapshot tests of UI markup.
 
 ## Custom slash commands
 

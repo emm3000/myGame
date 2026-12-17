@@ -43,24 +43,24 @@ None. No JSDoc, no `//`, no `/* */`, no commented-out code, no section banners. 
 
 | Thing | Pattern | Example |
 |---|---|---|
-| Entity | noun | `Town`, `BuildingWork` |
-| Value object | noun, immutable | `Duration`, `SiteAddress`, `TownName` |
+| Entity | noun | `MemoryCard` |
+| Value object | noun, immutable | `Duration`, `Instant` |
 | Use case | verb phrase in PascalCase, a class in `packages/domain/src/<feature>/application/` with one `dependencies` constructor parameter and one `execute` | `SignUp`, `RequestPasswordReset` |
 | Step | verb phrase, a function in `<feature>/application/` that a use case calls with the ports it reads; never exported from `index.ts` | `issueAccountToken`, `openSession` |
 | Controller | use case + `Controller`, a class | `HealthController` |
 | Route list | area + `Routes` | `lessonRoutes` |
-| Responder | `respond` + what it turns into a response | `respondTownReading` |
-| Presenter | `present` + wire noun | `presentTownOverview` |
-| Row mapper | noun + `FromRow`, noun + `Columns` | `workSlotFromRow`, `jobColumns` |
-| Contract suite | port + `Contract.testSupport.ts` | `townRepositoryContract.testSupport.ts` |
-| Port | noun + role | `TownRepository`, `Clock`, `IdGenerator` |
-| Adapter | technology + port | `DrizzleTownRepository`, `SystemClock` |
-| Domain error member | past or present participle of the failure | `SiteTaken`, `TopLevelReached` |
-| Contract schema | wire noun + `Schema` | `TownOverviewSchema`, `StartBuildingWorkSchema` |
-| Contract type | the schema's noun | `TownOverview`, `StartBuildingWork` |
+| Responder | `respond` + what it turns into a response | `respondLearnerSnapshot` |
+| Presenter | `present` + wire noun | `presentLearnerOverview` |
+| Row mapper | noun + `FromRow`, noun + `Columns` | `bandStartFromRow`, `cardColumnsOf` |
+| Contract suite | port + `Contract.testSupport.ts` | `bandStartRepositoryContract.testSupport.ts` |
+| Port | noun + role | `CardRepository`, `Clock`, `IdGenerator` |
+| Adapter | technology + port | `DrizzleCardRepository`, `SystemClock` |
+| Domain error member | past or present participle of the failure | `LessonAlreadyStudied`, `LessonNotFound` |
+| Contract schema | wire noun + `Schema` | `LearnerOverviewSchema`, `StartLessonRequestSchema` |
+| Contract type | the schema's noun | `LearnerOverview`, `StartLessonRequest` |
 | Web route | TanStack file route | `routes/_signedIn/learn.lessons.$lessonId.tsx` |
-| Component | noun, PascalCase | `Block`, `BuildSlot` |
-| Hook | `use` + noun | `useTownOverview` |
+| Component | noun, PascalCase | `RadioChoice`, `LiveRegion` |
+| Hook | `use` + noun | `useReviews` |
 | Test | `<subject>.test.ts` beside the subject | `StartLesson.test.ts` |
 
 ## File names

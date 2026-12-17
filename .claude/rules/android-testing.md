@@ -8,10 +8,10 @@ The Android leg of the gate runs the unit tests (`verification.md`); a test the 
 
 ## What a test is
 
-- A test names a rule in a sentence: ``fun `caps the drawn food at the storage capacity`()``. The suite reads as the spec of the module.
+- A test names a rule in a sentence: ``fun `stops at zero once the finish has passed`()``. The suite reads as the spec of the module.
 - Behavior over structure: assert what the caller observes (the emitted `UiState`, the `Effect`, the request the fake received), never a private call sequence.
 - One rule per test. A name that needs "and" is two tests.
-- Fixture locals are named by role (`fullStorage`, `busyQueue`, `frozenClock`), built by small factory functions beside the test or in `core:testing`, never a shared mutable fixture.
+- Fixture locals are named by role (`dueInTenSeconds`, `readInstant`), built by small factory functions beside the test or in `core:testing`, never a shared mutable fixture.
 
 ## ViewModel tests
 

@@ -1,34 +1,42 @@
 # Product requirements
 
-Townword, a persistent browser game for learning American English on OGame's loop: a town produces resources over time; the player spends them on buildings that produce more, and the skills the player earned before ADR 063's step 2 raise production, while a retained lesson pays the town nothing. Server-authoritative, resource-lean, English as the target with a scaffold language the player picks (ADR 035). The M and S rows below describe the town the code is; a row whose slice has not shipped says so, and the slice that ships it removes the mark (ADR 041). Terms: `CONTEXT.md`. Setting: `docs/setting/` (ADR 035).
+Townword, a persistent trainer of the American English its learner uses every day: work talk, messages, phrasal verbs and speaking (ADR 063). A lesson, a review, a reading and an own sentence are the whole loop; nothing is produced, built, waited for or earned. Server-authoritative, resource-lean, English as the target with a scaffold language the player picks (ADR 035). A row whose slice has not shipped says so, and the slice that ships it removes the mark (ADR 041); a row superseded by an ADR keeps its id, which is never reused. Terms: `CONTEXT.md`. Setting: `docs/setting/`.
 
 ## Must have (MVP)
 
 | Id | Requirement |
 |---|---|
 | M1 | A player creates an account, signs in and signs out; from ADR 038's step 4, sign-up also picks a scaffold language, `es` or `none`. At the first sign-in an account that has started no band and has neither taken nor skipped placement is offered it, only once band 1 is drafted and band 2 has a lesson (ADR 041, ADR 037), and may skip it to start at lesson 1: per band, 30 card words outside the chrome lessons, each recognized among 4 meanings; a band passed at 29 of 30 is placed out, its lessons still open, the check stops at the first band failed, and the score and its instant are stored per band (ADR 037, ADR 041). |
-| M2 | A signed-in player who holds no town names one on the first visit; it is founded at the lowest free site of region 1 with starting stocks, and a second town is refused (ADR 040). |
-| M3 | The town shows money, food, power and material with current amount, rate per hour and capacity, correct on any read whatever the time elapsed. |
-| M4 | Seven buildings with levels: homes, farm, factory, power station, storage, school and office. Each level has a cost, a duration, people and an effect read from content, not code (the school's levels have none), and from level 3 the words it needs, stable words to level 6 and retained words from level 7, checked at the work's start and never spent (ADR 040, ADR 045). |
-| M5 | A town has one build slot and a waiting list of at most the content cap behind it (ADR 011); starting building work charges resources atomically, starts in the idle slot or joins the waiting list, and refuses with a named reason when the list is full, resources are short, free people are too few or the town holds too few of the words the level needs (ADR 045). |
-| M6 | Finished building work is applied on the next read of the town, and the town's rates, capacity and people change accordingly. |
-| M7 | People are supplied by the town and its homes and occupied by buildings (ADR 007); building work is staffed by the delta, releasing the current level's occupancy and charging only the increase, and a town cannot start a level whose increase its free people cannot staff. |
-| M8 | Town shows the stocks, Today and each place's page show the slots with their countdowns, and each client updates them between reads, from the server's last state and rates, never by polling faster than once a minute and repainting at most once a minute, except every second in the last minute of a countdown, the season's included (ADR 027). |
+| M2 | Superseded by ADR 063. |
+| M3 | Superseded by ADR 063. |
+| M4 | Superseded by ADR 063. |
+| M5 | Superseded by ADR 063. |
+| M6 | Superseded by ADR 063. |
+| M7 | Superseded by ADR 063. |
+| M8 | Superseded by ADR 063. |
 
 ## Should have
 
 | Id | Requirement |
 |---|---|
-| S1 | Lessons started and retained with no town: a lesson starts at no cost and with no timer, needing no town, no school and no cap, and enters the cards of its words at once, once per player; it is refused only when the curriculum holds no such lesson or the learner holds a card for every word of it. A lesson is retained at the review after which every word of it the learner holds a card for, and at least one, is a retained word; that review stores the instant, never takes it back and pays the town nothing. A skill earned before ADR 063's step 2 still raises money in the town, and nothing earns a new one (ADR 035, ADR 036, ADR 039, ADR 045, ADR 063). |
-| S2 | A map showing one area at a time and its sites, the player's own first, browsable from area 1 to one past the last area holding a town (ADR 014, ADR 040). |
-| S3 | Town News: the town's events, each with the instant it happened (building work finished or stopped, a lesson studied or stopped, a skill earned, the town becoming a city), the stop of a building work recording its refund, each line a chrome template filled from the event's params; every event at `/town/news`, newest first, and the three newest since the player last closed it on Today, whose door opens `/town/news` (ADR 013, ADR 040, ADR 043, ADR 057, ADR 061). |
-| S4 | Every place, resource and season is drawn to `docs/art/art-bible.md`. Amended by ADR 043: in the town a place has one hand-written silhouette and a resource has its icon, never an image. |
-| S5 | A waiting list: building work waits behind the busy slot and starts in order. |
-| S6 | Stopping the building work in progress, or one waiting, with a full refund. |
+| S1 | Lessons started and retained: a lesson starts at no cost and with no timer, needing no cap, and enters the cards of its words at once, once per player; it is refused only when the curriculum holds no such lesson or the learner holds a card for every word of it. A lesson is retained at the review after which every word of it the learner holds a card for, and at least one, is a retained word; that review stores the instant and never takes it back (ADR 035, ADR 036, ADR 039, ADR 045, ADR 063). |
+| S2 | Superseded by ADR 063. |
+| S3 | Superseded by ADR 063. |
+| S4 | Superseded by ADR 063. |
+| S5 | Superseded by ADR 063. |
+| S6 | Superseded by ADR 063. |
 | S7 | Password reset and email verification: single-use mailed links, a reset only to a verified email, an unverified email a banner and never a block (ADR 015); each mail in the player's scaffold language (ADR 038). |
-| S8 | Seasons: one global calendar in content turns spring, summer, fall and winter over every town; each season scales production rates by whole percents, a read accrues each season segment at its own rates, and the town home shows the season with a countdown to the next (ADR 016). |
-| S9 | Seasons on durations: content gives each season a percent for building, and summer shortens it; a duration is fixed with the season in force when the work starts and never retimed, and the overview answers the effective durations and the season's percents (ADR 017). |
-| S22 | The structure of the signed-in screens: the learner read feeds the next step, the ring, the lessons, the texts and the band lines on Today, Learn and the shell, and one live read of the town feeds the stocks and the slots on the town home, both answering `stableWordCount` and `retainedWordCount` until step 3; values repaint at most once a minute, except every second in the last minute of a countdown, the season's included; every finish reads relative time plus the local clock when more than an hour away, and a store reads the hour it fills within 8 h; a blocked action stays focusable, is announced with its reason, still sends (the api's answer is the verdict), and names the minute the resources arrive when only they are short; Today holds the reviews due, its first card while they are the next step, and the Town News since the player's last close, an instant stored by that POST alone (ADR 027, ADR 040, ADR 042, ADR 063). |
+| S8 | Superseded by ADR 063. |
+| S9 | Superseded by ADR 063. |
+| S10 | Superseded by ADR 063. |
+| S11 | Superseded by ADR 063. |
+| S12 | Superseded by ADR 063. |
+| S13 | Superseded by ADR 063. |
+| S14 | Superseded by ADR 063. |
+| S15 | Superseded by ADR 063. |
+| S16 | Superseded by ADR 063. |
+| S17 | Superseded by ADR 063. |
+| S22 | The structure of the signed-in screens: the learner read feeds the next step, the ring, the lessons, the texts and the band lines on Today, Learn and the shell; values repaint at most once a minute, except every second in the last minute of a countdown; every finish reads relative time plus the local clock when more than an hour away; a blocked action stays focusable, is announced with its reason and still sends (the api's answer is the verdict); Today holds the next step as its first card, and *Keep going* while no review is due (ADR 027, ADR 042, ADR 063). |
 | S23 | Multi-word units: phrasal verbs from the PHaVE List and phrases from the PHRASE List, each taught in one sense as a card like a word, in unit lessons of five once their words are taught, one after each run of four band lessons through lesson 67 and from lesson 68 one closing each round of a work lesson, a band lesson and a unit lesson, phrasal verbs first, with at least 2 lessons between two unit lessons (ADR 064); a unit counts in no band, placement never samples one; its recall types the whole unit into one gap per word, a slip inside one of its words is a near-miss, and a hint gives each word's first letter and letter count (ADR 044). |
 | S24 | Later frames: a word or unit carries one to three frames; a word reading and a recognition show the anchor frame, and a recall shows a later frame once the player's stage reaches the lesson it is written for, chosen by the card's last review; the review log records the frame shown (ADR 044). |
 | S25 | Texts and the band line: one running English text closes each run of four band lessons from lesson 31 through lesson 66 and every second round from lesson 68 (ADR 064), holds every card word of the last four lessons before it that are no unit lesson and no unknown token, and opens at `GET /texts/{textId}` once the player's stage reaches its lesson; the learner read lists the texts reached, newest first, the next step's `lessonToStudy` and `caughtUp` carry the newest, and its band lines show, for each started band, the words held of its card words outside the chrome lessons. A read advances nothing the server stores (ADR 049). |
@@ -39,15 +47,15 @@ Townword, a persistent browser game for learning American English on OGame's loo
 
 | Id | Requirement | Reason |
 |---|---|---|
-| W1 | Armies, combat. The hiring of workers and trucks at the office, the jobs and the clean-ups of waste sites that ADR 035 let in went with ADR 063's step 1; attacks, battles and archers are cut; armies, PvP, scouting and trips that meet another mayor stay out. | A second game system; comes after the economy is fun on its own. |
+| W1 | Armies, combat. The part ADR 035 re-cut into this row is superseded by ADR 063. | A second game system; comes after the economy is fun on its own. |
 | W2 | Houses, messaging, diplomacy | Needs players. |
 | W3 | Trade or market | Needs more than one player and the money economy tuned. |
-| W4 | New land. ADR 035 re-cuts this row: a player holds one town, which grows into a city; a second holding, a settler and transport between holdings are cut. | Multiplies every screen; after the first town is complete. |
+| W4 | New land. The part ADR 035 re-cut into this row is superseded by ADR 063. | Multiplies every screen. |
 | W5 | Real-money purchases | Free game. |
 | W6 | Native mobile clients. ADR 034 admits a native client per platform beside the web: Jetpack Compose on Android first, then SwiftUI on iOS and macOS; Windows, Linux, a store listing before parity, push notifications and offline play stay out. Amended by ADR 046: one local study reminder on Android, at most once a day at a time the player picks, scheduled on the phone and never pushed, is admitted. | The web is responsive; a native client is a separate product. |
 | W7 | Background job runner or scheduler | ADR 005; a job is admitted only with a measurement. |
 | W8 | OAuth or magic-link sign-in | Email and password need no third party. |
-| W9 | Population growth or famine | ADR 007; people are derived, food is a stock. |
+| W9 | Superseded by ADR 063. | ADR 007, its ground, is superseded. |
 | W10 | Daily streaks and consecutive-day bonuses, daily quests, appointment rewards, click-to-collect and season-only rewards | The Hooks to avoid of `docs/research/engaging-strategy-ui.md`: a streak becomes the game's goal instead of the player's, and a player away for a week comes back to more, never to a broken streak; an appointment or a season-only reward is Playing by Appointment; click-to-collect is Grinding; a daily quest list is what the note's fourth principle refuses for one goal derived from state (ADR 028). |
 
 ADRs amend this table by row id.
@@ -56,15 +64,15 @@ ADRs amend this table by row id.
 
 | Id | Requirement |
 |---|---|
-| N1 | The server is the only source of truth; the client never computes a value the server did not sign off on, except display interpolation (M8), the Android study reminder's schedule, drawn from the instants the server sent (ADR 046), and the Android tally of a sitting's verdicts, which the end of the reviews draws and the phone never stores or sends (ADR 068). |
-| N2 | Resource-lean: the api idles at zero CPU with no requests; a learner read is one call to the store and writes nothing, and a town read is one round trip to the store; no process advances state on a timer. |
-| N3 | A learner read and a town read each answer in under 100 ms on the reference host, the production api function on Vercel with its Neon database (ADR 031), excluding network. |
-| N4 | Every mutation of the learner is one transaction under the player's lock, and so is every mutation on a town; two concurrent mutations serialize. |
-| N5 | Content (buildings, costs, durations, and the learning content: the lexicon of words with their frames, glosses and definitions, the lessons in their order, the grammar inventory and the texts) is data the domain reads, changeable without a code deploy. Learning content is drafted offline, never generated at runtime, and ships only through the content gate, a test in `pnpm gate` on order, frames, coverage, glosses and grammar, and the content review and merge (ADR 035, ADR 037). Amended by ADR 062: a model's answer to a sentence the player wrote is feedback, never learning content; the api asks the AI service for it at runtime, stores it once with the model and the prompt that gave it, and lets it decide no game state. |
-| N6 | Every learning and game text is American English, the target. The player's scaffold language, `es` or `none` at launch, supports each word by its stability: shown beside it under 7 days, on tap from 7, an English definition on tap from 30; under `none` the support is the English definition. Under `es` the game's chrome is Spanish until every chrome lesson is studied, both languages until every chrome lesson is retained, English after; under `none` it is English. Account screens, refusals, review verdicts, mail, the Android study reminder (ADR 046), the count and the missed words' title at the end of the Android reviews (ADR 068), the voice controls (ADR 060, ADR 061) and the Android sentence feedback, its controls, its notice, its kinds and its refusals (ADR 062), are always in the scaffold language. Spanish addresses the reader as tú, never vos. Every string a client or a mail shows comes from one message catalog per language, and refusals cross the wire as a kind and its parameters, never as prose (ADR 038); until those ship, the shipped copy is Spanish in one layer per client. Identifiers are English (ADR 035). |
-| N7 | Every image ships with its source and complies with the art bible: a town illustration is hand-written SVG, so the file is its source (ADR 030, amendment of 2026-11-05). |
+| N1 | The server is the only source of truth; the client never computes a value the server did not sign off on, except display interpolation, the Android study reminder's schedule, drawn from the instants the server sent (ADR 046), and the Android tally of a sitting's verdicts, which the end of the reviews draws and the phone never stores or sends (ADR 068). |
+| N2 | Resource-lean: the api idles at zero CPU with no requests; a learner read is one call to the store and writes nothing; no process advances state on a timer. |
+| N3 | A learner read answers in under 100 ms on the reference host, the production api function on Vercel with its Neon database (ADR 031), excluding network. |
+| N4 | Every mutation of the learner is one transaction under the player's lock; two concurrent mutations serialize. |
+| N5 | Content (the learning content: the lexicon of words with their frames, glosses and definitions, the lessons in their order, the grammar inventory and the texts) is data the domain reads, changeable without a code deploy. Learning content is drafted offline, never generated at runtime, and ships only through the content gate, a test in `pnpm gate` on order, frames, coverage, glosses and grammar, and the content review and merge (ADR 035, ADR 037). Amended by ADR 062: a model's answer to a sentence the player wrote is feedback, never learning content; the api asks the AI service for it at runtime, stores it once with the model and the prompt that gave it, and lets it decide no state. |
+| N6 | Every learning text is American English, the target. The player's scaffold language, `es` or `none` at launch, supports each word by its stability: shown beside it under 7 days, on tap from 7, an English definition on tap from 30; under `none` the support is the English definition. Under `es` the chrome is Spanish until every chrome lesson is studied, both languages until every chrome lesson is retained, English after; under `none` it is English. Account screens, refusals, review verdicts, mail, the Android study reminder (ADR 046), the count and the missed words' title at the end of the Android reviews (ADR 068), the voice controls (ADR 060, ADR 061) and the Android sentence feedback, its controls, its notice, its kinds and its refusals (ADR 062), are always in the scaffold language. Spanish addresses the reader as tú, never vos. Every string a client or a mail shows comes from one message catalog per language, and refusals cross the wire as a kind and its parameters, never as prose (ADR 038); until those ship, the shipped copy is Spanish in one layer per client. Identifiers are English (ADR 035). |
+| N7 | Every image ships with its source and complies with the art bible: an illustration of a word is hand-written SVG, so the file is its source (ADR 030, amendment of 2026-11-05). |
 | N8 | Every signed-in screen meets WCAG 2.2 AA (ADR 027). |
 
 ## Acceptance criterion
 
-A new player signs up, names the town, sees four resources accruing, starts building work on the farm, closes the browser, returns after the duration has elapsed, and sees the work applied, the food rate raised, and every amount equal to what the formulas in ADR 005 predict for the elapsed time, on a server that made zero requests to itself while the browser was closed. A review that fell due meanwhile is waiting on Today, and no card changed while the browser was closed (ADR 036).
+A new learner signs up, starts lesson 1 with no town, reads its five words, answers their first reviews, closes the app, returns when the next reviews are due, and finds each one waiting at the instant ADR 036 predicts, on a server that made zero requests to itself while the app was closed.
