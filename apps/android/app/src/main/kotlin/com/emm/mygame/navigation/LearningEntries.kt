@@ -6,6 +6,8 @@ import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.feature.learning.me.MeNavigation
+import com.emm.mygame.feature.learning.me.MeRoute
 import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewNavigation
 import com.emm.mygame.feature.learning.reviews.ReviewRoute
@@ -25,6 +27,19 @@ internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
                     onTextOpen = { text: TextId ->
                         navigator.openAbove(Destination.ReviewTab, Destination.LessonsText(text))
                     },
+                    onHomeOpen = { navigator.openTab(Tab.Home) },
+                ),
+            )
+        }
+    }
+}
+
+internal fun EntryProviderScope<NavKey>.meEntry(navigator: Navigator) {
+    entry<Destination.Me> {
+        SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
+            MeRoute(
+                navigation = MeNavigation(
+                    onSettingsOpen = { navigator.openAbove(Destination.Me, Destination.Settings) },
                     onHomeOpen = { navigator.openTab(Tab.Home) },
                 ),
             )

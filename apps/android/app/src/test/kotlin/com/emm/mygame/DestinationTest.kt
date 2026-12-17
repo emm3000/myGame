@@ -15,6 +15,7 @@ class DestinationTest {
         val signedIn: List<Destination> = listOf(
             Destination.Home,
             Destination.ReviewTab,
+            Destination.Me,
             Destination.Settings,
             Destination.Review,
             Destination.LessonWords(LessonId("lesson-2")),
@@ -43,6 +44,7 @@ class DestinationTest {
             "com.emm.mygame.Destination.VerifyEmail",
             "com.emm.mygame.Destination.Home",
             "com.emm.mygame.Destination.ReviewTab",
+            "com.emm.mygame.Destination.Me",
             "com.emm.mygame.Destination.Settings",
             "com.emm.mygame.Destination.Review",
             "com.emm.mygame.Destination.Placement",
@@ -67,6 +69,7 @@ class DestinationTest {
             "com.emm.mygame.Destination\$VerifyEmail",
             "com.emm.mygame.Destination\$Home",
             "com.emm.mygame.Destination\$ReviewTab",
+            "com.emm.mygame.Destination\$Me",
             "com.emm.mygame.Destination\$Settings",
             "com.emm.mygame.Destination\$Review",
             "com.emm.mygame.Destination\$Placement",

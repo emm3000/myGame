@@ -46,6 +46,8 @@ class MainActivitySettingsRecreateTest {
         val meTab: SemanticsMatcher = hasContentDescription(ME_TAB).and(hasClickAction())
         composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(meTab).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNode(meTab).performClick()
+        waitForLine(SETTINGS)
+        composeRule.onNodeWithText(SETTINGS).performClick()
         waitForLine(DARK_PICK)
         composeRule.onNodeWithText(DARK_PICK).performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -56,7 +58,7 @@ class MainActivitySettingsRecreateTest {
         composeRule.onNodeWithText(DARK_PICK).assertIsSelected()
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
         composeRule.waitUntil(WAIT_MILLIS) {
-            composeRule.onAllNodes(hasContentDescription(HOME_LOADING)).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(hasContentDescription(ME_LOADING)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -71,6 +73,7 @@ class MainActivitySettingsRecreateTest {
         const val SESSION_READS: Int = 6
         const val ME_TAB: String = "Yo"
         const val DARK_PICK: String = "Oscuro"
-        const val HOME_LOADING: String = "Estamos leyendo tus lecciones…"
+        const val SETTINGS: String = "Ajustes"
+        const val ME_LOADING: String = "Estamos leyendo tus palabras…"
     }
 }

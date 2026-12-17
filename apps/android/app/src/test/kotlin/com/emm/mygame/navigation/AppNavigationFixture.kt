@@ -32,6 +32,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
@@ -63,6 +64,8 @@ abstract class AppNavigationFixture {
 
     protected val learning: FakeLearningRepository = FakeLearningRepository()
 
+    protected val words: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
+
     protected val placements: FakePlacementRepository = FakePlacementRepository()
 
     protected val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
@@ -75,6 +78,7 @@ abstract class AppNavigationFixture {
             sessions = sessions,
             learner = learner,
             learning = learning,
+            learnerWords = words,
             placements = placements,
             voice = voice,
         ),
@@ -114,9 +118,10 @@ abstract class AppNavigationFixture {
         repeat(times) { learner.answerRead(LearnerReadResult.Read(read)) }
     }
 
-    protected fun signedInOnMe(learnerRead: LearnerSnapshot = playedLearner()) {
-        signedInReading(learnerRead)
+    protected fun signedInOnSettings() {
+        signedInReading()
         tab("Yo").performClick()
+        link("Ajustes").performClick()
         waitForLine("Salir")
     }
 

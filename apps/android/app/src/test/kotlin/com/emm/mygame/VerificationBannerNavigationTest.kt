@@ -71,12 +71,12 @@ class VerificationBannerNavigationTest {
         )
 
     @Test
-    fun `draws the banner at the foot of Me, under its title`() {
-        signedInOnMe(session = unverifiedSession)
+    fun `draws the banner at the foot of Settings, under its title`() {
+        signedInOnSettings(session = unverifiedSession)
 
         waitForLine(BANNER_LINE)
 
-        val title: Rect = composeRule.onNode(hasText(ME_TITLE) and isHeading()).fetchSemanticsNode().boundsInRoot
+        val title: Rect = composeRule.onNode(hasText(SETTINGS_TITLE) and isHeading()).fetchSemanticsNode().boundsInRoot
         assertTrue(title.bottom <= boundsOf(BANNER_LINE).top)
         assertTrue(isResendAtTheFoot())
     }
@@ -142,7 +142,7 @@ class VerificationBannerNavigationTest {
 
     @Test
     fun `draws no banner on sign-in once the unverified player signs out`() {
-        signedInOnMe(session = unverifiedSession)
+        signedInOnSettings(session = unverifiedSession)
         waitForLine(BANNER_LINE)
 
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
@@ -178,9 +178,11 @@ class VerificationBannerNavigationTest {
         }
     }
 
-    private fun signedInOnMe(session: RestoreResult) {
+    private fun signedInOnSettings(session: RestoreResult) {
         signedIn(session = session)
-        openTab(ME_TITLE)
+        openTab(ME_TAB)
+        waitForLine(SETTINGS_TITLE)
+        composeRule.onNode(hasText(SETTINGS_TITLE) and hasClickAction()).performClick()
         waitForLine("Salir")
     }
 
@@ -213,7 +215,8 @@ class VerificationBannerNavigationTest {
 
     private companion object {
         const val HOME_TITLE: String = "Inicio"
-        const val ME_TITLE: String = "Yo"
+        const val ME_TAB: String = "Yo"
+        const val SETTINGS_TITLE: String = "Ajustes"
         const val BANNER_LINE: String = "Confirma tu correo"
         const val RESEND: String = "Reenviar"
         const val REVIEW_TITLE: String = "Repaso"

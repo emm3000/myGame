@@ -74,7 +74,7 @@ class SettingsSignOutScreenTest {
         composeRule.onNodeWithText(text, substring = true).getUnclippedBoundsInRoot().top
 
     @Test
-    fun `sends the sign-out from Me`() {
+    fun `sends the sign-out from Settings`() {
         draw(loaded)
 
         composeRule.onNode(hasText(SIGN_OUT) and hasClickAction()).performScrollTo().performClick()
@@ -83,7 +83,7 @@ class SettingsSignOutScreenTest {
     }
 
     @Test
-    fun `keeps the sign-out at the foot of Me, under the reminder`() {
+    fun `keeps the sign-out at the foot of Settings, under the reminder`() {
         draw(loaded)
 
         assertTrue(unclippedTopOf(REMINDER_TITLE) < unclippedTopOf(SIGN_OUT))
@@ -99,7 +99,7 @@ class SettingsSignOutScreenTest {
     }
 
     @Test
-    fun `keeps the sign-out while Me loads`() {
+    fun `keeps the sign-out while Settings loads`() {
         draw(SettingsUiState.Loading)
 
         composeRule.onNode(hasText(SIGN_OUT) and hasClickAction()).performScrollTo().performClick()

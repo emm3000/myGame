@@ -36,6 +36,9 @@ sealed interface Destination : NavKey {
     data object ReviewTab : Destination
 
     @Serializable
+    data object Me : Destination
+
+    @Serializable
     data object Settings : Destination
 
     @Serializable

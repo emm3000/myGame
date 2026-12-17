@@ -1,6 +1,7 @@
 package com.emm.mygame.navigation
 
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,12 +9,16 @@ import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.Destination
 import com.emm.mygame.FakeAppGraph
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
@@ -36,7 +41,8 @@ import org.robolectric.RobolectricTestRunner
 class RemovedDestinationNavigationTest {
 
     @get:Rule
-    val composeRule: ComposeContentTestRule = createComposeRule()
+    val composeRule: AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity> =
+        createAndroidComposeRule<ComponentActivity>()
 
     private val sessions: FakeSessionRepository = FakeSessionRepository()
 
@@ -52,6 +58,8 @@ class RemovedDestinationNavigationTest {
     private val homeTitle: SemanticsMatcher = isHeading() and hasText("Inicio")
 
     private val reviewTitle: SemanticsMatcher = isHeading() and hasText("Repaso")
+
+    private val settingsTitle: SemanticsMatcher = isHeading() and hasText("Ajustes")
 
     private var shownStack: NavBackStack<NavKey>? = null
 
@@ -131,6 +139,31 @@ class RemovedDestinationNavigationTest {
 
         waitFor(reviewTitle)
         assertEquals(listOf(Destination.Home, Destination.ReviewTab), shownStack?.toList())
+    }
+
+    @Test
+    fun `a back stack saved on Settings as the Me tab's root opens Settings, with the Me tab lit`() {
+        restoring(listOf(Destination.Home, Destination.Settings), renamed = emptyMap())
+
+        waitFor(settingsTitle)
+        composeRule.onNode(hasContentDescription("Yo") and isSelectable()).assertIsSelected()
+    }
+
+    @Test
+    fun `back from a back stack saved on Settings as the Me tab's root opens Me, then Home`() {
+        restoring(listOf(Destination.Home, Destination.Settings), renamed = emptyMap())
+        waitFor(settingsTitle)
+
+        val shownAfterEachBack: List<List<NavKey>?> = List(2) {
+            composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+            composeRule.waitForIdle()
+            shownStack?.toList()
+        }
+
+        assertEquals(
+            listOf(listOf(Destination.Home, Destination.Me), listOf<NavKey>(Destination.Home)),
+            shownAfterEachBack,
+        )
     }
 
     private fun restoringTheBuildBefore(vararg shown: Destination) {

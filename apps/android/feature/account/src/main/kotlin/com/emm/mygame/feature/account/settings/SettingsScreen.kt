@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
@@ -20,7 +21,6 @@ import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
-import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
@@ -54,7 +54,12 @@ internal fun SettingsScreen(
                 bottom = MyGameSpacing.step8,
             ),
     ) {
-        MyGameTabHeader(title = title)
+        MyGameText(
+            text = title,
+            style = MyGameTypography.headline,
+            color = MyGameTheme.colors.ink,
+            modifier = Modifier.semantics { heading() },
+        )
         if (state.shownSettings()?.reminder?.isOffered == true) {
             ReminderOffer(isEnabled = state is SettingsUiState.Loaded, onIntent = onIntent)
         }

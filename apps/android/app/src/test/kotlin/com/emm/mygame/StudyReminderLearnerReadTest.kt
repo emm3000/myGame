@@ -37,7 +37,7 @@ class StudyReminderLearnerReadTest : ServedAppFixture() {
 
     @Test
     fun `opening Me sets the reminder from the learner read`() {
-        showOverAnOlderBuildsReminder(Destination.Home, Destination.Settings)
+        showOverAnOlderBuildsReminder(Destination.Home, Destination.Me)
 
         waitForTheReminderOfTheLearnerRead()
     }

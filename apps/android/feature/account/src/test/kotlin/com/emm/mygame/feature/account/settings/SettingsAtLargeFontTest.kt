@@ -29,7 +29,7 @@ private val touchFloor: Dp = 48.dp
 
 @RunWith(RobolectricTestRunner::class)
 @Config(fontScale = 2.0f, qualifiers = "es-w360dp-h640dp")
-class MeAtLargeFontTest {
+class SettingsAtLargeFontTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
@@ -62,21 +62,21 @@ class MeAtLargeFontTest {
     }
 
     @Test
-    fun `shows every label on Me whole, by word, at double font in Spanish on a small phone`() {
+    fun `shows every label on Settings whole, by word, at double font in Spanish on a small phone`() {
         draw(reminderOnAndDenied)
 
         assertEveryLabelWhole()
     }
 
     @Test
-    fun `shows every label on Me whole with the reminder offered at double font in Spanish on a small phone`() {
+    fun `shows every label on Settings whole with the reminder offered at double font in Spanish on a small phone`() {
         draw(reminderOffered)
 
         assertEveryLabelWhole()
     }
 
     @Test
-    fun `keeps every tappable node on Me at least 48 dp at double font in Spanish on a small phone`() {
+    fun `keeps every tappable node on Settings at least 48 dp at double font in Spanish on a small phone`() {
         draw(reminderOnAndDenied)
 
         assertEveryTargetAtTheFloor()
@@ -93,7 +93,7 @@ class MeAtLargeFontTest {
         val labels: List<SemanticsNode> = composeRule
             .onAllNodes(hasTextLayout, useUnmergedTree = true)
             .fetchSemanticsNodes()
-        assertTrue("Me draws its labels", labels.isNotEmpty())
+        assertTrue("Settings draws its labels", labels.isNotEmpty())
         labels.forEach { node: SemanticsNode ->
             val text: String = textOf(node)
             val layout: TextLayoutResult = layoutOf(node)
@@ -108,7 +108,7 @@ class MeAtLargeFontTest {
     private fun assertEveryTargetAtTheFloor() {
         val targets: SemanticsNodeInteractionCollection = composeRule.onAllNodes(hasClickAction())
         val count: Int = targets.fetchSemanticsNodes().size
-        assertTrue("Me draws its controls", count > 0)
+        assertTrue("Settings draws its controls", count > 0)
         (0 until count).forEach { index: Int ->
             val target: SemanticsNodeInteraction = targets[index]
             val bounds: DpRect = target.getUnclippedBoundsInRoot()

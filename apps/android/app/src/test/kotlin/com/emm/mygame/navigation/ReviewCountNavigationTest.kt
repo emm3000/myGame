@@ -19,7 +19,12 @@ class ReviewCountNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a review falling due while Me is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Home, Destination.Settings)
+        assertOneReadRaisesTheCountOver(Destination.Home, Destination.Me)
+    }
+
+    @Test
+    fun `a review falling due while Settings is open raises the bar's count`() {
+        assertOneReadRaisesTheCountOver(Destination.Home, Destination.Me, Destination.Settings)
     }
 
     @Test

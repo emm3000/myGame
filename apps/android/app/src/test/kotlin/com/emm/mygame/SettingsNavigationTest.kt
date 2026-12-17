@@ -104,21 +104,23 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun `opens the settings from the Me tab`() {
+    fun `opens Settings from its door in Me`() {
         show(Destination.Home)
         composeRule.waitUntil(WAIT_MILLIS) {
             composeRule.onAllNodes(hasContentDescription("Yo") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.onNode(hasContentDescription("Yo") and hasClickAction()).performClick()
+        waitForLine("Ajustes")
+        composeRule.onNode(hasText("Ajustes") and hasClickAction()).performClick()
 
         waitForLine("Idioma de ayuda")
-        assertEquals(listOf(Destination.Home, Destination.Settings), shownBackStack)
+        assertEquals(listOf(Destination.Home, Destination.Me, Destination.Settings), shownBackStack)
     }
 
     @Test
     fun `stores the theme tapped in the settings`() {
-        show(Destination.Home, Destination.Settings)
+        show(Destination.Home, Destination.Me, Destination.Settings)
         waitForLine("Oscuro")
 
         composeRule.onNodeWithText("Oscuro").performScrollTo().performClick()
@@ -129,7 +131,7 @@ class SettingsNavigationTest {
 
     @Test
     fun `stores the theme tapped while the settings cannot be read`() {
-        showReading(RestoreResult.Unreachable, Destination.Home, Destination.Settings)
+        showReading(RestoreResult.Unreachable, Destination.Home, Destination.Me, Destination.Settings)
         waitForLine("No hemos podido cargar tus ajustes.")
         waitForLine("Oscuro")
 
@@ -141,40 +143,43 @@ class SettingsNavigationTest {
 
     @Test
     fun `keeps the old language while the change waits`() {
-        show(Destination.Home, Destination.Settings)
+        show(Destination.Home, Destination.Me, Destination.Settings)
         waitForLine(NONE_OPTION_IN_SPANISH)
 
         composeRule.onNodeWithText(NONE_OPTION_IN_SPANISH).performScrollTo().performClick()
         waitForLine("Guardando…")
 
-        composeRule.onAllNodes(hasText("Yo") and isHeading()).assertCountEquals(1)
-        composeRule.onAllNodes(hasText("Me") and isHeading()).assertCountEquals(0)
+        composeRule.onAllNodes(hasText("Ajustes") and isHeading()).assertCountEquals(1)
+        composeRule.onAllNodes(hasText("Settings") and isHeading()).assertCountEquals(0)
     }
 
     @Test
     fun `draws the new scaffold's language after a change`() {
-        show(Destination.Home, Destination.Settings)
+        show(Destination.Home, Destination.Me, Destination.Settings)
         waitForLine(NONE_OPTION_IN_SPANISH)
 
         composeRule.onNodeWithText(NONE_OPTION_IN_SPANISH).performScrollTo().performClick()
         sessions.answerScaffoldChange(ScaffoldChangeResult.Changed(playerWith(PlayerScaffold.None)))
 
         waitForLine("Saved.")
-        composeRule.onAllNodes(hasText("Me") and isHeading()).assertCountEquals(1)
-        composeRule.onAllNodes(hasText("Yo") and isHeading()).assertCountEquals(0)
+        composeRule.onAllNodes(hasText("Settings") and isHeading()).assertCountEquals(1)
+        composeRule.onAllNodes(hasText("Ajustes") and isHeading()).assertCountEquals(0)
         composeRule.onAllNodes(hasContentDescription("Review") and hasClickAction()).assertCountEquals(1)
     }
 
     @Test
     fun `draws Home in English on the way back from a change to none`() {
-        show(Destination.Home, Destination.Settings)
+        show(Destination.Home, Destination.Me, Destination.Settings)
         waitForLine(NONE_OPTION_IN_SPANISH)
         composeRule.onNodeWithText(NONE_OPTION_IN_SPANISH).performScrollTo().performClick()
         sessions.answerScaffoldChange(ScaffoldChangeResult.Changed(playerWith(PlayerScaffold.None)))
         waitForLine("Saved.")
 
-        composeRule.activityRule.scenario.onActivity { activity: ComponentActivity ->
-            activity.onBackPressedDispatcher.onBackPressed()
+        repeat(BACKS_TO_HOME) {
+            composeRule.activityRule.scenario.onActivity { activity: ComponentActivity ->
+                activity.onBackPressedDispatcher.onBackPressed()
+            }
+            composeRule.waitForIdle()
         }
 
         composeRule.waitUntil(WAIT_MILLIS) {
@@ -191,6 +196,7 @@ class SettingsNavigationTest {
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
         const val SESSION_READS: Int = 3
+        const val BACKS_TO_HOME: Int = 2
         const val NONE_OPTION_IN_SPANISH: String = "Ninguno: todo en inglés, con definiciones en inglés"
     }
 }

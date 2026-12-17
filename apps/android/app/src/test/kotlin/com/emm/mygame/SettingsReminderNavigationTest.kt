@@ -107,6 +107,7 @@ class SettingsReminderNavigationTest {
                         mailedLinks = emptyFlow(),
                         backStack = rememberNavBackStack(
                             Destination.Home,
+                            Destination.Me,
                             Destination.Settings,
                         ),
                     )

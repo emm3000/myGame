@@ -52,7 +52,7 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(navigator: Navigator) {
 
 internal fun EntryProviderScope<NavKey>.settingsEntry(navigator: Navigator) {
     entry<Destination.Settings> {
-        SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Door, navigator = navigator) {
             val context: Context = LocalContext.current
             SettingsRoute(
                 rememberNotificationAsk = { onAnswer: (Boolean) -> Unit -> rememberNotificationAsk(onAnswer) },
