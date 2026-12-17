@@ -55,7 +55,7 @@ it('the ring, the reviews count and the chrome follow the learner read', async (
   expect(ringNames()).toEqual([en.shellRetainedWords({ count: 3, total: 5 })])
   expect(tabNames()).toEqual([
     en.shellNavigationToday(),
-    expect.stringContaining(en.reportReviewsDue({ count: '4' })),
+    expect.stringContaining(en.reviewDue({ count: '4' })),
     expect.any(String),
   ])
 })
@@ -99,7 +99,7 @@ it('a review answered moves the ring and the count with one learner read', async
 
   expect([readsBefore, learner.mock.calls.length]).toEqual([1, 2])
   expect(ringAfterAnswer).toEqual([es.shellRetainedWords({ count: 3, total: 5 })])
-  expect(tabNames()).toContainEqual(expect.stringContaining(es.reportReviewsDue({ count: '1' })))
+  expect(tabNames()).toContainEqual(expect.stringContaining(es.reviewDue({ count: '1' })))
 })
 
 it('reads the learner once for the layout and every screen that draws it', async () => {
@@ -129,7 +129,7 @@ it('raises the count when a review falls due while the screen is open', async ()
 
   await passSeconds(30)
 
-  const due = es.reportReviewsDue({ count: '1' })
+  const due = es.reviewDue({ count: '1' })
   expect(tabsBefore.join()).not.toContain(due)
   expect(tabNames().join()).toContain(due)
 })
@@ -169,7 +169,7 @@ it('clears the last review from Today and the bar within a minute of its failed 
 
   await passSeconds(60)
 
-  const oneDue = es.reportReviewsDue({ count: '1' })
+  const oneDue = es.reviewDue({ count: '1' })
   expect(todayBefore).toContain(oneDue)
   expect(document.body.textContent).not.toContain(oneDue)
 })
@@ -192,7 +192,7 @@ it('raises the count within a minute when the read at the next due review fails'
 
   await passSeconds(60)
 
-  const oneDue = es.reportReviewsDue({ count: '1' })
+  const oneDue = es.reviewDue({ count: '1' })
   expect(tabsAfterTwoFailures).not.toContain(oneDue)
   expect(tabNames().join()).toContain(oneDue)
 })
@@ -238,7 +238,7 @@ it('reads the learner again when the player comes back to the window', async () 
   await focusWindow()
 
   expect(learner).toHaveBeenCalledTimes(2)
-  expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+  expect(tabNames().join()).toContain(es.reviewDue({ count: '1' }))
 })
 
 type LearnerAnswer = Awaited<ReturnType<ApiClient['learner']>>
@@ -261,7 +261,7 @@ it('drops a learner answer sent before the one it already drew', async () => {
 
   await act(async () => answerLate({ ok: true, value: learnerHolding(3, 2) }))
 
-  expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+  expect(tabNames().join()).toContain(es.reviewDue({ count: '1' }))
 })
 
 it('a learner read refused as signed out is sent again on focus and not by the minute', async () => {
@@ -302,8 +302,8 @@ it('an older learner answer that arrives late keeps the retry of the newer read 
 
   await passSeconds(60)
 
-  expect(tabsAfterLateAnswer).toContain(es.reportReviewsDue({ count: '2' }))
-  expect(tabNames().join()).toContain(es.reportReviewsDue({ count: '1' }))
+  expect(tabsAfterLateAnswer).toContain(es.reviewDue({ count: '2' }))
+  expect(tabNames().join()).toContain(es.reviewDue({ count: '1' }))
 })
 
 it('a signed-out learner answer that arrives late keeps the retry of the newer read that failed', async () => {

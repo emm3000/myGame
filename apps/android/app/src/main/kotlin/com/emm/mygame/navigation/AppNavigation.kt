@@ -134,11 +134,11 @@ private fun AppScreens(
 
 private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator) {
     todayEntry(navigator)
-    schoolEntry(navigator)
+    lessonsEntry(navigator)
     settingsEntry(navigator)
     placementEntry(navigator)
     lessonWordsEntry(navigator)
-    schoolTextEntry(navigator)
+    lessonsTextEntry(navigator)
     reviewEntry(navigator)
 }
 
@@ -150,9 +150,9 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     is Destination.MailedLink,
     -> false
     Destination.Today,
-    Destination.School,
+    Destination.Lessons,
     is Destination.LessonWords,
-    is Destination.SchoolText,
+    is Destination.LessonsText,
     Destination.Review,
     Destination.Settings,
     Destination.Placement,

@@ -18,7 +18,7 @@ class TabExitNavigationTest : AppNavigationFixture() {
     @Test
     fun `links back to Learn from the reviews`() {
         learning.answerRead(noReviews)
-        showingStack(Destination.Today, Destination.School, Destination.Review, learnerRead = reviewsDue)
+        showingStack(Destination.Today, Destination.Lessons, Destination.Review, learnerRead = reviewsDue)
         waitForLine("Aún no tienes palabras que repasar.")
 
         assertLinksBackToLearn()

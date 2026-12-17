@@ -18,7 +18,7 @@ class LearnReviewsNavigationTest : SignedInScreenFixture() {
         learning.answerRead(ReviewsReadResult.Read(noCards))
         showing(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             learnerRead = learnerOf(readAt, nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList())),
         )
         waitFor(hasText(START_REVIEWS))
@@ -26,7 +26,7 @@ class LearnReviewsNavigationTest : SignedInScreenFixture() {
         composeRule.onNode(hasText(START_REVIEWS)).performScrollTo().performClick()
 
         composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Review }
-        assertEquals(listOf(Destination.Today, Destination.School, Destination.Review), shownStack?.toList())
+        assertEquals(listOf(Destination.Today, Destination.Lessons, Destination.Review), shownStack?.toList())
     }
 
     private companion object {

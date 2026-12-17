@@ -89,7 +89,7 @@ private fun Verified(onTodayOpen: () -> Unit, modifier: Modifier = Modifier) {
             color = MyGameTheme.colors.ink,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        MyGameTextLink(label = stringResource(R.string.verify_email_to_town), onClick = onTodayOpen)
+        MyGameTextLink(label = stringResource(R.string.verify_email_to_today), onClick = onTodayOpen)
     }
 }
 

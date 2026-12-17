@@ -11,7 +11,7 @@ class PageRingNavigationTest(private val page: Page) : AppNavigationFixture() {
 
     enum class Page(val stack: List<Destination>) {
         Today(listOf(Destination.Today)),
-        Learn(listOf(Destination.Today, Destination.School)),
+        Learn(listOf(Destination.Today, Destination.Lessons)),
         Me(listOf(Destination.Today, Destination.Settings)),
     }
 

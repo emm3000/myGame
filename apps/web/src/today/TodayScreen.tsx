@@ -20,7 +20,7 @@ export interface TodayScreenProps {
 
 const eyebrowOf = (copy: PlayerCopy, { overview }: LiveLearner): Label =>
   overview.lessons.some(({ isStudied }) => isStudied)
-    ? copy.chrome((catalog) => catalog.townNextTitle())
+    ? copy.chrome((catalog) => catalog.todayNextTitle())
     : copy.fixedCopy((catalog) => catalog.todayStartHere())
 
 export function TodayScreen({

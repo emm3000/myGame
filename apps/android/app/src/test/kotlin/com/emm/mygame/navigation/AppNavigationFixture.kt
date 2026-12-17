@@ -213,7 +213,7 @@ abstract class AppNavigationFixture {
         )
         showingStack(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             Destination.LessonWords(firstLesson, walked = emptyList()),
             learnerRead = playedLearner(lessons = walk),
         )

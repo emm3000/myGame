@@ -359,11 +359,11 @@ Setup: any account
 Source: PRD S1; ADR 063, section 4; ADR 042, *A lesson's minutes teach its words*
 Setup: a fresh `none` account
 
-1. Open Learn. Verify lesson 1 reads `android.school.school_lesson_words`, *5 words*, over `android.school.school_lesson_study`, *Study lesson 1*.
-2. Open Today and tap `android.today.today_study`, *Study lesson 1*, on its first card. Verify the lesson's words open at once, one at a time, with `android.school.school_lesson_word_position`, *Word 1 of 5*, and no countdown.
-3. Walk to the fifth word, scrolling down to `android.school.school_lesson_word_next`, *Next word*, where it is out of view. Verify each new word opens at its top, *Word 2 of 5* in view with no scroll, and the way on at the fifth reads `android.school.school_start_reviews`, *Start the reviews*.
+1. Open Learn. Verify lesson 1 reads `android.lessons.lessons_lesson_words`, *5 words*, over `android.lessons.lessons_lesson_study`, *Study lesson 1*.
+2. Open Today and tap `android.today.today_study`, *Study lesson 1*, on its first card. Verify the lesson's words open at once, one at a time, with `android.lessons.lessons_lesson_word_position`, *Word 1 of 5*, and no countdown.
+3. Walk to the fifth word, scrolling down to `android.lessons.lessons_lesson_word_next`, *Next word*, where it is out of view. Verify each new word opens at its top, *Word 2 of 5* in view with no scroll, and the way on at the fifth reads `android.lessons.lessons_start_reviews`, *Start the reviews*.
 4. Go back without starting them. Verify Today shows, its first card `android.today.today_reviews_due`, *Reviews due: 5*, over `android.today.today_read_words`, *Read the words*.
-5. Open Learn. Verify it reads `android.school.school_reviews_due`, *Reviews due: 5*, and lesson 1 `android.school.school_lesson_studied`, *Studied*.
+5. Open Learn. Verify it reads `android.lessons.lessons_reviews_due`, *Reviews due: 5*, and lesson 1 `android.lessons.lessons_lesson_studied`, *Studied*.
 
 #### LES-03 Read more, a text and a lesson's words can be read · P1 · learning
 
@@ -374,8 +374,8 @@ Setup: a fresh `none` account; the words of lessons 1 and 2, positions 1 to 10, 
 2. Tap *Say it* under one sentence. Verify `android.ui.ui_voice_listen`, *Listen*, and `android.ui.ui_voice_record`, *Record*, are drawn under it. Tap *Say it* under another. Verify the controls are under that one alone.
 3. Close the app, seed positions 11 to 155 the same way, so the stage reaches lesson 31, and open it again. Coming back from the background reads nothing new. Verify *Read more* now holds one door, *A New Course*, and no sentence.
 4. Open it. Verify the text's title and its sentences are drawn. Tap the word *live*. Verify its support is drawn: *to have your home in a place*, and on the `es` account *vivir* in its place.
-5. Follow `android.school.school_go_to_lessons`, *Go to your lessons*, at the text's foot. Verify Learn lists *A New Course* under `android.school.school_texts`, *Read*, below the lessons.
-6. At the top of Learn, study lesson 32. Verify *Word 1 of 5* with the word, its sentence and its support, then `android.school.school_lesson_word_next`, *Next word*, to the fifth.
+5. Follow `android.lessons.lessons_go_to_lessons`, *Go to your lessons*, at the text's foot. Verify Learn lists *A New Course* under `android.lessons.lessons_texts`, *Read*, below the lessons.
+6. At the top of Learn, study lesson 32. Verify *Word 1 of 5* with the word, its sentence and its support, then `android.lessons.lessons_lesson_word_next`, *Next word*, to the fifth.
 
 ### Reviews
 
@@ -390,7 +390,7 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 4. On the second review, tap *Show the sentence* before choosing. Verify the word and its sentence are drawn over `android.learning.review_recognition_prompt`, *What does it mean?*, with *Listen* kept and the link gone. Choose the right meaning. Verify *Correct.*
 5. Answer the other three with their right meanings. Verify the round ends on `android.learning.review_nothing_due`, *No reviews due now.*
 6. Go back to Today. Verify its first card is `android.today.today_study`, *Study lesson 2* (ADR 057, first card table).
-7. Open Learn. Verify `android.school.school_no_reviews_due`, *No reviews due now.*, with `android.school.school_next_review`, *Next review:*, within 10 minutes (the learning step).
+7. Open Learn. Verify `android.lessons.lessons_no_reviews_due`, *No reviews due now.*, with `android.lessons.lessons_next_review`, *Next review:*, within 10 minutes (the learning step).
 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
@@ -450,8 +450,8 @@ Until #2700 merges, step 3 fails: the count does not rise until Learn is opened.
 Source: PRD M1, S1, S26, S27; ADR 036, *The rules*, rule 8
 Setup: a fresh `none` account; the word at position 7, *people*, a sentence recall due, and the word at position 6, *town*, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
 
-1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.school.school_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
-2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.school.school_sentence_check`, *Check my sentence*. Verify `android.school.school_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
+1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.lessons.lessons_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
+2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.lessons.lessons_sentence_check`, *Check my sentence*. Verify `android.lessons.lessons_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
 3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.*, in view with no scroll. Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint; step 6 cuts a recall's.
 4. **Answer, a sentence.** Write `many people work at school`, cut the network and check it. Verify the same line and the sentence still in its field. Put the network back and check again. Verify the comparison, *Missing from yours: the*.
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*

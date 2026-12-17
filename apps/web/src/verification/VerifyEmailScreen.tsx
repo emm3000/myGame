@@ -31,7 +31,7 @@ export function VerifyEmailScreen({ copy, state }: VerifyEmailScreenProps): Reac
             {catalog.verificationVerifyVerified()}
           </p>
           <ButtonLink to="/" tone="go">
-            {catalog.verificationVerifyToTown()}
+            {catalog.verificationVerifyToToday()}
           </ButtonLink>
         </AuthPanel>
       )

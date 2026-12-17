@@ -830,7 +830,7 @@ it('draws the nothing-due end of the reviews in English under none', async () =>
 
   expect(shownLinesDrawnAlone(en.reviewNothingDue(), 'en')).toHaveLength(1)
   expect(shownLinesDrawnAlone(en.reviewNextReview(), 'en')).toHaveLength(1)
-  expect(shownLinesDrawnAlone(en.reviewBackToTown(), 'en')).toHaveLength(1)
+  expect(shownLinesDrawnAlone(en.reviewBackToToday(), 'en')).toHaveLength(1)
 })
 
 const homeRecognitionUnderNone: DueReview = {

@@ -18,8 +18,8 @@ class DoorRingNavigationTest : AppNavigationFixture() {
     fun `a text's page draws no ring`() {
         showingStack(
             Destination.Today,
-            Destination.School,
-            Destination.SchoolText(TextId("text-1")),
+            Destination.Lessons,
+            Destination.LessonsText(TextId("text-1")),
             learnerRead = playedLearner(retainedWords = threeOfFive),
         )
         runBlocking { learner.read() }

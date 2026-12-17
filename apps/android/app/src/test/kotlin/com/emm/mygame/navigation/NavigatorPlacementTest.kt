@@ -9,21 +9,22 @@ import org.junit.Test
 class NavigatorPlacementTest : NavigatorFixture() {
 
     @Test
-    fun `opens the placement above the school`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
+    fun `opens the placement above the lessons`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
 
         navigatorOf(backStack).openOnTab(Destination.Placement)
 
-        assertEquals(listOf(Destination.Today, Destination.School, Destination.Placement), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons, Destination.Placement), backStack)
     }
 
     @Test
-    fun `returns to the school from the placement`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School, Destination.Placement)
+    fun `returns to the lessons from the placement`() {
+        val backStack: MutableList<NavKey> =
+            mutableListOf(Destination.Today, Destination.Lessons, Destination.Placement)
 
         navigatorOf(backStack).openTab(Tab.Learn)
 
-        assertEquals(listOf(Destination.Today, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
     }
 
     @Test
@@ -37,12 +38,12 @@ class NavigatorPlacementTest : NavigatorFixture() {
 
     @Test
     fun `opens no placement while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openOnTab(Destination.Placement)
 
-        assertEquals(listOf(Destination.Today, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
     }
 }

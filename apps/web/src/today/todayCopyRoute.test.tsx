@@ -51,7 +51,7 @@ it('titles the next step in English over Spanish in the both phase', async () =>
   renderAppAt('/', servingLearnerIn(bothPhase, oneLessonStudied))
 
   expect(
-    await screen.findByRole('region', { name: both(en.townNextTitle(), es.townNextTitle()) }),
+    await screen.findByRole('region', { name: both(en.todayNextTitle(), es.todayNextTitle()) }),
   ).toBeDefined()
 })
 
@@ -76,9 +76,7 @@ it('marks the newest text title as English in the Spanish phase', async () => {
 it('writes a caught-up next step in English over Spanish in the both phase', async () => {
   renderAppAt('/', servingLearnerIn(bothPhase))
 
-  expect(
-    await paragraphReading(both(en.reportNoReviewsDue(), es.reportNoReviewsDue())),
-  ).toBeDefined()
+  expect(await paragraphReading(both(en.reviewNoneDue(), es.reviewNoneDue()))).toBeDefined()
 })
 
 it('counts down to the next review in English over Spanish in the both phase', async () => {

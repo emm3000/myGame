@@ -7,7 +7,7 @@ import com.emm.mygame.feature.shell.bar.Tab
 internal val Tab.root: Destination
     get() = when (this) {
         Tab.Today -> Destination.Today
-        Tab.Learn -> Destination.School
+        Tab.Learn -> Destination.Lessons
         Tab.Me -> Destination.Settings
     }
 

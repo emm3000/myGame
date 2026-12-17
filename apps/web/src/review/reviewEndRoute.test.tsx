@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
-import { goControls } from '../school/goControls.testSupport'
+import { goControls } from '../lessons/goControls.testSupport'
 import { correctVerdictOf } from './verdicts.testSupport'
 
 beforeEach(() => {
@@ -112,7 +112,7 @@ it('sends the player to the words when a lesson finishes during the reviews', as
   await answerAndGoOn()
 
   expect(screen.getByRole('heading', { name: es.reviewLessonReady({ number: 2 }) })).toBeTruthy()
-  expect(screen.getByRole('link', { name: es.schoolLessonReadWords() }).getAttribute('href')).toBe(
+  expect(screen.getByRole('link', { name: es.lessonsLessonReadWords() }).getAttribute('href')).toBe(
     '/learn/lessons/lesson-2',
   )
   expect(screen.queryByLabelText(es.reviewAnswerField())).toBeNull()
@@ -122,7 +122,7 @@ it('never sends back a player who walked the words', async () => {
   await showReviews(readingInTurn(reviewsOf([recallOf('lesson-2', 'farm')], ['lesson-2'])))
 
   expect(screen.getByLabelText(es.reviewAnswerField())).toBeTruthy()
-  expect(screen.queryByRole('link', { name: es.schoolLessonReadWords() })).toBeNull()
+  expect(screen.queryByRole('link', { name: es.lessonsLessonReadWords() })).toBeNull()
 })
 
 it('reviews the earlier cards before it stops at the finished lesson', async () => {
@@ -150,21 +150,21 @@ it('stops at the finished lesson with no line while the learner is unread', asyn
 
   await answerAndGoOn()
 
-  expect(goControls()).toEqual([es.schoolLessonReadWords()])
+  expect(goControls()).toEqual([es.lessonsLessonReadWords()])
   expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
 })
 
 it("offers a way back at the review's end", async () => {
   await showReviews(readingInTurn(reviewsOf([], [], '2026-11-10T10:00:00.000Z')))
 
-  expect(goControls()).toEqual([es.reviewBackToTown()])
-  expect(screen.getByRole('link', { name: es.reviewBackToTown() }).getAttribute('href')).toBe('/')
+  expect(goControls()).toEqual([es.reviewBackToToday()])
+  expect(screen.getByRole('link', { name: es.reviewBackToToday() }).getAttribute('href')).toBe('/')
 })
 
 it('offers a way back when the player holds no cards', async () => {
   await showReviews(readingInTurn(reviewsOf([], [])))
 
-  expect(goControls()).toEqual([es.reviewBackToTown()])
+  expect(goControls()).toEqual([es.reviewBackToToday()])
 })
 
 const laterReview = '2026-11-10T10:00:00.000Z'
@@ -175,19 +175,19 @@ const retainedLessonOne = lessonOf(1, {
 })
 
 const pathSection = (number: number): HTMLElement =>
-  screen.getByRole('region', { name: es.schoolLessonTitle({ number }) })
+  screen.getByRole('region', { name: es.lessonsLessonTitle({ number }) })
 
 const showEndWith = (learner: LearnerOverview): Promise<void> =>
   showReviews(readingInTurn(reviewsOf([], [], laterReview)), {
     learner: async () => ({ ok: true, value: learner }),
   })
 
-it("shows the school path at the review's end", async () => {
+it("shows the lesson path at the review's end", async () => {
   await showEndWith(learnerWith({ lessons: [retainedLessonOne, lessonOf(2)] }))
 
   const path = within(pathSection(2))
-  expect(path.getByText(es.schoolPathStudied())).toBeTruthy()
-  expect(path.getAllByText(es.schoolPathCount({ count: 5, total: 5 }))).toHaveLength(1)
+  expect(path.getByText(es.lessonsPathStudied())).toBeTruthy()
+  expect(path.getAllByText(es.lessonsPathCount({ count: 5, total: 5 }))).toHaveLength(1)
 })
 
 it('skips a retained lesson on the path even when a word of it slipped back', async () => {
@@ -195,24 +195,24 @@ it('skips a retained lesson on the path even when a word of it slipped back', as
   await showEndWith(learnerWith({ lessons: [slippedBack, lessonOf(2)] }))
 
   expect(pathSection(2)).toBeTruthy()
-  expect(screen.queryByRole('region', { name: es.schoolLessonTitle({ number: 1 }) })).toBeNull()
+  expect(screen.queryByRole('region', { name: es.lessonsLessonTitle({ number: 1 }) })).toBeNull()
 })
 
-it('shows no school path once every studied lesson is retained', async () => {
+it('shows no lesson path once every studied lesson is retained', async () => {
   const notStarted = lessonOf(2, {
     isStudied: false,
     words: lessonOf(2).words.map((word) => ({ ...word, standing: 'notStarted' as const })),
   })
   await showEndWith(learnerWith({ lessons: [retainedLessonOne, notStarted] }))
 
-  expect(screen.queryByRole('region', { name: es.schoolLessonTitle({ number: 2 }) })).toBeNull()
+  expect(screen.queryByRole('region', { name: es.lessonsLessonTitle({ number: 2 }) })).toBeNull()
 })
 
-it('shows no school path while the learner is unread', async () => {
+it('shows no lesson path while the learner is unread', async () => {
   await showReviews(readingInTurn(reviewsOf([], [], laterReview)), {
     learner: async () => ({ ok: false, refusal: 'Unexpected' }),
   })
 
-  expect(screen.queryByText(es.schoolPathStudied())).toBeNull()
-  expect(goControls()).toEqual([es.reviewBackToTown()])
+  expect(screen.queryByText(es.lessonsPathStudied())).toBeNull()
+  expect(goControls()).toEqual([es.reviewBackToToday()])
 })

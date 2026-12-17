@@ -92,7 +92,7 @@ dependencies {
     implementation(project(":feature:account"))
     implementation(project(":feature:learning"))
     implementation(project(":feature:placement"))
-    implementation(project(":feature:school"))
+    implementation(project(":feature:lessons"))
     implementation(project(":feature:shell"))
     implementation(project(":feature:today"))
 

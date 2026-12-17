@@ -70,10 +70,10 @@ const tapSay = (text: string): Promise<void> =>
   tap(within(sentenceOf(text)).getByRole('button', { name: es.todaySentenceSay() }))
 
 const voiceButtonNames = [
-  es.schoolLessonWordListen(),
-  es.schoolLessonWordRecord(),
-  es.schoolLessonWordRecordStop(),
-  es.schoolLessonWordTakePlay(),
+  es.lessonsLessonWordListen(),
+  es.lessonsLessonWordRecord(),
+  es.lessonsLessonWordRecordStop(),
+  es.lessonsLessonWordTakePlay(),
 ]
 
 const controlsUnder = (text: string): ReadonlyArray<string> =>
@@ -81,7 +81,7 @@ const controlsUnder = (text: string): ReadonlyArray<string> =>
     (name) => within(sentenceOf(text)).queryByRole('button', { name }) !== null,
   )
 
-const listenAndRecord = [es.schoolLessonWordListen(), es.schoolLessonWordRecord()]
+const listenAndRecord = [es.lessonsLessonWordListen(), es.lessonsLessonWordRecord()]
 
 it('draws a Say it under each sentence, with no control open', async () => {
   await openToday()
@@ -147,7 +147,7 @@ it('says the sentence alone at Listen', async () => {
   await openToday({ browserVoice })
   await tapSay(riverText)
 
-  await tapUnder(riverText, es.schoolLessonWordListen())
+  await tapUnder(riverText, es.lessonsLessonWordListen())
 
   expect(browserVoice.saidLines).toEqual([riverText])
 })
@@ -175,13 +175,13 @@ it("plays at Read more the take made at the lesson's word reading", async () => 
     learner: async () => ({ ok: true, value: { ...knownLearner, lessons: [riverLesson] } }),
   })
   const router = renderAppAt('/learn/lessons/lesson-1', servingLesson, { recorderPorts })
-  await tap(await screen.findByRole('button', { name: es.schoolLessonWordRecord() }))
-  await tap(await screen.findByRole('button', { name: es.schoolLessonWordRecordStop() }))
+  await tap(await screen.findByRole('button', { name: es.lessonsLessonWordRecord() }))
+  await tap(await screen.findByRole('button', { name: es.lessonsLessonWordRecordStop() }))
   await act(() => router.navigate({ href: '/' }))
   await screen.findByRole('region', { name: es.todayKeepGoing() })
   await tapSay(riverText)
 
-  await tapUnder(riverText, es.schoolLessonWordTakePlay())
+  await tapUnder(riverText, es.lessonsLessonWordTakePlay())
 
   expect(recorderPorts.playing()).toBe(lessonTake)
 })
@@ -202,7 +202,7 @@ it.each([
   const recorderPorts = fakeRecorderPorts()
   await openToday({ recorderPorts })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
 
   await tapSay(nextSaid)
 
@@ -217,7 +217,7 @@ it.each([
   const browserVoice = fakeBrowserVoice({ canSpeak: true })
   await openToday({ browserVoice })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordListen())
+  await tapUnder(riverText, es.lessonsLessonWordListen())
   const wasSpeaking = browserVoice.isSpeaking()
 
   await tapSay(nextSaid)
@@ -238,7 +238,7 @@ it('leaves a running take recording at a word tap', async () => {
   const recorderPorts = fakeRecorderPorts()
   await openToday({ recorderPorts })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
 
   await tapUnder(riverText, 'river')
 
@@ -288,7 +288,7 @@ it('leaves a running take recording when a reread changes nothing', async () => 
   const { apiClient, rereadAs } = servingFrames(framesOf(riverFrame, boatFrame))
   await openToday({ recorderPorts }, apiClient)
   await tapSay(boatText)
-  await tapUnder(boatText, es.schoolLessonWordRecord())
+  await tapUnder(boatText, es.lessonsLessonWordRecord())
 
   await rereadAs(framesOf(riverFrame, boatFrame))
 
@@ -299,18 +299,18 @@ it('offers Play yours for the take a changed list ended', async () => {
   const { apiClient, rereadAs } = servingFrames(framesOf(riverFrame, boatFrame))
   await openToday({}, apiClient)
   await tapSay(boatText)
-  await tapUnder(boatText, es.schoolLessonWordRecord())
+  await tapUnder(boatText, es.lessonsLessonWordRecord())
 
   await rereadAs(framesOf(boatFrame))
 
-  expect(controlsUnder(boatText)).toEqual([...listenAndRecord, es.schoolLessonWordTakePlay()])
+  expect(controlsUnder(boatText)).toEqual([...listenAndRecord, es.lessonsLessonWordTakePlay()])
 })
 
 it('keeps the running take when the player leaves Today', async () => {
   const recorderPorts = fakeRecorderPorts()
   const router = await openToday({ recorderPorts })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
 
   await act(() => router.navigate({ href: '/me' }))
 
@@ -323,7 +323,7 @@ it('keeps the running take when Read more leaves Today', async () => {
   const { apiClient, rereadAs } = servingFrames(framesOf(riverFrame))
   await openToday({ recorderPorts }, apiClient)
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
 
   await rereadAs({ words: [] })
 
@@ -336,7 +336,7 @@ it('stops the voice when the player leaves Today', async () => {
   const browserVoice = fakeBrowserVoice({ canSpeak: true })
   const router = await openToday({ browserVoice })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordListen())
+  await tapUnder(riverText, es.lessonsLessonWordListen())
   const wasSpeaking = browserVoice.isSpeaking()
 
   await act(() => router.navigate({ href: '/me' }))
@@ -352,7 +352,7 @@ it('starts no take when the microphone is allowed after the player left Today', 
   const recorderPorts = fakeRecorderPorts({ permission })
   const router = await openToday({ recorderPorts })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
   await act(() => router.navigate({ href: '/me' }))
 
   await act(async () => allow())
@@ -363,24 +363,24 @@ it('starts no take when the microphone is allowed after the player left Today', 
 
 const denialsAnnounced = (): ReadonlyArray<Element> =>
   [...document.querySelectorAll('main [aria-live="polite"] [lang]')].filter(
-    ({ textContent }) => textContent === es.schoolLessonWordRecordDenied(),
+    ({ textContent }) => textContent === es.lessonsLessonWordRecordDenied(),
   )
 
 it('keeps Record blocked at the next sentence after a denial', async () => {
   await openToday({ recorderPorts: fakeRecorderPorts({ refusal: 'denied' }) })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
 
   await tapSay(boatText)
 
-  const record = buttonUnder(boatText, es.schoolLessonWordRecord())
+  const record = buttonUnder(boatText, es.lessonsLessonWordRecord())
   expect(record.getAttribute('aria-disabled')).toBe('true')
 })
 
 it('announces a denied microphone once, not again at the next sentence', async () => {
   await openToday({ recorderPorts: fakeRecorderPorts({ refusal: 'denied' }) })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
   const announcedAtDenial = denialsAnnounced()
 
   await tapSay(boatText)
@@ -420,8 +420,8 @@ it('brings the open sentence into view again when its kept take arrives', async 
 })
 
 const recordUnder = async (text: string): Promise<void> => {
-  await tapUnder(text, es.schoolLessonWordRecord())
-  await tapUnder(text, es.schoolLessonWordRecordStop())
+  await tapUnder(text, es.lessonsLessonWordRecord())
+  await tapUnder(text, es.lessonsLessonWordRecordStop())
 }
 
 it('brings the open sentence into view again when its first take ends', async () => {
@@ -439,7 +439,7 @@ it('brings the open sentence into view again when the microphone is denied', asy
   await openToday({ recorderPorts: fakeRecorderPorts({ refusal: 'denied' }) })
   await tapSay(boatText)
 
-  await tapUnder(boatText, es.schoolLessonWordRecord())
+  await tapUnder(boatText, es.lessonsLessonWordRecord())
 
   expect(shown).toEqual([boatText, boatText])
 })
@@ -457,7 +457,7 @@ it.each([
 
   await rereadAs(reread)
 
-  expect(controlsUnder(boatText)).toContain(es.schoolLessonWordTakePlay())
+  expect(controlsUnder(boatText)).toContain(es.lessonsLessonWordTakePlay())
   expect(shown).toEqual(shownAtOpening)
 })
 
@@ -492,8 +492,8 @@ it.each<[string, (router: AppRouter) => Promise<void>]>([
   const recorderPorts = fakeRecorderPorts({ closing, keptTakes })
   const router = await openToday({ recorderPorts })
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordRecord())
-  await tapUnder(riverText, es.schoolLessonWordTakePlay())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordTakePlay())
   await goOn(router)
 
   await act(async () => close())
@@ -527,10 +527,10 @@ it('asks the api nothing to listen, record or play', async () => {
   const askedToDraw = [...asked]
 
   await tapSay(riverText)
-  await tapUnder(riverText, es.schoolLessonWordListen())
-  await tapUnder(riverText, es.schoolLessonWordRecord())
-  await tapUnder(riverText, es.schoolLessonWordRecordStop())
-  await tapUnder(riverText, es.schoolLessonWordTakePlay())
+  await tapUnder(riverText, es.lessonsLessonWordListen())
+  await tapUnder(riverText, es.lessonsLessonWordRecord())
+  await tapUnder(riverText, es.lessonsLessonWordRecordStop())
+  await tapUnder(riverText, es.lessonsLessonWordTakePlay())
 
   expect(recorderPorts.playing()).toBeDefined()
   expect(asked).toEqual(askedToDraw)

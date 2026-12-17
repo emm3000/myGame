@@ -58,7 +58,7 @@ class PlayerLanguageNavigationTest {
     )
 
     private fun showLearn(language: PlayerLanguage) {
-        show(language, Destination.Today, Destination.School)
+        show(language, Destination.Today, Destination.Lessons)
         composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Learn") + headingsOf("Aprender") > 0 }
     }
 

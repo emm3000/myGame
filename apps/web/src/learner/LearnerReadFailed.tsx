@@ -7,7 +7,7 @@ export function LearnerReadFailed({ onRetry }: { readonly onRetry: () => void })
   return (
     <ReadFailed
       message={chrome((catalog) => catalog.todayFailed())}
-      retryLabel={chrome((catalog) => catalog.townTryAgain())}
+      retryLabel={chrome((catalog) => catalog.lessonsTryAgain())}
       onRetry={onRetry}
     />
   )

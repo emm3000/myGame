@@ -34,9 +34,7 @@ function DueLine({ count }: { readonly count: number }): ReactElement {
       {' '}
       <span className="sr-only">
         <LabelText
-          label={copy.chrome((catalog) =>
-            catalog.reportReviewsDue({ count: formatQuantity(count) }),
-          )}
+          label={copy.chrome((catalog) => catalog.reviewDue({ count: formatQuantity(count) }))}
         />
       </span>
     </>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lessons_band_line">Banda {band}: {count} de {total} palabras estudiadas</string>
+    <string name="lessons_continue">Continuar</string>
+    <string name="lessons_duration_hours">{hours} h</string>
+    <string name="lessons_duration_hours_minutes">{hours} h {minutes} min</string>
+    <string name="lessons_duration_minutes">{minutes} min</string>
+    <string name="lessons_duration_minutes_seconds">{minutes}:{seconds}</string>
+    <string name="lessons_finish_day">{day} {time}</string>
+    <string name="lessons_finish_tomorrow">mañana {time}</string>
+    <string name="lessons_finish_with_clock">{timeLeft} · {clock}</string>
+    <string name="lessons_go_to_lessons">Ir a tus lecciones</string>
+    <string name="lessons_lesson_next">Siguiente lección</string>
+    <string name="lessons_lesson_nothing_to_read">Ahora no hay palabras para leer.</string>
+    <string name="lessons_lesson_read_words">Leer las palabras</string>
+    <string name="lessons_lesson_studied">Estudiada</string>
+    <string name="lessons_lesson_study">Estudiar la lección {number}</string>
+    <string name="lessons_lesson_title">Lección {number}</string>
+    <string name="lessons_lesson_word_next">Siguiente palabra</string>
+    <string name="lessons_lesson_word_position">Palabra {number} de {count}</string>
+    <string name="lessons_lesson_words">{count, plural, =1 {1 palabra} other {{count, number,0} palabras}}</string>
+    <string name="lessons_lessons">Lecciones</string>
+    <string name="lessons_loading">Estamos leyendo tus lecciones…</string>
+    <string name="lessons_next_review">Siguiente repaso:</string>
+    <string name="lessons_no_reviews_due">No tienes repasos pendientes ahora.</string>
+    <string name="lessons_path_count">{count} de {total}</string>
+    <string name="lessons_path_learned">Aprendidas</string>
+    <string name="lessons_path_read">Puedes leer</string>
+    <string name="lessons_path_reviewed">Puedes nombrar</string>
+    <string name="lessons_path_studied">Estudiadas</string>
+    <string name="lessons_refusal_lesson_already_studied">Ya estudiaste esa lección: sus palabras están en tu repaso.</string>
+    <string name="lessons_refusal_lesson_not_found">Esa lección ya no está en tu lista.</string>
+    <string name="lessons_refusal_unexpected">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
+    <string name="lessons_reviews_due">Repasos pendientes: {count}</string>
+    <string name="lessons_sentence_budget_spent">Las revisiones de frases de hoy se agotaron. La próxima estará disponible {day, select, tomorrow {mañana {hour, select, one {a la {time}} other {a las {time}}}} other {{hour, select, one {a la {time}} other {a las {time}}}}}.</string>
+    <string name="lessons_sentence_check">Revisar mi frase</string>
+    <string name="lessons_sentence_checking">Revisando…</string>
+    <string name="lessons_sentence_corrected">Alguien que habla inglés con fluidez diría:</string>
+    <string name="lessons_sentence_field">Tu frase con esta palabra</string>
+    <string name="lessons_sentence_natural">Alguien que habla inglés con fluidez lo diría tal como lo escribiste.</string>
+    <string name="lessons_sentence_notice">Un modelo revisa tu frase y puede equivocarse. Tu frase va a Groq, una empresa de Estados Unidos, y Groq no la guarda. No escribas nada privado.</string>
+    <string name="lessons_sentence_refusal">{fault, select, blank {Escribe una frase primero.} tooLong {Escribe 200 caracteres o menos.} noLetter {Escribe tu frase con palabras.} other {Escribe tu frase con letras del inglés.}}</string>
+    <string name="lessons_sentence_unavailable">La revisión no está disponible ahora. Tu frase no se revisó. Inténtalo más tarde.</string>
+    <string name="lessons_sentence_unclear">La revisión no pudo entender qué significa tu frase. Prueba escribirla de otra forma.</string>
+    <string name="lessons_start_reviews">Empezar los repasos</string>
+    <string name="lessons_texts">Para leer</string>
+    <string name="lessons_title">Aprender</string>
+    <string name="lessons_try_again">Volver a intentarlo</string>
+    <string name="lessons_waiting">Enviando…</string>
+</resources>

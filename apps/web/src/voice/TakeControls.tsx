@@ -27,7 +27,7 @@ export function TakeControls({ frame, denial, onPlayOffer }: TakeControlsProps):
       return { kind: 'blocked', reason: denial.reason }
     }
     if (standing === 'unreachable') {
-      const reason = fixedCopy((catalog) => catalog.schoolLessonWordRecordUnreachable())
+      const reason = fixedCopy((catalog) => catalog.lessonsLessonWordRecordUnreachable())
       return { kind: 'marked', reason }
     }
     return { kind: 'can' }
@@ -42,8 +42,8 @@ export function TakeControls({ frame, denial, onPlayOffer }: TakeControlsProps):
         onClick={isRecording ? stop : record}
       >
         <RecordingLabel
-          quiet={fixedCopy((catalog) => catalog.schoolLessonWordRecord())}
-          recording={fixedCopy((catalog) => catalog.schoolLessonWordRecordStop())}
+          quiet={fixedCopy((catalog) => catalog.lessonsLessonWordRecord())}
+          recording={fixedCopy((catalog) => catalog.lessonsLessonWordRecordStop())}
           isRecording={isRecording}
           timeLeft={formatDuration(secondsLeft)}
         />
@@ -51,8 +51,8 @@ export function TakeControls({ frame, denial, onPlayOffer }: TakeControlsProps):
       {play !== undefined && (
         <Button type="button" tone="outlined" onClick={isPlaying ? stopPlaying : play}>
           <SoundLabel
-            quiet={fixedCopy((catalog) => catalog.schoolLessonWordTakePlay())}
-            sounding={fixedCopy((catalog) => catalog.schoolLessonWordRecordStop())}
+            quiet={fixedCopy((catalog) => catalog.lessonsLessonWordTakePlay())}
+            sounding={fixedCopy((catalog) => catalog.lessonsLessonWordRecordStop())}
             isSounding={isPlaying}
           />
         </Button>

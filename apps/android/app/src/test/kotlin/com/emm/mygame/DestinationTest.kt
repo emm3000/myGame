@@ -13,11 +13,11 @@ class DestinationTest {
     fun `keeps every signed-in destination through a serializer round trip`() {
         val signedIn: List<Destination> = listOf(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             Destination.Settings,
             Destination.Review,
             Destination.LessonWords(LessonId("lesson-2"), walked = listOf(LessonId("lesson-1"))),
-            Destination.SchoolText(TextId("text-31")),
+            Destination.LessonsText(TextId("text-31")),
             Destination.Placement,
         )
 
@@ -37,12 +37,12 @@ class DestinationTest {
             "com.emm.mygame.Destination.ResetPassword",
             "com.emm.mygame.Destination.VerifyEmail",
             "com.emm.mygame.Destination.Today",
-            "com.emm.mygame.Destination.School",
+            "com.emm.mygame.Destination.Lessons",
             "com.emm.mygame.Destination.Settings",
             "com.emm.mygame.Destination.Review",
             "com.emm.mygame.Destination.Placement",
             "com.emm.mygame.Destination.LessonWords",
-            "com.emm.mygame.Destination.SchoolText",
+            "com.emm.mygame.Destination.LessonsText",
         )
 
         assertEquals(pinned, destinationSerialNames().toSet())
@@ -57,12 +57,12 @@ class DestinationTest {
             "com.emm.mygame.Destination\$ResetPassword",
             "com.emm.mygame.Destination\$VerifyEmail",
             "com.emm.mygame.Destination\$Today",
-            "com.emm.mygame.Destination\$School",
+            "com.emm.mygame.Destination\$Lessons",
             "com.emm.mygame.Destination\$Settings",
             "com.emm.mygame.Destination\$Review",
             "com.emm.mygame.Destination\$Placement",
             "com.emm.mygame.Destination\$LessonWords",
-            "com.emm.mygame.Destination\$SchoolText",
+            "com.emm.mygame.Destination\$LessonsText",
         )
 
         val notDestinations: List<String> = pinned.filterNot { className: String ->

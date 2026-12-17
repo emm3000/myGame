@@ -3,19 +3,19 @@ import type { ReactElement } from 'react'
 import type { TextRead } from '../../api/apiClient'
 import { usePlayerCopy } from '../../copy/usePlayerCopy'
 import { LoadingSkeleton, type LoadingSkeletonProps } from '../../design-system/LoadingSkeleton'
-import { NothingToRead } from '../../school/NothingToRead'
-import { SchoolColumnTitled } from '../../school/SchoolColumnTitled'
-import { SchoolReadFailed } from '../../school/SchoolReadFailed'
-import { SchoolTextScreen } from '../../school/SchoolTextScreen'
-import { SchoolTitled } from '../../school/SchoolTitled'
-import { type OpenTextHandle, useOpenText } from '../../school/useOpenText'
+import { LessonsColumnTitled } from '../../lessons/LessonsColumnTitled'
+import { LessonsReadFailed } from '../../lessons/LessonsReadFailed'
+import { LessonsTextScreen } from '../../lessons/LessonsTextScreen'
+import { LessonsTitled } from '../../lessons/LessonsTitled'
+import { NothingToRead } from '../../lessons/NothingToRead'
+import { type OpenTextHandle, useOpenText } from '../../lessons/useOpenText'
 
 function TextPage({ read }: { readonly read: TextRead }): ReactElement {
   switch (read.kind) {
     case 'notOpen':
       return <NothingToRead />
     case 'open':
-      return <SchoolTextScreen key={read.text.id} text={read.text} />
+      return <LessonsTextScreen key={read.text.id} text={read.text} />
     default: {
       const unreachable: never = read
       return unreachable
@@ -32,9 +32,9 @@ function TextAnswer({ text }: { readonly text: OpenTextHandle }): ReactElement |
       return null
     case 'refused':
       return (
-        <SchoolTitled>
-          <SchoolReadFailed refusal={state.refusal} onRetry={reread} />
-        </SchoolTitled>
+        <LessonsTitled>
+          <LessonsReadFailed refusal={state.refusal} onRetry={reread} />
+        </LessonsTitled>
       )
     case 'read':
       return <TextPage read={state.read} />
@@ -53,9 +53,9 @@ function TextRoute(): ReactElement {
   return (
     <LoadingSkeleton
       isLoading={text.state.kind === 'loading'}
-      line={copy.chrome((catalog) => catalog.townLoading())}
+      line={copy.chrome((catalog) => catalog.lessonsLoading())}
       groups={textSkeletonGroups}
-      Frame={SchoolColumnTitled}
+      Frame={LessonsColumnTitled}
     >
       <TextAnswer text={text} />
     </LoadingSkeleton>

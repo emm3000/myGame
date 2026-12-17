@@ -18,12 +18,12 @@ class NavigatorReviewsTest : NavigatorFixture() {
     }
 
     @Test
-    fun `opens the reviews above the school`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.School)
+    fun `opens the reviews above the lessons`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
 
         navigatorOf(backStack).openReviews()
 
-        assertEquals(listOf(Destination.Today, Destination.School, Destination.Review), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons, Destination.Review), backStack)
     }
 
     @Test
@@ -50,16 +50,16 @@ class NavigatorReviewsTest : NavigatorFixture() {
     }
 
     @Test
-    fun `returns to the school on back from a review opened there`() {
+    fun `returns to the lessons on back from a review opened there`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             Destination.Review,
         )
 
         navigatorOf(backStack).back()
 
-        assertEquals(listOf(Destination.Today, Destination.School), backStack)
+        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
     }
 
     @Test

@@ -36,7 +36,7 @@ class PlacementWayOnTest : SignedInScreenFixture() {
     @Test
     fun `the placement's way on sits at the foot of its content, reached by scrolling, and no dock is drawn`() {
         repeat(2) { placements.answerRead(PlacementReadResult.Read(Placement.Offered)) }
-        showing(Destination.Today, Destination.School, Destination.Placement)
+        showing(Destination.Today, Destination.Lessons, Destination.Placement)
         waitFor(start)
 
         composeRule.onNode(start).assert(inScroll).performScrollTo().assertIsDisplayed()

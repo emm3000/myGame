@@ -17,7 +17,7 @@ class TaskScreenRingNavigationTest(private val task: TaskScreen) : AppNavigation
         learning.answerRead(noReviews)
         showingStack(
             Destination.Today,
-            Destination.School,
+            Destination.Lessons,
             task.shown,
             learnerRead = playedLearner(retainedWords = threeOfFive),
         )

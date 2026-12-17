@@ -69,7 +69,7 @@ function TodayRoute(): ReactElement {
   return (
     <LoadingSkeleton
       isLoading={learner.state.kind === 'loading'}
-      line={copy.chrome((catalog) => catalog.townLoading())}
+      line={copy.chrome((catalog) => catalog.lessonsLoading())}
       groups={todaySkeletonGroups}
       Frame={Fragment}
     >

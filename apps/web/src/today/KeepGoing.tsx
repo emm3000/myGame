@@ -35,7 +35,7 @@ function FramesFailed({
   return (
     <ReadFailed
       message={copy.fixedCopy((catalog) => refusalLineOf(catalog, refusal))}
-      retryLabel={copy.chrome((catalog) => catalog.townTryAgain())}
+      retryLabel={copy.chrome((catalog) => catalog.lessonsTryAgain())}
       retryTone="outlined"
       onRetry={onRetry}
     />

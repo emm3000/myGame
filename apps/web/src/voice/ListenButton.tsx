@@ -20,9 +20,9 @@ export function ListenButton({
     ? { kind: 'can' }
     : {
         kind: 'blocked',
-        reason: fixedCopy((catalog) => catalog.schoolLessonWordListenBlocked()),
+        reason: fixedCopy((catalog) => catalog.lessonsLessonWordListenBlocked()),
       }
-  const listenLabel = fixedCopy((catalog) => catalog.schoolLessonWordListen())
+  const listenLabel = fixedCopy((catalog) => catalog.lessonsLessonWordListen())
   const listen = (): void => {
     stopPlaying()
     stopThen(() => say(spokenLines))
@@ -32,7 +32,7 @@ export function ListenButton({
       {canSpeak ? (
         <SoundLabel
           quiet={listenLabel}
-          sounding={fixedCopy((catalog) => catalog.schoolLessonWordRecordStop())}
+          sounding={fixedCopy((catalog) => catalog.lessonsLessonWordRecordStop())}
           isSounding={isSounding}
         />
       ) : (

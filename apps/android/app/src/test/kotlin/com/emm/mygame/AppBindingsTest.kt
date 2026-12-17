@@ -12,9 +12,9 @@ import com.emm.mygame.feature.account.password.ResetPasswordViewModel
 import com.emm.mygame.feature.account.signin.SignInViewModel
 import com.emm.mygame.feature.account.signup.SignUpViewModel
 import com.emm.mygame.feature.account.verification.VerifyEmailViewModel
-import com.emm.mygame.feature.school.text.SchoolTextViewModel
-import com.emm.mygame.feature.school.words.LessonWalk
-import com.emm.mygame.feature.school.words.LessonWordsViewModel
+import com.emm.mygame.feature.lessons.text.LessonsTextViewModel
+import com.emm.mygame.feature.lessons.words.LessonWalk
+import com.emm.mygame.feature.lessons.words.LessonWordsViewModel
 import com.emm.mygame.feature.shell.ring.RetainedWordsViewModel
 import java.io.File
 import kotlin.reflect.KClass
@@ -38,7 +38,7 @@ class AppBindingsTest {
                 definition<SignUpViewModel>(PlayerScaffold::class),
                 definition<ResetPasswordViewModel>(PasswordResetToken::class),
                 definition<VerifyEmailViewModel>(EmailVerificationToken::class),
-                definition<SchoolTextViewModel>(TextId::class),
+                definition<LessonsTextViewModel>(TextId::class),
                 definition<LessonWordsViewModel>(LessonWalk::class),
                 definition<RetainedWordsViewModel>(Boolean::class),
             ),

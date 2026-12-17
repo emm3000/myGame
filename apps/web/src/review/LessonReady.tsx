@@ -30,7 +30,7 @@ export function LessonReady({ lessonId, lessonNumber }: LessonReadyProps): React
     <div className="flex flex-col gap-3">
       {lessonNumber !== undefined && <LessonReadyBlock lessonNumber={lessonNumber} />}
       <ButtonLink to="/learn/lessons/$lessonId" params={{ lessonId }} tone="go">
-        <LabelText label={chrome((catalog) => catalog.schoolLessonReadWords())} />
+        <LabelText label={chrome((catalog) => catalog.lessonsLessonReadWords())} />
       </ButtonLink>
     </div>
   )

@@ -21,9 +21,9 @@ function lessonToStudyCardOf(copy: PlayerCopy, lessonId: string, learner: LiveLe
   const number = lessonNumberOf(lessonId, learner.overview)
   return {
     kind: 'study',
-    line: copy.chrome((catalog) => catalog.schoolLessonTitle({ number })),
+    line: copy.chrome((catalog) => catalog.lessonsLessonTitle({ number })),
     lessonId,
-    go: copy.chrome((catalog) => catalog.schoolLessonStudy({ number })),
+    go: copy.chrome((catalog) => catalog.lessonsLessonStudy({ number })),
   }
 }
 
@@ -35,15 +35,13 @@ export function todayCardOf(copy: PlayerCopy, learner: LiveLearner): TodayCard {
     case 'reviews':
       return {
         kind: 'reviews',
-        line: copy.chrome((catalog) =>
-          catalog.reportReviewsDue({ count: formatQuantity(step.count) }),
-        ),
+        line: copy.chrome((catalog) => catalog.reviewDue({ count: formatQuantity(step.count) })),
         action: reviewsActionOf(copy, step.readFirst),
       }
     case 'caughtUp':
       return {
         kind: 'caughtUp',
-        line: copy.chrome((catalog) => catalog.reportNoReviewsDue()),
+        line: copy.chrome((catalog) => catalog.reviewNoneDue()),
         nextReview: nextReviewCountdownOf(copy, learner.nextDueSeconds, learner.at),
       }
   }

@@ -75,7 +75,7 @@ class RemovedDestinationNavigationTest {
 
     @Test
     fun `opens the saved screen over a back stack whose destinations all exist`() {
-        restoringLearnAs(SCHOOL)
+        restoringLearnAs(LESSONS)
 
         waitFor(learnTitle)
     }
@@ -88,7 +88,7 @@ class RemovedDestinationNavigationTest {
         waitFor(learnTitle)
 
         val saved: Map<String, List<Any?>> = composeRule.runOnIdle { checkNotNull(registry).performSave() }
-        assertEquals(1, saved.renaming(SCHOOL, savedClassName))
+        assertEquals(1, saved.renaming(LESSONS, savedClassName))
         registry = null
         composeRule.waitForIdle()
         sessions.answerRestore(session)
@@ -115,7 +115,7 @@ class RemovedDestinationNavigationTest {
     }
 
     private companion object {
-        const val SCHOOL: String = "com.emm.mygame.Destination\$School"
+        const val LESSONS: String = "com.emm.mygame.Destination\$Lessons"
         const val WAIT_MILLIS: Long = 5_000
     }
 }

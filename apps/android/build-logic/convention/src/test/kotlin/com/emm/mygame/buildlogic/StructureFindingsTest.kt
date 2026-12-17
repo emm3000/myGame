@@ -111,17 +111,17 @@ class StructureFindingsTest {
 
     @Test
     fun `flags two production files that share a name`() {
-        val schoolPieces = SourceFile("feature/school/src/main/kotlin/FramePieces.kt", "val framePieces: Int = 1\n")
+        val lessonsPieces = SourceFile("feature/lessons/src/main/kotlin/FramePieces.kt", "val framePieces: Int = 1\n")
         val reviewPieces = SourceFile("feature/learning/src/main/kotlin/FramePieces.kt", "val framePieces: Int = 2\n")
 
         assertEquals(
             listOf(
                 "duplicate-name feature/learning/src/main/kotlin/FramePieces.kt: FramePieces.kt is also " +
-                    "feature/school/src/main/kotlin/FramePieces.kt",
-                "duplicate-name feature/school/src/main/kotlin/FramePieces.kt: FramePieces.kt is also " +
+                    "feature/lessons/src/main/kotlin/FramePieces.kt",
+                "duplicate-name feature/lessons/src/main/kotlin/FramePieces.kt: FramePieces.kt is also " +
                     "feature/learning/src/main/kotlin/FramePieces.kt",
             ),
-            findingsOf(schoolPieces, reviewPieces),
+            findingsOf(lessonsPieces, reviewPieces),
         )
     }
 
@@ -143,8 +143,8 @@ class StructureFindingsTest {
 
     @Test
     fun `passes a production file and a test file that share a name`() {
-        val production = SourceFile("feature/school/src/main/kotlin/Lookup.kt", "val lookup: Int = 1\n")
-        val test = SourceFile("feature/school/src/test/kotlin/Lookup.kt", "val lookup: Int = 2\n")
+        val production = SourceFile("feature/lessons/src/main/kotlin/Lookup.kt", "val lookup: Int = 1\n")
+        val test = SourceFile("feature/lessons/src/test/kotlin/Lookup.kt", "val lookup: Int = 2\n")
 
         assertEquals(emptyList<String>(), findingsOf(production, test))
     }

@@ -32,7 +32,7 @@ sealed interface Destination : NavKey {
     data object Today : Destination
 
     @Serializable
-    data object School : Destination
+    data object Lessons : Destination
 
     @Serializable
     data object Settings : Destination
@@ -47,5 +47,5 @@ sealed interface Destination : NavKey {
     data class LessonWords(val lesson: LessonId, val walked: List<LessonId>) : Destination
 
     @Serializable
-    data class SchoolText(val text: TextId) : Destination
+    data class LessonsText(val text: TextId) : Destination
 }
