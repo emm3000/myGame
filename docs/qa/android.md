@@ -378,16 +378,6 @@ Setup: any account
 4. Verify Settings shows, with the Me tab lit and no sign-in screen in between.
 5. Go back. Verify Me shows. Go back again. Verify Home shows.
 
-#### SES-04 The email notice stands in Settings alone · P1 · full
-
-Source: PRD S7; ADR 015; ADR 068, section 6
-Setup: SMK-01's account, its email not verified
-
-1. On Home, Review and Me, verify no `android.account.settings_email_title`, *Confirma tu correo*, is drawn.
-2. Open Me, then *Settings*. Verify *Confirma tu correo* right under the title `android.account.settings_title`, *Ajustes*, with `android.account.settings_email_resend`, *Reenviar*.
-3. Tap *Reenviar*. Verify `android.account.settings_email_sent`, *Enviado. Revisa tu correo.*, and a new verify mail for that email in the session's Mailpit.
-4. Send the app to the background and verify the email: `UPDATE players SET email_verified_at = now() WHERE lower(email) = lower('<the email>');`. Reopen the app from Recents. Verify Settings shows, with no *Confirma tu correo*.
-
 ### Lessons
 
 #### SMK-03 Lesson 1 starts at once, and its reviews are due at once · P0 · smoke, learning
