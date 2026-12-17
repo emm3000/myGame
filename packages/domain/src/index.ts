@@ -97,6 +97,7 @@ export {
   type KeepGoingWord,
   keepGoingWordsOf,
 } from '#learning/frames/domain/keepGoingWordsOf'
+export { type LessonReading, lessonReadingOf } from '#learning/frames/domain/lessonReadingOf'
 export { openTextsOf, type TextLearner } from '#learning/frames/domain/openTextsOf'
 export { readingFrameOf } from '#learning/frames/domain/readingFrameOf'
 export type { Text, TextId } from '#learning/frames/domain/Text'
