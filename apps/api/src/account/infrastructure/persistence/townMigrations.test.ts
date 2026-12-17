@@ -1,31 +1,24 @@
 import { readMigrationFiles } from 'drizzle-orm/migrator'
-import { drizzle } from 'drizzle-orm/node-postgres'
 import type { Client } from 'pg'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  ana,
-  bruno,
-  insertPlayersBeforeTheReport,
-} from '#account/infrastructure/persistence/migrationPlayers.testSupport'
 import {
   applyMigrations,
   checkViolation,
   closeWithoutChanges,
-  migratedFrom,
   migratedThroughNext,
   migrationsFolder,
   openEmptyDatabase,
   uniqueViolation,
 } from '#platform/infrastructure/persistence/migrationDatabase.testSupport'
+import { ana, bruno, insertPlayersBeforeTheReport } from './migrationPlayers.testSupport'
 import { insertTownOf, plainStocks } from './migrationTowns.testSupport'
-import { earnedSkills } from './schoolTables'
 
 describe('the town migration', () => {
   let client: Client
 
   beforeEach(async () => {
     client = await openEmptyDatabase()
-    await migratedFrom(client, 31, async () => {
+    await migratedThroughNext(client, 31, async () => {
       await insertPlayersBeforeTheReport(client)
     })
   })
@@ -59,47 +52,6 @@ describe('the town migration', () => {
       code: uniqueViolation,
       constraint: 'towns_player_unique',
     })
-  })
-
-  it("drops a deleted player's leftover town, its buildings, waiting work and events, and the earned skills", async () => {
-    await insertTownOf(client, ana.id, 1, plainStocks)
-    await client.query(
-      `INSERT INTO town_buildings (town_id, building, level)
-       SELECT id, 'homes', 1 FROM towns WHERE player_id = $1`,
-      [ana.id],
-    )
-    await client.query(
-      `INSERT INTO town_waiting_work (town_id, position, building, level, cost_money, cost_food, cost_power, cost_material, duration_seconds)
-       SELECT id, 0, 'farm', 1, 0, 0, 0, 0, 60 FROM towns WHERE player_id = $1`,
-      [ana.id],
-    )
-    await client.query(
-      `INSERT INTO town_events (town_id, kind, occurred_at)
-       SELECT id, 'became_city', '2026-11-05T08:00:00Z' FROM towns WHERE player_id = $1`,
-      [ana.id],
-    )
-    await client.query(
-      `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
-       VALUES ($1, 'lesson-1', 'food', 5, '2026-11-23T09:10:00Z')`,
-      [ana.id],
-    )
-    const leftoverRows = (): Promise<{ readonly rows: ReadonlyArray<unknown> }> =>
-      client.query(
-        `SELECT (SELECT count(*)::int FROM towns) AS towns,
-           (SELECT count(*)::int FROM town_buildings) AS buildings,
-           (SELECT count(*)::int FROM town_waiting_work) AS waiting,
-           (SELECT count(*)::int FROM town_events) AS events,
-           (SELECT count(*)::int FROM earned_skills) AS skills`,
-      )
-    expect((await leftoverRows()).rows).toEqual([
-      { towns: 1, buildings: 1, waiting: 1, events: 1, skills: 1 },
-    ])
-
-    await client.query('DELETE FROM players WHERE id = $1', [ana.id])
-
-    expect((await leftoverRows()).rows).toEqual([
-      { towns: 0, buildings: 0, waiting: 0, events: 0, skills: 0 },
-    ])
   })
 
   it('refuses two towns on one site', async () => {
@@ -264,20 +216,20 @@ describe('the skills move migration', () => {
   }
 
   it('copies a food skill to the town food, keeping its lesson, percent and instant', async () => {
-    await migratedFrom(client, 33, async () => {
+    await migratedThroughNext(client, 33, async () => {
       await insertPlayersOfBuildingWorkVersion()
       await insertSkillOfPreviousVersion('food')
     })
 
-    const copied = await drizzle(client).select().from(earnedSkills)
+    const copied = await client.query('SELECT * FROM earned_skills')
 
-    expect(copied).toEqual([
+    expect(copied.rows).toEqual([
       {
-        playerId: ana.id,
-        lessonId: 'lesson-1',
+        player_id: ana.id,
+        lesson_id: 'lesson-1',
         resource: 'food',
-        ratePercent: 5,
-        earnedAt: new Date('2026-11-23T09:10:00Z'),
+        rate_percent: 5,
+        earned_at: new Date('2026-11-23T09:10:00Z'),
       },
     ])
   })

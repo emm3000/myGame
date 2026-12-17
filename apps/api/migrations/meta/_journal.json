@@ -421,6 +421,13 @@
       "when": 1797469017100,
       "tag": "0059_report_instant_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797510786269,
+      "tag": "0060_town_drop",
+      "breakpoints": true
     }
   ]
 }

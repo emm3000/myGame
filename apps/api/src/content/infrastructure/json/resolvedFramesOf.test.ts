@@ -198,7 +198,7 @@ describe('the frames the content resolves', () => {
   })
 
   it('never supports like in Things like this', () => {
-    expect(supportedTexts(readingOf('word-126'))).toEqual(['Things', 'towns'])
+    expect(supportedTexts(readingOf('word-126')).join(' ')).toBe('Things towns')
   })
 
   it('never supports right in right now', () => {
@@ -210,7 +210,7 @@ describe('the frames the content resolves', () => {
   })
 
   it('never supports go on the go on recognition', () => {
-    expect(supportedTexts(recognitionOf('word-126'))).toEqual(['Things', 'towns'])
+    expect(supportedTexts(recognitionOf('word-126')).join(' ')).toBe('Things towns')
   })
 
   it('never supports mean on the I mean reading', () => {

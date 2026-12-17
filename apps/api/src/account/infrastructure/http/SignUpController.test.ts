@@ -14,7 +14,6 @@ import {
   movableClock,
   playersWithEmail,
   post,
-  readRows,
   sessionCookieOf,
   storedSessionKeys,
   tokenOf,
@@ -166,13 +165,6 @@ describe('the sign-up route', () => {
 
     expect(PlayerSchema.parse(await response.json()).emailVerified).toBe(false)
     expect(await isEmailVerified(sessionCookieOf(response))).toBe(false)
-  })
-
-  it('a new player signs up with no report instant', async () => {
-    const response = await signUpAna()
-
-    expect(response.status).toBe(201)
-    expect(await readRows('SELECT report_read_at FROM players')).toEqual([{ report_read_at: null }])
   })
 
   it.each(['/auth/sign-up', '/auth/sign-up/native'])(

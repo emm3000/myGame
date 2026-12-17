@@ -1,13 +1,10 @@
-import { readMigrationFiles } from 'drizzle-orm/migrator'
 import type { Client } from 'pg'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ana } from '#account/infrastructure/persistence/migrationPlayers.testSupport'
 import {
-  applyMigrations,
   checkViolation,
   closeWithoutChanges,
   migratedThroughNext,
-  migrationsFolder,
   openEmptyDatabase,
   uniqueViolation,
 } from '#platform/infrastructure/persistence/migrationDatabase.testSupport'
@@ -19,24 +16,23 @@ describe('the band starts migration', () => {
 
   beforeEach(async () => {
     client = await openEmptyDatabase()
-    const migrations = readMigrationFiles({ migrationsFolder })
-    await applyMigrations(client, migrations.slice(0, bandStartsMigrationIndex))
-    await client.query(
-      `INSERT INTO players (id, email, password_hash, created_at, digest_acknowledged_at, report_read_at)
-       VALUES ($1, $2, 'argon2id-hash', '2026-09-22T08:00:00Z', '2026-09-22T08:00:00Z', '2026-09-22T08:00:00Z')`,
-      [ana.id, ana.email],
-    )
-    await client.query(
-      `INSERT INTO cards (player_id, word_id, state, step, entered_at)
-       VALUES ($1, 'lesson-1-1', 'learning', 0, '2026-11-02T09:00:00Z')`,
-      [ana.id],
-    )
-    await client.query(
-      `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
-       VALUES ($1, 'lesson-1', 'food', 5, '2026-11-23T09:10:00Z')`,
-      [ana.id],
-    )
-    await applyMigrations(client, migrations.slice(bandStartsMigrationIndex))
+    await migratedThroughNext(client, bandStartsMigrationIndex, async () => {
+      await client.query(
+        `INSERT INTO players (id, email, password_hash, created_at, digest_acknowledged_at, report_read_at)
+         VALUES ($1, $2, 'argon2id-hash', '2026-09-22T08:00:00Z', '2026-09-22T08:00:00Z', '2026-09-22T08:00:00Z')`,
+        [ana.id, ana.email],
+      )
+      await client.query(
+        `INSERT INTO cards (player_id, word_id, state, step, entered_at)
+         VALUES ($1, 'lesson-1-1', 'learning', 0, '2026-11-02T09:00:00Z')`,
+        [ana.id],
+      )
+      await client.query(
+        `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
+         VALUES ($1, 'lesson-1', 'food', 5, '2026-11-23T09:10:00Z')`,
+        [ana.id],
+      )
+    })
   })
 
   afterEach(async () => {
