@@ -6,6 +6,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewHint
@@ -13,6 +14,7 @@ import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
+import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
@@ -127,31 +129,46 @@ private val previewReviewing: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
     isDealtFromStack = false,
 )
 
+private val previewShownSchool: ReviewUiState.ShownWord = ReviewUiState.ShownWord(
+    meaning = LearnerWords.Meaning("escuela", WordSupport.Language.Spanish),
+    sentence = listOf(
+        KeepGoingSpan(span = FrameSpan(text = "The kids walk to ", support = null), isReadWord = false),
+        KeepGoingSpan(span = FrameSpan(text = "school", support = null), isReadWord = true),
+        KeepGoingSpan(span = FrameSpan(text = ".", support = null), isReadWord = false),
+    ),
+)
+
 private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
     firstTryCount = 2,
     answeredCount = 4,
     missed = listOf(
         ReviewUiState.MissedWord(
+            id = WordId("lesson-1-2"),
             word = "school",
             gloss = "escuela",
+            shown = previewShownSchool,
             remaining = 10.minutes,
             dueAt = Instant.parse("2026-11-05T13:00:00Z"),
         ),
         ReviewUiState.MissedWord(
+            id = WordId("lesson-units-2"),
             word = "that sort of thing",
             gloss = "ese tipo de cosas",
+            shown = null,
             remaining = 1.days,
             dueAt = Instant.parse("2026-11-06T12:50:00Z"),
         ),
     ),
 )
 
-private val previewNavigation: ReviewNavigation = ReviewNavigation(onHomeOpen = {}, onClose = {})
+private val previewNavigation: ReviewNavigation =
+    ReviewNavigation(onPracticeOpen = {}, onHomeOpen = {}, onClose = {})
 
 private val previewEnd: ReviewUiState.NothingDue = ReviewUiState.NothingDue(
     dueAt = Instant.parse("2026-11-05T13:00:00Z"),
     isReviewDue = false,
     sitting = previewSitting,
+    wayOn = ReviewUiState.EndWayOn.Practice(listOf(WordId("lesson-1-2"))),
 )
 
 private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {

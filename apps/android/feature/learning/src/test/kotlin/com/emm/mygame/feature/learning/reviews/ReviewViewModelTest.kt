@@ -97,7 +97,12 @@ class ReviewViewModelTest {
 
         viewModel.state.test {
             assertEquals(
-                ReviewUiState.NothingDue(dueAt = skewedDevice + 9.minutes, isReviewDue = false, sitting = null),
+                ReviewUiState.NothingDue(
+                    dueAt = skewedDevice + 9.minutes,
+                    isReviewDue = false,
+                    sitting = null,
+                    wayOn = ReviewUiState.EndWayOn.Home,
+                ),
                 expectMostRecentItem(),
             )
         }
@@ -406,7 +411,12 @@ class ReviewViewModelTest {
             viewModel.onIntent(ReviewIntent.CheckTapped)
             runCurrent()
             assertEquals(
-                ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, isReviewDue = false, sitting = null),
+                ReviewUiState.NothingDue(
+                    dueAt = firstReadAt + 9.minutes,
+                    isReviewDue = false,
+                    sitting = null,
+                    wayOn = ReviewUiState.EndWayOn.Home,
+                ),
                 expectMostRecentItem(),
             )
         }

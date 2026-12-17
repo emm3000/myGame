@@ -7,20 +7,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import com.emm.mygame.core.designsystem.frame.MyGameCard
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.text.englishTextOf
+import com.emm.mygame.core.designsystem.text.spokenText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
+import com.emm.mygame.core.model.learning.WordSupport
+import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.projection.FinishClock
 import com.emm.mygame.core.projection.finishClockOf
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
+import com.emm.mygame.core.ui.toMyGameSupport
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import java.time.ZoneId
@@ -52,13 +57,27 @@ private fun MissedWordRow(missed: ReviewUiState.MissedWord, modifier: Modifier =
             style = MyGameTypography.title,
             color = MyGameTheme.colors.ink,
         )
-        MyGameText(text = missed.gloss, style = MyGameTypography.body, color = MyGameTheme.colors.ink)
+        MyGameText(text = missed.meaning(), style = MyGameTypography.body, color = MyGameTheme.colors.ink)
+        missed.shown?.let { shown: ReviewUiState.ShownWord ->
+            MyGameText(
+                text = markedSentenceOf(shown.sentence),
+                style = MyGameTypography.reading,
+                color = MyGameTheme.colors.ink,
+            )
+        }
         MyGameText(
             label = rememberPlayerCopy().returnOf(missed),
             style = MyGameTypography.caption,
             color = MyGameTheme.colors.inkMuted,
         )
     }
+}
+
+private fun ReviewUiState.MissedWord.meaning(): AnnotatedString {
+    val sent: LearnerWords.Meaning = shown?.meaning ?: return AnnotatedString(gloss)
+    return WordSupport(shown = WordSupport.Shown.Beside, text = sent.text, language = sent.language)
+        .toMyGameSupport()
+        .spokenText()
 }
 
 private fun PlayerCopy.returnOf(missed: ReviewUiState.MissedWord): MyGameLabel {

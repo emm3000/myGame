@@ -1,59 +1,25 @@
 package com.emm.mygame.feature.learning.reviews
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
-import com.emm.mygame.core.designsystem.control.MyGameGoOutlinedButton
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
 import com.emm.mygame.core.designsystem.text.MyGameLabel
-import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.sentence.SentenceGradeChoices
+import com.emm.mygame.feature.learning.reviews.sitting.EndWaysOn
+import com.emm.mygame.feature.learning.reviews.sitting.GoHomeWayOn
 
 @Composable
-internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onHomeOpen: () -> Unit) {
+internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, navigation: ReviewNavigation) {
     when (state) {
         ReviewUiState.Loading, ReviewUiState.Failed -> Unit
         is ReviewUiState.Reviewing -> ReviewingWayOn(reviewing = state, onIntent = onIntent)
-        ReviewUiState.NoCards, is ReviewUiState.LessonReady -> GoHomeWayOn(onHomeOpen = onHomeOpen)
-        is ReviewUiState.NothingDue -> EndWayOn(end = state, onIntent = onIntent, onHomeOpen = onHomeOpen)
-    }
-}
-
-@Composable
-private fun GoHomeWayOn(onHomeOpen: () -> Unit, modifier: Modifier = Modifier) {
-    MyGameWayOn(
-        label = chromeResource(R.string.review_go_home),
-        isBusy = false,
-        busyDescription = waitingLabel(),
-        onClick = onHomeOpen,
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun EndWayOn(
-    end: ReviewUiState.NothingDue,
-    onIntent: (ReviewIntent) -> Unit,
-    onHomeOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
-        GoHomeWayOn(onHomeOpen = onHomeOpen)
-        if (end.isReviewDue) {
-            MyGameGoOutlinedButton(
-                label = chromeResource(R.string.review_start),
-                isBusy = false,
-                busyDescription = waitingLabel(),
-                onClick = { onIntent(ReviewIntent.StartTapped) },
-            )
-        }
+        ReviewUiState.NoCards, is ReviewUiState.LessonReady -> GoHomeWayOn(onHomeOpen = navigation.onHomeOpen)
+        is ReviewUiState.NothingDue -> EndWaysOn(end = state, onIntent = onIntent, navigation = navigation)
     }
 }
 

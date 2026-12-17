@@ -3,8 +3,12 @@ package com.emm.mygame.feature.learning.reviews
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewVerdict
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.words.LearnerWords
+import com.emm.mygame.feature.learning.reviews.sitting.EndAnswer
 import com.emm.mygame.feature.learning.reviews.sitting.Sitting
+import com.emm.mygame.feature.learning.reviews.sitting.wayOnAfter
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -15,7 +19,13 @@ internal data class ReviewServerView(
     val isAnswerInDoubt: Boolean,
     val learner: LearnerSnapshot?,
     val sitting: Sitting,
+    val words: EndAnswer<LearnerWords>,
 ) {
+
+    fun opened(sitting: Sitting): ReviewServerView = copy(sitting = sitting, words = EndAnswer.Awaited)
+
+    fun rated(word: WordId, verdict: ReviewVerdict): ReviewServerView =
+        copy(sitting = sitting.answered(word, verdict), words = EndAnswer.Awaited)
 
     fun dealt(reviews: DueReviews): ReviewServerView = copy(
         readFirstOnArrival = readFirstOnArrival ?: reviews.readFirst,
@@ -48,7 +58,8 @@ internal data class ReviewServerView(
         ReviewUiState.NothingDue(
             dueAt = nextDueAt - gap,
             isReviewDue = isReviewDue,
-            sitting = sitting.endAt(now, gap),
+            sitting = sitting.endAt(now, gap, words),
+            wayOn = wayOnAfter(sitting, words),
         )
 
     companion object {
@@ -59,6 +70,7 @@ internal data class ReviewServerView(
             isAnswerInDoubt = false,
             learner = null,
             sitting = Sitting.none,
+            words = EndAnswer.Awaited,
         )
     }
 }

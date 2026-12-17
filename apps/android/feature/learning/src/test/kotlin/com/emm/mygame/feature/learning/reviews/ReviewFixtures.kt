@@ -29,6 +29,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.TestClock
@@ -40,7 +41,7 @@ import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertTrue
 import kotlin.time.Instant
 
-internal val nowhere: ReviewNavigation = ReviewNavigation(onHomeOpen = {}, onClose = {})
+internal val nowhere: ReviewNavigation = ReviewNavigation(onPracticeOpen = {}, onHomeOpen = {}, onClose = {})
 
 internal val isPlaced: SemanticsMatcher = SemanticsMatcher("is placed") { node -> node.layoutInfo.isPlaced }
 
@@ -72,9 +73,10 @@ internal fun TestScope.openReview(
     learner: FakeLearnerRepository = FakeLearnerRepository(),
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     dealt: DealtReviews = DealtReviews.AllDue,
+    words: FakeLearnerWordsRepository = FakeLearnerWordsRepository(),
 ): ReviewViewModel {
     val viewModel: ReviewViewModel =
-        ReviewViewModel(dealt, learning, learner, voice, TestClock(testScheduler, deviceNow))
+        ReviewViewModel(dealt, learning, learner, words, voice, TestClock(testScheduler, deviceNow))
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
