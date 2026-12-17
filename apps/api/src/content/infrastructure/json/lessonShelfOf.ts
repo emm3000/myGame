@@ -93,6 +93,7 @@ export const lessonShelfOf = (files: LessonContentFiles): LessonShelf => {
     })),
     keepGoing: files.curriculum.keepGoing,
     keptSecondsBeforeDue: files.curriculum.keptSecondsBeforeDue,
+    wordsToWorkOn: files.curriculum.wordsToWorkOn,
     feedbackBudget: files.curriculum.feedbackBudget,
   }
 }

@@ -6,6 +6,7 @@ const curriculum = {
   lessonIds: ['lesson-1'],
   keepGoing: { wordsPerRead: 10, secondsBeforeDue: 86_400 },
   keptSecondsBeforeDue: 28_800,
+  wordsToWorkOn: { misses: 2, lastReviews: 6, wordsPerRead: 10 },
   feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
 }
 
@@ -35,6 +36,23 @@ describe('CurriculumContentSchema', () => {
 
     expect(CurriculumContentSchema.safeParse(withoutKeptSeconds).success).toBe(false)
   })
+
+  it('rejects a curriculum that does not say which words are to work on', () => {
+    const { wordsToWorkOn: _, ...withoutWordsToWorkOn } = curriculum
+
+    expect(CurriculumContentSchema.safeParse(withoutWordsToWorkOn).success).toBe(false)
+  })
+
+  it.each(['misses', 'lastReviews', 'wordsPerRead'])(
+    'rejects words to work on of no %s',
+    (term) => {
+      const wordsToWorkOn = { ...curriculum.wordsToWorkOn, [term]: 0 }
+
+      expect(CurriculumContentSchema.safeParse({ ...curriculum, wordsToWorkOn }).success).toBe(
+        false,
+      )
+    },
+  )
 
   it('rejects a key the curriculum does not know', () => {
     expect(CurriculumContentSchema.safeParse({ ...curriculum, bands: 3 }).success).toBe(false)

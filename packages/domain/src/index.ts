@@ -179,6 +179,7 @@ export { glossOf } from '#learning/scaffold/domain/glossOf'
 export type { Scaffold } from '#learning/scaffold/domain/Scaffold'
 export type { WordSupport } from '#learning/scaffold/domain/WordSupport'
 export { wordSupportOf } from '#learning/scaffold/domain/wordSupportOf'
+export type { WordsToWorkOnTerms } from '#learning/words/domain/WordsToWorkOnTerms'
 export { dueInstantOf } from '#memory/domain/dueInstantOf'
 export {
   MemoryCard,

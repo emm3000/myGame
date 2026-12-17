@@ -7,6 +7,7 @@ import type {
   PlacementWord,
   ShelvedLesson,
   Text,
+  WordsToWorkOnTerms,
 } from '@mygame/domain'
 import type { ResolvedFrames } from './resolvedFramesOf'
 
@@ -21,5 +22,6 @@ export type LessonShelf = {
   readonly texts: ReadonlyArray<Text>
   readonly keepGoing: KeepGoingTerms
   readonly keptSecondsBeforeDue: number
+  readonly wordsToWorkOn: WordsToWorkOnTerms
   readonly feedbackBudget: FeedbackBudget
 }
