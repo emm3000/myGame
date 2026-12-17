@@ -19,7 +19,6 @@
     <string name="lessons_go_to_lessons">Go to your lessons</string>
     <string name="lessons_go_to_reviews">Go to the reviews</string>
     <string name="lessons_kept_every_word">These words are close to their review</string>
-    <string name="lessons_kept_words">{count, plural, =1 {1 more is close to its review} other {{count, number,0} more are close to their review}}</string>
     <string name="lessons_lesson_aloud">Now say them out loud</string>
     <string name="lessons_lesson_nothing_to_read">No words to read now.</string>
     <string name="lessons_lesson_read_words">Read the words</string>

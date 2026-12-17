@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.CopyReader
 import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.PlayerCopy
+import com.emm.mygame.core.ui.keptCountLineOf
 
 private fun CopyReader.refusalLineOf(refusal: LessonsUiState.StartRefusal): String = when (refusal) {
     LessonsUiState.StartRefusal.LessonNotFound -> text(R.string.lessons_refusal_lesson_not_found)
@@ -36,9 +37,6 @@ internal fun PlayerCopy.keptWordsLineOf(node: PathNode.Lesson): MyGameLabel? = w
     node.words.isEmpty() -> chrome(R.string.lessons_kept_every_word)
     else -> keptCountLineOf(node.keptWordCount)
 }
-
-internal fun PlayerCopy.keptCountLineOf(count: Int): MyGameLabel =
-    chrome(R.string.lessons_kept_words, "count" to count)
 
 internal val lessonsDurationCopy: DurationCopy = DurationCopy(
     minutesSeconds = R.string.lessons_duration_minutes_seconds,

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_kept_words">{count, plural, =1 {1 más está cerca de su repaso} other {{count, number,0} más están cerca de su repaso}}</string>
     <string name="ui_lesson_close">Cerrar</string>
     <string name="ui_voice_listen">Escuchar</string>
     <string name="ui_voice_listen_blocked">Townword no puede usar una voz de inglés de Estados Unidos en tu teléfono ahora mismo.</string>
