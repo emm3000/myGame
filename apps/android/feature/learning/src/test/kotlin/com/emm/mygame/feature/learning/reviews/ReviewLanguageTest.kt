@@ -96,6 +96,7 @@ class ReviewLanguageTest {
         dueAt = Instant.parse("2026-11-08T12:00:00Z"),
         isReviewDue = false,
         sitting = null,
+        wayOn = ReviewUiState.EndWayOn.Home,
     )
 
     private fun show(language: CopyLanguage, state: ReviewUiState) {

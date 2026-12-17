@@ -75,7 +75,7 @@ class SittingViewModelTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
         val viewModel: ReviewViewModel = endedOnACoffeeMissedThenHad(learning)
 
-        assertEquals(listOf("coffee"), viewModel.missedWords())
+        assertEquals(listOf("coffee"), viewModel.missedWords().map(ReviewUiState.MissedWord::word))
     }
 
     @Test
@@ -85,8 +85,10 @@ class SittingViewModelTest {
 
         assertEquals(
             ReviewUiState.MissedWord(
+                id = coffeeRecall.wordId,
                 word = "coffee",
                 gloss = "café",
+                shown = null,
                 remaining = 12.minutes,
                 dueAt = firstReadAt + 12.minutes,
             ),
@@ -102,7 +104,7 @@ class SittingViewModelTest {
         answer(learning, viewModel, hadHome, reread = dueNow(coffeeRecall))
         answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(nextDueAt))
 
-        assertEquals(listOf("coffee"), viewModel.missedWords())
+        assertEquals(listOf("coffee"), viewModel.missedWords().map(ReviewUiState.MissedWord::word))
     }
 
     @Test
@@ -140,7 +142,8 @@ class SittingViewModelTest {
         viewModel.onIntent(ReviewIntent.ScreenShown)
         runCurrent()
 
-        assertEquals(listOf("coffee") to true, viewModel.missedWords() to viewModel.end().isReviewDue)
+        assertEquals(listOf("coffee"), viewModel.missedWords().map(ReviewUiState.MissedWord::word))
+        assertTrue(viewModel.end().isReviewDue)
     }
 
     @Test
@@ -238,44 +241,4 @@ class SittingViewModelTest {
     private fun dueAgainAt(readAt: Instant): ReviewsReadResult = ReviewsReadResult.Read(
         DueReviews(due = listOf(coffeeRecall), readFirst = emptyList(), nextDueAt = null, readAt = readAt),
     )
-
-    private fun TestScope.answer(
-        learning: FakeLearningRepository,
-        viewModel: ReviewViewModel,
-        verdict: ReviewVerdict,
-        reread: ReviewsReadResult,
-    ) {
-        learning.answerReview(ReviewAnswerResult.Answered(verdict))
-        learning.answerRead(reread)
-        runCurrent()
-        viewModel.onIntent(ReviewIntent.AnswerChanged("typed"))
-        viewModel.onIntent(ReviewIntent.CheckTapped)
-        runCurrent()
-        viewModel.onIntent(ReviewIntent.NextTapped)
-        runCurrent()
-    }
-
-    private fun ReviewViewModel.end(): ReviewUiState.NothingDue = state.value as ReviewUiState.NothingDue
-
-    private fun ReviewViewModel.missedWords(): List<String> =
-        end().sitting?.missed.orEmpty().map(ReviewUiState.MissedWord::word)
-
-    private companion object {
-        val hadHome: ReviewVerdict = ReviewVerdict.Correct(
-            word = "home",
-            gloss = "casa",
-            dueAt = firstReadAt + 10.minutes,
-            retainedLesson = null,
-        )
-        val closeHome: ReviewVerdict =
-            ReviewVerdict.Close(word = "home", gloss = "casa", dueAt = firstReadAt + 10.minutes)
-        val missedCoffee: ReviewVerdict =
-            ReviewVerdict.Wrong(word = "coffee", gloss = "café", dueAt = firstReadAt + 1.minutes)
-        val hadCoffee: ReviewVerdict = ReviewVerdict.Correct(
-            word = "coffee",
-            gloss = "café",
-            dueAt = firstReadAt + 12.minutes,
-            retainedLesson = null,
-        )
-    }
 }

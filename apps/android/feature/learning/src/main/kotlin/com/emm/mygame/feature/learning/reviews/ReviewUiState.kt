@@ -1,12 +1,14 @@
 package com.emm.mygame.feature.learning.reviews
 
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewHint
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.placement.ChoiceId
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -19,7 +21,12 @@ sealed interface ReviewUiState {
 
     data object NoCards : ReviewUiState
 
-    data class NothingDue(val dueAt: Instant, val isReviewDue: Boolean, val sitting: SittingEnd?) : ReviewUiState
+    data class NothingDue(
+        val dueAt: Instant,
+        val isReviewDue: Boolean,
+        val sitting: SittingEnd?,
+        val wayOn: EndWayOn,
+    ) : ReviewUiState
 
     data class LessonReady(val lesson: LessonId, val number: Int?) : ReviewUiState
 
@@ -151,5 +158,23 @@ sealed interface ReviewUiState {
 
     data class SittingEnd(val firstTryCount: Int, val answeredCount: Int, val missed: List<MissedWord>)
 
-    data class MissedWord(val word: String, val gloss: String, val remaining: Duration, val dueAt: Instant)
+    data class MissedWord(
+        val id: WordId,
+        val word: String,
+        val gloss: String,
+        val shown: ShownWord?,
+        val remaining: Duration,
+        val dueAt: Instant,
+    )
+
+    data class ShownWord(val meaning: LearnerWords.Meaning, val sentence: List<KeepGoingSpan>)
+
+    sealed interface EndWayOn {
+
+        data object Reading : EndWayOn
+
+        data class Practice(val words: List<WordId>) : EndWayOn
+
+        data object Home : EndWayOn
+    }
 }

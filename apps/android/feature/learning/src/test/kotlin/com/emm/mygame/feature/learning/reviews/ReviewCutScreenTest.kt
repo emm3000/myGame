@@ -14,6 +14,7 @@ import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewHintResult
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.feature.learning.reviews.sentence.homeComparison
@@ -103,6 +104,7 @@ class ReviewCutScreenTest {
                 DealtReviews.AllDue,
                 learning,
                 FakeLearnerRepository(),
+                FakeLearnerWordsRepository(),
                 FakePhoneVoice(canSpeak = true),
                 FirstReadClock,
             )

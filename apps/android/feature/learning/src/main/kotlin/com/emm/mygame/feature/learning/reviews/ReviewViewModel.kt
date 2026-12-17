@@ -12,12 +12,13 @@ import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.SentenceGrade
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
-import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.serverNow
+import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.feature.learning.reviews.sentence.turnedTo
+import com.emm.mygame.feature.learning.reviews.sitting.EndReads
 import com.emm.mygame.feature.learning.reviews.sitting.Sitting
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -31,7 +32,8 @@ import kotlinx.coroutines.launch
 class ReviewViewModel(
     private val dealt: DealtReviews,
     private val learning: LearningRepository,
-    private val learner: LearnerRepository,
+    learner: LearnerRepository,
+    words: LearnerWordsRepository,
     phoneVoice: PhoneVoice,
     private val clock: Clock,
 ) : ViewModel() {
@@ -42,9 +44,9 @@ class ReviewViewModel(
 
     private val voice = ReviewVoice(phoneVoice)
 
-    private var reads: ReviewReads = ReviewReads.none
+    private val endReads = EndReads(learner, words, viewModelScope, ::follow)
 
-    private var learnerReading: Job? = null
+    private var reads: ReviewReads = ReviewReads.none
 
     private var server: ReviewServerView = ReviewServerView.none
 
@@ -97,11 +99,11 @@ class ReviewViewModel(
     }
 
     private fun open(sitting: Sitting = server.sitting) {
-        server = server.copy(sitting = sitting)
+        server = server.opened(sitting)
         reads.cancel()
         voice.stopOwn()
         _state.value = ReviewUiState.Loading
-        readLearner()
+        endReads.readLearner()
         val reading: Job = viewModelScope.launch {
             when (val answer: ReviewsReadResult = learning.reviews()) {
                 ReviewsReadResult.Unreachable -> _state.value = ReviewUiState.Failed
@@ -115,15 +117,12 @@ class ReviewViewModel(
         voice.leaveCard()
         val rereading: Job = viewModelScope.launch { rereadWhenDue(nextDueAt, isReviewDue) }
         reads = reads.copy(rereading = rereading)
+        endReads.readWordsAfter(server.sitting)
     }
 
-    private fun readLearner() {
-        learnerReading?.cancel()
-        learnerReading = viewModelScope.launch {
-            val read: LearnerSnapshot = learner.readTriedTwice() ?: return@launch
-            server = server.copy(learner = read)
-            _state.value = _state.value.withLearner(read)
-        }
+    private fun follow(change: (ReviewServerView) -> ReviewServerView) {
+        server = change(server)
+        _state.value = _state.value.withServer(server, serverNow(clock, server.gap))
     }
 
     private fun present(reviews: DueReviews, isDealtFromStack: Boolean) {
@@ -145,12 +144,13 @@ class ReviewViewModel(
 
     private suspend fun rereadWhenDue(nextDueAt: Instant, isReviewDue: Boolean) {
         val now: Instant = serverNow(clock, server.gap)
-        val end: ReviewUiState.NothingDue = server.endAt(nextDueAt, now, isReviewDue)
-        _state.value = end
+        _state.value = server.endAt(nextDueAt, now, isReviewDue)
         delay(countdownTo(finishesAt = nextDueAt, now = now))
         val reread: DueReviews = measured(learning.reviewsOnceReached())
         if (reread.due.isEmpty()) return present(reread, isDealtFromStack = false)
+        val end: ReviewUiState.NothingDue = _state.value as? ReviewUiState.NothingDue ?: return
         _state.value = end.copy(isReviewDue = true)
+        endReads.readWordsAfter(server.sitting)
     }
 
     private fun edit(change: (ReviewUiState.Reviewing) -> ReviewUiState.Reviewing) {
@@ -201,10 +201,10 @@ class ReviewViewModel(
             return drawn { it.turnedTo(ReviewUiState.SentenceStage.Compared(verdict.comparison)) }
         }
         if (verdict == ReviewVerdict.NearMiss) return stepTo(step)
-        server = server.copy(sitting = server.sitting.answered(card.wordId, verdict))
+        server = server.rated(card.wordId, verdict)
         val reread: DueReviews? = (learning.reviews() as? ReviewsReadResult.Read)?.reviews?.let(::measured)
         server = server.copy(reread = reread)
-        if (server.isLearnerReadDueAfter(verdict)) readLearner()
+        if (server.isLearnerReadDueAfter(verdict)) endReads.readLearner()
         stepTo(step)
     }
 

@@ -16,6 +16,7 @@ val learningBindings: Module
                 dealt = dealt,
                 learning = get(),
                 learner = get(),
+                words = get(),
                 phoneVoice = get(),
                 clock = get(),
             )

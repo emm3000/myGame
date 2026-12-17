@@ -132,7 +132,12 @@ class ReviewEndScreenTest {
     }
 
     private fun nothingDue(sitting: ReviewUiState.SittingEnd?): ReviewUiState.NothingDue =
-        ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, isReviewDue = false, sitting = sitting)
+        ReviewUiState.NothingDue(
+            dueAt = firstReadAt + 9.minutes,
+            isReviewDue = false,
+            sitting = sitting,
+            wayOn = ReviewUiState.EndWayOn.Home,
+        )
 
     private val lessonTwoRetained: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
         walked = 0,

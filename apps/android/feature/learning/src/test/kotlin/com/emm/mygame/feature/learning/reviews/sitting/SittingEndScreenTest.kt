@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.control.GO_OUTLINED_PILL
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -187,10 +188,22 @@ class SittingEndScreenTest {
     }
 
     private fun missedOf(word: String, gloss: String, dueAt: Instant): ReviewUiState.MissedWord =
-        ReviewUiState.MissedWord(word = word, gloss = gloss, remaining = dueAt - endedAt, dueAt = dueAt)
+        ReviewUiState.MissedWord(
+            id = WordId(word),
+            word = word,
+            gloss = gloss,
+            shown = null,
+            remaining = dueAt - endedAt,
+            dueAt = dueAt,
+        )
 
     private fun endOf(sitting: ReviewUiState.SittingEnd?): ReviewUiState.NothingDue =
-        ReviewUiState.NothingDue(dueAt = endedAt + 10.minutes, isReviewDue = false, sitting = sitting)
+        ReviewUiState.NothingDue(
+            dueAt = endedAt + 10.minutes,
+            isReviewDue = false,
+            sitting = sitting,
+            wayOn = ReviewUiState.EndWayOn.Home,
+        )
 
     private fun draw(state: ReviewUiState) {
         composeRule.setContent {

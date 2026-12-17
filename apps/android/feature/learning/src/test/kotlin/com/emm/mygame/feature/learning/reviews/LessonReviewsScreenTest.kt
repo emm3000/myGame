@@ -37,7 +37,12 @@ class LessonReviewsScreenTest {
     )
 
     private val ended: ReviewUiState.NothingDue =
-        ReviewUiState.NothingDue(dueAt = firstReadAt + 9.minutes, isReviewDue = false, sitting = null)
+        ReviewUiState.NothingDue(
+            dueAt = firstReadAt + 9.minutes,
+            isReviewDue = false,
+            sitting = null,
+            wayOn = ReviewUiState.EndWayOn.Home,
+        )
 
     private val anyProgress: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
 
