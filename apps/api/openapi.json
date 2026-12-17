@@ -1415,6 +1415,52 @@
         "required": ["lessonId"],
         "additionalProperties": false
       },
+      "LessonReading": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadableWord"
+            }
+          },
+          "keptCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["lessonId", "words", "keptCount"],
+        "additionalProperties": false
+      },
+      "ReadableWord": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "support": {
+            "$ref": "#/components/schemas/WordSupport"
+          },
+          "frame": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeepGoingSpan"
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["wordId", "word", "support", "frame"],
+        "additionalProperties": false
+      },
       "OpenText": {
         "type": "object",
         "properties": {
@@ -2303,6 +2349,44 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/lessons/{lessonId}": {
+      "get": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "lessonId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One lesson of the curriculum, studied or not: each word the learner may be shown outside its review, with its support and its anchor frame as spans at the read, and how many are kept for their review. The read writes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonReading"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "404": {
+            "description": "LessonNotFound, for a lesson the curriculum lacks. Empty body."
           }
         }
       }
