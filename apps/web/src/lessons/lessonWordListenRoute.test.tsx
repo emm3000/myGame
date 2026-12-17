@@ -6,6 +6,7 @@ import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
+import { wordReadingOf } from './wordReadingOf.testSupport'
 
 const homeLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
@@ -16,22 +17,13 @@ const homeLesson: LearnerOverview['lessons'][number] = {
     {
       wordId: 'id-home',
       standing: 'recognize',
-      reading: {
-        word: 'home',
-        frame: [
-          { text: 'This is ', support: null, isReadWord: false },
-          { text: 'my home.', support: null, isReadWord: false },
-        ],
-      },
+      reading: wordReadingOf('home', 'This is my home.'),
       support: { shown: 'beside', text: 'casa', language: 'es' },
     },
     {
       wordId: 'id-town',
       standing: 'recognize',
-      reading: {
-        word: 'town',
-        frame: [{ text: 'I like this town.', support: null, isReadWord: false }],
-      },
+      reading: wordReadingOf('town', 'I like this town.'),
       support: { shown: 'beside', text: 'pueblo', language: 'es' },
     },
   ],

@@ -5,6 +5,7 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { type RenderOptions, renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
+import { wordReadingOf } from '../lessons/wordReadingOf.testSupport'
 import type { AppRouter } from '../router'
 import { fakeBrowserVoice } from '../voice/fakeBrowserVoice.testSupport'
 import {
@@ -161,7 +162,7 @@ const riverLesson: LearnerOverview['lessons'][number] = {
     {
       wordId: 'word-0',
       standing: 'recognize',
-      reading: { word: 'river', frame: [{ text: riverText, support: null, isReadWord: false }] },
+      reading: wordReadingOf('river', riverText),
       support: { shown: 'beside', text: 'río', language: 'es' },
     },
   ],
