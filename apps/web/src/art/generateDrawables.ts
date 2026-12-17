@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { townDrawablesOf } from './townDrawablesOf'
+import { wordDrawablesOf } from './wordDrawablesOf'
 
-for (const drawable of townDrawablesOf()) {
+for (const drawable of wordDrawablesOf()) {
   mkdirSync(dirname(drawable.path), { recursive: true })
   writeFileSync(drawable.path, drawable.contents)
 }

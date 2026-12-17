@@ -14,9 +14,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
-import com.emm.mygame.core.designsystem.art.MyGameArt
-import com.emm.mygame.core.designsystem.art.MyGameArtTint
-import com.emm.mygame.core.designsystem.art.MyGamePlaceArt
 import com.emm.mygame.core.designsystem.control.MyGameRegisteredRow
 import com.emm.mygame.core.designsystem.control.MyGameTrack
 import com.emm.mygame.core.designsystem.control.REGISTERING
@@ -43,14 +40,6 @@ class MyGameRegisteringAtScaleZeroTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MyGameTheme {
-                MyGamePlaceArt(
-                    art = MyGameArt(R.drawable.designsystem_place_farm_3, MyGameArtTint.None),
-                    risenFrom = MyGameArt(R.drawable.designsystem_place_farm_2, MyGameArtTint.None),
-                )
-                MyGamePlaceArt(
-                    art = MyGameArt(R.drawable.designsystem_place_homes_1, MyGameArtTint.None),
-                    risenFrom = MyGameArt(R.drawable.designsystem_place_homes_0, MyGameArtTint.SurfaceSunken),
-                )
                 MyGameRing(
                     count = 2,
                     total = 5,
@@ -68,8 +57,6 @@ class MyGameRegisteringAtScaleZeroTest {
 
         assertEquals(
             listOf(
-                MyGameRegisteredRow.Window to 1f,
-                MyGameRegisteredRow.Hue to 1f,
                 MyGameRegisteredRow.Ring to 1f,
                 MyGameRegisteredRow.Deal to 1f,
             ),

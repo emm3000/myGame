@@ -1,7 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
-import com.emm.mygame.core.designsystem.art.MyGameArt
-import com.emm.mygame.core.designsystem.art.MyGameArtTint
+import androidx.annotation.DrawableRes
 import com.emm.mygame.core.designsystem.R as DesignSystemR
 
 private val silhouettesByWord: Map<String, Int> = mapOf(
@@ -14,5 +13,5 @@ private val silhouettesByWord: Map<String, Int> = mapOf(
     "office" to DesignSystemR.drawable.designsystem_word_office,
 )
 
-internal fun wordArtOf(word: String): MyGameArt? =
-    silhouettesByWord[word]?.let { drawable: Int -> MyGameArt(drawable, MyGameArtTint.OnBlock) }
+@DrawableRes
+internal fun wordArtOf(word: String): Int? = silhouettesByWord[word]

@@ -63,17 +63,17 @@ private fun MyGameTextPreview() {
     }
 }
 
-private const val MONEY_ICON_ID: String = "money"
+private const val CHECK_ICON_ID: String = "check"
 
 private val previewInlineContent: MyGameInlineContent = MyGameInlineContent(
     byId = mapOf(
-        MONEY_ICON_ID to InlineTextContent(
+        CHECK_ICON_ID to InlineTextContent(
             placeholder = Placeholder(
                 width = 1.em,
                 height = 1.em,
                 placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
             ),
-        ) { _: String -> MyGameIcon(icon = MyGameIcons.money, tint = MyGameTheme.colors.ink) },
+        ) { _: String -> MyGameIcon(icon = MyGameIcons.check, tint = MyGameTheme.colors.ink) },
     ),
 )
 
@@ -83,9 +83,9 @@ private fun MyGameTextInlineContentPreview() {
     MyGamePreviewSurface {
         MyGameText(
             text = buildAnnotatedString {
-                append("The bakery earns 40 ")
-                appendInlineContent(MONEY_ICON_ID, "money")
-                append(" an hour.")
+                append("A check ")
+                appendInlineContent(CHECK_ICON_ID, "check")
+                append(" marks a right answer.")
             },
             style = MyGameTypography.body,
             color = MyGameTheme.colors.ink,

@@ -1,9 +1,8 @@
 import { numberBefore } from '../design/android/numberBefore'
 import { sizes } from '../design/tokens'
 import type { ArtTag } from './ArtTag'
-import { artTagsOf } from './artTagsOf'
-import { placeViewBox } from './placeShapesOf'
-import { vectorPathOf } from './vectorDrawableOf'
+import { placeShapesOf, placeViewBox } from './placeShapesOf'
+import { vectorPathOf } from './vectorPathOf'
 
 type Bounds = {
   readonly left: number
@@ -70,8 +69,8 @@ function placeCardScale(): number {
 }
 
 export function wordDrawableOf(svg: string): string {
-  const [, ...shapes] = artTagsOf(svg)
-  const bounds = shapes.map(boundsOf)
+  const { silhouette } = placeShapesOf(svg)
+  const bounds = silhouette.map(boundsOf)
   const left = Math.min(...bounds.map((shape) => shape.left))
   const top = Math.min(...bounds.map((shape) => shape.top))
   const width = Math.max(...bounds.map((shape) => shape.right)) - left
@@ -84,7 +83,7 @@ export function wordDrawableOf(svg: string): string {
     `    android:viewportWidth="${written(width)}"`,
     `    android:viewportHeight="${written(height)}">`,
     `    <group android:translateX="${written(-left)}" android:translateY="${written(-top)}">`,
-    ...shapes.map(vectorPathOf),
+    ...silhouette.map(vectorPathOf),
     '    </group>',
     '</vector>',
     '',

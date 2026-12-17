@@ -1,5 +1,5 @@
 import type { ArtTag } from '../art/ArtTag'
-import { placeSilhouetteOf } from '../design-system/placeArtOf'
+import { placeSilhouetteOf } from '../design-system/placeSilhouetteOf'
 
 type DrawnPlace = 'homes' | 'farm' | 'factory' | 'powerStation' | 'storage' | 'school' | 'office'
 

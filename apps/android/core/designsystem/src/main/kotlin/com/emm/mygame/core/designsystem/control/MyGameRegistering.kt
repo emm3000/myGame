@@ -36,8 +36,6 @@ fun rememberRegisteredFraction(row: MyGameRegisteredRow, key: Any): Float {
 }
 
 private fun transitionOf(row: MyGameRegisteredRow): MyGameTransition = when (row) {
-    MyGameRegisteredRow.Window -> MyGameTransitions.window
-    MyGameRegisteredRow.Hue -> MyGameTransitions.hue
     MyGameRegisteredRow.Deal -> MyGameTransitions.deal
     MyGameRegisteredRow.Ring -> MyGameTransitions.ring
 }
