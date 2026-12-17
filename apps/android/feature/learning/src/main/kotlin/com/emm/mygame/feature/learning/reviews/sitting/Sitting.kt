@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
+import com.emm.mygame.feature.learning.words.LearnedWord
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -49,7 +50,7 @@ internal data class Sitting(
                 words.getValue(id).missedAt(now, gap, id = id, shown = shown, isNamed = isNamed)
             },
             learned = learnedBy(after).map { id: WordId ->
-                ReviewUiState.LearnedWord(words.getValue(id).word, sentence = shownWordOf(id, sent)?.sentence)
+                LearnedWord(words.getValue(id).word, sentence = shownWordOf(id, sent)?.sentence)
             },
         )
     }

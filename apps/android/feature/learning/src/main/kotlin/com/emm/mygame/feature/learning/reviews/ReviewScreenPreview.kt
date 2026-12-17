@@ -20,6 +20,7 @@ import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
+import com.emm.mygame.feature.learning.words.LearnedWord
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -159,8 +160,8 @@ private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
         ),
     ),
     learned = listOf(
-        ReviewUiState.LearnedWord(word = "school", sentence = previewShownSchool.sentence),
-        ReviewUiState.LearnedWord(word = "work out", sentence = null),
+        LearnedWord(word = "school", sentence = previewShownSchool.sentence),
+        LearnedWord(word = "work out", sentence = null),
     ),
 )
 

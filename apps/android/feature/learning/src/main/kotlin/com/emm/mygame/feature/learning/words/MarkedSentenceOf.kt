@@ -1,4 +1,4 @@
-package com.emm.mygame.feature.learning.reviews.sitting
+package com.emm.mygame.feature.learning.words
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
