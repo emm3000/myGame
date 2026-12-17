@@ -68,6 +68,7 @@ class LessonWordsOwnSentenceScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = reading.copy(ownSentence = sentence),
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
                     onClose = {},

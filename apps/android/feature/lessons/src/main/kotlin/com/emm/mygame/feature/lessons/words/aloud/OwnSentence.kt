@@ -15,7 +15,7 @@ data class OwnSentence(val text: String, val check: Check) {
 
         data object Sending : Check
 
-        data class Answered(val result: SentenceFeedbackResult, val answeredAt: Instant) : Check
+        data class Answered(val result: SentenceFeedbackResult, val answeredAt: Instant?) : Check
     }
 
     companion object {

@@ -2,14 +2,13 @@ package com.emm.mygame.feature.lessons.words
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.OwnSentenceFault
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
-import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.model.voice.PhoneRecorder
@@ -18,6 +17,7 @@ import com.emm.mygame.core.ui.voice.FrameVoice
 import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +27,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class LessonWordsViewModel(
-    private val lesson: LessonId,
+    private val visit: LessonVisit,
     private val learner: LearnerRepository,
+    private val readings: LessonReadingRepository,
     private val feedback: SentenceFeedbackRepository,
     voice: PhoneVoice,
     recorder: PhoneRecorder,
@@ -54,7 +55,7 @@ class LessonWordsViewModel(
 
     private var isShown: Boolean = true
 
-    private var gap: Duration = Duration.ZERO
+    private var gap: Duration? = null
 
     init {
         open()
@@ -97,19 +98,31 @@ class LessonWordsViewModel(
     private fun open() {
         _state.value = LessonWordsUiState.Loading
         viewModelScope.launch {
-            when (val answer: LearnerReadResult = learner.read()) {
-                is LearnerReadResult.Read -> draw(answer.learner)
-                LearnerReadResult.Unreachable -> _state.value = LessonWordsUiState.Failed
+            val first: LessonWordsUiState = when (visit) {
+                is LessonVisit.Study -> firstPartToStudy(visit)
+                is LessonVisit.Again -> visit.firstPartOf(readings.readLesson(visit.lesson), frameVoice.state)
             }
+            draw(first)
         }
     }
 
-    private fun draw(read: LearnerSnapshot) {
-        gap = gapOf(read.readAt, clock)
-        when (val first: LessonWordsUiState = read.firstPartOf(lesson, frameVoice.state)) {
+    private suspend fun firstPartToStudy(study: LessonVisit.Study): LessonWordsUiState =
+        when (val answer: LearnerReadResult = learner.read()) {
+            is LearnerReadResult.Read -> {
+                gap = gapOf(answer.learner.readAt, clock)
+                answer.learner.firstPartOf(study.lesson, frameVoice.state)
+            }
+            LearnerReadResult.Unreachable -> LessonWordsUiState.Failed
+        }
+
+    private fun draw(first: LessonWordsUiState) {
+        when (first) {
             is LessonWordsUiState.Open -> turnTo(first)
-            LessonWordsUiState.Loading, LessonWordsUiState.Failed, LessonWordsUiState.NothingToRead ->
-                _state.value = first
+            LessonWordsUiState.Loading,
+            LessonWordsUiState.Failed,
+            LessonWordsUiState.NothingToRead,
+            is LessonWordsUiState.EveryWordKept,
+            -> _state.value = first
         }
     }
 
@@ -158,7 +171,8 @@ class LessonWordsViewModel(
 
     private fun answerSentence(result: SentenceFeedbackResult) {
         val sentence: OwnSentence = outLoud()?.ownSentence ?: return
-        val answered: OwnSentence.Check = OwnSentence.Check.Answered(result, answeredAt = serverNow(clock, gap))
+        val answeredAt: Instant? = gap?.let { known: Duration -> serverNow(clock, known) }
+        val answered: OwnSentence.Check = OwnSentence.Check.Answered(result, answeredAt = answeredAt)
         drawSentence(sentence.copy(check = answered))
     }
 

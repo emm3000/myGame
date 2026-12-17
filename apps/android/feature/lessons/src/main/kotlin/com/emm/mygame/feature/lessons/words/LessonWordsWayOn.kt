@@ -3,6 +3,7 @@ package com.emm.mygame.feature.lessons.words
 import androidx.compose.runtime.Composable
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
 import com.emm.mygame.core.designsystem.text.MyGameLabel
+import com.emm.mygame.core.ui.LessonPart
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.lessons.R
@@ -10,6 +11,7 @@ import com.emm.mygame.feature.lessons.R
 @Composable
 internal fun LessonWordsWayOn(
     state: LessonWordsUiState,
+    visit: LessonVisit,
     onIntent: (LessonWordsIntent) -> Unit,
     onReviewsOpen: () -> Unit,
     onClose: () -> Unit,
@@ -17,9 +19,11 @@ internal fun LessonWordsWayOn(
     when (state) {
         LessonWordsUiState.Loading, LessonWordsUiState.Failed -> Unit
         LessonWordsUiState.NothingToRead -> WayOn(label = fixedLabel(R.string.lessons_continue), onClick = onClose)
+        is LessonWordsUiState.EveryWordKept -> GoHomeWayOn(onClose = onClose)
         is LessonWordsUiState.Reading -> ReadingWayOn(reading = state, onIntent = onIntent)
-        is LessonWordsUiState.OutLoud ->
-            OutLoudWayOn(outLoud = state, onIntent = onIntent, onReviewsOpen = onReviewsOpen)
+        is LessonWordsUiState.OutLoud -> OutLoudWayOn(outLoud = state, onIntent = onIntent) {
+            if (visit.lastPart == LessonPart.Reviews) ReviewsWayOn(onReviewsOpen) else GoHomeWayOn(onClose)
+        }
     }
 }
 
@@ -33,15 +37,24 @@ private fun ReadingWayOn(reading: LessonWordsUiState.Reading, onIntent: (LessonW
 private fun OutLoudWayOn(
     outLoud: LessonWordsUiState.OutLoud,
     onIntent: (LessonWordsIntent) -> Unit,
-    onReviewsOpen: () -> Unit,
+    lastWayOn: @Composable () -> Unit,
 ) {
     when {
         !outLoud.isSentenceShown ->
             WayOn(label = fixedLabel(R.string.lessons_aloud_show)) { onIntent(LessonWordsIntent.SaidTapped) }
-        outLoud.isLastWord ->
-            WayOn(label = chromeResource(R.string.lessons_start_reviews), onClick = onReviewsOpen)
+        outLoud.isLastWord -> lastWayOn()
         else -> NextWordWayOn(onIntent = onIntent)
     }
+}
+
+@Composable
+private fun ReviewsWayOn(onReviewsOpen: () -> Unit) {
+    WayOn(label = chromeResource(R.string.lessons_start_reviews), onClick = onReviewsOpen)
+}
+
+@Composable
+private fun GoHomeWayOn(onClose: () -> Unit) {
+    WayOn(label = chromeResource(R.string.lessons_go_home), onClick = onClose)
 }
 
 @Composable

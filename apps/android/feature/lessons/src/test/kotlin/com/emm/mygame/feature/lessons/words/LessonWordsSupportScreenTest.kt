@@ -141,6 +141,7 @@ class LessonWordsSupportScreenTest {
         theme = "A day at work",
         words = listOf(word),
         index = 0,
+        keptCount = 0,
         shownSupport = shownSupport,
         voice = quietVoice,
     )
@@ -150,6 +151,7 @@ class LessonWordsSupportScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = state,
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
                     onClose = {},

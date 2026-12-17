@@ -11,12 +11,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
+import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -55,6 +57,7 @@ class LessonWordsRouteTest {
             lessonsBindings,
             module {
                 single<LearnerRepository> { learner }
+                single<LessonReadingRepository> { FakeLessonReadingRepository() }
                 single<SentenceFeedbackRepository> { FakeSentenceFeedbackRepository() }
                 single<Clock> { Clock.System }
                 single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
@@ -69,7 +72,7 @@ class LessonWordsRouteTest {
                 CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
                     MyGameTheme {
                         LessonWordsRoute(
-                            lesson = lesson,
+                            visit = LessonVisit.Study(lesson),
                             navigation = LessonWordsNavigation(
                                 onReviewsOpen = {},
                                 onClose = {},

@@ -184,6 +184,7 @@
   "android.lessons.lessons_finish_day": "{day} {time}",
   "android.lessons.lessons_finish_tomorrow": "tomorrow {time}",
   "android.lessons.lessons_finish_with_clock": "{timeLeft} · {clock}",
+  "android.lessons.lessons_go_home": "Go home",
   "android.lessons.lessons_go_on": "Go on",
   "android.lessons.lessons_go_to_lesson": "Go to lesson {number}",
   "android.lessons.lessons_go_to_lessons": "Go to your lessons",

@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.feature.lessons.words.LessonVisit
 import com.emm.mygame.feature.lessons.words.LessonWordsNavigation
 import com.emm.mygame.feature.lessons.words.LessonWordsRoute
 import com.emm.mygame.feature.lessons.LessonsRoute
@@ -43,7 +44,7 @@ internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
         SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
             val context: Context = LocalContext.current
             LessonWordsRoute(
-                lesson = shown.lesson,
+                visit = LessonVisit.Study(shown.lesson),
                 navigation = LessonWordsNavigation(
                     onReviewsOpen = { navigator.openLessonReviews(shown.lesson) },
                     onClose = navigator::back,

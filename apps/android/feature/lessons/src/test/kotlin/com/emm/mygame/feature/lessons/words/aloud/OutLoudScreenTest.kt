@@ -29,6 +29,7 @@ import com.emm.mygame.feature.lessons.words.LessonWordsScreen
 import com.emm.mygame.feature.lessons.words.LessonWordsUiState
 import com.emm.mygame.feature.lessons.words.aguaOnTap
 import com.emm.mygame.feature.lessons.words.drinkWaterWord
+import com.emm.mygame.feature.lessons.words.firstStudy
 import com.emm.mygame.feature.lessons.words.homeWord
 import com.emm.mygame.feature.lessons.words.plainSpanOf
 import com.emm.mygame.feature.lessons.words.quietVoice
@@ -98,6 +99,7 @@ class OutLoudScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = state.value,
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent ->
                         intents += intent
                         if (intent == LessonWordsIntent.SaidTapped) onSaid()

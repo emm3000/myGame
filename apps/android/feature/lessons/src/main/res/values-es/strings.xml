@@ -13,6 +13,7 @@
     <string name="lessons_finish_day">{day} {time}</string>
     <string name="lessons_finish_tomorrow">mañana {time}</string>
     <string name="lessons_finish_with_clock">{timeLeft} · {clock}</string>
+    <string name="lessons_go_home">Ir a Inicio</string>
     <string name="lessons_go_on">Seguir</string>
     <string name="lessons_go_to_lesson">Ir a la lección {number}</string>
     <string name="lessons_go_to_lessons">Ir a tus lecciones</string>

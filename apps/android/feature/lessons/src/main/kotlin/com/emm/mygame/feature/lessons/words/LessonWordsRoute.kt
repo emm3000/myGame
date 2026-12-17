@@ -7,7 +7,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.emm.mygame.core.model.learning.LessonId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -15,11 +14,11 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun LessonWordsRoute(
-    lesson: LessonId,
+    visit: LessonVisit,
     navigation: LessonWordsNavigation,
     rememberRecordAsk: @Composable (onAnswer: (Boolean) -> Unit) -> () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LessonWordsViewModel = koinViewModel { parametersOf(lesson) },
+    viewModel: LessonWordsViewModel = koinViewModel { parametersOf(visit) },
 ) {
     val state: LessonWordsUiState by viewModel.state.collectAsStateWithLifecycle()
     val askToRecord: () -> Unit = rememberRecordAsk { isGranted: Boolean ->
@@ -43,6 +42,7 @@ fun LessonWordsRoute(
     }
     LessonWordsScreen(
         state = state,
+        visit = visit,
         onIntent = viewModel::onIntent,
         onReviewsOpen = navigation.onReviewsOpen,
         onClose = navigation.onClose,
