@@ -125,7 +125,7 @@ class SignInScreenTest {
 
     private fun assertNoFormIsDrawn() {
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
-        listOf("Entra en tu pueblo", "Entrar", "¿Has olvidado tu contraseña?", "Crea tu cuenta")
+        listOf("Entra", "Entrar", "¿Has olvidado tu contraseña?", "Crea tu cuenta")
             .forEach { formLine: String -> composeRule.onNodeWithText(formLine).assertDoesNotExist() }
     }
 

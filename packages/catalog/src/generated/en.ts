@@ -8,18 +8,18 @@ export const authSignInForgotPassword = (): string => `Forgot your password?`
 export const authSignInSubmit = (): string => `Sign in`
 export const authSignInSwitchLink = (): string => `Create your account`
 export const authSignInSwitchPrompt = (): string => `No account yet?`
-export const authSignInTitle = (): string => `Sign in to your town`
+export const authSignInTitle = (): string => `Sign in`
 export const authSignUpPasswordHint = (): string => `At least 8 characters.`
 export const authSignUpScaffoldChange = (): string => `You can change it at any time in Settings.`
 export const authSignUpSubmit = (): string => `Create account`
 export const authSignUpSwitchLink = (): string => `Sign in`
 export const authSignUpSwitchPrompt = (): string => `Already have an account?`
 export const authSignUpTitle = (): string => `Create your account`
-export const authTagline = (): string => `Learn English while your town grows.`
+export const authTagline = (): string => `Learn the English you use every day.`
 export const mailResetSubject = (): string => `Change your password`
 export const mailResetText = ({ link }: { readonly link: string | number }): string => `Someone asked to change your Townword password. If it was you, open this link and choose a new one:\n\n${String(link)}\n\nThe link works for one hour and only once.\n\nIf you did not ask for this, ignore this email: your password stays the same.`
 export const mailVerificationSubject = (): string => `Confirm your email`
-export const mailVerificationText = ({ link }: { readonly link: string | number }): string => `Open this link to confirm this email for your town:\n\n${String(link)}\n\nThe link works for 24 hours and only once. If it expires, ask for another one from your town.\n\nIf you have not started a town, ignore this email.`
+export const mailVerificationText = ({ link }: { readonly link: string | number }): string => `Open this link to confirm this email for your Townword account:\n\n${String(link)}\n\nThe link works for 24 hours and only once. If it expires, ask for another one from the app.\n\nIf you did not create an account, ignore this email.`
 export const namesPlacesFactory = (): string => `Factory`
 export const namesPlacesFarm = (): string => `Farm`
 export const namesPlacesHomes = (): string => `Homes`
@@ -114,7 +114,7 @@ export const reportReviewsDue = ({ count }: { readonly count: string | number })
 export const reportStartReviews = (): string => `Start the reviews`
 export const reviewAnswerField = (): string => `Your answer in English`
 export const reviewAskHint = (): string => `Ask for a hint`
-export const reviewBackToTown = (): string => `Back to your town`
+export const reviewBackToTown = (): string => `Back to Today`
 export const reviewCheck = (): string => `Check`
 export const reviewCheckEmpty = (): string => `Enter your answer to check it.`
 export const reviewCheckNoChoice = (): string => `Choose a meaning to check your answer.`
@@ -209,7 +209,7 @@ export const townInWork = (): string => `In work`
 export const townLabelCity = (): string => `City`
 export const townLabelTown = (): string => `Town`
 export const townLevel = ({ level }: { readonly level: string | number }): string => `Level ${String(level)}`
-export const townLoading = (): string => `Reading your town…`
+export const townLoading = (): string => `Reading your lessons…`
 export const townNamingField = (): string => `Town name`
 export const townNamingGoToTown = (): string => `Go to your town`
 export const townNamingMayor = (): string => `You are the mayor.`
@@ -247,6 +247,6 @@ export const verificationBannerLine = (): string => `Confirm your email`
 export const verificationBannerResend = (): string => `Send again`
 export const verificationBannerSent = (): string => `Sent. Check your email.`
 export const verificationVerifyTitle = (): string => `Confirm your email`
-export const verificationVerifyToTown = (): string => `Go to your town`
+export const verificationVerifyToTown = (): string => `Go to Today`
 export const verificationVerifyVerified = (): string => `Your email is confirmed.`
 export const verificationVerifyVerifying = (): string => `Confirming your email…`

@@ -126,9 +126,7 @@ it('links to sign in after the reset', async () => {
 
   await chooseNewPassword('piedra-nueva')
 
-  expect(
-    (await screen.findByRole('link', { name: 'Entra en tu pueblo' })).getAttribute('href'),
-  ).toBe('/sign-in')
+  expect((await screen.findByRole('link', { name: 'Entra' })).getAttribute('href')).toBe('/sign-in')
 })
 
 it('opens the new password screen for a signed-in visitor', async () => {

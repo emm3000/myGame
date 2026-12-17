@@ -84,7 +84,7 @@ class VerifyEmailScreenTest {
         var todayOpens: Int = 0
         draw(state = VerifyEmailUiState.Verified, onTodayOpen = { todayOpens += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Ir a tu pueblo")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Ir a Hoy")).performClick()
 
         assertEquals(1, todayOpens)
     }
@@ -103,7 +103,7 @@ class VerifyEmailScreenTest {
         var signInOpens: Int = 0
         draw(state = VerifyEmailUiState.LinkRefused, onSignInOpen = { signInOpens += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Entra")).performClick()
 
         assertEquals(1, signInOpens)
     }

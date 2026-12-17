@@ -6,7 +6,7 @@
     <string name="forgot_password_sending">Sending</string>
     <string name="forgot_password_submit">Send link</string>
     <string name="forgot_password_title">Reset your password</string>
-    <string name="forgot_password_to_sign_in">Sign in to your town</string>
+    <string name="forgot_password_to_sign_in">Sign in</string>
     <string name="forgot_password_unexpected">We could not reach the server. Try again in a moment.</string>
     <string name="reset_password_changed">Your password has changed and we have closed all your sessions.</string>
     <string name="reset_password_link_refused">That link does not work: it has expired, it was already used or it was never sent. Ask for another one.</string>
@@ -16,7 +16,7 @@
     <string name="reset_password_sending">Sending</string>
     <string name="reset_password_submit">Change password</string>
     <string name="reset_password_title">Choose a new password</string>
-    <string name="reset_password_to_sign_in">Sign in to your town</string>
+    <string name="reset_password_to_sign_in">Sign in</string>
     <string name="reset_password_unexpected">We could not reach the server. Try again in a moment.</string>
     <string name="reset_password_weak_password">Your password needs at least 8 characters.</string>
     <string name="scaffold_change_line">You can change it at any time in the Me tab.</string>
@@ -54,13 +54,13 @@
     <string name="sign_in_refused_invalid_credentials">The email or the password is not correct.</string>
     <string name="sign_in_refused_unrecognized">We could not reach the server. Try again in a moment.</string>
     <string name="sign_in_retry">Try again</string>
-    <string name="sign_in_session_ended">Your session has ended. Sign in to your town again.</string>
+    <string name="sign_in_session_ended">Your session has ended. Sign in again.</string>
     <string name="sign_in_submit">Sign in</string>
     <string name="sign_in_submitting">Sending</string>
     <string name="sign_in_switch_link">Create your account</string>
     <string name="sign_in_switch_prompt">No account yet?</string>
-    <string name="sign_in_tagline">Learn English while your town grows.</string>
-    <string name="sign_in_title">Sign in to your town</string>
+    <string name="sign_in_tagline">Learn the English you use every day.</string>
+    <string name="sign_in_title">Sign in</string>
     <string name="sign_in_unreachable">We could not reach the server. Try again in a moment.</string>
     <string name="sign_up_password_hint">At least 8 characters.</string>
     <string name="sign_up_refused_email_taken">There is already an account with that email. Sign in with it or use another email.</string>
@@ -80,8 +80,8 @@
     <string name="verify_email_link_refused">That link does not work: it has expired, it was already used or it was never sent. Ask for another one.</string>
     <string name="verify_email_retry">Try again</string>
     <string name="verify_email_title">Confirm your email</string>
-    <string name="verify_email_to_sign_in">Sign in to your town</string>
-    <string name="verify_email_to_town">Go to your town</string>
+    <string name="verify_email_to_sign_in">Sign in</string>
+    <string name="verify_email_to_town">Go to Today</string>
     <string name="verify_email_unexpected">We could not reach the server. Try again in a moment.</string>
     <string name="verify_email_verified">Your email is confirmed.</string>
     <string name="verify_email_verifying">Confirming your email…</string>

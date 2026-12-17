@@ -20,7 +20,7 @@
     <string name="school_lesson_word_position">Palabra {number} de {count}</string>
     <string name="school_lesson_words">{count, plural, =1 {1 palabra} other {{count, number,0} palabras}}</string>
     <string name="school_lessons">Lecciones</string>
-    <string name="school_loading">Estamos leyendo tu pueblo…</string>
+    <string name="school_loading">Estamos leyendo tus lecciones…</string>
     <string name="school_next_review">Siguiente repaso:</string>
     <string name="school_no_reviews_due">No tienes repasos pendientes ahora.</string>
     <string name="school_path_count">{count} de {total}</string>
