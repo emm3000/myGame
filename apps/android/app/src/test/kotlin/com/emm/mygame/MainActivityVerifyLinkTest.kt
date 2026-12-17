@@ -4,13 +4,16 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
+import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.account.EmailVerificationResult
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
@@ -37,7 +40,10 @@ class MainActivityVerifyLinkTest {
 
     private val homeLoading: SemanticsMatcher = hasContentDescription(HOME_LOADING)
 
-    private val bannerResend: SemanticsMatcher = hasClickAction() and hasText(BANNER_RESEND)
+    private val noticeResend: SemanticsMatcher = hasClickAction() and hasText(NOTICE_RESEND)
+
+    private val meTab: SemanticsMatcher =
+        hasClickAction() and hasContentDescription(ME_TAB) and hasAnyAncestor(hasTestTag(NAVIGATION_BAR))
 
     private val unverifiedSession: RestoreResult =
         RestoreResult.SignedIn(
@@ -142,34 +148,34 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
-    fun `Home draws no banner once a mailed link confirmed the email`() {
-        val activity: ActivityController<MainActivity> = openHomeWithBanner()
+    fun `Settings draws no notice once a mailed link verified the email`() {
+        val activity: ActivityController<MainActivity> = openHome()
         activity.newIntent(mailedLink())
         application.sessions.answerEmailVerification(EmailVerificationResult.Verified)
         waitFor(hasText(VERIFIED))
-        application.sessions.answerRestore(verifiedSession)
-        application.sessions.answerRestore(verifiedSession)
+        repeat(READS_TO_SETTINGS) { application.sessions.answerRestore(verifiedSession) }
 
         composeRule.onNode(hasClickAction() and hasText(TO_HOME)).performClick()
-
         waitFor(homeLoading)
+        openSettings()
+
         composeRule.waitForIdle()
-        composeRule.onAllNodes(bannerResend).assertCountEquals(0)
+        composeRule.onAllNodes(noticeResend).assertCountEquals(0)
     }
 
     @Test
-    fun `Home draws the banner again when the email is still unconfirmed`() {
-        val activity: ActivityController<MainActivity> = openHomeWithBanner()
+    fun `Settings draws the notice when a refused link left the email unverified`() {
+        val activity: ActivityController<MainActivity> = openHome()
         activity.newIntent(mailedLink())
         application.sessions.answerEmailVerification(EmailVerificationResult.LinkRefused)
         waitFor(hasText(LINK_REFUSED))
-        application.sessions.answerRestore(unverifiedSession)
-        application.sessions.answerRestore(unverifiedSession)
+        repeat(READS_TO_SETTINGS) { application.sessions.answerRestore(unverifiedSession) }
 
         composeRule.onNode(hasClickAction() and hasText(TO_SIGN_IN)).performClick()
-
         waitFor(homeLoading)
-        waitFor(bannerResend)
+        openSettings()
+
+        waitFor(noticeResend)
     }
 
     @Test
@@ -183,13 +189,19 @@ class MainActivityVerifyLinkTest {
         composeRule.onAllNodes(landingTitle).assertCountEquals(0)
     }
 
-    private fun openHomeWithBanner(): ActivityController<MainActivity> {
-        application.sessions.answerRestore(unverifiedSession)
+    private fun openHome(): ActivityController<MainActivity> {
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
         waitFor(homeLoading)
-        waitFor(bannerResend)
         return activity
+    }
+
+    private fun openSettings() {
+        waitFor(meTab)
+        composeRule.onNode(meTab).performClick()
+        waitFor(hasClickAction() and hasText(SETTINGS))
+        composeRule.onNode(hasClickAction() and hasText(SETTINGS)).performClick()
+        waitFor(hasText(SIGN_OUT))
     }
 
     private fun mailedLink(link: String = MAILED_LINK): Intent =
@@ -207,7 +219,11 @@ class MainActivityVerifyLinkTest {
         const val TOKENLESS_LINK: String = "https://mygame.emm3000.com/verify-email"
         const val LANDING_TITLE: String = "Confirma tu correo"
         const val HOME_LOADING: String = "Estamos leyendo tus lecciones…"
-        const val BANNER_RESEND: String = "Reenviar"
+        const val NOTICE_RESEND: String = "Reenviar"
+        const val ME_TAB: String = "Yo"
+        const val SETTINGS: String = "Ajustes"
+        const val SIGN_OUT: String = "Salir"
+        const val READS_TO_SETTINGS: Int = 3
         const val VERIFIED: String = "Tu correo queda confirmado."
         const val TO_HOME: String = "Ir a Inicio"
         const val LINK_REFUSED: String = "Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro."

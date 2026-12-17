@@ -1,11 +1,7 @@
 package com.emm.mygame.navigation
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import com.emm.mygame.Destination
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
@@ -14,7 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
-class TaskScreenBannerNavigationTest(private val task: TaskScreen) : AppNavigationFixture() {
+class EmailNoticeElsewhereNavigationTest(private val screen: NoticeFreeScreen) : AppNavigationFixture() {
 
     private val unverifiedSession: RestoreResult =
         RestoreResult.SignedIn(
@@ -22,37 +18,35 @@ class TaskScreenBannerNavigationTest(private val task: TaskScreen) : AppNavigati
         )
 
     @Test
-    fun `an unverified player sees no banner on a task screen`() {
-        showingTask()
+    fun `an account with no verified email sees no notice here`() {
+        showingReading(unverifiedSession)
 
-        composeRule.onAllNodes(hasText(BANNER_LINE)).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(NOTICE_TITLE)).assertCountEquals(0)
         composeRule.onAllNodes(hasText(RESEND)).assertCountEquals(0)
     }
 
     @Test
-    fun `an unverified player sees the banner again on the way back from a task screen`() {
-        showingTask()
+    fun `a verified account sees no notice here`() {
+        showingReading(verifiedSession)
 
-        composeRule.onNode(task.exit).performClick()
-        waitForLine(BANNER_LINE)
-
-        composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
+        composeRule.onAllNodes(hasText(NOTICE_TITLE)).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(RESEND)).assertCountEquals(0)
     }
 
-    private fun showingTask() {
+    private fun showingReading(session: RestoreResult) {
+        sessions.answerRestore(session)
         learning.answerRead(noReviews)
-        sessions.answerRestore(unverifiedSession)
-        showingStack(Destination.Home, Destination.ReviewTab, task.shown)
-        waitedFor(task.exit)
+        showingStack(*screen.stack.toTypedArray())
+        waitedFor(screen.shown)
         composeRule.waitForIdle()
     }
 
     companion object {
-        private const val BANNER_LINE: String = "Confirma tu correo"
+        private const val NOTICE_TITLE: String = "Confirma tu correo"
         private const val RESEND: String = "Reenviar"
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun tasks(): List<TaskScreen> = TaskScreen.entries
+        fun screens(): List<NoticeFreeScreen> = NoticeFreeScreen.entries
     }
 }

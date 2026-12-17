@@ -49,7 +49,7 @@ import org.koin.compose.KoinIsolatedContext
 
 internal const val READS_AVAILABLE: Int = 5
 internal const val READS_ON_ARRIVAL: Int = 1
-internal const val SESSION_READS: Int = 2
+internal const val SETTINGS_READS: Int = 2
 internal const val WAIT_MILLIS: Long = 5_000
 
 abstract class AppNavigationFixture {
@@ -120,6 +120,7 @@ abstract class AppNavigationFixture {
 
     protected fun signedInOnSettings() {
         signedInReading()
+        repeat(SETTINGS_READS) { sessions.answerRestore(verifiedSession) }
         tab("Yo").performClick()
         link("Ajustes").performClick()
         waitForLine("Salir")
@@ -132,7 +133,7 @@ abstract class AppNavigationFixture {
         learnerRead: LearnerSnapshot = playedLearner(),
         learnerReads: Int = READS_AVAILABLE,
     ) {
-        repeat(SESSION_READS) { sessions.answerRestore(verifiedSession) }
+        sessions.answerRestore(verifiedSession)
         answeringTheLearner(learnerRead, times = learnerReads)
         composeRule.setContent {
             MyGameTheme {

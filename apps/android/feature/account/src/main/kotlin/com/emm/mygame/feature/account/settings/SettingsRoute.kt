@@ -45,5 +45,6 @@ fun SettingsRoute(
         onNotificationSettingsOpen = navigation.onNotificationSettingsOpen,
         modifier = modifier,
         themeChoice = { ThemeChoiceRoute() },
+        emailNotice = { EmailNoticeRoute() },
     )
 }

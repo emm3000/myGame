@@ -38,6 +38,7 @@ internal fun SettingsScreen(
     onNotificationSettingsOpen: () -> Unit,
     modifier: Modifier = Modifier,
     themeChoice: @Composable () -> Unit = {},
+    emailNotice: @Composable () -> Unit = {},
 ) {
     val title: String = stringResource(R.string.settings_title)
     Column(
@@ -60,6 +61,7 @@ internal fun SettingsScreen(
             color = MyGameTheme.colors.ink,
             modifier = Modifier.semantics { heading() },
         )
+        emailNotice()
         if (state.shownSettings()?.reminder?.isOffered == true) {
             ReminderOffer(isEnabled = state is SettingsUiState.Loaded, onIntent = onIntent)
         }

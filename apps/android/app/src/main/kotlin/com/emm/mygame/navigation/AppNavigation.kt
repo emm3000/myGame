@@ -34,7 +34,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.network.platform.SessionEnds
-import com.emm.mygame.feature.account.verification.VerificationBannerRoute
 import com.emm.mygame.feature.shell.bar.AppNavigationBar
 import com.emm.mygame.feature.shell.bar.Tab
 import kotlinx.coroutines.flow.Flow
@@ -48,7 +47,7 @@ internal fun AppNavigation(
     modifier: Modifier = Modifier,
     backStack: NavBackStack<NavKey> = rememberBackStack(Destination.SignIn(isSessionEnded = false)),
     reads: ShellReadsViewModel = koinViewModel(),
-    bannerLanguage: PlayerLanguageViewModel = koinViewModel(),
+    barLanguage: PlayerLanguageViewModel = koinViewModel(),
 ) {
     val links: NavigationLinks = retain { NavigationLinks() }
     val recorder: PhoneRecorder = koinInject()
@@ -78,17 +77,16 @@ internal fun AppNavigation(
             modifier = Modifier.weight(1f),
         )
         val isSessionOpen: Boolean = shown.isSignedIn()
-        LaunchedEffect(bannerLanguage, isSessionOpen) {
+        LaunchedEffect(barLanguage, isSessionOpen) {
             if (isSessionOpen) return@LaunchedEffect
-            bannerLanguage.onIntent(PlayerLanguageIntent.SessionClosed)
+            barLanguage.onIntent(PlayerLanguageIntent.SessionClosed)
         }
-        val banner: PlayerLanguageUiState by bannerLanguage.state.collectAsStateWithLifecycle()
+        val bar: PlayerLanguageUiState by barLanguage.state.collectAsStateWithLifecycle()
         val learner: State<LearnerSnapshot?> = learners.learner.collectAsStateWithLifecycle()
-        InPlayerLanguage(language = banner.language.takeIf { isSessionOpen }) {
+        InPlayerLanguage(language = bar.language.takeIf { isSessionOpen }) {
             navigator.openTab?.let { open: Tab ->
                 AppNavigationBar(open = open, learner = learner.value, onTabOpen = navigator::openTab)
             }
-            VerificationBannerRoute(isSessionOpen = isSessionOpen, isDrawn = !navigator.isOnTask)
         }
     }
 }

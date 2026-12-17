@@ -1,4 +1,4 @@
-package com.emm.mygame.feature.account.verification
+package com.emm.mygame.feature.account.settings
 
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -22,101 +23,108 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-class VerificationBannerScreenTest {
+class EmailNoticeScreenTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
     @Test
-    fun `draws the line and the resend while the email is unverified`() {
-        draw(banner(VerificationBannerUiState.Resend.Idle))
+    fun `draws the title and the resend while the email is unverified`() {
+        draw(notice(EmailNoticeUiState.Resend.Idle))
 
-        composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
+        composeRule.onNodeWithText(NOTICE_TITLE).assertIsDisplayed()
         resend().assertIsDisplayed().assertIsEnabled()
     }
 
     @Test
-    fun `draws nothing once the email is verified`() {
-        draw(VerificationBannerUiState.Hidden)
+    fun `reads the title as a heading`() {
+        draw(notice(EmailNoticeUiState.Resend.Idle))
 
-        composeRule.onAllNodesWithText(BANNER_LINE).assertCountEquals(0)
+        composeRule.onNode(hasText(NOTICE_TITLE) and isHeading()).assertIsDisplayed()
+    }
+
+    @Test
+    fun `draws nothing once the email is verified`() {
+        draw(EmailNoticeUiState.Hidden)
+
+        composeRule.onAllNodesWithText(NOTICE_TITLE).assertCountEquals(0)
         composeRule.onAllNodesWithText(RESEND).assertCountEquals(0)
         assertEquals(0, composeRule.onRoot().fetchSemanticsNode().size.height)
     }
 
     @Test
     fun `asks for the resend from its button`() {
-        val intents: MutableList<VerificationBannerIntent> = mutableListOf()
+        val intents: MutableList<EmailNoticeIntent> = mutableListOf()
         draw(
-            state = banner(VerificationBannerUiState.Resend.Idle),
-            onIntent = { intent: VerificationBannerIntent -> intents += intent },
+            state = notice(EmailNoticeUiState.Resend.Idle),
+            onIntent = { intent: EmailNoticeIntent -> intents += intent },
         )
 
         resend().performClick()
 
-        assertEquals(listOf<VerificationBannerIntent>(VerificationBannerIntent.ResendTapped), intents)
+        assertEquals(listOf<EmailNoticeIntent>(EmailNoticeIntent.ResendTapped), intents)
     }
 
     @Test
     fun `keeps the resend in the layout and blocked while one waits`() {
-        draw(banner(VerificationBannerUiState.Resend.Sending))
+        draw(notice(EmailNoticeUiState.Resend.Sending))
 
-        composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
+        composeRule.onNodeWithText(NOTICE_TITLE).assertIsDisplayed()
         composeRule.onNodeWithContentDescription(RESEND).assertIsDisplayed().assertIsNotEnabled()
     }
 
     @Test
-    fun `draws the sent line beside the kept banner`() {
-        draw(banner(VerificationBannerUiState.Resend.Sent))
+    fun `draws the sent line beside the kept notice`() {
+        draw(notice(EmailNoticeUiState.Resend.Sent))
 
         composeRule.onNodeWithText(SENT_LINE).assertIsDisplayed()
-        composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
+        composeRule.onNodeWithText(NOTICE_TITLE).assertIsDisplayed()
         resend().assertIsEnabled()
     }
 
     @Test
-    fun `draws the mail-not-sent line beside the kept banner`() {
-        draw(banner(VerificationBannerUiState.Resend.MailNotSent))
+    fun `draws the mail-not-sent line beside the kept notice`() {
+        draw(notice(EmailNoticeUiState.Resend.MailNotSent))
 
         composeRule.onNodeWithText("No hemos podido enviarlo.").assertIsDisplayed()
-        composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
+        composeRule.onNodeWithText(NOTICE_TITLE).assertIsDisplayed()
         resend().assertIsEnabled()
     }
 
     @Test
-    fun `draws the unreachable line beside the kept banner`() {
-        draw(banner(VerificationBannerUiState.Resend.Unreachable))
+    fun `draws the unreachable line beside the kept notice`() {
+        draw(notice(EmailNoticeUiState.Resend.Unreachable))
 
         composeRule
             .onNodeWithText("No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.")
             .assertIsDisplayed()
-        composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
+        composeRule.onNodeWithText(NOTICE_TITLE).assertIsDisplayed()
         resend().assertIsEnabled()
     }
 
     @Test
     fun `draws no outcome line before a resend`() {
-        draw(banner(VerificationBannerUiState.Resend.Idle))
+        draw(notice(EmailNoticeUiState.Resend.Idle))
 
         composeRule.onAllNodesWithText(SENT_LINE).assertCountEquals(0)
         composeRule.onAllNodesWithText("No hemos podido enviarlo.").assertCountEquals(0)
     }
 
-    private fun draw(state: VerificationBannerUiState, onIntent: (VerificationBannerIntent) -> Unit = {}) {
+    private fun draw(state: EmailNoticeUiState, onIntent: (EmailNoticeIntent) -> Unit = {}) {
         composeRule.setContent {
             MyGameTheme {
-                VerificationBannerScreen(state = state, onIntent = onIntent)
+                EmailNoticeScreen(state = state, onIntent = onIntent)
             }
         }
     }
 
-    private fun banner(resend: VerificationBannerUiState.Resend): VerificationBannerUiState =
-        VerificationBannerUiState.Unverified(resend = resend)
+    private fun notice(resend: EmailNoticeUiState.Resend): EmailNoticeUiState =
+        EmailNoticeUiState.Unverified(resend = resend)
 
     private fun resend(): SemanticsNodeInteraction = composeRule.onNode(hasClickAction() and hasText(RESEND))
 
     private companion object {
-        const val BANNER_LINE: String = "Confirma tu correo"
+        const val NOTICE_TITLE: String = "Confirma tu correo"
         const val RESEND: String = "Reenviar"
         const val SENT_LINE: String = "Enviado. Revisa tu correo."
     }
