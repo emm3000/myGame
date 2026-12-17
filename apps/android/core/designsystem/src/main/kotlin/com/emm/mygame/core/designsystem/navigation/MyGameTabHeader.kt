@@ -25,12 +25,12 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 fun MyGameTabHeader(
     title: String,
     modifier: Modifier = Modifier,
-    ring: @Composable () -> Unit = {},
+    end: @Composable () -> Unit = {},
 ) {
     MyGameTabHeader(
         title = MyGameLabel(text = title, translation = null),
         modifier = modifier,
-        ring = ring,
+        end = end,
     )
 }
 
@@ -38,10 +38,10 @@ fun MyGameTabHeader(
 fun MyGameTabHeader(
     title: MyGameLabel,
     modifier: Modifier = Modifier,
-    ring: @Composable () -> Unit = {},
+    end: @Composable () -> Unit = {},
 ) {
     Layout(
-        contents = listOf({ TabTitle(title = title) }, ring),
+        contents = listOf({ TabTitle(title = title) }, end),
         measurePolicy = tabHeaderMeasurePolicy,
         modifier = modifier.fillMaxWidth(),
     )
@@ -54,48 +54,48 @@ private fun TabTitle(title: MyGameLabel) {
     }
 }
 
-private class TabHeaderParts(val titles: List<Measurable>, val rings: List<Measurable>)
+private class TabHeaderParts(val titles: List<Measurable>, val ends: List<Measurable>)
 
 private val tabHeaderMeasurePolicy: MultiContentMeasurePolicy =
     MultiContentMeasurePolicy { measurables: List<List<Measurable>>, constraints: Constraints ->
-        val parts = TabHeaderParts(titles = measurables[0], rings = measurables[1])
+        val parts = TabHeaderParts(titles = measurables[0], ends = measurables[1])
         val width: Int = constraints.maxWidth
         val gap: Int = MyGameSpacing.step4.roundToPx()
-        val startMaxWidth: Int = if (parts.rings.isEmpty()) width else width - gap - parts.rings.minIntrinsicWidthOf()
-        val isOneRow: Boolean = parts.rings.isEmpty() || parts.fitsStartIn(startMaxWidth)
+        val startMaxWidth: Int = if (parts.ends.isEmpty()) width else width - gap - parts.ends.minIntrinsicWidthOf()
+        val isOneRow: Boolean = parts.ends.isEmpty() || parts.fitsStartIn(startMaxWidth)
         if (isOneRow) oneRow(parts, width, startMaxWidth, gap) else stacked(parts, width)
     }
 
 private fun TabHeaderParts.fitsStartIn(startMaxWidth: Int): Boolean {
     val oneLineHeight: Int = titles.minIntrinsicHeightAt(Constraints.Infinity)
     val wrappedHeight: Int = titles.minIntrinsicHeightAt(startMaxWidth)
-    return titles.minIntrinsicWidthOf() <= startMaxWidth && wrappedHeight <= TITLE_LINES_BESIDE_RING * oneLineHeight
+    return titles.minIntrinsicWidthOf() <= startMaxWidth && wrappedHeight <= TITLE_LINES_BESIDE_END * oneLineHeight
 }
 
 private fun MeasureScope.oneRow(parts: TabHeaderParts, width: Int, startMaxWidth: Int, gap: Int): MeasureResult {
     val startConstraints = Constraints(maxWidth = maxOf(0, startMaxWidth))
     val titles: List<Placeable> = parts.titles.measureEach(startConstraints)
     val startShare: Int = titles.maxWidth() + gap
-    val rings: List<Placeable> = parts.rings.measureEach(Constraints(maxWidth = maxOf(0, width - startShare)))
+    val ends: List<Placeable> = parts.ends.measureEach(Constraints(maxWidth = maxOf(0, width - startShare)))
     val titleHeight: Int = titles.maxHeight()
-    val ringHeight: Int = rings.maxHeight()
-    val rowHeight: Int = maxOf(titleHeight, ringHeight)
+    val endHeight: Int = ends.maxHeight()
+    val rowHeight: Int = maxOf(titleHeight, endHeight)
     val titleTop: Int = (rowHeight - titleHeight) / 2
-    val ringTop: Int = (rowHeight - ringHeight) / 2
+    val endTop: Int = (rowHeight - endHeight) / 2
     return layout(width, rowHeight) {
         titles.forEach { placeable: Placeable -> placeable.place(0, titleTop) }
-        rings.forEach { placeable: Placeable -> placeable.place(width - placeable.width, ringTop) }
+        ends.forEach { placeable: Placeable -> placeable.place(width - placeable.width, endTop) }
     }
 }
 
 private fun MeasureScope.stacked(parts: TabHeaderParts, width: Int): MeasureResult {
     val rowConstraints = Constraints(maxWidth = width)
     val titles: List<Placeable> = parts.titles.measureEach(rowConstraints)
-    val rings: List<Placeable> = parts.rings.measureEach(rowConstraints)
-    val ringTop: Int = titles.maxHeight() + MyGameSpacing.step2.roundToPx()
-    return layout(width, ringTop + rings.maxHeight()) {
+    val ends: List<Placeable> = parts.ends.measureEach(rowConstraints)
+    val endTop: Int = titles.maxHeight() + MyGameSpacing.step2.roundToPx()
+    return layout(width, endTop + ends.maxHeight()) {
         titles.forEach { placeable: Placeable -> placeable.place(0, 0) }
-        rings.forEach { placeable: Placeable -> placeable.place(0, ringTop) }
+        ends.forEach { placeable: Placeable -> placeable.place(0, endTop) }
     }
 }
 
@@ -112,7 +112,7 @@ private fun List<Placeable>.maxHeight(): Int = maxOfOrNull(Placeable::height) ?:
 
 private fun List<Placeable>.maxWidth(): Int = maxOfOrNull(Placeable::width) ?: 0
 
-private const val TITLE_LINES_BESIDE_RING: Int = 2
+private const val TITLE_LINES_BESIDE_END: Int = 2
 
 @PreviewMyGame
 @Composable
@@ -120,7 +120,7 @@ private fun MyGameTabHeaderPreview() {
     MyGamePreviewSurface {
         MyGameTabHeader(
             title = "Riverton · Town",
-            ring = {
+            end = {
                 MyGameRing(
                     count = 0,
                     total = 5,

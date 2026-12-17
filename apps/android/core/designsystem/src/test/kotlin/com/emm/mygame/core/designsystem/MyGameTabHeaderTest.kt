@@ -97,7 +97,7 @@ class MyGameTabHeaderTest {
     fun `centers a ring of odd height on a title of even height to the pixel`() {
         composeRule.setContent {
             MyGameTheme {
-                MyGameTabHeader(title = MyGameLabel(text = TITLE, translation = null), ring = { OddRing() })
+                MyGameTabHeader(title = MyGameLabel(text = TITLE, translation = null), end = { OddRing() })
             }
         }
 
@@ -159,7 +159,7 @@ class MyGameTabHeaderTest {
             MyGameTheme {
                 MyGameTabHeader(
                     title = title,
-                    ring = { Ring(name = RING_NAME) },
+                    end = { Ring(name = RING_NAME) },
                 )
             }
         }
@@ -171,7 +171,7 @@ class MyGameTabHeaderTest {
                 MyGameTabHeader(
                     title = MyGameLabel(text = TITLE, translation = null),
                     modifier = Modifier.testTag(HEADER),
-                    ring = { Box(modifier = Modifier.size(side)) },
+                    end = { Box(modifier = Modifier.size(side)) },
                 )
             }
         }
