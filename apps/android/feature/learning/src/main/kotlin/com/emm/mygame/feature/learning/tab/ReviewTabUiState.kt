@@ -11,7 +11,7 @@ sealed interface ReviewTabUiState {
 
     data object Failed : ReviewTabUiState
 
-    data class Content(val reviews: Reviews, val texts: List<TextRow>) : ReviewTabUiState
+    data class Content(val reviews: Reviews, val toWorkOn: ToWorkOn?, val texts: List<TextRow>) : ReviewTabUiState
 
     sealed interface Reviews {
 
@@ -31,6 +31,10 @@ sealed interface ReviewTabUiState {
     }
 
     data class NextReview(val remaining: Duration, val at: Instant)
+
+    data class ToWorkOn(val words: List<MissedWord>, val keptCount: Int)
+
+    data class MissedWord(val word: String, val missedCount: Int, val reviewCount: Int)
 
     data class TextRow(val text: TextId, val title: String)
 }

@@ -11,6 +11,9 @@ import com.emm.mygame.core.model.learning.reads.ReadFollower
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.readUntilReached
 import com.emm.mygame.core.model.learning.reads.serverNow
+import com.emm.mygame.core.model.learning.words.LearnerWords
+import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
+import com.emm.mygame.core.model.learning.words.LearnerWordsResult
 import com.emm.mygame.core.projection.repaintDelay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,14 +24,22 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-class ReviewTabViewModel(private val learner: LearnerRepository, private val clock: Clock) : ViewModel() {
+class ReviewTabViewModel(
+    private val learner: LearnerRepository,
+    private val words: LearnerWordsRepository,
+    private val clock: Clock,
+) : ViewModel() {
 
     private val _state: MutableStateFlow<ReviewTabUiState> = MutableStateFlow(ReviewTabUiState.Loading)
     val state: StateFlow<ReviewTabUiState> = _state.asStateFlow()
 
     private var following: Job? = null
 
+    private var readingWords: Job? = null
+
     private var shown: LearnerSnapshot? = null
+
+    private var toWorkOn: ReviewTabUiState.ToWorkOn? = null
 
     private var gap: Duration = Duration.ZERO
 
@@ -37,7 +48,7 @@ class ReviewTabViewModel(private val learner: LearnerRepository, private val clo
 
         override fun draw(held: LearnerSnapshot) {
             shown = held
-            _state.value = held.reviewTabAt(now = now(), gap = gap)
+            drawShown()
         }
 
         override suspend fun read(): ReadAnswer<LearnerSnapshot> = readLearner()
@@ -51,19 +62,26 @@ class ReviewTabViewModel(private val learner: LearnerRepository, private val clo
     fun onIntent(intent: ReviewTabIntent) {
         when (intent) {
             ReviewTabIntent.ScreenShown -> show()
-            ReviewTabIntent.ScreenHidden -> following?.cancel()
+            ReviewTabIntent.ScreenHidden -> hide()
             ReviewTabIntent.RetryTapped -> if (_state.value == ReviewTabUiState.Failed) open()
         }
     }
 
     private fun show() {
+        readToWorkOn()
         val last: LearnerSnapshot = shown ?: return readFirst()
         following?.cancel()
         following = viewModelScope.launch { follower.follow(last, firstReadAt = now()) }
     }
 
+    private fun hide() {
+        following?.cancel()
+        readingWords?.cancel()
+    }
+
     private fun open() {
         _state.value = ReviewTabUiState.Loading
+        readToWorkOn()
         readFirst()
     }
 
@@ -76,6 +94,26 @@ class ReviewTabViewModel(private val learner: LearnerRepository, private val clo
             follower.follow(read, firstReadAt = read.nextDueAfter(now()))
         }
     }
+
+    private fun readToWorkOn() {
+        readingWords?.cancel()
+        readingWords = viewModelScope.launch {
+            val read: LearnerWords = readUntilReached(::readWords, onUnreachable = {}) ?: return@launch
+            toWorkOn = read.toWorkOnShown()
+            drawShown()
+        }
+    }
+
+    private fun drawShown() {
+        val held: LearnerSnapshot = shown ?: return
+        _state.value = held.reviewTabAt(now = now(), gap = gap, toWorkOn = toWorkOn)
+    }
+
+    private suspend fun readWords(): ReadAnswer<LearnerWords> =
+        when (val answer: LearnerWordsResult = words.readWords()) {
+            is LearnerWordsResult.Read -> ReadAnswer.Read(answer.words)
+            LearnerWordsResult.Unreachable -> ReadAnswer.Unreachable
+        }
 
     private suspend fun readLearner(): ReadAnswer<LearnerSnapshot> =
         when (val answer: LearnerReadResult = learner.read()) {

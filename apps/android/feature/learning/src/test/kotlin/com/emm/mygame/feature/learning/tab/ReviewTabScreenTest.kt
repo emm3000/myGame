@@ -43,6 +43,7 @@ class ReviewTabScreenTest {
 
     private val navigation: ReviewTabNavigation = ReviewTabNavigation(
         onReviewsOpen = { opened += "reviews" },
+        onPracticeOpen = { opened += "practice" },
         onLessonOpen = { lesson -> opened += lesson.value },
         onTextOpen = { text -> opened += text.value },
         onHomeOpen = { opened += "home" },
@@ -195,7 +196,7 @@ class ReviewTabScreenTest {
     }
 
     private fun show(read: LearnerSnapshot, language: CopyLanguage = inSpanish) {
-        draw(read.reviewTabAt(now = readInstant, gap = Duration.ZERO), language)
+        draw(read.reviewTabAt(now = readInstant, gap = Duration.ZERO, toWorkOn = null), language)
     }
 
     private fun draw(state: ReviewTabUiState, language: CopyLanguage = inSpanish) {

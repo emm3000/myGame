@@ -74,6 +74,13 @@ private fun ReviewTabContent(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
         ReviewsCard(reviews = content.reviews, navigation = navigation)
+        content.toWorkOn?.let { toWorkOn: ReviewTabUiState.ToWorkOn ->
+            WordsToWorkOn(
+                toWorkOn = toWorkOn,
+                isMainAction = content.reviews !is ReviewTabUiState.Reviews.Due,
+                onPracticeOpen = navigation.onPracticeOpen,
+            )
+        }
         if (content.texts.isNotEmpty()) OpenTexts(content = content, onTextOpen = navigation.onTextOpen)
     }
 }

@@ -68,12 +68,15 @@
     <string name="review_tab_formats">{formats}.</string>
     <string name="review_tab_go_home">Ir a Inicio</string>
     <string name="review_tab_heard">{count, number,0} de oído</string>
+    <string name="review_tab_missed">La fallaste {missed, number,0} de las últimas {reviews, number,0} veces.</string>
     <string name="review_tab_next">Siguiente repaso:</string>
     <string name="review_tab_none_due">No tienes repasos pendientes ahora.</string>
+    <string name="review_tab_practice">Practicar estas palabras</string>
     <string name="review_tab_read_words">Leer las palabras</string>
     <string name="review_tab_sentences">{count, plural, =1 {1 de frase entera} other {{count, number,0} de frase entera}}</string>
     <string name="review_tab_texts">Para leer</string>
     <string name="review_tab_title">Repaso</string>
+    <string name="review_tab_to_work_on">Palabras para practicar</string>
     <string name="review_tab_typed">{count, number,0} para escribir</string>
     <string name="review_this_lesson_retained">Ya sabes todas las palabras de esta lección:</string>
     <string name="review_title">Repaso</string>
