@@ -14,6 +14,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
+import com.emm.mygame.core.model.learning.overview.ReviewFormatCounts
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.generated.models.LearnerLesson
@@ -25,6 +26,7 @@ import com.emm.mygame.core.network.platform.droppedBeforeTheAnswer
 import com.emm.mygame.core.network.platform.slowMachineEndpoint
 import com.emm.mygame.core.network.platform.twoAddressEndpoint
 import com.emm.mygame.core.network.takeRequestWithin
+import com.emm.mygame.core.testing.reviewsStepOf
 import java.io.File
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
@@ -102,6 +104,7 @@ class LearnerRepositoryTest {
 
         val step: LearnerNextStep = LearnerNextStep.Reviews(
             count = 4,
+            formats = ReviewFormatCounts(recognition = 2, recall = 1, sentence = 1),
             readFirst = listOf(LessonId("lesson-1")),
             nextLesson = LessonId("lesson-2"),
         )
@@ -114,7 +117,21 @@ class LearnerRepositoryTest {
             """"readFirst":[],"lessonId":null}"""
         api.enqueue(json(200, learnerWithNextStep(reviews)))
 
-        assertEquals(LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null), nextStepRead())
+        val step: LearnerNextStep =
+            reviewsStepOf(count = 4, formats = ReviewFormatCounts(recognition = 0, recall = 3, sentence = 1))
+        assertEquals(step, nextStepRead())
+    }
+
+    @Test
+    fun `reads how many of the reviews due are in each format`() = runTest {
+        val reviews: String = """{"kind":"reviews","count":24,"formats":{"recognition":3,"recall":13,"sentence":8},""" +
+            """"readFirst":[],"lessonId":null}"""
+        api.enqueue(json(200, learnerWithNextStep(reviews)))
+
+        assertEquals(
+            ReviewFormatCounts(recognition = 3, recall = 13, sentence = 8),
+            (nextStepRead() as LearnerNextStep.Reviews).formats,
+        )
     }
 
     @Test

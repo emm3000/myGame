@@ -22,8 +22,8 @@ import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.placement.ChoiceId
+import com.emm.mygame.core.testing.reviewsStepOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -91,7 +91,7 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
             learnerRead = learnerOf(
                 readAt,
                 lessons = listOf(learnerLessonOf(firstLesson)),
-                nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null),
+                nextStep = reviewsStepOf(count = 5, readFirst = listOf(firstLesson)),
             ),
         )
         waitFor(hasText(NO_CARDS))

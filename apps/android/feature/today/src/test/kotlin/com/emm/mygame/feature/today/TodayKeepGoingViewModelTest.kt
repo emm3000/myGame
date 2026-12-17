@@ -14,11 +14,8 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.reviewsStepOf
 import com.emm.mygame.core.ui.ReadingSpan
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Rule
-import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
@@ -26,6 +23,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
 
 class TodayKeepGoingViewModelTest {
 
@@ -118,7 +119,7 @@ class TodayKeepGoingViewModelTest {
 
     @Test
     fun `while reviews are due no frames are read`() = runTest {
-        shownOn(newLearner(nextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null)))
+        shownOn(newLearner(nextStep = reviewsStepOf(count = 4)))
 
         assertEquals(0, frames.reads)
     }

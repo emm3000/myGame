@@ -3,6 +3,7 @@ package com.emm.mygame.feature.lessons
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.testing.reviewsStepOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -31,7 +32,7 @@ class NowOnPathTest {
     @Test
     fun `what is now on the path is what Today's first card names, a lesson whose words are unread`() {
         val read: LearnerSnapshot = learnerAt(
-            LearnerNextStep.Reviews(count = 5, readFirst = listOf(begunLesson), nextLesson = nextLesson),
+            reviewsStepOf(count = 5, readFirst = listOf(begunLesson), nextLesson = nextLesson),
         )
 
         assertEquals(PathNodeId.Lesson(begunLesson), read.nowOnPath())
@@ -41,7 +42,7 @@ class NowOnPathTest {
     @Test
     fun `what is now on the path is what Today's first card names, the reviews when every word was read`() {
         val read: LearnerSnapshot =
-            learnerAt(LearnerNextStep.Reviews(count = 5, readFirst = emptyList(), nextLesson = nextLesson))
+            learnerAt(reviewsStepOf(count = 5, nextLesson = nextLesson))
 
         assertEquals(PathNodeId.Reviews, read.nowOnPath())
         assertEquals(emptyList<LessonId>(), lessonsAt(LessonStep.Now, read))

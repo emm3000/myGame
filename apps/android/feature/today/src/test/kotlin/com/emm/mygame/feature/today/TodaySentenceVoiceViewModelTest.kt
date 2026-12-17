@@ -13,6 +13,7 @@ import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.reviewsStepOf
 import com.emm.mygame.core.ui.ReadingSpan
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
@@ -515,6 +516,6 @@ class TodaySentenceVoiceViewModelTest {
         const val RIVER: String = "I live by the river."
         const val HOME: String = "This is my home."
         val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
-        val reviewsDue: LearnerNextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null)
+        val reviewsDue: LearnerNextStep = reviewsStepOf(count = 4)
     }
 }

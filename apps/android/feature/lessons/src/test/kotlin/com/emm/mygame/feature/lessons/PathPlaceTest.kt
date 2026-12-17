@@ -8,6 +8,7 @@ import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.learning.reads.failedReadRetry
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.reviewsStepOf
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -60,7 +61,7 @@ class PathPlaceTest {
     @Test
     fun `the path opens on the reviews' card when the reviews are now`() = runTest {
         val viewModel: LessonsViewModel = pathReading(
-            learnerAt(LearnerNextStep.Reviews(count = 5, readFirst = emptyList(), nextLesson = workLesson)),
+            learnerAt(reviewsStepOf(count = 5, nextLesson = workLesson)),
         )
 
         assertEquals(LearnerSnapshot.Topic.Work to PathNodeId.Reviews, placeOf(viewModel))
@@ -235,7 +236,7 @@ class PathPlaceTest {
         val viewModel: LessonsViewModel = pathReading(learnerStudying(firstLesson))
         viewModel.onIntent(LessonsIntent.NodeTapped(PathNodeId.Lesson(secondLesson)))
         val secondBegun: LearnerNextStep =
-            LearnerNextStep.Reviews(count = 5, readFirst = listOf(secondLesson), nextLesson = firstLesson)
+            reviewsStepOf(count = 5, readFirst = listOf(secondLesson), nextLesson = firstLesson)
         learner.answerStart(LessonStartResult.Started(learnerAt(secondBegun)))
         viewModel.onIntent(LessonsIntent.StudyTapped(secondLesson))
         runCurrent()

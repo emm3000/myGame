@@ -9,6 +9,12 @@ import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.testing.FakeKeepGoingRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.reviewsStepOf
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -19,11 +25,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 class TodayViewModelTest {
 
@@ -47,7 +48,7 @@ class TodayViewModelTest {
     @Test
     fun `the first card is the reviews through the unread words first`() = runTest {
         val unreadFirst: LearnerNextStep =
-            LearnerNextStep.Reviews(count = 4, readFirst = listOf(firstLesson), nextLesson = null)
+            reviewsStepOf(count = 4, readFirst = listOf(firstLesson))
 
         val viewModel: TodayViewModel = shownOn(newLearner(unreadFirst))
 
@@ -164,7 +165,7 @@ class TodayViewModelTest {
     fun `a started lesson leaves its words to read on the first card`() = runTest {
         val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
         val started: LearnerNextStep =
-            LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null)
+            reviewsStepOf(count = 5, readFirst = listOf(firstLesson))
         learner.answerStart(LessonStartResult.Started(newLearner(started)))
 
         viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
@@ -304,7 +305,7 @@ class TodayViewModelTest {
 
     private fun twoReviewsDueAt(answeredAt: Instant): LearnerSnapshot =
         newLearner(
-            LearnerNextStep.Reviews(count = 2, readFirst = emptyList(), nextLesson = null),
+            reviewsStepOf(count = 2),
             answeredAt = answeredAt,
         )
 

@@ -2,12 +2,13 @@ package com.emm.mygame.feature.account.settings
 
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.testing.reviewsStepOf
 import kotlin.time.Instant
 
 internal val nothingDue: LearnerSnapshot = learnerOn(LearnerNextStep.CaughtUp(text = null))
 
 internal val twoReviewsDue: LearnerSnapshot =
-    learnerOn(LearnerNextStep.Reviews(count = 2, readFirst = emptyList(), nextLesson = null))
+    learnerOn(reviewsStepOf(count = 2))
 
 internal fun learnerOn(nextStep: LearnerNextStep): LearnerSnapshot = LearnerSnapshot(
     lessons = emptyList(),

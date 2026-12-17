@@ -31,6 +31,7 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.testing.reviewsStepOf
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -66,7 +67,7 @@ class PathScreenTest {
     private val studying: LearnerSnapshot = learnerAt(LearnerNextStep.LessonToStudy(secondLesson, text = null))
 
     private fun reviewing(readFirst: List<LessonId>): LearnerSnapshot =
-        learnerAt(LearnerNextStep.Reviews(count = 5, readFirst = readFirst, nextLesson = secondLesson))
+        learnerAt(reviewsStepOf(count = 5, readFirst = readFirst, nextLesson = secondLesson))
 
     private fun inCard(line: String): SemanticsMatcher = hasText(line) and hasAnyAncestor(hasTestTag(PATH_CARD))
 

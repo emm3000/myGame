@@ -5,12 +5,14 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.ReviewFormatCounts
 import com.emm.mygame.core.network.generated.models.LearnerLesson
 import com.emm.mygame.core.network.generated.models.LearnerNextStep as WireLearnerNextStep
 import com.emm.mygame.core.network.generated.models.LearnerOverview
 import com.emm.mygame.core.network.generated.models.LearnerRetainedWords
 import com.emm.mygame.core.network.generated.models.LessonWord
 import com.emm.mygame.core.network.generated.models.LessonWordReading
+import com.emm.mygame.core.network.generated.models.ReviewFormatCounts as WireReviewFormatCounts
 import com.emm.mygame.core.network.generated.models.TextTitle
 import com.emm.mygame.core.network.learning.toKeepGoingSpan
 import com.emm.mygame.core.network.learning.toWordSupport
@@ -76,6 +78,7 @@ private fun WireLearnerNextStep.toLearnerNextStep(): LearnerNextStep = when (thi
     is WireLearnerNextStep.ReviewsWrapper ->
         LearnerNextStep.Reviews(
             count = value.count,
+            formats = value.formats.toReviewFormatCounts(),
             readFirst = value.readFirst.map(::LessonId),
             nextLesson = value.lessonId?.let(::LessonId),
         )
@@ -83,3 +86,6 @@ private fun WireLearnerNextStep.toLearnerNextStep(): LearnerNextStep = when (thi
         LearnerNextStep.LessonToStudy(lesson = LessonId(value.lessonId), text = value.text?.let(::toTextTitle))
     is WireLearnerNextStep.CaughtupWrapper -> LearnerNextStep.CaughtUp(text = value.text?.let(::toTextTitle))
 }
+
+private fun WireReviewFormatCounts.toReviewFormatCounts(): ReviewFormatCounts =
+    ReviewFormatCounts(recognition = recognition, recall = recall, sentence = sentence)

@@ -2,8 +2,8 @@ package com.emm.mygame.navigation
 
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
+import com.emm.mygame.core.testing.reviewsStepOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -150,7 +151,7 @@ class TodayNavigationTest : AppNavigationFixture() {
     fun `Learn carries the count the reviews hold`() {
         signedInReading(
             learnerRead = playedLearner(
-                nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null),
+                nextStep = reviewsStepOf(count = 3),
             ),
         )
 
