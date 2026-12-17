@@ -80,8 +80,8 @@
     <string name="verify_email_link_refused">That link does not work: it has expired, it was already used or it was never sent. Ask for another one.</string>
     <string name="verify_email_retry">Try again</string>
     <string name="verify_email_title">Confirm your email</string>
+    <string name="verify_email_to_home">Go to Home</string>
     <string name="verify_email_to_sign_in">Sign in</string>
-    <string name="verify_email_to_today">Go to Today</string>
     <string name="verify_email_unexpected">We could not reach the server. Try again in a moment.</string>
     <string name="verify_email_verified">Your email is confirmed.</string>
     <string name="verify_email_verifying">Confirming your email…</string>

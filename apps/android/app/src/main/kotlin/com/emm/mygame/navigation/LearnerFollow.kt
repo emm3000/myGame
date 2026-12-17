@@ -5,20 +5,20 @@ import com.emm.mygame.Destination
 
 internal enum class LearnerFollow {
     None,
-    FromNextDue,
     FromOpen,
 }
 
 internal fun NavKey?.learnerFollow(): LearnerFollow = when (this as? Destination) {
-    Destination.Settings -> LearnerFollow.FromNextDue
-    is Destination.LessonsText -> LearnerFollow.FromOpen
+    Destination.Settings,
+    is Destination.LessonsText,
+    -> LearnerFollow.FromOpen
     null,
     is Destination.SignIn,
     Destination.SignUp,
     Destination.ForgotPassword,
     is Destination.MailedLink,
-    Destination.Today,
-    Destination.Lessons,
+    Destination.Home,
+    Destination.ReviewTab,
     is Destination.LessonWords,
     is Destination.LessonReviews,
     Destination.Review,

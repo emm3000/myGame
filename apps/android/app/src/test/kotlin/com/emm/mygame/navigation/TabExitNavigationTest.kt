@@ -17,21 +17,21 @@ import org.robolectric.RobolectricTestRunner
 class TabExitNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `links back to Learn from the reviews`() {
+    fun `links back to Review from the reviews`() {
         learning.answerRead(noReviews)
-        showingStack(Destination.Today, Destination.Lessons, Destination.Review, learnerRead = reviewsDue)
+        showingStack(Destination.Home, Destination.ReviewTab, Destination.Review, learnerRead = reviewsDue)
         waitForLine("Aún no tienes palabras que repasar.")
 
-        assertLinksBackToLearn()
+        assertLinksBackToReview()
     }
 
     @Test
-    fun `closes a lesson's words over Learn`() {
+    fun `closes a lesson's words over Review`() {
         onTheFirstLesson()
 
         waitedFor(hasContentDescription("Cerrar")).performClick()
 
-        waitForLearn()
+        waitForReview()
     }
 
     @Test
@@ -47,12 +47,12 @@ class TabExitNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `keeps Me shown when the Learn tab is tapped while signing out`() {
+    fun `keeps Me shown when the Review tab is tapped while signing out`() {
         signedInOnMe()
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         composeRule.waitForIdle()
 
-        tab("Aprender").performClick()
+        tab("Repaso").performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(hasText("Yo").and(isHeading())).assertExists()

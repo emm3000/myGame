@@ -11,7 +11,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun VerifyEmailRoute(
     token: EmailVerificationToken?,
-    onTodayOpen: () -> Unit,
+    onHomeOpen: () -> Unit,
     onSignInOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: VerifyEmailViewModel = koinViewModel { parametersOf(token) },
@@ -20,7 +20,7 @@ fun VerifyEmailRoute(
     VerifyEmailScreen(
         state = state,
         onIntent = viewModel::onIntent,
-        onTodayOpen = onTodayOpen,
+        onHomeOpen = onHomeOpen,
         onSignInOpen = onSignInOpen,
         modifier = modifier,
     )

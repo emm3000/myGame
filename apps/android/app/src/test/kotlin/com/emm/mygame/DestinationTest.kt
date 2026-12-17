@@ -12,8 +12,8 @@ class DestinationTest {
     @Test
     fun `keeps every signed-in destination through a serializer round trip`() {
         val signedIn: List<Destination> = listOf(
-            Destination.Today,
-            Destination.Lessons,
+            Destination.Home,
+            Destination.ReviewTab,
             Destination.Settings,
             Destination.Review,
             Destination.LessonWords(LessonId("lesson-2")),
@@ -37,8 +37,8 @@ class DestinationTest {
             "com.emm.mygame.Destination.ForgotPassword",
             "com.emm.mygame.Destination.ResetPassword",
             "com.emm.mygame.Destination.VerifyEmail",
-            "com.emm.mygame.Destination.Today",
-            "com.emm.mygame.Destination.Lessons",
+            "com.emm.mygame.Destination.Home",
+            "com.emm.mygame.Destination.ReviewTab",
             "com.emm.mygame.Destination.Settings",
             "com.emm.mygame.Destination.Review",
             "com.emm.mygame.Destination.Placement",
@@ -58,8 +58,8 @@ class DestinationTest {
             "com.emm.mygame.Destination\$ForgotPassword",
             "com.emm.mygame.Destination\$ResetPassword",
             "com.emm.mygame.Destination\$VerifyEmail",
-            "com.emm.mygame.Destination\$Today",
-            "com.emm.mygame.Destination\$Lessons",
+            "com.emm.mygame.Destination\$Home",
+            "com.emm.mygame.Destination\$ReviewTab",
             "com.emm.mygame.Destination\$Settings",
             "com.emm.mygame.Destination\$Review",
             "com.emm.mygame.Destination\$Placement",

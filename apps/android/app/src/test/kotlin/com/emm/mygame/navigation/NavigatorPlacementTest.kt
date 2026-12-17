@@ -9,22 +9,22 @@ import org.junit.Test
 class NavigatorPlacementTest : NavigatorFixture() {
 
     @Test
-    fun `opens the placement above the lessons`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+    fun `opens the placement above Home`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home)
 
         navigatorOf(backStack).openOnTab(Destination.Placement)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons, Destination.Placement), backStack)
+        assertEquals(listOf(Destination.Home, Destination.Placement), backStack)
     }
 
     @Test
-    fun `returns to the lessons from the placement`() {
+    fun `returns to Home from the placement`() {
         val backStack: MutableList<NavKey> =
-            mutableListOf(Destination.Today, Destination.Lessons, Destination.Placement)
+            mutableListOf(Destination.Home, Destination.Placement)
 
-        navigatorOf(backStack).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Home)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home), backStack)
     }
 
     @Test
@@ -38,12 +38,12 @@ class NavigatorPlacementTest : NavigatorFixture() {
 
     @Test
     fun `opens no placement while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openOnTab(Destination.Placement)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home), backStack)
     }
 }

@@ -80,13 +80,13 @@ class VerifyEmailScreenTest {
     }
 
     @Test
-    fun `opens Today from the verified state`() {
-        var todayOpens: Int = 0
-        draw(state = VerifyEmailUiState.Verified, onTodayOpen = { todayOpens += 1 })
+    fun `opens Home from the verified state`() {
+        var homeOpens: Int = 0
+        draw(state = VerifyEmailUiState.Verified, onHomeOpen = { homeOpens += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Ir a Hoy")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Ir a Inicio")).performClick()
 
-        assertEquals(1, todayOpens)
+        assertEquals(1, homeOpens)
     }
 
     @Test
@@ -130,7 +130,7 @@ class VerifyEmailScreenTest {
     private fun draw(
         state: VerifyEmailUiState,
         onIntent: (VerifyEmailIntent) -> Unit = {},
-        onTodayOpen: () -> Unit = {},
+        onHomeOpen: () -> Unit = {},
         onSignInOpen: () -> Unit = {},
     ) {
         shown.value = state
@@ -139,7 +139,7 @@ class VerifyEmailScreenTest {
                 VerifyEmailScreen(
                     state = shown.value,
                     onIntent = onIntent,
-                    onTodayOpen = onTodayOpen,
+                    onHomeOpen = onHomeOpen,
                     onSignInOpen = onSignInOpen,
                 )
             }

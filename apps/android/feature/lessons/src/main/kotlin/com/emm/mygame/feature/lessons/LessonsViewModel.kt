@@ -68,6 +68,7 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
         when (intent) {
             LessonsIntent.ScreenShown -> show()
             LessonsIntent.ScreenHidden -> hide()
+            LessonsIntent.ScreenLeft -> taps = taps.copy(areWordsAwaited = false)
             LessonsIntent.RetryTapped -> if (_state.value == LessonsUiState.Failed) open()
             is LessonsIntent.TopicTapped -> move { content -> content.placeOn(intent.topic) }
             is LessonsIntent.NodeTapped -> move { content -> content.place.withTapped(intent.node) }
@@ -126,13 +127,13 @@ class LessonsViewModel(private val learner: LearnerRepository, private val clock
 
     private fun start(lesson: LessonId) {
         if (taps.start == LessonsUiState.LessonRequestStatus.Waiting) return
-        taps = taps.copy(isReturning = false)
+        taps = taps.copy(isReturning = false, areWordsAwaited = true)
         drawStart(LessonsUiState.LessonRequestStatus.Waiting)
         viewModelScope.launch {
             when (val answer: LessonStartResult = learner.startLesson(lesson)) {
                 is LessonStartResult.Started -> {
                     restartFrom(answer.learner)
-                    _effects.send(LessonsEffect.LessonStarted(lesson))
+                    if (taps.areWordsAwaited) _effects.send(LessonsEffect.LessonStarted(lesson))
                 }
                 LessonStartResult.LessonNotFound -> drawRefusal(lesson, LessonsUiState.StartRefusal.LessonNotFound)
                 LessonStartResult.LessonAlreadyStudied ->

@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.lessons
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -19,9 +20,9 @@ fun LessonsRoute(
     onLessonStart: (LessonId) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
+    isOpen: () -> Boolean,
     modifier: Modifier = Modifier,
     placement: @Composable () -> Unit = {},
-    ring: @Composable () -> Unit = {},
     viewModel: LessonsViewModel = koinViewModel(),
 ) {
     val state: LessonsUiState by viewModel.state.collectAsStateWithLifecycle()
@@ -39,6 +40,13 @@ fun LessonsRoute(
         viewModel.onIntent(LessonsIntent.ScreenShown)
         onStopOrDispose { viewModel.onIntent(LessonsIntent.ScreenHidden) }
     }
+    val currentIsOpen: () -> Boolean by rememberUpdatedState(isOpen)
+    DisposableEffect(viewModel, isOpen()) {
+        onDispose {
+            if (!currentIsOpen()) viewModel.onIntent(LessonsIntent.ScreenLeft)
+        }
+    }
+
     LessonsScreen(
         state = state,
         onIntent = viewModel::onIntent,
@@ -47,6 +55,5 @@ fun LessonsRoute(
         onTextOpen = onTextOpen,
         onReviewsOpen = onReviewsOpen,
         placement = placement,
-        ring = ring,
     )
 }

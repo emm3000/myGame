@@ -30,7 +30,7 @@ class ShellTownReadTest : ServedAppFixture() {
 
     @Test
     fun `opening and refreshing the shell sends no town read`() {
-        showing(repositoriesOver(FakeStudyAnswerSink()), Destination.Today, Destination.Review)
+        showing(repositoriesOver(FakeStudyAnswerSink()), Destination.Home, Destination.Review)
         waitForLine("escuela")
         composeRule.onNodeWithText("escuela").performScrollTo().performClick()
         composeRule.onNode(hasTestTag(INK_PILL) and hasText("Comprobar")).performScrollTo().performClick()

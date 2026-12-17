@@ -57,13 +57,13 @@ class PlayerLanguageNavigationTest {
         ),
     )
 
-    private fun showLearn(language: PlayerLanguage) {
-        show(language, Destination.Today, Destination.Lessons)
-        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Learn") + headingsOf("Aprender") > 0 }
+    private fun showHome(language: PlayerLanguage) {
+        show(language, Destination.Home)
+        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Home") + headingsOf("Inicio") > 0 }
     }
 
     private fun showMe(language: PlayerLanguage) {
-        show(language, Destination.Today, Destination.Settings)
+        show(language, Destination.Home, Destination.Settings)
         waitForLine("Sign out", "Salir")
     }
 
@@ -106,10 +106,10 @@ class PlayerLanguageNavigationTest {
         composeRule.onAllNodes(hasText(line) and isHeading()).fetchSemanticsNodes().size
 
     @Test
-    fun `draws Learn in Spanish on an English phone in the Spanish phase`() {
-        showLearn(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+    fun `draws Home in Spanish on an English phone in the Spanish phase`() {
+        showHome(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
-        assertEquals(1 to 0, headingsOf("Aprender") to headingsOf("Learn"))
+        assertEquals(1 to 0, headingsOf("Inicio") to headingsOf("Home"))
     }
 
     @Test
@@ -120,7 +120,7 @@ class PlayerLanguageNavigationTest {
             ),
         )
 
-        showLearn(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English))
+        showHome(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English))
 
         waitForLine("Confirma tu correo")
         composeRule.onAllNodesWithText("Confirm your email").assertCountEquals(0)
@@ -128,15 +128,15 @@ class PlayerLanguageNavigationTest {
 
     @Test
     fun `draws the phase of the latest read over the one before it`() {
-        showLearn(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+        showHome(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
         latestRead.value = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Both)
-        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Learn") == 1 }
+        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Home") == 1 }
 
-        assertEquals(1, headingsOf("Aprender"))
+        assertEquals(1, headingsOf("Inicio"))
         latestRead.value = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English)
-        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Aprender") == 0 }
-        assertEquals(1, headingsOf("Learn"))
+        composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Inicio") == 0 }
+        assertEquals(1, headingsOf("Home"))
     }
 
     @Test

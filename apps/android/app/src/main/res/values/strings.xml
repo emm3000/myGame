@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Townword</string>
-    <string name="reminder_cards_text">Open Today to review them.</string>
+    <string name="reminder_cards_text">Open Home to review them.</string>
     <string name="reminder_cards_title">Your words are ready.</string>
     <string name="reminder_channel">Study reminders</string>
-    <string name="reminder_lesson_text">Open Today to start it.</string>
+    <string name="reminder_lesson_text">Open Home to start it.</string>
     <string name="reminder_lesson_title">A lesson is ready.</string>
 </resources>

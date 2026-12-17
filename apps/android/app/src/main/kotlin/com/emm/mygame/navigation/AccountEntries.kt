@@ -14,7 +14,6 @@ import com.emm.mygame.feature.account.signin.SignInRoute
 import com.emm.mygame.feature.account.signup.SignUpRoute
 import com.emm.mygame.feature.account.verification.VerifyEmailRoute
 import com.emm.mygame.feature.shell.FrameKind
-import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 import com.emm.mygame.reminder.openNotificationSettings
 import com.emm.mygame.reminder.rememberNotificationAsk
 
@@ -45,7 +44,7 @@ internal fun EntryProviderScope<NavKey>.signedOutEntries(navigator: Navigator) {
         BackHandler(onBack = navigator::openSignIn)
         VerifyEmailRoute(
             token = link.token,
-            onTodayOpen = navigator::openSignIn,
+            onHomeOpen = navigator::openSignIn,
             onSignInOpen = navigator::openSignIn,
         )
     }
@@ -62,7 +61,6 @@ internal fun EntryProviderScope<NavKey>.settingsEntry(navigator: Navigator) {
                     onSigningOut = navigator::signingOut,
                     onSignedOut = { navigator.signedOut(isSessionEnded = false) },
                 ),
-                ring = { RetainedWordsRing(doesScreenReadLearner = false) },
             )
         }
     }

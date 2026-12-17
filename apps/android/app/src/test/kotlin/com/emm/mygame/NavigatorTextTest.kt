@@ -14,61 +14,61 @@ class NavigatorTextTest {
     private val courseText: Destination.LessonsText = Destination.LessonsText(TextId("text-1"))
 
     @Test
-    fun `opens a text above the lessons`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+    fun `opens a text above Review`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
 
-        navigatorOf(backStack).openAbove(Destination.Lessons, courseText)
+        navigatorOf(backStack).openAbove(Destination.ReviewTab, courseText)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons, courseText), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab, courseText), backStack)
     }
 
     @Test
     fun `opens a text from the screen that asked for it only`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
 
-        navigatorOf(backStack).openAbove(Destination.Lessons, courseText)
+        navigatorOf(backStack).openAbove(Destination.ReviewTab, courseText)
 
-        assertEquals(listOf(Destination.Today, Destination.Settings), backStack)
+        assertEquals(listOf(Destination.Home, Destination.Settings), backStack)
     }
 
     @Test
     fun `opens no text while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
-        navigator.openAbove(Destination.Lessons, courseText)
+        navigator.openAbove(Destination.ReviewTab, courseText)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 
     @Test
-    fun `returns to the lessons on back from a text`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons, courseText)
+    fun `returns to Review on back from a text`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab, courseText)
 
         navigatorOf(backStack).back()
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 
     @Test
     fun `keeps one text on a double tap`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
         val navigator: Navigator = navigatorOf(backStack)
 
-        navigator.openAbove(Destination.Lessons, courseText)
-        navigator.openAbove(Destination.Lessons, courseText)
+        navigator.openAbove(Destination.ReviewTab, courseText)
+        navigator.openAbove(Destination.ReviewTab, courseText)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons, courseText), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab, courseText), backStack)
     }
 
     @Test
-    fun `returns to the lessons from a text`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons, courseText)
+    fun `returns to Review from a text`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab, courseText)
 
-        navigatorOf(backStack).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Review)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 
     @Test
@@ -78,17 +78,17 @@ class NavigatorTextTest {
             { back() },
             { openLesson(lesson) },
             { openReviews() },
-            { openAbove(Destination.Lessons, Destination.LessonsText(TextId("text-2"))) },
-            { openAbove(Destination.Today, Destination.LessonsText(TextId("text-2"))) },
+            { openAbove(Destination.ReviewTab, Destination.LessonsText(TextId("text-2"))) },
+            { openAbove(Destination.Home, Destination.LessonsText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },
-            { openTab(Tab.Learn) },
+            { openTab(Tab.Review) },
             { openMailedLink(Destination.ResetPassword(token = null)) },
             { signedOut(isSessionEnded = true) },
         )
 
         val keptUnder: List<Boolean> = waysOn.map { goOn: Navigator.() -> Unit ->
-            val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons, courseText)
+            val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab, courseText)
             navigatorOf(backStack).goOn()
             courseText in backStack.dropLast(1)
         }
@@ -97,11 +97,11 @@ class NavigatorTextTest {
     }
 
     @Test
-    fun `returns to Today from a text`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons, courseText)
+    fun `returns to Home from a text`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab, courseText)
 
-        navigatorOf(backStack).openTab(Tab.Today)
+        navigatorOf(backStack).openTab(Tab.Home)
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 }

@@ -11,7 +11,7 @@ import org.robolectric.RobolectricTestRunner
 class ScreenOpeningNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `opens the unread lesson's words from Today's first card`() {
+    fun `opens the unread lesson's words from Home`() {
         learning.answerRead(
             ReviewsReadResult.Read(
                 DueReviews(due = emptyList(), readFirst = listOf(firstLesson), nextDueAt = null, readAt = readAt),
@@ -19,7 +19,7 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
         )
         signedInReading(learnerRead = wordsToRead)
 
-        link("Leer las palabras").performClick()
+        link("Seguir").performClick()
 
         waitForLine("I drink water.")
     }

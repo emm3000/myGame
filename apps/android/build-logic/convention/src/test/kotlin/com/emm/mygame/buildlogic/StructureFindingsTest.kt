@@ -12,7 +12,7 @@ class StructureFindingsTest {
         privateVarsPerFile = 1,
     )
 
-    private val todayMain: String = "feature/today/src/main/kotlin/com/emm/mygame/feature/today"
+    private val shellMain: String = "feature/shell/src/main/kotlin/com/emm/mygame/feature/shell"
 
     private fun linesOf(count: Int): String = (1..count).joinToString(separator = "") { "val line$it: Int = $it\n" }
 
@@ -21,20 +21,20 @@ class StructureFindingsTest {
 
     @Test
     fun `flags a production file over the line limit`() {
-        val longFile = SourceFile("$todayMain/Line1.kt", linesOf(7))
+        val longFile = SourceFile("$shellMain/Line1.kt", linesOf(7))
 
         assertEquals(
-            listOf("file-lines $todayMain/Line1.kt: 7 lines, over 6"),
+            listOf("file-lines $shellMain/Line1.kt: 7 lines, over 6"),
             findingsOf(longFile),
         )
     }
 
     @Test
     fun `flags a test file over the test line limit`() {
-        val longTest = SourceFile("feature/today/src/test/kotlin/Line1Test.kt", linesOf(9))
+        val longTest = SourceFile("feature/shell/src/test/kotlin/Line1Test.kt", linesOf(9))
 
         assertEquals(
-            listOf("test-lines feature/today/src/test/kotlin/Line1Test.kt: 9 lines, over 8"),
+            listOf("test-lines feature/shell/src/test/kotlin/Line1Test.kt: 9 lines, over 8"),
             findingsOf(longTest),
         )
     }
@@ -48,19 +48,19 @@ class StructureFindingsTest {
 
     @Test
     fun `flags a package over the file limit without counting its previews`() {
-        val crowdedPackage: List<SourceFile> = listOf("Gate", "Well", "Mill").map { SourceFile("$todayMain/$it.kt", "class $it\n") }
-        val preview = SourceFile("$todayMain/GatePreview.kt", "private fun gatePreview() {}\n")
+        val crowdedPackage: List<SourceFile> = listOf("Gate", "Well", "Mill").map { SourceFile("$shellMain/$it.kt", "class $it\n") }
+        val preview = SourceFile("$shellMain/GatePreview.kt", "private fun gatePreview() {}\n")
 
         assertEquals(
-            listOf("package-files $todayMain: 3 production files, over 2"),
+            listOf("package-files $shellMain: 3 production files, over 2"),
             findingsOf(*crowdedPackage.toTypedArray(), preview),
         )
     }
 
     @Test
     fun `passes a package at the file limit once its previews are left out`() {
-        val fullPackage: List<SourceFile> = listOf("Gate", "Well").map { SourceFile("$todayMain/$it.kt", "class $it\n") }
-        val preview = SourceFile("$todayMain/GatePreview.kt", "private fun gatePreview() {}\n")
+        val fullPackage: List<SourceFile> = listOf("Gate", "Well").map { SourceFile("$shellMain/$it.kt", "class $it\n") }
+        val preview = SourceFile("$shellMain/GatePreview.kt", "private fun gatePreview() {}\n")
 
         assertEquals(emptyList<String>(), findingsOf(*fullPackage.toTypedArray(), preview))
     }
@@ -68,12 +68,12 @@ class StructureFindingsTest {
     @Test
     fun `flags a class over the private var limit`() {
         val restlessViewModel = SourceFile(
-            "$todayMain/TodayViewModel.kt",
-            "class TodayViewModel {\n    private var first: Int = 0\n    private var second: Int = 0\n}\n",
+            "$shellMain/ShellViewModel.kt",
+            "class ShellViewModel {\n    private var first: Int = 0\n    private var second: Int = 0\n}\n",
         )
 
         assertEquals(
-            listOf("private-vars $todayMain/TodayViewModel.kt: 2 private vars, over 1"),
+            listOf("private-vars $shellMain/ShellViewModel.kt: 2 private vars, over 1"),
             findingsOf(restlessViewModel),
         )
     }
@@ -82,14 +82,14 @@ class StructureFindingsTest {
     fun `flags each line of app that imports a feature's state`() {
         val navigation = SourceFile(
             "app/src/main/kotlin/com/emm/mygame/AppNavigation.kt",
-            "import com.emm.mygame.feature.today.TodayRoute\nimport com.emm.mygame.feature.today.TodayUiState\n" +
+            "import com.emm.mygame.feature.shell.ShellRoute\nimport com.emm.mygame.feature.shell.ShellUiState\n" +
                 "fun appNavigation() {}\n",
         )
 
         assertEquals(
             listOf(
                 "app-feature-state app/src/main/kotlin/com/emm/mygame/AppNavigation.kt: " +
-                    "import com.emm.mygame.feature.today.TodayUiState",
+                    "import com.emm.mygame.feature.shell.ShellUiState",
             ),
             findingsOf(navigation),
         )
@@ -98,11 +98,11 @@ class StructureFindingsTest {
     @Test
     fun `flags every file that writes the projection's gap after the first`() {
         val repository = SourceFile("core/network/src/main/kotlin/HeldLearner.kt", "class HeldLearner { fun serverNow() {} }\n")
-        val viewModel = SourceFile("$todayMain/TodayViewModel.kt", "class TodayViewModel { val gap = readAt - clock.now() }\n")
+        val viewModel = SourceFile("$shellMain/ShellViewModel.kt", "class ShellViewModel { val gap = readAt - clock.now() }\n")
 
         assertEquals(
             listOf(
-                "projection-gap $todayMain/TodayViewModel.kt: " +
+                "projection-gap $shellMain/ShellViewModel.kt: " +
                     "writes the projection's gap, which core/network/src/main/kotlin/HeldLearner.kt already writes",
             ),
             findingsOf(viewModel, repository),
@@ -128,13 +128,13 @@ class StructureFindingsTest {
     @Test
     fun `flags a test fixture and a test file that share a name`() {
         val fixture = SourceFile("core/ui/src/testFixtures/kotlin/NavRowMatcher.kt", "val navRow: Int = 1\n")
-        val copy = SourceFile("feature/today/src/test/kotlin/NavRowMatcher.kt", "val navRow: Int = 2\n")
+        val copy = SourceFile("feature/shell/src/test/kotlin/NavRowMatcher.kt", "val navRow: Int = 2\n")
 
         assertEquals(
             listOf(
                 "duplicate-name core/ui/src/testFixtures/kotlin/NavRowMatcher.kt: NavRowMatcher.kt is also " +
-                    "feature/today/src/test/kotlin/NavRowMatcher.kt",
-                "duplicate-name feature/today/src/test/kotlin/NavRowMatcher.kt: NavRowMatcher.kt is also " +
+                    "feature/shell/src/test/kotlin/NavRowMatcher.kt",
+                "duplicate-name feature/shell/src/test/kotlin/NavRowMatcher.kt: NavRowMatcher.kt is also " +
                     "core/ui/src/testFixtures/kotlin/NavRowMatcher.kt",
             ),
             findingsOf(fixture, copy),
@@ -151,34 +151,34 @@ class StructureFindingsTest {
 
     @Test
     fun `flags a screen file that declares no composable of its name`() {
-        val shownScreen = SourceFile("$todayMain/TodayGuideScreen.kt", "sealed interface TodayGuideScreen\n")
+        val shownScreen = SourceFile("$shellMain/ShellGuideScreen.kt", "sealed interface ShellGuideScreen\n")
 
         assertEquals(
-            listOf("screen-file $todayMain/TodayGuideScreen.kt: declares no fun TodayGuideScreen("),
+            listOf("screen-file $shellMain/ShellGuideScreen.kt: declares no fun ShellGuideScreen("),
             findingsOf(shownScreen),
         )
     }
 
     @Test
     fun `flags a file that declares nothing of its name and carries no suffix`() {
-        val labels = SourceFile("$todayMain/TodayLabels.kt", "fun lessonLabelOf(): Int = 1\n")
+        val labels = SourceFile("$shellMain/ShellLabels.kt", "fun lessonLabelOf(): Int = 1\n")
 
         assertEquals(
-            listOf("file-name $todayMain/TodayLabels.kt: declares nothing named TodayLabels and carries no suffix of ADR 056, section 5"),
+            listOf("file-name $shellMain/ShellLabels.kt: declares nothing named ShellLabels and carries no suffix of ADR 056, section 5"),
             findingsOf(labels),
         )
     }
 
     @Test
     fun `passes a top-level function that names its file with a lowercase first letter`() {
-        val scaffold = SourceFile("$todayMain/PhoneScaffoldOf.kt", "fun <T> Modifier.phoneScaffoldOf(width: T): Int = 1\n")
+        val scaffold = SourceFile("$shellMain/PhoneScaffoldOf.kt", "fun <T> Modifier.phoneScaffoldOf(width: T): Int = 1\n")
 
         assertEquals(emptyList<String>(), findingsOf(scaffold))
     }
 
     @Test
     fun `passes a file that carries a suffix of the file-name grammar`() {
-        val mapping = SourceFile("$todayMain/TodayMapping.kt", "fun TodayDto.toToday(): Today = Today()\n")
+        val mapping = SourceFile("$shellMain/ShellMapping.kt", "fun ShellDto.toToday(): Today = Today()\n")
 
         assertEquals(emptyList<String>(), findingsOf(mapping))
     }

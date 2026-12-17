@@ -23,11 +23,8 @@ object MyGameIcons {
         "M12 3.9c4.5-.1 8.2 3.6 8.1 8.1-.1 4.4-3.7 8.1-8.2 8.1-4.4-.1-8-3.7-8-8.2.1-4.4 3.7-8 8.1-8z",
         "M12 7.6v5.6M12 16.2v.1",
     )
-    val today: ImageVector = strokedIcon(
-        name = "today",
-        "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
-        "M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0",
-    )
+    val home: ImageVector =
+        strokedIcon(name = "home", "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z")
     val learn: ImageVector = strokedIcon(
         name = "learn",
         "M3.5 5.5c3-1 6-1 8.5.5 2.5-1.5 5.5-1.5 8.5-.5V19c-3-1-6-1-8.5.5-2.5-1.5-5.5-1.5-8.5-.5z",

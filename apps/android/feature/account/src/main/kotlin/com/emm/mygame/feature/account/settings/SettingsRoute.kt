@@ -16,7 +16,6 @@ fun SettingsRoute(
     rememberNotificationAsk: @Composable (onAnswer: (Boolean) -> Unit) -> () -> Unit,
     navigation: SettingsNavigation,
     modifier: Modifier = Modifier,
-    ring: @Composable () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state: SettingsUiState by viewModel.state.collectAsStateWithLifecycle()
@@ -46,6 +45,5 @@ fun SettingsRoute(
         onNotificationSettingsOpen = navigation.onNotificationSettingsOpen,
         modifier = modifier,
         themeChoice = { ThemeChoiceRoute() },
-        ring = ring,
     )
 }

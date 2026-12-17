@@ -8,27 +8,27 @@ import org.junit.Test
 class NavigatorReminderTest : NavigatorFixture() {
 
     @Test
-    fun `opens Today alone on a tap of a reminder`() {
+    fun `opens Home alone on a tap of a reminder`() {
         val backStack: MutableList<NavKey> = mutableListOf(
-            Destination.Today,
-            Destination.Lessons,
+            Destination.Home,
+            Destination.ReviewTab,
             firstWords,
         )
 
         navigatorOf(backStack).openReminder()
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 
     @Test
-    fun `opens Today alone once signed in after a tap of a reminder on sign-in`() {
+    fun `opens Home alone once signed in after a tap of a reminder on sign-in`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.openReminder()
 
         navigator.signedIn()
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 
     @Test
@@ -42,12 +42,12 @@ class NavigatorReminderTest : NavigatorFixture() {
 
     @Test
     fun `opens no reminder screen while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openReminder()
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 }

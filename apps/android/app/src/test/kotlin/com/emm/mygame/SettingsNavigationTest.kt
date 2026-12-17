@@ -105,7 +105,7 @@ class SettingsNavigationTest {
 
     @Test
     fun `opens the settings from the Me tab`() {
-        show(Destination.Today)
+        show(Destination.Home)
         composeRule.waitUntil(WAIT_MILLIS) {
             composeRule.onAllNodes(hasContentDescription("Yo") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
@@ -113,12 +113,12 @@ class SettingsNavigationTest {
         composeRule.onNode(hasContentDescription("Yo") and hasClickAction()).performClick()
 
         waitForLine("Idioma de ayuda")
-        assertEquals(listOf(Destination.Today, Destination.Settings), shownBackStack)
+        assertEquals(listOf(Destination.Home, Destination.Settings), shownBackStack)
     }
 
     @Test
     fun `stores the theme tapped in the settings`() {
-        show(Destination.Today, Destination.Settings)
+        show(Destination.Home, Destination.Settings)
         waitForLine("Oscuro")
 
         composeRule.onNodeWithText("Oscuro").performScrollTo().performClick()
@@ -129,7 +129,7 @@ class SettingsNavigationTest {
 
     @Test
     fun `stores the theme tapped while the settings cannot be read`() {
-        showReading(RestoreResult.Unreachable, Destination.Today, Destination.Settings)
+        showReading(RestoreResult.Unreachable, Destination.Home, Destination.Settings)
         waitForLine("No hemos podido cargar tus ajustes.")
         waitForLine("Oscuro")
 
@@ -141,7 +141,7 @@ class SettingsNavigationTest {
 
     @Test
     fun `keeps the old language while the change waits`() {
-        show(Destination.Today, Destination.Settings)
+        show(Destination.Home, Destination.Settings)
         waitForLine(NONE_OPTION_IN_SPANISH)
 
         composeRule.onNodeWithText(NONE_OPTION_IN_SPANISH).performScrollTo().performClick()
@@ -153,7 +153,7 @@ class SettingsNavigationTest {
 
     @Test
     fun `draws the new scaffold's language after a change`() {
-        show(Destination.Today, Destination.Settings)
+        show(Destination.Home, Destination.Settings)
         waitForLine(NONE_OPTION_IN_SPANISH)
 
         composeRule.onNodeWithText(NONE_OPTION_IN_SPANISH).performScrollTo().performClick()
@@ -162,12 +162,12 @@ class SettingsNavigationTest {
         waitForLine("Saved.")
         composeRule.onAllNodes(hasText("Me") and isHeading()).assertCountEquals(1)
         composeRule.onAllNodes(hasText("Yo") and isHeading()).assertCountEquals(0)
-        composeRule.onAllNodes(hasContentDescription("Learn") and hasClickAction()).assertCountEquals(1)
+        composeRule.onAllNodes(hasContentDescription("Review") and hasClickAction()).assertCountEquals(1)
     }
 
     @Test
-    fun `draws Today in English on the way back from a change to none`() {
-        show(Destination.Today, Destination.Settings)
+    fun `draws Home in English on the way back from a change to none`() {
+        show(Destination.Home, Destination.Settings)
         waitForLine(NONE_OPTION_IN_SPANISH)
         composeRule.onNodeWithText(NONE_OPTION_IN_SPANISH).performScrollTo().performClick()
         sessions.answerScaffoldChange(ScaffoldChangeResult.Changed(playerWith(PlayerScaffold.None)))

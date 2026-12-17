@@ -30,13 +30,11 @@ internal fun LessonsScreen(
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
     placement: @Composable () -> Unit = {},
-    ring: @Composable () -> Unit = {},
 ) {
     val isTopScrolled: Boolean = state is LessonsUiState.Content && isShortOfRoom()
     val header: @Composable () -> Unit = {
         MyGameTabHeader(
             title = chromeResource(R.string.lessons_title),
-            ring = ring,
             modifier = Modifier.padding(bottom = MyGameSpacing.step4),
         )
     }

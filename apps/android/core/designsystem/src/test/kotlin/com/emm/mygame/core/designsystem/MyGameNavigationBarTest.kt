@@ -80,7 +80,7 @@ class MyGameNavigationBarTest {
                 MyGameNavigationBar(
                     items = MyGameNavigationItems(
                         listOf(
-                            MyGameNavigationItem(spanish("Hoy"), MyGameIcons.today, isOpen = true, onClick = {}),
+                            MyGameNavigationItem(spanish("Hoy"), MyGameIcons.home, isOpen = true, onClick = {}),
                             MyGameNavigationItem(spanish("Pueblo"), MyGameIcons.learn, isOpen = false, onClick = {}),
                             MyGameNavigationItem(spanish("Aprender"), MyGameIcons.learn, isOpen = false, onClick = {}),
                             MyGameNavigationItem(spanish("Yo"), MyGameIcons.me, isOpen = false, onClick = {}),

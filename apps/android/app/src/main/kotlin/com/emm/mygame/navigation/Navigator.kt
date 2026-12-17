@@ -67,7 +67,7 @@ internal class Navigator(
 
     fun signedIn() {
         if (backStack.lastOrNull() is Destination.MailedLink) return
-        backStack.showAlone(listOf(Destination.Today))
+        backStack.showAlone(listOf(Destination.Home))
     }
 
     fun signedOut(isSessionEnded: Boolean) {
@@ -82,7 +82,7 @@ internal class Navigator(
 
     fun openTab(tab: Tab) {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
-        backStack.showAlone(listOfNotNull(Destination.Today, tab.root.takeIf { tab != Tab.Today }))
+        backStack.showAlone(listOfNotNull(Destination.Home, tab.root.takeIf { tab != Tab.Home }))
     }
 
     fun openLesson(lesson: LessonId) {
@@ -101,7 +101,7 @@ internal class Navigator(
 
     fun openOnTab(shownNext: Destination) {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
-        backStack.showAlone(listOfNotNull(Destination.Today, backStack.tabUnder().rootAboveToday(), shownNext))
+        backStack.showAlone(listOfNotNull(Destination.Home, backStack.tabUnder().rootAboveHome(), shownNext))
     }
 
     fun openReviews() {
@@ -110,21 +110,21 @@ internal class Navigator(
 
     fun openReminder() {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
-        backStack.showAlone(listOf(Destination.Today))
+        backStack.showAlone(listOf(Destination.Home))
     }
 
     private fun openAboveTab(task: Destination) {
         if (!areLinksEnabled) return
         when (backStack.lastOrNull()) {
-            Destination.Today, Destination.Lessons -> backStack.add(task)
+            Destination.Home, Destination.ReviewTab -> backStack.add(task)
             else -> Unit
         }
     }
 }
 
-private fun Tab.rootAboveToday(): Destination? = root.takeIf { this != Tab.Today }
+private fun Tab.rootAboveHome(): Destination? = root.takeIf { this != Tab.Home }
 
-private fun List<NavKey>.isSignedIn(): Boolean = firstOrNull() == Destination.Today
+private fun List<NavKey>.isSignedIn(): Boolean = firstOrNull() == Destination.Home
 
 private fun MutableList<NavKey>.showAlone(destinations: List<Destination>) {
     if (this == destinations) return

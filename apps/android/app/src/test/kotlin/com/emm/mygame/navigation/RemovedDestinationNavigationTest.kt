@@ -8,21 +8,20 @@ import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.performClick
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import com.emm.mygame.Destination
 import com.emm.mygame.FakeAppGraph
-import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
+import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.fakePortBindings
 import kotlinx.coroutines.flow.emptyFlow
@@ -50,45 +49,113 @@ class RemovedDestinationNavigationTest {
             SignedInPlayer("ines@example.com", isEmailVerified = true, scaffold = PlayerScaffold.Spanish),
         )
 
-    private val todayLoading: SemanticsMatcher = hasContentDescription("Estamos leyendo tus lecciones…")
+    private val homeTitle: SemanticsMatcher = isHeading() and hasText("Inicio")
 
-    private val learnTitle: SemanticsMatcher = isHeading() and hasText("Aprender")
+    private val reviewTitle: SemanticsMatcher = isHeading() and hasText("Repaso")
 
-    private val learnTab: SemanticsMatcher =
-        hasContentDescription("Aprender") and hasAnyAncestor(hasTestTag(NAVIGATION_BAR)) and hasClickAction()
+    private var shownStack: NavBackStack<NavKey>? = null
 
     @Test
-    fun `opens Today, still signed in, over a back stack saved on the Town tab`() {
-        restoringLearnAs("com.emm.mygame.Destination\$Town")
+    fun `a back stack the build before saved on Today opens on Home`() {
+        restoringTheBuildBefore(Destination.Home)
 
-        waitFor(todayLoading)
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on Learn opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.ReviewTab)
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on Me opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.Settings)
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on the reviews opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.Review)
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on the placement opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.Placement)
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on a lesson's words opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.ReviewTab, Destination.LessonWords(LessonId("lesson-1")))
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on a lesson's reviews opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.LessonReviews(LessonId("lesson-1")))
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack the build before saved on a text opens on Home`() {
+        restoringTheBuildBefore(Destination.Home, Destination.ReviewTab, Destination.LessonsText(TextId("text-31")))
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack saved on the Town tab opens on Home`() {
+        restoring(listOf(Destination.Home, Destination.ReviewTab), mapOf(REVIEW_TAB to "$DESTINATION\$Town"))
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack saved on a place's page opens on Home`() {
+        restoring(listOf(Destination.Home, Destination.ReviewTab), mapOf(REVIEW_TAB to "$DESTINATION\$Place"))
+
+        assertOnHomeAlone()
+    }
+
+    @Test
+    fun `a back stack whose destinations all exist opens the saved screen`() {
+        restoring(listOf(Destination.Home, Destination.ReviewTab), renamed = emptyMap())
+
+        waitFor(reviewTitle)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), shownStack?.toList())
+    }
+
+    private fun restoringTheBuildBefore(vararg shown: Destination) {
+        val namesBefore: Map<String, String> =
+            mapOf(HOME to "$DESTINATION\$Today", REVIEW_TAB to "$DESTINATION\$Lessons")
+        restoring(shown.toList(), renamed = namesBefore.filterKeys { name: String -> shown.any { it.savedAs(name) } })
+    }
+
+    private fun Destination.savedAs(name: String): Boolean = javaClass.name == name
+
+    private fun assertOnHomeAlone() {
+        waitFor(homeTitle)
+        assertEquals(listOf(Destination.Home), shownStack?.toList())
         assertEquals(0, sessions.signOutCount)
     }
 
-    @Test
-    fun `opens Today, still signed in, over a back stack saved on a place's page`() {
-        restoringLearnAs("com.emm.mygame.Destination\$Place")
-
-        waitFor(todayLoading)
-        assertEquals(0, sessions.signOutCount)
-    }
-
-    @Test
-    fun `opens the saved screen over a back stack whose destinations all exist`() {
-        restoringLearnAs(LESSONS)
-
-        waitFor(learnTitle)
-    }
-
-    private fun restoringLearnAs(savedClassName: String) {
+    private fun restoring(shown: List<Destination>, renamed: Map<String, String>) {
         sessions.answerRestore(session)
         showTheApp()
-        waitFor(learnTab)
-        composeRule.onNode(learnTab).performClick()
-        waitFor(learnTitle)
-
+        waitFor(homeTitle)
+        composeRule.runOnIdle { checkNotNull(shownStack).addAll(shown.drop(1)) }
+        composeRule.waitForIdle()
         val saved: Map<String, List<Any?>> = composeRule.runOnIdle { checkNotNull(registry).performSave() }
-        assertEquals(1, saved.renaming(LESSONS, savedClassName))
+        renamed.forEach { (from: String, to: String) -> assertEquals(1, saved.renaming(from, to)) }
+
         registry = null
         composeRule.waitForIdle()
         sessions.answerRestore(session)
@@ -102,7 +169,12 @@ class RemovedDestinationNavigationTest {
                 CompositionLocalProvider(LocalSaveableStateRegistry provides shown) {
                     MyGameTheme {
                         KoinIsolatedContext(context = app.graph) {
-                            AppNavigation(reminderTaps = emptyFlow(), mailedLinks = emptyFlow())
+                            AppNavigation(
+                                reminderTaps = emptyFlow(),
+                                mailedLinks = emptyFlow(),
+                                backStack = rememberBackStack(Destination.SignIn(isSessionEnded = false))
+                                    .also { stack: NavBackStack<NavKey> -> shownStack = stack },
+                            )
                         }
                     }
                 }
@@ -115,7 +187,9 @@ class RemovedDestinationNavigationTest {
     }
 
     private companion object {
-        const val LESSONS: String = "com.emm.mygame.Destination\$Lessons"
+        const val DESTINATION: String = "com.emm.mygame.Destination"
+        const val HOME: String = "$DESTINATION\$Home"
+        const val REVIEW_TAB: String = "$DESTINATION\$ReviewTab"
         const val WAIT_MILLIS: Long = 5_000
     }
 }

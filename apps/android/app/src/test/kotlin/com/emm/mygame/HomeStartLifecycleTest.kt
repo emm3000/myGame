@@ -34,7 +34,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = ReminderTapApplication::class)
-class TodayStartLifecycleTest {
+class HomeStartLifecycleTest {
 
     @get:Rule
     val composeRule: ComposeTestRule = createEmptyComposeRule()
@@ -45,7 +45,7 @@ class TodayStartLifecycleTest {
 
     private val firstLesson: LessonId = LessonId("lesson-1")
 
-    private val learnTitle: SemanticsMatcher = hasText(LEARN_TAB) and isHeading()
+    private val reviewTitle: SemanticsMatcher = hasText(REVIEW_TAB) and isHeading()
 
     @Before
     fun restoreASessionWithALessonToStudy() {
@@ -88,29 +88,29 @@ class TodayStartLifecycleTest {
         answerTheStart()
         waitForLine(FIRST_WORD_FRAME)
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
-        waitForLine(READ_THE_WORDS)
+        waitForLine(GO_ON)
 
         composeRule.runOnIdle { activity.recreate() }
 
-        waitForLine(READ_THE_WORDS)
+        waitForLine(GO_ON)
         composeRule.waitForIdle()
         assertEquals(0, composeRule.onAllNodes(hasText(FIRST_WORD_FRAME)).fetchSemanticsNodes().size)
     }
 
     @Test
-    fun `a tab change drops the opening, even when the activity recreates before Today is gone`() {
+    fun `a tab change drops the opening, even when the activity recreates before Home is gone`() {
         val activity: ActivityController<MainActivity> = startingTheLesson()
         composeRule.mainClock.autoAdvance = false
-        composeRule.onNodeWithContentDescription(LEARN_TAB).performClick()
+        composeRule.onNodeWithContentDescription(REVIEW_TAB).performClick()
         repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
 
         composeRule.runOnUiThread { activity.recreate() }
         composeRule.mainClock.autoAdvance = true
-        composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(learnTitle).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(reviewTitle).fetchSemanticsNodes().isNotEmpty() }
         answerTheStart()
-        composeRule.onNodeWithContentDescription(TODAY_TAB).performClick()
+        composeRule.onNodeWithContentDescription(HOME_TAB).performClick()
 
-        waitForLine(READ_THE_WORDS)
+        waitForLine(GO_ON)
         composeRule.waitForIdle()
         assertEquals(0, composeRule.onAllNodes(hasText(FIRST_WORD_FRAME)).fetchSemanticsNodes().size)
     }
@@ -147,9 +147,9 @@ class TodayStartLifecycleTest {
         const val WAIT_MILLIS: Long = 5_000
         const val READS: Int = 6
         const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
-        const val READ_THE_WORDS: String = "Leer las palabras"
-        const val TODAY_TAB: String = "Hoy"
-        const val LEARN_TAB: String = "Aprender"
+        const val GO_ON: String = "Seguir"
+        const val HOME_TAB: String = "Inicio"
+        const val REVIEW_TAB: String = "Repaso"
         const val FIRST_WORD_FRAME: String = "I drink water."
     }
 }

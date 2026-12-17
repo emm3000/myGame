@@ -26,21 +26,21 @@ class BannerReturnNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `opening a task screen and coming back reads the session no extra time`() {
-        unverifiedOnToday()
+        unverifiedOnHome()
 
         openReviews()
-        backToToday()
+        backToHome()
 
         assertEquals(1, sessions.restoreCount)
     }
 
     @Test
     fun `a resend still sending when a task screen opens is still sending on the way back`() {
-        unverifiedOnToday()
+        unverifiedOnHome()
         composeRule.onNodeWithText(RESEND).performClick()
 
         openReviews()
-        backToToday()
+        backToHome()
 
         waitedFor(hasStateDescription(SENDING)).assertIsDisplayed()
         assertEquals(1, sessions.resendCount)
@@ -48,34 +48,34 @@ class BannerReturnNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a resend sent before a task screen opens still reads sent on the way back`() {
-        unverifiedOnToday()
+        unverifiedOnHome()
         resendAnswering(VerificationResendResult.Sent, line = SENT)
 
         openReviews()
-        backToToday()
+        backToHome()
 
         composeRule.onNodeWithText(SENT).assertIsDisplayed()
     }
 
     @Test
     fun `a resend that failed before a task screen opens still reads failed on the way back`() {
-        unverifiedOnToday()
+        unverifiedOnHome()
         resendAnswering(VerificationResendResult.MailNotSent, line = NOT_SENT)
 
         openReviews()
-        backToToday()
+        backToHome()
 
         composeRule.onNodeWithText(NOT_SENT).assertIsDisplayed()
     }
 
     @Test
     fun `a resend answered while a task screen is open reads sent on the way back`() {
-        unverifiedOnToday()
+        unverifiedOnHome()
         composeRule.onNodeWithText(RESEND).performClick()
         openReviews()
 
         sessions.answerResend(VerificationResendResult.Sent)
-        backToToday()
+        backToHome()
 
         composeRule.onNodeWithText(SENT).assertIsDisplayed()
     }
@@ -86,23 +86,23 @@ class BannerReturnNavigationTest : AppNavigationFixture() {
         waitForLine(line)
     }
 
-    private fun unverifiedOnToday() {
+    private fun unverifiedOnHome() {
         learning.answerRead(noReviews)
         sessions.answerRestore(unverifiedSession)
-        showingStack(Destination.Today, learnerRead = reviewsDue)
+        showingStack(Destination.Home, learnerRead = reviewsDue)
         waitForLine(BANNER_LINE)
     }
 
     private fun openReviews() {
         wayOn("Empezar los repasos").performClick()
-        link("Hoy")
+        link("Inicio")
         composeRule.waitForIdle()
         composeRule.onAllNodes(hasText(BANNER_LINE)).assertCountEquals(0)
     }
 
-    private fun backToToday() {
-        link("Hoy").performClick()
-        tab("Hoy")
+    private fun backToHome() {
+        link("Inicio").performClick()
+        tab("Inicio")
         composeRule.waitForIdle()
     }
 

@@ -38,7 +38,7 @@ fun AppNavigationBar(
                     icon = tab.icon,
                     isOpen = tab == open,
                     onClick = { onTabOpen(tab) },
-                    count = reviewsDue.takeIf { tab == Tab.Learn },
+                    count = reviewsDue.takeIf { tab == Tab.Review },
                 )
             },
         ),
@@ -48,7 +48,7 @@ fun AppNavigationBar(
 
 private val Tab.icon: ImageVector
     get() = when (this) {
-        Tab.Today -> MyGameIcons.today
-        Tab.Learn -> MyGameIcons.learn
+        Tab.Home -> MyGameIcons.home
+        Tab.Review -> MyGameIcons.review
         Tab.Me -> MyGameIcons.me
     }

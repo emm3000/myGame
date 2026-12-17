@@ -29,10 +29,10 @@ sealed interface Destination : NavKey {
     data class VerifyEmail(val token: EmailVerificationToken?) : MailedLink
 
     @Serializable
-    data object Today : Destination
+    data object Home : Destination
 
     @Serializable
-    data object Lessons : Destination
+    data object ReviewTab : Destination
 
     @Serializable
     data object Settings : Destination

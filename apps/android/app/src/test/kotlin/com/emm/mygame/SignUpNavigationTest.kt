@@ -55,7 +55,7 @@ class SignUpNavigationTest {
         FakeAppGraph(fakePortBindings(sessions = sessions, learner = learner))
 
     @Test
-    fun `a new account opens on Today with lesson 1 and is asked for no town's name`() {
+    fun `a new account opens on Home with lesson 1 and is asked for no town's name`() {
         sessions.answerRestore(RestoreResult.SignedOut)
         sessions.answerSignUp(
             SignUpResult.SignedIn(

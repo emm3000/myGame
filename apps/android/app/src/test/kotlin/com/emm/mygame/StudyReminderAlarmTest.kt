@@ -80,7 +80,7 @@ class StudyReminderAlarmTest {
 
         assertEquals(
             Pair(
-                listOf(PostedLine("Your words are ready.", "Open Today to review them.")),
+                listOf(PostedLine("Your words are ready.", "Open Home to review them.")),
                 listOf(wakeUpAt("2026-11-18T19:00:00Z")),
             ),
             Pair(postedLines(), alarms.scheduledAlarms.map(::seenAlarmOf)),
@@ -92,7 +92,7 @@ class StudyReminderAlarmTest {
         firingAlarm.fire(onAtSevenPm, wordsWaiting, spanishScaffold)
 
         assertEquals(
-            listOf(PostedLine("Tus palabras están listas.", "Abre Hoy para repasarlas.")),
+            listOf(PostedLine("Tus palabras están listas.", "Abre Inicio para repasarlas.")),
             postedLines(),
         )
     }
@@ -101,7 +101,7 @@ class StudyReminderAlarmTest {
     fun `posts the lesson line when no words wait`() {
         firingAlarm.fire(onAtSevenPm, lessonReady, englishOnly)
 
-        assertEquals(listOf(PostedLine("A lesson is ready.", "Open Today to start it.")), postedLines())
+        assertEquals(listOf(PostedLine("A lesson is ready.", "Open Home to start it.")), postedLines())
     }
 
     @Test

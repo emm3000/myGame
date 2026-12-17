@@ -15,10 +15,10 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class SavedLessonWordsTest {
 
-    private val backStacks = SavedBackStackSerializer(Destination.Today)
+    private val backStacks = SavedBackStackSerializer(Destination.Home)
 
     private val onTheWords: List<NavKey> =
-        listOf(Destination.Today, Destination.LessonWords(LessonId("lesson-1")))
+        listOf(Destination.Home, Destination.LessonWords(LessonId("lesson-1")))
 
     @Test
     fun `restores a lesson saved with the lessons walked before it`() {

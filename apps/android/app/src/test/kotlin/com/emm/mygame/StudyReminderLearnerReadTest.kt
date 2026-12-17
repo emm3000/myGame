@@ -28,7 +28,7 @@ class StudyReminderLearnerReadTest : ServedAppFixture() {
 
     @Test
     fun `the reminder is set from the learner read with no report read`() {
-        showOverAnOlderBuildsReminder(Destination.Today)
+        showOverAnOlderBuildsReminder(Destination.Home)
 
         waitForTheReminderOfTheLearnerRead()
 
@@ -37,7 +37,7 @@ class StudyReminderLearnerReadTest : ServedAppFixture() {
 
     @Test
     fun `opening Me sets the reminder from the learner read`() {
-        showOverAnOlderBuildsReminder(Destination.Today, Destination.Settings)
+        showOverAnOlderBuildsReminder(Destination.Home, Destination.Settings)
 
         waitForTheReminderOfTheLearnerRead()
     }

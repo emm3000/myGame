@@ -16,7 +16,7 @@ class NavigatorVerifyEmailTest {
 
     @Test
     fun `opens a mailed verification link alone in place of the lessons`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
 
         navigatorOf(backStack).openMailedLink(mailedLink)
 

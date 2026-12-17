@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -47,7 +46,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.koin.compose.KoinIsolatedContext
 
-internal const val THREE_OF_FIVE: String = "3 de 5 palabras aprendidas"
 internal const val READS_AVAILABLE: Int = 5
 internal const val READS_ON_ARRIVAL: Int = 1
 internal const val SESSION_READS: Int = 2
@@ -93,9 +91,7 @@ abstract class AppNavigationFixture {
         DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt),
     )
 
-    protected val threeOfFive: LearnerSnapshot.RetainedWords = LearnerSnapshot.RetainedWords(count = 3, total = 5)
-
-    private val backLink: SemanticsMatcher = hasText("Aprender").and(hasClickAction())
+    private val backLink: SemanticsMatcher = hasText("Repaso").and(hasClickAction())
 
     protected val firstLesson: LessonId = LessonId("lesson-1")
 
@@ -112,8 +108,7 @@ abstract class AppNavigationFixture {
     protected fun playedLearner(
         lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf(firstLesson, listOf(waterToRead))),
         nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
-        retainedWords: LearnerSnapshot.RetainedWords? = null,
-    ): LearnerSnapshot = learnerOf(readAt, lessons = lessons, nextStep = nextStep, retainedWords = retainedWords)
+    ): LearnerSnapshot = learnerOf(readAt, lessons = lessons, nextStep = nextStep)
 
     protected fun answeringTheLearner(read: LearnerSnapshot = playedLearner(), times: Int = READS_AVAILABLE) {
         repeat(times) { learner.answerRead(LearnerReadResult.Read(read)) }
@@ -149,8 +144,8 @@ abstract class AppNavigationFixture {
         }
     }
 
-    protected fun waitForLearn() {
-        waitedFor(hasText("Aprender").and(isHeading()))
+    protected fun waitForReview() {
+        waitedFor(hasText("Repaso").and(isHeading()))
     }
 
     protected fun backLink(): SemanticsNodeInteraction = composeRule.onNode(backLink)
@@ -168,9 +163,9 @@ abstract class AppNavigationFixture {
         return composeRule.onNode(go).performScrollTo()
     }
 
-    protected fun assertLinksBackToLearn() {
+    protected fun assertLinksBackToReview() {
         backLink().performClick()
-        waitForLearn()
+        waitForReview()
         composeRule.onAllNodes(backLink).assertCountEquals(0)
     }
 
@@ -192,16 +187,8 @@ abstract class AppNavigationFixture {
         }
     }
 
-    protected fun ring(name: String): SemanticsNodeInteraction = composeRule.onNodeWithText(name)
-
-    protected fun waitForRing(name: String) {
-        composeRule.waitUntil(WAIT_MILLIS) {
-            composeRule.onAllNodes(hasText(name)).fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
     protected fun onTheFirstLesson() {
-        showingStack(Destination.Today, Destination.Lessons, Destination.LessonWords(firstLesson))
+        showingStack(Destination.Home, Destination.ReviewTab, Destination.LessonWords(firstLesson))
         waitForLine("I drink water.")
     }
 }

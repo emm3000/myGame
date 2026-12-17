@@ -19,10 +19,10 @@ import java.util.concurrent.TimeUnit
 class SignedInFrameNavigationTest(private val screen: Screen) : AppNavigationFixture() {
 
     enum class Screen(val stack: List<Destination>) {
-        Today(listOf(Destination.Today)),
-        Lessons(listOf(Destination.Today, Destination.Lessons)),
-        Settings(listOf(Destination.Today, Destination.Settings)),
-        LessonsText(listOf(Destination.Today, Destination.Lessons, Destination.LessonsText(TextId("text-1")))),
+        Home(listOf(Destination.Home)),
+        Lessons(listOf(Destination.Home, Destination.ReviewTab)),
+        Settings(listOf(Destination.Home, Destination.Settings)),
+        LessonsText(listOf(Destination.Home, Destination.ReviewTab, Destination.LessonsText(TextId("text-1")))),
     }
 
     @Test

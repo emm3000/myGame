@@ -68,7 +68,7 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
         learning.answerRead(ReviewsReadResult.Read(DueReviews(listOf(schoolRecognition), emptyList(), null, readAt)))
         learning.answerReview(correct)
         learning.answerRead(ReviewsReadResult.Read(noCards))
-        showing(Destination.Today, Destination.Review)
+        showing(Destination.Home, Destination.Review)
         waitFor(hasText(SCHOOL_GLOSS))
 
         composeRule.onNode(hasText(SCHOOL_GLOSS)).performScrollTo().performClick()
@@ -83,10 +83,10 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `ended reviews' way on returns to the screen that opened them, where the first card names the next step`() {
+    fun `ended reviews' way on returns to the screen that opened them, where the open card names the next step`() {
         learning.answerRead(ReviewsReadResult.Read(noCards))
         showing(
-            Destination.Today,
+            Destination.Home,
             Destination.Review,
             learnerRead = learnerOf(
                 readAt,
@@ -98,10 +98,10 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
 
         composeRule.onNode(wayOn(CONTINUE)).assert(inScroll).performScrollTo().performClick()
 
-        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Today }
-        assertEquals(listOf(Destination.Today), shownStack?.toList())
-        waitFor(wayOn(READ_THE_WORDS))
-        composeRule.onNode(wayOn(READ_THE_WORDS)).performScrollTo().assertIsDisplayed()
+        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Home }
+        assertEquals(listOf(Destination.Home), shownStack?.toList())
+        waitFor(wayOn(GO_ON))
+        composeRule.onNode(wayOn(GO_ON)).performScrollTo().assertIsDisplayed()
     }
 
     private companion object {
@@ -111,6 +111,6 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
         const val CORRECT: String = "Correcto."
         const val NO_CARDS: String = "Aún no tienes palabras que repasar."
         const val CONTINUE: String = "Continuar"
-        const val READ_THE_WORDS: String = "Leer las palabras"
+        const val GO_ON: String = "Seguir"
     }
 }

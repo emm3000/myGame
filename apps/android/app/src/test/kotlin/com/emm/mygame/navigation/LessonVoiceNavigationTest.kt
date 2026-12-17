@@ -13,12 +13,12 @@ import org.robolectric.RobolectricTestRunner
 class LessonVoiceNavigationTest : AppNavigationFixture() {
 
     @Test
-    fun `Listen tapped while Today fades out keeps speaking once Today is gone`() {
+    fun `Listen tapped while Home fades out keeps speaking once Home is gone`() {
         signedInReading(learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
-        val readTheWords: SemanticsNodeInteraction = wayOn("Leer las palabras")
+        val goOn: SemanticsNodeInteraction = wayOn("Seguir")
         composeRule.mainClock.autoAdvance = false
-        readTheWords.performClick()
+        goOn.performClick()
         repeat(FADE_STEPS) {
             composeRule.mainClock.advanceTimeBy(FADE_STEP_MILLIS)
             composeRule.waitForIdle()
