@@ -99,6 +99,16 @@ class EndNextStepViewModelTest {
     }
 
     @Test
+    fun `a word that comes due while the end is open leaves the next step in its place`() = runTest {
+        val viewModel: ReviewViewModel = endedBefore(LearnerNextStep.LessonToStudy(lessonTwo))
+        learning.answerRead(dueNow(homeRecall))
+
+        advanceTimeBy(9.minutes + 1.seconds)
+
+        assertEquals(studyTwo to true, viewModel.end().wayOn to viewModel.end().isReviewDue)
+    }
+
+    @Test
     fun `a lesson's third part leads to the next step too`() = runTest {
         val lessonOne: DealtReviews = DealtReviews.OfLesson(LessonId("lesson-1"))
 
