@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="me_can_name">Puedes nombrar: {count}</string>
+    <string name="me_can_name_line">{count, plural, =1 {La escribes a partir de su significado.} other {Las escribes a partir de su significado.}}</string>
+    <string name="me_can_read">Puedes leer: {count}</string>
+    <string name="me_can_read_line">{count, plural, =1 {Sabes qué significa al oírla o leerla.} other {Sabes qué significan al oírlas o leerlas.}}</string>
+    <string name="me_empty">Tus palabras llegan aquí después de sus primeros repasos.</string>
+    <string name="me_learned">Aprendidas: {count}</string>
+    <string name="me_learned_last">Aprendidas</string>
+    <string name="me_learned_last_line">Lo último que aprendiste.</string>
+    <string name="me_learned_line">{count, plural, =1 {La recordaste una semana o más después de un repaso.} other {Las recordaste una semana o más después de un repaso.}}</string>
+    <string name="me_loading">Estamos leyendo tus palabras…</string>
+    <string name="me_settings">Ajustes</string>
+    <string name="me_title">Yo</string>
+    <string name="me_to_work_on">Palabras para practicar: {count}</string>
+    <string name="me_to_work_on_line">{count, plural, =1 {La fallas a menudo.} other {Las fallas a menudo.}}</string>
+    <string name="me_words">Tus palabras</string>
     <string name="review_answer_label">Tu respuesta en inglés</string>
     <string name="review_check">Comprobar</string>
     <string name="review_check_empty">Escribe tu respuesta para comprobarla.</string>
