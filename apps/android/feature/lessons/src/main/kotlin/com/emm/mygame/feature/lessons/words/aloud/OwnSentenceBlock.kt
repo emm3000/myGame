@@ -27,6 +27,7 @@ import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.lessons.R
 import com.emm.mygame.feature.lessons.words.LessonWordsIntent
 import java.time.ZoneId
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 @Composable
@@ -100,12 +101,13 @@ private fun KindLine(line: String, modifier: Modifier = Modifier) {
 
 private fun fixedLabelOf(line: String): MyGameLabel = MyGameLabel(text = line, translation = null)
 
-private fun PlayerCopy.budgetSpentLineOf(nextAt: Instant, answeredAt: Instant): String {
-    val opens: FinishClock = finishClockOf(nextAt, nextAt - answeredAt, ZoneId.systemDefault())
+private fun PlayerCopy.budgetSpentLineOf(nextAt: Instant, answeredAt: Instant?): String {
+    val remaining: Duration? = answeredAt?.let { known: Instant -> nextAt - known }
+    val opens: FinishClock = finishClockOf(nextAt, remaining ?: Duration.ZERO, ZoneId.systemDefault())
     return fixedCopy {
         text(
             R.string.lessons_sentence_budget_spent,
-            "day" to dayKeyOf(opens.day),
+            "day" to if (remaining == null) "unknown" else dayKeyOf(opens.day),
             "hour" to hourKeyOf(opens.at),
             "time" to timeOf(opens.at),
         )

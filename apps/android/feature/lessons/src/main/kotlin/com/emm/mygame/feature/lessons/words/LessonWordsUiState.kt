@@ -14,6 +14,8 @@ sealed interface LessonWordsUiState {
 
     data object NothingToRead : LessonWordsUiState
 
+    data class EveryWordKept(val number: Int, val theme: String) : LessonWordsUiState
+
     sealed interface Open : LessonWordsUiState {
 
         val words: List<LearnerSnapshot.WordReading>
@@ -53,6 +55,7 @@ sealed interface LessonWordsUiState {
         val theme: String,
         override val words: List<LearnerSnapshot.WordReading>,
         override val index: Int,
+        val keptCount: Int,
         override val shownSupport: ShownSupport?,
         override val voice: VoiceControlsState,
     ) : Open {

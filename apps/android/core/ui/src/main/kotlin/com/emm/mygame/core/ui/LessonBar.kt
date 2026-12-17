@@ -9,9 +9,15 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 
 @Composable
-fun LessonBar(part: LessonPart, filled: Float, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun LessonBar(
+    part: LessonPart,
+    filled: Float,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    lastPart: LessonPart = LessonPart.Reviews,
+) {
     MyGamePartsBar(
-        partCount = LessonPart.entries.size,
+        partCount = lastPart.ordinal + 1,
         openPart = part.ordinal,
         filled = filled,
         closeLabel = fixedCopyResource(R.string.ui_lesson_close),
@@ -25,5 +31,6 @@ fun LessonBar(part: LessonPart, filled: Float, onClose: () -> Unit, modifier: Mo
 private fun LessonBarPreview() {
     MyGamePreviewSurface {
         LessonBar(part = LessonPart.OutLoud, filled = 0.4f, onClose = {})
+        LessonBar(part = LessonPart.OutLoud, filled = 0.4f, onClose = {}, lastPart = LessonPart.OutLoud)
     }
 }

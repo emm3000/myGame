@@ -17,6 +17,7 @@ import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.frame.MyGameCard
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
+import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
@@ -36,6 +37,7 @@ import com.emm.mygame.feature.lessons.words.aloud.OutLoudPart
 @Composable
 internal fun LessonWordsScreen(
     state: LessonWordsUiState,
+    visit: LessonVisit,
     onIntent: (LessonWordsIntent) -> Unit,
     onReviewsOpen: () -> Unit,
     onClose: () -> Unit,
@@ -50,7 +52,7 @@ internal fun LessonWordsScreen(
             .background(MyGameTheme.colors.surface)
             .safeDrawingPadding(),
     ) {
-        LessonBar(part = part, filled = filledOf(state), onClose = onClose)
+        LessonBar(part = part, filled = filledOf(state), onClose = onClose, lastPart = visit.lastPart)
         Column(
             verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
             modifier = Modifier
@@ -66,7 +68,13 @@ internal fun LessonWordsScreen(
             ) {
                 LessonWordsState(state = state, onIntent = onIntent)
             }
-            LessonWordsWayOn(state = state, onIntent = onIntent, onReviewsOpen = onReviewsOpen, onClose = onClose)
+            LessonWordsWayOn(
+                state = state,
+                visit = visit,
+                onIntent = onIntent,
+                onReviewsOpen = onReviewsOpen,
+                onClose = onClose,
+            )
         }
     }
 }
@@ -75,13 +83,18 @@ private fun partOf(state: LessonWordsUiState): LessonPart = when (state) {
     LessonWordsUiState.Loading,
     LessonWordsUiState.Failed,
     LessonWordsUiState.NothingToRead,
+    is LessonWordsUiState.EveryWordKept,
     is LessonWordsUiState.Reading,
     -> LessonPart.Words
     is LessonWordsUiState.OutLoud -> LessonPart.OutLoud
 }
 
 private fun filledOf(state: LessonWordsUiState): Float = when (state) {
-    LessonWordsUiState.Loading, LessonWordsUiState.Failed, LessonWordsUiState.NothingToRead -> 0f
+    LessonWordsUiState.Loading,
+    LessonWordsUiState.Failed,
+    LessonWordsUiState.NothingToRead,
+    is LessonWordsUiState.EveryWordKept,
+    -> 0f
     is LessonWordsUiState.Reading -> (state.index + 1).toFloat() / state.words.size
     is LessonWordsUiState.OutLoud ->
         (state.index + if (state.isSentenceShown) 1 else 0).toFloat() / state.words.size
@@ -99,9 +112,13 @@ private fun LessonWordsState(
             actionLabel = chromeResource(R.string.lessons_try_again),
             onAction = { onIntent(LessonWordsIntent.RetryTapped) },
         )
-        LessonWordsUiState.NothingToRead -> NothingToRead()
+        LessonWordsUiState.NothingToRead -> NoWordShown(line = chromeResource(R.string.lessons_lesson_nothing_to_read))
+        is LessonWordsUiState.EveryWordKept -> {
+            LessonHeader(number = state.number, theme = state.theme)
+            NoWordShown(line = chromeResource(R.string.lessons_kept_every_word))
+        }
         is LessonWordsUiState.Reading -> {
-            LessonHeader(reading = state)
+            LessonHeader(number = state.number, theme = state.theme)
             WordPosition(reading = state)
             ReadingWordBlock(reading = state, onIntent = onIntent)
         }
@@ -114,10 +131,10 @@ private val lessonWordsBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(
 )
 
 @Composable
-private fun NothingToRead(modifier: Modifier = Modifier) {
+private fun NoWordShown(line: MyGameLabel, modifier: Modifier = Modifier) {
     MyGameCard(modifier = modifier) {
         MyGameText(
-            label = chromeResource(R.string.lessons_lesson_nothing_to_read),
+            label = line,
             style = MyGameTypography.body,
             color = MyGameTheme.colors.ink,
             modifier = Modifier.padding(vertical = MyGameSpacing.step4),
@@ -126,16 +143,16 @@ private fun NothingToRead(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LessonHeader(reading: LessonWordsUiState.Reading, modifier: Modifier = Modifier) {
+private fun LessonHeader(number: Int, theme: String, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1), modifier = modifier) {
         MyGameText(
-            label = rememberPlayerCopy().lessonTitleOf(reading.number),
+            label = rememberPlayerCopy().lessonTitleOf(number),
             style = MyGameTypography.title,
             color = MyGameTheme.colors.ink,
             modifier = Modifier.semantics { heading() },
         )
         MyGameText(
-            text = englishTextOf(reading.theme),
+            text = englishTextOf(theme),
             style = MyGameTypography.reading,
             color = MyGameTheme.colors.ink,
         )

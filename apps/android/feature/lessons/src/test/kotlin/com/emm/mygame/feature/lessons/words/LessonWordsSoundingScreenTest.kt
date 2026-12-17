@@ -36,6 +36,7 @@ class LessonWordsSoundingScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = quiet.copy(voice = quiet.voice.copy(sounding = sounding)),
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
                     onClose = {},

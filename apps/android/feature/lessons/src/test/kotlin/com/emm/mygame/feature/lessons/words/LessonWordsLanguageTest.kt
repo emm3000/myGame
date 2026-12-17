@@ -42,6 +42,7 @@ class LessonWordsLanguageTest {
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
+        keptCount = 0,
         shownSupport = null,
         voice = quietVoice,
     )
@@ -52,7 +53,13 @@ class LessonWordsLanguageTest {
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
-                    LessonWordsScreen(state = state, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                    LessonWordsScreen(
+                        state = state,
+                        visit = firstStudy,
+                        onIntent = {},
+                        onReviewsOpen = {},
+                        onClose = {},
+                    )
                 }
             }
         }
@@ -134,5 +141,19 @@ class LessonWordsLanguageTest {
         show(bothPhase, LessonWordsUiState.NothingToRead)
 
         assertEnglishOverSpanish("No words to read now.", "Ahora no hay palabras para leer.")
+    }
+
+    @Test
+    fun `one word kept for its review reads in the singular in Spanish`() {
+        show(spanishPhase, firstWord.copy(keptCount = 1))
+
+        assertDrawn("1 más está cerca de su repaso")
+    }
+
+    @Test
+    fun `one word kept for its review reads in the singular in English`() {
+        show(englishPhase, firstWord.copy(keptCount = 1))
+
+        assertDrawn("1 more is close to its review")
     }
 }

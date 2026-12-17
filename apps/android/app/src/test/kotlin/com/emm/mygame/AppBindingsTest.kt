@@ -7,7 +7,6 @@ import androidx.lifecycle.SavedStateHandle
 import com.emm.mygame.core.model.account.EmailVerificationToken
 import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.account.password.ResetPasswordViewModel
 import com.emm.mygame.feature.account.signin.SignInViewModel
@@ -16,6 +15,7 @@ import com.emm.mygame.feature.account.verification.VerifyEmailViewModel
 import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewViewModel
 import com.emm.mygame.feature.lessons.text.LessonsTextViewModel
+import com.emm.mygame.feature.lessons.words.LessonVisit
 import com.emm.mygame.feature.lessons.words.LessonWordsViewModel
 import java.io.File
 import kotlin.reflect.KClass
@@ -40,7 +40,7 @@ class AppBindingsTest {
                 definition<ResetPasswordViewModel>(PasswordResetToken::class),
                 definition<VerifyEmailViewModel>(EmailVerificationToken::class),
                 definition<LessonsTextViewModel>(TextId::class),
-                definition<LessonWordsViewModel>(LessonId::class),
+                definition<LessonWordsViewModel>(LessonVisit::class),
                 definition<ReviewViewModel>(DealtReviews::class),
             ),
         )

@@ -24,6 +24,7 @@ class LessonWordsListenScreenTest {
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
+        keptCount = 0,
         shownSupport = null,
         voice = quietVoice,
     )
@@ -35,6 +36,7 @@ class LessonWordsListenScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = state,
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
                     onClose = {},

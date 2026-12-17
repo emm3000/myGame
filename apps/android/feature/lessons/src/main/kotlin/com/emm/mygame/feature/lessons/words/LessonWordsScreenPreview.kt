@@ -7,6 +7,7 @@ import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingSpan
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
@@ -50,6 +51,7 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
         ),
     ),
     index = 0,
+    keptCount = 0,
     shownSupport = null,
     voice = VoiceControlsState(
         canListen = true,
@@ -58,6 +60,11 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
         sounding = null,
     ),
 )
+
+private val previewStudy: LessonVisit = LessonVisit.Study(LessonId("lesson-1"))
+
+private val previewAgain: LessonVisit.Again =
+    LessonVisit.Again(LessonId("lesson-1"), number = 1, theme = "A day at work")
 
 private val previewOutLoud: LessonWordsUiState.OutLoud = previewReading.outLoud()
 
@@ -115,6 +122,30 @@ private fun LessonWordsScreenPreview(@PreviewParameter(LessonWordsUiStates::clas
     MyGamePreviewSurface {
         LessonWordsScreen(
             state = state,
+            visit = previewStudy,
+            onIntent = {},
+            onReviewsOpen = {},
+            onClose = {},
+        )
+    }
+}
+
+private class StudyAgainUiStates : PreviewParameterProvider<LessonWordsUiState> {
+
+    override val values: Sequence<LessonWordsUiState> = sequenceOf(
+        previewReading.copy(keptCount = 3),
+        previewOutLoud.copy(index = 1, isSaid = true),
+        LessonWordsUiState.EveryWordKept(number = previewAgain.number, theme = previewAgain.theme),
+    )
+}
+
+@PreviewMyGame
+@Composable
+private fun LessonWordsScreenAgainPreview(@PreviewParameter(StudyAgainUiStates::class) state: LessonWordsUiState) {
+    MyGamePreviewSurface {
+        LessonWordsScreen(
+            state = state,
+            visit = previewAgain,
             onIntent = {},
             onReviewsOpen = {},
             onClose = {},
@@ -131,6 +162,7 @@ private fun LessonWordsScreenLanguagePreview(
         MyGamePreviewSurface {
             LessonWordsScreen(
                 state = previewReading,
+                visit = previewStudy,
                 onIntent = {},
                 onReviewsOpen = {},
                 onClose = {},
@@ -146,6 +178,7 @@ private fun LessonWordsScreenBothPreview() {
         MyGamePreviewSurface {
             LessonWordsScreen(
                 state = previewReading,
+                visit = previewStudy,
                 onIntent = {},
                 onReviewsOpen = {},
                 onClose = {},

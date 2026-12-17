@@ -62,6 +62,7 @@ class LessonWordsScreenTest {
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
+        keptCount = 0,
         shownSupport = null,
         voice = quietVoice,
     )
@@ -77,6 +78,7 @@ class LessonWordsScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = state,
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = { reviewsOpenCount += 1 },
                     onClose = { closeCount += 1 },
@@ -137,7 +139,13 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = state.value,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onClose = {},
+                )
             }
         }
 
@@ -157,7 +165,13 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = state.value,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onClose = {},
+                )
             }
         }
         composeRule.onNode(SemanticsMatcher.expectValue(BLOCK_HUE, MyGameBlockHue.Peach)).assertExists()
@@ -174,7 +188,13 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = state.value,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onClose = {},
+                )
             }
         }
         composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
@@ -192,7 +212,13 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(firstSaid.copy(ownSentence = written))
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = state.value,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onClose = {},
+                )
             }
         }
         composeRule.onNode(hasSetTextAction()).performScrollTo().performClick()
@@ -213,7 +239,13 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(firstSaid.copy(ownSentence = OwnSentence.empty))
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = state.value,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onClose = {},
+                )
             }
         }
         composeRule.onNode(hasSetTextAction()).performScrollTo()
@@ -241,7 +273,13 @@ class LessonWordsScreenTest {
         val restoration: StateRestorationTester = StateRestorationTester(composeRule)
         restoration.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = written, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = written,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onClose = {},
+                )
             }
         }
         composeRule.onNode(hasSetTextAction()).performScrollTo()

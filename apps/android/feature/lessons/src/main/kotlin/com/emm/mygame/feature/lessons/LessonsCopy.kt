@@ -33,8 +33,11 @@ internal fun PlayerCopy.topicLabelOf(topic: LearnerSnapshot.Topic): MyGameLabel 
 internal fun PlayerCopy.keptWordsLineOf(node: PathNode.Lesson): MyGameLabel? = when {
     node.keptWordCount == 0 -> null
     node.words.isEmpty() -> chrome(R.string.lessons_kept_every_word)
-    else -> chrome(R.string.lessons_kept_words, "count" to node.keptWordCount)
+    else -> keptCountLineOf(node.keptWordCount)
 }
+
+internal fun PlayerCopy.keptCountLineOf(count: Int): MyGameLabel =
+    chrome(R.string.lessons_kept_words, "count" to count)
 
 internal val lessonsDurationCopy: DurationCopy = DurationCopy(
     minutesSeconds = R.string.lessons_duration_minutes_seconds,

@@ -2,6 +2,8 @@ package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.lessons.LessonReading
+import com.emm.mygame.core.model.learning.lessons.LessonReadingResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.numberOf
 import com.emm.mygame.core.ui.frameText
@@ -18,6 +20,27 @@ internal fun LearnerSnapshot.firstPartOf(lesson: LessonId, voice: VoiceControlsS
         theme = shown.theme,
         words = shown.readings,
         index = 0,
+        keptCount = 0,
+        shownSupport = null,
+        voice = voice,
+    )
+}
+
+internal fun LessonVisit.Again.firstPartOf(answer: LessonReadingResult, voice: VoiceControlsState): LessonWordsUiState =
+    when (answer) {
+        is LessonReadingResult.Read -> firstPartOf(answer.reading, voice)
+        LessonReadingResult.LessonNotFound -> LessonWordsUiState.NothingToRead
+        LessonReadingResult.Unreachable -> LessonWordsUiState.Failed
+    }
+
+private fun LessonVisit.Again.firstPartOf(reading: LessonReading, voice: VoiceControlsState): LessonWordsUiState {
+    if (reading.words.isEmpty()) return LessonWordsUiState.EveryWordKept(number = number, theme = theme)
+    return LessonWordsUiState.Reading(
+        number = number,
+        theme = theme,
+        words = reading.words,
+        index = 0,
+        keptCount = reading.keptCount,
         shownSupport = null,
         voice = voice,
     )

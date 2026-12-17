@@ -43,6 +43,7 @@ class LessonWordsRecordScreenTest {
             MyGameTheme {
                 LessonWordsScreen(
                     state = ready.copy(voice = quietVoice.copy(recorder = recorder, hasTake = hasTake)),
+                    visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
                     onClose = {},

@@ -3,13 +3,13 @@ package com.emm.mygame.feature.lessons.words
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.KeepGoingSpan
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
@@ -34,6 +34,11 @@ internal val waterWord: LearnerSnapshot.WordReading =
 
 internal val farmWord: LearnerSnapshot.WordReading =
     wordReadingOf(word = "farm", gloss = "granja", frame = "The farm is big.")
+
+internal val firstStudy: LessonVisit = LessonVisit.Study(firstLesson)
+
+internal val studyAgain: LessonVisit.Again =
+    LessonVisit.Again(lesson = firstLesson, number = 3, theme = "A day at work")
 
 internal val quietVoice: VoiceControlsState = VoiceControlsState(
     canListen = true,
@@ -71,14 +76,15 @@ internal fun outLoudOf(viewModel: LessonWordsViewModel): LessonWordsUiState.OutL
 internal fun TestScope.lessonWordsViewModelOf(
     learner: FakeLearnerRepository,
     feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
-    lesson: LessonId = firstLesson,
+    visit: LessonVisit = firstStudy,
+    readings: FakeLessonReadingRepository = FakeLessonReadingRepository(),
     start: Instant = readInstant,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
     clock: Clock = TestClock(testScheduler, start),
 ): LessonWordsViewModel {
     val viewModel: LessonWordsViewModel =
-        LessonWordsViewModel(lesson, learner, feedback, voice, recorder, clock)
+        LessonWordsViewModel(visit, learner, readings, feedback, voice, recorder, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
