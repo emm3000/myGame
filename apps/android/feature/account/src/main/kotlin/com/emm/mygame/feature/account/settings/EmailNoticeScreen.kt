@@ -1,0 +1,74 @@
+package com.emm.mygame.feature.account.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
+import com.emm.mygame.core.designsystem.control.MyGameTextLink
+import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.theme.MyGameSpacing
+import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.designsystem.theme.MyGameTypography
+import com.emm.mygame.feature.account.R
+
+@Composable
+internal fun EmailNoticeScreen(
+    state: EmailNoticeUiState,
+    onIntent: (EmailNoticeIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (state) {
+        EmailNoticeUiState.Hidden -> Unit
+        is EmailNoticeUiState.Unverified -> Notice(resend = state.resend, onIntent = onIntent, modifier = modifier)
+    }
+}
+
+@Composable
+private fun Notice(
+    resend: EmailNoticeUiState.Resend,
+    onIntent: (EmailNoticeIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1), modifier = modifier) {
+        MyGameText(
+            text = stringResource(R.string.settings_email_title),
+            style = MyGameTypography.label,
+            color = MyGameTheme.colors.ink,
+            modifier = Modifier.semantics { heading() },
+        )
+        MyGameTextLink(
+            label = stringResource(R.string.settings_email_resend),
+            isBusy = resend == EmailNoticeUiState.Resend.Sending,
+            busyDescription = stringResource(R.string.settings_email_sending),
+            onClick = { onIntent(EmailNoticeIntent.ResendTapped) },
+        )
+        ResendOutcome(resend = resend)
+    }
+}
+
+@Composable
+private fun ResendOutcome(resend: EmailNoticeUiState.Resend, modifier: Modifier = Modifier) {
+    when (resend) {
+        EmailNoticeUiState.Resend.Idle, EmailNoticeUiState.Resend.Sending -> Unit
+        EmailNoticeUiState.Resend.Sent -> MyGameText(
+            text = stringResource(R.string.settings_email_sent),
+            style = MyGameTypography.body,
+            color = MyGameTheme.colors.ink,
+            modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        EmailNoticeUiState.Resend.MailNotSent -> MyGameInlineAlert(
+            message = stringResource(R.string.settings_email_refusal_mail_not_sent),
+            modifier = modifier,
+        )
+        EmailNoticeUiState.Resend.Unreachable -> MyGameInlineAlert(
+            message = stringResource(R.string.settings_email_unreachable),
+            modifier = modifier,
+        )
+    }
+}

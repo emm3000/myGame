@@ -1,10 +1,10 @@
-package com.emm.mygame.feature.account.verification
+package com.emm.mygame.feature.account.settings
 
-sealed interface VerificationBannerUiState {
+sealed interface EmailNoticeUiState {
 
-    data object Hidden : VerificationBannerUiState
+    data object Hidden : EmailNoticeUiState
 
-    data class Unverified(val resend: Resend) : VerificationBannerUiState
+    data class Unverified(val resend: Resend) : EmailNoticeUiState
 
     sealed interface Resend {
 

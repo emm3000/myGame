@@ -2,11 +2,14 @@ package com.emm.mygame
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
+import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
@@ -102,6 +106,9 @@ class PlayerLanguageNavigationTest {
     private fun textField(label: String): SemanticsNodeInteraction =
         composeRule.onNode(hasSetTextAction() and hasContentDescription(label))
 
+    private fun barTab(label: String): SemanticsMatcher =
+        hasContentDescription(label) and hasAnyAncestor(hasTestTag(NAVIGATION_BAR))
+
     private fun headingsOf(line: String): Int =
         composeRule.onAllNodes(hasText(line) and isHeading()).fetchSemanticsNodes().size
 
@@ -114,13 +121,12 @@ class PlayerLanguageNavigationTest {
 
     @Test
     fun `draws a screen the chrome has not reached in the scaffold language on an English phone`() {
-        sessions.answerRestore(
-            RestoreResult.SignedIn(
-                SignedInPlayer("ines@example.com", isEmailVerified = false, scaffold = PlayerScaffold.Spanish),
-            ),
+        val unverifiedSpanishPlayer: RestoreResult = RestoreResult.SignedIn(
+            SignedInPlayer("ines@example.com", isEmailVerified = false, scaffold = PlayerScaffold.Spanish),
         )
+        repeat(SETTINGS_READS) { sessions.answerRestore(unverifiedSpanishPlayer) }
 
-        showHome(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English))
+        showSettings(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English))
 
         waitForLine("Confirma tu correo")
         composeRule.onAllNodesWithText("Confirm your email").assertCountEquals(0)
@@ -172,7 +178,7 @@ class PlayerLanguageNavigationTest {
 
     @Test
     @OptIn(ExperimentalTestApi::class)
-    fun `draws the next player's banner in the phone's English before any language read answers`() {
+    fun `draws the next player's navigation bar in the phone's English before any language read answers`() {
         val unverifiedEnglishPlayer: SignedInPlayer =
             SignedInPlayer("noah@example.com", isEmailVerified = false, scaffold = PlayerScaffold.None)
         showSettings(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
@@ -186,14 +192,13 @@ class PlayerLanguageNavigationTest {
         sessions.answerRestore(RestoreResult.SignedOut)
         composeRule.waitUntilAtLeastOneExists(hasSetTextAction() and hasContentDescription("Email"), WAIT_MILLIS)
         sessions.answerSignIn(SignInResult.SignedIn(unverifiedEnglishPlayer))
-        sessions.answerRestore(RestoreResult.SignedIn(unverifiedEnglishPlayer))
         textField("Email").performTextInput("noah@example.com")
         textField("Password").performTextInput("iron-and-wool")
         composeRule.onNode(hasClickAction() and hasText("Sign in")).performScrollTo().performClick()
 
-        waitForLine("Confirm your email", "Confirma tu correo")
-        composeRule.onAllNodesWithText("Confirm your email").assertCountEquals(1)
-        composeRule.onAllNodesWithText("Confirma tu correo").assertCountEquals(0)
+        composeRule.waitUntilAtLeastOneExists(barTab("Home") or barTab("Inicio"), WAIT_MILLIS)
+        composeRule.onAllNodes(barTab("Home")).assertCountEquals(1)
+        composeRule.onAllNodes(barTab("Inicio")).assertCountEquals(0)
     }
 
     @Test
@@ -216,5 +221,6 @@ class PlayerLanguageNavigationTest {
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
         const val SIGNED_OUT_READS: Int = 3
+        const val SETTINGS_READS: Int = 2
     }
 }
