@@ -92,6 +92,7 @@ Starting a lesson:
 
 - `FramedScreen`, in `feature:shell`, draws every signed-in screen in a `FrameKind`: `Home`, a tab's root, and `Lesson`, a part of a lesson, which draws its own close button, with no header; `Door` and `Task`, a header with the link back.
 - A lesson's third part is a destination of its own, `LessonReviews`, which `Navigator.openLessonReviews` puts in the place of `LessonWords`: no feature reads a feature, and closing either returns to the tab underneath.
+- A studied lesson opened again is the destination `StudyAgain`, drawn by the same `LessonWordsRoute` with a `LessonVisit.Again`: the two parts over the words `LessonReadingRepository` answers, and no third part.
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
 - `AppNavigationBar`, in `bar`, draws the three `Tab`s (Home, Review, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.

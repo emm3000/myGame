@@ -368,7 +368,7 @@ Setup: a fresh `none` account
 
 #### LES-03 A text and a lesson's words can be read · P1 · learning
 
-Source: PRD S25; ADR 049, *Texts*; ADR 068, sections 2 and 4; ADR 060, *Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen*
+Source: PRD S25; ADR 049, *Texts*; ADR 068, sections 2, 3, 4 and 7; ADR 060, *Amendment (2026-12-08): one sentence at a time at Read more and on a text's screen*
 Setup: a fresh `none` account; the words of lessons 1 and 2, positions 1 to 10, stable and not due (*Recipe: seed cards*)
 
 1. On Home, verify lesson 3 has the ring and its card offers *Study lesson 3*.
@@ -377,12 +377,13 @@ Setup: a fresh `none` account; the words of lessons 1 and 2, positions 1 to 10, 
 4. Open it. Verify the text's title and its sentences are drawn, each with `android.ui.ui_voice_sentence_say`, *Say it*. Tap *Say it* under one. Verify `android.ui.ui_voice_listen`, *Listen*, and `android.ui.ui_voice_record`, *Record*, are drawn under it. Tap *Say it* under another. Verify the controls are under that one alone. Tap the word *live*. Verify its support is drawn: *to have your home in a place*, and on the `es` account *vivir* in its place.
 5. Follow `android.lessons.lessons_go_to_lessons`, *Go to your lessons*, at the text's foot. Verify Home opens on lesson 32, and *A New Course* stands right before it, after lesson 31, with no check. Tap it. Verify its card offers `android.lessons.lessons_read_text`, *Read*, whole above the navigation bar, and the card of lesson 32 is closed.
 6. Open the card of lesson 32 and study it. Verify *Word 1 of 5* with the word, its sentence and its support, then `android.lessons.lessons_lesson_word_next`, *Next word*, to the fifth.
+7. Close the lesson. Open the card of lesson 1, verify it reads *Studied*, and tap `android.lessons.lessons_study_again`, *Study again*. Verify *Word 1 of 5*, with no `android.lessons.lessons_kept_words` line under it. Walk to the fifth word, tap *Now say them out loud*, turn on *I can't talk now* and walk to the fifth sentence. Verify the bar over the lesson has two pieces and the way on reads `android.lessons.lessons_go_home`, *Go home*. Tap it. Verify Home shows the card of lesson 1 still open, and Review still reads *Reviews due: 5*, the words of lesson 32.
 
 ### Reviews
 
 #### SMK-04 The first recognitions are heard first, and lesson 2 is now on Home after them · P0 · smoke, learning
 
-Source: ADR 066, section 2; ADR 036, *The rules*, rules 2 and 5; PRD S22
+Source: ADR 066, section 2; ADR 036, *The rules*, rules 2 and 5; PRD S22; ADR 068, sections 3 and 7
 Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: a phone with a voice, and one with none*)
 
 1. On Home, tap *Go on* in the card of lesson 1 and read the words. At the fifth, tap *Now say them out loud*, turn on *I can't talk now* and walk to the fifth sentence. Start the reviews.
@@ -392,6 +393,7 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 5. Answer the other three with their right meanings. Verify the round ends on `android.learning.review_lesson_nothing_due`, *No reviews due now in this lesson.*
 6. Close the lesson. Verify Home shows, lesson 1 has a check, `android.lessons.lessons_topic_studied` reads *1 of 67 lessons studied*, lesson 2 has the ring with its card open on *Study lesson 2*, and no node reads *Reviews due*.
 7. Open Review. Verify *No reviews due now.*, and no count on the bar.
+8. On Home, open the card of lesson 1 and tap *Study again*. Verify *Lesson 1* over its theme, `android.lessons.lessons_kept_every_word`, *These words are close to their review*, and no word. Tap *Go home*. Verify Home shows.
 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
