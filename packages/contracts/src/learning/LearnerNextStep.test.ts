@@ -13,21 +13,52 @@ describe('LearnerNextStepSchema', () => {
   })
 
   it('reads the reviews with the lesson that would be next', () => {
-    const step = { kind: 'reviews', count: 2, readFirst: [], lessonId: 'lesson-2' }
+    const step = {
+      kind: 'reviews',
+      count: 2,
+      formats: { recognition: 0, recall: 1, sentence: 1 },
+      readFirst: [],
+      lessonId: 'lesson-2',
+    }
 
     expect(LearnerNextStepSchema.parse(step)).toEqual(step)
   })
 
   it('reads the reviews with no lesson left to study', () => {
-    const step = { kind: 'reviews', count: 2, readFirst: [], lessonId: null }
+    const step = {
+      kind: 'reviews',
+      count: 2,
+      formats: { recognition: 0, recall: 1, sentence: 1 },
+      readFirst: [],
+      lessonId: null,
+    }
 
     expect(LearnerNextStepSchema.parse(step)).toEqual(step)
   })
 
   it('rejects the reviews that do not say which lesson would be next', () => {
-    const step = { kind: 'reviews', count: 2, readFirst: [] }
+    const step = {
+      kind: 'reviews',
+      count: 2,
+      formats: { recognition: 0, recall: 1, sentence: 1 },
+      readFirst: [],
+    }
 
     expect(LearnerNextStepSchema.safeParse(step).success).toBe(false)
+  })
+
+  it('rejects the reviews that leave out a format', () => {
+    const step = {
+      kind: 'reviews',
+      count: 2,
+      formats: { recognition: 0, recall: 2 },
+      readFirst: [],
+      lessonId: null,
+    }
+
+    expect(LearnerNextStepSchema.safeParse(step).error?.issues.map(({ path }) => path)).toEqual([
+      ['formats', 'sentence'],
+    ])
   })
 
   it('rejects a caught-up step for the learning cap', () => {

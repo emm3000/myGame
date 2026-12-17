@@ -1316,6 +1316,9 @@
             "minimum": 0,
             "exclusiveMinimum": true
           },
+          "formats": {
+            "$ref": "#/components/schemas/ReviewFormatCounts"
+          },
           "readFirst": {
             "type": "array",
             "items": {
@@ -1329,7 +1332,26 @@
             "minLength": 1
           }
         },
-        "required": ["kind", "count", "readFirst", "lessonId"],
+        "required": ["kind", "count", "formats", "readFirst", "lessonId"],
+        "additionalProperties": false
+      },
+      "ReviewFormatCounts": {
+        "type": "object",
+        "properties": {
+          "recognition": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recall": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sentence": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["recognition", "recall", "sentence"],
         "additionalProperties": false
       },
       "LearnerLessonToStudyStep": {

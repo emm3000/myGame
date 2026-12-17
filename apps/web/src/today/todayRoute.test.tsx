@@ -47,6 +47,7 @@ const reviewsStep = (
 ): Extract<LearnerNextStep, { readonly kind: 'reviews' }> => ({
   kind: 'reviews',
   count,
+  formats: { recognition: count, recall: 0, sentence: 0 },
   readFirst: [...readFirst],
   lessonId: 'lesson-1',
 })

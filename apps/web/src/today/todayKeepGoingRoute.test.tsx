@@ -171,7 +171,13 @@ it('reads the frames again when the player comes back to the window', async () =
   expect(queryReadMore()).toBeNull()
 })
 
-const reviewsLead: LearnerNextStep = { kind: 'reviews', count: 3, readFirst: [], lessonId: null }
+const reviewsLead: LearnerNextStep = {
+  kind: 'reviews',
+  count: 3,
+  formats: { recognition: 1, recall: 1, sentence: 1 },
+  readFirst: [],
+  lessonId: null,
+}
 
 const secondsAfterRead = (seconds: number): string =>
   new Date(Date.parse(knownLearner.readAt) + seconds * 1000).toISOString()

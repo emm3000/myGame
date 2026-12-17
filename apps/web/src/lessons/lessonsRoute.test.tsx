@@ -218,6 +218,7 @@ it("opens the unread lesson from the lessons' link", async () => {
       nextStep: {
         kind: 'reviews',
         count: 2,
+        formats: { recognition: 1, recall: 1, sentence: 0 },
         readFirst: ['lesson-1'],
         lessonId: 'lesson-2',
       },
@@ -232,7 +233,13 @@ it('draws one way into the reviews once every lesson is studied', async () => {
   await showLessons(
     learnerOf({
       lessons: studiedThrough(2, 2),
-      nextStep: { kind: 'reviews', count: 2, readFirst: [], lessonId: null },
+      nextStep: {
+        kind: 'reviews',
+        count: 2,
+        formats: { recognition: 0, recall: 1, sentence: 1 },
+        readFirst: [],
+        lessonId: null,
+      },
     }),
   )
 
@@ -244,7 +251,13 @@ it("opens the reviews from the lessons' link once no lesson is unread", async ()
   await showLessons(
     learnerOf({
       lessons,
-      nextStep: { kind: 'reviews', count: 2, readFirst: [], lessonId: 'lesson-2' },
+      nextStep: {
+        kind: 'reviews',
+        count: 2,
+        formats: { recognition: 0, recall: 1, sentence: 1 },
+        readFirst: [],
+        lessonId: 'lesson-2',
+      },
     }),
   )
 
