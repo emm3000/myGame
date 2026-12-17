@@ -106,7 +106,7 @@ class SignUpNavigationTest {
         val newLearner: LearnerSnapshot = learnerOf(
             readAt = Instant.parse("2026-11-05T10:00:00Z"),
             lessons = listOf(learnerLessonOf(firstLesson)),
-            nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null),
+            nextStep = LearnerNextStep.LessonToStudy(firstLesson),
         )
     }
 }

@@ -47,13 +47,12 @@ internal fun learnerLessonOf(
 internal fun learnerOf(
     lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf()),
     texts: List<LearnerSnapshot.TextTitle> = emptyList(),
-    nextStep: LearnerNextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null),
+    nextStep: LearnerNextStep = LearnerNextStep.LessonToStudy(firstLesson),
     nextDueAt: Instant? = null,
     readAt: Instant = readInstant,
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons,
     texts = texts,
-    retainedWords = null,
     stableWordCount = 0,
     retainedWordCount = 0,
     nextStep = nextStep,

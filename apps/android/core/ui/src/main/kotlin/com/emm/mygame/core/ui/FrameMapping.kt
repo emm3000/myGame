@@ -6,11 +6,10 @@ import com.emm.mygame.core.designsystem.text.MyGameWordSupport
 import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.WordSupport
 
-fun List<FrameSpan>.toMyGameFrame(markedSpans: Set<Int> = emptySet()): MyGameFrame =
-    MyGameFrame(mapIndexed { index: Int, span: FrameSpan -> toFramePiece(span, isMarked = index in markedSpans) })
+fun List<FrameSpan>.toMyGameFrame(): MyGameFrame = MyGameFrame(map(::toFramePiece))
 
-private fun toFramePiece(span: FrameSpan, isMarked: Boolean): MyGameFramePiece =
-    MyGameFramePiece(text = span.text, support = span.support?.toMyGameSupport(), isMarked = isMarked)
+private fun toFramePiece(span: FrameSpan): MyGameFramePiece =
+    MyGameFramePiece(text = span.text, support = span.support?.toMyGameSupport())
 
 fun WordSupport.toMyGameSupport(): MyGameWordSupport =
     MyGameWordSupport(isOnTap = shown == WordSupport.Shown.OnTap, text = text, languageTag = language.tag)

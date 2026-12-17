@@ -56,7 +56,7 @@ class HomeStartLifecycleTest {
             DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt)
         repeat(READS) { application.learning.answerRead(ReviewsReadResult.Read(nothingToReview)) }
         application.learner.answerRead(
-            LearnerReadResult.Read(learnerAt(LearnerNextStep.LessonToStudy(firstLesson, text = null))),
+            LearnerReadResult.Read(learnerAt(LearnerNextStep.LessonToStudy(firstLesson))),
         )
     }
 

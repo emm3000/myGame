@@ -28,7 +28,7 @@ class HomeNavigationTest : AppNavigationFixture() {
     @Test
     fun `signing in opens Home, its open card the learner's next step`() {
         signedInReading(
-            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
+            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson)),
         )
 
         wayOn(STUDY_LESSON_ONE).assertIsDisplayed()
@@ -183,7 +183,7 @@ class HomeNavigationTest : AppNavigationFixture() {
 
     private fun onHomeWithALessonToStudy() {
         signedInReading(
-            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null)),
+            learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson)),
             learnerReads = READS_ON_ARRIVAL,
         )
         wayOn(STUDY_LESSON_ONE).assertIsDisplayed()

@@ -162,7 +162,7 @@ class LearnerRepositoryTest {
             .replace(""""text":$TEXT""", """"text":null""")
         val textlessLearner: LearnerSnapshot = studyingLearner.copy(
             texts = emptyList(),
-            nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"), text = null),
+            nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2")),
         )
         api.enqueue(json(200, noText))
 
@@ -249,10 +249,9 @@ class LearnerRepositoryTest {
             ),
         ),
         texts = listOf(courseTitle),
-        retainedWords = LearnerSnapshot.RetainedWords(count = 2, total = 5),
         stableWordCount = 4,
         retainedWordCount = 2,
-        nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2"), text = courseTitle),
+        nextStep = LearnerNextStep.LessonToStudy(LessonId("lesson-2")),
         nextDueAt = Instant.parse("2026-11-05T11:00:00Z"),
         readAt = Instant.parse("2026-11-05T10:05:00Z"),
     )

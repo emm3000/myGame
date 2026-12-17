@@ -3,7 +3,6 @@ package com.emm.mygame.core.network.learning.overview
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
-import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.network.HeldAnswers
 import com.emm.mygame.core.network.apiRepositories
@@ -55,7 +54,7 @@ class LearnerHoldingRepositoryTest {
 
         repository.read()
 
-        assertEquals(threeOfFive, repository.learner.value?.retainedWords)
+        assertEquals(3, repository.learner.value?.retainedWordCount)
     }
 
     @Test
@@ -65,7 +64,7 @@ class LearnerHoldingRepositoryTest {
 
         repository.startLesson(LessonId("lesson-1"))
 
-        assertEquals(threeOfFive, repository.learner.value?.retainedWords)
+        assertEquals(3, repository.learner.value?.retainedWordCount)
     }
 
     @Test
@@ -77,7 +76,7 @@ class LearnerHoldingRepositoryTest {
 
         repository.read()
 
-        assertEquals(threeOfFive, repository.learner.value?.retainedWords)
+        assertEquals(3, repository.learner.value?.retainedWordCount)
     }
 
     @Test
@@ -126,8 +125,6 @@ class LearnerHoldingRepositoryTest {
         assertEquals((started as LessonStartResult.Started).learner, repository.learner.value)
     }
 
-    private val threeOfFive: LearnerSnapshot.RetainedWords = LearnerSnapshot.RetainedWords(count = 3, total = 5)
-
     private fun TestScope.repository(): LearnerRepository =
         apiRepositories(endpoint = slowMachineEndpoint(api.url("/api/").toString()), tokenStore = store).learner
 
@@ -136,7 +133,7 @@ class LearnerHoldingRepositoryTest {
 
     private fun learnerRetaining(count: Int): String =
         """{"lessons":[],"texts":[],"bandLines":[],""" +
-            """"learning":{"retainedWords":{"count":$count,"total":5}},"stableWordCount":0,"retainedWordCount":0,""" +
+            """"learning":{"retainedWords":null},"stableWordCount":0,"retainedWordCount":$count,""" +
             """"nextStep":{"kind":"caughtUp","reason":"lessonsDone","text":null},""" +
             """"chromePhase":"both","scaffold":"es","scaffoldVersion":3,"nextDueAt":null,""" +
             """"readAt":"2026-11-05T10:05:00.000Z"}"""

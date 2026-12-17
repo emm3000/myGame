@@ -37,7 +37,7 @@ class PathPlaceTest {
     )
 
     private fun learnerStudying(lesson: LessonId): LearnerSnapshot =
-        learnerAt(LearnerNextStep.LessonToStudy(lesson, text = null))
+        learnerAt(LearnerNextStep.LessonToStudy(lesson))
 
     private fun TestScope.pathReading(read: LearnerSnapshot): LessonsViewModel = lessonsReadingFrom(learner, read)
 

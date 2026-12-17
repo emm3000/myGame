@@ -51,10 +51,6 @@ class FrameVoice(
         isScreenShown = false
     }
 
-    fun leave() {
-        if (drawn == Recorder.Asking) draw(Recorder.Ready)
-    }
-
     fun moveTo(next: SpokenFrame?) {
         stop()
         if (drawn != Recorder.Denied) drawn = Recorder.Ready

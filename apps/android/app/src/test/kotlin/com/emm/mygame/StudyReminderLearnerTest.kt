@@ -77,7 +77,7 @@ class StudyReminderLearnerTest {
     fun `a learner with nothing due and a lesson to study gets the lesson-ready reminder`() = runTest {
         val store: StudyReminderStore = storeOver(alarmAt(morning))
         store.choose(onAtSevenPm)
-        val lessonToStudy = LearnerNextStep.LessonToStudy(LessonId("lesson-2"), text = null)
+        val lessonToStudy = LearnerNextStep.LessonToStudy(LessonId("lesson-2"))
 
         sinkOver(store).learnerAnswered(
             learnerOf(morning, nextStep = lessonToStudy, nextDueAt = twoDaysLater),

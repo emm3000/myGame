@@ -9,7 +9,6 @@ import com.emm.mygame.core.model.learning.overview.ReviewFormatCounts
 import com.emm.mygame.core.network.generated.models.LearnerLesson
 import com.emm.mygame.core.network.generated.models.LearnerNextStep as WireLearnerNextStep
 import com.emm.mygame.core.network.generated.models.LearnerOverview
-import com.emm.mygame.core.network.generated.models.LearnerRetainedWords
 import com.emm.mygame.core.network.generated.models.LessonWord
 import com.emm.mygame.core.network.generated.models.LessonWordReading
 import com.emm.mygame.core.network.generated.models.ReviewFormatCounts as WireReviewFormatCounts
@@ -21,7 +20,6 @@ import com.emm.mygame.core.network.platform.toKotlinInstant
 internal fun LearnerOverview.toLearnerSnapshot(): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons.map(::toLesson),
     texts = texts.map(::toTextTitle),
-    retainedWords = learning.retainedWords?.let(::toRetainedWords),
     stableWordCount = stableWordCount,
     retainedWordCount = retainedWordCount,
     nextStep = nextStep.toLearnerNextStep(),
@@ -71,9 +69,6 @@ private fun LessonWord.Standing.toWordStanding(): LearnerSnapshot.WordStanding? 
 private fun toTextTitle(text: TextTitle): LearnerSnapshot.TextTitle =
     LearnerSnapshot.TextTitle(id = TextId(text.id), title = text.title, fromLesson = LessonId(text.fromLessonId))
 
-private fun toRetainedWords(words: LearnerRetainedWords): LearnerSnapshot.RetainedWords =
-    LearnerSnapshot.RetainedWords(count = words.count, total = words.total)
-
 private fun WireLearnerNextStep.toLearnerNextStep(): LearnerNextStep = when (this) {
     is WireLearnerNextStep.ReviewsWrapper ->
         LearnerNextStep.Reviews(
@@ -83,7 +78,7 @@ private fun WireLearnerNextStep.toLearnerNextStep(): LearnerNextStep = when (thi
             nextLesson = value.lessonId?.let(::LessonId),
         )
     is WireLearnerNextStep.LessontostudyWrapper ->
-        LearnerNextStep.LessonToStudy(lesson = LessonId(value.lessonId), text = value.text?.let(::toTextTitle))
+        LearnerNextStep.LessonToStudy(lesson = LessonId(value.lessonId))
     is WireLearnerNextStep.CaughtupWrapper -> LearnerNextStep.CaughtUp(text = value.text?.let(::toTextTitle))
 }
 
