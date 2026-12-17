@@ -16,16 +16,16 @@ import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.feature.lessons.words.LessonVisit
 
 @Composable
 internal fun LessonsScreen(
     state: LessonsUiState,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonId) -> Unit,
+    onLessonOpen: (LessonVisit) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,

@@ -54,7 +54,7 @@ internal fun textNodeOf(text: LearnerSnapshot.TextTitle): PathNode.Text =
     PathNode.Text(text = text.id, title = text.title)
 
 private fun LearnerSnapshot.lessonNodeOf(lesson: LearnerSnapshot.Lesson, number: Int): PathNode.Lesson {
-    val action: LessonAction? = actionOf(lesson)
+    val action: LessonAction = actionOf(lesson)
     val words: List<String> = lesson.words.mapNotNull(LearnerSnapshot.Word::word)
     return PathNode.Lesson(
         lesson = lesson.id,
@@ -62,7 +62,7 @@ private fun LearnerSnapshot.lessonNodeOf(lesson: LearnerSnapshot.Lesson, number:
         theme = lesson.theme,
         step = when {
             PathNodeId.Lesson(lesson.id) == nowOnPath() -> LessonStep.Now
-            action == null -> LessonStep.Done
+            action == LessonAction.StudyAgain -> LessonStep.Done
             else -> LessonStep.Ahead
         },
         words = words,
@@ -71,10 +71,10 @@ private fun LearnerSnapshot.lessonNodeOf(lesson: LearnerSnapshot.Lesson, number:
     )
 }
 
-private fun LearnerSnapshot.actionOf(lesson: LearnerSnapshot.Lesson): LessonAction? = when {
+private fun LearnerSnapshot.actionOf(lesson: LearnerSnapshot.Lesson): LessonAction = when {
     lesson.id in unreadLessons() -> LessonAction.GoOn
     lesson.enteringWordCount > 0 -> LessonAction.Study
-    else -> null
+    else -> LessonAction.StudyAgain
 }
 
 private fun LearnerSnapshot.unreadLessons(): List<LessonId> =

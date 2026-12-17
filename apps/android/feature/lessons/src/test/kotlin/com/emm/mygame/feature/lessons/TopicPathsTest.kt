@@ -146,15 +146,18 @@ class TopicPathsTest {
     }
 
     @Test
-    fun `a lesson with a word to enter is studied, a begun one goes on and a done one has no button`() {
+    fun `a lesson with a word to enter is studied, a begun one goes on and a done one is studied again`() {
         val read: LearnerSnapshot = learnerAt(reviewsStep(readFirst = listOf(secondLesson)))
 
-        val actions: List<LessonAction?> =
+        val actions: List<LessonAction> =
             listOf(firstLesson, secondLesson, thirdLesson, workLesson).map { lesson: LessonId ->
                 lessonNode(lesson, read).action
             }
 
-        assertEquals(listOf(null, LessonAction.GoOn, LessonAction.Study, LessonAction.Study), actions)
+        assertEquals(
+            listOf(LessonAction.StudyAgain, LessonAction.GoOn, LessonAction.Study, LessonAction.Study),
+            actions,
+        )
     }
 
     @Test

@@ -13,36 +13,36 @@ import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.rememberPlayerCopy
+import com.emm.mygame.feature.lessons.words.LessonVisit
 
 @Composable
 internal fun LessonCard(
     node: PathNode.Lesson,
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonId) -> Unit,
+    onLessonOpen: (LessonVisit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
         LessonWords(node = node)
         LessonParts()
-        node.action?.let { action: LessonAction ->
-            Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
-                CardButton(
-                    label = rememberPlayerCopy().actionLabelOf(action, node.number),
-                    isNow = node.id == content.now,
-                    isBusy = content.start == LessonsUiState.LessonRequestStatus.Waiting,
-                    onClick = {
-                        when (action) {
-                            LessonAction.Study -> onIntent(LessonsIntent.StudyTapped(node.lesson))
-                            LessonAction.GoOn -> onLessonOpen(node.lesson)
-                        }
-                    },
-                )
-                LessonStartAnswer(lesson = node.lesson, start = content.start)
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
+            CardButton(
+                label = rememberPlayerCopy().actionLabelOf(node.action, node.number),
+                isNow = node.id == content.now,
+                isBusy = content.start == LessonsUiState.LessonRequestStatus.Waiting,
+                onClick = {
+                    when (node.action) {
+                        LessonAction.Study -> onIntent(LessonsIntent.StudyTapped(node.lesson))
+                        LessonAction.GoOn -> onLessonOpen(LessonVisit.Study(node.lesson))
+                        LessonAction.StudyAgain ->
+                            onLessonOpen(LessonVisit.Again(node.lesson, number = node.number, theme = node.theme))
+                    }
+                },
+            )
+            LessonStartAnswer(lesson = node.lesson, start = content.start)
         }
     }
 }

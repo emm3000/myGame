@@ -25,8 +25,8 @@ import com.emm.mygame.core.designsystem.navigation.MyGamePathLine
 import com.emm.mygame.core.designsystem.navigation.MyGamePathTurn
 import com.emm.mygame.core.designsystem.navigation.pathTurnOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.feature.lessons.words.LessonVisit
 
 internal const val PATH_LIST: String = "path_list"
 
@@ -34,7 +34,7 @@ internal const val PATH_LIST: String = "path_list"
 internal fun LessonsPath(
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonId) -> Unit,
+    onLessonOpen: (LessonVisit) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     header: @Composable () -> Unit,

@@ -23,6 +23,7 @@ internal fun PlayerCopy.lessonTitleOf(number: Int): MyGameLabel =
 internal fun PlayerCopy.actionLabelOf(action: LessonAction, number: Int): MyGameLabel = when (action) {
     LessonAction.Study -> chrome(R.string.lessons_lesson_study, "number" to number.toString())
     LessonAction.GoOn -> chrome(R.string.lessons_go_on)
+    LessonAction.StudyAgain -> chrome(R.string.lessons_study_again)
 }
 
 internal fun PlayerCopy.topicLabelOf(topic: LearnerSnapshot.Topic): MyGameLabel = when (topic) {

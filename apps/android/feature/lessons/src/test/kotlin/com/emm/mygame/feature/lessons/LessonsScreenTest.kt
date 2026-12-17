@@ -20,7 +20,7 @@ import com.emm.mygame.core.designsystem.frame.SKELETON_BLOCK
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTransitions
-import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.feature.lessons.words.LessonVisit
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +38,7 @@ class LessonsScreenTest {
     private val idleLessons: LessonsUiState.Content =
         lessonsContentOf(learnerOf(lessons = listOf(learnerLessonOf(), learnerLessonOf(id = secondLesson))))
 
-    private val lessonOpens: MutableList<LessonId> = mutableListOf()
+    private val lessonOpens: MutableList<LessonVisit> = mutableListOf()
 
     private fun showSlowRead() {
         show(LessonsUiState.Loading)
@@ -54,7 +54,7 @@ class LessonsScreenTest {
                 LessonsScreen(
                     state = state,
                     onIntent = { intent: LessonsIntent -> intents += intent },
-                    onLessonOpen = { lesson: LessonId -> lessonOpens += lesson },
+                    onLessonOpen = { visit: LessonVisit -> lessonOpens += visit },
                     onTextOpen = {},
                     onReviewsOpen = {},
                 )

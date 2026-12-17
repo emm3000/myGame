@@ -16,4 +16,5 @@ enum class TaskScreen(val shown: Destination, val exit: SemanticsMatcher) {
     Reviews(Destination.Review, backLink),
     LessonWords(Destination.LessonWords(LessonId("lesson-1")), closeButton),
     LessonReviews(Destination.LessonReviews(LessonId("lesson-1")), closeButton),
+    StudyAgain(Destination.StudyAgain(LessonId("lesson-1"), number = 1, theme = "A day at work"), closeButton),
 }

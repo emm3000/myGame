@@ -32,6 +32,7 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.reviewsStepOf
+import com.emm.mygame.feature.lessons.words.LessonVisit
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -90,7 +91,21 @@ class PathScreenTest {
 
         screen.inList(hasTestTag(INK_PILL)).assert(hasText("Seguir")).performClick()
 
-        assertEquals(listOf(firstLesson.value), screen.opened)
+        assertEquals(listOf<LessonVisit>(LessonVisit.Study(firstLesson)), screen.visits)
+    }
+
+    @Test
+    fun `a studied lesson is studied again from its card`() {
+        screen.show(studying)
+        screen.openCard(PathNodeId.Lesson(firstLesson))
+
+        screen.inList(inCard("Estudiar otra vez")).performClick()
+
+        assertEquals(
+            listOf<LessonVisit>(LessonVisit.Again(firstLesson, number = 1, theme = "Greetings")),
+            screen.visits,
+        )
+        assertEquals(emptyList<LessonsIntent>(), screen.intents)
     }
 
     @Test
@@ -110,7 +125,7 @@ class PathScreenTest {
 
         screen.inList(inCard("Leer las palabras")).performClick()
 
-        assertEquals(listOf(firstLesson.value), screen.opened)
+        assertEquals(listOf<LessonVisit>(LessonVisit.Study(firstLesson)), screen.visits)
     }
 
     @Test
@@ -147,13 +162,14 @@ class PathScreenTest {
     }
 
     @Test
-    fun `a studied lesson says so and its card has no button`() {
+    fun `a studied lesson says so and its one button, in view, is not the step now`() {
         screen.show(studying)
         screen.openCard(PathNodeId.Lesson(firstLesson))
 
         screen.node("Greetings").assert(saysStep("Estudiada"))
         screen.inList(inCard("Lección 1")).assertIsDisplayed()
-        composeRule.onAllNodes(hasTestTag(INK_PILL) or hasTestTag(GO_OUTLINED_PILL)).assertCountEquals(0)
+        composeRule.onNode(hasTestTag(GO_OUTLINED_PILL) and hasText("Estudiar otra vez")).assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag(INK_PILL)).assertCountEquals(0)
     }
 
     @Test

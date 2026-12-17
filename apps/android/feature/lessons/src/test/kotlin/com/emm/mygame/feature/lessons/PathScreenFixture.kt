@@ -14,14 +14,16 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.performScrollToNode
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.feature.lessons.words.LessonVisit
 import kotlin.time.Duration
 
 internal class PathScreenFixture(private val composeRule: ComposeContentTestRule) {
 
     val intents: MutableList<LessonsIntent> = mutableListOf()
+
+    val visits: MutableList<LessonVisit> = mutableListOf()
 
     val opened: MutableList<String> = mutableListOf()
 
@@ -34,7 +36,7 @@ internal class PathScreenFixture(private val composeRule: ComposeContentTestRule
                 LessonsScreen(
                     state = state,
                     onIntent = ::answer,
-                    onLessonOpen = { lesson: LessonId -> opened += lesson.value },
+                    onLessonOpen = { visit: LessonVisit -> visits += visit },
                     onTextOpen = { text: TextId -> opened += text.value },
                     onReviewsOpen = { opened += "reviews" },
                     placement = placement,

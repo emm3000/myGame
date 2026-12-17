@@ -13,6 +13,7 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.rememberPlayerCopy
+import com.emm.mygame.feature.lessons.words.LessonVisit
 
 internal const val PATH_CARD: String = "path_card"
 
@@ -21,7 +22,7 @@ internal fun PathNodeCard(
     node: PathNode,
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonId) -> Unit,
+    onLessonOpen: (LessonVisit) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
@@ -39,7 +40,10 @@ internal fun PathNodeCard(
                 is PathNode.Reviews -> CardButton(
                     label = copy.reviewsLabelOf(node),
                     isNow = isNow,
-                    onClick = { node.readFirst?.let(onLessonOpen) ?: onReviewsOpen() },
+                    onClick = {
+                        node.readFirst?.let { lesson: LessonId -> onLessonOpen(LessonVisit.Study(lesson)) }
+                            ?: onReviewsOpen()
+                    },
                 )
                 is PathNode.Text -> CardButton(
                     label = copy.chrome(R.string.lessons_read_text),
