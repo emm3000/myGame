@@ -19,7 +19,7 @@ paths:
 
 ## Use cases
 
-- A use case is one class named by a verb phrase, with one public `execute(command)`, in a package per action beside its command and result. It is never `final` and calls no other use case (ADR 069, section 2; ArchUnit, #2822).
+- A use case is one class named by a verb phrase, with one public `execute(command)`, in a package per action beside its command and result, and calls no other use case: one class answers one thing an adapter asks (ADR 054, section 3; ADR 069, section 2). ArchUnit checks its shape (#2822).
 - `@Service` on the class and `@Transactional` on `execute`. The Spring reference prefers `@Service` to `@Component` for this layer (*Classpath Scanning*) and `@Transactional` on a concrete class's method (*Using @Transactional*), whose proxy intercepts only a call from outside: a use case never calls its own `execute`.
 - A use case earns its class when it enforces a rule or coordinates more than one port. A simple read goes from the controller to a read port (`architecture.md`, use-case admission; ADR 069, section 2). Review holds it.
 - No interface for one implementation, no `port.in` or `port.out` package, no unit-of-work port: `@Transactional` is the unit of work, and Spring builds the classes (ADR 069, section 2). ArchUnit refuses a package named `port` (#2822).
@@ -34,7 +34,7 @@ paths:
 
 - A refusal is an unchecked exception in one sealed hierarchy per feature, in its `domain`, carrying its `kind`'s `params` and never a player-facing line (ADR 038). It replaces `Result` on the server (ADR 069, section 2).
 - Unchecked, because Spring rolls back on a `RuntimeException` and not on a checked one, so *a refusal writes nothing* (ADR 065) holds with no rollback rule per method (the Spring reference, *Rolling Back a Declarative Transaction*). This departs from *Effective Java* Item 70, which keeps unchecked exceptions for programming errors: here the framework's rollback default decides.
-- A `@RestControllerAdvice` maps each hierarchy with a `switch` over its sealed root and no `default`, so an unmapped refusal does not compile (ADR 069, section 2). The advice lands with `account`, slice 2.
+- A `@RestControllerAdvice` maps each hierarchy with a `switch` over its sealed root and no `default`, so an unmapped refusal does not compile (ADR 069, section 2). The first lands with `account`, slice 2. What Spring MVC answers by itself has its own advice, from #2824 in slice 1.
 
 ## The frozen wire
 
@@ -53,7 +53,7 @@ paths:
 
 ## Time
 
-- Time is an injected `java.time.Clock`, which only `app` binds. No class of `core` calls `Instant.now()`, `LocalDate.now()`, `LocalDateTime.now()`, `System.currentTimeMillis()`, `Clock.systemUTC()` or `Clock.systemDefaultZone()`, and nothing is `@Scheduled`: state is derived on read (ADR 005, ADR 036, PRD N2; ArchUnit, #2822).
+- Time is an injected `java.time.Clock`, which only `app` binds; `core` never reads the system clock, and nothing is `@Scheduled`. State is derived on read, and a test fixes the instant (ADR 005, ADR 036, PRD N2). ArchUnit checks both (#2822).
 
 ## Copy
 

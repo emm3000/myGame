@@ -34,7 +34,7 @@ A function reads top to bottom, its happy path at the lowest indentation.
 - **Guards first.** Each precondition, refusal and empty case leaves the function at the top; the happy path comes last.
 - **A branch that leaves stands alone.** After a branch that returns, throws, breaks or continues, the code that follows sits at the same indentation as the branch, outside any `else`.
 - **A two-way choice of a value is one expression.** A single ternary in TypeScript and Java, `if (...) a else b` in Kotlin, on one line when it fits the line width, with no nested choice. An `if` / `else` block whose branches only pick that value collapses into the expression; a choice among more values is a named step with guards, a lookup, or a `switch` / `when`.
-- **A closed union is matched exhaustively.** An exhaustive `switch` over `kind` in TypeScript, a `when` over a `sealed interface` in Kotlin, a `switch` with no `default` over a sealed type or an enum in Java (`java-style.md`), in place of an `if` chain over the same cases.
+- **A closed union is matched exhaustively.** An exhaustive `switch` over `kind` in TypeScript, a `when` over a `sealed interface` in Kotlin, a `switch` expression with no `default` over a sealed type or an enum in Java (`java-style.md`), in place of an `if` chain over the same cases.
 - **A named step instead of nesting.** When nesting hides the happy path, the inner block becomes a function named for what it does, and the outer one calls it.
 - **Chains stay flat.** `async` / `await` in sequence over nested `.then()` callbacks; a `Result` passes through early returns or a flat pipeline of steps.
 
