@@ -415,8 +415,8 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 2. Verify the first review reads `android.learning.review_heard_prompt`, *Listen. What does the word mean?*, with the meanings, `android.ui.ui_voice_listen`, *Listen*, and `android.learning.review_show_sentence`, *Show the sentence*, and that neither the word nor its sentence is in the layout.
 3. Choose the right meaning and check it without showing the sentence. Verify `android.learning.review_correct`, *Correct.*, and that the word and its sentence are now drawn, with *Listen* still there.
 4. On the second review, tap *Show the sentence* before choosing. Verify the word and its sentence are drawn over `android.learning.review_recognition_prompt`, *What does it mean?*, with *Listen* kept and the link gone. Choose the right meaning. Verify *Correct.*
-5. Answer the other three with their right meanings. Verify the round ends on `android.learning.review_lesson_nothing_due`, *No reviews due now in this lesson.*
-6. Close the lesson. Verify Home shows, lesson 1 has a check, `android.lessons.lessons_topic_studied` reads *1 of 67 lessons studied*, lesson 2 has the ring with its card open on *Study lesson 2*, and no node reads *Reviews due*.
+5. Answer the other three with their right meanings. Verify the round ends on `android.learning.review_lesson_nothing_due`, *No reviews due now in this lesson.*, over `android.learning.review_study_lesson`, *Study lesson 2*, and `android.learning.review_go_home`, *Go home*.
+6. Tap *Go home*. Verify Home shows, lesson 1 has a check, `android.lessons.lessons_topic_studied` reads *1 of 67 lessons studied*, lesson 2 has the ring with its card open on *Study lesson 2*, and no node reads *Reviews due*.
 7. Open Review. Verify *No reviews due now.*, and no count on the bar.
 8. On Home, open the card of lesson 1 and tap *Study again*. Verify *Lesson 1* over its theme, `android.lessons.lessons_kept_every_word`, *These words are close to their review*, and no word. Tap *Go home*. Verify Home shows.
 
@@ -437,7 +437,7 @@ Setup: a fresh `none` account with two cards due for their day-2 recall, the wor
 
 #### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
 
-Source: PRD S27; ADR 065, sections 1 and 3; ADR 066, section 3; ADR 067, section 1
+Source: PRD S27; ADR 065, sections 1 and 3; ADR 066, section 3; ADR 067, section 1; ADR 068, sections 5 and 7; PRD N1
 Setup: a fresh `none` account with four sentence recalls due (*Recipe: a card in review at 7 days or more, due*); a phone with a voice
 
 1. Start the reviews. Verify the first shows the gloss, *This is my ____.* and `android.learning.review_sentence_read_prompt`, *Read the sentence and think of the missing word. Then write the whole sentence without looking.*, with no *Listen*.
@@ -447,7 +447,10 @@ Setup: a fresh `none` account with four sentence recalls due (*Recipe: a card in
 5. Send the app to the background, kill its process (`adb shell am kill com.emm.mygame`) and reopen it from Recents. Verify the same comparison waits, with its two choices and no field.
 6. Tap *Listen*. Verify it reads `android.ui.ui_voice_record_stop`, *Stop*, while the voice sounds. Choose `android.learning.review_grade_close`, *I had the word*. Verify `android.learning.review_close`, *Close. You had the word.*, over `android.learning.review_close_returns`, *This word will come back in a whole sentence again.* Tap *Listen* again. Verify it sounds again.
 7. On the fourth, write `I don't have much cash`. Verify *Missing from yours: money* and `android.learning.review_comparison_extra`, *Not in the sentence: cash*. Choose `android.learning.review_grade_missed`, *I didn't have the word*. Verify `android.learning.review_missed`, *You didn't have the word.*, `android.learning.review_correct_form`, *The right answer: money*, and `android.learning.review_returns`, *This word will come back in a few minutes.*
-8. Verify `review_log` holds four `sentence` rows, in order: `good`; `hard` with `hint_shown`; `hard` with the grade `close`; `again` with the grade `missed` (*Recipe: what was rated*).
+8. Go on at once. Verify the end reads `android.learning.review_end_count`, *You had 3 of 4 words on the first try.*, then `android.learning.review_end_missed`, *Words you missed*, over *money* with its meaning, *I don't have much money.* and `android.learning.review_end_returns`, *Next review:*, then `android.learning.review_end_learned`, *Learned*, over *home* in *This is my home.*, behind a seal, then `android.learning.review_practice`, *Work on these words*, over `android.learning.review_go_home`, *Go home*.
+9. Tap *Work on these words* at once. Verify *Out loud* opens on *money* alone, with a close button, a bar of one piece and no navigation bar. Tap *I said it. Show it*. Verify the way on reads `android.lessons.lessons_go_back`, *Go back*. Tap it. Verify the same end shows.
+10. Stay on the end until *money* falls due. Verify the end stays, *money* keeps its meaning and loses its sentence, and the filled button reads `android.learning.review_start`, *Start the reviews*, with no *Work on these words*. Tap *Go home*. Verify Home shows.
+11. Verify `review_log` holds four `sentence` rows, in order: `good`; `hard` with `hint_shown`; `hard` with the grade `close`; `again` with the grade `missed` (*Recipe: what was rated*).
 
 #### REV-03 With no voice a recognition is a page, and every review can still be answered · P1 · learning
 
@@ -511,7 +514,8 @@ Setup: a fresh `none` account; 49 retained cards not due, and the word at positi
 
 1. Answer the due review with its whole sentence, *The mayor will come tomorrow.*, unaided.
 2. Verify `android.learning.review_correct`, then `android.learning.review_lesson_retained`, *You know every word of lesson 10 now:*, with the words of lesson 10.
-3. Verify the player has 50 learned words.
+3. Go on. Verify the end draws `android.learning.review_end_learned`, *Learned*, over *tomorrow* and *The mayor will come tomorrow.*, behind a seal.
+4. Verify the player has 50 learned words.
 
 #### WRD-03 A hint keeps a word from being learned, and a miss takes one out · P1 · full
 
@@ -521,7 +525,8 @@ Setup: a fresh `none` account; 48 retained cards not due; the word at position 4
 1. Verify the player has 49 learned words.
 2. On the first due review, *What ____ is your team?*, write `What thing is your team?`. Verify the comparison, *Missing from yours: level*. Choose *I didn't have the word*. Verify `android.learning.review_missed`, *You didn't have the word.*, *The right answer: level* and `android.learning.review_returns`, *This word will come back in a few minutes.*
 3. On the second, *The mayor will come ____.*, ask for a hint. Verify `android.learning.review_hint_line`, *It starts with “t” and has 8 letters.* Write the whole sentence. Verify `android.learning.review_correct` and no `android.learning.review_lesson_retained` line.
-4. Verify the player has 48 learned words: the missed word left the count and the helped one did not enter it.
+4. Go on. Verify the end names *level* under `android.learning.review_end_missed`, *Words you missed*, and draws no *Learned*.
+5. Verify the player has 48 learned words: the missed word left the count and the helped one did not enter it.
 
 ### The study reminder
 
