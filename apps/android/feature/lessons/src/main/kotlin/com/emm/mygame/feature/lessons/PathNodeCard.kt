@@ -22,7 +22,7 @@ internal fun PathNodeCard(
     node: PathNode,
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonVisit) -> Unit,
+    onLessonOpen: (LessonVisit.OfLesson) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,

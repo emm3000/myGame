@@ -5,15 +5,28 @@ import com.emm.mygame.core.ui.LessonPart
 
 sealed interface LessonVisit {
 
-    val lesson: LessonId
+    val firstPart: LessonPart
 
-    val parts: List<LessonPart>
+    val lastPart: LessonPart
 
-    data class Study(override val lesson: LessonId) : LessonVisit {
-        override val parts: List<LessonPart> = LessonPart.entries
+    sealed interface OfLesson : LessonVisit {
+
+        val lesson: LessonId
+
+        override val firstPart: LessonPart
+            get() = LessonPart.Words
     }
 
-    data class Again(override val lesson: LessonId, val number: Int, val theme: String) : LessonVisit {
-        override val parts: List<LessonPart> = listOf(LessonPart.Words, LessonPart.OutLoud)
+    data class Study(override val lesson: LessonId) : OfLesson {
+        override val lastPart: LessonPart = LessonPart.Reviews
+    }
+
+    data class Again(override val lesson: LessonId, val number: Int, val theme: String) : OfLesson {
+        override val lastPart: LessonPart = LessonPart.OutLoud
+    }
+
+    data object Practice : LessonVisit {
+        override val firstPart: LessonPart = LessonPart.OutLoud
+        override val lastPart: LessonPart = LessonPart.OutLoud
     }
 }

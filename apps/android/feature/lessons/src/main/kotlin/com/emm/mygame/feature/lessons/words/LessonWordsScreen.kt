@@ -29,6 +29,7 @@ import com.emm.mygame.core.ui.LessonBar
 import com.emm.mygame.core.ui.LessonPart
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.keptCountLineOf
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.lessons.R
 import com.emm.mygame.feature.lessons.lessonTitleOf
@@ -42,8 +43,9 @@ internal fun LessonWordsScreen(
     onReviewsOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onHomeOpen: () -> Unit = onClose,
 ) {
-    val part: LessonPart = partOf(state)
+    val part: LessonPart = if (state is LessonWordsUiState.OutLoud) LessonPart.OutLoud else visit.firstPart
     val shownWord: WordId? = (state as? LessonWordsUiState.Open)?.word?.id
     val scroll: ScrollState = rememberSaveable(part, shownWord, saver = ScrollState.Saver) { ScrollState(initial = 0) }
     Column(
@@ -52,7 +54,13 @@ internal fun LessonWordsScreen(
             .background(MyGameTheme.colors.surface)
             .safeDrawingPadding(),
     ) {
-        LessonBar(part = part, filled = filledOf(state), onClose = onClose, parts = visit.parts)
+        LessonBar(
+            part = part,
+            filled = filledOf(state),
+            onClose = onClose,
+            firstPart = visit.firstPart,
+            lastPart = visit.lastPart,
+        )
         Column(
             verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
             modifier = Modifier
@@ -73,20 +81,11 @@ internal fun LessonWordsScreen(
                 visit = visit,
                 onIntent = onIntent,
                 onReviewsOpen = onReviewsOpen,
+                onHomeOpen = onHomeOpen,
                 onClose = onClose,
             )
         }
     }
-}
-
-private fun partOf(state: LessonWordsUiState): LessonPart = when (state) {
-    LessonWordsUiState.Loading,
-    LessonWordsUiState.Failed,
-    LessonWordsUiState.NothingToRead,
-    is LessonWordsUiState.EveryWordKept,
-    is LessonWordsUiState.Reading,
-    -> LessonPart.Words
-    is LessonWordsUiState.OutLoud -> LessonPart.OutLoud
 }
 
 private fun filledOf(state: LessonWordsUiState): Float = when (state) {
@@ -94,6 +93,7 @@ private fun filledOf(state: LessonWordsUiState): Float = when (state) {
     LessonWordsUiState.Failed,
     LessonWordsUiState.NothingToRead,
     is LessonWordsUiState.EveryWordKept,
+    is LessonWordsUiState.NothingToPractice,
     -> 0f
     is LessonWordsUiState.Reading -> (state.index + 1).toFloat() / state.words.size
     is LessonWordsUiState.OutLoud ->
@@ -117,6 +117,7 @@ private fun LessonWordsState(
             LessonHeader(number = state.number, theme = state.theme)
             NoWordShown(line = chromeResource(R.string.lessons_kept_every_word))
         }
+        is LessonWordsUiState.NothingToPractice -> NothingToPractice(keptCount = state.keptCount)
         is LessonWordsUiState.Reading -> {
             LessonHeader(number = state.number, theme = state.theme)
             WordPosition(reading = state)
@@ -143,14 +144,25 @@ private fun NoWordShown(line: MyGameLabel, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun NothingToPractice(keptCount: Int) {
+    ScreenTitle(label = chromeResource(R.string.lessons_practice_none))
+    if (keptCount > 0) NoWordShown(line = rememberPlayerCopy().keptCountLineOf(keptCount))
+}
+
+@Composable
+private fun ScreenTitle(label: MyGameLabel, modifier: Modifier = Modifier) {
+    MyGameText(
+        label = label,
+        style = MyGameTypography.title,
+        color = MyGameTheme.colors.ink,
+        modifier = modifier.semantics(mergeDescendants = label.translation != null) { heading() },
+    )
+}
+
+@Composable
 private fun LessonHeader(number: Int, theme: String, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1), modifier = modifier) {
-        MyGameText(
-            label = rememberPlayerCopy().lessonTitleOf(number),
-            style = MyGameTypography.title,
-            color = MyGameTheme.colors.ink,
-            modifier = Modifier.semantics { heading() },
-        )
+        ScreenTitle(label = rememberPlayerCopy().lessonTitleOf(number))
         MyGameText(
             text = englishTextOf(theme),
             style = MyGameTypography.reading,

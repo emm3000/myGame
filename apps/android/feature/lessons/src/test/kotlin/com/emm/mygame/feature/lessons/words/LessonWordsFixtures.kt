@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -78,13 +79,14 @@ internal fun TestScope.lessonWordsViewModelOf(
     feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     visit: LessonVisit = firstStudy,
     readings: FakeLessonReadingRepository = FakeLessonReadingRepository(),
+    words: FakeLearnerWordsRepository = FakeLearnerWordsRepository(),
     start: Instant = readInstant,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
     clock: Clock = TestClock(testScheduler, start),
 ): LessonWordsViewModel {
-    val viewModel: LessonWordsViewModel =
-        LessonWordsViewModel(visit, LessonWordsReads(learner, readings, clock), feedback, voice, recorder, clock)
+    val reads = LessonWordsReads(learner, readings, words, clock)
+    val viewModel: LessonWordsViewModel = LessonWordsViewModel(visit, reads, feedback, voice, recorder, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()

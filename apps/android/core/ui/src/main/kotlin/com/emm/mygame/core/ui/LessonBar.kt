@@ -14,11 +14,12 @@ fun LessonBar(
     filled: Float,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    parts: List<LessonPart> = LessonPart.entries,
+    firstPart: LessonPart = LessonPart.Words,
+    lastPart: LessonPart = LessonPart.Reviews,
 ) {
     MyGamePartsBar(
-        partCount = parts.size,
-        openPart = parts.indexOf(part),
+        partCount = lastPart.ordinal - firstPart.ordinal + 1,
+        openPart = part.ordinal - firstPart.ordinal,
         filled = filled,
         closeLabel = fixedCopyResource(R.string.ui_lesson_close),
         onClose = onClose,
@@ -31,6 +32,13 @@ fun LessonBar(
 private fun LessonBarPreview() {
     MyGamePreviewSurface {
         LessonBar(part = LessonPart.OutLoud, filled = 0.4f, onClose = {})
-        LessonBar(part = LessonPart.OutLoud, filled = 0.4f, onClose = {}, parts = listOf(LessonPart.OutLoud))
+        LessonBar(part = LessonPart.OutLoud, filled = 0.4f, onClose = {}, lastPart = LessonPart.OutLoud)
+        LessonBar(
+            part = LessonPart.OutLoud,
+            filled = 0.4f,
+            onClose = {},
+            firstPart = LessonPart.OutLoud,
+            lastPart = LessonPart.OutLoud,
+        )
     }
 }

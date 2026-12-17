@@ -13,6 +13,7 @@
     <string name="lessons_finish_day">{day} {time}</string>
     <string name="lessons_finish_tomorrow">mañana {time}</string>
     <string name="lessons_finish_with_clock">{timeLeft} · {clock}</string>
+    <string name="lessons_go_back">Volver</string>
     <string name="lessons_go_home">Ir a Inicio</string>
     <string name="lessons_go_on">Seguir</string>
     <string name="lessons_go_to_lesson">Ir a la lección {number}</string>
@@ -33,6 +34,7 @@
     <string name="lessons_part_aloud">En voz alta</string>
     <string name="lessons_part_review">Repaso</string>
     <string name="lessons_part_words">Palabras</string>
+    <string name="lessons_practice_none">No tienes palabras para practicar ahora.</string>
     <string name="lessons_read_text">Leer</string>
     <string name="lessons_refusal_lesson_already_studied">Ya estudiaste esa lección: sus palabras están en tu repaso.</string>
     <string name="lessons_refusal_lesson_not_found">Esa lección ya no está en tu lista.</string>

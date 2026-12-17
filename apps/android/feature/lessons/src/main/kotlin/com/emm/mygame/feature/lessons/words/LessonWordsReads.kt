@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.serverNow
+import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -13,6 +14,7 @@ import kotlin.time.Instant
 class LessonWordsReads(
     private val learner: LearnerRepository,
     private val readings: LessonReadingRepository,
+    private val words: LearnerWordsRepository,
     private val clock: Clock,
 ) {
 
@@ -23,6 +25,7 @@ class LessonWordsReads(
     suspend fun firstPartOf(visit: LessonVisit, voice: VoiceControlsState): LessonWordsUiState = when (visit) {
         is LessonVisit.Study -> firstPartToStudy(visit, voice)
         is LessonVisit.Again -> visit.firstPartOf(readings.readLesson(visit.lesson), voice)
+        LessonVisit.Practice -> words.readWords().firstPartToPractice(voice)
     }
 
     private suspend fun firstPartToStudy(study: LessonVisit.Study, voice: VoiceControlsState): LessonWordsUiState =

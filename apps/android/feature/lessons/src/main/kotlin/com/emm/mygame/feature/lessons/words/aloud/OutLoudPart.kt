@@ -55,7 +55,9 @@ internal fun OutLoudPart(
         }
         if (outLoud.isSentenceShown) {
             SentenceVoice(outLoud = outLoud, onIntent = onIntent)
-            key(outLoud.word.id) { OwnSentencePractice(sentence = outLoud.ownSentence, onIntent = onIntent) }
+            if (outLoud.offersOwnSentence) {
+                key(outLoud.word.id) { OwnSentencePractice(sentence = outLoud.ownSentence, onIntent = onIntent) }
+            }
         }
     }
 }

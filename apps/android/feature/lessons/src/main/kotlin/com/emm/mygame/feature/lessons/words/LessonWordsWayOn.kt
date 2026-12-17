@@ -14,15 +14,18 @@ internal fun LessonWordsWayOn(
     visit: LessonVisit,
     onIntent: (LessonWordsIntent) -> Unit,
     onReviewsOpen: () -> Unit,
+    onHomeOpen: () -> Unit,
     onClose: () -> Unit,
 ) {
     when (state) {
         LessonWordsUiState.Loading, LessonWordsUiState.Failed -> Unit
         LessonWordsUiState.NothingToRead -> WayOn(label = fixedLabel(R.string.lessons_continue), onClick = onClose)
-        is LessonWordsUiState.EveryWordKept -> GoHomeWayOn(onClose = onClose)
+        is LessonWordsUiState.EveryWordKept -> GoHomeWayOn(onHomeOpen = onHomeOpen)
+        is LessonWordsUiState.NothingToPractice ->
+            WayOn(label = chromeResource(R.string.lessons_go_back), onClick = onClose)
         is LessonWordsUiState.Reading -> ReadingWayOn(reading = state, onIntent = onIntent)
         is LessonWordsUiState.OutLoud -> OutLoudWayOn(outLoud = state, onIntent = onIntent) {
-            if (visit.parts.last() == LessonPart.Reviews) ReviewsWayOn(onReviewsOpen) else GoHomeWayOn(onClose)
+            if (visit.lastPart == LessonPart.Reviews) ReviewsWayOn(onReviewsOpen) else GoHomeWayOn(onHomeOpen)
         }
     }
 }
@@ -53,8 +56,8 @@ private fun ReviewsWayOn(onReviewsOpen: () -> Unit) {
 }
 
 @Composable
-private fun GoHomeWayOn(onClose: () -> Unit) {
-    WayOn(label = chromeResource(R.string.lessons_go_home), onClick = onClose)
+private fun GoHomeWayOn(onHomeOpen: () -> Unit) {
+    WayOn(label = chromeResource(R.string.lessons_go_home), onClick = onHomeOpen)
 }
 
 @Composable

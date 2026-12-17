@@ -45,6 +45,7 @@ fun LessonWordsRoute(
         visit = visit,
         onIntent = viewModel::onIntent,
         onReviewsOpen = navigation.onReviewsOpen,
+        onHomeOpen = navigation.onHomeOpen,
         onClose = navigation.onClose,
         modifier = modifier,
     )

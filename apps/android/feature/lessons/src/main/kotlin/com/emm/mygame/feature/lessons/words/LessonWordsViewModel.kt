@@ -97,6 +97,7 @@ class LessonWordsViewModel(
             LessonWordsUiState.Failed,
             LessonWordsUiState.NothingToRead,
             is LessonWordsUiState.EveryWordKept,
+            is LessonWordsUiState.NothingToPractice,
             -> _state.value = first
         }
     }
@@ -152,6 +153,7 @@ class LessonWordsViewModel(
 
     private fun drawSentence(sentence: OwnSentence) {
         val shown: LessonWordsUiState.OutLoud = outLoud() ?: return
+        if (!shown.offersOwnSentence) return
         _state.value = shown.copy(ownSentence = sentence)
     }
 

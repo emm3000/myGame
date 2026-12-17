@@ -15,9 +15,11 @@ import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
+import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -58,6 +60,7 @@ class LessonWordsRouteTest {
             module {
                 single<LearnerRepository> { learner }
                 single<LessonReadingRepository> { FakeLessonReadingRepository() }
+                single<LearnerWordsRepository> { FakeLearnerWordsRepository() }
                 single<SentenceFeedbackRepository> { FakeSentenceFeedbackRepository() }
                 single<Clock> { Clock.System }
                 single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
@@ -75,6 +78,7 @@ class LessonWordsRouteTest {
                             visit = LessonVisit.Study(lesson),
                             navigation = LessonWordsNavigation(
                                 onReviewsOpen = {},
+                                onHomeOpen = {},
                                 onClose = {},
                                 onRecordSettingsOpen = {},
                             ),

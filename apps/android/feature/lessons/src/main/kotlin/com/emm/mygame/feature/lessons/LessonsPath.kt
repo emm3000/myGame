@@ -34,7 +34,7 @@ internal const val PATH_LIST: String = "path_list"
 internal fun LessonsPath(
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonVisit) -> Unit,
+    onLessonOpen: (LessonVisit.OfLesson) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     header: @Composable () -> Unit,

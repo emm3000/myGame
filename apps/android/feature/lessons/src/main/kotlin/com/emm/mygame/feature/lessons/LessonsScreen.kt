@@ -25,7 +25,7 @@ import com.emm.mygame.feature.lessons.words.LessonVisit
 internal fun LessonsScreen(
     state: LessonsUiState,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonVisit) -> Unit,
+    onLessonOpen: (LessonVisit.OfLesson) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,

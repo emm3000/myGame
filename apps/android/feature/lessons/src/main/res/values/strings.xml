@@ -13,6 +13,7 @@
     <string name="lessons_finish_day">{day} {time}</string>
     <string name="lessons_finish_tomorrow">tomorrow {time}</string>
     <string name="lessons_finish_with_clock">{timeLeft} · {clock}</string>
+    <string name="lessons_go_back">Go back</string>
     <string name="lessons_go_home">Go home</string>
     <string name="lessons_go_on">Go on</string>
     <string name="lessons_go_to_lesson">Go to lesson {number}</string>
@@ -33,6 +34,7 @@
     <string name="lessons_part_aloud">Out loud</string>
     <string name="lessons_part_review">Review</string>
     <string name="lessons_part_words">Words</string>
+    <string name="lessons_practice_none">No words to work on now.</string>
     <string name="lessons_read_text">Read</string>
     <string name="lessons_refusal_lesson_already_studied">You already studied that lesson: its words are in your reviews.</string>
     <string name="lessons_refusal_lesson_not_found">That lesson is no longer on your list.</string>

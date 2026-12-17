@@ -29,6 +29,7 @@ class LessonWordsSoundingScreenTest {
         shownSupport = null,
         voice = quietVoice.copy(hasTake = true),
         ownSentence = null,
+        offersOwnSentence = true,
     )
 
     private fun draw(sounding: VoiceControlsState.Sounding?) {

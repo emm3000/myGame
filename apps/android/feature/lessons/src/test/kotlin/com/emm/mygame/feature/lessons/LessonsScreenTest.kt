@@ -38,7 +38,7 @@ class LessonsScreenTest {
     private val idleLessons: LessonsUiState.Content =
         lessonsContentOf(learnerOf(lessons = listOf(learnerLessonOf(), learnerLessonOf(id = secondLesson))))
 
-    private val lessonOpens: MutableList<LessonVisit> = mutableListOf()
+    private val lessonOpens: MutableList<LessonVisit.OfLesson> = mutableListOf()
 
     private fun showSlowRead() {
         show(LessonsUiState.Loading)
@@ -54,7 +54,7 @@ class LessonsScreenTest {
                 LessonsScreen(
                     state = state,
                     onIntent = { intent: LessonsIntent -> intents += intent },
-                    onLessonOpen = { visit: LessonVisit -> lessonOpens += visit },
+                    onLessonOpen = { visit: LessonVisit.OfLesson -> lessonOpens += visit },
                     onTextOpen = {},
                     onReviewsOpen = {},
                 )
