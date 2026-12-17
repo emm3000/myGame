@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ReviewViewModel(
+    private val dealt: DealtReviews,
     private val learning: LearningRepository,
     private val learner: LearnerRepository,
     phoneVoice: PhoneVoice,
@@ -236,6 +237,6 @@ class ReviewViewModel(
 
     private fun measured(read: DueReviews): DueReviews {
         server = server.copy(gap = gapOf(read.readAt, clock))
-        return read
+        return dealt.dealtFrom(read)
     }
 }

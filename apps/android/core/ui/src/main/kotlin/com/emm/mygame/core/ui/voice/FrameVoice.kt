@@ -58,14 +58,8 @@ class FrameVoice(
     fun moveTo(next: SpokenFrame?) {
         stop()
         if (drawn != Recorder.Denied) drawn = Recorder.Ready
-        hold(next)
-    }
-
-    fun followRead(next: SpokenFrame?) {
-        if (next == frame) return
-        if (frame != null) stop()
-        if (drawn is Recorder.Recording) drawn = Recorder.Ready
-        hold(next)
+        frame = next
+        findTake()
     }
 
     fun listen() {
@@ -100,11 +94,6 @@ class FrameVoice(
     fun stop() {
         sounds.silenceOwn()
         takes.stop()
-    }
-
-    private fun hold(next: SpokenFrame?) {
-        frame = next
-        findTake()
     }
 
     private fun findTake() {

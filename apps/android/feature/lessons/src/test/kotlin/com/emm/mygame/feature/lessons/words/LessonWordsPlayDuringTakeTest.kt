@@ -3,7 +3,6 @@ package com.emm.mygame.feature.lessons.words
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -25,8 +24,6 @@ class LessonWordsPlayDuringTakeTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
@@ -37,7 +34,7 @@ class LessonWordsPlayDuringTakeTest {
         learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.readingWith(recorder: PhoneRecorder): LessonWordsViewModel =
-        lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
+        lessonWordsOutLoudFrom(learner, read, voice = voice, recorder = recorder)
 
     private fun TestScope.recordingOverHeldTake(phone: PhoneRecorder = microphone): LessonWordsViewModel {
         recorder.holdTake("This is my home.")
@@ -116,7 +113,7 @@ class LessonWordsPlayDuringTakeTest {
     fun `Next word before the microphone closed drops the take Play yours asked for`() = runTest {
         val viewModel: LessonWordsViewModel = recordingWithQueuePaused()
 
-        tap(viewModel, LessonWordsIntent.PlayTakeTapped, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.PlayTakeTapped, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
         answerQueue()
 
         assertEquals(emptyList<Int>(), recorder.played)

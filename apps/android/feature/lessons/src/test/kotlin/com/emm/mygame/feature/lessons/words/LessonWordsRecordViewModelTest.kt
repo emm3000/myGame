@@ -3,7 +3,6 @@ package com.emm.mygame.feature.lessons.words
 import app.cash.turbine.test
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -28,13 +27,11 @@ class LessonWordsRecordViewModelTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val read: LearnerSnapshot =
         learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.readingWith(recorder: FakePhoneRecorder): LessonWordsViewModel =
-        lessonWordsReadingFrom(learner, learning, read, recorder = recorder)
+        lessonWordsOutLoudFrom(learner, read, recorder = recorder)
 
     private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
         intents.forEach(viewModel::onIntent)
@@ -50,7 +47,7 @@ class LessonWordsRecordViewModelTest {
 
         assertEquals(
             listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -63,7 +60,7 @@ class LessonWordsRecordViewModelTest {
 
         assertEquals(
             listOf(false, VoiceControlsState.Recorder.Ready, true),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder, readingOf(viewModel).voice.hasTake),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder, outLoudOf(viewModel).voice.hasTake),
         )
     }
 
@@ -92,20 +89,10 @@ class LessonWordsRecordViewModelTest {
     fun `recording and playing read nothing from the api`() = runTest {
         val viewModel: LessonWordsViewModel = readingWith(FakePhoneRecorder(isAllowed = true))
         val learnerReads: Int = learner.readCount
-        val reviewReads: Int = learning.readCount
 
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
 
-        assertEquals(listOf(learnerReads, reviewReads), listOf(learner.readCount, learning.readCount))
-    }
-
-    @Test
-    fun `recording and playing answer no review`() = runTest {
-        val viewModel: LessonWordsViewModel = readingWith(FakePhoneRecorder(isAllowed = true))
-
-        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
-
-        assertEquals(emptyList<FakeLearningRepository.AnswerRequest>(), learning.answers)
+        assertEquals(learnerReads, learner.readCount)
     }
 
     @Test
@@ -138,7 +125,7 @@ class LessonWordsRecordViewModelTest {
 
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.RecordAnswered(isGranted = false))
 
-        assertEquals(VoiceControlsState.Recorder.Denied, readingOf(viewModel).voice.recorder)
+        assertEquals(VoiceControlsState.Recorder.Denied, outLoudOf(viewModel).voice.recorder)
     }
 
     @Test
@@ -176,7 +163,7 @@ class LessonWordsRecordViewModelTest {
         recorder.allow(isAllowed = true)
         tap(viewModel, LessonWordsIntent.ScreenShown)
 
-        assertEquals(VoiceControlsState.Recorder.Ready, readingOf(viewModel).voice.recorder)
+        assertEquals(VoiceControlsState.Recorder.Ready, outLoudOf(viewModel).voice.recorder)
     }
 
     @Test
@@ -188,7 +175,7 @@ class LessonWordsRecordViewModelTest {
 
         assertEquals(
             listOf(false, VoiceControlsState.Recorder.Ready, true),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder, readingOf(viewModel).voice.hasTake),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder, outLoudOf(viewModel).voice.hasTake),
         )
     }
 
@@ -197,11 +184,11 @@ class LessonWordsRecordViewModelTest {
         val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
         val viewModel: LessonWordsViewModel = readingWith(recorder)
 
-        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
         assertEquals(
             listOf(false, VoiceControlsState.Recorder.Ready),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -210,9 +197,9 @@ class LessonWordsRecordViewModelTest {
         val viewModel: LessonWordsViewModel = readingWith(FakePhoneRecorder(isAllowed = false))
 
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.RecordAnswered(isGranted = false))
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
-        assertEquals(VoiceControlsState.Recorder.Denied, readingOf(viewModel).voice.recorder)
+        assertEquals(VoiceControlsState.Recorder.Denied, outLoudOf(viewModel).voice.recorder)
     }
 
     @Test
@@ -221,12 +208,12 @@ class LessonWordsRecordViewModelTest {
         recorder.holdTake("This is my home.")
         recorder.pauseQueue()
         val viewModel: LessonWordsViewModel = readingWith(recorder)
-        val hadTakeBeforeRead: Boolean = readingOf(viewModel).voice.hasTake
+        val hadTakeBeforeRead: Boolean = outLoudOf(viewModel).voice.hasTake
 
         recorder.resumeQueue()
         runCurrent()
 
-        assertEquals(listOf(false, true), listOf(hadTakeBeforeRead, readingOf(viewModel).voice.hasTake))
+        assertEquals(listOf(false, true), listOf(hadTakeBeforeRead, outLoudOf(viewModel).voice.hasTake))
     }
 
     @Test
@@ -236,11 +223,11 @@ class LessonWordsRecordViewModelTest {
         recorder.pauseQueue()
         val viewModel: LessonWordsViewModel = readingWith(recorder)
 
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
         recorder.resumeQueue()
         runCurrent()
 
-        assertFalse(readingOf(viewModel).voice.hasTake)
+        assertFalse(outLoudOf(viewModel).voice.hasTake)
     }
 
     @Test
@@ -249,9 +236,9 @@ class LessonWordsRecordViewModelTest {
         recorder.holdTake("I drink water.")
         val viewModel: LessonWordsViewModel = readingWith(recorder)
 
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
-        assertTrue(readingOf(viewModel).voice.hasTake)
+        assertTrue(outLoudOf(viewModel).voice.hasTake)
     }
 
     @Test
@@ -262,25 +249,25 @@ class LessonWordsRecordViewModelTest {
 
         val reopened: LessonWordsViewModel = readingWith(recorder)
 
-        assertTrue(readingOf(reopened).voice.hasTake)
+        assertTrue(outLoudOf(reopened).voice.hasTake)
     }
 
     @Test
     fun `a take belongs to the frame it was recorded on`() = runTest {
         val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
         val left: LessonWordsViewModel = readingWith(recorder)
-        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
         val reopened: LessonWordsViewModel = readingWith(recorder)
 
-        assertEquals(listOf(false, true), listOf(readingOf(left).voice.hasTake, readingOf(reopened).voice.hasTake))
+        assertEquals(listOf(false, true), listOf(outLoudOf(left).voice.hasTake, outLoudOf(reopened).voice.hasTake))
     }
 
     @Test
     fun `a new take replaces only its own frame's take`() = runTest {
         val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
         val left: LessonWordsViewModel = readingWith(recorder)
-        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+        tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
         tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped)
         tap(left, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
         tap(left, LessonWordsIntent.ScreenHidden)
@@ -337,7 +324,7 @@ class LessonWordsRecordViewModelTest {
 
         assertEquals(
             listOf(false, VoiceControlsState.Recorder.Ready, true),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder, readingOf(viewModel).voice.hasTake),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder, outLoudOf(viewModel).voice.hasTake),
         )
     }
 
@@ -358,7 +345,7 @@ class LessonWordsRecordViewModelTest {
         val viewModel: LessonWordsViewModel = readingWith(recorder)
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
 
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
         assertFalse(recorder.isPlaying)
     }
@@ -368,7 +355,7 @@ class LessonWordsRecordViewModelTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
         val recorder: VoiceHearingRecorder = VoiceHearingRecorder(voice, FakePhoneRecorder(isAllowed = true))
         val viewModel: LessonWordsViewModel =
-            lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
+            lessonWordsOutLoudFrom(learner, read, voice = voice, recorder = recorder)
 
         tap(viewModel, LessonWordsIntent.ListenTapped, LessonWordsIntent.RecordTapped)
 
@@ -380,7 +367,7 @@ class LessonWordsRecordViewModelTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
         val recorder: VoiceHearingRecorder = VoiceHearingRecorder(voice, FakePhoneRecorder(isAllowed = false))
         val viewModel: LessonWordsViewModel =
-            lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
+            lessonWordsOutLoudFrom(learner, read, voice = voice, recorder = recorder)
 
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.ListenTapped)
         tap(viewModel, LessonWordsIntent.RecordAnswered(isGranted = true))

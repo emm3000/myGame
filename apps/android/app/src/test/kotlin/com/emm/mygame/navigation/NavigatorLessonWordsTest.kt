@@ -13,7 +13,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `opens a lesson's words above Today`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
-        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson)
 
         assertEquals(listOf(Destination.Today, firstWords), backStack)
     }
@@ -22,32 +22,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     fun `opens a lesson's words above the lessons`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
 
-        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
-
-        assertEquals(listOf(Destination.Today, Destination.Lessons, firstWords), backStack)
-    }
-
-    @Test
-    fun `takes the place of the lesson it walks on from`() {
-        val backStack: MutableList<NavKey> = mutableListOf(
-            Destination.Today,
-            firstWords,
-        )
-
-        navigatorOf(backStack).openLesson(secondLesson, walked = listOf(firstLesson))
-
-        assertEquals(listOf(Destination.Today, secondWords), backStack)
-    }
-
-    @Test
-    fun `takes the place of the reviews that stopped at a finished lesson`() {
-        val backStack: MutableList<NavKey> = mutableListOf(
-            Destination.Today,
-            Destination.Lessons,
-            Destination.Review,
-        )
-
-        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson)
 
         assertEquals(listOf(Destination.Today, Destination.Lessons, firstWords), backStack)
     }
@@ -58,21 +33,30 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
-        navigator.openLesson(firstLesson, walked = emptyList())
+        navigator.openLesson(firstLesson)
 
         assertEquals(listOf(Destination.Today), backStack)
     }
 
     @Test
-    fun `opens the reviews in the place of a lesson's words`() {
+    fun `opens a lesson's reviews in the place of its words`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Today,
             firstWords,
         )
 
-        navigatorOf(backStack).openReviews()
+        navigatorOf(backStack).openLessonReviews(firstLesson)
 
-        assertEquals(listOf(Destination.Today, Destination.Review), backStack)
+        assertEquals(listOf(Destination.Today, Destination.LessonReviews(firstLesson)), backStack)
+    }
+
+    @Test
+    fun `opens no reviews of a lesson whose words are not shown`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, firstWords)
+
+        navigatorOf(backStack).openLessonReviews(secondLesson)
+
+        assertEquals(listOf(Destination.Today, firstWords), backStack)
     }
 
     @Test
@@ -90,8 +74,7 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     @Test
     fun `no way on from a lesson's words keeps them under the next screen`() {
         val waysOn: List<Navigator.() -> Unit> = listOf(
-            { openLesson(secondLesson, walked = listOf(firstLesson)) },
-            { openReviews() },
+            { openLessonReviews(firstLesson) },
             { openAbove(Destination.Today, Destination.LessonsText(TextId("text-2"))) },
             { openOnTab(Destination.Placement) },
             { openReminder() },

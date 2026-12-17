@@ -1,7 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -24,8 +23,6 @@ class LessonWordsListenDuringTakeTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
@@ -33,12 +30,12 @@ class LessonWordsListenDuringTakeTest {
     private val read: LearnerSnapshot =
         learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
-    private val homeLines: List<String> = listOf("home", "This is my home.")
+    private val homeLines: List<String> = listOf("This is my home.")
 
-    private val waterLines: List<String> = listOf("water", "I drink water.")
+    private val waterLines: List<String> = listOf("I drink water.")
 
     private fun TestScope.reading(): LessonWordsViewModel =
-        lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
+        lessonWordsOutLoudFrom(learner, read, voice = voice, recorder = recorder)
 
     private fun TestScope.recordingWithQueuePaused(): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = reading()
@@ -90,7 +87,7 @@ class LessonWordsListenDuringTakeTest {
     fun `Listen after Next word speaks only after the microphone closed`() = runTest {
         val viewModel: LessonWordsViewModel = recordingWithQueuePaused()
 
-        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.ListenTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped, LessonWordsIntent.ListenTapped)
 
         assertEquals(listOf(emptyList(), listOf(waterLines)), saidBeforeAndAfterQueue())
     }
@@ -116,7 +113,7 @@ class LessonWordsListenDuringTakeTest {
 
         assertEquals(
             listOf(false, emptySet<String>(), VoiceControlsState.Recorder.Ready),
-            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).voice.recorder),
+            listOf(recorder.isRecording, recorder.heldFrames, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -143,7 +140,7 @@ class LessonWordsListenDuringTakeTest {
     fun `Next word before the microphone closed drops the voice Listen asked for`() = runTest {
         val viewModel: LessonWordsViewModel = recordingWithQueuePaused()
 
-        tap(viewModel, LessonWordsIntent.ListenTapped, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.ListenTapped, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
         assertEquals(listOf(emptyList<List<String>>(), emptyList()), saidBeforeAndAfterQueue())
     }

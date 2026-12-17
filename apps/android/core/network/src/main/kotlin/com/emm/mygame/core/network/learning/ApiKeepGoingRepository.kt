@@ -2,7 +2,6 @@ package com.emm.mygame.core.network.learning
 
 import com.emm.mygame.core.model.learning.KeepGoingRepository
 import com.emm.mygame.core.model.learning.KeepGoingResult
-import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.KeepGoingWord
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.network.generated.apis.DefaultApi
@@ -40,9 +39,4 @@ private fun framesResultOf(response: Response<WireKeepGoingFrames>): KeepGoingRe
 private fun toKeepGoingWord(word: WireKeepGoingWord): KeepGoingWord = KeepGoingWord(
     word = WordId(word.wordId),
     frames = word.frames.map { frame: List<WireKeepGoingSpan> -> frame.map(::toKeepGoingSpan) },
-)
-
-private fun toKeepGoingSpan(span: WireKeepGoingSpan): KeepGoingSpan = KeepGoingSpan(
-    span = frameSpanOf(text = span.text, support = span.support),
-    isReadWord = span.isReadWord,
 )

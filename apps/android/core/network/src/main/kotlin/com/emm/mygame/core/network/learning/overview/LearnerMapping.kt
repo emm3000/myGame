@@ -6,7 +6,6 @@ import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.placement.PlacementBand
-import com.emm.mygame.core.network.generated.models.KeepGoingSpan
 import com.emm.mygame.core.network.generated.models.LearnerBandLine
 import com.emm.mygame.core.network.generated.models.LearnerLesson
 import com.emm.mygame.core.network.generated.models.LearnerNextStep as WireLearnerNextStep
@@ -15,7 +14,7 @@ import com.emm.mygame.core.network.generated.models.LearnerRetainedWords
 import com.emm.mygame.core.network.generated.models.LessonWord
 import com.emm.mygame.core.network.generated.models.LessonWordReading
 import com.emm.mygame.core.network.generated.models.TextTitle
-import com.emm.mygame.core.network.learning.frameSpanOf
+import com.emm.mygame.core.network.learning.toKeepGoingSpan
 import com.emm.mygame.core.network.learning.toWordSupport
 import com.emm.mygame.core.network.placement.toBand
 import com.emm.mygame.core.network.platform.toKotlinInstant
@@ -48,7 +47,7 @@ private fun toWordReading(word: LessonWord): LearnerSnapshot.WordReading? {
     return LearnerSnapshot.WordReading(
         id = WordId(word.wordId),
         word = shown.word,
-        frame = shown.frame.map { span: KeepGoingSpan -> frameSpanOf(text = span.text, support = span.support) },
+        frame = shown.frame.map(::toKeepGoingSpan),
         support = word.support?.toWordSupport(),
     )
 }

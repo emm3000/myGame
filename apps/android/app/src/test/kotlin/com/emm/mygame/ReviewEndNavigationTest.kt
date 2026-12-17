@@ -28,13 +28,16 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
         hasTestTag(INK_PILL).and(hasContentDescription(label, substring = true).or(hasText(label)))
 
     @Test
-    fun `reviews entered from a lesson's words return to Today at their end, with the words popped`() {
-        learning.answerRead(ReviewsReadResult.Read(noCards.copy(readFirst = listOf(firstLesson))))
+    fun `a lesson's reviews return to Today at their end, with its words popped`() {
         showing(
             Destination.Today,
-            Destination.LessonWords(firstLesson, walked = emptyList()),
+            Destination.LessonWords(firstLesson),
             learnerRead = readingLearner,
         )
+        listOf(OUT_LOUD, SHOW).forEach { label: String ->
+            waitFor(wayOn(label))
+            composeRule.onNode(wayOn(label)).performScrollTo().performClick()
+        }
         waitFor(wayOn(START_REVIEWS))
         learning.answerRead(ReviewsReadResult.Read(noCards))
 
@@ -48,6 +51,8 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
 
     private companion object {
         const val WATER_FRAME: String = "I drink water."
+        const val OUT_LOUD: String = "Ahora dilas en voz alta"
+        const val SHOW: String = "Ya la dije. Mostrarla"
         const val START_REVIEWS: String = "Empezar los repasos"
         const val CONTINUE: String = "Continuar"
     }

@@ -1,17 +1,15 @@
 package com.emm.mygame.feature.lessons.words
 
 import androidx.lifecycle.viewModelScope
-import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
-import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.testing.FakeLearnerRepository
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
@@ -48,29 +46,39 @@ internal fun wordReadingOf(word: String, gloss: String, frame: String): LearnerS
     LearnerSnapshot.WordReading(
         id = WordId("word-$word"),
         word = word,
-        frame = listOf(FrameSpan(text = frame, support = null)),
+        frame = markedFrameOf(frame = frame, readWord = word),
         support = WordSupport(shown = WordSupport.Shown.Beside, text = gloss, language = WordSupport.Language.Spanish),
     )
 
-internal fun readReviewsOf(readFirst: List<LessonId> = emptyList()): ReviewsReadResult =
-    ReviewsReadResult.Read(DueReviews(due = emptyList(), readFirst = readFirst, nextDueAt = null, readAt = readInstant))
+internal fun markedFrameOf(frame: String, readWord: String): List<KeepGoingSpan> {
+    val (before: String, after: String) = frame.split(readWord, limit = 2)
+    return listOf(
+        plainSpanOf(before),
+        KeepGoingSpan(span = FrameSpan(text = readWord, support = null), isReadWord = true),
+        plainSpanOf(after),
+    )
+}
+
+internal fun plainSpanOf(text: String, support: WordSupport? = null): KeepGoingSpan =
+    KeepGoingSpan(span = FrameSpan(text = text, support = support), isReadWord = false)
 
 internal fun readingOf(viewModel: LessonWordsViewModel): LessonWordsUiState.Reading =
     viewModel.state.value as LessonWordsUiState.Reading
 
+internal fun outLoudOf(viewModel: LessonWordsViewModel): LessonWordsUiState.OutLoud =
+    viewModel.state.value as LessonWordsUiState.OutLoud
+
 internal fun TestScope.lessonWordsViewModelOf(
     learner: FakeLearnerRepository,
-    learning: FakeLearningRepository,
     feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
     lesson: LessonId = firstLesson,
-    walked: List<LessonId> = emptyList(),
     start: Instant = readInstant,
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
     clock: Clock = TestClock(testScheduler, start),
 ): LessonWordsViewModel {
     val viewModel: LessonWordsViewModel =
-        LessonWordsViewModel(LessonWalk(lesson, walked), learner, learning, feedback, voice, recorder, clock)
+        LessonWordsViewModel(lesson, learner, feedback, voice, recorder, clock)
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
@@ -83,27 +91,37 @@ internal fun TestScope.lessonWordsViewModelOf(
 
 internal fun TestScope.lessonWordsReadingFrom(
     learner: FakeLearnerRepository,
-    learning: FakeLearningRepository,
     read: LearnerSnapshot,
     feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
-    readFirst: List<LessonId> = emptyList(),
-    walked: List<LessonId> = emptyList(),
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
     clock: Clock = TestClock(testScheduler, readInstant),
 ): LessonWordsViewModel {
     learner.answerRead(LearnerReadResult.Read(read))
-    learning.answerRead(readReviewsOf(readFirst))
     val viewModel: LessonWordsViewModel =
         lessonWordsViewModelOf(
             learner,
-            learning,
             feedback = feedback,
-            walked = walked,
             voice = voice,
             recorder = recorder,
             clock = clock,
         )
+    runCurrent()
+    return viewModel
+}
+
+internal fun TestScope.lessonWordsOutLoudFrom(
+    learner: FakeLearnerRepository,
+    read: LearnerSnapshot,
+    feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
+    voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
+    recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    clock: Clock = TestClock(testScheduler, readInstant),
+): LessonWordsViewModel {
+    val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, read, feedback, voice, recorder, clock)
+    repeat(readingOf(viewModel).words.lastIndex) { viewModel.onIntent(LessonWordsIntent.NextWordTapped) }
+    viewModel.onIntent(LessonWordsIntent.OutLoudTapped)
+    viewModel.onIntent(LessonWordsIntent.SaidTapped)
     runCurrent()
     return viewModel
 }

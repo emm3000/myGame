@@ -24,47 +24,73 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.ui.LessonBar
+import com.emm.mygame.core.ui.LessonPart
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.lessons.R
 import com.emm.mygame.feature.lessons.lessonTitleOf
+import com.emm.mygame.feature.lessons.words.aloud.OutLoudPart
 
 @Composable
 internal fun LessonWordsScreen(
     state: LessonWordsUiState,
     onIntent: (LessonWordsIntent) -> Unit,
-    onWayOn: (LessonWordsUiState.WayOn) -> Unit,
-    onDone: () -> Unit,
+    onReviewsOpen: () -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shownWord: WordId? = (state as? LessonWordsUiState.Reading)?.word?.id
-    val scroll: ScrollState = rememberSaveable(shownWord, saver = ScrollState.Saver) { ScrollState(initial = 0) }
+    val part: LessonPart = partOf(state)
+    val shownWord: WordId? = (state as? LessonWordsUiState.Open)?.word?.id
+    val scroll: ScrollState = rememberSaveable(part, shownWord, saver = ScrollState.Saver) { ScrollState(initial = 0) }
     Column(
-        verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
         modifier = modifier
             .fillMaxSize()
             .background(MyGameTheme.colors.surface)
-            .safeDrawingPadding()
-            .verticalScroll(scroll)
-            .padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step8),
+            .safeDrawingPadding(),
     ) {
-        MyGameSkeleton(
-            isLoading = state == LessonWordsUiState.Loading,
-            loadingLabel = chromeResource(R.string.lessons_loading).spoken,
-            blocks = lessonWordsBlocks,
+        LessonBar(part = part, filled = filledOf(state), onClose = onClose)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = MyGameSpacing.step5)
+                .padding(top = MyGameSpacing.step4, bottom = MyGameSpacing.step8),
         ) {
-            LessonWordsState(state = state, onIntent = onIntent, onWayOn = onWayOn)
+            MyGameSkeleton(
+                isLoading = state == LessonWordsUiState.Loading,
+                loadingLabel = chromeResource(R.string.lessons_loading).spoken,
+                blocks = lessonWordsBlocks,
+            ) {
+                LessonWordsState(state = state, onIntent = onIntent)
+            }
+            LessonWordsWayOn(state = state, onIntent = onIntent, onReviewsOpen = onReviewsOpen, onClose = onClose)
         }
-        LessonWordsWayOn(state = state, onIntent = onIntent, onWayOn = onWayOn, onDone = onDone)
     }
+}
+
+private fun partOf(state: LessonWordsUiState): LessonPart = when (state) {
+    LessonWordsUiState.Loading,
+    LessonWordsUiState.Failed,
+    LessonWordsUiState.NothingToRead,
+    is LessonWordsUiState.Reading,
+    -> LessonPart.Words
+    is LessonWordsUiState.OutLoud -> LessonPart.OutLoud
+}
+
+private fun filledOf(state: LessonWordsUiState): Float = when (state) {
+    LessonWordsUiState.Loading, LessonWordsUiState.Failed, LessonWordsUiState.NothingToRead -> 0f
+    is LessonWordsUiState.Reading -> (state.index + 1).toFloat() / state.words.size
+    is LessonWordsUiState.OutLoud ->
+        (state.index + if (state.isSentenceShown) 1 else 0).toFloat() / state.words.size
 }
 
 @Composable
 private fun LessonWordsState(
     state: LessonWordsUiState,
     onIntent: (LessonWordsIntent) -> Unit,
-    onWayOn: (LessonWordsUiState.WayOn) -> Unit,
 ) {
     when (state) {
         LessonWordsUiState.Loading -> Unit
@@ -76,10 +102,10 @@ private fun LessonWordsState(
         LessonWordsUiState.NothingToRead -> NothingToRead()
         is LessonWordsUiState.Reading -> {
             LessonHeader(reading = state)
-            WordProgress(reading = state)
+            WordPosition(reading = state)
             ReadingWordBlock(reading = state, onIntent = onIntent)
-            WordActions(reading = state, onWayOn = onWayOn)
         }
+        is LessonWordsUiState.OutLoud -> OutLoudPart(outLoud = state, onIntent = onIntent)
     }
 }
 

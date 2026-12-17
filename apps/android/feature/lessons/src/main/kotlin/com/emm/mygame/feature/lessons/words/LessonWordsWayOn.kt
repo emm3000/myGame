@@ -11,40 +11,46 @@ import com.emm.mygame.feature.lessons.R
 internal fun LessonWordsWayOn(
     state: LessonWordsUiState,
     onIntent: (LessonWordsIntent) -> Unit,
-    onWayOn: (LessonWordsUiState.WayOn) -> Unit,
-    onDone: () -> Unit,
+    onReviewsOpen: () -> Unit,
+    onClose: () -> Unit,
 ) {
     when (state) {
         LessonWordsUiState.Loading, LessonWordsUiState.Failed -> Unit
-        LessonWordsUiState.NothingToRead -> WayBack(onDone = onDone)
-        is LessonWordsUiState.Reading ->
-            ReadingWayOn(reading = state, onIntent = onIntent, onWayOn = onWayOn)
+        LessonWordsUiState.NothingToRead -> WayOn(label = fixedLabel(R.string.lessons_continue), onClick = onClose)
+        is LessonWordsUiState.Reading -> ReadingWayOn(reading = state, onIntent = onIntent)
+        is LessonWordsUiState.OutLoud ->
+            OutLoudWayOn(outLoud = state, onIntent = onIntent, onReviewsOpen = onReviewsOpen)
     }
 }
 
 @Composable
-private fun ReadingWayOn(
-    reading: LessonWordsUiState.Reading,
+private fun ReadingWayOn(reading: LessonWordsUiState.Reading, onIntent: (LessonWordsIntent) -> Unit) {
+    if (!reading.isLastWord) return NextWordWayOn(onIntent = onIntent)
+    WayOn(label = fixedLabel(R.string.lessons_lesson_aloud)) { onIntent(LessonWordsIntent.OutLoudTapped) }
+}
+
+@Composable
+private fun OutLoudWayOn(
+    outLoud: LessonWordsUiState.OutLoud,
     onIntent: (LessonWordsIntent) -> Unit,
-    onWayOn: (LessonWordsUiState.WayOn) -> Unit,
+    onReviewsOpen: () -> Unit,
 ) {
-    val wayOn: LessonWordsUiState.WayOn = reading.wayOn
-    if (reading.isLastWord) return WordsWayOn(label = wayOnLabelOf(wayOn)) { onWayOn(wayOn) }
-    WordsWayOn(label = chromeResource(R.string.lessons_lesson_word_next)) { onIntent(LessonWordsIntent.NextWordTapped) }
+    when {
+        !outLoud.isSentenceShown ->
+            WayOn(label = fixedLabel(R.string.lessons_aloud_show)) { onIntent(LessonWordsIntent.SaidTapped) }
+        outLoud.isLastWord ->
+            WayOn(label = chromeResource(R.string.lessons_start_reviews), onClick = onReviewsOpen)
+        else -> NextWordWayOn(onIntent = onIntent)
+    }
 }
 
 @Composable
-private fun WayBack(onDone: () -> Unit) {
-    MyGameWayOn(
-        label = fixedLabel(R.string.lessons_continue),
-        isBusy = false,
-        busyDescription = chromeResource(R.string.lessons_waiting),
-        onClick = onDone,
-    )
+private fun NextWordWayOn(onIntent: (LessonWordsIntent) -> Unit) {
+    WayOn(label = chromeResource(R.string.lessons_lesson_word_next)) { onIntent(LessonWordsIntent.NextWordTapped) }
 }
 
 @Composable
-private fun WordsWayOn(label: MyGameLabel, onClick: () -> Unit) {
+private fun WayOn(label: MyGameLabel, onClick: () -> Unit) {
     MyGameWayOn(
         label = label,
         isBusy = false,

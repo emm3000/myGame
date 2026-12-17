@@ -1,14 +1,21 @@
 package com.emm.mygame.core.network.learning
 
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.network.generated.models.FrameSpan as WireFrameSpan
+import com.emm.mygame.core.network.generated.models.KeepGoingSpan as WireKeepGoingSpan
 import com.emm.mygame.core.network.generated.models.WordSupport as WireWordSupport
 
 internal fun List<WireFrameSpan>.toFrameSpans(): List<FrameSpan> =
     map { span: WireFrameSpan -> frameSpanOf(text = span.text, support = span.support) }
 
-internal fun frameSpanOf(text: String, support: WireWordSupport?): FrameSpan =
+internal fun toKeepGoingSpan(span: WireKeepGoingSpan): KeepGoingSpan = KeepGoingSpan(
+    span = frameSpanOf(text = span.text, support = span.support),
+    isReadWord = span.isReadWord,
+)
+
+private fun frameSpanOf(text: String, support: WireWordSupport?): FrameSpan =
     FrameSpan(text = text, support = support?.toWordSupport())
 
 internal fun WireWordSupport.toWordSupport(): WordSupport? {

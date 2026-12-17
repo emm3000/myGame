@@ -3,21 +3,22 @@ package com.emm.mygame.feature.lessons.words
 import com.emm.mygame.core.model.learning.OwnSentenceFault
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
-import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.lessons.learnerLessonOf
-import com.emm.mygame.feature.lessons.readInstant
 import com.emm.mygame.feature.lessons.learnerOf
+import com.emm.mygame.feature.lessons.readInstant
+import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -28,8 +29,6 @@ class LessonWordsOwnSentenceViewModelTest {
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
-
-    private val learning: FakeLearningRepository = FakeLearningRepository()
 
     private val feedback: FakeSentenceFeedbackRepository = FakeSentenceFeedbackRepository()
 
@@ -42,7 +41,7 @@ class LessonWordsOwnSentenceViewModelTest {
         voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
         recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
     ): LessonWordsViewModel =
-        lessonWordsReadingFrom(learner, learning, read, feedback = feedback, voice = voice, recorder = recorder)
+        lessonWordsOutLoudFrom(learner, read, feedback = feedback, voice = voice, recorder = recorder)
 
     private fun TestScope.tap(viewModel: LessonWordsViewModel, vararg intents: LessonWordsIntent) {
         intents.forEach(viewModel::onIntent)
@@ -53,11 +52,11 @@ class LessonWordsOwnSentenceViewModelTest {
         tap(viewModel, LessonWordsIntent.OwnSentenceChanged(sentence), LessonWordsIntent.CheckSentenceTapped)
     }
 
-    private fun TestScope.answered(viewModel: LessonWordsViewModel, result: SentenceFeedbackResult): OwnSentence {
+    private fun TestScope.answered(viewModel: LessonWordsViewModel, result: SentenceFeedbackResult): OwnSentence? {
         checked(viewModel, homeSentence)
         feedback.answer(result)
         runCurrent()
-        return readingOf(viewModel).ownSentence
+        return outLoudOf(viewModel).ownSentence
     }
 
     @Test
@@ -86,7 +85,7 @@ class LessonWordsOwnSentenceViewModelTest {
 
         assertEquals(
             OwnSentence.Check.Answered(SentenceFeedbackResult.Refused(OwnSentenceFault.TooLong), readInstant),
-            readingOf(viewModel).ownSentence.check,
+            outLoudOf(viewModel).ownSentence?.check,
         )
     }
 
@@ -105,7 +104,7 @@ class LessonWordsOwnSentenceViewModelTest {
 
         checked(viewModel, homeSentence)
 
-        assertEquals(OwnSentence(homeSentence, OwnSentence.Check.Sending), readingOf(viewModel).ownSentence)
+        assertEquals(OwnSentence(homeSentence, OwnSentence.Check.Sending), outLoudOf(viewModel).ownSentence)
     }
 
     @Test
@@ -120,50 +119,50 @@ class LessonWordsOwnSentenceViewModelTest {
 
     @Test
     fun `a natural answer is drawn under the sentence`() = runTest {
-        val sentence: OwnSentence = answered(reading(), SentenceFeedbackResult.Natural)
+        val sentence: OwnSentence? = answered(reading(), SentenceFeedbackResult.Natural)
 
-        assertEquals(OwnSentence.Check.Answered(SentenceFeedbackResult.Natural, readInstant), sentence.check)
+        assertEquals(OwnSentence.Check.Answered(SentenceFeedbackResult.Natural, readInstant), sentence?.check)
     }
 
     @Test
     fun `a corrected answer holds the correction under the sentence`() = runTest {
         val corrected: SentenceFeedbackResult = SentenceFeedbackResult.Corrected("I go home after my work.")
 
-        val sentence: OwnSentence = answered(reading(), corrected)
+        val sentence: OwnSentence? = answered(reading(), corrected)
 
         assertEquals(OwnSentence(homeSentence, OwnSentence.Check.Answered(corrected, readInstant)), sentence)
     }
 
     @Test
     fun `an unclear answer is drawn under the sentence`() = runTest {
-        val sentence: OwnSentence = answered(reading(), SentenceFeedbackResult.Unclear)
+        val sentence: OwnSentence? = answered(reading(), SentenceFeedbackResult.Unclear)
 
-        assertEquals(OwnSentence.Check.Answered(SentenceFeedbackResult.Unclear, readInstant), sentence.check)
+        assertEquals(OwnSentence.Check.Answered(SentenceFeedbackResult.Unclear, readInstant), sentence?.check)
     }
 
     @Test
     fun `an unavailable check keeps the sentence in the field`() = runTest {
-        val sentence: OwnSentence = answered(reading(), SentenceFeedbackResult.Unavailable)
+        val sentence: OwnSentence? = answered(reading(), SentenceFeedbackResult.Unavailable)
 
-        assertEquals(homeSentence, sentence.text)
+        assertEquals(homeSentence, sentence?.text)
     }
 
     @Test
     fun `a spent budget keeps the sentence in the field`() = runTest {
-        val sentence: OwnSentence = answered(reading(), SentenceFeedbackResult.BudgetSpent(readInstant + 5.hours))
+        val sentence: OwnSentence? = answered(reading(), SentenceFeedbackResult.BudgetSpent(readInstant + 5.hours))
 
-        assertEquals(homeSentence, sentence.text)
+        assertEquals(homeSentence, sentence?.text)
     }
 
     @Test
     fun `a spent budget holds the instant the next check opens`() = runTest {
         val nextAt: Instant = readInstant + 5.hours
 
-        val sentence: OwnSentence = answered(reading(), SentenceFeedbackResult.BudgetSpent(nextAt))
+        val sentence: OwnSentence? = answered(reading(), SentenceFeedbackResult.BudgetSpent(nextAt))
 
         assertEquals(
             OwnSentence.Check.Answered(SentenceFeedbackResult.BudgetSpent(nextAt), readInstant),
-            sentence.check,
+            sentence?.check,
         )
     }
 
@@ -174,7 +173,7 @@ class LessonWordsOwnSentenceViewModelTest {
 
         tap(viewModel, LessonWordsIntent.OwnSentenceChanged("I go home now."))
 
-        assertEquals(OwnSentence("I go home now.", OwnSentence.Check.Unasked), readingOf(viewModel).ownSentence)
+        assertEquals(OwnSentence("I go home now.", OwnSentence.Check.Unasked), outLoudOf(viewModel).ownSentence)
     }
 
     @Test
@@ -206,28 +205,28 @@ class LessonWordsOwnSentenceViewModelTest {
 
         tap(viewModel, LessonWordsIntent.NextWordTapped)
 
-        assertEquals(waterWord, readingOf(viewModel).word)
+        assertEquals(waterWord, outLoudOf(viewModel).word)
     }
 
     @Test
-    fun `the next word opens with an empty field`() = runTest {
+    fun `the next word opens with its own sentence closed`() = runTest {
         val viewModel: LessonWordsViewModel = reading()
         tap(viewModel, LessonWordsIntent.OwnSentenceChanged(homeSentence))
 
         tap(viewModel, LessonWordsIntent.NextWordTapped)
 
-        assertEquals(OwnSentence.empty, readingOf(viewModel).ownSentence)
+        assertNull(outLoudOf(viewModel).ownSentence)
     }
 
     @Test
     fun `an answer that lands after Next word draws on no other word`() = runTest {
         val viewModel: LessonWordsViewModel = reading()
         checked(viewModel, homeSentence)
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.OwnSentenceOpened)
 
         feedback.answer(SentenceFeedbackResult.Corrected("I go home after my work."))
         runCurrent()
 
-        assertEquals(OwnSentence.empty, readingOf(viewModel).ownSentence)
+        assertEquals(OwnSentence.empty, outLoudOf(viewModel).ownSentence)
     }
 }

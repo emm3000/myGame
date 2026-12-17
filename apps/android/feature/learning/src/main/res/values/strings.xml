@@ -29,6 +29,7 @@
     <string name="review_heard_prompt">Listen. What does the word mean?</string>
     <string name="review_hint">Ask for a hint</string>
     <string name="review_hint_line">{letters, plural, =1 {It starts with “{first}” and has {letters, number,0} letter.} other {It starts with “{first}” and has {letters, number,0} letters.}}</string>
+    <string name="review_lesson_nothing_due">No reviews due now in this lesson.</string>
     <string name="review_lesson_ready">Lesson {number} is ready</string>
     <string name="review_lesson_retained">You know every word of lesson {number} now:</string>
     <string name="review_loading">Reading your reviews…</string>

@@ -36,7 +36,6 @@ class LessonWordsSkeletonTest {
         theme = "A day at work",
         words = listOf(homeWord),
         index = 0,
-        wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
     )
@@ -100,7 +99,7 @@ class LessonWordsSkeletonTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = state, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
     }

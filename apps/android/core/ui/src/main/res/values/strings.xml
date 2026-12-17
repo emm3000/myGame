@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_lesson_close">Close</string>
     <string name="ui_voice_listen">Listen</string>
     <string name="ui_voice_listen_blocked">Townword can\'t use a US English voice on your phone right now.</string>
     <string name="ui_voice_record">Record</string>

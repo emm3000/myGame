@@ -44,7 +44,10 @@ sealed interface Destination : NavKey {
     data object Placement : Destination
 
     @Serializable
-    data class LessonWords(val lesson: LessonId, val walked: List<LessonId>) : Destination
+    data class LessonWords(val lesson: LessonId) : Destination
+
+    @Serializable
+    data class LessonReviews(val lesson: LessonId) : Destination
 
     @Serializable
     data class LessonsText(val text: TextId) : Destination

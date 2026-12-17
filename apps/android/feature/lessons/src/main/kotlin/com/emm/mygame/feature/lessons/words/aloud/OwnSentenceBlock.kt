@@ -1,4 +1,4 @@
-package com.emm.mygame.feature.lessons.words
+package com.emm.mygame.feature.lessons.words.aloud
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +25,7 @@ import com.emm.mygame.core.projection.finishClockOf
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.lessons.R
+import com.emm.mygame.feature.lessons.words.LessonWordsIntent
 import java.time.ZoneId
 import kotlin.time.Instant
 

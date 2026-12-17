@@ -1,6 +1,6 @@
 package com.emm.mygame.core.model.learning.overview
 
-import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
@@ -34,7 +34,7 @@ data class LearnerSnapshot(
     data class WordReading(
         val id: WordId,
         val word: String,
-        val frame: List<FrameSpan>,
+        val frame: List<KeepGoingSpan>,
         val support: WordSupport?,
     )
 

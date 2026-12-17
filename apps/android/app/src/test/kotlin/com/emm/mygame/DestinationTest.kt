@@ -16,7 +16,8 @@ class DestinationTest {
             Destination.Lessons,
             Destination.Settings,
             Destination.Review,
-            Destination.LessonWords(LessonId("lesson-2"), walked = listOf(LessonId("lesson-1"))),
+            Destination.LessonWords(LessonId("lesson-2")),
+            Destination.LessonReviews(LessonId("lesson-2")),
             Destination.LessonsText(TextId("text-31")),
             Destination.Placement,
         )
@@ -42,6 +43,7 @@ class DestinationTest {
             "com.emm.mygame.Destination.Review",
             "com.emm.mygame.Destination.Placement",
             "com.emm.mygame.Destination.LessonWords",
+            "com.emm.mygame.Destination.LessonReviews",
             "com.emm.mygame.Destination.LessonsText",
         )
 
@@ -62,6 +64,7 @@ class DestinationTest {
             "com.emm.mygame.Destination\$Review",
             "com.emm.mygame.Destination\$Placement",
             "com.emm.mygame.Destination\$LessonWords",
+            "com.emm.mygame.Destination\$LessonReviews",
             "com.emm.mygame.Destination\$LessonsText",
         )
 

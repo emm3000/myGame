@@ -1,6 +1,7 @@
 package com.emm.mygame
 
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
@@ -45,10 +46,17 @@ internal fun learnerWordOf(word: String, gloss: String, frame: String): LearnerS
     LearnerSnapshot.WordReading(
         id = WordId("word-$word"),
         word = word,
-        frame = listOf(FrameSpan(text = frame, support = null)),
+        frame = markedFrameOf(frame = frame, readWord = word),
         support = WordSupport(
             shown = WordSupport.Shown.Beside,
             text = gloss,
             language = WordSupport.Language.Spanish,
         ),
     )
+
+private fun markedFrameOf(frame: String, readWord: String): List<KeepGoingSpan> {
+    val (before: String, after: String) = frame.split(readWord, limit = 2)
+    return listOf(before to false, readWord to true, after to false).map { (text: String, isReadWord: Boolean) ->
+        KeepGoingSpan(span = FrameSpan(text = text, support = null), isReadWord = isReadWord)
+    }
+}

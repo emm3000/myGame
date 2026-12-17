@@ -1,5 +1,6 @@
 package com.emm.mygame.navigation
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
@@ -25,10 +26,12 @@ class TabExitNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `links back to Learn from a lesson's words`() {
-        onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
+    fun `closes a lesson's words over Learn`() {
+        onTheFirstLesson()
 
-        assertLinksBackToLearn()
+        waitedFor(hasContentDescription("Cerrar")).performClick()
+
+        waitForLearn()
     }
 
     @Test

@@ -1,4 +1,4 @@
-package com.emm.mygame.feature.lessons.words
+package com.emm.mygame.feature.lessons.words.aloud
 
 import com.emm.mygame.core.model.learning.OWN_SENTENCE_MAX_LENGTH
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult

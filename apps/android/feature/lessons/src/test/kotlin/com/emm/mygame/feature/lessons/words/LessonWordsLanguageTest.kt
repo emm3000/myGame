@@ -42,7 +42,6 @@ class LessonWordsLanguageTest {
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
-        wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
     )
@@ -53,7 +52,7 @@ class LessonWordsLanguageTest {
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
-                    LessonWordsScreen(state = state, onIntent = {}, onWayOn = {}, onDone = {})
+                    LessonWordsScreen(state = state, onIntent = {}, onReviewsOpen = {}, onClose = {})
                 }
             }
         }
@@ -110,8 +109,8 @@ class LessonWordsLanguageTest {
     fun `draws the lesson's words in English under none`() {
         show(noScaffold, lastWord)
 
-        assertDrawn("Lesson 1", "Word 2 of 2", "Start the reviews")
-        assertNotDrawn("Lección 1", "Palabra 2 de 2", "Empezar los repasos")
+        assertDrawn("Lesson 1", "Word 2 of 2", "Now say them out loud")
+        assertNotDrawn("Lección 1", "Palabra 2 de 2", "Ahora dilas en voz alta")
     }
 
     @Test

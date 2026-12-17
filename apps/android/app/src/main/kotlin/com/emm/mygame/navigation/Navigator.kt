@@ -85,14 +85,13 @@ internal class Navigator(
         backStack.showAlone(listOfNotNull(Destination.Today, tab.root.takeIf { tab != Tab.Today }))
     }
 
-    fun openLesson(lesson: LessonId, walked: List<LessonId>) {
-        if (!areLinksEnabled) return
-        val words: Destination.LessonWords = Destination.LessonWords(lesson, walked)
-        when (backStack.lastOrNull()) {
-            Destination.Today, Destination.Lessons -> backStack.add(words)
-            is Destination.LessonWords, Destination.Review -> backStack[backStack.lastIndex] = words
-            else -> Unit
-        }
+    fun openLesson(lesson: LessonId) {
+        openAboveTab(Destination.LessonWords(lesson))
+    }
+
+    fun openLessonReviews(lesson: LessonId) {
+        if (!areLinksEnabled || backStack.lastOrNull() != Destination.LessonWords(lesson)) return
+        backStack[backStack.lastIndex] = Destination.LessonReviews(lesson)
     }
 
     fun openAbove(under: Destination, shown: Destination) {
@@ -106,17 +105,20 @@ internal class Navigator(
     }
 
     fun openReviews() {
-        if (!areLinksEnabled) return
-        when (backStack.lastOrNull()) {
-            Destination.Today, Destination.Lessons -> backStack.add(Destination.Review)
-            is Destination.LessonWords -> backStack[backStack.lastIndex] = Destination.Review
-            else -> Unit
-        }
+        openAboveTab(Destination.Review)
     }
 
     fun openReminder() {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
         backStack.showAlone(listOf(Destination.Today))
+    }
+
+    private fun openAboveTab(task: Destination) {
+        if (!areLinksEnabled) return
+        when (backStack.lastOrNull()) {
+            Destination.Today, Destination.Lessons -> backStack.add(task)
+            else -> Unit
+        }
     }
 }
 

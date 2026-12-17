@@ -4,15 +4,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
-import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
@@ -20,7 +16,6 @@ import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
@@ -49,11 +44,7 @@ class LessonWordsRouteTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val screenOwner: ScreenOwner = ScreenOwner()
-
-    private val lessonOpenings: MutableList<Pair<LessonId, List<LessonId>>> = mutableListOf()
 
     private val twoWords: LearnerSnapshot =
         learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
@@ -64,7 +55,6 @@ class LessonWordsRouteTest {
             lessonsBindings,
             module {
                 single<LearnerRepository> { learner }
-                single<LearningRepository> { learning }
                 single<SentenceFeedbackRepository> { FakeSentenceFeedbackRepository() }
                 single<Clock> { Clock.System }
                 single<PhoneVoice> { FakePhoneVoice(canSpeak = true) }
@@ -73,19 +63,16 @@ class LessonWordsRouteTest {
         )
     }
 
-    private fun showRoute(walk: LessonWalk = LessonWalk(firstLesson, walked = emptyList())) {
+    private fun showRoute(lesson: LessonId = firstLesson) {
         composeRule.setContent {
             KoinIsolatedContext(context = graph) {
                 CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) {
                     MyGameTheme {
                         LessonWordsRoute(
-                            walk = walk,
+                            lesson = lesson,
                             navigation = LessonWordsNavigation(
-                                onLessonOpen = { lesson: LessonId, opened: List<LessonId> ->
-                                    lessonOpenings += lesson to opened
-                                },
                                 onReviewsOpen = {},
-                                onDone = {},
+                                onClose = {},
                                 onRecordSettingsOpen = {},
                             ),
                             rememberRecordAsk = { { } },
@@ -98,9 +85,8 @@ class LessonWordsRouteTest {
         composeRule.waitForIdle()
     }
 
-    private fun answerReads(read: LearnerSnapshot, readFirst: List<LessonId> = emptyList()) {
+    private fun answerReads(read: LearnerSnapshot) {
         learner.answerRead(LearnerReadResult.Read(read))
-        learning.answerRead(readReviewsOf(readFirst))
     }
 
     private fun waitForLine(line: String) {
@@ -108,7 +94,7 @@ class LessonWordsRouteTest {
     }
 
     @Test
-    fun `shows the lesson of the walk its destination gives`() {
+    fun `shows the lesson its destination gives`() {
         answerReads(
             learnerOf(
                 lessons = listOf(
@@ -118,7 +104,7 @@ class LessonWordsRouteTest {
             ),
         )
 
-        showRoute(walk = LessonWalk(secondLesson, walked = emptyList()))
+        showRoute(lesson = secondLesson)
         waitForLine("I drink water.")
 
         assertEquals(0, composeRule.onAllNodes(hasText("This is my home.")).fetchSemanticsNodes().size)
@@ -134,7 +120,7 @@ class LessonWordsRouteTest {
         composeRule.runOnIdle { screenOwner.move(Lifecycle.State.RESUMED) }
         composeRule.waitForIdle()
 
-        assertEquals(listOf(1, 1), listOf(learner.readCount, learning.readCount))
+        assertEquals(1, learner.readCount)
     }
 
     @Test
@@ -145,19 +131,7 @@ class LessonWordsRouteTest {
 
         composeRule.waitForIdle()
 
-        assertEquals(listOf(1, 1), listOf(learner.readCount, learning.readCount))
-    }
-
-    @Test
-    fun `hands the opened lessons to the next lesson of the walk`() {
-        val walkedBefore: LessonId = LessonId("lesson-9")
-        answerReads(twoWords, readFirst = listOf(firstLesson, secondLesson))
-        showRoute(walk = LessonWalk(firstLesson, walked = listOf(walkedBefore)))
-        waitForLine("Siguiente lección")
-
-        composeRule.onNodeWithText("Siguiente lección").performScrollTo().performClick()
-
-        assertEquals(listOf(secondLesson to listOf(walkedBefore, firstLesson)), lessonOpenings)
+        assertEquals(1, learner.readCount)
     }
 
     private class ScreenOwner : LifecycleOwner {

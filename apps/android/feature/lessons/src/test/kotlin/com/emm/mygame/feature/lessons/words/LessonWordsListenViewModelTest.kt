@@ -1,8 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
-import com.emm.mygame.core.model.learning.FrameSpan
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -23,13 +21,11 @@ class LessonWordsListenViewModelTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val spannedHome: LearnerSnapshot.WordReading = homeWord.copy(
         frame = listOf(
-            FrameSpan(text = "This ", support = null),
-            FrameSpan(text = "is", support = null),
-            FrameSpan(text = " my home.", support = null),
+            plainSpanOf("This "),
+            plainSpanOf("is"),
+            plainSpanOf(" my home."),
         ),
     )
 
@@ -39,7 +35,7 @@ class LessonWordsListenViewModelTest {
     @Test
     fun `Listen says the word, then its frame's spans joined as the api sent them`() = runTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, read, voice = voice)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, read, voice = voice)
 
         viewModel.onIntent(LessonWordsIntent.ListenTapped)
         runCurrent()
@@ -49,30 +45,19 @@ class LessonWordsListenViewModelTest {
 
     @Test
     fun `listening reads nothing from the api`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, read)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, read)
         val learnerReads: Int = learner.readCount
-        val reviewReads: Int = learning.readCount
 
         viewModel.onIntent(LessonWordsIntent.ListenTapped)
         runCurrent()
 
-        assertEquals(listOf(learnerReads, reviewReads), listOf(learner.readCount, learning.readCount))
-    }
-
-    @Test
-    fun `listening answers no review`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, read)
-
-        viewModel.onIntent(LessonWordsIntent.ListenTapped)
-        runCurrent()
-
-        assertEquals(emptyList<FakeLearningRepository.AnswerRequest>(), learning.answers)
+        assertEquals(learnerReads, learner.readCount)
     }
 
     @Test
     fun `Listen is ready while the phone can speak US English`() = runTest {
         val viewModel: LessonWordsViewModel =
-            lessonWordsReadingFrom(learner, learning, read, voice = FakePhoneVoice(canSpeak = true))
+            lessonWordsReadingFrom(learner, read, voice = FakePhoneVoice(canSpeak = true))
 
         assertTrue(readingOf(viewModel).voice.canListen)
     }
@@ -80,7 +65,7 @@ class LessonWordsListenViewModelTest {
     @Test
     fun `a phone that cannot speak US English leaves Listen blocked`() = runTest {
         val viewModel: LessonWordsViewModel =
-            lessonWordsReadingFrom(learner, learning, read, voice = FakePhoneVoice(canSpeak = false))
+            lessonWordsReadingFrom(learner, read, voice = FakePhoneVoice(canSpeak = false))
 
         assertFalse(readingOf(viewModel).voice.canListen)
     }
@@ -88,7 +73,7 @@ class LessonWordsListenViewModelTest {
     @Test
     fun `Listen turns blocked when the phone's voice fails to start`() = runTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, read, voice = voice)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, read, voice = voice)
 
         voice.hold(canSpeak = false)
         runCurrent()
@@ -99,7 +84,7 @@ class LessonWordsListenViewModelTest {
     @Test
     fun `the next word stops the voice`() = runTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, read, voice = voice)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, read, voice = voice)
         viewModel.onIntent(LessonWordsIntent.ListenTapped)
 
         viewModel.onIntent(LessonWordsIntent.NextWordTapped)
@@ -111,7 +96,7 @@ class LessonWordsListenViewModelTest {
     @Test
     fun `hiding the screen stops the voice`() = runTest {
         val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, read, voice = voice)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, read, voice = voice)
         viewModel.onIntent(LessonWordsIntent.ListenTapped)
 
         viewModel.onIntent(LessonWordsIntent.ScreenHidden)
