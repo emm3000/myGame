@@ -89,6 +89,7 @@ export type { FrameCatalog } from '#learning/frames/domain/FrameCatalog'
 export type { FrameLearner } from '#learning/frames/domain/FrameLearner'
 export type { FrameSpan, FrameSpans } from '#learning/frames/domain/FrameSpan'
 export type { FrameToken } from '#learning/frames/domain/FrameToken'
+export type { KeepGoingSpans } from '#learning/frames/domain/KeepGoingSpan'
 export type { KeepGoingTerms } from '#learning/frames/domain/KeepGoingTerms'
 export {
   type KeepGoingLearner,

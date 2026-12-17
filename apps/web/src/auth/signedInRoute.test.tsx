@@ -91,7 +91,10 @@ const homeLesson: LearnerOverview['lessons'][number] = {
     {
       wordId: 'lesson-1-1',
       standing: 'recognize',
-      reading: { word: 'home', frame: [{ text: 'This is my home.', support: null }] },
+      reading: {
+        word: 'home',
+        frame: [{ text: 'This is my home.', support: null, isReadWord: false }],
+      },
       support: { shown: 'beside', text: 'hogar', language: 'es' },
     },
   ],

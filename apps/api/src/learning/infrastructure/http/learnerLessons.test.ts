@@ -8,9 +8,9 @@ describe('the lessons on the learner read', () => {
   const lessonOneGlosses = ['hogar', 'escuela', 'trabajar', 'dinero', 'comida']
 
   const schoolFrame = [
-    { text: "We're at ", support: null },
-    { text: 'school', support: null },
-    { text: '.', support: null },
+    { text: "We're at ", support: null, isReadWord: false },
+    { text: 'school', support: null, isReadWord: true },
+    { text: '.', support: null, isReadWord: false },
   ]
 
   it('answers lesson 1 with its glosses and no reading before it is studied', async () => {
@@ -43,7 +43,7 @@ describe('the lessons on the learner read', () => {
     expect(lessons.filter(({ isStudied }) => isStudied).map(({ id }) => id)).toEqual(['lesson-1'])
   })
 
-  it("reads a started lesson's word in its frame", async () => {
+  it("reads a started lesson's word in its frame, its own span marked", async () => {
     const player = await studyLessonOne()
 
     const { lessons } = await readLearner(player)

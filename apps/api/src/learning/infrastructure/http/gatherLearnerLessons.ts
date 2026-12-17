@@ -2,11 +2,11 @@ import type { LessonLibrary } from '@mygame/domain'
 import {
   type Band,
   type FrameLearner,
-  type FrameSpans,
   type HeldCard,
   heldCardsOf,
   holdsLessonCards,
   isLessonPlacedOut,
+  type KeepGoingSpans,
   type LearnerSnapshot,
   type LessonWord,
   readingFrameOf,
@@ -23,7 +23,7 @@ import {
 export type LearnerLessonWordView = {
   readonly wordId: WordId
   readonly standing: WordStanding
-  readonly reading: { readonly word: string; readonly frame: FrameSpans } | null
+  readonly reading: { readonly word: string; readonly frame: KeepGoingSpans } | null
   readonly support: Pick<SupportLevel, 'shown'> & SupportText
 }
 

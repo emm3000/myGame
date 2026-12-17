@@ -10,10 +10,9 @@ import { compareWordIds } from '../../domain/compareWordIds'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { LessonWord, WordId } from '../../domain/Lesson'
 import type { FrameLearner } from './FrameLearner'
-import type { FrameToken } from './FrameToken'
-import { frameSpanOf, tokensOrWholeFrameOf, type Withholding } from './frameSpansOf'
-import type { KeepGoingSpan, KeepGoingSpans } from './KeepGoingSpan'
+import type { KeepGoingSpans } from './KeepGoingSpan'
 import type { KeepGoingTerms } from './KeepGoingTerms'
+import { readWordSpansOf } from './readWordSpansOf'
 import { recallFrameOf } from './recallFrameOf'
 import type { WordFrame } from './WordFrame'
 
@@ -51,22 +50,9 @@ const readFramesOf = (
   ]
 }
 
-const spansOf = (
-  word: LessonWord,
-  { frame }: WordFrame,
-  learner: KeepGoingLearner,
-): KeepGoingSpans => {
+const spansOf = (word: LessonWord, frame: WordFrame, learner: KeepGoingLearner): KeepGoingSpans => {
   const isUnit = isUnitLemma(word.acceptedForms[0])
-  const isWithheld: Withholding = (wordId) => isUnit && wordId === word.id
-  const keepGoingSpanOf = (token: FrameToken): KeepGoingSpan => ({
-    ...frameSpanOf(token, learner, isWithheld),
-    isReadWord: token.wordId === word.id,
-  })
-  const [first, ...rest] = tokensOrWholeFrameOf(
-    frame,
-    learner.lessons.frameTokensOf(word.id, frame),
-  )
-  return [keepGoingSpanOf(first), ...rest.map(keepGoingSpanOf)]
+  return readWordSpansOf(word, frame, learner, (wordId) => isUnit && wordId === word.id)
 }
 
 const keepGoingWordOf = (

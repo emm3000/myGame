@@ -118,9 +118,9 @@ describe('the later frames of a placed-out band', () => {
     expect(lessons[0]?.words[1]?.reading).toEqual({
       word: 'school',
       frame: [
-        { text: "We're at ", support: null },
-        { text: 'school', support: null },
-        { text: '.', support: null },
+        { text: "We're at ", support: null, isReadWord: false },
+        { text: 'school', support: null, isReadWord: true },
+        { text: '.', support: null, isReadWord: false },
       ],
     })
   })

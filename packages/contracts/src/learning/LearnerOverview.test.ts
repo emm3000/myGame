@@ -25,7 +25,14 @@ const lessonOne = {
     {
       wordId: 'lesson-1-2',
       standing: 'recognize',
-      reading: { word: 'school', frame: [{ text: 'We are at school.', support: null }] },
+      reading: {
+        word: 'school',
+        frame: [
+          { text: 'We are at ', support: null, isReadWord: false },
+          { text: 'school', support: null, isReadWord: true },
+          { text: '.', support: null, isReadWord: false },
+        ],
+      },
       support: besideSchool,
     },
   ],
@@ -127,6 +134,12 @@ describe('LearnerOverviewSchema lesson words', () => {
 
   it('refuses a reading whose frame is a plain string', () => {
     const reading = { word: 'school', frame: 'We are at school.' }
+
+    expect(isAccepted(overviewOfWord({ ...unreadWord, reading }))).toBe(false)
+  })
+
+  it('refuses a reading whose span does not say whether it is the read word', () => {
+    const reading = { word: 'school', frame: [{ text: 'We are at school.', support: null }] }
 
     expect(isAccepted(overviewOfWord({ ...unreadWord, reading }))).toBe(false)
   })

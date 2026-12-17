@@ -182,6 +182,9 @@ class LearnerRepositoryTest {
 
     private val besideCasa: WordSupport = WordSupport(WordSupport.Shown.Beside, "casa", WordSupport.Language.Spanish)
 
+    private val besidePueblo: WordSupport =
+        WordSupport(WordSupport.Shown.Beside, "pueblo", WordSupport.Language.Spanish)
+
     private val studyingLearner: LearnerSnapshot = LearnerSnapshot(
         lessons = listOf(
             LearnerSnapshot.Lesson(
@@ -196,8 +199,10 @@ class LearnerRepositoryTest {
                         id = WordId("lesson-1-1"),
                         word = "home",
                         frame = listOf(
-                            FrameSpan(text = "I'm ", support = null),
-                            FrameSpan(text = "home", support = besideCasa),
+                            FrameSpan(text = "My ", support = null),
+                            FrameSpan(text = "home", support = null),
+                            FrameSpan(text = " is in this ", support = null),
+                            FrameSpan(text = "town", support = besidePueblo),
                             FrameSpan(text = ".", support = null),
                         ),
                         support = besideCasa,
@@ -232,12 +237,16 @@ class LearnerRepositoryTest {
         const val TEXT: String = """{"id":"text-1","title":"A New Course"}"""
         const val BAND_LINE: String = """{"band":1,"count":3,"total":10}"""
         const val CASA: String = """{"shown":"beside","text":"casa","language":"es"}"""
+        const val PUEBLO: String = """{"shown":"beside","text":"pueblo","language":"es"}"""
         const val LESSON_TO_STUDY: String = """{"kind":"lessonToStudy","lessonId":"lesson-2","text":$TEXT}"""
         const val LEARNER: String =
             """{"lessons":[{"id":"lesson-1","theme":"Home","isStudied":true,"isRetained":true,"words":[""" +
                 """{"wordId":"lesson-1-1","standing":"retained","reading":{"word":"home","frame":[""" +
-                """{"text":"I'm ","support":null},{"text":"home","support":$CASA},""" +
-                """{"text":".","support":null}]},"support":$CASA},""" +
+                """{"text":"My ","support":null,"isReadWord":false},""" +
+                """{"text":"home","support":null,"isReadWord":true},""" +
+                """{"text":" is in this ","support":null,"isReadWord":false},""" +
+                """{"text":"town","support":$PUEBLO,"isReadWord":false},""" +
+                """{"text":".","support":null,"isReadWord":false}]},"support":$CASA},""" +
                 """{"wordId":"lesson-1-2","standing":"notStarted","reading":null,"support":null}""" +
                 """],"enteringWordCount":1}],""" +
                 """"texts":[$TEXT],"bandLines":[$BAND_LINE],""" +
