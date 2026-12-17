@@ -1,8 +1,8 @@
 import { isLessonPlacedOut } from '../../curriculum/domain/isLessonPlacedOut'
 import type { WordId } from '../../domain/Lesson'
-import { supportLevelOf } from '../../scaffold/domain/supportLevelOf'
-import { type SupportText, supportTextOf } from '../../scaffold/domain/supportTextOf'
+import type { SupportText } from '../../scaffold/domain/supportTextOf'
 import type { WordSupport } from '../../scaffold/domain/WordSupport'
+import { wordSupportOf } from '../../scaffold/domain/wordSupportOf'
 import type { FrameLearner } from './FrameLearner'
 import type { FrameSpan, FrameSpans } from './FrameSpan'
 import type { FrameToken } from './FrameToken'
@@ -20,9 +20,8 @@ const supportOf = (
   if (lesson === undefined || word === undefined) {
     return null
   }
-  const held = cards.get(wordId)
-  const level = supportLevelOf(held, isLessonPlacedOut(lesson, placedOutBands, lessons), scaffold)
-  return { shown: level.shown, ...supportTextOf(word, level) }
+  const isPlacedOut = isLessonPlacedOut(lesson, placedOutBands, lessons)
+  return wordSupportOf(word, cards.get(wordId), isPlacedOut, scaffold)
 }
 
 export const frameSpanOf = (
