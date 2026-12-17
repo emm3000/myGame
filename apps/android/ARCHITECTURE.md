@@ -17,8 +17,8 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting`; the Review tab, with the reviews due and the open texts, in `tab` |
-| `feature:lessons` | Home, the path of lessons for each topic, at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, a text in `text` |
+| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting`; the Review tab, with the reviews due, the words to work on and the open texts, in `tab` |
+| `feature:lessons` | Home, the path of lessons for each topic, at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, which is also the practice of the words to work on, a text in `text` |
 | `feature:placement` | The placement offer and its run |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root and the navigation bar in `bar`; only `app` reads it |
 
@@ -93,6 +93,7 @@ Starting a lesson:
 - `FramedScreen`, in `feature:shell`, draws every signed-in screen in a `FrameKind`: `Home`, a tab's root, and `Lesson`, a part of a lesson, which draws its own close button, with no header; `Door` and `Task`, a header with the link back.
 - A lesson's third part is a destination of its own, `LessonReviews`, which `Navigator.openLessonReviews` puts in the place of `LessonWords`: no feature reads a feature, and closing either returns to the tab underneath.
 - A studied lesson opened again is the destination `StudyAgain`, drawn by the same `LessonWordsRoute` with a `LessonVisit.Again`: the two parts over the words `LessonReadingRepository` answers, and no third part.
+- The practice of the words to work on is the destination `Practice`, drawn by the same `LessonWordsRoute` with `LessonVisit.Practice`: *Out loud* alone, over the words `LearnerWordsRepository` answers as it opens, never the ones Review holds, with no own sentence. Review opens it through `Navigator.openAbove`, so closing it returns there.
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
 - `AppNavigationBar`, in `bar`, draws the three `Tab`s (Home, Review, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.

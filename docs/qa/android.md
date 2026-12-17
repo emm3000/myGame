@@ -37,7 +37,7 @@ A `Verify` line names the catalog key it reads, with its full namespace (`androi
 |---|---|---|
 | `smoke` | the 5 SMK cases | 50 min |
 | `full` | the smoke cases and every case marked `full` | 90 min |
-| `learning`, *Lessons and reviews* | SMK-03, SMK-04, LES-03, REV-01, REV-02, REV-03, NET-01 | 90 min |
+| `learning`, *Lessons and reviews* | SMK-03, SMK-04, LES-03, REV-01, REV-02, REV-03, REV-04, NET-01 | 90 min |
 | `learning`, *Layouts, bar and reminder* | RND-02, BAR-01, SMK-06, SMK-07, REM-01, REM-02, REM-04 to REM-09 | 90 min |
 
 A run takes one row, its charter inside the box. The two `learning` halves are two runs, since together they pass one box:
@@ -138,6 +138,31 @@ curl -s http://localhost:<API_PORT>/reviews -H "authorization: Bearer <token>" \
 ```
 
 The first line it prints is `{"wordId":"lesson-1-1","mode":"sentence","gapped":"This is my ____.","comparison":null}`. With no other card held, the four sentences are *This is my home.*, *We're at school.*, *They work for us.* and *I don't have much money.*
+
+### Recipe: words to work on
+
+A word to work on has two ratings of Again or more in its last six rows of `review_log` (ADR 068, section 4). Seed its card first (*Recipe: seed cards*). Then six reviews of each word named, one a day up to its card's `last_review_at`, the first three missed:
+
+```sql
+INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating,
+  before_state, before_entered_at,
+  after_state, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at)
+SELECT player_id, word_id, reviewed_at, 'recall', '', false, rating,
+  'review', entered_at,
+  'review', stability, difficulty, reviewed_at, rating, entered_at
+FROM (
+  SELECT c.*, c.last_review_at - (6 - n) * interval '1 day' AS reviewed_at,
+         (CASE WHEN n <= 3 THEN 'again' ELSE 'good' END)::memory_rating AS rating
+  FROM cards c, generate_series(1, 6) AS n
+  WHERE c.player_id = '<player_id>' AND c.word_id IN (<word_ids>)
+) AS log;
+```
+
+A word whose next review is less than 8 hours away is kept: it is counted, and neither listed nor practiced. A card in `review` with a stability of 10 and a `last_review_at` of now − 9 days 20 hours is kept and not due yet. Read what Review will draw with the account's bearer:
+
+```sh
+curl -s http://localhost:<API_PORT>/words -H "authorization: Bearer <token>" | jq -c '{toWorkOn, toWorkOnKeptCount}'
+```
 
 ### Recipe: a waiting comparison
 
@@ -259,7 +284,7 @@ An exit of `124` means the wait ran out: after the cut, the phone never lost its
 - **A count is read from the layout text**, never from a screenshot, since Google lists counting as inconsistent for agents.
 - **A screenshot waits for the frame to settle.** After a rotation or a font-scale change, wait about 1 s, or read `android layout` first and shoot only once it shows the new orientation or scale: #1248's shot was likely a frame of the rotation, since trunk did not reproduce it. A fail that rests on one screenshot is backed by a second shot, or by a screenrecord (`adb -s emulator-<port> shell screenrecord --time-limit 10 /sdcard/<case>.mp4`, then `adb -s emulator-<port> pull /sdcard/<case>.mp4`), before it is filed.
 - **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Run 13 walked smoke's 7 cases of then in 27 minutes, about 5 of them server waits of the two that left, and the 15-minute charter comes on top, so the box holds the 5 of today. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. Run 14 walked *Lessons and reviews* on both accounts in 38 minutes, before NET-01 held the session check; the other half of `learning` has not run yet. At run 12's rate:
-  - *Lessons and reviews* is about 70 minutes of walk and 15 of charter: NET-01 is worth five cases, REV-02 three, LES-03 two and the other four one each, 14 for each of the two accounts.
+  - *Lessons and reviews* is about 75 minutes of walk and 15 of charter, the whole box: NET-01 is worth five cases, REV-02 three, LES-03 two and the other five one each, 15 for each of the two accounts.
   - *Layouts, bar and reminder* is about 60 minutes of walk and 15 of charter: 11 cases, and RND-02's 14 screens in two positions on two accounts, 56 looks at about 40 seconds each.
 - **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native`, as **Recipe: an account by the api** runs it; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
 - **Every run ends with one 15-minute exploratory charter** on what changed since the last run, which `git log --oneline <last run's SHA>..HEAD -- apps/android apps/api packages` lists. Repeated cases stop finding bugs. Record the charter in one line, and file what it finds as for any fail.
@@ -445,6 +470,18 @@ Until #2700 merges, step 3 fails: the count does not rise until Home or Review i
 2. Open Me and stay on it, with no tap, until the review has fallen due, plus one minute.
 3. Verify the Review tab now carries `android.shell.shell_navigation_reviews_due`, *Reviews due: 1*.
 4. Open Review. Verify *Reviews due: 1* over *Start the reviews*. Open Home. Verify the node that reads *Reviews due: 1* has the ring, and its card offers *Start the reviews*.
+
+#### REV-04 The words to work on are listed on Review and practiced, and no review moves · P1 · learning
+
+Source: ADR 068, sections 4 and 7; PRD S22
+Setup: a fresh `none` account; the words at positions 1 to 4 stable and not due, and the words at positions 5 and 6 stable and kept, all six words to work on (*Recipe: seed cards*, *Recipe: words to work on*)
+
+1. Open Review. Verify *No reviews due now.*, over `android.learning.review_tab_to_work_on`, *Words to work on*, over three words, each with `android.learning.review_tab_missed`, *You missed it 3 of the last 6 times.*, then `android.learning.review_tab_practice`, *Work on these words*, and `android.ui.ui_kept_words`, *2 more are close to their review*.
+2. Tap *Work on these words*. Verify *Out loud* opens on the meaning of the first word listed over its sentence with a gap, with a close button, a bar of one piece and no navigation bar.
+3. Tap *I said it. Show it*. Verify the whole sentence, with *Listen* and *Record*, and no `android.lessons.lessons_sentence_open`, *Write your own sentence*. Close it. Verify Review shows.
+4. Tap *Work on these words* again and walk to the fourth sentence. Verify its way on reads `android.lessons.lessons_go_home`, *Go home*. Tap it. Verify Home shows.
+5. Verify `cards` and `review_log` hold what they held at step 1 (*Recipe: what was rated*).
+6. Open Review and stay on it. Make the words at positions 1 to 4 kept, with a `last_review_at` of now − 9 days 20 hours, and tap *Work on these words*. Verify `android.lessons.lessons_practice_none`, *No words to work on now.*, over *6 more are close to their review*. Tap `android.lessons.lessons_go_back`, *Go back*. Verify Review reads *6 more are close to their review*, with no word, no title and no button.
 
 ### The network
 
