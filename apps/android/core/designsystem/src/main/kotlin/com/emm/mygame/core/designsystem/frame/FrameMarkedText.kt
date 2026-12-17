@@ -32,7 +32,7 @@ internal fun SemanticsPropertyReceiver.markedAs(text: String, style: TextStyle) 
 }
 
 @Composable
-internal fun FrameMarkedText(text: String, ink: TextStyle) {
+internal fun FrameMarkedText(text: String, ink: TextStyle, isUnderlined: Boolean) {
     val marked: TextStyle = ink.marked()
     var layout: TextLayoutResult? by remember { mutableStateOf(null) }
     MyGameText(
@@ -41,7 +41,10 @@ internal fun FrameMarkedText(text: String, ink: TextStyle) {
         color = marked.color,
         modifier = Modifier
             .clearAndSetSemantics { markedAs(text, marked) }
-            .drawBehind { layout?.let { drawn: TextLayoutResult -> drawDottedUnderline(drawn, marked.color) } },
+            .drawBehind {
+                if (!isUnderlined) return@drawBehind
+                layout?.let { drawn: TextLayoutResult -> drawDottedUnderline(drawn, marked.color) }
+            },
         onTextLayout = { drawn: TextLayoutResult -> layout = drawn },
     )
 }

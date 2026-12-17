@@ -9,4 +9,4 @@ internal fun AnnotatedString.Builder.appendSupport(support: MyGameWordSupport) {
     appendInLanguage(support.text, support.languageTag)
 }
 
-internal fun MyGameWordSupport.spokenText(): AnnotatedString = buildAnnotatedString { appendSupport(this@spokenText) }
+fun MyGameWordSupport.spokenText(): AnnotatedString = buildAnnotatedString { appendSupport(this@spokenText) }
