@@ -20,7 +20,6 @@ import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -152,11 +151,11 @@ private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
         ),
         ReviewUiState.MissedWord(
             id = WordId("lesson-units-2"),
-            word = "that sort of thing",
+            word = null,
             gloss = "ese tipo de cosas",
             shown = null,
-            remaining = 1.days,
-            dueAt = Instant.parse("2026-11-06T12:50:00Z"),
+            remaining = -2.minutes,
+            dueAt = Instant.parse("2026-11-05T12:48:00Z"),
         ),
     ),
     learned = listOf(

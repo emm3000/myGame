@@ -136,6 +136,16 @@ class EndNextStepViewModelTest {
     }
 
     @Test
+    fun `with every missed word due again, the way on waits for no read of the words`() = runTest {
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee()
+        val whileNotDue: ReviewUiState.EndWayOn = viewModel.end().wayOn
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(ReviewUiState.EndWayOn.Reading to studyTwo, whileNotDue to viewModel.end().wayOn)
+    }
+
+    @Test
     fun `when GET words fails, the way on is the next step`() = runTest {
         words.answerWords(LearnerWordsResult.Unreachable)
 

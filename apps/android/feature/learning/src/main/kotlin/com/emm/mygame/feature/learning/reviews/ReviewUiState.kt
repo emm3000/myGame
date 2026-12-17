@@ -176,7 +176,7 @@ sealed interface ReviewUiState {
 
     data class MissedWord(
         val id: WordId,
-        val word: String,
+        val word: String?,
         val gloss: String,
         val shown: ShownWord?,
         val remaining: Duration,

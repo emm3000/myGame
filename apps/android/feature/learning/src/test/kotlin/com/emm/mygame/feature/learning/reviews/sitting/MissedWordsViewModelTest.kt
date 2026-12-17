@@ -16,6 +16,7 @@ import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.homeRecall
 import com.emm.mygame.feature.learning.reviews.nothingDueUntil
 import com.emm.mygame.feature.learning.reviews.openReview
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
@@ -36,16 +37,19 @@ class MissedWordsViewModelTest {
 
     private val words: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
 
-    private fun TestScope.endedOnHomeAndCoffeeMissed(): ReviewViewModel {
+    private fun TestScope.endedOnHomeAndCoffeeMissed(coffee: ReviewVerdict = missedCoffee): ReviewViewModel {
         learning.answerRead(dueNow(homeRecall, coffeeRecall))
         val viewModel: ReviewViewModel = openReview(learning, words = words)
         answer(learning, viewModel, missedHome, reread = dueNow(coffeeRecall))
-        answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(firstReadAt + 9.minutes))
+        answer(learning, viewModel, coffee, reread = nothingDueUntil(firstReadAt + 9.minutes))
         return viewModel
     }
 
-    private val coffeeBackLater: ReviewVerdict =
-        ReviewVerdict.Wrong(word = "coffee", gloss = "café", dueAt = firstReadAt + 3.minutes)
+    private fun coffeeBackIn(wait: Duration): ReviewVerdict =
+        ReviewVerdict.Wrong(word = "coffee", gloss = "café", dueAt = firstReadAt + wait)
+
+    private fun ReviewViewModel.glossesAndWords(): List<Pair<String, String?>> =
+        missedWords().map { missed: ReviewUiState.MissedWord -> missed.gloss to missed.word }
 
     private fun ReviewViewModel.sentences(): List<String?> = missedWords().map { missed: ReviewUiState.MissedWord ->
         missed.shown?.sentence?.joinToString(separator = "") { piece -> piece.span.text }
@@ -108,7 +112,7 @@ class MissedWordsViewModelTest {
     @Test
     fun `a missed word that comes due while the end is open loses its sentence`() = runTest {
         words.answerWords(wordsSent(sentCoffee, sentHome))
-        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed(coffee = coffeeBackIn(20.minutes))
         learning.answerRead(dueNow(homeRecall))
         words.answerWords(wordsSent(sentCoffee))
 
@@ -126,7 +130,7 @@ class MissedWordsViewModelTest {
         learning.answerRead(dueNow(homeRecall, coffeeRecall))
         val viewModel: ReviewViewModel = openReview(learning, words = words)
         answer(learning, viewModel, missedHome, reread = dueNow(coffeeRecall))
-        answer(learning, viewModel, coffeeBackLater, reread = nothingDueUntil(firstReadAt + 1.minutes))
+        answer(learning, viewModel, coffeeBackIn(3.minutes), reread = nothingDueUntil(firstReadAt + 1.minutes))
         learning.answerRead(dueNow(homeRecall))
         words.answerWords(wordsSent(sentCoffee))
         advanceTimeBy(1.minutes + 1.seconds)
@@ -140,6 +144,86 @@ class MissedWordsViewModelTest {
             whileOneIsDue to viewModel.sentences(),
         )
         assertFalse(viewModel.end().wayOn is ReviewUiState.EndWayOn.Practice)
+    }
+
+    @Test
+    fun `a missed word that came due while the end was hidden is withheld before the words are read again`() =
+        runTest {
+            words.answerWords(wordsSent(sentCoffee, sentHome))
+            val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+            viewModel.onIntent(ReviewIntent.ScreenHidden)
+            advanceTimeBy(2.minutes)
+
+            viewModel.onIntent(ReviewIntent.ScreenShown)
+            runCurrent()
+
+            assertEquals(listOf(null, null), viewModel.sentences())
+            assertFalse(viewModel.end().wayOn is ReviewUiState.EndWayOn.Practice)
+        }
+
+    @Test
+    fun `a missed word is withheld by the server's clock when the phone's is behind`() = runTest {
+        words.answerWords(wordsSent(sentCoffee))
+        learning.answerRead(dueNow(coffeeRecall))
+        val viewModel: ReviewViewModel =
+            openReview(learning, deviceNow = firstReadAt - 30.minutes, words = words)
+        answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(firstReadAt + 9.minutes))
+        val whileNotDue: List<String?> = viewModel.sentences()
+        viewModel.onIntent(ReviewIntent.ScreenHidden)
+        advanceTimeBy(2.minutes)
+
+        viewModel.onIntent(ReviewIntent.ScreenShown)
+        runCurrent()
+
+        assertEquals(listOf("He drinks coffee at nine.") to listOf(null), whileNotDue to viewModel.sentences())
+    }
+
+    @Test
+    fun `a missed word that comes due while the end is open is withheld before the words are read again`() = runTest {
+        words.answerWords(wordsSent(sentCoffee, sentHome))
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(listOf(null, null), viewModel.sentences())
+        assertFalse(viewModel.end().wayOn is ReviewUiState.EndWayOn.Practice)
+    }
+
+    @Test
+    fun `a missed word that comes due is withheld while the words are still being read for the one before`() = runTest {
+        words.answerWords(wordsSent(sentCoffee, sentHome))
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed(coffee = coffeeBackIn(3.minutes))
+
+        advanceTimeBy(3.minutes + 1.seconds)
+
+        assertEquals(listOf("casa" to null, "café" to null), viewModel.glossesAndWords())
+    }
+
+    @Test
+    fun `a missed word that is due again is listed without its English word`() = runTest {
+        words.answerWords(wordsSent(sentCoffee, sentHome))
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(listOf("casa" to null, "café" to null), viewModel.glossesAndWords())
+    }
+
+    @Test
+    fun `a missed word that GET words leaves out is listed without its English word`() = runTest {
+        words.answerWords(wordsSent(sentHome))
+
+        assertEquals(listOf("casa" to "home", "café" to null), endedOnHomeAndCoffeeMissed().glossesAndWords())
+    }
+
+    @Test
+    fun `when GET words fails, a missed word that is due again has no English word`() = runTest {
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(listOf("casa" to null, "café" to null), viewModel.glossesAndWords())
     }
 
     @Test

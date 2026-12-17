@@ -17,6 +17,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -52,9 +54,8 @@ internal class EndReads(
         if (sitting.ratedCount == 0) return
         stopWords()
         wordsReading = scope.launch {
-            readWords()
-            while (true) {
-                delay(sitting.nextMissedReturnIn(now()) ?: return@launch)
+            returnsOf(sitting).collectLatest {
+                redraw()
                 readWords()
             }
         }
@@ -71,6 +72,18 @@ internal class EndReads(
             draw(answer.toLessonStart())
             if (answer is LessonStartResult.Started) _effects.send(ReviewEffect.LessonStarted(lesson))
         }
+    }
+
+    private fun returnsOf(sitting: Sitting): Flow<Unit> = flow {
+        emit(Unit)
+        while (true) {
+            delay(sitting.nextMissedReturnIn(now()) ?: return@flow)
+            emit(Unit)
+        }
+    }
+
+    private fun redraw() {
+        onAnswer { server: ReviewServerView -> server }
     }
 
     private suspend fun readWords() {
