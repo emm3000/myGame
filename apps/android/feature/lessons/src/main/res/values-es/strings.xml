@@ -19,7 +19,6 @@
     <string name="lessons_go_to_lessons">Ir a tus lecciones</string>
     <string name="lessons_go_to_reviews">Ir a los repasos</string>
     <string name="lessons_kept_every_word">Estas palabras están cerca de su repaso</string>
-    <string name="lessons_kept_words">{count, plural, =1 {1 más está cerca de su repaso} other {{count, number,0} más están cerca de su repaso}}</string>
     <string name="lessons_lesson_aloud">Ahora dilas en voz alta</string>
     <string name="lessons_lesson_nothing_to_read">Ahora no hay palabras para leer.</string>
     <string name="lessons_lesson_read_words">Leer las palabras</string>

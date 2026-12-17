@@ -10,9 +10,9 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.ui.PlayerCopy
+import com.emm.mygame.core.ui.keptCountLineOf
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.lessons.R
-import com.emm.mygame.feature.lessons.keptCountLineOf
 
 @Composable
 internal fun WordPosition(reading: LessonWordsUiState.Reading, modifier: Modifier = Modifier) {
