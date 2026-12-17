@@ -45,7 +45,7 @@ class ReviewViewModel(
 
     private val voice = ReviewVoice(phoneVoice)
 
-    private val endReads = EndReads(learner, words, viewModelScope, ::follow)
+    private val endReads = EndReads(learner, words, viewModelScope, { serverNow(clock, server.gap) }, ::follow)
 
     val effects: Flow<ReviewEffect> = endReads.effects
 
@@ -69,6 +69,7 @@ class ReviewViewModel(
             ReviewIntent.ScreenHidden -> {
                 isShown = false
                 reads.cancel()
+                endReads.stopWords()
                 voice.stopOwn()
             }
             ReviewIntent.RetryTapped -> if ((_state.value as? ReviewUiState.Reviewing)?.isBusy != true) open()
@@ -105,6 +106,7 @@ class ReviewViewModel(
     private fun open(sitting: Sitting = server.sitting) {
         server = server.opened(sitting)
         reads.cancel()
+        endReads.stopWords()
         voice.stopOwn()
         _state.value = ReviewUiState.Loading
         endReads.readLearner()
@@ -154,7 +156,6 @@ class ReviewViewModel(
         if (reread.due.isEmpty()) return present(reread, isDealtFromStack = false)
         val end: ReviewUiState.NothingDue = ended ?: return
         _state.value = end.copy(isReviewDue = true)
-        endReads.readWordsAfter(server.sitting)
     }
 
     private fun edit(change: (ReviewUiState.Reviewing) -> ReviewUiState.Reviewing) {
