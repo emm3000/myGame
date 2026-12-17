@@ -13,12 +13,12 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:network` | The client generated from `apps/api/openapi.json`, in its build directory; one package per feature, named as in `core:model`, holding the `Api*` adapters that implement its ports and their `*Mapping` files; and `platform`, what names no game word: the endpoint, the bearer, the token store and `ApiRepositories`, which builds every `Api*` repository and which `AppBindings` binds, since the adapters stay `internal` and no `core` module names Koin |
 | `core:projection` | Pure Kotlin, JVM only: the countdowns the screens draw and the study reminder's rule |
 | `core:designsystem` | The tokens and components of `.claude/rules/ui-components.md`, in `art`, `control`, `field`, `frame`, `navigation`, `text` and `theme` |
-| `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`), with `voice` for Listen, Record and Play yours: the controls and `FrameVoice`, the flow of sounds and takes behind them; its `testFixtures` hold the matchers task screens' tests share |
+| `core:ui` | Composables shared by features that read the model, and the copy they draw (`android.ui.*`), with `voice` for Listen, Record and Play yours: the controls and `FrameVoice`, the flow of sounds and takes behind them; and `LessonBar`, the close button and the bar of the three `LessonPart`s, which a lesson's words and its reviews draw; its `testFixtures` hold the matchers task screens' tests share |
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:learning` | The due reviews, in `reviews`, with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
-| `feature:lessons` | The lessons at its root, a lesson's words in `words`, a text in `text` |
+| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
+| `feature:lessons` | The lessons at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, a text in `text` |
 | `feature:placement` | The placement offer and its run |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
 | `feature:today` | The Today tab: the first card and Keep going |
@@ -49,7 +49,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |
-| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words` and `text` and by `feature:today` at Read more, with Listen alone drawn by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
+| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text` and by `feature:today` at Read more, with Listen alone drawn by `feature:lessons`'s `words` at a word and by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
 
 ## The grammars
 
@@ -91,7 +91,8 @@ Starting a lesson:
 
 ## The shell
 
-- `FramedScreen`, in `feature:shell`, draws every signed-in screen in a `FrameKind`: `Home`, a tab's root, with no header; `Door` and `Task`, a header with the link back.
+- `FramedScreen`, in `feature:shell`, draws every signed-in screen in a `FrameKind`: `Home`, a tab's root, and `Lesson`, a part of a lesson, which draws its own close button, with no header; `Door` and `Task`, a header with the link back.
+- A lesson's third part is a destination of its own, `LessonReviews`, which `Navigator.openLessonReviews` puts in the place of `LessonWords`: no feature reads a feature, and closing either returns to the tab underneath.
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
 - `AppNavigationBar`, in `bar`, draws the three `Tab`s (Today, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
