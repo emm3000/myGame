@@ -13,6 +13,8 @@ import com.emm.mygame.feature.learning.reviews.ReviewNavigation
 import com.emm.mygame.feature.learning.reviews.ReviewRoute
 import com.emm.mygame.feature.learning.tab.ReviewTabNavigation
 import com.emm.mygame.feature.learning.tab.ReviewTabRoute
+import com.emm.mygame.feature.learning.wordlist.WordListRoute
+import com.emm.mygame.feature.learning.words.WordGroup
 import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.bar.Tab
 
@@ -41,8 +43,19 @@ internal fun EntryProviderScope<NavKey>.meEntry(navigator: Navigator) {
                 navigation = MeNavigation(
                     onSettingsOpen = { navigator.openAbove(Destination.Me, Destination.Settings) },
                     onHomeOpen = { navigator.openTab(Tab.Home) },
+                    onListOpen = { group: WordGroup ->
+                        navigator.openAbove(Destination.Me, Destination.WordList(group))
+                    },
                 ),
             )
+        }
+    }
+}
+
+internal fun EntryProviderScope<NavKey>.wordListEntry(navigator: Navigator) {
+    entry<Destination.WordList> { shown: Destination.WordList ->
+        SignedInFrame(kind = FrameKind.Door, navigator = navigator) {
+            WordListRoute(group = shown.group)
         }
     }
 }

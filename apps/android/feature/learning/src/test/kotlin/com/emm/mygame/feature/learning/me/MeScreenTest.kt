@@ -25,6 +25,7 @@ import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
+import com.emm.mygame.feature.learning.words.WordGroup
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -42,8 +43,13 @@ class MeScreenTest {
 
     private val sentIntents: MutableList<MeIntent> = mutableListOf()
 
-    private val navigation: MeNavigation =
-        MeNavigation(onSettingsOpen = { opened += "settings" }, onHomeOpen = { opened += "home" })
+    private val listsOpened: MutableList<WordGroup> = mutableListOf()
+
+    private val navigation: MeNavigation = MeNavigation(
+        onSettingsOpen = { opened += "settings" },
+        onHomeOpen = { opened += "home" },
+        onListOpen = { group: WordGroup -> listsOpened += group },
+    )
 
     private val keptOfEach: LearnerWords.KeptCounts = LearnerWords.KeptCounts(recall = 37, hold = 120, retained = 1199)
 
@@ -150,10 +156,16 @@ class MeScreenTest {
     }
 
     @Test
-    fun `a group is no door`() {
+    fun `each group is a door to its list`() {
         show(manyInEach)
 
-        composeRule.onAllNodes(hasText("Puedes leer", substring = true) and hasClickAction()).assertCountEquals(0)
+        val titles: List<String> =
+            listOf("Palabras para practicar: 3", "Puedes leer: 38", "Puedes nombrar: 121", "Aprendidas: 1\u202F200")
+        titles.forEach { title: String ->
+            composeRule.onNode(hasText(title) and hasClickAction()).performScrollTo().performClick()
+        }
+
+        assertEquals(WordGroup.entries.toList(), listsOpened)
     }
 
     @Test

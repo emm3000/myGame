@@ -103,4 +103,10 @@
     <string name="review_waiting">Sending…</string>
     <string name="review_wrong">That is not correct.</string>
     <string name="review_yours">Your answer: {answer}</string>
+    <string name="word_list_all_kept">{count, plural, =1 {1 word here is close to its review. You see it after the review.} other {{count, number,0} words here are close to their review. You see them after the review.}}</string>
+    <string name="word_list_can_name">Can name</string>
+    <string name="word_list_can_read">Can read</string>
+    <string name="word_list_empty">No words here right now.</string>
+    <string name="word_list_learned">Learned</string>
+    <string name="word_list_to_work_on">Words to work on</string>
 </resources>

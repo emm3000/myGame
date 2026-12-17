@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.learning.me
 
 import com.emm.mygame.feature.learning.words.LearnedWord
+import com.emm.mygame.feature.learning.words.WordGroup
 
 sealed interface MeUiState {
 
@@ -11,11 +12,4 @@ sealed interface MeUiState {
     data class Content(val learnedLast: List<LearnedWord>, val counts: List<WordCount>) : MeUiState
 
     data class WordCount(val group: WordGroup, val count: Int)
-
-    enum class WordGroup {
-        ToWorkOn,
-        CanRead,
-        CanName,
-        Learned,
-    }
 }

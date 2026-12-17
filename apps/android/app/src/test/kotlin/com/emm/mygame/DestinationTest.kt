@@ -3,6 +3,7 @@ package com.emm.mygame
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.feature.learning.words.WordGroup
 import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -17,6 +18,7 @@ class DestinationTest {
             Destination.ReviewTab,
             Destination.Me,
             Destination.Settings,
+            Destination.WordList(WordGroup.CanName),
             Destination.Review,
             Destination.LessonWords(LessonId("lesson-2")),
             Destination.LessonReviews(LessonId("lesson-2")),
@@ -46,6 +48,7 @@ class DestinationTest {
             "com.emm.mygame.Destination.ReviewTab",
             "com.emm.mygame.Destination.Me",
             "com.emm.mygame.Destination.Settings",
+            "com.emm.mygame.Destination.WordList",
             "com.emm.mygame.Destination.Review",
             "com.emm.mygame.Destination.Placement",
             "com.emm.mygame.Destination.LessonWords",
@@ -71,6 +74,7 @@ class DestinationTest {
             "com.emm.mygame.Destination\$ReviewTab",
             "com.emm.mygame.Destination\$Me",
             "com.emm.mygame.Destination\$Settings",
+            "com.emm.mygame.Destination\$WordList",
             "com.emm.mygame.Destination\$Review",
             "com.emm.mygame.Destination\$Placement",
             "com.emm.mygame.Destination\$LessonWords",

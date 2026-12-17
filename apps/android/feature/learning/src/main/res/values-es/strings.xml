@@ -103,4 +103,10 @@
     <string name="review_waiting">Enviando…</string>
     <string name="review_wrong">No es correcto.</string>
     <string name="review_yours">Tu respuesta: {answer}</string>
+    <string name="word_list_all_kept">{count, plural, =1 {1 palabra de aquí está cerca de su repaso. La verás después del repaso.} other {{count, number,0} palabras de aquí están cerca de su repaso. Las verás después del repaso.}}</string>
+    <string name="word_list_can_name">Puedes nombrar</string>
+    <string name="word_list_can_read">Puedes leer</string>
+    <string name="word_list_empty">Ahora no hay palabras aquí.</string>
+    <string name="word_list_learned">Aprendidas</string>
+    <string name="word_list_to_work_on">Palabras para practicar</string>
 </resources>

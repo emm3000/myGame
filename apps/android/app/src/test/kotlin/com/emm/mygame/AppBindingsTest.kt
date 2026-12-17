@@ -14,11 +14,11 @@ import com.emm.mygame.feature.account.signup.SignUpViewModel
 import com.emm.mygame.feature.account.verification.VerifyEmailViewModel
 import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewViewModel
+import com.emm.mygame.feature.learning.wordlist.WordListViewModel
+import com.emm.mygame.feature.learning.words.WordGroup
 import com.emm.mygame.feature.lessons.text.LessonsTextViewModel
 import com.emm.mygame.feature.lessons.words.LessonVisit
 import com.emm.mygame.feature.lessons.words.LessonWordsViewModel
-import java.io.File
-import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Test
@@ -26,6 +26,8 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.verify.definition
 import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
+import java.io.File
+import kotlin.reflect.KClass
 
 @OptIn(KoinExperimentalAPI::class)
 class AppBindingsTest {
@@ -42,6 +44,7 @@ class AppBindingsTest {
                 definition<LessonsTextViewModel>(TextId::class),
                 definition<LessonWordsViewModel>(LessonVisit::class),
                 definition<ReviewViewModel>(DealtReviews::class),
+                definition<WordListViewModel>(WordGroup::class),
             ),
         )
     }
