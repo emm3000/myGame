@@ -104,12 +104,10 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [x] Android smoke (`docs/qa/android.md`, #1194) on the trunk after #1659–#1671. Run 4 passed 7 of 7 before that wave; run 5 passed 7 of 7 on 2026-11-21, and the bug it found (#1688) was fixed by #1698.
 
 #### 2. Deploy and production (owner)
-- [ ] #1660 (#1650): open the Report, finish a building in another tab, then close the Report. The next Report shows that news and does not mark it read early. Neon gets migration 0045 (report_served_at) at deploy.
 - [ ] #1662 (#1649): after deploy, request forgot-password once on prod-like preview. The mail arrives and the response is the same as for an unknown address. The cap (5 pending per instance) cannot be hit by hand.
 - [x] Confirm that Neon applied migration 0045 (`players.report_served_at`) on the first deploy after #1660.
 
 #### 3. Android (15)
-- [x] #1519 (#1367): texts moved to their own read. On Android, the school's text list shows titles and a text opens through `GET /town/texts/{id}`; a text not reached reads its own not-open state. Measure a town read's size with many texts on a real account.
 - [x] #1530 (#1528): Android model only; the town home's status strip already drew a running released lesson's countdown by band and set. Confirm it still does on the emulator.
 - [x] #1581 (#1573): Android: open a refused verify link, background the app, `adb shell am kill com.emm.mygame`, then return. It still shows the refused link and sends no token. The emulator run was waived.
 - [ ] #1587 (#834): TalkBack on Android reads the school's lesson theme, the shown lesson and the words-page theme in English. The emulator screenshots and the remove-the-marks mutation check were not run.
@@ -128,7 +126,6 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 #### 4. Web (32). The web is parked by ADR 043, so check these when it is unparked.
 - [ ] #1517 (#1042): docs only; S22's not-yet-shipped mark removed. Check the S22 row against the shipped screens in the smoke.
 - [ ] #1518 (#1002): the News screen and the Report's news name a stopped build's refund (*Recuperaste: ...*); an all-zero refund draws nothing.
-- [ ] #1524 (#1521, pending CI): the town home's stable and retained word counts, and a place card's *n of m words* need; none at top level.
 - [ ] #1516 (#1281, pending CI): the web school lists the texts reached, newest first; a text opens on its own read; a word under 7 days shows its gloss beside it, a stable word on tap, a second tap closes it; a text not reached reads *nothing to read*.
 - [ ] #1529 (#1522, pending CI): after a correct review that opens a building level, the web verdict reads *Ya tienes ... nivel N*; none on a wrong answer.
 - [ ] #1523 (#1064): the web settings screen changes the scaffold (es / none), shows *Saving...* then *Saved.*; a refusal and an unreachable api each restore the stored value. `ScaffoldChoice` moved to the design system and its keys were renamed to `scaffold.*`: recheck sign-up's picker too.
@@ -138,7 +135,6 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1541 (#1537 seam): no visible change is expected. Spot-check that the town, school, map and report still read the same in Spanish, since 102 files moved to `Label` props.
 - [ ] #1544 (#1536): the web school, placement and report draw chrome by phase (Spanish / English over Spanish / English) and fixed copy in the scaffold; under none everything is English. Known gap: the school's reviews link stays Spanish until #1535 merges.
 - [ ] #1545 (#1537): the web map (terrain, jobs, clean-up, job-out) and the signed-in routes draw chrome by phase, with refusals and loading in the scaffold. Known gaps: news, report and reviews routes still pass `es`; a job-out time in the both phase shows English only.
-- [ ] #1546 (#1535): the web town home, buildings, slots, resources, seasons and news draw chrome by phase. Known gaps: finish times in the both phase show English only (#1547); months and "y" stay Spanish (#1542).
 - [ ] #1548 (#1542): under none or in the English phase, dates past tomorrow show English months, and amounts join with "and".
 - [ ] #1547 / PR #1551 (pending): in the both phase, a countdown due tomorrow shows *tomorrow* over *mañana*. Check the layout of `WaitingUpgrades.tsx:38`, where a `' · '` separator sits beside a two-line column. It is unverified because screenshots were waived.
 - [ ] #1552 (#1538 E1): signed in, the review card, refusals, settings, verification banner and sign-out are in the scaffold language whatever the phase; under none everything is English, including the cap refusal's time.
@@ -147,22 +143,16 @@ This one list replaces the scattered per-PR lines above. Tick each item when it 
 - [ ] #1564 (#1558): under none, a recognition's choices and its verdict's right answer are the English definitions, marked `lang="en"`; under es, the Spanish glosses.
 - [ ] #1566 (#1559): Settings keeps focus on the picked radio while saving; sign-up shows *You can change it at any time in Settings.*; a pick during sign-up submit is ignored.
 - [ ] #1569 (#1568): under none the recall cue is the English definition, marked `lang="en"`; under es, the Spanish gloss marked `lang="es"`.
-- [ ] #1567 (#1560): on the town home, a season ending within a minute and a card whose resources arrive within a minute count down every second.
 - [ ] #1572 (#1557): in the web placement walk, focus moves to the new word or end line after each step. Under none the choices are marked `lang="en"`, under es `lang="es"`. Try it with a keyboard and a screen reader.
-- [ ] #1571 (#1561): on the town home the newest text's English title is marked `lang="en"` inside its Spanish line.
 - [ ] #1590 (#854): with the device clock set 3+ s ahead, the web Report re-reads at `nextDueAt`, timed from the server's `readAt`. Screenshot waived.
-- [ ] #1609 (#1596): on the web town home, in a countdown's last minute, type in the office form faster than once a second; every countdown keeps ticking. Check at 360 px and 1280 px (screenshots waived).
 - [ ] #1611 (#1595): web school text page. Check four states: loading, before a tap, the Spanish gloss open, and the English definition open. The support region announces on a tap (screen reader). Screenshots waived.
-- [ ] #1624 (#1601): web school full-cap line and town home place cards. Figures take `tabular-nums` one by one, with no shift while the numbers change. Check at 360 px and 1280 px in the es, both and en phases (screenshots waived).
 - [ ] #1631 (#1628): on the web school text page, the tap word still looks and behaves the same (focus ring, expanded state, the support region opens) in light and dark mode. Screenshots waived.
 - [ ] #1630 (#1627): leave the web Report open across local midnight. The next-review line and the news rows turn their day at 00:00. Screenshot waived.
 - [ ] #1643 (#1639): leave the web Report open, put the laptop to sleep across midnight, then wake it. The next-review line shows the new day right away, with no new read. Screenshot waived.
-- [ ] #1641 (#1634): on the web town home, place cards show the level number in `tabular-nums`; on the school, the full-cap word count does too. Check in the es, both and en phases (screenshots waived).
 
 #### 5. Bugs and follow-ups found, not yet ticketed (details on #1497)
 - [x] **Android learning-cap bug**, the twin of #1657: `SchoolContent.kt:66,75,140` compares `words.size`. A player sees a lesson blocked that the api would accept. Fix this first.
 - [ ] Web skill verdict drawn as chrome, the twin of #1652 (`RatedVerdictLines.tsx`).
-- [x] `GET /report` from lesson words moves the served instant (#1660).
 - [x] No pg pool or statement timeout (`connectPostgres.ts:13`, #1662).
 - [x] Check 6 reader gaps: past and participle in one set, the *have* lookback, 's never read as *has*, relative *that* (#1664, #1667).
 - [ ] `LessonWordsScreen` ignores `support.shown` (#1663).

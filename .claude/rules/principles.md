@@ -18,14 +18,14 @@ The simplest structure that passes the criteria and respects the layers. A plain
 ## SOLID, with its tests
 
 - **Single responsibility**: a module has one reason to change. Test: can you name what it does without "and". A god file or class fails it; the size limits and caps are in `typescript-style.md`.
-- **Open/closed**: a new building or resource is a new data entry or union member, not an edit to a `switch` or `when` in five files. Test: adding the sixth building touches how many files.
+- **Open/closed**: a new review format or refusal is a new data entry or union member, not an edit to a `switch` or `when` in five files. Test: adding a fourth review format touches how many files.
 - **Liskov**: an adapter is substitutable for its port in every test the port has. Test: the port's contract test passes against every adapter.
 - **Interface segregation**: a port exposes what one use case needs. Test: is any method unused by every caller.
 - **Dependency inversion**: the domain declares the port, the app implements it. Test: the leak check and `scripts/mygame-structure-check` in `architecture.md` are empty, and `checkModuleBoundaries` in `android-architecture.md` is green.
 
 ## DRY, with its caveat
 
-Duplicate knowledge is a defect: a resource formula written twice diverges. Duplicate code that encodes different knowledge is fine: two mappers that look alike today and will not change together stay apart. Extract on the third occurrence, or on the first when the knowledge is a game rule.
+Duplicate knowledge is a defect: a memory formula written twice diverges. Duplicate code that encodes different knowledge is fine: two mappers that look alike today and will not change together stay apart. Extract on the third occurrence, or on the first when the knowledge is a learning rule.
 
 ## Flat control flow
 

@@ -8,7 +8,7 @@ paths:
 
 Covers the TypeScript side: the server (`apps/api`), the web (`apps/web`) and the shared packages. The native clients follow `android-architecture.md`.
 
-Hexagonal. The game rules live in `packages/domain` and know nothing about HTTP, the database or React. Everything else is an adapter.
+Hexagonal. The learning rules live in `packages/domain` and know nothing about HTTP, the database or React. Everything else is an adapter.
 
 ## Layers and the dependency direction
 
@@ -59,10 +59,10 @@ The only source of copy (ADR 038): `es.json` and `en.json`, ICU MessageFormat, o
 
 ## `packages/domain`
 
-- **Entities** hold identity and invariants (`Town`, `BuildingWork`). Invariants are enforced in constructors or factory functions that return `Result<T, DomainError>`, never by a validator called later.
-- **Value objects** are immutable and compared by value (`Duration`, `SiteAddress`, `TownName`). Arithmetic lives on them, not on the caller.
+- **Entities** hold identity and invariants (`MemoryCard`). Invariants are enforced in constructors or factory functions that return `Result<T, DomainError>`, never by a validator called later.
+- **Value objects** are immutable and compared by value (`Duration`, `Instant`). Arithmetic lives on them, not on the caller.
 - **Use cases**: a use case is one class in `application/` with a constructor and one `execute`; it opens the unit of work it needs and returns `Result`. A step it shares is a function beside it. A use case never imports another use case. A step is imported across features only from a feature to its right in the api's order.
-- **Ports** are interfaces the domain needs the outside to fulfil: `TownRepository`, `Clock`, `IdGenerator`. A port is an interface in the `domain/` folder of its feature. Adapters implement them in `apps/api`.
+- **Ports** are interfaces the domain needs the outside to fulfil: `CardRepository`, `Clock`, `IdGenerator`. A port is an interface in the `domain/` folder of its feature. Adapters implement them in `apps/api`.
 - **Use-case admission**: a use case earns a file when it enforces a rule or coordinates more than one port. A pass-through from a route to a repository is not a use case; the route calls the repository.
 
 ## Errors
@@ -71,9 +71,9 @@ Failure modes are a sealed discriminated union:
 
 ```ts
 export type DomainError =
-  | { readonly kind: 'NotEnoughResources'; readonly missing: Stocks }
-  | { readonly kind: 'WaitingListFull'; readonly cap: number }
-  | { readonly kind: 'TownNotFound'; readonly playerId: PlayerId }
+  | { readonly kind: 'ReviewNotDue'; readonly wordId: WordId; readonly dueAt: Instant }
+  | { readonly kind: 'LessonNotFound'; readonly lessonId: LessonId }
+  | { readonly kind: 'AccountNotFound'; readonly playerId: PlayerId }
 ```
 
 A use case returns `Result<T, DomainError>`; it never throws. An adapter maps `kind` to an HTTP status in one place (`apps/api`, `respondRefusal`) and answers the `kind` with its typed `params`, the refusal's fields, never a player-facing line (ADR 038); each client reads the same `ApiError` from `packages/contracts` and renders the line from `packages/catalog`: the web and the api from `refusal.<Kind>`, Android from its module's `android.<module>.*refusal*` keys until Android shares the catalog key set. A new failure mode is a new member of the union, never a new `class extends Error`.
@@ -84,7 +84,7 @@ A use case returns `Result<T, DomainError>`; it never throws. An adapter maps `k
 
 ## Lazy evaluation
 
-Resource state is `(amount, at, ratePerHour, capacity, fullSince)`, `fullSince` the instant the store reached the capacity, null while it is under it. Reading a town's resources computes `max(amount, min(capacity, amount + rate * elapsed(at, now)))` and never writes: a stock under the capacity accrues up to it, a stock at or above it (a refund may exceed it) stays frozen until spending brings it under (ADR 005, amendment). A mutation (spend, upgrade finished) first materializes the current amount at `now`, then applies the change, then stores `(newAmount, now, fullSince)`: a store at or above the capacity after the change keeps the `fullSince` it held, or takes the instant it crossed the capacity before the change (the change's own instant when a credit pushed it over); a store under the capacity clears it. Finished queue items are resolved the same way, on read, for the town being read only. Nothing scans all towns.
+A card stores its state, step, stability, difficulty, last review and entry instant. Its retrievability and its due instant are derived on read from those and `now` (ADR 005 for the principle, ADR 036 for memory), and a read never writes. No process advances a card: a review stores the new state at its own instant, and nothing scans all players.
 
 ## `packages/contracts`
 

@@ -16,7 +16,7 @@ The gate already drives every screen on Robolectric (`apps/android/CLAUDE.md`). 
 ## Admission
 
 - A case is admitted only if it cites a PRD row or an ADR section that exists on trunk, and only if it needs a device. A check a Robolectric test can make becomes a ticket for a gate test instead (`.claude/rules/android-testing.md`).
-- The plan holds at most 30 cases, and at most 8 of them are the smoke suite. It holds 27 today, 5 of them smoke: SMK-02, SMK-05 and WRD-01 left with the town's screens (#2760). A new case replaces one, and the id of a case that leaves is never used again.
+- The plan holds at most 30 cases, and at most 8 of them are the smoke suite. It holds 27 today, 5 of them smoke: SMK-02, SMK-05 and WRD-01 left in #2760. A new case replaces one, and the id of a case that leaves is never used again.
 - Edge cases come from the numbers the ADRs already hold: the 7 days of stability where a recall becomes a sentence recall (ADR 065), and midnight for the reminder's time (ADR 046).
 - **Main Street.** ADR 057 replaced the old home screen with the tabs (*One back stack, Today at its base*) and draws the review's and the word reading's way on and verdict in flow at the foot of their content, with no dock (#2003, #2004). A case outside *Rendering* checks only what the server answers and the catalog line drawn for it, never where a control sits, so it survives those tickets. A case about the layout they move waits in *Rendering*.
 - Every expected result below was checked against trunk's code, the catalog keys in `packages/catalog/en.json` and `es.json`, and the ADRs, never against a comment.
@@ -78,7 +78,7 @@ SELECT id AS player_id FROM players WHERE lower(email) = lower('qa-none-wrd02@qa
 
 ### Recipe: seed cards
 
-A word counts only as a card, and a lesson reads as studied once any of its words is a card (`holdsLessonCards` in `packages/domain`, the rule behind `isStudied`). A **stable word** has a stability of 7 or more. A **retained word** also has a `retained_at`, which the schema holds equal to `last_review_at` (ADR 045, *The words a town holds*). Take the words of the 70 lessons in curriculum order:
+A word counts only as a card, and a lesson reads as studied once any of its words is a card (`holdsLessonCards` in `packages/domain`, the rule behind `isStudied`). A **stable word** has a stability of 7 or more. A **retained word** also has a `retained_at`, which the schema holds equal to `last_review_at` (ADR 045). Take the words of the 70 lessons in curriculum order:
 
 ```sh
 words=$(jq -rn '[inputs.wordIds[]] | map(@sh) | join(",")' apps/api/content/lessons/lesson-{1..70}.json)
@@ -308,14 +308,14 @@ For more than one image, write one `mktree` line per file. Link an image as `htt
 
 ### Sessions
 
-#### SMK-01 Sign up with Spanish help, and be asked for no town · P0 · smoke
+#### SMK-01 Sign up with Spanish help, and land on Today · P0 · smoke
 
 Source: PRD M1; ADR 038, *The setting*; ADR 063, section 4
 Setup: none; the app signed out, the phone in English
 
 1. Create an account, choosing Spanish as the help language.
 2. Verify the app opens on Today, its first card reading `android.today.today_study`, *Estudiar la lección 1*.
-3. Verify the bar holds three tabs, `android.shell.shell_navigation_today`, *Hoy*, `android.shell.shell_navigation_learn`, *Aprender*, and `android.shell.shell_navigation_me`, *Yo*. Open each. Verify none asks for a name, and that system Back from Learn and from Me shows Today (ADR 057, *The navigation bar*).
+3. Verify the bar holds three tabs, `android.shell.shell_navigation_today`, *Hoy*, `android.shell.shell_navigation_learn`, *Aprender*, and `android.shell.shell_navigation_me`, *Yo*. Open each. Verify that system Back from Learn and from Me shows Today (ADR 057, *The navigation bar*).
 4. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same account · P1 · full
@@ -395,7 +395,7 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
 Source: ADR 036, *The rules*, rules 4, 5 and 9
-Setup: a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, *town*, its `last_review_at` one minute later (*Recipe: seed cards*)
+Setup: a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, its `last_review_at` one minute later (*Recipe: seed cards*)
 
 1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
@@ -403,7 +403,7 @@ Setup: a fresh `none` account with two cards due for their day-2 recall, the wor
 4. Verify the field still holds `shcool` with its trailing space, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
 5. With the keyboard closed, ask for a hint. Verify the keyboard stays closed, `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, is in view with no scroll, and the field is unchanged.
 6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.*
-7. Go on to the second recall, *We have a school in our ____.* It opens with the keyboard closed: tap the field, then type `twon` on the keyboard's keys, hide the keyboard with back and send it with *Check*. Verify the same near-miss line, in view, and the keyboard still closed.
+7. Go on to the second recall, *We have a school in our ____.* It opens with the keyboard closed: tap the field, then type the word with its second and third letters swapped on the keyboard's keys, hide the keyboard with back and send it with *Check*. Verify the same near-miss line, in view, and the keyboard still closed.
 8. Tap the field, and with the keyboard open scroll to *Ask for a hint* and tap it. Verify the keyboard stays open, *It starts with “t” and has 4 letters.* is in view above it, and a letter tapped next is typed with no other tap. Correct the word and check it. Verify *Correct.*
 9. Verify `review_log` holds two rows, `recall` and `hard`, the first with `near_miss_answer = 'shcool '`, the space kept, since nothing trims the answer before it is stored (`answerReview.ts`), and the second with `twon`. Check it between brackets, `'[' || near_miss_answer || ']'`, so the space shows (*Recipe: what was rated*).
 
@@ -448,17 +448,17 @@ Until #2700 merges, step 3 fails: the count does not rise until Learn is opened.
 #### NET-01 Each send cut before it leaves says so, and its retry counts once · P0 · learning
 
 Source: PRD M1, S1, S26, S27; ADR 036, *The rules*, rule 8
-Setup: a fresh `none` account; the word at position 7, *people*, a sentence recall due, and the word at position 6, *town*, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
+Setup: a fresh `none` account; the word at position 7, *people*, a sentence recall due, and the word at position 6, due for its day-2 recall (*Recipe: seed cards*). Every cut and every return is *Recipe: a cut network*
 
 1. **Lesson start.** Open Learn, cut the network and study lesson 1. Verify `android.lessons.lessons_refusal_unexpected`, *We could not reach the server. Try again in a moment.*, under the lesson. Put the network back and study it again. Verify *Word 1 of 5*, and 5 cards more for the player in `cards`.
 2. **Own sentence.** Type `I go home at five.` under the word, cut the network and tap `android.lessons.lessons_sentence_check`, *Check my sentence*. Verify `android.lessons.lessons_sentence_unavailable`, *The check is not available now. Your sentence was not checked. Try again later.*, the sentence still in its field, and no row in `sentence_feedback_requests`. Put the network back and check again. Verify one row there; the line is the same, since the run's api has no AI service.
 3. **Hint.** Walk to the fifth word and start the reviews. On *Many ____ work at the school.*, drawn with the meanings of *work* and *school* inside it, cut the network and ask for a hint. Verify `android.learning.review_unreachable`, *We could not reach the server. Try again in a moment.*, in view with no scroll. Put the network back and ask again. Verify *It starts with “p” and has 6 letters.* This is a sentence's hint; step 6 cuts a recall's.
 4. **Answer, a sentence.** Write `many people work at school`, cut the network and check it. Verify the same line and the sentence still in its field. Put the network back and check again. Verify the comparison, *Missing from yours: the*.
 5. **Grade.** Cut the network and choose *I had the word*. Verify the same line, with the comparison and its two choices still there. Put the network back and choose it again. Verify *Close. You had the word.*
-6. **Hint, then an answer, a word.** On *We have a school in our ____.*, cut the network and ask for a hint. Verify the same line. Put the network back, type `twon` and send it with *Check*. Verify `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*, and the word still in its field: a cut hint sent no answer, so the word is sent at once.
-7. Correct the word to `town`, hide the keyboard with back, cut the network and send it with *Check*, never with the keyboard's *Done*. Verify the same line, the keyboard still closed, and the word still in its field. Put the network back and ask for a hint. Verify *It starts with “t” and has 4 letters.* Check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of, whatever was asked since. Type it again and check it. Verify *Correct.*
-8. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for *town*, `hard`, with `near_miss_answer = 'twon'`.
-9. **Session check.** Stop the app (`adb -s emulator-<port> shell am force-stop com.emm.mygame`), cut the network and open the app (`adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity`). It may read `android.account.sign_in_checking_session`, *Checking your session…*, for a moment. Verify it then shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in to your town*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
+6. **Hint, then an answer, a word.** On *We have a school in our ____.*, cut the network and ask for a hint. Verify the same line. Put the network back, type the word at position 6 with its second and third letters swapped and send it with *Check*. Verify `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*, and the word still in its field: a cut hint sent no answer, so the word is sent at once.
+7. Correct the word, hide the keyboard with back, cut the network and send it with *Check*, never with the keyboard's *Done*. Verify the same line, the keyboard still closed, and the word still in its field. Put the network back and ask for a hint. Verify *It starts with “t” and has 4 letters.* Check again. Verify the reviews are read again and the same review comes back with an empty field: the phone never resends a word it cannot know the fate of, whatever was asked since. Type it again and check it. Verify *Correct.*
+8. Verify `review_log` holds one row for *people*, `hard` with the grade `close`, and one for the word at position 6, `hard`, with `near_miss_answer` holding the swapped spelling.
+9. **Session check.** Stop the app (`adb -s emulator-<port> shell am force-stop com.emm.mygame`), cut the network and open the app (`adb -s emulator-<port> shell am start -n com.emm.mygame/.MainActivity`). It may read `android.account.sign_in_checking_session`, *Checking your session…*, for a moment. Verify it then shows `android.account.sign_in_brand`, *Townword*, over `android.account.sign_in_unreachable`, *We could not reach the server. Try again in a moment.*, and `android.account.sign_in_retry`, *Try again*, with no field and no `android.account.sign_in_title`, *Sign in*. These lines are in the phone's language on both accounts, since the player's is not read yet. Put the network back and tap *Try again*. Verify Today opens, still signed in.
 
 ### Learned words
 
@@ -475,7 +475,7 @@ Setup: a fresh `none` account; 49 retained cards not due, and the word at positi
 
 #### WRD-03 A hint keeps a word from being learned, and a miss takes one out · P1 · full
 
-Source: ADR 045, *Considered options* (*The decision, together*), *The words a town holds*; ADR 036, *The rules*, rule 5; ADR 065, section 3
+Source: ADR 045, *Considered options* (*The decision, together*); ADR 036, *The rules*, rule 5; ADR 065, section 3
 Setup: a fresh `none` account; 48 retained cards not due; the word at position 49, *level*, retained and due, and the word at position 50, *tomorrow*, stable, not retained and due, its `last_review_at` one minute later (*Recipe: seed cards*)
 
 1. Verify the player has 49 learned words.

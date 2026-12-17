@@ -2,7 +2,7 @@
 
 Status: proposal. Every fact below is a proposal until the author accepts it; the frames and the es glosses wait on the content review (`docs/research/english-pivot/decisions.md` §3.6). The rules each line relies on are ADR 036's; the Spanish lines a player reads around a lesson are in `packages/catalog/es.json`.
 
-A **lesson** brings a set of new words in through the library's study slot (ADR 036, rule 6), grouped by a theme, never by a semantic set (§3.2). Each **item** is one word: its lemma, its part of speech, its NGSL 1.2 rank, one US-English example frame, the frame's gapped form for recall, and one gloss per scaffold language (§3.4). The target is American English (ADR 035); S39 serves the `es` gloss only, addressed as tú where a gloss addresses anyone (ADR 036, Consequences).
+A **lesson** brings a set of new words in, their cards entering at its start (ADR 063, section 4), grouped by a theme, never by a semantic set (§3.2). Each **item** is one word: its lemma, its part of speech, its NGSL 1.2 rank, one US-English example frame, the frame's gapped form for recall, and one gloss per scaffold language (§3.4). The target is American English (ADR 035); S39 serves the `es` gloss only, addressed as tú where a gloss addresses anyone (ADR 036, Consequences).
 
 ## The word list
 
@@ -10,7 +10,7 @@ Every rank on this page is the `SFI Rank` of `NGSL_12_stats.csv`, the NGSL 1.2 (
 
 ## Lesson 1
 
-**Theme:** *At home and at work*, es *En casa y en el trabajo*. The five words name the places and things of an ordinary day, where the player lives, studies, works, pays and eats, not five members of one category (§3.2, `decisions.md` §14.1). Lesson 1 is the first of the 16 chrome lessons (ADR 037): its five words name the town's homes, school, work, money and food.
+**Theme:** *At home and at work*, es *En casa y en el trabajo*. The five words name the places and things of an ordinary day, where the player lives, studies, works, pays and eats, not five members of one category (§3.2, `decisions.md` §14.1). Lesson 1 is the first of the 16 chrome lessons (ADR 037): its five words are *home*, *school*, *work*, *money* and *food*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -59,11 +59,11 @@ Worked against ADR 036, rule 4, each with the NGSL 1.2 list above. *Wok* for *wo
 
 The other fifteen chrome lessons (ADR 037, #741) teach the rest of the closed list of `chrome.md`, 75 words, so the 16 chrome lessons teach its 80 words, lesson 1's five among them. Every lesson teaches 5 card words under one theme, and every theme, which the client shows, uses only frame words and words of the list, and no lesson is a semantic set: the four seasons go to lessons 3, 4, 6 and 8, *material* and *power* to lessons 5 and 7, and the three terrains (*field*, *river*, *hill*) to lessons 11, 9 and 14; the buildings, the three map units (*region*, *area*, *site*) and *start*, *stop* and *end* are spread the same way.
 
-Each frame follows the frame rule as lesson 1's does: its lemma once, in its own form, every other word a frame word or a card word of an earlier lesson (inflected forms included, *homes* in lesson 5, *works* in lesson 8). The order of the lessons is the order that rule allows: *people*, *need* and *go* come in lesson 2 so the later frames can say them. Every frame has no number and no proper name, and contracts its negatives, as lesson 1's does. Every definition uses only frame words and band 1 words and never its own lemma (ADR 037, check 5). Every lesson lasts 300 content seconds and needs school level 1, as lesson 1 does, and its skill raises money by 5 %, as every lesson's does (ADR 045).
+Each frame follows the frame rule as lesson 1's does: its lemma once, in its own form, every other word a frame word or a card word of an earlier lesson (inflected forms included, *homes* in lesson 5, *works* in lesson 8). The order of the lessons is the order that rule allows: *people*, *need* and *go* come in lesson 2 so the later frames can say them. Every frame has no number and no proper name, and contracts its negatives, as lesson 1's does. Every definition uses only frame words and band 1 words and never its own lemma (ADR 037, check 5).
 
 ### Lesson 2
 
-**Theme:** *What people need*, es *Lo que la gente necesita*. **Skill:** material, 5 %.
+**Theme:** *What people need*, es *Lo que la gente necesita*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 3
 
-**Theme:** *A job in spring*, es *Un trabajo en primavera*. **Skill:** power, 5 %.
+**Theme:** *A job in spring*, es *Un trabajo en primavera*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -87,7 +87,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 4
 
-**Theme:** *Summer work*, es *Trabajo de verano*. **Skill:** money, 5 %.
+**Theme:** *Summer work*, es *Trabajo de verano*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -99,7 +99,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 5
 
-**Theme:** *Build a home*, es *Construir un hogar*. **Skill:** food, 5 %.
+**Theme:** *Build a home*, es *Construir un hogar*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -111,7 +111,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 6
 
-**Theme:** *News to read*, es *Noticias para leer*. **Skill:** material, 5 %.
+**Theme:** *News to read*, es *Noticias para leer*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -123,7 +123,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 7
 
-**Theme:** *The team starts today*, es *El equipo empieza hoy*. **Skill:** power, 5 %.
+**Theme:** *The team starts today*, es *El equipo empieza hoy*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -135,7 +135,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 8
 
-**Theme:** *At the office*, es *En la oficina*. **Skill:** money, 5 %.
+**Theme:** *At the office*, es *En la oficina*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -147,7 +147,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 9
 
-**Theme:** *Work by the river*, es *Trabajo junto al río*. **Skill:** food, 5 %.
+**Theme:** *Work by the river*, es *Trabajo junto al río*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -159,7 +159,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 10
 
-**Theme:** *Clean-up day*, es *Día de limpieza*. **Skill:** material, 5 %.
+**Theme:** *Clean-up day*, es *Día de limpieza*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -171,7 +171,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 11
 
-**Theme:** *Out in the region*, es *Por la región*. **Skill:** power, 5 %.
+**Theme:** *Out in the region*, es *Por la región*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -183,7 +183,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 12
 
-**Theme:** *Words to study*, es *Palabras para estudiar*. **Skill:** money, 5 %.
+**Theme:** *Words to study*, es *Palabras para estudiar*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -195,7 +195,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 13
 
-**Theme:** *Goals for the year*, es *Metas para el año*. **Skill:** food, 5 %.
+**Theme:** *Goals for the year*, es *Metas para el año*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -207,7 +207,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 14
 
-**Theme:** *Ready for winter*, es *Listos para el invierno*. **Skill:** material, 5 %.
+**Theme:** *Ready for winter*, es *Listos para el invierno*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -219,7 +219,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 15
 
-**Theme:** *The next area*, es *La siguiente zona*. **Skill:** power, 5 %.
+**Theme:** *The next area*, es *La siguiente zona*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -231,7 +231,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 16
 
-**Theme:** *The report*, es *El informe*. **Skill:** money, 5 %.
+**Theme:** *The report*, es *El informe*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -257,7 +257,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 17
 
-**Theme:** *Good to know*, es *Es bueno saberlo*. **Skill:** food, 5 %.
+**Theme:** *Good to know*, es *Es bueno saberlo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -269,7 +269,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 18
 
-**Theme:** *My first day*, es *Mi primer día*. **Skill:** material, 5 %.
+**Theme:** *My first day*, es *Mi primer día*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -281,7 +281,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 19
 
-**Theme:** *A day with children*, es *Un día con niños*. **Skill:** power, 5 %.
+**Theme:** *A day with children*, es *Un día con niños*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -293,7 +293,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 20
 
-**Theme:** *Things you like*, es *Cosas que te gustan*. **Skill:** money, 5 %.
+**Theme:** *Things you like*, es *Cosas que te gustan*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -305,7 +305,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 21
 
-**Theme:** *Life in a new place*, es *La vida en un lugar nuevo*. **Skill:** food, 5 %.
+**Theme:** *Life in a new place*, es *La vida en un lugar nuevo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -317,7 +317,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 22
 
-**Theme:** *Fixing a problem*, es *Resolver un problema*. **Skill:** material, 5 %.
+**Theme:** *Fixing a problem*, es *Resolver un problema*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -329,7 +329,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 23
 
-**Theme:** *Write it well*, es *Escríbelo bien*. **Skill:** power, 5 %.
+**Theme:** *Write it well*, es *Escríbelo bien*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -341,7 +341,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 24
 
-**Theme:** *A lot of time*, es *Mucho tiempo*. **Skill:** money, 5 %.
+**Theme:** *A lot of time*, es *Mucho tiempo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -353,7 +353,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 25
 
-**Theme:** *How you feel at work*, es *Cómo te sientes en el trabajo*. **Skill:** food, 5 %.
+**Theme:** *How you feel at work*, es *Cómo te sientes en el trabajo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -365,7 +365,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 26
 
-**Theme:** *Even more work*, es *Aún más trabajo*. **Skill:** material, 5 %.
+**Theme:** *Even more work*, es *Aún más trabajo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -381,7 +381,7 @@ A **unit lesson** teaches 5 multi-word units under one theme, never a semantic s
 
 ### Lesson 27
 
-**Theme:** *What's going on?*, es *¿Qué está pasando?*. **Skill:** power, 5 %. The first unit lesson, drafted by Claude Opus 5.5 and appended after lesson 26 (#1008). Its units are the most frequent ready ones of each list: the three most frequent ready PHaVE phrasal verbs that share no verb, and the two most frequent ready PHRASE phrases that are not structures of the grammar inventory.
+**Theme:** *What's going on?*, es *¿Qué está pasando?*. The first unit lesson, drafted by Claude Opus 5.5 and appended after lesson 26 (#1008). Its units are the most frequent ready ones of each list: the three most frequent ready PHaVE phrasal verbs that share no verb, and the two most frequent ready PHRASE phrases that are not structures of the grammar inventory.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -410,7 +410,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 28
 
-**Theme:** *Finding your way*, es *Encontrar el camino*. **Skill:** money, 5 %.
+**Theme:** *Finding your way*, es *Encontrar el camino*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -422,7 +422,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 29
 
-**Theme:** *Meeting new people*, es *Conocer gente nueva*. **Skill:** money, 5 %.
+**Theme:** *Meeting new people*, es *Conocer gente nueva*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -434,7 +434,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 30
 
-**Theme:** *A house of our own*, es *Una casa propia*. **Skill:** money, 5 %.
+**Theme:** *A house of our own*, es *Una casa propia*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -446,7 +446,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 31
 
-**Theme:** *A new course*, es *Un curso nuevo*. **Skill:** money, 5 %.
+**Theme:** *A new course*, es *Un curso nuevo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -458,7 +458,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 32
 
-**Theme:** *Coming up with ideas*, es *Generar ideas*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *Coming up with ideas*, es *Generar ideas*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -470,7 +470,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 33
 
-**Theme:** *Part of the family*, es *Parte de la familia*. **Skill:** money, 5 %.
+**Theme:** *Part of the family*, es *Parte de la familia*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -482,7 +482,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 34
 
-**Theme:** *A question for you*, es *Una pregunta para ti*. **Skill:** money, 5 %.
+**Theme:** *A question for you*, es *Una pregunta para ti*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -494,7 +494,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 35
 
-**Theme:** *A different country*, es *Un país diferente*. **Skill:** money, 5 %.
+**Theme:** *A different country*, es *Un país diferente*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -506,7 +506,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 36
 
-**Theme:** *Free time*, es *Tiempo libre*. **Skill:** money, 5 %.
+**Theme:** *Free time*, es *Tiempo libre*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -518,7 +518,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 37
 
-**Theme:** *A night out*, es *Una salida de noche*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *A night out*, es *Una salida de noche*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -530,7 +530,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 38
 
-**Theme:** *Small groups*, es *Grupos pequeños*. **Skill:** money, 5 %.
+**Theme:** *Small groups*, es *Grupos pequeños*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -542,7 +542,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 39
 
-**Theme:** *A good friend*, es *Un buen amigo*. **Skill:** money, 5 %.
+**Theme:** *A good friend*, es *Un buen amigo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -554,7 +554,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 40
 
-**Theme:** *Moving house*, es *La mudanza*. **Skill:** money, 5 %.
+**Theme:** *Moving house*, es *La mudanza*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -566,7 +566,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 41
 
-**Theme:** *An important business*, es *Un negocio importante*. **Skill:** money, 5 %.
+**Theme:** *An important business*, es *Un negocio importante*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -578,7 +578,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 42
 
-**Theme:** *Taking on a new job*, es *Asumir un trabajo nuevo*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *Taking on a new job*, es *Asumir un trabajo nuevo*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -590,7 +590,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 43
 
-**Theme:** *A new goal*, es *Una meta nueva*. **Skill:** money, 5 %.
+**Theme:** *A new goal*, es *Una meta nueva*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -602,7 +602,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 44
 
-**Theme:** *A change of plans*, es *Un cambio de planes*. **Skill:** money, 5 %.
+**Theme:** *A change of plans*, es *Un cambio de planes*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -614,7 +614,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 45
 
-**Theme:** *Facts and news*, es *Hechos y noticias*. **Skill:** money, 5 %.
+**Theme:** *Facts and news*, es *Hechos y noticias*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -626,7 +626,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 46
 
-**Theme:** *At the market*, es *En el mercado*. **Skill:** money, 5 %.
+**Theme:** *At the market*, es *En el mercado*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -638,7 +638,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 47
 
-**Theme:** *A new team*, es *Un equipo nuevo*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *A new team*, es *Un equipo nuevo*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -662,7 +662,7 @@ The part also gives each of the 30 entries of lessons 42 to 47, `word-201` to `w
 
 ### Lesson 48
 
-**Theme:** *A school day*, es *Un día de escuela*. **Skill:** money, 5 %.
+**Theme:** *A school day*, es *Un día de escuela*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -674,7 +674,7 @@ The part also gives each of the 30 entries of lessons 42 to 47, `word-201` to `w
 
 ### Lesson 49
 
-**Theme:** *A night out*, es *Una salida de noche*. **Skill:** money, 5 %.
+**Theme:** *A night out*, es *Una salida de noche*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -686,7 +686,7 @@ The part also gives each of the 30 entries of lessons 42 to 47, `word-201` to `w
 
 ### Lesson 50
 
-**Theme:** *Test day*, es *Día de examen*. **Skill:** money, 5 %.
+**Theme:** *Test day*, es *Día de examen*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -698,7 +698,7 @@ The part also gives each of the 30 entries of lessons 42 to 47, `word-201` to `w
 
 ### Lesson 51
 
-**Theme:** *Making plans*, es *Hacer planes*. **Skill:** money, 5 %.
+**Theme:** *Making plans*, es *Hacer planes*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -710,7 +710,7 @@ The part also gives each of the 30 entries of lessons 42 to 47, `word-201` to `w
 
 ### Lesson 52
 
-**Theme:** *How was your day?*, es *¿Qué tal tu día?*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *How was your day?*, es *¿Qué tal tu día?*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -734,7 +734,7 @@ The part also gives each of `word-201` to `word-230` its second later frame, wri
 
 ### Lesson 53
 
-**Theme:** *A ride to work*, es *De camino al trabajo*. **Skill:** money, 5 %.
+**Theme:** *A ride to work*, es *De camino al trabajo*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -746,7 +746,7 @@ The part also gives each of `word-201` to `word-230` its second later frame, wri
 
 ### Lesson 54
 
-**Theme:** *A new class*, es *Una clase nueva*. **Skill:** money, 5 %.
+**Theme:** *A new class*, es *Una clase nueva*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -758,7 +758,7 @@ The part also gives each of `word-201` to `word-230` its second later frame, wri
 
 ### Lesson 55
 
-**Theme:** *A busy morning*, es *Una mañana ocupada*. **Skill:** money, 5 %.
+**Theme:** *A busy morning*, es *Una mañana ocupada*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -770,7 +770,7 @@ The part also gives each of `word-201` to `word-230` its second later frame, wri
 
 ### Lesson 56
 
-**Theme:** *Working together*, es *Trabajar juntos*. **Skill:** money, 5 %.
+**Theme:** *Working together*, es *Trabajar juntos*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -782,7 +782,7 @@ The part also gives each of `word-201` to `word-230` its second later frame, wri
 
 ### Lesson 57
 
-**Theme:** *Class starts*, es *Empieza la clase*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *Class starts*, es *Empieza la clase*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -804,7 +804,7 @@ Part 3 of the second content batch (ADR 049, its amendment of 2026-11-25, #2042)
 
 ### Lesson 58
 
-**Theme:** *Watching the game*, es *Viendo el partido*. **Skill:** money, 5 %.
+**Theme:** *Watching the game*, es *Viendo el partido*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -816,7 +816,7 @@ Part 3 of the second content batch (ADR 049, its amendment of 2026-11-25, #2042)
 
 ### Lesson 59
 
-**Theme:** *A long walk*, es *Una larga caminata*. **Skill:** money, 5 %.
+**Theme:** *A long walk*, es *Una larga caminata*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -828,7 +828,7 @@ Part 3 of the second content batch (ADR 049, its amendment of 2026-11-25, #2042)
 
 ### Lesson 60
 
-**Theme:** *A room for the night*, es *Un cuarto para la noche*. **Skill:** money, 5 %.
+**Theme:** *A room for the night*, es *Un cuarto para la noche*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -840,7 +840,7 @@ Part 3 of the second content batch (ADR 049, its amendment of 2026-11-25, #2042)
 
 ### Lesson 61
 
-**Theme:** *Dinner at home*, es *La cena en casa*. **Skill:** money, 5 %.
+**Theme:** *Dinner at home*, es *La cena en casa*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -852,7 +852,7 @@ Part 3 of the second content batch (ADR 049, its amendment of 2026-11-25, #2042)
 
 ### Lesson 62
 
-**Theme:** *An early start*, es *Un comienzo temprano*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *An early start*, es *Un comienzo temprano*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -874,7 +874,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 ### Lesson 63
 
-**Theme:** *On the phone*, es *Al teléfono*. **Skill:** money, 5 %.
+**Theme:** *On the phone*, es *Al teléfono*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -886,7 +886,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 ### Lesson 64
 
-**Theme:** *At the market*, es *En el mercado*. **Skill:** money, 5 %.
+**Theme:** *At the market*, es *En el mercado*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -898,7 +898,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 ### Lesson 65
 
-**Theme:** *Lost on the way*, es *Perdido en el camino*. **Skill:** money, 5 %.
+**Theme:** *Lost on the way*, es *Perdido en el camino*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -910,7 +910,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 ### Lesson 66
 
-**Theme:** *In class*, es *En clase*. **Skill:** money, 5 %.
+**Theme:** *In class*, es *En clase*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -922,7 +922,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 ### Lesson 67
 
-**Theme:** *A day with the family*, es *Un día en familia*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *A day with the family*, es *Un día en familia*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
@@ -953,7 +953,7 @@ Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band le
 
 ### Lesson 68
 
-**Theme:** *A busy week at work*, es *Una semana ocupada en el trabajo*. **Skill:** money, 5 %. A work lesson.
+**Theme:** *A busy week at work*, es *Una semana ocupada en el trabajo*. A work lesson.
 
 | Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -965,7 +965,7 @@ Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band le
 
 ### Lesson 69
 
-**Theme:** *Something's wrong*, es *Algo anda mal*. **Skill:** money, 5 %.
+**Theme:** *Something's wrong*, es *Algo anda mal*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
@@ -977,7 +977,7 @@ Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band le
 
 ### Lesson 70
 
-**Theme:** *A change at work*, es *Un cambio en el trabajo*. **Skill:** money, 5 %. A unit lesson.
+**Theme:** *A change at work*, es *Un cambio en el trabajo*. A unit lesson.
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
