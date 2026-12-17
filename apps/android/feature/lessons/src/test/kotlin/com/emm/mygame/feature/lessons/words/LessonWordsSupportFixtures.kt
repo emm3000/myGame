@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
@@ -21,9 +22,11 @@ internal fun drinkWaterWord(ownSupport: WordSupport?): LearnerSnapshot.WordReadi
     id = WordId("word-water"),
     word = "water",
     frame = listOf(
-        FrameSpan(text = "I ", support = null),
-        FrameSpan(text = "drink", support = beberOnTap),
-        FrameSpan(text = " water.", support = null),
+        plainSpanOf("I "),
+        plainSpanOf("drink", support = beberOnTap),
+        plainSpanOf(" "),
+        KeepGoingSpan(span = FrameSpan(text = "water", support = null), isReadWord = true),
+        plainSpanOf("."),
     ),
     support = ownSupport,
 )

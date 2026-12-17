@@ -141,7 +141,6 @@ class LessonWordsSupportScreenTest {
         theme = "A day at work",
         words = listOf(word),
         index = 0,
-        wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = shownSupport,
         voice = quietVoice,
     )
@@ -152,8 +151,8 @@ class LessonWordsSupportScreenTest {
                 LessonWordsScreen(
                     state = state,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
-                    onWayOn = {},
-                    onDone = {},
+                    onReviewsOpen = {},
+                    onClose = {},
                 )
             }
         }

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="lessons_aloud_again">Escucha y repítela</string>
+    <string name="lessons_aloud_quiet">Ahora no puedo hablar</string>
+    <string name="lessons_aloud_say">Di la frase entera</string>
+    <string name="lessons_aloud_show">Ya la dije. Mostrarla</string>
     <string name="lessons_band_line">Banda {band}: {count} de {total} palabras estudiadas</string>
     <string name="lessons_continue">Continuar</string>
     <string name="lessons_duration_hours">{hours} h</string>
@@ -10,7 +14,7 @@
     <string name="lessons_finish_tomorrow">mañana {time}</string>
     <string name="lessons_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="lessons_go_to_lessons">Ir a tus lecciones</string>
-    <string name="lessons_lesson_next">Siguiente lección</string>
+    <string name="lessons_lesson_aloud">Ahora dilas en voz alta</string>
     <string name="lessons_lesson_nothing_to_read">Ahora no hay palabras para leer.</string>
     <string name="lessons_lesson_read_words">Leer las palabras</string>
     <string name="lessons_lesson_studied">Estudiada</string>
@@ -39,6 +43,7 @@
     <string name="lessons_sentence_field">Tu frase con esta palabra</string>
     <string name="lessons_sentence_natural">Alguien que habla inglés con fluidez lo diría tal como lo escribiste.</string>
     <string name="lessons_sentence_notice">Un modelo revisa tu frase y puede equivocarse. Tu frase va a Groq, una empresa de Estados Unidos, y Groq no la guarda. No escribas nada privado.</string>
+    <string name="lessons_sentence_open">Escribe tu propia frase</string>
     <string name="lessons_sentence_refusal">{fault, select, blank {Escribe una frase primero.} tooLong {Escribe 200 caracteres o menos.} noLetter {Escribe tu frase con palabras.} other {Escribe tu frase con letras del inglés.}}</string>
     <string name="lessons_sentence_unavailable">La revisión no está disponible ahora. Tu frase no se revisó. Inténtalo más tarde.</string>
     <string name="lessons_sentence_unclear">La revisión no pudo entender qué significa tu frase. Prueba escribirla de otra forma.</string>

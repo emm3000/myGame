@@ -22,7 +22,7 @@ internal fun EntryProviderScope<NavKey>.todayEntry(navigator: Navigator) {
             TodayRoute(
                 navigation = TodayNavigation(
                     onLessonOpen = { lesson: LessonId ->
-                        navigator.openAbove(Destination.Today, Destination.LessonWords(lesson, walked = emptyList()))
+                        navigator.openAbove(Destination.Today, Destination.LessonWords(lesson))
                     },
                     onReviewsOpen = navigator::openReviews,
                     onTextOpen = { text: TextId ->

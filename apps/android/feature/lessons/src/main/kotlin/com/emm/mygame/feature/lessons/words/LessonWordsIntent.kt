@@ -10,6 +10,12 @@ sealed interface LessonWordsIntent {
 
     data object NextWordTapped : LessonWordsIntent
 
+    data object OutLoudTapped : LessonWordsIntent
+
+    data object SaidTapped : LessonWordsIntent
+
+    data class QuietSwitched(val isQuiet: Boolean) : LessonWordsIntent
+
     data object ListenTapped : LessonWordsIntent
 
     data object RecordTapped : LessonWordsIntent
@@ -21,6 +27,8 @@ sealed interface LessonWordsIntent {
     data object RecordSettingsTapped : LessonWordsIntent
 
     data class RecordAnswered(val isGranted: Boolean) : LessonWordsIntent
+
+    data object OwnSentenceOpened : LessonWordsIntent
 
     data class OwnSentenceChanged(val text: String) : LessonWordsIntent
 

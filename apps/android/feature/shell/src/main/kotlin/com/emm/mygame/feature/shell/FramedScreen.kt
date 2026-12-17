@@ -32,17 +32,14 @@ fun FramedScreen(
     content: @Composable () -> Unit,
 ) {
     val framedInsets: WindowInsets =
-        if (kind == FrameKind.Home) WindowInsets.ime else WindowInsets.ime.union(WindowInsets.statusBars)
+        if (kind.hasHeader()) WindowInsets.ime.union(WindowInsets.statusBars) else WindowInsets.ime
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MyGameTheme.colors.surface)
             .semantics { isTraversalGroup = true },
     ) {
-        when (kind) {
-            FrameKind.Home -> Unit
-            FrameKind.Door, FrameKind.Task -> FrameHeader(navigation = navigation)
-        }
+        if (kind.hasHeader()) FrameHeader(navigation = navigation)
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -52,6 +49,11 @@ fun FramedScreen(
             content()
         }
     }
+}
+
+private fun FrameKind.hasHeader(): Boolean = when (this) {
+    FrameKind.Home, FrameKind.Lesson -> false
+    FrameKind.Door, FrameKind.Task -> true
 }
 
 @Composable

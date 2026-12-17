@@ -6,12 +6,14 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun ReviewRoute(
+    dealt: DealtReviews,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ReviewViewModel = koinViewModel(),
+    viewModel: ReviewViewModel = koinViewModel { parametersOf(dealt) },
 ) {
     val state: ReviewUiState by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
@@ -23,5 +25,6 @@ fun ReviewRoute(
         onIntent = viewModel::onIntent,
         onDone = onDone,
         modifier = modifier,
+        dealt = dealt,
     )
 }

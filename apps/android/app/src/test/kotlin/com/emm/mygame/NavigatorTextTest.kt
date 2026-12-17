@@ -76,7 +76,7 @@ class NavigatorTextTest {
         val lesson = LessonId("lesson-1")
         val waysOn: List<Navigator.() -> Unit> = listOf(
             { back() },
-            { openLesson(lesson, walked = emptyList()) },
+            { openLesson(lesson) },
             { openReviews() },
             { openAbove(Destination.Lessons, Destination.LessonsText(TextId("text-2"))) },
             { openAbove(Destination.Today, Destination.LessonsText(TextId("text-2"))) },

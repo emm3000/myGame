@@ -33,7 +33,7 @@ class TaskScreenBannerNavigationTest(private val task: TaskScreen) : AppNavigati
     fun `an unverified player sees the banner again on the way back from a task screen`() {
         showingTask()
 
-        backLink().performClick()
+        composeRule.onNode(task.exit).performClick()
         waitForLine(BANNER_LINE)
 
         composeRule.onNodeWithText(BANNER_LINE).assertIsDisplayed()
@@ -43,7 +43,7 @@ class TaskScreenBannerNavigationTest(private val task: TaskScreen) : AppNavigati
         learning.answerRead(noReviews)
         sessions.answerRestore(unverifiedSession)
         showingStack(Destination.Today, Destination.Lessons, task.shown)
-        link("Aprender")
+        waitedFor(task.exit)
         composeRule.waitForIdle()
     }
 

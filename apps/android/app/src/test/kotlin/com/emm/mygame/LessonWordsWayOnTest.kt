@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.control.INK_PILL
-import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -39,11 +38,10 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
         learnerOf(readAt, lessons = listOf(learnerLessonOf(firstLesson, readings)))
 
     @Test
-    fun `a lesson's words draw their way on, and no dock is drawn`() {
-        repeat(READS) { learning.answerRead(ReviewsReadResult.Read(noCards.copy(readFirst = listOf(firstLesson)))) }
+    fun `a lesson's words and its sentences draw their way on, and no dock is drawn`() {
         showing(
             Destination.Today,
-            Destination.LessonWords(firstLesson, walked = emptyList()),
+            Destination.LessonWords(firstLesson),
             learnerRead = learnerReading(listOf(homeWord, waterWord)),
         )
         waitFor(hasText(HOME_FRAME))
@@ -51,16 +49,20 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
         composeRule.onNode(wayOn(NEXT_WORD)).assert(inScroll).performScrollTo().performClick()
         waitFor(hasText(WATER_FRAME))
 
+        listOf(OUT_LOUD, SHOW, NEXT_WORD, SHOW).forEach { label: String ->
+            composeRule.onNode(wayOn(label)).assert(inScroll).performScrollTo().performClick()
+            composeRule.waitForIdle()
+        }
+
         composeRule.onNode(wayOn(START_REVIEWS)).assert(inScroll).performScrollTo().assertIsDisplayed()
         composeRule.onAllNodes(hasTestTag(INK_PILL).and(inScroll.not())).assertCountEquals(0)
     }
 
     @Test
     fun `the spent page's way on returns to the screen that opened the lesson's words`() {
-        repeat(READS) { learning.answerRead(ReviewsReadResult.Read(noCards)) }
         showing(
             Destination.Today,
-            Destination.LessonWords(firstLesson, walked = emptyList()),
+            Destination.LessonWords(firstLesson),
             learnerRead = learnerReading(emptyList()),
         )
         waitFor(hasText(NOTHING_TO_READ))
@@ -72,10 +74,11 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
     }
 
     private companion object {
-        const val READS: Int = 3
         const val HOME_FRAME: String = "This is my home."
         const val WATER_FRAME: String = "I drink water."
         const val NEXT_WORD: String = "Siguiente palabra"
+        const val OUT_LOUD: String = "Ahora dilas en voz alta"
+        const val SHOW: String = "Ya la dije. Mostrarla"
         const val START_REVIEWS: String = "Empezar los repasos"
         const val CONTINUE: String = "Continuar"
         const val NOTHING_TO_READ: String = "Ahora no hay palabras para leer."

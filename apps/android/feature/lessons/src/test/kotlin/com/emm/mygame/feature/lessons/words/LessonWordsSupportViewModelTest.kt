@@ -1,7 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.lessons.learnerLessonOf
@@ -19,8 +18,6 @@ class LessonWordsSupportViewModelTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val supportedWords: LearnerSnapshot.Lesson =
         learnerLessonOf(readings = listOf(drinkWaterWord(aguaOnTap), homeWord))
 
@@ -28,7 +25,7 @@ class LessonWordsSupportViewModelTest {
 
     @Test
     fun `opens the support of the tapped frame word`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, supported)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, supported)
 
         viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Frame(spanIndex = 1)))
 
@@ -37,7 +34,7 @@ class LessonWordsSupportViewModelTest {
 
     @Test
     fun `opens the support of the word itself`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, supported)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, supported)
 
         viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Word))
 
@@ -46,7 +43,7 @@ class LessonWordsSupportViewModelTest {
 
     @Test
     fun `closes the shown support on a second tap of its word`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, supported)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, supported)
 
         repeat(2) { viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Word)) }
 
@@ -55,7 +52,7 @@ class LessonWordsSupportViewModelTest {
 
     @Test
     fun `moves the shown support to the next word tapped`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, supported)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, supported)
 
         viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Word))
         viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Frame(spanIndex = 1)))
@@ -65,7 +62,7 @@ class LessonWordsSupportViewModelTest {
 
     @Test
     fun `hides the shown support on the next word`() = runTest {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, supported)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, supported)
 
         viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Word))
         viewModel.onIntent(LessonWordsIntent.NextWordTapped)
@@ -76,7 +73,7 @@ class LessonWordsSupportViewModelTest {
     @Test
     fun `opens no support line for a word whose support is shown beside it`() = runTest {
         val homeOnly: LearnerSnapshot = learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord))))
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, learning, homeOnly)
+        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(learner, homeOnly)
 
         viewModel.onIntent(LessonWordsIntent.SupportTapped(LessonWordsUiState.ShownSupport.Word))
 

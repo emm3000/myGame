@@ -25,34 +25,14 @@ class ScreenOpeningNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `opens the next lesson of the walk`() {
-        onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
-
-        wayOn("Siguiente lección").performClick()
-
-        waitForLine("We live in a town.")
-    }
-
-    @Test
-    fun `opens the reviews at the end of the walk`() {
-        onTheFirstLessonOfTheWalk(secondReadings = listOf(townToRead))
-        wayOn("Siguiente lección").performClick()
-        waitForLine("We live in a town.")
+    fun `opens the lesson's reviews from its last sentence`() {
+        onTheFirstLesson()
+        wayOn("Ahora dilas en voz alta").performClick()
+        wayOn("Ya la dije. Mostrarla").performClick()
         learning.answerRead(noReviews)
 
         wayOn("Empezar los repasos").performClick()
 
-        waitForLine("Aún no tienes palabras que repasar.")
-    }
-
-    @Test
-    fun `returns to Learn from a walk's lesson with nothing to read`() {
-        onTheFirstLessonOfTheWalk(secondReadings = emptyList())
-        wayOn("Siguiente lección").performClick()
-        waitForLine("Ahora no hay palabras para leer.")
-
-        wayOn("Continuar").performClick()
-
-        waitForLearn()
+        waitForLine("No tienes nada que repasar ahora en esta lección.")
     }
 }

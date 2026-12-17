@@ -6,7 +6,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 import com.emm.mygame.core.model.learning.FrameSpan
-import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
@@ -15,8 +15,9 @@ import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
-import com.emm.mygame.feature.lessons.LessonsLanguages
 import com.emm.mygame.core.ui.voice.VoiceControlsState
+import com.emm.mygame.feature.lessons.LessonsLanguages
+import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Instant
 
 private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
@@ -27,9 +28,11 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
             id = WordId("word-home"),
             word = "home",
             frame = listOf(
-                FrameSpan(text = "This ", support = null),
-                FrameSpan(text = "is", support = previewSupport(WordSupport.Shown.OnTap, "es")),
-                FrameSpan(text = " my home.", support = null),
+                previewSpan(text = "This "),
+                previewSpan(text = "is", support = previewSupport(WordSupport.Shown.OnTap, "es")),
+                previewSpan(text = " my "),
+                previewSpan(text = "home", isReadWord = true),
+                previewSpan(text = "."),
             ),
             support = previewSupport(WordSupport.Shown.Beside, "hogar"),
         ),
@@ -37,15 +40,16 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
             id = WordId("word-water"),
             word = "water",
             frame = listOf(
-                FrameSpan(text = "I ", support = null),
-                FrameSpan(text = "drink", support = previewSupport(WordSupport.Shown.Beside, "beber")),
-                FrameSpan(text = " water.", support = null),
+                previewSpan(text = "I "),
+                previewSpan(text = "drink", support = previewSupport(WordSupport.Shown.Beside, "beber")),
+                previewSpan(text = " "),
+                previewSpan(text = "water", isReadWord = true),
+                previewSpan(text = "."),
             ),
             support = previewSupport(WordSupport.Shown.OnTap, "agua"),
         ),
     ),
     index = 0,
-    wayOn = LessonWordsUiState.WayOn.Reviews,
     shownSupport = null,
     voice = VoiceControlsState(
         canListen = true,
@@ -54,6 +58,11 @@ private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Read
         sounding = null,
     ),
 )
+
+private val previewOutLoud: LessonWordsUiState.OutLoud = previewReading.outLoud()
+
+private fun previewSpan(text: String, support: WordSupport? = null, isReadWord: Boolean = false): KeepGoingSpan =
+    KeepGoingSpan(span = FrameSpan(text = text, support = support), isReadWord = isReadWord)
 
 private fun previewSupport(shown: WordSupport.Shown, text: String): WordSupport =
     WordSupport(shown = shown, text = text, language = WordSupport.Language.Spanish)
@@ -68,7 +77,9 @@ private class LessonWordsUiStates : PreviewParameterProvider<LessonWordsUiState>
 
     override val values: Sequence<LessonWordsUiState> = sequenceOf(
         previewReading,
-        previewReading.copy(index = 1, wayOn = LessonWordsUiState.WayOn.Lesson(LessonId("lesson-2"))),
+        previewOutLoud,
+        previewOutLoud.copy(isSaid = true),
+        previewOutLoud.copy(isQuiet = true),
         previewReading.copy(index = 1, shownSupport = LessonWordsUiState.ShownSupport.Word),
         previewReading.copy(shownSupport = LessonWordsUiState.ShownSupport.Frame(spanIndex = 1)),
         previewReading.copy(
@@ -79,8 +90,12 @@ private class LessonWordsUiStates : PreviewParameterProvider<LessonWordsUiState>
         ),
         LessonWordsUiState.NothingToRead,
         previewReading.copy(index = 1),
-        previewReading.copy(ownSentence = OwnSentence("I go home after work.", OwnSentence.Check.Sending)),
-        previewReading.copy(
+        previewOutLoud.copy(
+            isSaid = true,
+            ownSentence = OwnSentence("I go home after work.", OwnSentence.Check.Sending),
+        ),
+        previewOutLoud.copy(
+            isSaid = true,
             ownSentence = OwnSentence(
                 text = "I goes home after work.",
                 check = OwnSentence.Check.Answered(
@@ -101,8 +116,8 @@ private fun LessonWordsScreenPreview(@PreviewParameter(LessonWordsUiStates::clas
         LessonWordsScreen(
             state = state,
             onIntent = {},
-            onWayOn = {},
-            onDone = {},
+            onReviewsOpen = {},
+            onClose = {},
         )
     }
 }
@@ -117,8 +132,8 @@ private fun LessonWordsScreenLanguagePreview(
             LessonWordsScreen(
                 state = previewReading,
                 onIntent = {},
-                onWayOn = {},
-                onDone = {},
+                onReviewsOpen = {},
+                onClose = {},
             )
         }
     }
@@ -132,8 +147,8 @@ private fun LessonWordsScreenBothPreview() {
             LessonWordsScreen(
                 state = previewReading,
                 onIntent = {},
-                onWayOn = {},
-                onDone = {},
+                onReviewsOpen = {},
+                onClose = {},
             )
         }
     }

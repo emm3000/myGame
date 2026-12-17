@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ui_lesson_close">Cerrar</string>
     <string name="ui_voice_listen">Escuchar</string>
     <string name="ui_voice_listen_blocked">Townword no puede usar una voz de inglés de Estados Unidos en tu teléfono ahora mismo.</string>
     <string name="ui_voice_record">Grabar</string>

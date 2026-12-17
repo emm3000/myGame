@@ -24,7 +24,6 @@ class LessonWordsListenScreenTest {
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
-        wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
     )
@@ -37,8 +36,8 @@ class LessonWordsListenScreenTest {
                 LessonWordsScreen(
                     state = state,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
-                    onWayOn = {},
-                    onDone = {},
+                    onReviewsOpen = {},
+                    onClose = {},
                 )
             }
         }

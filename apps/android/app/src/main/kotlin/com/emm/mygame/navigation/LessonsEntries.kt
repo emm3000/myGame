@@ -5,9 +5,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
-import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
-import com.emm.mygame.feature.lessons.words.LessonWalk
 import com.emm.mygame.feature.lessons.words.LessonWordsNavigation
 import com.emm.mygame.feature.lessons.words.LessonWordsRoute
 import com.emm.mygame.feature.lessons.LessonsRoute
@@ -24,8 +22,8 @@ internal fun EntryProviderScope<NavKey>.lessonsEntry(navigator: Navigator) {
     entry<Destination.Lessons> {
         SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             LessonsRoute(
-                onLessonOpen = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
-                onLessonStart = { lesson: LessonId -> navigator.openLesson(lesson, walked = emptyList()) },
+                onLessonOpen = navigator::openLesson,
+                onLessonStart = navigator::openLesson,
                 onTextOpen = { text: TextId ->
                     navigator.openAbove(Destination.Lessons, Destination.LessonsText(text))
                 },
@@ -43,14 +41,13 @@ internal fun EntryProviderScope<NavKey>.lessonsEntry(navigator: Navigator) {
 
 internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
     entry<Destination.LessonWords> { shown: Destination.LessonWords ->
-        SignedInFrame(kind = FrameKind.Task, navigator = navigator) {
+        SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
             val context: Context = LocalContext.current
             LessonWordsRoute(
-                walk = LessonWalk(shown.lesson, shown.walked),
+                lesson = shown.lesson,
                 navigation = LessonWordsNavigation(
-                    onLessonOpen = navigator::openLesson,
-                    onReviewsOpen = navigator::openReviews,
-                    onDone = navigator::back,
+                    onReviewsOpen = { navigator.openLessonReviews(shown.lesson) },
+                    onClose = navigator::back,
                     onRecordSettingsOpen = { context.openAppSettings() },
                 ),
                 rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },

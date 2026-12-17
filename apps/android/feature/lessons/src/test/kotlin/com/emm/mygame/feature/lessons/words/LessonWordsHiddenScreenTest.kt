@@ -1,7 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -28,9 +27,8 @@ class LessonWordsHiddenScreenTest {
     private val read: LearnerSnapshot = learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord))))
 
     private fun TestScope.readingAfter(vararg intents: LessonWordsIntent): LessonWordsViewModel {
-        val viewModel: LessonWordsViewModel = lessonWordsReadingFrom(
+        val viewModel: LessonWordsViewModel = lessonWordsOutLoudFrom(
             FakeLearnerRepository(),
-            FakeLearningRepository(),
             read,
             voice = voice,
             recorder = recorder,
@@ -71,7 +69,7 @@ class LessonWordsHiddenScreenTest {
     fun `Listen speaks again once the screen is shown`() = runTest {
         readingAfter(LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown, LessonWordsIntent.ListenTapped)
 
-        assertEquals(listOf(listOf("home", "This is my home.")), voice.said)
+        assertEquals(listOf(listOf("This is my home.")), voice.said)
     }
 
     @Test

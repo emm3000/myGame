@@ -2,9 +2,8 @@ package com.emm.mygame.feature.lessons.words
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.emm.mygame.core.model.learning.LearningRepository
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.OwnSentenceFault
-import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
 import com.emm.mygame.core.model.learning.WordId
@@ -16,6 +15,7 @@ import com.emm.mygame.core.model.learning.reads.serverNow
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.voice.FrameVoice
+import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlinx.coroutines.channels.Channel
@@ -27,9 +27,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class LessonWordsViewModel(
-    private val walk: LessonWalk,
+    private val lesson: LessonId,
     private val learner: LearnerRepository,
-    private val learning: LearningRepository,
     private val feedback: SentenceFeedbackRepository,
     voice: PhoneVoice,
     recorder: PhoneRecorder,
@@ -53,8 +52,6 @@ class LessonWordsViewModel(
         onChange = ::drawVoice,
     )
 
-    private var taps: LessonWordsTaps = LessonWordsTaps.none
-
     private var isShown: Boolean = true
 
     private var gap: Duration = Duration.ZERO
@@ -70,6 +67,9 @@ class LessonWordsViewModel(
             LessonWordsIntent.ScreenHidden -> hide()
             LessonWordsIntent.RetryTapped -> if (_state.value == LessonWordsUiState.Failed) open()
             LessonWordsIntent.NextWordTapped -> showNextWord()
+            LessonWordsIntent.OutLoudTapped -> openOutLoud()
+            LessonWordsIntent.SaidTapped -> showSaidSentence()
+            is LessonWordsIntent.QuietSwitched -> switchQuiet(intent.isQuiet)
             is LessonWordsIntent.SupportTapped -> tapSupport(intent.support)
             LessonWordsIntent.ListenTapped -> frameVoice.listen()
             LessonWordsIntent.RecordTapped -> frameVoice.record()
@@ -77,6 +77,7 @@ class LessonWordsViewModel(
             LessonWordsIntent.PlayTakeTapped -> frameVoice.playTake()
             LessonWordsIntent.RecordSettingsTapped -> _effects.trySend(LessonWordsEffect.OpenRecordSettings)
             is LessonWordsIntent.RecordAnswered -> frameVoice.answerAsk(intent.isGranted)
+            LessonWordsIntent.OwnSentenceOpened -> drawSentence(OwnSentence.empty)
             is LessonWordsIntent.OwnSentenceChanged -> writeSentence(intent.text)
             LessonWordsIntent.CheckSentenceTapped -> checkSentence()
         }
@@ -96,83 +97,87 @@ class LessonWordsViewModel(
     private fun open() {
         _state.value = LessonWordsUiState.Loading
         viewModelScope.launch {
-            val read: LessonRead? = readLesson()
-            if (read == null) {
-                _state.value = LessonWordsUiState.Failed
-                return@launch
+            when (val answer: LearnerReadResult = learner.read()) {
+                is LearnerReadResult.Read -> draw(answer.learner)
+                LearnerReadResult.Unreachable -> _state.value = LessonWordsUiState.Failed
             }
-            draw(read)
+        }
+    }
+
+    private fun draw(read: LearnerSnapshot) {
+        gap = gapOf(read.readAt, clock)
+        when (val first: LessonWordsUiState = read.firstPartOf(lesson, frameVoice.state)) {
+            is LessonWordsUiState.Open -> turnTo(first)
+            LessonWordsUiState.Loading, LessonWordsUiState.Failed, LessonWordsUiState.NothingToRead ->
+                _state.value = first
         }
     }
 
     private fun showNextWord() {
+        val open: LessonWordsUiState.Open = opened() ?: return
+        if (!open.isLastWord) turnTo(open.atNextWord())
+    }
+
+    private fun openOutLoud() {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        taps = LessonWordsTaps.none.copy(wordIndex = minOf(reading.index + 1, reading.words.lastIndex))
-        frameVoice.moveTo(reading.words[taps.wordIndex].toSpokenFrame())
-        _state.value = reading.copy(
-            index = taps.wordIndex,
-            shownSupport = null,
-            voice = frameVoice.state,
-            ownSentence = taps.ownSentence,
-        )
+        turnTo(reading.outLoud())
+    }
+
+    private fun showSaidSentence() {
+        val shown: LessonWordsUiState.OutLoud = outLoud() ?: return
+        turnTo(shown.copy(isSaid = true))
+    }
+
+    private fun switchQuiet(isQuiet: Boolean) {
+        val shown: LessonWordsUiState.OutLoud = outLoud() ?: return
+        turnTo(shown.copy(isQuiet = isQuiet))
+    }
+
+    private fun turnTo(next: LessonWordsUiState.Open) {
+        frameVoice.moveTo(next.spokenFrame)
+        _state.value = next.withVoice(frameVoice.state)
     }
 
     private fun writeSentence(text: String) {
-        if (taps.ownSentence.check == OwnSentence.Check.Sending) return
+        if (outLoud()?.ownSentence?.check == OwnSentence.Check.Sending) return
         drawSentence(OwnSentence(text = text, check = OwnSentence.Check.Unasked))
     }
 
     private fun checkSentence() {
-        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        val sentence: OwnSentence = taps.ownSentence
+        val shown: LessonWordsUiState.OutLoud = outLoud() ?: return
+        val sentence: OwnSentence = shown.ownSentence ?: return
         if (sentence.check == OwnSentence.Check.Sending) return
         if (sentence.isTooLong) return answerSentence(SentenceFeedbackResult.Refused(OwnSentenceFault.TooLong))
-        val word: WordId = reading.word.id
+        val word: WordId = shown.word.id
         drawSentence(sentence.copy(check = OwnSentence.Check.Sending))
         viewModelScope.launch {
             val result: SentenceFeedbackResult = feedback.check(word, sentence.text)
-            val shownWord: WordId? = (_state.value as? LessonWordsUiState.Reading)?.word?.id
-            if (shownWord == word) answerSentence(result)
+            if (outLoud()?.word?.id == word) answerSentence(result)
         }
     }
 
     private fun answerSentence(result: SentenceFeedbackResult) {
+        val sentence: OwnSentence = outLoud()?.ownSentence ?: return
         val answered: OwnSentence.Check = OwnSentence.Check.Answered(result, answeredAt = serverNow(clock, gap))
-        drawSentence(taps.ownSentence.copy(check = answered))
+        drawSentence(sentence.copy(check = answered))
     }
 
     private fun drawSentence(sentence: OwnSentence) {
-        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        taps = taps.copy(ownSentence = sentence)
-        _state.value = reading.copy(ownSentence = sentence)
+        val shown: LessonWordsUiState.OutLoud = outLoud() ?: return
+        _state.value = shown.copy(ownSentence = sentence)
     }
 
     private fun tapSupport(support: LessonWordsUiState.ShownSupport) {
-        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        taps = taps.copy(shownSupport = if (taps.shownSupport == support) null else support)
-        _state.value = reading.copy(shownSupport = taps.shownSupport)
+        val open: LessonWordsUiState.Open = opened() ?: return
+        _state.value = open.withSupport(support.takeIf { tapped -> tapped != open.shownSupport })
     }
 
     private fun drawVoice() {
-        val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        _state.value = reading.copy(voice = frameVoice.state)
+        val open: LessonWordsUiState.Open = opened() ?: return
+        _state.value = open.withVoice(frameVoice.state)
     }
 
-    private fun draw(read: LessonRead) {
-        val next: LessonWordsUiState = read.stateOf(walk, taps, frameVoice.state)
-        frameVoice.followRead((next as? LessonWordsUiState.Reading)?.word?.toSpokenFrame())
-        _state.value = if (next is LessonWordsUiState.Reading) next.copy(voice = frameVoice.state) else next
-    }
+    private fun opened(): LessonWordsUiState.Open? = _state.value as? LessonWordsUiState.Open
 
-    private suspend fun readLesson(): LessonRead? {
-        val read: LearnerSnapshot = when (val answer: LearnerReadResult = learner.read()) {
-            is LearnerReadResult.Read -> answer.learner
-            LearnerReadResult.Unreachable -> return null
-        }
-        gap = gapOf(read.readAt, clock)
-        return when (val answer: ReviewsReadResult = learning.reviews()) {
-            is ReviewsReadResult.Read -> LessonRead(read, answer.reviews.readFirst)
-            ReviewsReadResult.Unreachable -> null
-        }
-    }
+    private fun outLoud(): LessonWordsUiState.OutLoud? = _state.value as? LessonWordsUiState.OutLoud
 }

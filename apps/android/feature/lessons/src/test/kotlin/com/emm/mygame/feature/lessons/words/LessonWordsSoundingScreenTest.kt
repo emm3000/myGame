@@ -21,14 +21,14 @@ class LessonWordsSoundingScreenTest {
 
     private val intents: MutableList<LessonWordsIntent> = mutableListOf()
 
-    private val quiet: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
-        number = 1,
-        theme = "A day at work",
+    private val quiet: LessonWordsUiState.OutLoud = LessonWordsUiState.OutLoud(
         words = listOf(homeWord, waterWord),
         index = 0,
-        wayOn = LessonWordsUiState.WayOn.Reviews,
+        isSaid = true,
+        isQuiet = false,
         shownSupport = null,
         voice = quietVoice.copy(hasTake = true),
+        ownSentence = null,
     )
 
     private fun draw(sounding: VoiceControlsState.Sounding?) {
@@ -37,8 +37,8 @@ class LessonWordsSoundingScreenTest {
                 LessonWordsScreen(
                     state = quiet.copy(voice = quiet.voice.copy(sounding = sounding)),
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
-                    onWayOn = {},
-                    onDone = {},
+                    onReviewsOpen = {},
+                    onClose = {},
                 )
             }
         }

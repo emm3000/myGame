@@ -1,8 +1,8 @@
 package com.emm.mygame.feature.lessons
 
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.lessons.text.LessonsTextViewModel
-import com.emm.mygame.feature.lessons.words.LessonWalk
 import com.emm.mygame.feature.lessons.words.LessonWordsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -15,11 +15,10 @@ val lessonsBindings: Module
         viewModel { (text: TextId) ->
             LessonsTextViewModel(text = text, texts = get(), voice = get(), recorder = get(), clock = get())
         }
-        viewModel { (walk: LessonWalk) ->
+        viewModel { (lesson: LessonId) ->
             LessonWordsViewModel(
-                walk = walk,
+                lesson = lesson,
                 learner = get(),
-                learning = get(),
                 feedback = get(),
                 voice = get(),
                 recorder = get(),

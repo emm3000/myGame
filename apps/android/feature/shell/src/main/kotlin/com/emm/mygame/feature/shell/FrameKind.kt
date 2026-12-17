@@ -7,4 +7,6 @@ sealed interface FrameKind {
     data object Door : FrameKind
 
     data object Task : FrameKind
+
+    data object Lesson : FrameKind
 }

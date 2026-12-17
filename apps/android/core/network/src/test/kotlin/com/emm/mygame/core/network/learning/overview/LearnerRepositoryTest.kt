@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.learning.FrameSpan
+import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
@@ -199,11 +200,11 @@ class LearnerRepositoryTest {
                         id = WordId("lesson-1-1"),
                         word = "home",
                         frame = listOf(
-                            FrameSpan(text = "My ", support = null),
-                            FrameSpan(text = "home", support = null),
-                            FrameSpan(text = " is in this ", support = null),
-                            FrameSpan(text = "town", support = besidePueblo),
-                            FrameSpan(text = ".", support = null),
+                            KeepGoingSpan(FrameSpan(text = "My ", support = null), isReadWord = false),
+                            KeepGoingSpan(FrameSpan(text = "home", support = null), isReadWord = true),
+                            KeepGoingSpan(FrameSpan(text = " is in this ", support = null), isReadWord = false),
+                            KeepGoingSpan(FrameSpan(text = "town", support = besidePueblo), isReadWord = false),
+                            KeepGoingSpan(FrameSpan(text = ".", support = null), isReadWord = false),
                         ),
                         support = besideCasa,
                     ),

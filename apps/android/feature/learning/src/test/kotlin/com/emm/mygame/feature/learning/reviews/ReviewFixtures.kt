@@ -69,9 +69,10 @@ internal fun TestScope.openReview(
     deviceNow: Instant = firstReadAt,
     learner: FakeLearnerRepository = FakeLearnerRepository(),
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
+    dealt: DealtReviews = DealtReviews.AllDue,
 ): ReviewViewModel {
     val viewModel: ReviewViewModel =
-        ReviewViewModel(learning, learner, voice, TestClock(testScheduler, deviceNow))
+        ReviewViewModel(dealt, learning, learner, voice, TestClock(testScheduler, deviceNow))
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()

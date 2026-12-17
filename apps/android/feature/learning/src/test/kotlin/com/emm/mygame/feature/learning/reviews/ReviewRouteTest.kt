@@ -86,6 +86,7 @@ class ReviewRouteTest {
                     MyGameTheme {
                         key(drawnTree.value) {
                             ReviewRoute(
+                                dealt = DealtReviews.AllDue,
                                 onDone = {},
                             )
                         }

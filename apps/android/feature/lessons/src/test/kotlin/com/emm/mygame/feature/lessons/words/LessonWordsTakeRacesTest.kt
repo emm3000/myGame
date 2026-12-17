@@ -2,7 +2,6 @@ package com.emm.mygame.feature.lessons.words
 
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -27,8 +26,6 @@ class LessonWordsTakeRacesTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
@@ -37,7 +34,7 @@ class LessonWordsTakeRacesTest {
         learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.reading(): LessonWordsViewModel =
-        lessonWordsReadingFrom(learner, learning, read, voice = voice, recorder = recorder)
+        lessonWordsOutLoudFrom(learner, read, voice = voice, recorder = recorder)
 
     private fun TestScope.recording(): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = reading()
@@ -71,12 +68,12 @@ class LessonWordsTakeRacesTest {
         val viewModel: LessonWordsViewModel = reading()
         recorder.pauseQueue()
 
-        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
         answerQueue()
 
         assertEquals(
             listOf(false, emptySet<String>(), VoiceControlsState.Recorder.Ready),
-            listOf(recorder.isRecording, recorder.heldFrames, readingOf(viewModel).voice.recorder),
+            listOf(recorder.isRecording, recorder.heldFrames, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -95,14 +92,14 @@ class LessonWordsTakeRacesTest {
     fun `a take that reaches its longest while it stops leaves the next take starting`() = runTest {
         val viewModel: LessonWordsViewModel = recording()
         recorder.pauseQueue()
-        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.RecordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped, LessonWordsIntent.RecordTapped)
 
         recorder.reachLongest()
         answerQueue()
 
         assertEquals(
             listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -110,14 +107,14 @@ class LessonWordsTakeRacesTest {
     fun `a take the recorder failed while it stops leaves the next take starting`() = runTest {
         val viewModel: LessonWordsViewModel = recording()
         recorder.pauseQueue()
-        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.RecordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped, LessonWordsIntent.RecordTapped)
 
         recorder.fail()
         answerQueue()
 
         assertEquals(
             listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
-            listOf(recorder.isRecording, readingOf(viewModel).voice.recorder),
+            listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -140,7 +137,7 @@ class LessonWordsTakeRacesTest {
 
         tap(viewModel, LessonWordsIntent.StopTapped)
 
-        assertEquals(VoiceControlsState.Recorder.Recording(left = 15.seconds), readingOf(viewModel).voice.recorder)
+        assertEquals(VoiceControlsState.Recorder.Recording(left = 15.seconds), outLoudOf(viewModel).voice.recorder)
     }
 
     @Test
@@ -148,7 +145,7 @@ class LessonWordsTakeRacesTest {
         val viewModel: LessonWordsViewModel = recording()
         recorder.pauseQueue()
 
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
         viewModel.viewModelScope.cancel()
         answerQueue()
 

@@ -21,7 +21,7 @@ class TaskScreenRingNavigationTest(private val task: TaskScreen) : AppNavigation
             task.shown,
             learnerRead = playedLearner(retainedWords = threeOfFive),
         )
-        link("Aprender")
+        waitedFor(task.exit)
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
         composeRule.waitForIdle()
 

@@ -1,7 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -31,15 +30,13 @@ class LessonWordsTakeCountTest {
 
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
-    private val learning: FakeLearningRepository = FakeLearningRepository()
-
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
     private val read: LearnerSnapshot =
         learnerOf(lessons = listOf(learnerLessonOf(readings = listOf(homeWord, waterWord))))
 
     private fun TestScope.reading(clock: Clock = TestClock(testScheduler, readInstant)): LessonWordsViewModel =
-        lessonWordsReadingFrom(learner, learning, read, recorder = recorder, clock = clock)
+        lessonWordsOutLoudFrom(learner, read, recorder = recorder, clock = clock)
 
     private fun TestScope.recording(): LessonWordsViewModel {
         val viewModel: LessonWordsViewModel = reading()
@@ -55,7 +52,7 @@ class LessonWordsTakeCountTest {
     private fun TestScope.recorderAfter(wait: Duration, viewModel: LessonWordsViewModel): Recorder {
         advanceTimeBy(wait)
         runCurrent()
-        return readingOf(viewModel).voice.recorder
+        return outLoudOf(viewModel).voice.recorder
     }
 
     @Test
@@ -70,7 +67,7 @@ class LessonWordsTakeCountTest {
 
         assertEquals(
             listOf(Recorder.Ready, Recorder.Recording(left = 15.seconds)),
-            listOf(beforeStart, readingOf(viewModel).voice.recorder),
+            listOf(beforeStart, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -143,7 +140,7 @@ class LessonWordsTakeCountTest {
 
         assertEquals(
             listOf(Recorder.Recording(left = 11.seconds), Recorder.Recording(left = 15.seconds)),
-            listOf(firstTake, readingOf(viewModel).voice.recorder),
+            listOf(firstTake, outLoudOf(viewModel).voice.recorder),
         )
     }
 
@@ -151,7 +148,7 @@ class LessonWordsTakeCountTest {
     fun `Next word ends the count`() = runTest {
         val viewModel: LessonWordsViewModel = recording()
 
-        tap(viewModel, LessonWordsIntent.NextWordTapped)
+        tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.SaidTapped)
 
         assertEquals(Recorder.Ready, recorderAfter(2.seconds, viewModel))
     }
@@ -184,7 +181,7 @@ class LessonWordsTakeCountTest {
 
         assertEquals(
             listOf(false, emptySet<String>()),
-            listOf(readingOf(viewModel).voice.hasTake, recorder.heldFrames),
+            listOf(outLoudOf(viewModel).voice.hasTake, recorder.heldFrames),
         )
     }
 }

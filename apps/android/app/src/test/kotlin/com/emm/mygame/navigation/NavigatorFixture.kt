@@ -18,10 +18,7 @@ abstract class NavigatorFixture {
 
     protected val secondLesson: LessonId = LessonId("lesson-2")
 
-    protected val firstWords: Destination.LessonWords = Destination.LessonWords(firstLesson, walked = emptyList())
-
-    protected val secondWords: Destination.LessonWords =
-        Destination.LessonWords(secondLesson, walked = listOf(firstLesson))
+    protected val firstWords: Destination.LessonWords = Destination.LessonWords(firstLesson)
 }
 
 internal fun navigatorOf(

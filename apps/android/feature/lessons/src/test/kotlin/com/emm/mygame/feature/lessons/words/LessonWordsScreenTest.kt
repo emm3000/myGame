@@ -10,7 +10,6 @@ import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -27,19 +26,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.frame.BLOCK_HUE
 import com.emm.mygame.core.designsystem.frame.FRAME_STYLE
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
-import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
 import com.emm.mygame.core.ui.voice.VoiceControlsState
-import com.emm.mygame.core.uitesting.outlinedDoorOf
-import com.emm.mygame.feature.lessons.secondLesson
+import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,21 +53,24 @@ class LessonWordsScreenTest {
 
     private val intents: MutableList<LessonWordsIntent> = mutableListOf()
 
-    private val wayOns: MutableList<LessonWordsUiState.WayOn> = mutableListOf()
+    private var reviewsOpenCount: Int = 0
 
-    private var doneCount: Int = 0
+    private var closeCount: Int = 0
 
     private val finishedFirstWord: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
         number = 1,
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
-        wayOn = LessonWordsUiState.WayOn.Reviews,
         shownSupport = null,
         voice = quietVoice,
     )
 
     private val finishedLastWord: LessonWordsUiState.Reading = finishedFirstWord.copy(index = 1)
+
+    private val firstSaid: LessonWordsUiState.OutLoud = finishedFirstWord.outLoud().copy(isSaid = true)
+
+    private val lastSaid: LessonWordsUiState.OutLoud = firstSaid.copy(index = 1)
 
     private fun draw(state: LessonWordsUiState) {
         composeRule.setContent {
@@ -79,8 +78,8 @@ class LessonWordsScreenTest {
                 LessonWordsScreen(
                     state = state,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
-                    onWayOn = { wayOn: LessonWordsUiState.WayOn -> wayOns += wayOn },
-                    onDone = { doneCount += 1 },
+                    onReviewsOpen = { reviewsOpenCount += 1 },
+                    onClose = { closeCount += 1 },
                 )
             }
         }
@@ -111,22 +110,7 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+w411dp-h891dp")
-    fun `draws the word's position in the body, right above its track`() {
-        draw(finishedFirstWord.copy(words = listOf(homeWord, waterWord, farmWord), index = 1))
-
-        val position: DpRect = composeRule
-            .onNode(hasText("Palabra 2 de 3") and hasAnyAncestor(hasScrollAction()), useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        val track: DpRect = composeRule
-            .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
-            .getUnclippedBoundsInRoot()
-        assertTrue(position.bottom <= track.top)
-        assertTrue(track.top - position.bottom <= MyGameSpacing.step2)
-    }
-
-    @Test
-    fun `moves the progress line with the word`() {
+    fun `moves the progress of the first part with the word`() {
         draw(finishedFirstWord)
 
         composeRule
@@ -149,22 +133,23 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    fun `holds at most one ink pill on the words`() {
+    fun `holds at most one ink pill on each screen of the first two parts`() {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
 
-        val pills: List<Int> = listOf(finishedFirstWord, finishedLastWord)
+        val firstToSay: LessonWordsUiState = finishedFirstWord.outLoud()
+        val pills: List<Int> = listOf(finishedFirstWord, finishedLastWord, firstToSay, firstSaid, lastSaid)
             .map { shown: LessonWordsUiState ->
                 state.value = shown
                 composeRule.waitForIdle()
                 inkPills().fetchSemanticsNodes().size
             }
 
-        assertEquals(listOf(1, 1), pills)
+        assertEquals(List(5) { 1 }, pills)
     }
 
     @Test
@@ -172,7 +157,7 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
         composeRule.onNode(SemanticsMatcher.expectValue(BLOCK_HUE, MyGameBlockHue.Peach)).assertExists()
@@ -189,7 +174,7 @@ class LessonWordsScreenTest {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
         composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
@@ -202,18 +187,18 @@ class LessonWordsScreenTest {
 
     @Test
     @Config(qualifiers = "+w360dp-h480dp")
-    fun `the next word opens at the top after a sentence left in its field`() {
+    fun `the next sentence opens at the top after an own sentence left in its field`() {
         val written: OwnSentence = OwnSentence("I go home after work.", OwnSentence.Check.Unasked)
-        val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord.copy(ownSentence = written))
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(firstSaid.copy(ownSentence = written))
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
         composeRule.onNode(hasSetTextAction()).performScrollTo().performClick()
-        composeRule.onNodeWithText("Lección 1").assertIsNotDisplayed()
+        assertTrue("the sentence is scrolled", scrolled() > 0f)
 
-        state.value = finishedLastWord
+        state.value = lastSaid
 
         composeRule.waitForIdle()
         assertEquals(0f, scrolled())
@@ -225,20 +210,20 @@ class LessonWordsScreenTest {
         val sentence: OwnSentence = OwnSentence("I go home after work.", OwnSentence.Check.Unasked)
         val answer: OwnSentence.Check = OwnSentence.Check.Answered(SentenceFeedbackResult.Natural, answeredAt)
         val recorded: VoiceControlsState = quietVoice.copy(hasTake = true)
-        val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(firstSaid.copy(ownSentence = OwnSentence.empty))
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = state.value, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = state.value, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
         composeRule.onNode(hasSetTextAction()).performScrollTo()
         val scrolledBefore: Float = scrolled()
 
         val scrolledAfter: List<Float> = listOf(
-            finishedFirstWord.copy(shownSupport = LessonWordsUiState.ShownSupport.Word),
-            finishedFirstWord.copy(ownSentence = sentence.copy(check = OwnSentence.Check.Sending)),
-            finishedFirstWord.copy(ownSentence = sentence.copy(check = answer)),
-            finishedFirstWord.copy(voice = recorded),
+            firstSaid.copy(ownSentence = sentence),
+            firstSaid.copy(ownSentence = sentence.copy(check = OwnSentence.Check.Sending)),
+            firstSaid.copy(ownSentence = sentence.copy(check = answer)),
+            firstSaid.copy(ownSentence = sentence, voice = recorded),
         ).map { next: LessonWordsUiState ->
             state.value = next
             composeRule.waitForIdle()
@@ -252,10 +237,11 @@ class LessonWordsScreenTest {
     @Test
     @Config(qualifiers = "+w360dp-h480dp")
     fun `the scroll stays when the screen is restored on the same word`() {
+        val written: LessonWordsUiState = lastSaid.copy(ownSentence = OwnSentence.empty)
         val restoration: StateRestorationTester = StateRestorationTester(composeRule)
         restoration.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = finishedLastWord, onIntent = {}, onWayOn = {}, onDone = {})
+                LessonWordsScreen(state = written, onIntent = {}, onReviewsOpen = {}, onClose = {})
             }
         }
         composeRule.onNode(hasSetTextAction()).performScrollTo()
@@ -268,42 +254,13 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    fun `opens the reviews from the way on's outlined door before the last word`() {
-        draw(finishedFirstWord)
-
-        composeRule.onNode(outlinedDoorOf("Empezar los repasos"), useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
-
-        assertEquals(listOf<LessonWordsUiState.WayOn>(LessonWordsUiState.WayOn.Reviews), wayOns)
-    }
-
-    @Test
-    fun `opens the next lesson from the way on's outlined door before the last word`() {
-        draw(finishedFirstWord.copy(wayOn = LessonWordsUiState.WayOn.Lesson(secondLesson)))
-
-        composeRule.onNode(outlinedDoorOf("Siguiente lección"), useUnmergedTree = true).performScrollTo().performClick()
-
-        assertEquals(listOf<LessonWordsUiState.WayOn>(LessonWordsUiState.WayOn.Lesson(secondLesson)), wayOns)
-    }
-
-    @Test
     fun `asks for the next word, not the reviews, from the way on before the last word`() {
         draw(finishedFirstWord)
 
         wayOn("Siguiente palabra").performScrollTo().performClick()
 
         assertEquals(listOf<LessonWordsIntent>(LessonWordsIntent.NextWordTapped), intents)
-        assertEquals(emptyList<LessonWordsUiState.WayOn>(), wayOns)
-    }
-
-    @Test
-    fun `opens the next lesson from the way on of a walk's last word`() {
-        draw(finishedLastWord.copy(wayOn = LessonWordsUiState.WayOn.Lesson(secondLesson)))
-
-        wayOn("Siguiente lección").performScrollTo().performClick()
-
-        assertEquals(listOf<LessonWordsUiState.WayOn>(LessonWordsUiState.WayOn.Lesson(secondLesson)), wayOns)
+        assertEquals(0, reviewsOpenCount)
     }
 
     @Test
@@ -315,12 +272,12 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    fun `opens the reviews from the way on of the last word`() {
-        draw(finishedLastWord)
+    fun `opens the reviews from the way on of the last sentence`() {
+        draw(lastSaid)
 
         wayOn("Empezar los repasos").performScrollTo().performClick()
 
-        assertEquals(listOf<LessonWordsUiState.WayOn>(LessonWordsUiState.WayOn.Reviews), wayOns)
+        assertEquals(1, reviewsOpenCount)
     }
 
     @Test
@@ -336,7 +293,7 @@ class LessonWordsScreenTest {
 
         wayOn("Continuar").performScrollTo().performClick()
 
-        assertEquals(1, doneCount)
+        assertEquals(1, closeCount)
     }
 
     @Test
@@ -372,6 +329,6 @@ class LessonWordsScreenTest {
 
     private companion object {
         val answeredAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
-        val halfWay: ProgressBarRangeInfo = ProgressBarRangeInfo(0.5f, 0f..1f)
+        val halfWay: ProgressBarRangeInfo = ProgressBarRangeInfo(0.5f / 3, 0f..1f)
     }
 }

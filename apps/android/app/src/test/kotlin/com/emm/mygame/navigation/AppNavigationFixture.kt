@@ -98,15 +98,7 @@ abstract class AppNavigationFixture {
 
     protected val firstLesson: LessonId = LessonId("lesson-1")
 
-    protected val secondLesson: LessonId = LessonId("lesson-2")
-
     protected val waterToRead: LearnerSnapshot.WordReading = learnerWordOf("water", "agua", "I drink water.")
-
-    protected val townToRead: LearnerSnapshot.WordReading = learnerWordOf("town", "pueblo", "We live in a town.")
-
-    protected val walkReviews: ReviewsReadResult.Read = ReviewsReadResult.Read(
-        DueReviews(due = emptyList(), readFirst = listOf(firstLesson, secondLesson), nextDueAt = null, readAt = readAt),
-    )
 
     protected val reviewsDue: LearnerSnapshot
         get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList()))
@@ -205,18 +197,8 @@ abstract class AppNavigationFixture {
         }
     }
 
-    protected fun onTheFirstLessonOfTheWalk(secondReadings: List<LearnerSnapshot.WordReading>) {
-        repeat(2) { learning.answerRead(walkReviews) }
-        val walk: List<LearnerSnapshot.Lesson> = listOf(
-            learnerLessonOf(firstLesson, listOf(waterToRead)),
-            learnerLessonOf(secondLesson, secondReadings),
-        )
-        showingStack(
-            Destination.Today,
-            Destination.Lessons,
-            Destination.LessonWords(firstLesson, walked = emptyList()),
-            learnerRead = playedLearner(lessons = walk),
-        )
+    protected fun onTheFirstLesson() {
+        showingStack(Destination.Today, Destination.Lessons, Destination.LessonWords(firstLesson))
         waitForLine("I drink water.")
     }
 }

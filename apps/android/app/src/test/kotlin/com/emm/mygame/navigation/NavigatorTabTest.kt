@@ -58,7 +58,7 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `a task screen opens above what opened it`() {
         val backStack: MutableList<NavKey> = mutableListOf(Destination.Today)
 
-        navigatorOf(backStack).openLesson(firstLesson, walked = emptyList())
+        navigatorOf(backStack).openLesson(firstLesson)
 
         assertEquals(listOf(Destination.Today, firstWords), backStack)
     }
