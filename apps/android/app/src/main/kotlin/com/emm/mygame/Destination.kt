@@ -5,6 +5,7 @@ import com.emm.mygame.core.model.account.EmailVerificationToken
 import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.WordId
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -54,6 +55,9 @@ sealed interface Destination : NavKey {
 
     @Serializable
     data object Practice : Destination
+
+    @Serializable
+    data class PracticeMissed(val words: List<WordId>) : Destination
 
     @Serializable
     data class LessonsText(val text: TextId) : Destination

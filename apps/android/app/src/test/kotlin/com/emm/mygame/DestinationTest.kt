@@ -2,6 +2,7 @@ package com.emm.mygame
 
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
+import com.emm.mygame.core.model.learning.WordId
 import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -20,6 +21,7 @@ class DestinationTest {
             Destination.LessonReviews(LessonId("lesson-2")),
             Destination.StudyAgain(LessonId("lesson-2"), number = 2, theme = "A new job"),
             Destination.Practice,
+            Destination.PracticeMissed(listOf(WordId("lesson-2-1"), WordId("lesson-2-3"))),
             Destination.LessonsText(TextId("text-31")),
             Destination.Placement,
         )
@@ -48,6 +50,7 @@ class DestinationTest {
             "com.emm.mygame.Destination.LessonReviews",
             "com.emm.mygame.Destination.StudyAgain",
             "com.emm.mygame.Destination.Practice",
+            "com.emm.mygame.Destination.PracticeMissed",
             "com.emm.mygame.Destination.LessonsText",
         )
 
@@ -71,6 +74,7 @@ class DestinationTest {
             "com.emm.mygame.Destination\$LessonReviews",
             "com.emm.mygame.Destination\$StudyAgain",
             "com.emm.mygame.Destination\$Practice",
+            "com.emm.mygame.Destination\$PracticeMissed",
             "com.emm.mygame.Destination\$LessonsText",
         )
 
