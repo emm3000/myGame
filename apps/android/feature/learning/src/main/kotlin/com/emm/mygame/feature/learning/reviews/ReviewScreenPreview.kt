@@ -159,6 +159,10 @@ private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
             dueAt = Instant.parse("2026-11-06T12:50:00Z"),
         ),
     ),
+    learned = listOf(
+        ReviewUiState.LearnedWord(word = "school", sentence = previewShownSchool.sentence),
+        ReviewUiState.LearnedWord(word = "work out", sentence = null),
+    ),
 )
 
 private val previewNavigation: ReviewNavigation = ReviewNavigation(

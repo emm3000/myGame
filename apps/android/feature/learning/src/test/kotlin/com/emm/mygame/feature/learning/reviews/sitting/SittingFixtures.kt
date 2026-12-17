@@ -75,6 +75,13 @@ internal fun wordsSent(vararg words: LearnerWords.Word): LearnerWordsResult = Le
     ),
 )
 
+internal fun endWithNoneMissed(wordCount: Int): ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
+    firstTryCount = wordCount,
+    answeredCount = wordCount,
+    missed = emptyList(),
+    learned = emptyList(),
+)
+
 internal fun ReviewViewModel.end(): ReviewUiState.NothingDue = state.value as ReviewUiState.NothingDue
 
 internal fun ReviewViewModel.missedWords(): List<ReviewUiState.MissedWord> = end().sitting?.missed.orEmpty()

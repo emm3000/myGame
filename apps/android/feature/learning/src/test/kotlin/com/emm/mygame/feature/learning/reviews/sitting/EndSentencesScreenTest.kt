@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performScrollTo
@@ -12,9 +13,14 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import com.emm.mygame.core.designsystem.art.SEAL
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.words.LearnerWords
+import com.emm.mygame.core.ui.ChromePhase
+import com.emm.mygame.core.ui.CopyLanguage
+import com.emm.mygame.core.ui.ProvideCopyLanguage
+import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.coffeeRecall
@@ -38,6 +44,10 @@ class EndSentencesScreenTest {
 
     private val english: LocaleList = LocaleList("en")
 
+    private fun drawLearned(vararg learned: ReviewUiState.LearnedWord, language: CopyLanguage? = null) {
+        draw(endWithNoneMissed(wordCount = 2).copy(learned = learned.toList()), language)
+    }
+
     private fun drawMissedCoffee(shown: ReviewUiState.ShownWord?, gloss: String = "café") {
         val coffee = ReviewUiState.MissedWord(
             id = coffeeRecall.wordId,
@@ -47,14 +57,20 @@ class EndSentencesScreenTest {
             remaining = 10.minutes,
             dueAt = firstReadAt + 10.minutes,
         )
+        draw(endWithNoneMissed(wordCount = 1).copy(firstTryCount = 0, missed = listOf(coffee)))
+    }
+
+    private fun draw(sitting: ReviewUiState.SittingEnd, language: CopyLanguage? = null) {
         val end = ReviewUiState.NothingDue(
             dueAt = firstReadAt + 10.minutes,
             isReviewDue = false,
-            sitting = ReviewUiState.SittingEnd(firstTryCount = 0, answeredCount = 1, missed = listOf(coffee)),
+            sitting = sitting,
             wayOn = ReviewUiState.EndWayOn.Home,
         )
         composeRule.setContent {
-            MyGameTheme { ReviewScreen(state = end, onIntent = {}, navigation = nowhere) }
+            ProvideCopyLanguage(language = language) {
+                MyGameTheme { ReviewScreen(state = end, onIntent = {}, navigation = nowhere) }
+            }
         }
     }
 
@@ -104,6 +120,50 @@ class EndSentencesScreenTest {
         drawMissedCoffee(shownCoffee.copy(meaning = meaning), gloss = "a hot drink")
 
         assertEquals("a hot drink", drawn("a hot drink").wordsOf { style -> style.localeList == english })
+    }
+
+    @Test
+    fun `each word learned is an achievement of its own, with its sentence`() {
+        drawLearned(
+            ReviewUiState.LearnedWord(word = "coffee", sentence = sentCoffee.sentence),
+            ReviewUiState.LearnedWord(word = "home", sentence = null),
+        )
+
+        composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SEAL), useUnmergedTree = true).assertCountEquals(2)
+        listOf("coffee", SENTENCE, "home").forEach { line: String ->
+            composeRule.onNode(exactly(line), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `the words learned are under a heading`() {
+        drawLearned(ReviewUiState.LearnedWord(word = "coffee", sentence = null))
+
+        composeRule.onNode(exactly("Aprendidas") and isHeading()).assertExists()
+    }
+
+    @Test
+    fun `the words learned are headed in English for a learner with no help language`() {
+        drawLearned(
+            ReviewUiState.LearnedWord(word = "coffee", sentence = null),
+            language = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English),
+        )
+
+        composeRule.onNode(exactly("Learned") and isHeading()).assertExists()
+    }
+
+    @Test
+    fun `a learned word is read aloud as English`() {
+        drawLearned(ReviewUiState.LearnedWord(word = "coffee", sentence = null))
+
+        assertEquals("coffee", drawn("coffee").wordsOf { style -> style.localeList == english })
+    }
+
+    @Test
+    fun `with no word learned, nothing is headed as learned`() {
+        drawMissedCoffee(shownCoffee)
+
+        composeRule.onAllNodes(exactly("Aprendidas")).assertCountEquals(0)
     }
 
     private companion object {

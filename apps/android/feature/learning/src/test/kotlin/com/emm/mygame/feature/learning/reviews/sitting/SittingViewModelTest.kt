@@ -187,7 +187,7 @@ class SittingViewModelTest {
         answer(learning, viewModel, hadHome, reread = nothingDueUntil(nextDueAt + 9.minutes))
 
         assertEquals(
-            ReviewUiState.SittingEnd(firstTryCount = 1, answeredCount = 1, missed = emptyList()),
+            endWithNoneMissed(wordCount = 1),
             viewModel.end().sitting,
         )
     }
@@ -204,7 +204,7 @@ class SittingViewModelTest {
         answer(learning, viewModel, hadHome, reread = nothingDueUntil(nextDueAt))
 
         assertEquals(
-            ReviewUiState.SittingEnd(firstTryCount = 1, answeredCount = 1, missed = emptyList()),
+            endWithNoneMissed(wordCount = 1),
             viewModel.end().sitting,
         )
     }
@@ -218,7 +218,7 @@ class SittingViewModelTest {
         answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(nextDueAt))
 
         assertEquals(
-            ReviewUiState.SittingEnd(firstTryCount = 1, answeredCount = 1, missed = emptyList()),
+            endWithNoneMissed(wordCount = 1),
             viewModel.end().sitting,
         )
     }

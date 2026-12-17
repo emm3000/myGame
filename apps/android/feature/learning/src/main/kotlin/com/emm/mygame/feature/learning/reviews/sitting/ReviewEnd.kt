@@ -57,6 +57,7 @@ internal fun ReviewEnd(
             }
         }
         if (sitting != null && sitting.missed.isNotEmpty()) MissedWords(sitting = sitting)
+        if (sitting != null && sitting.learned.isNotEmpty()) LearnedWords(sitting = sitting)
     }
 }
 

@@ -17,6 +17,7 @@
     <string name="review_due_again">You have words to review now.</string>
     <string name="review_due_count">Reviews due: {count}</string>
     <string name="review_end_count">You had {had} of {total, plural, =1 {{total, number,0} word} other {{total, number,0} words}} on the first try.</string>
+    <string name="review_end_learned">Learned</string>
     <string name="review_end_missed">Words you missed</string>
     <string name="review_end_returns">Next review: {when}</string>
     <string name="review_end_returns_day">{day} {time}</string>

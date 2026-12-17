@@ -31,7 +31,11 @@ internal data class ReviewServerView(
         copy(learnerAfter = EndAnswer.Awaited, lessonStart = ReviewUiState.LessonStart.Idle)
 
     fun learnerRead(answer: LearnerReadResult): ReviewServerView = when (answer) {
-        is LearnerReadResult.Read -> copy(learner = answer.learner, learnerAfter = EndAnswer.Arrived(answer.learner))
+        is LearnerReadResult.Read -> copy(
+            learner = answer.learner,
+            learnerAfter = EndAnswer.Arrived(answer.learner),
+            sitting = sitting.openedWith(answer.learner),
+        )
         LearnerReadResult.Unreachable -> copy(learnerAfter = EndAnswer.Lost)
     }
 
@@ -69,7 +73,7 @@ internal data class ReviewServerView(
         ReviewUiState.NothingDue(
             dueAt = nextDueAt - gap,
             isReviewDue = isReviewDue,
-            sitting = sitting.endAt(now, gap, words),
+            sitting = sitting.endAt(now, gap, words, learnerAfter),
             wayOn = wayOnAfter(sitting, words, learnerAfter, lessonStart),
         )
 
@@ -90,7 +94,7 @@ internal data class ReviewServerView(
             reread = null,
             isAnswerInDoubt = false,
             learner = null,
-            sitting = Sitting.none,
+            sitting = Sitting.openedOn(held = null),
             words = EndAnswer.Awaited,
             learnerAfter = EndAnswer.Awaited,
             lessonStart = ReviewUiState.LessonStart.Idle,

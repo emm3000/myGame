@@ -107,6 +107,7 @@
   "android.learning.review_due_again": "Ya tienes palabras que repasar.",
   "android.learning.review_due_count": "Por repasar: {count}",
   "android.learning.review_end_count": "Tenías {had} de {total, plural, =1 {{total, number,0} palabra} other {{total, number,0} palabras}} a la primera.",
+  "android.learning.review_end_learned": "Aprendidas",
   "android.learning.review_end_missed": "Palabras que fallaste",
   "android.learning.review_end_returns": "Siguiente repaso: {when}",
   "android.learning.review_end_returns_day": "{day} {time}",
