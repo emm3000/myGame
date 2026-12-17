@@ -83,6 +83,7 @@ const lessonRow = (number: number): HTMLElement =>
 const reviewsStep = (readFirst: ReadonlyArray<string>, lessonId: string): LearnerNextStep => ({
   kind: 'reviews',
   count: 4,
+  formats: { recognition: 2, recall: 1, sentence: 1 },
   readFirst: [...readFirst],
   lessonId,
 })

@@ -96,7 +96,8 @@ class LearnerRepositoryTest {
 
     @Test
     fun `reads a reviews step with the lessons to read first beside the lesson that would be next`() = runTest {
-        val reviews: String = """{"kind":"reviews","count":4,"readFirst":["lesson-1"],"lessonId":"lesson-2"}"""
+        val reviews: String = """{"kind":"reviews","count":4,"formats":{"recognition":2,"recall":1,"sentence":1},""" +
+            """"readFirst":["lesson-1"],"lessonId":"lesson-2"}"""
         api.enqueue(json(200, learnerWithNextStep(reviews)))
 
         val step: LearnerNextStep = LearnerNextStep.Reviews(
@@ -109,7 +110,9 @@ class LearnerRepositoryTest {
 
     @Test
     fun `reads a reviews step with no lesson left after it`() = runTest {
-        api.enqueue(json(200, learnerWithNextStep("""{"kind":"reviews","count":4,"readFirst":[],"lessonId":null}""")))
+        val reviews: String = """{"kind":"reviews","count":4,"formats":{"recognition":0,"recall":3,"sentence":1},""" +
+            """"readFirst":[],"lessonId":null}"""
+        api.enqueue(json(200, learnerWithNextStep(reviews)))
 
         assertEquals(LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null), nextStepRead())
     }

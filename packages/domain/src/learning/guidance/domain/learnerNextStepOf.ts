@@ -9,7 +9,8 @@ import type { HeldCard } from '../../domain/HeldCard'
 import type { Lesson } from '../../domain/Lesson'
 import { openTextsOf } from '../../frames/domain/openTextsOf'
 import type { Text } from '../../frames/domain/Text'
-import { dueCardsAt } from '../../reviews/domain/dueCardsAt'
+import { type DueCard, dueCardsAt } from '../../reviews/domain/dueCardsAt'
+import { type ReviewFormat, reviewFormatOf } from '../../reviews/domain/ReviewFormat'
 import { readFirstOf } from '../../reviews/domain/readFirstOf'
 import type { LearnerNextStep, LearnerStepText } from './LearnerNextStep'
 
@@ -48,6 +49,17 @@ const lessonToStudyOf = (
   )
 }
 
+const countsByFormatOf = (due: ReadonlyArray<DueCard>): Readonly<Record<ReviewFormat, number>> => {
+  const formats = due.map(({ card }) => reviewFormatOf(card))
+  const countOf = (counted: ReviewFormat): number =>
+    formats.filter((format) => format === counted).length
+  return {
+    recognition: countOf('recognition'),
+    recall: countOf('recall'),
+    sentence: countOf('sentence'),
+  }
+}
+
 export const learnerNextStepOf = (
   reading: LearnerStepReading,
   terms: LearnerStepTerms,
@@ -61,6 +73,7 @@ export const learnerNextStepOf = (
     return ok({
       kind: 'reviews',
       count: due.value.length,
+      formats: countsByFormatOf(due.value),
       readFirst: readFirstOf(terms.lessons, due.value),
       lessonId: lesson?.id ?? null,
     })

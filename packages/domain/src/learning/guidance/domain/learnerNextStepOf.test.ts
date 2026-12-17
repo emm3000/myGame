@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
-import { MemoryCard } from '#memory/domain/MemoryCard'
+import { MemoryCard, type MemoryPlacement } from '#memory/domain/MemoryCard'
 import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { reviewMemoryCard } from '#memory/domain/reviewMemoryCard'
 import { Instant } from '#time/Instant'
@@ -42,6 +42,20 @@ const waitingCardsOf = (lesson: Lesson): ReadonlyArray<HeldCard> =>
     return { wordId, card: reviewed.value }
   })
 
+const overdueCardOf = (wordId: string, placement: MemoryPlacement, stability: number): HeldCard => {
+  const card = MemoryCard.restore({
+    ...placement,
+    stability,
+    difficulty: 5,
+    lastReviewAt: Instant.fromEpochMilliseconds(Date.parse('2026-01-05T09:00:00Z')),
+    lastRating: 'good',
+    enteredAt: Instant.fromEpochMilliseconds(Date.parse('2026-01-04T09:00:00Z')),
+    retainedAt: null,
+  })
+  assert(card.ok)
+  return { wordId, card: card.value }
+}
+
 const textFrom = (fromLessonId: string): Text => ({
   id: `text-of-${fromLessonId}`,
   fromLessonId,
@@ -80,8 +94,39 @@ describe('learnerNextStepOf', () => {
     expect(answered(reading)).toEqual({
       kind: 'reviews',
       count: 5,
+      formats: { recognition: 5, recall: 0, sentence: 0 },
       readFirst: ['lesson-2'],
       lessonId: 'lesson-3',
+    })
+  })
+
+  it('the reviews step counts its due cards by format, and the three add up to its count', () => {
+    const reading = readingOf({
+      cards: [
+        ...unreviewedCardsOf(secondLesson),
+        overdueCardOf('work', { state: 'review', step: null }, 6.9),
+        overdueCardOf('school', { state: 'relearning', step: 0 }, 1),
+        overdueCardOf('home', { state: 'review', step: null }, 7),
+      ],
+    })
+
+    expect(answered(reading)).toMatchObject({
+      count: 8,
+      formats: { recognition: 5, recall: 2, sentence: 1 },
+    })
+  })
+
+  it('a format no due card has counts 0', () => {
+    const reading = readingOf({
+      cards: [
+        ...waitingCardsOf(firstLesson),
+        overdueCardOf('home', { state: 'review', step: null }, 7),
+      ],
+    })
+
+    expect(answered(reading)).toMatchObject({
+      count: 1,
+      formats: { recognition: 0, recall: 0, sentence: 1 },
     })
   })
 

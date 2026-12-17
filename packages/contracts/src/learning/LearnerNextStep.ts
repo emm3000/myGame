@@ -2,10 +2,19 @@ import { z } from 'zod'
 import { WholeCountSchema } from '../platform/Wire'
 import { TextTitleSchema } from './TextTitle'
 
+const ReviewFormatCountsSchema = z
+  .strictObject({
+    recognition: WholeCountSchema,
+    recall: WholeCountSchema,
+    sentence: WholeCountSchema,
+  })
+  .meta({ id: 'ReviewFormatCounts' })
+
 const LearnerReviewsStepSchema = z
   .strictObject({
     kind: z.literal('reviews'),
     count: WholeCountSchema.positive(),
+    formats: ReviewFormatCountsSchema,
     readFirst: z.array(z.string().min(1)),
     lessonId: z.string().min(1).nullable(),
   })

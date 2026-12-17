@@ -6,7 +6,7 @@ const studiedAt = '2026-12-16T09:00:00Z'
 
 describe('the path on the learner read', () => {
   const world = learningWorld()
-  const { signUp, readLearner, startLesson } = world
+  const { signUp, readLearner, readReviews, startLesson } = world
 
   beforeEach(() => {
     world.clock.setTo(studiedAt)
@@ -68,7 +68,7 @@ describe('the path on the learner read', () => {
     })
   })
 
-  describe('the lesson after the reviews', () => {
+  describe('the reviews step', () => {
     const reviewsStepOf = async (
       player: Player,
     ): Promise<Extract<LearnerOverview['nextStep'], { readonly kind: 'reviews' }>> => {
@@ -84,8 +84,31 @@ describe('the path on the learner read', () => {
       expect(await reviewsStepOf(player)).toEqual({
         kind: 'reviews',
         count: 5,
+        formats: { recognition: 5, recall: 0, sentence: 0 },
         readFirst: ['lesson-1'],
         lessonId: 'lesson-2',
+      })
+    })
+
+    it('counts each format as often as the reviews ask it', async () => {
+      const player = await signUp()
+      await startLesson(player, 'lesson-1')
+      const wordIdsOfLessonTwo = wordIdsUpTo('lesson-2').slice(wordIdsUpTo('lesson-1').length)
+      await holdReviewedCards(wordIdsOfLessonTwo.slice(0, 2), '2026-12-18T09:20:00Z', 1)
+      await holdReviewedCards(wordIdsOfLessonTwo.slice(2, 3), '2026-12-18T09:20:00Z', 7)
+      world.clock.setTo('2026-12-30T09:20:00Z')
+
+      const { due } = await readReviews(player)
+      const { count, formats } = await reviewsStepOf(player)
+
+      expect(due.map(({ mode }) => mode).sort()).toEqual([
+        ...Array(2).fill('recall'),
+        ...Array(5).fill('recognition'),
+        'sentence',
+      ])
+      expect({ count, formats }).toEqual({
+        count: 8,
+        formats: { recognition: 5, recall: 2, sentence: 1 },
       })
     })
 
