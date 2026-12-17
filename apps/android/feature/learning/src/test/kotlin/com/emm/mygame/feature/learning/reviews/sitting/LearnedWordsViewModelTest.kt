@@ -7,7 +7,6 @@ import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
-import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.ReviewViewModel
 import com.emm.mygame.feature.learning.reviews.coffeeRecall
 import com.emm.mygame.feature.learning.reviews.dueNow
@@ -17,6 +16,7 @@ import com.emm.mygame.feature.learning.reviews.learnerReading
 import com.emm.mygame.feature.learning.reviews.lessonOf
 import com.emm.mygame.feature.learning.reviews.nothingDueUntil
 import com.emm.mygame.feature.learning.reviews.openReview
+import com.emm.mygame.feature.learning.words.LearnedWord
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
@@ -53,7 +53,7 @@ class LearnedWordsViewModelTest {
     }
 
     private fun ReviewViewModel.learned(): List<String> =
-        end().sitting?.learned.orEmpty().map(ReviewUiState.LearnedWord::word)
+        end().sitting?.learned.orEmpty().map(LearnedWord::word)
 
     @Test
     fun `a word whose standing became retained in the sitting is an achievement`() = runTest {
@@ -149,7 +149,7 @@ class LearnedWordsViewModelTest {
         words.answerWords(wordsSent(sentHome))
 
         assertEquals(
-            listOf(ReviewUiState.LearnedWord(word = "home", sentence = sentHome.sentence)),
+            listOf(LearnedWord(word = "home", sentence = sentHome.sentence)),
             endedOnHomeHad().end().sitting?.learned,
         )
     }
@@ -161,7 +161,7 @@ class LearnedWordsViewModelTest {
         words.answerWords(wordsSent(sentWordOf(coffeeRecall, "coffee", meaning = "café", sentence = "Hot coffee.")))
 
         assertEquals(
-            listOf(ReviewUiState.LearnedWord(word = "home", sentence = null)),
+            listOf(LearnedWord(word = "home", sentence = null)),
             endedOnHomeHad().end().sitting?.learned,
         )
     }

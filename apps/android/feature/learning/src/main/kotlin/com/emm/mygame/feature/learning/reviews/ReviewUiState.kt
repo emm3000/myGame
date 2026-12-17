@@ -10,6 +10,7 @@ import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.placement.ChoiceId
+import com.emm.mygame.feature.learning.words.LearnedWord
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -171,8 +172,6 @@ sealed interface ReviewUiState {
         val missed: List<MissedWord>,
         val learned: List<LearnedWord>,
     )
-
-    data class LearnedWord(val word: String, val sentence: List<KeepGoingSpan>?)
 
     data class MissedWord(
         val id: WordId,

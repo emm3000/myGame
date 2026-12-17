@@ -26,6 +26,7 @@ import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.coffeeRecall
 import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.nowhere
+import com.emm.mygame.feature.learning.words.LearnedWord
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -44,7 +45,7 @@ class EndSentencesScreenTest {
 
     private val english: LocaleList = LocaleList("en")
 
-    private fun drawLearned(vararg learned: ReviewUiState.LearnedWord, language: CopyLanguage? = null) {
+    private fun drawLearned(vararg learned: LearnedWord, language: CopyLanguage? = null) {
         draw(endWithNoneMissed(wordCount = 2).copy(learned = learned.toList()), language)
     }
 
@@ -141,8 +142,8 @@ class EndSentencesScreenTest {
     @Test
     fun `each word learned is an achievement of its own, with its sentence`() {
         drawLearned(
-            ReviewUiState.LearnedWord(word = "coffee", sentence = sentCoffee.sentence),
-            ReviewUiState.LearnedWord(word = "home", sentence = null),
+            LearnedWord(word = "coffee", sentence = sentCoffee.sentence),
+            LearnedWord(word = "home", sentence = null),
         )
 
         composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SEAL), useUnmergedTree = true).assertCountEquals(2)
@@ -153,7 +154,7 @@ class EndSentencesScreenTest {
 
     @Test
     fun `the words learned are under a heading`() {
-        drawLearned(ReviewUiState.LearnedWord(word = "coffee", sentence = null))
+        drawLearned(LearnedWord(word = "coffee", sentence = null))
 
         composeRule.onNode(exactly("Aprendidas") and isHeading()).assertExists()
     }
@@ -161,7 +162,7 @@ class EndSentencesScreenTest {
     @Test
     fun `the words learned are headed in English for a learner with no help language`() {
         drawLearned(
-            ReviewUiState.LearnedWord(word = "coffee", sentence = null),
+            LearnedWord(word = "coffee", sentence = null),
             language = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English),
         )
 
@@ -170,7 +171,7 @@ class EndSentencesScreenTest {
 
     @Test
     fun `a learned word is read aloud as English`() {
-        drawLearned(ReviewUiState.LearnedWord(word = "coffee", sentence = null))
+        drawLearned(LearnedWord(word = "coffee", sentence = null))
 
         assertEquals("coffee", drawn("coffee").wordsOf { style -> style.localeList == english })
     }

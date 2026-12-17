@@ -28,6 +28,7 @@ import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.core.ui.toMyGameSupport
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
+import com.emm.mygame.feature.learning.words.markedSentenceOf
 import java.time.ZoneId
 
 @Composable
