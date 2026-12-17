@@ -1,5 +1,11 @@
 import type { OpenAPIHono } from '@hono/zod-openapi'
-import type { CardReader, FeedbackRequests, LearnerReader, LessonLibrary } from '@mygame/domain'
+import type {
+  CardReader,
+  FeedbackRequests,
+  LearnerReader,
+  LearnerWordsReader,
+  LessonLibrary,
+} from '@mygame/domain'
 import {
   type Accounts,
   type AfterResponse,
@@ -32,6 +38,7 @@ import { HttpSentenceFeedbackService } from '#learning/infrastructure/ai/HttpSen
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
 import { DrizzleFeedbackRequests } from '#learning/infrastructure/persistence/DrizzleFeedbackRequests'
 import { DrizzleLearnerReader } from '#learning/infrastructure/persistence/DrizzleLearnerReader'
+import { DrizzleLearnerWordsReader } from '#learning/infrastructure/persistence/DrizzleLearnerWordsReader'
 import { connectPostgres } from '#platform/infrastructure/persistence/connectPostgres'
 import { DrizzleUnitOfWork } from '#platform/infrastructure/persistence/DrizzleUnitOfWork'
 import { CryptoIdGenerator } from '#platform/infrastructure/system/CryptoIdGenerator'
@@ -112,6 +119,7 @@ export type ComposedServer = MailSettings & {
   readonly ids: IdGenerator
   readonly random: RandomSource
   readonly learners: LearnerReader
+  readonly learnerWords: LearnerWordsReader
   readonly cards: CardReader
   readonly accounts: Accounts
   readonly sessions: Sessions
@@ -155,6 +163,7 @@ export function composeServer(
     sessionTokens: new CryptoSessionTokens(),
     unitOfWork: new DrizzleUnitOfWork(database, composeStores),
     learners: new DrizzleLearnerReader(database),
+    learnerWords: new DrizzleLearnerWordsReader(database),
     cards: new DrizzleCardRepository(database),
     isSessionCookieSecure,
     failureSink: standardErrorSink,

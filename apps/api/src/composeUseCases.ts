@@ -9,6 +9,8 @@ import {
   type ReadChromePhaseDependencies,
   ReadLearnerSnapshot,
   type ReadLearnerSnapshotDependencies,
+  ReadLearnerWords,
+  type ReadLearnerWordsDependencies,
   ReadPlacement,
   type ReadPlacementDependencies,
   RequestPasswordReset,
@@ -45,6 +47,7 @@ export type UseCaseDependencies = SignUpDependencies &
   ResetPasswordDependencies &
   ReadChromePhaseDependencies &
   ReadLearnerSnapshotDependencies &
+  ReadLearnerWordsDependencies &
   StartLessonDependencies &
   ReadPlacementDependencies &
   BeginPlacementDependencies &
@@ -65,6 +68,7 @@ export type UseCases = {
   readonly resetPassword: ResetPassword
   readonly readChromePhase: ReadChromePhase
   readonly readLearnerSnapshot: ReadLearnerSnapshot
+  readonly readLearnerWords: ReadLearnerWords
   readonly startLesson: StartLesson
   readonly readPlacement: ReadPlacement
   readonly beginPlacement: BeginPlacement
@@ -86,6 +90,7 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   resetPassword: new ResetPassword(adapters),
   readChromePhase: new ReadChromePhase(adapters),
   readLearnerSnapshot: new ReadLearnerSnapshot(adapters),
+  readLearnerWords: new ReadLearnerWords(adapters),
   startLesson: new StartLesson(adapters),
   readPlacement: new ReadPlacement(adapters),
   beginPlacement: new BeginPlacement(adapters),

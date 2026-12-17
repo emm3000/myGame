@@ -10,6 +10,7 @@ import { learnerDeclarations } from '#learning/infrastructure/http/learnerRoutes
 import { learningDeclarations } from '#learning/infrastructure/http/learningRoutes'
 import { lessonDeclarations } from '#learning/infrastructure/http/lessonRoutes'
 import { textDeclarations } from '#learning/infrastructure/http/textRoutes'
+import { wordDeclarations } from '#learning/infrastructure/http/wordRoutes'
 import { healthDeclarations } from '#platform/infrastructure/http/healthDeclarations'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
@@ -54,6 +55,7 @@ const mounted: ReadonlyArray<readonly [string, Readonly<Record<string, RouteConf
   ['/lessons', lessonDeclarations],
   ['/texts', textDeclarations],
   ['/frames', frameDeclarations],
+  ['/words', wordDeclarations],
   ['/reviews', learningDeclarations],
 ]
 

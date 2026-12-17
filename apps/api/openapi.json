@@ -1521,6 +1521,123 @@
         },
         "required": ["wordId", "frames"],
         "additionalProperties": false
+      },
+      "LearnerWords": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearnerWord"
+            }
+          },
+          "toWorkOn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordToWorkOn"
+            }
+          },
+          "toWorkOnKeptCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "learnedLast": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "keptCounts": {
+            "$ref": "#/components/schemas/KeptCounts"
+          }
+        },
+        "required": ["words", "toWorkOn", "toWorkOnKeptCount", "learnedLast", "keptCounts"],
+        "additionalProperties": false
+      },
+      "LearnerWord": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "standing": {
+            "type": "string",
+            "enum": ["notStarted", "recognize", "recall", "hold", "retained"]
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sentence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentenceSpan"
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["wordId", "standing", "word", "meaning", "sentence"],
+        "additionalProperties": false
+      },
+      "SentenceSpan": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isReadWord": {
+            "type": "boolean"
+          }
+        },
+        "required": ["text", "isReadWord"],
+        "additionalProperties": false
+      },
+      "WordToWorkOn": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "missed": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "of": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": ["wordId", "missed", "of"],
+        "additionalProperties": false
+      },
+      "KeptCounts": {
+        "type": "object",
+        "properties": {
+          "recall": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hold": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "retained": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["recall", "hold", "retained"],
+        "additionalProperties": false
       }
     },
     "parameters": {}
@@ -2443,6 +2560,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KeepGoingFrames"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          }
+        }
+      }
+    },
+    "/words": {
+      "get": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The words the learner holds a card for and may be shown outside their reviews, in the order of the curriculum, each with its standing, its meaning and its anchor frame as spans; the ones to work on, with how often each was missed in its last reviews; the ids of the words learned last, two at most; and how many words are kept for their review. The read writes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerWords"
                 }
               }
             }
