@@ -5,6 +5,7 @@ import type { FeedbackBudgetCatalog } from '#learning/feedback/domain/FeedbackBu
 import type { FrameCatalog } from '#learning/frames/domain/FrameCatalog'
 import type { KeepGoingTerms } from '#learning/frames/domain/KeepGoingTerms'
 import type { TextCatalog } from '#learning/frames/domain/TextCatalog'
+import type { WordsToWorkOnTerms } from '#learning/words/domain/WordsToWorkOnTerms'
 import type { PlacementWordCatalog } from '#placement/domain/PlacementWordCatalog'
 
 export type LessonTopic = 'work' | 'dayToDay'
@@ -24,4 +25,5 @@ export type LessonLibrary = LessonCatalog &
     chromeLessons(): ReadonlyArray<ShelvedLesson>
     keepGoingTerms(): KeepGoingTerms
     keptSecondsBeforeDue(): number
+    wordsToWorkOnTerms(): WordsToWorkOnTerms
   }

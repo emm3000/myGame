@@ -9,6 +9,11 @@ export const CurriculumContentSchema = z.strictObject({
     secondsBeforeDue: DurationSecondsSchema.positive(),
   }),
   keptSecondsBeforeDue: DurationSecondsSchema.positive(),
+  wordsToWorkOn: z.strictObject({
+    misses: WholeCountSchema.positive(),
+    lastReviews: WholeCountSchema.positive(),
+    wordsPerRead: WholeCountSchema.positive(),
+  }),
   feedbackBudget: z.strictObject({
     requestsPerPlayer: WholeCountSchema.positive(),
     requestsPerGame: WholeCountSchema.positive(),

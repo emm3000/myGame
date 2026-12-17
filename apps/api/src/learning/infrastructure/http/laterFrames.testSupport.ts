@@ -58,6 +58,7 @@ export const laterFrameFixtures = (world: LearningWorld): LaterFrameFixtures => 
       textTokensOf: (textId, passage) => lessons.textTokensOf(textId, passage),
       keepGoingTerms: () => lessons.keepGoingTerms(),
       keptSecondsBeforeDue: () => lessons.keptSecondsBeforeDue(),
+      wordsToWorkOnTerms: () => lessons.wordsToWorkOnTerms(),
       feedbackBudget: () => lessons.feedbackBudget(),
     }
   }
