@@ -26,6 +26,7 @@ class LessonWordsReads(
         is LessonVisit.Study -> firstPartToStudy(visit, voice)
         is LessonVisit.Again -> visit.firstPartOf(readings.readLesson(visit.lesson), voice)
         LessonVisit.Practice -> words.readWords().firstPartToPractice(voice)
+        is LessonVisit.PracticeMissed -> visit.firstPartOf(words.readWords(), voice)
     }
 
     private suspend fun firstPartToStudy(study: LessonVisit.Study, voice: VoiceControlsState): LessonWordsUiState =

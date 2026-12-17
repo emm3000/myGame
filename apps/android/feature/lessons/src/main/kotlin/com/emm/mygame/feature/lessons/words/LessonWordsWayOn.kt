@@ -3,7 +3,6 @@ package com.emm.mygame.feature.lessons.words
 import androidx.compose.runtime.Composable
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
 import com.emm.mygame.core.designsystem.text.MyGameLabel
-import com.emm.mygame.core.ui.LessonPart
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.lessons.R
@@ -21,11 +20,14 @@ internal fun LessonWordsWayOn(
         LessonWordsUiState.Loading, LessonWordsUiState.Failed -> Unit
         LessonWordsUiState.NothingToRead -> WayOn(label = fixedLabel(R.string.lessons_continue), onClick = onClose)
         is LessonWordsUiState.EveryWordKept -> GoHomeWayOn(onHomeOpen = onHomeOpen)
-        is LessonWordsUiState.NothingToPractice ->
-            WayOn(label = chromeResource(R.string.lessons_go_back), onClick = onClose)
+        is LessonWordsUiState.NothingToPractice -> GoBackWayOn(onClose = onClose)
         is LessonWordsUiState.Reading -> ReadingWayOn(reading = state, onIntent = onIntent)
         is LessonWordsUiState.OutLoud -> OutLoudWayOn(outLoud = state, onIntent = onIntent) {
-            if (visit.lastPart == LessonPart.Reviews) ReviewsWayOn(onReviewsOpen) else GoHomeWayOn(onHomeOpen)
+            when (visit) {
+                is LessonVisit.Study -> ReviewsWayOn(onReviewsOpen = onReviewsOpen)
+                is LessonVisit.Again, LessonVisit.Practice -> GoHomeWayOn(onHomeOpen = onHomeOpen)
+                is LessonVisit.PracticeMissed -> GoBackWayOn(onClose = onClose)
+            }
         }
     }
 }
@@ -58,6 +60,11 @@ private fun ReviewsWayOn(onReviewsOpen: () -> Unit) {
 @Composable
 private fun GoHomeWayOn(onHomeOpen: () -> Unit) {
     WayOn(label = chromeResource(R.string.lessons_go_home), onClick = onHomeOpen)
+}
+
+@Composable
+private fun GoBackWayOn(onClose: () -> Unit) {
+    WayOn(label = chromeResource(R.string.lessons_go_back), onClick = onClose)
 }
 
 @Composable

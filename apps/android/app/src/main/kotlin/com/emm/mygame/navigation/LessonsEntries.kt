@@ -97,7 +97,7 @@ internal fun EntryProviderScope<NavKey>.lessonsTextEntry(navigator: Navigator) {
 private fun Navigator.openReviewsOf(visit: LessonVisit) {
     when (visit) {
         is LessonVisit.Study -> openLessonReviews(visit.lesson)
-        is LessonVisit.Again, LessonVisit.Practice -> Unit
+        is LessonVisit.Again, LessonVisit.Practice, is LessonVisit.PracticeMissed -> Unit
     }
 }
 
