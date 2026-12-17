@@ -31,6 +31,7 @@ export { type KeepGoingSpan, KeepGoingSpanSchema } from './learning/KeepGoingSpa
 export { type KeepGoingWord, KeepGoingWordSchema } from './learning/KeepGoingWord'
 export { type LearnerNextStep, LearnerNextStepSchema } from './learning/LearnerNextStep'
 export { type LearnerOverview, LearnerOverviewSchema } from './learning/LearnerOverview'
+export { type LearnerWords, LearnerWordsSchema } from './learning/LearnerWords'
 export { type LessonReading, LessonReadingSchema } from './learning/LessonReading'
 export { type OpenText, OpenTextSchema } from './learning/OpenText'
 export { type ReadLessonRequest, ReadLessonRequestSchema } from './learning/ReadLessonRequest'

@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { KeepGoingSpanSchema } from './KeepGoingSpan'
+import { WordStandingSchema } from './WordStanding'
 import { WordSupportSchema } from './WordSupport'
-
-const WordStandingSchema = z.enum(['notStarted', 'recognize', 'recall', 'hold', 'retained'])
 
 const LessonWordReadingSchema = z
   .strictObject({
