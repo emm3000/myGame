@@ -660,6 +660,7 @@ Walk the screens below. At each one, look in portrait, then in landscape, then t
 | Home | open the app |
 | Review | its tab |
 | Me | its tab |
+| A list of words | Me, the count *Puedes nombrar* |
 | A text | Review, *A New Course* |
 | The sentence recall, to read | start the reviews |
 | The sentence recall, to write | *Write the sentence*, the keyboard up, any sentence typed that is not the same |
