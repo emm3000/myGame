@@ -21,6 +21,7 @@ internal fun NavKey?.learnerFollow(): LearnerFollow = when (this as? Destination
     Destination.ReviewTab,
     is Destination.LessonWords,
     is Destination.LessonReviews,
+    is Destination.StudyAgain,
     Destination.Review,
     Destination.Placement,
     -> LearnerFollow.None

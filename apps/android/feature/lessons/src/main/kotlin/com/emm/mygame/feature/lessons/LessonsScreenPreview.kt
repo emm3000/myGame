@@ -20,7 +20,7 @@ private val previewDone: PathNode.Lesson = PathNode.Lesson(
     step = LessonStep.Done,
     words = listOf("team", "office", "boss"),
     keptWordCount = 2,
-    action = null,
+    action = LessonAction.StudyAgain,
 )
 
 private val previewNow: PathNode.Lesson = previewDone.copy(

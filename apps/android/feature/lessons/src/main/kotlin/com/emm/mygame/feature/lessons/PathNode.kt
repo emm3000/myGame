@@ -14,7 +14,7 @@ sealed interface PathNode {
         val step: LessonStep,
         val words: List<String>,
         val keptWordCount: Int,
-        val action: LessonAction?,
+        val action: LessonAction,
     ) : PathNode {
         override val id: PathNodeId = PathNodeId.Lesson(lesson)
     }

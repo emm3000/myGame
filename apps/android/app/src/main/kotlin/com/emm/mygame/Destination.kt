@@ -50,5 +50,8 @@ sealed interface Destination : NavKey {
     data class LessonReviews(val lesson: LessonId) : Destination
 
     @Serializable
+    data class StudyAgain(val lesson: LessonId, val number: Int, val theme: String) : Destination
+
+    @Serializable
     data class LessonsText(val text: TextId) : Destination
 }

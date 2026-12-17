@@ -1,6 +1,7 @@
 package com.emm.mygame.navigation
 
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -22,7 +23,7 @@ internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
     entry<Destination.Home> {
         SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             LessonsRoute(
-                onLessonOpen = navigator::openLesson,
+                onLessonOpen = navigator::openVisit,
                 onLessonStart = navigator::openLesson,
                 onTextOpen = { text: TextId ->
                     navigator.openAbove(Destination.Home, Destination.LessonsText(text))
@@ -41,18 +42,32 @@ internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
 
 internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
     entry<Destination.LessonWords> { shown: Destination.LessonWords ->
-        SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
-            val context: Context = LocalContext.current
-            LessonWordsRoute(
-                visit = LessonVisit.Study(shown.lesson),
-                navigation = LessonWordsNavigation(
-                    onReviewsOpen = { navigator.openLessonReviews(shown.lesson) },
-                    onClose = navigator::back,
-                    onRecordSettingsOpen = { context.openAppSettings() },
-                ),
-                rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
-            )
-        }
+        LessonWordsEntry(visit = LessonVisit.Study(shown.lesson), navigator = navigator)
+    }
+}
+
+internal fun EntryProviderScope<NavKey>.studyAgainEntry(navigator: Navigator) {
+    entry<Destination.StudyAgain> { shown: Destination.StudyAgain ->
+        LessonWordsEntry(
+            visit = LessonVisit.Again(shown.lesson, number = shown.number, theme = shown.theme),
+            navigator = navigator,
+        )
+    }
+}
+
+@Composable
+private fun LessonWordsEntry(visit: LessonVisit, navigator: Navigator) {
+    SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
+        val context: Context = LocalContext.current
+        LessonWordsRoute(
+            visit = visit,
+            navigation = LessonWordsNavigation(
+                onReviewsOpen = { navigator.openLessonReviews(visit.lesson) },
+                onClose = navigator::back,
+                onRecordSettingsOpen = { context.openAppSettings() },
+            ),
+            rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
+        )
     }
 }
 
@@ -69,5 +84,15 @@ internal fun EntryProviderScope<NavKey>.lessonsTextEntry(navigator: Navigator) {
                 rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
             )
         }
+    }
+}
+
+private fun Navigator.openVisit(visit: LessonVisit) {
+    when (visit) {
+        is LessonVisit.Study -> openLesson(visit.lesson)
+        is LessonVisit.Again -> openAbove(
+            under = Destination.Home,
+            shown = Destination.StudyAgain(visit.lesson, number = visit.number, theme = visit.theme),
+        )
     }
 }
