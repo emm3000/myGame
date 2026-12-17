@@ -34,6 +34,7 @@ const lessonOneToStudy: LearnerOverview = {
     {
       id: 'lesson-1',
       theme: 'At home',
+      topic: 'dayToDay',
       isStudied: false,
       isRetained: false,
       words: [],

@@ -1,4 +1,4 @@
-import type { ShelvedLesson } from '@mygame/domain'
+import type { LessonTopic, ShelvedLesson } from '@mygame/domain'
 import {
   type Band,
   headwordOf,
@@ -9,6 +9,7 @@ import {
 import { bandOfListedRank } from './bandOfListedRank'
 import { bandWordsOf } from './bandWordsOf'
 import { frameWordsOf } from './frameWordsOf'
+import { isWorkLesson } from './isWorkLesson'
 import type { LessonShelf } from './LessonShelf'
 import { lessonBandsOf } from './lessonBandsOf'
 import type { LessonContentFiles, LessonOfFiles, LexiconEntry } from './readLessonContentFiles'
@@ -30,11 +31,20 @@ const lessonWordOf = (lessonId: LessonId, entry: LexiconEntry): LessonWord => {
   }
 }
 
-const shelvedLessonOf = ({ content, words }: LessonOfFiles): ShelvedLesson => ({
+const shelvedLessonOf = ({ content, words }: LessonOfFiles, topic: LessonTopic): ShelvedLesson => ({
   id: content.id,
   theme: content.theme,
+  topic,
   words: words.map((entry) => lessonWordOf(content.id, entry)),
 })
+
+const shelvedLessonsOf = (lessons: ReadonlyArray<LessonOfFiles>): ReadonlyArray<ShelvedLesson> => {
+  const firstWorkLesson = lessons.findIndex((lesson) => isWorkLesson(lesson))
+  const dayToDayCount = firstWorkLesson === -1 ? lessons.length : firstWorkLesson
+  return lessons.map((lesson, index) =>
+    shelvedLessonOf(lesson, index < dayToDayCount ? 'dayToDay' : 'work'),
+  )
+}
 
 const placementWordsOf = (
   { grammar, lexicon, ranks }: LessonContentFiles,
@@ -65,7 +75,7 @@ const placementWordsOf = (
 }
 
 export const lessonShelfOf = (files: LessonContentFiles): LessonShelf => {
-  const lessons = files.lessons.map(shelvedLessonOf)
+  const lessons = shelvedLessonsOf(files.lessons)
   const chromeLessons = lessons.slice(0, files.curriculum.chromeLessonCount)
   return {
     lessons,

@@ -24,6 +24,7 @@ const townFrame = 'I like this town.'
 
 const wordReading = (word: string, frame: string): LessonWord => ({
   wordId: `id-${word}`,
+  word,
   standing: 'recognize',
   reading: wordReadingOf(word, frame),
   support: { shown: 'beside', text: 'glosa', language: 'es' },
@@ -32,6 +33,7 @@ const wordReading = (word: string, frame: string): LessonWord => ({
 const homeAndTownLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: [wordReading('home', homeFrame), wordReading('town', townFrame)],

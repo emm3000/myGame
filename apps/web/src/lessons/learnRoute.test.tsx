@@ -30,6 +30,7 @@ type LessonWord = Lesson['words'][number]
 
 const readableWord = (word: string): LessonWord => ({
   wordId: `id-${word}`,
+  word,
   standing: 'recognize',
   reading: wordReadingOf(word, `A frame of ${word}.`),
   support: { shown: 'beside', text: `gloss of ${word}`, language: 'es' },
@@ -38,6 +39,7 @@ const readableWord = (word: string): LessonWord => ({
 const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
   id: `lesson-${number}`,
   theme: `Theme ${number}`,
+  topic: 'dayToDay',
   isStudied: false,
   isRetained: false,
   words: [],
@@ -78,10 +80,11 @@ const lessonCard = (number: number): HTMLElement =>
 const lessonRow = (number: number): HTMLElement =>
   screen.getByRole('listitem', { name: es.lessonsLessonTitle({ number }) })
 
-const reviewsStep = (readFirst: ReadonlyArray<string>): LearnerNextStep => ({
+const reviewsStep = (readFirst: ReadonlyArray<string>, lessonId: string): LearnerNextStep => ({
   kind: 'reviews',
   count: 4,
   readFirst: [...readFirst],
+  lessonId,
 })
 
 it('starting a lesson opens its words to read at once, with no wait', async () => {
@@ -95,7 +98,7 @@ it('starting a lesson opens its words to read at once, with no wait', async () =
       }),
       lessonOf(3),
     ],
-    nextStep: reviewsStep(['lesson-2']),
+    nextStep: reviewsStep(['lesson-2'], 'lesson-3'),
   })
   let held = learnerOf({})
   const router = await showLearn(
@@ -176,7 +179,7 @@ it('titles the screen by its tab', async () => {
 })
 
 it('counts the reviews due with a way into them', async () => {
-  await showLearn({ nextStep: reviewsStep([]) })
+  await showLearn({ nextStep: reviewsStep([], 'lesson-2') })
 
   const reviews = screen.getByRole('region', { name: es.reviewDue({ count: '4' }) })
 
@@ -186,7 +189,7 @@ it('counts the reviews due with a way into them', async () => {
 })
 
 it('leads the reviews due through the unread words first', async () => {
-  await showLearn({ nextStep: reviewsStep(['lesson-1']) })
+  await showLearn({ nextStep: reviewsStep(['lesson-1'], 'lesson-2') })
 
   const reviews = screen.getByRole('region', { name: es.reviewDue({ count: '4' }) })
 
@@ -231,7 +234,7 @@ it('draws no placement row once the placement is closed', async () => {
 
 it.each<[string, Partial<LearnerOverview>]>([
   ['a lesson to study', {}],
-  ['reviews due', { nextStep: reviewsStep([]) }],
+  ['reviews due', { nextStep: reviewsStep([], 'lesson-2') }],
   ['nothing to study', { lessons: [studiedLesson] }],
 ])('leaves the one filled go to Today with %s', async (_state, overrides) => {
   await showLearn(overrides)

@@ -86,11 +86,13 @@ it('draws the failed read at a signed-in address whose session read fails', asyn
 const homeLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: [
     {
       wordId: 'lesson-1-1',
+      word: 'home',
       standing: 'recognize',
       reading: wordReadingOf('home', 'This is my home.'),
       support: { shown: 'beside', text: 'hogar', language: 'es' },

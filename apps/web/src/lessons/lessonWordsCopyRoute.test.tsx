@@ -18,6 +18,7 @@ type LessonWord = Lesson['words'][number]
 
 const readableWord = (word: string): LessonWord => ({
   wordId: `id-${word}`,
+  word,
   standing: 'recognize',
   reading: wordReadingOf(word, `A ${word}.`),
   support: { shown: 'beside', text: `gloss of ${word}`, language: 'es' },
@@ -26,6 +27,7 @@ const readableWord = (word: string): LessonWord => ({
 const lessonOf = (words: ReadonlyArray<LessonWord>): Lesson => ({
   id: 'lesson-1',
   theme: 'Theme 1',
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: [...words],
@@ -36,7 +38,7 @@ const twoWords = lessonOf([readableWord('home'), readableWord('town')])
 
 const oneWord = lessonOf([readableWord('home')])
 
-const nothingToRead = lessonOf([{ ...readableWord('home'), reading: null }])
+const nothingToRead = lessonOf([{ ...readableWord('home'), word: null, reading: null }])
 
 const noReviewsAhead: Reviews = {
   due: [],

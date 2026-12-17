@@ -30,7 +30,7 @@ const caughtUpWithNewestText: Pick<LearnerOverview, 'nextStep'> = {
   nextStep: {
     kind: 'caughtUp',
     reason: 'lessonsDone',
-    text: { id: 'text-31', title: 'The New Shop' },
+    text: { id: 'text-31', title: 'The New Shop', fromLessonId: 'lesson-31' },
   },
 }
 
@@ -39,6 +39,7 @@ const oneLessonStudied: Pick<LearnerOverview, 'lessons'> = {
     {
       id: 'lesson-1',
       theme: 'A day in town',
+      topic: 'dayToDay',
       isStudied: true,
       isRetained: false,
       words: [],

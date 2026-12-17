@@ -34,7 +34,7 @@ const learnerHolding = (
   nextStep:
     reviewsDue === 0
       ? knownLearner.nextStep
-      : { kind: 'reviews', count: reviewsDue, readFirst: [] },
+      : { kind: 'reviews', count: reviewsDue, readFirst: [], lessonId: null },
   learning: { retainedWords: { count: retained, total: 5 } },
   ...overrides,
 })

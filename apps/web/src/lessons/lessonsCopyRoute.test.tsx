@@ -18,10 +18,12 @@ type Lesson = LearnerOverview['lessons'][number]
 const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
   id: `lesson-${number}`,
   theme: `Theme ${number}`,
+  topic: 'dayToDay',
   isStudied: false,
   isRetained: false,
   words: Array.from({ length: 5 }, (_, index) => ({
     wordId: `lesson-${number}-${index + 1}`,
+    word: null,
     standing: 'recognize',
     reading: null,
     support: { shown: 'beside', text: 'gloss', language: 'es' },
@@ -33,7 +35,7 @@ const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
 const busyLearner: Partial<LearnerOverview> = {
   lessons: [lessonOf(1, { isStudied: true }), lessonOf(2)],
   bandLines: [{ band: 1, count: 2, total: 40 }],
-  texts: [{ id: 'text-1', title: 'A day in town' }],
+  texts: [{ id: 'text-1', title: 'A day in town', fromLessonId: 'lesson-1' }],
 }
 
 const servingLessonsIn = (
@@ -87,8 +89,9 @@ it('heads the lessons in English over Spanish in the both phase', async () => {
 })
 
 it('marks a studied lesson in English alone in the English phase', async () => {
-  const unread = lessonOf(1, { isStudied: true }).words.map((word) => ({
+  const unread = lessonOf(1, { isStudied: true }).words.map((word, index) => ({
     ...word,
+    word: `word ${index + 1}`,
     standing: 'notStarted' as const,
   }))
   renderAppAt(

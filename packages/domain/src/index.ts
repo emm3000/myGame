@@ -35,7 +35,7 @@ export type { SessionTokens } from '#account/domain/SessionTokens'
 export type { SignedIn } from '#account/domain/SignedIn'
 export type { StoredScaffold } from '#account/domain/StoredScaffold'
 export { sessionExpiryFrom, sessionLifetimeSeconds } from '#account/domain/sessionExpiryFrom'
-export type { LessonLibrary, ShelvedLesson } from '#content/domain/LessonLibrary'
+export type { LessonLibrary, LessonTopic, ShelvedLesson } from '#content/domain/LessonLibrary'
 export {
   StartLesson,
   type StartLessonCommand,

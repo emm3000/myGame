@@ -97,7 +97,8 @@ class LearnerRepositoryTest {
 
     @Test
     fun `reads a reviews step with the lessons to read first`() = runTest {
-        api.enqueue(json(200, learnerWithNextStep("""{"kind":"reviews","count":4,"readFirst":["lesson-1"]}""")))
+        val reviews: String = """{"kind":"reviews","count":4,"readFirst":["lesson-1"],"lessonId":"lesson-2"}"""
+        api.enqueue(json(200, learnerWithNextStep(reviews)))
 
         assertEquals(LearnerNextStep.Reviews(count = 4, readFirst = listOf(LessonId("lesson-1"))), nextStepRead())
     }
@@ -193,7 +194,7 @@ class LearnerRepositoryTest {
                 theme = "Home",
                 isStudied = true,
                 isRetained = true,
-                wordCount = 2,
+                wordCount = 3,
                 enteringWordCount = 1,
                 readings = listOf(
                     LearnerSnapshot.WordReading(
@@ -209,7 +210,11 @@ class LearnerRepositoryTest {
                         support = besideCasa,
                     ),
                 ),
-                standings = listOf(LearnerSnapshot.WordStanding.Retained, LearnerSnapshot.WordStanding.NotStarted),
+                standings = listOf(
+                    LearnerSnapshot.WordStanding.Recognize,
+                    LearnerSnapshot.WordStanding.Retained,
+                    LearnerSnapshot.WordStanding.NotStarted,
+                ),
             ),
         ),
         texts = listOf(courseTitle),
@@ -235,20 +240,24 @@ class LearnerRepositoryTest {
         MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
 
     private companion object {
-        const val TEXT: String = """{"id":"text-1","title":"A New Course"}"""
+        const val TEXT: String = """{"id":"text-1","title":"A New Course","fromLessonId":"lesson-1"}"""
         const val BAND_LINE: String = """{"band":1,"count":3,"total":10}"""
         const val CASA: String = """{"shown":"beside","text":"casa","language":"es"}"""
         const val PUEBLO: String = """{"shown":"beside","text":"pueblo","language":"es"}"""
+        const val ESCUELA: String = """{"shown":"beside","text":"escuela","language":"es"}"""
+        const val COMIDA: String = """{"shown":"beside","text":"comida","language":"es"}"""
         const val LESSON_TO_STUDY: String = """{"kind":"lessonToStudy","lessonId":"lesson-2","text":$TEXT}"""
         const val LEARNER: String =
-            """{"lessons":[{"id":"lesson-1","theme":"Home","isStudied":true,"isRetained":true,"words":[""" +
-                """{"wordId":"lesson-1-1","standing":"retained","reading":{"word":"home","frame":[""" +
+            """{"lessons":[{"id":"lesson-1","theme":"Home","topic":"dayToDay",""" +
+                """"isStudied":true,"isRetained":true,"words":[""" +
+                """{"wordId":"lesson-1-1","word":"home","standing":"recognize","reading":{"word":"home","frame":[""" +
                 """{"text":"My ","support":null,"isReadWord":false},""" +
                 """{"text":"home","support":null,"isReadWord":true},""" +
                 """{"text":" is in this ","support":null,"isReadWord":false},""" +
                 """{"text":"town","support":$PUEBLO,"isReadWord":false},""" +
                 """{"text":".","support":null,"isReadWord":false}]},"support":$CASA},""" +
-                """{"wordId":"lesson-1-2","standing":"notStarted","reading":null,"support":null}""" +
+                """{"wordId":"lesson-1-2","word":null,"standing":"retained","reading":null,"support":$ESCUELA},""" +
+                """{"wordId":"lesson-1-3","word":"food","standing":"notStarted","reading":null,"support":$COMIDA}""" +
                 """],"enteringWordCount":1}],""" +
                 """"texts":[$TEXT],"bandLines":[$BAND_LINE],""" +
                 """"learning":{"retainedWords":{"count":2,"total":5}},""" +

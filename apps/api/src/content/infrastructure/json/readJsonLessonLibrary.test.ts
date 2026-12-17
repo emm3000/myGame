@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { BANDS, isUnitLemma, type LessonLibrary } from '@mygame/domain'
+import { BANDS, isUnitLemma, type LessonLibrary, type ShelvedLesson } from '@mygame/domain'
 import { afterEach, describe, expect, it } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
 import { readJsonLessonLibrary } from './readJsonLessonLibrary'
@@ -336,14 +336,30 @@ describe('readJsonLessonLibrary', () => {
     ).toEqual(lessonOneTable())
   })
 
-  it('reads lesson 1 as its id, its theme and its words alone', () => {
+  it('reads lesson 1 as its id, its theme, its topic and its words alone', () => {
     const lesson = readJsonLessonLibrary(shippedContent).lessonOf('lesson-1')
 
     expect({ ...lesson, words: undefined }).toEqual({
       id: 'lesson-1',
       theme: 'At home and at work',
+      topic: 'dayToDay',
       words: undefined,
     })
+  })
+
+  it('puts every lesson from the first work lesson on under work, and each one before it under dayToDay', () => {
+    const lessons = readJsonLessonLibrary(shippedContent).lessons()
+    const idsOf = (topic: ShelvedLesson['topic']): ReadonlyArray<string> =>
+      lessons.filter((lesson) => lesson.topic === topic).map(({ id }) => id)
+
+    expect(idsOf('dayToDay')).toEqual(shippedCurriculum.lessonIds.slice(0, 67))
+    expect(idsOf('work')).toEqual(shippedCurriculum.lessonIds.slice(67))
+  })
+
+  it('puts every lesson under dayToDay in a curriculum with no work lesson', () => {
+    const lessons = readJsonLessonLibrary(contentOfLessons(['lesson-b', 'lesson-a'])).lessons()
+
+    expect(lessons.map(({ topic }) => topic)).toEqual(['dayToDay', 'dayToDay'])
   })
 
   it('names every word by an opaque id, never its lemma', () => {

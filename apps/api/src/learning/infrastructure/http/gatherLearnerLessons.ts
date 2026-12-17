@@ -22,6 +22,7 @@ import {
 
 export type LearnerLessonWordView = {
   readonly wordId: WordId
+  readonly word: string | null
   readonly standing: WordStanding
   readonly reading: { readonly word: string; readonly frame: KeepGoingSpans } | null
   readonly support: Pick<SupportLevel, 'shown'> & SupportText
@@ -38,15 +39,20 @@ export type LearnerLessonView = {
 const isReadable = (held: HeldCard | undefined): boolean =>
   held !== undefined && held.card.stored.lastReviewAt === null
 
+type LessonWordLearner = FrameLearner & {
+  readonly keptWordIds: ReadonlySet<WordId>
+}
+
 const wordViewOf = (
   word: LessonWord,
-  held: HeldCard | undefined,
   isPlacedOut: boolean,
-  learner: FrameLearner,
+  learner: LessonWordLearner,
 ): LearnerLessonWordView => {
+  const held = learner.cards.get(word.id)
   const support = supportLevelOf(held, isPlacedOut, learner.scaffold)
   return {
     wordId: word.id,
+    word: learner.keptWordIds.has(word.id) ? null : word.acceptedForms[0],
     standing: wordStandingOf(held),
     reading: isReadable(held)
       ? { word: word.acceptedForms[0], frame: readingFrameOf(word, learner) }
@@ -55,22 +61,25 @@ const wordViewOf = (
   }
 }
 
+export type LearnerLessonsReading = {
+  readonly placedOutBands: ReadonlyArray<Band>
+  readonly keptWordIds: ReadonlySet<WordId>
+}
+
 export const gatherLearnerLessons = (
   { cards, retainedLessons, scaffold }: LearnerSnapshot,
-  placedOutBands: ReadonlyArray<Band>,
+  { placedOutBands, keptWordIds }: LearnerLessonsReading,
   lessons: LessonLibrary,
 ): ReadonlyArray<LearnerLessonView> => {
   const heldCards = heldCardsOf(cards)
-  const frameLearner = { cards: heldCards, placedOutBands, scaffold, lessons }
+  const learner = { cards: heldCards, placedOutBands, scaffold, lessons, keptWordIds }
   return lessons.lessons().map((lesson) => {
     const isPlacedOut = isLessonPlacedOut(lesson, placedOutBands, lessons)
     return {
       lesson,
       isStudied: holdsLessonCards(lesson, cards),
       isRetained: retainedLessons.some(({ lessonId }) => lessonId === lesson.id),
-      words: lesson.words.map((word) =>
-        wordViewOf(word, heldCards.get(word.id), isPlacedOut, frameLearner),
-      ),
+      words: lesson.words.map((word) => wordViewOf(word, isPlacedOut, learner)),
       enteringWordCount: lesson.words.filter(({ id }) => !heldCards.has(id)).length,
     }
   })

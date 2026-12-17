@@ -48,11 +48,13 @@ const reviewsStep = (
   kind: 'reviews',
   count,
   readFirst: [...readFirst],
+  lessonId: 'lesson-1',
 })
 
 const learnerLessonOf = (number: number): LearnerOverview['lessons'][number] => ({
   id: `lesson-${number}`,
   theme: 'A day in town',
+  topic: 'dayToDay',
   isStudied: false,
   isRetained: false,
   words: [],
@@ -65,7 +67,7 @@ const learnerToStudyLessonTwo: LearnerOverview = {
   nextStep: {
     kind: 'lessonToStudy',
     lessonId: 'lesson-2',
-    text: { id: 'text-1', title: 'A walk in the park' },
+    text: { id: 'text-1', title: 'A walk in the park', fromLessonId: 'lesson-1' },
   },
 }
 

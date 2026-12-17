@@ -7,6 +7,7 @@ const LearnerReviewsStepSchema = z
     kind: z.literal('reviews'),
     count: WholeCountSchema.positive(),
     readFirst: z.array(z.string().min(1)),
+    lessonId: z.string().min(1).nullable(),
   })
   .meta({ id: 'LearnerReviewsStep' })
 
