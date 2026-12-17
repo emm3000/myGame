@@ -38,7 +38,12 @@ internal class EndReads(
 
     private var wordsReading: Job? = null
 
-    fun newSitting(): Sitting = Sitting.openedOn(learner.learner.value)
+    private var lessonStarting: Job? = null
+
+    fun newSitting(): Sitting {
+        lessonStarting?.cancel()
+        return Sitting.openedOn(learner.learner.value)
+    }
 
     fun readLearner() {
         learnerReading?.cancel()
@@ -67,7 +72,7 @@ internal class EndReads(
 
     fun startLesson(lesson: LessonId) {
         draw(ReviewUiState.LessonStart.Waiting)
-        scope.launch {
+        lessonStarting = scope.launch {
             val answer: LessonStartResult = learner.startLesson(lesson)
             draw(answer.toLessonStart())
             if (answer is LessonStartResult.Started) _effects.send(ReviewEffect.LessonStarted(lesson))

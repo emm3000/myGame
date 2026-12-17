@@ -203,6 +203,24 @@ class EndNextStepViewModelTest {
     }
 
     @Test
+    fun `a lesson that starts after a new sitting opened does not open in its place`() = runTest {
+        val viewModel: ReviewViewModel = endedBefore(LearnerNextStep.LessonToStudy(lessonTwo))
+        learning.answerRead(dueNow(coffeeRecall))
+        advanceTimeBy(9.minutes + 1.seconds)
+
+        viewModel.effects.test {
+            viewModel.onIntent(ReviewIntent.StudyTapped)
+            learning.answerRead(dueNow(coffeeRecall))
+            viewModel.onIntent(ReviewIntent.StartTapped)
+            learner.answerStart(LessonStartResult.Started((toStudyTwo as LearnerReadResult.Read).learner))
+            runCurrent()
+
+            expectNoEvents()
+        }
+        assertEquals(coffeeRecall.wordId, (viewModel.state.value as ReviewUiState.Reviewing).card.wordId)
+    }
+
+    @Test
     fun `a second tap starts no second lesson while the first is on its way`() = runTest {
         val viewModel: ReviewViewModel = endedBefore(LearnerNextStep.LessonToStudy(lessonTwo))
 
