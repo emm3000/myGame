@@ -40,7 +40,7 @@ A learner studies lessons of words and multi-word units, reviews them on FSRS's 
 
 These bind on every change, including a new file created before any TypeScript has been read.
 
-- **No comments.** No JSDoc, no `//`, no banners, no commented-out code. The code explains itself or it gets renamed. Narrow exceptions in `.claude/rules/typescript-style.md` and `.claude/rules/kotlin-style.md`.
+- **No comments.** No JSDoc, no `//`, no banners, no commented-out code. The code explains itself or it gets renamed. Narrow exceptions in `.claude/rules/typescript-style.md`, `.claude/rules/kotlin-style.md` and `.claude/rules/java-style.md`.
 - **Explicit return types on every exported function and method.** Locals infer in TypeScript; Kotlin types them too (`kotlin-style.md`).
 - **`packages/domain` stays pure.** If it needs to reach outward, invert with a port interface in `packages/domain`. Failure modes are members of the sealed `DomainError` union, never a thrown `Error`.
 - **Time is injected.** A use case takes a `Clock` port; nothing in `packages/domain` or a use case calls `Date.now()` or `new Date()`.
@@ -66,6 +66,9 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/ai-architecture.md` | `apps/ai`: modules, the drafting run, the sentence feedback, failures, vendors, the key, the cap |
 | `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, time and the projection, MVI |
 | `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks |
+| `.claude/rules/java-style.md` | Java in `apps/backend`: comment policy, `var`, idioms, names by layer, file names, structure limits, each with its source |
+| `.claude/rules/backend-architecture.md` | `apps/backend`: the two modules, the layers, use cases, persistence, the sealed refusals and their advice, the frozen wire, the player's lock, the one event, time |
+| `.claude/rules/backend-testing.md` | Backend tests: sentence names, fakes over mocks, a fixed `Clock`, Testcontainers, the record and the FSRS cases |
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |
 | `.claude/rules/verification.md` | Required evidence per changed area and how to report it |
 

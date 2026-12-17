@@ -1,0 +1,60 @@
+---
+paths:
+  - "apps/backend/**"
+---
+# Backend architecture
+
+`apps/backend` rebuilds the api in Spring Boot and Java: the same wire on the same database, until one cutover moves every request to it and Hono is deleted (ADR 069). This file holds only the laws the code cannot show. Each names its source and what checks it; a check that has not landed names its ticket, and until it lands review holds the law. The style is `java-style.md`; the tests are `backend-testing.md`.
+
+## Modules
+
+- `core` holds `domain` and `application`; `app` holds `infrastructure` and Spring Boot, and depends on `core`, never the reverse. `core` depends on `spring-context` and `spring-tx` alone, so a web or JPA type does not compile there (ADR 069, section 2; the build of #2820).
+- `domain` is plain Java: the JDK and the domain. `application` takes only `@Service` and `@Transactional` from Spring (ADR 069, section 2; ArchUnit, #2822).
+
+## Features and layers
+
+- Feature first, then the layer: `com.emm.mygame.backend.<feature>.domain`, `.application` and `.infrastructure`, and a sub-area repeats the grammar (`learning.reviews.domain`). ADR 052's features and ADR 054's three layers stand (ADR 069, section 2).
+- `infrastructure` holds one package per technology, `http` and `persistence` among them (ADR 054, section 2).
+- A class reads another feature's `application` only when that feature is to its left in `platform <- content <- account <- learning <- placement`; `domain` packages are not ordered among features (ADR 055; ADR 069, section 8). Its ArchUnit rule lands with slice 3.
+
+## Use cases
+
+- A use case is one class named by a verb phrase, with one public `execute(command)`, in a package per action beside its command and result. It is never `final` and calls no other use case (ADR 069, section 2; ArchUnit, #2822).
+- `@Service` on the class and `@Transactional` on `execute`. The Spring reference prefers `@Service` to `@Component` for this layer (*Classpath Scanning*) and `@Transactional` on a concrete class's method (*Using @Transactional*), whose proxy intercepts only a call from outside: a use case never calls its own `execute`.
+- A use case earns its class when it enforces a rule or coordinates more than one port. A simple read goes from the controller to a read port (`architecture.md`, use-case admission; ADR 069, section 2). Review holds it.
+- No interface for one implementation, no `port.in` or `port.out` package, no unit-of-work port: `@Transactional` is the unit of work, and Spring builds the classes (ADR 069, section 2). ArchUnit refuses a package named `port` (#2822).
+
+## Persistence
+
+- A repository interface lives in its feature's `domain`. `infrastructure.persistence` holds its adapter, the Spring Data interface, the JPA entity and the mapper: a domain object and a JPA entity are two classes, so Hibernate shapes no rule (ADR 069, section 2).
+- Drizzle owns the schema until Hono is deleted: until then Flyway holds its baseline, version 1, and nothing after it. Flyway never runs at startup, and Hibernate's `ddl-auto` is `validate`, never another value (ADR 069, section 4).
+- No code sets session state on a connection: no `SET`, no session advisory lock, no SQL `PREPARE`. Neon's pooler runs PgBouncer in transaction mode and refuses them (ADR 069, section 4).
+
+## Failures
+
+- A refusal is an unchecked exception in one sealed hierarchy per feature, in its `domain`, carrying its `kind`'s `params` and never a player-facing line (ADR 038). It replaces `Result` on the server (ADR 069, section 2).
+- Unchecked, because Spring rolls back on a `RuntimeException` and not on a checked one, so *a refusal writes nothing* (ADR 065) holds with no rollback rule per method (the Spring reference, *Rolling Back a Declarative Transaction*). This departs from *Effective Java* Item 70, which keeps unchecked exceptions for programming errors: here the framework's rollback default decides.
+- A `@RestControllerAdvice` maps each hierarchy with a `switch` over its sealed root and no `default`, so an unmapped refusal does not compile (ADR 069, section 2). The advice lands with `account`, slice 2.
+
+## The frozen wire
+
+- No client changes at any step. Every answer is Hono's: the operations of `apps/api/openapi.json`, `ApiError` with its kinds and their `params` (`packages/contracts/src/platform/ApiError.ts`), every status, and the refusals with no body that `apps/api/src/platform/infrastructure/http/respondRefusal.ts` sends. No `ProblemDetail`, and what Spring answers by itself is mapped to the same shapes (ADR 069, section 3).
+- Spring Security is set as Hono is: stateless, no form login, no CSRF token (ADR 069, section 3; #2825).
+- From slice 2 to the deletion, no ticket adds or changes a route, a refusal, a table or a rule, in Hono or in Java. A bug is fixed in Hono, its record printed again, and Java follows (ADR 069, section 8).
+
+## Transactions and the player's lock
+
+- A mutating use case's transaction starts by locking the player's row, so two mutations of one player serialize (PRD N4; ADR 069, section 2). It is a row lock inside the transaction, never a session advisory lock (section 4). It lands with `account`, slice 2.
+- No transaction stays open across a call to the AI service: `AskSentenceFeedback` is not `@Transactional` (ADR 062, section 2; ADR 069, section 2).
+
+## Events
+
+- An event exists only for a reaction that may come later; every other collaboration is a direct call in one transaction. The one event is `PlayerSignedUp`, published through `DomainEventPublisher`, a port of the domain, and its `@TransactionalEventListener` sends the verification mail after the commit, the listener's default phase (ADR 069, section 2; the Spring reference, *Transaction-bound Events*). A second event is a new decision, not a ticket's choice.
+
+## Time
+
+- Time is an injected `java.time.Clock`, which only `app` binds. No class of `core` calls `Instant.now()`, `LocalDate.now()`, `LocalDateTime.now()`, `System.currentTimeMillis()`, `Clock.systemUTC()` or `Clock.systemDefaultZone()`, and nothing is `@Scheduled`: state is derived on read (ADR 005, ADR 036, PRD N2; ArchUnit, #2822).
+
+## Copy
+
+- The server writes no player-facing string of its own: a mail's copy and the fixed copy keys come from `packages/catalog`, whose generator will write them for Java (ADR 038; ADR 069, section 6).
