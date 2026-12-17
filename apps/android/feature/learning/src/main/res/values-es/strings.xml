@@ -56,6 +56,25 @@
     <string name="review_sentence_write_prompt">Di la frase entera en voz alta, con la palabra que faltaba. Luego escríbela.</string>
     <string name="review_show_sentence">Mostrar la frase</string>
     <string name="review_start">Empezar los repasos</string>
+    <string name="review_tab_due">Repasos pendientes: {count}</string>
+    <string name="review_tab_duration_hours">{hours} h</string>
+    <string name="review_tab_duration_hours_minutes">{hours} h {minutes} min</string>
+    <string name="review_tab_duration_minutes">{minutes} min</string>
+    <string name="review_tab_duration_minutes_seconds">{minutes}:{seconds}</string>
+    <string name="review_tab_empty">Tus palabras llegan aquí cuando estudias una lección.</string>
+    <string name="review_tab_finish_day">{day} {time}</string>
+    <string name="review_tab_finish_tomorrow">mañana {time}</string>
+    <string name="review_tab_finish_with_clock">{timeLeft} · {clock}</string>
+    <string name="review_tab_formats">{formats}.</string>
+    <string name="review_tab_go_home">Ir a Inicio</string>
+    <string name="review_tab_heard">{count, number,0} de oído</string>
+    <string name="review_tab_next">Siguiente repaso:</string>
+    <string name="review_tab_none_due">No tienes repasos pendientes ahora.</string>
+    <string name="review_tab_read_words">Leer las palabras</string>
+    <string name="review_tab_sentences">{count, plural, =1 {1 de frase entera} other {{count, number,0} de frase entera}}</string>
+    <string name="review_tab_texts">Para leer</string>
+    <string name="review_tab_title">Repaso</string>
+    <string name="review_tab_typed">{count, number,0} para escribir</string>
     <string name="review_this_lesson_retained">Ya sabes todas las palabras de esta lección:</string>
     <string name="review_title">Repaso</string>
     <string name="review_unreachable">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>

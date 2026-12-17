@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.icu.text.DateTimePatternGenerator
+import android.icu.text.ListFormatter
 import android.icu.text.MessageFormat
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
@@ -44,6 +45,8 @@ class CopyReader internal constructor(private val resources: Resources, val loca
     fun timeOf(at: LocalDateTime): String = clockFormat.format(at.sameWallClockInGmt())
 
     fun hourKeyOf(at: LocalDateTime): String = if (faceHourOf(at.hour) == 1) "one" else "other"
+
+    fun listOfPhrases(phrases: List<String>): String = ListFormatter.getInstance(locale).format(phrases)
 
     fun clockLabelOf(finish: FinishClock, @StringRes tomorrow: Int, @StringRes later: Int): String {
         val time: String = timeOf(finish.at)

@@ -1,0 +1,197 @@
+package com.emm.mygame.feature.learning.tab
+
+import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.model.learning.overview.ReviewFormatCounts
+import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.TestClock
+import com.emm.mygame.core.testing.reviewsStepOf
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+class ReviewTabViewModelTest {
+
+    @get:Rule
+    val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
+
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
+    private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
+
+    private val mixedFormats: ReviewFormatCounts = ReviewFormatCounts(recognition = 3, recall = 13, sentence = 8)
+
+    @Test
+    fun `every open text is listed, newest first`() = runTest {
+        val viewModel: ReviewTabViewModel =
+            reading(learnerOf(reviewsStepOf(count = 2), texts = listOf(newestText, oldestText)))
+
+        assertEquals(
+            listOf("A Bug Before the Deadline", "A New Course"),
+            contentOf(viewModel).texts.map(ReviewTabUiState.TextRow::title),
+        )
+    }
+
+    @Test
+    fun `with more than five due, each format the server sent is counted`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 24, formats = mixedFormats)))
+
+        assertEquals(
+            listOf(
+                ReviewTabUiState.FormatCount(ReviewTabUiState.Format.Heard, count = 3),
+                ReviewTabUiState.FormatCount(ReviewTabUiState.Format.Typed, count = 13),
+                ReviewTabUiState.FormatCount(ReviewTabUiState.Format.WholeSentence, count = 8),
+            ),
+            dueOf(viewModel).formats,
+        )
+    }
+
+    @Test
+    fun `a format with none due is left out`() = runTest {
+        val noneTyped: ReviewFormatCounts = ReviewFormatCounts(recognition = 4, recall = 0, sentence = 2)
+        val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 6, formats = noneTyped)))
+
+        assertEquals(
+            listOf(ReviewTabUiState.Format.Heard, ReviewTabUiState.Format.WholeSentence),
+            dueOf(viewModel).formats.map(ReviewTabUiState.FormatCount::format),
+        )
+    }
+
+    @Test
+    fun `with five due, no format is counted`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 5)))
+
+        assertEquals(emptyList<ReviewTabUiState.FormatCount>(), dueOf(viewModel).formats)
+    }
+
+    @Test
+    fun `the reviews due lead to the first lesson whose words are unread`() = runTest {
+        val viewModel: ReviewTabViewModel =
+            reading(learnerOf(reviewsStepOf(count = 5, readFirst = listOf(unreadLesson))))
+
+        assertEquals(unreadLesson, dueOf(viewModel).readFirst)
+    }
+
+    @Test
+    fun `with none due, the next review is counted down between reads`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 2.hours))
+
+        advanceTimeBy(30.minutes)
+        runCurrent()
+
+        assertEquals(
+            ReviewTabUiState.Reviews.NoneDue(
+                ReviewTabUiState.NextReview(remaining = 90.minutes, at = readInstant + 2.hours),
+            ),
+            contentOf(viewModel).reviews,
+        )
+    }
+
+    @Test
+    fun `the next review is told on the phone's clock when that clock runs ahead`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(
+            learnerOf(caughtUp, nextDueAt = readInstant + 2.hours),
+            deviceStart = readInstant + 10.minutes,
+        )
+
+        assertEquals(
+            ReviewTabUiState.Reviews.NoneDue(
+                ReviewTabUiState.NextReview(remaining = 2.hours, at = readInstant + 2.hours + 10.minutes),
+            ),
+            contentOf(viewModel).reviews,
+        )
+    }
+
+    @Test
+    fun `a learner with no word in review is told so`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = null))
+
+        assertEquals(ReviewTabUiState.Reviews.NoWords, contentOf(viewModel).reviews)
+    }
+
+    @Test
+    fun `a review that comes due is read while the tab is open`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
+
+        advanceTimeBy(5.minutes + 1.seconds)
+        runCurrent()
+
+        assertEquals(1, dueOf(viewModel).count)
+    }
+
+    @Test
+    fun `a hidden tab reads nothing`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+
+        viewModel.onIntent(ReviewTabIntent.ScreenHidden)
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        assertEquals(1, learner.readCount)
+    }
+
+    @Test
+    fun `a learner back from the reviews keeps the tab drawn while it is read again`() = runTest {
+        val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 2)))
+        viewModel.onIntent(ReviewTabIntent.ScreenHidden)
+
+        viewModel.onIntent(ReviewTabIntent.ScreenShown)
+        runCurrent()
+
+        assertEquals(2 to 2, learner.readCount to dueOf(viewModel).count)
+    }
+
+    @Test
+    fun `a failed first read offers the retry, and the retry reads again`() = runTest {
+        learner.answerRead(LearnerReadResult.Unreachable)
+        val viewModel: ReviewTabViewModel = shown()
+        val failed: ReviewTabUiState = viewModel.state.value
+
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 2))))
+        viewModel.onIntent(ReviewTabIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(ReviewTabUiState.Failed to 2, failed to dueOf(viewModel).count)
+    }
+
+    private fun TestScope.reading(read: LearnerSnapshot, deviceStart: Instant = readInstant): ReviewTabViewModel {
+        learner.answerRead(LearnerReadResult.Read(read))
+        return shown(deviceStart)
+    }
+
+    private fun TestScope.shown(deviceStart: Instant = readInstant): ReviewTabViewModel {
+        val viewModel = ReviewTabViewModel(learner, TestClock(testScheduler, deviceStart))
+        backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                viewModel.viewModelScope.cancel()
+            }
+        }
+        viewModel.onIntent(ReviewTabIntent.ScreenShown)
+        runCurrent()
+        return viewModel
+    }
+
+    private fun contentOf(viewModel: ReviewTabViewModel): ReviewTabUiState.Content =
+        viewModel.state.value as ReviewTabUiState.Content
+
+    private fun dueOf(viewModel: ReviewTabViewModel): ReviewTabUiState.Reviews.Due =
+        contentOf(viewModel).reviews as ReviewTabUiState.Reviews.Due
+}
