@@ -122,7 +122,9 @@ class SittingViewModelTest {
     @Test
     fun `a word that comes due adds a button and the end stays on screen`() = runTest {
         val learning: FakeLearningRepository = FakeLearningRepository()
-        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learning)
+        learning.answerRead(dueNow(homeRecall))
+        val viewModel: ReviewViewModel = openReview(learning)
+        answer(learning, viewModel, hadHome, reread = nothingDueUntil(nextDueAt))
         val before: ReviewUiState = viewModel.state.value
         learning.answerRead(dueAgainAt(nextDueAt))
 
@@ -142,7 +144,7 @@ class SittingViewModelTest {
         viewModel.onIntent(ReviewIntent.ScreenShown)
         runCurrent()
 
-        assertEquals(listOf("coffee"), viewModel.missedWords().map(ReviewUiState.MissedWord::word))
+        assertEquals(listOf("café"), viewModel.missedWords().map(ReviewUiState.MissedWord::gloss))
         assertTrue(viewModel.end().isReviewDue)
     }
 

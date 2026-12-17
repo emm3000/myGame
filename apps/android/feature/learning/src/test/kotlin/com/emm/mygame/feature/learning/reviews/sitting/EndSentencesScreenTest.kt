@@ -48,10 +48,14 @@ class EndSentencesScreenTest {
         draw(endWithNoneMissed(wordCount = 2).copy(learned = learned.toList()), language)
     }
 
-    private fun drawMissedCoffee(shown: ReviewUiState.ShownWord?, gloss: String = "café") {
+    private fun drawMissedCoffee(
+        shown: ReviewUiState.ShownWord?,
+        word: String? = "coffee",
+        gloss: String = "café",
+    ) {
         val coffee = ReviewUiState.MissedWord(
             id = coffeeRecall.wordId,
-            word = "coffee",
+            word = word,
             gloss = gloss,
             shown = shown,
             remaining = 10.minutes,
@@ -98,6 +102,18 @@ class EndSentencesScreenTest {
 
         composeRule.onNode(exactly("café"), useUnmergedTree = true).assertExists()
         composeRule.onAllNodes(hasText("drinks", substring = true), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a missed word that is due again is read aloud as its meaning and its return, and nothing else`() {
+        drawMissedCoffee(shown = null, word = null)
+
+        val row: List<String> = composeRule.onNode(hasText("café"))
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .map(AnnotatedString::text)
+        assertEquals("café", row.first())
+        assertEquals(listOf("Siguiente repaso"), row.drop(1).map { line: String -> line.substringBefore(":") })
     }
 
     @Test

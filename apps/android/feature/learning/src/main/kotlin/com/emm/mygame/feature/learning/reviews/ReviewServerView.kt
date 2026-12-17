@@ -74,7 +74,7 @@ internal data class ReviewServerView(
             dueAt = nextDueAt - gap,
             isReviewDue = isReviewDue,
             sitting = sitting.endAt(now, gap, words, learnerAfter),
-            wayOn = wayOnAfter(sitting, words, learnerAfter, lessonStart),
+            wayOn = wayOnAfter(sitting, words, learnerAfter, lessonStart, now),
         )
 
     fun drawnOn(state: ReviewUiState, now: Instant): ReviewUiState = when (state) {

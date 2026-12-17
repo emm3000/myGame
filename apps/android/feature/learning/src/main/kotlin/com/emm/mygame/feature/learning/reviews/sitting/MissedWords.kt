@@ -52,11 +52,13 @@ private fun MissedWordRow(missed: ReviewUiState.MissedWord, modifier: Modifier =
             .padding(vertical = MyGameSpacing.step3)
             .semantics(mergeDescendants = true) { },
     ) {
-        MyGameText(
-            text = englishTextOf(missed.word),
-            style = MyGameTypography.title,
-            color = MyGameTheme.colors.ink,
-        )
+        missed.word?.let { word: String ->
+            MyGameText(
+                text = englishTextOf(word),
+                style = MyGameTypography.title,
+                color = MyGameTheme.colors.ink,
+            )
+        }
         MyGameText(text = missed.meaning(), style = MyGameTypography.body, color = MyGameTheme.colors.ink)
         missed.shown?.let { shown: ReviewUiState.ShownWord ->
             MyGameText(

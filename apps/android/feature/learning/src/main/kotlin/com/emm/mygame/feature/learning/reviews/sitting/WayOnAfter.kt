@@ -7,15 +7,18 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.numberOf
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
+import kotlin.time.Instant
 
 internal fun wayOnAfter(
     sitting: Sitting,
     words: EndAnswer<LearnerWords>,
     learner: EndAnswer<LearnerSnapshot>,
     start: ReviewUiState.LessonStart,
+    now: Instant,
 ): ReviewUiState.EndWayOn {
-    if (sitting.missed.isNotEmpty() && words == EndAnswer.Awaited) return ReviewUiState.EndWayOn.Reading
-    val practiced: List<WordId> = sitting.missed.filter { word: WordId -> shownWordOf(word, words) != null }
+    val notDue: List<WordId> = sitting.missedNotDueAt(now)
+    if (notDue.isNotEmpty() && words == EndAnswer.Awaited) return ReviewUiState.EndWayOn.Reading
+    val practiced: List<WordId> = notDue.filter { word: WordId -> shownWordOf(word, words) != null }
     if (practiced.isNotEmpty()) return ReviewUiState.EndWayOn.Practice(practiced)
     return when (learner) {
         EndAnswer.Awaited -> ReviewUiState.EndWayOn.Reading

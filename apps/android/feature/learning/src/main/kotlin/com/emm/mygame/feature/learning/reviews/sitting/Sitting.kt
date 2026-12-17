@@ -26,10 +26,11 @@ internal data class Sitting(
     val missed: List<WordId>
         get() = words.filterValues { word: AnsweredWord -> !word.isHadFirst }.keys.toList()
 
-    fun nextMissedReturnIn(now: Instant): Duration? = missed
-        .map { id: WordId -> words.getValue(id).dueAt - now }
-        .filter(Duration::isPositive)
-        .minOrNull()
+    fun missedNotDueAt(now: Instant): List<WordId> =
+        missed.filter { id: WordId -> words.getValue(id).dueAt > now }
+
+    fun nextMissedReturnIn(now: Instant): Duration? =
+        missedNotDueAt(now).minOfOrNull { id: WordId -> words.getValue(id).dueAt - now }
 
     fun endAt(
         now: Instant,
@@ -38,11 +39,14 @@ internal data class Sitting(
         after: EndAnswer<LearnerSnapshot>,
     ): ReviewUiState.SittingEnd? {
         if (words.isEmpty()) return null
+        val notDue: List<WordId> = missedNotDueAt(now)
         return ReviewUiState.SittingEnd(
             firstTryCount = words.values.count(AnsweredWord::isHadFirst),
             answeredCount = words.size,
             missed = missed.map { id: WordId ->
-                words.getValue(id).missedAt(now, gap, id = id, shown = shownWordOf(id, sent))
+                val shown: ReviewUiState.ShownWord? = shownWordOf(id, sent).takeIf { id in notDue }
+                val isNamed: Boolean = id in notDue && (shown != null || sent !is EndAnswer.Arrived)
+                words.getValue(id).missedAt(now, gap, id = id, shown = shown, isNamed = isNamed)
             },
             learned = learnedBy(after).map { id: WordId ->
                 ReviewUiState.LearnedWord(words.getValue(id).word, sentence = shownWordOf(id, sent)?.sentence)
@@ -69,9 +73,10 @@ internal data class Sitting(
         gap: Duration,
         id: WordId,
         shown: ReviewUiState.ShownWord?,
+        isNamed: Boolean,
     ): ReviewUiState.MissedWord = ReviewUiState.MissedWord(
         id = id,
-        word = word,
+        word = word.takeIf { isNamed },
         gloss = gloss,
         shown = shown,
         remaining = dueAt - now,
