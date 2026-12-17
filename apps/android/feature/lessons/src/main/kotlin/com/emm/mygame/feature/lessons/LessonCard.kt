@@ -22,7 +22,7 @@ internal fun LessonCard(
     node: PathNode.Lesson,
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
-    onLessonOpen: (LessonVisit) -> Unit,
+    onLessonOpen: (LessonVisit.OfLesson) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {

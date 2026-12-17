@@ -62,6 +62,7 @@ class OutLoudScreenTest {
         shownSupport = null,
         voice = quietVoice,
         ownSentence = null,
+        offersOwnSentence = true,
     )
 
     private val shown: LessonWordsUiState.OutLoud = hidden.copy(isSaid = true)

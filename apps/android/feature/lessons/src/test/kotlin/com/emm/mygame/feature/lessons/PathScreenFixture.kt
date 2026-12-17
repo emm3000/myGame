@@ -23,7 +23,7 @@ internal class PathScreenFixture(private val composeRule: ComposeContentTestRule
 
     val intents: MutableList<LessonsIntent> = mutableListOf()
 
-    val visits: MutableList<LessonVisit> = mutableListOf()
+    val visits: MutableList<LessonVisit.OfLesson> = mutableListOf()
 
     val opened: MutableList<String> = mutableListOf()
 
@@ -36,7 +36,7 @@ internal class PathScreenFixture(private val composeRule: ComposeContentTestRule
                 LessonsScreen(
                     state = state,
                     onIntent = ::answer,
-                    onLessonOpen = { visit: LessonVisit -> visits += visit },
+                    onLessonOpen = { visit: LessonVisit.OfLesson -> visits += visit },
                     onTextOpen = { text: TextId -> opened += text.value },
                     onReviewsOpen = { opened += "reviews" },
                     placement = placement,

@@ -2,10 +2,13 @@ package com.emm.mygame.feature.lessons.words
 
 import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.lessons.LessonReading
 import com.emm.mygame.core.model.learning.lessons.LessonReadingResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.numberOf
+import com.emm.mygame.core.model.learning.words.LearnerWords
+import com.emm.mygame.core.model.learning.words.LearnerWordsResult
 import com.emm.mygame.core.ui.frameText
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 
@@ -46,7 +49,33 @@ private fun LessonVisit.Again.firstPartOf(reading: LessonReading, voice: VoiceCo
     )
 }
 
-internal fun LessonWordsUiState.Reading.outLoud(): LessonWordsUiState.OutLoud = LessonWordsUiState.OutLoud(
+internal fun LearnerWordsResult.firstPartToPractice(voice: VoiceControlsState): LessonWordsUiState = when (this) {
+    is LearnerWordsResult.Read -> words.firstPartToPractice(voice)
+    LearnerWordsResult.Unreachable -> LessonWordsUiState.Failed
+}
+
+private fun LearnerWords.firstPartToPractice(voice: VoiceControlsState): LessonWordsUiState {
+    if (toWorkOn.isEmpty()) return LessonWordsUiState.NothingToPractice(keptCount = toWorkOnKeptCount)
+    val readings: List<LearnerSnapshot.WordReading> =
+        toWorkOn.map { listed: LearnerWords.WordToWorkOn -> listed.word.toWordReading() }
+    return outLoudOver(words = readings, voice = voice, offersOwnSentence = false)
+}
+
+private fun LearnerWords.Word.toWordReading(): LearnerSnapshot.WordReading = LearnerSnapshot.WordReading(
+    id = id,
+    word = word,
+    frame = sentence,
+    support = WordSupport(shown = WordSupport.Shown.Beside, text = meaning.text, language = meaning.language),
+)
+
+internal fun LessonWordsUiState.Reading.outLoud(): LessonWordsUiState.OutLoud =
+    outLoudOver(words = words, voice = voice, offersOwnSentence = true)
+
+private fun outLoudOver(
+    words: List<LearnerSnapshot.WordReading>,
+    voice: VoiceControlsState,
+    offersOwnSentence: Boolean,
+): LessonWordsUiState.OutLoud = LessonWordsUiState.OutLoud(
     words = words,
     index = 0,
     isSaid = false,
@@ -54,6 +83,7 @@ internal fun LessonWordsUiState.Reading.outLoud(): LessonWordsUiState.OutLoud = 
     shownSupport = null,
     voice = voice,
     ownSentence = null,
+    offersOwnSentence = offersOwnSentence,
 )
 
 internal fun LearnerSnapshot.WordReading.sentence(): String = frame.map(KeepGoingSpan::span).frameText()

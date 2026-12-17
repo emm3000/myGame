@@ -55,6 +55,12 @@ internal fun EntryProviderScope<NavKey>.studyAgainEntry(navigator: Navigator) {
     }
 }
 
+internal fun EntryProviderScope<NavKey>.practiceEntry(navigator: Navigator) {
+    entry<Destination.Practice> {
+        LessonWordsEntry(visit = LessonVisit.Practice, navigator = navigator)
+    }
+}
+
 @Composable
 private fun LessonWordsEntry(visit: LessonVisit, navigator: Navigator) {
     SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
@@ -62,7 +68,8 @@ private fun LessonWordsEntry(visit: LessonVisit, navigator: Navigator) {
         LessonWordsRoute(
             visit = visit,
             navigation = LessonWordsNavigation(
-                onReviewsOpen = { navigator.openLessonReviews(visit.lesson) },
+                onReviewsOpen = { navigator.openReviewsOf(visit) },
+                onHomeOpen = { navigator.openTab(Tab.Home) },
                 onClose = navigator::back,
                 onRecordSettingsOpen = { context.openAppSettings() },
             ),
@@ -87,7 +94,14 @@ internal fun EntryProviderScope<NavKey>.lessonsTextEntry(navigator: Navigator) {
     }
 }
 
-private fun Navigator.openVisit(visit: LessonVisit) {
+private fun Navigator.openReviewsOf(visit: LessonVisit) {
+    when (visit) {
+        is LessonVisit.Study -> openLessonReviews(visit.lesson)
+        is LessonVisit.Again, LessonVisit.Practice -> Unit
+    }
+}
+
+private fun Navigator.openVisit(visit: LessonVisit.OfLesson) {
     when (visit) {
         is LessonVisit.Study -> openLesson(visit.lesson)
         is LessonVisit.Again -> openAbove(

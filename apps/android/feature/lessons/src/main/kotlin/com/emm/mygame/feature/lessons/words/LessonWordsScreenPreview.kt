@@ -153,6 +153,30 @@ private fun LessonWordsScreenAgainPreview(@PreviewParameter(StudyAgainUiStates::
     }
 }
 
+private class PracticeUiStates : PreviewParameterProvider<LessonWordsUiState> {
+
+    override val values: Sequence<LessonWordsUiState> = sequenceOf(
+        previewOutLoud.copy(offersOwnSentence = false),
+        previewOutLoud.copy(index = 1, isSaid = true, offersOwnSentence = false),
+        LessonWordsUiState.NothingToPractice(keptCount = 2),
+        LessonWordsUiState.Failed,
+    )
+}
+
+@PreviewMyGame
+@Composable
+private fun LessonWordsScreenPracticePreview(@PreviewParameter(PracticeUiStates::class) state: LessonWordsUiState) {
+    MyGamePreviewSurface {
+        LessonWordsScreen(
+            state = state,
+            visit = LessonVisit.Practice,
+            onIntent = {},
+            onReviewsOpen = {},
+            onClose = {},
+        )
+    }
+}
+
 @PreviewMyGame
 @Composable
 private fun LessonWordsScreenLanguagePreview(

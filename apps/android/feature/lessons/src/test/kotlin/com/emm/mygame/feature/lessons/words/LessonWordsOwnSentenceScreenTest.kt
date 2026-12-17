@@ -51,6 +51,7 @@ class LessonWordsOwnSentenceScreenTest {
         shownSupport = null,
         voice = quietVoice,
         ownSentence = null,
+        offersOwnSentence = true,
     )
 
     private val eveningOpening: Instant = localInstantOf(LocalDateTime.of(2026, 12, 9, 18, 30))

@@ -29,6 +29,7 @@ private fun NavKey?.isTask(): Boolean = when (this) {
     is Destination.LessonWords,
     is Destination.LessonReviews,
     is Destination.StudyAgain,
+    Destination.Practice,
     -> true
     else -> false
 }

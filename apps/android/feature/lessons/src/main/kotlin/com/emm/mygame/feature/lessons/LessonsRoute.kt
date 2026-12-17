@@ -17,7 +17,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LessonsRoute(
-    onLessonOpen: (LessonVisit) -> Unit,
+    onLessonOpen: (LessonVisit.OfLesson) -> Unit,
     onLessonStart: (LessonId) -> Unit,
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,

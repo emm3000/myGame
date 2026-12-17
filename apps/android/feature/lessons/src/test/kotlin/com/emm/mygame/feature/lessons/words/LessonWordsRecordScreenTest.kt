@@ -36,6 +36,7 @@ class LessonWordsRecordScreenTest {
         shownSupport = null,
         voice = quietVoice,
         ownSentence = null,
+        offersOwnSentence = true,
     )
 
     private fun draw(recorder: VoiceControlsState.Recorder, hasTake: Boolean = false) {
