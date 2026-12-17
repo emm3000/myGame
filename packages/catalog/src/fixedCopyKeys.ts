@@ -136,6 +136,7 @@ const fixedCopyKeyList = [
   'android.learning.review_tab_empty',
   'android.learning.review_tab_formats',
   'android.learning.review_tab_heard',
+  'android.learning.review_tab_missed',
   'android.learning.review_tab_sentences',
   'android.learning.review_tab_typed',
   'android.learning.review_unreachable',

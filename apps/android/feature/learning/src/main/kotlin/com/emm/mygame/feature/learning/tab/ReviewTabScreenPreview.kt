@@ -26,8 +26,17 @@ private val previewFormats: List<ReviewTabUiState.FormatCount> = listOf(
     ReviewTabUiState.FormatCount(ReviewTabUiState.Format.WholeSentence, count = 8),
 )
 
+private val previewToWorkOn: ReviewTabUiState.ToWorkOn = ReviewTabUiState.ToWorkOn(
+    words = listOf(
+        ReviewTabUiState.MissedWord("deadline", missedCount = 4, reviewCount = 6),
+        ReviewTabUiState.MissedWord("work out", missedCount = 3, reviewCount = 5),
+        ReviewTabUiState.MissedWord("reason", missedCount = 3, reviewCount = 6),
+    ),
+    keptCount = 2,
+)
+
 private val previewNavigation: ReviewTabNavigation =
-    ReviewTabNavigation(onReviewsOpen = {}, onLessonOpen = {}, onTextOpen = {}, onHomeOpen = {})
+    ReviewTabNavigation(onReviewsOpen = {}, onPracticeOpen = {}, onLessonOpen = {}, onTextOpen = {}, onHomeOpen = {})
 
 private class ReviewTabStates : PreviewParameterProvider<ReviewTabUiState> {
     override val values: Sequence<ReviewTabUiState> = sequenceOf(
@@ -35,15 +44,17 @@ private class ReviewTabStates : PreviewParameterProvider<ReviewTabUiState> {
         ReviewTabUiState.Failed,
         ReviewTabUiState.Content(
             reviews = ReviewTabUiState.Reviews.Due(count = 24, formats = previewFormats, readFirst = null),
+            toWorkOn = previewToWorkOn,
             texts = previewTexts,
         ),
         ReviewTabUiState.Content(
             reviews = ReviewTabUiState.Reviews.NoneDue(
                 nextReview = ReviewTabUiState.NextReview(remaining = 7.hours, at = previewAt),
             ),
+            toWorkOn = previewToWorkOn.copy(words = emptyList()),
             texts = previewTexts,
         ),
-        ReviewTabUiState.Content(reviews = ReviewTabUiState.Reviews.NoWords, texts = emptyList()),
+        ReviewTabUiState.Content(reviews = ReviewTabUiState.Reviews.NoWords, toWorkOn = null, texts = emptyList()),
     )
 }
 

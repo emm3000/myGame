@@ -25,6 +25,9 @@ internal fun PlayerCopy.formatsLineOf(formats: List<ReviewTabUiState.FormatCount
     text(R.string.review_tab_formats, "formats" to listOfPhrases(formats.map { counted -> phraseOf(counted) }))
 }
 
+internal fun PlayerCopy.missedLineOf(missed: ReviewTabUiState.MissedWord): String =
+    fixedCopy(R.string.review_tab_missed, "missed" to missed.missedCount, "reviews" to missed.reviewCount)
+
 private fun CopyReader.phraseOf(counted: ReviewTabUiState.FormatCount): String = when (counted.format) {
     ReviewTabUiState.Format.Heard -> text(R.string.review_tab_heard, "count" to counted.count)
     ReviewTabUiState.Format.Typed -> text(R.string.review_tab_typed, "count" to counted.count)

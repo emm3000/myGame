@@ -17,6 +17,7 @@ internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
             ReviewTabRoute(
                 navigation = ReviewTabNavigation(
                     onReviewsOpen = navigator::openReviews,
+                    onPracticeOpen = { navigator.openAbove(Destination.ReviewTab, Destination.Practice) },
                     onLessonOpen = navigator::openLesson,
                     onTextOpen = { text: TextId ->
                         navigator.openAbove(Destination.ReviewTab, Destination.LessonsText(text))

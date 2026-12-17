@@ -68,12 +68,15 @@
     <string name="review_tab_formats">{formats}.</string>
     <string name="review_tab_go_home">Go home</string>
     <string name="review_tab_heard">{count, number,0} to hear</string>
+    <string name="review_tab_missed">You missed it {missed, number,0} of the last {reviews, number,0} times.</string>
     <string name="review_tab_next">Next review:</string>
     <string name="review_tab_none_due">No reviews due now.</string>
+    <string name="review_tab_practice">Work on these words</string>
     <string name="review_tab_read_words">Read the words</string>
     <string name="review_tab_sentences">{count, plural, =1 {1 whole sentence} other {{count, number,0} whole sentences}}</string>
     <string name="review_tab_texts">Read</string>
     <string name="review_tab_title">Review</string>
+    <string name="review_tab_to_work_on">Words to work on</string>
     <string name="review_tab_typed">{count, number,0} to write</string>
     <string name="review_this_lesson_retained">You know every word of this lesson now:</string>
     <string name="review_title">Reviews</string>
