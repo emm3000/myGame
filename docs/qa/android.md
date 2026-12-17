@@ -341,6 +341,7 @@ Setup: none; the app signed out, the phone in English
 1. Create an account, choosing Spanish as the help language.
 2. Verify the app opens on Home, `android.lessons.lessons_title`, *Inicio*, with the card of lesson 1 open and its button reading `android.lessons.lessons_lesson_study`, *Estudiar la lección 1*.
 3. Verify the bar holds three tabs, `android.shell.shell_navigation_home`, *Inicio*, `android.shell.shell_navigation_review`, *Repaso*, and `android.shell.shell_navigation_me`, *Yo*. Open each. Verify that system Back from Review and from Me shows Home (ADR 068, section 13).
+   On Me, verify `android.learning.me_empty`, *Tus palabras llegan aquí después de sus primeros repasos.*, and the door `android.learning.me_settings`, *Ajustes*, in its header.
 4. Verify `players.scaffold` is `es` for that email.
 
 #### SES-01 Sign out, then sign in to the same account · P1 · full
@@ -348,19 +349,19 @@ Setup: none; the app signed out, the phone in English
 Source: PRD M1; ADR 046, *What the reminder is*
 Setup: SMK-01's account, the reminder on (REM-01)
 
-1. Open Me and sign out from its foot.
+1. Open Me, then *Settings* in its header, and sign out from its foot.
 2. Verify the sign-in screen shows, with no `android.account.sign_in_session_ended` line.
 3. Verify `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 4. Sign in with the same email and password.
 5. On Home, verify each topic counts the lessons it did before the sign-out, and the same lesson is now.
-6. Open Me. Verify the study reminder is off, so signing out cleared the switch.
+6. Open Me, then *Settings*. Verify the study reminder is off, so signing out cleared the switch.
 
 #### SES-02 A scaffold change redraws the frame and keeps the words · P1 · full
 
 Source: ADR 038, *The setting*; PRD N6
 Setup: a `none` account with lesson 1 studied
 
-1. Open Me and choose Spanish as the help language.
+1. Open Me, then *Settings*, and choose Spanish as the help language.
 2. Verify `android.account.settings_saved`, *Guardado.*, and `android.account.settings_cards_kept`, *Tus palabras y tu progreso no cambian.*, both in Spanish.
 3. Go back to Home. Verify its frame is drawn in Spanish.
 4. Verify `players.scaffold_version` went up by 1 and the player's card count did not change.
@@ -371,11 +372,11 @@ Setup: a `none` account with lesson 1 studied
 Source: PRD M1
 Setup: any account
 
-1. Open Me.
+1. Open Me, then *Settings*.
 2. Send the app to the background, then kill its process: `adb shell am kill com.emm.mygame`.
 3. Reopen the app from Recents.
-4. Verify Me shows, with no sign-in screen in between.
-5. Go back. Verify Home shows.
+4. Verify Settings shows, with the Me tab lit and no sign-in screen in between.
+5. Go back. Verify Me shows. Go back again. Verify Home shows.
 
 ### Lessons
 
@@ -535,7 +536,7 @@ Setup: a fresh `none` account; 48 retained cards not due; the word at position 4
 Source: ADR 046, *What the reminder is*
 Setup: SMK-01's `es` account, or a fresh one by the api; nothing due, notifications never asked (on a used emulator, `adb -s emulator-<port> shell pm clear com.emm.mygame` resets it, and signs the player out)
 
-1. Open Me while nothing is due. Verify the link `android.account.settings_reminder_offer`, *Activa un recordatorio de estudio*.
+1. Open Me, then *Ajustes* in its header, while nothing is due. Verify the link `android.account.settings_reminder_offer`, *Activa un recordatorio de estudio*.
 2. Verify the study reminder, `android.account.settings_reminder_title`, *Recordatorio de estudio*, is off, and no permission dialog showed before this step.
 3. Turn the reminder on. Verify the system dialog asks for permission to send notifications.
 4. Allow it. Verify the switch is on and the time reads *19:00*. On a `none` account it reads *7:00 PM*.
@@ -546,7 +547,7 @@ Setup: SMK-01's `es` account, or a fresh one by the api; nothing due, notificati
 Source: ADR 046, *What the reminder is*
 Setup: a fresh `es` account, notifications never asked (on a used emulator, `adb -s emulator-<port> shell pm clear com.emm.mygame` resets it, and signs the player out)
 
-1. Open Me and turn the reminder on.
+1. Open Me, then *Ajustes*, and turn the reminder on.
 2. Deny the permission.
 3. Verify the switch is off, with `android.account.settings_reminder_denied`, *Las notificaciones de Townword están desactivadas en los ajustes del teléfono.*, and the link `android.account.settings_reminder_open_settings`, *Abrir los ajustes de notificaciones*.
 4. Follow the link. Verify the phone's notification settings for Townword open.
@@ -610,7 +611,7 @@ Setup: SMK-07's account, the reminder on, the zone America/Lima
 Source: ADR 046, *What the reminder is*, *When it fires*
 Setup: a `none` account with the reminder on and reviews due
 
-1. In Me, set the time to *12:00 AM*.
+1. In Settings, set the time to *12:00 AM*.
 2. Verify the alarm is at the coming local midnight, the start of tomorrow's date.
 
 #### REM-08 A revoked permission shows the switch off and posts nothing · P1 · full, learning
@@ -619,7 +620,7 @@ Source: ADR 046, *How Android schedules it*, *What the reminder is*
 Setup: SMK-07's account, the reminder on, reviews due
 
 1. Revoke the permission: `adb shell pm revoke com.emm.mygame android.permission.POST_NOTIFICATIONS`.
-2. Open the app, then Me. Verify the switch is off, with `android.account.settings_reminder_denied` and its link.
+2. Open the app, then Me, then *Settings*. Verify the switch is off, with `android.account.settings_reminder_denied` and its link.
 3. Set the device clock 90 seconds before the alarm and wait for it to fire.
 4. Verify no notification is posted, and that the alarm moved to the chosen time on the following day, which shows it fired.
 5. Put the clock back (*Recipe: the device clock and the alarm*).
@@ -629,7 +630,7 @@ Setup: SMK-07's account, the reminder on, reviews due
 Source: ADR 046, *What the reminder is*
 Setup: SMK-07's account, the reminder posted and still in the shade
 
-1. Open Me and sign out.
+1. Open Me, then *Settings*, and sign out.
 2. Verify the posted reminder is gone and `dumpsys alarm` holds no alarm for `com.emm.mygame`.
 3. Reboot. Verify no alarm comes back.
 
@@ -642,7 +643,7 @@ Each one owes its checks in light, in dark and at font scale 2.0 (`adb shell set
 Source: ADR 057, *What the slices still owe*
 Setup: a fresh `none` account; dark theme (`adb shell cmd uimode night yes`); font scale 2.0
 
-1. Walk Home, Review and Me.
+1. Walk Home, Review, Me and Settings.
 2. Verify no text is cut.
 3. Verify the navigation bar's three labels and the button on the card of lesson 1, which Home opens on a fresh account, show whole.
 4. Turn the phone to landscape. Verify the same.
@@ -658,6 +659,7 @@ Walk the screens below. At each one, look in portrait, then in landscape, then t
 |---|---|
 | Home | open the app |
 | Review | its tab |
+| Me | its tab |
 | A text | Review, *A New Course* |
 | The sentence recall, to read | start the reviews |
 | The sentence recall, to write | *Write the sentence*, the keyboard up, any sentence typed that is not the same |
