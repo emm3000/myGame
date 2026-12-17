@@ -12,6 +12,7 @@ import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.learning.words.LearnedWord
+import com.emm.mygame.feature.learning.words.WordGroup
 
 private val previewLearnedLast: List<LearnedWord> = listOf(
     previewLearned("Can you ", "pick up", " the kids from school?"),
@@ -19,10 +20,10 @@ private val previewLearnedLast: List<LearnedWord> = listOf(
 )
 
 private val previewCounts: List<MeUiState.WordCount> = listOf(
-    MeUiState.WordCount(MeUiState.WordGroup.ToWorkOn, count = 3),
-    MeUiState.WordCount(MeUiState.WordGroup.CanRead, count = 38),
-    MeUiState.WordCount(MeUiState.WordGroup.CanName, count = 121),
-    MeUiState.WordCount(MeUiState.WordGroup.Learned, count = 201),
+    MeUiState.WordCount(WordGroup.ToWorkOn, count = 3),
+    MeUiState.WordCount(WordGroup.CanRead, count = 38),
+    MeUiState.WordCount(WordGroup.CanName, count = 121),
+    MeUiState.WordCount(WordGroup.Learned, count = 201),
 )
 
 private fun previewLearned(before: String, word: String, after: String): LearnedWord = LearnedWord(
@@ -49,7 +50,7 @@ private fun MeScreenPreview(@PreviewParameter(MeStates::class) state: MeUiState)
             MeScreen(
                 state = state,
                 onIntent = {},
-                navigation = MeNavigation(onSettingsOpen = {}, onHomeOpen = {}),
+                navigation = MeNavigation(onSettingsOpen = {}, onHomeOpen = {}, onListOpen = {}),
             )
         }
     }

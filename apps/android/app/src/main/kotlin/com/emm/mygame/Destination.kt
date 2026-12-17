@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.feature.learning.words.WordGroup
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -40,6 +41,9 @@ sealed interface Destination : NavKey {
 
     @Serializable
     data object Settings : Destination
+
+    @Serializable
+    data class WordList(val group: WordGroup) : Destination
 
     @Serializable
     data object Review : Destination

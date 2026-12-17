@@ -17,7 +17,7 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally, its end and what the end reads, the learner and their words, in `reviews/sitting`; the Review tab, with the reviews due, the words to work on and the open texts, in `tab`; Me, with the words counted by standing and the last two learned, in `me`; a learned word as an achievement, drawn by the end of the reviews and by Me, in `words` |
+| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally, its end and what the end reads, the learner and their words, in `reviews/sitting`; the Review tab, with the reviews due, the words to work on and the open texts, in `tab`; Me, with the words counted by standing and the last two learned, in `me`; the list of one of Me's counts, one screen for the four, in `wordlist`; a learned word as an achievement, drawn by the end of the reviews and by Me, and the four groups of words with the words each holds, read by Me and by a list, in `words` |
 | `feature:lessons` | Home, the path of lessons for each topic, at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, which is also the practice of the words to work on, a text in `text` |
 | `feature:placement` | The placement offer and its run |
 | `feature:shell` | What signed-in screens are drawn in: the frame at its root and the navigation bar in `bar`; only `app` reads it |
@@ -48,7 +48,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell` | none: no api directory | `feature:shell` |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |
-| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text`, with Listen alone drawn by `feature:lessons`'s `words` at a word and by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
+| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text`, with Listen alone drawn by `feature:lessons`'s `words` at a word by `feature:learning`'s `reviews` at a recognition and by its `wordlist` at each word; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
 
 ## The grammars
 

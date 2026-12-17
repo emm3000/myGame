@@ -11,6 +11,7 @@ internal enum class LearnerFollow {
 internal fun NavKey?.learnerFollow(): LearnerFollow = when (this as? Destination) {
     Destination.Me,
     Destination.Settings,
+    is Destination.WordList,
     is Destination.LessonsText,
     -> LearnerFollow.FromOpen
     null,

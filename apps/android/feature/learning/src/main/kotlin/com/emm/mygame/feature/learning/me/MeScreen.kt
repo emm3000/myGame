@@ -61,17 +61,17 @@ internal fun MeScreen(
                     actionLabel = chromeResource(R.string.review_retry),
                     onAction = { onIntent(MeIntent.RetryTapped) },
                 )
-                is MeUiState.Content -> MeContent(content = state, onHomeOpen = navigation.onHomeOpen)
+                is MeUiState.Content -> MeContent(content = state, navigation = navigation)
             }
         }
     }
 }
 
 @Composable
-private fun MeContent(content: MeUiState.Content, onHomeOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun MeContent(content: MeUiState.Content, navigation: MeNavigation, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
         if (content.learnedLast.isNotEmpty()) LearnedLast(content = content)
-        YourWords(content = content, onHomeOpen = onHomeOpen)
+        YourWords(content = content, onHomeOpen = navigation.onHomeOpen, onListOpen = navigation.onListOpen)
     }
 }
 

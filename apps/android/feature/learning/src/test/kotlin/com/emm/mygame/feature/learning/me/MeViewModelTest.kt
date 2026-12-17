@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.words.LearnerWordsResult
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.learning.words.LearnedWord
+import com.emm.mygame.feature.learning.words.WordGroup
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -40,9 +41,9 @@ class MeViewModelTest {
 
             assertEquals(
                 mapOf(
-                    MeUiState.WordGroup.CanRead to 1,
-                    MeUiState.WordGroup.CanName to 1,
-                    MeUiState.WordGroup.Learned to 1,
+                    WordGroup.CanRead to 1,
+                    WordGroup.CanName to 1,
+                    WordGroup.Learned to 1,
                 ),
                 countsOf(viewModel),
             )
@@ -61,9 +62,9 @@ class MeViewModelTest {
 
         assertEquals(
             mapOf(
-                MeUiState.WordGroup.CanRead to 11,
-                MeUiState.WordGroup.CanName to 21,
-                MeUiState.WordGroup.Learned to 31,
+                WordGroup.CanRead to 11,
+                WordGroup.CanName to 21,
+                WordGroup.Learned to 31,
             ),
             countsOf(viewModel),
         )
@@ -75,7 +76,7 @@ class MeViewModelTest {
 
         val viewModel: MeViewModel = reading(wordsOf(listed, toWorkOn = listOf(listed), toWorkOnKeptCount = 2))
 
-        assertEquals(mapOf(MeUiState.WordGroup.ToWorkOn to 3), countsOf(viewModel))
+        assertEquals(mapOf(WordGroup.ToWorkOn to 3), countsOf(viewModel))
     }
 
     @Test
@@ -140,7 +141,7 @@ class MeViewModelTest {
         viewModel.onIntent(MeIntent.ScreenShown)
         runCurrent()
 
-        assertEquals(mapOf(MeUiState.WordGroup.Learned to 2), countsOf(viewModel))
+        assertEquals(mapOf(WordGroup.Learned to 2), countsOf(viewModel))
         assertEquals(listOf("pick up", "example"), contentOf(viewModel).learnedLast.map(LearnedWord::word))
     }
 
@@ -183,9 +184,9 @@ class MeViewModelTest {
 
     private val learnedExample: LearnerWords = wordsOf(example, learnedLast = listOf(example))
 
-    private val learnedOnce: Map<MeUiState.WordGroup, Int> = mapOf(MeUiState.WordGroup.Learned to 1)
+    private val learnedOnce: Map<WordGroup, Int> = mapOf(WordGroup.Learned to 1)
 
-    private fun countsOf(viewModel: MeViewModel): Map<MeUiState.WordGroup, Int> =
+    private fun countsOf(viewModel: MeViewModel): Map<WordGroup, Int> =
         contentOf(viewModel).counts.associate { counted: MeUiState.WordCount -> counted.group to counted.count }
 
     private fun contentOf(viewModel: MeViewModel): MeUiState.Content = viewModel.state.value as MeUiState.Content

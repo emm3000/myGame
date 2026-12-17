@@ -1,3 +1,9 @@
 package com.emm.mygame.feature.learning.me
 
-data class MeNavigation(val onSettingsOpen: () -> Unit, val onHomeOpen: () -> Unit)
+import com.emm.mygame.feature.learning.words.WordGroup
+
+data class MeNavigation(
+    val onSettingsOpen: () -> Unit,
+    val onHomeOpen: () -> Unit,
+    val onListOpen: (WordGroup) -> Unit,
+)

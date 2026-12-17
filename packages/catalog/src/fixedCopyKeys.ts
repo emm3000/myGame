@@ -150,6 +150,8 @@ const fixedCopyKeyList = [
   'android.learning.review_unreachable',
   'android.learning.review_wrong',
   'android.learning.review_yours',
+  'android.learning.word_list_all_kept',
+  'android.learning.word_list_empty',
   'android.lessons.lessons_aloud_again',
   'android.lessons.lessons_aloud_quiet',
   'android.lessons.lessons_aloud_say',
