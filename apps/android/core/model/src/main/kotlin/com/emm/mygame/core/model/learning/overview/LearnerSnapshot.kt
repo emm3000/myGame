@@ -23,13 +23,20 @@ data class LearnerSnapshot(
     data class Lesson(
         val id: LessonId,
         val theme: String,
+        val topic: Topic?,
         val isStudied: Boolean,
         val isRetained: Boolean,
-        val wordCount: Int,
         val enteringWordCount: Int,
         val readings: List<WordReading>,
-        val standings: List<WordStanding>,
+        val words: List<Word>,
     )
+
+    enum class Topic {
+        Work,
+        DayToDay,
+    }
+
+    data class Word(val id: WordId, val word: String?, val standing: WordStanding?)
 
     data class WordReading(
         val id: WordId,
@@ -46,7 +53,7 @@ data class LearnerSnapshot(
         Retained,
     }
 
-    data class TextTitle(val id: TextId, val title: String)
+    data class TextTitle(val id: TextId, val title: String, val fromLesson: LessonId)
 
     data class BandLine(val band: PlacementBand, val count: Int, val total: Int)
 

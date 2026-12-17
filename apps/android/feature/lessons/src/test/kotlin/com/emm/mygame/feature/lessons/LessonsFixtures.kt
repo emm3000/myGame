@@ -2,6 +2,7 @@ package com.emm.mygame.feature.lessons
 
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
@@ -32,12 +33,14 @@ internal fun learnerLessonOf(
 ): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = id,
     theme = theme,
+    topic = LearnerSnapshot.Topic.DayToDay,
     isStudied = isStudied,
     isRetained = false,
-    wordCount = wordCount,
     enteringWordCount = wordCount,
     readings = readings,
-    standings = standings,
+    words = standings.mapIndexed { index: Int, standing: LearnerSnapshot.WordStanding ->
+        LearnerSnapshot.Word(WordId("${id.value}-${index + 1}"), word = null, standing)
+    },
 )
 
 internal fun learnerOf(

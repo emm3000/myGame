@@ -128,7 +128,7 @@ class TodayStartLifecycleTest {
     }
 
     private fun wordsToRead(): LearnerSnapshot =
-        learnerAt(LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)))
+        learnerAt(LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null))
 
     private fun learnerAt(nextStep: LearnerNextStep): LearnerSnapshot = learnerOf(
         readAt,

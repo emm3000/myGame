@@ -91,7 +91,7 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
             learnerRead = learnerOf(
                 readAt,
                 lessons = listOf(learnerLessonOf(firstLesson)),
-                nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)),
+                nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null),
             ),
         )
         waitFor(hasText(NO_CARDS))

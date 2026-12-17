@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.feature.lessons.LessonsScreen
@@ -27,7 +28,8 @@ class LessonsTextTitleLanguageTest {
 
     private val title: String = courseText.title
 
-    private val openText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(id = TextId("text-1"), title = title)
+    private val openText: LearnerSnapshot.TextTitle =
+        LearnerSnapshot.TextTitle(id = TextId("text-1"), title = title, fromLesson = LessonId("lesson-1"))
 
     private fun titleLocale(): LocaleList? {
         val line: AnnotatedString = composeRule.onNodeWithText(title, useUnmergedTree = true)

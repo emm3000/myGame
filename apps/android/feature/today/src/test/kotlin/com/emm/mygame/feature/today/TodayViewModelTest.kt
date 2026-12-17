@@ -46,7 +46,8 @@ class TodayViewModelTest {
 
     @Test
     fun `the first card is the reviews through the unread words first`() = runTest {
-        val unreadFirst: LearnerNextStep = LearnerNextStep.Reviews(count = 4, readFirst = listOf(firstLesson))
+        val unreadFirst: LearnerNextStep =
+            LearnerNextStep.Reviews(count = 4, readFirst = listOf(firstLesson), nextLesson = null)
 
         val viewModel: TodayViewModel = shownOn(newLearner(unreadFirst))
 
@@ -162,7 +163,8 @@ class TodayViewModelTest {
     @Test
     fun `a started lesson leaves its words to read on the first card`() = runTest {
         val viewModel: TodayViewModel = shownOn(newLearner(lessonToStudy))
-        val started: LearnerNextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson))
+        val started: LearnerNextStep =
+            LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null)
         learner.answerStart(LessonStartResult.Started(newLearner(started)))
 
         viewModel.onIntent(TodayIntent.StudyTapped(firstLesson))
@@ -301,7 +303,10 @@ class TodayViewModelTest {
         (contentOf(state).first as? TodayUiState.FirstCard.CaughtUp)?.nextReview?.remaining
 
     private fun twoReviewsDueAt(answeredAt: Instant): LearnerSnapshot =
-        newLearner(LearnerNextStep.Reviews(count = 2, readFirst = emptyList()), answeredAt = answeredAt)
+        newLearner(
+            LearnerNextStep.Reviews(count = 2, readFirst = emptyList(), nextLesson = null),
+            answeredAt = answeredAt,
+        )
 
     private fun nextReviewIn(remaining: Duration, at: Instant): TodayUiState.FirstCard =
         TodayUiState.FirstCard.CaughtUp(TodayUiState.TimeAt(remaining, at))

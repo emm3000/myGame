@@ -34,13 +34,22 @@ internal fun LearnerOverview.toLearnerSnapshot(): LearnerSnapshot = LearnerSnaps
 private fun toLesson(lesson: LearnerLesson): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = LessonId(lesson.id),
     theme = lesson.theme,
+    topic = lesson.topic.toTopic(),
     isStudied = lesson.isStudied,
     isRetained = lesson.isRetained,
-    wordCount = lesson.words.size,
     enteringWordCount = lesson.enteringWordCount,
     readings = lesson.words.mapNotNull(::toWordReading),
-    standings = lesson.words.mapNotNull { word: LessonWord -> word.standing.toWordStanding() },
+    words = lesson.words.map(::toWord),
 )
+
+private fun LearnerLesson.Topic.toTopic(): LearnerSnapshot.Topic? = when (this) {
+    LearnerLesson.Topic.work -> LearnerSnapshot.Topic.Work
+    LearnerLesson.Topic.dayToDay -> LearnerSnapshot.Topic.DayToDay
+    LearnerLesson.Topic.unknown_default_open_api -> null
+}
+
+private fun toWord(word: LessonWord): LearnerSnapshot.Word =
+    LearnerSnapshot.Word(id = WordId(word.wordId), word = word.word, standing = word.standing.toWordStanding())
 
 private fun toWordReading(word: LessonWord): LearnerSnapshot.WordReading? {
     val shown: LessonWordReading = word.reading ?: return null
@@ -62,7 +71,7 @@ private fun LessonWord.Standing.toWordStanding(): LearnerSnapshot.WordStanding? 
 }
 
 private fun toTextTitle(text: TextTitle): LearnerSnapshot.TextTitle =
-    LearnerSnapshot.TextTitle(id = TextId(text.id), title = text.title)
+    LearnerSnapshot.TextTitle(id = TextId(text.id), title = text.title, fromLesson = LessonId(text.fromLessonId))
 
 private fun toBandLine(line: LearnerBandLine): LearnerSnapshot.BandLine? {
     val band: PlacementBand = line.band.toBand() ?: return null
@@ -74,7 +83,11 @@ private fun toRetainedWords(words: LearnerRetainedWords): LearnerSnapshot.Retain
 
 private fun WireLearnerNextStep.toLearnerNextStep(): LearnerNextStep = when (this) {
     is WireLearnerNextStep.ReviewsWrapper ->
-        LearnerNextStep.Reviews(count = value.count, readFirst = value.readFirst.map(::LessonId))
+        LearnerNextStep.Reviews(
+            count = value.count,
+            readFirst = value.readFirst.map(::LessonId),
+            nextLesson = value.lessonId?.let(::LessonId),
+        )
     is WireLearnerNextStep.LessontostudyWrapper ->
         LearnerNextStep.LessonToStudy(lesson = LessonId(value.lessonId), text = value.text?.let(::toTextTitle))
     is WireLearnerNextStep.CaughtupWrapper -> LearnerNextStep.CaughtUp(text = value.text?.let(::toTextTitle))

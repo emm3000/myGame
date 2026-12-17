@@ -515,6 +515,6 @@ class TodaySentenceVoiceViewModelTest {
         const val RIVER: String = "I live by the river."
         const val HOME: String = "This is my home."
         val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
-        val reviewsDue: LearnerNextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList())
+        val reviewsDue: LearnerNextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null)
     }
 }

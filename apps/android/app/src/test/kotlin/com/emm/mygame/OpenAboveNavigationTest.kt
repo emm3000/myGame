@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
@@ -48,7 +49,8 @@ class OpenAboveNavigationTest {
     private val app: FakeAppGraph =
         FakeAppGraph(fakePortBindings(clock = fixedClock, learner = learner))
 
-    private val newestText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-31"), "The New Shop")
+    private val newestText: LearnerSnapshot.TextTitle =
+        LearnerSnapshot.TextTitle(TextId("text-31"), "The New Shop", fromLesson = LessonId("lesson-31"))
 
     private val learnerWithANewestText: LearnerSnapshot =
         learnerOf(readAt, texts = listOf(newestText), nextStep = LearnerNextStep.CaughtUp(newestText))

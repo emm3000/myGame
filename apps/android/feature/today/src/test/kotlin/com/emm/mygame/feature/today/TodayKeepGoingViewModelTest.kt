@@ -118,7 +118,7 @@ class TodayKeepGoingViewModelTest {
 
     @Test
     fun `while reviews are due no frames are read`() = runTest {
-        shownOn(newLearner(nextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList())))
+        shownOn(newLearner(nextStep = LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null)))
 
         assertEquals(0, frames.reads)
     }
@@ -175,7 +175,8 @@ class TodayKeepGoingViewModelTest {
         viewModel.state.value as TodayUiState.Content
 
     private companion object {
-        val courseText: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-1"), "A New Course")
+        val courseText: LearnerSnapshot.TextTitle =
+            LearnerSnapshot.TextTitle(TextId("text-1"), "A New Course", fromLesson = LessonId("lesson-31"))
         val riverOnTap: WordSupport = WordSupport(WordSupport.Shown.OnTap, "río", WordSupport.Language.Spanish)
         val riverFrame: List<FrameSpan> = listOf(
             FrameSpan(text = "I live by the ", support = null),

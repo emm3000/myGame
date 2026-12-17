@@ -101,10 +101,12 @@ abstract class AppNavigationFixture {
     protected val waterToRead: LearnerSnapshot.WordReading = learnerWordOf("water", "agua", "I drink water.")
 
     protected val reviewsDue: LearnerSnapshot
-        get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList()))
+        get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 3, readFirst = emptyList(), nextLesson = null))
 
     protected val wordsToRead: LearnerSnapshot
-        get() = playedLearner(nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson)))
+        get() = playedLearner(
+            nextStep = LearnerNextStep.Reviews(count = 5, readFirst = listOf(firstLesson), nextLesson = null),
+        )
 
     protected fun playedLearner(
         lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf(firstLesson, listOf(waterToRead))),

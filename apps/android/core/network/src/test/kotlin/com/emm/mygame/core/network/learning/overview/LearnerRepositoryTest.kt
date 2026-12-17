@@ -17,6 +17,7 @@ import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.apiRepositories
+import com.emm.mygame.core.network.generated.models.LearnerLesson
 import com.emm.mygame.core.network.generated.models.PlacementBand as WirePlacementBand
 import com.emm.mygame.core.network.methodAndPath
 import com.emm.mygame.core.network.platform.ApiEndpoint
@@ -96,11 +97,38 @@ class LearnerRepositoryTest {
     }
 
     @Test
-    fun `reads a reviews step with the lessons to read first`() = runTest {
+    fun `reads a reviews step with the lessons to read first beside the lesson that would be next`() = runTest {
         val reviews: String = """{"kind":"reviews","count":4,"readFirst":["lesson-1"],"lessonId":"lesson-2"}"""
         api.enqueue(json(200, learnerWithNextStep(reviews)))
 
-        assertEquals(LearnerNextStep.Reviews(count = 4, readFirst = listOf(LessonId("lesson-1"))), nextStepRead())
+        val step: LearnerNextStep = LearnerNextStep.Reviews(
+            count = 4,
+            readFirst = listOf(LessonId("lesson-1")),
+            nextLesson = LessonId("lesson-2"),
+        )
+        assertEquals(step, nextStepRead())
+    }
+
+    @Test
+    fun `reads a reviews step with no lesson left after it`() = runTest {
+        api.enqueue(json(200, learnerWithNextStep("""{"kind":"reviews","count":4,"readFirst":[],"lessonId":null}""")))
+
+        assertEquals(LearnerNextStep.Reviews(count = 4, readFirst = emptyList(), nextLesson = null), nextStepRead())
+    }
+
+    @Test
+    fun `reads a work lesson on the work topic`() = runTest {
+        api.enqueue(json(200, LEARNER.replace(""""topic":"dayToDay"""", """"topic":"work"""")))
+
+        assertEquals(LearnerSnapshot.Topic.Work, learnerRead().lessons.single().topic)
+    }
+
+    @Test
+    fun `keeps a lesson of the generated client's unknown topic in its place`() = runTest {
+        val unknownTopic: String = LearnerLesson.Topic.unknown_default_open_api.value
+        api.enqueue(json(200, LEARNER.replace(""""topic":"dayToDay"""", """"topic":"$unknownTopic"""")))
+
+        assertEquals(LessonId("lesson-1") to null, learnerRead().lessons.single().let { it.id to it.topic })
     }
 
     @Test
@@ -180,7 +208,8 @@ class LearnerRepositoryTest {
         assertEquals(LessonStartResult.Unreachable to 1, started to api.requestCount)
     }
 
-    private val courseTitle: LearnerSnapshot.TextTitle = LearnerSnapshot.TextTitle(TextId("text-1"), "A New Course")
+    private val courseTitle: LearnerSnapshot.TextTitle =
+        LearnerSnapshot.TextTitle(TextId("text-1"), "A New Course", fromLesson = LessonId("lesson-1"))
 
     private val besideCasa: WordSupport = WordSupport(WordSupport.Shown.Beside, "casa", WordSupport.Language.Spanish)
 
@@ -192,9 +221,9 @@ class LearnerRepositoryTest {
             LearnerSnapshot.Lesson(
                 id = LessonId("lesson-1"),
                 theme = "Home",
+                topic = LearnerSnapshot.Topic.DayToDay,
                 isStudied = true,
                 isRetained = true,
-                wordCount = 3,
                 enteringWordCount = 1,
                 readings = listOf(
                     LearnerSnapshot.WordReading(
@@ -210,10 +239,10 @@ class LearnerRepositoryTest {
                         support = besideCasa,
                     ),
                 ),
-                standings = listOf(
-                    LearnerSnapshot.WordStanding.Recognize,
-                    LearnerSnapshot.WordStanding.Retained,
-                    LearnerSnapshot.WordStanding.NotStarted,
+                words = listOf(
+                    LearnerSnapshot.Word(WordId("lesson-1-1"), "home", LearnerSnapshot.WordStanding.Recognize),
+                    LearnerSnapshot.Word(WordId("lesson-1-2"), word = null, LearnerSnapshot.WordStanding.Retained),
+                    LearnerSnapshot.Word(WordId("lesson-1-3"), "food", LearnerSnapshot.WordStanding.NotStarted),
                 ),
             ),
         ),
@@ -227,8 +256,10 @@ class LearnerRepositoryTest {
         readAt = Instant.parse("2026-11-05T10:05:00Z"),
     )
 
-    private suspend fun TestScope.nextStepRead(): LearnerNextStep =
-        (learner().read() as LearnerReadResult.Read).learner.nextStep
+    private suspend fun TestScope.learnerRead(): LearnerSnapshot =
+        (learner().read() as LearnerReadResult.Read).learner
+
+    private suspend fun TestScope.nextStepRead(): LearnerNextStep = learnerRead().nextStep
 
     private fun TestScope.learner(
         endpoint: ApiEndpoint = slowMachineEndpoint(api.url("/api/").toString()),
