@@ -18,7 +18,7 @@ type LessonWord = Lesson['words'][number]
 const readableWord = (word: string): LessonWord => ({
   wordId: `id-${word}`,
   standing: 'recognize',
-  reading: { word, frame: [{ text: `A ${word}.`, support: null }] },
+  reading: { word, frame: [{ text: `A ${word}.`, support: null, isReadWord: false }] },
   support: { shown: 'beside', text: `gloss of ${word}`, language: 'es' },
 })
 

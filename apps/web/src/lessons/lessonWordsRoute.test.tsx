@@ -38,7 +38,7 @@ const readableWord = (word: string): LessonWord => ({
   standing: 'recognize',
   reading: {
     word,
-    frame: [{ text: `A frame of ${word}.`, support: null }],
+    frame: [{ text: `A frame of ${word}.`, support: null, isReadWord: false }],
   },
   support: { shown: 'beside', text: `gloss of ${word}`, language: 'es' },
 })

@@ -21,7 +21,7 @@ const townFrame = 'I like this town.'
 const wordReading = (word: string, frame: string): LessonWord => ({
   wordId: `id-${word}`,
   standing: 'recognize',
-  reading: { word, frame: [{ text: frame, support: null }] },
+  reading: { word, frame: [{ text: frame, support: null, isReadWord: false }] },
   support: { shown: 'beside', text: 'glosa', language: 'es' },
 })
 

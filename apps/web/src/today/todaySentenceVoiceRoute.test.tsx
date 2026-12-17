@@ -161,7 +161,7 @@ const riverLesson: LearnerOverview['lessons'][number] = {
     {
       wordId: 'word-0',
       standing: 'recognize',
-      reading: { word: 'river', frame: [{ text: riverText, support: null }] },
+      reading: { word: 'river', frame: [{ text: riverText, support: null, isReadWord: false }] },
       support: { shown: 'beside', text: 'río', language: 'es' },
     },
   ],

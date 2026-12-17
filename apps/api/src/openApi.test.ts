@@ -217,6 +217,22 @@ describe('the OpenAPI document', () => {
     })
   })
 
+  it("marks the read word in a lesson's reading and leaves a review's and a text's spans unmarked", async () => {
+    const document = await (await servedDocument()).json()
+
+    expect(document).toMatchObject({
+      components: {
+        schemas: {
+          LessonWordReading: {
+            properties: { frame: { items: { $ref: '#/components/schemas/KeepGoingSpan' } } },
+          },
+          KeepGoingSpan: { required: ['text', 'support', 'isReadWord'] },
+          FrameSpan: { required: ['text', 'support'] },
+        },
+      },
+    })
+  })
+
   it('declares the sentence feedback route and names the discriminator of its answer', async () => {
     const document = await (await servedDocument()).json()
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { FrameSpanSchema } from './FrameSpan'
+import { KeepGoingSpanSchema } from './KeepGoingSpan'
 import { WordSupportSchema } from './WordSupport'
 
 const WordStandingSchema = z.enum(['notStarted', 'recognize', 'recall', 'hold', 'retained'])
@@ -7,7 +7,7 @@ const WordStandingSchema = z.enum(['notStarted', 'recognize', 'recall', 'hold', 
 const LessonWordReadingSchema = z
   .strictObject({
     word: z.string().min(1),
-    frame: z.array(FrameSpanSchema).min(1),
+    frame: z.array(KeepGoingSpanSchema).min(1),
   })
   .meta({ id: 'LessonWordReading' })
 

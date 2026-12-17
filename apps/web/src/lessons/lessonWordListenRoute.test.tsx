@@ -19,8 +19,8 @@ const homeLesson: LearnerOverview['lessons'][number] = {
       reading: {
         word: 'home',
         frame: [
-          { text: 'This is ', support: null },
-          { text: 'my home.', support: null },
+          { text: 'This is ', support: null, isReadWord: false },
+          { text: 'my home.', support: null, isReadWord: false },
         ],
       },
       support: { shown: 'beside', text: 'casa', language: 'es' },
@@ -28,7 +28,10 @@ const homeLesson: LearnerOverview['lessons'][number] = {
     {
       wordId: 'id-town',
       standing: 'recognize',
-      reading: { word: 'town', frame: [{ text: 'I like this town.', support: null }] },
+      reading: {
+        word: 'town',
+        frame: [{ text: 'I like this town.', support: null, isReadWord: false }],
+      },
       support: { shown: 'beside', text: 'pueblo', language: 'es' },
     },
   ],
