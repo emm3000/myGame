@@ -90,7 +90,7 @@ class ReviewSkeletonTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MyGameTheme {
-                ReviewScreen(state = state, onIntent = { }, onDone = {})
+                ReviewScreen(state = state, onIntent = { }, navigation = nowhere)
             }
         }
     }

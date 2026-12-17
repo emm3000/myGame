@@ -40,7 +40,7 @@ class ReviewHeardFirstScreenTest {
                 ReviewScreen(
                     state = drawn.value,
                     onIntent = { intent: ReviewIntent -> intents += intent },
-                    onDone = {},
+                    navigation = nowhere,
                 )
             }
         }

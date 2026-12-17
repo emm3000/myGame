@@ -16,6 +16,7 @@ import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.homeRecall
 import com.emm.mygame.feature.learning.reviews.isButton
+import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.reviews.quietListen
 import com.emm.mygame.feature.learning.reviews.reviewCardOf
 import com.emm.mygame.feature.learning.reviews.waitPastADoubleTap
@@ -167,7 +168,7 @@ class SentenceListenScreenTest {
                 ReviewScreen(
                     state = state,
                     onIntent = { intent: ReviewIntent -> intents += intent },
-                    onDone = {},
+                    navigation = nowhere,
                 )
             }
         }

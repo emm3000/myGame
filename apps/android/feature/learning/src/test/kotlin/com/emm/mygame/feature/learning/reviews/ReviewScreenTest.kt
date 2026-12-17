@@ -184,7 +184,7 @@ class ReviewScreenTest {
             mutableStateOf(recalling(step = ReviewUiState.ReviewStep.Wrong(correct = "home"), typed = "house"))
         composeRule.setContent {
             MyGameTheme {
-                ReviewScreen(state = shown.value, onIntent = {}, onDone = {})
+                ReviewScreen(state = shown.value, onIntent = {}, navigation = nowhere)
             }
         }
         composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
@@ -203,7 +203,7 @@ class ReviewScreenTest {
         val shown: MutableState<ReviewUiState> = mutableStateOf(missed)
         composeRule.setContent {
             MyGameTheme {
-                ReviewScreen(state = shown.value, onIntent = {}, onDone = {})
+                ReviewScreen(state = shown.value, onIntent = {}, navigation = nowhere)
             }
         }
         composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
@@ -293,7 +293,7 @@ class ReviewScreenTest {
     private fun draw(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit = {}) {
         composeRule.setContent {
             MyGameTheme {
-                ReviewScreen(state = state, onIntent = onIntent, onDone = {})
+                ReviewScreen(state = state, onIntent = onIntent, navigation = nowhere)
             }
         }
     }

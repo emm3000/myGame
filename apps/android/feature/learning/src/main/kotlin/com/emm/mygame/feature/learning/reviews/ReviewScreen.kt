@@ -41,7 +41,7 @@ import com.emm.mygame.feature.learning.reviews.sitting.ReviewEnd
 internal fun ReviewScreen(
     state: ReviewUiState,
     onIntent: (ReviewIntent) -> Unit,
-    onDone: () -> Unit,
+    navigation: ReviewNavigation,
     modifier: Modifier = Modifier,
     dealt: DealtReviews = DealtReviews.AllDue,
 ) {
@@ -53,7 +53,9 @@ internal fun ReviewScreen(
             .background(MyGameTheme.colors.surface)
             .safeDrawingPadding(),
     ) {
-        if (isOfLesson) LessonBar(part = LessonPart.Reviews, filled = state.lessonProgress(), onClose = onDone)
+        if (isOfLesson) {
+            LessonBar(part = LessonPart.Reviews, filled = state.lessonProgress(), onClose = navigation.onClose)
+        }
         Column(
             verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6),
             modifier = Modifier
@@ -72,7 +74,7 @@ internal fun ReviewScreen(
             ) {
                 ReviewState(state = state, dealt = dealt, onIntent = onIntent)
             }
-            ReviewWayOn(state = state, onIntent = onIntent, onDone = onDone)
+            ReviewWayOn(state = state, onIntent = onIntent, onHomeOpen = navigation.onHomeOpen)
         }
     }
 }

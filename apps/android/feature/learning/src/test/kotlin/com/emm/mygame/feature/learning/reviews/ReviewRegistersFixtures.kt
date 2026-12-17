@@ -26,7 +26,7 @@ internal val dealtSchool: ReviewUiState.Reviewing = ReviewUiState.Reviewing(
 internal fun drawReview(composeRule: ComposeContentTestRule, state: ReviewUiState) {
     composeRule.setContent {
         MyGameTheme {
-            ReviewScreen(state = state, onIntent = { }, onDone = {})
+            ReviewScreen(state = state, onIntent = { }, navigation = nowhere)
         }
     }
 }

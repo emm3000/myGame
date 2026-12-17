@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.learning.reviews.DealtReviews
+import com.emm.mygame.feature.learning.reviews.ReviewNavigation
 import com.emm.mygame.feature.learning.reviews.ReviewRoute
 import com.emm.mygame.feature.learning.tab.ReviewTabNavigation
 import com.emm.mygame.feature.learning.tab.ReviewTabRoute
@@ -32,7 +33,7 @@ internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
 internal fun EntryProviderScope<NavKey>.reviewEntry(navigator: Navigator) {
     entry<Destination.Review> {
         SignedInFrame(kind = FrameKind.Task, navigator = navigator) {
-            ReviewRoute(dealt = DealtReviews.AllDue, onDone = navigator::back)
+            ReviewRoute(dealt = DealtReviews.AllDue, navigation = reviewNavigationOf(navigator))
         }
     }
 }
@@ -40,7 +41,10 @@ internal fun EntryProviderScope<NavKey>.reviewEntry(navigator: Navigator) {
 internal fun EntryProviderScope<NavKey>.lessonReviewsEntry(navigator: Navigator) {
     entry<Destination.LessonReviews> { shown: Destination.LessonReviews ->
         SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
-            ReviewRoute(dealt = DealtReviews.OfLesson(shown.lesson), onDone = navigator::back)
+            ReviewRoute(dealt = DealtReviews.OfLesson(shown.lesson), navigation = reviewNavigationOf(navigator))
         }
     }
 }
+
+private fun reviewNavigationOf(navigator: Navigator): ReviewNavigation =
+    ReviewNavigation(onHomeOpen = { navigator.openTab(Tab.Home) }, onClose = navigator::back)

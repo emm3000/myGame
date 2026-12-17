@@ -40,6 +40,8 @@ import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertTrue
 import kotlin.time.Instant
 
+internal val nowhere: ReviewNavigation = ReviewNavigation(onHomeOpen = {}, onClose = {})
+
 internal val isPlaced: SemanticsMatcher = SemanticsMatcher("is placed") { node -> node.layoutInfo.isPlaced }
 
 internal fun wayOn(label: String): SemanticsMatcher = hasTestTag(INK_PILL) and hasText(label)

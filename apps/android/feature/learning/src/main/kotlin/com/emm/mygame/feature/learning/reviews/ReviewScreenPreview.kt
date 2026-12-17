@@ -146,6 +146,8 @@ private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
     ),
 )
 
+private val previewNavigation: ReviewNavigation = ReviewNavigation(onHomeOpen = {}, onClose = {})
+
 private val previewEnd: ReviewUiState.NothingDue = ReviewUiState.NothingDue(
     dueAt = Instant.parse("2026-11-05T13:00:00Z"),
     isReviewDue = false,
@@ -195,7 +197,7 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
 @Composable
 private fun ReviewScreenPreview(@PreviewParameter(ReviewUiStates::class) state: ReviewUiState) {
     MyGamePreviewSurface {
-        ReviewScreen(state = state, onIntent = {}, onDone = {})
+        ReviewScreen(state = state, onIntent = {}, navigation = previewNavigation)
     }
 }
 
@@ -204,7 +206,7 @@ private fun ReviewScreenPreview(@PreviewParameter(ReviewUiStates::class) state: 
 private fun ReviewScreenBothPhasePreview(@PreviewParameter(ReviewUiStates::class) state: ReviewUiState) {
     ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both)) {
         MyGamePreviewSurface {
-            ReviewScreen(state = state, onIntent = {}, onDone = {})
+            ReviewScreen(state = state, onIntent = {}, navigation = previewNavigation)
         }
     }
 }

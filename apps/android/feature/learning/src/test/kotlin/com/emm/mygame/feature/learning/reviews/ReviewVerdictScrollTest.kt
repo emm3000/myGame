@@ -72,7 +72,7 @@ class ReviewVerdictScrollTest {
     private fun draw(state: ReviewUiState): MutableState<ReviewUiState> {
         val drawn: MutableState<ReviewUiState> = mutableStateOf(state)
         composeRule.setContent {
-            MyGameTheme { ReviewScreen(state = drawn.value, onIntent = {}, onDone = {}) }
+            MyGameTheme { ReviewScreen(state = drawn.value, onIntent = {}, navigation = nowhere) }
         }
         composeRule.waitForIdle()
         return drawn

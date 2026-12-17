@@ -83,10 +83,11 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `ended reviews' way on returns to the screen that opened them, where the open card names the next step`() {
+    fun `Go home leaves ended reviews for Home, where the open card names the next step`() {
         learning.answerRead(ReviewsReadResult.Read(noCards))
         showing(
             Destination.Home,
+            Destination.ReviewTab,
             Destination.Review,
             learnerRead = learnerOf(
                 readAt,
@@ -96,7 +97,7 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
         )
         waitFor(hasText(NO_CARDS))
 
-        composeRule.onNode(wayOn(CONTINUE)).assert(inScroll).performScrollTo().performClick()
+        composeRule.onNode(wayOn(GO_HOME)).assert(inScroll).performScrollTo().performClick()
 
         composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Home }
         assertEquals(listOf(Destination.Home), shownStack?.toList())
@@ -110,7 +111,7 @@ class ReviewsWayOnTest : SignedInScreenFixture() {
         const val NEXT: String = "Siguiente"
         const val CORRECT: String = "Correcto."
         const val NO_CARDS: String = "Aún no tienes palabras que repasar."
-        const val CONTINUE: String = "Continuar"
+        const val GO_HOME: String = "Ir a Inicio"
         const val GO_ON: String = "Seguir"
     }
 }

@@ -12,7 +12,6 @@
     <string name="review_comparison_missed">En la tuya falta:</string>
     <string name="review_comparison_title">Tu frase no es igual.</string>
     <string name="review_comparison_typed">Tu frase</string>
-    <string name="review_continue">Continuar</string>
     <string name="review_correct">Correcto.</string>
     <string name="review_correct_form">La correcta: {answer}</string>
     <string name="review_due_again">Ya tienes palabras que repasar.</string>
@@ -23,6 +22,7 @@
     <string name="review_end_returns_day">{day} {time}</string>
     <string name="review_end_returns_tomorrow">mañana {time}</string>
     <string name="review_failed">No hemos podido leer tu repaso.</string>
+    <string name="review_go_home">Ir a Inicio</string>
     <string name="review_grade_close">Tenía la palabra</string>
     <string name="review_grade_missed">No tenía la palabra</string>
     <string name="review_grade_prompt">¿Tenías la palabra «{word}»?</string>
@@ -38,6 +38,7 @@
     <string name="review_next_card">Siguiente</string>
     <string name="review_no_cards">Aún no tienes palabras que repasar.</string>
     <string name="review_nothing_due">No tienes nada que repasar ahora.</string>
+    <string name="review_practice">Practicar estas palabras</string>
     <string name="review_recall_prompt">¿Cómo se dice en inglés?</string>
     <string name="review_recognition_prompt">¿Qué significa?</string>
     <string name="review_refusal_frame_not_shown">Esta frase aún no se podía comparar. Vuelve al repaso para verla de nuevo.</string>
@@ -66,12 +67,10 @@
     <string name="review_tab_finish_tomorrow">mañana {time}</string>
     <string name="review_tab_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="review_tab_formats">{formats}.</string>
-    <string name="review_tab_go_home">Ir a Inicio</string>
     <string name="review_tab_heard">{count, number,0} de oído</string>
     <string name="review_tab_missed">La fallaste {missed, number,0} de las últimas {reviews, number,0} veces.</string>
     <string name="review_tab_next">Siguiente repaso:</string>
     <string name="review_tab_none_due">No tienes repasos pendientes ahora.</string>
-    <string name="review_tab_practice">Practicar estas palabras</string>
     <string name="review_tab_read_words">Leer las palabras</string>
     <string name="review_tab_sentences">{count, plural, =1 {1 de frase entera} other {{count, number,0} de frase entera}}</string>
     <string name="review_tab_texts">Para leer</string>

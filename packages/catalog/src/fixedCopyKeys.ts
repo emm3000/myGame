@@ -101,7 +101,6 @@ const fixedCopyKeyList = [
   'android.learning.review_comparison_missed',
   'android.learning.review_comparison_title',
   'android.learning.review_comparison_typed',
-  'android.learning.review_continue',
   'android.learning.review_correct',
   'android.learning.review_correct_form',
   'android.learning.review_end_count',

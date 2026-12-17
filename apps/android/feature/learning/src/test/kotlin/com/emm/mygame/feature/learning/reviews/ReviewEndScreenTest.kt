@@ -38,26 +38,26 @@ class ReviewEndScreenTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private var doneTaps: Int = 0
+    private var homeTaps: Int = 0
 
     private val theBlock: SemanticsMatcher = SemanticsMatcher.keyIsDefined(BLOCK_HUE)
 
     @Test
-    fun `Continue calls onDone at the review's end`() {
+    fun `Go home opens Home from the review's end`() {
         draw(nothingDue(sitting = null))
 
-        composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
+        composeRule.onNode(wayOn(GO_HOME)).performScrollTo().performClick()
 
-        assertEquals(1, doneTaps)
+        assertEquals(1, homeTaps)
     }
 
     @Test
-    fun `Continue calls onDone for a player with no cards`() {
+    fun `Go home opens Home for a player with no cards`() {
         draw(ReviewUiState.NoCards)
 
-        composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
+        composeRule.onNode(wayOn(GO_HOME)).performScrollTo().performClick()
 
-        assertEquals(1, doneTaps)
+        assertEquals(1, homeTaps)
     }
 
     @Test
@@ -65,7 +65,7 @@ class ReviewEndScreenTest {
         composeRule.setContent {
             MyGameTheme {
                 ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.English)) {
-                    ReviewScreen(state = nothingDue(sitting = null), onIntent = {}, onDone = {})
+                    ReviewScreen(state = nothingDue(sitting = null), onIntent = {}, navigation = nowhere)
                 }
             }
         }
@@ -86,7 +86,7 @@ class ReviewEndScreenTest {
         draw(nothingDue(sitting = null))
 
         composeRule.onAllNodesWithTag(INK_PILL).assertCountEquals(1)
-        composeRule.onNode(wayOn(CONTINUE) and inScroll).assertExists()
+        composeRule.onNode(wayOn(GO_HOME) and inScroll).assertExists()
     }
 
     @Test
@@ -104,12 +104,12 @@ class ReviewEndScreenTest {
     }
 
     @Test
-    fun `Continue calls onDone once a lesson finishes during the reviews`() {
+    fun `Go home opens Home once a lesson finishes during the reviews`() {
         draw(ReviewUiState.LessonReady(lesson = lessonTwo, number = 2))
 
-        composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
+        composeRule.onNode(wayOn(GO_HOME)).performScrollTo().performClick()
 
-        assertEquals(1, doneTaps)
+        assertEquals(1, homeTaps)
     }
 
     @Test
@@ -162,13 +162,13 @@ class ReviewEndScreenTest {
     }
 
     private companion object {
-        const val CONTINUE: String = "Continuar"
+        const val GO_HOME: String = "Ir a Inicio"
     }
 
     private fun draw(state: ReviewUiState) {
         composeRule.setContent {
             MyGameTheme {
-                ReviewScreen(state = state, onIntent = {}, onDone = { doneTaps += 1 })
+                ReviewScreen(state = state, onIntent = {}, navigation = nowhere.copy(onHomeOpen = { homeTaps += 1 }))
             }
         }
     }

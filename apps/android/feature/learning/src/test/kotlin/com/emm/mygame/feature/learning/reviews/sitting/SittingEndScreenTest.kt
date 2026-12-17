@@ -21,6 +21,7 @@ import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.inScroll
+import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.reviews.wayOn
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -156,7 +157,7 @@ class SittingEndScreenTest {
     fun `keeps both ways on in reach under twenty missed words at the largest font`() {
         draw(endOf(missedTwenty).copy(isReviewDue = true))
 
-        composeRule.onNode(wayOn("Continuar")).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(wayOn("Ir a Inicio")).performScrollTo().assertIsDisplayed()
         composeRule.onNode(hasTestTag(GO_OUTLINED_PILL)).performScrollTo().assertIsDisplayed()
     }
 
@@ -164,7 +165,7 @@ class SittingEndScreenTest {
     fun `keeps the count and the missed words' title in the scaffold language in the English phase`() {
         composeRule.setContent {
             ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.English)) {
-                MyGameTheme { ReviewScreen(state = endOf(missedTwoOfFour), onIntent = {}, onDone = {}) }
+                MyGameTheme { ReviewScreen(state = endOf(missedTwoOfFour), onIntent = {}, navigation = nowhere) }
             }
         }
 
@@ -177,7 +178,7 @@ class SittingEndScreenTest {
     fun `counts in English under none`() {
         composeRule.setContent {
             ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English)) {
-                MyGameTheme { ReviewScreen(state = endOf(missedTwoOfFour), onIntent = {}, onDone = {}) }
+                MyGameTheme { ReviewScreen(state = endOf(missedTwoOfFour), onIntent = {}, navigation = nowhere) }
             }
         }
 
@@ -193,7 +194,7 @@ class SittingEndScreenTest {
 
     private fun draw(state: ReviewUiState) {
         composeRule.setContent {
-            MyGameTheme { ReviewScreen(state = state, onIntent = sent::add, onDone = {}) }
+            MyGameTheme { ReviewScreen(state = state, onIntent = sent::add, navigation = nowhere) }
         }
     }
 }

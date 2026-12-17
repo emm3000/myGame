@@ -30,6 +30,7 @@ import com.emm.mygame.feature.learning.reviews.PAST_A_DOUBLE_TAP
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
+import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.reviews.wayOn
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -107,7 +108,7 @@ class SentenceGradeDoubleTapTest {
             inputModes = LocalInputModeManager.current
             MyGameTheme {
                 Box(modifier = Modifier.size(width = 360.dp, height = 544.dp)) {
-                    ReviewScreen(state = shown.value, onIntent = ::answer, onDone = {})
+                    ReviewScreen(state = shown.value, onIntent = ::answer, navigation = nowhere)
                 }
             }
         }
