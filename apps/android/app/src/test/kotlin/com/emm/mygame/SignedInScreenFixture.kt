@@ -17,6 +17,7 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.testing.FakeLearnerRepository
+import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePlacementRepository
@@ -44,6 +45,8 @@ abstract class SignedInScreenFixture {
 
     protected val lessonReadings: FakeLessonReadingRepository = FakeLessonReadingRepository()
 
+    protected val learnerWords: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
+
     protected var shownStack: NavBackStack<NavKey>? = null
         private set
 
@@ -51,6 +54,7 @@ abstract class SignedInScreenFixture {
         fakePortBindings(
             sessions = sessions,
             lessonReadings = lessonReadings,
+            learnerWords = learnerWords,
             learner = learner,
             learning = learning,
             placements = placements,

@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.texts.TextRepository
+import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
 import com.emm.mygame.core.network.account.ApiSessionRepository
 import com.emm.mygame.core.network.account.PlayerLanguages
@@ -17,6 +18,7 @@ import com.emm.mygame.core.network.learning.lessons.ApiLessonReadingRepository
 import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
 import com.emm.mygame.core.network.learning.overview.LearnerAnswers
 import com.emm.mygame.core.network.learning.texts.ApiTextRepository
+import com.emm.mygame.core.network.learning.words.ApiLearnerWordsRepository
 import com.emm.mygame.core.network.placement.ApiPlacementRepository
 import com.emm.mygame.core.network.reminder.StudyAnswers
 import java.util.concurrent.TimeUnit
@@ -78,6 +80,14 @@ class ApiRepositories internal constructor(
     val lessonReadings: LessonReadingRepository by lazy {
         ApiLessonReadingRepository(
             api = newSignedInApi(),
+            ioDispatcher = ioDispatcher,
+        )
+    }
+
+    val learnerWords: LearnerWordsRepository by lazy {
+        ApiLearnerWordsRepository(
+            api = newSignedInApi(),
+            languages = languages,
             ioDispatcher = ioDispatcher,
         )
     }
