@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.learning.reviews.sitting
 
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
@@ -42,6 +43,9 @@ class MissedWordsViewModelTest {
         answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(firstReadAt + 9.minutes))
         return viewModel
     }
+
+    private val coffeeBackLater: ReviewVerdict =
+        ReviewVerdict.Wrong(word = "coffee", gloss = "café", dueAt = firstReadAt + 3.minutes)
 
     private fun ReviewViewModel.sentences(): List<String?> = missedWords().map { missed: ReviewUiState.MissedWord ->
         missed.shown?.sentence?.joinToString(separator = "") { piece -> piece.span.text }
@@ -114,6 +118,55 @@ class MissedWordsViewModelTest {
             listOf(null, "He drinks coffee at nine.") to true,
             viewModel.sentences() to viewModel.end().isReviewDue,
         )
+    }
+
+    @Test
+    fun `the last missed word to come due while the end is open loses its sentence too`() = runTest {
+        words.answerWords(wordsSent(sentCoffee, sentHome))
+        learning.answerRead(dueNow(homeRecall, coffeeRecall))
+        val viewModel: ReviewViewModel = openReview(learning, words = words)
+        answer(learning, viewModel, missedHome, reread = dueNow(coffeeRecall))
+        answer(learning, viewModel, coffeeBackLater, reread = nothingDueUntil(firstReadAt + 1.minutes))
+        learning.answerRead(dueNow(homeRecall))
+        words.answerWords(wordsSent(sentCoffee))
+        advanceTimeBy(1.minutes + 1.seconds)
+        val whileOneIsDue: List<String?> = viewModel.sentences()
+
+        words.answerWords(wordsSent())
+        advanceTimeBy(3.minutes)
+
+        assertEquals(
+            listOf(null, "He drinks coffee at nine.") to listOf(null, null),
+            whileOneIsDue to viewModel.sentences(),
+        )
+        assertFalse(viewModel.end().wayOn is ReviewUiState.EndWayOn.Practice)
+    }
+
+    @Test
+    fun `the end reads no words while it is hidden`() = runTest {
+        words.answerWords(wordsSent(sentCoffee, sentHome))
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+
+        viewModel.onIntent(ReviewIntent.ScreenHidden)
+        advanceTimeBy(9.minutes)
+
+        assertEquals(1, words.readCount)
+    }
+
+    @Test
+    fun `a new sitting stops the read of the words of the one before it`() = runTest {
+        val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
+        learning.answerRead(dueNow(homeRecall))
+        advanceTimeBy(9.minutes + 1.seconds)
+        learning.answerRead(dueNow(coffeeRecall))
+        viewModel.onIntent(ReviewIntent.StartTapped)
+        runCurrent()
+        words.answerWords(wordsSent(sentCoffee, sentHome))
+        runCurrent()
+
+        answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(firstReadAt + 30.minutes))
+
+        assertEquals(listOf<String?>("He drinks coffee at nine."), viewModel.sentences())
     }
 
     @Test

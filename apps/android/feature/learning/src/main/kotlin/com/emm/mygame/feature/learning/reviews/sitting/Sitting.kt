@@ -26,6 +26,11 @@ internal data class Sitting(
     val missed: List<WordId>
         get() = words.filterValues { word: AnsweredWord -> !word.isHadFirst }.keys.toList()
 
+    fun nextMissedReturnIn(now: Instant): Duration? = missed
+        .map { id: WordId -> words.getValue(id).dueAt - now }
+        .filter(Duration::isPositive)
+        .minOrNull()
+
     fun endAt(
         now: Instant,
         gap: Duration,

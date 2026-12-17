@@ -11,9 +11,11 @@ import com.emm.mygame.feature.learning.reviews.ReviewEffect
 import com.emm.mygame.feature.learning.reviews.ReviewServerView
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.readTriedTwice
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -22,6 +24,7 @@ internal class EndReads(
     private val learner: LearnerRepository,
     private val words: LearnerWordsRepository,
     private val scope: CoroutineScope,
+    private val now: () -> Instant,
     private val onAnswer: ((ReviewServerView) -> ReviewServerView) -> Unit,
 ) {
 
@@ -47,11 +50,18 @@ internal class EndReads(
 
     fun readWordsAfter(sitting: Sitting) {
         if (sitting.ratedCount == 0) return
-        wordsReading?.cancel()
+        stopWords()
         wordsReading = scope.launch {
-            val answer: EndAnswer<LearnerWords> = words.readWords().toEndAnswer()
-            onAnswer { server: ReviewServerView -> server.copy(words = answer) }
+            readWords()
+            while (true) {
+                delay(sitting.nextMissedReturnIn(now()) ?: return@launch)
+                readWords()
+            }
         }
+    }
+
+    fun stopWords() {
+        wordsReading?.cancel()
     }
 
     fun startLesson(lesson: LessonId) {
@@ -61,6 +71,11 @@ internal class EndReads(
             draw(answer.toLessonStart())
             if (answer is LessonStartResult.Started) _effects.send(ReviewEffect.LessonStarted(lesson))
         }
+    }
+
+    private suspend fun readWords() {
+        val answer: EndAnswer<LearnerWords> = words.readWords().toEndAnswer()
+        onAnswer { server: ReviewServerView -> server.copy(words = answer) }
     }
 
     private fun draw(start: ReviewUiState.LessonStart) {
