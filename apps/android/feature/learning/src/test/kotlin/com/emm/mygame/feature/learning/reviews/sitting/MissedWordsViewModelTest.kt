@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
@@ -76,7 +77,7 @@ class MissedWordsViewModelTest {
         val viewModel: ReviewViewModel = endedOnHomeAndCoffeeMissed()
 
         assertEquals(listOf("home", "coffee"), viewModel.missedWords().map(ReviewUiState.MissedWord::word))
-        assertEquals(ReviewUiState.EndWayOn.Home, viewModel.end().wayOn)
+        assertFalse(viewModel.end().wayOn is ReviewUiState.EndWayOn.Practice)
     }
 
     @Test

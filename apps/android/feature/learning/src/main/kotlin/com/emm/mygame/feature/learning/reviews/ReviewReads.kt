@@ -5,11 +5,12 @@ import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
-import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.reads.failedReadRetry
 import com.emm.mygame.core.projection.repaintDelay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 internal data class ReviewReads(val reading: Job?, val rereading: Job?) {
 
@@ -32,9 +33,10 @@ internal suspend fun LearningRepository.reviewsOnceReached(): DueReviews {
     return answer.reviews
 }
 
-internal suspend fun LearnerRepository.readTriedTwice(): LearnerSnapshot? {
+internal fun LearnerRepository.readTriedTwice(): Flow<LearnerReadResult> = flow {
     val first: LearnerReadResult = read()
-    if (first is LearnerReadResult.Read) return first.learner
+    emit(first)
+    if (first is LearnerReadResult.Read) return@flow
     delay(failedReadRetry)
-    return (read() as? LearnerReadResult.Read)?.learner
+    emit(read())
 }

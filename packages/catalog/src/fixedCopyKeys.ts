@@ -131,6 +131,8 @@ const fixedCopyKeyList = [
   'android.learning.review_sentence_start',
   'android.learning.review_sentence_write_prompt',
   'android.learning.review_show_sentence',
+  'android.learning.review_study_already_studied',
+  'android.learning.review_study_not_found',
   'android.learning.review_this_lesson_retained',
   'android.learning.review_tab_empty',
   'android.learning.review_tab_formats',

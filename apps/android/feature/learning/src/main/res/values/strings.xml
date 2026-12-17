@@ -23,6 +23,7 @@
     <string name="review_end_returns_tomorrow">tomorrow {time}</string>
     <string name="review_failed">We could not read your reviews.</string>
     <string name="review_go_home">Go home</string>
+    <string name="review_go_on">Go on</string>
     <string name="review_grade_close">I had the word</string>
     <string name="review_grade_missed">I didn\'\'t have the word</string>
     <string name="review_grade_prompt">Did you have the word “{word}”?</string>
@@ -57,6 +58,9 @@
     <string name="review_sentence_write_prompt">Say the whole sentence out loud, with the missing word in it. Then write it.</string>
     <string name="review_show_sentence">Show the sentence</string>
     <string name="review_start">Start the reviews</string>
+    <string name="review_study_already_studied">You already studied that lesson: its words are in your reviews.</string>
+    <string name="review_study_lesson">Study lesson {number}</string>
+    <string name="review_study_not_found">That lesson is no longer on your list.</string>
     <string name="review_tab_due">Reviews due: {count}</string>
     <string name="review_tab_duration_hours">{hours} h</string>
     <string name="review_tab_duration_hours_minutes">{hours} h {minutes} min</string>

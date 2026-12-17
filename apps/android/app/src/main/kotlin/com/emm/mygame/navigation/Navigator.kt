@@ -90,8 +90,12 @@ internal class Navigator(
     }
 
     fun openLessonReviews(lesson: LessonId) {
-        if (!areLinksEnabled || backStack.lastOrNull() != Destination.LessonWords(lesson)) return
-        backStack[backStack.lastIndex] = Destination.LessonReviews(lesson)
+        openInPlaceOf(left = Destination.LessonWords(lesson), shown = Destination.LessonReviews(lesson))
+    }
+
+    fun openInPlaceOf(left: Destination, shown: Destination) {
+        if (!areLinksEnabled || backStack.lastOrNull() != left) return
+        backStack[backStack.lastIndex] = shown
     }
 
     fun openAbove(under: Destination, shown: Destination) {

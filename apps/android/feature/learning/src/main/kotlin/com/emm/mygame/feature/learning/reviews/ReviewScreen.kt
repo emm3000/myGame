@@ -74,7 +74,7 @@ internal fun ReviewScreen(
             ) {
                 ReviewState(state = state, dealt = dealt, onIntent = onIntent)
             }
-            ReviewWayOn(state = state, onIntent = onIntent, navigation = navigation)
+            ReviewWayOn(state = state, dealt = dealt, onIntent = onIntent, navigation = navigation)
         }
     }
 }

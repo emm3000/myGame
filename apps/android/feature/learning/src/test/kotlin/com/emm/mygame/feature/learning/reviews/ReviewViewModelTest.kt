@@ -101,7 +101,7 @@ class ReviewViewModelTest {
                     dueAt = skewedDevice + 9.minutes,
                     isReviewDue = false,
                     sitting = null,
-                    wayOn = ReviewUiState.EndWayOn.Home,
+                    wayOn = ReviewUiState.EndWayOn.Reading,
                 ),
                 expectMostRecentItem(),
             )
@@ -415,7 +415,7 @@ class ReviewViewModelTest {
                     dueAt = firstReadAt + 9.minutes,
                     isReviewDue = false,
                     sitting = null,
-                    wayOn = ReviewUiState.EndWayOn.Home,
+                    wayOn = ReviewUiState.EndWayOn.Reading,
                 ),
                 expectMostRecentItem(),
             )
