@@ -3,6 +3,7 @@ package com.emm.mygame.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.feature.learning.reviews.DealtReviews
@@ -49,6 +50,8 @@ internal fun EntryProviderScope<NavKey>.lessonReviewsEntry(navigator: Navigator)
 
 private fun Navigator.reviewNavigationFrom(end: Destination): ReviewNavigation = ReviewNavigation(
     onPracticeOpen = { words: List<WordId> -> openAbove(under = end, shown = Destination.PracticeMissed(words)) },
+    onLessonOpen = { lesson: LessonId -> openInPlaceOf(left = end, shown = Destination.LessonWords(lesson)) },
+    onReviewsOpen = { openInPlaceOf(left = end, shown = Destination.Review) },
     onHomeOpen = { openTab(Tab.Home) },
     onClose = ::back,
 )

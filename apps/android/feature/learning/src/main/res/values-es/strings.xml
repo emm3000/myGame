@@ -23,6 +23,7 @@
     <string name="review_end_returns_tomorrow">mañana {time}</string>
     <string name="review_failed">No hemos podido leer tu repaso.</string>
     <string name="review_go_home">Ir a Inicio</string>
+    <string name="review_go_on">Seguir</string>
     <string name="review_grade_close">Tenía la palabra</string>
     <string name="review_grade_missed">No tenía la palabra</string>
     <string name="review_grade_prompt">¿Tenías la palabra «{word}»?</string>
@@ -57,6 +58,9 @@
     <string name="review_sentence_write_prompt">Di la frase entera en voz alta, con la palabra que faltaba. Luego escríbela.</string>
     <string name="review_show_sentence">Mostrar la frase</string>
     <string name="review_start">Empezar los repasos</string>
+    <string name="review_study_already_studied">Ya estudiaste esa lección: sus palabras están en tu repaso.</string>
+    <string name="review_study_lesson">Estudiar la lección {number}</string>
+    <string name="review_study_not_found">Esa lección ya no está en tu lista.</string>
     <string name="review_tab_due">Repasos pendientes: {count}</string>
     <string name="review_tab_duration_hours">{hours} h</string>
     <string name="review_tab_duration_hours_minutes">{hours} h {minutes} min</string>

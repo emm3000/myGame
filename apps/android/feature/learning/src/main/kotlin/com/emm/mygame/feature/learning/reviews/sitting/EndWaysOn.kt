@@ -1,10 +1,12 @@
 package com.emm.mygame.feature.learning.reviews.sitting
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameGoOutlinedButton
+import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
@@ -13,7 +15,9 @@ import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.chromeResource
+import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.feature.learning.R
+import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewNavigation
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
@@ -25,8 +29,10 @@ internal fun EndWaysOn(
     end: ReviewUiState.NothingDue,
     onIntent: (ReviewIntent) -> Unit,
     navigation: ReviewNavigation,
+    dealt: DealtReviews,
     modifier: Modifier = Modifier,
 ) {
+    val onStart: () -> Unit = { onIntent(ReviewIntent.StartTapped) }
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
         when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
             ReviewUiState.EndWayOn.Reading -> WayOnBeingRead()
@@ -34,9 +40,19 @@ internal fun EndWaysOn(
                 label = chromeResource(R.string.review_practice),
                 onClick = { navigation.onPracticeOpen(wayOn.words) },
             )
+            is ReviewUiState.EndWayOn.GoOn -> WayOn(
+                label = chromeResource(R.string.review_go_on),
+                onClick = { navigation.onLessonOpen(wayOn.lesson) },
+            )
+            ReviewUiState.EndWayOn.StartReviews -> WayOn(
+                label = chromeResource(R.string.review_start),
+                onClick = { if (dealt == DealtReviews.AllDue) onStart() else navigation.onReviewsOpen() },
+            )
+            is ReviewUiState.EndWayOn.StudyLesson ->
+                StudyWayOn(step = wayOn, onStudy = { onIntent(ReviewIntent.StudyTapped) })
             ReviewUiState.EndWayOn.Home -> GoHomeWayOn(onHomeOpen = navigation.onHomeOpen)
         }
-        if (end.isReviewDue) StartButton(onStart = { onIntent(ReviewIntent.StartTapped) })
+        if (end.isReviewDue && end.wayOn != ReviewUiState.EndWayOn.StartReviews) StartButton(onStart = onStart)
         if (end.wayOn != ReviewUiState.EndWayOn.Home) {
             MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
         }
@@ -46,6 +62,26 @@ internal fun EndWaysOn(
 @Composable
 internal fun GoHomeWayOn(onHomeOpen: () -> Unit, modifier: Modifier = Modifier) {
     WayOn(label = chromeResource(R.string.review_go_home), onClick = onHomeOpen, modifier = modifier)
+}
+
+@Composable
+private fun StudyWayOn(step: ReviewUiState.EndWayOn.StudyLesson, onStudy: () -> Unit, modifier: Modifier = Modifier) {
+    MyGameWayOn(
+        label = chromeResource(R.string.review_study_lesson, "number" to step.number.toString()),
+        isBusy = step.start == ReviewUiState.LessonStart.Waiting,
+        busyDescription = chromeResource(R.string.review_waiting),
+        onClick = onStudy,
+        modifier = modifier,
+        verdict = { step.start.reason()?.let { line: Int -> MyGameInlineAlert(message = fixedCopyResource(line)) } },
+    )
+}
+
+@StringRes
+private fun ReviewUiState.LessonStart.reason(): Int? = when (this) {
+    ReviewUiState.LessonStart.Idle, ReviewUiState.LessonStart.Waiting -> null
+    ReviewUiState.LessonStart.LessonNotFound -> R.string.review_study_not_found
+    ReviewUiState.LessonStart.LessonAlreadyStudied -> R.string.review_study_already_studied
+    ReviewUiState.LessonStart.Unreachable -> R.string.review_unreachable
 }
 
 @Composable

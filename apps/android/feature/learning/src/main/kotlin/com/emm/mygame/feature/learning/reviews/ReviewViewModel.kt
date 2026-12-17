@@ -24,6 +24,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,6 +47,11 @@ class ReviewViewModel(
 
     private val endReads = EndReads(learner, words, viewModelScope, ::follow)
 
+    val effects: Flow<ReviewEffect> = endReads.effects
+
+    private val ended: ReviewUiState.NothingDue?
+        get() = _state.value as? ReviewUiState.NothingDue
+
     private var reads: ReviewReads = ReviewReads.none
 
     private var server: ReviewServerView = ReviewServerView.none
@@ -66,10 +72,8 @@ class ReviewViewModel(
                 voice.stopOwn()
             }
             ReviewIntent.RetryTapped -> if ((_state.value as? ReviewUiState.Reviewing)?.isBusy != true) open()
-            ReviewIntent.StartTapped -> {
-                val end: ReviewUiState.NothingDue? = _state.value as? ReviewUiState.NothingDue
-                if (end?.isReviewDue == true) open(sitting = Sitting.none)
-            }
+            ReviewIntent.StartTapped -> if (ended?.canStartReviews == true) open(sitting = Sitting.none)
+            ReviewIntent.StudyTapped -> ended?.lessonToStart?.let(endReads::startLesson)
             is ReviewIntent.ChoiceChosen -> edit { it.withChosen(intent.choice) }
             is ReviewIntent.AnswerChanged -> drawn { it.withTyped(intent.answer) }
             is ReviewIntent.SupportTapped -> redraw { it.withSupportTapped(intent.spanIndex) }
@@ -122,7 +126,7 @@ class ReviewViewModel(
 
     private fun follow(change: (ReviewServerView) -> ReviewServerView) {
         server = change(server)
-        _state.value = _state.value.withServer(server, serverNow(clock, server.gap))
+        _state.value = server.drawnOn(_state.value, serverNow(clock, server.gap))
     }
 
     private fun present(reviews: DueReviews, isDealtFromStack: Boolean) {
@@ -148,7 +152,7 @@ class ReviewViewModel(
         delay(countdownTo(finishesAt = nextDueAt, now = now))
         val reread: DueReviews = measured(learning.reviewsOnceReached())
         if (reread.due.isEmpty()) return present(reread, isDealtFromStack = false)
-        val end: ReviewUiState.NothingDue = _state.value as? ReviewUiState.NothingDue ?: return
+        val end: ReviewUiState.NothingDue = ended ?: return
         _state.value = end.copy(isReviewDue = true)
         endReads.readWordsAfter(server.sitting)
     }

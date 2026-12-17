@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.feature.learning.reviews.sitting.EndAnswer
@@ -20,9 +21,19 @@ internal data class ReviewServerView(
     val learner: LearnerSnapshot?,
     val sitting: Sitting,
     val words: EndAnswer<LearnerWords>,
+    val learnerAfter: EndAnswer<LearnerSnapshot>,
+    val lessonStart: ReviewUiState.LessonStart,
 ) {
 
     fun opened(sitting: Sitting): ReviewServerView = copy(sitting = sitting, words = EndAnswer.Awaited)
+
+    fun readingLearner(): ReviewServerView =
+        copy(learnerAfter = EndAnswer.Awaited, lessonStart = ReviewUiState.LessonStart.Idle)
+
+    fun learnerRead(answer: LearnerReadResult): ReviewServerView = when (answer) {
+        is LearnerReadResult.Read -> copy(learner = answer.learner, learnerAfter = EndAnswer.Arrived(answer.learner))
+        LearnerReadResult.Unreachable -> copy(learnerAfter = EndAnswer.Lost)
+    }
 
     fun rated(word: WordId, verdict: ReviewVerdict): ReviewServerView =
         copy(sitting = sitting.answered(word, verdict), words = EndAnswer.Awaited)
@@ -59,8 +70,18 @@ internal data class ReviewServerView(
             dueAt = nextDueAt - gap,
             isReviewDue = isReviewDue,
             sitting = sitting.endAt(now, gap, words),
-            wayOn = wayOnAfter(sitting, words),
+            wayOn = wayOnAfter(sitting, words, learnerAfter, lessonStart),
         )
+
+    fun drawnOn(state: ReviewUiState, now: Instant): ReviewUiState = when (state) {
+        is ReviewUiState.LessonReady -> state.copy(number = shownNumberOf(learner, state.lesson))
+        is ReviewUiState.NothingDue -> endAt(state.dueAt + gap, now, state.isReviewDue)
+        ReviewUiState.Loading,
+        ReviewUiState.Failed,
+        ReviewUiState.NoCards,
+        is ReviewUiState.Reviewing,
+        -> state
+    }
 
     companion object {
         val none: ReviewServerView = ReviewServerView(
@@ -71,6 +92,8 @@ internal data class ReviewServerView(
             learner = null,
             sitting = Sitting.none,
             words = EndAnswer.Awaited,
+            learnerAfter = EndAnswer.Awaited,
+            lessonStart = ReviewUiState.LessonStart.Idle,
         )
     }
 }

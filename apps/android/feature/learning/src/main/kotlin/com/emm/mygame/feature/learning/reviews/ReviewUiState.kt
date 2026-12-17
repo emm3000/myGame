@@ -26,7 +26,16 @@ sealed interface ReviewUiState {
         val isReviewDue: Boolean,
         val sitting: SittingEnd?,
         val wayOn: EndWayOn,
-    ) : ReviewUiState
+    ) : ReviewUiState {
+
+        val canStartReviews: Boolean
+            get() = isReviewDue || wayOn == EndWayOn.StartReviews
+
+        val lessonToStart: LessonId?
+            get() = (wayOn as? EndWayOn.StudyLesson)
+                ?.takeUnless { step: EndWayOn.StudyLesson -> step.start == LessonStart.Waiting }
+                ?.lesson
+    }
 
     data class LessonReady(val lesson: LessonId, val number: Int?) : ReviewUiState
 
@@ -169,11 +178,25 @@ sealed interface ReviewUiState {
 
     data class ShownWord(val meaning: LearnerWords.Meaning, val sentence: List<KeepGoingSpan>)
 
+    enum class LessonStart {
+        Idle,
+        Waiting,
+        LessonNotFound,
+        LessonAlreadyStudied,
+        Unreachable,
+    }
+
     sealed interface EndWayOn {
 
         data object Reading : EndWayOn
 
         data class Practice(val words: List<WordId>) : EndWayOn
+
+        data class GoOn(val lesson: LessonId) : EndWayOn
+
+        data object StartReviews : EndWayOn
+
+        data class StudyLesson(val lesson: LessonId, val number: Int, val start: LessonStart) : EndWayOn
 
         data object Home : EndWayOn
     }

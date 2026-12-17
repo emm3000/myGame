@@ -41,7 +41,13 @@ import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertTrue
 import kotlin.time.Instant
 
-internal val nowhere: ReviewNavigation = ReviewNavigation(onPracticeOpen = {}, onHomeOpen = {}, onClose = {})
+internal val nowhere: ReviewNavigation = ReviewNavigation(
+    onPracticeOpen = {},
+    onLessonOpen = {},
+    onReviewsOpen = {},
+    onHomeOpen = {},
+    onClose = {},
+)
 
 internal val isPlaced: SemanticsMatcher = SemanticsMatcher("is placed") { node -> node.layoutInfo.isPlaced }
 
@@ -138,13 +144,16 @@ internal fun lessonOf(
     },
 )
 
-internal fun learnerReading(vararg lessons: LearnerSnapshot.Lesson): LearnerReadResult = LearnerReadResult.Read(
+internal fun learnerReading(
+    vararg lessons: LearnerSnapshot.Lesson,
+    nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
+): LearnerReadResult = LearnerReadResult.Read(
     LearnerSnapshot(
         lessons = lessons.toList(),
         texts = emptyList(),
         stableWordCount = 0,
         retainedWordCount = 0,
-        nextStep = LearnerNextStep.CaughtUp(text = null),
+        nextStep = nextStep,
         nextDueAt = null,
         readAt = firstReadAt,
     ),

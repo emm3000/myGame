@@ -14,12 +14,18 @@ import com.emm.mygame.feature.learning.reviews.sitting.EndWaysOn
 import com.emm.mygame.feature.learning.reviews.sitting.GoHomeWayOn
 
 @Composable
-internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, navigation: ReviewNavigation) {
+internal fun ReviewWayOn(
+    state: ReviewUiState,
+    dealt: DealtReviews,
+    onIntent: (ReviewIntent) -> Unit,
+    navigation: ReviewNavigation,
+) {
     when (state) {
         ReviewUiState.Loading, ReviewUiState.Failed -> Unit
         is ReviewUiState.Reviewing -> ReviewingWayOn(reviewing = state, onIntent = onIntent)
         ReviewUiState.NoCards, is ReviewUiState.LessonReady -> GoHomeWayOn(onHomeOpen = navigation.onHomeOpen)
-        is ReviewUiState.NothingDue -> EndWaysOn(end = state, onIntent = onIntent, navigation = navigation)
+        is ReviewUiState.NothingDue ->
+            EndWaysOn(end = state, onIntent = onIntent, navigation = navigation, dealt = dealt)
     }
 }
 

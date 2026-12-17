@@ -60,6 +60,17 @@ class NavigatorLessonWordsTest : NavigatorFixture() {
     }
 
     @Test
+    fun `gives no screen's place to another while signing out`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Review)
+        val navigator: Navigator = navigatorOf(backStack)
+        navigator.signingOut()
+
+        navigator.openInPlaceOf(left = Destination.Review, shown = firstWords)
+
+        assertEquals(listOf(Destination.Home, Destination.Review), backStack)
+    }
+
+    @Test
     fun `goes back to Review from a lesson's words`() {
         val backStack: MutableList<NavKey> = mutableListOf(
             Destination.Home,

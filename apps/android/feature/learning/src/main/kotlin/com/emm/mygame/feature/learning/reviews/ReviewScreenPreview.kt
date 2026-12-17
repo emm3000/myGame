@@ -161,14 +161,25 @@ private val previewSitting: ReviewUiState.SittingEnd = ReviewUiState.SittingEnd(
     ),
 )
 
-private val previewNavigation: ReviewNavigation =
-    ReviewNavigation(onPracticeOpen = {}, onHomeOpen = {}, onClose = {})
+private val previewNavigation: ReviewNavigation = ReviewNavigation(
+    onPracticeOpen = {},
+    onLessonOpen = {},
+    onReviewsOpen = {},
+    onHomeOpen = {},
+    onClose = {},
+)
 
 private val previewEnd: ReviewUiState.NothingDue = ReviewUiState.NothingDue(
     dueAt = Instant.parse("2026-11-05T13:00:00Z"),
     isReviewDue = false,
     sitting = previewSitting,
     wayOn = ReviewUiState.EndWayOn.Practice(listOf(WordId("lesson-1-2"))),
+)
+
+private val previewStudy: ReviewUiState.EndWayOn.StudyLesson = ReviewUiState.EndWayOn.StudyLesson(
+    lesson = LessonId("lesson-12"),
+    number = 12,
+    start = ReviewUiState.LessonStart.Idle,
 )
 
 private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
@@ -203,6 +214,10 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
         previewEnd.copy(sitting = previewSitting.copy(firstTryCount = 4, missed = emptyList())),
         previewEnd,
         previewEnd.copy(isReviewDue = true),
+        previewEnd.copy(wayOn = previewStudy),
+        previewEnd.copy(wayOn = previewStudy.copy(start = ReviewUiState.LessonStart.Unreachable)),
+        previewEnd.copy(wayOn = ReviewUiState.EndWayOn.StartReviews),
+        previewEnd.copy(wayOn = ReviewUiState.EndWayOn.Reading),
         ReviewUiState.LessonReady(lesson = LessonId("lesson-2"), number = 2),
         ReviewUiState.NoCards,
         ReviewUiState.Loading,
