@@ -19,11 +19,11 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
 
 ## Types
 
-- `var` only when the initializer is a constructor call, which already names the type: `var answered = new AnsweredReview(rating, dueAt)`. Every other local writes its type: `Card card = cards.find(playerId, wordId).orElseThrow(...)`. The JDK's *Local Variable Type Inference: Style Guidelines*, G3: "Consider var when the initializer provides sufficient information to the reader". Narrowing it to a constructor call is *own*, the line `kotlin-style.md` draws.
+- `var` only when the initializer is a constructor call that names its full type: `var answered = new AnsweredReview(rating, dueAt)`. Never with the diamond: `var cards = new ArrayList<>()` infers `ArrayList<Object>` (G6, "Take care when using var with diamond or generic methods"). Every other local writes its type: `Card card = cards.find(playerId, wordId).orElseThrow(...)`. The JDK's *Local Variable Type Inference: Style Guidelines*, G3: "Consider var when the initializer provides sufficient information to the reader". Narrowing it to a constructor call is *own*, the line `kotlin-style.md` draws.
 - A field, a parameter and a return type name the interface the caller depends on: `List<Card>`, never `ArrayList<Card>`. Item 64.
 - No raw type: Item 26.
-- A method never returns `null`. A lookup that may find nothing returns `Optional`, a collection returns empty: Items 54 and 55. `Optional` is a return type only, never a field, a parameter or an element: its API note says it is "primarily intended for use as a method return type". It is unwrapped with `orElseThrow`, which the API note of `get` names as "the preferred alternative".
-- A collection a type exposes is unmodifiable: `List.copyOf`, `Stream.toList()`. Item 17.
+- A method never returns `null`. A lookup that may find nothing returns `Optional`, a collection returns empty: Items 54 and 55. `Optional` is a return type: its API note says it is "primarily intended for use as a method return type", and Item 55 keeps it out of a collection's elements, keys and values. Never a field or a parameter either: *own*, stricter than both sources, since an `Optional` field or parameter can itself be `null` and gives absence two spellings. It is unwrapped with `orElseThrow`, which the API note of `get` names as "the preferred alternative".
+- A collection a type exposes is unmodifiable: `List.copyOf`, `Stream.toList()`. Item 17, for an immutable value, and Item 50, for a copy that keeps a caller from changing it.
 
 ## Idioms
 
@@ -74,4 +74,4 @@ Sources: ADR 069, section 2, for the use case, its package, the controller per e
 
 ## Structure limits
 
-ADR 052, section 6, until ADR 069's rewrite of it: 250 lines a production file, 600 a test file, 30 production files a package, 50 lines a method with about 30 the target, and at most 7 methods a class besides its constructor and accessors. Checkstyle and the package check of #2823 fail the build on the first three; review holds the last two, which no ticket checks yet. ADR 052's 5 exports a file has no Java form: a file holds one top-level type. A finding is fixed by shape (Flat control flow in `principles.md`), never by a suppression.
+ADR 052, until ADR 069's rewrite of it: 250 lines a production file, 600 a test file, 30 production files a package and 50 lines a method with about 30 the target (section 6), and at most 7 methods a class besides its constructor and accessors (section 9, Readability standards). Checkstyle and the package check of #2823 fail the build on the first three; review holds the last two, which no ticket checks yet. ADR 052's 5 exports a file has no Java form: a file holds one top-level type. A finding is fixed by shape (Flat control flow in `principles.md`), never by a suppression.

@@ -41,7 +41,7 @@ A learner studies lessons of words and multi-word units, reviews them on FSRS's 
 These bind on every change, including a new file created before any TypeScript has been read.
 
 - **No comments.** No JSDoc, no `//`, no banners, no commented-out code. The code explains itself or it gets renamed. Narrow exceptions in `.claude/rules/typescript-style.md`, `.claude/rules/kotlin-style.md` and `.claude/rules/java-style.md`.
-- **Explicit return types on every exported function and method.** Locals infer in TypeScript; Kotlin types them too (`kotlin-style.md`).
+- **Explicit return types on every exported function and method.** Locals infer in TypeScript; Kotlin types them too (`kotlin-style.md`); Java types them too, except where `java-style.md` allows `var`.
 - **`packages/domain` stays pure.** If it needs to reach outward, invert with a port interface in `packages/domain`. Failure modes are members of the sealed `DomainError` union, never a thrown `Error`.
 - **Time is injected.** A use case takes a `Clock` port; nothing in `packages/domain` or a use case calls `Date.now()` or `new Date()`.
 - **Lazy evaluation.** A card's retrievability and due instant are computed from its stored state and `now`. No cron, no `setInterval`, no worker advancing state.
