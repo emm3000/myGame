@@ -4,7 +4,7 @@
     <string name="lessons_aloud_quiet">I can\'\'t talk now</string>
     <string name="lessons_aloud_say">Say the whole sentence</string>
     <string name="lessons_aloud_show">I said it. Show it</string>
-    <string name="lessons_band_line">Band {band}: {count} of {total} words studied</string>
+    <string name="lessons_caught_up">You studied every lesson.</string>
     <string name="lessons_continue">Continue</string>
     <string name="lessons_duration_hours">{hours} h</string>
     <string name="lessons_duration_hours_minutes">{hours} h {minutes} min</string>
@@ -13,7 +13,12 @@
     <string name="lessons_finish_day">{day} {time}</string>
     <string name="lessons_finish_tomorrow">tomorrow {time}</string>
     <string name="lessons_finish_with_clock">{timeLeft} · {clock}</string>
+    <string name="lessons_go_on">Go on</string>
+    <string name="lessons_go_to_lesson">Go to lesson {number}</string>
     <string name="lessons_go_to_lessons">Go to your lessons</string>
+    <string name="lessons_go_to_reviews">Go to the reviews</string>
+    <string name="lessons_kept_every_word">These words are close to their review</string>
+    <string name="lessons_kept_words">{count, plural, =1 {1 more is close to its review} other {{count, number,0} more are close to their review}}</string>
     <string name="lessons_lesson_aloud">Now say them out loud</string>
     <string name="lessons_lesson_nothing_to_read">No words to read now.</string>
     <string name="lessons_lesson_read_words">Read the words</string>
@@ -22,16 +27,13 @@
     <string name="lessons_lesson_title">Lesson {number}</string>
     <string name="lessons_lesson_word_next">Next word</string>
     <string name="lessons_lesson_word_position">Word {number} of {count}</string>
-    <string name="lessons_lesson_words">{count, plural, =1 {1 word} other {{count, number,0} words}}</string>
     <string name="lessons_lessons">Lessons</string>
     <string name="lessons_loading">Reading your lessons…</string>
     <string name="lessons_next_review">Next review:</string>
-    <string name="lessons_no_reviews_due">No reviews due now.</string>
-    <string name="lessons_path_count">{count} of {total}</string>
-    <string name="lessons_path_learned">Learned</string>
-    <string name="lessons_path_read">Can read</string>
-    <string name="lessons_path_reviewed">Can name</string>
-    <string name="lessons_path_studied">Studied</string>
+    <string name="lessons_part_aloud">Out loud</string>
+    <string name="lessons_part_review">Review</string>
+    <string name="lessons_part_words">Words</string>
+    <string name="lessons_read_text">Read</string>
     <string name="lessons_refusal_lesson_already_studied">You already studied that lesson: its words are in your reviews.</string>
     <string name="lessons_refusal_lesson_not_found">That lesson is no longer on your list.</string>
     <string name="lessons_refusal_unexpected">We could not reach the server. Try again in a moment.</string>
@@ -48,8 +50,13 @@
     <string name="lessons_sentence_unavailable">The check is not available now. Your sentence was not checked. Try again later.</string>
     <string name="lessons_sentence_unclear">The check couldn\'t tell what your sentence means. Try writing it another way.</string>
     <string name="lessons_start_reviews">Start the reviews</string>
+    <string name="lessons_step_not_studied">Not studied</string>
+    <string name="lessons_step_now">Now</string>
     <string name="lessons_texts">Read</string>
     <string name="lessons_title">Learn</string>
+    <string name="lessons_topic_day_to_day">Day to day</string>
+    <string name="lessons_topic_studied">{studied} of {total} lessons studied</string>
+    <string name="lessons_topic_work">At work</string>
     <string name="lessons_try_again">Try again</string>
     <string name="lessons_waiting">Sending…</string>
 </resources>

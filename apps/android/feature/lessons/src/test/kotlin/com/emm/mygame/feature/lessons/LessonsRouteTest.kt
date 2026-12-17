@@ -27,9 +27,11 @@ import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "+w360dp-h800dp")
 class LessonsRouteTest {
 
     @get:Rule
@@ -97,7 +99,7 @@ class LessonsRouteTest {
         showRoute()
         waitForLine("Lección 1")
 
-        composeRule.onNodeWithText("Lección 1").assertIsDisplayed()
+        composeRule.onNodeWithText("Estudiar la lección 1").assertIsDisplayed()
 
         assertEquals(1, learner.readCount)
     }

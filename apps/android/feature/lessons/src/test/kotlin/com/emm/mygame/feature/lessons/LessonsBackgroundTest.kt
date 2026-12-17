@@ -1,6 +1,6 @@
 package com.emm.mygame.feature.lessons
 
-import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
@@ -28,9 +28,6 @@ class LessonsBackgroundTest {
 
     private fun TestScope.lessonsReading(read: LearnerSnapshot): LessonsViewModel = lessonsReadingFrom(learner, read)
 
-    private fun lessonsOf(viewModel: LessonsViewModel): List<LessonId> =
-        contentOf(viewModel).lessons.map { card: LessonsUiState.LessonCard -> card.lesson }
-
     @Test
     fun `stops the loop on background`() = runTest {
         val viewModel: LessonsViewModel = lessonsReading(learnerOf(nextDueAt = readInstant + 10.seconds))
@@ -44,15 +41,15 @@ class LessonsBackgroundTest {
 
     @Test
     fun `stops repainting on background`() = runTest {
-        val viewModel: LessonsViewModel = lessonsReading(learnerOf(nextDueAt = readInstant + 30.seconds))
+        val viewModel: LessonsViewModel = lessonsReading(
+            learnerOf(nextStep = LearnerNextStep.CaughtUp(text = null), nextDueAt = readInstant + 30.seconds),
+        )
 
         viewModel.onIntent(LessonsIntent.ScreenHidden)
         advanceTimeBy(10.seconds)
         runCurrent()
 
-        val reviews: LessonsUiState.ReviewsLine.NoneDue =
-            contentOf(viewModel).reviews as LessonsUiState.ReviewsLine.NoneDue
-        assertEquals(30.seconds, reviews.nextReview?.remaining)
+        assertEquals(30.seconds, contentOf(viewModel).caughtUp?.nextReview?.remaining)
     }
 
     @Test

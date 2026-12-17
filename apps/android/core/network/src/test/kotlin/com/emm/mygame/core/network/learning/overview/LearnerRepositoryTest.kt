@@ -14,11 +14,9 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
-import com.emm.mygame.core.model.placement.PlacementBand
 import com.emm.mygame.core.network.account.PlayerLanguages
 import com.emm.mygame.core.network.apiRepositories
 import com.emm.mygame.core.network.generated.models.LearnerLesson
-import com.emm.mygame.core.network.generated.models.PlacementBand as WirePlacementBand
 import com.emm.mygame.core.network.methodAndPath
 import com.emm.mygame.core.network.platform.ApiEndpoint
 import com.emm.mygame.core.network.platform.FakeTokenCipher
@@ -139,22 +137,6 @@ class LearnerRepositoryTest {
     }
 
     @Test
-    fun `leaves out a band line of the generated client's unknown band`() = runTest {
-        val unknownBand: String =
-            """{"band":${WirePlacementBand.unknown_default_open_api.value},"count":1,"total":10}"""
-        api.enqueue(json(200, LEARNER.replace(BAND_LINE, "$unknownBand,$BAND_LINE")))
-
-        assertEquals(LearnerReadResult.Read(studyingLearner), learner().read())
-    }
-
-    @Test
-    fun `reads a learner with no band line`() = runTest {
-        api.enqueue(json(200, LEARNER.replace(BAND_LINE, "")))
-
-        assertEquals(LearnerReadResult.Read(studyingLearner.copy(bandLines = emptyList())), learner().read())
-    }
-
-    @Test
     fun `reads a learner with no text`() = runTest {
         val noText: String = LEARNER.replace(""""texts":[$TEXT]""", """"texts":[]""")
             .replace(""""text":$TEXT""", """"text":null""")
@@ -247,7 +229,6 @@ class LearnerRepositoryTest {
             ),
         ),
         texts = listOf(courseTitle),
-        bandLines = listOf(LearnerSnapshot.BandLine(PlacementBand.First, count = 3, total = 10)),
         retainedWords = LearnerSnapshot.RetainedWords(count = 2, total = 5),
         stableWordCount = 4,
         retainedWordCount = 2,

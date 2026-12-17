@@ -1,10 +1,7 @@
 package com.emm.mygame.feature.lessons
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -90,8 +87,8 @@ class LessonsLanguageTest {
     fun `draws Learn in Spanish in the Spanish phase`() {
         show(spanishPhase)
 
-        assertDrawn("Aprender", "Lección 1", "Estudiar la lección 1", "Lecciones", "5 palabras")
-        assertNotDrawn("Learn", "Lesson 1", "Study lesson 1", "Lessons", "5 words")
+        assertDrawn("Aprender", "Día a día", "Lección 1", "Estudiar la lección 1", "0 de 2 lecciones estudiadas")
+        assertNotDrawn("Learn", "Day to day", "Lesson 1", "Study lesson 1", "0 of 2 lessons studied")
     }
 
     @Test
@@ -100,24 +97,17 @@ class LessonsLanguageTest {
 
         assertEnglishOverSpanish("Learn", "Aprender")
         assertEnglishOverSpanish("Lesson 1", "Lección 1")
-        assertEnglishOverSpanish("5 words", "5 palabras")
+        assertEnglishOverSpanish("Day to day", "Día a día")
         assertEnglishOverSpanish("Study lesson 1", "Estudiar la lección 1")
-        assertEnglishOverSpanish("Lessons", "Lecciones")
-    }
-
-    @Test
-    fun `reads the lessons' section title as one heading, English then Spanish, in the both phase`() {
-        show(bothPhase)
-
-        composeRule.onNode(isHeading() and hasText("Lessons")).assertTextEquals("Lessons", "Lecciones")
+        assertEnglishOverSpanish("0 of 2 lessons studied", "0 de 2 lecciones estudiadas")
     }
 
     @Test
     fun `draws Learn in English in the English phase`() {
         show(englishPhase)
 
-        assertDrawn("Learn", "Lesson 1", "Study lesson 1", "Lessons", "5 words")
-        assertNotDrawn("Aprender", "Lección 1", "Lecciones", "5 palabras")
+        assertDrawn("Learn", "Day to day", "Lesson 1", "Study lesson 1", "0 of 2 lessons studied")
+        assertNotDrawn("Aprender", "Día a día", "Lección 1", "0 de 2 lecciones estudiadas")
     }
 
     @Test
@@ -125,8 +115,8 @@ class LessonsLanguageTest {
     fun `draws Learn in English under none`() {
         show(noScaffold, refusedStart)
 
-        assertDrawn("Learn", "Lesson 1", "Lessons", englishRefusal)
-        assertNotDrawn("Aprender", "Lección 1", "Lecciones", spanishRefusal)
+        assertDrawn("Learn", "Lesson 1", "At work", englishRefusal)
+        assertNotDrawn("Aprender", "Lección 1", "En el trabajo", spanishRefusal)
     }
 
     @Test

@@ -5,8 +5,6 @@ import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
-import com.emm.mygame.core.model.placement.PlacementBand
-import com.emm.mygame.core.network.generated.models.LearnerBandLine
 import com.emm.mygame.core.network.generated.models.LearnerLesson
 import com.emm.mygame.core.network.generated.models.LearnerNextStep as WireLearnerNextStep
 import com.emm.mygame.core.network.generated.models.LearnerOverview
@@ -16,13 +14,11 @@ import com.emm.mygame.core.network.generated.models.LessonWordReading
 import com.emm.mygame.core.network.generated.models.TextTitle
 import com.emm.mygame.core.network.learning.toKeepGoingSpan
 import com.emm.mygame.core.network.learning.toWordSupport
-import com.emm.mygame.core.network.placement.toBand
 import com.emm.mygame.core.network.platform.toKotlinInstant
 
 internal fun LearnerOverview.toLearnerSnapshot(): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons.map(::toLesson),
     texts = texts.map(::toTextTitle),
-    bandLines = bandLines.mapNotNull(::toBandLine),
     retainedWords = learning.retainedWords?.let(::toRetainedWords),
     stableWordCount = stableWordCount,
     retainedWordCount = retainedWordCount,
@@ -72,11 +68,6 @@ private fun LessonWord.Standing.toWordStanding(): LearnerSnapshot.WordStanding? 
 
 private fun toTextTitle(text: TextTitle): LearnerSnapshot.TextTitle =
     LearnerSnapshot.TextTitle(id = TextId(text.id), title = text.title, fromLesson = LessonId(text.fromLessonId))
-
-private fun toBandLine(line: LearnerBandLine): LearnerSnapshot.BandLine? {
-    val band: PlacementBand = line.band.toBand() ?: return null
-    return LearnerSnapshot.BandLine(band = band, count = line.count, total = line.total)
-}
 
 private fun toRetainedWords(words: LearnerRetainedWords): LearnerSnapshot.RetainedWords =
     LearnerSnapshot.RetainedWords(count = words.count, total = words.total)

@@ -5,13 +5,11 @@ import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
-import com.emm.mygame.core.model.placement.PlacementBand
 import kotlin.time.Instant
 
 data class LearnerSnapshot(
     val lessons: List<Lesson>,
     val texts: List<TextTitle>,
-    val bandLines: List<BandLine>,
     val retainedWords: RetainedWords?,
     val stableWordCount: Int,
     val retainedWordCount: Int,
@@ -54,8 +52,6 @@ data class LearnerSnapshot(
     }
 
     data class TextTitle(val id: TextId, val title: String, val fromLesson: LessonId)
-
-    data class BandLine(val band: PlacementBand, val count: Int, val total: Int)
 
     data class RetainedWords(val count: Int, val total: Int)
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.control.MyGameSegment
 import com.emm.mygame.core.designsystem.control.MyGameSegmentedChoice
 import com.emm.mygame.core.designsystem.control.MyGameSegments
+import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
@@ -57,7 +58,11 @@ class MyGameSegmentedChoiceTest {
                         groupName = "Theme",
                         segments = MyGameSegments(
                             labels.map { theme: String ->
-                                MyGameSegment(label = theme, isChosen = theme == chosen, onClick = { picks += theme })
+                                MyGameSegment(
+                                    label = MyGameLabel(text = theme, translation = null),
+                                    isChosen = theme == chosen,
+                                    onClick = { picks += theme },
+                                )
                             },
                         ),
                     )

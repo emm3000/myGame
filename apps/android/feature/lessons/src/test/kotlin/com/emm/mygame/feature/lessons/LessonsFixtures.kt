@@ -30,13 +30,14 @@ internal fun learnerLessonOf(
     readings: List<LearnerSnapshot.WordReading> = emptyList(),
     standings: List<LearnerSnapshot.WordStanding> = List(size = wordCount) { LearnerSnapshot.WordStanding.NotStarted },
     theme: String = "A day at work",
+    topic: LearnerSnapshot.Topic? = LearnerSnapshot.Topic.DayToDay,
 ): LearnerSnapshot.Lesson = LearnerSnapshot.Lesson(
     id = id,
     theme = theme,
-    topic = LearnerSnapshot.Topic.DayToDay,
+    topic = topic,
     isStudied = isStudied,
     isRetained = false,
-    enteringWordCount = wordCount,
+    enteringWordCount = if (isStudied) 0 else wordCount,
     readings = readings,
     words = standings.mapIndexed { index: Int, standing: LearnerSnapshot.WordStanding ->
         LearnerSnapshot.Word(WordId("${id.value}-${index + 1}"), word = null, standing)
@@ -46,14 +47,12 @@ internal fun learnerLessonOf(
 internal fun learnerOf(
     lessons: List<LearnerSnapshot.Lesson> = listOf(learnerLessonOf()),
     texts: List<LearnerSnapshot.TextTitle> = emptyList(),
-    bandLines: List<LearnerSnapshot.BandLine> = emptyList(),
     nextStep: LearnerNextStep = LearnerNextStep.LessonToStudy(firstLesson, text = null),
     nextDueAt: Instant? = null,
     readAt: Instant = readInstant,
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons,
     texts = texts,
-    bandLines = bandLines,
     retainedWords = null,
     stableWordCount = 0,
     retainedWordCount = 0,
@@ -67,6 +66,11 @@ internal fun lessonsContentOf(read: LearnerSnapshot, now: Instant = readInstant)
 
 internal fun contentOf(viewModel: LessonsViewModel): LessonsUiState.Content =
     viewModel.state.value as LessonsUiState.Content
+
+internal fun lessonsOf(viewModel: LessonsViewModel): List<LessonId> = contentOf(viewModel).paths
+    .flatMap(TopicPath::nodes)
+    .filterIsInstance<PathNode.Lesson>()
+    .map(PathNode.Lesson::lesson)
 
 internal fun TestScope.lessonsViewModelOf(
     learner: FakeLearnerRepository,

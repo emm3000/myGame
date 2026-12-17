@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.lessons
 
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
@@ -22,6 +23,11 @@ class LessonsRequestAnswersTest {
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val dueInTenSeconds: LearnerSnapshot = learnerOf(nextDueAt = readInstant + 10.seconds)
+
+    private val firstLessonStudied: LearnerSnapshot = learnerOf(
+        lessons = listOf(learnerLessonOf(isStudied = true)),
+        nextStep = LearnerNextStep.CaughtUp(text = null),
+    )
 
     private fun TestScope.lessonsReading(read: LearnerSnapshot): LessonsViewModel = lessonsReadingFrom(learner, read)
 
@@ -112,12 +118,12 @@ class LessonsRequestAnswersTest {
     @Test
     fun `draws the learner a start answers`() = runTest {
         val viewModel: LessonsViewModel = lessonsReading(learnerOf())
-        learner.answerStart(LessonStartResult.Started(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true)))))
+        learner.answerStart(LessonStartResult.Started(firstLessonStudied))
 
         viewModel.onIntent(LessonsIntent.StudyTapped(firstLesson))
         runCurrent()
 
-        assertEquals(listOf(true), contentOf(viewModel).lessons.map(LessonsUiState.LessonCard::isStudied))
+        assertEquals(1, contentOf(viewModel).openPath.studiedCount)
     }
 
     @Test

@@ -12,7 +12,6 @@ internal val twoReviewsDue: LearnerSnapshot =
 internal fun learnerOn(nextStep: LearnerNextStep): LearnerSnapshot = LearnerSnapshot(
     lessons = emptyList(),
     texts = emptyList(),
-    bandLines = emptyList(),
     retainedWords = null,
     stableWordCount = 0,
     retainedWordCount = 0,

@@ -19,8 +19,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "+w360dp-h800dp")
 class LessonsTextTitleLanguageTest {
 
     @get:Rule
@@ -40,7 +42,7 @@ class LessonsTextTitleLanguageTest {
     }
 
     @Test
-    fun `reads a text row's title in English`() {
+    fun `reads a text node's title in English`() {
         val state: LessonsUiState = lessonsContentOf(learnerOf(texts = listOf(openText)))
         composeRule.setContent {
             MyGameTheme {

@@ -138,7 +138,6 @@ internal fun learnerReading(vararg lessons: LearnerSnapshot.Lesson): LearnerRead
     LearnerSnapshot(
         lessons = lessons.toList(),
         texts = emptyList(),
-        bandLines = emptyList(),
         retainedWords = null,
         stableWordCount = 0,
         retainedWordCount = 0,
