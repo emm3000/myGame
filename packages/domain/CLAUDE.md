@@ -18,10 +18,5 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `principles.m
 - `reviewMemoryCard` never checks the due instant: a use case that rates a card first refuses one not yet due, through `admitDueReview`.
 - `answerReview` copies the pending review's `shownFrame` and never recomputes the frame: the stage can grow between a read and its answer.
 - `Headword` and `WordId` are both `string`, so the compiler catches no mix: `BandWord.headword` holds a headword (`headwordOf`, the lowercase lemma), never a word id, since a band lists every word of its range and a later content batch gives most of them their id.
-- `deriveResourceRates` multiplies the whole percents and divides once, `rate × product / 100 ** count`: decimal factors and chained divisions drift in floating point (ADR 016).
-- A season's percents are read only through `seasonPercentsAt` and `townSeasonAt`, so the percent a read answers is the one its durations and rates use. Nothing else reads `seasons.productionPercent` or `seasons.durationPercent`.
-- A new projection rule is a new case in `src/town/projection-cases.json` first: `town/domain/projectionCases.test.ts` and Android's `SharedProjectionCasesTest` read that one file, and a rule with no case there can differ between the two unseen.
-- Building work stores its cost and duration when it starts. Nothing reads the catalog again for stored work, so a content change never touches it.
-- A use case whose change answers events saves through `saveChangedTown`, which saves the town, then records the events in `TownNews`, so they commit with the change that wrote them.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.

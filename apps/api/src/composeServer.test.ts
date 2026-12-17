@@ -1,33 +1,12 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  type AccountToken,
-  type DomainError,
-  err,
-  FoundTown,
-  Instant,
-  MemoryCard,
-  ok,
-  type PlayerId,
-  type Result,
-  StartBuildingWork,
-  type TownReading,
-  type TownRepository,
-  type TownStores,
-  type UnitOfWork,
-} from '@mygame/domain'
+import { type AccountToken, err, Instant, MemoryCard, ok, type PlayerId } from '@mygame/domain'
 import { Client } from 'pg'
-import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest'
-import { JsonTownCatalog } from '#content/infrastructure/json/JsonTownCatalog'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { type ComposedServer, composeServer } from './composeServer'
 import { serviceEnvironment } from './composeServer.testSupport'
-import {
-  isWaitingOnALock,
-  lockedPlayerReadQuery,
-  lockProbeLimit,
-} from './lockWaitProbe.testSupport'
 import { truncatePlayerTables } from './truncatePlayerTables.testSupport'
 
 const contentDirectory = apiPackagePath('content/')
@@ -47,16 +26,6 @@ const temporaryDirectory = (): string => mkdtempSync(join(tmpdir(), 'mygame-cont
 const minimalContentDirectory = (): string => {
   const directory = temporaryDirectory()
   cpSync(join(contentDirectory, 'lessons'), join(directory, 'lessons'), { recursive: true })
-  cpSync(join(contentDirectory, 'town'), join(directory, 'town'), { recursive: true })
-  return directory
-}
-
-const contentCopyWithTruncatedFarm = (): string => {
-  const directory = temporaryDirectory()
-  cpSync(contentDirectory, directory, { recursive: true })
-  const farmFile = join(directory, 'town', 'farm.json')
-  const farm = readFileSync(farmFile, 'utf8')
-  writeFileSync(farmFile, farm.slice(0, farm.length / 2))
   return directory
 }
 
@@ -82,16 +51,6 @@ describe('composeServer', () => {
 
   afterAll(() => {
     removeDirectory(fixtureDirectory)
-  })
-
-  it('fails start-up on a malformed content file', () => {
-    const malformedDirectory = contentCopyWithTruncatedFarm()
-
-    try {
-      expect(() => composeServer(composableEnvironment, malformedDirectory)).toThrow('farm.json')
-    } finally {
-      removeDirectory(malformedDirectory)
-    }
   })
 
   it('fails start-up on a malformed lexicon', () => {
@@ -237,8 +196,7 @@ function databaseUrl(): string {
   return url
 }
 
-const foundedAt = Instant.fromEpochMilliseconds(Date.parse('2026-09-22T08:00:00Z'))
-const frozenClock = { now: (): Instant => foundedAt }
+const registeredAt = Instant.fromEpochMilliseconds(Date.parse('2026-09-22T08:00:00Z'))
 const ana: PlayerId = '00000000-0000-4000-8000-000000000001'
 
 const registerAna = async (): Promise<void> => {
@@ -247,151 +205,13 @@ const registerAna = async (): Promise<void> => {
   try {
     await client.query(truncatePlayerTables)
     await client.query(
-      "INSERT INTO players (id, email, password_hash, created_at, report_read_at, scaffold) VALUES ($1, 'ana@example.com', 'argon2id-hash', $2, $2, 'es')",
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ($1, 'ana@example.com', 'argon2id-hash', $2, 'es')",
       [ana, new Date('2026-09-22T08:00:00Z')],
     )
   } finally {
     await client.end()
   }
 }
-
-type Outcome = 'enqueued' | DomainError['kind']
-
-const outcomeOf = (enqueued: Result<unknown, DomainError>): Outcome =>
-  enqueued.ok ? 'enqueued' : enqueued.error.kind
-
-const signal = (): { readonly promise: Promise<void>; readonly resolve: () => void } => {
-  let resolve = (): void => {}
-  const promise = new Promise<void>((settle) => {
-    resolve = settle
-  })
-  return { promise, resolve }
-}
-
-const townCatalog = JsonTownCatalog.fromDirectory(join(contentDirectory, 'town'))
-
-const foundAnasTown = async (server: ComposedServer): Promise<void> => {
-  await registerAna()
-  const founded = await new FoundTown({
-    unitOfWork: server.unitOfWork,
-    townCatalog,
-    clock: frozenClock,
-    ids: server.ids,
-  }).execute({ playerId: ana, name: 'Maple Falls' })
-  assert(founded.ok)
-}
-
-const pausingTownRead = (
-  towns: TownRepository,
-  afterRead: () => Promise<void>,
-): TownRepository => ({
-  holdsTown: (playerId) => towns.holdsTown(playerId),
-  occupiedSites: () => towns.occupiedSites(),
-  save: (town) => towns.save(town),
-  townOf: async (playerId) => {
-    const read = await towns.townOf(playerId)
-    await afterRead()
-    return read
-  },
-})
-
-const untilPlayerLockBlocksOrRead = async (secondRead: Promise<unknown>): Promise<void> => {
-  let hasRead = false
-  void secondRead.then(() => {
-    hasRead = true
-  })
-  const observer = new Client({ connectionString: databaseUrl() })
-  await observer.connect()
-  try {
-    for (let probes = 0; probes < lockProbeLimit; probes += 1) {
-      if (hasRead || (await isWaitingOnALock(observer, [lockedPlayerReadQuery]))) {
-        return
-      }
-    }
-    throw new Error('The second start neither waited on the player lock nor read the town')
-  } finally {
-    await observer.end()
-  }
-}
-
-const pausingUnitOfWork = (
-  server: ComposedServer,
-  afterRead: () => Promise<void>,
-): UnitOfWork<TownStores> => ({
-  transact: (work) =>
-    server.unitOfWork.transact((stores) =>
-      work({ ...stores, towns: pausingTownRead(stores.towns, afterRead) }),
-    ),
-})
-
-const startFarmWork = (
-  server: ComposedServer,
-  afterRead: () => Promise<void>,
-): Promise<Result<TownReading, DomainError>> =>
-  new StartBuildingWork({
-    unitOfWork: pausingUnitOfWork(server, afterRead),
-    townCatalog,
-    clock: frozenClock,
-  }).execute({ playerId: ana, building: 'farm' })
-
-const raceTwoStarts = async (server: ComposedServer): Promise<ReadonlyArray<Outcome>> => {
-  const firstHasRead = signal()
-  const secondHasRead = signal()
-  const secondIsBlockedOrHasRead = untilPlayerLockBlocksOrRead(secondHasRead.promise)
-  const first = startFarmWork(server, async () => {
-    firstHasRead.resolve()
-    await secondIsBlockedOrHasRead
-  })
-  await firstHasRead.promise
-  const second = startFarmWork(server, async () => {
-    secondHasRead.resolve()
-  })
-  return Promise.all([first.then(outcomeOf), second.then(outcomeOf)])
-}
-
-describe('a town transaction from the composed server', () => {
-  let server: ComposedServer
-
-  beforeAll(() => {
-    server = composeServer({ DATABASE_URL: databaseUrl(), ...serviceEnvironment }, contentDirectory)
-  })
-
-  afterAll(async () => {
-    await server.close()
-  })
-
-  it('queues the second of two concurrent starts on one town behind the first', async () => {
-    await foundAnasTown(server)
-
-    const outcomes = await raceTwoStarts(server)
-
-    const stored = await server.unitOfWork.transact(({ towns }) => towns.townOf(ana))
-    assert(stored.ok && stored.value !== undefined)
-    expect([
-      outcomes,
-      stored.value.workSlot,
-      stored.value.waitingList.map(({ building, level }) => ({ building, level })),
-    ]).toEqual([
-      ['enqueued', 'enqueued'],
-      expect.objectContaining({ kind: 'busy', building: 'farm', level: 1 }),
-      [{ building: 'farm', level: 2 }],
-    ])
-  })
-
-  it('debits both costs when two starts on one town race', async () => {
-    await foundAnasTown(server)
-
-    await raceTwoStarts(server)
-
-    const stored = await server.unitOfWork.transact(({ towns }) => towns.townOf(ana))
-    expect(stored.ok && stored.value?.stocks).toEqual({
-      money: 275,
-      food: 300,
-      power: 200,
-      material: 325,
-    })
-  })
-})
 
 describe('an account transaction from the composed server', () => {
   let server: ComposedServer
@@ -414,12 +234,12 @@ describe('an account transaction from the composed server', () => {
     }
 
     await server.unitOfWork.transact(async ({ accountTokens }) => {
-      await accountTokens.issue(verifyLink, foundedAt)
+      await accountTokens.issue(verifyLink, registeredAt)
       return err('refused')
     })
 
     const redeemed = await server.unitOfWork.transact(async ({ accountTokens }) =>
-      ok(await accountTokens.redeem(verifyLink.token, 'verify', foundedAt)),
+      ok(await accountTokens.redeem(verifyLink.token, 'verify', registeredAt)),
     )
     expect(redeemed).toEqual(ok(undefined))
   })
@@ -440,7 +260,7 @@ describe('a review transaction from the composed server', () => {
     await registerAna()
 
     await server.unitOfWork.transact(async ({ cards, pendingReviews }) => {
-      await cards.save(ana, { wordId: 'school', card: MemoryCard.entered(foundedAt) })
+      await cards.save(ana, { wordId: 'school', card: MemoryCard.entered(registeredAt) })
       await pendingReviews.save(ana, 'school', {
         hintShown: true,
         nearMissAnswer: null,

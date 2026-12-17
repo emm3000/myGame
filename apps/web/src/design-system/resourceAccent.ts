@@ -1,4 +1,3 @@
-import type { ResourceKind } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import { FoodIcon } from './icons/FoodIcon'
 import type { IconFrameProps } from './icons/IconFrame'
@@ -7,7 +6,7 @@ import { MoneyIcon } from './icons/MoneyIcon'
 import { PeopleIcon } from './icons/PeopleIcon'
 import { PowerIcon } from './icons/PowerIcon'
 
-export type Accent = ResourceKind | 'people'
+export type Accent = 'money' | 'food' | 'power' | 'material' | 'people'
 
 type AccentIcon = (props: Pick<IconFrameProps, 'sizeClass'>) => ReactElement
 

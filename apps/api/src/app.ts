@@ -32,11 +32,6 @@ import {
   sessionBearerScheme,
   sessionBearerSecurityScheme,
 } from '#platform/infrastructure/http/signedInDeclaration'
-import {
-  type ReportRouteDependencies,
-  reportRoutes,
-} from '#report/infrastructure/http/reportRoutes'
-import { type TownRouteDependencies, townRoutes } from '#town/infrastructure/http/townRoutes'
 import { composeUseCases, type UseCaseDependencies, type UseCases } from './composeUseCases'
 
 type RouteDependencies = AccountRouteDependencies &
@@ -46,9 +41,7 @@ type RouteDependencies = AccountRouteDependencies &
   SentenceFeedbackRouteDependencies &
   TextRouteDependencies &
   FrameRouteDependencies &
-  PlacementRouteDependencies &
-  ReportRouteDependencies &
-  TownRouteDependencies & {
+  PlacementRouteDependencies & {
     readonly failureSink: FailureSink
   }
 
@@ -70,8 +63,6 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/reviews', learningRoutes(dependencies))
     .route('/', sentenceFeedbackRoutes(dependencies))
     .route('/placement', placementRoutes(dependencies))
-    .route('/report', reportRoutes(dependencies))
-    .route('/town', townRoutes(dependencies))
     .route('/learner', learnerRoutes(dependencies))
     .route('/lessons', lessonRoutes(dependencies))
     .route('/texts', textRoutes(dependencies))

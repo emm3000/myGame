@@ -1,0 +1,1 @@
+ALTER TABLE "players" ALTER COLUMN "report_read_at" DROP NOT NULL;

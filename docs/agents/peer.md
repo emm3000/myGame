@@ -32,12 +32,12 @@ The one playbook a dispatched peer session reads, beside its issue and the docs 
 
 ## Inner loop
 
-The commands that run one file or one module, each with one measured run (#1200):
+The commands that run one file or one module, each with one measured run (#1200, #2763):
 
 | Command | Wall clock |
 |---|---|
-| `pnpm --filter @mygame/domain test src/town/building/application/StartBuildingWork.test.ts` | 0.8 s |
-| `pnpm --filter @mygame/domain test src/town` | 1.2 s |
+| `pnpm --filter @mygame/domain test src/learning/curriculum/application/StartLesson.test.ts` | 0.7 s |
+| `pnpm --filter @mygame/domain test src/learning/reviews` | 0.9 s |
 | `pnpm --filter @mygame/api test src/placement/infrastructure/http/placementRoutes.test.ts` | 2.9 s |
 | `pnpm --filter @mygame/web test src/today/todayRoute.test.tsx` | 2.1 s |
 | `taskpolicy -c utility ./gradlew :feature:lessons:testDebugUnitTest --tests '<Class>'` | 2.0 s JVM, 6.1 s Robolectric |

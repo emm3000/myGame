@@ -412,12 +412,12 @@ fails_a_role_folder_in_a_kernel_folder() {
   plant packages/domain/src/player/useCases/namePlayer.ts "export const namePlayer = 1\n"
   plant packages/domain/src/player/services/admitPlayer.ts "export const admitPlayer = 1\n"
   plant packages/domain/src/time/ports/Calendar.ts "export interface Calendar {}\n"
-  plant packages/domain/src/grid/useCases/plantHOf.ts "export const plantHOf = 1\n"
+  plant packages/domain/src/hash/useCases/plantHOf.ts "export const plantHOf = 1\n"
   check
   expect_failure "${FUNCNAME[0]}" "structure check role_folder packages/domain/src/player/useCases" &&
     expect_failure "${FUNCNAME[0]}" "structure check role_folder packages/domain/src/player/services" &&
     expect_failure "${FUNCNAME[0]}" "structure check role_folder packages/domain/src/time/ports" &&
-    expect_failure "${FUNCNAME[0]}" "structure check role_folder packages/domain/src/grid/useCases"
+    expect_failure "${FUNCNAME[0]}" "structure check role_folder packages/domain/src/hash/useCases"
 }
 
 fails_a_role_folder_above_a_layer_folder() {
@@ -451,9 +451,8 @@ passes_files_in_the_layers_the_kernel_and_the_root() {
   plant packages/domain/src/player/PlayerId.ts "export type PlayerId = string\n"
   plant packages/domain/src/time/Instant.ts "export type Instant = number\n"
   plant packages/domain/src/hash/stableHash.ts "export const stableHash = (text: string): number => text.length\n"
-  plant packages/domain/src/grid/GridPoint.ts "export type GridPoint = { readonly x: number }\n"
   plant packages/domain/src/DomainError.ts "export type DomainError = { readonly kind: 'TownNotFound' }\n"
-  plant ARCHITECTURE.md "| Folder | What |\n|---|---|\n| \`grid\` | the grid |\n| \`hash\` | the hash |\n| \`player\` | the player |\n| \`time\` | the time |\n| \`town\` | the holding |\n"
+  plant ARCHITECTURE.md "| Folder | What |\n|---|---|\n| \`hash\` | the hash |\n| \`player\` | the player |\n| \`time\` | the time |\n| \`town\` | the holding |\n"
   check
   expect_pass "${FUNCNAME[0]}"
 }

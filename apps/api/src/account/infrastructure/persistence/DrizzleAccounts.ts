@@ -35,7 +35,6 @@ export class DrizzleAccounts implements Accounts {
         .values({
           ...player,
           createdAt: dateOf(player.createdAt),
-          reportReadAt: dateOf(player.createdAt),
         })
         .returning(storedPlayerColumns)
       if (added === undefined) {

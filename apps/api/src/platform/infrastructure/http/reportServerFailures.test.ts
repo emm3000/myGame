@@ -80,29 +80,31 @@ describe('the server failure report', () => {
     return sessionCookieOf(response)
   }
 
-  const foundTown = async (cookie: string): Promise<Response> =>
-    app.request('/town', {
+  const startLessonOne = async (cookie: string): Promise<Response> =>
+    app.request('/lessons', {
       method: 'POST',
       headers: { 'content-type': 'application/json', cookie },
-      body: JSON.stringify({ name: 'Maple Falls' }),
+      body: JSON.stringify({ lessonId: 'lesson-1' }),
     })
 
-  it('writes one line naming the kind when a town stored above the last building level answers 500', async () => {
+  it('writes one line naming the kind when a card stored past the last learning step answers 500', async () => {
     const ana = await signUpAna()
-    expect((await foundTown(ana)).status).toBe(200)
-    await runSql("UPDATE town_buildings SET level = 11 WHERE building = 'farm'")
+    expect((await startLessonOne(ana)).status).toBe(200)
+    await runSql(
+      "UPDATE cards SET step = 9, stability = 2.3, difficulty = 2.1, last_review_at = entered_at, last_rating = 'good'",
+    )
 
-    const response = await app.request('/town', { headers: { cookie: ana } })
+    const response = await app.request('/reviews', { headers: { cookie: ana } })
 
     expect(response.status).toBe(500)
-    expect(sink.lines).toEqual(['GET /town 500 UnknownTownBuildingLevel'])
+    expect(sink.lines).toEqual(['GET /reviews 500 UnknownMemoryStep'])
   })
 
   it('writes nothing for a conflict refusal', async () => {
     const ana = await signUpAna()
-    expect((await foundTown(ana)).status).toBe(200)
+    expect((await startLessonOne(ana)).status).toBe(200)
 
-    const response = await foundTown(ana)
+    const response = await startLessonOne(ana)
 
     expect(response.status).toBe(409)
     expect(sink.lines).toEqual([])
@@ -129,19 +131,17 @@ describe('the server failure report', () => {
     expect(sink.lines).toEqual(['POST /auth/verify-email/resend 503 MailNotSent'])
   })
 
-  const unreachableReportClosings: ComposedServer['reportClosings'] = {
-    serve: () => Promise.reject(new TypeError('the report store is unreachable')),
-    close: () => Promise.reject(new TypeError('the report store is unreachable')),
-    closedAt: () => Promise.reject(new TypeError('the report store is unreachable')),
+  const unreachableLearners: ComposedServer['learners'] = {
+    storedLearnerOf: () => Promise.reject(new TypeError('the learner store is unreachable')),
   }
 
-  const readReportThroughUnreachableClosings = async (session: string): Promise<Response> =>
+  const readLearnerThroughUnreachableStore = async (session: string): Promise<Response> =>
     createApp({
       ...server,
       clock: frozenClock,
-      reportClosings: unreachableReportClosings,
+      learners: unreachableLearners,
       failureSink: sink,
-    }).request('/report', {
+    }).request('/learner', {
       headers: {
         cookie: session,
         authorization: `Bearer ${session.replace('session=', '')}`,
@@ -151,7 +151,7 @@ describe('the server failure report', () => {
   it('answers a thrown error with an empty 500', async () => {
     const ana = await signUpAna()
 
-    const response = await readReportThroughUnreachableClosings(ana)
+    const response = await readLearnerThroughUnreachableStore(ana)
 
     expect({ status: response.status, body: await response.text() }).toEqual({
       status: 500,
@@ -162,15 +162,15 @@ describe('the server failure report', () => {
   it('writes one line naming a thrown error by its class, never its message', async () => {
     const ana = await signUpAna()
 
-    await readReportThroughUnreachableClosings(ana)
+    await readLearnerThroughUnreachableStore(ana)
 
-    expect(sink.lines).toEqual(['GET /report 500 TypeError'])
+    expect(sink.lines).toEqual(['GET /learner 500 TypeError'])
   })
 
   it('writes a line that omits the session token the request carried', async () => {
     const ana = await signUpAna()
 
-    await readReportThroughUnreachableClosings(ana)
+    await readLearnerThroughUnreachableStore(ana)
 
     expect(sink.lines.join('\n')).not.toContain(ana.replace('session=', ''))
   })

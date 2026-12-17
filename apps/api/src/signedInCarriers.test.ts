@@ -71,8 +71,6 @@ const documentedPath = (path: string): string => path.replace(/:(\w+)/g, '{$1}')
 const signOut = 'POST /auth/sign-out'
 
 const pathParams: Readonly<Record<string, string>> = {
-  building: 'farm',
-  level: '1',
   lessonId: 'lesson-1',
   wordId: 'lesson-1-1',
 }

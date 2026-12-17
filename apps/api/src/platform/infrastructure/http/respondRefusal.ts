@@ -44,18 +44,8 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   TokenInvalid: { status: 400, kind: 'TokenInvalid' },
   MailNotSent: { status: 503, kind: 'MailNotSent' },
   SentenceFeedbackUnavailable: { status: 503, kind: 'SentenceFeedbackUnavailable' },
-  InvalidTownAddress: internalFailure,
-  BlankTownName: { status: 400, kind: 'BlankTownName' },
-  PlayerAlreadyHoldsTown: { status: 409, kind: 'PlayerAlreadyHoldsTown' },
-  SiteTaken: { status: 409 },
-  InvalidTownStock: internalFailure,
-  InvalidTownBuildingLevel: internalFailure,
-  UnknownTownBuildingLevel: internalFailure,
-  TownNotFound: { status: 404, kind: 'TownNotFound' },
-  FractionalResourceAmount: internalFailure,
   NegativeDuration: internalFailure,
   FractionalDuration: internalFailure,
-  InstantBeforeStored: internalFailure,
   InvalidMemoryCard: internalFailure,
   ReviewBeforeLastReview: internalFailure,
   UnknownMemoryStep: internalFailure,
@@ -69,10 +59,6 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   FrameNotShown: { status: 409, kind: 'FrameNotShown' },
   LessonNotFound: { status: 404 },
   LessonAlreadyStudied: { status: 409, kind: 'LessonAlreadyStudied' },
-  NegativeResourceAmount: internalFailure,
-  InvalidCellsPerRow: internalFailure,
-  SlotFinishesBeforeStored: internalFailure,
-  SlotStartsAfterFinish: internalFailure,
 }
 
 const slotlessBodyOf = (kind: SlotlessRefusalKind): RefusalBody => {
@@ -84,23 +70,6 @@ const slotlessBodyOf = (kind: SlotlessRefusalKind): RefusalBody => {
 
 const refusalBodyOf = (refusal: Refusal): RefusalBody => {
   switch (refusal.kind) {
-    case 'WaitingListFull':
-      return { status: 409, body: { kind: refusal.kind, params: { cap: refusal.cap } } }
-    case 'NotEnoughPeople': {
-      const { kind, requiredPeople, freePeople } = refusal
-      return { status: 409, body: { kind, params: { requiredPeople, freePeople } } }
-    }
-    case 'NotEnoughWords': {
-      const { kind, needed, held, standing } = refusal
-      return { status: 409, body: { kind, params: { needed, held, standing } } }
-    }
-    case 'NotEnoughResources':
-      return { status: 409, body: { kind: refusal.kind, params: { missing: refusal.missing } } }
-    case 'TopLevelReached':
-    case 'BuildingWorkNotFound': {
-      const { kind, building, level } = refusal
-      return { status: 409, body: { kind, params: { building, level } } }
-    }
     case 'OwnSentenceRefused':
       return { status: 422, body: { kind: refusal.kind, params: { fault: refusal.fault } } }
     case 'FeedbackBudgetSpent':

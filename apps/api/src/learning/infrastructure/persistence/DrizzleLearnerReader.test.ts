@@ -48,7 +48,6 @@ const register = async (id: string, email: string): Promise<void> => {
       email,
       passwordHash: 'argon2id-hash',
       createdAt: new Date('2026-11-04T08:00:00Z'),
-      reportReadAt: new Date('2026-11-04T08:00:00Z'),
       scaffold: 'es',
     })
 }

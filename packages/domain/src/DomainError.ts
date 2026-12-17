@@ -3,15 +3,9 @@ import type { OwnSentenceFault } from '#learning/feedback/domain/OwnSentenceFaul
 import type { PlayerId } from '#player/PlayerId'
 import type { DurationError } from '#time/DurationError'
 import type { Instant } from '#time/Instant'
-import type { BuildingKind } from '#town/building/domain/BuildingKind'
-import type { NeededWordKind } from '#town/building/domain/NeededWordKind'
-import type { SiteAddress } from '#town/domain/SiteAddress'
-import type { ResourceKind } from '#town/resources/domain/ResourceKind'
-import type { Stocks } from '#town/resources/domain/Stocks'
 
 export type DomainError =
   | DurationError
-  | { readonly kind: 'InstantBeforeStored'; readonly storedAt: Instant; readonly now: Instant }
   | {
       readonly kind: 'InvalidMemoryCard'
       readonly field: 'step' | 'stability' | 'difficulty'
@@ -45,65 +39,4 @@ export type DomainError =
   | { readonly kind: 'PlacementBandNotAsked'; readonly band: number }
   | { readonly kind: 'InvalidPlacementAnswers'; readonly band: number }
   | { readonly kind: 'LessonAlreadyStudied'; readonly lessonId: LessonId }
-  | { readonly kind: 'NegativeResourceAmount'; readonly amount: number }
-  | { readonly kind: 'FractionalResourceAmount'; readonly amount: number }
-  | { readonly kind: 'InvalidCellsPerRow'; readonly cellsPerRow: number }
-  | {
-      readonly kind: 'InvalidTownAddress'
-      readonly region: number
-      readonly area: number
-      readonly site: number
-    }
-  | { readonly kind: 'BlankTownName' }
-  | { readonly kind: 'PlayerAlreadyHoldsTown'; readonly playerId: PlayerId }
-  | { readonly kind: 'SiteTaken'; readonly site: SiteAddress }
-  | {
-      readonly kind: 'InvalidTownStock'
-      readonly resource: ResourceKind
-      readonly amount: number
-    }
-  | {
-      readonly kind: 'InvalidTownBuildingLevel'
-      readonly building: BuildingKind
-      readonly level: number
-    }
-  | {
-      readonly kind: 'UnknownTownBuildingLevel'
-      readonly building: BuildingKind
-      readonly level: number
-    }
-  | { readonly kind: 'TownNotFound'; readonly playerId: PlayerId }
   | { readonly kind: 'AccountNotFound'; readonly playerId: PlayerId }
-  | { readonly kind: 'WaitingListFull'; readonly cap: number }
-  | {
-      readonly kind: 'TopLevelReached'
-      readonly building: BuildingKind
-      readonly level: number
-    }
-  | {
-      readonly kind: 'NotEnoughPeople'
-      readonly requiredPeople: number
-      readonly freePeople: number
-    }
-  | {
-      readonly kind: 'NotEnoughWords'
-      readonly needed: number
-      readonly held: number
-      readonly standing: NeededWordKind
-    }
-  | { readonly kind: 'NotEnoughResources'; readonly missing: Stocks }
-  | {
-      readonly kind: 'BuildingWorkNotFound'
-      readonly building: BuildingKind
-      readonly level: number
-    }
-  | {
-      readonly kind: 'SlotFinishesBeforeStored'
-      readonly storedAt: Instant
-      readonly finishesAt: Instant
-    }
-  | {
-      readonly kind: 'SlotStartsAfterFinish'
-      readonly startedAt: Instant
-      readonly finishesAt: Instant
-    }

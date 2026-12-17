@@ -155,6 +155,7 @@ export { type ReviewFormat, reviewFormatOf } from '#learning/reviews/domain/Revi
 export type { ReviewLog } from '#learning/reviews/domain/ReviewLog'
 export type { ReviewLogEntry } from '#learning/reviews/domain/ReviewLogEntry'
 export type { ReviewOutcome } from '#learning/reviews/domain/ReviewOutcome'
+export type { ReviewStores } from '#learning/reviews/domain/ReviewStores'
 export { readFirstOf } from '#learning/reviews/domain/readFirstOf'
 export {
   type RecognitionChoice,
@@ -217,6 +218,7 @@ export type {
   TakenPlacement,
 } from '#placement/domain/Placement'
 export type { PlacementRepository } from '#placement/domain/PlacementRepository'
+export type { PlacementStores } from '#placement/domain/PlacementStores'
 export type { PlacementItem, PlacementView } from '#placement/domain/PlacementView'
 export type { PlacementWord } from '#placement/domain/PlacementWord'
 export type { PlacementWordCatalog } from '#placement/domain/PlacementWordCatalog'
@@ -233,112 +235,7 @@ export type { Refusal } from '#platform/domain/Refusal'
 export { thrownCauseOf } from '#platform/domain/thrownCauseOf'
 export type { UnitOfWork } from '#platform/domain/UnitOfWork'
 export type { PlayerId } from '#player/PlayerId'
-export {
-  type ReportNotServed,
-  type ServedReport,
-  ServeReport,
-  type ServeReportDependencies,
-  type ServeReportQuery,
-} from '#report/application/ServeReport'
-export type { ReportClosings } from '#report/domain/ReportClosings'
-export type { SeasonKind } from '#season/domain/SeasonKind'
-export { type Season, seasonAt } from '#season/domain/seasonAt'
 export { Duration } from '#time/Duration'
 export { Instant } from '#time/Instant'
-export { laterOf } from '#time/laterOf'
-export {
-  FoundTown,
-  type FoundTownCommand,
-  type FoundTownDependencies,
-} from '#town/application/FoundTown'
-export {
-  ResolveCurrentTown,
-  type ResolveCurrentTownDependencies,
-} from '#town/application/ResolveCurrentTown'
-export {
-  StartBuildingWork,
-  type StartBuildingWorkCommand,
-  type StartBuildingWorkDependencies,
-} from '#town/building/application/StartBuildingWork'
-export {
-  StopBuildingWork,
-  type StopBuildingWorkCommand,
-  type StopBuildingWorkDependencies,
-} from '#town/building/application/StopBuildingWork'
-export type { BuildingKind } from '#town/building/domain/BuildingKind'
-export type {
-  BuildingLevel,
-  HomesLevel,
-  ProducerLevel,
-  StorageLevel,
-} from '#town/building/domain/BuildingLevel'
-export { type BuildingLevels, foundingLevels } from '#town/building/domain/BuildingLevels'
-export {
-  type BusyWorkSlot,
-  idleWorkSlot,
-  type WorkSlot,
-  type WorkTarget,
-} from '#town/building/domain/BuildingWork'
-export { buildingKinds } from '#town/building/domain/buildingKinds'
-export {
-  derivePeopleForWork,
-  type PeopleForWork,
-} from '#town/building/domain/derivePeopleForWork'
-export { type LevelWordNeed, levelWordNeedOf } from '#town/building/domain/levelWordNeedOf'
-export { levelWorkAt } from '#town/building/domain/levelWorkAt'
-export type { NeededWordKind } from '#town/building/domain/NeededWordKind'
-export type { WaitingList, WaitingWork } from '#town/building/domain/WaitingList'
-export type { WordNeed } from '#town/building/domain/WordNeed'
-export { waitingListScheduleOf } from '#town/building/domain/waitingListScheduleOf'
-export { type WordShortfall, wordShortfallOf } from '#town/building/domain/wordShortfallOf'
-export { derivePeople } from '#town/domain/derivePeople'
-export type { EarnedSkillRepository } from '#town/domain/EarnedSkillRepository'
-export type { People } from '#town/domain/People'
-export type { ReadOnlyTowns } from '#town/domain/ReadOnlyTowns'
-export type { SiteAddress } from '#town/domain/SiteAddress'
-export { skillLevelOf } from '#town/domain/skillLevelOf'
-export type { Terrain } from '#town/domain/Terrain'
-export { type ChangedTown, Town, type TownFounding } from '#town/domain/Town'
-export { TownAddress } from '#town/domain/TownAddress'
-export type { TownCatalog } from '#town/domain/TownCatalog'
-export type { TownEvent, TownEventKind } from '#town/domain/TownEvent'
-export type { TownId } from '#town/domain/TownId'
-export type { TownLabel } from '#town/domain/TownLabel'
-export { TownName } from '#town/domain/TownName'
-export type { TownNews } from '#town/domain/TownNews'
-export { keptEventsPerTown, type TownNewsReader } from '#town/domain/TownNewsReader'
-export type { TownReader, TownWithSchool } from '#town/domain/TownReader'
-export type { TownReading } from '#town/domain/TownReading'
-export type { TownRepository } from '#town/domain/TownRepository'
-export type {
-  ProductionPercent,
-  TownDurationPercent,
-  TownSeasons,
-  TownSettings,
-} from '#town/domain/TownSettings'
-export type { TownSkill } from '#town/domain/TownSkill'
-export type { StoredTown } from '#town/domain/TownState'
-export type { TownStores } from '#town/domain/TownStores'
-export { terrainOf } from '#town/domain/terrainOf'
-export { townLabelOf } from '#town/domain/townLabelOf'
-export { type TownSeason, townSeasonAt } from '#town/domain/townSeasonAt'
-export {
-  type ReadyStock,
-  type ResourceNeed,
-  readyMinuteOf,
-} from '#town/guidance/domain/readyMinuteOf'
-export {
-  ResolveTownNews,
-  type ResolveTownNewsDependencies,
-} from '#town/news/application/ResolveTownNews'
-export { type Accrual, accrueTown } from '#town/resources/domain/accrueTown'
-export { deriveFullAt, type FullAt } from '#town/resources/domain/deriveFullAt'
-export { deriveResourceRates, type ResourceRates } from '#town/resources/domain/deriveResourceRates'
-export { deriveStorageCapacity } from '#town/resources/domain/deriveStorageCapacity'
-export { type FullSince, noStoreFull } from '#town/resources/domain/FullSince'
-export type { ResourceKind } from '#town/resources/domain/ResourceKind'
-export { rebaseFullSince } from '#town/resources/domain/rebaseFullSince'
-export { resourceKinds } from '#town/resources/domain/resourceKinds'
-export type { Stocks } from '#town/resources/domain/Stocks'
 export type { DomainError } from './DomainError'
 export { allOk, err, ok, type Result } from './Result'

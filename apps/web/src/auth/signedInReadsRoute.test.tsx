@@ -62,9 +62,7 @@ const servingAnAccount = (isSignedInAtFirst: boolean): ReadonlyArray<string> => 
       return isSignedIn ? Response.json(knownPlayer) : new Response(null, { status: 401 })
     }
     const answer = learningAnswers[path]
-    return answer === undefined
-      ? Response.json({ kind: 'TownNotFound' }, { status: 404 })
-      : Response.json(answer)
+    return answer === undefined ? new Response(null, { status: 404 }) : Response.json(answer)
   })
   return asked
 }

@@ -3,14 +3,8 @@ package com.emm.mygame.core.network.platform
 import com.emm.mygame.core.network.generated.infrastructure.Serializer
 import com.emm.mygame.core.network.generated.models.ApiError
 import com.emm.mygame.core.network.generated.models.BareApiError
-import com.emm.mygame.core.network.generated.models.BuildingWorkNotFoundError
 import com.emm.mygame.core.network.generated.models.FeedbackBudgetSpentError
-import com.emm.mygame.core.network.generated.models.NotEnoughPeopleError
-import com.emm.mygame.core.network.generated.models.NotEnoughResourcesError
-import com.emm.mygame.core.network.generated.models.NotEnoughWordsError
 import com.emm.mygame.core.network.generated.models.OwnSentenceRefusedError
-import com.emm.mygame.core.network.generated.models.TopLevelReachedError
-import com.emm.mygame.core.network.generated.models.WaitingListFullError
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -41,12 +35,6 @@ internal fun Response<*>.wireRefusal(): WireRefusal? {
 private val json: Json = Serializer.kotlinxSerializationJson
 
 internal val kindsWithParams: Set<String> = setOf(
-    WaitingListFullError.Kind.WaitingListFull.value,
-    NotEnoughPeopleError.Kind.NotEnoughPeople.value,
-    NotEnoughWordsError.Kind.NotEnoughWords.value,
-    NotEnoughResourcesError.Kind.NotEnoughResources.value,
-    TopLevelReachedError.Kind.TopLevelReached.value,
-    BuildingWorkNotFoundError.Kind.BuildingWorkNotFound.value,
     FeedbackBudgetSpentError.Kind.FeedbackBudgetSpent.value,
     OwnSentenceRefusedError.Kind.OwnSentenceRefused.value,
 )

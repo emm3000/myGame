@@ -21,10 +21,6 @@ The Android leg of the gate runs the unit tests (`verification.md`); a test the 
 - A ViewModel that loops on the clock (`while (true) { delay(...) }`) never lets `runTest` finish: cancel its `viewModelScope` from a `backgroundScope.launch(start = CoroutineStart.UNDISPATCHED)` that awaits cancellation.
 - Collaborators are the fakes in `core:testing`, bound in a test's Koin graph when a route is drawn and never by overriding a binding (ADR 058, section 6); no mocking library until a ticket proves the need. A fake that needs a stub per test is a sign the interface is too wide.
 
-## Projection tests
-
-`core:projection`'s tests read the shared fixture `packages/domain/src/town/projection-cases.json` (ADR 034, #577), which `packages/domain`'s tests read too: `projectionCases.test.ts` on the api side and `SharedProjectionCasesTest` on Android. A case either side cannot read fails its test. A new projection rule is a new case in that fixture first, never a case only Android has.
-
 ## UI tests
 
 - Query by what the player perceives: text, content description, role. A `testTag` only where no semantic handle exists.

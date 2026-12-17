@@ -22,7 +22,7 @@ export const players = pgTable(
     passwordHash: text('password_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
-    reportReadAt: timestamp('report_read_at', { withTimezone: true }).notNull(),
+    reportReadAt: timestamp('report_read_at', { withTimezone: true }),
     reportServedAt: timestamp('report_served_at', { withTimezone: true }),
     scaffold: scaffold('scaffold').notNull(),
     scaffoldVersion: integer('scaffold_version').notNull().default(0),

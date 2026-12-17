@@ -89,7 +89,7 @@ file_outside_layer() {
       sub(/\/.*/, "", top)
       folder = $0
       sub(/.*\//, "", folder)
-      if (top ~ /^(player|time|hash|grid)$/ || folder ~ /^(domain|application|testing)$/) next
+      if (top ~ /^(player|time|hash)$/ || folder ~ /^(domain|application|testing)$/) next
       print $0 "\t"
     }' | sort -u
 }

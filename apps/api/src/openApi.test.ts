@@ -247,28 +247,6 @@ describe('the OpenAPI document', () => {
     })
   })
 
-  it('names the discriminator of the town news union', async () => {
-    const document = await (await servedDocument()).json()
-
-    expect(document).toMatchObject({
-      components: {
-        schemas: {
-          TownNewsItem: discriminatedBy('kind', {
-            buildingWorkFinished: 'BuildingWorkFinishedNews',
-            buildingWorkStopped: 'BuildingWorkStoppedNews',
-            lessonStudied: 'LessonStudiedNews',
-            lessonStopped: 'LessonStoppedNews',
-            skillEarned: 'SkillEarnedNews',
-            becameCity: 'BecameCityNews',
-          }),
-          TownNewsItems: {
-            properties: { items: { items: { $ref: '#/components/schemas/TownNewsItem' } } },
-          },
-        },
-      },
-    })
-  })
-
   it('matches the committed OpenAPI document', async () => {
     const served = await (await servedDocument()).json()
 

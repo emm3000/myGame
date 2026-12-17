@@ -160,13 +160,11 @@ it('shows every word of a lesson past the last standing', async () => {
   expect(pathOf(1)).toEqual(pathLinesOf(5, 5, 5, 5, 5))
 })
 
-const daysAwayWords = [en, es].flatMap((catalog) =>
-  [
-    catalog.townSeasonDays({ days: 1 }),
-    catalog.townSeasonDays({ days: 2 }),
-    catalog.statusTomorrow({ time: '' }),
-  ].map((line) => line.replace(/[\d\s]/g, '')),
-)
+const daysAwayWords = [
+  'day',
+  'día',
+  ...[en, es].map((catalog) => catalog.statusTomorrow({ time: '' }).replace(/\s/g, '')),
+]
 
 const anyDateOrDaysAway = new RegExp(
   `(?<!\\p{L})(?:${daysAwayWords.join('|')})|\\d:\\d|\\/\\d`,

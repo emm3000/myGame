@@ -11,8 +11,6 @@ import { learningDeclarations } from '#learning/infrastructure/http/learningRout
 import { lessonDeclarations } from '#learning/infrastructure/http/lessonRoutes'
 import { textDeclarations } from '#learning/infrastructure/http/textRoutes'
 import { healthDeclarations } from '#platform/infrastructure/http/healthDeclarations'
-import { reportDeclarations } from '#report/infrastructure/http/reportRoutes'
-import { townDeclarations } from '#town/infrastructure/http/townRoutes'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
@@ -57,8 +55,6 @@ const mounted: ReadonlyArray<readonly [string, Readonly<Record<string, RouteConf
   ['/texts', textDeclarations],
   ['/frames', frameDeclarations],
   ['/reviews', learningDeclarations],
-  ['/report', reportDeclarations],
-  ['/town', townDeclarations],
 ]
 
 const declarationsByOperation = new Map<string, RouteConfig>(
@@ -122,10 +118,10 @@ describe('the OpenAPI conformance', () => {
     )
   })
 
-  it('exercises every declared status of the town operations', () => {
+  it('exercises every declared status of the lesson, text and frame operations', () => {
     const exercised = new Set(exchanges.map(({ operation, status }) => `${operation} ${status}`))
     const declared = [...declarationsByOperation]
-      .filter(([operation]) => operation.split(' ')[1]?.startsWith('/town'))
+      .filter(([operation]) => /^\w+ \/(?:lessons|texts|frames)(?:\/|$)/.test(operation))
       .flatMap(([operation, declaration]) =>
         Object.keys(declaration.responses).map((status) => `${operation} ${status}`),
       )

@@ -1,4 +1,3 @@
-import { BuildingKindSchema } from '@mygame/contracts'
 import { describe, expect, it } from 'vitest'
 import { palette } from '../design/tokens'
 import { placeArtOf } from './placeArtOf'
@@ -11,6 +10,16 @@ const windowsIn = (fills: ReadonlyArray<string>): number =>
 
 const silhouetteHueOf = (place: Parameters<typeof placeArtOf>[0]): string | undefined =>
   fillsOf(place, 1)[0]
+
+const placesInOrder = [
+  'homes',
+  'farm',
+  'school',
+  'office',
+  'factory',
+  'powerStation',
+  'storage',
+] as const
 
 describe('placeArtOf', () => {
   it('draws a place not built in surface-sunken with no windows', () => {
@@ -32,17 +41,7 @@ describe('placeArtOf', () => {
   })
 
   it("fixes the hue by the place's order", () => {
-    const order = [
-      'homes',
-      'farm',
-      'school',
-      'office',
-      'factory',
-      'powerStation',
-      'storage',
-    ] as const
-
-    expect(order.map(silhouetteHueOf)).toEqual(
+    expect(placesInOrder.map(silhouetteHueOf)).toEqual(
       [
         'block-peach',
         'block-mint',
@@ -55,9 +54,7 @@ describe('placeArtOf', () => {
     )
   })
 
-  it('draws every place of the contract', () => {
-    expect(BuildingKindSchema.options.filter((place) => placeArtOf(place, 1).length < 2)).toEqual(
-      [],
-    )
+  it('draws every place', () => {
+    expect(placesInOrder.filter((place) => placeArtOf(place, 1).length < 2)).toEqual([])
   })
 })

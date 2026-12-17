@@ -37,19 +37,19 @@ A town's address is region : area : site (ADR 040). No screen draws it.
 
 | Name | Rank | What the player sees | Source |
 |---|---|---|---|
-| region | 677 | The one region every town is founded in, at its lowest free site, as `lowestFreeCell` places it. | ADR 040, `packages/domain/src/grid/lowestFreeCell.ts` |
+| region | 677 | The one region every town is founded in, at its lowest free site. | ADR 040 |
 | area | 204 | A numbered part of the region with one terrain. | ADR 040 |
-| site | 494 | Free or holding a town. How many sites an area holds is the town's content: 15 today (`apps/api/content/town/town.json`, `sitesPerArea`). | ADR 040 |
+| site | 494 | Free or holding a town. How many sites an area holds is the town's content: 15 today. | ADR 040 |
 
 ### The three terrains
 
-An area's terrain is set by its number (ADR 040). The rotation below is the one `terrainOf` returns (`packages/domain/src/town/domain/terrainOf.ts`).
+An area's terrain is set by its number (ADR 040).
 
 | Terrain | Rank | Areas | What the player sees | Source |
 |---|---|---|---|---|
-| *Fields* | field 540 | 1, 4, 7 … | Flat green ground with crop rows; a town here gains food. | ADR 040; areas: `terrainOf` |
-| *River* | 1176 | 2, 5, 8 … | A river across the ground; a town here gains power. | ADR 040; areas: `terrainOf` |
-| *Hills* | hill 1670 | 3, 6, 9 … | Low rolling hills; a town here gains material. | ADR 040; areas: `terrainOf` |
+| *Fields* | field 540 | 1, 4, 7 … | Flat green ground with crop rows; a town here gains food. | ADR 040 |
+| *River* | 1176 | 2, 5, 8 … | A river across the ground; a town here gains power. | ADR 040 |
+| *Hills* | hill 1670 | 3, 6, 9 … | Low rolling hills; a town here gains material. | ADR 040 |
 
 The gain is the bonus to the town's own site (ADR 040).
 

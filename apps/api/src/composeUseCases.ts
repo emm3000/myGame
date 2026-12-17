@@ -5,8 +5,6 @@ import {
   type AskSentenceFeedbackDependencies,
   BeginPlacement,
   type BeginPlacementDependencies,
-  FoundTown,
-  type FoundTownDependencies,
   ReadChromePhase,
   type ReadChromePhaseDependencies,
   ReadLearnerSnapshot,
@@ -21,26 +19,16 @@ import {
   type ResendVerificationMailDependencies,
   ResetPassword,
   type ResetPasswordDependencies,
-  ResolveCurrentTown,
-  type ResolveCurrentTownDependencies,
-  ResolveTownNews,
-  type ResolveTownNewsDependencies,
   ServeDueReviews,
   type ServeDueReviewsDependencies,
-  ServeReport,
-  type ServeReportDependencies,
   SignIn,
   type SignInDependencies,
   SignUp,
   type SignUpDependencies,
   SkipPlacement,
   type SkipPlacementDependencies,
-  StartBuildingWork,
-  type StartBuildingWorkDependencies,
   StartLesson,
   type StartLessonDependencies,
-  StopBuildingWork,
-  type StopBuildingWorkDependencies,
   SubmitReviewAnswer,
   type SubmitReviewAnswerDependencies,
   SubmitSentenceGrade,
@@ -56,13 +44,8 @@ export type UseCaseDependencies = SignUpDependencies &
   RequestPasswordResetDependencies &
   ResetPasswordDependencies &
   ReadChromePhaseDependencies &
-  FoundTownDependencies &
   ReadLearnerSnapshotDependencies &
-  ResolveCurrentTownDependencies &
-  StartBuildingWorkDependencies &
-  StopBuildingWorkDependencies &
   StartLessonDependencies &
-  ResolveTownNewsDependencies &
   ReadPlacementDependencies &
   BeginPlacementDependencies &
   SkipPlacementDependencies &
@@ -71,7 +54,6 @@ export type UseCaseDependencies = SignUpDependencies &
   RequestReviewHintDependencies &
   SubmitReviewAnswerDependencies &
   SubmitSentenceGradeDependencies &
-  ServeReportDependencies &
   AskSentenceFeedbackDependencies
 
 export type UseCases = {
@@ -82,13 +64,8 @@ export type UseCases = {
   readonly requestPasswordReset: RequestPasswordReset
   readonly resetPassword: ResetPassword
   readonly readChromePhase: ReadChromePhase
-  readonly foundTown: FoundTown
   readonly readLearnerSnapshot: ReadLearnerSnapshot
-  readonly resolveCurrentTown: ResolveCurrentTown
-  readonly startBuildingWork: StartBuildingWork
-  readonly stopBuildingWork: StopBuildingWork
   readonly startLesson: StartLesson
-  readonly resolveTownNews: ResolveTownNews
   readonly readPlacement: ReadPlacement
   readonly beginPlacement: BeginPlacement
   readonly skipPlacement: SkipPlacement
@@ -97,7 +74,6 @@ export type UseCases = {
   readonly requestReviewHint: RequestReviewHint
   readonly submitReviewAnswer: SubmitReviewAnswer
   readonly submitSentenceGrade: SubmitSentenceGrade
-  readonly serveReport: ServeReport
   readonly askSentenceFeedback: AskSentenceFeedback
 }
 
@@ -109,13 +85,8 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   requestPasswordReset: new RequestPasswordReset(adapters),
   resetPassword: new ResetPassword(adapters),
   readChromePhase: new ReadChromePhase(adapters),
-  foundTown: new FoundTown(adapters),
   readLearnerSnapshot: new ReadLearnerSnapshot(adapters),
-  resolveCurrentTown: new ResolveCurrentTown(adapters),
-  startBuildingWork: new StartBuildingWork(adapters),
-  stopBuildingWork: new StopBuildingWork(adapters),
   startLesson: new StartLesson(adapters),
-  resolveTownNews: new ResolveTownNews(adapters),
   readPlacement: new ReadPlacement(adapters),
   beginPlacement: new BeginPlacement(adapters),
   skipPlacement: new SkipPlacement(adapters),
@@ -124,6 +95,5 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   requestReviewHint: new RequestReviewHint(adapters),
   submitReviewAnswer: new SubmitReviewAnswer(adapters),
   submitSentenceGrade: new SubmitSentenceGrade(adapters),
-  serveReport: new ServeReport(adapters),
   askSentenceFeedback: new AskSentenceFeedback(adapters),
 })
