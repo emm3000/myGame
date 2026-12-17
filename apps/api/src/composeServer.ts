@@ -1,15 +1,5 @@
-import { join } from 'node:path'
 import type { OpenAPIHono } from '@hono/zod-openapi'
-import type {
-  CardReader,
-  FeedbackRequests,
-  LearnerReader,
-  LessonLibrary,
-  ReadOnlyTowns,
-  ReportClosings,
-  TownNewsReader,
-  TownReader,
-} from '@mygame/domain'
+import type { CardReader, FeedbackRequests, LearnerReader, LessonLibrary } from '@mygame/domain'
 import {
   type Accounts,
   type AfterResponse,
@@ -27,7 +17,6 @@ import {
   type SentenceFeedbackService,
   type Sessions,
   type SessionTokens,
-  type TownCatalog,
   type UnitOfWork,
 } from '@mygame/domain'
 import { waitUntil } from '@vercel/functions'
@@ -38,7 +27,6 @@ import { DrizzleSessions } from '#account/infrastructure/persistence/DrizzleSess
 import { SmtpMailer } from '#account/infrastructure/smtp/SmtpMailer'
 import { Argon2PasswordHasher } from '#account/infrastructure/system/Argon2PasswordHasher'
 import { CryptoSessionTokens } from '#account/infrastructure/system/CryptoSessionTokens'
-import { JsonTownCatalog } from '#content/infrastructure/json/JsonTownCatalog'
 import { readJsonLessonLibrary } from '#content/infrastructure/json/readJsonLessonLibrary'
 import { HttpSentenceFeedbackService } from '#learning/infrastructure/ai/HttpSentenceFeedbackService'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
@@ -50,10 +38,6 @@ import { CryptoIdGenerator } from '#platform/infrastructure/system/CryptoIdGener
 import { CryptoRandomSource } from '#platform/infrastructure/system/CryptoRandomSource'
 import { SystemClock } from '#platform/infrastructure/system/SystemClock'
 import { VercelAfterResponse } from '#platform/infrastructure/vercel/VercelAfterResponse'
-import { DrizzleReportClosings } from '#report/infrastructure/persistence/DrizzleReportClosings'
-import { DrizzleTownNews } from '#town/infrastructure/persistence/DrizzleTownNews'
-import { DrizzleTownReader } from '#town/infrastructure/persistence/DrizzleTownReader'
-import { DrizzleTownRepository } from '#town/infrastructure/persistence/DrizzleTownRepository'
 import { createApp } from './app'
 import { type ComposedStores, composeStores } from './composeStores'
 
@@ -123,20 +107,15 @@ const sentenceFeedbackFrom = (environment: NodeJS.ProcessEnv): SentenceFeedbackS
 export type ComposedServer = MailSettings & {
   readonly fetch: OpenAPIHono['fetch']
   readonly lessons: LessonLibrary
-  readonly townCatalog: TownCatalog
   readonly memoryTerms: MemoryTerms
   readonly clock: Clock
   readonly ids: IdGenerator
   readonly random: RandomSource
-  readonly towns: ReadOnlyTowns
-  readonly townsWithSchool: TownReader
   readonly learners: LearnerReader
-  readonly townNews: TownNewsReader
   readonly cards: CardReader
   readonly accounts: Accounts
   readonly sessions: Sessions
   readonly chromeProgress: ChromeProgressReader
-  readonly reportClosings: ReportClosings
   readonly feedbackRequests: FeedbackRequests
   readonly sentenceFeedback: SentenceFeedbackService
   readonly passwords: PasswordHasher
@@ -163,7 +142,6 @@ export function composeServer(
   const lessons = readJsonLessonLibrary(contentDirectory)
   const dependencies = {
     lessons,
-    townCatalog: JsonTownCatalog.fromDirectory(join(contentDirectory, 'town')),
     memoryTerms: defaultMemoryTerms,
     clock: new SystemClock(),
     ids: new CryptoIdGenerator(),
@@ -171,16 +149,12 @@ export function composeServer(
     accounts: new DrizzleAccounts(database),
     sessions: new DrizzleSessions(database),
     chromeProgress: new DrizzleChromeProgressReader(database),
-    reportClosings: new DrizzleReportClosings(database),
     feedbackRequests: new DrizzleFeedbackRequests(database),
     sentenceFeedback,
     passwords: new Argon2PasswordHasher(),
     sessionTokens: new CryptoSessionTokens(),
     unitOfWork: new DrizzleUnitOfWork(database, composeStores),
-    towns: new DrizzleTownRepository(database, 'lockFree'),
-    townsWithSchool: new DrizzleTownReader(database),
     learners: new DrizzleLearnerReader(database),
-    townNews: new DrizzleTownNews(database),
     cards: new DrizzleCardRepository(database),
     isSessionCookieSecure,
     failureSink: standardErrorSink,

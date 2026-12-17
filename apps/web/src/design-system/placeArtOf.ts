@@ -1,4 +1,3 @@
-import type { BuildingKind } from '@mygame/contracts'
 import factory from '../../public/art/places/factory.svg?raw'
 import farm from '../../public/art/places/farm.svg?raw'
 import homes from '../../public/art/places/homes.svg?raw'
@@ -10,7 +9,7 @@ import type { ArtTag } from '../art/ArtTag'
 import { placeShapesOf } from '../art/placeShapesOf'
 import { type ColorToken, color } from '../design/tokens'
 
-const placeFiles: Readonly<Record<BuildingKind, string>> = {
+const placeFiles = {
   homes,
   farm,
   school,
@@ -18,16 +17,18 @@ const placeFiles: Readonly<Record<BuildingKind, string>> = {
   factory,
   powerStation,
   storage,
-}
+} as const
 
-export function placeSilhouetteOf(place: BuildingKind, token: ColorToken): ReadonlyArray<ArtTag> {
+type PlaceKind = keyof typeof placeFiles
+
+export function placeSilhouetteOf(place: PlaceKind, token: ColorToken): ReadonlyArray<ArtTag> {
   return placeShapesOf(placeFiles[place]).silhouette.map((shape) => ({
     ...shape,
     attributes: { ...shape.attributes, fill: color(token) },
   }))
 }
 
-export function placeArtOf(place: BuildingKind, level: number): ReadonlyArray<ArtTag> {
+export function placeArtOf(place: PlaceKind, level: number): ReadonlyArray<ArtTag> {
   if (level === 0) {
     return placeSilhouetteOf(place, 'surface-sunken')
   }
@@ -44,7 +45,7 @@ const windowRegisters = {
 const hueRegisters = { 'data-registers': 'hue', className: 'motion-safe:transition-hue' }
 
 export function raisedPlaceArtOf(
-  place: BuildingKind,
+  place: PlaceKind,
   levelBefore: number,
   level: number,
 ): ReadonlyArray<ArtTag> {

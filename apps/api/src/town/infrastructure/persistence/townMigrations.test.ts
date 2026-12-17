@@ -17,7 +17,6 @@ import {
   openEmptyDatabase,
   uniqueViolation,
 } from '#platform/infrastructure/persistence/migrationDatabase.testSupport'
-import { DrizzleTownRepository } from './DrizzleTownRepository'
 import { insertTownOf, plainStocks } from './migrationTowns.testSupport'
 import { earnedSkills } from './schoolTables'
 
@@ -36,9 +35,9 @@ describe('the town migration', () => {
   })
 
   it('founds no town for a player stored before the migration', async () => {
-    const towns = new DrizzleTownRepository(drizzle(client), 'lockFree')
+    const towns = await client.query('SELECT player_id FROM towns')
 
-    expect(await towns.holdsTown(ana.id)).toBe(false)
+    expect(towns.rows).toEqual([])
   })
 
   it('refuses a fractional stock', async () => {
@@ -62,20 +61,45 @@ describe('the town migration', () => {
     })
   })
 
-  it("drops a deleted player's town and its building levels", async () => {
+  it("drops a deleted player's leftover town, its buildings, waiting work and events, and the earned skills", async () => {
     await insertTownOf(client, ana.id, 1, plainStocks)
     await client.query(
       `INSERT INTO town_buildings (town_id, building, level)
        SELECT id, 'homes', 1 FROM towns WHERE player_id = $1`,
       [ana.id],
     )
+    await client.query(
+      `INSERT INTO town_waiting_work (town_id, position, building, level, cost_money, cost_food, cost_power, cost_material, duration_seconds)
+       SELECT id, 0, 'farm', 1, 0, 0, 0, 0, 60 FROM towns WHERE player_id = $1`,
+      [ana.id],
+    )
+    await client.query(
+      `INSERT INTO town_events (town_id, kind, occurred_at)
+       SELECT id, 'became_city', '2026-11-05T08:00:00Z' FROM towns WHERE player_id = $1`,
+      [ana.id],
+    )
+    await client.query(
+      `INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at)
+       VALUES ($1, 'lesson-1', 'food', 5, '2026-11-23T09:10:00Z')`,
+      [ana.id],
+    )
+    const leftoverRows = (): Promise<{ readonly rows: ReadonlyArray<unknown> }> =>
+      client.query(
+        `SELECT (SELECT count(*)::int FROM towns) AS towns,
+           (SELECT count(*)::int FROM town_buildings) AS buildings,
+           (SELECT count(*)::int FROM town_waiting_work) AS waiting,
+           (SELECT count(*)::int FROM town_events) AS events,
+           (SELECT count(*)::int FROM earned_skills) AS skills`,
+      )
+    expect((await leftoverRows()).rows).toEqual([
+      { towns: 1, buildings: 1, waiting: 1, events: 1, skills: 1 },
+    ])
 
     await client.query('DELETE FROM players WHERE id = $1', [ana.id])
 
-    const left = await client.query(
-      'SELECT (SELECT count(*) FROM towns) + (SELECT count(*) FROM town_buildings) AS count',
-    )
-    expect(left.rows).toEqual([{ count: '0' }])
+    expect((await leftoverRows()).rows).toEqual([
+      { towns: 0, buildings: 0, waiting: 0, events: 0, skills: 0 },
+    ])
   })
 
   it('refuses two towns on one site', async () => {

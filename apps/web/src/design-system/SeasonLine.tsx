@@ -1,8 +1,7 @@
-import type { SeasonKind } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import type { Label } from './Label'
 import { LabelText } from './LabelText'
-import { seasonIconOf } from './seasonIconOf'
+import { type SeasonKind, seasonIconOf } from './seasonIconOf'
 
 export interface SeasonLineProps {
   readonly season: SeasonKind

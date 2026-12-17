@@ -15,10 +15,10 @@ packages/catalog   -> nothing
 A package is imported only through its `src/index.ts`. Inside `apps/api` and `packages/domain`, an import that leaves its top-level folder, or goes from a file at the `src/` root into a folder, is a subpath import named from the package root (`#learning/curriculum/application/StartLesson`, `#DomainError`); an import inside one top-level folder, or between two root files, stays relative (`./`, `../`). Inside `apps/api` the features form a graph with no cycle, and a feature imports only from a feature to its left:
 
 ```
-platform <- content <- account <- town <- learning <- placement, report
+platform <- content <- account <- town <- learning <- placement
 ```
 
-A file under `<feature>/infrastructure/persistence/` may also import, from any feature's `infrastructure/persistence/`, the files that describe the schema: `*Tables.ts`, `*FromRow.ts` and `*Columns.ts`. In `packages/domain`, the same order holds for `application/`: a file imports another feature's `application/` folder only from a feature to its left, with `memory` and `season` beside `platform`. The `domain/` folders are not ordered among features (ADR 055).
+A file under `<feature>/infrastructure/persistence/` may also import, from any feature's `infrastructure/persistence/`, the files that describe the schema: `*Tables.ts`, `*FromRow.ts` and `*Columns.ts`. In `packages/domain`, the same order holds for `application/`: a file imports another feature's `application/` folder only from a feature to its left, with `memory` beside `platform`. The `domain/` folders are not ordered among features (ADR 055).
 
 ## The folders
 
@@ -27,34 +27,31 @@ One row for each folder directly under `apps/api/src` or `packages/domain/src`: 
 | Folder | Package | What it holds |
 |---|---|---|
 | `platform` | api, domain | What holds no game word: the HTTP kernel, the Postgres kernel, the system clock and ids, the failure sink and the deferred work. In the domain, `platform/domain/` holds the ports no feature owns (`Clock`, `IdGenerator`, `RandomSource`, `UnitOfWork`, `FailureSink`, `AfterResponse`, `AfterResponseDrain`), `Refusal` and `thrownCauseOf`, and `platform/testing/` the fakes `firstItemsRandom`, `sequentialIds` and `inMemoryUnitOfWork`. |
-| `content` | api, domain | The JSON catalogs of the town and the lessons, and the content gate: the checks the shipped content passes. In the domain, `content/domain/` holds `LessonLibrary`, the port the use cases read the lessons through. |
+| `content` | api, domain | The JSON catalogs of the lessons, and the content gate: the checks the shipped content passes. In the domain, `content/domain/` holds `LessonLibrary`, the port the use cases read the lessons through. |
 | `account` | api, domain | Players, sessions, account tokens and mail, the scaffold choice and the chrome phase. In the domain, `account/domain/` holds the ports (`Accounts`, `AccountTokens`, `Sessions`, `AccountStores`, `ChromeProgressReader`, `Mailer`, `MailCopy`, `PasswordHasher`, `SessionTokens`, `StoredScaffold`), the types `MailRecipient` and `SignedIn` and the pure rules `accountTokenExpiryFrom`, `sessionExpiryFrom` and `isRedeemableAgain`; `account/application/` the use-case classes `SignUp`, `SignIn`, `VerifyEmail`, `ResendVerificationMail`, `RequestPasswordReset`, `ResetPassword` and `ReadChromePhase` and their steps `issueAccountToken`, `openSession`, `sendVerificationMail` and `readScaffold`; and `account/testing/` the fakes `inMemoryAccounts`, `MemoryAccountTokens`, `MemoryChromeProgressReader` and `MemoryMailer`. |
-| `town` | api, domain | The holding: founding, resolve, the overview. In the domain, `town/domain/` keeps the name, label and address (`TownName`, `townLabelOf`, `TownAddress`), the terrain and site (`Terrain`, `SiteAddress`), the people (`derivePeople`), the skills the player earned (`TownSkill`, `skillLevelOf`), the settings (`TownSettings`), Town News (`TownEvent`), and the season percents (`townSeasonAt`, `seasonPercentsAt`), the ports (`TownRepository`, `EarnedSkillRepository`, `TownCatalog`, `TownNews`, `TownNewsReader`, `TownReader`, `ReadOnlyTowns`), the store list `TownStores` and the type `TownReading`; `town/application/` the use-case classes `FoundTown` and `ResolveCurrentTown` and the steps `mutateTown`, `changeTown`, `readTownReading`, `resolveTown`, `resolveTownReading`, `resolveStoredTown`, `saveChangedTown` and `saveResolvedTown`; `town/testing/` the fakes, `inMemoryTownStores`, `inMemoryTownReader` and `MemoryTownNewsReader` among them; `town/guidance/domain/` the instant a shortfall is covered (`readyMinuteOf`); `town/news/application/` the use-case class `ResolveTownNews`; `town/resources/domain/` the stocks, the storage and the accrual (`Stocks`, `deriveStorageCapacity`, `accrueTown`); the sub-areas are `resources` (stocks, storage, accrual), `building` (building work, the waiting list) and `guidance` (the ready minute). In the api, `news` answers Town News through `ResolveTownNewsController`. |
-| `learning` | api, domain | Reviews, hints, frames, retention, the curriculum's shape and sentence feedback; in the domain, `learning/domain/` keeps the lesson, the held card and the ports `CardRepository`, `CardReader` and `LearnerStores`, and each sub-area keeps its own `domain/`: `reviews` (pending reviews, grading, due cards, the ports `PendingReviewRepository` and `ReviewLog`), `frames` (word frames and texts, the ports `FrameCatalog` and `TextCatalog`), `retention` (retained and stable words, the retained lesson and its port `RetainedLessonRepository`), `curriculum` (the bands, their words and headwords, the band start, the ports `BandCatalog`, `LessonCatalog` and `BandStartRepository`), `scaffold` (support text, glosses, the chrome phase) and `feedback` (the reading of an own sentence, the code refusals, the feedback budget, the ports `FeedbackRequests` and `SentenceFeedbackService`). `learning/feedback/application/` holds the class `AskSentenceFeedback`, and `learning/feedback/testing/` the fake `MemoryFeedbackRequests`. `learning/reviews/application/` holds the classes `ServeDueReviews`, `RequestReviewHint`, `SubmitReviewAnswer` and `SubmitSentenceGrade`, the last two answering the `ReviewOutcome` of `reviews/domain/`, and the steps `answerReview`, `gradeSentence`, `rateReview`, `readReviewOutcome`, `requestHint`, `showDueReviews`, `readLearner` and `readDueReviews`, the due-reviews reading the report shares. In the api, `infrastructure/http/` holds the four review controllers, `learningRoutes`, `gatherReviewVerdict` and the presenters, and `AskSentenceFeedbackController` with `sentenceFeedbackRoutes`; `infrastructure/persistence/` the Drizzle adapters beside their contract suites, `DrizzleFeedbackRequests` among them; and `infrastructure/ai/` `HttpSentenceFeedbackService`, the api's client of the AI service. |
+| `town` | api | The tables of the town ADR 063 deletes, until the migration that drops them: `townTables.ts`, `newsTables.ts` and `schoolTables.ts` in `infrastructure/persistence/`, and the migration tests that read them. No production code imports them; drizzle-kit does. |
+| `learning` | api, domain | Reviews, hints, frames, retention, the curriculum's shape and sentence feedback; in the domain, `learning/domain/` keeps the lesson, the held card and the ports `CardRepository`, `CardReader` and `LearnerStores`, and each sub-area keeps its own `domain/`: `reviews` (pending reviews, grading, due cards, the ports `PendingReviewRepository` and `ReviewLog`), `frames` (word frames and texts, the ports `FrameCatalog` and `TextCatalog`), `retention` (retained and stable words, the retained lesson and its port `RetainedLessonRepository`), `curriculum` (the bands, their words and headwords, the band start, the ports `BandCatalog`, `LessonCatalog` and `BandStartRepository`), `scaffold` (support text, glosses, the chrome phase) and `feedback` (the reading of an own sentence, the code refusals, the feedback budget, the ports `FeedbackRequests` and `SentenceFeedbackService`). `learning/feedback/application/` holds the class `AskSentenceFeedback`, and `learning/feedback/testing/` the fake `MemoryFeedbackRequests`. `learning/reviews/application/` holds the classes `ServeDueReviews`, `RequestReviewHint`, `SubmitReviewAnswer` and `SubmitSentenceGrade`, the last two answering the `ReviewOutcome` of `reviews/domain/`, and the steps `answerReview`, `gradeSentence`, `rateReview`, `readReviewOutcome`, `requestHint`, `showDueReviews`, `readLearner` and `readDueReviews`. In the api, `infrastructure/http/` holds the four review controllers, `learningRoutes`, `gatherReviewVerdict` and the presenters, and `AskSentenceFeedbackController` with `sentenceFeedbackRoutes`; `infrastructure/persistence/` the Drizzle adapters beside their contract suites, `DrizzleFeedbackRequests` among them; and `infrastructure/ai/` `HttpSentenceFeedbackService`, the api's client of the AI service. |
 | `placement` | api, domain | The placement offer and its bands. In the domain, `placement/domain/` keeps the placement, its view, its samples and scores and the ports `PlacementRepository` and `PlacementWordCatalog`; `placement/application/` the use-case classes `ReadPlacement`, `BeginPlacement`, `SkipPlacement` and `AnswerPlacement` and the steps `admitPlacementOffer` and `readPlacementView`; `placement/testing/` the fake `inMemoryPlacements`. In the api, `infrastructure/http/` the four controllers `placementRoutes` builds, and `infrastructure/persistence/` the Drizzle adapter beside the port's contract suite. |
-| `report` | api, domain | The Report: the reviews due and the Town News since the player last closed it, and when it was served and closed. In the domain, `report/application/` holds the class `ServeReport`, which reads the due-reviews and the current-town steps, `report/domain/` the port `ReportClosings` and `report/testing/` its fake `MemoryReportClosings`; in the api, `infrastructure/http/` holds `ServeReportController`, `CloseReportController`, which calls the port, `reportRoutes` and `presentReport`, and `infrastructure/persistence/` holds `DrizzleReportClosings` beside the contract suite both run. |
 | `memory` | domain | FSRS, the memory model of a card. |
-| `season` | domain | The season calendar. |
 | `player` | domain | The id every feature keys by. |
 | `time` | domain | `Instant`, `Duration` and the pure rules over them. |
 | `hash` | domain | Text hashes and the ids drawn from them, with no game word. |
-| `grid` | domain | Grid cells, with no game word. |
 
 ## The folder grammar
 
 `packages/domain/src/<feature>/`:
 
 ```
-domain/         Town.ts  TownAddress.ts        PascalCase: an entity, a value object, a type
-                townLabelOf.ts  accrueTown.ts  camelCase: a pure, synchronous function
-                TownRepository.ts  TownNews.ts PascalCase: a port, an interface, beside what it stores
-application/    FoundTown.ts                   PascalCase: a use case, a class
-                changeTown.ts  mutateTown.ts   camelCase: a step use cases share, a function
+domain/         HeldCard.ts  Lesson.ts         PascalCase: an entity, a value object, a type
+                holdsLessonCards.ts            camelCase: a pure, synchronous function
+                CardRepository.ts              PascalCase: a port, an interface, beside what it stores
+application/    StartLesson.ts                 PascalCase: a use case, a class
+                mutateLearner.ts               camelCase: a step use cases share, a function
 testing/        the feature's in-memory ports and fixtures
 <subArea>/      the same grammar again
 ```
 
-The kernel: `platform/` keeps `domain/` (`Clock`, `IdGenerator`, `RandomSource`, `UnitOfWork`, `FailureSink`, `AfterResponse`, `AfterResponseDrain`, `Refusal`) and `testing/`; `player/`, `time/`, `hash/` and `grid/` are values with no port and no use case, one layer by nature; `DomainError.ts`, `Result.ts`, `index.ts` and `testing.ts` stay at the root (ADR 054, section 2).
+The kernel: `platform/` keeps `domain/` (`Clock`, `IdGenerator`, `RandomSource`, `UnitOfWork`, `FailureSink`, `AfterResponse`, `AfterResponseDrain`, `Refusal`) and `testing/`; `player/`, `time/` and `hash/` are values with no port and no use case, one layer by nature; `DomainError.ts`, `Result.ts`, `index.ts` and `testing.ts` stay at the root (ADR 054, section 2).
 
 A domain file lives in the sub-area whose word it names in the "What it is" column of ADR 052's feature table (section 2), even when another sub-area reads it, and the feature's own `domain/` keeps the aggregate and the words no domain sub-area names. The feature and its sub-areas may import one another, and they stay free of cycles: Biome's `noImportCycles` checks type-only imports as well as runtime ones in the backend.
 
@@ -85,23 +82,23 @@ content/gate/     the content gate: the checks the shipped content passes, one f
 | Pure rule | domain `domain/` | `derive*`, `*Of`, `*At`, `*For`, `*Between`, `*After`, a unit suffix (`*Days`, `*Seconds`, `*Milliseconds`), `is*`, `has*`, `covers*`, `holds*`, `refuse*` | `holdsLessonCards.ts`, `wholeDaysBetween.ts` |
 | Constant list | domain `domain/` | plural noun | `bands.ts` |
 | Draw | domain `domain/` | noun + `Drawn` | `placementSamplesDrawn.ts` |
-| Pure change | domain `domain/` | verb phrase, returns the changed value, no port | `accrueTown.ts` |
+| Pure change | domain `domain/` | verb phrase, returns the changed value, no port | `reviewMemoryCard.ts` |
 | Port | domain `domain/` | noun + role | `CardRepository.ts` |
 | View or verdict gatherer | `infrastructure/http/`, beside the presenter that reads its view | `gather` + view or verdict | `gatherReviewVerdict.ts` |
 | Use case | domain `<feature>/application/` | verb phrase, PascalCase, a class with `execute` | `SignUp.ts` |
 | Step | domain `<feature>/application/` | verb phrase, camelCase, a function a use case calls | `issueAccountToken.ts` |
-| Controller | `infrastructure/http/`, one per endpoint | use case + `Controller`, a class with `handle` | `StartLessonController.ts`, `CloseReportController.ts` |
+| Controller | `infrastructure/http/`, one per endpoint | use case + `Controller`, a class with `handle` | `StartLessonController.ts`, `SignOutController.ts` |
 | Route list | `infrastructure/http/` | area + `Routes`; it builds its controllers and its `requirePlayer` once | `lessonRoutes.ts`, `sessionRoutes.ts` |
-| Wire declarations, request helper | `infrastructure/http/` | feature + `Components` or `Declarations`; a verb or noun | `townComponents.ts`, `requirePlayer.ts` |
-| Responder | `infrastructure/http/` | `respond` + what it turns into a response | `respondTownReading.ts` |
-| Presenter | `infrastructure/http/` | `present` + wire noun | `presentTownOverview.ts` |
-| Adapter | `infrastructure/persistence/` for a Drizzle adapter, else the folder of its technology (`smtp/`, `system/`, `vercel/`, `catalog/`, `json/`, `ai/`) | technology + port | `DrizzleTownRepository.ts`, `SmtpMailer.ts` |
-| Aggregate read | `infrastructure/persistence/` | `aggregated` + noun | `aggregatedTown.ts` |
+| Wire declarations, request helper | `infrastructure/http/` | feature + `Components` or `Declarations`; a verb or noun | `placementComponents.ts`, `requirePlayer.ts` |
+| Responder | `infrastructure/http/` | `respond` + what it turns into a response | `respondLearnerSnapshot.ts` |
+| Presenter | `infrastructure/http/` | `present` + wire noun | `presentLearnerOverview.ts` |
+| Adapter | `infrastructure/persistence/` for a Drizzle adapter, else the folder of its technology (`smtp/`, `system/`, `vercel/`, `catalog/`, `json/`, `ai/`) | technology + port | `DrizzleCardRepository.ts`, `SmtpMailer.ts` |
+| Aggregate read | `infrastructure/persistence/` | `aggregated` + noun | `aggregatedCards.ts` |
 | Catalog builder | `infrastructure/json/` | `json` + catalog + `Of` | `jsonLessonCatalogOf.ts` |
-| Tables | `infrastructure/persistence/` | feature + `Tables` | `townTables.ts` |
-| Row mapper | `infrastructure/persistence/` | noun + `FromRow`, noun + `Columns` | `townFromRow.ts` |
-| Contract suite | beside the real adapter it proves, `infrastructure/persistence/` or `infrastructure/smtp/` | port + `Contract.testSupport.ts` | `townRepositoryContract.testSupport.ts`, `mailerContract.testSupport.ts` |
-| Test | beside its subject | subject + `.test.ts` | `reportRoutes.test.ts` |
+| Tables | `infrastructure/persistence/` | feature + `Tables` | `learningTables.ts` |
+| Row mapper | `infrastructure/persistence/` | noun + `FromRow`, noun + `Columns` | `placementScoreFromRow.ts`, `cardColumns.ts` |
+| Contract suite | beside the real adapter it proves, `infrastructure/persistence/` or `infrastructure/smtp/` | port + `Contract.testSupport.ts` | `cardRepositoryContract.testSupport.ts`, `mailerContract.testSupport.ts` |
+| Test | beside its subject | subject + `.test.ts` | `placementRoutes.test.ts` |
 
 `*Of` is a pure, synchronous derivation and nothing else: a function that returns a promise is named by a verb, and a function that writes is never named as a reading.
 
@@ -123,7 +120,7 @@ A thing that decides or coordinates is in `packages/domain`, under `domain/` whe
 
 A new endpoint adds, in order: its schema in `packages/contracts`; its use case in `packages/domain/src/<feature>/application/` if it earns one, with its export in `src/index.ts`; its line of `composeUseCases.ts`; its `*Controller.ts` with its test in `infrastructure/http/`; its lines of the area's `*Routes.ts`, the controller built once and mounted behind `requirePlayer`; and a new `openapi.json` from `openapi:write`.
 
-A new refusal adds, in order: its member of `DomainError` (`packages/domain/src/DomainError.ts`) or of `Refusal` (`packages/domain/src/platform/domain/Refusal.ts`), its status in `respondRefusal.ts`, its `ApiErrorKind` in `packages/contracts/src/platform/ApiErrorKind.ts`, and its `refusal.<Kind>` key in `en.json` and `es.json` of `packages/catalog`. A new domain or contracts file adds its export to that package's `src/index.ts`. A new persistence adapter adds, in order: its port, its Drizzle adapter and its table in `*Tables.ts` with a migration from `db:generate`, its in-memory adapter and contract suite, its field in `packages/domain/src/account/domain/AccountStores.ts`, `packages/domain/src/town/domain/TownStores.ts` or `packages/domain/src/learning/domain/LearnerStores.ts`, and its line in `composeStores.ts`. A pass-through earns no file: the controller calls the store, as `CloseReportController` calls `ReportClosings`. A port lives in the `domain/` of the feature whose use case reads it.
+A new refusal adds, in order: its member of `DomainError` (`packages/domain/src/DomainError.ts`) or of `Refusal` (`packages/domain/src/platform/domain/Refusal.ts`), its status in `respondRefusal.ts`, its `ApiErrorKind` in `packages/contracts/src/platform/ApiErrorKind.ts`, and its `refusal.<Kind>` key in `en.json` and `es.json` of `packages/catalog`. A new domain or contracts file adds its export to that package's `src/index.ts`. A new persistence adapter adds, in order: its port, its Drizzle adapter and its table in `*Tables.ts` with a migration from `db:generate`, its in-memory adapter and contract suite, its field in `packages/domain/src/account/domain/AccountStores.ts`, `packages/domain/src/placement/domain/PlacementStores.ts` or `packages/domain/src/learning/domain/LearnerStores.ts`, and its line in `composeStores.ts`. A pass-through earns no file: the controller calls the store, as `SignOutController` calls `Sessions`. A port lives in the `domain/` of the feature whose use case reads it.
 
 ## The checks
 

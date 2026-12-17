@@ -22,9 +22,6 @@ const slotFreeLines: Readonly<Record<SlotFreeRefusal, (catalog: FixedCopyCatalog
   FrameNotShown: (catalog) => catalog.refusalFrameNotShown(),
   WordNotHeld: (catalog) => catalog.refusalWordNotHeld(),
   UnknownWord: (catalog) => catalog.refusalUnknownWord(),
-  TownNotFound: (catalog) => catalog.refusalTownNotFound(),
-  PlayerAlreadyHoldsTown: (catalog) => catalog.refusalPlayerAlreadyHoldsTown(),
-  BlankTownName: (catalog) => catalog.refusalBlankTownName(),
   SentenceFeedbackUnavailable: (catalog) => catalog.refusalSentenceFeedbackUnavailable(),
   Unexpected: (catalog) => catalog.refusalUnexpected(),
 }
@@ -36,18 +33,6 @@ const hasParams = (error: ApiError): error is RefusalWithParams => 'params' in e
 
 const lineWithParamsOf = (catalog: FixedCopyCatalog, error: RefusalWithParams): string => {
   switch (error.kind) {
-    case 'WaitingListFull':
-      return catalog.refusalWaitingListFull(error.params)
-    case 'NotEnoughPeople':
-      return catalog.refusalNotEnoughPeople(error.params)
-    case 'NotEnoughWords':
-      return catalog.refusalNotEnoughWords(error.params)
-    case 'NotEnoughResources':
-      return catalog.refusalNotEnoughResources()
-    case 'TopLevelReached':
-      return catalog.refusalTopLevelReached({ level: error.params.level })
-    case 'BuildingWorkNotFound':
-      return catalog.refusalBuildingWorkNotFound({ level: error.params.level })
     case 'FeedbackBudgetSpent':
       return catalog.refusalFeedbackBudgetSpent()
     case 'OwnSentenceRefused':

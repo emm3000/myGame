@@ -360,3 +360,78 @@ describe('the scaffold version migration', () => {
     ).rejects.toThrow('null value in column "scaffold_version"')
   })
 })
+
+const migrationsBeforeTheReportInstantIsOptional = 59
+
+const readPlayerId = '00000000-0000-4000-8000-0000000000c0'
+
+describe('the migration that lets a player hold no report instant', () => {
+  let client: Client
+
+  const schemaOf = async (): Promise<ReadonlyArray<unknown>> => {
+    const columns = await client.query(
+      `SELECT table_name, column_name, data_type, is_nullable FROM information_schema.columns
+       WHERE table_schema = 'public' ORDER BY table_name, column_name`,
+    )
+    return columns.rows
+  }
+
+  let schemaBefore: ReadonlyArray<unknown>
+
+  beforeEach(async () => {
+    client = await openEmptyDatabase()
+    await migratedThroughNext(client, migrationsBeforeTheReportInstantIsOptional, async () => {
+      await client.query(
+        `INSERT INTO players (id, email, password_hash, created_at, report_read_at, scaffold)
+         VALUES ($1, 'learner@example.com', 'argon2id-hash', '2026-11-16T08:00:00Z', '2026-12-01T08:00:00Z', 'es')`,
+        [readPlayerId],
+      )
+      schemaBefore = await schemaOf()
+    })
+  })
+
+  afterEach(async () => {
+    await closeWithoutChanges(client)
+  })
+
+  it('keeps the report instant of a player stored before the migration', async () => {
+    const stored = await client.query('SELECT id, report_read_at FROM players')
+
+    expect(stored.rows).toEqual([
+      { id: readPlayerId, report_read_at: new Date('2026-12-01T08:00:00Z') },
+    ])
+  })
+
+  it('stores a player with no report instant', async () => {
+    await client.query(
+      `INSERT INTO players (id, email, password_hash, created_at, scaffold)
+       VALUES ('00000000-0000-4000-8000-0000000000c1', 'newcomer@example.com', 'argon2id-hash',
+         '2026-12-16T08:00:00Z', 'es')`,
+    )
+
+    const stored = await client.query(
+      "SELECT report_read_at FROM players WHERE email = 'newcomer@example.com'",
+    )
+
+    expect(stored.rows).toEqual([{ report_read_at: null }])
+  })
+
+  it('changes no other column and drops none', async () => {
+    const reportInstant = {
+      table_name: 'players',
+      column_name: 'report_read_at',
+      data_type: 'timestamp with time zone',
+    }
+
+    const schemaAfter = await schemaOf()
+
+    expect(schemaBefore).toContainEqual({ ...reportInstant, is_nullable: 'NO' })
+    expect(schemaAfter).toEqual(
+      schemaBefore.map((column) =>
+        JSON.stringify(column) === JSON.stringify({ ...reportInstant, is_nullable: 'NO' })
+          ? { ...reportInstant, is_nullable: 'YES' }
+          : column,
+      ),
+    )
+  })
+})

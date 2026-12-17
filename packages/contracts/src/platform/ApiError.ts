@@ -1,76 +1,12 @@
 import { z } from 'zod'
-import { BuildingKindSchema } from '../town/building/BuildingKind'
-import { NeededWordKindSchema } from '../town/building/NeededWordKind'
-import { ResourceAmountsSchema } from '../town/ResourceAmounts'
 import { ApiErrorKindSchema } from './ApiErrorKind'
-import { InstantSchema, WholeCountSchema } from './Wire'
+import { InstantSchema } from './Wire'
 
 const BareApiErrorSchema = z
   .strictObject({
-    kind: ApiErrorKindSchema.exclude([
-      'WaitingListFull',
-      'NotEnoughPeople',
-      'NotEnoughWords',
-      'NotEnoughResources',
-      'TopLevelReached',
-      'BuildingWorkNotFound',
-      'FeedbackBudgetSpent',
-      'OwnSentenceRefused',
-    ]),
+    kind: ApiErrorKindSchema.exclude(['FeedbackBudgetSpent', 'OwnSentenceRefused']),
   })
   .meta({ id: 'BareApiError' })
-
-const WaitingListFullErrorSchema = z
-  .strictObject({
-    kind: z.literal('WaitingListFull'),
-    params: z.strictObject({ cap: WholeCountSchema }),
-  })
-  .meta({ id: 'WaitingListFullError' })
-
-const NotEnoughPeopleErrorSchema = z
-  .strictObject({
-    kind: z.literal('NotEnoughPeople'),
-    params: z.strictObject({
-      requiredPeople: WholeCountSchema,
-      freePeople: WholeCountSchema,
-    }),
-  })
-  .meta({ id: 'NotEnoughPeopleError' })
-
-const NotEnoughWordsErrorSchema = z
-  .strictObject({
-    kind: z.literal('NotEnoughWords'),
-    params: z.strictObject({
-      needed: WholeCountSchema.positive(),
-      held: WholeCountSchema,
-      standing: NeededWordKindSchema,
-    }),
-  })
-  .meta({ id: 'NotEnoughWordsError' })
-
-const NotEnoughResourcesErrorSchema = z
-  .strictObject({
-    kind: z.literal('NotEnoughResources'),
-    params: z.strictObject({ missing: ResourceAmountsSchema }),
-  })
-  .meta({ id: 'NotEnoughResourcesError' })
-
-const TopLevelReachedErrorSchema = z
-  .strictObject({
-    kind: z.literal('TopLevelReached'),
-    params: z.strictObject({ building: BuildingKindSchema, level: WholeCountSchema }),
-  })
-  .meta({ id: 'TopLevelReachedError' })
-
-const BuildingWorkNotFoundErrorSchema = z
-  .strictObject({
-    kind: z.literal('BuildingWorkNotFound'),
-    params: z.strictObject({
-      building: BuildingKindSchema,
-      level: WholeCountSchema.positive(),
-    }),
-  })
-  .meta({ id: 'BuildingWorkNotFoundError' })
 
 const FeedbackBudgetSpentErrorSchema = z
   .strictObject({
@@ -89,12 +25,6 @@ const OwnSentenceRefusedErrorSchema = z
 export const ApiErrorSchema = z
   .discriminatedUnion('kind', [
     BareApiErrorSchema,
-    WaitingListFullErrorSchema,
-    NotEnoughPeopleErrorSchema,
-    NotEnoughWordsErrorSchema,
-    NotEnoughResourcesErrorSchema,
-    TopLevelReachedErrorSchema,
-    BuildingWorkNotFoundErrorSchema,
     FeedbackBudgetSpentErrorSchema,
     OwnSentenceRefusedErrorSchema,
   ])

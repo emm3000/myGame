@@ -47,24 +47,6 @@ export const mailResetSubject = (): string => `Change your password`
 export const mailResetText = ({ link }: { readonly link: string | number }): string => `Someone asked to change your Townword password. If it was you, open this link and choose a new one:\n\n${String(link)}\n\nThe link works for one hour and only once.\n\nIf you did not ask for this, ignore this email: your password stays the same.`
 export const mailVerificationSubject = (): string => `Confirm your email`
 export const mailVerificationText = ({ link }: { readonly link: string | number }): string => `Open this link to confirm this email for your Townword account:\n\n${String(link)}\n\nThe link works for 24 hours and only once. If it expires, ask for another one from the app.\n\nIf you did not create an account, ignore this email.`
-export const namesPlacesFactory = (): string => `Factory`
-export const namesPlacesFarm = (): string => `Farm`
-export const namesPlacesHomes = (): string => `Homes`
-export const namesPlacesOffice = (): string => `Office`
-export const namesPlacesPowerStation = (): string => `Power station`
-export const namesPlacesSchool = (): string => `School`
-export const namesPlacesStorage = (): string => `Storage`
-export const namesSeasonsFall = (): string => `fall`
-export const namesSeasonsSpring = (): string => `spring`
-export const namesSeasonsSummer = (): string => `summer`
-export const namesSeasonsWinter = (): string => `winter`
-export const namesTownResourcesFood = (): string => `food`
-export const namesTownResourcesMaterial = (): string => `material`
-export const namesTownResourcesMoney = (): string => `money`
-export const namesTownResourcesPower = (): string => `power`
-export const newsLoading = (): string => `Reading the news…`
-export const newsNone = (): string => `No news.`
-export const newsTitle = (): string => `Town News`
 export const passwordResetNewPasswordChanged = (): string => `Your password has changed and we have closed all your sessions.`
 export const passwordResetNewPasswordNewLink = (): string => `Ask for another link`
 export const passwordResetNewPasswordPassword = (): string => `New password`
@@ -98,8 +80,6 @@ export const placementSkip = (): string => `Skip the placement`
 export const placementStart = (): string => `Start the placement`
 export const placementTitle = (): string => `Placement`
 export const placementWaitForOther = (): string => `Wait until your other choice is sent.`
-export const refusalBlankTownName = (): string => `Write a name for your town.`
-export const refusalBuildingWorkNotFound = ({ level }: { readonly level: string | number }): string => `The work for level ${String(level)} is no longer on the list. It may have finished.`
 export const refusalEmailTaken = (): string => `There is already an account with that email. Sign in with it or use another email.`
 export const refusalFeedbackBudgetSpent = (): string => `You have used today's sentence checks. Try again later.`
 export const refusalFrameNotShown = (): string => `This sentence was not ready to compare. Go back to your reviews to see it again.`
@@ -109,33 +89,16 @@ export const refusalLessonAlreadyStudied = (): string => `You already studied th
 export const refusalMailNotSent = (): string => `We could not send it.`
 export const refusalMalformedEmail = (): string => `Enter a valid email, like name@example.com.`
 export const refusalNoSentenceToGrade = (): string => `There is no sentence to compare on this card. Go back to your reviews to see it again.`
-export const refusalNotEnoughPeople = ({ freePeople, requiredPeople }: { readonly freePeople: string | number; readonly requiredPeople: number }): string => `This work needs ${requiredPeople === 1 ? `1 free person` : `${String(requiredPeople)} free people`} and you have ${String(freePeople)}. Build your homes to a higher level.`
-export const refusalNotEnoughResources = (): string => `You do not have enough for this work. Wait until your town makes more.`
-export const refusalNotEnoughWords = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `This level needs ${String(needed)} ${standing === 'stable' ? `words out of learning` : standing === 'retained' ? `learned words` : `learned words`} and you have ${String(held)}. Study new lessons and review the words that are due.`
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Write a sentence first.` : fault === 'tooLong' ? `Write 200 characters or fewer.` : fault === 'noLetter' ? `Write your sentence with words.` : fault === 'notLatin' ? `Write your sentence with English letters.` : `Write your sentence with English letters.`}`
-export const refusalPlayerAlreadyHoldsTown = (): string => `You already have a town. You can have only one.`
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
 export const refusalSentenceAwaitingGrade = (): string => `You already wrote this sentence. Go back to your reviews to say if you had the word.`
 export const refusalSentenceFeedbackUnavailable = (): string => `The check is not available now. Your sentence was not checked. Try again later.`
 export const refusalTokenInvalid = (): string => `That link does not work: it has expired, it was already used or it was never sent. Ask for another one.`
-export const refusalTopLevelReached = ({ level }: { readonly level: string | number }): string => `This building is already at its top level, ${String(level)}.`
-export const refusalTownNotFound = (): string => `You have no town yet. Name it to start it.`
 export const refusalUnexpected = (): string => `We could not reach the server. Try again in a moment.`
 export const refusalUnknownChoice = (): string => `That choice is no longer on the card. Go back to your reviews to see it again.`
 export const refusalUnknownWord = (): string => `That word is not in your lessons. Go back to your reviews.`
-export const refusalWaitingListFull = ({ cap }: { readonly cap: number }): string => `${cap === 1 ? `The waiting list already holds 1 work.` : `The waiting list already holds ${String(cap)} works.`} Wait for one to finish.`
 export const refusalWeakPassword = (): string => `Your password needs at least 8 characters.`
 export const refusalWordNotHeld = (): string => `That word is not in your lessons. Go back to your reviews.`
-export const reportNewsAll = (): string => `Read all the news`
-export const reportNewsBecameCity = (): string => `Your town is now a city.`
-export const reportNewsBuildingWorkFinished = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}: now level ${String(level)}.`
-export const reportNewsBuildingWorkStopped = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `You stopped the work: ${String(place)}, level ${String(level)}.`
-export const reportNewsClose = (): string => `Close the news`
-export const reportNewsLessonStopped = (): string => `You stopped studying a lesson.`
-export const reportNewsLessonStudied = (): string => `You studied a lesson.`
-export const reportNewsRefund = ({ amounts }: { readonly amounts: string | number }): string => `Back to you: ${String(amounts)}`
-export const reportNewsSkillEarned = ({ percent, resource }: { readonly percent: string | number; readonly resource: string | number }): string => `You earned a ${String(resource)} skill: +${String(percent)} % ${String(resource)}.`
-export const reportNewsTitle = (): string => `Town News`
 export const reviewAnswerField = (): string => `Your answer in English`
 export const reviewAskHint = (): string => `Ask for a hint`
 export const reviewBackToToday = (): string => `Back to Today`
@@ -163,7 +126,6 @@ export const reviewRecognitionPrompt = (): string => `What does it mean?`
 export const reviewRetry = (): string => `Try again`
 export const reviewRightAnswer = (): string => `The right answer:`
 export const reviewSentencesOnPhone = (): string => `The reviews left ask you to write a whole sentence. Do them in the app on your phone.`
-export const reviewSkillRates = ({ after, before, resource }: { readonly after: string | number; readonly before: string | number; readonly resource: string | number }): string => `${String(resource)}: +${String(before)} / h, now +${String(after)} / h`
 export const reviewStart = (): string => `Start the reviews`
 export const reviewThisLessonRetained = (): string => `You know every word of this lesson now:`
 export const reviewTitle = (): string => `Reviews`
@@ -183,63 +145,17 @@ export const settingsTitle = (): string => `Settings`
 export const shellNavigationLearn = (): string => `Learn`
 export const shellNavigationMe = (): string => `Me`
 export const shellNavigationToday = (): string => `Today`
-export const shellNavigationTown = (): string => `Town`
 export const shellRetainedWords = ({ count, total }: { readonly count: string | number; readonly total: number }): string => `${String(count)} of ${total === 1 ? `1 word` : `${String(total)} words`} learned`
 export const shellSending = (): string => `Sending…`
 export const shellSignOut = (): string => `Sign out`
 export const shellTitle = (): string => `Townword`
 export const statusTomorrow = ({ time }: { readonly time: string | number }): string => `tomorrow ${String(time)}`
-export const timeToday = ({ time }: { readonly time: string | number }): string => `Today, ${String(time)}`
-export const todayBuildFor = ({ cost }: { readonly cost: string | number }): string => `Build for ${String(cost)}`
 export const todayCanDoNow = (): string => `You can do now`
 export const todayFailed = (): string => `We could not read your lessons.`
-export const todayInProgress = (): string => `In progress`
 export const todayKeepGoing = (): string => `Read more`
-export const todayLocked = (): string => `Locked`
 export const todayNextTitle = (): string => `What is next`
-export const todayNextLevel = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}`
 export const todaySentenceSay = (): string => `Say it`
 export const todayStartHere = (): string => `Start here`
-export const todayWorkReadyIn = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `${String(place)}, level ${String(level)}, ready in`
-export const townAmount = ({ amount, resource }: { readonly amount: string | number; readonly resource: string | number }): string => `${String(amount)} ${String(resource)}`
-export const townBuild = ({ level }: { readonly level: string | number }): string => `Build level ${String(level)}`
-export const townCardReady = ({ level }: { readonly level: string | number }): string => `You can build level ${String(level)}.`
-export const townCostName = ({ resource }: { readonly resource: string | number }): string => `${String(resource)}`
-export const townFull = ({ capacity }: { readonly capacity: string | number }): string => `Full: ${String(capacity)}`
-export const townFullAt = ({ clock }: { readonly clock: string | number }): string => `Full ${String(clock)}`
-export const townInWork = (): string => `In work`
-export const townLabelCity = (): string => `City`
-export const townLabelTown = (): string => `Town`
-export const townLevel = ({ level }: { readonly level: string | number }): string => `Level ${String(level)}`
-export const townNamingField = (): string => `Town name`
-export const townNamingMayor = (): string => `You are the mayor.`
-export const townNamingSubmit = (): string => `Start`
-export const townNamingTitle = (): string => `Name your town`
-export const townNotBuilt = (): string => `Not built`
-export const townPeople = ({ atWork, free }: { readonly atWork: string | number; readonly free: string | number }): string => `People: ${String(free)} free, ${String(atWork)} at work`
-export const townPeopleAtWork = ({ people }: { readonly people: string | number }): string => `People at work: +${String(people)}`
-export const townPeopleShort = ({ free, needed }: { readonly free: string | number; readonly needed: string | number }): string => `People needed: ${String(needed)}. Free: ${String(free)}.`
-export const townRate = ({ rate }: { readonly rate: string | number }): string => `+${String(rate)} / h`
-export const townReadyAt = ({ time }: { readonly time: string | number }): string => `Ready ${String(time)}`
-export const townReadyIn = ({ time }: { readonly time: string | number }): string => `Ready in ${String(time)}`
-export const townSeasonDays = ({ days }: { readonly days: number }): string => `${days === 1 ? `${String(days)} day` : `${String(days)} days`}`
-export const townSeasonEndsIn = ({ season, timeLeft }: { readonly season: string | number; readonly timeLeft: string | number }): string => `${String(season)} ends in ${String(timeLeft)}`
-export const townSeasonLine = ({ season, year }: { readonly season: string | number; readonly year: string | number }): string => `${String(season)}, year ${String(year)}`
-export const townShortMark = (): string => `, you need more`
-export const townShortfall = ({ missing }: { readonly missing: string | number }): string => `You need ${String(missing)} more.`
-export const townStockOf = ({ capacity }: { readonly capacity: string | number }): string => `of ${String(capacity)}`
-export const townStocks = (): string => `In storage`
-export const townTopLevel = (): string => `Top level`
-export const townWordsLearned = ({ count }: { readonly count: string | number }): string => `Learned words: ${String(count)}`
-export const townWordsNeeded = ({ held, needed, standing }: { readonly held: string | number; readonly needed: string | number; readonly standing: 'stable' | 'retained' }): string => `${standing === 'stable' ? `Needs ${String(needed)} words out of learning: ${String(held)} of ${String(needed)}` : standing === 'retained' ? `Needs ${String(needed)} learned words: ${String(held)} of ${String(needed)}` : `Needs ${String(needed)} learned words: ${String(held)} of ${String(needed)}`}`
-export const townWordsReviewed = ({ count }: { readonly count: string | number }): string => `Words out of learning: ${String(count)}`
-export const townWorkDone = (): string => `The work is done. Reading your town again…`
-export const townWorkReady = (): string => `Ready`
-export const townWorkRefund = (): string => `Stop it and all it cost comes back to you. So does the cost of any work on the waiting list that needs it.`
-export const townWorkStop = (): string => `Stop the work`
-export const townWorkStopOf = ({ level, place }: { readonly level: string | number; readonly place: string | number }): string => `Stop the work: ${String(place)}, level ${String(level)}`
-export const townWorkTitle = (): string => `Building work`
-export const townWorkWaitingList = (): string => `Waiting list`
 export const verificationBannerLine = (): string => `Confirm your email`
 export const verificationBannerResend = (): string => `Send again`
 export const verificationBannerSent = (): string => `Sent. Check your email.`

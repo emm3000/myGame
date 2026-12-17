@@ -29,8 +29,8 @@ chromeProgressReaderContract('DrizzleChromeProgressReader', async () => {
     progress: new DrizzleChromeProgressReader(drizzle(pool)),
     signUp: async (playerId) => {
       await pool.query(
-        `INSERT INTO players (id, email, password_hash, created_at, report_read_at, scaffold)
-         VALUES ($1, $2, 'argon2id-hash', '2026-11-05T08:00:00Z', '2026-11-05T08:00:00Z', 'es')`,
+        `INSERT INTO players (id, email, password_hash, created_at, scaffold)
+         VALUES ($1, $2, 'argon2id-hash', '2026-11-05T08:00:00Z', 'es')`,
         [playerId, `${playerId}@example.com`],
       )
     },

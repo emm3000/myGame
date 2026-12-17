@@ -16,13 +16,13 @@ describe('respondRefusal', () => {
     expect(await response.text()).toBe('')
   })
 
-  it('answers a full waiting list as a conflict naming its cap', async () => {
-    const response = await answerOf({ kind: 'WaitingListFull', cap: 2 })
+  it('answers a refused own sentence naming its fault', async () => {
+    const response = await answerOf({ kind: 'OwnSentenceRefused', fault: 'tooLong' })
 
-    expect(response.status).toBe(409)
+    expect(response.status).toBe(422)
     expect(await response.json()).toStrictEqual({
-      kind: 'WaitingListFull',
-      params: { cap: 2 },
+      kind: 'OwnSentenceRefused',
+      params: { fault: 'tooLong' },
     })
   })
 

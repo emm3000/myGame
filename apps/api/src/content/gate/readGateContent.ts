@@ -1,26 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { type BuildingKind, buildingKinds, headwordOf, type TownCatalog } from '@mygame/domain'
+import { headwordOf } from '@mygame/domain'
 import { z } from 'zod'
-import { JsonTownCatalog } from '../infrastructure/json/JsonTownCatalog'
 import { readLessonContentFiles } from '../infrastructure/json/readLessonContentFiles'
 import type { GateContent } from './GateContent'
 
 const englishCatalog = fileURLToPath(
   new URL('../../../../../packages/catalog/en.json', import.meta.url),
 )
-
-const topLevelOf = (catalog: TownCatalog, building: BuildingKind): number => {
-  let top = 0
-  while (catalog.levelOf(building, top + 1) !== undefined) {
-    top += 1
-  }
-  return top
-}
-
-const topBuildingLevelOf = (catalog: TownCatalog): number =>
-  Math.max(...buildingKinds.map((building) => topLevelOf(catalog, building)))
 
 const spokenHeader = 'Lemma,Rank,SFI,U'
 
@@ -65,15 +53,10 @@ const spokenRanksOfFile = (directory: string): ReadonlyMap<string, number> => {
   }
 }
 
-export const readGateContent = (directory: string): GateContent => {
-  const town = JsonTownCatalog.fromDirectory(join(directory, 'town'))
-  return {
-    ...readLessonContentFiles(directory),
-    spokenRanks: spokenRanksOfFile(directory),
-    englishMessages: z
-      .record(z.string(), z.string())
-      .parse(JSON.parse(readFileSync(englishCatalog, 'utf8'))),
-    wordNeed: town.townSettings().wordNeed,
-    topBuildingLevel: topBuildingLevelOf(town),
-  }
-}
+export const readGateContent = (directory: string): GateContent => ({
+  ...readLessonContentFiles(directory),
+  spokenRanks: spokenRanksOfFile(directory),
+  englishMessages: z
+    .record(z.string(), z.string())
+    .parse(JSON.parse(readFileSync(englishCatalog, 'utf8'))),
+})

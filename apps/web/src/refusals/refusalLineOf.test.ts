@@ -9,79 +9,27 @@ it('reads a refusal the api did not answer as a failed exchange', () => {
 })
 
 it('reads a kind that owes params but carries none as a failed exchange', () => {
-  expect(refusalLineOf(es, 'WaitingListFull')).toBe(
+  expect(refusalLineOf(es, 'OwnSentenceRefused')).toBe(
     'No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.',
   )
 })
 
-it('renders a full waiting list from its cap', () => {
+it('renders a refused own sentence from its fault', () => {
   expect(
-    refusalLineOf(es, 'WaitingListFull', { kind: 'WaitingListFull', params: { cap: 4 } }),
-  ).toBe('La lista de espera ya tiene 4 obras. Espera a que termine alguna.')
-})
-
-it('renders too few free people from the people the work needs and the free ones', () => {
-  expect(
-    refusalLineOf(es, 'NotEnoughPeople', {
-      kind: 'NotEnoughPeople',
-      params: { requiredPeople: 1, freePeople: 0 },
+    refusalLineOf(es, 'OwnSentenceRefused', {
+      kind: 'OwnSentenceRefused',
+      params: { fault: 'tooLong' },
     }),
-  ).toBe('Esta obra necesita 1 persona libre y tienes 0. Sube el nivel de tus hogares.')
+  ).toBe('Escribe 200 caracteres o menos.')
 })
 
-it('renders too few stable words as words out of learning', () => {
+it('renders a spent feedback budget as its line', () => {
   expect(
-    refusalLineOf(es, 'NotEnoughWords', {
-      kind: 'NotEnoughWords',
-      params: { needed: 10, held: 9, standing: 'stable' },
+    refusalLineOf(es, 'FeedbackBudgetSpent', {
+      kind: 'FeedbackBudgetSpent',
+      params: { nextAt: '2026-12-17T08:00:00.000Z' },
     }),
-  ).toBe(
-    'Este nivel necesita 10 palabras fuera de aprendizaje y tienes 9. Estudia lecciones nuevas y repasa las palabras que te tocan.',
-  )
-})
-
-it('renders too few retained words as learned words', () => {
-  expect(
-    refusalLineOf(es, 'NotEnoughWords', {
-      kind: 'NotEnoughWords',
-      params: { needed: 50, held: 49, standing: 'retained' },
-    }),
-  ).toBe(
-    'Este nivel necesita 50 palabras aprendidas y tienes 49. Estudia lecciones nuevas y repasa las palabras que te tocan.',
-  )
-})
-
-it('renders a town shortfall as its line', () => {
-  expect(
-    refusalLineOf(es, 'NotEnoughResources', {
-      kind: 'NotEnoughResources',
-      params: { missing: { money: 40, food: 0, power: 0, material: 0 } },
-    }),
-  ).toBe('No tienes recursos suficientes para esta obra. Espera a que crezcan tus reservas.')
-})
-
-it('renders a top level from its level', () => {
-  expect(
-    refusalLineOf(es, 'TopLevelReached', {
-      kind: 'TopLevelReached',
-      params: { building: 'farm', level: 10 },
-    }),
-  ).toBe('Este edificio ya está en su nivel más alto, el 10.')
-})
-
-it('renders work that is not there from its level', () => {
-  expect(
-    refusalLineOf(es, 'BuildingWorkNotFound', {
-      kind: 'BuildingWorkNotFound',
-      params: { building: 'farm', level: 2 },
-    }),
-  ).toBe('La obra del nivel 2 ya no está en la lista. Quizá ya terminó.')
-})
-
-it('renders a second town from its line', () => {
-  expect(refusalLineOf(es, 'PlayerAlreadyHoldsTown', { kind: 'PlayerAlreadyHoldsTown' })).toBe(
-    'Ya tienes un pueblo. Solo puedes tener uno.',
-  )
+  ).toBe('Ya usaste las revisiones de frases de hoy. Inténtalo más tarde.')
 })
 
 it('reads a refusal from the catalog it is given', () => {
@@ -90,6 +38,9 @@ it('reads a refusal from the catalog it is given', () => {
 
 it('renders a refusal with params from the catalog it is given', () => {
   expect(
-    refusalLineOf(en, 'WaitingListFull', { kind: 'WaitingListFull', params: { cap: 4 } }),
-  ).toBe('The waiting list already holds 4 works. Wait for one to finish.')
+    refusalLineOf(en, 'OwnSentenceRefused', {
+      kind: 'OwnSentenceRefused',
+      params: { fault: 'blank' },
+    }),
+  ).toBe('Write a sentence first.')
 })

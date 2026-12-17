@@ -161,11 +161,9 @@
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
-                      "#placement/**",
-                      "**/report/**",
-                      "#report/**"
+                      "#placement/**"
                     ],
-                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -192,11 +190,9 @@
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
-                      "#placement/**",
-                      "**/report/**",
-                      "#report/**"
+                      "#placement/**"
                     ],
-                    "message": "ADR 052: content imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: content imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -221,11 +217,9 @@
                       "**/learning/**",
                       "#learning/**",
                       "**/placement/**",
-                      "#placement/**",
-                      "**/report/**",
-                      "#report/**"
+                      "#placement/**"
                     ],
-                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -244,15 +238,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/learning/**",
-                      "#learning/**",
-                      "**/placement/**",
-                      "#placement/**",
-                      "**/report/**",
-                      "#report/**"
-                    ],
-                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "group": ["**/learning/**", "#learning/**", "**/placement/**", "#placement/**"],
+                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -271,48 +258,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/placement/**", "#placement/**", "**/report/**", "#report/**"],
-                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/placement/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["**/report/**", "#report/**"],
-                    "message": "ADR 052: placement imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/report/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
                     "group": ["**/placement/**", "#placement/**"],
-                    "message": "ADR 052: report imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -342,13 +289,11 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/report/**",
-                      "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: platform imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -374,13 +319,11 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/report/**",
-                      "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: account imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -404,13 +347,11 @@
                       "#learning/**",
                       "**/placement/**",
                       "#placement/**",
-                      "**/report/**",
-                      "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: town imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -432,13 +373,11 @@
                     "group": [
                       "**/placement/**",
                       "#placement/**",
-                      "**/report/**",
-                      "#report/**",
                       "!**/infrastructure/persistence/*Tables",
                       "!**/infrastructure/persistence/*FromRow",
                       "!**/infrastructure/persistence/*Columns"
                     ],
-                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 052: learning imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement."
                   }
                 ]
               }
@@ -448,63 +387,7 @@
       }
     },
     {
-      "includes": ["apps/api/src/placement/**/infrastructure/persistence/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**/report/**",
-                      "#report/**",
-                      "!**/infrastructure/persistence/*Tables",
-                      "!**/infrastructure/persistence/*FromRow",
-                      "!**/infrastructure/persistence/*Columns"
-                    ],
-                    "message": "ADR 052: placement imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/api/src/report/**/infrastructure/persistence/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**/placement/**",
-                      "#placement/**",
-                      "!**/infrastructure/persistence/*Tables",
-                      "!**/infrastructure/persistence/*FromRow",
-                      "!**/infrastructure/persistence/*Columns"
-                    ],
-                    "message": "ADR 052: report imports only from a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": [
-        "packages/domain/src/platform/**",
-        "packages/domain/src/memory/**",
-        "packages/domain/src/season/**"
-      ],
+      "includes": ["packages/domain/src/platform/**", "packages/domain/src/memory/**"],
       "linter": {
         "rules": {
           "style": {
@@ -518,16 +401,12 @@
                       "#content/**/application/**",
                       "**/account/**/application/**",
                       "#account/**/application/**",
-                      "**/town/**/application/**",
-                      "#town/**/application/**",
                       "**/learning/**/application/**",
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
+                      "#placement/**/application/**"
                     ],
-                    "message": "ADR 055: platform imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 055: platform imports an application/ folder only of a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -549,16 +428,12 @@
                     "group": [
                       "**/account/**/application/**",
                       "#account/**/application/**",
-                      "**/town/**/application/**",
-                      "#town/**/application/**",
                       "**/learning/**/application/**",
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
+                      "#placement/**/application/**"
                     ],
-                    "message": "ADR 055: content imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 055: content imports an application/ folder only of a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -578,43 +453,12 @@
                 "patterns": [
                   {
                     "group": [
-                      "**/town/**/application/**",
-                      "#town/**/application/**",
                       "**/learning/**/application/**",
                       "#learning/**/application/**",
                       "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
+                      "#placement/**/application/**"
                     ],
-                    "message": "ADR 055: account imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["packages/domain/src/town/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**/learning/**/application/**",
-                      "#learning/**/application/**",
-                      "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
-                    ],
-                    "message": "ADR 055: town imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 055: account imports an application/ folder only of a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }
@@ -633,53 +477,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "**/placement/**/application/**",
-                      "#placement/**/application/**",
-                      "**/report/**/application/**",
-                      "#report/**/application/**"
-                    ],
-                    "message": "ADR 055: learning imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["packages/domain/src/placement/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["**/report/**/application/**", "#report/**/application/**"],
-                    "message": "ADR 055: placement imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["packages/domain/src/report/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
                     "group": ["**/placement/**/application/**", "#placement/**/application/**"],
-                    "message": "ADR 055: report imports an application/ folder only of a feature to its left: platform <- content <- account <- town <- learning <- placement, report."
+                    "message": "ADR 055: learning imports an application/ folder only of a feature to its left: platform <- content <- account <- learning <- placement."
                   }
                 ]
               }

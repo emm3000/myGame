@@ -7,7 +7,6 @@ function aPlayer(id: string, email: string): typeof players.$inferInsert {
     email,
     passwordHash: 'argon2id-hash',
     createdAt: new Date('2026-09-22T08:00:00Z'),
-    reportReadAt: new Date('2026-09-22T08:00:00Z'),
     scaffold: 'es',
   }
 }

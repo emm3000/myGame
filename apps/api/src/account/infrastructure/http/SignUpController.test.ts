@@ -14,6 +14,7 @@ import {
   movableClock,
   playersWithEmail,
   post,
+  readRows,
   sessionCookieOf,
   storedSessionKeys,
   tokenOf,
@@ -166,6 +167,26 @@ describe('the sign-up route', () => {
     expect(PlayerSchema.parse(await response.json()).emailVerified).toBe(false)
     expect(await isEmailVerified(sessionCookieOf(response))).toBe(false)
   })
+
+  it('a new player signs up with no report instant', async () => {
+    const response = await signUpAna()
+
+    expect(response.status).toBe(201)
+    expect(await readRows('SELECT report_read_at FROM players')).toEqual([{ report_read_at: null }])
+  })
+
+  it.each(['/auth/sign-up', '/auth/sign-up/native'])(
+    'signs up on %s an older client that sends a field the request no longer names',
+    async (route) => {
+      const response = await app.request(
+        route,
+        post({ ...anasSignUp, retiredField: 'Maple Grove' }),
+      )
+
+      expect(response.status).toBe(201)
+      expect(await playersWithEmail(anasSignUp.email)).toBe(1)
+    },
+  )
 
   it('signs up even when the mail cannot be sent', async () => {
     const failingApp = createApp({ ...server, clock, mailer: MemoryMailer.failing() })

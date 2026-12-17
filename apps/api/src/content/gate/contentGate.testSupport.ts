@@ -1,5 +1,5 @@
 import type { GrammarContent, TextsContent } from '@mygame/contracts'
-import type { LaterFrame, WordNeed } from '@mygame/domain'
+import type { LaterFrame } from '@mygame/domain'
 import type { LexiconEntry } from '../infrastructure/json/readLessonContentFiles'
 import type { GateContent } from './GateContent'
 
@@ -14,8 +14,6 @@ type ContentParts = {
   readonly ranks: ReadonlyMap<string, number>
   readonly forms: ReadonlyMap<string, ReadonlySet<string>>
   readonly englishMessages: Readonly<Record<string, string>>
-  readonly wordNeed: WordNeed
-  readonly topBuildingLevel: number
   readonly texts: ReadonlyArray<RunningText>
 }
 
@@ -194,8 +192,6 @@ const lessonOneParts = (): ContentParts => ({
   ranks: new Map(fixtureRanks),
   forms: fixtureForms(),
   englishMessages: {},
-  wordNeed: { fromLevel: 3, perLevel: 10, retainedFromLevel: 7 },
-  topBuildingLevel: 10,
   texts: [],
 })
 
@@ -221,9 +217,7 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
     grammar: { structures: [...parts.structures], irregularVerbs: [...parts.irregularVerbs] },
     forms: parts.forms,
     englishMessages: parts.englishMessages,
-    wordNeed: parts.wordNeed,
     spokenRanks: new Map(),
-    topBuildingLevel: parts.topBuildingLevel,
     texts: [...parts.texts],
   }
 }
