@@ -8,7 +8,7 @@ internal val Tab.root: Destination
     get() = when (this) {
         Tab.Home -> Destination.Home
         Tab.Review -> Destination.ReviewTab
-        Tab.Me -> Destination.Settings
+        Tab.Me -> Destination.Me
     }
 
 internal fun List<NavKey>.openTab(): Tab? {

@@ -35,8 +35,8 @@ class TabExitNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `signs out from the foot of Me`() {
-        signedInOnMe()
+    fun `signs out from the foot of Settings`() {
+        signedInOnSettings()
 
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         sessions.answerSignOut()
@@ -47,14 +47,14 @@ class TabExitNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `keeps Me shown when the Review tab is tapped while signing out`() {
-        signedInOnMe()
+    fun `keeps Settings shown when the Review tab is tapped while signing out`() {
+        signedInOnSettings()
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         tab("Repaso").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNode(hasText("Yo").and(isHeading())).assertExists()
+        composeRule.onNode(hasText("Ajustes").and(isHeading())).assertExists()
     }
 }

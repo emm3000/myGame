@@ -113,7 +113,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `opens the reviews due as the Review tab`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me, Destination.Settings)
 
         navigatorOf(backStack).openTab(Tab.Review)
 
@@ -151,13 +151,13 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `opens no lessons while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me, Destination.Settings)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.openTab(Tab.Review)
 
-        assertEquals(listOf(Destination.Home, Destination.Settings), backStack)
+        assertEquals(listOf(Destination.Home, Destination.Me, Destination.Settings), backStack)
     }
 
     @Test
@@ -207,7 +207,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `disables the tabs while signing out`() {
-        val navigator: Navigator = navigatorOf(mutableListOf(Destination.Home, Destination.Settings))
+        val navigator: Navigator = navigatorOf(mutableListOf(Destination.Home, Destination.Me, Destination.Settings))
 
         navigator.signingOut()
 
@@ -216,7 +216,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `enables the tabs again for the next session`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me, Destination.Settings)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
         navigator.signedOut(isSessionEnded = false)
@@ -231,7 +231,7 @@ class NavigatorSessionTest : NavigatorFixture() {
     fun `leaves sign-in alone with the session-ended line when the session ends on any signed-in screen`() = runTest {
         val signedInStacks: List<MutableList<NavKey>> = listOf(
             mutableListOf(Destination.Home),
-            mutableListOf(Destination.Home, Destination.Settings),
+            mutableListOf(Destination.Home, Destination.Me, Destination.Settings),
             mutableListOf(Destination.Home, Destination.ReviewTab, courseText),
             mutableListOf(Destination.Home, Destination.ReviewTab),
         )

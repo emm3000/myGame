@@ -75,21 +75,17 @@ class MainActivityReminderTapTest {
 
         composeRule.runOnIdle { activity.recreate() }
 
-        waitForLine(DARK_PICK)
+        waitFor(settingsDoor)
     }
 
     private fun openMe() {
         waitFor(hasContentDescription(ME_TAB).and(hasClickAction()))
         composeRule.onNode(hasContentDescription(ME_TAB).and(hasClickAction())).performClick()
-        waitForLine(DARK_PICK)
+        waitFor(settingsDoor)
     }
 
     private fun reminderTap(): Intent =
         Intent(application, MainActivity::class.java).putExtra(MainActivity.STUDY_REMINDER_TAP, true)
-
-    private fun waitForLine(line: String) {
-        waitFor(hasText(line))
-    }
 
     private fun waitFor(matcher: SemanticsMatcher) {
         composeRule.waitUntil(WAIT_MILLIS) {
@@ -106,6 +102,6 @@ class MainActivityReminderTapTest {
         const val WAIT_MILLIS: Long = 5_000
         const val HOME_TITLE: String = "Inicio"
         const val ME_TAB: String = "Yo"
-        const val DARK_PICK: String = "Oscuro"
+        val settingsDoor: SemanticsMatcher = hasText("Ajustes").and(hasClickAction())
     }
 }

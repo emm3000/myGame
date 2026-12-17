@@ -21,7 +21,8 @@ class SignedInFrameNavigationTest(private val screen: Screen) : AppNavigationFix
     enum class Screen(val stack: List<Destination>) {
         Home(listOf(Destination.Home)),
         Lessons(listOf(Destination.Home, Destination.ReviewTab)),
-        Settings(listOf(Destination.Home, Destination.Settings)),
+        Me(listOf(Destination.Home, Destination.Me)),
+        Settings(listOf(Destination.Home, Destination.Me, Destination.Settings)),
         LessonsText(listOf(Destination.Home, Destination.ReviewTab, Destination.LessonsText(TextId("text-1")))),
     }
 

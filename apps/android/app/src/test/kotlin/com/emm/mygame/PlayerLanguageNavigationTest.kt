@@ -62,8 +62,8 @@ class PlayerLanguageNavigationTest {
         composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Home") + headingsOf("Inicio") > 0 }
     }
 
-    private fun showMe(language: PlayerLanguage) {
-        show(language, Destination.Home, Destination.Settings)
+    private fun showSettings(language: PlayerLanguage) {
+        show(language, Destination.Home, Destination.Me, Destination.Settings)
         waitForLine("Sign out", "Salir")
     }
 
@@ -140,21 +140,21 @@ class PlayerLanguageNavigationTest {
     }
 
     @Test
-    fun `keeps Me in the player's language while it signs out`() {
-        showMe(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+    fun `keeps Settings in the player's language while it signs out`() {
+        showSettings(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         composeRule.waitForIdle()
         latestRead.value = null
         composeRule.waitForIdle()
 
-        composeRule.onAllNodes(hasText("Yo") and isHeading()).assertCountEquals(1)
-        composeRule.onAllNodes(hasText("Me") and isHeading()).assertCountEquals(0)
+        composeRule.onAllNodes(hasText("Ajustes") and isHeading()).assertCountEquals(1)
+        composeRule.onAllNodes(hasText("Settings") and isHeading()).assertCountEquals(0)
     }
 
     @Test
     fun `keeps every link open after a sign-out that forgets the player's language`() {
-        showMe(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+        showSettings(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -175,7 +175,7 @@ class PlayerLanguageNavigationTest {
     fun `draws the next player's banner in the phone's English before any language read answers`() {
         val unverifiedEnglishPlayer: SignedInPlayer =
             SignedInPlayer("noah@example.com", isEmailVerified = false, scaffold = PlayerScaffold.None)
-        showMe(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
+        showSettings(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Scaffold))
 
         composeRule.onNodeWithText("Salir").performScrollTo().performClick()
         composeRule.waitForIdle()

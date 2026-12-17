@@ -24,11 +24,11 @@ class NavigatorTextTest {
 
     @Test
     fun `opens a text from the screen that asked for it only`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me)
 
         navigatorOf(backStack).openAbove(Destination.ReviewTab, courseText)
 
-        assertEquals(listOf(Destination.Home, Destination.Settings), backStack)
+        assertEquals(listOf(Destination.Home, Destination.Me), backStack)
     }
 
     @Test

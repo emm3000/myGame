@@ -38,9 +38,9 @@ class SignOutRebuildTest {
         RebuildHostActivity.shown = null
     }
 
-    private fun signingOutOnARecreatedMe() {
+    private fun signingOutOnRecreatedSettings() {
         RebuildHostActivity.shown =
-            RebuildHostActivity.Shown(app, listOf(Destination.Home, Destination.Settings))
+            RebuildHostActivity.Shown(app, listOf(Destination.Home, Destination.Me, Destination.Settings))
         val host: ActivityController<RebuildHostActivity> =
             Robolectric.buildActivity(RebuildHostActivity::class.java).setup()
         waitForLine("Salir")
@@ -58,7 +58,7 @@ class SignOutRebuildTest {
 
     @Test
     fun `opens the links for the next session once a sign-out survives a recreation`() {
-        signingOutOnARecreatedMe()
+        signingOutOnRecreatedSettings()
 
         repeat(SIGNED_OUT_READS) { sessions.answerRestore(RestoreResult.SignedOut) }
         sessions.answerSignOut()
@@ -72,12 +72,12 @@ class SignOutRebuildTest {
 
     @Test
     fun `keeps the Review tab shut when the activity is recreated mid-sign-out`() {
-        signingOutOnARecreatedMe()
+        signingOutOnRecreatedSettings()
 
         composeRule.onNode(reviewTab).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNode(hasText("Yo").and(isHeading())).assertExists()
+        composeRule.onNode(hasText("Ajustes").and(isHeading())).assertExists()
     }
 
     private val reviewTab: SemanticsMatcher =

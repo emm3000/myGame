@@ -13,11 +13,14 @@ class LearnerShellNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `the bar counts the learner's reviews due over Me`() {
-        showingStack(
-            Destination.Home,
-            Destination.Settings,
-            learnerRead = reviewsDue,
-        )
+        showingStack(Destination.Home, Destination.Me, learnerRead = reviewsDue)
+
+        waitedFor(hasContentDescription(REVIEWS_DUE)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the bar counts the learner's reviews due over Settings`() {
+        showingStack(Destination.Home, Destination.Me, Destination.Settings, learnerRead = reviewsDue)
 
         waitedFor(hasContentDescription(REVIEWS_DUE)).assertIsDisplayed()
     }

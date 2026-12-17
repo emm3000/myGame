@@ -169,7 +169,7 @@ class SettingsReminderScreenTest {
     }
 
     @Test
-    fun `draws the reminder's offer at the top of Me while it is offered`() {
+    fun `draws the reminder's offer at the top of Settings while it is offered`() {
         draw(firstReminder.copy(isOffered = true))
 
         composeRule.onNodeWithText(REMINDER_OFFER).assertIsDisplayed()

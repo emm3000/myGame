@@ -52,7 +52,7 @@ private const val REMINDER_TITLE: String = "Recordatorio de estudio"
 private const val OUTAGE_LINE: String = "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
 private const val RETRY: String = "Volver a intentarlo"
 private const val SIGN_OUT: String = "Salir"
-private const val ME_TAB_WORD: String = "Yo"
+private const val TITLE: String = "Ajustes"
 private const val OPEN_NOTIFICATION_SETTINGS: String = "Abrir los ajustes de notificaciones"
 private val timeSteps: List<String> =
     listOf("Una hora antes", "Una hora después", "Cinco minutos antes", "Cinco minutos después")
@@ -194,11 +194,11 @@ class SettingsScreenTest {
         restoration.setContent { ShortWindowScreen(shown.value) }
         shown.value = untouched.copy(change = SettingsUiState.Change.Saved)
         composeRule.waitForIdle()
-        composeRule.onNode(hasText(ME_TAB_WORD) and isHeading()).performScrollTo()
+        composeRule.onNode(hasText(TITLE) and isHeading()).performScrollTo()
 
         restoration.emulateSavedInstanceStateRestore()
 
-        assertFullyInView(ME_TAB_WORD)
+        assertFullyInView(TITLE)
     }
 
     @Test
@@ -276,17 +276,17 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `reads the Me tab's word as the heading`() {
+    fun `reads its title as the heading`() {
         draw(untouched)
 
-        composeRule.onNode(hasText(ME_TAB_WORD) and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText(TITLE) and isHeading()).assertIsDisplayed()
     }
 
     @Test
-    fun `labels the loading with the Me tab's word`() {
+    fun `labels the loading with the title of Settings`() {
         draw(SettingsUiState.Loading)
 
-        composeRule.onNode(hasContentDescription(ME_TAB_WORD)).assertExists()
+        composeRule.onNode(hasContentDescription(TITLE)).assertExists()
     }
 
     @Test

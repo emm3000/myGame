@@ -15,12 +15,12 @@ class NavigatorTabTest : NavigatorFixture() {
 
         navigatorOf(backStack).openTab(Tab.Me)
 
-        assertEquals(listOf(Destination.Home, Destination.Settings), backStack)
+        assertEquals(listOf(Destination.Home, Destination.Me), backStack)
     }
 
     @Test
     fun `the Home tab cuts the stack to Home alone`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me)
 
         navigatorOf(backStack).openTab(Tab.Home)
 
@@ -37,8 +37,18 @@ class NavigatorTabTest : NavigatorFixture() {
     }
 
     @Test
+    fun `a tab change closes Settings`() {
+        val backStack: MutableList<NavKey> =
+            mutableListOf(Destination.Home, Destination.Me, Destination.Settings)
+
+        navigatorOf(backStack).openTab(Tab.Review)
+
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
+    }
+
+    @Test
     fun `back on a tab's root shows Home`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me)
 
         navigatorOf(backStack).back()
 
@@ -67,7 +77,8 @@ class NavigatorTabTest : NavigatorFixture() {
     fun `the open tab is read from the stack`() {
         assertEquals(Tab.Review, listOf(Destination.Home, Destination.ReviewTab, courseText).openTab())
         assertEquals(Tab.Home, listOf<NavKey>(Destination.Home).openTab())
-        assertEquals(Tab.Me, listOf(Destination.Home, Destination.Settings).openTab())
+        assertEquals(Tab.Me, listOf(Destination.Home, Destination.Me).openTab())
+        assertEquals(Tab.Me, listOf(Destination.Home, Destination.Me, Destination.Settings).openTab())
     }
 
     @Test
