@@ -53,7 +53,7 @@
     <string name="lessons_step_not_studied">Sin estudiar</string>
     <string name="lessons_step_now">Ahora</string>
     <string name="lessons_texts">Para leer</string>
-    <string name="lessons_title">Aprender</string>
+    <string name="lessons_title">Inicio</string>
     <string name="lessons_topic_day_to_day">Día a día</string>
     <string name="lessons_topic_studied">{studied} de {total} lecciones estudiadas</string>
     <string name="lessons_topic_work">En el trabajo</string>

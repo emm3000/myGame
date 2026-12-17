@@ -84,18 +84,18 @@ class LessonsLanguageTest {
     }
 
     @Test
-    fun `draws Learn in Spanish in the Spanish phase`() {
+    fun `draws Home in Spanish in the Spanish phase`() {
         show(spanishPhase)
 
-        assertDrawn("Aprender", "Día a día", "Lección 1", "Estudiar la lección 1", "0 de 2 lecciones estudiadas")
-        assertNotDrawn("Learn", "Day to day", "Lesson 1", "Study lesson 1", "0 of 2 lessons studied")
+        assertDrawn("Inicio", "Día a día", "Lección 1", "Estudiar la lección 1", "0 de 2 lecciones estudiadas")
+        assertNotDrawn("Home", "Day to day", "Lesson 1", "Study lesson 1", "0 of 2 lessons studied")
     }
 
     @Test
     fun `draws English over Spanish in the both phase`() {
         show(bothPhase)
 
-        assertEnglishOverSpanish("Learn", "Aprender")
+        assertEnglishOverSpanish("Home", "Inicio")
         assertEnglishOverSpanish("Lesson 1", "Lección 1")
         assertEnglishOverSpanish("Day to day", "Día a día")
         assertEnglishOverSpanish("Study lesson 1", "Estudiar la lección 1")
@@ -103,20 +103,20 @@ class LessonsLanguageTest {
     }
 
     @Test
-    fun `draws Learn in English in the English phase`() {
+    fun `draws Home in English in the English phase`() {
         show(englishPhase)
 
-        assertDrawn("Learn", "Day to day", "Lesson 1", "Study lesson 1", "0 of 2 lessons studied")
-        assertNotDrawn("Aprender", "Día a día", "Lección 1", "0 de 2 lecciones estudiadas")
+        assertDrawn("Home", "Day to day", "Lesson 1", "Study lesson 1", "0 of 2 lessons studied")
+        assertNotDrawn("Inicio", "Día a día", "Lección 1", "0 de 2 lecciones estudiadas")
     }
 
     @Test
     @Config(qualifiers = "es")
-    fun `draws Learn in English under none`() {
+    fun `draws Home in English under none`() {
         show(noScaffold, refusedStart)
 
-        assertDrawn("Learn", "Lesson 1", "At work", englishRefusal)
-        assertNotDrawn("Aprender", "Lección 1", "En el trabajo", spanishRefusal)
+        assertDrawn("Home", "Lesson 1", "At work", englishRefusal)
+        assertNotDrawn("Inicio", "Lección 1", "En el trabajo", spanishRefusal)
     }
 
     @Test
@@ -136,10 +136,10 @@ class LessonsLanguageTest {
     }
 
     @Test
-    fun `draws an unreachable Learn in Spanish with the retry in English in the English phase`() {
+    fun `draws an unreachable Home in Spanish with the retry in English in the English phase`() {
         show(englishPhase, LessonsUiState.Failed)
 
-        assertDrawn("Learn", "Try again", "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.")
+        assertDrawn("Home", "Try again", "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.")
         assertNotDrawn("Volver a intentarlo", "We could not reach the server. Try again in a moment.")
     }
 }

@@ -35,7 +35,7 @@ class MainActivityVerifyLinkTest {
 
     private val landingTitle: SemanticsMatcher = isHeading() and hasText(LANDING_TITLE)
 
-    private val todayLoading: SemanticsMatcher = hasContentDescription(TODAY_LOADING)
+    private val homeLoading: SemanticsMatcher = hasContentDescription(HOME_LOADING)
 
     private val bannerResend: SemanticsMatcher = hasClickAction() and hasText(BANNER_RESEND)
 
@@ -81,7 +81,7 @@ class MainActivityVerifyLinkTest {
     fun `a mailed verification link that reaches the open app opens the confirm-email landing`() {
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
-        waitFor(todayLoading)
+        waitFor(homeLoading)
 
         activity.newIntent(mailedLink())
 
@@ -89,7 +89,7 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
-    fun `back from a verification link returns a signed-in player to Today`() {
+    fun `back from a verification link returns a signed-in player to Home`() {
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
@@ -98,7 +98,7 @@ class MainActivityVerifyLinkTest {
 
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
     }
 
     @Test
@@ -115,16 +115,16 @@ class MainActivityVerifyLinkTest {
     }
 
     @Test
-    fun `a confirmed email heads a signed-in player to Today`() {
+    fun `a confirmed email heads a signed-in player to Home`() {
         application.sessions.answerRestore(unverifiedSession)
         Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
         application.sessions.answerEmailVerification(EmailVerificationResult.Verified)
         waitFor(hasText(VERIFIED))
         application.sessions.answerRestore(verifiedSession)
 
-        composeRule.onNode(hasClickAction() and hasText(TO_TODAY)).performClick()
+        composeRule.onNode(hasClickAction() and hasText(TO_HOME)).performClick()
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
     }
 
     @Test
@@ -135,31 +135,31 @@ class MainActivityVerifyLinkTest {
         waitFor(hasText(VERIFIED))
         application.sessions.answerRestore(RestoreResult.SignedOut)
 
-        composeRule.onNode(hasClickAction() and hasText(TO_TODAY)).performClick()
+        composeRule.onNode(hasClickAction() and hasText(TO_HOME)).performClick()
 
         composeRule.waitForIdle()
         composeRule.onNode(hasClickAction() and hasText(SIGN_IN)).assertExists()
     }
 
     @Test
-    fun `Today draws no banner once a mailed link confirmed the email`() {
-        val activity: ActivityController<MainActivity> = openTodayWithBanner()
+    fun `Home draws no banner once a mailed link confirmed the email`() {
+        val activity: ActivityController<MainActivity> = openHomeWithBanner()
         activity.newIntent(mailedLink())
         application.sessions.answerEmailVerification(EmailVerificationResult.Verified)
         waitFor(hasText(VERIFIED))
         application.sessions.answerRestore(verifiedSession)
         application.sessions.answerRestore(verifiedSession)
 
-        composeRule.onNode(hasClickAction() and hasText(TO_TODAY)).performClick()
+        composeRule.onNode(hasClickAction() and hasText(TO_HOME)).performClick()
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
         composeRule.waitForIdle()
         composeRule.onAllNodes(bannerResend).assertCountEquals(0)
     }
 
     @Test
-    fun `Today draws the banner again when the email is still unconfirmed`() {
-        val activity: ActivityController<MainActivity> = openTodayWithBanner()
+    fun `Home draws the banner again when the email is still unconfirmed`() {
+        val activity: ActivityController<MainActivity> = openHomeWithBanner()
         activity.newIntent(mailedLink())
         application.sessions.answerEmailVerification(EmailVerificationResult.LinkRefused)
         waitFor(hasText(LINK_REFUSED))
@@ -168,7 +168,7 @@ class MainActivityVerifyLinkTest {
 
         composeRule.onNode(hasClickAction() and hasText(TO_SIGN_IN)).performClick()
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
         waitFor(bannerResend)
     }
 
@@ -179,15 +179,15 @@ class MainActivityVerifyLinkTest {
 
         Robolectric.buildActivity(MainActivity::class.java, replayed).setup()
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
         composeRule.onAllNodes(landingTitle).assertCountEquals(0)
     }
 
-    private fun openTodayWithBanner(): ActivityController<MainActivity> {
+    private fun openHomeWithBanner(): ActivityController<MainActivity> {
         application.sessions.answerRestore(unverifiedSession)
         application.sessions.answerRestore(unverifiedSession)
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
-        waitFor(todayLoading)
+        waitFor(homeLoading)
         waitFor(bannerResend)
         return activity
     }
@@ -206,10 +206,10 @@ class MainActivityVerifyLinkTest {
         const val MAILED_LINK: String = "https://mygame.emm3000.com/verify-email?token=iJN9MLrLjGkKfEnbunuO4ZCbRS0xRy0Y"
         const val TOKENLESS_LINK: String = "https://mygame.emm3000.com/verify-email"
         const val LANDING_TITLE: String = "Confirma tu correo"
-        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
+        const val HOME_LOADING: String = "Estamos leyendo tus lecciones…"
         const val BANNER_RESEND: String = "Reenviar"
         const val VERIFIED: String = "Tu correo queda confirmado."
-        const val TO_TODAY: String = "Ir a Hoy"
+        const val TO_HOME: String = "Ir a Inicio"
         const val LINK_REFUSED: String = "Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro."
         const val TO_SIGN_IN: String = "Entra"
         const val SIGN_IN: String = "Entrar"

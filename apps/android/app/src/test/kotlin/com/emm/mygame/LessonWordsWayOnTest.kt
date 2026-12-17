@@ -40,7 +40,7 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
     @Test
     fun `a lesson's words and its sentences draw their way on, and no dock is drawn`() {
         showing(
-            Destination.Today,
+            Destination.Home,
             Destination.LessonWords(firstLesson),
             learnerRead = learnerReading(listOf(homeWord, waterWord)),
         )
@@ -61,7 +61,7 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
     @Test
     fun `the spent page's way on returns to the screen that opened the lesson's words`() {
         showing(
-            Destination.Today,
+            Destination.Home,
             Destination.LessonWords(firstLesson),
             learnerRead = learnerReading(emptyList()),
         )
@@ -69,8 +69,8 @@ class LessonWordsWayOnTest : SignedInScreenFixture() {
 
         composeRule.onNode(wayOn(CONTINUE)).assert(inScroll).performScrollTo().performClick()
 
-        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Today }
-        assertEquals(listOf(Destination.Today), shownStack?.toList())
+        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Home }
+        assertEquals(listOf(Destination.Home), shownStack?.toList())
     }
 
     private companion object {

@@ -304,7 +304,7 @@ class PathScreenTest {
             MyGameText(text = "Placement offer", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
         }
 
-        composeRule.onNodeWithText("Aprender").assertIsDisplayed()
+        composeRule.onNodeWithText("Inicio").assertIsDisplayed()
         composeRule.onNodeWithText("Placement offer").assertIsDisplayed()
     }
 
@@ -326,7 +326,7 @@ class PathScreenTest {
         )
 
         composeRule.onNode(hasText("Theme 2")).assertIsDisplayed()
-        composeRule.onNodeWithText("Aprender").assertIsNotDisplayed()
+        composeRule.onNodeWithText("Inicio").assertIsNotDisplayed()
     }
 
     @Test
@@ -336,7 +336,7 @@ class PathScreenTest {
 
         composeRule.onNode(hasText("At the market")).assertIsDisplayed()
         composeRule.onNode(isSelectable() and hasText("En el trabajo")).assertIsDisplayed()
-        composeRule.onNodeWithText("Aprender").assertDoesNotExist()
+        composeRule.onNodeWithText("Inicio").assertDoesNotExist()
     }
 
     @Test
@@ -346,7 +346,7 @@ class PathScreenTest {
 
         composeRule.onNode(hasText("At the market")).assertIsDisplayed()
         composeRule.onNode(isSelectable() and hasText("En el trabajo")).assertIsDisplayed()
-        composeRule.onNodeWithText("Aprender").assertDoesNotExist()
+        composeRule.onNodeWithText("Inicio").assertDoesNotExist()
     }
 
     @Test
@@ -354,7 +354,7 @@ class PathScreenTest {
     fun `at font scale 2 the title and the count scroll above the path`() {
         screen.show(studying)
 
-        screen.inList(hasText("Aprender")).assertIsDisplayed()
+        screen.inList(hasText("Inicio")).assertIsDisplayed()
         screen.inList(hasText("1 de 2 lecciones estudiadas")).assertExists()
     }
 

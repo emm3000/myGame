@@ -7,11 +7,10 @@ import kotlin.time.Instant
 internal fun learnerOf(
     readAt: Instant,
     nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
-    retainedWords: LearnerSnapshot.RetainedWords? = null,
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = emptyList(),
     texts = emptyList(),
-    retainedWords = retainedWords,
+    retainedWords = null,
     stableWordCount = 0,
     retainedWordCount = 0,
     nextStep = nextStep,

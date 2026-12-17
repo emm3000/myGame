@@ -7,7 +7,7 @@ import androidx.compose.ui.test.hasText
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.LessonId
 
-private val backLink: SemanticsMatcher = hasText("Aprender").and(hasClickAction())
+private val backLink: SemanticsMatcher = hasText("Repaso").and(hasClickAction())
 
 private val closeButton: SemanticsMatcher = hasContentDescription("Cerrar").and(hasClickAction())
 

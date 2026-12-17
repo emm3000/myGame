@@ -14,12 +14,11 @@ internal fun learnerOf(
     lessons: List<LearnerSnapshot.Lesson> = emptyList(),
     nextStep: LearnerNextStep = LearnerNextStep.CaughtUp(text = null),
     texts: List<LearnerSnapshot.TextTitle> = emptyList(),
-    retainedWords: LearnerSnapshot.RetainedWords? = null,
     nextDueAt: Instant? = null,
 ): LearnerSnapshot = LearnerSnapshot(
     lessons = lessons,
     texts = texts,
-    retainedWords = retainedWords,
+    retainedWords = null,
     stableWordCount = 0,
     retainedWordCount = 0,
     nextStep = nextStep,

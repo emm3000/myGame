@@ -9,6 +9,8 @@ sealed interface LessonsIntent {
 
     data object ScreenHidden : LessonsIntent
 
+    data object ScreenLeft : LessonsIntent
+
     data object RetryTapped : LessonsIntent
 
     data class TopicTapped(val topic: LearnerSnapshot.Topic) : LessonsIntent

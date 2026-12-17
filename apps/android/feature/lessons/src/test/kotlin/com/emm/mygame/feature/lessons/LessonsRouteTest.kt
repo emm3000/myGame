@@ -64,6 +64,7 @@ class LessonsRouteTest {
                             onLessonStart = { lesson: LessonId -> lessonStarts += lesson },
                             onTextOpen = {},
                             onReviewsOpen = {},
+                            isOpen = { true },
                         )
                     }
                 }

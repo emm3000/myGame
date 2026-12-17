@@ -94,93 +94,93 @@ class NavigatorSessionTest : NavigatorFixture() {
     }
 
     @Test
-    fun `opens Today alone once signed up`() {
+    fun `opens Home alone once signed up`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn, Destination.SignUp)
 
         navigatorOf(backStack).signedIn()
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 
     @Test
-    fun `opens Today alone once signed in`() {
+    fun `opens Home alone once signed in`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn)
 
         navigatorOf(backStack).signedIn()
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 
     @Test
-    fun `opens the lessons as the Learn tab`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
+    fun `opens the reviews due as the Review tab`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
 
-        navigatorOf(backStack).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Review)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 
     @Test
-    fun `keeps one Learn screen when it is opened twice`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+    fun `keeps one Review screen when it is opened twice`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
 
-        navigatorOf(backStack).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Review)
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 
     @Test
     fun `opens no lessons above sign-in`() {
         val backStack: MutableList<NavKey> = mutableListOf(signIn)
 
-        navigatorOf(backStack).openTab(Tab.Learn)
+        navigatorOf(backStack).openTab(Tab.Review)
 
         assertEquals(listOf<NavKey>(signIn), backStack)
     }
 
     @Test
-    fun `stays on the lessons on a back gesture while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+    fun `stays on Review on a back gesture while signing out`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
         navigator.back()
 
-        assertEquals(listOf(Destination.Today, Destination.Lessons), backStack)
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), backStack)
     }
 
     @Test
     fun `opens no lessons while signing out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
 
-        navigator.openTab(Tab.Learn)
+        navigator.openTab(Tab.Review)
 
-        assertEquals(listOf(Destination.Today, Destination.Settings), backStack)
+        assertEquals(listOf(Destination.Home, Destination.Settings), backStack)
     }
 
     @Test
-    fun `returns to Today on back from the lessons`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+    fun `returns to Home on back from Review`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
 
         navigatorOf(backStack).back()
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 
     @Test
-    fun `returns to Today from the lessons on the Today tab`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+    fun `returns to Home from Review on the Home tab`() {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
 
-        navigatorOf(backStack).openTab(Tab.Today)
+        navigatorOf(backStack).openTab(Tab.Home)
 
-        assertEquals(listOf<NavKey>(Destination.Today), backStack)
+        assertEquals(listOf<NavKey>(Destination.Home), backStack)
     }
 
     @Test
     fun `returns to sign-in alone once signed out`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons, courseText)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab, courseText)
 
         navigatorOf(backStack).signedOut(isSessionEnded = false)
 
@@ -191,7 +191,7 @@ class NavigatorSessionTest : NavigatorFixture() {
     fun `deletes every take once signed out`() {
         val recorder: FakePhoneRecorder = recorderHoldingTakes()
 
-        navigatorOf(mutableListOf(Destination.Today), recorder).signedOut(isSessionEnded = false)
+        navigatorOf(mutableListOf(Destination.Home), recorder).signedOut(isSessionEnded = false)
 
         assertEquals(emptySet<String>(), recorder.heldFrames)
     }
@@ -200,14 +200,14 @@ class NavigatorSessionTest : NavigatorFixture() {
     fun `deletes every take when the session ends`() = runTest {
         val recorder: FakePhoneRecorder = recorderHoldingTakes()
 
-        navigatorOf(mutableListOf(Destination.Today), recorder).followSessionEnds(flowOf(Unit))
+        navigatorOf(mutableListOf(Destination.Home), recorder).followSessionEnds(flowOf(Unit))
 
         assertEquals(emptySet<String>(), recorder.heldFrames)
     }
 
     @Test
     fun `disables the tabs while signing out`() {
-        val navigator: Navigator = navigatorOf(mutableListOf(Destination.Today, Destination.Settings))
+        val navigator: Navigator = navigatorOf(mutableListOf(Destination.Home, Destination.Settings))
 
         navigator.signingOut()
 
@@ -216,24 +216,24 @@ class NavigatorSessionTest : NavigatorFixture() {
 
     @Test
     fun `enables the tabs again for the next session`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Settings)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Settings)
         val navigator: Navigator = navigatorOf(backStack)
         navigator.signingOut()
         navigator.signedOut(isSessionEnded = false)
 
         navigator.signedIn()
-        navigator.openTab(Tab.Learn)
+        navigator.openTab(Tab.Review)
 
-        assertEquals(true to listOf(Destination.Today, Destination.Lessons), navigator.areLinksEnabled to backStack)
+        assertEquals(true to listOf(Destination.Home, Destination.ReviewTab), navigator.areLinksEnabled to backStack)
     }
 
     @Test
     fun `leaves sign-in alone with the session-ended line when the session ends on any signed-in screen`() = runTest {
         val signedInStacks: List<MutableList<NavKey>> = listOf(
-            mutableListOf(Destination.Today),
-            mutableListOf(Destination.Today, Destination.Settings),
-            mutableListOf(Destination.Today, Destination.Lessons, courseText),
-            mutableListOf(Destination.Today, Destination.Lessons),
+            mutableListOf(Destination.Home),
+            mutableListOf(Destination.Home, Destination.Settings),
+            mutableListOf(Destination.Home, Destination.ReviewTab, courseText),
+            mutableListOf(Destination.Home, Destination.ReviewTab),
         )
 
         signedInStacks.forEach { backStack: MutableList<NavKey> ->

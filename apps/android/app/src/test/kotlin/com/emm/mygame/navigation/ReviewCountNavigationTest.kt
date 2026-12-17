@@ -15,26 +15,26 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
-class LearnCountNavigationTest : AppNavigationFixture() {
+class ReviewCountNavigationTest : AppNavigationFixture() {
 
     @Test
     fun `a review falling due while Me is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.Settings)
+        assertOneReadRaisesTheCountOver(Destination.Home, Destination.Settings)
     }
 
     @Test
     fun `a review falling due while a door is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.LessonsText(TextId("text-1")))
+        assertOneReadRaisesTheCountOver(Destination.Home, Destination.LessonsText(TextId("text-1")))
     }
 
     @Test
-    fun `a review falling due while Today is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today)
+    fun `a review falling due while Home is open raises the bar's count`() {
+        assertOneReadRaisesTheCountOver(Destination.Home)
     }
 
     @Test
-    fun `a review falling due while Learn is open raises the bar's count`() {
-        assertOneReadRaisesTheCountOver(Destination.Today, Destination.Lessons)
+    fun `a review falling due while Review is open raises the bar's count`() {
+        assertOneReadRaisesTheCountOver(Destination.Home, Destination.ReviewTab)
     }
 
     private fun assertOneReadRaisesTheCountOver(vararg opened: Destination) {
@@ -58,6 +58,6 @@ class LearnCountNavigationTest : AppNavigationFixture() {
 
     private companion object {
         val untilDue: Duration = 30.seconds
-        const val REVIEWS_DUE: String = "Aprender, Repasos pendientes: 3"
+        const val REVIEWS_DUE: String = "Repaso, Repasos pendientes: 3"
     }
 }

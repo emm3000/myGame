@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.emm.mygame.feature.shell.R
 
 enum class Tab(@StringRes val label: Int) {
-    Today(R.string.shell_navigation_today),
-    Learn(R.string.shell_navigation_learn),
+    Home(R.string.shell_navigation_home),
+    Review(R.string.shell_navigation_review),
     Me(R.string.shell_navigation_me),
 }

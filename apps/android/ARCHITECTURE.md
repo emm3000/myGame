@@ -17,11 +17,10 @@ One row for each module of `apps/android/settings.gradle.kts`. A new module adds
 | `core:testing` | Pure Kotlin, JVM only: the `Fake*` of every port, the `*Fixtures` and the test clock |
 | `core:uitesting` | Android, read only by a test configuration: the Compose test helpers features' tests share |
 | `feature:account` | Sign in, sign up, the password reset, the verification and the settings, one package each, with `auth` and `scaffold` for what several draw |
-| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting` |
-| `feature:lessons` | The path of lessons for each topic at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, a text in `text` |
+| `feature:learning` | The due reviews, in `reviews`, all of them or one lesson's (`DealtReviews`), with the steps of a sentence recall in `reviews/sentence` and a sitting's tally and its end in `reviews/sitting`; the Review tab, with the reviews due and the open texts, in `tab` |
+| `feature:lessons` | Home, the path of lessons for each topic, at its root, a lesson's first two parts in `words`, the second, *Out loud*, drawn by `words/aloud`, a text in `text` |
 | `feature:placement` | The placement offer and its run |
-| `feature:shell` | What signed-in screens are drawn in: the frame at its root, the navigation bar in `bar`, the retained-words ring in `ring`; only `app` reads it |
-| `feature:today` | The Today tab: the first card and Keep going |
+| `feature:shell` | What signed-in screens are drawn in: the frame at its root and the navigation bar in `bar`; only `app` reads it |
 
 The arrows, held by `checkModuleBoundaries` as `allowedCoreEdges` and `allowedFeatureEdges` in `apps/android/build-logic/convention/src/main/kotlin/com/emm/mygame/buildlogic/ModuleChecksConventionPlugin.kt`:
 
@@ -44,12 +43,12 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | Feature | `core:model` and `core:network` | Drawn in |
 |---|---|---|
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
-| `learning` | `learning` | `feature:learning`; the lessons in `feature:lessons`; the first card and Keep going in `feature:today` |
+| `learning` | `learning` | `feature:learning`; the lessons in `feature:lessons` |
 | `placement` | `placement` | `feature:placement` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
-| `shell`, `today` | none: no api directory | `feature:shell`, `feature:today`, each composing the features above |
+| `shell` | none: no api directory | `feature:shell` |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |
-| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text` and by `feature:today` at Read more, with Listen alone drawn by `feature:lessons`'s `words` at a word and by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
+| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text`, with Listen alone drawn by `feature:lessons`'s `words` at a word and by `feature:learning`'s `reviews` at a recognition; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
 
 ## The grammars
 
@@ -95,9 +94,9 @@ Starting a lesson:
 - A lesson's third part is a destination of its own, `LessonReviews`, which `Navigator.openLessonReviews` puts in the place of `LessonWords`: no feature reads a feature, and closing either returns to the tab underneath.
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.
-- `AppNavigationBar`, in `bar`, draws the three `Tab`s (Today, Learn, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
-- The ring and the bar read the held learner, `LearnerRepository.learner`, never a screen's state. The ring reads it when its screen does not (`doesScreenReadLearner`).
-- The bar's count follows the next due review on every tab: one `GET /learner` at the `nextDueAt` the api answered. Today and Learn send it themselves; over every other screen under the bar `ShellReadsViewModel` does, and `LearnerFollow` names which. It also reads the learner when a door, whose header draws no ring, opens with none held or past that instant.
+- `AppNavigationBar`, in `bar`, draws the three `Tab`s (Home, Review, Me) under the screens while a tab is open; `OpenTab.kt` names each tab's root destination.
+- The bar reads the held learner, `LearnerRepository.learner`, never a screen's state.
+- The bar's count follows the next due review on every tab: one `GET /learner` at the `nextDueAt` the api answered. Home and Review send it themselves; over every other screen under the bar `ShellReadsViewModel` does, and `LearnerFollow` names which. It also reads the learner when such a screen opens with none held or past that instant.
 
 ## Where a new thing goes
 

@@ -27,7 +27,7 @@ class NavigatorResetPasswordTest {
 
     @Test
     fun `opens a mailed link alone in place of the lessons`() {
-        val backStack: MutableList<NavKey> = mutableListOf(Destination.Today, Destination.Lessons)
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.ReviewTab)
 
         navigatorOf(backStack).openMailedLink(mailedLink)
 

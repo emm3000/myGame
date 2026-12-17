@@ -57,7 +57,7 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
 
     private fun showingTheWords() {
         showing(
-            Destination.Today,
+            Destination.Home,
             Destination.LessonWords(firstLesson),
             learnerReads = 1,
             learnerRead = neverReviewed(homeWord, waterWord),
@@ -69,8 +69,8 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
         repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(read)) }
         composeRule.onNode(hasContentDescription("Cerrar")).performClick()
         composeRule.waitForIdle()
-        assertEquals("the lesson is still open", listOf(Destination.Today), shownStack?.toList())
-        tapWaysOn("Leer las palabras")
+        assertEquals("the lesson is still open", listOf(Destination.Home), shownStack?.toList())
+        tapWaysOn("Seguir")
         waitFor(hasText(POSITION, substring = true))
         return listOf(HOME_FRAME, WATER_FRAME, "Palabra 1 de 2", "Palabra 1 de 1").filter { line: String ->
             composeRule.onAllNodes(hasText(line)).fetchSemanticsNodes().isNotEmpty()
@@ -101,7 +101,7 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
     fun `a lesson closed at its reviews opens again at its words never reviewed`() {
         learning.answerRead(ReviewsReadResult.Read(noCards.copy(due = listOf(homeRecognition))))
         showing(
-            Destination.Today,
+            Destination.Home,
             Destination.LessonReviews(firstLesson),
             learnerReads = 1,
             learnerRead = neverReviewed(homeWord, waterWord),

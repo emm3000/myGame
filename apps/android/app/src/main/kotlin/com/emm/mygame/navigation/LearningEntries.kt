@@ -3,9 +3,30 @@ package com.emm.mygame.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewRoute
+import com.emm.mygame.feature.learning.tab.ReviewTabNavigation
+import com.emm.mygame.feature.learning.tab.ReviewTabRoute
 import com.emm.mygame.feature.shell.FrameKind
+import com.emm.mygame.feature.shell.bar.Tab
+
+internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
+    entry<Destination.ReviewTab> {
+        SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
+            ReviewTabRoute(
+                navigation = ReviewTabNavigation(
+                    onReviewsOpen = navigator::openReviews,
+                    onLessonOpen = navigator::openLesson,
+                    onTextOpen = { text: TextId ->
+                        navigator.openAbove(Destination.ReviewTab, Destination.LessonsText(text))
+                    },
+                    onHomeOpen = { navigator.openTab(Tab.Home) },
+                ),
+            )
+        }
+    }
+}
 
 internal fun EntryProviderScope<NavKey>.reviewEntry(navigator: Navigator) {
     entry<Destination.Review> {

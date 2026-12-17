@@ -38,7 +38,6 @@ internal fun SettingsScreen(
     onNotificationSettingsOpen: () -> Unit,
     modifier: Modifier = Modifier,
     themeChoice: @Composable () -> Unit = {},
-    ring: @Composable () -> Unit = {},
 ) {
     val title: String = stringResource(R.string.settings_title)
     Column(
@@ -55,7 +54,7 @@ internal fun SettingsScreen(
                 bottom = MyGameSpacing.step8,
             ),
     ) {
-        MyGameTabHeader(title = title, ring = ring)
+        MyGameTabHeader(title = title)
         if (state.shownSettings()?.reminder?.isOffered == true) {
             ReminderOffer(isEnabled = state is SettingsUiState.Loaded, onIntent = onIntent)
         }

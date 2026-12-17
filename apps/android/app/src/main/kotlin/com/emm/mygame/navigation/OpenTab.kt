@@ -6,20 +6,20 @@ import com.emm.mygame.feature.shell.bar.Tab
 
 internal val Tab.root: Destination
     get() = when (this) {
-        Tab.Today -> Destination.Today
-        Tab.Learn -> Destination.Lessons
+        Tab.Home -> Destination.Home
+        Tab.Review -> Destination.ReviewTab
         Tab.Me -> Destination.Settings
     }
 
 internal fun List<NavKey>.openTab(): Tab? {
-    if (firstOrNull() != Destination.Today || isOnTask()) return null
+    if (firstOrNull() != Destination.Home || isOnTask()) return null
     return tabUnder()
 }
 
 internal fun List<NavKey>.isOnTask(): Boolean = lastOrNull().isTask()
 
 internal fun List<NavKey>.tabUnder(): Tab =
-    Tab.entries.firstOrNull { tab: Tab -> tab != Tab.Today && getOrNull(1) == tab.root } ?: Tab.Today
+    Tab.entries.firstOrNull { tab: Tab -> tab != Tab.Home && getOrNull(1) == tab.root } ?: Tab.Home
 
 internal fun List<NavKey>.isOnTabRoot(): Boolean = openTab()?.let { tab: Tab -> lastOrNull() == tab.root } == true
 

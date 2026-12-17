@@ -290,7 +290,7 @@ class MediaPhoneRecorderTest {
     fun `signing out leaves no take on disk`() = runTest {
         val phone: MediaPhoneRecorder =
             heldTakeOf(phoneRecorderOf())
-        val navigator = Navigator(mutableListOf(Destination.Today), NavigationLinks(), phone)
+        val navigator = Navigator(mutableListOf(Destination.Home), NavigationLinks(), phone)
 
         navigator.signedOut(isSessionEnded = false)
         runCurrent()

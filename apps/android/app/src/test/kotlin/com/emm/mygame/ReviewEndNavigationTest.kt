@@ -28,9 +28,9 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
         hasTestTag(INK_PILL).and(hasContentDescription(label, substring = true).or(hasText(label)))
 
     @Test
-    fun `a lesson's reviews return to Today at their end, with its words popped`() {
+    fun `a lesson's reviews return to Home at their end, with its words popped`() {
         showing(
-            Destination.Today,
+            Destination.Home,
             Destination.LessonWords(firstLesson),
             learnerRead = readingLearner,
         )
@@ -45,8 +45,8 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
         waitFor(wayOn(CONTINUE))
         composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
 
-        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Today }
-        assertEquals(listOf(Destination.Today), shownStack?.toList())
+        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Home }
+        assertEquals(listOf(Destination.Home), shownStack?.toList())
     }
 
     private companion object {

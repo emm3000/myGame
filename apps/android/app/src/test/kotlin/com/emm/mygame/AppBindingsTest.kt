@@ -17,7 +17,6 @@ import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewViewModel
 import com.emm.mygame.feature.lessons.text.LessonsTextViewModel
 import com.emm.mygame.feature.lessons.words.LessonWordsViewModel
-import com.emm.mygame.feature.shell.ring.RetainedWordsViewModel
 import java.io.File
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,7 +42,6 @@ class AppBindingsTest {
                 definition<LessonsTextViewModel>(TextId::class),
                 definition<LessonWordsViewModel>(LessonId::class),
                 definition<ReviewViewModel>(DealtReviews::class),
-                definition<RetainedWordsViewModel>(Boolean::class),
             ),
         )
     }

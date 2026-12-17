@@ -32,6 +32,20 @@ class LessonsViewModelTest {
     }
 
     @Test
+    fun `a start the learner left Home during opens nothing, even answered after their return`() = runTest {
+        val viewModel: LessonsViewModel = lessonsReadingFrom(learner, learnerOf())
+        viewModel.onIntent(LessonsIntent.StudyTapped(firstLesson))
+        viewModel.onIntent(LessonsIntent.ScreenHidden)
+        viewModel.onIntent(LessonsIntent.ScreenLeft)
+        viewModel.onIntent(LessonsIntent.ScreenShown)
+
+        learner.answerStart(LessonStartResult.Started(learnerOf(lessons = listOf(learnerLessonOf(isStudied = true)))))
+        runCurrent()
+
+        viewModel.effects.test { expectNoEvents() }
+    }
+
+    @Test
     fun `a refused start shows its refusal`() = runTest {
         val viewModel: LessonsViewModel = lessonsReadingFrom(learner, learnerOf())
         learner.answerStart(LessonStartResult.LessonAlreadyStudied)

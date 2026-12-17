@@ -38,7 +38,7 @@ class MainActivityResetLinkTest {
 
     private val newPasswordTitle: SemanticsMatcher = isHeading() and hasText(NEW_PASSWORD_TITLE)
 
-    private val todayLoading: SemanticsMatcher = hasContentDescription(TODAY_LOADING)
+    private val homeLoading: SemanticsMatcher = hasContentDescription(HOME_LOADING)
 
     private val verifiedSession: RestoreResult =
         RestoreResult.SignedIn(
@@ -60,7 +60,7 @@ class MainActivityResetLinkTest {
     @Test
     fun `a mailed link that reaches the open app opens the new password screen`() {
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
-        waitFor(todayLoading)
+        waitFor(homeLoading)
 
         activity.newIntent(mailedLink())
 
@@ -83,7 +83,7 @@ class MainActivityResetLinkTest {
     }
 
     @Test
-    fun `back from a mailed link returns a signed-in player to Today`() {
+    fun `back from a mailed link returns a signed-in player to Home`() {
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
         waitFor(newPasswordTitle)
@@ -91,11 +91,11 @@ class MainActivityResetLinkTest {
 
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
     }
 
     @Test
-    fun `back from a new link asked on a refused mailed link returns a signed-in player to Today`() {
+    fun `back from a new link asked on a refused mailed link returns a signed-in player to Home`() {
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java, mailedLink()).setup()
         waitFor(newPasswordTitle)
@@ -110,7 +110,7 @@ class MainActivityResetLinkTest {
         composeRule.runOnIdle { activity.get().onBackPressedDispatcher.onBackPressed() }
 
         composeRule.waitForIdle()
-        composeRule.onNode(todayLoading).assertExists()
+        composeRule.onNode(homeLoading).assertExists()
     }
 
     @Test
@@ -119,7 +119,7 @@ class MainActivityResetLinkTest {
 
         Robolectric.buildActivity(MainActivity::class.java, replayed).setup()
 
-        waitFor(todayLoading)
+        waitFor(homeLoading)
         composeRule.onAllNodes(newPasswordTitle).assertCountEquals(0)
     }
 
@@ -136,7 +136,7 @@ class MainActivityResetLinkTest {
         const val WAIT_MILLIS: Long = 5_000
         const val MAILED_LINK: String = "https://mygame.emm3000.com/reset-password?token=rbi-I29wMEaqgA12gHRHjVk7"
         const val NEW_PASSWORD_TITLE: String = "Elige una contraseña nueva"
-        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
+        const val HOME_LOADING: String = "Estamos leyendo tus lecciones…"
         const val NEW_PASSWORD: String = "Contraseña nueva"
         const val CHANGE_PASSWORD: String = "Cambiar la contraseña"
         const val PASSWORD_CHANGED: String = "Tu contraseña ha cambiado y hemos cerrado todas tus sesiones."

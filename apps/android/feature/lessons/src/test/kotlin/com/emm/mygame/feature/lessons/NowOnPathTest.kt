@@ -30,7 +30,7 @@ class NowOnPathTest {
         .map(PathNode.Lesson::lesson)
 
     @Test
-    fun `what is now on the path is what Today's first card names, a lesson whose words are unread`() {
+    fun `what is now on the path is the server's next step, a lesson whose words are unread`() {
         val read: LearnerSnapshot = learnerAt(
             reviewsStepOf(count = 5, readFirst = listOf(begunLesson), nextLesson = nextLesson),
         )
@@ -40,7 +40,7 @@ class NowOnPathTest {
     }
 
     @Test
-    fun `what is now on the path is what Today's first card names, the reviews when every word was read`() {
+    fun `what is now on the path is the server's next step, the reviews when every word was read`() {
         val read: LearnerSnapshot =
             learnerAt(reviewsStepOf(count = 5, nextLesson = nextLesson))
 
@@ -49,7 +49,7 @@ class NowOnPathTest {
     }
 
     @Test
-    fun `what is now on the path is what Today's first card names, the lesson to study`() {
+    fun `what is now on the path is the server's next step, the lesson to study`() {
         val read: LearnerSnapshot = learnerAt(LearnerNextStep.LessonToStudy(nextLesson, text = null))
 
         assertEquals(PathNodeId.Lesson(nextLesson), read.nowOnPath())
@@ -57,7 +57,7 @@ class NowOnPathTest {
     }
 
     @Test
-    fun `what is now on the path is what Today's first card names, nothing for a learner who is caught up`() {
+    fun `what is now on the path is the server's next step, nothing for a learner who is caught up`() {
         val read: LearnerSnapshot = learnerAt(LearnerNextStep.CaughtUp(text = null))
 
         assertNull(read.nowOnPath())

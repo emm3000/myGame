@@ -28,26 +28,26 @@ class AppNavigationBarTest {
     val composeRule: ComposeContentTestRule = createComposeRule()
 
     @Test
-    fun `the bar has Today, Learn and Me`() {
+    fun `the bar has Home, Review and Me, and Review carries the count of reviews due`() {
         showBar(CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
 
         val spoken: List<String> = composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
             .flatMap { tab: SemanticsNode -> tab.config[SemanticsProperties.ContentDescription] }
-        assertEquals(listOf("Today", "Learn, Reviews due: 5", "Me"), spoken)
+        assertEquals(listOf("Home", "Review, Reviews due: 5", "Me"), spoken)
     }
 
     @Test
-    fun `the Learn tab speaks what its count counts in English`() {
+    fun `the Review tab speaks what its count counts in English`() {
         showBar(CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
 
-        composeRule.onNodeWithContentDescription("Learn, Reviews due: 5").assertExists()
+        composeRule.onNodeWithContentDescription("Review, Reviews due: 5").assertExists()
     }
 
     @Test
-    fun `the Learn tab speaks what its count counts in Spanish`() {
+    fun `the Review tab speaks what its count counts in Spanish`() {
         showBar(CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold))
 
-        composeRule.onNodeWithContentDescription("Aprender, Repasos pendientes: 5").assertExists()
+        composeRule.onNodeWithContentDescription("Repaso, Repasos pendientes: 5").assertExists()
     }
 
     private fun showBar(language: CopyLanguage) {
@@ -55,7 +55,7 @@ class AppNavigationBarTest {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
                     AppNavigationBar(
-                        open = Tab.Today,
+                        open = Tab.Home,
                         learner = learnerOf(readAt, nextStep = fiveReviewsDue),
                         onTabOpen = {},
                     )

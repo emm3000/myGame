@@ -82,11 +82,11 @@ class VerificationBannerNavigationTest {
     }
 
     @Test
-    fun `draws the banner at the foot of the lessons, under the navigation bar`() {
+    fun `draws the banner at the foot of Review, under the navigation bar`() {
         signedIn(session = unverifiedSession)
         waitForLine(BANNER_LINE)
-        openTab(LEARN_TITLE)
-        waitForHeading(LEARN_TITLE)
+        openTab(REVIEW_TITLE)
+        waitForHeading(REVIEW_TITLE)
 
         val bar: Rect = composeRule.onNode(hasTestTag(NAVIGATION_BAR)).fetchSemanticsNode().boundsInRoot
 
@@ -95,9 +95,9 @@ class VerificationBannerNavigationTest {
     }
 
     @Test
-    fun `draws the banner on Today, the screen a sign-in opens`() {
+    fun `draws the banner on Home, the screen a sign-in opens`() {
         signedIn(session = unverifiedSession)
-        waitForHeading(TODAY_TITLE)
+        waitForHeading(HOME_TITLE)
 
         waitForLine(BANNER_LINE)
 
@@ -107,7 +107,7 @@ class VerificationBannerNavigationTest {
     @Test
     fun `draws no banner for a player whose email is verified`() {
         signedIn(session = verifiedSession)
-        waitForHeading(TODAY_TITLE)
+        waitForHeading(HOME_TITLE)
         composeRule.waitForIdle()
 
         composeRule.onAllNodesWithText(BANNER_LINE).assertCountEquals(0)
@@ -125,7 +125,7 @@ class VerificationBannerNavigationTest {
             composeRule.onAllNodes(hasText(BANNER_LINE)).fetchSemanticsNodes().isEmpty()
         }
 
-        composeRule.onNode(hasText(TODAY_TITLE) and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText(HOME_TITLE) and isHeading()).assertIsDisplayed()
     }
 
     @Test
@@ -212,11 +212,11 @@ class VerificationBannerNavigationTest {
     private fun boundsOf(line: String): Rect = composeRule.onNodeWithText(line).fetchSemanticsNode().boundsInRoot
 
     private companion object {
-        const val TODAY_TITLE: String = "Hoy"
+        const val HOME_TITLE: String = "Inicio"
         const val ME_TITLE: String = "Yo"
         const val BANNER_LINE: String = "Confirma tu correo"
         const val RESEND: String = "Reenviar"
-        const val LEARN_TITLE: String = "Aprender"
+        const val REVIEW_TITLE: String = "Repaso"
         const val SESSION_READS: Int = 2
         const val WAIT_MILLIS: Long = 5_000
     }

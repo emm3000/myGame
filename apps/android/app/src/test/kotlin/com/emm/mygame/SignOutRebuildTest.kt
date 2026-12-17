@@ -40,7 +40,7 @@ class SignOutRebuildTest {
 
     private fun signingOutOnARecreatedMe() {
         RebuildHostActivity.shown =
-            RebuildHostActivity.Shown(app, listOf(Destination.Today, Destination.Settings))
+            RebuildHostActivity.Shown(app, listOf(Destination.Home, Destination.Settings))
         val host: ActivityController<RebuildHostActivity> =
             Robolectric.buildActivity(RebuildHostActivity::class.java).setup()
         waitForLine("Salir")
@@ -71,17 +71,17 @@ class SignOutRebuildTest {
     }
 
     @Test
-    fun `keeps the Learn tab shut when the activity is recreated mid-sign-out`() {
+    fun `keeps the Review tab shut when the activity is recreated mid-sign-out`() {
         signingOutOnARecreatedMe()
 
-        composeRule.onNode(learnTab).performClick()
+        composeRule.onNode(reviewTab).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNode(hasText("Yo").and(isHeading())).assertExists()
     }
 
-    private val learnTab: SemanticsMatcher =
-        hasContentDescription("Aprender").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction())
+    private val reviewTab: SemanticsMatcher =
+        hasContentDescription("Repaso").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction())
 
     private companion object {
         const val WAIT_MILLIS: Long = 5_000

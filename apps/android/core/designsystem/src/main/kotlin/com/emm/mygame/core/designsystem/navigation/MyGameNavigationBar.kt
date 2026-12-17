@@ -173,10 +173,10 @@ private fun MyGameNavigationBarPreview() {
         MyGameNavigationBar(
             items = MyGameNavigationItems(
                 listOf(
-                    MyGameNavigationItem(MyGameLabel("Today", "Hoy"), MyGameIcons.today, isOpen = true, onClick = {}),
+                    MyGameNavigationItem(MyGameLabel("Home", "Inicio"), MyGameIcons.home, isOpen = true, onClick = {}),
                     MyGameNavigationItem(
-                        MyGameLabel("Learn", "Aprender"),
-                        MyGameIcons.learn,
+                        MyGameLabel("Review", "Repaso"),
+                        MyGameIcons.review,
                         isOpen = false,
                         onClick = {},
                         count = MyGameNavigationCount(

@@ -14,26 +14,25 @@ import com.emm.mygame.feature.lessons.text.LessonsTextRoute
 import com.emm.mygame.feature.placement.PlacementOfferRoute
 import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.bar.Tab
-import com.emm.mygame.feature.shell.ring.RetainedWordsRing
 import com.emm.mygame.voice.openAppSettings
 import com.emm.mygame.voice.rememberRecordAsk
 
-internal fun EntryProviderScope<NavKey>.lessonsEntry(navigator: Navigator) {
-    entry<Destination.Lessons> {
+internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
+    entry<Destination.Home> {
         SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
             LessonsRoute(
                 onLessonOpen = navigator::openLesson,
                 onLessonStart = navigator::openLesson,
                 onTextOpen = { text: TextId ->
-                    navigator.openAbove(Destination.Lessons, Destination.LessonsText(text))
+                    navigator.openAbove(Destination.Home, Destination.LessonsText(text))
                 },
                 onReviewsOpen = navigator::openReviews,
+                isOpen = { navigator.shown == Destination.Home },
                 placement = {
                     PlacementOfferRoute(
                         onPlacementOpen = { navigator.openOnTab(Destination.Placement) },
                     )
                 },
-                ring = { RetainedWordsRing(doesScreenReadLearner = true) },
             )
         }
     }
@@ -63,7 +62,7 @@ internal fun EntryProviderScope<NavKey>.lessonsTextEntry(navigator: Navigator) {
             LessonsTextRoute(
                 text = shown.text,
                 navigation = LessonsTextNavigation(
-                    onLessonsOpen = { navigator.openTab(Tab.Learn) },
+                    onLessonsOpen = { navigator.openTab(Tab.Home) },
                     onRecordSettingsOpen = { context.openAppSettings() },
                 ),
                 rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },

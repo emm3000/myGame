@@ -5,9 +5,9 @@ private val stateFileSuffixes: List<String> = listOf("ViewModel.kt", "UiState.kt
 private val manifestStartedFiles: List<String> =
     listOf("MyGameApplication.kt", "MainActivity.kt", "StudyReminderReceiver.kt")
 
-private val viewModelOpenerFiles: List<String> = listOf("RetainedWordsRing.kt", "AppNavigation.kt", "SignedInFrame.kt")
+private val viewModelOpenerFiles: List<String> = listOf("AppNavigation.kt", "SignedInFrame.kt")
 
-private val koinWiringFiles: List<String> = listOf("RetainedWordsRing.kt", "AppGraph.kt") + manifestStartedFiles
+private val koinWiringFiles: List<String> = listOf("AppGraph.kt") + manifestStartedFiles
 
 private val storedModule: Regex =
     Regex("""val \w+Bindings(: Module)? = |\bval\s+\w+(\s*:\s*Module)?\s*(=|by\s+lazy\s*\{)\s*module\b""")

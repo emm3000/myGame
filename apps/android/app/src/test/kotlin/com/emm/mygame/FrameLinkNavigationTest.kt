@@ -19,47 +19,47 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class FrameLinkNavigationTest : SignedInScreenFixture() {
 
-    private val learnLink: SemanticsMatcher =
-        hasText(LEARN_LINK).and(hasClickAction()).and(!hasAnyAncestor(hasTestTag(NAVIGATION_BAR)))
+    private val reviewLink: SemanticsMatcher =
+        hasText(REVIEW_LINK).and(hasClickAction()).and(!hasAnyAncestor(hasTestTag(NAVIGATION_BAR)))
 
     private val text: Destination = Destination.LessonsText(TextId("text-1"))
 
     private fun headerLink(): SemanticsNodeInteraction {
-        waitFor(learnLink)
-        return composeRule.onNode(learnLink)
+        waitFor(reviewLink)
+        return composeRule.onNode(reviewLink)
     }
 
     @Test
-    fun `a text's header draws the link that opens Learn`() {
-        showing(Destination.Today, Destination.Lessons, text)
+    fun `a text's header draws the link that opens Review`() {
+        showing(Destination.Home, Destination.ReviewTab, text)
 
         headerLink().performClick()
 
-        waitFor(hasText(LEARN_LINK).and(isHeading()))
-        assertEquals(listOf<NavKey>(Destination.Today, Destination.Lessons), shownStack?.toList())
+        waitFor(hasText(REVIEW_LINK).and(isHeading()))
+        assertEquals(listOf<NavKey>(Destination.Home, Destination.ReviewTab), shownStack?.toList())
     }
 
     @Test
     fun `the system back button still pops one entry from a text`() {
-        showing(Destination.Today, Destination.Lessons, text)
+        showing(Destination.Home, Destination.ReviewTab, text)
         headerLink()
 
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
 
-        assertEquals(listOf<NavKey>(Destination.Today, Destination.Lessons), shownStack?.toList())
+        assertEquals(listOf<NavKey>(Destination.Home, Destination.ReviewTab), shownStack?.toList())
     }
 
     @Test
-    fun `the header's link opens Learn while no learner is read yet`() {
-        showing(Destination.Today, Destination.Lessons, text, learnerReads = 0)
+    fun `the header's link opens Review while no learner is read yet`() {
+        showing(Destination.Home, Destination.ReviewTab, text, learnerReads = 0)
 
         headerLink().performClick()
 
-        waitFor(hasText(LEARN_LINK).and(isHeading()))
+        waitFor(hasText(REVIEW_LINK).and(isHeading()))
     }
 
     private companion object {
-        const val LEARN_LINK: String = "Aprender"
+        const val REVIEW_LINK: String = "Repaso"
     }
 }

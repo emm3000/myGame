@@ -6,12 +6,13 @@ internal data class LessonsTaps(
     val start: LessonsUiState.LessonRequestStatus,
     val place: LessonsUiState.PathPlace?,
     val isReturning: Boolean,
+    val areWordsAwaited: Boolean,
 ) {
 
     fun keptAfterRead(read: LearnerSnapshot): LessonsTaps {
         val isWaiting: Boolean = start == LessonsUiState.LessonRequestStatus.Waiting
         val hasNowMoved: Boolean = place?.openedOn != read.nowOnPath()
-        return LessonsTaps(
+        return copy(
             start = if (isWaiting) start else LessonsUiState.LessonRequestStatus.Idle,
             place = if (isReturning && hasNowMoved) null else place,
             isReturning = false,
@@ -19,7 +20,11 @@ internal data class LessonsTaps(
     }
 
     companion object {
-        val none: LessonsTaps =
-            LessonsTaps(LessonsUiState.LessonRequestStatus.Idle, place = null, isReturning = false)
+        val none: LessonsTaps = LessonsTaps(
+            start = LessonsUiState.LessonRequestStatus.Idle,
+            place = null,
+            isReturning = false,
+            areWordsAwaited = false,
+        )
     }
 }

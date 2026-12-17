@@ -32,8 +32,6 @@ class MainActivityReminderTapTest {
 
     private val application: ReminderTapApplication = RuntimeEnvironment.getApplication() as ReminderTapApplication
 
-    private val todayLoading: SemanticsMatcher = hasContentDescription(TODAY_LOADING)
-
     @Before
     fun restoreASession() {
         application.sessions.answerRestore(
@@ -44,20 +42,20 @@ class MainActivityReminderTapTest {
     }
 
     @Test
-    fun `a tap of a reminder opens Today alone`() {
+    fun `a tap of a reminder opens Home alone`() {
         Robolectric.buildActivity(MainActivity::class.java, reminderTap()).setup()
 
-        assertOnTodayAlone()
+        assertOnHomeAlone()
     }
 
     @Test
-    fun `a tap that reaches the open app opens Today alone`() {
+    fun `a tap that reaches the open app opens Home alone`() {
         val activity: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java).setup()
         openMe()
 
         activity.newIntent(reminderTap())
 
-        assertOnTodayAlone()
+        assertOnHomeAlone()
     }
 
     @Test
@@ -66,7 +64,7 @@ class MainActivityReminderTapTest {
 
         Robolectric.buildActivity(MainActivity::class.java, replayed).setup()
 
-        assertOnTodayAlone()
+        assertOnHomeAlone()
     }
 
     @Test
@@ -99,20 +97,15 @@ class MainActivityReminderTapTest {
         }
     }
 
-    private fun assertOnTodayAlone() {
-        composeRule.waitUntil(WAIT_MILLIS) {
-            listOf(todayLoading, hasText(TODAY_LINK).and(isHeading())).any { matcher: SemanticsMatcher ->
-                composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
-            }
-        }
-        composeRule.onAllNodes(hasText(TODAY_LINK).and(hasClickAction())).assertCountEquals(0)
+    private fun assertOnHomeAlone() {
+        waitFor(hasText(HOME_TITLE).and(isHeading()))
+        composeRule.onAllNodes(hasText(HOME_TITLE).and(hasClickAction())).assertCountEquals(0)
     }
 
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
-        const val TODAY_LINK: String = "Hoy"
+        const val HOME_TITLE: String = "Inicio"
         const val ME_TAB: String = "Yo"
         const val DARK_PICK: String = "Oscuro"
-        const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
     }
 }
