@@ -1,5 +1,5 @@
 ---
-status: accepted, the token check shaped by ADR 043, the out-for-now line amended by ADR 046
+status: accepted, the token check shaped by ADR 043, the out-for-now line amended by ADR 046, the server's move from TypeScript to Java, its contract and its bearer kept, proposed by ADR 069
 date: 2026-11-02
 ---
 # A native client per platform

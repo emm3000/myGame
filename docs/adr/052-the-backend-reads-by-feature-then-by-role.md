@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, the rewriting of sections 3 and 5 to 8 for a Java backend proposed by ADR 069
 date: 2026-11-21
 ---
 # The backend reads by feature, then by role
