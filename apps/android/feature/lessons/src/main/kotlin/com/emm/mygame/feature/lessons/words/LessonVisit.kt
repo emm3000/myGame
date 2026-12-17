@@ -7,13 +7,13 @@ sealed interface LessonVisit {
 
     val lesson: LessonId
 
-    val lastPart: LessonPart
+    val parts: List<LessonPart>
 
     data class Study(override val lesson: LessonId) : LessonVisit {
-        override val lastPart: LessonPart = LessonPart.Reviews
+        override val parts: List<LessonPart> = LessonPart.entries
     }
 
     data class Again(override val lesson: LessonId, val number: Int, val theme: String) : LessonVisit {
-        override val lastPart: LessonPart = LessonPart.OutLoud
+        override val parts: List<LessonPart> = listOf(LessonPart.Words, LessonPart.OutLoud)
     }
 }

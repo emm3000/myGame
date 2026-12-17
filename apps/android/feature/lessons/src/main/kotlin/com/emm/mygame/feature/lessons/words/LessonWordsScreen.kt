@@ -52,7 +52,7 @@ internal fun LessonWordsScreen(
             .background(MyGameTheme.colors.surface)
             .safeDrawingPadding(),
     ) {
-        LessonBar(part = part, filled = filledOf(state), onClose = onClose, lastPart = visit.lastPart)
+        LessonBar(part = part, filled = filledOf(state), onClose = onClose, parts = visit.parts)
         Column(
             verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
             modifier = Modifier
