@@ -15,34 +15,34 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 
 | Model:effort | PRs | MERGE | FIX FIRST checklist | FIX FIRST judgment | FIX FIRST spec |
 |---|---|---|---|---|---|
-| sonnet:low | 122 | 106 | 3 | 3 | 10 |
+| sonnet:low | 124 | 106 | 3 | 5 | 10 |
 | sonnet:medium | 7 | 5 | 0 | 2 | 0 |
 | sonnet:high | 3 | 0 | 0 | 2 | 1 |
 | opus:medium | 108 | 80 | 11 | 14 | 3 |
-| opus:high | 935 | 643 | 112 | 119 | 60 |
+| opus:high | 949 | 655 | 113 | 120 | 60 |
 | fable:high | 98 | 70 | 2 | 20 | 6 |
 
 ## Recent
 
 | PR | Model:effort | First review | Cause | Rounds | Lines +/- |
 |---|---|---|---|---|---|
-| #2710 | opus:high | MERGE |  | 1 | +483/-17 |
-| #2711 | sonnet:low | FIX FIRST | judgment | 2 | +29/-27 |
-| #2718 | opus:high | MERGE |  | 2 | +297/-93 |
-| #2721 | opus:high | MERGE |  | 1 | +95/-42 |
-| #2723 | sonnet:low | FIX FIRST | judgment | 3 | +12/-5 |
-| #2732 | opus:high | MERGE |  | 1 | +266/-25 |
-| #2734 | opus:high | MERGE |  | 1 | +583/-14 |
-| #2735 | opus:high | MERGE |  | 1 | +156/-53 |
-| #2737 | opus:high | MERGE |  | 1 | +490/-33 |
-| #2738 | opus:high | MERGE |  | 1 | +67/-13 |
-| #2739 | opus:high | MERGE |  | 2 | +9/-5 |
-| #2740 | opus:high | MERGE |  | 1 | +410/-31 |
-| #2744 | opus:high | FIX FIRST | judgment | 2 | +559/-6 |
-| #2708 | opus:high | FIX FIRST | checklist | 3 | +466/-2 |
-| #2730 | opus:high | MERGE |  | 1 | +3/-3 |
-| #2745 | opus:high | MERGE |  | 3 | +716/-203 |
 | #2747 | sonnet:low | MERGE |  | 1 | +10/-10 |
 | #2746 | sonnet:low | MERGE |  | 1 | +21/-21 |
 | #2752 | opus:high | MERGE |  | 1 | +158/-142 |
 | #2753 | opus:high | FIX FIRST | judgment | 2 | +397/-1 |
+| #2769 | opus:high | FIX FIRST | checklist | 2 | +3215/-19281 |
+| #2767 | fable:high | FIX FIRST | spec | 2 | +760/-11 |
+| #2786 | opus:high | MERGE |  | 1 | +32/-32 |
+| #2787 | opus:high | MERGE |  | 1 | +868/-391 |
+| #2720 | fable:high | MERGE |  | 1 | +377/-2 |
+| #2789 | opus:high | MERGE |  | 1 | +419/-9714 |
+| #2791 | opus:high | FIX FIRST | judgment | 2 | +542/-65 |
+| #2790 | opus:high | FIX FIRST | checklist | 2 | +503/-7965 |
+| #2794 | opus:high | MERGE |  | 1 | +3/-3 |
+| #2792 | opus:high | FIX FIRST | checklist | 2 | +630/-4556 |
+| #2793 | opus:high | MERGE |  | 1 | +2459/-274 |
+| #2795 | opus:medium | FIX FIRST | judgment | 2 | +10/-0 |
+| #2796 | opus:high | FIX FIRST | checklist | 2 | +1042/-12595 |
+| #2797 | sonnet:low | MERGE |  | 1 | +98/-99 |
+| #2798 | opus:high | MERGE |  | 1 | +1999/-2005 |
+| #2799 | opus:high | MERGE |  | 1 | +3058/-16313 |
