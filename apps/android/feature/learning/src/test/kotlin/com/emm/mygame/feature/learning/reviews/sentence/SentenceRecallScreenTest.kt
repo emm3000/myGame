@@ -42,6 +42,7 @@ import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.WRONG_ICON
+import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.reviews.waitPastADoubleTap
 import com.emm.mygame.feature.learning.reviews.wayOn
 import org.junit.Assert.assertEquals
@@ -378,7 +379,7 @@ class SentenceRecallScreenTest {
                     ReviewScreen(
                         state = shown.value,
                         onIntent = { intent: ReviewIntent -> intents += intent },
-                        onDone = {},
+                        navigation = nowhere,
                     )
                 }
             }

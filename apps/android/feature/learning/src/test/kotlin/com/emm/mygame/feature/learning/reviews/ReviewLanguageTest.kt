@@ -102,7 +102,7 @@ class ReviewLanguageTest {
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
-                    ReviewScreen(state = state, onIntent = {}, onDone = {})
+                    ReviewScreen(state = state, onIntent = {}, navigation = nowhere)
                 }
             }
         }

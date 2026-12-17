@@ -26,6 +26,7 @@ import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.learning.reviews.CUT_LINE
+import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.quietListen
@@ -248,7 +249,7 @@ class SentenceComparisonOpeningTest {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
                     Box(modifier = Modifier.size(drawnIn)) {
-                        ReviewScreen(state = shown.value, onIntent = {}, onDone = {})
+                        ReviewScreen(state = shown.value, onIntent = {}, navigation = nowhere)
                     }
                 }
             }

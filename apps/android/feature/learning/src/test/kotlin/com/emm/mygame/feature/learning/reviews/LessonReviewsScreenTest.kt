@@ -24,7 +24,7 @@ class LessonReviewsScreenTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private var doneCount: Int = 0
+    private var closeCount: Int = 0
 
     private val lessonOne: DealtReviews = DealtReviews.OfLesson(LessonId("lesson-1"))
 
@@ -44,7 +44,12 @@ class LessonReviewsScreenTest {
     private fun draw(state: ReviewUiState, dealt: DealtReviews = lessonOne) {
         composeRule.setContent {
             MyGameTheme {
-                ReviewScreen(state = state, onIntent = {}, onDone = { doneCount += 1 }, dealt = dealt)
+                ReviewScreen(
+                    state = state,
+                    onIntent = {},
+                    navigation = nowhere.copy(onClose = { closeCount += 1 }),
+                    dealt = dealt,
+                )
             }
         }
     }
@@ -65,7 +70,7 @@ class LessonReviewsScreenTest {
 
         composeRule.onNodeWithContentDescription("Cerrar").performClick()
 
-        assertEquals(1, doneCount)
+        assertEquals(1, closeCount)
     }
 
     @Test

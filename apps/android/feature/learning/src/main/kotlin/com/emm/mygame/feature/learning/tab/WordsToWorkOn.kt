@@ -54,7 +54,7 @@ private fun MissedWordRow(missed: ReviewTabUiState.MissedWord, modifier: Modifie
 
 @Composable
 private fun PracticeButton(isMainAction: Boolean, onClick: () -> Unit) {
-    val label: MyGameLabel = chromeResource(R.string.review_tab_practice)
+    val label: MyGameLabel = chromeResource(R.string.review_practice)
     if (isMainAction) {
         MyGameButton(label = label, isBusy = false, busyDescription = label, onClick = onClick)
     } else {

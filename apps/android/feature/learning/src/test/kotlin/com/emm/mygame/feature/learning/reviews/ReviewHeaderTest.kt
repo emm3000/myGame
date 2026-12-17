@@ -74,7 +74,7 @@ class ReviewHeaderTest {
         composeRule.setContent {
             MyGameTheme {
                 colors = MyGameTheme.colors
-                ReviewScreen(state = state, onIntent = { }, onDone = {})
+                ReviewScreen(state = state, onIntent = { }, navigation = nowhere)
             }
         }
     }

@@ -476,7 +476,7 @@ Until #2700 merges, step 3 fails: the count does not rise until Home or Review i
 Source: ADR 068, sections 4 and 7; PRD S22
 Setup: a fresh `none` account; the words at positions 1 to 4 stable and not due, and the words at positions 5 and 6 stable and kept, all six words to work on (*Recipe: seed cards*, *Recipe: words to work on*)
 
-1. Open Review. Verify *No reviews due now.*, over `android.learning.review_tab_to_work_on`, *Words to work on*, over three words, each with `android.learning.review_tab_missed`, *You missed it 3 of the last 6 times.*, then `android.learning.review_tab_practice`, *Work on these words*, and `android.ui.ui_kept_words`, *2 more are close to their review*.
+1. Open Review. Verify *No reviews due now.*, over `android.learning.review_tab_to_work_on`, *Words to work on*, over three words, each with `android.learning.review_tab_missed`, *You missed it 3 of the last 6 times.*, then `android.learning.review_practice`, *Work on these words*, and `android.ui.ui_kept_words`, *2 more are close to their review*.
 2. Tap *Work on these words*. Verify *Out loud* opens on the meaning of the first word listed over its sentence with a gap, with a close button, a bar of one piece and no navigation bar.
 3. Tap *I said it. Show it*. Verify the whole sentence, with *Listen* and *Record*, and no `android.lessons.lessons_sentence_open`, *Write your own sentence*. Close it. Verify Review shows.
 4. Tap *Work on these words* again and walk to the fourth sentence. Verify its way on reads `android.lessons.lessons_go_home`, *Go home*. Tap it. Verify Home shows.

@@ -195,7 +195,7 @@ class ReviewSentAnswerKeyboardTest {
                                 shown.value = shown.value.copy(step = stepOnceSent)
                             }
                         },
-                        onDone = {},
+                        navigation = nowhere,
                     )
                 }
             }

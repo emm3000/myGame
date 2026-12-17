@@ -11,7 +11,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun ReviewRoute(
     dealt: DealtReviews,
-    onDone: () -> Unit,
+    navigation: ReviewNavigation,
     modifier: Modifier = Modifier,
     viewModel: ReviewViewModel = koinViewModel { parametersOf(dealt) },
 ) {
@@ -23,7 +23,7 @@ fun ReviewRoute(
     ReviewScreen(
         state = state,
         onIntent = viewModel::onIntent,
-        onDone = onDone,
+        navigation = navigation,
         modifier = modifier,
         dealt = dealt,
     )

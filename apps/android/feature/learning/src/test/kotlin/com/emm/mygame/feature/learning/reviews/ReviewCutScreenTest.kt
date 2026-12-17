@@ -107,7 +107,7 @@ class ReviewCutScreenTest {
                 FirstReadClock,
             )
         composeRule.setContent {
-            MyGameTheme { ReviewRoute(dealt = DealtReviews.AllDue, onDone = {}, viewModel = viewModel) }
+            MyGameTheme { ReviewRoute(dealt = DealtReviews.AllDue, navigation = nowhere, viewModel = viewModel) }
         }
         composeRule.waitUntil(WAIT_MILLIS) {
             composeRule.onAllNodes(hasText(due.gloss())).fetchSemanticsNodes().isNotEmpty()

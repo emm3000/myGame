@@ -12,7 +12,6 @@
     <string name="review_comparison_missed">Missing from yours:</string>
     <string name="review_comparison_title">Your sentence is not the same.</string>
     <string name="review_comparison_typed">Your sentence</string>
-    <string name="review_continue">Continue</string>
     <string name="review_correct">Correct.</string>
     <string name="review_correct_form">The right answer: {answer}</string>
     <string name="review_due_again">You have words to review now.</string>
@@ -23,6 +22,7 @@
     <string name="review_end_returns_day">{day} {time}</string>
     <string name="review_end_returns_tomorrow">tomorrow {time}</string>
     <string name="review_failed">We could not read your reviews.</string>
+    <string name="review_go_home">Go home</string>
     <string name="review_grade_close">I had the word</string>
     <string name="review_grade_missed">I didn\'\'t have the word</string>
     <string name="review_grade_prompt">Did you have the word “{word}”?</string>
@@ -38,6 +38,7 @@
     <string name="review_next_card">Next</string>
     <string name="review_no_cards">You have no words to review.</string>
     <string name="review_nothing_due">No reviews due now.</string>
+    <string name="review_practice">Work on these words</string>
     <string name="review_recall_prompt">How do you say it in English?</string>
     <string name="review_recognition_prompt">What does it mean?</string>
     <string name="review_refusal_frame_not_shown">This sentence was not ready to compare. Go back to your reviews to see it again.</string>
@@ -66,12 +67,10 @@
     <string name="review_tab_finish_tomorrow">tomorrow {time}</string>
     <string name="review_tab_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="review_tab_formats">{formats}.</string>
-    <string name="review_tab_go_home">Go home</string>
     <string name="review_tab_heard">{count, number,0} to hear</string>
     <string name="review_tab_missed">You missed it {missed, number,0} of the last {reviews, number,0} times.</string>
     <string name="review_tab_next">Next review:</string>
     <string name="review_tab_none_due">No reviews due now.</string>
-    <string name="review_tab_practice">Work on these words</string>
     <string name="review_tab_read_words">Read the words</string>
     <string name="review_tab_sentences">{count, plural, =1 {1 whole sentence} other {{count, number,0} whole sentences}}</string>
     <string name="review_tab_texts">Read</string>

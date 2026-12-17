@@ -9,6 +9,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.assertWhollyInView
+import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.reviews.wayOn
 import org.junit.Rule
 import org.junit.Test
@@ -30,7 +31,7 @@ class SentenceVerdictInViewTest {
     fun `the frame drawn above a same sentence leaves its verdict in view at the largest font scale`() {
         val shown: MutableState<ReviewUiState> = mutableStateOf(written)
         composeRule.setContent {
-            MyGameTheme { ReviewScreen(state = shown.value, onIntent = {}, onDone = {}) }
+            MyGameTheme { ReviewScreen(state = shown.value, onIntent = {}, navigation = nowhere) }
         }
         composeRule.onNode(wayOn("Comprobar")).performScrollTo()
 

@@ -70,7 +70,7 @@ class ReviewRecallKeyboardTest {
                             shown.value = shown.value.copy(step = ReviewUiState.ReviewStep.Checking)
                         }
                     },
-                    onDone = {},
+                    navigation = nowhere,
                 )
             }
         }
@@ -96,7 +96,7 @@ class ReviewRecallKeyboardTest {
         composeRule.setContent {
             hostView = LocalView.current
             MyGameTheme {
-                ReviewScreen(state = answeringRecall(typed = ""), onIntent = { }, onDone = {})
+                ReviewScreen(state = answeringRecall(typed = ""), onIntent = { }, navigation = nowhere)
             }
         }
         composeRule.waitForIdle()

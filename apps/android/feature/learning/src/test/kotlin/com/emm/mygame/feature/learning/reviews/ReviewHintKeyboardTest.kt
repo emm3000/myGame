@@ -327,7 +327,7 @@ class ReviewHintKeyboardTest {
                             intents += intent
                             if (intent == ReviewIntent.HintTapped) shown.value = onceAsked(shown.value)
                         },
-                        onDone = {},
+                        navigation = nowhere,
                     )
                 }
             }

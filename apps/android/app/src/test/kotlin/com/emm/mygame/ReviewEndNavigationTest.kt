@@ -28,7 +28,7 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
         hasTestTag(INK_PILL).and(hasContentDescription(label, substring = true).or(hasText(label)))
 
     @Test
-    fun `a lesson's reviews return to Home at their end, with its words popped`() {
+    fun `Go home leaves a lesson's reviews for Home, with its words popped`() {
         showing(
             Destination.Home,
             Destination.LessonWords(firstLesson),
@@ -42,8 +42,8 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
         learning.answerRead(ReviewsReadResult.Read(noCards))
 
         composeRule.onNode(wayOn(START_REVIEWS)).performScrollTo().performClick()
-        waitFor(wayOn(CONTINUE))
-        composeRule.onNode(wayOn(CONTINUE)).performScrollTo().performClick()
+        waitFor(wayOn(GO_HOME))
+        composeRule.onNode(wayOn(GO_HOME)).performScrollTo().performClick()
 
         composeRule.waitUntil(WAIT_MILLIS) { shownStack?.lastOrNull() == Destination.Home }
         assertEquals(listOf(Destination.Home), shownStack?.toList())
@@ -54,6 +54,6 @@ class ReviewEndNavigationTest : SignedInScreenFixture() {
         const val OUT_LOUD: String = "Ahora dilas en voz alta"
         const val SHOW: String = "Ya la dije. Mostrarla"
         const val START_REVIEWS: String = "Empezar los repasos"
-        const val CONTINUE: String = "Continuar"
+        const val GO_HOME: String = "Ir a Inicio"
     }
 }

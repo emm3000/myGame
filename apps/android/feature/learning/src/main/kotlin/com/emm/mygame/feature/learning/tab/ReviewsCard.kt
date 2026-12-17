@@ -61,7 +61,7 @@ private fun DueReviews(due: ReviewTabUiState.Reviews.Due, navigation: ReviewTabN
 private fun NoWords(onHomeOpen: () -> Unit) {
     val copy: PlayerCopy = rememberPlayerCopy()
     CardLine(label = MyGameLabel(text = copy.fixedCopy(R.string.review_tab_empty), translation = null))
-    MyGameOutlinedDoor(label = copy.chrome(R.string.review_tab_go_home), onClick = onHomeOpen)
+    MyGameOutlinedDoor(label = copy.chrome(R.string.review_go_home), onClick = onHomeOpen)
 }
 
 @Composable

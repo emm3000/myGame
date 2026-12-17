@@ -17,22 +17,22 @@ import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.sentence.SentenceGradeChoices
 
 @Composable
-internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onDone: () -> Unit) {
+internal fun ReviewWayOn(state: ReviewUiState, onIntent: (ReviewIntent) -> Unit, onHomeOpen: () -> Unit) {
     when (state) {
         ReviewUiState.Loading, ReviewUiState.Failed -> Unit
         is ReviewUiState.Reviewing -> ReviewingWayOn(reviewing = state, onIntent = onIntent)
-        ReviewUiState.NoCards, is ReviewUiState.LessonReady -> ContinueWayOn(onDone = onDone)
-        is ReviewUiState.NothingDue -> EndWayOn(end = state, onIntent = onIntent, onDone = onDone)
+        ReviewUiState.NoCards, is ReviewUiState.LessonReady -> GoHomeWayOn(onHomeOpen = onHomeOpen)
+        is ReviewUiState.NothingDue -> EndWayOn(end = state, onIntent = onIntent, onHomeOpen = onHomeOpen)
     }
 }
 
 @Composable
-private fun ContinueWayOn(onDone: () -> Unit, modifier: Modifier = Modifier) {
+private fun GoHomeWayOn(onHomeOpen: () -> Unit, modifier: Modifier = Modifier) {
     MyGameWayOn(
-        label = fixedLabel(R.string.review_continue),
+        label = chromeResource(R.string.review_go_home),
         isBusy = false,
         busyDescription = waitingLabel(),
-        onClick = onDone,
+        onClick = onHomeOpen,
         modifier = modifier,
     )
 }
@@ -41,11 +41,11 @@ private fun ContinueWayOn(onDone: () -> Unit, modifier: Modifier = Modifier) {
 private fun EndWayOn(
     end: ReviewUiState.NothingDue,
     onIntent: (ReviewIntent) -> Unit,
-    onDone: () -> Unit,
+    onHomeOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
-        ContinueWayOn(onDone = onDone)
+        GoHomeWayOn(onHomeOpen = onHomeOpen)
         if (end.isReviewDue) {
             MyGameGoOutlinedButton(
                 label = chromeResource(R.string.review_start),
