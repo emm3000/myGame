@@ -179,6 +179,16 @@ export { glossOf } from '#learning/scaffold/domain/glossOf'
 export type { Scaffold } from '#learning/scaffold/domain/Scaffold'
 export type { WordSupport } from '#learning/scaffold/domain/WordSupport'
 export { wordSupportOf } from '#learning/scaffold/domain/wordSupportOf'
+export {
+  ReadLearnerWords,
+  type ReadLearnerWordsDependencies,
+} from '#learning/words/application/ReadLearnerWords'
+export type { CardWithReviews, LoggedRating } from '#learning/words/domain/CardWithReviews'
+export type { LearnerWords } from '#learning/words/domain/LearnerWords'
+export type {
+  LearnerWordsReader,
+  StoredLearnerWords,
+} from '#learning/words/domain/LearnerWordsReader'
 export type { WordsToWorkOnTerms } from '#learning/words/domain/WordsToWorkOnTerms'
 export { dueInstantOf } from '#memory/domain/dueInstantOf'
 export {

@@ -8,5 +8,6 @@ export { inMemoryRetainedLessons } from '#learning/retention/testing/inMemoryRet
 export { inMemoryPendingReviews } from '#learning/reviews/testing/inMemoryPendingReviews'
 export { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'
 export { inMemoryCards } from '#learning/testing/inMemoryCards'
+export { inMemoryLearnerWords, type OwnedWords } from '#learning/words/testing/inMemoryLearnerWords'
 export { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
 export { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
