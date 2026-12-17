@@ -140,7 +140,7 @@ class MainActivityResetLinkTest {
         const val NEW_PASSWORD: String = "Contraseña nueva"
         const val CHANGE_PASSWORD: String = "Cambiar la contraseña"
         const val PASSWORD_CHANGED: String = "Tu contraseña ha cambiado y hemos cerrado todas tus sesiones."
-        const val TO_SIGN_IN: String = "Entra en tu pueblo"
+        const val TO_SIGN_IN: String = "Entra"
         const val SIGN_IN: String = "Entrar"
         const val NEW_LINK: String = "Pedir otro enlace"
         const val FORGOT_PASSWORD_TITLE: String = "Recupera tu contraseña"

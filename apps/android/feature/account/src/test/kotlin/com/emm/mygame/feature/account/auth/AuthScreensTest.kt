@@ -28,7 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private const val TAGLINE: String = "Aprende inglés mientras tu pueblo crece."
+private const val TAGLINE: String = "Aprende el inglés que usas cada día."
 private val medievalWord: Regex = Regex("feudo|vadoalto|señor|reino", RegexOption.IGNORE_CASE)
 
 @RunWith(RobolectricTestRunner::class)

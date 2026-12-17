@@ -117,7 +117,7 @@ class LessonWordsSkeletonTest {
         composeRule.onAllNodesWithTag(SKELETON_BLOCK, useUnmergedTree = true).fetchSemanticsNodes().size
 
     private companion object {
-        const val READING_LINE: String = "Estamos leyendo tu pueblo…"
+        const val READING_LINE: String = "Estamos leyendo tus lecciones…"
         const val CONTENT: String = "A day at work"
         const val FRAME_MARGIN: Long = 50
         val beforeReveal: Long = MyGameTransitions.REVEAL_MILLIS - FRAME_MARGIN

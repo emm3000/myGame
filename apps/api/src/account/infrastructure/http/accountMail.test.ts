@@ -83,13 +83,13 @@ const englishVerificationMail = (token: string): Mail => ({
   to: ana.email,
   subject: 'Confirm your email',
   text: [
-    'Open this link to confirm this email for your town:',
+    'Open this link to confirm this email for your Townword account:',
     '',
     `http://localhost:3259/verify-email?token=${token}`,
     '',
-    'The link works for 24 hours and only once. If it expires, ask for another one from your town.',
+    'The link works for 24 hours and only once. If it expires, ask for another one from the app.',
     '',
-    'If you have not started a town, ignore this email.',
+    'If you did not create an account, ignore this email.',
   ].join('\n'),
 })
 
@@ -97,13 +97,13 @@ const spanishVerificationMail = (token: string): Mail => ({
   to: ana.email,
   subject: 'Confirma tu correo',
   text: [
-    'Confirma que este correo es el de tu pueblo abriendo este enlace:',
+    'Confirma que este correo es el de tu cuenta de Townword abriendo este enlace:',
     '',
     `http://localhost:3259/verify-email?token=${token}`,
     '',
-    'El enlace vale 24 horas y una sola vez. Si caduca, pide otro desde tu pueblo.',
+    'El enlace vale 24 horas y una sola vez. Si caduca, pide otro desde la aplicación.',
     '',
-    'Si no has fundado ningún pueblo, ignora este correo.',
+    'Si no has creado ninguna cuenta, ignora este correo.',
   ].join('\n'),
 })
 

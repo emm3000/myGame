@@ -79,7 +79,7 @@ class ResetPasswordNavigationTest {
     }
 
     private companion object {
-        const val SIGN_IN_LINK: String = "Entra en tu pueblo"
+        const val SIGN_IN_LINK: String = "Entra"
         const val LINK_REFUSED: String = "Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro."
         const val WAIT_MILLIS: Long = 5_000
     }

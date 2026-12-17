@@ -62,7 +62,7 @@ class SignOutRebuildTest {
 
         repeat(SIGNED_OUT_READS) { sessions.answerRestore(RestoreResult.SignedOut) }
         sessions.answerSignOut()
-        waitForLine("Entra en tu pueblo")
+        waitForLine("Entra")
         composeRule.onNodeWithText("Crea tu cuenta").performScrollTo().performClick()
         waitForLine("¿Ya tienes cuenta?")
         composeRule.onNodeWithText("Entra").performScrollTo().performClick()

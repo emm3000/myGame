@@ -6,7 +6,7 @@
     <string name="forgot_password_sending">Enviando</string>
     <string name="forgot_password_submit">Enviar enlace</string>
     <string name="forgot_password_title">Recupera tu contraseña</string>
-    <string name="forgot_password_to_sign_in">Entra en tu pueblo</string>
+    <string name="forgot_password_to_sign_in">Entra</string>
     <string name="forgot_password_unexpected">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
     <string name="reset_password_changed">Tu contraseña ha cambiado y hemos cerrado todas tus sesiones.</string>
     <string name="reset_password_link_refused">Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro.</string>
@@ -16,7 +16,7 @@
     <string name="reset_password_sending">Enviando</string>
     <string name="reset_password_submit">Cambiar la contraseña</string>
     <string name="reset_password_title">Elige una contraseña nueva</string>
-    <string name="reset_password_to_sign_in">Entra en tu pueblo</string>
+    <string name="reset_password_to_sign_in">Entra</string>
     <string name="reset_password_unexpected">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
     <string name="reset_password_weak_password">Tu contraseña necesita al menos 8 caracteres.</string>
     <string name="scaffold_change_line">Puedes cambiarlo cuando quieras en la pestaña Yo.</string>
@@ -54,13 +54,13 @@
     <string name="sign_in_refused_invalid_credentials">El correo o la contraseña no son correctos.</string>
     <string name="sign_in_refused_unrecognized">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
     <string name="sign_in_retry">Volver a intentarlo</string>
-    <string name="sign_in_session_ended">Tu sesión ha terminado. Entra de nuevo en tu pueblo.</string>
+    <string name="sign_in_session_ended">Tu sesión ha terminado. Entra de nuevo.</string>
     <string name="sign_in_submit">Entrar</string>
     <string name="sign_in_submitting">Enviando</string>
     <string name="sign_in_switch_link">Crea tu cuenta</string>
     <string name="sign_in_switch_prompt">¿Aún no tienes cuenta?</string>
-    <string name="sign_in_tagline">Aprende inglés mientras tu pueblo crece.</string>
-    <string name="sign_in_title">Entra en tu pueblo</string>
+    <string name="sign_in_tagline">Aprende el inglés que usas cada día.</string>
+    <string name="sign_in_title">Entra</string>
     <string name="sign_in_unreachable">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
     <string name="sign_up_password_hint">Al menos 8 caracteres.</string>
     <string name="sign_up_refused_email_taken">Ya hay una cuenta con ese correo. Entra con ella o usa otro correo.</string>
@@ -80,8 +80,8 @@
     <string name="verify_email_link_refused">Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro.</string>
     <string name="verify_email_retry">Volver a intentarlo</string>
     <string name="verify_email_title">Confirma tu correo</string>
-    <string name="verify_email_to_sign_in">Entra en tu pueblo</string>
-    <string name="verify_email_to_town">Ir a tu pueblo</string>
+    <string name="verify_email_to_sign_in">Entra</string>
+    <string name="verify_email_to_town">Ir a Hoy</string>
     <string name="verify_email_unexpected">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
     <string name="verify_email_verified">Tu correo queda confirmado.</string>
     <string name="verify_email_verifying">Estamos confirmando tu correo…</string>

@@ -38,7 +38,7 @@ it.each(['/sign-up', '/sign-in'])(
 
     const heading = await screen.findByRole('heading', { level: 1 })
 
-    const line = screen.getByText('Aprende inglés mientras tu pueblo crece.')
+    const line = screen.getByText('Aprende el inglés que usas cada día.')
     expect(heading.closest('section')?.contains(line)).toBe(true)
   },
 )

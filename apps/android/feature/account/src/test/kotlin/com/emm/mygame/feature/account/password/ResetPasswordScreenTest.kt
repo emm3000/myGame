@@ -89,7 +89,7 @@ class ResetPasswordScreenTest {
         var signInsOpened: Int = 0
         draw(ResetPasswordUiState.Changed, onSignInOpen = { signInsOpened += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Entra")).performClick()
 
         assertEquals(1, signInsOpened)
     }
@@ -99,7 +99,7 @@ class ResetPasswordScreenTest {
         var signInsOpened: Int = 0
         draw(form(ResetPasswordUiState.FormStatus.Idle), onSignInOpen = { signInsOpened += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo")).performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Entra")).performScrollTo().performClick()
 
         assertEquals(1, signInsOpened)
     }
@@ -176,5 +176,5 @@ class ResetPasswordScreenTest {
         composeRule.onNode(hasSetTextAction() and hasContentDescription(label))
 
     private fun signInLink(): SemanticsNodeInteraction =
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo"))
+        composeRule.onNode(hasClickAction() and hasText("Entra"))
 }

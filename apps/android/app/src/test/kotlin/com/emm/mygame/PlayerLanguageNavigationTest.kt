@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -160,13 +161,13 @@ class PlayerLanguageNavigationTest {
         latestRead.value = null
         sessions.answerSignOut()
         repeat(SIGNED_OUT_READS) { sessions.answerRestore(RestoreResult.SignedOut) }
-        waitForLine("Sign in to your town")
+        waitForLine("Sign in")
         composeRule.onNodeWithText("Create your account").performScrollTo().performClick()
         waitForLine("Create account")
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Sign in").performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Sign in")).performScrollTo().performClick()
 
-        waitForLine("Sign in to your town")
+        waitForLine("Sign in")
     }
 
     @Test
@@ -188,7 +189,7 @@ class PlayerLanguageNavigationTest {
         sessions.answerRestore(RestoreResult.SignedIn(unverifiedEnglishPlayer))
         textField("Email").performTextInput("noah@example.com")
         textField("Password").performTextInput("iron-and-wool")
-        composeRule.onNodeWithText("Sign in").performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Sign in")).performScrollTo().performClick()
 
         waitForLine("Confirm your email", "Confirma tu correo")
         composeRule.onAllNodesWithText("Confirm your email").assertCountEquals(1)
@@ -201,7 +202,7 @@ class PlayerLanguageNavigationTest {
 
         showSignIn()
 
-        waitForLine("Sign in to your town")
+        waitForLine("Sign in")
     }
 
     @Test
@@ -209,7 +210,7 @@ class PlayerLanguageNavigationTest {
     fun `draws the sign-in in the phone's Spanish`() {
         showSignIn()
 
-        waitForLine("Entra en tu pueblo")
+        waitForLine("Entra")
     }
 
     private companion object {

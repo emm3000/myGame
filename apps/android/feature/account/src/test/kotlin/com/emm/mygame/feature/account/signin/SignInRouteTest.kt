@@ -75,6 +75,6 @@ class SignInRouteTest {
     }
 }
 
-private const val SESSION_ENDED: String = "Your session has ended. Sign in to your town again."
+private const val SESSION_ENDED: String = "Your session has ended. Sign in again."
 
-private const val SIGN_IN_TAGLINE: String = "Learn English while your town grows."
+private const val SIGN_IN_TAGLINE: String = "Learn the English you use every day."

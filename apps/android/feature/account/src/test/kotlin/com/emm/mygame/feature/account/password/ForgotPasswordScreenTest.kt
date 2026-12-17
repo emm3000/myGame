@@ -89,7 +89,7 @@ class ForgotPasswordScreenTest {
         var signInsOpened: Int = 0
         draw(form(ForgotPasswordUiState.FormStatus.Idle), onSignInOpen = { signInsOpened += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Entra")).performClick()
 
         assertEquals(1, signInsOpened)
     }
@@ -116,7 +116,7 @@ class ForgotPasswordScreenTest {
         var signInsOpened: Int = 0
         draw(ForgotPasswordUiState.Sent, onSignInOpen = { signInsOpened += 1 })
 
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Entra")).performClick()
 
         assertEquals(1, signInsOpened)
     }
@@ -140,5 +140,5 @@ class ForgotPasswordScreenTest {
         composeRule.onNode(hasSetTextAction() and hasContentDescription(label))
 
     private fun signInLink(): SemanticsNodeInteraction =
-        composeRule.onNode(hasClickAction() and hasText("Entra en tu pueblo"))
+        composeRule.onNode(hasClickAction() and hasText("Entra"))
 }

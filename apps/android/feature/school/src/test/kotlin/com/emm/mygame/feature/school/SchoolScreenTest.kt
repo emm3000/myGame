@@ -251,7 +251,7 @@ class SchoolScreenTest {
     }
 
     private companion object {
-        const val READING_LINE: String = "Estamos leyendo tu pueblo…"
+        const val READING_LINE: String = "Estamos leyendo tus lecciones…"
         const val REVEAL_MARGIN_MILLIS: Long = 50
     }
 }

@@ -209,9 +209,9 @@ class MainActivityVerifyLinkTest {
         const val TODAY_LOADING: String = "Estamos leyendo tus lecciones…"
         const val BANNER_RESEND: String = "Reenviar"
         const val VERIFIED: String = "Tu correo queda confirmado."
-        const val TO_TODAY: String = "Ir a tu pueblo"
+        const val TO_TODAY: String = "Ir a Hoy"
         const val LINK_REFUSED: String = "Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro."
-        const val TO_SIGN_IN: String = "Entra en tu pueblo"
+        const val TO_SIGN_IN: String = "Entra"
         const val SIGN_IN: String = "Entrar"
     }
 }

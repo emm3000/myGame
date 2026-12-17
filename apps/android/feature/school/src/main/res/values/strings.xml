@@ -20,7 +20,7 @@
     <string name="school_lesson_word_position">Word {number} of {count}</string>
     <string name="school_lesson_words">{count, plural, =1 {1 word} other {{count, number,0} words}}</string>
     <string name="school_lessons">Lessons</string>
-    <string name="school_loading">Reading your town…</string>
+    <string name="school_loading">Reading your lessons…</string>
     <string name="school_next_review">Next review:</string>
     <string name="school_no_reviews_due">No reviews due now.</string>
     <string name="school_path_count">{count} of {total}</string>

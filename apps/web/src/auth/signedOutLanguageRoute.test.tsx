@@ -35,7 +35,7 @@ it('draws sign-in in Spanish for a Spanish browser', async () => {
   browseIn('es-MX')
   renderAppAt('/sign-in', stubApiClient())
 
-  expect(await titleOf()).toBe('Entra en tu pueblo')
+  expect(await titleOf()).toBe('Entra')
   await vi.waitFor(() => expect(document.documentElement.lang).toBe('es'))
 })
 
@@ -43,7 +43,7 @@ it('draws sign-in in English for an English browser', async () => {
   browseIn('en-US')
   renderAppAt('/sign-in', stubApiClient())
 
-  expect(await titleOf()).toBe('Sign in to your town')
+  expect(await titleOf()).toBe('Sign in')
   await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'))
 })
 
@@ -65,7 +65,7 @@ it('switches the account screens to Spanish and keeps the switch', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Español' }))
 
-  expect(await titleOf()).toBe('Entra en tu pueblo')
+  expect(await titleOf()).toBe('Entra')
   await vi.waitFor(() => expect(document.documentElement.lang).toBe('es'))
   cleanup()
   renderAppAt('/forgot-password', stubApiClient())
@@ -78,7 +78,7 @@ it('switches the account screens back to English', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'English' }))
 
-  expect(await titleOf()).toBe('Sign in to your town')
+  expect(await titleOf()).toBe('Sign in')
   await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'))
 })
 
@@ -87,9 +87,9 @@ it("draws the browser's language when the storage is blocked", async () => {
   blockStorage()
   renderAppAt('/sign-in', stubApiClient())
 
-  expect(await titleOf()).toBe('Entra en tu pueblo')
+  expect(await titleOf()).toBe('Entra')
   fireEvent.click(screen.getByRole('button', { name: 'English' }))
-  expect(await titleOf()).toBe('Sign in to your town')
+  expect(await titleOf()).toBe('Sign in')
 })
 
 it('preselects the Spanish scaffold for a Spanish browser', async () => {
