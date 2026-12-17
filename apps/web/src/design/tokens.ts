@@ -170,12 +170,10 @@ export const easings: Readonly<Record<Easing, string>> = {
   exit: 'cubic-bezier(0.3, 0, 1, 1)',
 }
 
-export type Transition = 'track' | 'window' | 'hue' | 'deal' | 'ring'
+export type Transition = 'track' | 'deal' | 'ring'
 
 export const transitions: Readonly<Record<Transition, string>> = {
   track: `width ${durations.calm} ${easings.standard}`,
-  window: `scale ${durations.calm} ${easings.standard}`,
-  hue: `fill ${durations.calm} ${easings.standard}`,
   deal: `rotate ${durations.calm} ${easings.standard}`,
   ring: `stroke ${durations.calm} ${easings.standard}`,
 }

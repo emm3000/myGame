@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeArtOf } from '../design-system/placeArtOf'
+import { placeSilhouetteOf } from '../design-system/placeSilhouetteOf'
 import { wordArtOf } from './wordArtOf'
 
 describe('wordArtOf', () => {
@@ -12,7 +12,7 @@ describe('wordArtOf', () => {
     ['school', 'school'],
     ['office', 'office'],
   ] as const)('draws %s with the silhouette of %s', (word, place) => {
-    expect(wordArtOf(word)?.length).toBe(placeArtOf(place, 0).length)
+    expect(wordArtOf(word)?.length).toBe(placeSilhouetteOf(place, 'on-block').length)
   })
 
   it("draws a word's silhouette in on-block with no windows", () => {

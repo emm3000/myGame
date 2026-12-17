@@ -1,8 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
 import android.content.res.XmlResourceParser
-import com.emm.mygame.core.designsystem.art.MyGameArt
-import com.emm.mygame.core.designsystem.art.MyGameArtTint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -19,16 +17,14 @@ private const val ON_BLOCK: Int = 0xFF15141A.toInt()
 class WordArtOfTest {
 
     @Test
-    fun `draws a word's silhouette in on-block with no windows`() {
-        val art: MyGameArt? = wordArtOf("station")
-
-        assertEquals(MyGameArtTint.OnBlock to 0, art?.tint to art?.let(::windowsOf))
+    fun `draws a word's silhouette with no windows`() {
+        assertEquals(0, wordArtOf("station")?.let(::windowsOf))
     }
 
     @Test
     fun `draws each of the seven words with the silhouette of its place`() {
         val drawables: List<Int?> = listOf("home", "farm", "factory", "station", "storage", "school", "office")
-            .map { word: String -> wordArtOf(word)?.drawable }
+            .map { word: String -> wordArtOf(word) }
 
         assertEquals(
             listOf(
@@ -49,8 +45,8 @@ class WordArtOfTest {
         assertNull(wordArtOf("money"))
     }
 
-    private fun windowsOf(art: MyGameArt): Int {
-        val parser: XmlResourceParser = RuntimeEnvironment.getApplication().resources.getXml(art.drawable)
+    private fun windowsOf(drawable: Int): Int {
+        val parser: XmlResourceParser = RuntimeEnvironment.getApplication().resources.getXml(drawable)
         var windows: Int = 0
         while (parser.next() != XmlPullParser.END_DOCUMENT) {
             val isPath: Boolean = parser.eventType == XmlPullParser.START_TAG && parser.name == "path"

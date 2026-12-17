@@ -29,19 +29,8 @@ private val previewIcons: List<ImageVector> = listOf(
     MyGameIcons.back,
     MyGameIcons.forward,
     MyGameIcons.alert,
-    MyGameIcons.slot,
-    MyGameIcons.march,
-    MyGameIcons.money,
-    MyGameIcons.food,
-    MyGameIcons.power,
-    MyGameIcons.material,
-    MyGameIcons.people,
     MyGameIcons.check,
     MyGameIcons.cross,
-    MyGameIcons.spring,
-    MyGameIcons.summer,
-    MyGameIcons.fall,
-    MyGameIcons.winter,
 )
 
 @PreviewMyGame

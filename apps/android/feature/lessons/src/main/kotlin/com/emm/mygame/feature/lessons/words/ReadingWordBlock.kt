@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
-import com.emm.mygame.core.designsystem.art.MyGameArt
 import com.emm.mygame.core.designsystem.art.MyGameWordArt
 import com.emm.mygame.core.designsystem.frame.MyGameBlock
 import com.emm.mygame.core.designsystem.frame.MyGameFrame
@@ -70,8 +69,8 @@ private fun WordBlock(
         hue = blockHueOf(reading.index),
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        wordArtOf(word.word)?.let { art: MyGameArt ->
-            MyGameWordArt(art = art, modifier = Modifier.semantics { testTag = WORD_SILHOUETTE })
+        wordArtOf(word.word)?.let { silhouette: Int ->
+            MyGameWordArt(silhouette = silhouette, modifier = Modifier.semantics { testTag = WORD_SILHOUETTE })
         }
         WordHeading(
             word = word,

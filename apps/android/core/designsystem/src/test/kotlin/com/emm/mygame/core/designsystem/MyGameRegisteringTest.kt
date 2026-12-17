@@ -15,9 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emm.mygame.core.designsystem.art.MyGameArt
-import com.emm.mygame.core.designsystem.art.MyGameArtTint
-import com.emm.mygame.core.designsystem.art.MyGamePlaceArt
 import com.emm.mygame.core.designsystem.control.MyGameRegisteredRow
 import com.emm.mygame.core.designsystem.control.MyGameRegistering
 import com.emm.mygame.core.designsystem.control.MyGameTrack
@@ -44,35 +41,6 @@ class MyGameRegisteringTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
-
-    private val levelTwo: MyGameArt = MyGameArt(R.drawable.designsystem_place_farm_2, MyGameArtTint.None)
-
-    private val levelThree: MyGameArt = MyGameArt(R.drawable.designsystem_place_farm_3, MyGameArtTint.None)
-
-    private val notBuilt: MyGameArt = MyGameArt(R.drawable.designsystem_place_farm_0, MyGameArtTint.SurfaceSunken)
-
-    private val firstBuilt: MyGameArt = MyGameArt(R.drawable.designsystem_place_farm_1, MyGameArtTint.None)
-
-    @Test
-    fun `pops the new window when a level finishes`() {
-        drawInFlight { MyGamePlaceArt(art = levelThree, risenFrom = levelTwo) }
-
-        assertInFlight(MyGameRegisteredRow.Window)
-    }
-
-    @Test
-    fun `gives a place its hue when first built`() {
-        drawInFlight { MyGamePlaceArt(art = firstBuilt, risenFrom = notBuilt) }
-
-        assertInFlight(MyGameRegisteredRow.Hue)
-    }
-
-    @Test
-    fun `plays nothing for a place that did not rise`() {
-        drawInFlight { MyGamePlaceArt(art = levelThree, risenFrom = null) }
-
-        assertPlaysNothing()
-    }
 
     @Test
     fun `moves the ring when a word is retained`() {

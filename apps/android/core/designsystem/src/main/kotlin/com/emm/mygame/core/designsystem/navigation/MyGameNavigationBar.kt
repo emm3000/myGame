@@ -174,7 +174,6 @@ private fun MyGameNavigationBarPreview() {
             items = MyGameNavigationItems(
                 listOf(
                     MyGameNavigationItem(MyGameLabel("Today", "Hoy"), MyGameIcons.today, isOpen = true, onClick = {}),
-                    MyGameNavigationItem(MyGameLabel("Town", "Pueblo"), MyGameIcons.town, isOpen = false, onClick = {}),
                     MyGameNavigationItem(
                         MyGameLabel("Learn", "Aprender"),
                         MyGameIcons.learn,
