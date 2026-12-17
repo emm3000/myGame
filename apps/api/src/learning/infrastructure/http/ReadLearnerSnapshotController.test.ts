@@ -3,17 +3,17 @@ import { Client } from 'pg'
 import { afterAll, assert, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
+import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import {
   databaseUrl,
+  type LearnerApp,
   learnerOf as learnerIn,
+  learnerRequests,
+  learnerServer,
   movableClock,
   runSql,
-  type TownApp,
-  townRequests,
-  townServer,
   withNoLessons,
-} from '#town/infrastructure/http/townRoutes.testSupport'
-import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
+} from './learnerRequests.testSupport'
 
 const rowCountsOfEveryTable = async (): Promise<Record<string, number>> => {
   const client = new Client({ connectionString: databaseUrl() })
@@ -37,10 +37,10 @@ const rowCountsOfEveryTable = async (): Promise<Record<string, number>> => {
 
 describe('the learner read', () => {
   let server: ComposedServer
-  let app: TownApp
+  let app: LearnerApp
 
   beforeAll(() => {
-    server = townServer()
+    server = learnerServer()
   })
 
   afterAll(async () => {
@@ -52,7 +52,7 @@ describe('the learner read', () => {
     app = createApp({ ...server, clock: movableClock() })
   })
 
-  const { signUp, readLearner } = townRequests(() => app)
+  const { signUp, readLearner } = learnerRequests(() => app)
 
   const learnerOf = async (cookie: string): Promise<LearnerOverview> => {
     const response = await readLearner(cookie)
@@ -60,7 +60,7 @@ describe('the learner read', () => {
     return learnerIn(response)
   }
 
-  it('reads the learner of a player who named no town', async () => {
+  it('reads the learner of a player who just signed up', async () => {
     const ana = await signUp('ana@example.com')
 
     expect(await learnerOf(ana)).toMatchObject({
@@ -97,6 +97,19 @@ describe('the learner read', () => {
        SELECT id, 'lesson-1-2', 'review', 12, 5, '2026-11-04T09:00:00Z', 'good', '2026-11-04T08:00:00Z' FROM players`,
     )
   }
+
+  it('counts the stable words the learner holds', async () => {
+    const ana = await signUp('ana@example.com')
+    await runSql(
+      `INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
+       SELECT id, 'stable-' || n, 'review', 12, 5, '2026-11-01T08:00:00Z', 'good', '2026-11-01T07:00:00Z'
+       FROM players, generate_series(1, 3) n`,
+    )
+
+    const { stableWordCount, retainedWordCount } = await learnerOf(ana)
+
+    expect([stableWordCount, retainedWordCount]).toEqual([3, 0])
+  })
 
   const lessonOneOf = ({ lessons }: LearnerOverview): LearnerOverview['lessons'][number] => {
     const [lessonOne] = lessons.filter(({ id }) => id === 'lesson-1')

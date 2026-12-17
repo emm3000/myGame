@@ -12,25 +12,25 @@ import {
 } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
+import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import {
   jsonRequest,
+  type LearnerApp,
   learnerOf,
+  learnerRequests,
+  learnerServer,
   type MovableClock,
   movableClock,
   runSql,
-  type TownApp,
-  townRequests,
-  townServer,
-} from '#town/infrastructure/http/townRoutes.testSupport'
-import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
+} from './learnerRequests.testSupport'
 
 describe('the guidance the reviews drive', () => {
   let server: ComposedServer
   let clock: MovableClock
-  let app: TownApp
+  let app: LearnerApp
 
   beforeAll(() => {
-    server = townServer()
+    server = learnerServer()
   })
 
   afterAll(async () => {
@@ -47,11 +47,11 @@ describe('the guidance the reviews drive', () => {
     vi.restoreAllMocks()
   })
 
-  const { signUpWithTown, readLearner, startLesson } = townRequests(() => app)
+  const { signUp, readLearner, startLesson } = learnerRequests(() => app)
 
   describe('the next review', () => {
     it('answers the next review once the due cards are answered', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
+      const cookie = await signUp('ana@example.com')
       await startLesson(cookie, 'lesson-1')
       const firstReviewAt = clock.now().epochMilliseconds
       const reviews = ReviewsSchema.parse(
@@ -74,7 +74,7 @@ describe('the guidance the reviews drive', () => {
     })
 
     it('answers the earliest instant a card is due', async () => {
-      const cookie = await signUpWithTown('ana@example.com')
+      const cookie = await signUp('ana@example.com')
       await runSql(`INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
         SELECT id, 'filler-' || n, 'review', 3, 5, TIMESTAMPTZ '2026-11-04T08:00:00Z' + n * INTERVAL '1 hour', 'good', '2026-11-01T08:00:00Z'
         FROM players, generate_series(1, 15) AS n WHERE email = 'ana@example.com'`)

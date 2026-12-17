@@ -2,22 +2,22 @@ import { type LearnerOverview, LearnerOverviewSchema, ReviewsSchema } from '@myg
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
+import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import {
   jsonRequest,
+  type LearnerApp,
+  learnerRequests,
+  learnerServer,
   movableClock,
   runSql,
-  type TownApp,
-  townRequests,
-  townServer,
-} from '#town/infrastructure/http/townRoutes.testSupport'
-import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
+} from './learnerRequests.testSupport'
 
-describe('a lesson started without a town', () => {
+describe('the start of a lesson', () => {
   let server: ComposedServer
-  let app: TownApp
+  let app: LearnerApp
 
   beforeAll(() => {
-    server = townServer()
+    server = learnerServer()
   })
 
   afterAll(async () => {
@@ -29,7 +29,7 @@ describe('a lesson started without a town', () => {
     app = createApp({ ...server, clock: movableClock() })
   })
 
-  const { signUp } = townRequests(() => app)
+  const { signUp } = learnerRequests(() => app)
 
   const startLesson = (cookie: string, lessonId: string): Promise<Response> =>
     Promise.resolve(app.request('/lessons', jsonRequest('POST', cookie, { lessonId })))

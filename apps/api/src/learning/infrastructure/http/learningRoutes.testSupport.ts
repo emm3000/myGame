@@ -7,8 +7,6 @@ import {
   ReviewAnswerSchema,
   type Reviews,
   ReviewsSchema,
-  type TownOverview,
-  TownOverviewSchema,
 } from '@mygame/contracts'
 import type { CardRepository, UnitOfWork } from '@mygame/domain'
 import { Client } from 'pg'
@@ -208,21 +206,10 @@ export const lateFirstRecallAt = '2026-11-12T15:00:00.000Z'
 
 export const secondRecallAt = '2026-11-23T15:00:00.000Z'
 
-export const overviewOf = async (response: Response): Promise<TownOverview> => {
-  expect(response.status).toBe(200)
-  return TownOverviewSchema.parse(await response.json())
-}
-
 export const refusalOf = async (response: Response): Promise<unknown> => ({
   status: response.status,
   body: ApiErrorSchema.parse(await response.json()),
 })
-
-export const seedLessonOneStudied = (): Promise<void> =>
-  runSql(
-    `INSERT INTO town_events (town_id, kind, lesson_id, occurred_at)
-     SELECT id, 'lesson_studied', 'lesson-1', '${lessonStudiedAt}' FROM towns`,
-  )
 
 export const seedEveryCardRecalledOnce = (): Promise<void> =>
   runSql(
@@ -243,8 +230,6 @@ export type LearningWorld = {
   app: App
   readonly send: (player: Player, method: string, path: string, body?: unknown) => Promise<Response>
   readonly signUp: () => Promise<Player>
-  readonly signUpWithATown: () => Promise<Player>
-  readonly readTown: (player: Player) => Promise<TownOverview>
   readonly readLearner: (player: Player) => Promise<LearnerOverview>
   readonly readReviews: (player: Player) => Promise<Reviews>
   readonly startLesson: (player: Player, lessonId?: string) => Promise<Response>
@@ -314,16 +299,6 @@ export function learningWorld(): LearningWorld {
     return { cookie: sessionCookieOf(response) }
   }
 
-  const signUpWithATown = async (): Promise<Player> => {
-    const player = await signUp()
-    const founded = await send(player, 'POST', '/town', { name: 'Maple Falls' })
-    expect(founded.status).toBe(200)
-    return player
-  }
-
-  const readTown = async (player: Player): Promise<TownOverview> =>
-    overviewOf(await send(player, 'GET', '/town'))
-
   const readLearner = async (player: Player): Promise<LearnerOverview> => {
     const response = await send(player, 'GET', '/learner')
     expect(response.status).toBe(200)
@@ -361,7 +336,7 @@ export function learningWorld(): LearningWorld {
     send(player, 'POST', `/reviews/${wordId}/hint`)
 
   const studyLessonOne = async (): Promise<Player> => {
-    const player = await signUpWithATown()
+    const player = await signUp()
     clock.setTo(lessonStudiedAt)
     expect((await startLesson(player)).status).toBe(200)
     return player
@@ -405,8 +380,7 @@ export function learningWorld(): LearningWorld {
   }
 
   const seedTheFirstRecall = async (): Promise<Player> => {
-    const player = await signUpWithATown()
-    await seedLessonOneStudied()
+    const player = await signUp()
     await runSql(
       `INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at)
        SELECT players.id, word_id, 'review', NULL, 2.3065, 2.111214235785395, '${secondLearningStepAt}', 'good', '${lessonStudiedAt}'
@@ -447,8 +421,6 @@ export function learningWorld(): LearningWorld {
     },
     send,
     signUp,
-    signUpWithATown,
-    readTown,
     readLearner,
     readReviews,
     startLesson,

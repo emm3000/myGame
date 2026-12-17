@@ -1,22 +1,22 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import type { ComposedServer } from '#composeServer'
+import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import {
+  type LearnerApp,
+  learnerRequests,
+  learnerServer,
   movableClock,
   runSql,
-  type TownApp,
-  townRequests,
-  townServer,
-} from '#town/infrastructure/http/townRoutes.testSupport'
-import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
+} from './learnerRequests.testSupport'
 import { textReading } from './textStage.testSupport'
 
 describe('a text read', () => {
   let server: ComposedServer
-  let app: TownApp
+  let app: LearnerApp
 
   beforeAll(() => {
-    server = townServer()
+    server = learnerServer()
   })
 
   afterAll(async () => {
@@ -28,14 +28,14 @@ describe('a text read', () => {
     app = createApp({ ...server, clock: movableClock() })
   })
 
-  const { signUp } = townRequests(() => app)
+  const { signUp } = learnerRequests(() => app)
 
   const { wordIdsUpTo, holdCards, readText, textOf } = textReading(
     () => server,
     () => app,
   )
 
-  it('opens a text for a learner with no town', async () => {
+  it("opens a text the learner's stage reaches", async () => {
     const ana = await signUp('ana@example.com')
     await holdCards('ana@example.com', wordIdsUpTo('lesson-31'), 3)
 

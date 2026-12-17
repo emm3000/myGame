@@ -8,13 +8,12 @@ import {
   type Player,
   runSql,
   secondRecallAt,
-  seedLessonOneStudied,
   wordIds,
 } from './learningRoutes.testSupport'
 
 describe('the learning routes', () => {
   const world = learningWorld()
-  const { send, signUpWithATown, readLearner, startLesson, recalled } = world
+  const { send, signUp, readLearner, startLesson, recalled } = world
 
   describe('the chrome phase', () => {
     const { chromeLessonCount } = shippedCurriculum
@@ -32,14 +31,14 @@ describe('the learning routes', () => {
     }
 
     it('answers the chrome in both languages once every chrome lesson holds cards', async () => {
-      const player = await signUpWithATown()
+      const player = await signUp()
       await holdEveryChromeLesson(player)
 
       expect((await readLearner(player)).chromePhase).toBe('both')
     })
 
     it('answers the chrome English once every chrome lesson is retained', async () => {
-      const player = await signUpWithATown()
+      const player = await signUp()
       const chromeLessonIds = await holdEveryChromeLesson(player)
       await runSql(
         `INSERT INTO retained_lessons (player_id, lesson_id, retained_at)
@@ -51,7 +50,7 @@ describe('the learning routes', () => {
     })
 
     it('answers the same chrome phase on the session and the learner read once the last chrome lesson starts', async () => {
-      const player = await signUpWithATown()
+      const player = await signUp()
       const laterChromeLessons = world.server.lessons.chromeLessons().slice(1)
       await runSql(
         `INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at)
@@ -68,8 +67,7 @@ describe('the learning routes', () => {
     })
 
     it('answers the chrome English on the learner read right after the last chrome lesson is retained', async () => {
-      const player = await signUpWithATown()
-      await seedLessonOneStudied()
+      const player = await signUp()
       await runSql(
         `INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at)
          SELECT players.id, word_id, 'review', NULL, 46.316858440073425, 2.0974554287524403, '${secondRecallAt}', 'good', '${lessonStudiedAt}', '${secondRecallAt}'

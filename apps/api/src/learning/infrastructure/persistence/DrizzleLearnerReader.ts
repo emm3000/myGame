@@ -4,12 +4,9 @@ import { eq, sql } from 'drizzle-orm'
 import { players } from '#account/infrastructure/persistence/accountTables'
 import { storedScaffoldColumns } from '#account/infrastructure/persistence/storedScaffoldColumns'
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
-import { aggregatedCardsOf, heldCardsOf } from '#town/infrastructure/persistence/aggregatedCards'
-import {
-  aggregatedPlacementScoresOf,
-  placementScoresFrom,
-} from '#town/infrastructure/persistence/aggregatedPlacementScores'
 import { aggregatedBandStartsOf, bandStartsFrom } from './aggregatedBandStarts'
+import { aggregatedCardsOf, heldCardsOf } from './aggregatedCards'
+import { aggregatedPlacementScoresOf, placementScoresFrom } from './aggregatedPlacementScores'
 import { retainedLessons } from './learningTables'
 
 export class DrizzleLearnerReader implements LearnerReader {

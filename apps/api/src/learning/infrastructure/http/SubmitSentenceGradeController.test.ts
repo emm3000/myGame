@@ -4,7 +4,6 @@ import {
   learningWorld,
   type Player,
   refusalOf,
-  runSql,
   secondRecallAt,
 } from './learningRoutes.testSupport'
 
@@ -171,15 +170,6 @@ describe('the learning routes', () => {
         dueAt: '2026-11-23T15:10:00.000Z',
         stableWordCount: 4,
       })
-    })
-
-    it('grades a typed sentence of a player with no town', async () => {
-      const player = await comparedSchool()
-      await runSql('DELETE FROM towns')
-
-      const { verdict } = await graded(player, 'lesson-1-2', 'close')
-
-      expect(verdict.kind).toBe('close')
     })
 
     it('refuses a grade while no typed sentence waits', async () => {

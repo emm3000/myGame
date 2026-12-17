@@ -326,7 +326,6 @@ describe('the placement routes', () => {
 
   it('offers no placement to a player who started band 1', async () => {
     const player = await signUp()
-    expect((await send(player, 'POST', '/town', { name: 'Maple Falls' })).status).toBe(200)
     expect((await send(player, 'POST', '/lessons', { lessonId: 'lesson-17' })).status).toBe(200)
 
     expect(await placementOf(await send(player, 'GET', '/placement'))).toEqual({
@@ -339,7 +338,6 @@ describe('the placement routes', () => {
   it('starts a placed-out lesson without a band start', async () => {
     const player = await signUp()
     await answerBandOne(player, 30)
-    expect((await send(player, 'POST', '/town', { name: 'Maple Falls' })).status).toBe(200)
 
     const started = await send(player, 'POST', '/lessons', { lessonId: 'lesson-17' })
 

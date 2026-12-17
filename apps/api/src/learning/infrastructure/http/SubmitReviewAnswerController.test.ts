@@ -11,7 +11,6 @@ import {
   lessonStudiedAt,
   pausingFirstUnitOfWork,
   refusalOf,
-  runSql,
   secondLearningStepAt,
   secondRecallAt,
   signal,
@@ -23,8 +22,7 @@ describe('the learning routes', () => {
   const world = learningWorld()
   const {
     send,
-    signUpWithATown,
-    readTown,
+    signUp,
     readLearner,
     readReviews,
     answer,
@@ -145,10 +143,9 @@ describe('the learning routes', () => {
       )
     })
 
-    it('serializes two concurrent answers to one card of a player with no town', async () => {
+    it('serializes two concurrent answers to one card', async () => {
       const player = await studyLessonOne()
       const recognition = await dueReviewOf(player, 'lesson-1-2')
-      await runSql('DELETE FROM towns')
       const firstHasRead = signal()
       const secondHasAnswered = signal()
       const secondIsBlockedOrHasAnswered = untilPlayerBlockedOrAnswered(secondHasAnswered.promise)
@@ -181,7 +178,7 @@ describe('the learning routes', () => {
     })
 
     it('refuses a word the player holds no card of', async () => {
-      const player = await signUpWithATown()
+      const player = await signUp()
 
       expect(await refusalOf(await answer(player, 'lesson-1-1', 'home'))).toEqual({
         status: 409,
@@ -219,7 +216,7 @@ describe('the learning routes', () => {
     })
   })
 
-  describe('lesson 1 from its study to its skill', () => {
+  describe('lesson 1 from its study to its retention', () => {
     it('steps every card as the worked example of ADR 036 does, the first recall answered late', async () => {
       const player = await studyLessonOne()
       const firstRead = await readReviews(player)
@@ -242,13 +239,11 @@ describe('the learning routes', () => {
       expect(dueAtsOf(firstRecalls)).toEqual(wordIds.map(() => secondRecallAt))
     })
 
-    it('earns no skill before the second recall of the last word', async () => {
+    it('retains every word but the last before its second recall', async () => {
       const player = await seedTheLastSecondRecall()
 
-      const { skills } = await readTown(player)
       const { lessons } = await readLearner(player)
 
-      expect(skills).toEqual([])
       expect(lessons[0]?.words.map(({ standing }) => standing)).toEqual([
         'retained',
         'retained',
@@ -276,7 +271,7 @@ describe('the learning routes', () => {
     })
 
     it('answers no retained words before the first lesson', async () => {
-      const player = await signUpWithATown()
+      const player = await signUp()
 
       const { learning } = await readLearner(player)
 
@@ -300,47 +295,6 @@ describe('the learning routes', () => {
           words: ['home', 'school', 'work', 'money', 'food'],
         },
         frame: 'We have food for you.',
-      })
-    })
-
-    it('pays the town nothing at a retained lesson', async () => {
-      const player = await seedTheLastSecondRecall()
-      const before = await readTown(player)
-
-      await recalled(player, 'lesson-1-5')
-
-      const after = await readTown(player)
-      expect([after.skills, after.stocks.money.ratePerHour]).toEqual([
-        before.skills,
-        before.stocks.money.ratePerHour,
-      ])
-    })
-
-    it('keeps the food skill a lesson earned before every skill raised money', async () => {
-      const player = await signUpWithATown()
-      await runSql(
-        "INSERT INTO earned_skills (player_id, lesson_id, resource, rate_percent, earned_at) SELECT id, 'lesson-1', 'food', 5, '2026-11-02T09:00:00.000Z' FROM players",
-      )
-
-      expect((await readTown(player)).skills).toEqual([
-        {
-          lessonId: 'lesson-1',
-          resource: 'food',
-          ratePercent: 5,
-          earnedAt: '2026-11-02T09:00:00.000Z',
-        },
-      ])
-    })
-
-    it('retains the lesson of a player whose town is gone', async () => {
-      const player = await seedTheLastSecondRecall()
-      await runSql('DELETE FROM towns')
-
-      const { verdict } = await recalled(player, 'lesson-1-5')
-
-      expect(verdict.kind === 'correct' && verdict.retainedLesson).toEqual({
-        lessonId: 'lesson-1',
-        words: ['home', 'school', 'work', 'money', 'food'],
       })
     })
   })

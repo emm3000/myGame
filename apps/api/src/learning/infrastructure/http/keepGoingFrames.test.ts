@@ -24,7 +24,6 @@ const learnerRows = async (): Promise<ReadonlyArray<ReadonlyArray<unknown>>> =>
     rowsOf('SELECT * FROM cards ORDER BY word_id'),
     rowsOf('SELECT * FROM review_log ORDER BY word_id, reviewed_at'),
     rowsOf('SELECT * FROM pending_reviews ORDER BY word_id'),
-    rowsOf('SELECT * FROM towns'),
   ])
 
 describe('the frames Keep going offers', () => {
@@ -63,7 +62,7 @@ describe('the frames Keep going offers', () => {
     expect(words).toHaveLength(2)
   })
 
-  it('reads the frames without writing a rating, a card, a log row or the town', async () => {
+  it('reads the frames without writing a rating, a card or a log row', async () => {
     const player = await seedWordsTwoDaysAway()
     const before = await learnerRows()
 

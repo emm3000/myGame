@@ -1,6 +1,6 @@
 import { type OpenText, OpenTextSchema } from '@mygame/contracts'
 import type { ComposedServer } from '#composeServer'
-import { runSql, type TownApp } from '#town/infrastructure/http/townRoutes.testSupport'
+import { type LearnerApp, runSql } from './learnerRequests.testSupport'
 
 export type TextReading = {
   readonly wordIdsUpTo: (lessonId: string) => ReadonlyArray<string>
@@ -15,7 +15,10 @@ export type TextReading = {
   readonly supportOf: (text: OpenText, word: string) => unknown
 }
 
-export const textReading = (serverOf: () => ComposedServer, appOf: () => TownApp): TextReading => {
+export const textReading = (
+  serverOf: () => ComposedServer,
+  appOf: () => LearnerApp,
+): TextReading => {
   const wordIdsUpTo = (lessonId: string): ReadonlyArray<string> => {
     const curriculum = serverOf().lessons.lessons()
     const last = curriculum.findIndex(({ id }) => id === lessonId)
