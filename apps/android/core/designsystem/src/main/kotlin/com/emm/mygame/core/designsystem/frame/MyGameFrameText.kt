@@ -1,49 +1,35 @@
 package com.emm.mygame.core.designsystem.frame
 
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import com.emm.mygame.core.designsystem.control.focusRingAround
 import com.emm.mygame.core.designsystem.text.MyGameSupportLine
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.text.MyGameWordSupport
 import com.emm.mygame.core.designsystem.text.appendSupport
 import com.emm.mygame.core.designsystem.text.spokenText
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
-import com.emm.mygame.core.designsystem.theme.MyGameRadii
-import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
-import com.emm.mygame.core.designsystem.theme.MyGameStrokeWidths
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 
@@ -61,6 +47,7 @@ fun MyGameFrameText(
     onPieceTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
     ground: MyGameFrameGround = MyGameFrameGround.Block,
+    isMarkUnderlined: Boolean = true,
 ) {
     val ink: TextStyle = style.copy(color = ground.ink())
     FlowRow(
@@ -75,7 +62,14 @@ fun MyGameFrameText(
         frameChunksOf(frame).forEach { chunk: FrameChunk ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 chunk.runs.forEach { run: FrameRun ->
-                    FrameRunText(run = run, openPiece = openPiece, ink = ink, ground = ground, onPieceTap = onPieceTap)
+                    FrameRunText(
+                        run = run,
+                        openPiece = openPiece,
+                        ink = ink,
+                        ground = ground,
+                        isMarkUnderlined = isMarkUnderlined,
+                        onPieceTap = onPieceTap,
+                    )
                 }
             }
         }
@@ -88,11 +82,17 @@ private fun FrameRunText(
     openPiece: Int?,
     ink: TextStyle,
     ground: MyGameFrameGround,
+    isMarkUnderlined: Boolean,
     onPieceTap: (Int) -> Unit,
 ) {
     when (run) {
-        is FrameRun.Plain -> PlainText(text = run.text, isMarked = run.isMarked, ink = ink)
-        is FrameRun.Word -> WordOnTap(
+        is FrameRun.Plain -> PlainText(
+            text = run.text,
+            isMarked = run.isMarked,
+            isMarkUnderlined = isMarkUnderlined,
+            ink = ink,
+        )
+        is FrameRun.Word -> FrameWordOnTap(
             text = run.text,
             isMarked = run.isMarked,
             isOpen = run.pieceIndex == openPiece,
@@ -104,9 +104,9 @@ private fun FrameRunText(
 }
 
 @Composable
-private fun PlainText(text: String, isMarked: Boolean, ink: TextStyle) {
+private fun PlainText(text: String, isMarked: Boolean, isMarkUnderlined: Boolean, ink: TextStyle) {
     if (isMarked) {
-        FrameMarkedText(text = text, ink = ink)
+        FrameMarkedText(text = text, ink = ink, isUnderlined = isMarkUnderlined)
         return
     }
     MyGameText(
@@ -130,41 +130,6 @@ private fun BesideSupport(beside: FrameRun.Beside, ink: TextStyle, muted: Color)
             .padding(start = MyGameSpacing.step1)
             .clearAndSetSemantics { testTag = BESIDE_SUPPORT },
     )
-}
-
-@Composable
-private fun WordOnTap(text: String, isMarked: Boolean, isOpen: Boolean, ink: TextStyle, onTap: () -> Unit) {
-    val interactions: MutableInteractionSource = remember { MutableInteractionSource() }
-    val isFocused: Boolean by interactions.collectIsFocusedAsState()
-    val ringColor: Color = ink.color
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .defaultMinSize(minHeight = MyGameSizes.control)
-            .focusRingAround(
-                isFocused = isFocused,
-                color = ringColor,
-                horizontalReach = MyGameStrokeWidths.focus,
-                verticalReach = -MyGameStrokeWidths.focus / 2,
-                radius = MyGameRadii.sm,
-            )
-            .clickable(
-                interactionSource = interactions,
-                indication = LocalIndication.current,
-                role = Role.Button,
-                onClick = onTap,
-            )
-            .semantics { selected = isOpen },
-    ) {
-        val link: TextStyle = ink.copy(textDecoration = TextDecoration.Underline)
-        val style: TextStyle = if (isMarked) link.marked() else link
-        MyGameText(
-            text = text,
-            style = style,
-            color = ink.color,
-            modifier = if (isMarked) Modifier.semantics { markedAs(text, style) } else Modifier,
-        )
-    }
 }
 
 private fun spokenFrameOf(frame: MyGameFrame): AnnotatedString = buildAnnotatedString {

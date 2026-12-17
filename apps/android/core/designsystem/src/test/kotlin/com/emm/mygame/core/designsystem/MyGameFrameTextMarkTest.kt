@@ -57,6 +57,7 @@ class MyGameFrameTextMarkTest {
     private fun showFrame(
         pieces: List<MyGameFramePiece>,
         fontScale: Float? = null,
+        isMarkUnderlined: Boolean = true,
         below: @Composable () -> Unit = {},
     ) {
         composeRule.setContent {
@@ -69,6 +70,7 @@ class MyGameFrameTextMarkTest {
                             openPiece = null,
                             style = MyGameTypography.reading,
                             onPieceTap = { index: Int -> taps.add(index) },
+                            isMarkUnderlined = isMarkUnderlined,
                         )
                         below()
                     }
@@ -123,6 +125,13 @@ class MyGameFrameTextMarkTest {
         showFrame(walkFrame(support = null))
 
         assertWholeUnderMarkedWord(underlineUnderMarkedWord())
+    }
+
+    @Test
+    fun `draws the read word at weight 600 over no line when its frame asks for none`() {
+        showFrame(walkFrame(support = null), isMarkUnderlined = false)
+
+        assertEquals(FontWeight.W600 to emptyList<IntRange>(), markedWeight() to underlineUnderMarkedWord())
     }
 
     @Test
