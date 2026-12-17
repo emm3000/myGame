@@ -14,6 +14,7 @@ import {
   fakeRecorderPorts,
   takeSaying,
 } from '../voice/fakeRecorderPorts.testSupport'
+import { wordReadingOf } from './wordReadingOf.testSupport'
 
 type LessonWord = LearnerOverview['lessons'][number]['words'][number]
 
@@ -24,7 +25,7 @@ const townFrame = 'I like this town.'
 const wordReading = (word: string, frame: string): LessonWord => ({
   wordId: `id-${word}`,
   standing: 'recognize',
-  reading: { word, frame: [{ text: frame, support: null, isReadWord: false }] },
+  reading: wordReadingOf(word, frame),
   support: { shown: 'beside', text: 'glosa', language: 'es' },
 })
 

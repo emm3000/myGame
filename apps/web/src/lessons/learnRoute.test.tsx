@@ -7,6 +7,7 @@ import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
 import type { AppRouter } from '../router'
 import { goControls } from './goControls.testSupport'
+import { wordReadingOf } from './wordReadingOf.testSupport'
 
 const readAt = Date.parse(knownLearner.readAt)
 
@@ -30,7 +31,7 @@ type LessonWord = Lesson['words'][number]
 const readableWord = (word: string): LessonWord => ({
   wordId: `id-${word}`,
   standing: 'recognize',
-  reading: { word, frame: [{ text: `A frame of ${word}.`, support: null, isReadWord: false }] },
+  reading: wordReadingOf(word, `A frame of ${word}.`),
   support: { shown: 'beside', text: `gloss of ${word}`, language: 'es' },
 })
 
