@@ -17,7 +17,7 @@ const withFailedRead = signedIn({
 })
 
 const reviewsDue = (count: number): Partial<LearnerOverview> => ({
-  nextStep: { kind: 'reviews', count, readFirst: [] },
+  nextStep: { kind: 'reviews', count, readFirst: [], lessonId: null },
 })
 
 const tabs = async (): Promise<ReadonlyArray<HTMLElement>> =>

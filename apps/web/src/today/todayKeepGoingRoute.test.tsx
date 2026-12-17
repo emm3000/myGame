@@ -19,7 +19,7 @@ const passSeconds = async (seconds: number): Promise<void> => {
   await act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
 }
 
-const newestText = { id: 'text-31', title: 'The New Shop' }
+const newestText = { id: 'text-31', title: 'The New Shop', fromLessonId: 'lesson-31' }
 
 const caughtUpWithText: LearnerNextStep = {
   kind: 'caughtUp',
@@ -171,7 +171,7 @@ it('reads the frames again when the player comes back to the window', async () =
   expect(queryReadMore()).toBeNull()
 })
 
-const reviewsLead: LearnerNextStep = { kind: 'reviews', count: 3, readFirst: [] }
+const reviewsLead: LearnerNextStep = { kind: 'reviews', count: 3, readFirst: [], lessonId: null }
 
 const secondsAfterRead = (seconds: number): string =>
   new Date(Date.parse(knownLearner.readAt) + seconds * 1000).toISOString()

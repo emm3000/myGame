@@ -11,17 +11,20 @@ import { wordReadingOf } from './wordReadingOf.testSupport'
 const homeLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: [
     {
       wordId: 'id-home',
+      word: 'home',
       standing: 'recognize',
       reading: wordReadingOf('home', 'This is my home.'),
       support: { shown: 'beside', text: 'casa', language: 'es' },
     },
     {
       wordId: 'id-town',
+      word: 'town',
       standing: 'recognize',
       reading: wordReadingOf('town', 'I like this town.'),
       support: { shown: 'beside', text: 'pueblo', language: 'es' },

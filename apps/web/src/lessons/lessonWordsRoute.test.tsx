@@ -36,6 +36,7 @@ type LessonWord = Lesson['words'][number]
 
 const readableWord = (word: string): LessonWord => ({
   wordId: `id-${word}`,
+  word,
   standing: 'recognize',
   reading: wordReadingOf(word, `A frame of ${word}.`),
   support: { shown: 'beside', text: `gloss of ${word}`, language: 'es' },
@@ -43,6 +44,7 @@ const readableWord = (word: string): LessonWord => ({
 
 const reviewedWord = (word: string): LessonWord => ({
   wordId: `id-${word}`,
+  word: null,
   standing: 'recall',
   reading: null,
   support: { shown: 'beside', text: 'gloss', language: 'es' },
@@ -51,6 +53,7 @@ const reviewedWord = (word: string): LessonWord => ({
 const lessonOf = (number: number, words: ReadonlyArray<LessonWord>): Lesson => ({
   id: `lesson-${number}`,
   theme: `Theme ${number}`,
+  topic: 'dayToDay',
   isStudied: words.length > 0,
   isRetained: false,
   words: [...words],
@@ -206,6 +209,7 @@ it('shows the rest of a lesson with some words already reviewed', async () => {
 it('never shows a word that carries no reading', async () => {
   const heldOut: LessonWord = {
     wordId: 'id-say',
+    word: 'say',
     standing: 'notStarted',
     reading: null,
     support: null,
@@ -216,11 +220,12 @@ it('never shows a word that carries no reading', async () => {
   await showLesson('/learn/lessons/lesson-1', learner)
 
   expect(screen.getByText(es.lessonsLessonWordPosition({ number: 1, count: 1 }))).toBeDefined()
-  expect(screen.queryByText('id-say')).toBeNull()
+  expect(screen.queryByText('say')).toBeNull()
 })
 
 const notStartedWord: LessonWord = {
   wordId: 'id-word',
+  word: 'word',
   standing: 'notStarted',
   reading: null,
   support: { shown: 'beside', text: 'gloss', language: 'es' },

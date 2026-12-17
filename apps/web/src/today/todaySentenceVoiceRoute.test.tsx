@@ -156,11 +156,13 @@ it('says the sentence alone at Listen', async () => {
 const riverLesson: LearnerOverview['lessons'][number] = {
   id: 'lesson-1',
   theme: 'Home',
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: [
     {
       wordId: 'word-0',
+      word: 'river',
       standing: 'recognize',
       reading: wordReadingOf('river', riverText),
       support: { shown: 'beside', text: 'río', language: 'es' },

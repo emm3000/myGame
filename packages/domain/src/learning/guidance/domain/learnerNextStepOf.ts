@@ -31,7 +31,9 @@ const newestTextOf = (
   { lessons, texts, bands }: LearnerStepTerms,
 ): LearnerStepText | null => {
   const [newest] = openTextsOf(texts, { curriculum: lessons, cards, placedOutBands, bands })
-  return newest === undefined ? null : { id: newest.id, title: newest.title }
+  return newest === undefined
+    ? null
+    : { id: newest.id, title: newest.title, fromLessonId: newest.fromLessonId }
 }
 
 const lessonToStudyOf = (
@@ -54,15 +56,16 @@ export const learnerNextStepOf = (
   if (!due.ok) {
     return due
   }
+  const lesson = lessonToStudyOf(reading, terms)
   if (due.value.length > 0) {
     return ok({
       kind: 'reviews',
       count: due.value.length,
       readFirst: readFirstOf(terms.lessons, due.value),
+      lessonId: lesson?.id ?? null,
     })
   }
   const text = newestTextOf(reading, terms)
-  const lesson = lessonToStudyOf(reading, terms)
   return ok(
     lesson === undefined
       ? { kind: 'caughtUp', reason: 'lessonsDone', text }

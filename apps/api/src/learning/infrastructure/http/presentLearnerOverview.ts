@@ -14,10 +14,12 @@ const presentLesson = ({
 }: LearnerLessonView): LearnerOverview['lessons'][number] => ({
   id: lesson.id,
   theme: lesson.theme,
+  topic: lesson.topic,
   isStudied,
   isRetained,
-  words: words.map(({ wordId, standing, reading, support }) => ({
+  words: words.map(({ wordId, word, standing, reading, support }) => ({
     wordId,
+    word,
     standing,
     reading: reading === null ? null : { word: reading.word, frame: [...reading.frame] },
     support: { ...support },
@@ -33,7 +35,7 @@ export const presentLearnerOverview = (
   view: LearnerView,
 ): LearnerOverview => ({
   lessons: view.lessons.map((lesson) => presentLesson(lesson)),
-  texts: view.texts.map(({ id, title }) => ({ id, title })),
+  texts: view.texts.map(({ id, title, fromLessonId }) => ({ id, title, fromLessonId })),
   bandLines: view.bandLines.map(({ band, count, total }) => ({ band, count, total })),
   learning: { retainedWords: view.retainedWords },
   stableWordCount: view.stableWordCount,

@@ -5,6 +5,7 @@ const besideSchool = { shown: 'beside', text: 'escuela', language: 'es' }
 
 const unreadWord = {
   wordId: 'lesson-1-1',
+  word: 'school',
   standing: 'notStarted',
   reading: null,
   support: besideSchool,
@@ -13,17 +14,20 @@ const unreadWord = {
 const lessonOne = {
   id: 'lesson-1',
   theme: 'A day in town',
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: [
     {
       wordId: 'lesson-1-1',
+      word: null,
       standing: 'retained',
       reading: null,
       support: { shown: 'onTap', text: 'the place where you live', language: 'en' },
     },
     {
       wordId: 'lesson-1-2',
+      word: 'school',
       standing: 'recognize',
       reading: {
         word: 'school',
@@ -41,7 +45,7 @@ const lessonOne = {
 
 const overview = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   lessons: [lessonOne],
-  texts: [{ id: 'text-1', title: 'A New Course' }],
+  texts: [{ id: 'text-1', title: 'A New Course', fromLessonId: 'lesson-31' }],
   bandLines: [{ band: 1, count: 12, total: 875 }],
   learning: { retainedWords: { count: 3, total: 5 } },
   stableWordCount: 12,
@@ -102,11 +106,20 @@ describe('LearnerOverviewSchema', () => {
     )
   })
 
+  it('refuses a text that does not name its lesson', () => {
+    expect(isAccepted(overview({ texts: [{ id: 'text-1', title: 'A New Course' }] }))).toBe(false)
+  })
+
+  it('refuses a lesson of a topic the path does not have', () => {
+    expect(isAccepted(overview({ lessons: [{ ...lessonOne, topic: 'travel' }] }))).toBe(false)
+  })
+
   it('refuses a text that carries its sentences', () => {
     const texts = [
       {
         id: 'text-1',
         title: 'A New Course',
+        fromLessonId: 'lesson-31',
         sentences: [[{ text: 'We are at school.', support: null }]],
       },
     ]
@@ -120,7 +133,17 @@ describe('LearnerOverviewSchema lesson words', () => {
     expect(isAccepted(overviewOfWord(unreadWord))).toBe(true)
   })
 
-  it("refuses a lemma outside a word's reading", () => {
+  it('parses a word kept for its review', () => {
+    expect(isAccepted(overviewOfWord({ ...unreadWord, standing: 'recall', word: null }))).toBe(true)
+  })
+
+  it('refuses a word that does not say whether it is kept for its review', () => {
+    const { word: _, ...withoutWord } = unreadWord
+
+    expect(isAccepted(overviewOfWord(withoutWord))).toBe(false)
+  })
+
+  it('refuses a key a word does not have', () => {
     expect(isAccepted(overviewOfWord({ ...unreadWord, lemma: 'home' }))).toBe(false)
   })
 

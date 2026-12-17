@@ -14,6 +14,7 @@ const LessonWordReadingSchema = z
 export const LessonWordStateSchema = z
   .strictObject({
     wordId: z.string().min(1),
+    word: z.string().min(1).nullable(),
     standing: WordStandingSchema,
     reading: z.lazy(() => LessonWordReadingSchema).nullable(),
     support: z.lazy(() => WordSupportSchema).nullable(),

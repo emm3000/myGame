@@ -20,6 +20,7 @@ import {
   retainedWordsOf,
   stableWordCountOf,
   type Text,
+  wordsKeptForReviewOf,
 } from '@mygame/domain'
 import { gatherLearnerLessons, type LearnerLessonView } from './gatherLearnerLessons'
 
@@ -54,8 +55,19 @@ export const gatherLearnerView = (
   if (!nextDueAt.ok) {
     return nextDueAt
   }
+  const keptWordIds = wordsKeptForReviewOf(cards, at, {
+    memory: memoryTerms,
+    keptSecondsBeforeDue: lessons.keptSecondsBeforeDue(),
+  })
+  if (!keptWordIds.ok) {
+    return keptWordIds
+  }
   return ok({
-    lessons: gatherLearnerLessons(snapshot, placedOutBands, lessons),
+    lessons: gatherLearnerLessons(
+      snapshot,
+      { placedOutBands, keptWordIds: keptWordIds.value },
+      lessons,
+    ),
     texts: openTextsOf(lessons.texts(), { curriculum, cards, placedOutBands, bands: lessons }),
     bandLines: bandLinesOf(bandStarts, cards, { lessons, bands: lessons }),
     retainedWords: retainedWordsOf(curriculum, retainedLessons, cards),

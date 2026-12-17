@@ -2,7 +2,7 @@ import { en, es } from '@mygame/catalog'
 import type { LearnerOverview } from '@mygame/contracts'
 import type { WordStanding } from '@mygame/domain'
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest'
 import type { ApiClient } from '../api/apiClient'
 import { renderAppAt } from '../auth/renderAppAt.testSupport'
 import { knownLearner, knownPlayer, stubApiClient } from '../auth/stubApiClient.testSupport'
@@ -34,18 +34,23 @@ const instantAfter = (seconds: number): string => new Date(readAt + seconds * 10
 
 type Lesson = LearnerOverview['lessons'][number]
 
-const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
+const lessonOf = (
+  number: number,
+  { isStudied = false, ...overrides }: Partial<Lesson> = {},
+): Lesson => ({
   id: `lesson-${number}`,
   theme: `Theme ${number}`,
-  isStudied: false,
+  topic: 'dayToDay',
+  isStudied,
   isRetained: false,
   words: Array.from({ length: 5 }, (_, index) => ({
     wordId: `lesson-${number}-${index + 1}`,
-    standing: 'notStarted',
+    word: isStudied ? null : `word ${index + 1}`,
+    standing: isStudied ? 'recognize' : 'notStarted',
     reading: null,
     support: { shown: 'beside', text: 'gloss', language: 'es' },
   })),
-  enteringWordCount: 5,
+  enteringWordCount: isStudied ? 0 : 5,
   ...overrides,
 })
 
@@ -91,6 +96,7 @@ const selectRow = async (number: number): Promise<void> => {
 const wordsOf = (...standings: ReadonlyArray<WordStanding>): Lesson['words'] =>
   standings.map((standing, index) => ({
     wordId: `word-${index + 1}`,
+    word: standing === 'recognize' ? null : `word ${index + 1}`,
     standing,
     reading: null,
     support: { shown: 'beside', text: 'gloss', language: 'es' },
@@ -141,7 +147,12 @@ it('leaves a held-out word out of the count', async () => {
 })
 
 it('shows a word moved back after a wrong recall', async () => {
-  let lesson = studiedLessonOf('hold', 'hold', 'hold', 'hold', 'hold')
+  const [firstWord, ...otherWords] = wordsOf('hold', 'hold', 'hold', 'hold', 'hold')
+  assert(firstWord !== undefined)
+  let lesson = lessonOf(1, {
+    isStudied: true,
+    words: [{ ...firstWord, word: null }, ...otherWords],
+  })
   const read = (): LearnerOverview =>
     learnerOf({ lessons: [lesson, lessonOf(2)], nextDueAt: instantAfter(60) })
   await showLessons(read(), { learner: async () => ({ ok: true, value: read() }) })
@@ -202,7 +213,15 @@ it('puts the next lesson first', async () => {
 it("opens the unread lesson from the lessons' link", async () => {
   const lessons = [lessonOf(1, { isStudied: true }), lessonOf(2)]
   await showLessons(
-    learnerOf({ lessons, nextStep: { kind: 'reviews', count: 2, readFirst: ['lesson-1'] } }),
+    learnerOf({
+      lessons,
+      nextStep: {
+        kind: 'reviews',
+        count: 2,
+        readFirst: ['lesson-1'],
+        lessonId: 'lesson-2',
+      },
+    }),
   )
 
   const link = screen.getByRole('link', { name: readWordsOfLessonOne() })
@@ -213,7 +232,7 @@ it('draws one way into the reviews once every lesson is studied', async () => {
   await showLessons(
     learnerOf({
       lessons: studiedThrough(2, 2),
-      nextStep: { kind: 'reviews', count: 2, readFirst: [] },
+      nextStep: { kind: 'reviews', count: 2, readFirst: [], lessonId: null },
     }),
   )
 
@@ -222,7 +241,12 @@ it('draws one way into the reviews once every lesson is studied', async () => {
 
 it("opens the reviews from the lessons' link once no lesson is unread", async () => {
   const lessons = [lessonOf(1, { isStudied: true }), lessonOf(2)]
-  await showLessons(learnerOf({ lessons, nextStep: { kind: 'reviews', count: 2, readFirst: [] } }))
+  await showLessons(
+    learnerOf({
+      lessons,
+      nextStep: { kind: 'reviews', count: 2, readFirst: [], lessonId: 'lesson-2' },
+    }),
+  )
 
   const link = screen.getByRole('link', { name: es.reviewStart() })
   expect(link.getAttribute('href')).toBe('/reviews')
@@ -421,6 +445,7 @@ it.each<[string, Partial<ApiClient>]>([
 const openTextOf = (number: number): LearnerOverview['texts'][number] => ({
   id: `text-${number}`,
   title: `Text ${number}`,
+  fromLessonId: `lesson-${number}`,
 })
 
 const textList = (): HTMLElement | null => screen.queryByRole('region', { name: es.lessonsTexts() })

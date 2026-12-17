@@ -1114,6 +1114,10 @@
             "type": "string",
             "minLength": 1
           },
+          "topic": {
+            "type": "string",
+            "enum": ["work", "dayToDay"]
+          },
           "isStudied": {
             "type": "boolean"
           },
@@ -1131,7 +1135,15 @@
             "minimum": 0
           }
         },
-        "required": ["id", "theme", "isStudied", "isRetained", "words", "enteringWordCount"],
+        "required": [
+          "id",
+          "theme",
+          "topic",
+          "isStudied",
+          "isRetained",
+          "words",
+          "enteringWordCount"
+        ],
         "additionalProperties": false
       },
       "LessonWord": {
@@ -1139,6 +1151,11 @@
         "properties": {
           "wordId": {
             "type": "string",
+            "minLength": 1
+          },
+          "word": {
+            "type": "string",
+            "nullable": true,
             "minLength": 1
           },
           "standing": {
@@ -1166,7 +1183,7 @@
             ]
           }
         },
-        "required": ["wordId", "standing", "reading", "support"],
+        "required": ["wordId", "word", "standing", "reading", "support"],
         "additionalProperties": false
       },
       "LessonWordReading": {
@@ -1221,9 +1238,13 @@
           "title": {
             "type": "string",
             "minLength": 1
+          },
+          "fromLessonId": {
+            "type": "string",
+            "minLength": 1
           }
         },
-        "required": ["id", "title"],
+        "required": ["id", "title", "fromLessonId"],
         "additionalProperties": false
       },
       "LearnerBandLine": {
@@ -1301,9 +1322,14 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "lessonId": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1
           }
         },
-        "required": ["kind", "count", "readFirst"],
+        "required": ["kind", "count", "readFirst", "lessonId"],
         "additionalProperties": false
       },
       "LearnerLessonToStudyStep": {

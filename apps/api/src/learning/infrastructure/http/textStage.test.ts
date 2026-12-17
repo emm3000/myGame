@@ -45,13 +45,15 @@ describe('the open texts', () => {
     () => app,
   )
 
-  it('lists each open text by its id and its title', async () => {
+  it('lists each open text by its id, its title and its lesson', async () => {
     const cookie = await signUp('ana@example.com')
     await holdCards('ana@example.com', wordIdsUpTo('lesson-31'), 3)
 
     const learner = await learnerOf(await readLearner(cookie))
 
-    expect(learner.texts).toEqual([{ id: 'text-1', title: 'A New Course' }])
+    expect(learner.texts).toEqual([
+      { id: 'text-1', title: 'A New Course', fromLessonId: 'lesson-31' },
+    ])
   })
 
   it('carries no sentence of 130 open texts on a learner read', async () => {

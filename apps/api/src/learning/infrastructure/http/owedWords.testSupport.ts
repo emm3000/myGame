@@ -16,6 +16,7 @@ export const bandLessonFixtures = (world: LearningWorld): BandLessonFixtures => 
       ...lessonOne,
       id: 'lesson-fixture-owed',
       theme: 'Saying and thinking',
+      topic: 'work',
       words: bandLessonHeadwords.map((headword) => ({
         id: `word-${headword}`,
         acceptedForms: [headword] as const,

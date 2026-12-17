@@ -1,6 +1,6 @@
 import { PlayerSchema } from '@mygame/contracts'
 import { describe, expect, it } from 'vitest'
-import { learningWorld, wordIds } from './learningRoutes.testSupport'
+import { learningWorld, lemmaOf, wordIds } from './learningRoutes.testSupport'
 
 describe('the lessons on the learner read', () => {
   const { send, signUp, readLearner, studyLessonOne } = learningWorld()
@@ -23,10 +23,12 @@ describe('the lessons on the learner read', () => {
     expect(lessonOne).toEqual({
       id: 'lesson-1',
       theme: 'At home and at work',
+      topic: 'dayToDay',
       isStudied: false,
       isRetained: false,
       words: wordIds.map((wordId, index) => ({
         wordId,
+        word: lemmaOf(wordId),
         standing: 'notStarted',
         reading: null,
         support: { shown: 'beside', text: lessonOneGlosses[index], language: 'es' },
@@ -50,6 +52,7 @@ describe('the lessons on the learner read', () => {
 
     expect(lessons[0]?.words[1]).toEqual({
       wordId: 'lesson-1-2',
+      word: 'school',
       standing: 'recognize',
       reading: { word: 'school', frame: schoolFrame },
       support: { shown: 'beside', text: 'escuela', language: 'es' },

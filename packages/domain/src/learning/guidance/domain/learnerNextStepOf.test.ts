@@ -77,7 +77,30 @@ describe('learnerNextStepOf', () => {
       cards: [...unreviewedCardsOf(secondLesson), ...waitingCardsOf(firstLesson)],
     })
 
-    expect(answered(reading)).toEqual({ kind: 'reviews', count: 5, readFirst: ['lesson-2'] })
+    expect(answered(reading)).toEqual({
+      kind: 'reviews',
+      count: 5,
+      readFirst: ['lesson-2'],
+      lessonId: 'lesson-3',
+    })
+  })
+
+  it('names beside the reviews the first lesson, past the bands placed out, that holds a word with no card', () => {
+    const reading = readingOf({ cards: unreviewedCardsOf(firstLesson), placedOutBands: [1] })
+
+    expect(answered(reading)).toMatchObject({ kind: 'reviews', lessonId: 'lesson-4' })
+  })
+
+  it('names beside the reviews the lesson under review while it still holds a word with no card', () => {
+    const reading = readingOf({ cards: unreviewedCardsOf(firstLesson).slice(1) })
+
+    expect(answered(reading)).toMatchObject({ kind: 'reviews', lessonId: 'lesson-1' })
+  })
+
+  it('names no lesson beside the reviews once every word holds a card', () => {
+    const reading = readingOf({ cards: curriculum.flatMap(unreviewedCardsOf) })
+
+    expect(answered(reading)).toMatchObject({ kind: 'reviews', lessonId: null })
   })
 
   it('names the first lesson in curriculum order, past the bands placed out, that holds a word with no card', () => {
@@ -113,7 +136,11 @@ describe('learnerNextStepOf', () => {
     expect(answered(reading, [textFrom('lesson-1'), textFrom('lesson-2')])).toEqual({
       kind: 'lessonToStudy',
       lessonId: 'lesson-3',
-      text: { id: 'text-of-lesson-2', title: 'The Story of lesson-2' },
+      text: {
+        id: 'text-of-lesson-2',
+        title: 'The Story of lesson-2',
+        fromLessonId: 'lesson-2',
+      },
     })
   })
 
@@ -123,7 +150,11 @@ describe('learnerNextStepOf', () => {
     expect(answered(reading, [textFrom('lesson-1'), textFrom('lesson-4')])).toEqual({
       kind: 'caughtUp',
       reason: 'lessonsDone',
-      text: { id: 'text-of-lesson-4', title: 'The Story of lesson-4' },
+      text: {
+        id: 'text-of-lesson-4',
+        title: 'The Story of lesson-4',
+        fromLessonId: 'lesson-4',
+      },
     })
   })
 })

@@ -1,6 +1,6 @@
 import { assert, describe, expect, it } from 'vitest'
 import { signedUpAccountsOf } from '#account/testing/signedUpAccountsOf'
-import type { LessonLibrary } from '#content/domain/LessonLibrary'
+import type { LessonLibrary, ShelvedLesson } from '#content/domain/LessonLibrary'
 import type { MemoryCard } from '#memory/domain/MemoryCard'
 import { defaultMemoryTerms } from '#memory/domain/MemoryTerms'
 import { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
@@ -28,7 +28,7 @@ import { ServeDueReviews } from './ServeDueReviews'
 import { SubmitReviewAnswer } from './SubmitReviewAnswer'
 import { SubmitSentenceGrade } from './SubmitSentenceGrade'
 
-const shelvedLessonOne = { ...lessonOne, theme: 'Around town' }
+const shelvedLessonOne: ShelvedLesson = { ...lessonOne, theme: 'Around town', topic: 'dayToDay' }
 
 const lessonOneLibrary: LessonLibrary = {
   ...inMemoryLessons([lessonOne], headwords),

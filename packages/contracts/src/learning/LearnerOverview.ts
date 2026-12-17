@@ -8,10 +8,13 @@ import { LearnerNextStepSchema } from './LearnerNextStep'
 import { LessonWordStateSchema } from './LessonWordState'
 import { TextTitleSchema } from './TextTitle'
 
+const LessonTopicSchema = z.enum(['work', 'dayToDay'])
+
 const LearnerLessonSchema = z
   .strictObject({
     id: z.string().min(1),
     theme: z.string().min(1),
+    topic: LessonTopicSchema,
     isStudied: z.boolean(),
     isRetained: z.boolean(),
     words: z.array(LessonWordStateSchema),

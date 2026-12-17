@@ -25,10 +25,12 @@ type Lesson = LearnerOverview['lessons'][number]
 const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesson => ({
   id: `lesson-${number}`,
   theme: `Theme ${number}`,
+  topic: 'dayToDay',
   isStudied: true,
   isRetained: false,
   words: Array.from({ length: 5 }, (_, index) => ({
     wordId: `lesson-${number}-${index + 1}`,
+    word: null,
     standing: 'recognize',
     reading: null,
     support: { shown: 'beside', text: 'gloss', language: 'es' },
@@ -201,7 +203,11 @@ it('skips a retained lesson on the path even when a word of it slipped back', as
 it('shows no lesson path once every studied lesson is retained', async () => {
   const notStarted = lessonOf(2, {
     isStudied: false,
-    words: lessonOf(2).words.map((word) => ({ ...word, standing: 'notStarted' as const })),
+    words: lessonOf(2).words.map((word, index) => ({
+      ...word,
+      word: `word ${index + 1}`,
+      standing: 'notStarted' as const,
+    })),
   })
   await showEndWith(learnerWith({ lessons: [retainedLessonOne, notStarted] }))
 

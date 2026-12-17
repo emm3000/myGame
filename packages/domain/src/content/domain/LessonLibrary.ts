@@ -7,8 +7,11 @@ import type { KeepGoingTerms } from '#learning/frames/domain/KeepGoingTerms'
 import type { TextCatalog } from '#learning/frames/domain/TextCatalog'
 import type { PlacementWordCatalog } from '#placement/domain/PlacementWordCatalog'
 
+export type LessonTopic = 'work' | 'dayToDay'
+
 export type ShelvedLesson = Lesson & {
   readonly theme: string
+  readonly topic: LessonTopic
 }
 
 export type LessonLibrary = LessonCatalog &

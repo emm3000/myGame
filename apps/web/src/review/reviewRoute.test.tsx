@@ -367,6 +367,7 @@ const lessonOneLearner: LearnerOverview = {
     {
       id: 'lesson-1',
       theme: 'A day in town',
+      topic: 'dayToDay',
       isStudied: true,
       isRetained: true,
       words: [],
