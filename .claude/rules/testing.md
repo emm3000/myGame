@@ -6,7 +6,7 @@ paths:
 ---
 # Testing
 
-Vitest in every package. The gate runs `pnpm -r test`; a package without a `test` script breaks the gate.
+Vitest in every package. The gate runs `pnpm -r test`; a package without a `test` script breaks the gate. Android's tests follow `android-testing.md`, and the backend's Java tests `backend-testing.md`.
 
 ## What a test is
 

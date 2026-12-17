@@ -5,7 +5,7 @@ paths:
 ---
 # Naming
 
-English for every identifier, file, directory, branch, commit and doc. Player-facing text is American English; a scaffold language appears only in its catalog and glosses (ADR 035). A name is a sentence fragment a reader understands without opening the file. The per-language patterns live in `typescript-style.md` and `kotlin-style.md`.
+English for every identifier, file, directory, branch, commit and doc. Player-facing text is American English; a scaffold language appears only in its catalog and glosses (ADR 035). A name is a sentence fragment a reader understands without opening the file. The per-language patterns live in `typescript-style.md`, `kotlin-style.md` and `java-style.md`.
 
 ## Booleans and collections
 

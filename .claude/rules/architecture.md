@@ -6,7 +6,7 @@ paths:
 ---
 # Architecture
 
-Covers the TypeScript side: the server (`apps/api`), the web (`apps/web`) and the shared packages. The native clients follow `android-architecture.md`.
+Covers the TypeScript side: the server (`apps/api`), the web (`apps/web`) and the shared packages. The native clients follow `android-architecture.md`, and the backend's Java rebuild in `apps/backend` follows `backend-architecture.md` (ADR 069).
 
 Hexagonal. The learning rules live in `packages/domain` and know nothing about HTTP, the database or React. Everything else is an adapter.
 
