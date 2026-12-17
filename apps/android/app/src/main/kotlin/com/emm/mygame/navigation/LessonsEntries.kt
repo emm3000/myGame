@@ -61,6 +61,12 @@ internal fun EntryProviderScope<NavKey>.practiceEntry(navigator: Navigator) {
     }
 }
 
+internal fun EntryProviderScope<NavKey>.practiceMissedEntry(navigator: Navigator) {
+    entry<Destination.PracticeMissed> { shown: Destination.PracticeMissed ->
+        LessonWordsEntry(visit = LessonVisit.PracticeMissed(shown.words), navigator = navigator)
+    }
+}
+
 @Composable
 private fun LessonWordsEntry(visit: LessonVisit, navigator: Navigator) {
     SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
