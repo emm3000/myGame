@@ -16,6 +16,7 @@ import {
 } from '@mygame/domain'
 import { afterEach, assert, describe, expect, it } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
+import { frameGap } from './frameGap'
 import { readJsonLessonLibrary } from './readJsonLessonLibrary'
 
 const shippedContent = apiPackagePath('content/')
@@ -161,6 +162,22 @@ describe('the frames the content resolves', () => {
       )
 
     expect(unjoined).toEqual([])
+  })
+
+  it('marks in every shipped reading the words its gapped frame blanks and no other', () => {
+    const mismarked = shipped
+      .lessons()
+      .flatMap(({ words }) => words)
+      .map((word) => ({
+        id: word.id,
+        blanked: readingFrameOf(word, learnerOf('es'))
+          .map(({ text, isReadWord }) => (isReadWord ? frameGap : text))
+          .join(''),
+        gappedFrame: word.frames[0].gappedFrame,
+      }))
+      .filter(({ blanked, gappedFrame }) => blanked !== gappedFrame)
+
+    expect(mismarked).toEqual([])
   })
 
   it('resolves a token to the card word its form names', () => {
