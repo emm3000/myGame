@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.texts.TextRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
@@ -17,6 +18,7 @@ import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
+import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
@@ -37,6 +39,7 @@ fun fakePortBindings(
     languages: PlayerLanguageReader = FakePlayerLanguageReader(),
     sessions: SessionRepository = FakeSessionRepository(),
     texts: TextRepository = FakeTextRepository(),
+    lessonReadings: LessonReadingRepository = FakeLessonReadingRepository(),
     learner: LearnerRepository = FakeLearnerRepository(),
     learning: LearningRepository = FakeLearningRepository(),
     sentenceFeedback: SentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
@@ -52,6 +55,7 @@ fun fakePortBindings(
     single { languages }
     single { sessions }
     single { texts }
+    single { lessonReadings }
     single { learner }
     single { learning }
     single { sentenceFeedback }

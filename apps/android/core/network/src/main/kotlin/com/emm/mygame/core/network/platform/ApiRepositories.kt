@@ -3,6 +3,7 @@ package com.emm.mygame.core.network.platform
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.texts.TextRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
@@ -12,6 +13,7 @@ import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.infrastructure.Serializer
 import com.emm.mygame.core.network.learning.ApiLearningRepository
 import com.emm.mygame.core.network.learning.ApiSentenceFeedbackRepository
+import com.emm.mygame.core.network.learning.lessons.ApiLessonReadingRepository
 import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
 import com.emm.mygame.core.network.learning.overview.LearnerAnswers
 import com.emm.mygame.core.network.learning.texts.ApiTextRepository
@@ -68,6 +70,13 @@ class ApiRepositories internal constructor(
 
     val texts: TextRepository by lazy {
         ApiTextRepository(
+            api = newSignedInApi(),
+            ioDispatcher = ioDispatcher,
+        )
+    }
+
+    val lessonReadings: LessonReadingRepository by lazy {
+        ApiLessonReadingRepository(
             api = newSignedInApi(),
             ioDispatcher = ioDispatcher,
         )
