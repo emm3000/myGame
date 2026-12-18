@@ -5,11 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.emm.mygame.fixtures.application.AnswerOrSkipReview;
 import com.emm.mygame.fixtures.application.AnswerReview;
+import com.emm.mygame.fixtures.application.AnswerReviewPair;
 import com.emm.mygame.fixtures.application.FinalAnswerReview;
 import com.emm.mygame.fixtures.application.FinishLesson;
 import com.emm.mygame.fixtures.application.PublishSignUp;
+import com.emm.mygame.fixtures.application.RunReview;
+import com.emm.mygame.fixtures.domain.ClockReader;
 import com.emm.mygame.fixtures.domain.SpringAwareCard;
-import com.emm.mygame.fixtures.domain.StampedReview;
 import com.emm.mygame.fixtures.infrastructure.ReviewSweep;
 import com.emm.mygame.fixtures.port.ReviewPort;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -43,8 +45,7 @@ class ArchitectureRulesTest {
 
   @Test
   void a_domain_class_that_uses_a_spring_type_is_refused() {
-    assertThatRuleRefuses(ArchitectureRules.DOMAIN_IS_PLAIN_JAVA, SpringAwareCard.class)
-        .hasMessageContaining(SpringAwareCard.class.getName());
+    assertThatRuleRefuses(ArchitectureRules.DOMAIN_IS_PLAIN_JAVA, SpringAwareCard.class);
   }
 
   @Test
@@ -60,46 +61,77 @@ class ArchitectureRulesTest {
   @Test
   void a_use_case_with_two_public_methods_is_refused() {
     assertThatRuleRefuses(
-            ArchitectureRules.A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE, AnswerOrSkipReview.class)
-        .hasMessageContaining(AnswerOrSkipReview.class.getName());
+        ArchitectureRules.A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE, AnswerOrSkipReview.class);
+  }
+
+  @Test
+  void a_use_case_whose_one_public_method_is_not_execute_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE, RunReview.class);
+  }
+
+  @Test
+  void a_use_case_whose_execute_takes_two_parameters_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE, AnswerReviewPair.class);
+  }
+
+  @Test
+  void a_use_case_with_a_final_method_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.A_USE_CASE_HAS_NO_FINAL_METHOD, FinalAnswerReview.class);
   }
 
   @Test
   void a_final_use_case_is_refused() {
-    assertThatRuleRefuses(ArchitectureRules.A_USE_CASE_IS_NEVER_FINAL, FinalAnswerReview.class)
-        .hasMessageContaining(FinalAnswerReview.class.getName());
+    assertThatRuleRefuses(ArchitectureRules.A_USE_CASE_IS_NEVER_FINAL, FinalAnswerReview.class);
   }
 
   @Test
   void a_use_case_that_calls_another_is_refused() {
     assertThatRuleRefuses(
-            ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
-            FinishLesson.class,
-            AnswerReview.class)
-        .hasMessageContaining(FinishLesson.class.getName());
+        ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
+        FinishLesson.class,
+        AnswerReview.class);
   }
 
   @Test
   void a_package_named_port_is_refused() {
-    assertThatRuleRefuses(ArchitectureRules.NO_PACKAGE_IS_NAMED_PORT, ReviewPort.class)
-        .hasMessageContaining(ReviewPort.class.getName());
+    assertThatRuleRefuses(ArchitectureRules.NO_PACKAGE_IS_NAMED_PORT, ReviewPort.class);
   }
 
   @Test
   void a_core_class_that_calls_instant_now_is_refused() {
-    assertThatRuleRefuses(ArchitectureRules.CORE_NEVER_READS_THE_SYSTEM_CLOCK, StampedReview.class)
+    assertThatRuleRefuses(ArchitectureRules.CORE_NEVER_READS_THE_SYSTEM_CLOCK, ClockReader.class)
         .hasMessageContaining("Instant.now()");
   }
 
   @Test
+  void a_core_class_that_reads_the_system_clock_any_other_way_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.CORE_NEVER_READS_THE_SYSTEM_CLOCK, ClockReader.class)
+        .message()
+        .contains(
+            "LocalDate.now(java.time.ZoneId)",
+            "LocalDateTime.now(java.time.ZoneId)",
+            "LocalTime.now()",
+            "ZonedDateTime.now()",
+            "OffsetDateTime.now()",
+            "System.currentTimeMillis()",
+            "System.nanoTime()",
+            "Clock.systemUTC()",
+            "Clock.systemDefaultZone()",
+            "Clock.system(java.time.ZoneId)");
+  }
+
+  @Test
   void a_method_marked_scheduled_is_refused() {
-    assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, ReviewSweep.class)
-        .hasMessageContaining(ReviewSweep.class.getName() + ".sweep()");
+    assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, ReviewSweep.class);
   }
 
   private static AbstractThrowableAssert<?, ? extends Throwable> assertThatRuleRefuses(
       ArchRule rule, Class<?>... fixtures) {
     JavaClasses imported = new ClassFileImporter().importClasses(fixtures);
-    return assertThatThrownBy(() -> rule.check(imported)).isInstanceOf(AssertionError.class);
+    return assertThatThrownBy(() -> rule.check(imported))
+        .isInstanceOf(AssertionError.class)
+        .hasMessageContaining(fixtures[0].getName());
   }
 }

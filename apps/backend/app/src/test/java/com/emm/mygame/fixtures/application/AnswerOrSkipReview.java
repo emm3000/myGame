@@ -5,11 +5,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class AnswerOrSkipReview {
 
-  public String execute(String command) {
-    return command;
-  }
+  public void execute(String command) {}
 
-  public String skip(String command) {
-    return command;
-  }
+  public void skip(String command) {}
 }

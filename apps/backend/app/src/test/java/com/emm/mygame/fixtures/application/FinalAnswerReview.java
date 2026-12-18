@@ -5,7 +5,5 @@ import org.springframework.stereotype.Service;
 @Service
 public final class FinalAnswerReview {
 
-  public String execute(String command) {
-    return command;
-  }
+  public final void execute(String command) {}
 }
