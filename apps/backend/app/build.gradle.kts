@@ -14,12 +14,15 @@ java {
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.spring.boot.dependencies))
+    implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.webmvc)
+    runtimeOnly(libs.postgresql)
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spring.tx)
+    testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.archunit)
     testImplementation(libs.checkstyle)
     testRuntimeOnly(libs.junit.platform.launcher)

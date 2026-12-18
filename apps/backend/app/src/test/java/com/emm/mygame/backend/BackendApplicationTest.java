@@ -11,7 +11,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
 @ExtendWith(OutputCaptureExtension.class)
-class BackendApplicationTest {
+class BackendApplicationTest extends SharedPostgres {
 
   private final ConfigurableApplicationContext context;
 

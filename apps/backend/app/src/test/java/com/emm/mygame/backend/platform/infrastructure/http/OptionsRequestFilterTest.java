@@ -1,12 +1,13 @@
 package com.emm.mygame.backend.platform.infrastructure.http;
 
+import com.emm.mygame.backend.SharedPostgres;
 import java.net.http.HttpRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class OptionsRequestFilterTest {
+class OptionsRequestFilterTest extends SharedPostgres {
 
   private final int port;
 

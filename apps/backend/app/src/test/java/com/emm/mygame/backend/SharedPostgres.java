@@ -1,0 +1,27 @@
+package com.emm.mygame.backend;
+
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
+
+public abstract class SharedPostgres {
+
+  private static final DockerImageName CI_IMAGE =
+      DockerImageName.parse(
+              "mirror.gcr.io/library/postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42")
+          .asCompatibleSubstituteFor("postgres");
+
+  protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(CI_IMAGE);
+
+  static {
+    POSTGRES.start();
+  }
+
+  @DynamicPropertySource
+  static void nameTheDataSource(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+    registry.add("spring.datasource.username", POSTGRES::getUsername);
+    registry.add("spring.datasource.password", POSTGRES::getPassword);
+  }
+}

@@ -7,7 +7,7 @@ The map of the backend, `apps/backend`. The decision and its reasons are ADR 069
 | Module | What it holds |
 |---|---|
 | `core` | The `domain` and `application` layers, on `spring-context` and `spring-tx` alone. No feature has reached it yet |
-| `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, which leaves out Spring Boot's generated user, and `application.properties`, which runs Spring MVC on virtual threads and turns off Spring's form content filter |
+| `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, which leaves out Spring Boot's generated user, and `application.properties`, which runs Spring MVC on virtual threads, turns off Spring's form content filter, sizes the HikariCP pool, and sets Hibernate to validate the schema and to hold no session open across a request. The database's URL, user and password come from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, and the application does not start without a database |
 
 ## The features
 
@@ -21,6 +21,7 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 
 | Where | What it holds |
 |---|---|
-| `com.emm.mygame.backend` | `ArchitectureRules` and its test, the layer and shape rules of ArchUnit; `CheckstyleConfigurationTest`, which checks the Checkstyle configuration; `BackendApplicationTest`, which starts the context |
+| `com.emm.mygame.backend` | `ArchitectureRules` and its test, the layer and shape rules of ArchUnit; `CheckstyleConfigurationTest`, which checks the Checkstyle configuration; `BackendApplicationTest`, which starts the context; `SharedPostgres`, the base class of every test that starts a context, which holds the one Postgres container of the test JVM |
 | `com.emm.mygame.backend.platform.infrastructure.http` | One test class for each controller, the advice, the filter and the configuration, through MockMvc, and on a real Tomcat on a random port where the answer goes through the servlet container, with `RealPort`, their shared client; `FailingController`, the test-only controller that throws, and `RefusingFilter`, the test-only filter behind Spring Security that refuses a request, each imported by name |
-| `com.emm.mygame.fixtures` | The classes `ArchitectureRulesTest` checks the rules against |
+| `com.emm.mygame.backend.platform.infrastructure.persistence` | `DataSourceTest`, the pool's values on Postgres, and `SchemaValidationTest`, where an entity with no table stops the start |
+| `com.emm.mygame.fixtures` | The classes `ArchitectureRulesTest` checks the rules against, and `UnmigratedEntity`, the entity `SchemaValidationTest` scans; outside `com.emm.mygame.backend`, so no other test's context finds it |
