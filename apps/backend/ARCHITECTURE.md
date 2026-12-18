@@ -7,7 +7,7 @@ The map of the backend, `apps/backend`. The decision and its reasons are ADR 069
 | Module | What it holds |
 |---|---|
 | `core` | The `domain` and `application` layers, on `spring-context` and `spring-tx` alone. No feature has reached it yet |
-| `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, and `application.properties`, which runs Spring MVC on virtual threads |
+| `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, and `application.properties`, which runs Spring MVC on virtual threads and turns off Spring's form content filter |
 
 ## The features
 
@@ -15,12 +15,12 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 
 | Feature | Package | What it holds |
 |---|---|---|
-| `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; the parts that answer what Spring MVC and the servlet container would answer by themselves as Hono does, through `HonoAnswers`: `SpringMvcExceptionHandler`, the advice for an unknown path, a known path asked with another method and a handler that throws; `OptionsRequestController`, which refuses every `OPTIONS` as such a method; `ServletErrorController`, which replaces Spring Boot's error page; and `ContentNegotiationConfiguration`, which ignores `Accept`, as Hono does |
+| `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; the parts that answer what Spring MVC and the servlet container would answer by themselves as Hono does, through `HonoAnswers`: `SpringMvcExceptionHandler`, the advice for an unknown path, a known path asked with another method and a handler that throws; `OptionsRequestFilter`, which answers every `OPTIONS` as an unknown path before Spring MVC sees it; `ServletErrorController`, which replaces Spring Boot's error page; and `ContentNegotiationConfiguration`, which ignores `Accept`, as Hono does |
 
 ## The tests
 
 | Where | What it holds |
 |---|---|
 | `com.emm.mygame.backend` | `ArchitectureRules` and its test, the layer and shape rules of ArchUnit; `CheckstyleConfigurationTest`, which checks the Checkstyle configuration; `BackendApplicationTest`, which starts the context |
-| `com.emm.mygame.backend.platform.infrastructure.http` | `HealthControllerTest`, `SpringMvcExceptionHandlerTest` and `ServletErrorControllerTest`, through MockMvc; `RealTomcatTest`, the same answers on a real Tomcat on a random port; `FailingController`, the test-only controller that throws, which a test imports by name |
+| `com.emm.mygame.backend.platform.infrastructure.http` | One test class for each controller, the advice, the filter and the configuration, through MockMvc, and on a real Tomcat on a random port where the answer goes through the servlet container, with `RealPort`, their shared client; `FailingController`, the test-only controller that throws, which a test imports by name |
 | `com.emm.mygame.fixtures` | The classes `ArchitectureRulesTest` checks the rules against |
