@@ -15,7 +15,7 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 
 | Feature | Package | What it holds |
 |---|---|---|
-| `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; the parts that answer what Spring MVC and the servlet container would answer by themselves as Hono does, through `HonoAnswers`: `SpringMvcExceptionHandler`, the advice for an unknown path, a known path asked with another method and a handler that throws; `OptionsRequestFilter`, which answers every `OPTIONS` as an unknown path before Spring MVC sees it; `ServletErrorController`, which replaces Spring Boot's error page; `ContentNegotiationConfiguration`, which ignores `Accept`, as Hono does; and `SecurityConfiguration`, Spring Security's one filter chain, which keeps no session, asks for no CSRF token and writes a 401 or a 403 with no body |
+| `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; the parts that answer what Spring MVC and the servlet container would answer by themselves as Hono does, through `HonoAnswers`: `SpringMvcExceptionHandler`, the advice for an unknown path, a known path asked with another method and a handler that throws; `OptionsRequestFilter`, which answers every `OPTIONS` as an unknown path before Spring MVC sees it; `ServletErrorController`, which replaces Spring Boot's error page; `ContentNegotiationConfiguration`, which ignores `Accept`, as Hono does; and `SecurityConfiguration`, Spring Security's one filter chain, which keeps no session, asks for no CSRF token and answers a request that lacks a session with a 401 and no body |
 
 ## The tests
 
