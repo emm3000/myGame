@@ -38,13 +38,13 @@ class DataSourceTest extends SharedPostgres {
   }
 
   @Test
-  void the_pool_holds_at_most_five_connections() {
-    assertThat(pool.getMaximumPoolSize()).isEqualTo(5);
+  void the_pool_holds_at_most_two_connections() {
+    assertThat(pool.getMaximumPoolSize()).isEqualTo(2);
   }
 
   @Test
-  void the_pool_keeps_one_idle_connection() {
-    assertThat(pool.getMinimumIdle()).isEqualTo(1);
+  void the_pool_keeps_no_connection_open_while_idle() {
+    assertThat(pool.getMinimumIdle()).isZero();
   }
 
   @Test
@@ -53,13 +53,13 @@ class DataSourceTest extends SharedPostgres {
   }
 
   @Test
-  void a_connection_is_retired_before_neon_can_suspend_under_it() {
-    assertThat(pool.getMaxLifetime()).isEqualTo(Duration.ofSeconds(270).toMillis());
+  void the_pool_opens_no_connection_before_one_is_asked_for() {
+    assertThat(pool.getInitializationFailTimeout()).isEqualTo(-1);
   }
 
   @Test
-  void an_idle_connection_beyond_the_first_is_closed_after_a_minute() {
-    assertThat(pool.getIdleTimeout()).isEqualTo(Duration.ofMinutes(1).toMillis());
+  void a_connection_may_be_closed_after_ten_idle_seconds() {
+    assertThat(pool.getIdleTimeout()).isEqualTo(Duration.ofSeconds(10).toMillis());
   }
 
   @Test
