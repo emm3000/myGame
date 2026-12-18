@@ -30,7 +30,7 @@ packages/catalog   -> nothing
 
 Every package defines `typecheck` and `test` scripts, because `pnpm -r` fails on a package that lacks the script it was asked to run. Versions shared by more than one package are written once in the `catalog` of `pnpm-workspace.yaml`, never repeated per package. Every version, in a `package.json` or in the catalog, is exact: no caret, no tilde, no range; `saveExact: true` in `pnpm-workspace.yaml` makes `pnpm add` write it that way.
 
-Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android` and `apps/ai` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059).
+Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android`, `apps/ai` and `apps/backend` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059); `apps/backend` is the api rebuilt in Spring Boot and Java, which replaces `apps/api` at the cutover (ADR 069).
 
 ## Product
 
@@ -76,7 +76,7 @@ Each package carries a `CLAUDE.md` with its build and test facts and its gotchas
 
 ## Stack
 
-TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: three Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), and `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062).
+TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: three Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), and `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062). Backend, being rebuilt: Spring Boot on Java 25, Gradle with Spotless and google-java-format (ADR 069).
 
 pnpm refuses a package younger than its minimum release age: pin the newest version old enough, never add a `minimumReleaseAgeExclude` entry.
 
@@ -89,6 +89,7 @@ pnpm refuses a package younger than its minimum release age: pin the newest vers
 - `pnpm install --frozen-lockfile` — what CI runs; a lockfile drift fails there, not locally.
 - `taskpolicy -c utility ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure lintDebug testDebugUnitTest assembleDebug`, run in `apps/android` — the Android leg of the gate, CI's `android` job (`apps/android/CLAUDE.md`). The `taskpolicy` prefix keeps other work at priority, and a Gradle daemon keeps the priority it started with, so every run carries it; CI runs plain `./gradlew`, since Linux has no `taskpolicy`.
 - `taskpolicy -c utility ./gradlew detekt checkStructure test bootJar`, run in `apps/ai` — the AI leg of the gate, CI's `ai` job (`apps/ai/CLAUDE.md`). Its row in `.claude/rules/verification.md` owns the command; a run that calls a model is never part of it.
+- `taskpolicy -c utility ./gradlew check bootJar`, run in `apps/backend` — the backend leg (`apps/backend/CLAUDE.md`). Its row in `.claude/rules/verification.md` owns the command.
 - CI's `vercel` job, on every pull request but a docs-only one: `vercel pull --environment=preview` and `vercel build` for `mygame-api` and `mygame-web`, never a deploy. It catches what the gate misses: the api's Hono detection, Vercel's type check of a TypeScript entry, the web's Nitro output (ADR 031, `.claude/rules/github-workflows.md`).
 
 ## Test stack
