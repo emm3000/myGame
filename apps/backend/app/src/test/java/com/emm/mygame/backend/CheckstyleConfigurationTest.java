@@ -48,6 +48,35 @@ class CheckstyleConfigurationTest {
   }
 
   @Test
+  void a_block_comment_that_names_an_issue_is_refused() throws Exception {
+    String audit = auditOf(PRODUCTION, "class Sample {\n  /* TODO(#2823) split this class */\n}\n");
+
+    assertThat(audit).contains("Sample.java:2:", "[comment]");
+  }
+
+  @Test
+  void a_trailing_line_comment_is_refused() throws Exception {
+    String audit = auditOf(PRODUCTION, "class Sample {\n  int reviews; // note\n}\n");
+
+    assertThat(audit).contains("Sample.java:2:", "[comment]");
+  }
+
+  @Test
+  void two_slashes_inside_a_string_or_a_text_block_are_no_comment() throws Exception {
+    String audit =
+        auditOf(
+            PRODUCTION,
+            "class Sample {\n"
+                + "  String link = \"https://example.com\";\n"
+                + "  String block = \"\"\"\n"
+                + "      // not a comment\n"
+                + "      \"\"\";\n"
+                + "}\n");
+
+    assertThat(audit).doesNotContain("[ERROR]");
+  }
+
+  @Test
   void a_link_to_the_spec_a_workaround_exists_for_is_admitted() throws Exception {
     String audit =
         auditOf(
@@ -93,6 +122,13 @@ class CheckstyleConfigurationTest {
   void a_snake_case_method_name_is_admitted_in_test_sources() throws Exception {
     String audit =
         auditOf(TEST, "class Sample {\n  void refuses_a_review_before_it_is_due() {}\n}\n");
+
+    assertThat(audit).doesNotContain("[ERROR]");
+  }
+
+  @Test
+  void a_test_name_may_name_a_type_between_underscores() throws Exception {
+    String audit = auditOf(TEST, "class Sample {\n  void refuses_a_DomainError() {}\n}\n");
 
     assertThat(audit).doesNotContain("[ERROR]");
   }

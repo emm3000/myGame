@@ -15,11 +15,11 @@
   </module>
 
   <module name="SuppressionSingleFilter">
-    <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    <property name="files" value="[\\/]src[\\/]test[\\/]java[\\/]"/>
     <property name="id" value="production"/>
   </module>
   <module name="SuppressionSingleFilter">
-    <property name="files" value="[\\/]src[\\/]main[\\/]"/>
+    <property name="files" value="[\\/]src[\\/]main[\\/]java[\\/]"/>
     <property name="id" value="test"/>
   </module>
   <module name="SuppressWithNearbyTextFilter">
@@ -32,7 +32,7 @@
     <module name="IllegalTokenText">
       <property name="id" value="comment"/>
       <property name="tokens" value="COMMENT_CONTENT"/>
-      <property name="format" value="^(?! (https?://\S+|TODO\(#\d+\).*)$)"/>
+      <property name="format" value="^(?! (https?://\S+|TODO\(#\d+\).*)\R\z)"/>
       <property name="message" value="A comment is one line: a link, a TODO(#issue), or the reason above a @SuppressWarnings (java-style.md, Comments)"/>
     </module>
     <module name="MethodName">
@@ -40,7 +40,7 @@
     </module>
     <module name="MethodName">
       <property name="id" value="test"/>
-      <property name="format" value="^[a-z][a-zA-Z0-9]*(_[a-z0-9]+)*$"/>
+      <property name="format" value="^[a-z][a-zA-Z0-9]*(_([a-z0-9]+|[A-Z][a-zA-Z0-9]*))*$"/>
     </module>
   </module>
 </module>
