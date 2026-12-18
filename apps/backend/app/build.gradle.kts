@@ -14,6 +14,7 @@ java {
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.spring.boot.dependencies))
+    implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.webmvc)
 
     testImplementation(libs.spring.boot.starter.test)
