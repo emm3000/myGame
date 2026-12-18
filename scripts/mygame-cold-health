@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+idle=360
+
+refuse() {
+  echo "refusing the run: $1; usage: scripts/mygame-cold-health [--idle <seconds>] <backend /health url> <hono /health url>" >&2
+  exit 2
+}
+
+if [ "${1:-}" = --idle ]; then
+  idle=${2:-}
+  [[ $idle =~ ^[1-9][0-9]*$ ]] || refuse "the idle wait must be a positive integer of seconds, got '$idle'"
+  shift 2
+fi
+[ $# -eq 2 ] || refuse "expected two urls, got $# arguments"
+for url in "$@"; do
+  [[ $url =~ ^https?://[^/?#]+/health$ ]] || refuse "'$url' is not an http url whose path is /health"
+done
+
+rounds=10
+request_bound=30
+records=""
+failed=0
+
+ask() {
+  local round=$1 server=$2 url=$3 at answer record exit_code=0
+  at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  answer=$(curl -q -s -o /dev/null --max-time "$request_bound" -w '%{http_code} %{time_total}' "$url") || exit_code=$?
+  [ "$exit_code" -eq 0 ] || answer="curl-$exit_code ${answer#* }"
+  [ "${answer% *}" = 200 ] || failed=$((failed + 1))
+  record="round=$round at=$at server=$server status=${answer% *} seconds=${answer#* }"
+  records+="$record"$'\n'
+  echo "$record"
+}
+
+summarize() {
+  printf '%s' "$records" | awk -F '[ =]' -v server="$1" '$6 == server && $8 == 200 { print $10 }' | sort -n |
+    awk -v server="$1" -v rounds="$rounds" '
+      { seconds[NR] = $1 }
+      END {
+        median = maximum = "none"
+        if (NR > 0) {
+          median = sprintf("%.3f", (seconds[int((NR + 1) / 2)] + seconds[int(NR / 2) + 1]) / 2)
+          maximum = sprintf("%.3f", seconds[NR])
+        }
+        printf "server=%s answered=%d/%d median=%s maximum=%s\n", server, NR, rounds, median, maximum
+      }'
+}
+
+for ((round = 1; round <= rounds; round++)); do
+  sleep "$idle"
+  if ((round % 2)); then
+    ask "$round" backend "$1"
+    ask "$round" hono "$2"
+  else
+    ask "$round" hono "$2"
+    ask "$round" backend "$1"
+  fi
+done
+
+summarize backend
+summarize hono
+if [ "$failed" -gt 0 ]; then
+  echo "$failed of $((rounds * 2)) requests failed" >&2
+  exit 1
+fi

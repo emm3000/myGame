@@ -138,6 +138,13 @@ down after 5 idle minutes, so each sitting starts cold. Slice 1 measures.
   minutes. **Go on when the median is at most 5 s and none passes
   10 s.** Five is what `mygame-ai` took once, with less to start. Hono
   is measured the same way, so the owner sees the cost.
+- **What the numbers hold.** `scripts/mygame-cold-health` takes them.
+  Before Tomcat listens, the backend opens a Neon connection to validate
+  its schema, so its cold `/health` includes that connection and, when
+  Neon is suspended, the wake-up. Hono's never touches Neon. Once
+  started, the backend's `/health` queries nothing, so what a fresh
+  pooled connection costs after 10 idle seconds is measured by the first
+  slice whose route queries.
 - **Active CPU has a bar too.** Hobby gives all projects 4 hours a
   month, and past a limit a feature stops for 30 days (ADR 062, section
   3): here, the whole app. All projects used 31 min 52 s in 30 days
