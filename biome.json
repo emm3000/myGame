@@ -18,7 +18,8 @@
       "!apps/api/migrations/meta",
       "!apps/web/public/art",
       "!apps/android",
-      "!apps/ai"
+      "!apps/ai",
+      "!apps/backend"
     ]
   },
   "formatter": {
