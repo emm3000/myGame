@@ -6,7 +6,7 @@ The backend rebuilt in Spring Boot and Java 25 (ADR 069): a Gradle project of it
 
 Run from `apps/backend`. Every Gradle command runs as `taskpolicy -c utility ./gradlew …`: a Gradle daemon keeps the priority it started with, so one run without the prefix leaves a full-priority daemon behind.
 
-- `taskpolicy -c utility ./gradlew check bootJar` — the backend leg, the `apps/backend` row of `.claude/rules/verification.md`: Spotless with google-java-format, the tests, and `app/build/libs/myGame-backend.jar`.
+- `taskpolicy -c utility ./gradlew check bootJar` — the backend leg, the `apps/backend` row of `.claude/rules/verification.md`: Spotless with google-java-format, Checkstyle with `config/checkstyle/checkstyle.xml`, `checkFilesPerPackage`, the tests, and `app/build/libs/myGame-backend.jar`.
 - `taskpolicy -c utility ./gradlew spotlessApply` — formats every Java file in place. Never hand-format: `check` fails on any difference from google-java-format.
 - `taskpolicy -c utility ./gradlew :app:test --tests '<Class>'` — one test class.
 

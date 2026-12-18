@@ -1,5 +1,6 @@
 plugins {
     java
+    checkstyle
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spotless)
 }
@@ -18,6 +19,7 @@ dependencies {
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.tx)
     testImplementation(libs.archunit)
+    testImplementation(libs.checkstyle)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
@@ -27,10 +29,16 @@ spotless {
     }
 }
 
+checkstyle {
+    toolVersion = libs.versions.checkstyle.get()
+}
+
 tasks.bootJar {
     archiveFileName.set("myGame-backend.jar")
 }
 
 tasks.test {
     useJUnitPlatform()
+    inputs.file(rootProject.file("config/checkstyle/checkstyle.xml"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
