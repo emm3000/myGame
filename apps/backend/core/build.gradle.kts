@@ -1,5 +1,6 @@
 plugins {
     `java-library`
+    checkstyle
     alias(libs.plugins.spotless)
 }
 
@@ -19,4 +20,8 @@ spotless {
     java {
         googleJavaFormat(libs.versions.googleJavaFormat.get())
     }
+}
+
+checkstyle {
+    toolVersion = libs.versions.checkstyle.get()
 }

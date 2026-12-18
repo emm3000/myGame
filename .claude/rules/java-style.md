@@ -15,7 +15,7 @@ None. No Javadoc, no `//`, no `/* */`, no commented-out code, no banners. A name
 2. A `@SuppressWarnings` with its reason on the line above.
 3. A `TODO(#issue)` that names an open GitHub issue.
 
-Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3 and *Effective Java* Item 56, which ask Javadoc on every visible class and member: both write for a library's callers, and the backend publishes no library. Checkstyle fails a comment once #2823 lands.
+Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3 and *Effective Java* Item 56, which ask Javadoc on every visible class and member: both write for a library's callers, and the backend publishes no library. Checkstyle fails every other comment, a `/* */` and a Javadoc included (`apps/backend/config/checkstyle/checkstyle.xml`).
 
 ## Types
 
@@ -74,4 +74,4 @@ Sources: ADR 069, section 2, for the use case, its package, the controller per e
 
 ## Structure limits
 
-ADR 052, until ADR 069's rewrite of it: 250 lines a production file, 600 a test file, 30 production files a package and 50 lines a method with about 30 the target (section 6), and at most 7 methods a class besides its constructor and accessors (section 9, Readability standards). Checkstyle and the package check of #2823 fail the build on the first three; review holds the last two, which no ticket checks yet. ADR 052's 5 exports a file has no Java form: a file holds one top-level type. A finding is fixed by shape (Flat control flow in `principles.md`), never by a suppression.
+ADR 052, until ADR 069's rewrite of it: 250 lines a production file, 600 a test file, 30 production files a package and 50 lines a method with about 30 the target (section 6), and at most 7 methods a class besides its constructor and accessors (section 9, Readability standards). Checkstyle's `FileLength` and the root build's `checkFilesPerPackage` fail the build on the first three; review holds the last two, which no ticket checks yet. ADR 052's 5 exports a file has no Java form: a file holds one top-level type. A finding is fixed by shape (Flat control flow in `principles.md`), never by a suppression.
