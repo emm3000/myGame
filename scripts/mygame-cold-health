@@ -45,7 +45,8 @@ summarize() {
           median = sprintf("%.3f", (seconds[int((NR + 1) / 2)] + seconds[int(NR / 2) + 1]) / 2)
           maximum = sprintf("%.3f", seconds[NR])
         }
-        printf "server=%s answered=%d/%d median=%s maximum=%s\n", server, NR, rounds, median, maximum
+        bar = NR < rounds ? sprintf(" fails-the-10-s-bar=%d-without-a-200", rounds - NR) : ""
+        printf "server=%s answered=%d/%d median=%s maximum=%s%s\n", server, NR, rounds, median, maximum, bar
       }'
 }
 
