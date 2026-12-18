@@ -24,6 +24,7 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
 - No raw type: Item 26.
 - A method never returns `null`. A lookup that may find nothing returns `Optional`, a collection returns empty: Items 54 and 55. `Optional` is a return type: its API note says it is "primarily intended for use as a method return type", and Item 55 keeps it out of a collection's elements, keys and values. Never a field or a parameter either: *own*, stricter than both sources, since an `Optional` field or parameter can itself be `null` and gives absence two spellings. It is unwrapped with `orElseThrow`, which the API note of `get` names as "the preferred alternative".
 - A collection a type exposes is unmodifiable: `List.copyOf`, `Stream.toList()`. Item 17, for an immutable value, and Item 50, for a copy that keeps a caller from changing it.
+- A number or a flag is a primitive: `int`, `long`, `boolean`. Item 61, "Prefer primitive types to boxed primitives": `==` on two boxed values compares identity, and unboxing a `null` throws `NullPointerException`. A boxed type appears only where the language demands an object, a type argument such as `List<Integer>`, and in a JPA entity for its generated identifier and for a nullable column: Hibernate's guide asks a nullable, non-primitive identifier type, and Spring Data's default new-entity check reads a `null` identifier as new. Absence in the domain is an `Optional` return or a type of its own, never a boxed `null`.
 
 ## Idioms
 
