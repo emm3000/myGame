@@ -16,6 +16,8 @@ dependencies {
     implementation(libs.spring.boot.starter)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.tx)
+    testImplementation(libs.archunit)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
