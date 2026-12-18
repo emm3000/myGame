@@ -1,14 +1,21 @@
 package com.emm.mygame.backend;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
 import static com.tngtech.archunit.core.domain.properties.CanBeAnnotated.Predicates.annotatedWith;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
+import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
+import static com.tngtech.archunit.core.domain.properties.HasParameterTypes.Predicates.rawParameterTypes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
@@ -21,6 +28,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -40,6 +50,24 @@ final class ArchitectureRules {
           .and(not(type(Propagation.class)))
           .and(not(type(Isolation.class)))
           .as("are Spring types other than @Service and @Transactional with its attributes");
+
+  private static final DescribedPredicate<JavaCall<?>> SYSTEM_CLOCK_READS =
+      target(
+              owner(
+                  belongToAnyOf(
+                      Instant.class,
+                      LocalDate.class,
+                      LocalDateTime.class,
+                      LocalTime.class,
+                      ZonedDateTime.class,
+                      OffsetDateTime.class)))
+          .and(target(name("now")))
+          .and(not(target(rawParameterTypes(Clock.class))))
+          .or(
+              target(owner(belongToAnyOf(System.class)))
+                  .and(target(nameMatching("currentTimeMillis|nanoTime"))))
+          .or(target(owner(belongToAnyOf(Clock.class))).and(target(nameMatching("system.*"))))
+          .as("the target reads the system clock");
 
   private static final ArchCondition<JavaClass> HAVE_ONE_PUBLIC_EXECUTE =
       new ArchCondition<>("have one public method, execute, with one parameter") {
@@ -79,6 +107,14 @@ final class ArchitectureRules {
   static final ArchRule A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE =
       classes().that(USE_CASES).should(HAVE_ONE_PUBLIC_EXECUTE).allowEmptyShould(true);
 
+  static final ArchRule A_USE_CASE_HAS_NO_FINAL_METHOD =
+      noMethods()
+          .that()
+          .areDeclaredInClassesThat(USE_CASES)
+          .should()
+          .haveModifier(JavaModifier.FINAL)
+          .allowEmptyShould(true);
+
   static final ArchRule A_USE_CASE_IS_NEVER_FINAL =
       classes().that(USE_CASES).should().notHaveModifier(JavaModifier.FINAL).allowEmptyShould(true);
 
@@ -93,17 +129,7 @@ final class ArchitectureRules {
           .that()
           .resideInAnyPackage("..domain..", "..application..")
           .should()
-          .callMethod(Instant.class, "now")
-          .orShould()
-          .callMethod(LocalDate.class, "now")
-          .orShould()
-          .callMethod(LocalDateTime.class, "now")
-          .orShould()
-          .callMethod(System.class, "currentTimeMillis")
-          .orShould()
-          .callMethod(Clock.class, "systemUTC")
-          .orShould()
-          .callMethod(Clock.class, "systemDefaultZone")
+          .callMethodWhere(SYSTEM_CLOCK_READS)
           .allowEmptyShould(true);
 
   static final ArchRule NOTHING_IS_SCHEDULED =
@@ -114,6 +140,7 @@ final class ArchitectureRules {
           .and(APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING)
           .and(A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE)
           .and(A_USE_CASE_IS_NEVER_FINAL)
+          .and(A_USE_CASE_HAS_NO_FINAL_METHOD)
           .and(A_USE_CASE_CALLS_NO_OTHER_USE_CASE)
           .and(NO_PACKAGE_IS_NAMED_PORT)
           .and(CORE_NEVER_READS_THE_SYSTEM_CLOCK)

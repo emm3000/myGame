@@ -7,14 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PublishSignUp {
 
-  private final ApplicationEventPublisher publisher;
-
-  public PublishSignUp(ApplicationEventPublisher publisher) {
-    this.publisher = publisher;
-  }
+  public PublishSignUp(ApplicationEventPublisher publisher) {}
 
   @Transactional
-  public void execute(String command) {
-    publisher.publishEvent(command);
-  }
+  public void execute(String command) {}
 }
