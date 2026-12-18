@@ -7,7 +7,9 @@ The map of the backend, `apps/backend`. The decision and its reasons are ADR 069
 | Module | What it holds |
 |---|---|
 | `core` | The `domain` and `application` layers, on `spring-context` and `spring-tx` alone. No feature has reached it yet |
-| `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, which leaves out Spring Boot's generated user, and `application.properties`, which runs Spring MVC on virtual threads, turns off Spring's form content filter, sizes the HikariCP pool, and sets Hibernate to validate the schema and to hold no session open across a request. The database's URL, user and password come from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, and the application does not start without a database |
+| `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, which leaves out Spring Boot's generated user, and `application.properties`, which listens on `PORT`, 8080 without it, runs Spring MVC on virtual threads, turns off Spring's form content filter, sizes the HikariCP pool, and sets Hibernate to validate the schema and to hold no session open across a request. The database's URL, user and password come from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, and the application does not start without a database |
+
+`Dockerfile` builds the image `mygame-backend` runs: its first stage builds `app`'s jar and extracts its layers, its second holds a JRE and those layers.
 
 ## The features
 

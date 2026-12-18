@@ -9,6 +9,7 @@ Run from `apps/backend`. Every Gradle command runs as `taskpolicy -c utility ./g
 - `taskpolicy -c utility ./gradlew check bootJar` — the backend leg, the `apps/backend` row of `.claude/rules/verification.md`: Spotless with google-java-format, Checkstyle with `config/checkstyle/checkstyle.xml`, `checkFilesPerPackage`, the tests, and `app/build/libs/myGame-backend.jar`.
 - `taskpolicy -c utility ./gradlew spotlessApply` — formats every Java file in place. Never hand-format: `check` fails on any difference from google-java-format.
 - `taskpolicy -c utility ./gradlew :app:test --tests '<Class>'` — one test class.
+- The image, from `apps/backend`: `/usr/bin/timeout -k 1 900 taskpolicy -c utility docker build -t <tag> .`, then `docker run --rm --memory 2g --cpus 1 --network <network> -e PORT=<port> -e SPRING_DATASOURCE_URL=jdbc:postgresql://<postgres container>:5432/<database> -e SPRING_DATASOURCE_USERNAME=<user> -e SPRING_DATASOURCE_PASSWORD=<password> -p 127.0.0.1:<port>:<port> <tag>`, with the Postgres container on the same Docker network. The memory and the CPU are Vercel's on Hobby, which the JVM reads to choose its heap and its garbage collector. `PORT` defaults to 8080, and `mygame-backend`'s settings set it, since Vercel routes to port 80 without it.
 
 ## Gotchas
 
