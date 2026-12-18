@@ -1,0 +1,123 @@
+package com.emm.mygame.backend;
+
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
+import static com.tngtech.archunit.core.domain.properties.CanBeAnnotated.Predicates.annotatedWith;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.CompositeArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+final class ArchitectureRules {
+
+  private static final DescribedPredicate<JavaClass> USE_CASES =
+      resideInAPackage("..application..").and(annotatedWith(Service.class)).as("are use cases");
+
+  private static final DescribedPredicate<JavaClass> SPRING_TYPES_BUT_SERVICE_AND_TRANSACTIONAL =
+      resideInAPackage("org.springframework..")
+          .and(not(type(Service.class)))
+          .and(not(type(Transactional.class)))
+          .and(not(type(Propagation.class)))
+          .and(not(type(Isolation.class)))
+          .as("are Spring types other than @Service and @Transactional with its attributes");
+
+  private static final ArchCondition<JavaClass> HAVE_ONE_PUBLIC_EXECUTE =
+      new ArchCondition<>("have one public method, execute, with one parameter") {
+        @Override
+        public void check(JavaClass useCase, ConditionEvents events) {
+          List<JavaMethod> publicMethods =
+              useCase.getMethods().stream()
+                  .filter(method -> method.getModifiers().contains(JavaModifier.PUBLIC))
+                  .toList();
+          boolean hasOnePublicExecute =
+              publicMethods.size() == 1
+                  && publicMethods.getFirst().getName().equals("execute")
+                  && publicMethods.getFirst().getRawParameterTypes().size() == 1;
+          List<String> names = publicMethods.stream().map(JavaMethod::getName).sorted().toList();
+          String message = useCase.getName() + " has the public methods " + names;
+          events.add(new SimpleConditionEvent(useCase, hasOnePublicExecute, message));
+        }
+      };
+
+  static final ArchRule DOMAIN_IS_PLAIN_JAVA =
+      classes()
+          .that()
+          .resideInAPackage("..domain..")
+          .should()
+          .onlyDependOnClassesThat()
+          .resideInAnyPackage("java..", "..domain..")
+          .allowEmptyShould(true);
+
+  static final ArchRule APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING =
+      noClasses()
+          .that()
+          .resideInAPackage("..application..")
+          .should()
+          .dependOnClassesThat(SPRING_TYPES_BUT_SERVICE_AND_TRANSACTIONAL)
+          .allowEmptyShould(true);
+
+  static final ArchRule A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE =
+      classes().that(USE_CASES).should(HAVE_ONE_PUBLIC_EXECUTE).allowEmptyShould(true);
+
+  static final ArchRule A_USE_CASE_IS_NEVER_FINAL =
+      classes().that(USE_CASES).should().notHaveModifier(JavaModifier.FINAL).allowEmptyShould(true);
+
+  static final ArchRule A_USE_CASE_CALLS_NO_OTHER_USE_CASE =
+      noClasses().that(USE_CASES).should().dependOnClassesThat(USE_CASES).allowEmptyShould(true);
+
+  static final ArchRule NO_PACKAGE_IS_NAMED_PORT =
+      noClasses().should().resideInAPackage("..port..");
+
+  static final ArchRule CORE_NEVER_READS_THE_SYSTEM_CLOCK =
+      noClasses()
+          .that()
+          .resideInAnyPackage("..domain..", "..application..")
+          .should()
+          .callMethod(Instant.class, "now")
+          .orShould()
+          .callMethod(LocalDate.class, "now")
+          .orShould()
+          .callMethod(LocalDateTime.class, "now")
+          .orShould()
+          .callMethod(System.class, "currentTimeMillis")
+          .orShould()
+          .callMethod(Clock.class, "systemUTC")
+          .orShould()
+          .callMethod(Clock.class, "systemDefaultZone")
+          .allowEmptyShould(true);
+
+  static final ArchRule NOTHING_IS_SCHEDULED =
+      noMethods().should().beAnnotatedWith(Scheduled.class);
+
+  static final ArchRule EVERY_RULE =
+      CompositeArchRule.of(DOMAIN_IS_PLAIN_JAVA)
+          .and(APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING)
+          .and(A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE)
+          .and(A_USE_CASE_IS_NEVER_FINAL)
+          .and(A_USE_CASE_CALLS_NO_OTHER_USE_CASE)
+          .and(NO_PACKAGE_IS_NAMED_PORT)
+          .and(CORE_NEVER_READS_THE_SYSTEM_CLOCK)
+          .and(NOTHING_IS_SCHEDULED);
+
+  private ArchitectureRules() {}
+}

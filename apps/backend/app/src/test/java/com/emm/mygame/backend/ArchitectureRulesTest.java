@@ -1,0 +1,105 @@
+package com.emm.mygame.backend;
+
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.emm.mygame.fixtures.application.AnswerOrSkipReview;
+import com.emm.mygame.fixtures.application.AnswerReview;
+import com.emm.mygame.fixtures.application.FinalAnswerReview;
+import com.emm.mygame.fixtures.application.FinishLesson;
+import com.emm.mygame.fixtures.application.PublishSignUp;
+import com.emm.mygame.fixtures.domain.SpringAwareCard;
+import com.emm.mygame.fixtures.domain.StampedReview;
+import com.emm.mygame.fixtures.infrastructure.ReviewSweep;
+import com.emm.mygame.fixtures.port.ReviewPort;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import org.assertj.core.api.AbstractThrowableAssert;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+class ArchitectureRulesTest {
+
+  @Test
+  void the_backend_keeps_every_rule_with_no_feature_present() {
+    JavaClasses backend =
+        new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("com.emm.mygame.backend");
+
+    assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(backend)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void a_use_case_with_one_public_execute_keeps_every_rule() {
+    JavaClasses wellShaped = new ClassFileImporter().importClasses(AnswerReview.class);
+
+    assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(wellShaped)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void a_domain_class_that_uses_a_spring_type_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.DOMAIN_IS_PLAIN_JAVA, SpringAwareCard.class)
+        .hasMessageContaining(SpringAwareCard.class.getName());
+  }
+
+  @Test
+  void an_application_class_may_carry_service_and_transactional_and_no_other_spring_type() {
+    assertThatRuleRefuses(
+            ArchitectureRules.APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING,
+            PublishSignUp.class)
+        .hasMessageContaining(ApplicationEventPublisher.class.getName())
+        .hasMessageNotContaining(Service.class.getPackageName())
+        .hasMessageNotContaining(Transactional.class.getPackageName());
+  }
+
+  @Test
+  void a_use_case_with_two_public_methods_is_refused() {
+    assertThatRuleRefuses(
+            ArchitectureRules.A_USE_CASE_HAS_ONE_PUBLIC_EXECUTE, AnswerOrSkipReview.class)
+        .hasMessageContaining(AnswerOrSkipReview.class.getName());
+  }
+
+  @Test
+  void a_final_use_case_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.A_USE_CASE_IS_NEVER_FINAL, FinalAnswerReview.class)
+        .hasMessageContaining(FinalAnswerReview.class.getName());
+  }
+
+  @Test
+  void a_use_case_that_calls_another_is_refused() {
+    assertThatRuleRefuses(
+            ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
+            FinishLesson.class,
+            AnswerReview.class)
+        .hasMessageContaining(FinishLesson.class.getName());
+  }
+
+  @Test
+  void a_package_named_port_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.NO_PACKAGE_IS_NAMED_PORT, ReviewPort.class)
+        .hasMessageContaining(ReviewPort.class.getName());
+  }
+
+  @Test
+  void a_core_class_that_calls_instant_now_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.CORE_NEVER_READS_THE_SYSTEM_CLOCK, StampedReview.class)
+        .hasMessageContaining("Instant.now()");
+  }
+
+  @Test
+  void a_method_marked_scheduled_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, ReviewSweep.class)
+        .hasMessageContaining(ReviewSweep.class.getName() + ".sweep()");
+  }
+
+  private static AbstractThrowableAssert<?, ? extends Throwable> assertThatRuleRefuses(
+      ArchRule rule, Class<?>... fixtures) {
+    JavaClasses imported = new ClassFileImporter().importClasses(fixtures);
+    return assertThatThrownBy(() -> rule.check(imported)).isInstanceOf(AssertionError.class);
+  }
+}
