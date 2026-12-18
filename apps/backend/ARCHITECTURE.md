@@ -15,12 +15,12 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 
 | Feature | Package | What it holds |
 |---|---|---|
-| `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; `SpringMvcExceptionHandler`, the advice that answers what Spring MVC would answer by itself as Hono does: an unknown path and a known path asked with another method get `404 Not Found` as plain text, and a handler that throws gets a 500 with no body |
+| `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; the parts that answer what Spring MVC and the servlet container would answer by themselves as Hono does, through `HonoAnswers`: `SpringMvcExceptionHandler`, the advice for an unknown path, a known path asked with another method and a handler that throws; `OptionsRequestController`, which refuses every `OPTIONS` as such a method; `ServletErrorController`, which replaces Spring Boot's error page; and `ContentNegotiationConfiguration`, which ignores `Accept`, as Hono does |
 
 ## The tests
 
 | Where | What it holds |
 |---|---|
 | `com.emm.mygame.backend` | `ArchitectureRules` and its test, the layer and shape rules of ArchUnit; `CheckstyleConfigurationTest`, which checks the Checkstyle configuration; `BackendApplicationTest`, which starts the context |
-| `com.emm.mygame.backend.platform.infrastructure.http` | The MockMvc tests of the health endpoint and of the advice; `FailingHandlerTest` holds the one test-only controller, which throws |
+| `com.emm.mygame.backend.platform.infrastructure.http` | `HealthControllerTest`, `SpringMvcExceptionHandlerTest` and `ServletErrorControllerTest`, through MockMvc; `RealTomcatTest`, the same answers on a real Tomcat on a random port; `FailingController`, the test-only controller that throws, which a test imports by name |
 | `com.emm.mygame.fixtures` | The classes `ArchitectureRulesTest` checks the rules against |
