@@ -2,6 +2,7 @@ package com.emm.mygame.backend.platform.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.SharedPostgres;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @Import(RefusingFilter.class)
-class SecurityConfigurationTest {
+class SecurityConfigurationTest extends SharedPostgres {
 
   private final MockMvcTester mvc;
   private final int port;

@@ -2,6 +2,7 @@ package com.emm.mygame.backend.platform.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.SharedPostgres;
 import java.net.http.HttpRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,7 +15,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @Import(FailingController.class)
-class SpringMvcExceptionHandlerTest {
+class SpringMvcExceptionHandlerTest extends SharedPostgres {
 
   private final MockMvcTester mvc;
   private final int port;

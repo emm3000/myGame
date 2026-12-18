@@ -2,6 +2,7 @@ package com.emm.mygame.backend.platform.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.SharedPostgres;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -9,7 +10,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class HealthControllerTest {
+class HealthControllerTest extends SharedPostgres {
 
   private final MockMvcTester mvc;
 
