@@ -216,7 +216,7 @@ jobs:
     name: deploy-backend
     needs: package-backend
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     environment:
       name: production
       deployment: false

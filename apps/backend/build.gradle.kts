@@ -1,6 +1,7 @@
 plugins {
     base
     alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.graalvm.native) apply false
     alias(libs.plugins.spotless) apply false
 }
 

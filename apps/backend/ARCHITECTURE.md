@@ -9,7 +9,7 @@ The map of the backend, `apps/backend`. The decision and its reasons are ADR 069
 | `core` | The `domain` and `application` layers, on `spring-context` and `spring-tx` alone. No feature has reached it yet |
 | `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, which leaves out Spring Boot's generated user, and `application.properties`, which listens on `PORT`, 8080 without it, runs Spring MVC on virtual threads, turns off Spring's form content filter, sizes the HikariCP pool, and sets Hibernate to validate the schema and to hold no session open across a request. The database's URL, user and password come from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, and the application does not start without a database |
 
-`Dockerfile` builds the image `mygame-backend` runs: `build` builds `app`'s jar and extracts its layers; `service` holds a JRE and those layers; `training` starts the application there once, with no database, so that the JVM writes its AOT cache; the last stage is `service` with that cache, which the entry point names.
+`Dockerfile` builds the image `mygame-backend` runs: `build` builds `app`'s jar with Spring's ahead-of-time code and extracts it, its libraries beside it; `native` compiles that jar into one executable with GraalVM; the last stage holds the executable on Ubuntu, with no JVM. The gate and the tests run on the JVM.
 
 ## The features
 
