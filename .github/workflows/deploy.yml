@@ -214,7 +214,11 @@ jobs:
 
   deploy-backend:
     name: deploy-backend
-    needs: package-backend
+    needs: [package-backend, deploy]
+    if: >-
+      !cancelled()
+      && needs.package-backend.result == 'success'
+      && needs.deploy.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     environment:
