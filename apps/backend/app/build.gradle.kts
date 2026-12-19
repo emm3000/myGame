@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
+if (providers.gradleProperty("nativeImage").isPresent) {
+    apply(plugin = libs.plugins.graalvm.native.get().pluginId)
+}
+
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(libs.versions.java.get()))
