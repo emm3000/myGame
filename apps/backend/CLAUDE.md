@@ -18,5 +18,6 @@ Run from `apps/backend`. Every Gradle command runs as `taskpolicy -c utility ./g
 - The daemon runs on JDK 25, by `gradle/gradle-daemon-jvm.properties`, since google-java-format runs inside it and parses the Java it formats; the compiler's JDK 25 comes from the toolchain in each module's build file. Both are downloaded by Gradle's toolchain resolver into `~/.gradle/jdks`, never installed on the system. Change the version with `./gradlew updateDaemonJvm --jvm-version=<n>` and the `java` entry of `gradle/libs.versions.toml` together.
 - The tests start Postgres in Testcontainers, so `check` needs Docker running; after a run, `docker ps` still lists its two containers for about ten seconds, until Testcontainers' Ryuk removes them.
 - Versions live only in `gradle/libs.versions.toml`, each one exact, but for the foojay resolver's, which `settings.gradle.kts` names, since a settings plugin is resolved before the catalog.
+- The JVM starts without an AOT cache it cannot use, slower and with only `[error][aot]` lines in its log, so a change to the `Dockerfile`'s final stages is checked by running the image with `-e JAVA_TOOL_OPTIONS=-XX:AOTMode=on`, which refuses to start instead.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.
