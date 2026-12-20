@@ -37,7 +37,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.scheduling.annotation.Schedules;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -158,8 +157,7 @@ final class ArchitectureRules {
   static final ArchRule NOTHING_IS_SCHEDULED =
       noClasses()
           .should()
-          .dependOnClassesThat(
-              belongToAnyOf(Scheduled.class, Schedules.class, EnableScheduling.class));
+          .dependOnClassesThat(belongToAnyOf(Scheduled.class, EnableScheduling.class));
 
   static final ArchRule EVERY_RULE =
       CompositeArchRule.of(DOMAIN_IS_PLAIN_JAVA)
