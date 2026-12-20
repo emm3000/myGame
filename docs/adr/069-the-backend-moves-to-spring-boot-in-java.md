@@ -323,8 +323,9 @@ deletion* now mean *with no end date*, and *at the cutover* and *at the
 deletion* mean *if the owner chooses it*.
 
 Where a row names a proposal, that proposal replaces the accepted
-sentence: the owner agreed to all six on 2026-12-20. They are written out
-after the table.
+sentence, as corrected below: the owner agreed to all six on 2026-12-20,
+and the orchestrator then changed parts of them. They are written out
+after the table, and what the orchestrator changed is listed after them.
 
 | Where | The sentence | Read now |
 |---|---|---|
@@ -347,6 +348,7 @@ after the table.
 | 7 | *Section 7's bars decide whether slice 2 starts* (section 8, slice 1); *Over a bar, in order* | answered: the owner read the figures on 2026-12-20 and said to go on |
 | 8, slice 6 | *Cutover* | decision 1; *The cutover is one commit* and *The rollback is reverting that commit* still say how a switch is made |
 | 8, slice 7 | *Deletion*; *Its ticket is filed, with its blocking edges, before slice 1 merges* | decision 1; #2829 stays open and waits on the owner's choice |
+| 8, slice 2 | *`V1` and the schema test* | `V1` alone: the printing compares the two schemas, and no CI test does (proposals 1 and 2) |
 | 8, slice 3 | the 12 files and their 39 lines | a count of 2026-12-17; the slice's ticket counts again |
 | 8, The freeze | *From slice 2 to the deletion no ticket adds or changes a route, a refusal, a table or a rule, in Hono or in Java*; *A bug is fixed in Hono, its record printed again, and Java follows* | decisions 2 and 3 |
 | 9 | the *What changes* column | nothing in it changes the api in production. What it says of Java binds the Java of `apps/backend` alone, and the rest waits on a switch. The thirteen status lines it changed now say what is in force |
@@ -378,10 +380,15 @@ Nothing here is built: slice 2's tickets build it.
    gives the schema Drizzle's migrations give.
    - *The chrome lessons* file holds the id of each chrome lesson and the
      ids of its words, and nothing else. Every answer that carries a
-     player has a `chromePhase`, which is computed from those ids and the
-     player's progress. The image is built from `apps/backend` alone, so
+     player has a `chromePhase`, which is computed from the player's
+     scaffold, those ids and the player's progress: for the scaffold
+     `none` it is `english`, whatever the other two hold. The image is built from `apps/backend` alone, so
      it cannot read `apps/api/content`, where the one copy of the content
      stays (section 6).
+   - *The replay needs other ids.* Hono's record is printed over a small
+     content directory of its own (section 3), so the tests that replay
+     it use that directory's chrome lessons, never the shipped ids of
+     this file.
 2. **No check of a Hono pull request reads those files.**
    `backend-changed.sh` keeps listing `apps/backend/` and `ci.yml` itself,
    so a change in Hono never runs the Java tests.
@@ -429,7 +436,7 @@ What the orchestrator changed on 2026-12-20, after the owner agreed
 
 | Proposal | As the owner read it | Why it changed |
 |---|---|---|
-| 1 | three printed files | without the chrome lessons, Java cannot compute `chromePhase`. The fourth file is the orchestrator's choice |
+| 1 | three printed files | without the chrome lessons, Java cannot compute `chromePhase`. The fourth file is the orchestrator's choice. #2874's review then added the scaffold and the ids the replay needs (#2875) |
 | 2 | one printing command, in `apps/api`; the catalog's generator writes the Java files; `backend-changed.sh` lists `apps/backend/` alone | section 5 puts the FSRS script in `packages/domain`; `catalog generate` writes every file, and its output is committed; the script also counts `ci.yml` |
 | 3 | it *runs the generator* | it follows proposal 2. It now says that the catalog's files come from the same commit, or the SHA would not date them |
 | 4 and 5 | paths without `apps/api/content` and `packages/catalog`; 16 commits behind | a changed lesson or mail showed no lag, and could merge just before a switch |
