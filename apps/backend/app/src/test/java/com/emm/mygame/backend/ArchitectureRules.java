@@ -32,7 +32,9 @@ import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.annotation.Schedules;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -119,7 +121,12 @@ final class ArchitectureRules {
       classes().that(USE_CASES).should().notHaveModifier(JavaModifier.FINAL).allowEmptyShould(true);
 
   static final ArchRule A_USE_CASE_CALLS_NO_OTHER_USE_CASE =
-      noClasses().that(USE_CASES).should().dependOnClassesThat(USE_CASES).allowEmptyShould(true);
+      noClasses()
+          .that()
+          .resideInAPackage("..application..")
+          .should()
+          .dependOnClassesThat(USE_CASES)
+          .allowEmptyShould(true);
 
   static final ArchRule NO_PACKAGE_IS_NAMED_PORT =
       noClasses().should().resideInAPackage("..port..");
@@ -133,7 +140,10 @@ final class ArchitectureRules {
           .allowEmptyShould(true);
 
   static final ArchRule NOTHING_IS_SCHEDULED =
-      noMethods().should().beAnnotatedWith(Scheduled.class);
+      noClasses()
+          .should()
+          .dependOnClassesThat(
+              belongToAnyOf(Scheduled.class, Schedules.class, EnableScheduling.class));
 
   static final ArchRule EVERY_RULE =
       CompositeArchRule.of(DOMAIN_IS_PLAIN_JAVA)
