@@ -1,32 +1,15 @@
 import { Client } from 'pg'
 import type { TestProject } from 'vitest/node'
 import { migratePostgres } from './src/platform/infrastructure/persistence/migratePostgres'
+import {
+  recreateDatabase,
+  siblingDatabaseUrl,
+} from './src/platform/infrastructure/persistence/recreateDatabase'
 
 declare module 'vitest' {
   export interface ProvidedContext {
     workerDatabaseUrls: ReadonlyArray<string>
   }
-}
-
-const siblingDatabaseUrl = (databaseUrl: string, suffix: string): string => {
-  const url = new URL(databaseUrl)
-  url.pathname = `${url.pathname}_${suffix}`
-  return url.href
-}
-
-const databaseNameOf = (databaseUrl: string): string => new URL(databaseUrl).pathname.slice(1)
-
-const recreateDatabase = async (
-  maintenance: Client,
-  databaseUrl: string,
-  templateUrl?: string,
-): Promise<void> => {
-  const database = maintenance.escapeIdentifier(databaseNameOf(databaseUrl))
-  const template = templateUrl
-    ? ` TEMPLATE ${maintenance.escapeIdentifier(databaseNameOf(templateUrl))}`
-    : ''
-  await maintenance.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`)
-  await maintenance.query(`CREATE DATABASE ${database}${template}`)
 }
 
 export async function setup(project: TestProject): Promise<void> {
