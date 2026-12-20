@@ -38,7 +38,7 @@ The YAML under `.github/workflows/` holds every trigger, step and flag; this rul
 - `mygame-backend` is deployed by hand, never by a push (ADR 069, amendment of 2026-12-20): `gh workflow run deploy-backend.yml`, once the last push's `deploy.yml` run has ended. It runs only while `vars.DEPLOY_ENABLED == 'true'`. A failed run is started again with the same command.
 - It deploys `trunk`'s tip alone. The same step refuses any other ref or commit twice: before the source is packed, and right before the deploy. When `trunk` moves between the two, nothing is deployed; when it moves later, the deploy goes on with the commit that was the tip.
 - `package-backend` and `deploy-backend` split the work as `package-ai` and `deploy-ai` do, with the same checks on the artifact. Its secrets are `VERCEL_BACKEND_TOKEN` and `VERCEL_BACKEND_PROJECT_ID`, in the `production` environment, declared with `deployment: false`: a recorded backend deploy would become the base of `needs-deploy.sh`, and the next push could skip the api and the web.
-- It shares the group `deploy`. Vercel's Hobby plan runs one build at a time for the whole account, and a `--prebuilt` deploy waits in that queue too, so a backend build of 16 minutes beside `deploy.yml` would outlast the 10 minutes of its `deploy` job, after `migrate` has run. `queue: max` makes a manual run wait behind a pending `deploy.yml` run; the default would cancel it. A `deploy.yml` run that arrives while a manual run waits cancels that manual run, which is started again.
+- It shares the group `deploy`. Vercel's Hobby plan runs one build at a time for the whole account, and a `--prebuilt` deploy waits in that queue too, so a backend build of 16 minutes beside `deploy.yml` would outlast the 10 minutes of its `deploy` job, after `migrate` has run. `queue: max` is there so that a manual run waits behind a pending `deploy.yml` run, which the default would cancel; a `deploy.yml` run that arrives while a manual run waits should cancel that manual run, which is then started again. Both are unproven: GitHub does not document a group where one workflow sets `max` and the other keeps the default. That is why the manual run starts only after `deploy.yml` ends.
 - `deploy-backend` may take 50 minutes: Vercel compiles the native executable while the CLI waits, and Vercel's own limit for a build is 45.
 
 ## `android-changed.sh`
@@ -51,7 +51,7 @@ The one list of AI inputs, read by `ci.yml`: `apps/ai/` alone today. A file from
 
 ## `backend-changed.sh`
 
-The one list of backend inputs, read by `ci.yml` alone: `apps/backend/` and nothing else, so a change in Hono never runs the Java tests (ADR 069, the amendment's proposal 2). In doubt it prints `true`, as `ai-changed.sh` does, and its caller checks out full history for the same reason.
+The one list of backend inputs, read by `ci.yml` alone: `apps/backend/`, and `ci.yml` itself, whose path the caller passes, so a change in Hono never runs the Java tests (ADR 069, the amendment's proposal 2). In doubt it prints `true`, as `ai-changed.sh` does, and its caller checks out full history for the same reason.
 
 ## `code-changed.sh`
 

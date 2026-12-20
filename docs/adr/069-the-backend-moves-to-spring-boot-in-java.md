@@ -296,9 +296,9 @@ differ, this amendment wins, and the table below names each sentence.
 5. **The switch is easy only once every operation is ported.**
 6. **The way of working stands**: the Java rules, the tests, the review,
    small pull requests, and the owner's approval of each one.
-7. **`mygame-backend` is deployed by hand, never by a push.** #2868 does
-   it. Until it merges, `deploy.yml` still deploys the backend after a
-   push to `trunk` that changes `apps/backend` or `deploy.yml` itself.
+7. **`mygame-backend` is deployed by hand, never by a push.** #2868 did
+   it: `.github/workflows/deploy-backend.yml` runs only when someone
+   starts it.
 
 ### What trunk holds, checked at `724e95154`
 
@@ -322,10 +322,9 @@ A sentence not named here stands. *Until the cutover* and *until the
 deletion* now mean *with no end date*, and *at the cutover* and *at the
 deletion* mean *if the owner chooses it*.
 
-Where a row names a proposal, the accepted sentence stands until the owner
-agrees to that proposal. No check those sentences ask for exists yet, so
-none holds Hono back meanwhile, and none is built, in either form, before
-the owner answers.
+Where a row names a proposal, that proposal replaces the accepted
+sentence: the owner agreed to all six on 2026-12-20. They are written out
+after the table.
 
 | Where | The sentence | Read now |
 |---|---|---|
@@ -336,15 +335,15 @@ the owner answers.
 | 3 | *The error shape is frozen* | Java copies Hono's error shape, which may change |
 | 3 | *No `ProblemDetail` during the migration* | none while Java must answer as Hono does |
 | 3 | *It is complete with every operation, every status each declares, every `ApiError` kind and every refusal with no body* | true of the record; Java replays the operations it has ported, and all of them before a switch |
-| 3 | *a CI job runs a sitting on one and reads it on the other, both ways* | proposal 3 |
+| 3 | *a CI job runs a sitting on one and reads it on the other, both ways* | no CI job: a script, run when Java catches up (proposal 3) |
 | 3 | *The deletion moves the emitter of `openapi.json` into `packages/contracts`* | only if Hono is deleted |
-| 4, The baseline | *A CI test builds one database with each tool and fails on any difference* | proposals 1 and 2 |
+| 4, The baseline | *A CI test builds one database with each tool and fails on any difference* | the printing of `V1` compares the two schemas, and no CI test does (proposals 1 and 2) |
 | 4, Who owns the schema | *Drizzle until the deletion; then Flyway. No `V2` exists until Hono is deleted, and `V2` drops Drizzle's journal* | Drizzle, with no end date, and no `V2` |
 | 4, Data | *At the cutover production is marked once with Flyway's `baseline` at version 1* | only if the owner switches |
 | 4, When Flyway runs | *in `deploy.yml`, on the direct URL, never at startup* | never at startup stands; `deploy.yml` runs Drizzle's migrations, and Flyway, once slice 2 brings it, runs in the Java tests |
-| 5, FSRS | *a Vitest test fails if it drifts* | proposal 2 |
+| 5, FSRS | *a Vitest test fails if it drifts* | that test is not written (proposal 2) |
 | 6 | the *Fate* column: each *deleted*, each *moves*, *It gains the emitter and loses the content files' schemas*, and the Gradle tasks that print for `apps/ai` | every TypeScript part stays and stays in use. Slice 5 ports the gate and the printers as practice; the Vitest gate and the api's printers are the ones that count |
-| 6, `packages/catalog` | *under its drift test* | proposal 2 |
+| 6, `packages/catalog` | *Its generator writes two more files for Java, under its drift test* | a command of their own writes them, and the drift test leaves them out (proposal 2) |
 | 7 | *Section 7's bars decide whether slice 2 starts* (section 8, slice 1); *Over a bar, in order* | answered: the owner read the figures on 2026-12-20 and said to go on |
 | 8, slice 6 | *Cutover* | decision 1; *The cutover is one commit* and *The rollback is reverting that commit* still say how a switch is made |
 | 8, slice 7 | *Deletion*; *Its ticket is filed, with its blocking edges, before slice 1 merges* | decision 1; #2829 stays open and waits on the owner's choice |
@@ -362,48 +361,79 @@ the owner answers.
 stand beside Hono, but a switch moves every request at once, so two
 servers never write production's database together.
 
-### Proposals, not the owner's decisions
+### Proposals the owner agreed to
 
-Nothing here is built. Slice 2's tickets build it if the owner agrees.
+None of these six came from the owner. The session that wrote this
+amendment proposed the first five, and the orchestrator the sixth. The
+owner agreed to all six on 2026-12-20 (the comment on #2869). Their reviews
+found flaws, so the text below is corrected, and the table after it says
+what the orchestrator changed. The owner did not decide those changes.
+Nothing here is built: slice 2's tickets build it.
 
-1. **Java reads printed files, all from one commit of `trunk`.** They are
-   Hono's record, `V1__baseline.sql` and the FSRS cases. They are
-   committed in `apps/backend`, beside a file that holds that commit's
-   SHA, which the printing writes. Printing also checks them: the record
-   is complete, and `V1`, applied to an empty database, gives the schema
-   Drizzle's migrations give.
+1. **Java reads printed files, all from one commit of `trunk`.** There are
+   four: Hono's record, `V1__baseline.sql`, the FSRS cases and the chrome
+   lessons. They are committed in `apps/backend`, beside a file that holds
+   that commit's SHA, which the printing writes. Printing also checks
+   them: the record is complete, and `V1`, applied to an empty database,
+   gives the schema Drizzle's migrations give.
+   - *The chrome lessons* file holds the id of each chrome lesson and the
+     ids of its words, and nothing else. Every answer that carries a
+     player has a `chromePhase`, which is computed from those ids and the
+     player's progress. The image is built from `apps/backend` alone, so
+     it cannot read `apps/api/content`, where the one copy of the content
+     stays (section 6).
 2. **No check of a Hono pull request reads those files.**
-   `backend-changed.sh` keeps listing `apps/backend/` alone, so a change
-   in Hono never runs the Java tests. The Vitest test on the FSRS cases
-   is not written, and the catalog's drift test leaves out the Java files
-   its generator writes. A Hono pull request owes Java one thing: the
-   printing command is TypeScript in `apps/api`, so it must still
-   compile. If a change breaks it some other way, the next printing finds
-   out and repairs it.
+   `backend-changed.sh` keeps listing `apps/backend/` and `ci.yml` itself,
+   so a change in Hono never runs the Java tests.
+   - The Vitest test on the FSRS cases is not written.
+   - The catalog's Java files are written by a command of their own, never
+     by `catalog generate`, and the catalog's drift test leaves them out.
+     Otherwise a Hono pull request that edits a mail's copy would have to
+     commit a file in `apps/backend`, and that runs the Java tests.
+   - A Hono pull request owes Java one thing: the printing commands must
+     still compile. They are TypeScript, in `packages/domain` for the FSRS
+     cases and in `apps/api` for the other three files. The catalog's
+     command, in `packages/catalog`, must compile too. If a change breaks
+     one some other way, the next printing finds out and repairs it.
 3. **Java catches up at the start of each slice**, in a pull request of
-   its own. It prints the files again at `trunk`'s tip, runs the
-   generator, and fixes the Java tests that turn red. `V1` is written
-   again, never followed by a `V2`: no lasting database holds Flyway's
-   history, so nothing remembers the old one. From the slice that ports
-   sign-in, it also runs the cross-read of section 3, both ways, as a
-   script whose output goes in the pull request. No new CI job.
+   its own. At one commit, `trunk`'s tip, it prints the files again and
+   runs the catalog's Java command. Then it fixes the Java tests that turn
+   red. `V1` is written again, never followed by a `V2`: no lasting
+   database holds Flyway's history (proposal 6), so nothing remembers the
+   old one. From the slice that ports sign-in, it also runs the cross-read
+   of section 3, both ways, as a script whose output goes in the pull
+   request. No new CI job.
 4. **Two questions show how far Java lags.**
    - *How many operations are ported?* Two commands count them, and they
      work today (`apps/backend/CLAUDE.md`). They print 1 and 27.
    - *What changed in Hono since the files were printed?*
-     `git log --oneline <SHA>..origin/trunk -- apps/api/openapi.json apps/api/src apps/api/migrations packages/domain/src packages/contracts/src`.
-     Each line is a change to read, and not always one to port. For
-     example, files printed at `e81a0d593` would be 16 commits behind
-     `724e95154`, with no migration among them.
+     `git log --oneline <SHA>..origin/trunk -- apps/api/openapi.json apps/api/src apps/api/migrations apps/api/content packages/domain/src packages/contracts/src packages/catalog`.
+     Each line is a change to read, and not always one to port: Android's
+     copy is in `packages/catalog` too. For example, files printed at
+     `e81a0d593` would be 32 commits behind `724e95154`, with no migration
+     among them.
 5. **Before a switch the lag is zero.** Both counts are equal, the files
    are printed at the commit `mygame-api` runs, and the second question
    prints nothing. From that printing until the switch, no change to
-   those paths merges. The rest of section 8's list for the cutover holds
-   too.
+   those paths merges, so new lessons and new copy wait too. The rest of
+   section 8's list for the cutover holds too.
 6. **`mygame-backend` is deployed by hand once, at the close of each
-   slice.** This one is the orchestrator's. Before it, the Neon branch
-   gets the schema of the printed commit: Hibernate validates at start,
-   and the application does not start on a table or a column it lacks.
+   slice.** Before it, Drizzle's migrations, at the printed commit, give
+   the Neon branch its schema: Hibernate validates at start, and the
+   application does not start on a table or a column it lacks. Until a
+   switch, Flyway is a test dependency alone. It runs `V1` only on the
+   tests' databases, so no lasting database holds its history.
+
+What the orchestrator changed on 2026-12-20, after the owner agreed
+(#2870):
+
+| Proposal | As the owner read it | Why it changed |
+|---|---|---|
+| 1 | three printed files | without the chrome lessons, Java cannot compute `chromePhase`. The fourth file is the orchestrator's choice |
+| 2 | one printing command, in `apps/api`; the catalog's generator writes the Java files; `backend-changed.sh` lists `apps/backend/` alone | section 5 puts the FSRS script in `packages/domain`; `catalog generate` writes every file, and its output is committed; the script also counts `ci.yml` |
+| 3 | it *runs the generator* | it follows proposal 2. It now says that the catalog's files come from the same commit, or the SHA would not date them |
+| 4 and 5 | paths without `apps/api/content` and `packages/catalog`; 16 commits behind | a changed lesson or mail showed no lag, and could merge just before a switch |
+| 6 | the Neon branch *gets the schema*, with no tool named | if Flyway gave it, the branch would keep Flyway's history, and the next `V1` would fail its checksum |
 
 ### What it costs
 
@@ -421,8 +451,10 @@ Nothing here is built. Slice 2's tickets build it if the owner agrees.
   the wire and the schema pause meanwhile. The rollback needs Hono to
   read what Java wrote. The owner decides it with the switch.
 
-Read for this amendment: #2820, #2823, #2827, #2828, #2829, #2867, #2868;
+Read for this amendment: #2820, #2823, #2827, #2828, #2829, #2867 to #2870, #2872;
 `apps/api/openapi.json`, `apps/web/vercel.json`,
 `apps/android/app/build.gradle.kts`, `.github/workflows/deploy.yml`,
-`.github/scripts/backend-changed.sh`, and the sources under
+`.github/workflows/deploy-backend.yml`,
+`.github/scripts/backend-changed.sh`, `packages/catalog/CLAUDE.md`,
+`chromePhaseOf.ts` in `packages/domain/src`, and the sources under
 `apps/backend`.
