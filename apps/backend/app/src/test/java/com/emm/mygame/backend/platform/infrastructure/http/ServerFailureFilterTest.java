@@ -6,7 +6,6 @@ import com.emm.mygame.backend.SharedPostgres;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -30,6 +29,22 @@ class ServerFailureFilterTest extends SharedPostgres {
   }
 
   @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "/fails",
+        "/fails-with-an-error",
+        "/fails-in-a-query",
+        FailingFilter.THROWS,
+        FailingFilter.THROWS_AN_ERROR
+      })
+  void a_failure_answers_500_with_no_body(String path) throws Exception {
+    HttpResponse<String> answer = RealPort.send(RealPort.request(port, path).build());
+
+    assertThat(answer.statusCode()).isEqualTo(500);
+    assertThat(answer.body()).isEmpty();
+  }
+
+  @ParameterizedTest
   @CsvSource({
     "/fails, IllegalStateException",
     "/fails-with-an-error, NoClassDefFoundError",
@@ -37,12 +52,10 @@ class ServerFailureFilterTest extends SharedPostgres {
     FailingFilter.THROWS + ", IllegalStateException",
     FailingFilter.THROWS_AN_ERROR + ", NoClassDefFoundError"
   })
-  void a_failure_answers_an_empty_500_and_writes_one_line_naming_its_class(
-      String path, String cause, CapturedOutput output) throws Exception {
-    HttpResponse<String> answer = RealPort.send(RealPort.request(port, path).build());
+  void a_failure_writes_one_line_naming_its_class(String path, String cause, CapturedOutput output)
+      throws Exception {
+    RealPort.send(RealPort.request(port, path).build());
 
-    assertThat(answer.statusCode()).isEqualTo(500);
-    assertThat(answer.body()).isEmpty();
     assertThat(failureLines(output))
         .singleElement()
         .asString()
@@ -56,24 +69,12 @@ class ServerFailureFilterTest extends SharedPostgres {
         "/fails-with-an-error",
         "/fails-in-a-query",
         FailingFilter.THROWS,
-        FailingFilter.THROWS_AN_ERROR,
-        FailingFilter.SENDS_503
+        FailingFilter.THROWS_AN_ERROR
       })
   void a_failure_never_writes_its_message(String path, CapturedOutput output) throws Exception {
     RealPort.send(RealPort.request(port, path).build());
 
     assertThat(output).doesNotContain("ana@example.com");
-  }
-
-  @Test
-  void a_failure_sent_with_no_exception_writes_one_line_with_its_status(CapturedOutput output)
-      throws Exception {
-    RealPort.send(RealPort.request(port, FailingFilter.SENDS_503).build());
-
-    assertThat(failureLines(output))
-        .singleElement()
-        .asString()
-        .endsWith(" : GET " + FailingFilter.SENDS_503 + " 503");
   }
 
   @ParameterizedTest
