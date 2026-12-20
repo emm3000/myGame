@@ -322,10 +322,15 @@ A sentence not named here stands. *Until the cutover* and *until the
 deletion* now mean *with no end date*, and *at the cutover* and *at the
 deletion* mean *if the owner chooses it*.
 
+Where a row names a proposal, the accepted sentence stands until the owner
+agrees to that proposal. No check those sentences ask for exists yet, so
+none holds Hono back meanwhile, and none is built, in either form, before
+the owner answers.
+
 | Where | The sentence | Read now |
 |---|---|---|
 | Title | *The backend moves to Spring Boot, in Java* | a Java backend is built beside Hono, as practice |
-| Decision | *The backend is rebuilt as `apps/backend`*; *One cutover moves every request to it, and then Hono is deleted* | it is built there and serves no client; decision 1 |
+| Decision | *The backend is rebuilt as `apps/backend`*; *It answers the same wire on the same database*; *One cutover moves every request to it, and then Hono is deleted* | it is built there and serves no client; it answers the same wire on the same schema, in a database of its own, a Neon branch and never production's; decision 1 |
 | 2 | *This replaces `Result` on the server* | in `apps/backend` alone; Hono keeps `Result` |
 | 3 | *No client changes at any step*; *So a red client build always means that the server differs* | Java changes no client; Hono and the clients change together, as the product needs |
 | 3 | *The error shape is frozen* | Java copies Hono's error shape, which may change |
@@ -336,7 +341,7 @@ deletion* mean *if the owner chooses it*.
 | 4, The baseline | *A CI test builds one database with each tool and fails on any difference* | proposals 1 and 2 |
 | 4, Who owns the schema | *Drizzle until the deletion; then Flyway. No `V2` exists until Hono is deleted, and `V2` drops Drizzle's journal* | Drizzle, with no end date, and no `V2` |
 | 4, Data | *At the cutover production is marked once with Flyway's `baseline` at version 1* | only if the owner switches |
-| 4, When Flyway runs | *in `deploy.yml`, on the direct URL, never at startup* | never at startup stands; `deploy.yml` runs Drizzle's migrations, and Flyway, once slice 2 brings it, runs in the Java tests and the printing alone |
+| 4, When Flyway runs | *in `deploy.yml`, on the direct URL, never at startup* | never at startup stands; `deploy.yml` runs Drizzle's migrations, and Flyway, once slice 2 brings it, runs in the Java tests |
 | 5, FSRS | *a Vitest test fails if it drifts* | proposal 2 |
 | 6 | the *Fate* column: each *deleted*, each *moves*, *It gains the emitter and loses the content files' schemas*, and the Gradle tasks that print for `apps/ai` | every TypeScript part stays and stays in use. Slice 5 ports the gate and the printers as practice; the Vitest gate and the api's printers are the ones that count |
 | 6, `packages/catalog` | *under its drift test* | proposal 2 |
@@ -348,6 +353,7 @@ deletion* mean *if the owner chooses it*.
 | 9 | the *What changes* column | nothing in it changes the api in production. What it says of Java binds the Java of `apps/backend` alone, and the rest waits on a switch. The thirteen status lines it changed now say what is in force |
 | 9, Edits that follow | *two jobs for it in `deploy.yml`*; the edits that assume Hono is gone | decision 7; they wait on the deletion |
 | Considered options | *Stay on Hono*: *Not chosen: the goal is the Java* | chosen for production; the Java goes on beside it |
+| Considered options | *The gate left in TypeScript*, rejected | the gate that counts stays in TypeScript while Hono is in production; slice 5's Java port is practice |
 | Consequences | *Features stop from slice 2 to the deletion*; *Each sitting may start slower* | neither happens: Hono is not frozen and serves every sitting |
 | Open question 1 | *Unanswered* | answered by the owner on 2026-12-17: sessions write the Java, and the owner reviews each pull request (#2820) |
 | Open question 2 | *unanswered* | closed: the owner read the estimate on 2026-12-20 and said to go on (#2828) |
