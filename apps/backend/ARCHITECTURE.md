@@ -1,6 +1,6 @@
 # Backend architecture
 
-The map of the backend, `apps/backend`. The decision and its reasons are ADR 069 (`docs/adr/069-the-backend-moves-to-spring-boot-in-java.md`); the laws are `.claude/rules/backend-architecture.md`, the style `.claude/rules/java-style.md`, the tests `.claude/rules/backend-testing.md`, the commands and traps `apps/backend/CLAUDE.md`. This file holds the layout only, and names only what exists.
+The map of the Java backend, `apps/backend`: practice beside Hono's `apps/api`, which serves production with no end date. No client calls it. The decision and its reasons are ADR 069 (`docs/adr/069-the-backend-moves-to-spring-boot-in-java.md`); the laws are `.claude/rules/backend-architecture.md`, the style `.claude/rules/java-style.md`, the tests `.claude/rules/backend-testing.md`, the commands and traps `apps/backend/CLAUDE.md`. This file holds the layout only, and names only what exists.
 
 ## The modules
 

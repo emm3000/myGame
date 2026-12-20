@@ -30,7 +30,7 @@ packages/catalog   -> nothing
 
 Every package defines `typecheck` and `test` scripts, because `pnpm -r` fails on a package that lacks the script it was asked to run. Versions shared by more than one package are written once in the `catalog` of `pnpm-workspace.yaml`, never repeated per package. Every version, in a `package.json` or in the catalog, is exact: no caret, no tilde, no range; `saveExact: true` in `pnpm-workspace.yaml` makes `pnpm add` write it that way.
 
-Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android`, `apps/ai` and `apps/backend` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059); `apps/backend` is the api rebuilt in Spring Boot and Java, which replaces `apps/api` at the cutover (ADR 069).
+Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android`, `apps/ai` and `apps/backend` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059); `apps/backend` is the api written again in Spring Boot and Java, the owner's practice: no client calls it, `apps/api` stays in production with no end date, and it is kept ready for a switch (ADR 069).
 
 ## Product
 
@@ -67,7 +67,7 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, time and the projection, MVI |
 | `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks |
 | `.claude/rules/java-style.md` | Java in `apps/backend`: comment policy, `var`, idioms, names by layer, file names, structure limits, each with its source |
-| `.claude/rules/backend-architecture.md` | `apps/backend`: the two modules, the layers, use cases, persistence, the sealed refusals and their advice, the frozen wire, the player's lock, the one event, time |
+| `.claude/rules/backend-architecture.md` | `apps/backend`: the two modules, the layers, use cases, persistence, the sealed refusals and their advice, Hono's wire, the player's lock, the one event, time |
 | `.claude/rules/backend-testing.md` | Backend tests: sentence names, fakes over mocks, a fixed `Clock`, Testcontainers, the record and the FSRS cases |
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |
 | `.claude/rules/verification.md` | Required evidence per changed area and how to report it |
@@ -76,7 +76,7 @@ Each package carries a `CLAUDE.md` with its build and test facts and its gotchas
 
 ## Stack
 
-TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: four Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first, and `mygame-backend`, deployed by the same workflow, which no client calls before the cutover. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062). Backend, being rebuilt: Spring Boot on Java 25, Gradle with Spotless and google-java-format, deployed as `mygame-backend`, the fourth Vercel project, on the Container runtime, from `apps/backend/Dockerfile` (ADR 069).
+TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: four Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first, and `mygame-backend`, deployed by the same workflow, which no client calls. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062). Java backend, practice beside Hono: Spring Boot on Java 25, Gradle with Spotless and google-java-format, deployed as `mygame-backend`, the fourth Vercel project, on the Container runtime, from `apps/backend/Dockerfile` (ADR 069).
 
 pnpm refuses a package younger than its minimum release age: pin the newest version old enough, never add a `minimumReleaseAgeExclude` entry.
 

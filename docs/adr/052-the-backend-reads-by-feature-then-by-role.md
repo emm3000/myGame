@@ -1,5 +1,5 @@
 ---
-status: accepted, the rewriting of sections 5 to 9 for a Java backend decided by ADR 069
+status: accepted, in force for the api in production, sections 5 to 9 read for Java in apps/backend alone, which is practice (ADR 069, amendment of 2026-12-20)
 date: 2026-11-21
 ---
 # The backend reads by feature, then by role

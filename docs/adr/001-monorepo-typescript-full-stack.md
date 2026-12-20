@@ -1,5 +1,5 @@
 ---
-status: accepted, the api's leaving the pnpm workspace when Hono is deleted decided by ADR 069
+status: accepted, the api in the pnpm workspace with no end date, since Hono stays in production (ADR 069, amendment of 2026-12-20)
 date: 2026-09-21
 ---
 # One pnpm workspace holds web, api and the shared packages

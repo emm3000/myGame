@@ -4,7 +4,7 @@ paths:
 ---
 # Backend architecture
 
-`apps/backend` rebuilds the api in Spring Boot and Java: the same wire on the same database, until one cutover moves every request to it and Hono is deleted (ADR 069). This file holds only the laws the code cannot show. Each names its source and what checks it; a check that has not landed names its ticket, and until it lands review holds the law. The style is `java-style.md`; the tests are `backend-testing.md`.
+`apps/backend` is the api written again in Spring Boot and Java, as the owner's practice: the same wire and the same schema as Hono's `apps/api`, which serves production with no end date. It is written to production standards and kept easy to switch to; no client calls it (ADR 069, amendment of 2026-12-20). This file holds only the laws the code cannot show. Each names its source and what checks it; a check that has not landed names its ticket, and until it lands review holds the law. The style is `java-style.md`; the tests are `backend-testing.md`.
 
 ## Modules
 
@@ -27,7 +27,7 @@ paths:
 ## Persistence
 
 - A repository interface lives in its feature's `domain`. `infrastructure.persistence` holds its adapter, the Spring Data interface, the JPA entity and the mapper: a domain object and a JPA entity are two classes, so Hibernate shapes no rule (ADR 069, section 2).
-- Drizzle owns the schema until Hono is deleted: until then Flyway holds its baseline, version 1, and nothing after it. Flyway never runs at startup, and Hibernate's `ddl-auto` is `validate`, never another value (ADR 069, section 4).
+- Drizzle owns the schema, with no end date: Flyway holds its baseline, version 1, and nothing after it. Flyway never runs at startup, and Hibernate's `ddl-auto` is `validate`, never another value (ADR 069, section 4 and its amendment).
 - No code sets session state on a connection: no `SET`, no session advisory lock, no SQL `PREPARE`. Neon's pooler runs PgBouncer in transaction mode and refuses them (ADR 069, section 4).
 
 ## Failures
@@ -36,11 +36,11 @@ paths:
 - Unchecked, because Spring rolls back on a `RuntimeException` and not on a checked one, so *a refusal writes nothing* (ADR 065) holds with no rollback rule per method (the Spring reference, *Rolling Back a Declarative Transaction*). This departs from *Effective Java* Item 70, which keeps unchecked exceptions for programming errors: here the framework's rollback default decides.
 - A `@RestControllerAdvice` maps each hierarchy with a `switch` over its sealed root and no `default`, so an unmapped refusal does not compile (ADR 069, section 2). The first lands with `account`, slice 2. What Spring MVC answers by itself has its own advice, from #2824 in slice 1.
 
-## The frozen wire
+## Hono's wire
 
-- No client changes at any step. Every answer is Hono's: the operations of `apps/api/openapi.json`, `ApiError` with its kinds and their `params` (`packages/contracts/src/platform/ApiError.ts`), every status, and the refusals with no body that `apps/api/src/platform/infrastructure/http/respondRefusal.ts` sends. No `ProblemDetail`, and what Spring answers by itself is mapped to the same shapes (ADR 069, section 3).
+- Java adds nothing to the wire and changes no client. Every answer is Hono's: the operations of `apps/api/openapi.json`, `ApiError` with its kinds and their `params` (`packages/contracts/src/platform/ApiError.ts`), every status, and the refusals with no body that `apps/api/src/platform/infrastructure/http/respondRefusal.ts` sends. No `ProblemDetail`, and what Spring answers by itself is mapped to the same shapes (ADR 069, section 3).
 - Spring Security is set as Hono is: stateless, no form login, no CSRF token (ADR 069, section 3; #2825).
-- From slice 2 to the deletion, no ticket adds or changes a route, a refusal, a table or a rule, in Hono or in Java. A bug is fixed in Hono, its record printed again, and Java follows (ADR 069, section 8).
+- A route, a refusal, a table or a rule changes in Hono first, as the product needs. Java may lag and follows when the owner works on it; it never holds a Hono change back, and never changes one of them on its own (ADR 069, amendment of 2026-12-20).
 
 ## Transactions and the player's lock
 

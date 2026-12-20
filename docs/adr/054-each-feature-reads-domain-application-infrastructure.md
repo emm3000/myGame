@@ -1,5 +1,5 @@
 ---
-status: accepted, the replacement of section 3's steps, section 4's unit-of-work port and section 5's composeUseCases.ts, and the rewriting of sections 2, 9, 10 and 12 for a Java backend, decided by ADR 069
+status: accepted, in force for the api in production, sections 2 to 5, 9, 10 and 12 read for Java in apps/backend alone, which is practice (ADR 069, amendment of 2026-12-20)
 date: 2026-11-22
 ---
 # Each feature reads domain, application, infrastructure

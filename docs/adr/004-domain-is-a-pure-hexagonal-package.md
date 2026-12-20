@@ -1,5 +1,5 @@
 ---
-status: accepted, the purity rule moved to the Java backend's core module, and the TypeScript package, Result on the server and the one-file composition replaced, decided by ADR 069
+status: accepted, in force for the api in production, and its purity rule also kept by the core module of the Java backend, which is practice (ADR 069, amendment of 2026-12-20)
 date: 2026-09-21
 ---
 # The game rules live in a pure TypeScript package

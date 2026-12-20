@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date
 date: 2026-12-17
 ---
 # The backend moves to Spring Boot, in Java
@@ -269,3 +269,154 @@ behind a `backend-changed.sh`; two jobs for it in `deploy.yml`;
   - https://docs.spring.io/spring-framework/reference/integration/aot-cache.html
   - https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
   - https://raw.githubusercontent.com/spring-projects/spring-security/main/crypto/src/main/java/org/springframework/security/crypto/argon2/Argon2PasswordEncoder.java
+
+## Amendment (2026-12-20): Hono stays, and Java is practice
+
+On 2026-12-20 the owner decided that **Hono stays the production backend,
+with no end date**. The Java backend goes on as the way they learn Spring
+Boot, written to production standards and kept easy to switch to. This
+ADR planned the opposite: one cutover, then the deletion of Hono.
+
+The body above stays as it was accepted. Where it and this amendment
+differ, this amendment wins, and the table below names each sentence.
+
+### What the owner decided
+
+1. **Hono serves both clients.** The cutover and the deletion (section 8,
+   slices 6 and 7) are options the owner may take one day. Neither is a
+   plan, and neither has a date.
+2. **The freeze of section 8 is lifted.** Routes, refusals, tables and
+   rules change in Hono as the product needs.
+3. **Java may lag.** It catches up when the owner works on it, and it
+   never holds a Hono change back.
+4. **What keeps the switch easy stands**: the same wire, proven by
+   replaying Hono's record; the same schema, which Drizzle owns; sessions
+   and passwords each server can read from the other; and the one-line
+   rewrite in `apps/web/vercel.json`, whose revert is the rollback.
+5. **The switch is easy only once every operation is ported.**
+6. **The way of working stands**: the Java rules, the tests, the review,
+   small pull requests, and the owner's approval of each one.
+7. **`mygame-backend` is deployed by hand, never by a push.** #2868 does
+   it. Until it merges, `deploy.yml` still deploys the backend after a
+   push to `trunk` that changes `apps/backend` or `deploy.yml` itself.
+
+### What trunk holds, checked at `724e95154`
+
+- **Java answers 1 of 27 operations**, `GET /health`. The Context's 25
+  was right at `e81a0d593`; ADR 068 then added `GET /lessons/{lessonId}`
+  and `GET /words`.
+- **Slice 1 is done. Slices 2 to 5 are not started**: no record, no
+  `V1__baseline.sql`, no Flyway, no FSRS cases and no entity exist.
+- **No client calls the backend.** `apps/web/vercel.json` sends `/api/*`
+  to `mygame-api`, and Android's release build goes through the web.
+- **Section 7's latency bar is met**: the native executable's ten cold
+  starts had a median of 2.695 s and a maximum of 3.131 s, against 5 s
+  and 10 s. Hono's had 2.617 s and 3.081 s (#2828).
+- **The CPU estimate is under its bar**: all projects used 48 min 41 s in
+  30 days, against 2 hours. What the native executable costs alone, and
+  what a request that queries costs, are not measured (#2828).
+
+### What this overrides
+
+A sentence not named here stands. *Until the cutover* and *until the
+deletion* now mean *with no end date*, and *at the cutover* and *at the
+deletion* mean *if the owner chooses it*.
+
+| Where | The sentence | Read now |
+|---|---|---|
+| Title | *The backend moves to Spring Boot, in Java* | a Java backend is built beside Hono, as practice |
+| Decision | *The backend is rebuilt as `apps/backend`*; *One cutover moves every request to it, and then Hono is deleted* | it is built there and serves no client; decision 1 |
+| 2 | *This replaces `Result` on the server* | in `apps/backend` alone; Hono keeps `Result` |
+| 3 | *No client changes at any step*; *So a red client build always means that the server differs* | Java changes no client; Hono and the clients change together, as the product needs |
+| 3 | *The error shape is frozen* | Java copies Hono's error shape, which may change |
+| 3 | *No `ProblemDetail` during the migration* | none while Java must answer as Hono does |
+| 3 | *It is complete with every operation, every status each declares, every `ApiError` kind and every refusal with no body* | true of the record; Java replays the operations it has ported, and all of them before a switch |
+| 3 | *a CI job runs a sitting on one and reads it on the other, both ways* | proposal 3 |
+| 3 | *The deletion moves the emitter of `openapi.json` into `packages/contracts`* | only if Hono is deleted |
+| 4, The baseline | *A CI test builds one database with each tool and fails on any difference* | proposals 1 and 2 |
+| 4, Who owns the schema | *Drizzle until the deletion; then Flyway. No `V2` exists until Hono is deleted, and `V2` drops Drizzle's journal* | Drizzle, with no end date, and no `V2` |
+| 4, Data | *At the cutover production is marked once with Flyway's `baseline` at version 1* | only if the owner switches |
+| 4, When Flyway runs | *in `deploy.yml`, on the direct URL, never at startup* | never at startup stands; `deploy.yml` runs Drizzle's migrations, and Flyway, once slice 2 brings it, runs in the Java tests and the printing alone |
+| 5, FSRS | *a Vitest test fails if it drifts* | proposal 2 |
+| 6 | the *Fate* column: each *deleted*, each *moves*, *It gains the emitter and loses the content files' schemas*, and the Gradle tasks that print for `apps/ai` | every TypeScript part stays and stays in use. Slice 5 ports the gate and the printers as practice; the Vitest gate and the api's printers are the ones that count |
+| 6, `packages/catalog` | *under its drift test* | proposal 2 |
+| 7 | *Section 7's bars decide whether slice 2 starts* (section 8, slice 1); *Over a bar, in order* | answered: the owner read the figures on 2026-12-20 and said to go on |
+| 8, slice 6 | *Cutover* | decision 1; *The cutover is one commit* and *The rollback is reverting that commit* still say how a switch is made |
+| 8, slice 7 | *Deletion*; *Its ticket is filed, with its blocking edges, before slice 1 merges* | decision 1; #2829 stays open and waits on the owner's choice |
+| 8, slice 3 | the 12 files and their 39 lines | a count of 2026-12-17; the slice's ticket counts again |
+| 8, The freeze | *From slice 2 to the deletion no ticket adds or changes a route, a refusal, a table or a rule, in Hono or in Java*; *A bug is fixed in Hono, its record printed again, and Java follows* | decisions 2 and 3 |
+| 9 | the *What changes* column | nothing in it changes the api in production. What it says of Java binds the Java of `apps/backend` alone, and the rest waits on a switch. The thirteen status lines it changed now say what is in force |
+| 9, Edits that follow | *two jobs for it in `deploy.yml`*; the edits that assume Hono is gone | decision 7; they wait on the deletion |
+| Considered options | *Stay on Hono*: *Not chosen: the goal is the Java* | chosen for production; the Java goes on beside it |
+| Consequences | *Features stop from slice 2 to the deletion*; *Each sitting may start slower* | neither happens: Hono is not frozen and serves every sitting |
+| Open question 1 | *Unanswered* | answered by the owner on 2026-12-17: sessions write the Java, and the owner reviews each pull request (#2820) |
+| Open question 2 | *unanswered* | closed: the owner read the estimate on 2026-12-20 and said to go on (#2828) |
+
+*Java beside Hono, routes moved one at a time* stays rejected: Java may
+stand beside Hono, but a switch moves every request at once, so two
+servers never write production's database together.
+
+### Proposals, not the owner's decisions
+
+Nothing here is built. Slice 2's tickets build it if the owner agrees.
+
+1. **Java reads printed files, all from one commit of `trunk`.** They are
+   Hono's record, `V1__baseline.sql` and the FSRS cases. They are
+   committed in `apps/backend`, beside a file that holds that commit's
+   SHA, which the printing writes. Printing also checks them: the record
+   is complete, and `V1`, applied to an empty database, gives the schema
+   Drizzle's migrations give.
+2. **No check of a Hono pull request reads those files.**
+   `backend-changed.sh` keeps listing `apps/backend/` alone, so a change
+   in Hono never runs the Java tests. The Vitest test on the FSRS cases
+   is not written, and the catalog's drift test leaves out the Java files
+   its generator writes. A Hono pull request owes Java one thing: the
+   printing command is TypeScript in `apps/api`, so it must still
+   compile. If a change breaks it some other way, the next printing finds
+   out and repairs it.
+3. **Java catches up at the start of each slice**, in a pull request of
+   its own. It prints the files again at `trunk`'s tip, runs the
+   generator, and fixes the Java tests that turn red. `V1` is written
+   again, never followed by a `V2`: no lasting database holds Flyway's
+   history, so nothing remembers the old one. From the slice that ports
+   sign-in, it also runs the cross-read of section 3, both ways, as a
+   script whose output goes in the pull request. No new CI job.
+4. **Two questions show how far Java lags.**
+   - *How many operations are ported?* Two commands count them, and they
+     work today (`apps/backend/CLAUDE.md`). They print 1 and 27.
+   - *What changed in Hono since the files were printed?*
+     `git log --oneline <SHA>..origin/trunk -- apps/api/openapi.json apps/api/src apps/api/migrations packages/domain/src packages/contracts/src`.
+     Each line is a change to read, and not always one to port. For
+     example, files printed at `e81a0d593` would be 16 commits behind
+     `724e95154`, with no migration among them.
+5. **Before a switch the lag is zero.** Both counts are equal, the files
+   are printed at the commit `mygame-api` runs, and the second question
+   prints nothing. From that printing until the switch, no change to
+   those paths merges. The rest of section 8's list for the cutover holds
+   too.
+6. **`mygame-backend` is deployed by hand once, at the close of each
+   slice.** This one is the orchestrator's. Before it, the Neon branch
+   gets the schema of the printed commit: Hibernate validates at start,
+   and the application does not start on a table or a column it lacks.
+
+### What it costs
+
+- **Java can fall far behind**, and the longer it does, the larger the
+  next catch-up. No check warns of it; someone has to ask.
+- **The switch is not a way out today.** If Hono failed now, Java could
+  answer `/health` and nothing else.
+
+### Still open
+
+- Open question 3's second half: the ICU parser of the gate's chrome
+  check, for slice 5. The formatter and the linter are settled: Spotless
+  with google-java-format, and Checkstyle (#2820, #2823).
+- **After a switch**, how long Hono is kept for the rollback, and whether
+  the wire and the schema pause meanwhile. The rollback needs Hono to
+  read what Java wrote. The owner decides it with the switch.
+
+Read for this amendment: #2820, #2823, #2827, #2828, #2829, #2867, #2868;
+`apps/api/openapi.json`, `apps/web/vercel.json`,
+`apps/android/app/build.gradle.kts`, `.github/workflows/deploy.yml`,
+`.github/scripts/backend-changed.sh`, and the sources under
+`apps/backend`.
