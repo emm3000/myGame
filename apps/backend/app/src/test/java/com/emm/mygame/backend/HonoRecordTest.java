@@ -4,8 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,7 +21,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
@@ -23,6 +31,9 @@ import tools.jackson.databind.json.JsonMapper;
 class HonoRecordTest extends SharedPostgres {
 
   private static final JsonMapper JSON = new JsonMapper();
+  private static final AtomicReference<Instant> SITTING_INSTANT = new AtomicReference<>();
+
+  @TestBean private Clock clock;
 
   private final MockMvcTester mvc;
   private final JdbcClient jdbc;
@@ -32,7 +43,12 @@ class HonoRecordTest extends SharedPostgres {
     this.jdbc = jdbc;
   }
 
-  private record Request(String method, String path, String body) {}
+  static Clock clock() {
+    InstantSource sittingInstant = SITTING_INSTANT::get;
+    return sittingInstant.withZone(ZoneOffset.UTC);
+  }
+
+  private record Request(String method, String path, Map<String, String> headers, String body) {}
 
   private record Answer(int status, List<String> setCookies, String body) {}
 
@@ -49,6 +65,7 @@ class HonoRecordTest extends SharedPostgres {
   @ParameterizedTest
   @MethodSource("sittings")
   void java_answers_a_recorded_sitting_as_hono_did(Sitting sitting) throws Exception {
+    SITTING_INSTANT.set(Instant.parse(sitting.instant()));
     jdbc.sql("truncate players cascade").update();
     sitting.seeds().forEach(seed -> jdbc.sql(seed).update());
 
@@ -75,6 +92,7 @@ class HonoRecordTest extends SharedPostgres {
     String body = Optional.ofNullable(request.body()).orElse("");
     return mvc.method(HttpMethod.valueOf(request.method()))
         .uri(request.path())
+        .headers(HttpHeaders.copyOf(MultiValueMap.fromSingleValue(request.headers())))
         .content(body)
         .exchange()
         .getResponse();

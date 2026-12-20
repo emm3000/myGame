@@ -9,6 +9,7 @@ import { truncatePlayerTables } from './truncatePlayerTables.testSupport'
 export type ScriptedRequest = {
   readonly method: string
   readonly path: string
+  readonly headers: Readonly<Record<string, string>>
   readonly body?: string
 }
 
@@ -44,8 +45,8 @@ const recordSitting = async (
   }
   const recorded: Array<RecordedExchange> = []
   for (const request of exchanges) {
-    const { method, path, body } = request
-    const response = await app.request(path, { method, body: body ?? null })
+    const { method, path, headers, body } = request
+    const response = await app.request(path, { method, headers, body: body ?? null })
     await server.afterResponse.settled()
     const answer = {
       status: response.status,

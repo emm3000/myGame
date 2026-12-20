@@ -14,6 +14,7 @@ const instant = '2026-12-20T08:00:00Z'
 const signUpAsAna = {
   method: 'POST',
   path: '/auth/sign-up',
+  headers: { 'content-type': 'application/json' },
   body: '{"email":"ana@example.com","password":"hierro-y-lana","scaffold":"es"}',
 }
 
@@ -25,7 +26,7 @@ const seededAna =
 describe('recordSittings', () => {
   it('keeps the request, the status and the body of an exchange', async () => {
     const record = await recordSittings(databaseUrl(), [
-      { instant, seeds: [], exchanges: [{ method: 'GET', path: '/health' }] },
+      { instant, seeds: [], exchanges: [{ method: 'GET', path: '/health', headers: {} }] },
     ])
 
     expect(record).toEqual([
@@ -34,7 +35,7 @@ describe('recordSittings', () => {
         seeds: [],
         exchanges: [
           {
-            request: { method: 'GET', path: '/health' },
+            request: { method: 'GET', path: '/health', headers: {} },
             answer: { status: 200, setCookies: [], body: '{"status":"ok"}' },
           },
         ],
@@ -51,6 +52,20 @@ describe('recordSittings', () => {
 
     expect(sitting?.exchanges[0]?.request).toEqual(broken)
     expect(sitting?.exchanges[0]?.answer.status).toBe(400)
+  })
+
+  it('sends the headers of the script', async () => {
+    const readSession = {
+      method: 'GET',
+      path: '/auth/session',
+      headers: { cookie: 'session=record-token-1' },
+    }
+
+    const [sitting] = await recordSittings(databaseUrl(), [
+      { ...anaSignsUp, exchanges: [signUpAsAna, readSession] },
+    ])
+
+    expect(sitting?.exchanges[1]?.answer.status).toBe(200)
   })
 
   it('starts each sitting on an emptied database', async () => {

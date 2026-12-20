@@ -6,12 +6,106 @@
       {
         "request": {
           "method": "GET",
-          "path": "/health"
+          "path": "/health",
+          "headers": {}
         },
         "answer": {
           "status": 200,
           "setCookies": [],
           "body": "{\"status\":\"ok\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-20T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', '2026-12-19T08:00:00Z', 'es')",
+      "INSERT INTO account_tokens (token_digest, player_id, kind, expires_at) VALUES\n        (encode(sha256('live-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', '2026-12-21T08:00:00Z'),\n        (encode(sha256('expiring-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', '2026-12-20T08:00:00Z'),\n        (encode(sha256('live-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', '2026-12-20T09:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-verify-token\"}"
+        },
+        "answer": {
+          "status": 204,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"token-nobody-was-sent\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"expiring-verify-token\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-reset-token\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-20T09:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, email_verified_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', '2026-12-19T08:00:00Z', '2026-12-20T08:00:00Z', 'es')",
+      "INSERT INTO account_tokens (token_digest, player_id, kind, expires_at, used_at) VALUES (encode(sha256('live-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', '2026-12-21T08:00:00Z', '2026-12-20T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-verify-token\"}"
+        },
+        "answer": {
+          "status": 204,
+          "setCookies": [],
+          "body": ""
         }
       }
     ]
