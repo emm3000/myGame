@@ -1,0 +1,77 @@
+import { fileURLToPath } from 'node:url'
+import { Client } from 'pg'
+import { createApp } from './app'
+import { type ComposedServer, composeServer } from './composeServer'
+import { serviceEnvironment } from './composeServer.testSupport'
+import { fixedRecordAdapters } from './fixedRecordAdapters'
+import { truncatePlayerTables } from './truncatePlayerTables.testSupport'
+
+export type ScriptedRequest = {
+  readonly method: string
+  readonly path: string
+  readonly body?: string
+}
+
+export type ScriptedSitting = {
+  readonly instant: string
+  readonly seeds: ReadonlyArray<string>
+  readonly exchanges: ReadonlyArray<ScriptedRequest>
+}
+
+type RecordedExchange = {
+  readonly request: ScriptedRequest
+  readonly answer: {
+    readonly status: number
+    readonly setCookies: ReadonlyArray<string>
+    readonly body: string
+  }
+}
+
+export type RecordedSitting = Omit<ScriptedSitting, 'exchanges'> & {
+  readonly exchanges: ReadonlyArray<RecordedExchange>
+}
+
+const recordContent = fileURLToPath(new URL('../recordContent/', import.meta.url))
+
+const recordSitting = async (
+  server: ComposedServer,
+  client: Client,
+  { instant, seeds, exchanges }: ScriptedSitting,
+): Promise<RecordedSitting> => {
+  const app = createApp({ ...server, ...fixedRecordAdapters(instant) })
+  for (const statement of [truncatePlayerTables, ...seeds]) {
+    await client.query(statement)
+  }
+  const recorded: Array<RecordedExchange> = []
+  for (const request of exchanges) {
+    const { method, path, body } = request
+    const response = await app.request(path, { method, body: body ?? null })
+    await server.afterResponse.settled()
+    const answer = {
+      status: response.status,
+      setCookies: response.headers.getSetCookie(),
+      body: await response.text(),
+    }
+    recorded.push({ request, answer })
+  }
+  return { instant, seeds, exchanges: recorded }
+}
+
+export const recordSittings = async (
+  databaseUrl: string,
+  sittings: ReadonlyArray<ScriptedSitting>,
+): Promise<ReadonlyArray<RecordedSitting>> => {
+  const server = composeServer({ ...serviceEnvironment, DATABASE_URL: databaseUrl }, recordContent)
+  const client = new Client({ connectionString: databaseUrl })
+  await client.connect()
+  try {
+    const recorded: Array<RecordedSitting> = []
+    for (const sitting of sittings) {
+      recorded.push(await recordSitting(server, client, sitting))
+    }
+    return recorded
+  } finally {
+    await client.end()
+    await server.close()
+  }
+}
