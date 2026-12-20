@@ -325,7 +325,6 @@ jobs:
             --env SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/mygame_ci \
             --env SPRING_DATASOURCE_USERNAME=postgres \
             --env SPRING_DATASOURCE_PASSWORD=mygame \
-            --env SPRING_MVC_LOG_RESOLVED_EXCEPTION=true \
             backend-native
           for attempt in $(seq 30); do
             if curl --silent --max-time 2 --output /dev/null http://127.0.0.1:8080/health; then
