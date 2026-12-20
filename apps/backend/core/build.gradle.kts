@@ -1,5 +1,6 @@
 plugins {
     `java-library`
+    `java-test-fixtures`
     checkstyle
     alias(libs.plugins.spotless)
 }
@@ -14,6 +15,15 @@ dependencies {
     implementation(platform(libs.spring.boot.dependencies))
     implementation(libs.spring.context)
     implementation(libs.spring.tx)
+
+    testFixturesImplementation(platform(libs.spring.boot.dependencies))
+    testFixturesImplementation(libs.junit.jupiter)
+    testFixturesImplementation(libs.assertj.core)
+
+    testImplementation(platform(libs.spring.boot.dependencies))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.assertj.core)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 spotless {
@@ -24,4 +34,8 @@ spotless {
 
 checkstyle {
     toolVersion = libs.versions.checkstyle.get()
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

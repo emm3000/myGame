@@ -15,7 +15,7 @@
   </module>
 
   <module name="SuppressionSingleFilter">
-    <property name="files" value="[\\/]src[\\/]test[\\/]java[\\/]"/>
+    <property name="files" value="[\\/]src[\\/]test(Fixtures)?[\\/]java[\\/]"/>
     <property name="id" value="production"/>
   </module>
   <module name="SuppressionSingleFilter">

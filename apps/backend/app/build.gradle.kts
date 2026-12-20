@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     runtimeOnly(libs.postgresql)
 
+    testImplementation(testFixtures(project(":core")))
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spring.tx)

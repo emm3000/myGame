@@ -23,6 +23,7 @@ class CheckstyleConfigurationTest {
   private static final String CONFIGURATION = "../config/checkstyle/checkstyle.xml";
   private static final String PRODUCTION = "src/main/java/Sample.java";
   private static final String TEST = "src/test/java/Sample.java";
+  private static final String TEST_FIXTURES = "src/testFixtures/java/Sample.java";
 
   @TempDir Path sources;
 
@@ -122,6 +123,15 @@ class CheckstyleConfigurationTest {
   void a_snake_case_method_name_is_admitted_in_test_sources() throws Exception {
     String audit =
         auditOf(TEST, "class Sample {\n  void refuses_a_review_before_it_is_due() {}\n}\n");
+
+    assertThat(audit).doesNotContain("[ERROR]");
+  }
+
+  @Test
+  void a_snake_case_method_name_is_admitted_in_test_fixtures() throws Exception {
+    String audit =
+        auditOf(
+            TEST_FIXTURES, "class Sample {\n  void refuses_a_review_before_it_is_due() {}\n}\n");
 
     assertThat(audit).doesNotContain("[ERROR]");
   }
