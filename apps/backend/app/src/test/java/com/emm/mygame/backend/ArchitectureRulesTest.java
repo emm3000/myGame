@@ -5,14 +5,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.emm.mygame.fixtures.application.AnswerOrSkipReview;
 import com.emm.mygame.fixtures.application.AnswerReview;
+import com.emm.mygame.fixtures.application.AnswerReviewCommand;
 import com.emm.mygame.fixtures.application.AnswerReviewPair;
+import com.emm.mygame.fixtures.application.AnsweredReview;
 import com.emm.mygame.fixtures.application.FinalAnswerReview;
+import com.emm.mygame.fixtures.application.FinishCourse;
 import com.emm.mygame.fixtures.application.FinishLesson;
+import com.emm.mygame.fixtures.application.LessonReviews;
 import com.emm.mygame.fixtures.application.PublishSignUp;
 import com.emm.mygame.fixtures.application.RunReview;
 import com.emm.mygame.fixtures.domain.ClockReader;
 import com.emm.mygame.fixtures.domain.SpringAwareCard;
+import com.emm.mygame.fixtures.infrastructure.AnswerReviewController;
 import com.emm.mygame.fixtures.infrastructure.ReviewSweep;
+import com.emm.mygame.fixtures.infrastructure.SchedulingConfiguration;
+import com.emm.mygame.fixtures.infrastructure.TwiceDailySweep;
 import com.emm.mygame.fixtures.port.ReviewPort;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -27,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 class ArchitectureRulesTest {
 
   @Test
-  void the_backend_keeps_every_rule_with_no_feature_present() {
+  void the_backend_keeps_every_rule() {
     JavaClasses backend =
         new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -39,6 +46,19 @@ class ArchitectureRulesTest {
   @Test
   void a_use_case_with_one_public_execute_keeps_every_rule() {
     JavaClasses wellShaped = new ClassFileImporter().importClasses(AnswerReview.class);
+
+    assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(wellShaped)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void a_use_case_beside_its_command_its_result_and_its_controller_keeps_every_rule() {
+    JavaClasses wellShaped =
+        new ClassFileImporter()
+            .importClasses(
+                AnswerReview.class,
+                AnswerReviewCommand.class,
+                AnsweredReview.class,
+                AnswerReviewController.class);
 
     assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(wellShaped)).doesNotThrowAnyException();
   }
@@ -95,6 +115,15 @@ class ArchitectureRulesTest {
   }
 
   @Test
+  void a_use_case_that_reaches_another_through_a_helper_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
+        LessonReviews.class,
+        FinishCourse.class,
+        AnswerReview.class);
+  }
+
+  @Test
   void a_package_named_port_is_refused() {
     assertThatRuleRefuses(ArchitectureRules.NO_PACKAGE_IS_NAMED_PORT, ReviewPort.class);
   }
@@ -125,6 +154,16 @@ class ArchitectureRulesTest {
   @Test
   void a_method_marked_scheduled_is_refused() {
     assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, ReviewSweep.class);
+  }
+
+  @Test
+  void a_method_marked_scheduled_twice_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, TwiceDailySweep.class);
+  }
+
+  @Test
+  void a_class_that_enables_scheduling_is_refused() {
+    assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, SchedulingConfiguration.class);
   }
 
   private static AbstractThrowableAssert<?, ? extends Throwable> assertThatRuleRefuses(

@@ -15,7 +15,7 @@ public class AnswerReview {
   }
 
   @Transactional
-  public String execute(String command) {
-    return command + Instant.now(clock);
+  public AnsweredReview execute(AnswerReviewCommand command) {
+    return new AnsweredReview(command.rating(), Instant.now(clock));
   }
 }
