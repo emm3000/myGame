@@ -63,7 +63,7 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
 | Spring Data interface | entity + `JpaRepository` | `CardJpaRepository` | `<feature>.infrastructure.persistence` |
 | JPA entity | entity + `Entity` | `CardEntity` | `<feature>.infrastructure.persistence` |
 | Mapper | entity + `Mapper`, hand-written | `CardMapper` | `<feature>.infrastructure.persistence` |
-| Fake | `InMemory` + port, in test sources | `InMemoryCardRepository` | its port's package |
+| Fake | `InMemory` + port, in `core/src/testFixtures` | `InMemoryCardRepository` | its port's package |
 | Test | subject + `Test`, in test sources | `AnswerReviewTest` | its subject's package |
 
 Sources: ADR 069, section 2, for the use case, its package, the controller per endpoint, the adapter, the Spring Data interface, the entity and the mapper; ADR 054, section 3, for "use case + `Controller`"; Google 5.2.2 for "+ `Test`". The command, the result, the advice, the refusal and the fake are *own*, from the example the owner approved. `naming.md` rejects an `Impl` suffix and an `I` prefix here too.

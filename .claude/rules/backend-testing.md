@@ -1,6 +1,7 @@
 ---
 paths:
   - "apps/backend/**/src/test/**"
+  - "apps/backend/**/src/testFixtures/**"
 ---
 # Backend testing
 
@@ -24,8 +25,8 @@ JUnit Jupiter and AssertJ (ADR 069, section 1), in the backend's test sources. T
 
 ## Fakes
 
-- A collaborator is a fake: an `InMemory*` class that implements the port, in test sources. No Mockito and no other mocking library until a ticket proves the need (`testing.md`, `android-testing.md`). Spring Boot's test starter puts Mockito on the classpath; no test imports it, `@MockitoBean` included.
-- A port's behavior is one abstract contract test class, port + `ContractTest`, that the fake's test and the adapter's test each extend, so both pass the same cases (`principles.md`, Liskov). The abstract class is *own*, the Java form of `testing.md`'s contract suite.
+- A collaborator is a fake: an `InMemory*` class that implements the port, in `core/src/testFixtures`, since the tests of both modules run it. No Mockito and no other mocking library until a ticket proves the need (`testing.md`, `android-testing.md`). Spring Boot's test starter puts Mockito on the classpath; no test imports it, `@MockitoBean` included.
+- A port's behavior is one abstract contract test class, port + `ContractTest`, in `core/src/testFixtures`, that the fake's test and the adapter's test each extend, so both pass the same cases (`principles.md`, Liskov). The abstract class is *own*, the Java form of `testing.md`'s contract suite.
 
 ## Postgres and HTTP
 

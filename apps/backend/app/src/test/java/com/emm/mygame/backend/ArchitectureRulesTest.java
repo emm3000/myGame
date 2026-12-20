@@ -43,6 +43,7 @@ class ArchitectureRulesTest {
     JavaClasses backend =
         new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .withImportOption(new ImportOption.DoNotIncludeGradleTestFixtures())
             .importPackages("com.emm.mygame.backend");
 
     assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(backend)).doesNotThrowAnyException();

@@ -6,7 +6,7 @@ The map of the Java backend, `apps/backend`: practice beside Hono's `apps/api`, 
 
 | Module | What it holds |
 |---|---|
-| `core` | The `domain` and `application` layers, on `spring-context` and `spring-tx` alone. No feature has reached it yet |
+| `core` | The `domain` and `application` layers, on `spring-context` and `spring-tx` alone, and in `src/testFixtures` the fakes and the contract tests of its ports, which the tests of both modules run |
 | `app` | The `infrastructure` layer and Spring Boot, on `core`: `BackendApplication`, the entry point, at the root of `com.emm.mygame.backend`, which leaves out Spring Boot's generated user, and `application.properties`, which listens on `PORT`, 8080 without it, runs Spring MVC on virtual threads, turns off Spring's form content filter, sizes the HikariCP pool, and sets Hibernate to validate the schema and to hold no session open across a request. The database's URL, user and password come from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, and the application does not start without a database |
 
 `Dockerfile` builds the image `mygame-backend` runs: `build` builds `app`'s jar with Spring's ahead-of-time code and extracts it, its libraries beside it; `native` compiles that jar into one executable with GraalVM; the last stage holds the executable on Ubuntu, with no JVM. The gate and the tests run on the JVM.
@@ -18,6 +18,8 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 | Feature | Package | What it holds |
 |---|---|---|
 | `platform` | `platform.infrastructure.http` | `HealthController`, which answers `GET /health` with `HealthResponse`; the parts that answer what Spring MVC and the servlet container would answer by themselves as Hono does, through `HonoAnswers`: `SpringMvcExceptionHandler`, the advice for an unknown path, a known path asked with another method and a handler that throws; `OptionsRequestFilter`, which answers every `OPTIONS` as an unknown path before Spring MVC sees it; `ServletErrorController`, which replaces Spring Boot's error page; `ServerFailureFilter`, around Spring Security and Spring MVC, which writes one log line for every answer of 500 or above, such as `GET /health 500 IllegalStateException`: the method, the path as it was asked, the status, the error's class name and, for a failed query, its SQLSTATE, never the error's message, a query string, a header or a body, and which keeps what a filter throws from Tomcat, whose own log line holds the message; `ContentNegotiationConfiguration`, which ignores `Accept`, as Hono does; and `SecurityConfiguration`, Spring Security's one filter chain, which keeps no session, asks for no CSRF token and answers a request that lacks a session with a 401 and no body |
+| `account` | `account.domain` | `AccountToken`, which a link's token redeems, with `PlayerId`, `TokenDigest` and `AccountTokenKind`; its port, `AccountTokenRepository`; and the sealed `AccountException` with its one refusal, `TokenInvalidException` |
+| `account` | `account.infrastructure.persistence` | for each port its adapter, its Spring Data interface, its JPA entity and its mapper, and a converter for each Postgres enum |
 
 ## The tests
 
@@ -28,3 +30,5 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 | `com.emm.mygame.backend.platform.infrastructure.persistence` | `DataSourceTest`, the pool's values on Postgres, `BaselineTest`, the tables the baseline builds, and `SchemaValidationTest`, where an entity with no table stops the start |
 | `app/src/test/resources` | The three files `pnpm --filter @mygame/api backend:print` writes, never edited by hand: `db/migration/V1__baseline.sql`, the schema Drizzle's migrations build; `hono/record.json`, what Hono answered to each request of a script; and `printed-at.txt`, the commit of `trunk` both were printed at |
 | `com.emm.mygame.fixtures` | The classes `ArchitectureRulesTest` checks the rules against, and `UnmigratedEntity`, the entity `SchemaValidationTest` scans; outside `com.emm.mygame.backend`, so no other test's context finds it |
+| `core`, `src/test` | The domain's tests, and each fake under its port's contract |
+| `com.emm.mygame.backend.account` | `AccountRows`, the rows a test on Postgres starts from; under it, each adapter against its port's contract |
