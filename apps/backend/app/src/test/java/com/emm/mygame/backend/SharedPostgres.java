@@ -1,5 +1,6 @@
 package com.emm.mygame.backend;
 
+import org.flywaydb.core.Flyway;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -16,6 +17,10 @@ public abstract class SharedPostgres {
 
   static {
     POSTGRES.start();
+    Flyway.configure()
+        .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+        .load()
+        .migrate();
   }
 
   @DynamicPropertySource
