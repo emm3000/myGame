@@ -314,6 +314,13 @@ jobs:
           persist-credentials: false
       - name: build the image
         run: docker build --progress plain --tag backend-native apps/backend
+      - name: give the database its schema
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec --interactive "$POSTGRES_CONTAINER" \
+            psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --quiet --output /dev/null \
+            < apps/backend/app/src/test/resources/db/migration/V1__baseline.sql
       - name: start the container
         id: start
         env:

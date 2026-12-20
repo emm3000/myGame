@@ -27,6 +27,8 @@ dependencies {
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spring.tx)
     testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.flyway.core)
+    testRuntimeOnly(libs.flyway.database.postgresql)
     testImplementation(libs.archunit)
     testImplementation(libs.checkstyle)
     testRuntimeOnly(libs.junit.platform.launcher)
