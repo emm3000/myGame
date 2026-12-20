@@ -48,7 +48,7 @@ class ServerFailureFilterTest extends SharedPostgres {
   @CsvSource({
     "/fails, IllegalStateException",
     "/fails-with-an-error, NoClassDefFoundError",
-    "/fails-in-a-query, DataIntegrityViolationException 23514",
+    "/fails-in-a-query, DataException 22P02",
     FailingFilter.THROWS + ", IllegalStateException",
     FailingFilter.THROWS_AN_ERROR + ", NoClassDefFoundError"
   })

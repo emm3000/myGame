@@ -1,8 +1,7 @@
 package com.emm.mygame.backend.platform.infrastructure.http;
 
-import java.sql.SQLException;
+import jakarta.persistence.EntityManager;
 import org.springframework.boot.test.context.TestComponent;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 class FailingController {
 
   static final String MESSAGE = "a handler failed for ana@example.com";
+
+  private final EntityManager entityManager;
+
+  FailingController(EntityManager entityManager) {
+    this.entityManager = entityManager;
+  }
 
   @GetMapping("/fails")
   String fail() {
@@ -30,7 +35,10 @@ class FailingController {
   }
 
   @GetMapping("/fails-in-a-query")
-  String failInAQuery() {
-    throw new DataIntegrityViolationException(MESSAGE, new SQLException(MESSAGE, "23514"));
+  Object failInAQuery() {
+    return entityManager
+        .createNativeQuery("select cast(:email as integer)")
+        .setParameter("email", "ana@example.com")
+        .getSingleResult();
   }
 }
