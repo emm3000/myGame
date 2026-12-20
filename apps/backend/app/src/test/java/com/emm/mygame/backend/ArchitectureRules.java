@@ -15,6 +15,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -32,6 +33,8 @@ import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.annotation.Schedules;
@@ -89,6 +92,20 @@ final class ArchitectureRules {
         }
       };
 
+  private static final ArchCondition<JavaClass> REACH_ANOTHER_USE_CASE =
+      new ArchCondition<>("depend on another use case or on a class nested in one") {
+        @Override
+        public void check(JavaClass origin, ConditionEvents events) {
+          Optional<JavaClass> ownUseCase = useCaseAround(origin);
+          for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
+            Optional<JavaClass> targetUseCase = useCaseAround(dependency.getTargetClass());
+            boolean reachesAnother = targetUseCase.isPresent() && !targetUseCase.equals(ownUseCase);
+            events.add(
+                new SimpleConditionEvent(origin, reachesAnother, dependency.getDescription()));
+          }
+        }
+      };
+
   static final ArchRule DOMAIN_IS_PLAIN_JAVA =
       classes()
           .that()
@@ -124,8 +141,7 @@ final class ArchitectureRules {
       noClasses()
           .that()
           .resideInAPackage("..application..")
-          .should()
-          .dependOnClassesThat(USE_CASES)
+          .should(REACH_ANOTHER_USE_CASE)
           .allowEmptyShould(true);
 
   static final ArchRule NO_PACKAGE_IS_NAMED_PORT =
@@ -157,4 +173,14 @@ final class ArchitectureRules {
           .and(NOTHING_IS_SCHEDULED);
 
   private ArchitectureRules() {}
+
+  private static Optional<JavaClass> useCaseAround(JavaClass nested) {
+    return Stream.iterate(
+            Optional.of(nested),
+            Optional::isPresent,
+            inner -> inner.flatMap(JavaClass::getEnclosingClass))
+        .flatMap(Optional::stream)
+        .filter(USE_CASES)
+        .findFirst();
+  }
 }

@@ -12,8 +12,13 @@ import com.emm.mygame.fixtures.application.FinalAnswerReview;
 import com.emm.mygame.fixtures.application.FinishCourse;
 import com.emm.mygame.fixtures.application.FinishLesson;
 import com.emm.mygame.fixtures.application.LessonReviews;
+import com.emm.mygame.fixtures.application.PostponeReview;
 import com.emm.mygame.fixtures.application.PublishSignUp;
+import com.emm.mygame.fixtures.application.RateReview;
+import com.emm.mygame.fixtures.application.ResumeLesson;
+import com.emm.mygame.fixtures.application.ResumeReview;
 import com.emm.mygame.fixtures.application.RunReview;
+import com.emm.mygame.fixtures.application.SkipLesson;
 import com.emm.mygame.fixtures.domain.ClockReader;
 import com.emm.mygame.fixtures.domain.SpringAwareCard;
 import com.emm.mygame.fixtures.infrastructure.AnswerReviewController;
@@ -121,6 +126,43 @@ class ArchitectureRulesTest {
         LessonReviews.class,
         FinishCourse.class,
         AnswerReview.class);
+  }
+
+  @Test
+  void a_use_case_whose_nested_classes_refer_to_it_keeps_every_rule() {
+    JavaClasses useCaseWithItsNestedClasses =
+        new ClassFileImporter()
+            .withImportOption(location -> location.contains("/PostponeReview"))
+            .importPackagesOf(PostponeReview.class);
+
+    assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(useCaseWithItsNestedClasses))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void a_nested_class_that_reaches_a_use_case_other_than_its_host_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
+        SkipLesson.Answers.class,
+        SkipLesson.class,
+        AnswerReview.class);
+  }
+
+  @Test
+  void a_use_case_that_reaches_another_through_a_nested_class_of_it_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
+        ResumeLesson.class,
+        ResumeReview.class,
+        ResumeReview.Resumption.class);
+  }
+
+  @Test
+  void a_use_case_nested_in_another_that_calls_its_host_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.A_USE_CASE_CALLS_NO_OTHER_USE_CASE,
+        RateReview.RateLesson.class,
+        RateReview.class);
   }
 
   @Test
