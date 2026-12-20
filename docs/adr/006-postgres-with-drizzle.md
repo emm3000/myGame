@@ -1,5 +1,5 @@
 ---
-status: accepted, the replacement of Drizzle by JPA and Flyway, Postgres kept, decided by ADR 069
+status: accepted, in force for production, where Drizzle owns the schema with no end date, JPA and Flyway being for the Java backend alone, which is practice (ADR 069, amendment of 2026-12-20)
 date: 2026-09-22
 ---
 # Postgres with Drizzle for persistence

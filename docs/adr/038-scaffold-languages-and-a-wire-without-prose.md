@@ -1,5 +1,5 @@
 ---
-status: proposed, fixed copy widened to the review card by ADR 040, a frame's support settled by its amendment of 2026-11-12, fixed copy widened to the placement and the holdout check by its amendment of 2026-11-20, the chrome's third phase amended by ADR 063 to read retained lessons, the api's typed functions replaced by generated Java decided by ADR 069
+status: proposed, fixed copy widened to the review card by ADR 040, a frame's support settled by its amendment of 2026-11-12, fixed copy widened to the placement and the holdout check by its amendment of 2026-11-20, the chrome's third phase amended by ADR 063 to read retained lessons, the api's typed functions in force, generated Java being for the Java backend alone, which is practice (ADR 069, amendment of 2026-12-20)
 date: 2026-11-04
 ---
 # Scaffold languages and a wire without prose

@@ -1,6 +1,6 @@
 # apps/backend
 
-The backend rebuilt in Spring Boot and Java 25 (ADR 069): a Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/ai` or `apps/android`. Two modules: `:core`, the `domain` and `application` layers, on `spring-context` and `spring-tx` alone; `:app`, the `infrastructure` layer and Spring Boot, on `:core`. The rules: `.claude/rules/backend-architecture.md`, `java-style.md`, `backend-testing.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
+The api written again in Spring Boot and Java 25, the owner's practice (ADR 069): Hono's `apps/api` serves production with no end date, no client calls this backend, and it is kept ready for a switch. A Gradle project of its own, outside the pnpm workspace and sharing no build with `apps/ai` or `apps/android`. Two modules: `:core`, the `domain` and `application` layers, on `spring-context` and `spring-tx` alone; `:app`, the `infrastructure` layer and Spring Boot, on `:core`. The rules: `.claude/rules/backend-architecture.md`, `java-style.md`, `backend-testing.md`, `naming.md`, `principles.md`. This file holds only the commands and the traps nothing else catches.
 
 ## Commands
 
@@ -10,6 +10,7 @@ Run from `apps/backend`. Every Gradle command runs as `taskpolicy -c utility ./g
 - `taskpolicy -c utility ./gradlew spotlessApply` — formats every Java file in place. Never hand-format: `check` fails on any difference from google-java-format.
 - `taskpolicy -c utility ./gradlew :app:test --tests '<Class>'` — one test class.
 - The image, from `apps/backend`: `/usr/bin/timeout -k 1 1800 taskpolicy -c utility docker build -t <tag> .`, then `docker run --rm --memory 2g --cpus 1 --network <network> -e PORT=<port> -e SPRING_DATASOURCE_URL=jdbc:postgresql://<postgres container>:5432/<database> -e SPRING_DATASOURCE_USERNAME=<user> -e SPRING_DATASOURCE_PASSWORD=<password> -p 127.0.0.1:<port>:<port> <tag>`, with the Postgres container on the same Docker network. The memory and the CPU are Vercel's on Hobby. The native build needs about 6 GB of Docker's memory: run nothing heavy beside it. `PORT` defaults to 8080, and `mygame-backend`'s settings set it, since Vercel routes to port 80 without it.
+- How many of Hono's operations Java answers: `rg -o '@(Get|Post|Put|Patch|Delete)Mapping' app/src/main -g '*.java' | wc -l`, out of `jq '[.paths[] | keys[]] | length' ../api/openapi.json`.
 
 ## Gotchas
 
