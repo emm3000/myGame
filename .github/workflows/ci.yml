@@ -412,6 +412,11 @@ jobs:
           probe /auth/sign-in '{"kind":"InvalidCredentials"} 401' --json '{"email":"ana@example.com","password":"probe-wrong"}'
           probe /auth/sign-in '{"kind":"InvalidCredentials"} 401' --json '{"email":"nobody@example.com","password":"probe-wrong"}'
           probe /auth/sign-in/native ' 200' --json '{"email":"ana@example.com","password":"probe-sign-in"}' --output /dev/null
+          probe /auth/sign-up ' 201' --json '{"email":"cara@example.com","password":"probe-sign-up","scaffold":"es"}' --output /dev/null
+          probe /auth/sign-up '{"kind":"EmailTaken"} 409' --json '{"email":"Cara@example.com","password":"probe-sign-up","scaffold":"es"}'
+          probe /auth/sign-up '{"kind":"MalformedEmail"} 400' --json '{"email":"cara","password":"probe-sign-up","scaffold":"es"}'
+          probe /auth/sign-up ' 400' --json '{"email":"cara@example.com","password":"probe-sign-up","scaffold":"fr"}'
+          probe /auth/sign-up/native ' 201' --json '{"email":"dana@example.com","password":"probe-sign-up","scaffold":"none"}' --output /dev/null
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
@@ -421,7 +426,7 @@ jobs:
           probe /auth/reset-password '{"kind":"WeakPassword"} 400' --json '{"token":"probe-reset-token","password":"probe-7"}'
           probe /auth/reset-password ' 204' --json '{"token":"probe-reset-token","password":"probe-password"}'
           probe /auth/sign-in/native ' 200' --json '{"email":"ana@example.com","password":"probe-password"}' --output /dev/null
-          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-session|probe-unverified-session|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-wrong|argon2id|(ana|ben|nobody)@example\.com|verify-email\?token='; then
+          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-session|probe-unverified-session|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|[Cc]ara|dana|nobody)@example\.com|verify-email\?token='; then
             echo "::error::the container's log holds a cookie, a token, a password, a hash, an email or a mail's link"
             failed=1
           fi
