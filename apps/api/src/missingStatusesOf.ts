@@ -30,25 +30,50 @@ const capitalized = (word: string): string => word.charAt(0).toUpperCase() + wor
 const routeOf = ({ method, path }: Operation): string =>
   [method.toLowerCase(), ...path.split(/[^A-Za-z0-9]+/).map((word) => capitalized(word))].join('')
 
-const missingFrom = (
-  { method, path, statuses }: Operation,
+const isParameter = (segment: string): boolean => /^\{[^{}]+\}$/.test(segment)
+
+const isRequestTo = (path: string, requestPath: string): boolean => {
+  const asked = requestPath.replace(/\?.*$/, '').split('/')
+  const declared = path.split('/')
+  return (
+    declared.length === asked.length &&
+    declared.every((segment, index) =>
+      isParameter(segment) ? asked[index] !== '' : segment === asked[index],
+    )
+  )
+}
+
+const answeredBy = (
+  { method, path }: Omit<Operation, 'statuses'>,
   sittings: ReadonlyArray<RecordedSitting>,
-): ReadonlyArray<string> => {
-  const answered = new Set(
+): ReadonlySet<string> =>
+  new Set(
     sittings
       .flatMap(({ exchanges }) => exchanges)
-      .filter(({ request }) => request.method === method && request.path === path)
-      .map(({ answer }) => String(answer.status)),
+      .filter(({ request }) => request.method === method && isRequestTo(path, request.path))
+      .map(({ answer }) => `${method} ${path} ${answer.status}`),
   )
-  return statuses
-    .filter((status) => !answered.has(status))
-    .map((status) => `${method} ${path} ${status}`)
+
+const hint = { method: 'POST', path: '/reviews/{wordId}/hint' }
+const unreachable = `${hint.method} ${hint.path} 400`
+
+const missingFrom = (
+  operation: Operation,
+  sittings: ReadonlyArray<RecordedSitting>,
+): ReadonlyArray<string> => {
+  const answered = answeredBy(operation, sittings)
+  return operation.statuses
+    .map((status) => `${operation.method} ${operation.path} ${status}`)
+    .filter((name) => name !== unreachable && !answered.has(name))
 }
 
 export const missingStatusesOf = (
   records: Readonly<Record<string, ReadonlyArray<RecordedSitting>>>,
   document: DeclaredOperations,
 ): ReadonlyArray<string> => {
+  if (answeredBy(hint, Object.values(records).flat()).has(unreachable)) {
+    throw new Error(`the record holds ${unreachable}, which the check names as unreachable`)
+  }
   const operations = new Map(
     operationsOf(document).map((operation) => [routeOf(operation), operation]),
   )
