@@ -2,6 +2,8 @@ package com.emm.mygame.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.account.domain.Token;
+import com.emm.mygame.backend.account.domain.TokenGenerator;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
@@ -16,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,8 +40,10 @@ class HonoRecordTest extends SharedPostgres {
 
   private static final JsonMapper JSON = new JsonMapper();
   private static final AtomicReference<Instant> SITTING_INSTANT = new AtomicReference<>();
+  private static final AtomicInteger TOKENS_ISSUED = new AtomicInteger();
 
   @TestBean private Clock clock;
+  @TestBean private TokenGenerator tokens;
 
   private final JdbcClient jdbc;
   private final ChromeLessons chromeLessons;
@@ -53,6 +58,10 @@ class HonoRecordTest extends SharedPostgres {
   static Clock clock() {
     InstantSource sittingInstant = SITTING_INSTANT::get;
     return sittingInstant.withZone(ZoneOffset.UTC);
+  }
+
+  static TokenGenerator tokens() {
+    return () -> new Token("record-token-" + TOKENS_ISSUED.incrementAndGet());
   }
 
   private record Request(String method, String path, Map<String, String> headers, String body) {
@@ -88,6 +97,7 @@ class HonoRecordTest extends SharedPostgres {
   @MethodSource("sittings")
   void java_answers_a_recorded_sitting_as_hono_did(Sitting sitting) throws Exception {
     SITTING_INSTANT.set(Instant.parse(sitting.instant()));
+    TOKENS_ISSUED.set(0);
     jdbc.sql("truncate players cascade").update();
     sitting.seeds().forEach(seed -> jdbc.sql(seed).update());
 

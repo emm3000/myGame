@@ -118,6 +118,21 @@ public abstract class PlayerRepositoryContractTest {
     assertThat(players().storeScaffold(BRUNO, Scaffold.ES)).isEmpty();
   }
 
+  @Test
+  void finds_the_player_and_the_password_hash_of_an_email_in_any_letter_case() {
+    players().add(bruno("Bruno@Example.com"), BRUNOS_PASSWORD, DAWN);
+
+    assertThat(players().findCredentials("bRUNO@eXAMPLE.com"))
+        .get()
+        .usingRecursiveComparison()
+        .isEqualTo(new PlayerCredentials(bruno("Bruno@Example.com"), BRUNOS_PASSWORD));
+  }
+
+  @Test
+  void finds_no_credentials_of_an_email_nobody_registered() {
+    assertThat(players().findCredentials("bruno@example.com")).isEmpty();
+  }
+
   private static Player bruno(String email) {
     return new Player(BRUNO, email, Scaffold.ES, 0, null);
   }

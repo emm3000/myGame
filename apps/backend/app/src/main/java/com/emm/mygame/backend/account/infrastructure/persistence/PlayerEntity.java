@@ -28,6 +28,9 @@ class PlayerEntity {
 
   private Instant emailVerifiedAt;
 
+  @Column(insertable = false, updatable = false)
+  private String passwordHash;
+
   protected PlayerEntity() {}
 
   PlayerEntity(
@@ -57,5 +60,9 @@ class PlayerEntity {
 
   Instant emailVerifiedAt() {
     return emailVerifiedAt;
+  }
+
+  String passwordHash() {
+    return passwordHash;
   }
 }
