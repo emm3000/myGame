@@ -34,9 +34,17 @@ export class SignIn {
     if (credentials === undefined || !isMatch) {
       return err({ kind: 'InvalidCredentials' })
     }
-    const { passwordHash: _, ...player } = credentials
-    return unitOfWork.transact(async ({ sessions }) =>
-      ok({ player, session: await openSession(player.id, { sessions, clock, sessionTokens }) }),
-    )
+    return unitOfWork.transact<SignedIn, Refusal>(async ({ accounts, sessions }) => {
+      await accounts.lockPlayer(credentials.id)
+      const stored = await accounts.credentialsOf(credentials.email)
+      if (stored?.passwordHash !== credentials.passwordHash) {
+        return err({ kind: 'InvalidCredentials' })
+      }
+      const { passwordHash: _, ...player } = stored
+      return ok({
+        player,
+        session: await openSession(player.id, { sessions, clock, sessionTokens }),
+      })
+    })
   }
 }
