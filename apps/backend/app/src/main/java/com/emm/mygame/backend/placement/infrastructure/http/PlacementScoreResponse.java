@@ -7,7 +7,7 @@ record PlacementScoreResponse(int band, int score, String takenAt, boolean isPla
 
   static PlacementScoreResponse of(PlacementScore score) {
     return new PlacementScoreResponse(
-        AskingPlacementResponse.numberOf(score.band()),
+        WireBand.numberOf(score.band()),
         score.score(),
         WireInstant.textOf(score.takenAt()),
         score.isPlacedOut());
