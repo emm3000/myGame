@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.SharedPostgres;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -13,23 +16,89 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @Import(RefusingFilter.class)
 class SecurityConfigurationTest extends SharedPostgres {
 
+  private static final List<String> PUBLIC_ROUTES =
+      """
+      ANY /error
+      GET /health
+      POST /auth/verify-email
+      """
+          .lines()
+          .toList();
+
   private final MockMvcTester mvc;
   private final int port;
+  private final RequestMappingHandlerMapping mappedRoutes;
 
-  SecurityConfigurationTest(MockMvcTester mvc, @LocalServerPort int port) {
+  SecurityConfigurationTest(
+      MockMvcTester mvc, @LocalServerPort int port, RequestMappingHandlerMapping mappedRoutes) {
     this.mvc = mvc;
     this.port = port;
+    this.mappedRoutes = mappedRoutes;
+  }
+
+  private record Route(String method, String path) {
+
+    static Stream<Route> of(RequestMappingInfo mapping) {
+      Set<RequestMethod> methods = mapping.getMethodsCondition().getMethods();
+      List<String> names =
+          methods.isEmpty() ? List.of("ANY") : methods.stream().map(RequestMethod::name).toList();
+      return mapping.getPatternValues().stream()
+          .flatMap(path -> names.stream().map(name -> new Route(name, path)));
+    }
+
+    List<String> servedMethods() {
+      return method.equals("GET") ? List.of("GET", "HEAD") : List.of(method);
+    }
+
+    String pathWithVariablesFilled() {
+      return path.replaceAll("\\{[^/]+}", "any");
+    }
+
+    @Override
+    public String toString() {
+      return method + " " + path;
+    }
+  }
+
+  @Test
+  void every_route_off_the_public_list_refuses_a_caller_with_no_session() {
+    List<String> openRoutes =
+        mappedRoutes.getHandlerMethods().keySet().stream()
+            .flatMap(Route::of)
+            .filter(route -> !refusesACallerWithNoSession(route))
+            .map(Route::toString)
+            .toList();
+
+    assertThat(openRoutes).containsExactlyInAnyOrderElementsOf(PUBLIC_ROUTES);
+  }
+
+  private boolean refusesACallerWithNoSession(Route route) {
+    return route.servedMethods().stream()
+        .map(HttpMethod::valueOf)
+        .map(method -> mvc.method(method).uri(route.pathWithVariablesFilled()).exchange())
+        .allMatch(SecurityConfigurationTest::isRefusedBeforeSpringMvc);
+  }
+
+  private static boolean isRefusedBeforeSpringMvc(MvcTestResult answer) {
+    return answer.getResponse().getStatus() == 401
+        && answer.getResponse().getContentAsByteArray().length == 0
+        && answer.getMvcResult().getHandler() == null;
   }
 
   @Test

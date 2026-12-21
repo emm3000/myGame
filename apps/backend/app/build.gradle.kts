@@ -53,6 +53,7 @@ tasks.bootJar {
 
 tasks.test {
     useJUnitPlatform()
+    systemProperty("org.apache.juli.logging.UserDataHelper.CONFIG", "INFO_ALL")
     inputs.file(rootProject.file("config/checkstyle/checkstyle.xml"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }
