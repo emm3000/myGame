@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 import type { UnitOfWork } from '#platform/domain/UnitOfWork'
 import { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
 import { err } from '#Result'
@@ -134,15 +134,10 @@ describe('SignIn', () => {
     expect(signedIn).toEqual(err({ kind: 'InvalidCredentials' }))
   })
 
-  it('refuses a player who is gone once the password is checked', async () => {
-    const stored = signedUpAccountsOf(['player-1'])
-    let isGone = false
-    const accounts: Accounts = {
-      ...stored,
-      credentialsOf: async (email) => (isGone ? undefined : stored.credentialsOf(email)),
-    }
+  it('answers the player as stored once the password is checked', async () => {
+    const accounts = signedUpAccountsOf(['player-1'])
     const passwords = matchingAfter(async () => {
-      isGone = true
+      await accounts.storeScaffold('player-1', 'none')
     })
 
     const signedIn = await signInWith(passwords, accounts).execute({
@@ -150,6 +145,7 @@ describe('SignIn', () => {
       password: 'old-password',
     })
 
-    expect(signedIn).toEqual(err({ kind: 'InvalidCredentials' }))
+    assert(signedIn.ok)
+    expect(signedIn.value.player).toEqual(await accounts.playerOf('player-1'))
   })
 })
