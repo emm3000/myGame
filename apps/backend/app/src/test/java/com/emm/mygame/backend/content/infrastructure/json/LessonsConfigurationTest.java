@@ -21,6 +21,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.aot.hint.RuntimeHints;
+import org.springframework.aot.hint.predicate.RuntimeHintsPredicates;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.NestedExceptionUtils;
@@ -106,6 +108,28 @@ class LessonsConfigurationTest extends SharedPostgres {
     assertThatThrownBy(this::start)
         .hasStackTraceContaining("curriculum.json] is malformed")
         .hasStackTraceContaining("chromeLessonCount is -1");
+  }
+
+  @Test
+  void the_application_does_not_start_without_the_teaching_list() throws IOException {
+    folder.delete("ngsl-1.2-lemmatized-for-teaching.csv");
+
+    assertThatThrownBy(this::start).hasStackTraceContaining("ngsl-1.2-lemmatized-for-teaching.csv");
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "lessons/curriculum.json",
+        "lessons/ngsl-1.2.csv",
+        "lessons/ngsl-1.2-lemmatized-for-teaching.csv"
+      })
+  void the_native_executable_holds_each_shipped_file(String path) {
+    var hints = new RuntimeHints();
+
+    new LessonsConfiguration.ShippedFilesHints().registerHints(hints, getClass().getClassLoader());
+
+    assertThat(RuntimeHintsPredicates.resource().forResource(path)).accepts(hints);
   }
 
   @Test

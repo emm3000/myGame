@@ -38,7 +38,7 @@ class LessonFilesReader {
       lessons.add(lessonNamed(lessonId, entries));
     }
     GrammarFile grammar = parsed(file("grammar.json"), json.readerFor(GrammarFile.class));
-    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords());
+    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords(), teachingList());
   }
 
   private LessonOfFiles lessonNamed(String lessonId, Map<String, LexiconEntry> entries)
@@ -66,6 +66,11 @@ class LessonFilesReader {
     } catch (IllegalArgumentException malformed) {
       throw malformed(file, malformed);
     }
+  }
+
+  private TeachingList teachingList() throws IOException {
+    Resource file = file("ngsl-1.2-lemmatized-for-teaching.csv");
+    return TeachingList.parse(file.getContentAsString(StandardCharsets.UTF_8));
   }
 
   private <T> T parsed(Resource file, ObjectReader reader) throws IOException {
