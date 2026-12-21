@@ -35,7 +35,7 @@ const newPassword = 'acero-y-trigo'
 
 const playerLockQuery = 'select "id" from "players" %for no key update'
 
-const lockWaitMilliseconds = 15_000
+const lockWaitMilliseconds = 1_800
 
 const raceTimeoutMilliseconds = 30_000
 
@@ -146,7 +146,7 @@ describe('a sign-in racing a password reset', () => {
     () => mailer,
   )
 
-  const raceEndOf = async (signIn: Response, reset: Response): Promise<RaceEnd> => ({
+  const readRaceEnd = async (signIn: Response, reset: Response): Promise<RaceEnd> => ({
     signIn: signIn.status,
     reset: reset.status,
     openSessions: (await storedSessionKeys()).length,
@@ -168,11 +168,11 @@ describe('a sign-in racing a password reset', () => {
     const signIn = await request(signInApp, '/auth/sign-in', anasSignIn)
 
     const [reset = new Response(null, { status: 500 })] = resets
-    expect(await raceEndOf(signIn, reset)).toEqual({ signIn: 401, reset: 204, openSessions: 0 })
+    expect(await readRaceEnd(signIn, reset)).toEqual({ signIn: 401, reset: 204, openSessions: 0 })
   })
 
   it(
-    'makes the sign-in wait for a reset under way and refuses the old password',
+    'refuses the old password when a reset is under way',
     async () => {
       await verifiedAna()
       const resetLink = await resetLinkOfAna()
@@ -197,7 +197,7 @@ describe('a sign-in racing a password reset', () => {
       const signIn = request(app, '/auth/sign-in', anasSignIn)
       const hasWaited = await waitsForThePlayer(signIn).finally(beforeCommit.release)
 
-      expect({ hasWaited, ...(await raceEndOf(await signIn, await reset)) }).toEqual({
+      expect({ hasWaited, ...(await readRaceEnd(await signIn, await reset)) }).toEqual({
         hasWaited: true,
         signIn: 401,
         reset: 204,
@@ -208,7 +208,7 @@ describe('a sign-in racing a password reset', () => {
   )
 
   it(
-    'makes the reset wait for a sign-in under way and close the session it opened',
+    'leaves no session open when a reset starts during the sign-in',
     async () => {
       await verifiedAna()
       const resetLink = await resetLinkOfAna()
@@ -230,7 +230,7 @@ describe('a sign-in racing a password reset', () => {
       const reset = resetPassword(resetLink, newPassword)
       const hasWaited = await waitsForThePlayer(reset).finally(beforeCommit.release)
 
-      expect({ hasWaited, ...(await raceEndOf(await signIn, await reset)) }).toEqual({
+      expect({ hasWaited, ...(await readRaceEnd(await signIn, await reset)) }).toEqual({
         hasWaited: true,
         signIn: 200,
         reset: 204,
