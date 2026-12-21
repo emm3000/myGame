@@ -1,5 +1,5 @@
 ---
-status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21, and its hand deploy made the last step of the Java work by the amendment of the same day on the deploy, and the lesson files printed into `apps/backend` by the amendment of the same day on the lessons
+status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21, and its hand deploy made the last step of the Java work by the amendment of the same day on the deploy, and the lesson files printed into `apps/backend` by the amendment of the same day on the lessons, and a tolerance for the FSRS doubles admitted, and their cases written by `backend:print`, by the amendment of the same day on FSRS
 date: 2026-12-17
 ---
 # The backend moves to Spring Boot, in Java
@@ -627,3 +627,80 @@ Read for this amendment: #2941, #2943, #2947, #2948;
 `.github/workflows/deploy-backend.yml`, `apps/backend/Dockerfile`,
 `placementSamplesDrawn.ts` in `packages/domain/src`, and the files of
 `apps/api/content/lessons`.
+
+## Amendment (2026-12-21): the FSRS doubles have a tolerance
+
+Java uses `StrictMath.pow`. The FSRS cases compare the due instant, the
+state, the step and the retained instant exactly, and the stability, the
+difficulty and the retrievability within a relative 1e-12. A pure builder
+in `packages/domain` will make the cases and `backend:print` will write
+them to disk, so the cases and the record share one commit. The planning
+session of slice 4 proposed this, and the owner agreed on 2026-12-21
+(#2984). Nothing of it is built yet: #2992 prints the cases.
+
+### Why
+
+Section 5 asks for the same doubles to the last bit and says that a case
+that differs is reported before any tolerance is admitted. This is that
+report. The bits are not equal:
+
+- Over 1,333,852 pairs of base and exponent, `StrictMath.pow` and
+  `Math.pow` of the JDK 25.0.3 differ from `**` of Node 24 in 7.8 %,
+  always by 1 ulp.
+- V8 does not agree with itself: Node on macOS differs from Node 24 on
+  Linux, in Docker, in 2,104 pairs.
+- Over 40,000 chains of reviews, 840,000 steps, against the JavaScript
+  formulas, the stability differs in 331,014 steps, by at most 3.2e-14 of
+  its value. The difficulty differs in none, and the interval in days in
+  none.
+
+Neither language promises more. ECMA-262 makes a power like these an
+*implementation-approximated* value, and `Math.pow` may be 1 ulp from the
+exact result. `StrictMath.pow` is specified as fdlibm 5.3's, so Java's own
+result is to be the same on every platform.
+
+A script with a copy of the formulas measured this, on Node for macOS,
+not `packages/domain` itself. The pairs for V8 on Linux came from Node 24
+in Docker. Not measured: the retrievability alone, `Math.pow` on Linux
+x64, and any `pow` in the native executable.
+
+### What this overrides
+
+A sentence not named here stands.
+
+| Where | The sentence | Read now |
+|---|---|---|
+| 5, FSRS, *Decision* | *A script of `packages/domain` prints chains of reviews* | a pure builder in `packages/domain` makes the chains, and `backend:print` writes them to the file |
+| 5, FSRS, *Proof* | *Java must give **the same due instant and the same doubles to the last bit**: they are stored as `double precision` and each feeds the next review* | the due instant, the state, the step and the retained instant are the same; the stability, the difficulty and the retrievability are within a relative 1e-12 |
+| The same | *Unverified: that V8's and the JDK's power functions agree. A case that differs is reported before any tolerance is admitted* | measured: they do not. The difference is reported above, and the tolerance is admitted |
+| Amendment of 2026-12-20, proposal 2 | *They are TypeScript, in `packages/domain` for the FSRS cases and in `apps/api` for the other three files* | one command of `apps/api` writes all four; the builder of the FSRS cases is in `packages/domain` |
+| The same, what the orchestrator changed, proposal 2 | *section 5 puts the FSRS script in `packages/domain`* | section 5 puts the builder there; the file is written from `apps/api` |
+
+### What it costs
+
+- **The two servers may store different last bits** for the same review.
+  Each reads the stored value, so both read one card alike, whoever wrote
+  it.
+- **The cases no longer catch a change of 1e-12 or less** in a formula of
+  Java.
+- **The measure is of a copy.** #2992 and the tickets that port the
+  formulas are the first to hold Java against `packages/domain`. A larger
+  difference there is a finding, not a reason to widen the tolerance.
+
+### Considered options
+
+- **Porting glibc's `pow` with its tables.** Rejected: code to carry for
+  a difference that moved no interval in the measure and that no learner
+  sees.
+- **`Math.pow`.** Rejected: it may differ from one JVM or machine to
+  another within its 1 ulp.
+- **A script in `packages/domain` that writes the file.** Rejected:
+  `packages/domain` imports nothing of `node:`, and a second command would
+  date the cases apart from the record.
+
+Read for this amendment: #2984, #2985;
+`.claude/rules/backend-testing.md`; and, on 2026-12-21:
+
+- https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Math.html
+- https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StrictMath.html
+- https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-exponentiate
