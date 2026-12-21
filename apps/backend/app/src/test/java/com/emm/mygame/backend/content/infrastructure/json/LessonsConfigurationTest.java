@@ -241,10 +241,10 @@ class LessonsConfigurationTest extends SharedPostgres {
       delimiter = '|',
       textBlock =
           """
-          curriculum.json | "lessonIds": ["lesson-1", "lesson-2"] | "lessonIds": null
-          words.json      | "id": "word-9"                        | "id": null
-          lesson-2.json   | ["lesson-2-1"]                        | null
-          grammar.json    | ["be", "this", "my"]                  | null
+          curriculum.json | ["lesson-1", "lesson-2", "lesson-3", "lesson-4", "lesson-5"] | null
+          words.json      | "id": "word-9"                                               | "id": null
+          lesson-2.json   | ["lesson-2-1"]                                               | null
+          grammar.json    | ["be", "this", "my"]                                         | null
           """)
   void the_lessons_are_not_read_from_a_field_that_holds_null(
       String name, String field, String replacement) throws IOException {
