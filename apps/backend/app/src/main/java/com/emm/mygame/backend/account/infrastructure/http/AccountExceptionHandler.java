@@ -3,6 +3,7 @@ package com.emm.mygame.backend.account.infrastructure.http;
 import com.emm.mygame.backend.account.domain.AccountException;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
+import com.emm.mygame.backend.account.domain.WeakPasswordException;
 import com.emm.mygame.backend.platform.infrastructure.http.ApiError;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -22,6 +23,8 @@ class AccountExceptionHandler {
           ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError("EmailTaken"));
       case TokenInvalidException _ ->
           ResponseEntity.badRequest().body(new ApiError("TokenInvalid"));
+      case WeakPasswordException _ ->
+          ResponseEntity.badRequest().body(new ApiError("WeakPassword"));
     };
   }
 }
