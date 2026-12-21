@@ -36,6 +36,7 @@ class SecurityConfigurationTest extends SharedPostgres {
       """
       ANY /error
       GET /health
+      POST /auth/forgot-password
       POST /auth/reset-password
       POST /auth/sign-in
       POST /auth/sign-in/native
