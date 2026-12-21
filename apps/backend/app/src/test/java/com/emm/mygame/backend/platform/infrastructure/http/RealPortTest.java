@@ -20,7 +20,7 @@ class RealPortTest extends SharedPostgres {
   }
 
   @Test
-  void the_server_shares_its_port_with_no_other_program() throws Exception {
+  void no_other_program_can_take_the_servers_address() throws Exception {
     try (ServerSocket otherProgram = new ServerSocket()) {
       assertThatThrownBy(() -> otherProgram.bind(new InetSocketAddress(RealPort.ADDRESS, port)))
           .isInstanceOf(BindException.class);
