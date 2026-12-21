@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.webmvc)
+    runtimeOnly(libs.bouncycastle.provider)
     runtimeOnly(libs.postgresql)
 
     testImplementation(testFixtures(project(":core")))
