@@ -9,9 +9,10 @@ import {
   recreateDatabase,
   siblingDatabaseUrl,
 } from '#platform/infrastructure/persistence/recreateDatabase'
+import { chromeLessonIdsOf } from './chromeLessonIdsOf'
 import { dumpSchema } from './dumpSchema'
 import { firstDifferingLineOf } from './firstDifferingLineOf'
-import { type RecordedSitting, recordSittings } from './recordSittings'
+import { type RecordedSitting, recordContent, recordSittings } from './recordSittings'
 import { writeRecordFiles } from './writeRecordFiles'
 
 const withClient = async (
@@ -27,15 +28,21 @@ const withClient = async (
   }
 }
 
-const backendResources = fileURLToPath(
+const shippedContent = fileURLToPath(new URL('../content/', import.meta.url))
+const shippedResources = fileURLToPath(
+  new URL('../../backend/app/src/main/resources/', import.meta.url),
+)
+const testResources = fileURLToPath(
   new URL('../../backend/app/src/test/resources/', import.meta.url),
 )
 
-const writeBackendFile = (path: string, text: string): void => {
-  const file = join(backendResources, path)
+const writeBackendFile = (file: string, text: string): void => {
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, text)
 }
+
+const writeChromeLessons = (file: string, contentDirectory: string): void =>
+  writeBackendFile(file, `${JSON.stringify(chromeLessonIdsOf(contentDirectory), null, 2)}\n`)
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl || !['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)) {
@@ -63,6 +70,8 @@ for (const [route, sittings] of Object.entries(backendSittings)) {
   records[route] = await recordSittings(migratedUrl, sittings)
 }
 const printedAt = execFileSync('git', ['merge-base', 'origin/trunk', 'HEAD'], { encoding: 'utf8' })
-writeBackendFile('db/migration/V1__baseline.sql', baseline)
-writeRecordFiles(join(backendResources, 'hono'), records)
-writeBackendFile('printed-at.txt', printedAt)
+writeBackendFile(join(testResources, 'db/migration/V1__baseline.sql'), baseline)
+writeRecordFiles(join(testResources, 'hono'), records)
+writeChromeLessons(join(shippedResources, 'shipped-chrome-lessons.json'), shippedContent)
+writeChromeLessons(join(testResources, 'record-chrome-lessons.json'), recordContent)
+writeBackendFile(join(testResources, 'printed-at.txt'), printedAt)

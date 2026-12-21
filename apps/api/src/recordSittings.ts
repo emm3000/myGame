@@ -45,7 +45,7 @@ const recordEnvironment = {
 
 const emptyDatabase = 'TRUNCATE players CASCADE'
 
-const recordContent = fileURLToPath(new URL('../recordContent/', import.meta.url))
+export const recordContent = fileURLToPath(new URL('../recordContent/', import.meta.url))
 
 const recordSitting = async (
   server: ComposedServer,
