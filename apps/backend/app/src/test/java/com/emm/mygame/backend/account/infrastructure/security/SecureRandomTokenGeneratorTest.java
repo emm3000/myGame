@@ -11,7 +11,9 @@ class SecureRandomTokenGeneratorTest {
 
   @Test
   void a_token_is_43_characters_of_base64url() {
-    assertThat(tokens.newToken().value()).matches("[A-Za-z0-9_-]{43}");
+    boolean isBase64Url = tokens.newToken().value().matches("[A-Za-z0-9_-]{43}");
+
+    assertThat(isBase64Url).isTrue();
   }
 
   @Test
