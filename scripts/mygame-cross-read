@@ -9,7 +9,7 @@ refuse() {
 
 [ $# -eq 3 ] || refuse "expected three urls, got $# arguments"
 for url in "$@"; do
-  [[ $url =~ ^http://(localhost|127\.0\.0\.1):[0-9]+$ ]] || refuse "'$url' is not on localhost"
+  [[ $url =~ ^http://(localhost|127\.0\.0\.1):[1-9][0-9]*$ ]] || refuse "'$url' is not on localhost"
 done
 [ "${1##*:}" != "${2##*:}" ] || refuse "'$1' and '$2' are one server"
 
@@ -56,8 +56,8 @@ find_mailed_token() {
   for _ in {1..20}; do
     found=$(curl -q -sS --noproxy '*' --fail --max-time 5 -G --data-urlencode "query=to:$address" "$mailpit/api/v1/search") ||
       fail "Mailpit did not answer at $mailpit"
-    ids=$(jq -r --arg address "$address" '.messages[] | select(any(.To[]; .Address == $address)) | .ID' <<<"$found") ||
-      fail "Mailpit's answer is not a search result: '$found'"
+    ids=$(jq -r --arg address "$address" '.messages[] | select(any(.To[]; .Address == $address)) | .ID' <<<"$found" 2>/dev/null) ||
+      fail "Mailpit's answer is not a search result"
     for id in $ids; do
       text=$(curl -q -sS --noproxy '*' --fail --max-time 5 "$mailpit/api/v1/message/$id" | jq -r .Text) ||
         fail "Mailpit did not answer at $mailpit"
