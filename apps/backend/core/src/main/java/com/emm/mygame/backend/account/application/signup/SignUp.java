@@ -3,11 +3,13 @@ package com.emm.mygame.backend.account.application.signup;
 import com.emm.mygame.backend.account.domain.AccountToken;
 import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
+import com.emm.mygame.backend.account.domain.DomainEventPublisher;
 import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.PasswordHasher;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerIdGenerator;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
+import com.emm.mygame.backend.account.domain.PlayerSignedUp;
 import com.emm.mygame.backend.account.domain.Session;
 import com.emm.mygame.backend.account.domain.SessionRepository;
 import com.emm.mygame.backend.account.domain.SignedIn;
@@ -28,6 +30,7 @@ public class SignUp {
   private final TokenGenerator tokens;
   private final SessionRepository sessions;
   private final AccountTokenRepository accountTokens;
+  private final DomainEventPublisher events;
   private final Clock clock;
 
   public SignUp(
@@ -37,6 +40,7 @@ public class SignUp {
       TokenGenerator tokens,
       SessionRepository sessions,
       AccountTokenRepository accountTokens,
+      DomainEventPublisher events,
       Clock clock) {
     this.passwords = passwords;
     this.ids = ids;
@@ -44,6 +48,7 @@ public class SignUp {
     this.tokens = tokens;
     this.sessions = sessions;
     this.accountTokens = accountTokens;
+    this.events = events;
     this.clock = clock;
   }
 
@@ -54,7 +59,8 @@ public class SignUp {
     var player = new Player(ids.newId(), command.email().value(), command.scaffold(), 0, null);
     players.add(player, hash, now);
     SignedIn signedIn = openSessionFor(player, now);
-    issueVerifyTokenFor(player, now);
+    Token verifyToken = issueVerifyTokenFor(player, now);
+    events.publish(new PlayerSignedUp(player.email(), player.scaffold(), verifyToken));
     return signedIn;
   }
 
@@ -65,9 +71,12 @@ public class SignUp {
     return new SignedIn(player, token, expiresAt);
   }
 
-  private void issueVerifyTokenFor(Player player, Instant now) {
-    TokenDigest digest = TokenDigest.of(tokens.newToken().value());
+  private Token issueVerifyTokenFor(Player player, Instant now) {
+    Token token = tokens.newToken();
     accountTokens.issue(
-        AccountToken.issuedAt(now, digest, player.id(), AccountTokenKind.VERIFY), now);
+        AccountToken.issuedAt(
+            now, TokenDigest.of(token.value()), player.id(), AccountTokenKind.VERIFY),
+        now);
+    return token;
   }
 }
