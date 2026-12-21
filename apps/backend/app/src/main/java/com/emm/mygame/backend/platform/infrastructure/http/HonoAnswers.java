@@ -18,6 +18,10 @@ final class HonoAnswers {
         .body("404 Not Found");
   }
 
+  static ResponseEntity<String> malformedRequest() {
+    return ResponseEntity.badRequest().build();
+  }
+
   static ResponseEntity<String> serverFailure() {
     return ResponseEntity.internalServerError().build();
   }

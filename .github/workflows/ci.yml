@@ -374,6 +374,9 @@ jobs:
           probe /health '{"status":"ok"} 200'
           probe /no-such-path '404 Not Found 404'
           probe /auth/verify-email '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent"}'
+          probe /auth/verify-email ' 400' --json '{"token":"nobody-was-sent","email":"ana@example.com"}'
+          probe /auth/verify-email ' 400' --json '{"token":""}'
+          probe /auth/verify-email '{"kind":"TokenInvalid"} 400' --header 'Content-Type: text/plain' --data '{"token":"nobody-was-sent"}'
           probe /auth/verify-email ' 204' --json '{"token":"probe-verify-token"}'
           exit "$failed"
       - name: print the container's log

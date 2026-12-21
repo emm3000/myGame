@@ -32,6 +32,9 @@ export type RecordedSitting = Omit<ScriptedSitting, 'exchanges'> & {
   readonly exchanges: ReadonlyArray<RecordedExchange>
 }
 
+const bytesOf = (body: string | undefined): Uint8Array<ArrayBuffer> | null =>
+  body === undefined ? null : new TextEncoder().encode(body)
+
 const recordContent = fileURLToPath(new URL('../recordContent/', import.meta.url))
 
 const recordSitting = async (
@@ -46,7 +49,7 @@ const recordSitting = async (
   const recorded: Array<RecordedExchange> = []
   for (const request of exchanges) {
     const { method, path, headers, body } = request
-    const response = await app.request(path, { method, headers, body: body ?? null })
+    const response = await app.request(path, { method, headers, body: bytesOf(body) })
     await server.afterResponse.settled()
     const answer = {
       status: response.status,

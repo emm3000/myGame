@@ -1,6 +1,8 @@
 package com.emm.mygame.backend.account.infrastructure.http;
 
-record VerifyEmailRequest(String token) {
+import jakarta.validation.constraints.NotEmpty;
+
+record VerifyEmailRequest(@NotEmpty String token) {
 
   @Override
   public String toString() {
