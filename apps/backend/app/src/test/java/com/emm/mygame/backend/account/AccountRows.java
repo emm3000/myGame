@@ -1,9 +1,12 @@
 package com.emm.mygame.backend.account;
 
+import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.TokenDigest;
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -19,13 +22,20 @@ public final class AccountRows {
   }
 
   public static void register(JdbcClient jdbc, PlayerId id, String scaffold) {
+    Scaffold chosen = Scaffold.valueOf(scaffold.toUpperCase(Locale.ROOT));
+    register(jdbc, new Player(id, id.value() + "@example.com", chosen, 0, null));
+  }
+
+  public static void register(JdbcClient jdbc, Player player) {
     jdbc.sql(
             """
-            insert into players (id, email, password_hash, created_at, scaffold)
-            values (:id, :id || '@example.com', 'x', '2026-12-20T08:00:00Z', :scaffold::scaffold)
+            insert into players (id, email, password_hash, created_at, scaffold, scaffold_version)
+            values (:id, :email, 'x', '2026-12-20T08:00:00Z', :scaffold::scaffold, :scaffoldVersion)
             """)
-        .param("id", id.value())
-        .param("scaffold", scaffold)
+        .param("id", player.id().value())
+        .param("email", player.email())
+        .param("scaffold", player.scaffold().name().toLowerCase(Locale.ROOT))
+        .param("scaffoldVersion", player.scaffoldVersion())
         .update();
   }
 

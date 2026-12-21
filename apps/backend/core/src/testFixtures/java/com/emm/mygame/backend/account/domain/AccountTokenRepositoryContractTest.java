@@ -11,17 +11,21 @@ import org.junit.jupiter.api.Test;
 public abstract class AccountTokenRepositoryContractTest {
 
   private static final PlayerId ANA = new PlayerId(new UUID(0, 1));
+  private static final PlayerId BRUNO = new PlayerId(new UUID(0, 2));
 
   private static final Instant DAWN = Instant.parse("2026-12-20T08:00:00Z");
+  private static final Instant IN_AN_HOUR = DAWN.plus(Duration.ofHours(1));
   private static final TokenDigest VERIFY_LINK = TokenDigest.of("verify-link-token");
+  private static final TokenDigest EARLIER_LINK = TokenDigest.of("earlier-link-token");
 
   protected abstract AccountTokenRepository accountTokens();
 
   protected abstract void register(PlayerId id);
 
   @BeforeEach
-  void register_ana() {
+  void register_the_players() {
     register(ANA);
+    register(BRUNO);
   }
 
   @Test
@@ -74,6 +78,63 @@ public abstract class AccountTokenRepositoryContractTest {
     accountTokens().find(VERIFY_LINK).orElseThrow().redeem(AccountTokenKind.VERIFY, DAWN);
 
     assertThat(accountTokens().find(VERIFY_LINK).orElseThrow().usedAt()).isEmpty();
+  }
+
+  @Test
+  void keeps_an_issued_token() {
+    accountTokens().issue(verifyToken(), DAWN);
+
+    assertThat(accountTokens().find(VERIFY_LINK)).isPresent();
+  }
+
+  @Test
+  void a_new_token_replaces_one_of_its_kind() {
+    accountTokens().save(earlierToken(ANA, AccountTokenKind.VERIFY, IN_AN_HOUR, null));
+
+    accountTokens().issue(verifyToken(), DAWN);
+
+    assertThat(accountTokens().find(EARLIER_LINK)).isEmpty();
+  }
+
+  @Test
+  void a_new_token_replaces_a_used_one_of_the_other_kind() {
+    accountTokens().save(earlierToken(ANA, AccountTokenKind.RESET, IN_AN_HOUR, DAWN));
+
+    accountTokens().issue(verifyToken(), DAWN);
+
+    assertThat(accountTokens().find(EARLIER_LINK)).isEmpty();
+  }
+
+  @Test
+  void a_new_token_replaces_one_of_the_other_kind_at_its_expiry_instant() {
+    accountTokens().save(earlierToken(ANA, AccountTokenKind.RESET, DAWN, null));
+
+    accountTokens().issue(verifyToken(), DAWN);
+
+    assertThat(accountTokens().find(EARLIER_LINK)).isEmpty();
+  }
+
+  @Test
+  void a_new_token_leaves_a_live_one_of_the_other_kind() {
+    accountTokens().save(earlierToken(ANA, AccountTokenKind.RESET, DAWN.plusMillis(1), null));
+
+    accountTokens().issue(verifyToken(), DAWN);
+
+    assertThat(accountTokens().find(EARLIER_LINK)).isPresent();
+  }
+
+  @Test
+  void a_new_token_leaves_every_token_of_another_player() {
+    accountTokens().save(earlierToken(BRUNO, AccountTokenKind.VERIFY, DAWN, DAWN));
+
+    accountTokens().issue(verifyToken(), DAWN);
+
+    assertThat(accountTokens().find(EARLIER_LINK)).isPresent();
+  }
+
+  private static AccountToken earlierToken(
+      PlayerId playerId, AccountTokenKind kind, Instant expiresAt, Instant usedAt) {
+    return new AccountToken(EARLIER_LINK, playerId, kind, expiresAt, usedAt);
   }
 
   private static AccountToken verifyToken() {

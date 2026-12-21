@@ -17,19 +17,16 @@ public abstract class PlayerRepositoryContractTest {
 
   protected abstract PlayerRepository players();
 
-  protected abstract void register(PlayerId id, Scaffold scaffold);
+  protected abstract void register(Player player);
 
   @BeforeEach
   void register_ana() {
-    register(ANA, Scaffold.NONE);
+    register(ana(3));
   }
 
   @Test
   void finds_a_registered_player_with_every_field() {
-    assertThat(players().find(ANA))
-        .get()
-        .usingRecursiveComparison()
-        .isEqualTo(new Player(ANA, Scaffold.NONE, null));
+    assertThat(players().find(ANA)).get().usingRecursiveComparison().isEqualTo(ana(3));
   }
 
   @Test
@@ -39,9 +36,16 @@ public abstract class PlayerRepositoryContractTest {
 
   @Test
   void refuses_to_save_a_player_that_never_registered() {
-    var unregistered = new Player(UNREGISTERED, Scaffold.NONE, null);
+    var unregistered = new Player(UNREGISTERED, "bruno@example.com", Scaffold.NONE, 0, null);
 
     assertThatThrownBy(() -> players().save(unregistered)).isInstanceOf(RuntimeException.class);
+  }
+
+  @Test
+  void keeps_the_stored_scaffold_version_when_a_player_is_saved() {
+    players().save(ana(2));
+
+    assertThat(players().find(ANA).orElseThrow().scaffoldVersion()).isEqualTo(3);
   }
 
   @Test
@@ -52,5 +56,9 @@ public abstract class PlayerRepositoryContractTest {
     players().save(ana);
 
     assertThat(players().find(ANA).orElseThrow().emailVerifiedAt()).contains(DAWN);
+  }
+
+  private static Player ana(int scaffoldVersion) {
+    return new Player(ANA, "Ana@Example.com", Scaffold.NONE, scaffoldVersion, null);
   }
 }

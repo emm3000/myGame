@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.account.domain;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,12 @@ public class InMemoryAccountTokenRepository implements AccountTokenRepository {
   @Override
   public Optional<AccountToken> find(TokenDigest digest) {
     return Optional.ofNullable(tokens.get(digest)).map(InMemoryAccountTokenRepository::copyOf);
+  }
+
+  @Override
+  public void issue(AccountToken token, Instant now) {
+    tokens.values().removeIf(earlier -> earlier.isReplacedBy(token, now));
+    save(token);
   }
 
   @Override

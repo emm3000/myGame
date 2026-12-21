@@ -1,7 +1,5 @@
 package com.emm.mygame.backend.account.domain;
 
-import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
-
 class InMemoryPlayerRepositoryTest extends PlayerRepositoryContractTest {
 
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
@@ -12,7 +10,7 @@ class InMemoryPlayerRepositoryTest extends PlayerRepositoryContractTest {
   }
 
   @Override
-  protected void register(PlayerId id, Scaffold scaffold) {
-    players.register(id, scaffold);
+  protected void register(Player player) {
+    players.register(player);
   }
 }

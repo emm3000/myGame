@@ -99,7 +99,7 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
         transactions.execute(transaction -> {
           transaction.setRollbackOnly();
           fillTheColumnsNoPlayerHoldsYet();
-          players.save(new Player(AccountRows.ANA, Scaffold.ES, null));
+          players.save(new Player(AccountRows.ANA, "ana@example.com", Scaffold.ES, 0, null));
           sessions.open(new Session(PHONE, AccountRows.ANA, EXPIRY));
           return sessions.renew(PHONE, EXPIRY.minusMillis(1), EXPIRY);
         });
@@ -123,7 +123,6 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
     jdbc.sql(
             """
             alter table players
-              alter email set default 'ana@example.com',
               alter password_hash set default 'x',
               alter created_at set default now()
             """)
