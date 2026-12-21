@@ -9,12 +9,12 @@ final class PlacementMapper {
 
   private PlacementMapper() {}
 
-  static Placement toDomain(PlacementEntity entity, List<PlacementWordEntity> wordsInOrder) {
-    return switch (entity.kind()) {
-      case SKIPPED -> new SkippedPlacement(entity.decidedAt());
-      case TAKEN ->
-          new TakenPlacement(
-              entity.decidedAt(), PlacementWordMapper.toDomain(wordsInOrder), List.of());
-    };
+  static Placement toSkipped(PlacementEntity entity) {
+    return new SkippedPlacement(entity.decidedAt());
+  }
+
+  static Placement toTaken(PlacementEntity entity, List<PlacementWordEntity> wordsInOrder) {
+    return new TakenPlacement(
+        entity.decidedAt(), PlacementWordMapper.toDomain(wordsInOrder), List.of());
   }
 }

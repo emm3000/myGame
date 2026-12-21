@@ -28,7 +28,11 @@ class PlacementRepositoryAdapter implements PlacementRepository {
   public Optional<Placement> find(PlayerId playerId) {
     return placements
         .findById(playerId.value())
-        .map(stored -> PlacementMapper.toDomain(stored, wordsOf(playerId)));
+        .map(stored ->
+            switch (stored.kind()) {
+              case SKIPPED -> PlacementMapper.toSkipped(stored);
+              case TAKEN -> PlacementMapper.toTaken(stored, wordsOf(playerId));
+            });
   }
 
   @Override
