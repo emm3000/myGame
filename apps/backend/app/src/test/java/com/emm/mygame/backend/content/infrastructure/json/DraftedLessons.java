@@ -85,6 +85,7 @@ class DraftedLessons {
     write(
         "ngsl-1.2.csv",
         "Lemma,SFI Rank,SFI,Adjusted Frequency per Million (U)\n" + String.join("\n", rows));
+    write("ngsl-1.2-lemmatized-for-teaching.csv", "");
     try {
       return folder.read();
     } catch (IOException unreadable) {

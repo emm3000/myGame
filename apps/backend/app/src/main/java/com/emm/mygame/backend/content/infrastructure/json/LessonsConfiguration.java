@@ -41,7 +41,11 @@ class LessonsConfiguration {
 
     @Override
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
-      hints.resources().registerPattern("lessons/*.json").registerPattern("lessons/ngsl-1.2.csv");
+      hints
+          .resources()
+          .registerPattern("lessons/*.json")
+          .registerPattern("lessons/ngsl-1.2.csv")
+          .registerPattern("lessons/ngsl-1.2-lemmatized-for-teaching.csv");
     }
   }
 

@@ -7,7 +7,8 @@ record LessonFiles(
     List<LessonOfFiles> lessons,
     List<LexiconEntry> lexicon,
     GrammarFile grammar,
-    HeadwordList headwords) {
+    HeadwordList headwords,
+    TeachingList teachingList) {
 
   LessonFiles {
     lessons = List.copyOf(lessons);
