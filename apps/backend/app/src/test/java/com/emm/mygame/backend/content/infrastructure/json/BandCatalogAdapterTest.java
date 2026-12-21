@@ -83,6 +83,13 @@ class BandCatalogAdapterTest {
   }
 
   @Test
+  void a_lesson_the_curriculum_names_twice_has_its_band() throws IOException {
+    folder.replace("curriculum.json", "\"lesson-2\"", "\"lesson-2\", \"lesson-2\"");
+
+    assertThat(bandCatalog().bandOfLesson("lesson-2")).contains(Band.TWO);
+  }
+
+  @Test
   void a_lesson_after_the_chrome_ones_gives_its_band_a_lesson() throws IOException {
     assertThat(bandCatalog().hasLessons(Band.TWO)).isTrue();
   }
