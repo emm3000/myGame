@@ -403,6 +403,38 @@
             "content-type": "application/json",
             "authorization": "Bearer live-session"
           },
+          "body": "{\"band\":1e400,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":\"NaN\",\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
           "body": "{\"band\":1.5,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
         },
         "answer": {

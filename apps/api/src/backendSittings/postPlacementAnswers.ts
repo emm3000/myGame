@@ -79,7 +79,9 @@ const begin: ScriptedRequest = { method: 'POST', path: '/placement', headers: li
 const readPlacement: ScriptedRequest = { method: 'GET', path: '/placement', headers: liveCookie }
 
 const malformed: ReadonlyArray<ScriptedRequest> = [
-  ...['1.5', '"1"', '"1.0"', '""', '4', '0', '-1', 'null', 'true', '[1]'].map(answerBandAs),
+  ...['1e400', '"NaN"', '1.5', '"1"', '"1.0"', '""', '4', '0', '-1', 'null', 'true', '[1]'].map(
+    answerBandAs,
+  ),
   ...['null', '[]', '{}', '""', '[null]', `[${oneRight}]`].map(answerWith),
   answerWith(JSON.stringify([...right, rightOne])),
   ...[

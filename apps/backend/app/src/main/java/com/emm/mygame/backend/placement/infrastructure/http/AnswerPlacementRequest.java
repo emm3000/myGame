@@ -13,6 +13,12 @@ record AnswerPlacementRequest(
     @Min(1) @Max(3) @Digits(integer = 1, fraction = 0) double band,
     @NotNull @Size(min = 1, max = 30) List<@NotNull @Valid PlacementAnswerRequest> answers) {
 
+  AnswerPlacementRequest {
+    if (!Double.isFinite(band)) {
+      throw new IllegalArgumentException("Band " + band + " is not finite");
+    }
+  }
+
   PlacementAnswers toAnswers() {
     return new PlacementAnswers(answers.stream().map(PlacementAnswerRequest::toAnswer).toList());
   }
