@@ -9,14 +9,18 @@ import com.emm.mygame.backend.learning.curriculum.domain.BandStart;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryBandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryBandStartRepository;
 import com.emm.mygame.backend.placement.domain.ClosedPlacement;
+import com.emm.mygame.backend.placement.domain.InMemoryPlacementRepository;
 import com.emm.mygame.backend.placement.domain.InMemoryPlacementWordCatalog;
 import com.emm.mygame.backend.placement.domain.OfferedPlacement;
+import com.emm.mygame.backend.placement.domain.Placement;
 import com.emm.mygame.backend.placement.domain.PlacementOffer;
 import com.emm.mygame.backend.placement.domain.PlacementView;
 import com.emm.mygame.backend.placement.domain.PlacementWord;
+import com.emm.mygame.backend.placement.domain.SkippedPlacement;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -36,6 +40,15 @@ class ReadPlacementTest {
         @Override
         public void lock(PlayerId id) {
           touched.add("lock " + id.value());
+        }
+      };
+
+  private final InMemoryPlacementRepository placements =
+      new InMemoryPlacementRepository() {
+        @Override
+        public Optional<Placement> find(PlayerId playerId) {
+          touched.add("placement");
+          return super.find(playerId);
         }
       };
 
@@ -64,6 +77,14 @@ class ReadPlacementTest {
   }
 
   @Test
+  void a_placement_is_closed_to_a_player_who_skipped_it() {
+    fillBandOne();
+    placements.add(ANA, new SkippedPlacement(Instant.parse("2026-12-20T08:00:00Z")));
+
+    assertThat(read()).isEqualTo(new ClosedPlacement());
+  }
+
+  @Test
   void a_placement_is_closed_while_no_band_can_be_asked() {
     assertThat(read()).isEqualTo(new ClosedPlacement());
   }
@@ -72,11 +93,12 @@ class ReadPlacementTest {
   void the_player_is_locked_before_the_first_read() {
     read();
 
-    assertThat(touched).containsExactly("lock " + ANA.value(), "band starts");
+    assertThat(touched).containsExactly("lock " + ANA.value(), "placement", "band starts");
   }
 
   private PlacementView read() {
-    var readPlacement = new ReadPlacement(players, bandStarts, new PlacementOffer(words, bands));
+    var readPlacement =
+        new ReadPlacement(players, placements, bandStarts, new PlacementOffer(words, bands));
     return readPlacement.execute(new ReadPlacementCommand(ANA));
   }
 

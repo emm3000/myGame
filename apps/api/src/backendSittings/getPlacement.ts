@@ -10,6 +10,8 @@ const seedAna: ReadonlyArray<string> = [
 
 const startBandOne = `INSERT INTO band_starts (player_id, band, started_at) VALUES ('${ana}', 1, '2026-12-02T08:00:00Z')`
 
+const skipPlacement = `INSERT INTO placements (player_id, kind, decided_at) VALUES ('${ana}', 'skipped', '2026-12-02T08:00:00Z')`
+
 const askPlacement = (
   method: 'GET' | 'HEAD',
   headers: ScriptedRequest['headers'],
@@ -37,6 +39,11 @@ export const getPlacement: RouteSittings = [
   {
     instant,
     seeds: [...seedAna, startBandOne],
+    exchanges: [askPlacement('GET', liveCookie), askPlacement('HEAD', liveBearer)],
+  },
+  {
+    instant,
+    seeds: [...seedAna, skipPlacement],
     exchanges: [askPlacement('GET', liveCookie), askPlacement('HEAD', liveBearer)],
   },
 ]
