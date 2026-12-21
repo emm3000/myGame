@@ -23,6 +23,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.convention.TestBean;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -46,7 +47,13 @@ class HonoRecordTest extends SharedPostgres {
     return sittingInstant.withZone(ZoneOffset.UTC);
   }
 
-  private record Request(String method, String path, Map<String, String> headers, String body) {}
+  private record Request(String method, String path, Map<String, String> headers, String body) {
+
+    @Override
+    public String toString() {
+      return method + " " + path;
+    }
+  }
 
   private record Answer(int status, List<String> setCookies, String body) {}
 
@@ -81,9 +88,17 @@ class HonoRecordTest extends SharedPostgres {
     assertThat(answer.headers().allValues(HttpHeaders.SET_COOKIE))
         .as("each Set-Cookie of %s", request)
         .isEqualTo(recorded.setCookies());
-    assertThat(JSON.readTree(answer.body()))
+    assertThat(bodyOf(answer.body()))
         .as("the body of %s", request)
-        .isEqualTo(JSON.readTree(recorded.body()));
+        .isEqualTo(bodyOf(recorded.body()));
+  }
+
+  private static Object bodyOf(String text) {
+    try {
+      return JSON.readTree(text);
+    } catch (JacksonException notJson) {
+      return text;
+    }
   }
 
   private HttpResponse<String> send(Request request) throws Exception {

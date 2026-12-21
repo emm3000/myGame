@@ -321,7 +321,7 @@ jobs:
           docker exec --interactive "$POSTGRES_CONTAINER" \
             psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --quiet --output /dev/null \
             < apps/backend/app/src/test/resources/db/migration/V1__baseline.sql
-      - name: seed the player and the token the probes use
+      - name: seed the player, the token and the session the probes use
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
@@ -331,6 +331,8 @@ jobs:
           VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day');
+          INSERT INTO public.sessions (token_digest, player_id, expires_at)
+          VALUES (encode(sha256('probe-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', now() + interval '1 day');
           SQL
       - name: start the container
         id: start
@@ -378,6 +380,8 @@ jobs:
           probe /auth/verify-email ' 400' --json '{"token":""}'
           probe /auth/verify-email '{"kind":"TokenInvalid"} 400' --header 'Content-Type: text/plain' --data '{"token":"nobody-was-sent"}'
           probe /auth/verify-email ' 204' --json '{"token":"probe-verify-token"}'
+          probe /auth/sign-out ' 401' --request POST
+          probe /auth/sign-out ' 204' --request POST --header 'Authorization: Bearer probe-session'
           exit "$failed"
       - name: print the container's log
         if: ${{ failure() && steps.start.outcome != 'skipped' }}
