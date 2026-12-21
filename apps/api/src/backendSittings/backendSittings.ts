@@ -4,6 +4,7 @@ import { getHealth } from './getHealth'
 import { postAuthResetPassword } from './postAuthResetPassword'
 import { postAuthSignOut } from './postAuthSignOut'
 import { postAuthVerifyEmail } from './postAuthVerifyEmail'
+import { postAuthVerifyEmailResend } from './postAuthVerifyEmailResend'
 
 export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   getAuthSession,
@@ -11,4 +12,5 @@ export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   postAuthResetPassword,
   postAuthSignOut,
   postAuthVerifyEmail,
+  postAuthVerifyEmailResend,
 }
