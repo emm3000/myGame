@@ -6,5 +6,493 @@
     "frames": [{ "frame": "This is my home.", "gappedFrame": "This is my ____." }],
     "gloss": { "es": "hogar" },
     "definition": "the place where you live"
+  },
+  {
+    "id": "word-1",
+    "lemma": "story",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my story.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "historia" },
+    "definition": "something you tell about people and what they did"
+  },
+  {
+    "id": "word-2",
+    "lemma": "history",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my history.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "historia" },
+    "definition": "all the things that happened in the past"
+  },
+  {
+    "id": "word-3",
+    "lemma": "child",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my child.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "niño" },
+    "definition": "a very young person"
+  },
+  {
+    "id": "word-4",
+    "lemma": "school",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my school.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "escuela" },
+    "definition": "a place where people go to learn"
+  },
+  {
+    "id": "word-5",
+    "lemma": "house",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my house.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "casa" },
+    "definition": "a building where a family lives"
+  },
+  {
+    "id": "word-6",
+    "lemma": "book",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my book.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "libro" },
+    "definition": "pages with words that you read"
+  },
+  {
+    "id": "word-7",
+    "lemma": "family",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my family.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "familia" },
+    "definition": "your parents, brothers and sisters"
+  },
+  {
+    "id": "word-8",
+    "lemma": "question",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my question.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "pregunta" },
+    "definition": "what you ask when you want to know something"
+  },
+  {
+    "id": "word-9",
+    "lemma": "hand",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my hand.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "mano" },
+    "definition": "the part of your body at the end of your arm"
+  },
+  {
+    "id": "word-10",
+    "lemma": "money",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my money.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "dinero" },
+    "definition": "what you use to pay for things"
+  },
+  {
+    "id": "word-11",
+    "lemma": "name",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my name.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "nombre" },
+    "definition": "the word people call you by"
+  },
+  {
+    "id": "word-12",
+    "lemma": "friend",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my friend.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "amigo" },
+    "definition": "a person you know well and like"
+  },
+  {
+    "id": "word-13",
+    "lemma": "job",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my job.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "trabajo" },
+    "definition": "the work you are paid to do"
+  },
+  {
+    "id": "word-14",
+    "lemma": "plan",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my plan.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "plan" },
+    "definition": "what you decide to do later"
+  },
+  {
+    "id": "word-15",
+    "lemma": "face",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my face.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "cara" },
+    "definition": "the front of your head"
+  },
+  {
+    "id": "word-16",
+    "lemma": "room",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my room.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "habitación" },
+    "definition": "a part of a building with its own walls and door"
+  },
+  {
+    "id": "word-17",
+    "lemma": "car",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my car.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "coche" },
+    "definition": "a machine with four wheels that you drive"
+  },
+  {
+    "id": "word-18",
+    "lemma": "city",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my city.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "ciudad" },
+    "definition": "a very big town"
+  },
+  {
+    "id": "word-19",
+    "lemma": "train",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my train.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "tren" },
+    "definition": "a line of cars that runs on rails"
+  },
+  {
+    "id": "word-20",
+    "lemma": "water",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my water.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "agua" },
+    "definition": "the clear liquid that falls as rain"
+  },
+  {
+    "id": "word-21",
+    "lemma": "mother",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my mother.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "madre" },
+    "definition": "a woman who has a child"
+  },
+  {
+    "id": "word-22",
+    "lemma": "office",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my office.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "oficina" },
+    "definition": "a room where people work at desks"
+  },
+  {
+    "id": "word-23",
+    "lemma": "answer",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my answer.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "respuesta" },
+    "definition": "what you say back when someone asks you something"
+  },
+  {
+    "id": "word-24",
+    "lemma": "letter",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my letter.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "carta" },
+    "definition": "a message on paper that you send to someone"
+  },
+  {
+    "id": "word-25",
+    "lemma": "food",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my food.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "comida" },
+    "definition": "the things people eat"
+  },
+  {
+    "id": "word-26",
+    "lemma": "game",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my game.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "juego" },
+    "definition": "something you play for fun, with rules"
+  },
+  {
+    "id": "word-27",
+    "lemma": "team",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my team.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "equipo" },
+    "definition": "a group of people who play or work together"
+  },
+  {
+    "id": "word-28",
+    "lemma": "paper",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my paper.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "papel" },
+    "definition": "the thin sheets you write on"
+  },
+  {
+    "id": "word-29",
+    "lemma": "father",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my father.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "padre" },
+    "definition": "a man who has a child"
+  },
+  {
+    "id": "word-30",
+    "lemma": "table",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my table.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "mesa" },
+    "definition": "a flat top on legs where you eat or work"
+  },
+  {
+    "id": "word-31",
+    "lemma": "phone",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my phone.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "teléfono" },
+    "definition": "the thing you use to call someone"
+  },
+  {
+    "id": "lesson-2-1",
+    "lemma": "kitchen",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my kitchen.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "cocina" },
+    "definition": "the room where you cook"
+  },
+  {
+    "id": "word-32",
+    "lemma": "glass",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my glass.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "vaso" },
+    "definition": "a clear thing that you drink water from"
+  },
+  {
+    "id": "word-33",
+    "lemma": "radio",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my radio.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "radio" },
+    "definition": "a machine that plays music and news from the air"
+  },
+  {
+    "id": "word-34",
+    "lemma": "chair",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my chair.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "silla" },
+    "definition": "a seat for one person"
+  },
+  {
+    "id": "word-35",
+    "lemma": "video",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my video.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "video" },
+    "definition": "moving pictures that you watch on a screen"
+  },
+  {
+    "id": "word-36",
+    "lemma": "farm",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my farm.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "granja" },
+    "definition": "land where people grow food and keep animals"
+  },
+  {
+    "id": "word-37",
+    "lemma": "ship",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my ship.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "barco" },
+    "definition": "a very large boat that crosses the ocean"
+  },
+  {
+    "id": "word-38",
+    "lemma": "dinner",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my dinner.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "cena" },
+    "definition": "the meal you eat in the evening"
+  },
+  {
+    "id": "word-39",
+    "lemma": "horse",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my horse.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "caballo" },
+    "definition": "a large animal that people ride"
+  },
+  {
+    "id": "word-40",
+    "lemma": "river",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my river.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "río" },
+    "definition": "a long line of water that runs to the ocean"
+  },
+  {
+    "id": "word-41",
+    "lemma": "map",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my map.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "mapa" },
+    "definition": "a drawing that shows where places are"
+  },
+  {
+    "id": "word-42",
+    "lemma": "island",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my island.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "isla" },
+    "definition": "land with water on every side"
+  },
+  {
+    "id": "word-43",
+    "lemma": "neighbor",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my neighbor.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "vecino" },
+    "definition": "a person who lives next to you"
+  },
+  {
+    "id": "word-44",
+    "lemma": "ticket",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my ticket.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "boleto" },
+    "definition": "a paper that lets you ride or go in"
+  },
+  {
+    "id": "word-45",
+    "lemma": "bag",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my bag.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "bolsa" },
+    "definition": "a soft thing you carry other things in"
+  },
+  {
+    "id": "word-46",
+    "lemma": "bird",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my bird.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "pájaro" },
+    "definition": "an animal with wings"
+  },
+  {
+    "id": "word-47",
+    "lemma": "novel",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my novel.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "novela" },
+    "definition": "a long book about people who are not real"
+  },
+  {
+    "id": "word-48",
+    "lemma": "flower",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my flower.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "flor" },
+    "definition": "the part of a plant with bright colors"
+  },
+  {
+    "id": "word-49",
+    "lemma": "boat",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my boat.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "bote" },
+    "definition": "a small thing that you ride on the water"
+  },
+  {
+    "id": "word-50",
+    "lemma": "lunch",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my lunch.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "almuerzo" },
+    "definition": "the meal you eat in the middle of the day"
+  },
+  {
+    "id": "word-51",
+    "lemma": "camera",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my camera.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "cámara" },
+    "definition": "a machine that takes pictures"
+  },
+  {
+    "id": "word-52",
+    "lemma": "coffee",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my coffee.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "café" },
+    "definition": "a hot dark drink made from beans"
+  },
+  {
+    "id": "word-53",
+    "lemma": "gift",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "regalo" },
+    "definition": "something you give to someone on a birthday"
+  },
+  {
+    "id": "word-54",
+    "lemma": "cup",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my cup.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "taza" },
+    "definition": "a small thing with a handle for hot drinks"
+  },
+  {
+    "id": "word-55",
+    "lemma": "bridge",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my bridge.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "puente" },
+    "definition": "a road that goes over water"
+  },
+  {
+    "id": "word-56",
+    "lemma": "desk",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my desk.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "escritorio" },
+    "definition": "a table where you write or work"
+  },
+  {
+    "id": "word-57",
+    "lemma": "tea",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my tea.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "té" },
+    "definition": "a hot drink made from leaves"
+  },
+  {
+    "id": "word-58",
+    "lemma": "bottle",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my bottle.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "botella" },
+    "definition": "a tall thing with a narrow neck that holds a drink"
+  },
+  {
+    "id": "word-59",
+    "lemma": "cat",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my cat.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "gato" },
+    "definition": "a small animal with soft fur that says meow"
+  },
+  {
+    "id": "word-60",
+    "lemma": "plate",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my plate.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "plato" },
+    "definition": "a flat round thing that you put food on"
   }
 ]

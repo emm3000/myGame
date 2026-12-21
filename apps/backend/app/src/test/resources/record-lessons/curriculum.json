@@ -1,6 +1,6 @@
 {
   "chromeLessonCount": 1,
-  "lessonIds": ["lesson-1"],
+  "lessonIds": ["lesson-1", "lesson-2"],
   "keepGoing": { "wordsPerRead": 10, "secondsBeforeDue": 86400 },
   "keptSecondsBeforeDue": 28800,
   "wordsToWorkOn": { "misses": 2, "lastReviews": 6, "wordsPerRead": 10 },
