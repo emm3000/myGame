@@ -34,7 +34,7 @@ paths:
 
 - A refusal is an unchecked exception in one sealed hierarchy per feature, in its `domain`, carrying its `kind`'s `params` and never a player-facing line (ADR 038). It replaces `Result` in `apps/backend` alone; Hono keeps `Result` (ADR 069, section 2 and its amendment).
 - Unchecked, because Spring rolls back on a `RuntimeException` and not on a checked one, so *a refusal writes nothing* (ADR 065) holds with no rollback rule per method (the Spring reference, *Rolling Back a Declarative Transaction*). This departs from *Effective Java* Item 70, which keeps unchecked exceptions for programming errors: here the framework's rollback default decides.
-- A `@RestControllerAdvice` maps each hierarchy with a `switch` over its sealed root and no `default`, so an unmapped refusal does not compile (ADR 069, section 2). The first lands with `account`, slice 2. What Spring MVC answers by itself has its own advice, from #2824 in slice 1.
+- A `@RestControllerAdvice` maps each hierarchy with a `switch` over its sealed root and no `default`, so an unmapped refusal does not compile (ADR 069, section 2). The first lands with `account`, slice 2. What Spring MVC answers by itself has its own advice, from #2824 in slice 1. That advice also catches every `Exception`, with a 500, so a feature's advice carries `@Order(Ordered.HIGHEST_PRECEDENCE)`: Spring takes the first advice that handles the exception, and without an order the first is the one registered first.
 
 ## Hono's wire
 
