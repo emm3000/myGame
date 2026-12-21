@@ -34,7 +34,7 @@ JUnit Jupiter and AssertJ (ADR 069, section 1), in the backend's test sources. T
 - An HTTP test goes through MockMvc over the real context and asserts the status, the body and the stored change.
 - A container behavior MockMvc cannot reach, such as the error page and every answer sent through it (a filter's `sendError`, a method Tomcat refuses), is tested on a real port: `@SpringBootTest(webEnvironment = RANDOM_PORT)`, in the subject's own test class, each request with a 5-second timeout. The Spring Boot reference, *Testing With a Mock Environment*: code that relies on lower-level servlet container behavior cannot be directly tested with MockMvc.
 - The replay of Hono's record compares every answer as JSON values, nothing masked (ADR 069, section 3).
-- The FSRS cases compare each double with `isEqualTo`, never `isCloseTo`: the same due instant and the same doubles to the last bit, until a reported case admits a tolerance (ADR 069, section 5).
+- The FSRS cases compare the due instant, the state, the step and the retained instant with `isEqualTo`, and the stability, the difficulty and the retrievability with `isCloseTo` within a relative 1e-12, `withinPercentage(1e-10)` (ADR 069, the amendment of 2026-12-21 on FSRS).
 
 ## Rejected
 
