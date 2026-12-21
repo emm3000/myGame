@@ -34,11 +34,10 @@ const missingFrom = (
   { method, path, statuses }: Operation,
   sittings: ReadonlyArray<RecordedSitting>,
 ): ReadonlyArray<string> => {
-  const sentPath = new RegExp(`^${path.replaceAll(/\{\w+\}/g, '[^/]+')}$`)
   const answered = new Set(
     sittings
       .flatMap(({ exchanges }) => exchanges)
-      .filter(({ request }) => request.method === method && sentPath.test(request.path))
+      .filter(({ request }) => request.method === method && request.path === path)
       .map(({ answer }) => String(answer.status)),
   )
   return statuses
