@@ -547,5 +547,14 @@
     "frames": [{ "frame": "This is my laptop.", "gappedFrame": "This is my ____." }],
     "gloss": { "es": "computadora portátil" },
     "definition": "a small computer that you can carry"
+  },
+  {
+    "id": "word-64",
+    "lemma": "evening",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [{ "frame": "Dinner is in the evening", "gappedFrame": "Dinner is in the ____" }],
+    "gloss": { "es": "noche" },
+    "definition": "the last part of the day, before you go to bed"
   }
 ]
