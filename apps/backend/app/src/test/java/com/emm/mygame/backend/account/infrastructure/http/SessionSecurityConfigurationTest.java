@@ -109,10 +109,31 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
             progress -> assertThat(progress).contains("from cards", "from retained_lessons"));
   }
 
+  @Test
+  void changing_the_scaffold_reads_no_player_before_or_after_its_one_update() throws Exception {
+    HttpResponse<String> changed =
+        send(
+            "PUT",
+            "/player/scaffold",
+            HttpRequest.BodyPublishers.ofString("{\"scaffold\":\"none\"}"));
+
+    assertThat(changed.statusCode()).isEqualTo(200);
+    assertThat(STATEMENTS)
+        .satisfiesExactly(
+            renewal -> assertThat(renewal).startsWith("update sessions set expires_at"),
+            change -> assertThat(change).startsWith("update players").contains("returning"),
+            progress -> assertThat(progress).contains("from cards", "from retained_lessons"));
+  }
+
   private HttpResponse<String> send(String method, String path) throws Exception {
+    return send(method, path, HttpRequest.BodyPublishers.noBody());
+  }
+
+  private HttpResponse<String> send(String method, String path, HttpRequest.BodyPublisher body)
+      throws Exception {
     return RealPort.send(
         RealPort.request(port, path)
-            .method(method, HttpRequest.BodyPublishers.noBody())
+            .method(method, body)
             .header(HttpHeaders.COOKIE, "session=phone-session")
             .build());
   }
