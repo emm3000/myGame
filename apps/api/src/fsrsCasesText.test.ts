@@ -1,5 +1,5 @@
-import { defaultMemoryTerms, Instant } from '@mygame/domain'
-import { type FsrsChain, fsrsCasesOf } from '@mygame/domain/testing'
+import { defaultMemoryTerms } from '@mygame/domain'
+import { type FsrsChain, fsrsCasesEnteredAt, fsrsCasesOf } from '@mygame/domain/testing'
 import { assert, describe, expect, it } from 'vitest'
 import { fsrsCasesText } from './fsrsCasesText.testSupport'
 
@@ -32,10 +32,7 @@ describe('fsrsCasesText', () => {
   })
 
   it('writes doubles that read back to the last bit', () => {
-    const built = fsrsCasesOf(
-      defaultMemoryTerms,
-      Instant.fromEpochMilliseconds(Date.parse('2022-11-29T12:30:00.000Z')),
-    )
+    const built = fsrsCasesOf(defaultMemoryTerms, fsrsCasesEnteredAt)
     assert(built.ok)
 
     const { chains } = JSON.parse(fsrsCasesText())
@@ -52,5 +49,14 @@ describe('fsrsCasesText', () => {
       expect(terms).toMatchObject({ desiredRetention: 0.9, maximumIntervalDays: 36_500 })
       expect(terms.parameters).toHaveLength(21)
     }
+  })
+
+  it('prints the initial difficulty over 10 of the chain computed with it', () => {
+    const { chains } = JSON.parse(fsrsCasesText())
+    const harderChain = chains.find(
+      ({ name }: FsrsChain) => name === 'an initial difficulty over 10',
+    )
+
+    expect(harderChain.terms.parameters[4]).toBe(12)
   })
 })

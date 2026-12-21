@@ -1,13 +1,10 @@
 import { assert, describe, expect, it } from 'vitest'
-import { Instant } from '#time/Instant'
 import type { MemoryRating } from '../domain/MemoryRating'
 import { defaultMemoryTerms } from '../domain/MemoryTerms'
-import { fsrsCasesOf } from './fsrsCasesOf'
+import { fsrsCasesEnteredAt, fsrsCasesOf } from './fsrsCasesOf'
 import type { FsrsChain, FsrsStep } from './fsrsChainOf'
 
 const SECONDS_PER_DAY = 86_400
-
-const firstEntry = Instant.fromEpochMilliseconds(1_669_725_000_000)
 
 type ReviewedStep = {
   readonly chain: FsrsChain
@@ -16,7 +13,7 @@ type ReviewedStep = {
 }
 
 const builtChains = (): ReadonlyArray<FsrsChain> => {
-  const chains = fsrsCasesOf(defaultMemoryTerms, firstEntry)
+  const chains = fsrsCasesOf(defaultMemoryTerms, fsrsCasesEnteredAt)
   assert(chains.ok)
   return chains.value
 }

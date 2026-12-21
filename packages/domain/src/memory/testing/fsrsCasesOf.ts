@@ -1,9 +1,11 @@
 import type { DomainError } from '#DomainError'
 import { ok, type Result } from '#Result'
-import type { Instant } from '#time/Instant'
+import { Instant } from '#time/Instant'
 import type { MemoryRating } from '../domain/MemoryRating'
 import type { FsrsParameters, MemoryTerms } from '../domain/MemoryTerms'
 import { type FsrsChain, type FsrsChainPlan, fsrsChainOf, type PlannedReview } from './fsrsChainOf'
+
+export const fsrsCasesEnteredAt = Instant.fromEpochMilliseconds(1_669_725_000_000)
 
 const MILLISECONDS_PER_HOUR = 3_600_000
 
