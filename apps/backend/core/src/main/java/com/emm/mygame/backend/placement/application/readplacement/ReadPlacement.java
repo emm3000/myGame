@@ -10,6 +10,7 @@ import com.emm.mygame.backend.placement.domain.PlacementOffer;
 import com.emm.mygame.backend.placement.domain.PlacementRepository;
 import com.emm.mygame.backend.placement.domain.PlacementView;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
+import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +45,8 @@ public class ReadPlacement {
   private static PlacementView viewOf(Placement placement) {
     return switch (placement) {
       case SkippedPlacement _ -> new ClosedPlacement();
+      case TakenPlacement _ ->
+          throw new IllegalStateException("A taken placement cannot be asked yet");
     };
   }
 

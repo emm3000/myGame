@@ -1,6 +1,7 @@
 package com.emm.mygame.backend.placement.application.readplacement;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
 import com.emm.mygame.backend.account.domain.PlayerId;
@@ -17,6 +18,7 @@ import com.emm.mygame.backend.placement.domain.PlacementOffer;
 import com.emm.mygame.backend.placement.domain.PlacementView;
 import com.emm.mygame.backend.placement.domain.PlacementWord;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
+import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -82,6 +84,14 @@ class ReadPlacementTest {
     placements.add(ANA, new SkippedPlacement(Instant.parse("2026-12-20T08:00:00Z")));
 
     assertThat(read()).isEqualTo(new ClosedPlacement());
+  }
+
+  @Test
+  void a_taken_placement_does_not_read_as_closed_before_its_questions_can_be_asked() {
+    placements.add(
+        ANA, new TakenPlacement(Instant.parse("2026-12-20T08:00:00Z"), List.of(), List.of()));
+
+    assertThatThrownBy(this::read).isInstanceOf(IllegalStateException.class);
   }
 
   @Test

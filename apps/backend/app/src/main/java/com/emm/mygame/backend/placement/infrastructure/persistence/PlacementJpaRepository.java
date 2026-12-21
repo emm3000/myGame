@@ -6,13 +6,11 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.repository.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 interface PlacementJpaRepository extends Repository<PlacementEntity, UUID> {
 
   Optional<PlacementEntity> findById(UUID playerId);
 
-  @Transactional
   @Modifying
   @NativeQuery(
       """
