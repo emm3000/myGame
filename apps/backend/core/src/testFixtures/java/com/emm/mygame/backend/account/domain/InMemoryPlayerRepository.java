@@ -3,6 +3,7 @@ package com.emm.mygame.backend.account.domain;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ public class InMemoryPlayerRepository implements PlayerRepository {
   @Override
   public Optional<PlayerCredentials> findCredentials(String email) {
     return players.values().stream()
-        .filter(player -> player.email().equalsIgnoreCase(email))
+        .filter(player -> isSameEmail(player.email(), email))
         .findFirst()
         .map(player ->
             new PlayerCredentials(
@@ -36,11 +37,10 @@ public class InMemoryPlayerRepository implements PlayerRepository {
     if (players.containsKey(player.id())) {
       throw new IllegalStateException("A player is already registered as " + player.id());
     }
-    if (players.values().stream()
-        .anyMatch(stored -> stored.email().equalsIgnoreCase(player.email()))) {
+    if (players.values().stream().anyMatch(stored -> isSameEmail(stored.email(), player.email()))) {
       throw new EmailTakenException();
     }
-    register(player);
+    register(new Player(player.id(), player.email(), player.scaffold(), 0, null));
     passwordHashes.put(player.id(), passwordHash);
   }
 
@@ -82,6 +82,10 @@ public class InMemoryPlayerRepository implements PlayerRepository {
 
   public PasswordHash passwordHashOf(PlayerId id) {
     return passwordHashes.get(id);
+  }
+
+  private static boolean isSameEmail(String stored, String asked) {
+    return stored.toLowerCase(Locale.ROOT).equals(asked.toLowerCase(Locale.ROOT));
   }
 
   private static Player copyOf(Player player, int scaffoldVersion) {

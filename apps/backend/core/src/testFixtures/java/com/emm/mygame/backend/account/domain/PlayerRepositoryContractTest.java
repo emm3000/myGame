@@ -13,6 +13,7 @@ public abstract class PlayerRepositoryContractTest {
 
   private static final PlayerId ANA = new PlayerId(new UUID(0, 1));
   private static final PlayerId BRUNO = new PlayerId(new UUID(0, 2));
+  private static final PlayerId CARLA = new PlayerId(new UUID(0, 3));
   private static final PasswordHash BRUNOS_PASSWORD = new PasswordHash("brunos-password-hash");
   private static final Instant DAWN = Instant.parse("2026-12-20T08:00:00Z");
 
@@ -79,6 +80,27 @@ public abstract class PlayerRepositoryContractTest {
         .get()
         .usingRecursiveComparison()
         .isEqualTo(bruno("Bruno@Example.com"));
+  }
+
+  @Test
+  void a_new_player_starts_unverified_at_scaffold_version_0_whatever_they_are_added_with() {
+    players()
+        .add(new Player(BRUNO, "bruno@example.com", Scaffold.ES, 7, DAWN), BRUNOS_PASSWORD, DAWN);
+
+    assertThat(players().find(BRUNO))
+        .get()
+        .usingRecursiveComparison()
+        .isEqualTo(bruno("bruno@example.com"));
+  }
+
+  @Test
+  void an_email_with_a_dotless_i_is_not_the_one_with_an_i() {
+    players().add(bruno("ines@example.com"), BRUNOS_PASSWORD, DAWN);
+    var dotlessInes = new Player(CARLA, "\u0131nes@example.com", Scaffold.ES, 0, null);
+
+    players().add(dotlessInes, BRUNOS_PASSWORD, DAWN);
+
+    assertThat(players().find(CARLA)).isPresent();
   }
 
   @Test
