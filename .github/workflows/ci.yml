@@ -398,9 +398,12 @@ jobs:
             fi
           }
           mailed() {
-            local address="$1" expected="$2" subjects attempt
+            local address="$1" expected="$2" found subjects attempt
             for attempt in $(seq 10); do
-              subjects="$(curl --silent --show-error --max-time 5 --get --data-urlencode "query=to:$address" http://127.0.0.1:8025/api/v1/search | jq --raw-output '[.messages[].Subject] | join(", ")')" || true
+              if ! found="$(curl --silent --show-error --fail --max-time 5 --get --data-urlencode "query=to:$address" http://127.0.0.1:8025/api/v1/search)" ||
+                ! subjects="$(jq --raw-output --exit-status --arg address "$address" '[.messages[] | select(any(.To[]; .Address == $address)) | .Subject] | join(", ")' <<< "$found")"; then
+                subjects="no answer from Mailpit"
+              fi
               if [ "$subjects" = "$expected" ]; then
                 break
               fi
