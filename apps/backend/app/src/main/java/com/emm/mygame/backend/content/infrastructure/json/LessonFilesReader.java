@@ -1,7 +1,5 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -11,6 +9,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.core.io.Resource;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
 import tools.jackson.databind.ObjectReader;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -21,10 +21,7 @@ class LessonFilesReader {
 
   LessonFilesReader(Resource folder, JsonMapper json) {
     this.folder = folder;
-    this.json =
-        json.rebuild()
-            .changeDefaultNullHandling(_ -> JsonSetter.Value.forContentNulls(Nulls.FAIL))
-            .build();
+    this.json = json;
   }
 
   LessonFiles read() throws IOException {
@@ -70,16 +67,24 @@ class LessonFilesReader {
   }
 
   private <T> T parsed(Resource file, ObjectReader reader) throws IOException {
-    T content;
+    byte[] text = file.getContentAsByteArray();
     try {
-      content = reader.readValue(file.getContentAsByteArray());
-    } catch (JacksonException malformed) {
+      refuseNulls(text);
+      return reader.readValue(text);
+    } catch (JacksonException | IllegalArgumentException malformed) {
       throw malformed(file, malformed);
     }
-    if (content == null) {
-      throw malformed(file, new IllegalArgumentException("the file holds null"));
+  }
+
+  private void refuseNulls(byte[] text) {
+    try (JsonParser parser = json.createParser(text)) {
+      for (JsonToken token = parser.nextToken(); token != null; token = parser.nextToken()) {
+        if (token == JsonToken.VALUE_NULL) {
+          throw new IllegalArgumentException(
+              "the value at \"%s\" is null".formatted(parser.streamReadContext().pathAsPointer()));
+        }
+      }
     }
-    return content;
   }
 
   private Resource file(String name) throws IOException {

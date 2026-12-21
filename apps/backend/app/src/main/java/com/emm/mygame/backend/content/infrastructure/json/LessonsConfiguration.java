@@ -19,6 +19,9 @@ import tools.jackson.databind.json.JsonMapper;
 @ImportRuntimeHints(LessonsConfiguration.ShippedFilesHints.class)
 @RegisterReflectionForBinding({
   CurriculumFile.class,
+  CurriculumFile.KeepGoing.class,
+  CurriculumFile.WordsToWorkOn.class,
+  CurriculumFile.FeedbackBudget.class,
   LessonFile.class,
   LexiconEntry.class,
   LexiconEntry.Gloss.class,

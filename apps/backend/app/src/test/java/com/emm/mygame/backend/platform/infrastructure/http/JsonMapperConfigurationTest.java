@@ -50,4 +50,10 @@ class JsonMapperConfigurationTest {
     assertThatThrownBy(() -> mapper.readValue(body, CountingRequest.class))
         .isInstanceOf(MismatchedInputException.class);
   }
+
+  @Test
+  void a_fraction_sent_for_a_whole_number_is_refused() {
+    assertThatThrownBy(() -> mapper.readValue("{\"count\":1.5,\"share\":1}", CountingRequest.class))
+        .isInstanceOf(MismatchedInputException.class);
+  }
 }

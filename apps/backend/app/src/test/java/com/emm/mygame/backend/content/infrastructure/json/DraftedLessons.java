@@ -46,7 +46,14 @@ class DraftedLessons {
     write(
         "curriculum.json",
         """
-        {"chromeLessonCount": %d, "lessonIds": [%s]}
+        {
+          "chromeLessonCount": %d,
+          "lessonIds": [%s],
+          "keepGoing": { "wordsPerRead": 10, "secondsBeforeDue": 86400 },
+          "keptSecondsBeforeDue": 28800,
+          "wordsToWorkOn": { "misses": 2, "lastReviews": 6, "wordsPerRead": 10 },
+          "feedbackBudget": { "requestsPerPlayer": 20, "requestsPerGame": 30 }
+        }
         """
             .formatted(chromeLessonIds.size(), String.join(",", lessonIds)));
     write("words.json", entries.toString());
@@ -66,7 +73,7 @@ class DraftedLessons {
     write(
         lessonId + ".json",
         """
-        {"id": "%s", "wordIds": ["%s"]}
+        {"id": "%s", "theme": "At home", "wordIds": ["%s"]}
         """
             .formatted(lessonId, wordId));
     return '"' + lessonId + '"';
