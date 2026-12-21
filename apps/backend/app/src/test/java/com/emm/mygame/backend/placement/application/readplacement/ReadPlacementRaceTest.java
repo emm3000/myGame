@@ -1,14 +1,23 @@
 package com.emm.mygame.backend.placement.application.readplacement;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.type;
 
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
+import com.emm.mygame.backend.learning.curriculum.domain.Band;
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
+import com.emm.mygame.backend.placement.domain.AskingPlacement;
 import com.emm.mygame.backend.placement.domain.ClosedPlacement;
 import com.emm.mygame.backend.placement.domain.OfferedPlacement;
+import com.emm.mygame.backend.placement.domain.PlacementRepository;
+import com.emm.mygame.backend.placement.domain.PlacementSample;
 import com.emm.mygame.backend.placement.domain.PlacementView;
+import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,16 +33,19 @@ class ReadPlacementRaceTest extends SharedPostgres {
 
   private final ReadPlacement readPlacement;
   private final PlayerRepository players;
+  private final PlacementRepository placements;
   private final JdbcClient jdbc;
   private final TransactionOperations transactions;
 
   ReadPlacementRaceTest(
       ReadPlacement readPlacement,
       PlayerRepository players,
+      PlacementRepository placements,
       JdbcClient jdbc,
       TransactionOperations transactions) {
     this.readPlacement = readPlacement;
     this.players = players;
+    this.placements = placements;
     this.jdbc = jdbc;
     this.transactions = transactions;
   }
@@ -59,6 +71,19 @@ class ReadPlacementRaceTest extends SharedPostgres {
     assertThat(race.second()).succeedsWithin(READ_ENDS_WITHIN).isEqualTo(new ClosedPlacement());
   }
 
+  @Test
+  void a_read_that_waited_asks_under_the_scaffold_chosen_meanwhile() {
+    takePlacement();
+
+    Race<PlacementView> race = raceAReadAgainst(this::chooseNone);
+
+    assertThat(race.second())
+        .succeedsWithin(READ_ENDS_WITHIN)
+        .asInstanceOf(type(AskingPlacement.class))
+        .extracting(AskingPlacement::scaffold)
+        .isEqualTo(Scaffold.NONE);
+  }
+
   private Race<PlacementView> raceAReadAgainst(Runnable firstMutation) {
     return race(
         transactions,
@@ -71,5 +96,16 @@ class ReadPlacementRaceTest extends SharedPostgres {
     jdbc.sql("insert into band_starts (player_id, band, started_at) values (?, 1, now())")
         .param(AccountRows.ANA.value())
         .update();
+  }
+
+  private void takePlacement() {
+    var sample = new PlacementSample(Band.ONE, List.of("word-1"));
+    placements.add(
+        AccountRows.ANA,
+        new TakenPlacement(Instant.parse("2026-12-20T08:00:00Z"), List.of(sample), List.of()));
+  }
+
+  private void chooseNone() {
+    players.storeScaffold(AccountRows.ANA, Scaffold.NONE);
   }
 }
