@@ -2,8 +2,11 @@ package com.emm.mygame.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -15,19 +18,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.convention.TestBean;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HonoRecordTest extends SharedPostgres {
 
   private static final JsonMapper JSON = new JsonMapper();
@@ -35,12 +33,12 @@ class HonoRecordTest extends SharedPostgres {
 
   @TestBean private Clock clock;
 
-  private final MockMvcTester mvc;
   private final JdbcClient jdbc;
+  private final int port;
 
-  HonoRecordTest(MockMvcTester mvc, JdbcClient jdbc) {
-    this.mvc = mvc;
+  HonoRecordTest(JdbcClient jdbc, @LocalServerPort int port) {
     this.jdbc = jdbc;
+    this.port = port;
   }
 
   static Clock clock() {
@@ -77,24 +75,23 @@ class HonoRecordTest extends SharedPostgres {
   private void assertAnswersAsHono(Exchange exchange) throws Exception {
     Request request = exchange.request();
     Answer recorded = exchange.answer();
-    MockHttpServletResponse answer = send(request);
+    HttpResponse<String> answer = send(request);
 
-    assertThat(answer.getStatus()).as("the status of %s", request).isEqualTo(recorded.status());
-    assertThat(answer.getHeaders(HttpHeaders.SET_COOKIE))
+    assertThat(answer.statusCode()).as("the status of %s", request).isEqualTo(recorded.status());
+    assertThat(answer.headers().allValues(HttpHeaders.SET_COOKIE))
         .as("each Set-Cookie of %s", request)
         .isEqualTo(recorded.setCookies());
-    assertThat(JSON.readTree(answer.getContentAsByteArray()))
+    assertThat(JSON.readTree(answer.body()))
         .as("the body of %s", request)
         .isEqualTo(JSON.readTree(recorded.body()));
   }
 
-  private MockHttpServletResponse send(Request request) {
+  private HttpResponse<String> send(Request request) throws Exception {
     String body = Optional.ofNullable(request.body()).orElse("");
-    return mvc.method(HttpMethod.valueOf(request.method()))
-        .uri(request.path())
-        .headers(HttpHeaders.copyOf(MultiValueMap.fromSingleValue(request.headers())))
-        .content(body)
-        .exchange()
-        .getResponse();
+    HttpRequest.Builder sent =
+        RealPort.request(port, request.path())
+            .method(request.method(), HttpRequest.BodyPublishers.ofString(body));
+    request.headers().forEach(sent::header);
+    return RealPort.send(sent.build());
   }
 }

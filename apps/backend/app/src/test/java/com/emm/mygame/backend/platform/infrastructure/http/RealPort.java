@@ -11,18 +11,19 @@ import java.time.Duration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
-final class RealPort {
+public final class RealPort {
 
   private static final MediaType PLAIN_TEXT = MediaType.parseMediaType("text/plain; charset=UTF-8");
 
   private RealPort() {}
 
-  static HttpRequest.Builder request(int port, String path) {
+  public static HttpRequest.Builder request(int port, String path) {
     return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
         .timeout(Duration.ofSeconds(5));
   }
 
-  static HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
+  public static HttpResponse<String> send(HttpRequest request)
+      throws IOException, InterruptedException {
     try (HttpClient client =
         HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
