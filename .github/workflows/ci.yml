@@ -406,6 +406,9 @@ jobs:
           probe /auth/session '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"es","scaffoldVersion":0,"chromePhase":"english"} 200' --header 'Authorization: Bearer probe-session'
           probe /auth/verify-email/resend ' 401' --request POST
           probe /auth/verify-email/resend ' 204' --request POST --header 'Authorization: Bearer probe-unverified-session'
+          probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
+          probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
+          probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
           probe /auth/sign-out ' 401' --request POST
           probe /auth/sign-out ' 204' --request POST --header 'Authorization: Bearer probe-session'
           probe /auth/reset-password '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent","password":"probe-password"}'
