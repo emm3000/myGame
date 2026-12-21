@@ -640,9 +640,9 @@ session of slice 4 proposed this, and the owner agreed on 2026-12-21
 
 ### Why
 
-Section 5 asks for the same doubles to the last bit and says that a case
-that differs is reported before any tolerance is admitted. This is that
-report. The bits are not equal:
+Section 5 asks for equal bits and says that a case that differs is
+reported before any tolerance is admitted. This is that report. The bits
+are not equal:
 
 - Over 1,333,852 pairs of base and exponent, `StrictMath.pow` and
   `Math.pow` of the JDK 25.0.3 differ from `**` of Node 24 in 7.8 %,
