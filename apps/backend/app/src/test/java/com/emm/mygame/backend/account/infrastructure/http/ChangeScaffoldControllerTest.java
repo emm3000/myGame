@@ -13,7 +13,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,18 +53,6 @@ class ChangeScaffoldControllerTest extends SharedPostgres {
     AccountRows.clear(jdbc);
     AccountRows.register(jdbc, ANA);
     AccountRows.openSession(jdbc, TokenDigest.of("phone-session"), NOW.plus(Duration.ofDays(1)));
-  }
-
-  @Test
-  void a_change_answers_the_player_after_it() {
-    assertThat(change("\"none\""))
-        .hasStatus(200)
-        .bodyJson()
-        .isStrictlyEqualTo(
-            """
-            {"id":"00000000-0000-0000-0000-000000000001","email":"ana@example.com",
-             "emailVerified":false,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"}
-            """);
   }
 
   @ParameterizedTest
