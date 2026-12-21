@@ -8,6 +8,8 @@ public interface PlayerRepository {
 
   Optional<Player> find(PlayerId id);
 
+  Optional<PlayerCredentials> findCredentials(String email);
+
   void add(Player player, PasswordHash passwordHash, Instant createdAt);
 
   void lock(PlayerId id);

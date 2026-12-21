@@ -17,6 +17,9 @@ interface PlayerJpaRepository extends JpaRepository<PlayerEntity, UUID> {
   @Query("select player.id from PlayerEntity player where player.id = :id")
   Optional<UUID> lock(UUID id);
 
+  @Query("select player from PlayerEntity player where lower(player.email) = lower(:email)")
+  Optional<PlayerEntity> findByEmail(String email);
+
   @Transactional
   @Modifying
   @NativeQuery(
@@ -37,7 +40,7 @@ interface PlayerJpaRepository extends JpaRepository<PlayerEntity, UUID> {
       update players
       set scaffold = cast(:scaffold as scaffold), scaffold_version = scaffold_version + 1
       where id = :id
-      returning id, email, scaffold, scaffold_version, email_verified_at
+      returning id, email, scaffold, scaffold_version, email_verified_at, password_hash
       """)
   Optional<PlayerEntity> storeScaffold(UUID id, String scaffold);
 }

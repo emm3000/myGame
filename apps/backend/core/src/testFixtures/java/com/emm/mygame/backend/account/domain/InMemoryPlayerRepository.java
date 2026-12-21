@@ -22,6 +22,16 @@ public class InMemoryPlayerRepository implements PlayerRepository {
   }
 
   @Override
+  public Optional<PlayerCredentials> findCredentials(String email) {
+    return players.values().stream()
+        .filter(player -> player.email().equalsIgnoreCase(email))
+        .findFirst()
+        .map(player ->
+            new PlayerCredentials(
+                copyOf(player, player.scaffoldVersion()), passwordHashes.get(player.id())));
+  }
+
+  @Override
   public void add(Player player, PasswordHash passwordHash, Instant createdAt) {
     if (players.containsKey(player.id())) {
       throw new IllegalStateException("A player is already registered as " + player.id());

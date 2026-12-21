@@ -2,6 +2,7 @@ package com.emm.mygame.backend.account.infrastructure.http;
 
 import com.emm.mygame.backend.account.domain.AccountException;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
+import com.emm.mygame.backend.account.domain.InvalidCredentialsException;
 import com.emm.mygame.backend.account.domain.MailNotSentException;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
 import com.emm.mygame.backend.account.domain.WeakPasswordException;
@@ -22,6 +23,7 @@ class AccountExceptionHandler {
     return switch (refusal) {
       case EmailTakenException _ ->
           ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError("EmailTaken"));
+      case InvalidCredentialsException _ -> invalidCredentials();
       case MailNotSentException _ ->
           ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ApiError("MailNotSent"));
       case TokenInvalidException _ ->
@@ -29,5 +31,9 @@ class AccountExceptionHandler {
       case WeakPasswordException _ ->
           ResponseEntity.badRequest().body(new ApiError("WeakPassword"));
     };
+  }
+
+  static ResponseEntity<ApiError> invalidCredentials() {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiError("InvalidCredentials"));
   }
 }

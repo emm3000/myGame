@@ -3,6 +3,7 @@ package com.emm.mygame.backend.account.infrastructure.persistence;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
 import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
+import com.emm.mygame.backend.account.domain.PlayerCredentials;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
@@ -27,6 +28,15 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   @Override
   public Optional<Player> find(PlayerId id) {
     return players.findById(id.value()).map(PlayerMapper::toDomain);
+  }
+
+  @Override
+  public Optional<PlayerCredentials> findCredentials(String email) {
+    return players
+        .findByEmail(email)
+        .map(stored ->
+            new PlayerCredentials(
+                PlayerMapper.toDomain(stored), new PasswordHash(stored.passwordHash())));
   }
 
   @Override
