@@ -11,7 +11,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,7 +28,6 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 class ResentLinkTest extends SharedPostgres {
 
   private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
-  private static final String LINK = "http://localhost:3259/verify-email?token=";
 
   @TestBean private Clock clock;
 
@@ -82,10 +80,7 @@ class ResentLinkTest extends SharedPostgres {
             .exchange();
     assertThat(resent.getResponse().getStatus()).isEqualTo(204);
 
-    List<String> links =
-        Mailpit.messages().getFirst().text().lines().filter(line -> line.startsWith(LINK)).toList();
-    assertThat(links.size()).as("the links in the mail").isEqualTo(1);
-    return links.getFirst().substring(LINK.length()).strip();
+    return Mailpit.messages().getFirst().verifyToken();
   }
 
   private MvcTestResult verify(String token) {
