@@ -17,7 +17,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -107,17 +106,14 @@ class ResetPasswordTransactionTest extends SharedPostgres {
 
   @Test
   void a_second_reset_waits_on_the_players_row_lock() {
-    Race race = raceTwoResets();
+    Race<Void> race = raceTwoResets();
 
-    assertThat(race.waitingStatement())
-        .get()
-        .asString()
-        .contains(" from players ", " for no key update");
+    assertThatTheSecondWaitedForThePlayer(race);
   }
 
   @Test
   void a_second_reset_is_refused_once_the_first_commits() {
-    Race race = raceTwoResets();
+    Race<Void> race = raceTwoResets();
 
     assertThat(race.second())
         .failsWithin(SECOND_ENDS_WITHIN)
@@ -137,14 +133,10 @@ class ResetPasswordTransactionTest extends SharedPostgres {
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
-  private Race raceTwoResets() {
-    return transactions.execute(_ -> {
-      resetTo("the-first-password");
-      CompletableFuture<Void> second =
-          CompletableFuture.runAsync(() -> resetTo("the-second-password"));
-      return new Race(second, statementWaitingOnALockBefore(second));
-    });
+  private Race<Void> raceTwoResets() {
+    return race(
+        transactions,
+        () -> resetTo("the-first-password"),
+        () -> CompletableFuture.runAsync(() -> resetTo("the-second-password")));
   }
-
-  private record Race(CompletableFuture<Void> second, Optional<String> waitingStatement) {}
 }

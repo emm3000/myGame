@@ -20,9 +20,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -120,12 +118,16 @@ class SignInRaceTest extends SharedPostgres {
   @ParameterizedTest
   @ValueSource(strings = {"/auth/sign-in", "/auth/sign-in/native"})
   void refuses_the_old_password_when_a_reset_is_under_way(String route) {
-    Race<Answer> race = race(this::reset, () -> signInWithTheOldPassword(route));
+    Race<Answer> race =
+        race(
+            transactions,
+            this::reset,
+            () -> CompletableFuture.supplyAsync(() -> signInWithTheOldPassword(route)));
 
     assertThat(race.second()).succeedsWithin(SECOND_ENDS_WITHIN);
     assertThat(new RaceEnd(race.second().join(), openSessions()))
         .isEqualTo(new RaceEnd(REFUSED, 0));
-    assertThatItWaitedForThePlayer(race);
+    assertThatTheSecondWaitedForThePlayer(race);
   }
 
   @ParameterizedTest
@@ -133,30 +135,13 @@ class SignInRaceTest extends SharedPostgres {
   void leaves_no_session_open_when_a_reset_starts_during_the_sign_in(String route) {
     Race<Void> race =
         race(
+            transactions,
             () -> assertThat(signInWithTheOldPassword(route).status()).isEqualTo(200),
-            () -> {
-              reset();
-              return null;
-            });
+            () -> CompletableFuture.runAsync(this::reset));
 
     assertThat(race.second()).succeedsWithin(SECOND_ENDS_WITHIN);
     assertThat(openSessions()).isZero();
-    assertThatItWaitedForThePlayer(race);
-  }
-
-  private <T> Race<T> race(Runnable first, Supplier<T> contender) {
-    return transactions.execute(_ -> {
-      first.run();
-      CompletableFuture<T> second = CompletableFuture.supplyAsync(contender);
-      return new Race<>(second, statementWaitingOnALockBefore(second));
-    });
-  }
-
-  private static void assertThatItWaitedForThePlayer(Race<?> race) {
-    assertThat(race.waitingStatement())
-        .get()
-        .asString()
-        .contains(" from players ", " for no key update");
+    assertThatTheSecondWaitedForThePlayer(race);
   }
 
   private void reset() {
@@ -182,6 +167,4 @@ class SignInRaceTest extends SharedPostgres {
   private record Answer(int status, boolean hasCookie) {}
 
   private record RaceEnd(Answer signIn, int openSessions) {}
-
-  private record Race<T>(CompletableFuture<T> second, Optional<String> waitingStatement) {}
 }

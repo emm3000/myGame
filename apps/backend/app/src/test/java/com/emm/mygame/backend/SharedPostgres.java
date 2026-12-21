@@ -1,12 +1,16 @@
 package com.emm.mygame.backend;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionOperations;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -34,6 +38,26 @@ public abstract class SharedPostgres {
     registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
+  }
+
+  protected record Race<T>(CompletableFuture<T> second, Optional<String> waitingStatement) {}
+
+  protected static <T> Race<T> race(
+      TransactionOperations transactions,
+      Runnable first,
+      Supplier<CompletableFuture<T>> startSecond) {
+    return transactions.execute(_ -> {
+      first.run();
+      CompletableFuture<T> second = startSecond.get();
+      return new Race<>(second, statementWaitingOnALockBefore(second));
+    });
+  }
+
+  protected static void assertThatTheSecondWaitedForThePlayer(Race<?> race) {
+    assertThat(race.waitingStatement())
+        .get()
+        .asString()
+        .contains(" from players ", " for no key update");
   }
 
   protected static Optional<String> statementWaitingOnALockBefore(CompletableFuture<?> second) {
