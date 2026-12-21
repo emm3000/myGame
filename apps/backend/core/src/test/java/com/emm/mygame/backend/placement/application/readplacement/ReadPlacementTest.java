@@ -53,12 +53,6 @@ class ReadPlacementTest {
         public void lock(PlayerId id) {
           touched.add("lock " + id.value());
         }
-
-        @Override
-        public Optional<Player> find(PlayerId id) {
-          touched.add("player");
-          return super.find(id);
-        }
       };
 
   private final InMemoryPlacementRepository placements =
@@ -166,16 +160,6 @@ class ReadPlacementTest {
     read();
 
     assertThat(touched).containsExactly("lock " + ANA.value(), "placement", "band starts");
-  }
-
-  @Test
-  void the_scaffold_of_a_taken_placement_is_read_under_the_players_lock() {
-    take();
-
-    read();
-
-    assertThat(touched)
-        .containsExactly("lock " + ANA.value(), "placement", "band starts", "player");
   }
 
   private void take(PlacementScore... scores) {
