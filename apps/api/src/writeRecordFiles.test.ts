@@ -7,6 +7,14 @@ import { writeRecordFiles } from './writeRecordFiles'
 
 const emptySitting: RecordedSitting = { instant: '2026-12-20T08:00:00Z', seeds: [], exchanges: [] }
 
+const document = {
+  paths: {
+    '/health': { get: { responses: {} } },
+    '/auth/sign-out': { post: { responses: {} } },
+    '/auth/session': { get: { responses: { 200: {} } } },
+  },
+}
+
 describe('writeRecordFiles', () => {
   let resources: string
   let folder: string
@@ -21,16 +29,16 @@ describe('writeRecordFiles', () => {
   })
 
   it('writes one file per route, named after it', () => {
-    writeRecordFiles(folder, { getHealth: [emptySitting], postAuthSignOut: [] })
+    writeRecordFiles(folder, { getHealth: [emptySitting], postAuthSignOut: [] }, document)
 
     expect(readdirSync(folder)).toEqual(['getHealth.json', 'postAuthSignOut.json'])
     expect(JSON.parse(readFileSync(join(folder, 'getHealth.json'), 'utf8'))).toEqual([emptySitting])
   })
 
   it('deletes the file of a route whose sittings are gone', () => {
-    writeRecordFiles(folder, { getHealth: [], postAuthSignOut: [] })
+    writeRecordFiles(folder, { getHealth: [], postAuthSignOut: [] }, document)
 
-    writeRecordFiles(folder, { getHealth: [] })
+    writeRecordFiles(folder, { getHealth: [] }, document)
 
     expect(readdirSync(folder)).toEqual(['getHealth.json'])
   })
@@ -41,7 +49,7 @@ describe('writeRecordFiles', () => {
     writeFileSync(join(folder, 'notes.txt'), '')
     writeFileSync(join(resources, 'beside.json'), '')
 
-    writeRecordFiles(folder, {})
+    writeRecordFiles(folder, {}, document)
 
     expect(readdirSync(resources, { recursive: true }).toSorted()).toEqual([
       'beside.json',
@@ -50,5 +58,14 @@ describe('writeRecordFiles', () => {
       'hono/nested.json/kept.json',
       'hono/notes.txt',
     ])
+  })
+  it('refuses a record that lacks a declared status and leaves the printed files as they were', () => {
+    writeRecordFiles(folder, { getHealth: [emptySitting] }, document)
+
+    expect(() => writeRecordFiles(folder, { getAuthSession: [emptySitting] }, document)).toThrow(
+      'the record lacks GET /auth/session 200',
+    )
+
+    expect(readdirSync(folder)).toEqual(['getHealth.json'])
   })
 })
