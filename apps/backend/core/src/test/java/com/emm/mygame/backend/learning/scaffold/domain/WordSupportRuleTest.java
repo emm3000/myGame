@@ -91,8 +91,20 @@ class WordSupportRuleTest {
   }
 
   @Test
-  void a_placed_out_word_with_a_card_is_read_by_its_card() {
+  void a_placed_out_word_with_a_card_under_7_days_is_read_by_its_card() {
     assertThat(placedOutSupportWith(List.of(held(inReviewAt(6.99))), Scaffold.ES))
+        .isEqualTo(GLOSS_BESIDE);
+  }
+
+  @Test
+  void a_placed_out_word_with_a_card_from_30_days_is_read_by_its_card() {
+    assertThat(placedOutSupportWith(List.of(held(inReviewAt(30))), Scaffold.ES))
+        .isEqualTo(DEFINITION_ON_TAP);
+  }
+
+  @Test
+  void a_placed_out_word_never_reviewed_has_its_gloss_beside_it() {
+    assertThat(placedOutSupportWith(List.of(held(new EnteredCard(ENTERED_AT))), Scaffold.ES))
         .isEqualTo(GLOSS_BESIDE);
   }
 

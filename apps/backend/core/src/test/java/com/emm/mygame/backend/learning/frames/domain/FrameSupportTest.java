@@ -24,21 +24,21 @@ class FrameSupportTest {
           "At home",
           LessonTopic.DAY_TO_DAY,
           List.of(
-              wordOf("new", "nuevo", "made a short time ago"),
-              wordOf("home", "hogar", "the place where you live")));
+              wordOf("word-2", "new", "nuevo", "made a short time ago"),
+              wordOf("word-1", "home", "hogar", "the place where you live")));
   private static final Lesson TOWN_LESSON =
       new Lesson(
           "lesson-2",
           "Around town",
           LessonTopic.DAY_TO_DAY,
-          List.of(wordOf("town", "pueblo", "a small city")));
+          List.of(wordOf("word-3", "town", "pueblo", "a small city")));
 
   private static final List<FrameToken> HOME_FRAME =
       List.of(
           new PlainText("We have a new "),
-          new LinkedText("home", "home"),
+          new LinkedText("home", "word-1"),
           new PlainText(" in this "),
-          new LinkedText("town", "town"),
+          new LinkedText("town", "word-3"),
           new PlainText("."));
 
   private static final Withholding NOTHING_WITHHELD = (_, _) -> false;
@@ -61,20 +61,20 @@ class FrameSupportTest {
     assertThat(spansOf(HOME_FRAME, NOTHING_WITHHELD))
         .containsExactly(
             new PlainSpan("We have a new "),
-            new SupportedSpan("home", "home", HOME_SUPPORT),
+            new SupportedSpan("home", "word-1", HOME_SUPPORT),
             new PlainSpan(" in this "),
-            new SupportedSpan("town", "town", TOWN_SUPPORT),
+            new SupportedSpan("town", "word-3", TOWN_SUPPORT),
             new PlainSpan("."));
   }
 
   @Test
   void the_read_word_is_withheld_while_the_others_stay_linked() {
-    assertThat(spansOf(HOME_FRAME, (wordId, _) -> wordId.equals("home")))
+    assertThat(spansOf(HOME_FRAME, (wordId, _) -> wordId.equals("word-1")))
         .containsExactly(
             new PlainSpan("We have a new "),
-            new UnsupportedSpan("home", "home"),
+            new UnsupportedSpan("home", "word-1"),
             new PlainSpan(" in this "),
-            new SupportedSpan("town", "town", TOWN_SUPPORT),
+            new SupportedSpan("town", "word-3", TOWN_SUPPORT),
             new PlainSpan("."));
   }
 
@@ -82,29 +82,32 @@ class FrameSupportTest {
   void a_word_is_withheld_by_what_its_support_says() {
     assertThat(spansOf(HOME_FRAME, (_, support) -> support.text().equals("pueblo")))
         .contains(
-            new SupportedSpan("home", "home", HOME_SUPPORT), new UnsupportedSpan("town", "town"));
+            new SupportedSpan("home", "word-1", HOME_SUPPORT),
+            new UnsupportedSpan("town", "word-3"));
   }
 
   @Test
   void a_word_no_lesson_teaches_has_no_support() {
-    List<FrameToken> riverFrame = List.of(new PlainText("Our "), new LinkedText("river", "river"));
+    List<FrameToken> riverFrame = List.of(new PlainText("Our "), new LinkedText("river", "word-9"));
 
     assertThat(spansOf(riverFrame, NOTHING_WITHHELD))
-        .containsExactly(new PlainSpan("Our "), new UnsupportedSpan("river", "river"));
+        .containsExactly(new PlainSpan("Our "), new UnsupportedSpan("river", "word-9"));
   }
 
   @Test
   void a_supported_span_is_of_its_own_word_alone() {
-    var town = new SupportedSpan("town", "town", TOWN_SUPPORT);
+    var town = new SupportedSpan("town", "word-3", TOWN_SUPPORT);
 
-    assertThat(List.of(town.isOfWord("town"), town.isOfWord("home"))).containsExactly(true, false);
+    assertThat(List.of(town.isOfWord("word-3"), town.isOfWord("word-1")))
+        .containsExactly(true, false);
   }
 
   @Test
   void an_unsupported_span_is_of_its_own_word_alone() {
-    var town = new UnsupportedSpan("town", "town");
+    var town = new UnsupportedSpan("town", "word-3");
 
-    assertThat(List.of(town.isOfWord("town"), town.isOfWord("home"))).containsExactly(true, false);
+    assertThat(List.of(town.isOfWord("word-3"), town.isOfWord("word-1")))
+        .containsExactly(true, false);
   }
 
   @Test
@@ -117,8 +120,13 @@ class FrameSupportTest {
     return new FrameSupport(lessons, townPlacedOut).spansOf(tokens, withholding);
   }
 
-  private static LessonWord wordOf(String id, String gloss, String definition) {
+  private static LessonWord wordOf(String id, String word, String gloss, String definition) {
     return new LessonWord(
-        id, List.of(id), gloss, definition, new WordFrame("It is here.", "It is ____."), List.of());
+        id,
+        List.of(word),
+        gloss,
+        definition,
+        new WordFrame("It is here.", "It is ____."),
+        List.of());
   }
 }

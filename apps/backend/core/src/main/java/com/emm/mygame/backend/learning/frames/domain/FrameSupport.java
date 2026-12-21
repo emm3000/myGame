@@ -10,11 +10,11 @@ import java.util.Optional;
 public class FrameSupport {
 
   private final LessonCatalog lessons;
-  private final WordSupportRule supports;
+  private final WordSupportRule supportRule;
 
-  public FrameSupport(LessonCatalog lessons, WordSupportRule supports) {
+  public FrameSupport(LessonCatalog lessons, WordSupportRule supportRule) {
     this.lessons = lessons;
-    this.supports = supports;
+    this.supportRule = supportRule;
   }
 
   public List<FrameSpan> spansOf(List<FrameToken> tokens, Withholding withholding) {
@@ -40,6 +40,6 @@ public class FrameSupport {
     return lesson.words().stream()
         .filter(word -> word.id().equals(wordId))
         .findFirst()
-        .map(word -> supports.supportOf(word, lesson));
+        .map(word -> supportRule.supportOf(word, lesson));
   }
 }
