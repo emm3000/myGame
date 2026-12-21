@@ -23,18 +23,22 @@ request_log="$sandbox/requests.log"
 
 cat >"$sandbox/stub.mjs" <<'STUB'
 import { randomUUID } from 'node:crypto'
-import { appendFileSync, renameSync, writeFileSync } from 'node:fs'
+import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 
-const [log, portsFile] = process.argv.slice(2)
+const [log, portsFile, lexiconFile] = process.argv.slice(2)
+const lexicon = JSON.parse(readFileSync(lexiconFile, 'utf8'))
+const definitionOf = (wordId) => lexicon.find(({ id }) => id === wordId).definition
 const faults = [
   'none', 'separate-databases', 'refuses-the-password', 'ignores-the-cookie', 'ignores-the-bearer',
   'reads-an-old-scaffold', 'refuses-the-verify-token', 'keeps-a-signed-out-session',
   'refuses-the-reset-token', 'writes-an-unreadable-hash', 'sends-no-mail',
   'signs-in-another-player', 'reads-another-player-by-cookie', 'reads-another-player-by-bearer',
   'reads-another-player-once-verified', 'answers-an-unreadable-search',
+  'refuses-the-seed', 'offers-other-choices', 'reads-another-score', 'cuts-the-milliseconds',
+  'grades-every-answer-wrong', 'loses-the-second-score',
 ]
-const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map() })
+const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map(), placements: new Map() })
 const credentialOf = ({ cookie, authorization }) => (cookie ? ' cookie' : authorization ? ' bearer' : '')
 const listen = (name, answer) =>
   new Promise((resolve) => {
@@ -78,7 +82,36 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
     database.tokens.delete(sent.token)
     return token?.page === page && !isRefused ? token.player : undefined
   }
+  const placementOf = (playerId) => {
+    const { samples, scores } = database.placements.get(playerId)
+    const read = scores.map((score) => ({
+      ...score,
+      score: fault === 'reads-another-score' ? score.score - 1 : score.score,
+      takenAt: fault === 'cuts-the-milliseconds' ? score.takenAt.replace('.000Z', 'Z') : score.takenAt,
+      isPlacedOut: score.score >= 29,
+    }))
+    const shown = fault === 'loses-the-second-score' ? read.slice(0, 1) : read
+    const asked = samples[scores.length]
+    if (!asked || scores.some(({ score }) => score < 29)) return { kind: 'closed', scores: shown }
+    const items = asked.map((wordId, index) => {
+      const choices = [wordId, asked[(index + 1) % asked.length]]
+        .map((id) => ({ choiceId: `${wordId}/${id}`, gloss: definitionOf(id) }))
+      return { wordId, word: wordId, choices: fault === 'offers-other-choices' ? choices.reverse() : choices }
+    })
+    return { kind: 'asking', band: scores.length + 1, items, scores: shown }
+  }
   const routes = {
+    'GET /placement': () => (isLive ? [200, placementOf(session.player.id)] : [401]),
+    'POST /placement/answers': () => {
+      if (!isLive) return [401]
+      const { samples, scores } = database.placements.get(session.player.id)
+      const isWhole = samples[sent.band - 1].every((id) => sent.answers.some(({ wordId }) => wordId === id))
+      if (!isWhole) return [400]
+      const right = sent.answers.filter(({ wordId, choiceId }) => choiceId === `${wordId}/${wordId}`)
+      const score = fault === 'grades-every-answer-wrong' ? 0 : right.length
+      scores.push({ band: sent.band, score, takenAt: '2026-12-21T08:00:00.000Z' })
+      return [200, placementOf(session.player.id)]
+    },
     'POST /auth/sign-up': () => {
       if (database.players.has(sent.email)) return [409, { kind: 'EmailTaken' }]
       const player = { id: randomUUID(), ...sent, emailVerified: false, scaffoldVersion: 0 }
@@ -131,20 +164,44 @@ const mailServer = (mails, fault) => ({ url }) => {
   return [200, { messages: mails.map(({ ID, To }) => ({ ID, To })) }]
 }
 
+const databaseServer = (database, fault) => (_, { player }) => {
+  if (fault === 'refuses-the-seed') return [500]
+  const samples = [lexicon.slice(0, 30).map(({ id }) => id), lexicon.slice(30, 32).map(({ id }) => id)]
+  database.placements.set(player, { samples, scores: [] })
+  return [200]
+}
+
 const worlds = await Promise.all(
   faults.map(async (fault) => {
     const [shared, own, mails] = [newDatabase(), newDatabase(), []]
     const hono = await listen('hono', accountServer(shared, mails, 'none'))
     const java = await listen('java', accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
-    return `${fault} ${hono} ${java} ${await listen('mail', mailServer(mails, fault))}`
+    const mail = await listen('mail', mailServer(mails, fault))
+    return `${fault} ${hono} ${java} ${mail} ${await listen('database', databaseServer(shared, fault))}`
   }),
 )
 writeFileSync(`${portsFile}.part`, `${worlds.join('\n')}\n`)
 renameSync(`${portsFile}.part`, portsFile)
 STUB
 
+cat >"$sandbox/psql" <<'PSQL'
+#!/usr/bin/env bash
+set -euo pipefail
+echo "arguments: $* password: ${PGPASSWORD:-none} address: ${PGHOSTADDR:-none} service: ${PGSERVICE:-none}" >>"$PSQL_LOG"
+player=""
+for argument in "$@"; do
+  [[ $argument != player=* ]] || player=${argument#player=}
+done
+address=${*: -1}
+address=${address#postgres://}
+curl -q -sS --fail --noproxy '*' --data "{\"player\":\"$player\"}" "http://${address%/*}/seed"
+PSQL
+chmod +x "$sandbox/psql"
+export PSQL_LOG="$sandbox/psql.log" PGPASSWORD=never-printed PGHOSTADDR=10.0.0.1 PGSERVICE=production
+
 start_the_stub() {
-  /usr/bin/timeout -k 1 110 node "$sandbox/stub.mjs" "$request_log" "$sandbox/ports" &
+  /usr/bin/timeout -k 1 110 node "$sandbox/stub.mjs" "$request_log" "$sandbox/ports" \
+    "$scripts_dir/../apps/api/content/lessons/words.json" &
   stub_pid=$!
   until [ -e "$sandbox/ports" ]; do
     kill -0 "$stub_pid" 2>/dev/null || { echo "the stub did not start" >&2; exit 70; }
@@ -154,15 +211,17 @@ start_the_stub() {
 
 run_the_script() {
   : >"$request_log"
+  : >"$PSQL_LOG"
   status=0
-  out=$(/usr/bin/timeout -k 1 50 "$scripts_dir/mygame-cross-read" "$@" 2>"$sandbox/stderr") || status=$?
+  out=$(PATH="$sandbox:$PATH" /usr/bin/timeout -k 1 50 "$scripts_dir/mygame-cross-read" "$@" 2>"$sandbox/stderr") || status=$?
   err=$(<"$sandbox/stderr")
 }
 
 cross_read_with() {
-  local hono java mail
-  read -r hono java mail <<<"$(awk -v fault="$1" '$1 == fault { print $2, $3, $4 }' "$sandbox/ports")"
-  run_the_script "http://127.0.0.1:$hono" "http://localhost:$java" "http://127.0.0.1:$mail"
+  local hono java mail database
+  read -r hono java mail database <<<"$(awk -v fault="$1" '$1 == fault { print $2, $3, $4, $5 }' "$sandbox/ports")"
+  run_the_script "http://127.0.0.1:$hono" "http://localhost:$java" "http://127.0.0.1:$mail" \
+    "postgres://127.0.0.1:$database/mygame_test"
 }
 
 fail() {
@@ -171,29 +230,50 @@ fail() {
 }
 
 refuses_bad_arguments_before_any_request() {
-  local arguments hono java mail
-  read -r _ hono java mail <"$sandbox/ports"
-  for arguments in "" "http://127.0.0.1:$hono http://127.0.0.1:$java" \
-    "http://127.0.0.1:$hono http://127.0.0.1:$java http://127.0.0.1:$mail extra" \
-    "http://127.0.0.1:$hono http://localhost:$hono http://127.0.0.1:$mail" \
-    "http://127.0.0.1:$hono http://localhost:0$hono http://127.0.0.1:$mail" \
-    "https://mygame.example.com http://127.0.0.1:$java http://127.0.0.1:$mail" \
-    "http://127.0.0.1:$hono http://localhost.example.com:$java http://127.0.0.1:$mail" \
-    "http://127.0.0.1:$hono http://localhost:$java@example.com:80 http://127.0.0.1:$mail" \
-    "http://127.0.0.1:$hono http://127.0.0.1:$java http://10.0.0.1:$mail"; do
+  local arguments hono java mail database servers
+  read -r _ hono java mail database <"$sandbox/ports"
+  servers="http://127.0.0.1:$hono http://127.0.0.1:$java http://127.0.0.1:$mail"
+  database="postgres://127.0.0.1:$database/mygame_test"
+  for arguments in "" "$servers" "$servers $database extra" \
+    "http://127.0.0.1:$hono http://localhost:$hono http://127.0.0.1:$mail $database" \
+    "http://127.0.0.1:$hono http://localhost:0$hono http://127.0.0.1:$mail $database" \
+    "https://mygame.example.com http://127.0.0.1:$java http://127.0.0.1:$mail $database" \
+    "http://127.0.0.1:$hono http://localhost.example.com:$java http://127.0.0.1:$mail $database" \
+    "http://127.0.0.1:$hono http://localhost:$java@example.com:80 http://127.0.0.1:$mail $database" \
+    "http://127.0.0.1:$hono http://127.0.0.1:$java http://10.0.0.1:$mail $database" \
+    "postgres://postgres:hunter2@localhost:5432/mygame http://127.0.0.1:$java http://127.0.0.1:$mail $database" \
+    "$servers postgres://postgres:hunter2@db.example.com:5432/mygame" \
+    "$servers postgres://postgres:hunter2@localhost:5432/mygame" \
+    "$servers postgres://localhost.example.com:5432/mygame" \
+    "$servers postgres://localhost:hunter2@example.com:5432/mygame" \
+    "$servers postgres://localhost:5432/mygame?host=example.com" \
+    "$servers postgres://localhost:5432,example.com:5432/mygame" \
+    "$servers postgres://localhost/mygame"; do
     read -ra words <<<"$arguments"
     run_the_script ${words[@]+"${words[@]}"}
     [ "$status" -eq 2 ] || fail "${FUNCNAME[0]} '$arguments'" "exit $status, not 2, stderr '$err'" || return 1
     [[ $err == *usage:* ]] || fail "${FUNCNAME[0]} '$arguments'" "stderr names no usage: '$err'" || return 1
+    [[ $out$err != *hunter2* ]] || fail "${FUNCNAME[0]} '$arguments'" "it printed the password" || return 1
     [ ! -s "$request_log" ] || fail "${FUNCNAME[0]} '$arguments'" "it sent '$(<"$request_log")'" || return 1
+    [ ! -s "$PSQL_LOG" ] || fail "${FUNCNAME[0]} '$arguments'" "it ran psql" || return 1
   done
+}
+
+gives_psql_the_password_and_no_other_address_by_the_environment() {
+  local seeds
+  cross_read_with none
+  seeds=$(<"$PSQL_LOG")
+  [ "$(grep -c 'password: never-printed address: none service: none$' "$PSQL_LOG")" = 2 ] ||
+    fail "${FUNCNAME[0]}" "psql got '$seeds'" || return 1
+  ! grep -q 'never-printed.* password:' "$PSQL_LOG" || fail "${FUNCNAME[0]}" "psql got '$seeds'" || return 1
+  [[ $out$err != *never-printed* ]] || fail "${FUNCNAME[0]}" "it printed '$out$err'"
 }
 
 passes_every_case_with_each_server_as_the_writer() {
   local expected
   expected=$(for pair in 'writer=hono reader=java' 'writer=java reader=hono'; do
     printf "ok $pair case=%s\n" same-database password session-by-cookie session-by-bearer scaffold \
-      verify-token sign-out reset-token new-password
+      verify-token sign-out reset-token new-password placement-asked placement-passed placement-closed
   done)
   cross_read_with none
   [ "$status" -eq 0 ] || fail "${FUNCNAME[0]}" "exit $status, stdout '$out', stderr '$err'" || return 1
@@ -207,7 +287,10 @@ requests_of() {
     "$writer PUT /player/scaffold bearer" "$reader GET /auth/session bearer" \
     "$reader POST /auth/verify-email" "$writer GET /auth/session bearer" \
     "$writer POST /auth/sign-out bearer" "$reader GET /auth/session bearer" "$reader GET /auth/session cookie" \
-    "$writer POST /auth/forgot-password" "$reader POST /auth/reset-password" "$writer POST /auth/sign-in"
+    "$writer POST /auth/forgot-password" "$reader POST /auth/reset-password" "$writer POST /auth/sign-in" \
+    "database POST /seed" "$writer GET /placement bearer" "$reader GET /placement bearer" \
+    "$writer POST /placement/answers bearer" "$reader GET /placement bearer" \
+    "$writer POST /placement/answers bearer" "$reader GET /placement bearer"
 }
 
 sends_each_request_to_its_server_in_order() {
@@ -246,6 +329,12 @@ reads-another-player-by-cookie writer=hono reader=java case=session-by-cookie
 reads-another-player-by-bearer writer=hono reader=java case=session-by-bearer
 reads-another-player-once-verified writer=java reader=hono case=verify-token
 answers-an-unreadable-search writer=hono reader=java case=verify-token
+refuses-the-seed writer=hono reader=java case=placement-asked
+offers-other-choices writer=hono reader=java case=placement-asked
+reads-another-score writer=hono reader=java case=placement-passed
+cuts-the-milliseconds writer=hono reader=java case=placement-passed
+grades-every-answer-wrong writer=java reader=hono case=placement-passed
+loses-the-second-score writer=hono reader=java case=placement-closed
 FAULTS
 }
 
@@ -263,4 +352,5 @@ run passes_every_case_with_each_server_as_the_writer
 run sends_each_request_to_its_server_in_order
 run names_the_case_a_server_fails
 run never_prints_a_search_answer_it_cannot_read
+run gives_psql_the_password_and_no_other_address_by_the_environment
 [ "$failures" -eq 0 ]

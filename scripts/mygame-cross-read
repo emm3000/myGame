@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
-export LC_ALL=C
+export LC_ALL=C PGCONNECT_TIMEOUT=5
+unset PGHOSTADDR PGSERVICE
 
 refuse() {
-  echo "refusing the run: $1; usage: scripts/mygame-cross-read <hono url> <java url> <mailpit url>, each http://localhost:<port> or http://127.0.0.1:<port>" >&2
+  echo "refusing the run: $1; usage: scripts/mygame-cross-read <hono url> <java url> <mailpit url> <database url>, the first three http://localhost:<port>, the last postgres://localhost:<port>/<database>, or 127.0.0.1 for localhost; psql reads the user and the password from PGUSER and PGPASSWORD" >&2
   exit 2
 }
 
-[ $# -eq 3 ] || refuse "expected three urls, got $# arguments"
-for url in "$@"; do
-  [[ $url =~ ^http://(localhost|127\.0\.0\.1):[1-9][0-9]*$ ]] || refuse "'$url' is not on localhost"
+[ $# -eq 4 ] || refuse "expected four urls, got $# arguments"
+for position in 1 2 3; do
+  [[ ${!position} =~ ^http://(localhost|127\.0\.0\.1):[1-9][0-9]*$ ]] || refuse "url $position is not on localhost"
 done
+[[ $4 =~ ^postgres://(localhost|127\.0\.0\.1):[1-9][0-9]*/[A-Za-z0-9_]+$ ]] ||
+  refuse "url 4 is not a database on localhost, or it names a user or a password"
 [ "${1##*:}" != "${2##*:}" ] || refuse "'$1' and '$2' are one server"
 
 mailpit=$3
+database=$4
+lexicon="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/apps/api/content/lessons/words.json"
 run_id="$(date +%s)-$$"
 roles=""
 case_name=""
@@ -45,10 +50,44 @@ ask() {
   fi
 }
 
-expect_player() {
-  local read_player
-  read_player=$(jq -cS . <<<"$body") || fail "'$body' is not JSON"
-  [ "$read_player" = "$1" ] || fail "read '$read_player', not '$1'"
+expect_body() {
+  local read_body
+  read_body=$(jq -cS . <<<"$body") || fail "'$body' is not JSON"
+  [ "$read_body" = "$1" ] || fail "read '$read_body', not '$1'"
+}
+
+seed_placement() {
+  psql -X -w -q -1 -v ON_ERROR_STOP=1 -v player="$1" "$database" >/dev/null <<'SQL' || fail "the database took no placement"
+INSERT INTO placements (player_id, kind, decided_at) VALUES (:'player', 'taken', now());
+INSERT INTO placement_words (player_id, band, position, word_id)
+SELECT :'player', band, row_number() OVER (PARTITION BY band ORDER BY word_id), word_id
+FROM (
+  SELECT 1 AS band, 'lesson-1-' || n AS word_id FROM generate_series(1, 5) AS n
+  UNION ALL
+  SELECT CASE WHEN n IN (9, 11) THEN 2 ELSE 1 END, 'word-' || n FROM generate_series(1, 27) AS n
+) AS seeded;
+SQL
+}
+
+answer_band() {
+  local writer=$1 reader=$2 session=$3 is_right=$4 expected=$5 answers scores
+  answers=$(jq -c --slurpfile lexicon "$lexicon" --argjson is_right "$is_right" '
+    (INDEX($lexicon[0][]; .id) | map_values(.definition)) as $meanings
+    | {band, answers: [.items[] | . as $item | {
+        wordId,
+        choiceId: first(.choices[] | select((.gloss == $meanings[$item.wordId]) == $is_right) | .choiceId)
+      }]}' <<<"$body") || fail "'$body' asks no band"
+  ask 200 POST "$writer/placement/answers" "$session" "$answers"
+  scores=$(jq -c '[.scores[] | [.band, .score, .isPlacedOut]]' <<<"$body") || fail "'$body' holds no scores"
+  [ "$scores" = "$expected" ] || fail "the writer scored '$scores', not '$expected'"
+  read_placement "$reader" "$session"
+}
+
+read_placement() {
+  local written
+  written=$(jq -cS . <<<"$body") || fail "'$body' is not JSON"
+  ask 200 GET "$1/placement" "$2"
+  expect_body "$written"
 }
 
 find_mailed_token() {
@@ -86,17 +125,17 @@ cross_read() {
 
   case_name=password
   ask 200 POST "$reader/auth/sign-in" "" "{\"email\":\"$email\",\"password\":\"$password\"}"
-  expect_player "$player"
+  expect_body "$player"
   pass
 
   case_name='session-by-cookie'
   ask 200 GET "$reader/auth/session" "Cookie: session=$session"
-  expect_player "$player"
+  expect_body "$player"
   pass
 
   case_name='session-by-bearer'
   ask 200 GET "$reader/auth/session" "Authorization: Bearer $session"
-  expect_player "$player"
+  expect_body "$player"
   pass
 
   case_name=scaffold
@@ -104,14 +143,14 @@ cross_read() {
   player=$(jq -cS . <<<"$body")
   jq -e '.scaffold == "none" and .scaffoldVersion == 1' <<<"$player" >/dev/null || fail "the writer answered '$player'"
   ask 200 GET "$reader/auth/session" "Authorization: Bearer $session"
-  expect_player "$player"
+  expect_body "$player"
   pass
 
   case_name=verify-token
   find_mailed_token "$email" verify-email
   ask 204 POST "$reader/auth/verify-email" "" "{\"token\":\"$token\"}"
   ask 200 GET "$writer/auth/session" "Authorization: Bearer $session"
-  expect_player "$(jq -cS '.emailVerified = true' <<<"$player")"
+  expect_body "$(jq -cS '.emailVerified = true' <<<"$player")"
   pass
 
   case_name=sign-out
@@ -128,6 +167,23 @@ cross_read() {
 
   case_name=new-password
   ask 200 POST "$writer/auth/sign-in" "" "{\"email\":\"$email\",\"password\":\"$new_password\"}"
+  pass
+
+  case_name=placement-asked
+  session="Authorization: Bearer $token"
+  seed_placement "$(jq -r .id <<<"$player")"
+  ask 200 GET "$writer/placement" "$session"
+  jq -e '.kind == "asking" and .band == 1 and (.items | length) == 30' <<<"$body" >/dev/null ||
+    fail "the writer answered '$body'"
+  read_placement "$reader" "$session"
+  pass
+
+  case_name=placement-passed
+  answer_band "$writer" "$reader" "$session" true '[[1,30,true]]'
+  pass
+
+  case_name=placement-closed
+  answer_band "$writer" "$reader" "$session" false '[[1,30,true],[2,0,false]]'
   pass
 }
 
