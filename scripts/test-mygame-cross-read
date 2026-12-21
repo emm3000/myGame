@@ -31,14 +31,17 @@ const faults = [
   'none', 'separate-databases', 'refuses-the-password', 'ignores-the-cookie', 'ignores-the-bearer',
   'reads-an-old-scaffold', 'refuses-the-verify-token', 'keeps-a-signed-out-session',
   'refuses-the-reset-token', 'writes-an-unreadable-hash', 'sends-no-mail',
+  'signs-in-another-player', 'reads-another-player-by-cookie', 'reads-another-player-by-bearer',
+  'reads-another-player-once-verified', 'answers-an-unreadable-search',
 ]
 const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map() })
-const listen = (answer) =>
+const credentialOf = ({ cookie, authorization }) => (cookie ? ' cookie' : authorization ? ' bearer' : '')
+const listen = (name, answer) =>
   new Promise((resolve) => {
     const server = createServer(async (request, response) => {
       let text = ''
       for await (const chunk of request) text += chunk
-      appendFileSync(log, `${request.method} ${request.url}\n`)
+      appendFileSync(log, `${name} ${request.method} ${request.url}${credentialOf(request.headers)}\n`)
       const [status, body, headers = {}] = answer(request, text === '' ? {} : JSON.parse(text))
       response.writeHead(status, { connection: 'close', ...headers })
       response.end(body === undefined ? '' : JSON.stringify(body))
@@ -53,10 +56,16 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
   const isLive = session && (!session.isSignedOut || fault === 'keeps-a-signed-out-session')
   const wireOf = ({ password, ...player }) =>
     fault === 'reads-an-old-scaffold' ? { ...player, scaffold: 'es', scaffoldVersion: 0 } : player
+  const readAs = (player, strangerFault) =>
+    fault === strangerFault ? { ...wireOf(player), id: randomUUID() } : wireOf(player)
+  const strangerFaultOf = (player) => {
+    if (cookie) return 'reads-another-player-by-cookie'
+    return player.emailVerified ? 'reads-another-player-once-verified' : 'reads-another-player-by-bearer'
+  }
   const signedIn = (status, player) => {
     const token = randomUUID()
     database.sessions.set(token, { player, isSignedOut: false })
-    return [status, wireOf(player), { 'set-cookie': `session=${token}; Path=/; Secure` }]
+    return [status, readAs(player, status === 200 && 'signs-in-another-player'), { 'set-cookie': `session=${token}; Path=/; Secure` }]
   }
   const mail = (page, player) => {
     if (fault === 'sends-no-mail') return
@@ -82,7 +91,8 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
       const isRefused = player?.password !== sent.password || fault === 'refuses-the-password'
       return isRefused ? [401, { kind: 'InvalidCredentials' }] : signedIn(200, player)
     },
-    'GET /auth/session': () => (isLive ? [200, wireOf(session.player)] : [401]),
+    'GET /auth/session': () => 
+      isLive ? [200, readAs(session.player, strangerFaultOf(session.player))] : [401],
     'POST /auth/sign-out': () => {
       if (!isLive) return [401]
       session.isSignedOut = true
@@ -115,17 +125,18 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
   return routes[`${method} ${url}`]?.() ?? [404]
 }
 
-const mailServer = (mails) => ({ url }) =>
-  url.startsWith('/api/v1/search?')
-    ? [200, { messages: mails.map(({ ID, To }) => ({ ID, To })) }]
-    : [200, mails.find(({ ID }) => url === `/api/v1/message/${ID}`)]
+const mailServer = (mails, fault) => ({ url }) => {
+  if (!url.startsWith('/api/v1/search?')) return [200, mails.find(({ ID }) => url === `/api/v1/message/${ID}`)]
+  if (fault === 'answers-an-unreadable-search') return [200, { messages: 'token=mailed-to-ana' }]
+  return [200, { messages: mails.map(({ ID, To }) => ({ ID, To })) }]
+}
 
 const worlds = await Promise.all(
   faults.map(async (fault) => {
     const [shared, own, mails] = [newDatabase(), newDatabase(), []]
-    const hono = await listen(accountServer(shared, mails, 'none'))
-    const java = await listen(accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
-    return `${fault} ${hono} ${java} ${await listen(mailServer(mails))}`
+    const hono = await listen('hono', accountServer(shared, mails, 'none'))
+    const java = await listen('java', accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
+    return `${fault} ${hono} ${java} ${await listen('mail', mailServer(mails, fault))}`
   }),
 )
 writeFileSync(`${portsFile}.part`, `${worlds.join('\n')}\n`)
@@ -165,6 +176,7 @@ refuses_bad_arguments_before_any_request() {
   for arguments in "" "http://127.0.0.1:$hono http://127.0.0.1:$java" \
     "http://127.0.0.1:$hono http://127.0.0.1:$java http://127.0.0.1:$mail extra" \
     "http://127.0.0.1:$hono http://localhost:$hono http://127.0.0.1:$mail" \
+    "http://127.0.0.1:$hono http://localhost:0$hono http://127.0.0.1:$mail" \
     "https://mygame.example.com http://127.0.0.1:$java http://127.0.0.1:$mail" \
     "http://127.0.0.1:$hono http://localhost.example.com:$java http://127.0.0.1:$mail" \
     "http://127.0.0.1:$hono http://localhost:$java@example.com:80 http://127.0.0.1:$mail" \
@@ -188,6 +200,30 @@ passes_every_case_with_each_server_as_the_writer() {
   [ "$out" = "$expected" ] || fail "${FUNCNAME[0]}" "stdout '$out'"
 }
 
+requests_of() {
+  local writer=$1 reader=$2
+  printf '%s\n' "$writer POST /auth/sign-up" "$reader POST /auth/sign-up" "$reader POST /auth/sign-in" \
+    "$reader GET /auth/session cookie" "$reader GET /auth/session bearer" \
+    "$writer PUT /player/scaffold bearer" "$reader GET /auth/session bearer" \
+    "$reader POST /auth/verify-email" "$writer GET /auth/session bearer" \
+    "$writer POST /auth/sign-out bearer" "$reader GET /auth/session bearer" "$reader GET /auth/session cookie" \
+    "$writer POST /auth/forgot-password" "$reader POST /auth/reset-password" "$writer POST /auth/sign-in"
+}
+
+sends_each_request_to_its_server_in_order() {
+  local expected sent
+  expected=$(requests_of hono java && requests_of java hono)
+  cross_read_with none
+  sent=$(awk '$1 != "mail"' "$request_log")
+  [ "$sent" = "$expected" ] || fail "${FUNCNAME[0]}" "$(diff <(echo "$expected") <(echo "$sent"))"
+}
+
+never_prints_a_search_answer_it_cannot_read() {
+  cross_read_with answers-an-unreadable-search
+  [[ $err == *"is not a search result"* ]] || fail "${FUNCNAME[0]}" "stderr '$err'" || return 1
+  [[ $out$err != *token=* ]] || fail "${FUNCNAME[0]}" "it printed '$out$err'"
+}
+
 names_the_case_a_server_fails() {
   local fault expected
   while read -r fault expected; do
@@ -205,6 +241,11 @@ keeps-a-signed-out-session writer=hono reader=java case=sign-out
 refuses-the-reset-token writer=hono reader=java case=reset-token
 writes-an-unreadable-hash writer=hono reader=java case=new-password
 sends-no-mail writer=java reader=hono case=verify-token
+signs-in-another-player writer=hono reader=java case=password
+reads-another-player-by-cookie writer=hono reader=java case=session-by-cookie
+reads-another-player-by-bearer writer=hono reader=java case=session-by-bearer
+reads-another-player-once-verified writer=java reader=hono case=verify-token
+answers-an-unreadable-search writer=hono reader=java case=verify-token
 FAULTS
 }
 
@@ -219,5 +260,7 @@ run() {
 start_the_stub
 run refuses_bad_arguments_before_any_request
 run passes_every_case_with_each_server_as_the_writer
+run sends_each_request_to_its_server_in_order
 run names_the_case_a_server_fails
+run never_prints_a_search_answer_it_cannot_read
 [ "$failures" -eq 0 ]
