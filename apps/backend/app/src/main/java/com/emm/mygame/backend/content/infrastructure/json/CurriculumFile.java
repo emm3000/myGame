@@ -44,6 +44,9 @@ record CurriculumFile(
           "a curriculum needs keepGoing, wordsToWorkOn and feedbackBudget");
     }
     requirePositive("keptSecondsBeforeDue", keptSecondsBeforeDue);
+    if (lessonIds == null || lessonIds.isEmpty()) {
+      throw new IllegalArgumentException("a curriculum names no lesson");
+    }
     lessonIds = List.copyOf(lessonIds);
   }
 

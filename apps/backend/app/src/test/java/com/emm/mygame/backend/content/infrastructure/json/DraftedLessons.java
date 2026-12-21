@@ -17,6 +17,8 @@ class DraftedLessons {
 
   DraftedLessons(Path path) {
     this.folder = new LessonFolder(path);
+    addEntry("word-off-the-list", "doorbell", "timbre", "a button you press at a door");
+    addChromeLessonOf("word-off-the-list");
   }
 
   void addRow(Band band, String headword) {

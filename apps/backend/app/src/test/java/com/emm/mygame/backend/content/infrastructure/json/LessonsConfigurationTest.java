@@ -321,6 +321,34 @@ class LessonsConfigurationTest extends SharedPostgres {
   }
 
   @Test
+  void the_application_does_not_start_on_a_curriculum_that_names_no_lesson() throws IOException {
+    folder.replace(
+        "curriculum.json",
+        "[\"lesson-1\", \"lesson-2\", \"lesson-3\", \"lesson-4\", \"lesson-5\"]",
+        "[]");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("curriculum.json] is malformed")
+        .hasStackTraceContaining("a curriculum names no lesson");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lesson_word_with_no_spanish_gloss() throws IOException {
+    folder.replace("words.json", "{ \"es\": \"cocina\" }", "{}");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("word lesson-2-1 of lesson lesson-2 has no Spanish gloss");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lesson_word_with_no_definition() throws IOException {
+    folder.replace("words.json", ",\n    \"definition\": \"the room where you cook\"", "");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("word lesson-2-1 of lesson lesson-2 has no definition");
+  }
+
+  @Test
   void the_application_does_not_start_on_a_null_in_an_optional_field() throws IOException {
     folder.replace("words.json", "\"a very young person\"", "null");
 
