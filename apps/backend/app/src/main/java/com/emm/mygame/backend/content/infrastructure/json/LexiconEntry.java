@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
@@ -91,7 +92,7 @@ record LexiconEntry(
   }
 
   boolean isUnit() {
-    return lemma.contains(" ");
+    return LessonWord.isUnitLemma(lemma);
   }
 
   boolean isWorkWord() {
