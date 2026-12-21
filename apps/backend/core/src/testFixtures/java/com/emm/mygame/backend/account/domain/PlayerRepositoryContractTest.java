@@ -20,6 +20,8 @@ public abstract class PlayerRepositoryContractTest {
 
   protected abstract void register(Player player);
 
+  protected abstract PasswordHash passwordHashOf(PlayerId id);
+
   @BeforeEach
   void register_ana() {
     register(ana(3));
@@ -57,6 +59,16 @@ public abstract class PlayerRepositoryContractTest {
     players().save(ana);
 
     assertThat(players().find(ANA).orElseThrow().emailVerifiedAt()).contains(DAWN);
+  }
+
+  @Test
+  void stores_the_password_hash_of_one_player_alone() {
+    players().add(bruno("bruno@example.com"), BRUNOS_PASSWORD, DAWN);
+
+    players().storePasswordHash(ANA, new PasswordHash("anas-password-hash"));
+
+    assertThat(passwordHashOf(ANA)).isEqualTo(new PasswordHash("anas-password-hash"));
+    assertThat(passwordHashOf(BRUNO)).isEqualTo(BRUNOS_PASSWORD);
   }
 
   @Test

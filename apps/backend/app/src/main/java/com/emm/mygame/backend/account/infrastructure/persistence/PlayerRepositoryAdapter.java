@@ -55,6 +55,11 @@ class PlayerRepositoryAdapter implements PlayerRepository {
     players.save(PlayerMapper.toEntity(player));
   }
 
+  @Override
+  public void storePasswordHash(PlayerId id, PasswordHash hash) {
+    players.storePasswordHash(id.value(), hash.value());
+  }
+
   private static boolean isEmailTaken(DataIntegrityViolationException failure) {
     return failure.getMostSpecificCause() instanceof PSQLException refused
         && refused.getServerErrorMessage() instanceof ServerErrorMessage fields
