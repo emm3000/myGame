@@ -633,10 +633,11 @@ Read for this amendment: #2941, #2943, #2947, #2948;
 Java uses `StrictMath.pow`. The FSRS cases compare the due instant, the
 state, the step and the retained instant exactly, and the stability, the
 difficulty and the retrievability within a relative 1e-12. A pure builder
-in `packages/domain` will make the cases and `backend:print` will write
-them to disk, so the cases and the record share one commit. The planning
+in `packages/domain` makes the cases and `backend:print` writes them to
+disk (#2992), so the cases and the record share one commit. The planning
 session of slice 4 proposed this, and the owner agreed on 2026-12-21
-(#2984). Nothing of it is built yet: #2992 prints the cases.
+(#2984). The formulas are ported and held against the cases: #3010 the
+stability and the difficulty, #3015 the steps and the due instant.
 
 ### Why
 
