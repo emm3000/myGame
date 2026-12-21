@@ -337,7 +337,7 @@ jobs:
           docker exec --interactive "$POSTGRES_CONTAINER" \
             psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --quiet <<'SQL'
           INSERT INTO public.players (id, email, password_hash, created_at, scaffold)
-          VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', now(), 'es'),
+          VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', '$argon2id$v=19$m=19456,t=2,p=1$vkrZHJmO2yB/qJEcJPIWFg$ngW2cd3VT3k2PuAZHslw/edlQPe8yPokho4OLu878ms', now(), 'es'),
                  ('00000000-0000-4000-8000-00000000000b', 'ben@example.com', 'x', now(), 'none');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
@@ -385,9 +385,11 @@ jobs:
         run: |
           failed=0
           probe() {
-            local path="$1" expected="$2" answer
-            answer="$(curl --silent --show-error --max-time 5 --write-out ' %{http_code}' "${@:3}" "http://127.0.0.1:8080$path" 2>&1)" || true
-            echo "$path: $answer"
+            local path="$1" expected="$2" answer seconds
+            answer="$(curl --silent --show-error --max-time 5 --write-out ' %{http_code} %{time_total}' "${@:3}" "http://127.0.0.1:8080$path" 2>&1)" || true
+            seconds="${answer##* }"
+            answer="${answer% *}"
+            echo "$path: $answer in $seconds s"
             if [ "$answer" != "$expected" ]; then
               echo "::error::$path answered '$answer', expected '$expected'"
               failed=1
@@ -406,6 +408,10 @@ jobs:
           probe /auth/session '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"es","scaffoldVersion":0,"chromePhase":"english"} 200' --header 'Authorization: Bearer probe-session'
           probe /auth/verify-email/resend ' 401' --request POST
           probe /auth/verify-email/resend ' 204' --request POST --header 'Authorization: Bearer probe-unverified-session'
+          probe /auth/sign-in '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"es","scaffoldVersion":0,"chromePhase":"english"} 200' --json '{"email":"Ana@example.com","password":"probe-sign-in"}'
+          probe /auth/sign-in '{"kind":"InvalidCredentials"} 401' --json '{"email":"ana@example.com","password":"probe-wrong"}'
+          probe /auth/sign-in '{"kind":"InvalidCredentials"} 401' --json '{"email":"nobody@example.com","password":"probe-wrong"}'
+          probe /auth/sign-in/native ' 200' --json '{"email":"ana@example.com","password":"probe-sign-in"}' --output /dev/null
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
@@ -414,8 +420,9 @@ jobs:
           probe /auth/reset-password '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent","password":"probe-password"}'
           probe /auth/reset-password '{"kind":"WeakPassword"} 400' --json '{"token":"probe-reset-token","password":"probe-7"}'
           probe /auth/reset-password ' 204' --json '{"token":"probe-reset-token","password":"probe-password"}'
-          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-session|probe-unverified-session|probe-reset-token|probe-password|probe-7|(ana|ben)@example\.com|verify-email\?token='; then
-            echo "::error::the container's log holds a cookie, a token, a password, an email or a mail's link"
+          probe /auth/sign-in/native ' 200' --json '{"email":"ana@example.com","password":"probe-password"}' --output /dev/null
+          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-session|probe-unverified-session|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-wrong|argon2id|(ana|ben|nobody)@example\.com|verify-email\?token='; then
+            echo "::error::the container's log holds a cookie, a token, a password, a hash, an email or a mail's link"
             failed=1
           fi
           exit "$failed"
