@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.account.domain;
 
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -14,4 +15,6 @@ public interface PlayerRepository {
   void save(Player player);
 
   void storePasswordHash(PlayerId id, PasswordHash hash);
+
+  Optional<Player> storeScaffold(PlayerId id, Scaffold scaffold);
 }

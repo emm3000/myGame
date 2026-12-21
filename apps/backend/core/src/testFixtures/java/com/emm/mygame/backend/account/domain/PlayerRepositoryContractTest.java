@@ -97,6 +97,27 @@ public abstract class PlayerRepositoryContractTest {
         .isNotInstanceOf(EmailTakenException.class);
   }
 
+  @Test
+  void answers_the_player_with_the_stored_scaffold_and_the_next_version() {
+    Player changed = players().storeScaffold(ANA, Scaffold.ES).orElseThrow();
+
+    assertThat(changed)
+        .usingRecursiveComparison()
+        .isEqualTo(new Player(ANA, "Ana@Example.com", Scaffold.ES, 4, null));
+    assertThat(players().find(ANA)).get().usingRecursiveComparison().isEqualTo(changed);
+  }
+
+  @Test
+  void storing_the_same_scaffold_again_still_adds_one_to_the_version() {
+    assertThat(players().storeScaffold(ANA, Scaffold.NONE).orElseThrow().scaffoldVersion())
+        .isEqualTo(4);
+  }
+
+  @Test
+  void stores_no_scaffold_for_a_player_that_never_registered() {
+    assertThat(players().storeScaffold(BRUNO, Scaffold.ES)).isEmpty();
+  }
+
   private static Player bruno(String email) {
     return new Player(BRUNO, email, Scaffold.ES, 0, null);
   }
