@@ -142,7 +142,7 @@ class AnswerPlacementTest {
   @Test
   void an_answer_to_a_started_band_is_refused() {
     take();
-    bandStarts.store(ANA, new BandStart(Band.ONE, YESTERDAY));
+    bandStarts.addIfAbsent(ANA, new BandStart(Band.ONE, YESTERDAY));
 
     assertRefused(Band.ONE, answersWithRight(30), PlacementBandNotAskedException.class);
   }

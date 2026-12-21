@@ -88,7 +88,7 @@ class ReadPlacementTest {
   @Test
   void a_placement_is_closed_to_a_player_who_started_a_band() {
     DraftedBand.fill(Band.ONE, words, bands);
-    bandStarts.store(ANA, BAND_ONE_START);
+    bandStarts.addIfAbsent(ANA, BAND_ONE_START);
 
     assertThat(read()).isEqualTo(new ClosedPlacement(List.of()));
   }
@@ -111,7 +111,7 @@ class ReadPlacementTest {
   @Test
   void a_taken_placement_is_closed_once_the_band_it_asks_is_started() {
     take();
-    bandStarts.store(ANA, BAND_ONE_START);
+    bandStarts.addIfAbsent(ANA, BAND_ONE_START);
 
     assertThat(read()).isEqualTo(new ClosedPlacement(List.of()));
   }

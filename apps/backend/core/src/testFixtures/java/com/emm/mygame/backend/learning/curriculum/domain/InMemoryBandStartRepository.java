@@ -1,24 +1,26 @@
 package com.emm.mygame.backend.learning.curriculum.domain;
 
 import com.emm.mygame.backend.account.domain.PlayerId;
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.time.temporal.ChronoUnit;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class InMemoryBandStartRepository implements BandStartRepository {
 
-  private final Map<PlayerId, List<BandStart>> starts = new HashMap<>();
-
-  public void store(PlayerId playerId, BandStart start) {
-    starts.computeIfAbsent(playerId, _ -> new ArrayList<>()).add(start);
-  }
+  private final Map<PlayerId, Map<Band, BandStart>> starts = new HashMap<>();
 
   @Override
   public List<BandStart> startsOf(PlayerId playerId) {
-    return starts.getOrDefault(playerId, List.of()).stream()
-        .sorted(Comparator.comparing(BandStart::band))
-        .toList();
+    return List.copyOf(starts.getOrDefault(playerId, Map.of()).values());
+  }
+
+  @Override
+  public void addIfAbsent(PlayerId playerId, BandStart start) {
+    var stored = new BandStart(start.band(), start.startedAt().truncatedTo(ChronoUnit.MILLIS));
+    starts
+        .computeIfAbsent(playerId, _ -> new EnumMap<>(Band.class))
+        .putIfAbsent(stored.band(), stored);
   }
 }

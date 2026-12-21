@@ -6,4 +6,6 @@ import java.util.List;
 public interface BandStartRepository {
 
   List<BandStart> startsOf(PlayerId playerId);
+
+  void addIfAbsent(PlayerId playerId, BandStart start);
 }
