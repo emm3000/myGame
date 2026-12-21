@@ -2,7 +2,7 @@
 name: pr-reviewer
 description: Read-only two-axis review of one myGame pull request. Use after a peer reports a PR URL. Returns MERGE or FIX FIRST with blocking items only.
 model: opus
-effort: high
+effort: medium
 tools: Read, Glob, Grep, Bash, Skill
 ---
 

@@ -26,7 +26,7 @@ Two rows. The table lives only here; `docs/agents/dispatch-log.md` records every
 | Row | Work | Model:effort |
 |---|---|---|
 | 1 | `.md` edits, copy, renames, applying a diff already designed; every criterion is a command with empty output | sonnet:low |
-| 2 | Everything else: code, schema and migrations, auth, the composition root, package and Gradle config, `.github/`, `scripts/`, design | opus:high |
+| 2 | Everything else: code, schema and migrations, auth, the composition root, package and Gradle config, `.github/`, `scripts/`, design | opus:medium |
 
 What a row 2 dispatch adds, by the kind of work:
 
@@ -42,16 +42,18 @@ Roles outside the rows:
 
 | Role | Model:effort |
 |---|---|
-| `pr-reviewer`, screen, logic, schema, auth or composition-root PR | opus:high |
+| `pr-reviewer`, screen, logic, schema, auth or composition-root PR | opus:medium |
 | `pr-reviewer`, restyle, docs or rename PR | sonnet:medium |
 | `ticket-writer`, planner | opus:medium |
 | Orchestrator | opus:medium |
-| A new ADR, an adversarial audit, research | fable:high |
+| A new ADR, an adversarial audit, research | opus:high |
 | Lore, an ambiguous triage | opus:high |
 
 An ADR or lore dispatch tells the peer to check every statement and worked example against trunk and the domain function that computes it, never against a comment or a PR body.
 
 Reviewers never drop a step: they are the gate that holds the quality row 1 gives up. A row that draws two first-review FIX FIRST verdicts for one criterion goes up one step, noted in this section.
+
+Experiment (owner, 2026-12-21): with Opus 5.6, row 2 and its `pr-reviewer` went from opus:high to opus:medium, and the ADR row from fable:high to opus:high. The dispatch log does not record the model version: every row after #3009 is Opus 5.6.
 
 ## Execution Steps
 
