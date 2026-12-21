@@ -1,0 +1,39 @@
+package com.emm.mygame.backend.account.infrastructure.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.emm.mygame.backend.account.domain.PasswordHash;
+import com.emm.mygame.backend.account.domain.PasswordHasher;
+import com.emm.mygame.backend.account.domain.PasswordHasherContractTest;
+import org.junit.jupiter.api.Test;
+
+class PasswordHasherConfigurationTest extends PasswordHasherContractTest {
+
+  private static final PasswordHasher PASSWORDS =
+      new PasswordHasherConfiguration().passwordHasher();
+
+  private static final PasswordHash WRITTEN_BY_NODE =
+      new PasswordHash(
+          "$argon2id$v=19$m=19456,t=2,p=1$mfBKc40LooMrFAVwRAft3w$oxXmaQO39ha3A5h50XF2aGzWR/KwpFoRPfm5IvfW86Y");
+
+  @Override
+  protected PasswordHasher passwords() {
+    return PASSWORDS;
+  }
+
+  @Test
+  void hashes_with_argon2id_at_19_mib_two_passes_and_one_lane() {
+    assertThat(PASSWORDS.hashOf("a-test-password").value())
+        .startsWith("$argon2id$v=19$m=19456,t=2,p=1$");
+  }
+
+  @Test
+  void matches_the_accented_password_of_a_hash_node_wrote() {
+    assertThat(PASSWORDS.matches(WRITTEN_BY_NODE, "contraseña-de-prueba-ñ-😀")).isTrue();
+  }
+
+  @Test
+  void refuses_another_password_against_a_hash_node_wrote() {
+    assertThat(PASSWORDS.matches(WRITTEN_BY_NODE, "contrasena-de-prueba-n-😀")).isFalse();
+  }
+}
