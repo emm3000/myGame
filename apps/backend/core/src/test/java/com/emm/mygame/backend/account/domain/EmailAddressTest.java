@@ -1,6 +1,7 @@
 package com.emm.mygame.backend.account.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -40,6 +41,17 @@ class EmailAddressTest {
       })
   void refuses_a_text_that_is_no_address(String text) {
     assertThat(EMAIL.matcher(text).matches()).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"ana@localhost", " ana@example.com", "ana@example.com\n"})
+  void a_malformed_address_is_refused_untrimmed(String written) {
+    assertThatThrownBy(() -> EmailAddress.of(written)).isInstanceOf(MalformedEmailException.class);
+  }
+
+  @Test
+  void never_prints_its_value() {
+    assertThat(EmailAddress.of("ana@example.com").toString().contains("ana")).isFalse();
   }
 
   @Test

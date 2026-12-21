@@ -4,6 +4,7 @@ import com.emm.mygame.backend.account.domain.AccountException;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
 import com.emm.mygame.backend.account.domain.InvalidCredentialsException;
 import com.emm.mygame.backend.account.domain.MailNotSentException;
+import com.emm.mygame.backend.account.domain.MalformedEmailException;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
 import com.emm.mygame.backend.account.domain.WeakPasswordException;
 import com.emm.mygame.backend.platform.infrastructure.http.ApiError;
@@ -26,6 +27,8 @@ class AccountExceptionHandler {
       case InvalidCredentialsException _ -> invalidCredentials();
       case MailNotSentException _ ->
           ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new ApiError("MailNotSent"));
+      case MalformedEmailException _ ->
+          ResponseEntity.badRequest().body(new ApiError("MalformedEmail"));
       case TokenInvalidException _ ->
           ResponseEntity.badRequest().body(new ApiError("TokenInvalid"));
       case WeakPasswordException _ ->
