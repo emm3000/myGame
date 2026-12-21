@@ -9,7 +9,7 @@ export { inMemoryPendingReviews } from '#learning/reviews/testing/inMemoryPendin
 export { inMemoryReviewLog } from '#learning/reviews/testing/inMemoryReviewLog'
 export { inMemoryCards } from '#learning/testing/inMemoryCards'
 export { inMemoryLearnerWords, type OwnedWords } from '#learning/words/testing/inMemoryLearnerWords'
-export { fsrsCasesOf } from '#memory/testing/fsrsCasesOf'
+export { fsrsCasesEnteredAt, fsrsCasesOf } from '#memory/testing/fsrsCasesOf'
 export type { FsrsChain } from '#memory/testing/fsrsChainOf'
 export { inMemoryPlacements } from '#placement/testing/inMemoryPlacements'
 export { inMemoryUnitOfWork } from '#platform/testing/inMemoryUnitOfWork'
