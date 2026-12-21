@@ -34,6 +34,7 @@ class ServerFailureFilterTest extends SharedPostgres {
         "/fails",
         "/fails-with-an-error",
         "/fails-in-a-query",
+        "/fails-in-writing",
         FailingFilter.THROWS,
         FailingFilter.THROWS_AN_ERROR
       })
@@ -49,6 +50,7 @@ class ServerFailureFilterTest extends SharedPostgres {
     "/fails, IllegalStateException",
     "/fails-with-an-error, NoClassDefFoundError",
     "/fails-in-a-query, DataException 22P02",
+    "/fails-in-writing, HttpMessageNotWritableException",
     FailingFilter.THROWS + ", IllegalStateException",
     FailingFilter.THROWS_AN_ERROR + ", NoClassDefFoundError"
   })
@@ -68,6 +70,7 @@ class ServerFailureFilterTest extends SharedPostgres {
         "/fails",
         "/fails-with-an-error",
         "/fails-in-a-query",
+        "/fails-in-writing",
         FailingFilter.THROWS,
         FailingFilter.THROWS_AN_ERROR
       })
@@ -101,6 +104,27 @@ class ServerFailureFilterTest extends SharedPostgres {
     assertThat(failureLines(output)).singleElement().asString().contains("POST " + path + " 500");
     assertThat(output)
         .doesNotContain("query-secret", "cookie-secret", "bearer-secret", "body-secret");
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "body-secret",
+        "{\"token\":\"body-secret\"",
+        "{\"token\":\"\",\"body-secret\":1}",
+        "{\"token\":[\"body-secret\"]}"
+      })
+  void a_malformed_body_writes_nothing_it_held(String body, CapturedOutput output)
+      throws Exception {
+    HttpResponse<String> answer =
+        RealPort.send(
+            RealPort.request(port, "/auth/verify-email")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build());
+
+    assertThat(answer.statusCode()).isEqualTo(400);
+    assertThat(failureLines(output)).isEmpty();
+    assertThat(output).doesNotContain("body-secret");
   }
 
   private static List<String> failureLines(CapturedOutput output) {

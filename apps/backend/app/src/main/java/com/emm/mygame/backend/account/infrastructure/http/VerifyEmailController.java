@@ -2,6 +2,7 @@ package com.emm.mygame.backend.account.infrastructure.http;
 
 import com.emm.mygame.backend.account.application.verifyemail.VerifyEmail;
 import com.emm.mygame.backend.account.application.verifyemail.VerifyEmailCommand;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,7 +20,7 @@ class VerifyEmailController {
 
   @PostMapping("/auth/verify-email")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  void verifyEmail(@RequestBody VerifyEmailRequest request) {
+  void verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
     verifyEmail.execute(new VerifyEmailCommand(request.token()));
   }
 }

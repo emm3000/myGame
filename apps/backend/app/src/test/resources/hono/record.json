@@ -109,5 +109,327 @@
         }
       }
     ]
+  },
+  {
+    "instant": "2026-12-20T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', '2026-12-19T08:00:00Z', 'es')",
+      "INSERT INTO account_tokens (token_digest, player_id, kind, expires_at) VALUES (encode(sha256('live-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', '2026-12-21T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-verify-token\",\"email\":\"ana@example.com\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":5}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":5.5}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":true}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "[\"live-verify-token\"]"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "\"live-verify-token\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-verify-token\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-verify-token\"} trailing"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"live-verify-token\"}{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\" \"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "{\"token\":\"token-nobody-was-sent\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "body": "{\"token\":\"token-nobody-was-sent\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/xml"
+          },
+          "body": "{\"token\":\"token-nobody-was-sent\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "not a media type"
+          },
+          "body": "{\"token\":\"token-nobody-was-sent\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {},
+          "body": "{\"token\":\"token-nobody-was-sent\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"TokenInvalid\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"token-nobody-was-sent\",\"token\":\"live-verify-token\"}"
+        },
+        "answer": {
+          "status": 204,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
   }
 ]
