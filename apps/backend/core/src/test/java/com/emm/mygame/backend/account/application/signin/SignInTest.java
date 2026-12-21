@@ -3,13 +3,13 @@ package com.emm.mygame.backend.account.application.signin;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.emm.mygame.backend.account.domain.InMemoryPasswordHasher;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
 import com.emm.mygame.backend.account.domain.InMemorySessionRepository;
 import com.emm.mygame.backend.account.domain.InMemoryTokenGenerator;
 import com.emm.mygame.backend.account.domain.InvalidCredentialsException;
 import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
+import com.emm.mygame.backend.account.domain.PlayerCredentials;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.SignedIn;
 import com.emm.mygame.backend.account.domain.TokenDigest;
@@ -27,53 +27,26 @@ class SignInTest {
   private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
   private static final Instant IN_THIRTY_DAYS = NOW.plus(Duration.ofDays(30));
   private static final PlayerId ANA = new PlayerId(new UUID(0, 1));
-  private static final String ANAS_EMAIL = "ana@example.com";
-  private static final String ANAS_PASSWORD = "piedra-y-oro";
-  private static final String WRONG_PASSWORD = "lana-y-hierro";
   private static final TokenDigest NEW_SESSION = TokenDigest.of("new-session");
 
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
-  private final CountingPasswordHasher passwords = new CountingPasswordHasher();
   private final InMemorySessionRepository sessions = new InMemorySessionRepository();
   private final SignIn signIn =
       new SignIn(
           players,
-          passwords,
           new InMemoryTokenGenerator("new-session"),
           sessions,
           Clock.fixed(NOW, ZoneOffset.UTC));
 
-  private static class CountingPasswordHasher extends InMemoryPasswordHasher {
-
-    private int checks;
-
-    @Override
-    public boolean matches(PasswordHash stored, String password) {
-      checks++;
-      return super.matches(stored, password);
-    }
-
-    @Override
-    public boolean matchesDecoy(String password) {
-      checks++;
-      return super.matchesDecoy(password);
-    }
-  }
-
   @BeforeEach
   void register_ana() {
-    var ana = new Player(ANA, ANAS_EMAIL, Scaffold.ES, 0, null);
-    players.add(ana, passwords.hashOf(ANAS_PASSWORD), NOW);
-  }
-
-  @Test
-  void answers_the_player_whose_email_and_password_match() {
-    assertThat(signInAs(ANAS_EMAIL, ANAS_PASSWORD).player().id()).isEqualTo(ANA);
+    var ana = new Player(ANA, "ana@example.com", Scaffold.ES, 0, null);
+    players.add(ana, new PasswordHash("checked-hash"), NOW);
   }
 
   @Test
   void opens_a_session_of_thirty_days_for_the_token_it_answers() {
-    SignedIn signedIn = signInAs(ANAS_EMAIL, ANAS_PASSWORD);
+    SignedIn signedIn = signIn.execute(new SignInCommand(anasCredentials()));
 
     assertThat(signedIn.token().value()).isEqualTo("new-session");
     assertThat(signedIn.expiresAt()).isEqualTo(IN_THIRTY_DAYS);
@@ -82,22 +55,26 @@ class SignInTest {
   }
 
   @Test
-  void refuses_a_wrong_password_after_one_check() {
-    assertThatThrownBy(() -> signInAs(ANAS_EMAIL, WRONG_PASSWORD))
-        .isInstanceOf(InvalidCredentialsException.class);
+  void refuses_a_password_reset_since_it_was_checked() {
+    PlayerCredentials checked = anasCredentials();
+    players.storePasswordHash(ANA, new PasswordHash("reset-hash"));
 
-    assertThat(passwords.checks).isEqualTo(1);
+    assertThatThrownBy(() -> signIn.execute(new SignInCommand(checked)))
+        .isInstanceOf(InvalidCredentialsException.class);
+    assertThat(sessions.renew(NEW_SESSION, NOW, IN_THIRTY_DAYS)).isEmpty();
   }
 
   @Test
-  void refuses_an_unknown_email_after_one_check() {
-    assertThatThrownBy(() -> signInAs("nobody@example.com", WRONG_PASSWORD))
-        .isInstanceOf(InvalidCredentialsException.class);
+  void answers_the_player_as_stored_once_the_password_is_checked() {
+    PlayerCredentials checked = anasCredentials();
+    players.storeScaffold(ANA, Scaffold.NONE);
 
-    assertThat(passwords.checks).isEqualTo(1);
+    assertThat(signIn.execute(new SignInCommand(checked)).player())
+        .usingRecursiveComparison()
+        .isEqualTo(new Player(ANA, "ana@example.com", Scaffold.NONE, 1, null));
   }
 
-  private SignedIn signInAs(String email, String password) {
-    return signIn.execute(new SignInCommand(email, password));
+  private PlayerCredentials anasCredentials() {
+    return players.findCredentials("ana@example.com").orElseThrow();
   }
 }

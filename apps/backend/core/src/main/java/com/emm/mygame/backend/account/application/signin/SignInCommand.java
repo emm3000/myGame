@@ -1,9 +1,5 @@
 package com.emm.mygame.backend.account.application.signin;
 
-public record SignInCommand(String email, String password) {
+import com.emm.mygame.backend.account.domain.PlayerCredentials;
 
-  @Override
-  public String toString() {
-    return "SignInCommand[email=redacted, password=redacted]";
-  }
-}
+public record SignInCommand(PlayerCredentials checkedCredentials) {}

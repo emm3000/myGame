@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.account.application.signin;
+package com.emm.mygame.backend.account.application.checkpassword;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -20,15 +20,15 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(PoolWatchingHasher.WatchedPool.class)
-class SignInTransactionTest extends SharedPostgres {
+class CheckPasswordTransactionTest extends SharedPostgres {
 
   private static final String ANAS_PASSWORD = "piedra-y-oro";
 
-  private final SignIn signIn;
+  private final CheckPassword checkPassword;
   private final PoolWatchingHasher passwords;
 
-  SignInTransactionTest(SignIn signIn, PoolWatchingHasher passwords) {
-    this.signIn = signIn;
+  CheckPasswordTransactionTest(CheckPassword checkPassword, PoolWatchingHasher passwords) {
+    this.checkPassword = checkPassword;
     this.passwords = passwords;
   }
 
@@ -42,14 +42,15 @@ class SignInTransactionTest extends SharedPostgres {
 
   @Test
   void no_connection_is_in_use_while_a_known_email_is_checked() {
-    signIn.execute(new SignInCommand("ana@example.com", ANAS_PASSWORD));
+    checkPassword.execute(new CheckPasswordCommand("ana@example.com", ANAS_PASSWORD));
 
     assertThat(passwords.connectionsInUseAtEachCall()).containsExactly(0);
   }
 
   @Test
   void no_connection_is_in_use_while_an_unknown_email_is_checked() {
-    assertThatThrownBy(() -> signIn.execute(new SignInCommand("nobody@example.com", ANAS_PASSWORD)))
+    assertThatThrownBy(() ->
+            checkPassword.execute(new CheckPasswordCommand("nobody@example.com", ANAS_PASSWORD)))
         .isInstanceOf(InvalidCredentialsException.class);
 
     assertThat(passwords.connectionsInUseAtEachCall()).containsExactly(0);
