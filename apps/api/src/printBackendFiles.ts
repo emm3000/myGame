@@ -12,7 +12,8 @@ import {
 import { chromeLessonIdsOf } from './chromeLessonIdsOf'
 import { dumpSchema } from './dumpSchema'
 import { firstDifferingLineOf } from './firstDifferingLineOf'
-import { type RecordedSitting, recordContent, recordSittings } from './recordSittings'
+import { recordContent } from './recordContent'
+import { type RecordedSitting, recordSittings } from './recordSittings'
 import { writeRecordFiles } from './writeRecordFiles'
 
 const withClient = async (
