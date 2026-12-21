@@ -15,14 +15,21 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @ImportRuntimeHints(LessonsConfiguration.ShippedFilesHints.class)
-@RegisterReflectionForBinding({CurriculumFile.class, LessonFile.class})
+@RegisterReflectionForBinding({
+  CurriculumFile.class,
+  LessonFile.class,
+  LexiconEntry.class,
+  LexiconEntry.Gloss.class,
+  GrammarFile.class,
+  GrammarFile.Structure.class
+})
 class LessonsConfiguration {
 
   static class ShippedFilesHints implements RuntimeHintsRegistrar {
 
     @Override
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
-      hints.resources().registerPattern("lessons/*.json");
+      hints.resources().registerPattern("lessons/*.json").registerPattern("lessons/ngsl-1.2.csv");
     }
   }
 
@@ -35,8 +42,10 @@ class LessonsConfiguration {
   @Bean
   ChromeLessons chromeLessons(LessonFiles files) {
     return new ChromeLessons(
-        files.chromeLessons().stream()
-            .map(lesson -> new ChromeLesson(lesson.id(), lesson.wordIds()))
-            .toList());
+        files.chromeLessons().stream().map(LessonsConfiguration::chromeLessonOf).toList());
+  }
+
+  private static ChromeLesson chromeLessonOf(LessonOfFiles lesson) {
+    return new ChromeLesson(lesson.id(), lesson.words().stream().map(LexiconEntry::id).toList());
   }
 }

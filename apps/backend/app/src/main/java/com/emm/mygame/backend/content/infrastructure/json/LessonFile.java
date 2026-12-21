@@ -8,5 +8,8 @@ record LessonFile(String id, List<String> wordIds) {
 
   LessonFile {
     wordIds = List.copyOf(wordIds);
+    if (wordIds.isEmpty()) {
+      throw new IllegalArgumentException("a lesson names no word");
+    }
   }
 }
