@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.account;
 
+import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.TokenDigest;
@@ -36,6 +37,13 @@ public final class AccountRows {
         .param("scaffold", player.scaffold().name().toLowerCase(Locale.ROOT))
         .param("scaffoldVersion", player.scaffoldVersion())
         .update();
+  }
+
+  public static PasswordHash passwordHashOf(JdbcClient jdbc, PlayerId id) {
+    return jdbc.sql("select password_hash from players where id = ?")
+        .param(id.value())
+        .query((row, _) -> new PasswordHash(row.getString(1)))
+        .single();
   }
 
   public static void openSession(JdbcClient jdbc, TokenDigest digest, Instant expiresAt) {

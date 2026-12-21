@@ -25,4 +25,9 @@ interface PlayerJpaRepository extends JpaRepository<PlayerEntity, UUID> {
       values (:id, :email, :passwordHash, :createdAt, cast(:scaffold as scaffold))
       """)
   void add(UUID id, String email, String passwordHash, Instant createdAt, String scaffold);
+
+  @Transactional
+  @Modifying
+  @NativeQuery("update players set password_hash = :passwordHash where id = :id")
+  void storePasswordHash(UUID id, String passwordHash);
 }

@@ -8,6 +8,7 @@ import java.util.Optional;
 public class InMemoryPlayerRepository implements PlayerRepository {
 
   private final Map<PlayerId, Player> players = new HashMap<>();
+  private final Map<PlayerId, PasswordHash> passwordHashes = new HashMap<>();
 
   public void register(Player player) {
     players.put(player.id(), copyOf(player, player.scaffoldVersion()));
@@ -29,6 +30,7 @@ public class InMemoryPlayerRepository implements PlayerRepository {
       throw new EmailTakenException();
     }
     register(player);
+    passwordHashes.put(player.id(), passwordHash);
   }
 
   @Override
@@ -41,6 +43,18 @@ public class InMemoryPlayerRepository implements PlayerRepository {
       throw new IllegalStateException("No player registered as " + player.id());
     }
     players.put(player.id(), copyOf(player, stored.scaffoldVersion()));
+  }
+
+  @Override
+  public void storePasswordHash(PlayerId id, PasswordHash hash) {
+    if (!players.containsKey(id)) {
+      throw new IllegalStateException("No player registered as " + id);
+    }
+    passwordHashes.put(id, hash);
+  }
+
+  public PasswordHash passwordHashOf(PlayerId id) {
+    return passwordHashes.get(id);
   }
 
   private static Player copyOf(Player player, int scaffoldVersion) {

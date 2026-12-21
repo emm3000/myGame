@@ -182,5 +182,10 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
     protected void register(Player player) {
       AccountRows.register(jdbc, player);
     }
+
+    @Override
+    protected PasswordHash passwordHashOf(PlayerId id) {
+      return AccountRows.passwordHashOf(jdbc, id);
+    }
   }
 }

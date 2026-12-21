@@ -12,4 +12,6 @@ public interface PlayerRepository {
   void lock(PlayerId id);
 
   void save(Player player);
+
+  void storePasswordHash(PlayerId id, PasswordHash hash);
 }

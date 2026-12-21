@@ -13,4 +13,9 @@ class InMemoryPlayerRepositoryTest extends PlayerRepositoryContractTest {
   protected void register(Player player) {
     players.register(player);
   }
+
+  @Override
+  protected PasswordHash passwordHashOf(PlayerId id) {
+    return players.passwordHashOf(id);
+  }
 }
