@@ -28,7 +28,7 @@ final class PlacementWordMapper {
         wordsInOrder.stream()
             .collect(
                 Collectors.groupingBy(
-                    word -> bandOf(word.getId().band()),
+                    word -> Band.of(word.getId().band()),
                     LinkedHashMap::new,
                     Collectors.mapping(PlacementWordEntity::wordId, Collectors.toList())));
     return wordIdsByBand.entrySet().stream()
@@ -41,15 +41,6 @@ final class PlacementWordMapper {
       case ONE -> 1;
       case TWO -> 2;
       case THREE -> 3;
-    };
-  }
-
-  static Band bandOf(int storedNumber) {
-    return switch (storedNumber) {
-      case 1 -> Band.ONE;
-      case 2 -> Band.TWO;
-      case 3 -> Band.THREE;
-      default -> throw new IllegalStateException("Stored band " + storedNumber + " is unknown");
     };
   }
 }

@@ -15,38 +15,43 @@ final class CardMapper {
   private CardMapper() {}
 
   static HeldCard toDomain(CardEntity entity) {
-    MemoryCard card =
-        entity.lastReviewAt() == null ? enteredCardOf(entity) : reviewedCardOf(entity);
-    return new HeldCard(entity.id().wordId(), card);
+    return new HeldCard(entity.id().wordId(), memoryCardOf(entity.columns()));
   }
 
-  private static EnteredCard enteredCardOf(CardEntity entity) {
-    boolean isAsItEntered =
-        entity.state() == CardState.LEARNING && entity.step() == 0 && entity.retainedAt() == null;
+  static HeldCard toDomain(AggregatedCard aggregated) {
+    return new HeldCard(aggregated.wordId(), memoryCardOf(aggregated.columns()));
+  }
+
+  private static MemoryCard memoryCardOf(CardColumns columns) {
+    return columns.lastReviewAt() == null ? enteredCardOf(columns) : reviewedCardOf(columns);
+  }
+
+  private static EnteredCard enteredCardOf(CardColumns columns) {
+    boolean isAsItEntered = columns.step() == 0 && !columns.isRetained();
     if (!isAsItEntered) {
       throw new IllegalStateException("A stored card with no review is not as it entered");
     }
-    return new EnteredCard(entity.enteredAt().truncatedTo(ChronoUnit.MILLIS));
+    return new EnteredCard(columns.enteredAt().truncatedTo(ChronoUnit.MILLIS));
   }
 
-  private static MemoryCard reviewedCardOf(CardEntity entity) {
-    Instant enteredAt = entity.enteredAt().truncatedTo(ChronoUnit.MILLIS);
-    boolean isRetained = entity.retainedAt() != null;
-    RecalledMemory memory = memoryOf(entity);
-    return switch (entity.state()) {
+  private static MemoryCard reviewedCardOf(CardColumns columns) {
+    Instant enteredAt = columns.enteredAt().truncatedTo(ChronoUnit.MILLIS);
+    boolean isRetained = columns.isRetained();
+    RecalledMemory memory = memoryOf(columns);
+    return switch (columns.state()) {
       case LEARNING ->
-          new CardOnStep(enteredAt, StepPhase.LEARNING, entity.step(), memory, isRetained);
+          new CardOnStep(enteredAt, StepPhase.LEARNING, columns.step(), memory, isRetained);
       case RELEARNING ->
-          new CardOnStep(enteredAt, StepPhase.RELEARNING, entity.step(), memory, isRetained);
+          new CardOnStep(enteredAt, StepPhase.RELEARNING, columns.step(), memory, isRetained);
       case REVIEW -> new CardInReview(enteredAt, memory, isRetained);
     };
   }
 
-  private static RecalledMemory memoryOf(CardEntity entity) {
+  private static RecalledMemory memoryOf(CardColumns columns) {
     return new RecalledMemory(
-        entity.stability(),
-        entity.difficulty(),
-        entity.lastReviewAt().truncatedTo(ChronoUnit.MILLIS),
-        entity.lastRating());
+        columns.stability(),
+        columns.difficulty(),
+        columns.lastReviewAt().truncatedTo(ChronoUnit.MILLIS),
+        columns.lastRating());
   }
 }
