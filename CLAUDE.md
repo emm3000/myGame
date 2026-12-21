@@ -67,7 +67,7 @@ Path-scoped, loaded when matching files are touched:
 | `.claude/rules/android-architecture.md` | `apps/android`: the client as renderer, modules and `checkModuleBoundaries`, the generated contract, the bearer session, time and the projection, MVI |
 | `.claude/rules/android-testing.md` | Android tests: sentence names, Turbine, fakes over mocks |
 | `.claude/rules/java-style.md` | Java in `apps/backend`: comment policy, `var`, idioms, names by layer, file names, structure limits, each with its source |
-| `.claude/rules/backend-architecture.md` | `apps/backend`: the two modules, the layers, use cases, persistence, the sealed refusals and their advice, Hono's wire, the player's lock, the one event, time |
+| `.claude/rules/backend-architecture.md` | `apps/backend`: the two modules, the layers, use cases, persistence, the sealed refusals and their advice, Hono's wire, the player's lock, events, time |
 | `.claude/rules/backend-testing.md` | Backend tests: sentence names, fakes over mocks, a fixed `Clock`, Testcontainers, the record and the FSRS cases |
 | `.claude/rules/ui-components.md` | Every client's UI: one token-defined design system, touch targets, states, accessibility floor, icons |
 | `.claude/rules/verification.md` | Required evidence per changed area and how to report it |

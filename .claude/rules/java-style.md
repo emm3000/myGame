@@ -51,7 +51,7 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
 | Entity | noun, a class | `Card` | `<feature>.domain` |
 | Value object | noun, a record | `WordId`, `Schedule` | `<feature>.domain` |
 | Repository | entity + `Repository`, an interface | `CardRepository` | `<feature>.domain` |
-| Other port | noun + role, an interface | `DomainEventPublisher`, `PasswordHasher` | `<feature>.domain` |
+| Other port | noun + role, an interface | `PasswordHasher`, `TokenGenerator` | `<feature>.domain` |
 | Refusal | area + `Exception`, sealed; each member kind + `Exception` | `ReviewException`, `ReviewNotDueException` | `<feature>.domain` |
 | Use case | verb phrase, one public `execute` | `AnswerReview` | `<feature>.application.<action>` |
 | Command | use case + `Command`, a record | `AnswerReviewCommand` | beside its use case |
