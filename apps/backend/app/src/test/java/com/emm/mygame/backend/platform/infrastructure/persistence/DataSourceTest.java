@@ -1,15 +1,20 @@
 package com.emm.mygame.backend.platform.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import com.emm.mygame.backend.SharedPostgres;
 import com.zaxxer.hikari.HikariDataSource;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.orm.jpa.support.OpenEntityManagerInViewInterceptor;
 
@@ -65,5 +70,30 @@ class DataSourceTest extends SharedPostgres {
   @Test
   void no_request_keeps_a_persistence_context_open() {
     assertThat(openInView.stream()).isEmpty();
+  }
+
+  @Test
+  void a_broken_unique_constraint_puts_no_email_in_a_message() {
+    Throwable failure =
+        catchThrowable(() ->
+            jdbc.sql(
+                    """
+                    insert into players (id, email, password_hash, created_at, scaffold)
+                    select gen_random_uuid(), :email, 'x', now(), 'es'
+                    from generate_series(1, 2)
+                    """)
+                .param("email", "ana@example.com")
+                .update());
+
+    assertThat(failure).isInstanceOf(DuplicateKeyException.class);
+    assertThat(messagesOf(failure))
+        .contains("players_email_unique")
+        .doesNotContain("ana@example.com");
+  }
+
+  private static String messagesOf(Throwable failure) {
+    return Stream.iterate(failure, Objects::nonNull, Throwable::getCause)
+        .map(Throwable::getMessage)
+        .collect(Collectors.joining("\n"));
   }
 }

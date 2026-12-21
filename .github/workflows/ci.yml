@@ -375,6 +375,7 @@ jobs:
           }
           probe /health '{"status":"ok"} 200'
           probe /health '{"status":"ok"} 200' --header 'Cookie: session=probe-cookie junk'
+          probe /health ' 400' --header 'Authorization : Bearer probe-bearer' --output /dev/null
           probe /no-such-path '404 Not Found 404'
           probe /auth/verify-email '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent"}'
           probe /auth/verify-email ' 400' --json '{"token":"nobody-was-sent","email":"ana@example.com"}'
@@ -383,8 +384,8 @@ jobs:
           probe /auth/verify-email ' 204' --json '{"token":"probe-verify-token"}'
           probe /auth/sign-out ' 401' --request POST
           probe /auth/sign-out ' 204' --request POST --header 'Authorization: Bearer probe-session'
-          if docker logs backend-native 2>&1 | grep 'probe-cookie'; then
-            echo "::error::the container's log holds a cookie"
+          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer'; then
+            echo "::error::the container's log holds a cookie or a bearer token"
             failed=1
           fi
           exit "$failed"
