@@ -71,13 +71,25 @@ class AnswerPlacementControllerTest extends SharedPostgres {
   }
 
   @ParameterizedTest
-  @CsvSource({"1.5, 5656d7ff, 400", "1, word-1, 400", "2, 5656d7ff, 409"})
-  void a_refused_answer_has_no_body_and_stores_no_score(String band, String choiceId, int status) {
+  @CsvSource({
+    "1e400, 5656d7ff, 400",
+    "'\"NaN\"', 5656d7ff, 400",
+    "1.5, 5656d7ff, 400",
+    "1, word-1, 400",
+    "2, 5656d7ff, 409"
+  })
+  void a_refused_answer_has_no_body(String band, String choiceId, int status) {
     assertThat(answer(band, choiceId))
         .hasStatus(status)
         .hasBodyTextEqualTo("")
         .headers()
         .doesNotContainHeader(HttpHeaders.CONTENT_TYPE);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1.5, 5656d7ff", "1, word-1", "2, 5656d7ff"})
+  void a_refused_answer_stores_no_score(String band, String choiceId) {
+    answer(band, choiceId);
 
     assertThat(placements.find(AccountRows.ANA)).contains(takenWith());
   }
