@@ -554,6 +554,7 @@ A sentence not named here stands.
 | Where | The sentence | Read now |
 |---|---|---|
 | Amendment of 2026-12-20, proposal 6 | *`mygame-backend` is deployed by hand once, at the close of each slice* | it is deployed by hand once, as the last step of the Java work (#2937). No slice waits for a deploy |
+| 7, *What the numbers hold* | *Once started, the backend's `/health` queries nothing, so what a fresh pooled connection costs after 10 idle seconds is measured by the first slice whose route queries* | it is measured at the one hand deploy (#2937) |
 
 The rest of proposal 6 stands for that deploy: before it, Drizzle's
 migrations, at the printed commit, give the Neon branch its schema, and
