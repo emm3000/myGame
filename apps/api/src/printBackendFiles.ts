@@ -11,6 +11,7 @@ import {
 } from '#platform/infrastructure/persistence/recreateDatabase'
 import { dumpSchema } from './dumpSchema'
 import { firstDifferingLineOf } from './firstDifferingLineOf'
+import { fsrsCasesText } from './fsrsCasesText.testSupport'
 import { DeclaredOperationsSchema } from './missingStatusesOf'
 import { recordContent } from './recordContent'
 import { type RecordedSitting, recordSittings } from './recordSittings'
@@ -36,6 +37,9 @@ const shippedResources = fileURLToPath(
 )
 const testResources = fileURLToPath(
   new URL('../../backend/app/src/test/resources/', import.meta.url),
+)
+const sharedTestResources = fileURLToPath(
+  new URL('../../backend/core/src/testFixtures/resources/', import.meta.url),
 )
 
 const writeBackendFile = (file: string, text: string): void => {
@@ -76,4 +80,5 @@ writeRecordFiles(join(testResources, 'hono'), records, openApiDocument)
 writeBackendFile(join(testResources, 'db/migration/V1__baseline.sql'), baseline)
 replaceFolder(join(shippedContent, 'lessons'), join(shippedResources, 'lessons'))
 replaceFolder(join(recordContent, 'lessons'), join(testResources, 'record-lessons'))
+writeBackendFile(join(sharedTestResources, 'fsrs-cases.json'), fsrsCasesText())
 writeBackendFile(join(testResources, 'printed-at.txt'), printedAt)
