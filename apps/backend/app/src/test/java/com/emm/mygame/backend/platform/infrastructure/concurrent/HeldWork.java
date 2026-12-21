@@ -3,9 +3,7 @@ package com.emm.mygame.backend.platform.infrastructure.concurrent;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 final class HeldWork implements Runnable {
 
@@ -40,17 +38,8 @@ final class HeldWork implements Runnable {
     }
   }
 
-  boolean startsSoon() {
-    try {
-      runner.get(STARTS_WITHIN.toSeconds(), TimeUnit.SECONDS);
-      return true;
-    } catch (InterruptedException | ExecutionException | TimeoutException neverStarted) {
-      return false;
-    }
-  }
-
-  boolean hasStarted() {
-    return runner.isDone();
+  CompletableFuture<Thread> runner() {
+    return runner;
   }
 
   private Thread startedRunner() {
