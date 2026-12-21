@@ -2,13 +2,19 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import java.util.List;
 
-record LessonFiles(CurriculumFile curriculum, List<LessonFile> lessons) {
+record LessonFiles(
+    CurriculumFile curriculum,
+    List<LessonOfFiles> lessons,
+    List<LexiconEntry> lexicon,
+    GrammarFile grammar,
+    HeadwordList headwords) {
 
   LessonFiles {
     lessons = List.copyOf(lessons);
+    lexicon = List.copyOf(lexicon);
   }
 
-  List<LessonFile> chromeLessons() {
+  List<LessonOfFiles> chromeLessons() {
     return lessons.stream().limit(curriculum.chromeLessonCount()).toList();
   }
 }

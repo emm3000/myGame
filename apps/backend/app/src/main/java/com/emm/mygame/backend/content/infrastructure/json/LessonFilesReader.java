@@ -1,10 +1,15 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.core.io.Resource;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectReader;
 import tools.jackson.databind.json.JsonMapper;
 
 class LessonFilesReader {
@@ -19,29 +24,59 @@ class LessonFilesReader {
 
   LessonFiles read() throws IOException {
     CurriculumFile curriculum =
-        parsed(folder.createRelative("curriculum.json"), CurriculumFile.class);
-    List<LessonFile> lessons = new ArrayList<>();
+        parsed(file("curriculum.json"), json.readerFor(CurriculumFile.class));
+    List<LexiconEntry> lexicon =
+        parsed(file("words.json"), json.readerForListOf(LexiconEntry.class));
+    Map<String, LexiconEntry> entries =
+        lexicon.stream()
+            .collect(Collectors.toMap(LexiconEntry::id, Function.identity(), (first, _) -> first));
+    List<LessonOfFiles> lessons = new ArrayList<>();
     for (String lessonId : curriculum.lessonIds()) {
-      lessons.add(lessonNamed(lessonId));
+      lessons.add(lessonNamed(lessonId, entries));
     }
-    return new LessonFiles(curriculum, lessons);
+    GrammarFile grammar = parsed(file("grammar.json"), json.readerFor(GrammarFile.class));
+    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords());
   }
 
-  private LessonFile lessonNamed(String lessonId) throws IOException {
-    Resource file = folder.createRelative(lessonId + ".json");
-    LessonFile lesson = parsed(file, LessonFile.class);
+  private LessonOfFiles lessonNamed(String lessonId, Map<String, LexiconEntry> entries)
+      throws IOException {
+    Resource file = file(lessonId + ".json");
+    LessonFile lesson = parsed(file, json.readerFor(LessonFile.class));
     if (!lessonId.equals(lesson.id())) {
       throw new IllegalStateException(
           "%s names %s, not %s".formatted(file.getDescription(), lesson.id(), lessonId));
     }
-    return lesson;
+    for (String wordId : lesson.wordIds()) {
+      if (!entries.containsKey(wordId)) {
+        throw new IllegalStateException(
+            "%s names %s, which is not in the lexicon".formatted(file.getDescription(), wordId));
+      }
+    }
+    return new LessonOfFiles(lessonId, lesson.wordIds().stream().map(entries::get).toList());
   }
 
-  private <T> T parsed(Resource file, Class<T> type) throws IOException {
+  private HeadwordList headwords() throws IOException {
+    Resource file = file("ngsl-1.2.csv");
     try {
-      return json.readValue(file.getContentAsByteArray(), type);
-    } catch (JacksonException malformed) {
-      throw new IllegalStateException(file.getDescription() + " is malformed", malformed);
+      return HeadwordList.parse(file.getContentAsString(StandardCharsets.UTF_8));
+    } catch (IllegalArgumentException malformed) {
+      throw malformed(file, malformed);
     }
+  }
+
+  private <T> T parsed(Resource file, ObjectReader reader) throws IOException {
+    try {
+      return reader.readValue(file.getContentAsByteArray());
+    } catch (JacksonException malformed) {
+      throw malformed(file, malformed);
+    }
+  }
+
+  private Resource file(String name) throws IOException {
+    return folder.createRelative(name);
+  }
+
+  private static IllegalStateException malformed(Resource file, RuntimeException cause) {
+    return new IllegalStateException(file.getDescription() + " is malformed", cause);
   }
 }
