@@ -29,7 +29,14 @@ class DraftedLessons {
   void addEntry(String id, String lemma, String gloss, String definition) {
     entries.add(
         """
-        {"id": "%s", "lemma": "%s", "gloss": {"es": "%s"}, "definition": "%s"}
+        {
+          "id": "%s",
+          "lemma": "%s",
+          "partOfSpeech": "noun",
+          "frames": [{ "frame": "It is here.", "gappedFrame": "It is ____." }],
+          "gloss": { "es": "%s" },
+          "definition": "%s"
+        }
         """
             .formatted(id, lemma, gloss, definition));
   }

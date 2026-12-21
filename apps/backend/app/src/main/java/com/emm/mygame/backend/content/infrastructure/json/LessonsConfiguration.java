@@ -24,7 +24,11 @@ import tools.jackson.databind.json.JsonMapper;
   CurriculumFile.FeedbackBudget.class,
   LessonFile.class,
   LexiconEntry.class,
+  LexiconEntry.PartOfSpeech.class,
+  LexiconEntry.Source.class,
   LexiconEntry.Gloss.class,
+  LexiconEntry.OffListMark.class,
+  LexiconFrame.class,
   GrammarFile.class,
   GrammarFile.Structure.class
 })
