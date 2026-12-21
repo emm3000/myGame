@@ -22,7 +22,7 @@ public class PlacementOffer {
     this.bands = bands;
   }
 
-  public boolean isOpenTo(List<BandStart> starts) {
+  public boolean isOfferedAfter(List<BandStart> starts) {
     return starts.isEmpty() && !bandsToAsk().isEmpty();
   }
 

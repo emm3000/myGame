@@ -17,26 +17,26 @@ class PlacementOfferTest {
   private final PlacementOffer offer = new PlacementOffer(words, bands);
 
   @Test
-  void is_open_while_no_band_is_started_and_band_1_can_be_asked() {
+  void is_offered_to_a_player_with_no_started_band() {
     fillBand(Band.ONE, 30);
 
-    assertThat(offer.isOpenTo(List.of())).isTrue();
+    assertThat(offer.isOfferedAfter(List.of())).isTrue();
   }
 
   @Test
-  void is_closed_once_a_band_is_started() {
+  void is_not_offered_once_a_band_is_started() {
     fillBand(Band.ONE, 30);
     var bandOneStart = new BandStart(Band.ONE, Instant.parse("2026-11-12T09:00:00Z"));
 
-    assertThat(offer.isOpenTo(List.of(bandOneStart))).isFalse();
+    assertThat(offer.isOfferedAfter(List.of(bandOneStart))).isFalse();
   }
 
   @Test
-  void is_closed_while_band_1_is_partly_drafted() {
+  void is_not_offered_while_band_1_is_partly_drafted() {
     fillBand(Band.ONE, 30);
     bands.listWord(Band.ONE, "undrafted");
 
-    assertThat(offer.isOpenTo(List.of())).isFalse();
+    assertThat(offer.isOfferedAfter(List.of())).isFalse();
   }
 
   @Test

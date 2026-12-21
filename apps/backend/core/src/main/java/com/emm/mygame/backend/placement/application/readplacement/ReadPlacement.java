@@ -45,7 +45,7 @@ public class ReadPlacement {
   }
 
   private PlacementView viewWithoutPlacement(PlayerId playerId) {
-    boolean isOffered = offer.isOpenTo(bandStarts.startsOf(playerId));
+    boolean isOffered = offer.isOfferedAfter(bandStarts.startsOf(playerId));
     return isOffered ? new OfferedPlacement() : new ClosedPlacement(List.of());
   }
 }

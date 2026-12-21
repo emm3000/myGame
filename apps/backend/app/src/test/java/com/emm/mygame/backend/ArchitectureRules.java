@@ -122,8 +122,8 @@ final class ArchitectureRules {
         @Override
         public void check(JavaClass origin, ConditionEvents events) {
           int ownPosition = positionOf(origin);
-          String unnamed = origin.getName() + " belongs to a feature the order does not name";
-          events.add(new SimpleConditionEvent(origin, ownPosition >= 0, unnamed));
+          String message = origin.getName() + " belongs to a feature the order does not name";
+          events.add(new SimpleConditionEvent(origin, ownPosition >= 0, message));
           for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
             JavaClass read = dependency.getTargetClass();
             boolean readsToItsRight =
