@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 class DraftedLessons {
 
@@ -45,8 +46,10 @@ class DraftedLessons {
     chromeLessonIds.add(lessonOf(wordId));
   }
 
-  void addLaterLessonOf(String wordId) {
-    laterLessonIds.add(lessonOf(wordId));
+  String addLaterLessonOf(String wordId) {
+    String lessonId = lessonOf(wordId);
+    laterLessonIds.add(lessonId);
+    return lessonId;
   }
 
   LessonFiles read() {
@@ -64,7 +67,9 @@ class DraftedLessons {
           "feedbackBudget": { "requestsPerPlayer": 20, "requestsPerGame": 30 }
         }
         """
-            .formatted(chromeLessonIds.size(), String.join(",", lessonIds)));
+            .formatted(
+                chromeLessonIds.size(),
+                lessonIds.stream().map(id -> '"' + id + '"').collect(Collectors.joining(","))));
     write("words.json", entries.toString());
     write(
         "grammar.json",
@@ -101,7 +106,7 @@ class DraftedLessons {
         {"id": "%s", "theme": "At home", "wordIds": ["%s"]}
         """
             .formatted(lessonId, wordId));
-    return '"' + lessonId + '"';
+    return lessonId;
   }
 
   private void write(String name, String text) {

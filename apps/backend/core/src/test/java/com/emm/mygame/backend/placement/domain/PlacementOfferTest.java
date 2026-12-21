@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.learning.curriculum.domain.Band;
 import com.emm.mygame.backend.learning.curriculum.domain.BandStart;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryBandCatalog;
+import com.emm.mygame.backend.platform.domain.InMemoryRandomSource;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -96,9 +97,29 @@ class PlacementOfferTest {
     assertThat(offer.bandsToAsk()).containsExactly(Band.ONE);
   }
 
+  @Test
+  void a_word_that_shares_its_headword_with_a_chrome_one_is_drawn() {
+    fillBand(Band.ONE, 29);
+    bands.listChromeWord(Band.ONE, "home");
+    words.add(
+        Band.ONE, new PlacementWord("word-home", "home", "home", "hogar", "where you live", false));
+
+    assertThat(offer.samplesDrawnWith(new InMemoryRandomSource()))
+        .flatExtracting(PlacementSample::wordIds)
+        .contains("word-home");
+  }
+
+  @Test
+  void a_band_with_an_undrafted_chrome_word_is_not_asked() {
+    fillBand(Band.ONE, 30);
+    bands.listChromeWord(Band.ONE, "undrafted");
+
+    assertThat(offer.bandsToAsk()).isEmpty();
+  }
+
   private void fillBand(Band band, int count) {
     addEntries(band, count, false);
-    bands.addLesson(band);
+    bands.addLesson(band, "lesson-of-band-" + band);
   }
 
   private void addEntries(Band band, int count, boolean isChrome) {

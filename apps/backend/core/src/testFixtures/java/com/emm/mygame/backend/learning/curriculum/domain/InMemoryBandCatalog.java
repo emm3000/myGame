@@ -2,22 +2,31 @@ package com.emm.mygame.backend.learning.curriculum.domain;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 
 public class InMemoryBandCatalog implements BandCatalog {
 
   private final Map<Band, List<BandWord>> words = new EnumMap<>(Band.class);
-  private final Set<Band> taughtBands = EnumSet.noneOf(Band.class);
+  private final Map<String, Band> lessonBands = new HashMap<>();
 
   public void listWord(Band band, String headword) {
-    words.computeIfAbsent(band, _ -> new ArrayList<>()).add(new BandWord(headword));
+    list(band, new BandWord(headword, false));
   }
 
-  public void addLesson(Band band) {
-    taughtBands.add(band);
+  public void listChromeWord(Band band, String headword) {
+    list(band, new BandWord(headword, true));
+  }
+
+  public void addLesson(Band band, String lessonId) {
+    lessonBands.put(lessonId, band);
+  }
+
+  @Override
+  public Optional<Band> bandOfLesson(String lessonId) {
+    return Optional.ofNullable(lessonBands.get(lessonId));
   }
 
   @Override
@@ -27,6 +36,10 @@ public class InMemoryBandCatalog implements BandCatalog {
 
   @Override
   public boolean hasLessons(Band band) {
-    return taughtBands.contains(band);
+    return lessonBands.containsValue(band);
+  }
+
+  private void list(Band band, BandWord word) {
+    words.computeIfAbsent(band, _ -> new ArrayList<>()).add(word);
   }
 }

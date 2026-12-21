@@ -13,21 +13,37 @@ import java.util.stream.Collectors;
 class BandCatalogAdapter implements BandCatalog {
 
   private final Map<Band, List<BandWord>> words;
-  private final Set<Band> taughtBands;
+  private final Map<String, Band> lessonBands;
 
   BandCatalogAdapter(LessonFiles files) {
+    Set<String> chromeHeadwords =
+        files.chromeLessons().stream()
+            .flatMap(lesson -> lesson.words().stream())
+            .map(word -> HeadwordList.headwordOf(word.lemma()))
+            .collect(Collectors.toUnmodifiableSet());
     this.words =
         files.bandHeadwords().bands().entrySet().stream()
             .collect(
                 Collectors.groupingBy(
                     Map.Entry::getValue,
                     Collectors.mapping(
-                        listed -> new BandWord(listed.getKey()), Collectors.toUnmodifiableList())));
-    this.taughtBands =
+                        listed ->
+                            new BandWord(
+                                listed.getKey(), chromeHeadwords.contains(listed.getKey())),
+                        Collectors.toUnmodifiableList())));
+    this.lessonBands =
         files.laterLessons().stream()
             .filter(lesson -> !lesson.teachesOnlyUnits() && !lesson.teachesOnlyWorkWords())
-            .map(lesson -> bandOf(lesson, files.headwords()))
-            .collect(Collectors.toUnmodifiableSet());
+            .collect(
+                Collectors.toUnmodifiableMap(
+                    LessonOfFiles::id,
+                    lesson -> bandOf(lesson, files.headwords()),
+                    (first, _) -> first));
+  }
+
+  @Override
+  public Optional<Band> bandOfLesson(String lessonId) {
+    return Optional.ofNullable(lessonBands.get(lessonId));
   }
 
   @Override
@@ -37,7 +53,7 @@ class BandCatalogAdapter implements BandCatalog {
 
   @Override
   public boolean hasLessons(Band band) {
-    return taughtBands.contains(band);
+    return lessonBands.containsValue(band);
   }
 
   private static Band bandOf(LessonOfFiles lesson, HeadwordList headwords) {
