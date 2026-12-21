@@ -1,0 +1,75 @@
+package com.emm.mygame.backend.content.infrastructure.json;
+
+import com.emm.mygame.backend.learning.curriculum.domain.Band;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+class DraftedLessons {
+
+  private final List<String> rows = new ArrayList<>();
+  private final List<String> entries = new ArrayList<>();
+  private final List<String> lessonIds = new ArrayList<>();
+  private final LessonFolder folder;
+
+  DraftedLessons(Path path) {
+    this.folder = new LessonFolder(path);
+  }
+
+  void addRow(Band band, String headword) {
+    int rank = band.ordinal() * 1000 + rows.size() + 1;
+    rows.add("%s,%d,50.5,40".formatted(headword, rank));
+  }
+
+  void addEntry(String id, String lemma, String gloss, String definition) {
+    entries.add(
+        """
+        {"id": "%s", "lemma": "%s", "gloss": {"es": "%s"}, "definition": "%s"}
+        """
+            .formatted(id, lemma, gloss, definition));
+  }
+
+  void addLaterLessonOf(String wordId) {
+    lessonIds.add(lessonOf(wordId));
+  }
+
+  LessonFiles read() {
+    write(
+        "curriculum.json",
+        """
+        {"chromeLessonCount": 0, "lessonIds": [%s]}
+        """
+            .formatted(String.join(",", lessonIds)));
+    write("words.json", entries.toString());
+    write("grammar.json", "{\"structures\": []}");
+    write(
+        "ngsl-1.2.csv",
+        "Lemma,SFI Rank,SFI,Adjusted Frequency per Million (U)\n" + String.join("\n", rows));
+    try {
+      return folder.read();
+    } catch (IOException unreadable) {
+      throw new UncheckedIOException(unreadable);
+    }
+  }
+
+  private String lessonOf(String wordId) {
+    String lessonId = "lesson-of-" + wordId;
+    write(
+        lessonId + ".json",
+        """
+        {"id": "%s", "wordIds": ["%s"]}
+        """
+            .formatted(lessonId, wordId));
+    return '"' + lessonId + '"';
+  }
+
+  private void write(String name, String text) {
+    try {
+      folder.write(name, text);
+    } catch (IOException unwritable) {
+      throw new UncheckedIOException(unwritable);
+    }
+  }
+}

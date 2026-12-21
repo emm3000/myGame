@@ -8,8 +8,14 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
+import org.springframework.core.io.UrlResource;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 record LessonFolder(Path path) {
+
+  private static final JsonMapper JSON =
+      JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
 
   static LessonFolder ofTheRecord(Path path) throws IOException, URISyntaxException {
     Path record = Path.of(LessonFolder.class.getResource("/record-lessons").toURI());
@@ -37,5 +43,9 @@ record LessonFolder(Path path) {
     String text = Files.readString(path.resolve(name));
     assertThat(text).contains(found);
     write(name, text.replace(found, replacement));
+  }
+
+  LessonFiles read() throws IOException {
+    return new LessonFilesReader(new UrlResource(uri()), JSON).read();
   }
 }

@@ -19,4 +19,12 @@ record LexiconEntry(String id, String lemma, Gloss gloss, String definition, Str
       throw new IllegalArgumentException("a word needs an id, a lemma and a gloss");
     }
   }
+
+  boolean isUnit() {
+    return lemma.contains(" ");
+  }
+
+  boolean isWorkWord() {
+    return "work".equals(source);
+  }
 }
