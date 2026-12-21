@@ -12,6 +12,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
 import tools.jackson.databind.ObjectReader;
+import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 class LessonFilesReader {
@@ -70,7 +71,7 @@ class LessonFilesReader {
     byte[] text = file.getContentAsByteArray();
     try {
       refuseNulls(text);
-      return reader.readValue(text);
+      return reader.with(EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS).readValue(text);
     } catch (JacksonException | IllegalArgumentException malformed) {
       throw malformed(file, malformed);
     }

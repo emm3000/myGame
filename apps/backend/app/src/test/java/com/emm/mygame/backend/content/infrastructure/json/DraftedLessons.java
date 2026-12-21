@@ -66,7 +66,22 @@ class DraftedLessons {
         """
             .formatted(chromeLessonIds.size(), String.join(",", lessonIds)));
     write("words.json", entries.toString());
-    write("grammar.json", "{\"structures\": []}");
+    write(
+        "grammar.json",
+        """
+        {
+          "structures": [
+            {
+              "name": "Present of be",
+              "cefr": "Pre-A1",
+              "admittingLessonId": "lesson-of-word-off-the-list",
+              "frameWords": [],
+              "inflections": []
+            }
+          ],
+          "irregularVerbs": []
+        }
+        """);
     write(
         "ngsl-1.2.csv",
         "Lemma,SFI Rank,SFI,Adjusted Frequency per Million (U)\n" + String.join("\n", rows));
