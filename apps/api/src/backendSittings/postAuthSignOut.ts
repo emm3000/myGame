@@ -1,4 +1,4 @@
-import type { ScriptedRequest, ScriptedSitting } from '#recordSittings'
+import type { RouteSittings, ScriptedRequest } from '#recordSittings'
 
 const ana = '00000000-0000-4000-8000-00000000000a'
 
@@ -18,7 +18,7 @@ const seedAnasSession = [
 const liveCookie = { cookie: 'session=live-session' }
 const liveBearer = { authorization: 'Bearer live-session' }
 
-export const postAuthSignOut: ReadonlyArray<ScriptedSitting> = [
+export const postAuthSignOut: RouteSittings = [
   {
     instant: '2026-12-09T08:00:00Z',
     seeds: seedAnasSession,

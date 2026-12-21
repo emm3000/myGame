@@ -17,6 +17,8 @@ export type ScriptedSitting = {
   readonly exchanges: ReadonlyArray<ScriptedRequest>
 }
 
+export type RouteSittings = readonly [ScriptedSitting, ...ReadonlyArray<ScriptedSitting>]
+
 type RecordedExchange = {
   readonly request: ScriptedRequest
   readonly answer: {
