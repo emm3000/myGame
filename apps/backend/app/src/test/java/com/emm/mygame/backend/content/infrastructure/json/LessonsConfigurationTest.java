@@ -2,6 +2,7 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import com.emm.mygame.backend.BackendApplication;
 import com.emm.mygame.backend.SharedPostgres;
@@ -10,6 +11,8 @@ import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
+import java.util.Optional;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,6 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.NestedExceptionUtils;
 
 @SpringBootTest
 class LessonsConfigurationTest extends SharedPostgres {
@@ -53,7 +57,7 @@ class LessonsConfigurationTest extends SharedPostgres {
 
   @Test
   void the_application_does_not_start_on_a_lesson_with_an_unknown_field() throws IOException {
-    folder.replace("lesson-2.json", "theme", "topic");
+    folder.replace("lesson-2.json", "\"theme\"", "\"topic\": \"Food\", \"theme\"");
 
     assertThatThrownBy(this::start)
         .hasStackTraceContaining("lesson-2.json] is malformed")
@@ -62,7 +66,7 @@ class LessonsConfigurationTest extends SharedPostgres {
 
   @Test
   void the_application_does_not_start_on_a_curriculum_with_an_unknown_field() throws IOException {
-    folder.replace("curriculum.json", "keepGoing", "keepOn");
+    folder.replace("curriculum.json", "\"keepGoing\"", "\"keepOn\": 1, \"keepGoing\"");
 
     assertThatThrownBy(this::start)
         .hasStackTraceContaining("curriculum.json] is malformed")
@@ -251,6 +255,111 @@ class LessonsConfigurationTest extends SharedPostgres {
     folder.replace(name, field, replacement);
 
     assertThatThrownBy(folder::read).hasMessageContaining(name + "] is malformed");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lesson_with_no_theme() throws IOException {
+    folder.replace("lesson-2.json", "\"theme\": \"In the kitchen\",", "");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("lesson-2.json] is malformed")
+        .hasStackTraceContaining("a lesson needs a theme");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lesson_with_a_blank_theme() throws IOException {
+    folder.replace("lesson-2.json", "In the kitchen", "");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("lesson-2.json] is malformed")
+        .hasStackTraceContaining("a lesson needs a theme");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "'\"keepGoing\": { \"wordsPerRead\": 10, \"secondsBeforeDue\": 86400 },' | keepGoing",
+        "'\"keptSecondsBeforeDue\": 28800,' | keptSecondsBeforeDue",
+        "'\"wordsToWorkOn\": { \"misses\": 2, \"lastReviews\": 6, \"wordsPerRead\": 10 },'"
+            + " | wordsToWorkOn",
+        "',\n  \"feedbackBudget\": { \"requestsPerPlayer\": 20, \"requestsPerGame\": 30 }'"
+            + " | feedbackBudget"
+      })
+  void the_application_does_not_start_on_a_curriculum_that_lacks_a_term(String field, String term)
+      throws IOException {
+    folder.replace("curriculum.json", field, "");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("curriculum.json] is malformed")
+        .hasStackTraceContaining(term);
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          keepGoing.wordsPerRead           | { "wordsPerRead": 10      | { "wordsPerRead": 0
+          keepGoing.secondsBeforeDue       | "secondsBeforeDue": 86400 | "secondsBeforeDue": 0
+          keptSecondsBeforeDue             | 28800                     | 0
+          wordsToWorkOn.misses             | "misses": 2               | "misses": 0
+          wordsToWorkOn.lastReviews        | "lastReviews": 6          | "lastReviews": 0
+          wordsToWorkOn.wordsPerRead       | 6, "wordsPerRead": 10     | 6, "wordsPerRead": 0
+          feedbackBudget.requestsPerPlayer | "requestsPerPlayer": 20   | "requestsPerPlayer": 0
+          feedbackBudget.requestsPerGame   | "requestsPerGame": 30     | "requestsPerGame": 0
+          """)
+  void the_application_does_not_start_on_a_curriculum_term_of_zero(
+      String term, String found, String zeroed) throws IOException {
+    folder.replace("curriculum.json", found, zeroed);
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("curriculum.json] is malformed")
+        .hasStackTraceContaining(term + " is 0");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_null_in_an_optional_field() throws IOException {
+    folder.replace("words.json", "\"a very young person\"", "null");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("/definition\" is null");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_count_of_chrome_lessons_sent_as_text()
+      throws IOException {
+    folder.replace("curriculum.json", "\"chromeLessonCount\": 1", "\"chromeLessonCount\": \"1\"");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("curriculum.json] is malformed")
+        .hasStackTraceContaining("chromeLessonCount");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_count_of_chrome_lessons_with_a_fraction()
+      throws IOException {
+    folder.replace("curriculum.json", "\"chromeLessonCount\": 1", "\"chromeLessonCount\": 1.5");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("curriculum.json] is malformed")
+        .hasStackTraceContaining("chromeLessonCount");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"\"1\"", "1.5"})
+  void the_lesson_folder_reads_a_count_as_the_application_does(String count) throws IOException {
+    folder.replace(
+        "curriculum.json", "\"chromeLessonCount\": 1", "\"chromeLessonCount\": " + count);
+
+    assertThat(refusalOf(folder::read)).isEqualTo(refusalOf(this::start));
+  }
+
+  private static Optional<String> refusalOf(ThrowingCallable reading) {
+    return Optional.ofNullable(catchThrowable(reading))
+        .map(NestedExceptionUtils::getMostSpecificCause)
+        .map(Throwable::getMessage);
   }
 
   private void start() {

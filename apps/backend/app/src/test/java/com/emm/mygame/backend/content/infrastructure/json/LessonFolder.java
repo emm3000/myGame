@@ -2,6 +2,7 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.platform.infrastructure.http.JsonMapperConfiguration;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -9,13 +10,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 import org.springframework.core.io.UrlResource;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 record LessonFolder(Path path) {
 
-  private static final JsonMapper JSON =
-      JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+  private static final JsonMapper JSON = strictMapper();
 
   static LessonFolder ofTheRecord(Path path) throws IOException, URISyntaxException {
     Path record = Path.of(LessonFolder.class.getResource("/record-lessons").toURI());
@@ -47,5 +46,11 @@ record LessonFolder(Path path) {
 
   LessonFiles read() throws IOException {
     return new LessonFilesReader(new UrlResource(uri()), JSON).read();
+  }
+
+  private static JsonMapper strictMapper() {
+    JsonMapper.Builder builder = JsonMapper.builder();
+    new JsonMapperConfiguration().strictJson().customize(builder);
+    return builder.build();
   }
 }

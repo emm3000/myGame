@@ -1,12 +1,13 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
-@JsonIgnoreProperties("theme")
-record LessonFile(String id, List<String> wordIds) {
+record LessonFile(String id, String theme, List<String> wordIds) {
 
   LessonFile {
+    if (theme == null || theme.isEmpty()) {
+      throw new IllegalArgumentException("a lesson needs a theme");
+    }
     wordIds = List.copyOf(wordIds);
     if (wordIds.isEmpty()) {
       throw new IllegalArgumentException("a lesson names no word");
