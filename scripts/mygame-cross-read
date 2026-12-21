@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+refuse() {
+  echo "refusing the run: $1; usage: scripts/mygame-cross-read <hono url> <java url> <mailpit url>, each http://localhost:<port> or http://127.0.0.1:<port>" >&2
+  exit 2
+}
+
+[ $# -eq 3 ] || refuse "expected three urls, got $# arguments"
+for url in "$@"; do
+  [[ $url =~ ^http://(localhost|127\.0\.0\.1):[0-9]+$ ]] || refuse "'$url' is not on localhost"
+done
+[ "${1##*:}" != "${2##*:}" ] || refuse "'$1' and '$2' are one server"
+
+mailpit=$3
+run_id="$(date +%s)-$$"
+roles=""
+case_name=""
+status=""
+body=""
+token=""
+
+fail() {
+  echo "FAIL $roles case=$case_name: $1" >&2
+  exit 1
+}
+
+pass() {
+  echo "ok $roles case=$case_name"
+}
+
+ask() {
+  local expected=$1 method=$2 url=$3 session=$4 sent=${5:-} answer trailer
+  local options=(-q -sS --noproxy '*' --max-time 15 -X "$method" -w '\n%{http_code} %header{set-cookie}')
+  [ -z "$session" ] || options+=(-H "$session")
+  [ -z "$sent" ] || options+=(-H 'Content-Type: application/json' --data "$sent")
+  answer=$(curl "${options[@]}" "$url") || fail "$method $url did not answer"
+  trailer=${answer##*$'\n'}
+  body=${answer%$'\n'*}
+  status=${trailer%% *}
+  [ "$status" = "$expected" ] || fail "$method $url answered $status '$body', not $expected"
+  if [[ $trailer =~ session=([^;]+) ]]; then
+    token=${BASH_REMATCH[1]}
+  fi
+}
+
+expect_player() {
+  local read_player
+  read_player=$(jq -cS . <<<"$body") || fail "'$body' is not JSON"
+  [ "$read_player" = "$1" ] || fail "read '$read_player', not '$1'"
+}
+
+find_mailed_token() {
+  local address=$1 page=$2 found ids id text
+  for _ in {1..20}; do
+    found=$(curl -q -sS --noproxy '*' --fail --max-time 5 -G --data-urlencode "query=to:$address" "$mailpit/api/v1/search") ||
+      fail "Mailpit did not answer at $mailpit"
+    ids=$(jq -r --arg address "$address" '.messages[] | select(any(.To[]; .Address == $address)) | .ID' <<<"$found") ||
+      fail "Mailpit's answer is not a search result: '$found'"
+    for id in $ids; do
+      text=$(curl -q -sS --noproxy '*' --fail --max-time 5 "$mailpit/api/v1/message/$id" | jq -r .Text) ||
+        fail "Mailpit did not answer at $mailpit"
+      if [[ $text =~ /$page\?token=([A-Za-z0-9_-]+) ]]; then
+        token=${BASH_REMATCH[1]}
+        return
+      fi
+    done
+    sleep 0.25
+  done
+  fail "no mail to $address links to /$page"
+}
+
+cross_read() {
+  local writer=$2 reader=$4 player session
+  local email="cross-read-$1-$run_id@example.com" password=piedra-y-oro new_password=acero-y-trigo
+  local sign_up="{\"email\":\"$email\",\"password\":\"$password\",\"scaffold\":\"es\"}"
+  roles="writer=$1 reader=$3"
+
+  case_name=same-database
+  ask 201 POST "$writer/auth/sign-up" "" "$sign_up"
+  player=$(jq -cS . <<<"$body")
+  session=$token
+  ask 409 POST "$reader/auth/sign-up" "" "$sign_up"
+  pass
+
+  case_name=password
+  ask 200 POST "$reader/auth/sign-in" "" "{\"email\":\"$email\",\"password\":\"$password\"}"
+  expect_player "$player"
+  pass
+
+  case_name='session-by-cookie'
+  ask 200 GET "$reader/auth/session" "Cookie: session=$session"
+  expect_player "$player"
+  pass
+
+  case_name='session-by-bearer'
+  ask 200 GET "$reader/auth/session" "Authorization: Bearer $session"
+  expect_player "$player"
+  pass
+
+  case_name=scaffold
+  ask 200 PUT "$writer/player/scaffold" "Authorization: Bearer $session" '{"scaffold":"none"}'
+  player=$(jq -cS . <<<"$body")
+  jq -e '.scaffold == "none" and .scaffoldVersion == 1' <<<"$player" >/dev/null || fail "the writer answered '$player'"
+  ask 200 GET "$reader/auth/session" "Authorization: Bearer $session"
+  expect_player "$player"
+  pass
+
+  case_name=verify-token
+  find_mailed_token "$email" verify-email
+  ask 204 POST "$reader/auth/verify-email" "" "{\"token\":\"$token\"}"
+  ask 200 GET "$writer/auth/session" "Authorization: Bearer $session"
+  expect_player "$(jq -cS '.emailVerified = true' <<<"$player")"
+  pass
+
+  case_name=sign-out
+  ask 204 POST "$writer/auth/sign-out" "Authorization: Bearer $session"
+  ask 401 GET "$reader/auth/session" "Authorization: Bearer $session"
+  ask 401 GET "$reader/auth/session" "Cookie: session=$session"
+  pass
+
+  case_name=reset-token
+  ask 202 POST "$writer/auth/forgot-password" "" "{\"email\":\"$email\"}"
+  find_mailed_token "$email" reset-password
+  ask 204 POST "$reader/auth/reset-password" "" "{\"token\":\"$token\",\"password\":\"$new_password\"}"
+  pass
+
+  case_name=new-password
+  ask 200 POST "$writer/auth/sign-in" "" "{\"email\":\"$email\",\"password\":\"$new_password\"}"
+  pass
+}
+
+failed=0
+(cross_read hono "$1" java "$2") || failed=1
+(cross_read java "$2" hono "$1") || failed=1
+exit "$failed"
