@@ -13,6 +13,7 @@ import com.emm.mygame.backend.learning.curriculum.domain.InMemoryBandStartReposi
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import com.emm.mygame.backend.placement.domain.AskingPlacement;
 import com.emm.mygame.backend.placement.domain.ClosedPlacement;
+import com.emm.mygame.backend.placement.domain.DraftedBand;
 import com.emm.mygame.backend.placement.domain.InMemoryPlacementRepository;
 import com.emm.mygame.backend.placement.domain.InMemoryPlacementWordCatalog;
 import com.emm.mygame.backend.placement.domain.OfferedPlacement;
@@ -23,7 +24,7 @@ import com.emm.mygame.backend.placement.domain.PlacementQuestions;
 import com.emm.mygame.backend.placement.domain.PlacementSample;
 import com.emm.mygame.backend.placement.domain.PlacementScore;
 import com.emm.mygame.backend.placement.domain.PlacementView;
-import com.emm.mygame.backend.placement.domain.PlacementWord;
+import com.emm.mygame.backend.placement.domain.PlacementViews;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
 import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import java.time.Instant;
@@ -31,7 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -80,14 +80,14 @@ class ReadPlacementTest {
 
   @Test
   void a_placement_is_offered_to_a_player_who_started_no_band() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
 
     assertThat(read()).isEqualTo(new OfferedPlacement());
   }
 
   @Test
   void a_placement_is_closed_to_a_player_who_started_a_band() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
     bandStarts.store(ANA, BAND_ONE_START);
 
     assertThat(read()).isEqualTo(new ClosedPlacement());
@@ -95,7 +95,7 @@ class ReadPlacementTest {
 
   @Test
   void a_placement_is_closed_to_a_player_who_skipped_it() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
     placements.add(ANA, new SkippedPlacement(Instant.parse("2026-12-20T08:00:00Z")));
 
     assertThat(read()).isEqualTo(new ClosedPlacement());
@@ -163,7 +163,7 @@ class ReadPlacementTest {
   }
 
   private void take(PlacementScore... scores) {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
     placements.add(
         ANA,
         new TakenPlacement(
@@ -199,19 +199,7 @@ class ReadPlacementTest {
             placements,
             bandStarts,
             new PlacementOffer(words, bands),
-            new PlacementQuestions(words));
+            new PlacementViews(players, bandStarts, new PlacementQuestions(words)));
     return readPlacement.execute(new ReadPlacementCommand(ANA));
-  }
-
-  private void fillBandOne() {
-    bands.addLesson(Band.ONE);
-    IntStream.rangeClosed(1, 30)
-        .mapToObj(number -> "word-" + number)
-        .forEach(name -> {
-          bands.listWord(Band.ONE, name);
-          words.add(
-              Band.ONE,
-              new PlacementWord(name, name, name, "gloss-" + name, "definition-" + name, false));
-        });
   }
 }
