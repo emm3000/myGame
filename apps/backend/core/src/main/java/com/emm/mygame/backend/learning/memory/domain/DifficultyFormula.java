@@ -2,8 +2,8 @@ package com.emm.mygame.backend.learning.memory.domain;
 
 record DifficultyFormula(MemoryTerms terms) {
 
-  private static final double LOWEST = 1;
-  private static final double HIGHEST = 10;
+  static final double LOWEST = 1;
+  static final double HIGHEST = 10;
 
   double first(MemoryRating rating) {
     return clamped(unclampedFirst(rating));
