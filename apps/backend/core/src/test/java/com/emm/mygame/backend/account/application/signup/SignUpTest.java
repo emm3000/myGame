@@ -8,6 +8,7 @@ import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.EmailAddress;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
 import com.emm.mygame.backend.account.domain.InMemoryAccountTokenRepository;
+import com.emm.mygame.backend.account.domain.InMemoryDomainEventPublisher;
 import com.emm.mygame.backend.account.domain.InMemoryPasswordHasher;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerIdGenerator;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
@@ -16,7 +17,9 @@ import com.emm.mygame.backend.account.domain.InMemoryTokenGenerator;
 import com.emm.mygame.backend.account.domain.NewPassword;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
+import com.emm.mygame.backend.account.domain.PlayerSignedUp;
 import com.emm.mygame.backend.account.domain.SignedIn;
+import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Clock;
@@ -37,6 +40,7 @@ class SignUpTest {
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
   private final InMemorySessionRepository sessions = new InMemorySessionRepository();
   private final InMemoryAccountTokenRepository accountTokens = new InMemoryAccountTokenRepository();
+  private final InMemoryDomainEventPublisher events = new InMemoryDomainEventPublisher();
   private final SignUp signUp =
       new SignUp(
           passwords,
@@ -45,6 +49,7 @@ class SignUpTest {
           new InMemoryTokenGenerator("first-token", "second-token"),
           sessions,
           accountTokens,
+          events,
           Clock.fixed(NOW, ZoneOffset.UTC));
 
   @Test
@@ -86,6 +91,15 @@ class SignUpTest {
         .isEqualTo(
             new AccountToken(
                 digest, FIRST_PLAYER, AccountTokenKind.VERIFY, NOW.plus(Duration.ofDays(1)), null));
+  }
+
+  @Test
+  void announces_the_player_with_the_token_of_their_mails_link() {
+    signUpAs("Ana@Example.com");
+
+    assertThat(events.published())
+        .containsExactly(
+            new PlayerSignedUp("Ana@Example.com", Scaffold.NONE, new Token("second-token")));
   }
 
   @Test
