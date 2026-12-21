@@ -1,0 +1,49 @@
+package com.emm.mygame.backend.account.application.sendresetmail;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.emm.mygame.backend.account.domain.ResetLink;
+import com.emm.mygame.backend.account.domain.Token;
+import com.emm.mygame.backend.account.domain.WebUrl;
+import com.emm.mygame.backend.account.mail.domain.InMemoryMailCopy;
+import com.emm.mygame.backend.account.mail.domain.InMemoryMailer;
+import com.emm.mygame.backend.account.mail.domain.Mail;
+import com.emm.mygame.backend.account.mail.domain.MailDelivery;
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
+import org.junit.jupiter.api.Test;
+
+class SendResetMailTest {
+
+  private static final SendResetMailCommand TO_ANA =
+      new SendResetMailCommand(
+          new ResetLink("ana@example.com", Scaffold.ES, new Token("link-token")));
+
+  @Test
+  void mails_the_link_in_the_players_language() {
+    InMemoryMailer mailer = InMemoryMailer.reachable();
+
+    assertThat(sendWith(mailer)).isEqualTo(MailDelivery.SENT);
+    assertThat(mailer.deliveredTo("ana@example.com"))
+        .containsExactly(
+            new Mail(
+                "ana@example.com",
+                "reset ES",
+                "https://townword.example/reset-password?token=link-token"));
+  }
+
+  @Test
+  void answers_failed_when_the_mail_is_not_sent() {
+    assertThat(sendWith(InMemoryMailer.unreachable())).isEqualTo(MailDelivery.FAILED);
+  }
+
+  @Test
+  void a_command_prints_neither_the_address_nor_the_token() {
+    assertThat(TO_ANA.toString()).doesNotContain("ana@example.com", "link-token");
+  }
+
+  private static MailDelivery sendWith(InMemoryMailer mailer) {
+    var sendResetMail =
+        new SendResetMail(mailer, new InMemoryMailCopy(), new WebUrl("https://townword.example"));
+    return sendResetMail.execute(TO_ANA);
+  }
+}

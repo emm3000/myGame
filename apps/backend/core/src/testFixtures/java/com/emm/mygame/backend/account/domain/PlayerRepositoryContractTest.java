@@ -155,6 +155,18 @@ public abstract class PlayerRepositoryContractTest {
     assertThat(players().findCredentials("bruno@example.com")).isEmpty();
   }
 
+  @Test
+  void finds_the_id_of_an_email_in_any_letter_case() {
+    players().add(bruno("Bruno@Example.com"), BRUNOS_PASSWORD, DAWN);
+
+    assertThat(players().findId("bRUNO@eXAMPLE.com")).contains(BRUNO);
+  }
+
+  @Test
+  void finds_no_id_of_an_email_nobody_registered() {
+    assertThat(players().findId("bruno@example.com")).isEmpty();
+  }
+
   private static Player bruno(String email) {
     return new Player(BRUNO, email, Scaffold.ES, 0, null);
   }

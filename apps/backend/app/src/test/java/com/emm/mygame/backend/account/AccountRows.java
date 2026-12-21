@@ -29,13 +29,17 @@ public final class AccountRows {
   public static void register(JdbcClient jdbc, Player player) {
     jdbc.sql(
             """
-            insert into players (id, email, password_hash, created_at, scaffold, scaffold_version)
-            values (:id, :email, 'x', '2026-12-20T08:00:00Z', :scaffold::scaffold, :scaffoldVersion)
+            insert into players
+              (id, email, password_hash, created_at, scaffold, scaffold_version, email_verified_at)
+            values
+              (:id, :email, 'x', '2026-12-20T08:00:00Z', :scaffold::scaffold, :scaffoldVersion,
+               :emailVerifiedAt::timestamptz)
             """)
         .param("id", player.id().value())
         .param("email", player.email())
         .param("scaffold", player.scaffold().name().toLowerCase(Locale.ROOT))
         .param("scaffoldVersion", player.scaffoldVersion())
+        .param("emailVerifiedAt", player.emailVerifiedAt().map(Timestamp::from).orElse(null))
         .update();
   }
 

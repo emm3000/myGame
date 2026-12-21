@@ -17,6 +17,9 @@ interface PlayerJpaRepository extends JpaRepository<PlayerEntity, UUID> {
   @Query("select player.id from PlayerEntity player where player.id = :id")
   Optional<UUID> lock(UUID id);
 
+  @Query("select player.id from PlayerEntity player where lower(player.email) = lower(:email)")
+  Optional<UUID> findIdByEmail(String email);
+
   @Query("select player from PlayerEntity player where lower(player.email) = lower(:email)")
   Optional<PlayerEntity> findByEmail(String email);
 

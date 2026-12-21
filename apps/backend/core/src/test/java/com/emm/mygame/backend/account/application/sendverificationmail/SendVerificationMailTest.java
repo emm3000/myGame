@@ -5,10 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.VerificationLink;
 import com.emm.mygame.backend.account.domain.WebUrl;
+import com.emm.mygame.backend.account.mail.domain.InMemoryMailCopy;
 import com.emm.mygame.backend.account.mail.domain.InMemoryMailer;
 import com.emm.mygame.backend.account.mail.domain.Mail;
 import com.emm.mygame.backend.account.mail.domain.MailDelivery;
-import com.emm.mygame.backend.account.mail.domain.MailWording;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +26,9 @@ class SendVerificationMailTest {
     assertThat(mailer.deliveredTo("ana@example.com"))
         .containsExactly(
             new Mail(
-                "ana@example.com", "ES", "https://townword.example/verify-email?token=link-token"));
+                "ana@example.com",
+                "verification ES",
+                "https://townword.example/verify-email?token=link-token"));
   }
 
   @Test
@@ -42,9 +44,7 @@ class SendVerificationMailTest {
   private static MailDelivery sendWith(InMemoryMailer mailer) {
     var sendVerificationMail =
         new SendVerificationMail(
-            mailer,
-            (scaffold, link) -> new MailWording(scaffold.name(), link),
-            new WebUrl("https://townword.example"));
+            mailer, new InMemoryMailCopy(), new WebUrl("https://townword.example"));
     return sendVerificationMail.execute(TO_ANA);
   }
 }

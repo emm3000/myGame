@@ -23,6 +23,11 @@ public class InMemoryPlayerRepository implements PlayerRepository {
   }
 
   @Override
+  public Optional<PlayerId> findId(String email) {
+    return findCredentials(email).map(stored -> stored.player().id());
+  }
+
+  @Override
   public Optional<PlayerCredentials> findCredentials(String email) {
     return players.values().stream()
         .filter(player -> isSameEmail(player.email(), email))
