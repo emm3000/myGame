@@ -21,6 +21,11 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   }
 
   @Override
+  public void lock(PlayerId id) {
+    players.lock(id.value());
+  }
+
+  @Override
   public void save(Player player) {
     players.save(PlayerMapper.toEntity(player));
   }

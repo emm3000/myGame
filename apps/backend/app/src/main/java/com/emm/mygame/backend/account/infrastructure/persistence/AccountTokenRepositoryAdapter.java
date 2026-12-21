@@ -2,6 +2,7 @@ package com.emm.mygame.backend.account.infrastructure.persistence;
 
 import com.emm.mygame.backend.account.domain.AccountToken;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
+import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -13,6 +14,11 @@ class AccountTokenRepositoryAdapter implements AccountTokenRepository {
 
   AccountTokenRepositoryAdapter(AccountTokenJpaRepository accountTokens) {
     this.accountTokens = accountTokens;
+  }
+
+  @Override
+  public Optional<PlayerId> findPlayerId(TokenDigest digest) {
+    return accountTokens.findPlayerId(digest.value()).map(PlayerId::new);
   }
 
   @Override

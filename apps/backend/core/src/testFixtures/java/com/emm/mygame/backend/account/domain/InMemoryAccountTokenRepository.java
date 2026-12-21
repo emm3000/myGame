@@ -9,6 +9,11 @@ public class InMemoryAccountTokenRepository implements AccountTokenRepository {
   private final Map<TokenDigest, AccountToken> tokens = new HashMap<>();
 
   @Override
+  public Optional<PlayerId> findPlayerId(TokenDigest digest) {
+    return find(digest).map(AccountToken::playerId);
+  }
+
+  @Override
   public Optional<AccountToken> find(TokenDigest digest) {
     return Optional.ofNullable(tokens.get(digest)).map(InMemoryAccountTokenRepository::copyOf);
   }

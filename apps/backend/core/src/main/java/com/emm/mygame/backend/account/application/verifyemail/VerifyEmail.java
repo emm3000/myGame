@@ -4,6 +4,7 @@ import com.emm.mygame.backend.account.domain.AccountToken;
 import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
 import com.emm.mygame.backend.account.domain.Player;
+import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
@@ -28,12 +29,15 @@ public class VerifyEmail {
   @Transactional
   public void execute(VerifyEmailCommand command) {
     Instant now = clock.instant();
-    AccountToken token =
-        accountTokens.find(TokenDigest.of(command.token())).orElseThrow(TokenInvalidException::new);
+    TokenDigest digest = TokenDigest.of(command.token());
+    PlayerId playerId = accountTokens.findPlayerId(digest).orElseThrow(TokenInvalidException::new);
+    players.lock(playerId);
+
+    AccountToken token = accountTokens.find(digest).orElseThrow(TokenInvalidException::new);
     token.redeem(AccountTokenKind.VERIFY, now);
     accountTokens.save(token);
 
-    Player player = players.find(token.playerId()).orElseThrow();
+    Player player = players.find(playerId).orElseThrow();
     player.verifyEmail(now);
     players.save(player);
   }

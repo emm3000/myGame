@@ -14,6 +14,9 @@ public class InMemoryPlayerRepository implements PlayerRepository {
   }
 
   @Override
+  public void lock(PlayerId id) {}
+
+  @Override
   public void save(Player player) {
     players.put(player.id(), copyOf(player));
   }

@@ -35,6 +35,20 @@ public abstract class AccountTokenRepositoryContractTest {
   }
 
   @Test
+  void finds_the_player_a_token_was_sent_to() {
+    accountTokens().save(verifyToken());
+
+    assertThat(accountTokens().findPlayerId(VERIFY_LINK)).contains(ANA);
+  }
+
+  @Test
+  void finds_no_player_for_a_token_it_never_saved() {
+    accountTokens().save(verifyToken());
+
+    assertThat(accountTokens().findPlayerId(TokenDigest.of("forged-link-token"))).isEmpty();
+  }
+
+  @Test
   void keeps_the_instant_a_token_was_redeemed() {
     accountTokens().save(verifyToken());
     AccountToken found = accountTokens().find(VERIFY_LINK).orElseThrow();
