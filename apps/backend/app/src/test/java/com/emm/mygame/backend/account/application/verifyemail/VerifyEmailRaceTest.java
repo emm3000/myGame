@@ -72,7 +72,8 @@ class VerifyEmailRaceTest extends SharedPostgres {
             VERIFY_DIGEST,
             AccountRows.ANA,
             AccountTokenKind.VERIFY,
-            FIRST_AT.plus(Duration.ofHours(1))));
+            FIRST_AT.plus(Duration.ofHours(1)),
+            null));
   }
 
   @Test

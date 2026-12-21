@@ -4,7 +4,7 @@ import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 
 class InMemoryPlayerRepositoryTest extends PlayerRepositoryContractTest {
 
-  private final PlayerRepository players = new InMemoryPlayerRepository();
+  private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
 
   @Override
   protected PlayerRepository players() {
@@ -13,6 +13,6 @@ class InMemoryPlayerRepositoryTest extends PlayerRepositoryContractTest {
 
   @Override
   protected void register(PlayerId id, Scaffold scaffold) {
-    players.save(new Player(id, scaffold));
+    players.register(id, scaffold);
   }
 }

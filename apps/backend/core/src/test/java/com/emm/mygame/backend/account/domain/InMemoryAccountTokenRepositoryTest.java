@@ -8,4 +8,7 @@ class InMemoryAccountTokenRepositoryTest extends AccountTokenRepositoryContractT
   protected AccountTokenRepository accountTokens() {
     return accountTokens;
   }
+
+  @Override
+  protected void register(PlayerId id) {}
 }

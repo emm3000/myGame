@@ -50,7 +50,11 @@ class VerifyEmailTransactionTest extends SharedPostgres {
     AccountRows.register(jdbc, AccountRows.ANA, "es");
     accountTokens.save(
         new AccountToken(
-            VERIFY_LINK, AccountRows.ANA, AccountTokenKind.VERIFY, NOW.plus(Duration.ofHours(1))));
+            VERIFY_LINK,
+            AccountRows.ANA,
+            AccountTokenKind.VERIFY,
+            NOW.plus(Duration.ofHours(1)),
+            null));
     jdbc.sql("alter table players add constraint no_verified check (email_verified_at is null)")
         .update();
   }

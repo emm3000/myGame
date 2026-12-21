@@ -60,7 +60,8 @@ class VerifyEmailControllerTest extends SharedPostgres {
             TokenDigest.of("verify-link-token"),
             AccountRows.ANA,
             AccountTokenKind.VERIFY,
-            NOW.plus(Duration.ofHours(1))));
+            NOW.plus(Duration.ofHours(1)),
+            null));
   }
 
   @Test

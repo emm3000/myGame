@@ -9,9 +9,7 @@ import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
 import com.emm.mygame.backend.account.domain.InMemoryAccountTokenRepository;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
-import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
-import com.emm.mygame.backend.account.domain.PlayerRepository;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
@@ -32,11 +30,11 @@ class VerifyEmailTest {
   private static final Instant LINK_EXPIRES_AT = SIGNED_UP_AT.plus(Duration.ofDays(1));
 
   private final AccountTokenRepository accountTokens = new InMemoryAccountTokenRepository();
-  private final PlayerRepository players = new InMemoryPlayerRepository();
+  private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
 
   @BeforeEach
   void sign_ana_up() {
-    players.save(new Player(ANA, Scaffold.ES));
+    players.register(ANA, Scaffold.ES);
     accountTokens.save(tokenOf(VERIFY_LINK, AccountTokenKind.VERIFY));
     accountTokens.save(tokenOf(RESET_LINK, AccountTokenKind.RESET));
   }
@@ -97,6 +95,6 @@ class VerifyEmailTest {
   }
 
   private static AccountToken tokenOf(String token, AccountTokenKind kind) {
-    return new AccountToken(TokenDigest.of(token), ANA, kind, LINK_EXPIRES_AT);
+    return new AccountToken(TokenDigest.of(token), ANA, kind, LINK_EXPIRES_AT, null);
   }
 }

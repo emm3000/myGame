@@ -4,6 +4,7 @@ import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
 import com.emm.mygame.backend.account.domain.AccountTokenRepositoryContractTest;
+import com.emm.mygame.backend.account.domain.PlayerId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,9 +22,8 @@ class AccountTokenRepositoryAdapterTest extends SharedPostgres {
   }
 
   @BeforeEach
-  void register_ana() {
+  void clear_the_accounts() {
     AccountRows.clear(jdbc);
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
   }
 
   @Nested
@@ -32,6 +32,11 @@ class AccountTokenRepositoryAdapterTest extends SharedPostgres {
     @Override
     protected AccountTokenRepository accountTokens() {
       return accountTokens;
+    }
+
+    @Override
+    protected void register(PlayerId id) {
+      AccountRows.register(jdbc, id, "es");
     }
   }
 }

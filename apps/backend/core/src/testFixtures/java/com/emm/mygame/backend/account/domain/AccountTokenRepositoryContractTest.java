@@ -5,16 +5,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public abstract class AccountTokenRepositoryContractTest {
 
-  protected static final PlayerId ANA = new PlayerId(new UUID(0, 1));
+  private static final PlayerId ANA = new PlayerId(new UUID(0, 1));
 
   private static final Instant DAWN = Instant.parse("2026-12-20T08:00:00Z");
   private static final TokenDigest VERIFY_LINK = TokenDigest.of("verify-link-token");
 
   protected abstract AccountTokenRepository accountTokens();
+
+  protected abstract void register(PlayerId id);
+
+  @BeforeEach
+  void register_ana() {
+    register(ANA);
+  }
 
   @Test
   void finds_a_saved_token_with_every_field() {
@@ -70,6 +78,6 @@ public abstract class AccountTokenRepositoryContractTest {
 
   private static AccountToken verifyToken() {
     return new AccountToken(
-        VERIFY_LINK, ANA, AccountTokenKind.VERIFY, DAWN.plus(Duration.ofDays(1)));
+        VERIFY_LINK, ANA, AccountTokenKind.VERIFY, DAWN.plus(Duration.ofDays(1)), null);
   }
 }

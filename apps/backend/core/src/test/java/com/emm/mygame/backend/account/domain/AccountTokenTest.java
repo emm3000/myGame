@@ -17,7 +17,8 @@ class AccountTokenTest {
             TokenDigest.of("verify-link-token"),
             new PlayerId(new UUID(0, 1)),
             AccountTokenKind.VERIFY,
-            firstUse.plus(Duration.ofDays(1)));
+            firstUse.plus(Duration.ofDays(1)),
+            null);
     verifyToken.redeem(AccountTokenKind.VERIFY, firstUse);
 
     verifyToken.redeem(AccountTokenKind.VERIFY, firstUse.plus(Duration.ofHours(1)));
