@@ -82,27 +82,17 @@ class SignInTest {
   }
 
   @Test
-  void refuses_a_wrong_password() {
+  void refuses_a_wrong_password_after_one_check() {
     assertThatThrownBy(() -> signInAs(ANAS_EMAIL, WRONG_PASSWORD))
         .isInstanceOf(InvalidCredentialsException.class);
-  }
-
-  @Test
-  void refuses_an_unknown_email() {
-    assertThatThrownBy(() -> signInAs("nobody@example.com", ANAS_PASSWORD))
-        .isInstanceOf(InvalidCredentialsException.class);
-  }
-
-  @Test
-  void a_known_email_pays_one_password_check() {
-    assertThatThrownBy(() -> signInAs(ANAS_EMAIL, WRONG_PASSWORD));
 
     assertThat(passwords.checks).isEqualTo(1);
   }
 
   @Test
-  void an_unknown_email_pays_one_password_check() {
-    assertThatThrownBy(() -> signInAs("nobody@example.com", WRONG_PASSWORD));
+  void refuses_an_unknown_email_after_one_check() {
+    assertThatThrownBy(() -> signInAs("nobody@example.com", WRONG_PASSWORD))
+        .isInstanceOf(InvalidCredentialsException.class);
 
     assertThat(passwords.checks).isEqualTo(1);
   }
