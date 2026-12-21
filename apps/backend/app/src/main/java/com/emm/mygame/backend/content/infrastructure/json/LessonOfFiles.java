@@ -6,6 +6,16 @@ record LessonOfFiles(String id, List<LexiconEntry> words) {
 
   LessonOfFiles {
     words = List.copyOf(words);
+    for (LexiconEntry word : words) {
+      if (word.gloss().es() == null) {
+        throw new IllegalArgumentException(
+            "word %s of lesson %s has no Spanish gloss".formatted(word.id(), id));
+      }
+      if (word.definition() == null) {
+        throw new IllegalArgumentException(
+            "word %s of lesson %s has no definition".formatted(word.id(), id));
+      }
+    }
   }
 
   boolean teachesOnlyUnits() {
