@@ -54,6 +54,7 @@ tasks.bootJar {
 }
 
 tasks.test {
+    environment = environment - setOf("SMTP_URL", "MAIL_FROM")
     useJUnitPlatform()
     systemProperty("org.apache.juli.logging.UserDataHelper.CONFIG", "INFO_ALL")
     inputs.file(rootProject.file("config/checkstyle/checkstyle.xml"))
