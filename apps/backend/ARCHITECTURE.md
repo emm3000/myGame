@@ -23,8 +23,10 @@ Every package sits under `com.emm.mygame.backend`, feature first, then the layer
 | `platform` | `platform.infrastructure.persistence` | `UuidIdConfiguration`, which registers `UUID[]` for the native executable: Hibernate builds an array of an entity's id type by reflection, and without it the executable does not start |
 | `account` | `account.domain`, `account.application`, `account.infrastructure` | Players, sessions and account tokens, by route and by port in the sections below |
 | `account` | `account.mail.domain`, `account.mail.infrastructure` | The mail an account receives: its wording and its sending, the ports `MailCopy` and `Mailer` below. `account` reads it, and it reads nothing of `account` |
+| `learning` | `learning.curriculum.domain` | `Band`, one of the three, which knows the one after it; `BandStart`, a band a learner started and when; `BandWord`, a word the band lists by its headword; and the port `BandCatalog`, the words of a band and whether a lesson teaches it, which has no adapter yet |
 | `learning` | `learning.scaffold.domain` | `Scaffold`, the value `Player` holds; `ChromeLessons`, which decides the `ChromePhase` from the scaffold and the player's `ChromeProgress`, the ids of the words they hold a card of and of the lessons they retained, and which refuses to hold no `ChromeLesson` |
 | `learning` | `learning.scaffold.infrastructure.json` | `ChromeLessonsConfiguration`, which reads `ChromeLessons` while the application starts, from the file `mygame.chrome-lessons` names: `shipped-chrome-lessons.json` in `app/src/main/resources`, printed by `backend:print` and never edited by hand. It registers that file and `ChromeLesson` for the native executable |
+| `placement` | `placement.domain` | `PlacementOffer`, which decides whether a placement is open to a player from the bands they started, and which bands it asks, stopping at the first that cannot be asked; `PlacementWord`, a word with an entry in the lexicon; and the port `PlacementWordCatalog`, those words by band, which has no adapter yet |
 
 ### `account`, by route
 
