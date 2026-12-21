@@ -1,8 +1,8 @@
-import { fileURLToPath } from 'node:url'
 import { Client } from 'pg'
 import { createApp } from './app'
 import { type ComposedServer, composeServer } from './composeServer'
 import { fixedRecordAdapters } from './fixedRecordAdapters'
+import { recordContent } from './recordContent'
 
 export type ScriptedRequest = {
   readonly method: string
@@ -44,8 +44,6 @@ const recordEnvironment = {
 }
 
 const emptyDatabase = 'TRUNCATE players CASCADE'
-
-export const recordContent = fileURLToPath(new URL('../recordContent/', import.meta.url))
 
 const recordSitting = async (
   server: ComposedServer,
