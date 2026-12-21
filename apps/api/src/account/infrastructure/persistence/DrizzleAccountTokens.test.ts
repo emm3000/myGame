@@ -75,11 +75,16 @@ const issueTogether = async (
   await Promise.all([firstIssue, secondIssue])
 }
 
+type VerifyRaceEnd = {
+  readonly hasWaited: boolean
+  readonly verifiedPlayer: PlayerId | undefined
+}
+
 const verifyWhileIssuing = async (
   redeemed: string,
   issued: AccountToken,
   now: Instant,
-): Promise<PlayerId | undefined> => {
+): Promise<VerifyRaceEnd> => {
   const database = drizzle(pool)
   const hasRedeemed = signal()
   const mayVerify = signal()
@@ -93,13 +98,13 @@ const verifyWhileIssuing = async (
     return playerId
   })
   await hasRedeemed.promise
-  const { answer: issue } = await startContender({
+  const { hasWaited, answer: issue } = await startContender({
     openConnection,
     start: () => new DrizzleAccountTokens(database).issue(issued, now),
     lockQueries: [playerLockQuery, tokenDeleteQuery],
   }).finally(mayVerify.resolve)
   const [verifiedPlayer] = await Promise.all([verify, issue])
-  return verifiedPlayer
+  return { hasWaited, verifiedPlayer }
 }
 
 accountTokensContract('DrizzleAccountTokens', async () => {
@@ -187,7 +192,7 @@ describe('DrizzleAccountTokens stores', () => {
     await registerPlayers([ana])
     await storeToken('first-verify', ana, 'verify', '2026-09-29T08:00:00Z', null)
 
-    const verifiedPlayer = await verifyWhileIssuing(
+    const raceEnd = await verifyWhileIssuing(
       'first-verify',
       {
         token: 'resent-verify',
@@ -198,7 +203,7 @@ describe('DrizzleAccountTokens stores', () => {
       dawn,
     )
 
-    expect(verifiedPlayer).toBe(ana)
+    expect(raceEnd).toEqual({ hasWaited: true, verifiedPlayer: ana })
     expect(await storedDigests()).toEqual([tokenDigest('resent-verify')])
   })
 })
