@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +19,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.convention.TestBean;
@@ -62,9 +63,12 @@ class HonoRecordTest extends SharedPostgres {
   private record Sitting(String instant, List<String> seeds, List<Exchange> exchanges) {}
 
   static List<Sitting> sittings() throws IOException {
-    try (InputStream record = new ClassPathResource("hono/record.json").getInputStream()) {
-      return List.of(JSON.readValue(record, Sitting[].class));
+    List<Sitting> sittings = new ArrayList<>();
+    for (Resource record :
+        new PathMatchingResourcePatternResolver().getResources("classpath:hono/*.json")) {
+      sittings.addAll(List.of(JSON.readValue(record.getContentAsByteArray(), Sitting[].class)));
     }
+    return List.copyOf(sittings);
   }
 
   @ParameterizedTest
