@@ -79,6 +79,7 @@ class VerifyEmailRaceTest extends SharedPostgres {
   void a_second_redemption_waits_on_the_players_row_lock() {
     Race race = raceASecondRedemptionAgainst(this::redeemFirst);
 
+    assertThat(race.second()).succeedsWithin(SECOND_ENDS_WITHIN);
     assertThat(race.waitingStatement())
         .get()
         .asString()
@@ -131,9 +132,8 @@ class VerifyEmailRaceTest extends SharedPostgres {
   }
 
   private Optional<String> statementWaitingOnALockBefore(CompletableFuture<Void> second) {
-    Optional<String> waiting = Optional.empty();
-    for (int probes = 0; probes < PROBE_LIMIT && waiting.isEmpty() && !second.isDone(); probes++) {
-      waiting =
+    for (int probes = 0; probes < PROBE_LIMIT; probes++) {
+      Optional<String> waiting =
           observer
               .sql(
                   """
@@ -142,8 +142,11 @@ class VerifyEmailRaceTest extends SharedPostgres {
                   """)
               .query(String.class)
               .optional();
+      if (waiting.isPresent() || second.isDone()) {
+        return waiting;
+      }
     }
-    return waiting;
+    throw new AssertionError("The second redemption neither waited on a lock nor finished");
   }
 
   private record Race(CompletableFuture<Void> second, Optional<String> waitingStatement) {}
