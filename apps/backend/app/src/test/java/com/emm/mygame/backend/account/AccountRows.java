@@ -22,7 +22,7 @@ public final class AccountRows {
     jdbc.sql(
             """
             insert into players (id, email, password_hash, created_at, scaffold)
-            values (:id, 'ana@example.com', 'x', '2026-12-20T08:00:00Z', :scaffold::scaffold)
+            values (:id, :id || '@example.com', 'x', '2026-12-20T08:00:00Z', :scaffold::scaffold)
             """)
         .param("id", id.value())
         .param("scaffold", scaffold)
