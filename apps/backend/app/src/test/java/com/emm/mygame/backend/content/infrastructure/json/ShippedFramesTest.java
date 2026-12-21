@@ -8,8 +8,12 @@ import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import com.emm.mygame.backend.learning.curriculum.domain.WordFrame;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
+import com.emm.mygame.backend.learning.frames.domain.FrameSpan;
+import com.emm.mygame.backend.learning.frames.domain.FrameSupport;
 import com.emm.mygame.backend.learning.frames.domain.FrameToken;
 import com.emm.mygame.backend.learning.frames.domain.LinkedText;
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
+import com.emm.mygame.backend.learning.scaffold.domain.WordSupportRule;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -48,6 +52,27 @@ class ShippedFramesTest extends SharedPostgres {
             assertThat(framesOf(word))
                 .allSatisfy(frame ->
                     assertThat(blanked(word, frame.frame())).isEqualTo(frame.gappedFrame())));
+  }
+
+  @Test
+  void the_spans_of_every_shipped_frame_join_into_the_frame() {
+    var frameSupport =
+        new FrameSupport(lessonCatalog, new WordSupportRule(List.of(), _ -> false, Scaffold.ES));
+
+    assertThat(shippedWords())
+        .isNotEmpty()
+        .allSatisfy(word ->
+            assertThat(framesOf(word))
+                .flatExtracting(frame -> List.of(frame.frame(), frame.gappedFrame()))
+                .allSatisfy(
+                    text -> assertThat(joinedSpans(frameSupport, word, text)).isEqualTo(text)));
+  }
+
+  private String joinedSpans(FrameSupport frameSupport, LessonWord word, String text) {
+    List<FrameToken> tokens = frameCatalog.tokensOrWholeFrameOf(word.id(), text);
+    return frameSupport.spansOf(tokens, (wordId, _) -> wordId.equals(word.id())).stream()
+        .map(FrameSpan::text)
+        .collect(Collectors.joining());
   }
 
   private List<LessonWord> shippedWords() {
