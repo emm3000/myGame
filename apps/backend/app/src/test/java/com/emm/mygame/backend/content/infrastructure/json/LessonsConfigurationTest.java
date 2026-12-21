@@ -355,6 +355,8 @@ class LessonsConfigurationTest extends SharedPostgres {
           """
           "partOfSpeech": "verb", | '' | a word needs a partOfSpeech
           "partOfSpeech": "verb" | "partOfSpeech": "article" | "article": not one of the values accepted
+          "partOfSpeech": "verb" | "partOfSpeech": 1 | deserialize Enum value out of number
+          "phave" | 0 | deserialize Enum value out of number
           "source": "phave" | "source": "phrase" | a phrase unit, and only a phrase unit, is a phrase
           "partOfSpeech": "verb" | "partOfSpeech": "phrase" | a phrase unit, and only a phrase unit, is a phrase
           "frames": [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }], | '' | a word needs a frame
@@ -386,6 +388,69 @@ class LessonsConfigurationTest extends SharedPostgres {
         .hasStackTraceContaining(refusal);
   }
 
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          "name": "Present of be", | '' | name is missing
+          "Present of be" | "" | name is blank
+          "cefr": "Pre-A1", | '' | a structure needs a cefr
+          "Pre-A1" | "A1" | "A1": not one of the values accepted
+          "Pre-A1" | 0 | deserialize Enum value out of number
+          "Pre-A1" | "A1.1" | a structure above Pre-A1 names its cefrjItem
+          "cefr": "Pre-A1" | "cefr": "Pre-A1", "cefrjItem": "" | cefrjItem is blank
+          "admittingLessonId": "lesson-1", | '' | admittingLessonId is missing
+          "lesson-1" | "" | admittingLessonId is blank
+          "frameWords": ["be", "this", "my"], | '' | frameWords is missing
+          ["be", "this", "my"] | ["be", ""] | frameWords holds a blank text
+          ["is"] | ["is", ""] | inflections holds a blank text
+          "irregularVerbs": [] | "irregularVerbs": [{ "past": "went", "pastParticiple": "gone" }] | lemma is missing
+          "irregularVerbs": [] | "irregularVerbs": [{ "lemma": "", "past": "went", "pastParticiple": "gone" }] | lemma is blank
+          "irregularVerbs": [] | "irregularVerbs": [{ "lemma": "go", "pastParticiple": "gone" }] | past is missing
+          "irregularVerbs": [] | "irregularVerbs": [{ "lemma": "go", "past": "", "pastParticiple": "gone" }] | past is blank
+          "irregularVerbs": [] | "irregularVerbs": [{ "lemma": "go", "past": "went" }] | pastParticiple is missing
+          "irregularVerbs": [] | "irregularVerbs": [{ "lemma": "go", "past": "went", "pastParticiple": "" }] | pastParticiple is blank
+          "irregularVerbs": [] | "irregularVerbs": [{ "lemma": "go", "past": "went", "pastParticiple": "gone", "gloss": "ir" }] | "gloss"
+          """)
+  void the_lessons_are_not_read_from_a_grammar_out_of_shape(
+      String found, String replacement, String refusal) throws IOException {
+    folder.replace("grammar.json", found, replacement);
+
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining("grammar.json] is malformed")
+        .hasStackTraceContaining(refusal);
+  }
+
+  @Test
+  void the_lessons_are_not_read_from_a_structure_with_no_inflections() throws IOException {
+    folder.replace("grammar.json", ",\n      \"inflections\": [\"is\"]", "");
+
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining("grammar.json] is malformed")
+        .hasStackTraceContaining("inflections is missing");
+  }
+
+  @Test
+  void the_lessons_are_not_read_from_a_grammar_with_no_irregular_verbs() throws IOException {
+    folder.replace("grammar.json", ",\n  \"irregularVerbs\": []", "");
+
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining("grammar.json] is malformed")
+        .hasStackTraceContaining("a grammar needs irregularVerbs");
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"{\"structures\": [], \"irregularVerbs\": []}", "{\"irregularVerbs\": []}"})
+  void the_lessons_are_not_read_from_a_grammar_with_no_structure(String text) throws IOException {
+    folder.write("grammar.json", text);
+
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining("grammar.json] is malformed")
+        .hasStackTraceContaining("a grammar needs a structure");
+  }
+
   @Test
   void the_application_does_not_start_on_a_null_in_an_optional_field() throws IOException {
     folder.replace("words.json", "\"a very young person\"", "null");
@@ -393,6 +458,28 @@ class LessonsConfigurationTest extends SharedPostgres {
     assertThatThrownBy(this::start)
         .hasStackTraceContaining("words.json] is malformed")
         .hasStackTraceContaining("/definition\" is null");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          ["present"] | acceptedForms
+          { "left": "leave" } | homographs
+          ["glass"] | noCardSense
+          "lesson-3" | fromLessonId
+          ["laptops"] | inflectedForms
+          "phave" | source
+          true | isOffList
+          """)
+  void the_lessons_are_not_read_from_an_optional_field_of_a_word_that_holds_null(
+      String found, String field) throws IOException {
+    folder.replace("words.json", found, "null");
+
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining("words.json] is malformed")
+        .hasStackTraceContaining(field + "\" is null");
   }
 
   @Test

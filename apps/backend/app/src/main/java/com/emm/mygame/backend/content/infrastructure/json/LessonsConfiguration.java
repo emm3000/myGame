@@ -30,7 +30,9 @@ import tools.jackson.databind.json.JsonMapper;
   LexiconEntry.OffListMark.class,
   LexiconFrame.class,
   GrammarFile.class,
-  GrammarFile.Structure.class
+  GrammarFile.Structure.class,
+  GrammarFile.CefrjLevel.class,
+  GrammarFile.IrregularVerb.class
 })
 class LessonsConfiguration {
 
