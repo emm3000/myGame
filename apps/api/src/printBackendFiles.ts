@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from 'pg'
@@ -12,6 +12,7 @@ import {
 import { chromeLessonIdsOf } from './chromeLessonIdsOf'
 import { dumpSchema } from './dumpSchema'
 import { firstDifferingLineOf } from './firstDifferingLineOf'
+import { DeclaredOperationsSchema } from './missingStatusesOf'
 import { recordContent } from './recordContent'
 import { type RecordedSitting, recordSittings } from './recordSittings'
 import { writeRecordFiles } from './writeRecordFiles'
@@ -71,8 +72,11 @@ for (const [route, sittings] of Object.entries(backendSittings)) {
   records[route] = await recordSittings(migratedUrl, sittings)
 }
 const printedAt = execFileSync('git', ['merge-base', 'origin/trunk', 'HEAD'], { encoding: 'utf8' })
+const openApiDocument = DeclaredOperationsSchema.parse(
+  JSON.parse(readFileSync(new URL('../openapi.json', import.meta.url), 'utf8')),
+)
+writeRecordFiles(join(testResources, 'hono'), records, openApiDocument)
 writeBackendFile(join(testResources, 'db/migration/V1__baseline.sql'), baseline)
-writeRecordFiles(join(testResources, 'hono'), records)
 writeChromeLessons(join(shippedResources, 'shipped-chrome-lessons.json'), shippedContent)
 writeChromeLessons(join(testResources, 'record-chrome-lessons.json'), recordContent)
 writeBackendFile(join(testResources, 'printed-at.txt'), printedAt)
