@@ -36,7 +36,7 @@ final class PlacementWordMapper {
         .toList();
   }
 
-  private static int storedNumberOf(Band band) {
+  static int storedNumberOf(Band band) {
     return switch (band) {
       case ONE -> 1;
       case TWO -> 2;
@@ -44,7 +44,7 @@ final class PlacementWordMapper {
     };
   }
 
-  private static Band bandOf(int storedNumber) {
+  static Band bandOf(int storedNumber) {
     return switch (storedNumber) {
       case 1 -> Band.ONE;
       case 2 -> Band.TWO;

@@ -347,5 +347,87 @@
         }
       }
     ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-1')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 2, 1, 'word-32'), ('00000000-0000-4000-8000-00000000000a', 2, 2, 'word-33')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 28, '2026-12-02T08:10:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"closed\",\"scores\":[{\"band\":1,\"score\":28,\"takenAt\":\"2026-12-02T08:10:00.000Z\",\"isPlacedOut\":false}]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-1')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 2, 1, 'word-32'), ('00000000-0000-4000-8000-00000000000a', 2, 2, 'word-33')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 29, '2026-12-02T08:10:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"asking\",\"band\":2,\"items\":[{\"wordId\":\"word-32\",\"word\":\"glass\",\"choices\":[{\"choiceId\":\"95b70d1d\",\"gloss\":\"radio\"},{\"choiceId\":\"b9bb66af\",\"gloss\":\"vaso\"}]},{\"wordId\":\"word-33\",\"word\":\"radio\",\"choices\":[{\"choiceId\":\"122cbc1b\",\"gloss\":\"vaso\"},{\"choiceId\":\"1f2097f3\",\"gloss\":\"radio\"}]}],\"scores\":[{\"band\":1,\"score\":29,\"takenAt\":\"2026-12-02T08:10:00.000Z\",\"isPlacedOut\":true}]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-1')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 2, 1, 'word-32'), ('00000000-0000-4000-8000-00000000000a', 2, 2, 'word-33')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 2, 12, '2026-12-02T08:20:00.120987Z')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 30, '2026-12-02T08:10:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"closed\",\"scores\":[{\"band\":1,\"score\":30,\"takenAt\":\"2026-12-02T08:10:00.000Z\",\"isPlacedOut\":true},{\"band\":2,\"score\":12,\"takenAt\":\"2026-12-02T08:20:00.120Z\",\"isPlacedOut\":false}]}"
+        }
+      }
+    ]
   }
 ]

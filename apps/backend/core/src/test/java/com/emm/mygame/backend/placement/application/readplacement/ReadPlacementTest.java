@@ -90,7 +90,7 @@ class ReadPlacementTest {
     DraftedBand.fill(Band.ONE, words, bands);
     bandStarts.store(ANA, BAND_ONE_START);
 
-    assertThat(read()).isEqualTo(new ClosedPlacement());
+    assertThat(read()).isEqualTo(new ClosedPlacement(List.of()));
   }
 
   @Test
@@ -98,7 +98,7 @@ class ReadPlacementTest {
     DraftedBand.fill(Band.ONE, words, bands);
     placements.add(ANA, new SkippedPlacement(Instant.parse("2026-12-20T08:00:00Z")));
 
-    assertThat(read()).isEqualTo(new ClosedPlacement());
+    assertThat(read()).isEqualTo(new ClosedPlacement(List.of()));
   }
 
   @Test
@@ -113,14 +113,43 @@ class ReadPlacementTest {
     take();
     bandStarts.store(ANA, BAND_ONE_START);
 
-    assertThat(read()).isEqualTo(new ClosedPlacement());
+    assertThat(read()).isEqualTo(new ClosedPlacement(List.of()));
   }
 
   @Test
   void a_taken_placement_is_closed_once_every_band_has_a_score() {
     take(BAND_ONE_SCORE, new PlacementScore(Band.TWO, 30, BEGUN_AT));
 
-    assertThat(read()).isEqualTo(new ClosedPlacement());
+    assertThat(read()).isInstanceOf(ClosedPlacement.class);
+  }
+
+  @Test
+  void a_closed_placement_shows_its_scores() {
+    var bandTwoScore = new PlacementScore(Band.TWO, 12, BEGUN_AT);
+    take(BAND_ONE_SCORE, bandTwoScore);
+
+    assertThat(read()).isEqualTo(new ClosedPlacement(List.of(BAND_ONE_SCORE, bandTwoScore)));
+  }
+
+  @Test
+  void a_placement_that_asks_the_next_band_shows_the_scores_so_far() {
+    take(BAND_ONE_SCORE);
+
+    assertThat(readAsking().scores()).containsExactly(BAND_ONE_SCORE);
+  }
+
+  @Test
+  void a_taken_placement_is_closed_once_a_band_scored_28() {
+    take(new PlacementScore(Band.ONE, 28, BEGUN_AT));
+
+    assertThat(read()).isInstanceOf(ClosedPlacement.class);
+  }
+
+  @Test
+  void a_taken_placement_asks_the_next_band_once_a_band_scored_29() {
+    take(new PlacementScore(Band.ONE, 29, BEGUN_AT));
+
+    assertThat(readAsking().band()).isEqualTo(Band.TWO);
   }
 
   @Test
@@ -147,12 +176,12 @@ class ReadPlacementTest {
         new TakenPlacement(
             BEGUN_AT, List.of(new PlacementSample(Band.ONE, List.of("word-gone"))), List.of()));
 
-    assertThat(read()).isEqualTo(new AskingPlacement(Band.ONE, List.of(), Scaffold.ES));
+    assertThat(read()).isEqualTo(new AskingPlacement(Band.ONE, List.of(), Scaffold.ES, List.of()));
   }
 
   @Test
   void a_placement_is_closed_while_no_band_can_be_asked() {
-    assertThat(read()).isEqualTo(new ClosedPlacement());
+    assertThat(read()).isEqualTo(new ClosedPlacement(List.of()));
   }
 
   @Test
