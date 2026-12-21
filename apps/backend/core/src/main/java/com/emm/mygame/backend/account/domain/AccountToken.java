@@ -24,13 +24,31 @@ public class AccountToken {
     this.usedAt = usedAt;
   }
 
+  public static AccountToken issuedAt(
+      Instant now, TokenDigest digest, PlayerId playerId, AccountTokenKind kind) {
+    return new AccountToken(digest, playerId, kind, now.plus(kind.lifetime()), null);
+  }
+
   public void redeem(AccountTokenKind asked, Instant now) {
-    if (kind != asked || !now.isBefore(expiresAt)) {
+    if (kind != asked || isExpiredAt(now) || isSpent()) {
       throw new TokenInvalidException();
     }
     if (usedAt == null) {
       usedAt = now;
     }
+  }
+
+  public boolean isReplacedBy(AccountToken issued, Instant now) {
+    return playerId.equals(issued.playerId)
+        && (kind == issued.kind || usedAt != null || isExpiredAt(now));
+  }
+
+  private boolean isExpiredAt(Instant now) {
+    return !now.isBefore(expiresAt);
+  }
+
+  private boolean isSpent() {
+    return usedAt != null && !kind.isRedeemableAgain();
   }
 
   public TokenDigest digest() {

@@ -8,11 +8,20 @@ final class PlayerMapper {
   private PlayerMapper() {}
 
   static Player toDomain(PlayerEntity entity) {
-    return new Player(new PlayerId(entity.id()), entity.scaffold(), entity.emailVerifiedAt());
+    return new Player(
+        new PlayerId(entity.id()),
+        entity.email(),
+        entity.scaffold(),
+        entity.scaffoldVersion(),
+        entity.emailVerifiedAt());
   }
 
   static PlayerEntity toEntity(Player player) {
     return new PlayerEntity(
-        player.id().value(), player.scaffold(), player.emailVerifiedAt().orElse(null));
+        player.id().value(),
+        player.email(),
+        player.scaffold(),
+        player.scaffoldVersion(),
+        player.emailVerifiedAt().orElse(null));
   }
 }

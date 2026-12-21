@@ -1,6 +1,7 @@
 package com.emm.mygame.backend.account.infrastructure.persistence;
 
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
+import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -16,18 +17,25 @@ import org.hibernate.annotations.DynamicUpdate;
 class PlayerEntity {
 
   @Id private UUID id;
+  private String email;
 
   @Convert(converter = ScaffoldConverter.class)
   @ColumnTransformer(write = "?::scaffold")
   private Scaffold scaffold;
 
+  @Column(updatable = false)
+  private int scaffoldVersion;
+
   private Instant emailVerifiedAt;
 
   protected PlayerEntity() {}
 
-  PlayerEntity(UUID id, Scaffold scaffold, Instant emailVerifiedAt) {
+  PlayerEntity(
+      UUID id, String email, Scaffold scaffold, int scaffoldVersion, Instant emailVerifiedAt) {
     this.id = id;
+    this.email = email;
     this.scaffold = scaffold;
+    this.scaffoldVersion = scaffoldVersion;
     this.emailVerifiedAt = emailVerifiedAt;
   }
 
@@ -35,8 +43,16 @@ class PlayerEntity {
     return id;
   }
 
+  String email() {
+    return email;
+  }
+
   Scaffold scaffold() {
     return scaffold;
+  }
+
+  int scaffoldVersion() {
+    return scaffoldVersion;
   }
 
   Instant emailVerifiedAt() {

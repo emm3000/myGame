@@ -9,6 +9,7 @@ import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
 import com.emm.mygame.backend.account.domain.InMemoryAccountTokenRepository;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
+import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
@@ -34,7 +35,7 @@ class VerifyEmailTest {
 
   @BeforeEach
   void sign_ana_up() {
-    players.register(ANA, Scaffold.ES);
+    players.register(new Player(ANA, "ana@example.com", Scaffold.ES, 0, null));
     accountTokens.save(tokenOf(VERIFY_LINK, AccountTokenKind.VERIFY));
     accountTokens.save(tokenOf(RESET_LINK, AccountTokenKind.RESET));
   }

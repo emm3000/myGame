@@ -7,12 +7,17 @@ import java.util.Optional;
 public class Player {
 
   private final PlayerId id;
+  private final String email;
   private final Scaffold scaffold;
+  private final int scaffoldVersion;
   private Instant emailVerifiedAt;
 
-  public Player(PlayerId id, Scaffold scaffold, Instant emailVerifiedAt) {
+  public Player(
+      PlayerId id, String email, Scaffold scaffold, int scaffoldVersion, Instant emailVerifiedAt) {
     this.id = id;
+    this.email = email;
     this.scaffold = scaffold;
+    this.scaffoldVersion = scaffoldVersion;
     this.emailVerifiedAt = emailVerifiedAt;
   }
 
@@ -26,8 +31,16 @@ public class Player {
     return id;
   }
 
+  public String email() {
+    return email;
+  }
+
   public Scaffold scaffold() {
     return scaffold;
+  }
+
+  public int scaffoldVersion() {
+    return scaffoldVersion;
   }
 
   public Optional<Instant> emailVerifiedAt() {

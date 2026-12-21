@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.Player;
-import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
 import com.emm.mygame.backend.account.domain.PlayerRepositoryContractTest;
-import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
+import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -52,6 +52,25 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
         .isEqualTo("none");
   }
 
+  @Test
+  void verifying_an_email_changes_no_other_column() {
+    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    Map<String, Object> before = storedPlayer();
+    Instant verifiedAt = Instant.parse("2026-12-20T09:00:00Z");
+
+    Player ana = players.find(AccountRows.ANA).orElseThrow();
+    ana.verifyEmail(verifiedAt);
+    players.save(ana);
+
+    Map<String, Object> expected = new HashMap<>(before);
+    expected.put("email_verified_at", Timestamp.from(verifiedAt));
+    assertThat(storedPlayer()).isEqualTo(expected);
+  }
+
+  private Map<String, Object> storedPlayer() {
+    return jdbc.sql("select * from players").query().singleRow();
+  }
+
   @Nested
   class OnPostgres extends PlayerRepositoryContractTest {
 
@@ -61,8 +80,8 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
     }
 
     @Override
-    protected void register(PlayerId id, Scaffold scaffold) {
-      AccountRows.register(jdbc, id, scaffold.name().toLowerCase(Locale.ROOT));
+    protected void register(Player player) {
+      AccountRows.register(jdbc, player);
     }
   }
 }
