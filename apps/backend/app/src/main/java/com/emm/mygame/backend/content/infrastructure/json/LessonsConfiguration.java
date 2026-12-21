@@ -3,6 +3,7 @@ package com.emm.mygame.backend.content.infrastructure.json;
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
+import com.emm.mygame.backend.placement.domain.PlacementWordCatalog;
 import java.io.IOException;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
@@ -49,6 +50,11 @@ class LessonsConfiguration {
   @Bean
   BandCatalog bandCatalog(LessonFiles files) {
     return new BandCatalogAdapter(files);
+  }
+
+  @Bean
+  PlacementWordCatalog placementWordCatalog(LessonFiles files) {
+    return new PlacementWordCatalogAdapter(files);
   }
 
   private static ChromeLesson chromeLessonOf(LessonOfFiles lesson) {

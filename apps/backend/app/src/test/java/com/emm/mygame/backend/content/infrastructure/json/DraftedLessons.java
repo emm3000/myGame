@@ -11,7 +11,8 @@ class DraftedLessons {
 
   private final List<String> rows = new ArrayList<>();
   private final List<String> entries = new ArrayList<>();
-  private final List<String> lessonIds = new ArrayList<>();
+  private final List<String> chromeLessonIds = new ArrayList<>();
+  private final List<String> laterLessonIds = new ArrayList<>();
   private final LessonFolder folder;
 
   DraftedLessons(Path path) {
@@ -31,17 +32,23 @@ class DraftedLessons {
             .formatted(id, lemma, gloss, definition));
   }
 
+  void addChromeLessonOf(String wordId) {
+    chromeLessonIds.add(lessonOf(wordId));
+  }
+
   void addLaterLessonOf(String wordId) {
-    lessonIds.add(lessonOf(wordId));
+    laterLessonIds.add(lessonOf(wordId));
   }
 
   LessonFiles read() {
+    List<String> lessonIds = new ArrayList<>(chromeLessonIds);
+    lessonIds.addAll(laterLessonIds);
     write(
         "curriculum.json",
         """
-        {"chromeLessonCount": 0, "lessonIds": [%s]}
+        {"chromeLessonCount": %d, "lessonIds": [%s]}
         """
-            .formatted(String.join(",", lessonIds)));
+            .formatted(chromeLessonIds.size(), String.join(",", lessonIds)));
     write("words.json", entries.toString());
     write("grammar.json", "{\"structures\": []}");
     write(

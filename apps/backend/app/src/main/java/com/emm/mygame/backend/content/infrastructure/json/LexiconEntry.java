@@ -20,6 +20,10 @@ record LexiconEntry(String id, String lemma, Gloss gloss, String definition, Str
     }
   }
 
+  boolean isGlossedAndDefined() {
+    return gloss.es() != null && definition != null;
+  }
+
   boolean isUnit() {
     return lemma.contains(" ");
   }
