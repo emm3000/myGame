@@ -91,7 +91,7 @@ class SignUpTest {
   }
 
   @Test
-  void answers_the_link_to_mail_with_the_second_token_and_who_reads_it() {
+  void answers_the_link_to_mail_with_the_second_token() {
     assertThat(signUpAs("Ana@Example.com").link())
         .isEqualTo(
             new VerificationLink("Ana@Example.com", Scaffold.NONE, new Token("second-token")));
