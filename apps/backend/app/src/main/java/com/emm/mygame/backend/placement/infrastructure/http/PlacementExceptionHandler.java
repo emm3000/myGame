@@ -1,6 +1,8 @@
 package com.emm.mygame.backend.placement.infrastructure.http;
 
+import com.emm.mygame.backend.placement.domain.InvalidPlacementAnswersException;
 import com.emm.mygame.backend.placement.domain.PlacementAlreadyTakenException;
+import com.emm.mygame.backend.placement.domain.PlacementBandNotAskedException;
 import com.emm.mygame.backend.placement.domain.PlacementException;
 import com.emm.mygame.backend.placement.domain.PlacementNotOfferedException;
 import org.springframework.core.Ordered;
@@ -17,8 +19,11 @@ class PlacementExceptionHandler {
   @ExceptionHandler
   ResponseEntity<Void> refuse(PlacementException refusal) {
     return switch (refusal) {
-      case PlacementAlreadyTakenException _, PlacementNotOfferedException _ ->
+      case PlacementAlreadyTakenException _,
+          PlacementBandNotAskedException _,
+          PlacementNotOfferedException _ ->
           ResponseEntity.status(HttpStatus.CONFLICT).build();
+      case InvalidPlacementAnswersException _ -> ResponseEntity.badRequest().build();
     };
   }
 }

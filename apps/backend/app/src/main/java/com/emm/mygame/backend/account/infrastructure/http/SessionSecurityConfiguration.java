@@ -30,6 +30,7 @@ class SessionSecurityConfiguration {
           ROUTES.matcher(HttpMethod.GET, "/placement"),
           ROUTES.matcher(HttpMethod.HEAD, "/placement"),
           ROUTES.matcher(HttpMethod.POST, "/placement"),
+          ROUTES.matcher(HttpMethod.POST, "/placement/answers"),
           ROUTES.matcher(HttpMethod.POST, "/placement/skip"),
           ROUTES.matcher(HttpMethod.PUT, "/player/scaffold"));
 
