@@ -345,6 +345,8 @@ jobs:
             --env SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/mygame_ci \
             --env SPRING_DATASOURCE_USERNAME=postgres \
             --env SPRING_DATASOURCE_PASSWORD=mygame \
+            --env SMTP_URL=smtp://127.0.0.1:1 \
+            --env "MAIL_FROM=myGame <no-reply@mygame.local>" \
             --env LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SERVLET_MVC_METHOD_ANNOTATION=DEBUG \
             backend-native
           for attempt in $(seq 30); do
