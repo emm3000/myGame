@@ -59,12 +59,17 @@ describe('writeRecordFiles', () => {
       'hono/notes.txt',
     ])
   })
-  it('refuses a record that lacks a declared status and leaves the printed files as they were', () => {
-    writeRecordFiles(folder, { getHealth: [emptySitting] }, document)
 
+  it('refuses a record that lacks a declared status', () => {
     expect(() => writeRecordFiles(folder, { getAuthSession: [emptySitting] }, document)).toThrow(
       'the record lacks GET /auth/session 200',
     )
+  })
+
+  it('leaves the printed files as they were when it refuses a record', () => {
+    writeRecordFiles(folder, { getHealth: [emptySitting] }, document)
+
+    expect(() => writeRecordFiles(folder, { getAuthSession: [emptySitting] }, document)).toThrow()
 
     expect(readdirSync(folder)).toEqual(['getHealth.json'])
   })
