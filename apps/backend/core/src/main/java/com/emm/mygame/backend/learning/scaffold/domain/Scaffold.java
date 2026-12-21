@@ -10,4 +10,11 @@ public enum Scaffold {
       case NONE -> definition;
     };
   }
+
+  SupportLanguage meaningLanguage() {
+    return switch (this) {
+      case ES -> SupportLanguage.ES;
+      case NONE -> SupportLanguage.EN;
+    };
+  }
 }
