@@ -18,7 +18,7 @@ public class CheckPassword {
     this.passwords = passwords;
   }
 
-  public PlayerCredentials execute(CheckPasswordCommand command) {
+  public CheckedCredentials execute(CheckPasswordCommand command) {
     Optional<PlayerCredentials> credentials = players.findCredentials(command.email());
     boolean isMatch =
         credentials
@@ -27,6 +27,6 @@ public class CheckPassword {
     if (!isMatch) {
       throw new InvalidCredentialsException();
     }
-    return credentials.orElseThrow();
+    return new CheckedCredentials(credentials.orElseThrow());
   }
 }

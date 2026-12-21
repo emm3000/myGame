@@ -3,13 +3,16 @@ package com.emm.mygame.backend.account.application.signin;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.emm.mygame.backend.account.application.checkpassword.CheckPassword;
+import com.emm.mygame.backend.account.application.checkpassword.CheckPasswordCommand;
+import com.emm.mygame.backend.account.application.checkpassword.CheckedCredentials;
+import com.emm.mygame.backend.account.domain.InMemoryPasswordHasher;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
 import com.emm.mygame.backend.account.domain.InMemorySessionRepository;
 import com.emm.mygame.backend.account.domain.InMemoryTokenGenerator;
 import com.emm.mygame.backend.account.domain.InvalidCredentialsException;
 import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
-import com.emm.mygame.backend.account.domain.PlayerCredentials;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.SignedIn;
 import com.emm.mygame.backend.account.domain.TokenDigest;
@@ -30,6 +33,7 @@ class SignInTest {
   private static final TokenDigest NEW_SESSION = TokenDigest.of("new-session");
 
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
+  private final InMemoryPasswordHasher passwords = new InMemoryPasswordHasher();
   private final InMemorySessionRepository sessions = new InMemorySessionRepository();
   private final SignIn signIn =
       new SignIn(
@@ -41,7 +45,7 @@ class SignInTest {
   @BeforeEach
   void register_ana() {
     var ana = new Player(ANA, "ana@example.com", Scaffold.ES, 0, null);
-    players.add(ana, new PasswordHash("checked-hash"), NOW);
+    players.add(ana, passwords.hashOf("piedra-y-oro"), NOW);
   }
 
   @Test
@@ -56,7 +60,7 @@ class SignInTest {
 
   @Test
   void refuses_a_password_reset_since_it_was_checked() {
-    PlayerCredentials checked = anasCredentials();
+    CheckedCredentials checked = anasCredentials();
     players.storePasswordHash(ANA, new PasswordHash("reset-hash"));
 
     assertThatThrownBy(() -> signIn.execute(new SignInCommand(checked)))
@@ -66,7 +70,7 @@ class SignInTest {
 
   @Test
   void answers_the_player_as_stored_once_the_password_is_checked() {
-    PlayerCredentials checked = anasCredentials();
+    CheckedCredentials checked = anasCredentials();
     players.storeScaffold(ANA, Scaffold.NONE);
 
     assertThat(signIn.execute(new SignInCommand(checked)).player())
@@ -74,7 +78,8 @@ class SignInTest {
         .isEqualTo(new Player(ANA, "ana@example.com", Scaffold.NONE, 1, null));
   }
 
-  private PlayerCredentials anasCredentials() {
-    return players.findCredentials("ana@example.com").orElseThrow();
+  private CheckedCredentials anasCredentials() {
+    return new CheckPassword(players, passwords)
+        .execute(new CheckPasswordCommand("ana@example.com", "piedra-y-oro"));
   }
 }

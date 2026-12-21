@@ -1,9 +1,9 @@
 package com.emm.mygame.backend.account.infrastructure.http;
 
 import com.emm.mygame.backend.account.application.checkpassword.CheckPassword;
+import com.emm.mygame.backend.account.application.checkpassword.CheckedCredentials;
 import com.emm.mygame.backend.account.application.signin.SignIn;
 import com.emm.mygame.backend.account.application.signin.SignInCommand;
-import com.emm.mygame.backend.account.domain.PlayerCredentials;
 import com.emm.mygame.backend.account.domain.SignedIn;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +26,7 @@ class NativeSignInController {
 
   @PostMapping("/auth/sign-in/native")
   NativeSessionResponse signIn(@Valid @RequestBody SignInRequest request) {
-    PlayerCredentials checked = checkPassword.execute(request.toCommand());
+    CheckedCredentials checked = checkPassword.execute(request.toCommand());
     SignedIn signedIn = signIn.execute(new SignInCommand(checked));
     return signedInAnswers.withToken(signedIn);
   }
