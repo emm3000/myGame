@@ -1,16 +1,18 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from 'pg'
+import { backendSittings } from '#backendSittings/backendSittings'
 import { migratePostgres } from '#platform/infrastructure/persistence/migratePostgres'
 import {
   recreateDatabase,
   siblingDatabaseUrl,
 } from '#platform/infrastructure/persistence/recreateDatabase'
-import { backendSittings } from './backendSittings'
 import { dumpSchema } from './dumpSchema'
-import { recordSittings } from './recordSittings'
+import { firstDifferingLineOf } from './firstDifferingLineOf'
+import { type RecordedSitting, recordSittings } from './recordSittings'
+import { writeRecordFiles } from './writeRecordFiles'
 
 const withClient = async (
   databaseUrl: string,
@@ -25,18 +27,12 @@ const withClient = async (
   }
 }
 
-const linesOnlyIn = (dump: string, other: string): string => {
-  const known = new Set(other.split('\n'))
-  return dump
-    .split('\n')
-    .filter((line) => !known.has(line))
-    .join('\n')
-}
+const backendResources = fileURLToPath(
+  new URL('../../backend/app/src/test/resources/', import.meta.url),
+)
 
 const writeBackendFile = (path: string, text: string): void => {
-  const file = fileURLToPath(
-    new URL(`../../backend/app/src/test/resources/${path}`, import.meta.url),
-  )
+  const file = join(backendResources, path)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, text)
 }
@@ -58,12 +54,15 @@ await withClient(baselineUrl, (client) => client.query(baseline))
 const rebuilt = dumpSchema(baselineUrl)
 if (rebuilt !== baseline) {
   throw new Error(
-    `V1 does not build the schema of Drizzle's migrations\nonly in Drizzle's:\n${linesOnlyIn(baseline, rebuilt)}\nonly in V1's:\n${linesOnlyIn(rebuilt, baseline)}`,
+    `V1 does not build the schema of Drizzle's migrations: ${firstDifferingLineOf(baseline, rebuilt)}`,
   )
 }
 
-const record = await recordSittings(migratedUrl, backendSittings)
+const records: Record<string, ReadonlyArray<RecordedSitting>> = {}
+for (const [route, sittings] of Object.entries(backendSittings)) {
+  records[route] = await recordSittings(migratedUrl, sittings)
+}
 const printedAt = execFileSync('git', ['merge-base', 'origin/trunk', 'HEAD'], { encoding: 'utf8' })
 writeBackendFile('db/migration/V1__baseline.sql', baseline)
-writeBackendFile('hono/record.json', `${JSON.stringify(record, null, 2)}\n`)
+writeRecordFiles(join(backendResources, 'hono'), records)
 writeBackendFile('printed-at.txt', printedAt)

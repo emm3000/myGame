@@ -1,0 +1,20 @@
+[
+  {
+    "instant": "2026-12-20T08:00:00Z",
+    "seeds": [],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/health",
+          "headers": {}
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"status\":\"ok\"}"
+        }
+      }
+    ]
+  }
+]
