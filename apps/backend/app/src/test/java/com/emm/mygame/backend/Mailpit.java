@@ -13,6 +13,7 @@ public final class Mailpit {
 
   private static final int SMTP_PORT = 1025;
   private static final int HTTP_PORT = 8025;
+  private static final String VERIFY_LINK = "http://localhost:3259/verify-email?token=";
   private static final DockerImageName CI_IMAGE =
       DockerImageName.parse(
           "ghcr.io/axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d");
@@ -35,7 +36,16 @@ public final class Mailpit {
       @JsonProperty("From") Address from,
       @JsonProperty("To") List<Address> to,
       @JsonProperty("Subject") String subject,
-      @JsonProperty("Text") String text) {}
+      @JsonProperty("Text") String text) {
+
+    public String verifyToken() {
+      List<String> links = text.lines().filter(line -> line.startsWith(VERIFY_LINK)).toList();
+      if (links.size() != 1) {
+        throw new AssertionError("the mail holds " + links.size() + " links to verify an email");
+      }
+      return links.getFirst().substring(VERIFY_LINK.length()).strip();
+    }
+  }
 
   private record Inbox(List<Message> messages) {}
 
