@@ -1,5 +1,5 @@
 ---
-status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21
+status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21, and its hand deploy made the last step of the Java work by the amendment of the same day on the deploy
 date: 2026-12-17
 ---
 # The backend moves to Spring Boot, in Java
@@ -540,3 +540,31 @@ not a reason for this event: it was in memory, and would be lost too.
 Read for this amendment: #2906, #2907, #2927; the sources of spring-tx
 7.0.11; `SignUp.ts` in `packages/domain/src/account/application`; the
 sources under `apps/backend`.
+
+## Amendment (2026-12-21): the hand deploy is the last step of the Java work
+
+On 2026-12-21 the owner decided that **`mygame-backend` is deployed by
+hand once, as the last step of the Java work** (#2876, #2937). Proposal 6
+of the amendment of 2026-12-20 had one deploy at the close of each slice.
+
+### What this overrides
+
+A sentence not named here stands.
+
+| Where | The sentence | Read now |
+|---|---|---|
+| Amendment of 2026-12-20, proposal 6 | *`mygame-backend` is deployed by hand once, at the close of each slice* | it is deployed by hand once, as the last step of the Java work (#2937). No slice waits for a deploy |
+
+The rest of proposal 6 stands for that deploy: before it, Drizzle's
+migrations, at the printed commit, give the Neon branch its schema, and
+Flyway stays a test dependency.
+
+### What it costs
+
+Until that deploy, nothing shows that Java on Vercel's container:
+
+- answers a route that queries;
+- finishes work after its answer, as `POST /auth/forgot-password` needs
+  to send its mail. This stays a condition of any switch (#2876).
+
+Read for this amendment: #2876, #2937, #2941, #2942.
