@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import com.emm.mygame.backend.BackendApplication;
 import com.emm.mygame.backend.SharedPostgres;
+import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import java.io.IOException;
@@ -27,11 +29,13 @@ import org.springframework.core.NestedExceptionUtils;
 class LessonsConfigurationTest extends SharedPostgres {
 
   private final ChromeLessons chromeLessons;
+  private final LessonCatalog lessonCatalog;
 
   private LessonFolder folder;
 
-  LessonsConfigurationTest(ChromeLessons chromeLessons) {
+  LessonsConfigurationTest(ChromeLessons chromeLessons, LessonCatalog lessonCatalog) {
     this.chromeLessons = chromeLessons;
+    this.lessonCatalog = lessonCatalog;
   }
 
   @BeforeEach
@@ -46,6 +50,13 @@ class LessonsConfigurationTest extends SharedPostgres {
         .first()
         .extracting(ChromeLesson::id)
         .isEqualTo("lesson-1");
+  }
+
+  @Test
+  void the_shipped_catalog_starts_with_the_chrome_lessons() {
+    assertThat(lessonCatalog.lessons())
+        .extracting(Lesson::id)
+        .startsWith(chromeLessons.lessons().stream().map(ChromeLesson::id).toArray(String[]::new));
   }
 
   @Test

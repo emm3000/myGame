@@ -55,7 +55,8 @@ class LessonFilesReader {
             "%s names %s, which is not in the lexicon".formatted(file.getDescription(), wordId));
       }
     }
-    return new LessonOfFiles(lessonId, lesson.wordIds().stream().map(entries::get).toList());
+    return new LessonOfFiles(
+        lessonId, lesson.theme(), lesson.wordIds().stream().map(entries::get).toList());
   }
 
   private HeadwordList headwords() throws IOException {
