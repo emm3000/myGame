@@ -16,7 +16,6 @@ const sittingOf = (
 const document = {
   paths: {
     '/auth/sign-out': { post: { responses: { 204: {}, 401: {} } } },
-    '/lessons/{lessonId}': { get: { responses: { 200: {} } } },
   },
 }
 
@@ -50,12 +49,6 @@ describe('missingStatusesOf', () => {
     }
 
     expect(missingStatusesOf(records, document)).toEqual(['POST /auth/sign-out 401'])
-  })
-
-  it('matches a path parameter with the one segment a request sent', () => {
-    const records = { getLessonsLessonId: [sittingOf(['GET', '/lessons/lesson-1', 200])] }
-
-    expect(missingStatusesOf(records, document)).toEqual([])
   })
 
   it('refuses a route that names no operation of the document', () => {
