@@ -67,6 +67,22 @@ public abstract class RetainedLessonRepositoryContractTest {
   }
 
   @Test
+  void orders_the_lessons_saved_in_one_millisecond_by_id() {
+    retainedLessons()
+        .addIfAbsent(
+            ANA, new RetainedLesson("lesson-2", Instant.parse("2026-12-20T08:00:00.123456Z")));
+    retainedLessons()
+        .addIfAbsent(
+            ANA, new RetainedLesson("lesson-1", Instant.parse("2026-12-20T08:00:00.123789Z")));
+
+    Instant sameMillisecond = Instant.parse("2026-12-20T08:00:00.123Z");
+    assertThat(retainedLessons().retainedLessonsOf(ANA))
+        .containsExactly(
+            new RetainedLesson("lesson-1", sameMillisecond),
+            new RetainedLesson("lesson-2", sameMillisecond));
+  }
+
+  @Test
   void leaves_out_the_lessons_of_another_player() {
     retainedLessons().addIfAbsent(ANA, RETAINED_FIRST);
     retainedLessons().addIfAbsent(BRUNO, RETAINED_LAST);
