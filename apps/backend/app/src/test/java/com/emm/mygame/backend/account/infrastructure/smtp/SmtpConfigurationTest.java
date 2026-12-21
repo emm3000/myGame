@@ -50,14 +50,24 @@ class SmtpConfigurationTest {
         "smtp://",
         "http://ana:secret@mail.example",
         "smtp://ana:secret@mail.example:port",
-        "smtp://ana:secret@mail.example?requireTLS=true"
+        "smtp://ana:secret@mail.example?requireTLS=true",
+        "smtp://ana:%zzsecret@mail.example",
+        "smtp://ana:secret${nowhere}@mail.example",
+        "smtp://ana:secret#{1+}@mail.example"
       })
   void does_not_start_on_a_malformed_server_and_never_prints_it(String smtpUrl) {
     assertStartNames("SMTP_URL must be", "SMTP_URL=" + smtpUrl, MAIL_FROM);
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "secret", "myGame <secret>", "a@secret.example, b@secret.example"})
+  @ValueSource(
+      strings = {
+        "",
+        "secret",
+        "myGame <secret>",
+        "a@secret.example, b@secret.example",
+        "secret${nowhere} <a@b.example>"
+      })
   void does_not_start_on_a_malformed_sender_and_never_prints_it(String from) {
     assertStartNames("MAIL_FROM must be", SMTP_URL, "MAIL_FROM=" + from);
   }

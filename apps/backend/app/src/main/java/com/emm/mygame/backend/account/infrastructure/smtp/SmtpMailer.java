@@ -7,8 +7,7 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.NestedExceptionUtils;
-import org.springframework.mail.MailAuthenticationException;
-import org.springframework.mail.MailParseException;
+import org.springframework.mail.MailException;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -30,13 +29,9 @@ class SmtpMailer implements Mailer {
     try {
       sender.send(messageOf(mail));
       return MailDelivery.SENT;
-    } catch (MailSendException refused) {
-      Exception reason = Stream.of(refused.getMessageExceptions()).findFirst().orElse(refused);
-      return failedBy(reason);
-    } catch (MailAuthenticationException unauthenticated) {
-      return failedBy(unauthenticated);
-    } catch (MailParseException unwritable) {
-      throw new IllegalArgumentException("a mail's recipient is not an email address");
+    } catch (MailException failure) {
+      LOG.warn("a mail was not sent: {}", causeOf(failure).getClass().getSimpleName());
+      return MailDelivery.FAILED;
     }
   }
 
@@ -49,9 +44,11 @@ class SmtpMailer implements Mailer {
     return message;
   }
 
-  private static MailDelivery failedBy(Exception reason) {
-    Throwable cause = NestedExceptionUtils.getMostSpecificCause(reason);
-    LOG.warn("a mail was not sent: {}", cause.getClass().getSimpleName());
-    return MailDelivery.FAILED;
+  private static Throwable causeOf(MailException failure) {
+    Exception reason =
+        failure instanceof MailSendException refused
+            ? Stream.of(refused.getMessageExceptions()).findFirst().orElse(refused)
+            : failure;
+    return NestedExceptionUtils.getMostSpecificCause(reason);
   }
 }

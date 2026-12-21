@@ -1,7 +1,6 @@
 package com.emm.mygame.backend.account.infrastructure.smtp;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.emm.mygame.backend.Mailpit;
@@ -18,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -74,14 +74,18 @@ class SmtpMailerTest extends MailerContractTest {
         .doesNotContain("townword.example");
   }
 
-  @Test
-  void throws_on_a_recipient_that_is_no_address_without_quoting_it() {
-    var misaddressed = new Mail("ana at example.com", "Confirma tu correo", "Abre el enlace");
+  @ParameterizedTest
+  @EnumSource
+  void answers_sent_when_the_server_accepts_the_mail_and_never_answers_quit(
+      ScriptedSmtpServer.AnswerToQuit answerToQuit) throws IOException {
+    try (var server = new ScriptedSmtpServer(answerToQuit)) {
+      Mailer mailer = mailerTo(server.smtpUrl());
 
-    assertThatThrownBy(() -> mailer().send(misaddressed))
-        .isInstanceOf(IllegalArgumentException.class)
-        .satisfies(
-            thrown -> assertThat(thrown).hasNoCause().hasMessageNotContaining("ana at example"));
+      MailDelivery delivery =
+          assertTimeoutPreemptively(Duration.ofSeconds(5), () -> mailer.send(TO_ANA));
+
+      assertThat(delivery).isEqualTo(MailDelivery.SENT);
+    }
   }
 
   private static Mailer mailerTo(String smtpUrl) {

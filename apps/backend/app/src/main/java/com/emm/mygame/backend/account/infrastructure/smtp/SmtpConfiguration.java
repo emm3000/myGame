@@ -5,12 +5,11 @@ import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.util.StringUtils;
-import org.springframework.web.util.InvalidUrlException;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
@@ -24,14 +23,40 @@ class SmtpConfiguration {
   private static final int TLS_PORT = 465;
 
   @Bean
-  Mailer mailer(@Value("${SMTP_URL}") String smtpUrl, @Value("${MAIL_FROM}") String from) {
-    requireOneAddress(from);
-    return new SmtpMailer(senderTo(smtpUrl), from);
+  Mailer mailer(Environment environment) {
+    return new SmtpMailer(senderFrom(environment), fromAddress(environment));
+  }
+
+  private static JavaMailSenderImpl senderFrom(Environment environment) {
+    try {
+      return senderTo(environment.getProperty("SMTP_URL", ""));
+    } catch (IllegalArgumentException malformed) {
+      throw new IllegalStateException(
+          "SMTP_URL must be an smtp:// or smtps:// URL with a host and no ?options;"
+              + " in its user and password a literal % is %25 and a literal $ is %24");
+    }
+  }
+
+  private static String fromAddress(Environment environment) {
+    try {
+      String from = environment.getProperty("MAIL_FROM", "");
+      new InternetAddress(from, true);
+      return from;
+    } catch (AddressException | IllegalArgumentException malformed) {
+      throw new IllegalStateException("MAIL_FROM must be one address, such as Name <a@b.example>");
+    }
   }
 
   static JavaMailSenderImpl senderTo(String smtpUrl) {
-    UriComponents url = serverOf(smtpUrl);
+    UriComponents url =
+        UriComponentsBuilder.fromUriString(smtpUrl, UriComponentsBuilder.ParserType.WHAT_WG)
+            .build();
     boolean isTls = "smtps".equals(url.getScheme());
+    boolean isSmtp = isTls || "smtp".equals(url.getScheme());
+    if (!isSmtp || !StringUtils.hasLength(url.getHost()) || url.getQuery() != null) {
+      throw new IllegalArgumentException("not the URL of an SMTP server");
+    }
+
     int defaultPort = isTls ? TLS_PORT : SUBMISSION_PORT;
     var sender = new JavaMailSenderImpl();
     sender.setDefaultEncoding(StandardCharsets.UTF_8.name());
@@ -40,14 +65,19 @@ class SmtpConfiguration {
     if (StringUtils.hasLength(url.getUserInfo())) {
       signIn(sender, url.getUserInfo());
     }
+    sender.setJavaMailProperties(settingsOf(isTls));
+    return sender;
+  }
 
-    Properties settings = sender.getJavaMailProperties();
+  private static Properties settingsOf(boolean isTls) {
+    var settings = new Properties();
     settings.setProperty("mail.smtp.connectiontimeout", CONNECT_TIMEOUT_MILLISECONDS);
     settings.setProperty("mail.smtp.timeout", SOCKET_TIMEOUT_MILLISECONDS);
     settings.setProperty("mail.smtp.writetimeout", SOCKET_TIMEOUT_MILLISECONDS);
+    settings.setProperty("mail.smtp.quitwait", "false");
     settings.setProperty("mail.smtp.ssl.enable", String.valueOf(isTls));
     settings.setProperty("mail.smtp.starttls.enable", "true");
-    return sender;
+    return settings;
   }
 
   private static void signIn(JavaMailSenderImpl sender, String userInfo) {
@@ -55,33 +85,5 @@ class SmtpConfiguration {
     String password = credentials.length == 2 ? credentials[1] : "";
     sender.setUsername(UriUtils.decode(credentials[0], StandardCharsets.UTF_8));
     sender.setPassword(UriUtils.decode(password, StandardCharsets.UTF_8));
-  }
-
-  private static UriComponents serverOf(String smtpUrl) {
-    try {
-      UriComponents url =
-          UriComponentsBuilder.fromUriString(smtpUrl, UriComponentsBuilder.ParserType.WHAT_WG)
-              .build();
-      boolean isSmtp = "smtp".equals(url.getScheme()) || "smtps".equals(url.getScheme());
-      if (isSmtp && StringUtils.hasLength(url.getHost()) && url.getQuery() == null) {
-        return url;
-      }
-    } catch (InvalidUrlException malformed) {
-      throw malformedServer();
-    }
-    throw malformedServer();
-  }
-
-  private static IllegalStateException malformedServer() {
-    return new IllegalStateException(
-        "SMTP_URL must be an smtp:// or smtps:// URL with a host and no ?options");
-  }
-
-  private static void requireOneAddress(String from) {
-    try {
-      new InternetAddress(from, true);
-    } catch (AddressException malformed) {
-      throw new IllegalStateException("MAIL_FROM must be one address, such as Name <a@b.example>");
-    }
   }
 }
