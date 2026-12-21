@@ -1,5 +1,5 @@
 package com.emm.mygame.backend.account.application.signin;
 
-import com.emm.mygame.backend.account.domain.PlayerCredentials;
+import com.emm.mygame.backend.account.application.checkpassword.CheckedCredentials;
 
-public record SignInCommand(PlayerCredentials checkedCredentials) {}
+public record SignInCommand(CheckedCredentials checked) {}

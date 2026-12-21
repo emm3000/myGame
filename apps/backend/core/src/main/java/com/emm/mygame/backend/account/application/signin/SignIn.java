@@ -33,7 +33,7 @@ public class SignIn {
 
   @Transactional
   public SignedIn execute(SignInCommand command) {
-    PlayerCredentials checked = command.checkedCredentials();
+    PlayerCredentials checked = command.checked().credentials();
     players.lock(checked.player().id());
 
     Player player =

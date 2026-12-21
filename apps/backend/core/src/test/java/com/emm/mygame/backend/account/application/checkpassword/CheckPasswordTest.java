@@ -78,6 +78,6 @@ class CheckPasswordTest {
   }
 
   private PlayerCredentials check(String email, String password) {
-    return checkPassword.execute(new CheckPasswordCommand(email, password));
+    return checkPassword.execute(new CheckPasswordCommand(email, password)).credentials();
   }
 }
