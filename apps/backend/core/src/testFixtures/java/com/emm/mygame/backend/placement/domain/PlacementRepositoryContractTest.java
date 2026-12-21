@@ -5,8 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import com.emm.mygame.backend.account.domain.PlayerId;
+import com.emm.mygame.backend.learning.curriculum.domain.Band;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
 public abstract class PlacementRepositoryContractTest {
@@ -18,6 +21,12 @@ public abstract class PlacementRepositoryContractTest {
       new SkippedPlacement(Instant.parse("2026-12-20T08:00:00.123Z"));
   private static final Placement LATER_SKIP =
       new SkippedPlacement(Instant.parse("2026-12-21T08:00:00Z"));
+
+  private static final Instant BEGUN_AT = Instant.parse("2026-12-20T09:00:00.456Z");
+  private static final PlacementSample BAND_ONE_SAMPLE =
+      new PlacementSample(Band.ONE, List.of("word-90", "word-17", "word-44"));
+  private static final PlacementSample BAND_TWO_SAMPLE =
+      new PlacementSample(Band.TWO, List.of("word-301", "word-205"));
 
   protected abstract PlacementRepository placements();
 
@@ -31,6 +40,46 @@ public abstract class PlacementRepositoryContractTest {
     placements().add(ANA, FIRST_SKIP);
 
     assertThat(placements().find(ANA)).contains(FIRST_SKIP);
+  }
+
+  @Test
+  void finds_a_taken_placement_with_the_instant_it_began() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+
+    assertThat(placements().find(ANA))
+        .get(InstanceOfAssertFactories.type(TakenPlacement.class))
+        .extracting(TakenPlacement::begunAt)
+        .isEqualTo(BEGUN_AT);
+  }
+
+  @Test
+  void finds_the_words_of_a_sample_in_the_order_they_were_drawn() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+
+    assertThat(placements().find(ANA)).contains(taken(BAND_ONE_SAMPLE));
+  }
+
+  @Test
+  void finds_the_samples_in_band_order_whatever_the_order_they_were_added_in() {
+    placements().add(ANA, taken(BAND_TWO_SAMPLE, BAND_ONE_SAMPLE));
+
+    assertThat(placements().find(ANA)).contains(taken(BAND_ONE_SAMPLE, BAND_TWO_SAMPLE));
+  }
+
+  @Test
+  void keeps_the_words_of_one_player_from_another() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+    placements().add(BRUNO, taken(BAND_TWO_SAMPLE));
+
+    assertThat(placements().find(ANA)).contains(taken(BAND_ONE_SAMPLE));
+  }
+
+  @Test
+  void refuses_a_taken_placement_over_one_taken_before() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+
+    assertThatThrownBy(() -> placements().add(ANA, taken(BAND_ONE_SAMPLE)))
+        .isInstanceOf(PlacementAlreadyStoredException.class);
   }
 
   @Test
@@ -56,5 +105,9 @@ public abstract class PlacementRepositoryContractTest {
     catchThrowable(() -> placements().add(ANA, LATER_SKIP));
 
     assertThat(placements().find(ANA)).contains(FIRST_SKIP);
+  }
+
+  private static Placement taken(PlacementSample... samples) {
+    return new TakenPlacement(BEGUN_AT, List.of(samples), List.of());
   }
 }
