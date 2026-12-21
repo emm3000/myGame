@@ -72,6 +72,61 @@ class BandCatalogAdapterTest {
     assertThatThrownBy(this::bandCatalog).hasMessage("lesson-2 teaches no word of ngsl-1.2.csv");
   }
 
+  @Test
+  void a_lesson_of_a_unit_and_a_listed_word_gives_its_band_a_lesson() throws IOException {
+    folder.replace("lesson-2.json", "\"lesson-2-1\"", "\"lesson-2-1\", \"word-32\"");
+    folder.replace("words.json", "\"lemma\": \"glass\"", "\"lemma\": \"clean up\"");
+
+    assertThat(bandCatalog().hasLessons(Band.TWO)).isTrue();
+  }
+
+  @Test
+  void a_lesson_of_a_work_word_and_a_listed_word_gives_its_band_a_lesson() throws IOException {
+    folder.replace("lesson-2.json", "\"lesson-2-1\"", "\"lesson-2-1\", \"word-32\"");
+    folder.replace(
+        "words.json", "\"lemma\": \"glass\"", "\"source\": \"work\", \"lemma\": \"glass\"");
+
+    assertThat(bandCatalog().hasLessons(Band.TWO)).isTrue();
+  }
+
+  @Test
+  void a_lesson_teaches_the_first_of_two_entries_with_one_id() throws IOException {
+    folder.replace(
+        "words.json",
+        "\"id\": \"word-32\",\n    \"lemma\": \"glass\"",
+        "\"id\": \"lesson-2-1\",\n    \"lemma\": \"child\"");
+
+    assertThat(bandCatalog().hasLessons(Band.TWO)).isTrue();
+  }
+
+  @Test
+  void the_words_of_a_band_come_in_the_order_of_the_list() throws IOException {
+    assertThat(bandCatalog().wordsOfBand(Band.ONE))
+        .extracting(BandWord::headword)
+        .startsWith("child", "school", "home", "house", "book", "family");
+  }
+
+  @Test
+  void rank_1000_is_in_the_first_band() throws IOException {
+    folder.replace("ngsl-1.2.csv", "plate,1705,", "plate,1000,");
+
+    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("plate"));
+  }
+
+  @Test
+  void rank_1001_is_in_the_second_band() throws IOException {
+    folder.replace("ngsl-1.2.csv", "plate,1705,", "plate,1001,");
+
+    assertThat(bandCatalog().wordsOfBand(Band.TWO)).contains(new BandWord("plate"));
+  }
+
+  @Test
+  void a_blank_row_of_the_word_list_is_skipped() throws IOException {
+    folder.replace("ngsl-1.2.csv", "school,146,", "\nschool,146,");
+
+    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("school"));
+  }
+
   private BandCatalog bandCatalog() throws IOException {
     return new BandCatalogAdapter(folder.read());
   }

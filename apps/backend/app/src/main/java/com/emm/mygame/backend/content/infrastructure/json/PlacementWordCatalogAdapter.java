@@ -12,9 +12,10 @@ import java.util.stream.Collectors;
 
 class PlacementWordCatalogAdapter implements PlacementWordCatalog {
 
-  private final Map<Band, List<PlacementWord>> words = new EnumMap<>(Band.class);
+  private final Map<Band, List<PlacementWord>> words;
 
   PlacementWordCatalogAdapter(LessonFiles files) {
+    Map<Band, List<PlacementWord>> asked = new EnumMap<>(Band.class);
     HeadwordList bandHeadwords = files.bandHeadwords();
     Set<String> chromeWordIds =
         files.chromeLessons().stream()
@@ -26,14 +27,16 @@ class PlacementWordCatalogAdapter implements PlacementWordCatalog {
         PlacementWord word = placementWordOf(entry, chromeWordIds.contains(entry.id()));
         bandHeadwords
             .bandOf(entry.lemma())
-            .ifPresent(band -> words.computeIfAbsent(band, _ -> new ArrayList<>()).add(word));
+            .ifPresent(band -> asked.computeIfAbsent(band, _ -> new ArrayList<>()).add(word));
       }
     }
+    asked.replaceAll((_, bandWords) -> List.copyOf(bandWords));
+    this.words = asked;
   }
 
   @Override
   public List<PlacementWord> placementWordsOf(Band band) {
-    return List.copyOf(words.getOrDefault(band, List.of()));
+    return words.getOrDefault(band, List.of());
   }
 
   private static PlacementWord placementWordOf(LexiconEntry entry, boolean isChrome) {
