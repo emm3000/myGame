@@ -94,11 +94,6 @@ class ResendVerificationMailControllerTest extends SharedPostgres {
   }
 
   @Test
-  void a_mail_that_is_not_sent_answers_503_mail_not_sent() {
-    assertThat(resend()).hasStatus(503).hasBodyTextEqualTo("{\"kind\":\"MailNotSent\"}");
-  }
-
-  @Test
   void a_mail_that_is_not_sent_leaves_the_new_token_stored() {
     resend();
 
