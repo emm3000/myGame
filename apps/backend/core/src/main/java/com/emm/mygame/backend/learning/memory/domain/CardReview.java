@@ -4,8 +4,6 @@ import java.time.Instant;
 
 public record CardReview(MemoryTerms terms) {
 
-  private static final long RETAINED_AFTER_DAYS = 7;
-
   public MemoryCard reviewed(MemoryCard card, MemoryRating rating, Instant at) {
     return switch (card) {
       case EnteredCard entered -> alongSteps(firstReviewOf(entered, rating, at));
@@ -21,7 +19,7 @@ public record CardReview(MemoryTerms terms) {
 
   private CardOnStep recalledOnStep(CardOnStep card, MemoryRating rating, Instant at) {
     boolean isRetained =
-        card.phase() == StepPhase.RELEARNING && isRetainedBy(rating, at, card.memory());
+        card.phase() == StepPhase.RELEARNING && card.memory().isRetainedBy(rating, at);
     return new CardOnStep(
         card.enteredAt(),
         card.phase(),
@@ -34,12 +32,7 @@ public record CardReview(MemoryTerms terms) {
     return new CardInReview(
         card.enteredAt(),
         nextMemoryOf(card.memory(), rating, at),
-        isRetainedBy(rating, at, card.memory()));
-  }
-
-  private static boolean isRetainedBy(MemoryRating rating, Instant at, RecalledMemory memory) {
-    return rating == MemoryRating.GOOD
-        && WholeDays.between(memory.lastReviewAt(), at) >= RETAINED_AFTER_DAYS;
+        card.memory().isRetainedBy(rating, at));
   }
 
   private RecalledMemory nextMemoryOf(RecalledMemory memory, MemoryRating rating, Instant at) {
