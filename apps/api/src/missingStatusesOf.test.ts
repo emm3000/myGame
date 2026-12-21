@@ -94,7 +94,30 @@ describe('missingStatusesOf', () => {
     expect(missingStatusesOf(records, document)).toEqual([])
   })
 
-  it('excuses the 400 of the hint, which no request reaches, and no other status of it', () => {
+  it('does not count a request whose path normalizes to one the operation does not serve', () => {
+    const records = {
+      getLessonsLessonId: [
+        sittingOf(['GET', '/lessons/lesson-1', 200], ['GET', '/lessons/%2e', 404]),
+      ],
+    }
+
+    expect(missingStatusesOf(records, document)).toEqual(['GET /lessons/{lessonId} 404'])
+  })
+
+  it('excuses the 400 of the hint, which no request reaches', () => {
+    const records = {
+      postReviewsWordIdHint: [
+        sittingOf(
+          ['POST', '/reviews/lesson-1-2/hint', 200],
+          ['POST', '/reviews/lesson-1-2/hint', 409],
+        ),
+      ],
+    }
+
+    expect(missingStatusesOf(records, document)).toEqual([])
+  })
+
+  it('excuses no other status of the hint', () => {
     const records = {
       postReviewsWordIdHint: [sittingOf(['POST', '/reviews/lesson-1-2/hint', 200])],
     }
