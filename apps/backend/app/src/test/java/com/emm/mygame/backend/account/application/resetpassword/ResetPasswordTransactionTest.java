@@ -5,37 +5,32 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
+import com.emm.mygame.backend.account.PoolWatchingHasher;
 import com.emm.mygame.backend.account.domain.AccountToken;
 import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
-import com.emm.mygame.backend.account.domain.InMemoryPasswordHasher;
 import com.emm.mygame.backend.account.domain.NewPassword;
-import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.account.domain.TokenInvalidException;
-import com.zaxxer.hikari.HikariDataSource;
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
+@Import(PoolWatchingHasher.WatchedPool.class)
 class ResetPasswordTransactionTest extends SharedPostgres {
 
   private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
@@ -72,32 +67,6 @@ class ResetPasswordTransactionTest extends SharedPostgres {
     return Clock.fixed(NOW, ZoneOffset.UTC);
   }
 
-  @TestConfiguration
-  static class WatchedPool {
-
-    @Bean
-    @Primary
-    PoolWatchingHasher poolWatchingHasher(DataSource dataSource) throws SQLException {
-      return new PoolWatchingHasher(dataSource.unwrap(HikariDataSource.class));
-    }
-  }
-
-  static class PoolWatchingHasher extends InMemoryPasswordHasher {
-
-    private final HikariDataSource pool;
-    private int connectionsInUse;
-
-    PoolWatchingHasher(HikariDataSource pool) {
-      this.pool = pool;
-    }
-
-    @Override
-    public PasswordHash hashOf(String password) {
-      connectionsInUse = pool.getHikariPoolMXBean().getActiveConnections();
-      return super.hashOf(password);
-    }
-  }
-
   @BeforeEach
   void send_ana_a_reset_link() {
     AccountRows.clear(jdbc);
@@ -106,6 +75,7 @@ class ResetPasswordTransactionTest extends SharedPostgres {
     accountTokens.save(
         AccountToken.issuedAt(NOW, RESET_LINK, AccountRows.ANA, AccountTokenKind.RESET));
     AccountRows.openSession(jdbc, PHONE, NOW.plusSeconds(1));
+    passwords.forgetEarlierCalls();
   }
 
   @AfterEach
@@ -132,7 +102,7 @@ class ResetPasswordTransactionTest extends SharedPostgres {
   void no_connection_is_in_use_while_the_password_is_hashed() {
     resetTo("acero-y-trigo");
 
-    assertThat(passwords.connectionsInUse).isZero();
+    assertThat(passwords.connectionsInUseAtEachCall()).containsExactly(0);
   }
 
   @Test
