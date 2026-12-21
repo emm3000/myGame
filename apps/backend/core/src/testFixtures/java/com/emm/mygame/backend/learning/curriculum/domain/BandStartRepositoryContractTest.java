@@ -19,9 +19,10 @@ public abstract class BandStartRepositoryContractTest {
   private static final BandStart THIRD_BAND =
       new BandStart(Band.THREE, Instant.parse("2026-12-21T08:00:00Z"));
 
-  protected abstract BandStartRepository starts();
+  private static final BandStart LATER_START_OF_THE_FIRST_BAND =
+      new BandStart(Band.ONE, Instant.parse("2026-12-22T08:00:00Z"));
 
-  protected abstract void store(PlayerId playerId, BandStart start);
+  protected abstract BandStartRepository starts();
 
   @Test
   void answers_no_start_for_a_player_who_started_no_band() {
@@ -29,27 +30,55 @@ public abstract class BandStartRepositoryContractTest {
   }
 
   @Test
-  void answers_the_starts_in_band_order_whatever_the_order_they_were_stored_in() {
-    store(ANA, THIRD_BAND);
-    store(ANA, FIRST_BAND);
-    store(ANA, SECOND_BAND);
+  void answers_the_starts_in_band_order_whatever_the_order_they_were_added_in() {
+    starts().addIfAbsent(ANA, THIRD_BAND);
+    starts().addIfAbsent(ANA, FIRST_BAND);
+    starts().addIfAbsent(ANA, SECOND_BAND);
 
     assertThat(starts().startsOf(ANA)).containsExactly(FIRST_BAND, SECOND_BAND, THIRD_BAND);
   }
 
   @Test
   void leaves_out_the_starts_of_another_player() {
-    store(ANA, FIRST_BAND);
-    store(BRUNO, SECOND_BAND);
+    starts().addIfAbsent(ANA, FIRST_BAND);
+    starts().addIfAbsent(BRUNO, SECOND_BAND);
 
     assertThat(starts().startsOf(ANA)).containsExactly(FIRST_BAND);
   }
 
   @Test
+  void keeps_the_first_instant_of_a_band_started_twice() {
+    starts().addIfAbsent(ANA, FIRST_BAND);
+
+    starts().addIfAbsent(ANA, LATER_START_OF_THE_FIRST_BAND);
+
+    assertThat(starts().startsOf(ANA)).containsExactly(FIRST_BAND);
+  }
+
+  @Test
+  void keeps_one_start_of_a_band_for_each_player() {
+    starts().addIfAbsent(BRUNO, FIRST_BAND);
+
+    starts().addIfAbsent(ANA, LATER_START_OF_THE_FIRST_BAND);
+
+    assertThat(starts().startsOf(ANA)).containsExactly(LATER_START_OF_THE_FIRST_BAND);
+    assertThat(starts().startsOf(BRUNO)).containsExactly(FIRST_BAND);
+  }
+
+  @Test
   void answers_the_instant_of_a_start_to_the_millisecond() {
     var startedMidSecond = new BandStart(Band.ONE, Instant.parse("2026-12-20T08:00:00.123Z"));
-    store(ANA, startedMidSecond);
+    starts().addIfAbsent(ANA, startedMidSecond);
 
     assertThat(starts().startsOf(ANA)).containsExactly(startedMidSecond);
+  }
+
+  @Test
+  void drops_what_an_instant_holds_below_the_millisecond() {
+    starts()
+        .addIfAbsent(ANA, new BandStart(Band.ONE, Instant.parse("2026-12-20T08:00:00.123999Z")));
+
+    assertThat(starts().startsOf(ANA))
+        .containsExactly(new BandStart(Band.ONE, Instant.parse("2026-12-20T08:00:00.123Z")));
   }
 }

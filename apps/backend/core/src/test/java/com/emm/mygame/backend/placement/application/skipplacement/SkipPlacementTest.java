@@ -57,7 +57,7 @@ class SkipPlacementTest {
   @Test
   void a_skip_is_refused_to_a_player_who_started_a_band() {
     DraftedBand.fill(Band.ONE, words, bands);
-    bandStarts.store(ANA, new BandStart(Band.ONE, YESTERDAY));
+    bandStarts.addIfAbsent(ANA, new BandStart(Band.ONE, YESTERDAY));
 
     assertThatThrownBy(this::skip).isInstanceOf(PlacementNotOfferedException.class);
   }
@@ -66,7 +66,7 @@ class SkipPlacementTest {
   void a_stored_placement_refuses_a_skip_before_a_started_band_does() {
     DraftedBand.fill(Band.ONE, words, bands);
     placements.add(ANA, new SkippedPlacement(YESTERDAY));
-    bandStarts.store(ANA, new BandStart(Band.ONE, YESTERDAY));
+    bandStarts.addIfAbsent(ANA, new BandStart(Band.ONE, YESTERDAY));
 
     assertThatThrownBy(this::skip).isInstanceOf(PlacementAlreadyTakenException.class);
   }

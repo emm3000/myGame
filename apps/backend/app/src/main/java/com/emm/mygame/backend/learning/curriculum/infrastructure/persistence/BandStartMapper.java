@@ -19,4 +19,12 @@ final class BandStartMapper {
       default -> throw new IllegalStateException("Stored band " + storedNumber + " is unknown");
     };
   }
+
+  static int storedNumberOf(Band band) {
+    return switch (band) {
+      case ONE -> 1;
+      case TWO -> 2;
+      case THREE -> 3;
+    };
+  }
 }

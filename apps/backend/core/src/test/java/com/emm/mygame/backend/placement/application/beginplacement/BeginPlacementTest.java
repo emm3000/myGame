@@ -113,7 +113,7 @@ class BeginPlacementTest {
   @Test
   void a_placement_is_refused_to_a_player_who_started_a_band() {
     DraftedBand.fill(Band.ONE, words, bands);
-    bandStarts.store(ANA, new BandStart(Band.ONE, YESTERDAY));
+    bandStarts.addIfAbsent(ANA, new BandStart(Band.ONE, YESTERDAY));
 
     assertThatThrownBy(this::begin).isInstanceOf(PlacementNotOfferedException.class);
   }
