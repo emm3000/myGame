@@ -12,11 +12,11 @@ public enum AccountTokenKind {
     this.lifetime = lifetime;
   }
 
-  public Duration lifetime() {
+  Duration lifetime() {
     return lifetime;
   }
 
-  public boolean isRedeemableAgain() {
+  boolean isRedeemableAgain() {
     return switch (this) {
       case RESET -> false;
       case VERIFY -> true;

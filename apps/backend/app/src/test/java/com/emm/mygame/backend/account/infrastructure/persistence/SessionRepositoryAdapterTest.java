@@ -72,7 +72,7 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void opens_a_session_with_one_insert_and_no_select() {
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
     STATEMENTS.clear();
 
     sessions.open(new Session(PHONE, AccountRows.ANA, EXPIRY));
@@ -85,7 +85,7 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void stores_the_sha_256_of_the_token_in_hex() {
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
 
     sessions.open(new Session(PHONE, AccountRows.ANA, EXPIRY));
 
@@ -109,7 +109,7 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void closes_every_session_of_a_player_with_one_delete() {
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
     AccountRows.openSession(jdbc, PHONE, EXPIRY);
     AccountRows.openSession(jdbc, TokenDigest.of("laptop-session"), EXPIRY);
     STATEMENTS.clear();
@@ -139,7 +139,7 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
 
     @Override
     protected void register(PlayerId id) {
-      AccountRows.register(jdbc, id, "es");
+      AccountRows.register(jdbc, id);
     }
   }
 }

@@ -34,7 +34,7 @@ class SessionAuthenticationManagerTest extends SharedPostgres {
   @BeforeEach
   void sign_ana_in() {
     AccountRows.clear(jdbc);
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
     AccountRows.openSession(jdbc, PHONE, EXPIRES_AT);
   }
 
