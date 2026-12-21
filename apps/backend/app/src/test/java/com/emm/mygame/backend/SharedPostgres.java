@@ -1,6 +1,10 @@
 package com.emm.mygame.backend;
 
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import org.flywaydb.core.Flyway;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -15,6 +19,8 @@ public abstract class SharedPostgres {
 
   protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(CI_IMAGE);
 
+  private static final int PROBE_LIMIT = 1000;
+
   static {
     POSTGRES.start();
     Flyway.configure()
@@ -28,5 +34,27 @@ public abstract class SharedPostgres {
     registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
+  }
+
+  protected static Optional<String> statementWaitingOnALockBefore(CompletableFuture<?> second) {
+    JdbcClient observer =
+        JdbcClient.create(
+            new DriverManagerDataSource(
+                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
+    for (int probes = 0; probes < PROBE_LIMIT; probes++) {
+      Optional<String> waiting =
+          observer
+              .sql(
+                  """
+                  select query from pg_stat_activity
+                  where datname = current_database() and wait_event_type = 'Lock'
+                  """)
+              .query(String.class)
+              .optional();
+      if (waiting.isPresent() || second.isDone()) {
+        return waiting;
+      }
+    }
+    throw new AssertionError("The second call neither waited on a lock nor finished");
   }
 }
