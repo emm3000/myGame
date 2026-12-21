@@ -1,6 +1,7 @@
 package com.emm.mygame.backend.placement.domain;
 
 import java.util.List;
+import java.util.Optional;
 
 public record PlacementAnswers(List<PlacementAnswer> answers) {
 
@@ -23,7 +24,14 @@ public record PlacementAnswers(List<PlacementAnswer> answers) {
     return answers.stream()
         .filter(answer -> answer.wordId().equals(question.word().id()))
         .findFirst()
-        .flatMap(answer -> question.choiceOf(answer.choiceId()))
+        .flatMap(answer -> choiceOfferedBy(question, answer.choiceId()))
         .orElseThrow(InvalidPlacementAnswersException::new);
+  }
+
+  private static Optional<PlacementChoice> choiceOfferedBy(
+      PlacementQuestion question, String choiceId) {
+    return question.choices().stream()
+        .filter(choice -> choice.choiceId().equals(choiceId))
+        .findFirst();
   }
 }
