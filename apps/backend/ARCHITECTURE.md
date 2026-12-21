@@ -30,6 +30,7 @@ One row per route, in alphabetical order. A route's use case and command sit in 
 
 | Route | What answers it |
 |---|---|
+| `GET /auth/session` | `ReadSessionController`, which reads the `Player` from its repository; `ReadChromePhase` with its command, which reads the player's progress and asks `ChromeLessons` for the phase; `PlayerResponse`, the player as every answer that carries one writes it |
 | `POST /auth/reset-password` | `ResetPasswordController` with its request; `ResetPassword` with its command; `NewPassword`, which refuses fewer than 8 code points; `TokenInvalidException` and `WeakPasswordException`. On Postgres, `ResetPasswordTransactionTest` proves the rollback, that a second reset waits on the player's lock and is refused, and that no connection is in use while the password is hashed |
 | `POST /auth/sign-out` | `SignOutController`, which closes the session with no use case and adds the clearing `Set-Cookie` |
 | `POST /auth/verify-email` | `VerifyEmailController` with its request; `VerifyEmail` with its command; `TokenInvalidException`. On Postgres, `VerifyEmailTransactionTest` proves the rollback, and `VerifyEmailRaceTest` a redemption that waits on the player's lock while another transaction holds it |
@@ -51,6 +52,7 @@ One row per port, in alphabetical order. The port and its types sit in `account.
 | Port | What it holds |
 |---|---|
 | `AccountTokenRepository` | `AccountToken`, which a link's token redeems and which says when a new token replaces it, with its `TokenDigest` and `AccountTokenKind`, which holds its lifetime and whether it is redeemed more than once; its `issue` deletes the tokens the new one replaces and stores it, under the lock its caller took |
+| `ChromeProgressReader` | the `ChromeProgress` of `learning.scaffold.domain`. `ChromeProgressReaderAdapter`, its adapter, reads `cards` and `retained_lessons`, `learning`'s tables, with one native query of `ChromeProgressJpaRepository` and no entity for them |
 | `MailCopy` | `MailWording`, a mail's subject and text in the player's scaffold language. In `account.infrastructure.catalog`, `CatalogMailCopy`, its adapter, on `MailMessages`, which `pnpm --filter @mygame/catalog generate:java` writes from the catalog's `mail.*` keys, never edited by hand |
 | `Mailer` | `Mail` and `MailDelivery`: a mail that was not sent is a value, not an exception. In `account.infrastructure.smtp`, `SmtpMailer`, its adapter, which logs a failed send by its class alone, and `SmtpConfiguration`, which builds it from `SMTP_URL` and `MAIL_FROM` with a limit of 3 seconds to connect, and on each read and each write. `VerificationMailTest` reads the mail Mailpit receives in each language |
 | `PasswordHasher` | `PasswordHash`; the port makes one and checks a password against one, or against a decoy when none is stored. In `account.infrastructure.security`, `SpringSecurityPasswordHasher`, its adapter, which makes its decoy when it is built, and `PasswordHasherConfiguration`, the one place that writes the Argon2id cost, Hono's. `PasswordHasherConfigurationTest` also reads the cost from a hash and verifies one Node wrote |
