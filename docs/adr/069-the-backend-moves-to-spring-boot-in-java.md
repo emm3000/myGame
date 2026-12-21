@@ -382,9 +382,10 @@ Nothing here is built: slice 2's tickets build it.
      ids of its words, and nothing else. Every answer that carries a
      player has a `chromePhase`, which is computed from the player's
      scaffold, those ids and the player's progress: for the scaffold
-     `none` it is `english`, whatever the other two hold. The image is built from `apps/backend` alone, so
-     it cannot read `apps/api/content`, where the one copy of the content
-     stays (section 6).
+     `none` it is `english`, whatever the other two hold. The image is
+     built from `apps/backend` alone, so it cannot read
+     `apps/api/content`, where the one copy of the content stays
+     (section 6).
    - *The replay needs other ids.* Hono's record is printed over a small
      content directory of its own (section 3), so the tests that replay
      it use that directory's chrome lessons, never the shipped ids of
