@@ -57,4 +57,4 @@ paths:
 
 ## Copy
 
-- The server writes no player-facing string of its own: a mail's copy and the fixed copy keys come from `packages/catalog`, whose Java files a command of their own will write, never `catalog generate` (ADR 038; ADR 069, section 6 and its amendment, proposal 2).
+- The server writes no player-facing string of its own: a mail's copy comes from `packages/catalog`, whose `pnpm --filter @mygame/catalog generate:java` writes `MailMessages.java`, never `catalog generate`; the fixed copy keys' file comes with the `content` slice (ADR 038; ADR 069, section 6 and its amendment, proposal 2).

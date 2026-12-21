@@ -4,7 +4,8 @@ The message catalog: every line of copy a player reads, per language, as ICU Mes
 
 ## Commands
 
-- `pnpm --filter @mygame/catalog generate` — `tsx src/generate.ts`: writes every generated file from `en.json` and `es.json`. Run it after any edit of either and commit what it writes.
+- `pnpm --filter @mygame/catalog generate` — `tsx src/generate.ts`: writes every generated file but the Java backend's from `en.json` and `es.json`. Run it after any edit of either and commit what it writes.
+- `pnpm --filter @mygame/catalog generate:java` — `tsx src/generateJava.ts`: writes the Java backend's `MailMessages.java` from the `mail.*` keys. Never part of an edit of the copy: the drift test leaves that file out, and the Java side runs the command when it catches up (ADR 069, the amendment's proposals 2 and 3).
 - `pnpm --filter @mygame/catalog test` — Vitest, `src/**/*.test.ts`: the checks, the generators and the drift test.
 - `pnpm --filter @mygame/catalog typecheck` — `tsc --noEmit` over `src` and the Vitest config.
 
