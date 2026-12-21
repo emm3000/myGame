@@ -155,7 +155,7 @@ class LessonsConfigurationTest extends SharedPostgres {
 
     assertThatThrownBy(this::start)
         .hasStackTraceContaining("words.json] is malformed")
-        .hasStackTraceContaining("unknown source wrok");
+        .hasStackTraceContaining("\"wrok\": not one of the values accepted");
   }
 
   @Test
@@ -346,6 +346,44 @@ class LessonsConfigurationTest extends SharedPostgres {
 
     assertThatThrownBy(this::start)
         .hasStackTraceContaining("word lesson-2-1 of lesson lesson-2 has no definition");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          "partOfSpeech": "verb", | '' | a word needs a partOfSpeech
+          "partOfSpeech": "verb" | "partOfSpeech": "article" | "article": not one of the values accepted
+          "source": "phave" | "source": "phrase" | a phrase unit, and only a phrase unit, is a phrase
+          "partOfSpeech": "verb" | "partOfSpeech": "phrase" | a phrase unit, and only a phrase unit, is a phrase
+          "frames": [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }], | '' | a word needs a frame
+          [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }] | [] | a word needs a frame
+          [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }] | [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }, { "frame": "A gift.", "gappedFrame": "A ____.", "fromLessonId": "lesson-3" }, { "frame": "A gift.", "gappedFrame": "A ____.", "fromLessonId": "lesson-3" }, { "frame": "A gift.", "gappedFrame": "A ____.", "fromLessonId": "lesson-3" }] | a word has 4 frames, over the 3 it may hold
+          "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift.", "gappedFrame": "This is my ____.", "fromLessonId": "lesson-3" | the first frame of a word names a lesson
+          [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }] | [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }, { "frame": "A gift.", "gappedFrame": "A ____." }] | a later frame of a word names no lesson
+          "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift.", "gappedFrame": "This is my ____.", "hint": "a box" | "hint"
+          "frame": "This is my gift.",  | '' | frame is missing
+          "frame": "This is my gift." | "frame": "" | frame is blank
+          "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift." | gappedFrame is missing
+          "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift.", "gappedFrame": "" | gappedFrame is blank
+          [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }] | [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }, { "frame": "A gift.", "gappedFrame": "A ____.", "fromLessonId": "" }] | fromLessonId is blank
+          ["glass"] | [] | noCardSense is empty
+          ["glass"] | ["Glass"] | noCardSense holds "Glass", not one lowercase word
+          ["present"] | ["present", ""] | acceptedForms holds a blank text
+          { "left": "leave" } | { "": "leave" } | homographs holds a blank text
+          { "left": "leave" } | { "left": "" } | homographs holds a blank text
+          "isOffList": true | "isOffList": false | isOffList is false
+          ["laptops"] | [] | inflectedForms is empty
+          ["laptops"] | ["laptops", ""] | inflectedForms holds a blank text
+          """)
+  void the_lessons_are_not_read_from_a_lexicon_word_out_of_shape(
+      String found, String replacement, String refusal) throws IOException {
+    folder.replace("words.json", found, replacement);
+
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining("words.json] is malformed")
+        .hasStackTraceContaining(refusal);
   }
 
   @Test
