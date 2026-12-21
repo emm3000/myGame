@@ -321,7 +321,7 @@ jobs:
           docker exec --interactive "$POSTGRES_CONTAINER" \
             psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --quiet --output /dev/null \
             < apps/backend/app/src/test/resources/db/migration/V1__baseline.sql
-      - name: seed the player, the token and the session the probes use
+      - name: seed the player, the tokens and the session the probes use
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
@@ -330,7 +330,8 @@ jobs:
           INSERT INTO public.players (id, email, password_hash, created_at, scaffold)
           VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
-          VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day');
+          VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
+                 (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
           INSERT INTO public.sessions (token_digest, player_id, expires_at)
           VALUES (encode(sha256('probe-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', now() + interval '1 day');
           SQL
@@ -386,8 +387,11 @@ jobs:
           probe /auth/verify-email ' 204' --json '{"token":"probe-verify-token"}'
           probe /auth/sign-out ' 401' --request POST
           probe /auth/sign-out ' 204' --request POST --header 'Authorization: Bearer probe-session'
-          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer'; then
-            echo "::error::the container's log holds a cookie or a bearer token"
+          probe /auth/reset-password '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent","password":"probe-password"}'
+          probe /auth/reset-password '{"kind":"WeakPassword"} 400' --json '{"token":"probe-reset-token","password":"probe-7"}'
+          probe /auth/reset-password ' 204' --json '{"token":"probe-reset-token","password":"probe-password"}'
+          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-reset-token|probe-password|probe-7'; then
+            echo "::error::the container's log holds a cookie, a token or a password"
             failed=1
           fi
           exit "$failed"
