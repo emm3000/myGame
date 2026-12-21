@@ -9,6 +9,7 @@ import com.emm.mygame.backend.learning.curriculum.domain.Band;
 import com.emm.mygame.backend.learning.curriculum.domain.BandStart;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryBandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryBandStartRepository;
+import com.emm.mygame.backend.placement.domain.DraftedBand;
 import com.emm.mygame.backend.placement.domain.InMemoryPlacementRepository;
 import com.emm.mygame.backend.placement.domain.InMemoryPlacementWordCatalog;
 import com.emm.mygame.backend.placement.domain.PlacementAdmission;
@@ -16,14 +17,12 @@ import com.emm.mygame.backend.placement.domain.PlacementAlreadyTakenException;
 import com.emm.mygame.backend.placement.domain.PlacementNotOfferedException;
 import com.emm.mygame.backend.placement.domain.PlacementOffer;
 import com.emm.mygame.backend.placement.domain.PlacementView;
-import com.emm.mygame.backend.placement.domain.PlacementWord;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class SkipPlacementTest {
@@ -40,7 +39,7 @@ class SkipPlacementTest {
 
   @Test
   void a_skip_is_stored_with_the_instant_of_the_clock() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
 
     skip();
 
@@ -49,7 +48,7 @@ class SkipPlacementTest {
 
   @Test
   void a_skip_is_refused_once_a_placement_is_stored() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
     placements.add(ANA, new SkippedPlacement(YESTERDAY));
 
     assertThatThrownBy(this::skip).isInstanceOf(PlacementAlreadyTakenException.class);
@@ -57,7 +56,7 @@ class SkipPlacementTest {
 
   @Test
   void a_skip_is_refused_to_a_player_who_started_a_band() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
     bandStarts.store(ANA, new BandStart(Band.ONE, YESTERDAY));
 
     assertThatThrownBy(this::skip).isInstanceOf(PlacementNotOfferedException.class);
@@ -65,7 +64,7 @@ class SkipPlacementTest {
 
   @Test
   void a_stored_placement_refuses_a_skip_before_a_started_band_does() {
-    fillBandOne();
+    DraftedBand.fill(Band.ONE, words, bands);
     placements.add(ANA, new SkippedPlacement(YESTERDAY));
     bandStarts.store(ANA, new BandStart(Band.ONE, YESTERDAY));
 
@@ -78,17 +77,5 @@ class SkipPlacementTest {
     var skipPlacement =
         new SkipPlacement(players, placements, admission, Clock.fixed(NOW, ZoneOffset.UTC));
     return skipPlacement.execute(new SkipPlacementCommand(ANA));
-  }
-
-  private void fillBandOne() {
-    bands.addLesson(Band.ONE);
-    IntStream.rangeClosed(1, 30)
-        .mapToObj(number -> "word-" + number)
-        .forEach(name -> {
-          bands.listWord(Band.ONE, name);
-          words.add(
-              Band.ONE,
-              new PlacementWord(name, name, name, "gloss-" + name, "definition-" + name, false));
-        });
   }
 }
