@@ -308,6 +308,15 @@ jobs:
           --health-interval 2s
           --health-timeout 5s
           --health-retries 30
+      mailpit:
+        image: ghcr.io/axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d
+        env:
+          MP_SMTP_DISABLE_RDNS: "true"
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -321,19 +330,21 @@ jobs:
           docker exec --interactive "$POSTGRES_CONTAINER" \
             psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --quiet --output /dev/null \
             < apps/backend/app/src/test/resources/db/migration/V1__baseline.sql
-      - name: seed the player, the tokens and the session the probes use
+      - name: seed the players, the tokens and the sessions the probes use
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           docker exec --interactive "$POSTGRES_CONTAINER" \
             psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --quiet <<'SQL'
           INSERT INTO public.players (id, email, password_hash, created_at, scaffold)
-          VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', now(), 'es');
+          VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-00000000000b', 'ben@example.com', 'x', now(), 'none');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
           INSERT INTO public.sessions (token_digest, player_id, expires_at)
-          VALUES (encode(sha256('probe-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', now() + interval '1 day');
+          VALUES (encode(sha256('probe-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', now() + interval '1 day'),
+                 (encode(sha256('probe-unverified-session'), 'hex'), '00000000-0000-4000-8000-00000000000b', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
           FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
@@ -351,8 +362,9 @@ jobs:
             --env SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/mygame_ci \
             --env SPRING_DATASOURCE_USERNAME=postgres \
             --env SPRING_DATASOURCE_PASSWORD=mygame \
-            --env SMTP_URL=smtp://127.0.0.1:1 \
+            --env SMTP_URL=smtp://mailpit:1025 \
             --env "MAIL_FROM=myGame <no-reply@mygame.local>" \
+            --env WEB_URL=http://localhost:3299 \
             --env LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SERVLET_MVC_METHOD_ANNOTATION=DEBUG \
             backend-native
           for attempt in $(seq 30); do
@@ -392,13 +404,15 @@ jobs:
           probe /auth/verify-email ' 204' --json '{"token":"probe-verify-token"}'
           probe /auth/session ' 401'
           probe /auth/session '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"es","scaffoldVersion":0,"chromePhase":"english"} 200' --header 'Authorization: Bearer probe-session'
+          probe /auth/verify-email/resend ' 401' --request POST
+          probe /auth/verify-email/resend ' 204' --request POST --header 'Authorization: Bearer probe-unverified-session'
           probe /auth/sign-out ' 401' --request POST
           probe /auth/sign-out ' 204' --request POST --header 'Authorization: Bearer probe-session'
           probe /auth/reset-password '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent","password":"probe-password"}'
           probe /auth/reset-password '{"kind":"WeakPassword"} 400' --json '{"token":"probe-reset-token","password":"probe-7"}'
           probe /auth/reset-password ' 204' --json '{"token":"probe-reset-token","password":"probe-password"}'
-          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-reset-token|probe-password|probe-7|ana@example\.com'; then
-            echo "::error::the container's log holds a cookie, a token, a password or an email"
+          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-reset-token|probe-password|probe-7|(ana|ben)@example\.com|verify-email\?token='; then
+            echo "::error::the container's log holds a cookie, a token, a password, an email or a mail's link"
             failed=1
           fi
           exit "$failed"
