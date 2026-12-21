@@ -33,7 +33,7 @@ const routeOf = ({ method, path }: Operation): string =>
 const isParameter = (segment: string): boolean => /^\{[^{}]+\}$/.test(segment)
 
 const isRequestTo = (path: string, requestPath: string): boolean => {
-  const asked = requestPath.replace(/\?.*$/, '').split('/')
+  const asked = new URL(requestPath, 'http://localhost').pathname.split('/')
   const declared = path.split('/')
   return (
     declared.length === asked.length &&
