@@ -15,34 +15,34 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 
 | Model:effort | PRs | MERGE | FIX FIRST checklist | FIX FIRST judgment | FIX FIRST spec |
 |---|---|---|---|---|---|
-| sonnet:low | 128 | 110 | 3 | 5 | 10 |
+| sonnet:low | 129 | 110 | 4 | 5 | 10 |
 | sonnet:medium | 7 | 5 | 0 | 2 | 0 |
 | sonnet:high | 3 | 0 | 0 | 2 | 1 |
-| opus:medium | 125 | 92 | 14 | 16 | 3 |
-| opus:high | 994 | 677 | 122 | 131 | 63 |
+| opus:medium | 143 | 105 | 17 | 17 | 4 |
+| opus:high | 996 | 678 | 122 | 132 | 63 |
 | fable:high | 101 | 71 | 3 | 20 | 7 |
 
 ## Recent
 
 | PR | Model:effort | First review | Cause | Rounds | Lines +/- |
 |---|---|---|---|---|---|
-| #2912 | opus:medium | MERGE |  | 1 | +384/-22 |
-| #2913 | opus:medium | MERGE |  | 1 | +325/-67 |
-| #2916 | opus:medium | MERGE |  | 1 | +467/-17 |
-| #2918 | opus:medium | MERGE |  | 1 | +240/-21 |
-| #2919 | opus:medium | MERGE |  | 1 | +882/-8 |
-| #2922 | opus:medium | MERGE |  | 1 | +37/-5 |
-| #2921 | opus:medium | FIX FIRST | spec | 2 | +750/-5 |
-| #2920 | opus:medium | FIX FIRST | judgment | 2 | +854/-15 |
-| #2923 | opus:medium | MERGE |  | 1 | +584/-79 |
-| #2924 | opus:medium | FIX FIRST | checklist | 2 | +1233/-11 |
-| #2926 | opus:medium | MERGE |  | 1 | +1481/-187 |
-| #2928 | opus:medium | FIX FIRST | checklist | 2 | +281/-15 |
-| #2929 | opus:high | FIX FIRST | judgment | 2 | +364/-12 |
-| #2930 | opus:medium | MERGE |  | 1 | +429/-120 |
-| #2931 | opus:medium | MERGE |  | 1 | +269/-211 |
-| #2934 | opus:high | MERGE |  | 1 | +133/-158 |
-| #2933 | opus:medium | MERGE |  | 1 | +611/-14 |
-| #2935 | opus:medium | MERGE |  | 1 | +1001/-11 |
-| #2938 | opus:medium | FIX FIRST | checklist | 2 | +518/-9 |
-| #2940 | opus:medium | MERGE |  | 1 | +102/-78 |
+| #2961 | opus:medium | MERGE |  | 1 | +638/-1 |
+| #2962 | opus:medium | MERGE |  | 1 | +273/-0 |
+| #2965 | opus:medium | MERGE |  | 1 | +117/-2 |
+| #2967 | opus:medium | MERGE |  | 1 | +265/-1 |
+| #2966 | opus:medium | MERGE |  | 1 | +347/-2 |
+| #2963 | opus:medium | MERGE |  | 1 | +16638/-270 |
+| #2970 | opus:medium | MERGE |  | 1 | +245/-7 |
+| #2968 | opus:medium | MERGE |  | 1 | +272/-47 |
+| #2969 | opus:medium | MERGE |  | 1 | +361/-4 |
+| #2971 | opus:medium | MERGE |  | 1 | +503/-3 |
+| #2972 | opus:medium | MERGE |  | 1 | +442/-7 |
+| #2974 | opus:medium | MERGE |  | 1 | +632/-4 |
+| #2976 | opus:medium | MERGE |  | 1 | +206/-8 |
+| #2975 | opus:medium | MERGE |  | 1 | +314/-24 |
+| #2977 | opus:medium | MERGE |  | 1 | +480/-22 |
+| #2978 | opus:medium | MERGE |  | 1 | +797/-79 |
+| #2979 | opus:medium | MERGE |  | 1 | +450/-40 |
+| #2981 | opus:medium | MERGE |  | 1 | +150/-35 |
+| #2982 | opus:medium | FIX FIRST | judgment | 2 | +1787/-21 |
+| #2983 | opus:medium | MERGE |  | 1 | +185/-37 |
