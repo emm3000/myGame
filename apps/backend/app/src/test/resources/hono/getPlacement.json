@@ -199,5 +199,153 @@
         }
       }
     ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-1')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 2, 'word-2')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 3, 'word-gone')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 4, 'word-3')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 5, 'word-4')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 6, 'word-5')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 7, 'word-6')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"38d08d90\",\"gloss\":\"casa\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"},{\"choiceId\":\"85716c7f\",\"gloss\":\"escuela\"},{\"choiceId\":\"b23d4c7b\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"1789fc02\",\"gloss\":\"libro\"},{\"choiceId\":\"40b9327a\",\"gloss\":\"casa\"},{\"choiceId\":\"77869f78\",\"gloss\":\"historia\"},{\"choiceId\":\"e13bb7ab\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"14d118c1\",\"gloss\":\"escuela\"},{\"choiceId\":\"3e9d6e96\",\"gloss\":\"historia\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"niño\"},{\"choiceId\":\"bfd5a41b\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"034d213d\",\"gloss\":\"casa\"},{\"choiceId\":\"26e844c9\",\"gloss\":\"niño\"},{\"choiceId\":\"30e61228\",\"gloss\":\"historia\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"escuela\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"47aa5aaa\",\"gloss\":\"escuela\"},{\"choiceId\":\"4ac1102e\",\"gloss\":\"historia\"},{\"choiceId\":\"5290bd53\",\"gloss\":\"niño\"},{\"choiceId\":\"86986266\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"1319a17d\",\"gloss\":\"historia\"},{\"choiceId\":\"21149fbe\",\"gloss\":\"casa\"},{\"choiceId\":\"9e6b688b\",\"gloss\":\"escuela\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"libro\"}]}],\"scores\":[]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"38d08d90\",\"gloss\":\"casa\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"},{\"choiceId\":\"85716c7f\",\"gloss\":\"escuela\"},{\"choiceId\":\"b23d4c7b\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"1789fc02\",\"gloss\":\"libro\"},{\"choiceId\":\"40b9327a\",\"gloss\":\"casa\"},{\"choiceId\":\"77869f78\",\"gloss\":\"historia\"},{\"choiceId\":\"e13bb7ab\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"14d118c1\",\"gloss\":\"escuela\"},{\"choiceId\":\"3e9d6e96\",\"gloss\":\"historia\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"niño\"},{\"choiceId\":\"bfd5a41b\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"034d213d\",\"gloss\":\"casa\"},{\"choiceId\":\"26e844c9\",\"gloss\":\"niño\"},{\"choiceId\":\"30e61228\",\"gloss\":\"historia\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"escuela\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"47aa5aaa\",\"gloss\":\"escuela\"},{\"choiceId\":\"4ac1102e\",\"gloss\":\"historia\"},{\"choiceId\":\"5290bd53\",\"gloss\":\"niño\"},{\"choiceId\":\"86986266\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"1319a17d\",\"gloss\":\"historia\"},{\"choiceId\":\"21149fbe\",\"gloss\":\"casa\"},{\"choiceId\":\"9e6b688b\",\"gloss\":\"escuela\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"libro\"}]}],\"scores\":[]}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/player/scaffold",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":1,\"chromePhase\":\"english\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"38d08d90\",\"gloss\":\"a building where a family lives\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"something you tell about people and what they did\"},{\"choiceId\":\"85716c7f\",\"gloss\":\"a place where people go to learn\"},{\"choiceId\":\"b23d4c7b\",\"gloss\":\"a very young person\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"1789fc02\",\"gloss\":\"pages with words that you read\"},{\"choiceId\":\"40b9327a\",\"gloss\":\"a building where a family lives\"},{\"choiceId\":\"77869f78\",\"gloss\":\"all the things that happened in the past\"},{\"choiceId\":\"e13bb7ab\",\"gloss\":\"a very young person\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"14d118c1\",\"gloss\":\"a place where people go to learn\"},{\"choiceId\":\"3e9d6e96\",\"gloss\":\"something you tell about people and what they did\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"a very young person\"},{\"choiceId\":\"89860f55\",\"gloss\":\"all the things that happened in the past\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"034d213d\",\"gloss\":\"a building where a family lives\"},{\"choiceId\":\"26e844c9\",\"gloss\":\"a very young person\"},{\"choiceId\":\"30e61228\",\"gloss\":\"something you tell about people and what they did\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"a place where people go to learn\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"47aa5aaa\",\"gloss\":\"a place where people go to learn\"},{\"choiceId\":\"4ac1102e\",\"gloss\":\"all the things that happened in the past\"},{\"choiceId\":\"5290bd53\",\"gloss\":\"a very young person\"},{\"choiceId\":\"86986266\",\"gloss\":\"a building where a family lives\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"1319a17d\",\"gloss\":\"something you tell about people and what they did\"},{\"choiceId\":\"21149fbe\",\"gloss\":\"a building where a family lives\"},{\"choiceId\":\"3d52d66a\",\"gloss\":\"all the things that happened in the past\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"pages with words that you read\"}]}],\"scores\":[]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-1')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 2, 'word-2')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 3, 'word-gone')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 4, 'word-3')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 5, 'word-4')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 6, 'word-5')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 7, 'word-6')",
+      "INSERT INTO band_starts (player_id, band, started_at) VALUES ('00000000-0000-4000-8000-00000000000a', 1, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"closed\",\"scores\":[]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-gone')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[],\"scores\":[]}"
+        }
+      }
+    ]
   }
 ]

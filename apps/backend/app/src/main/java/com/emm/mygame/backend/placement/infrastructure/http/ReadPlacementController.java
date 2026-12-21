@@ -9,7 +9,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RegisterReflectionForBinding({OfferedPlacementResponse.class, ClosedPlacementResponse.class})
+@RegisterReflectionForBinding({
+  OfferedPlacementResponse.class,
+  AskingPlacementResponse.class,
+  ClosedPlacementResponse.class
+})
 class ReadPlacementController {
 
   private final ReadPlacement readPlacement;

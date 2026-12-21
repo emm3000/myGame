@@ -12,6 +12,17 @@ const startBandOne = `INSERT INTO band_starts (player_id, band, started_at) VALU
 
 const skipPlacement = `INSERT INTO placements (player_id, kind, decided_at) VALUES ('${ana}', 'skipped', '2026-12-02T08:00:00Z')`
 
+const takePlacement = (wordIds: ReadonlyArray<string>): ReadonlyArray<string> => [
+  `INSERT INTO placements (player_id, kind, decided_at) VALUES ('${ana}', 'taken', '2026-12-02T08:00:00Z')`,
+  ...wordIds.map(
+    (wordId, index) =>
+      `INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('${ana}', 1, ${index + 1}, '${wordId}')`,
+  ),
+]
+
+const twoWordsOfOneGloss = ['word-1', 'word-2']
+const drawnWords = [...twoWordsOfOneGloss, 'word-gone', 'word-3', 'word-4', 'word-5', 'word-6']
+
 const askPlacement = (
   method: 'GET' | 'HEAD',
   headers: ScriptedRequest['headers'],
@@ -19,6 +30,12 @@ const askPlacement = (
 
 const liveCookie = { cookie: 'session=live-session' }
 const liveBearer = { authorization: 'Bearer live-session' }
+const chooseNone: ScriptedRequest = {
+  method: 'PUT',
+  path: '/player/scaffold',
+  headers: { 'content-type': 'application/json', ...liveBearer },
+  body: '{"scaffold":"none"}',
+}
 const unknownCookie = { cookie: 'session=no-such-session' }
 
 export const getPlacement: RouteSittings = [
@@ -45,5 +62,26 @@ export const getPlacement: RouteSittings = [
     instant,
     seeds: [...seedAna, skipPlacement],
     exchanges: [askPlacement('GET', liveCookie), askPlacement('HEAD', liveBearer)],
+  },
+  {
+    instant,
+    seeds: [...seedAna, ...takePlacement(drawnWords)],
+    exchanges: [
+      askPlacement('GET', liveCookie),
+      askPlacement('GET', liveBearer),
+      askPlacement('HEAD', liveBearer),
+      chooseNone,
+      askPlacement('GET', liveBearer),
+    ],
+  },
+  {
+    instant,
+    seeds: [...seedAna, ...takePlacement(drawnWords), startBandOne],
+    exchanges: [askPlacement('GET', liveBearer)],
+  },
+  {
+    instant,
+    seeds: [...seedAna, ...takePlacement(['word-gone'])],
+    exchanges: [askPlacement('GET', liveBearer)],
   },
 ]
