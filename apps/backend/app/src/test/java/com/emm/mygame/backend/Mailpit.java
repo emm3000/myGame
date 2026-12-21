@@ -14,6 +14,7 @@ public final class Mailpit {
   private static final int SMTP_PORT = 1025;
   private static final int HTTP_PORT = 8025;
   private static final String VERIFY_LINK = "http://localhost:3259/verify-email?token=";
+  private static final String RESET_LINK = "http://localhost:3259/reset-password?token=";
   private static final DockerImageName CI_IMAGE =
       DockerImageName.parse(
           "ghcr.io/axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d");
@@ -39,11 +40,19 @@ public final class Mailpit {
       @JsonProperty("Text") String text) {
 
     public String verifyToken() {
-      List<String> links = text.lines().filter(line -> line.startsWith(VERIFY_LINK)).toList();
+      return tokenAfter(VERIFY_LINK);
+    }
+
+    public String resetToken() {
+      return tokenAfter(RESET_LINK);
+    }
+
+    private String tokenAfter(String linkStart) {
+      List<String> links = text.lines().filter(line -> line.startsWith(linkStart)).toList();
       if (links.size() != 1) {
-        throw new AssertionError("the mail holds " + links.size() + " links to verify an email");
+        throw new AssertionError("the mail holds " + links.size() + " links to " + linkStart);
       }
-      return links.getFirst().substring(VERIFY_LINK.length()).strip();
+      return links.getFirst().substring(linkStart.length()).strip();
     }
   }
 

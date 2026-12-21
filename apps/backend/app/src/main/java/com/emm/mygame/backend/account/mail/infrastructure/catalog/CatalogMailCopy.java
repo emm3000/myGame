@@ -21,4 +21,14 @@ class CatalogMailCopy implements MailCopy {
               MailMessages.Es.mailVerificationText(link));
     };
   }
+
+  @Override
+  public MailWording resetMail(Scaffold scaffold, String link) {
+    return switch (scaffold) {
+      case NONE ->
+          new MailWording(MailMessages.En.mailResetSubject(), MailMessages.En.mailResetText(link));
+      case ES ->
+          new MailWording(MailMessages.Es.mailResetSubject(), MailMessages.Es.mailResetText(link));
+    };
+  }
 }

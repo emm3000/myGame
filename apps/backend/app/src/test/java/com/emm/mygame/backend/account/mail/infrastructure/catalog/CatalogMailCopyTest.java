@@ -27,4 +27,20 @@ class CatalogMailCopyTest {
     assertThat(wording.subject()).isEqualTo("Confirma tu correo");
     assertThat(wording.text()).startsWith("Confirma que").contains("\n\n" + LINK + "\n\n");
   }
+
+  @Test
+  void writes_the_reset_mail_in_english_for_a_player_without_a_scaffold() {
+    MailWording wording = copy.resetMail(Scaffold.NONE, LINK);
+
+    assertThat(wording.subject()).isEqualTo("Change your password");
+    assertThat(wording.text()).startsWith("Someone asked").contains("\n\n" + LINK + "\n\n");
+  }
+
+  @Test
+  void writes_the_reset_mail_in_spanish_for_a_player_on_the_spanish_scaffold() {
+    MailWording wording = copy.resetMail(Scaffold.ES, LINK);
+
+    assertThat(wording.subject()).isEqualTo("Cambia tu contraseña");
+    assertThat(wording.text()).startsWith("Alguien ha pedido").contains("\n\n" + LINK + "\n\n");
+  }
 }

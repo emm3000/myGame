@@ -31,6 +31,11 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   }
 
   @Override
+  public Optional<PlayerId> findId(String email) {
+    return players.findIdByEmail(email).map(PlayerId::new);
+  }
+
+  @Override
   public Optional<PlayerCredentials> findCredentials(String email) {
     return players
         .findByEmail(email)
