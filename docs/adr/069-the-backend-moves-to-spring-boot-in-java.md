@@ -1,5 +1,5 @@
 ---
-status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21, and its hand deploy made the last step of the Java work by the amendment of the same day on the deploy
+status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21, and its hand deploy made the last step of the Java work by the amendment of the same day on the deploy, and the lesson files printed into `apps/backend` by the amendment of the same day on the lessons
 date: 2026-12-17
 ---
 # The backend moves to Spring Boot, in Java
@@ -568,3 +568,61 @@ Until that deploy, nothing shows that Java on Vercel's container:
   to send its mail. This stays a condition of any switch (#2876).
 
 Read for this amendment: #2876, #2937, #2941, #2942.
+
+## Amendment (2026-12-21): Java reads a printed copy of the lesson files
+
+`backend:print` will also copy `apps/api/content/lessons` into
+`apps/backend`, byte for byte, dated by the same `printed-at.txt`, and
+Java will parse those files itself. `apps/api/content` stays the only
+copy anyone edits. The planning session of slice 3 proposed this, and the
+owner agreed on 2026-12-21 (#2943). #2947 builds it: nothing of it is
+built yet.
+
+### Why
+
+The image is built from `apps/backend` alone (`ci.yml`,
+`deploy-backend.yml`), so Java cannot read `apps/api/content`. Proposal 1
+of the amendment of 2026-12-20 printed only the ids of the chrome lessons
+and of their words. Slice 3's `placement` needs more: the words of each
+band.
+
+### What this overrides
+
+A sentence not named here stands.
+
+| Where | The sentence | Read now |
+|---|---|---|
+| 6, `apps/api/content` | *One copy in git at all times* | one copy that is edited, in `apps/api/content`, and a printed one in `apps/backend` that is not |
+| Amendment of 2026-12-20, proposal 1 | *There are four: Hono's record, `V1__baseline.sql`, the FSRS cases and the chrome lessons* | there are still four, and the lesson files replace the chrome lessons as the fourth. They are printed twice: from `content/` for the application, and from `recordContent/` for the tests |
+| The same, *The chrome lessons* | *file holds the id of each chrome lesson and the ids of its words, and nothing else* | no such file. Java reads the chrome lessons and their words from the printed lesson files |
+| The same | *where the one copy of the content stays* | the one copy that is edited stays there |
+| The same, *The replay needs other ids* | *the tests that replay it use that directory's chrome lessons, never the shipped ids of this file* | they use the lesson files printed from `recordContent/`, never the shipped ones |
+
+Proposals 4 and 5 stand as written: the second question of proposal 4
+already lists `apps/api/content`.
+
+### What it costs
+
+- **The folder is twice in git**: 86 files and 397,050 bytes today,
+  beside its `.gitattributes`.
+- **A new lesson reaches Java only at the next printing**, as decision 3
+  of the amendment of 2026-12-20 (*Java may lag*) allows.
+- **The licence travels with the copy.** `LICENSE.md` and the attribution
+  files are part of the folder, and the content is CC BY-SA 4.0.
+
+### Considered options
+
+- **A narrow file with only what `placement` reads.** Smaller. Rejected:
+  the bands are computed in TypeScript, and slice 4 needs the frames and
+  the texts, so it would be replaced.
+- **The folder packed at deploy time.** No second copy. Rejected:
+  `deploy-backend.yml` packs and accepts `apps/backend` alone and `ci.yml`
+  builds the image from it, so each build would need the same step. Java
+  would also run lessons newer than its code, and a changed file shape
+  would stop it at start.
+
+Read for this amendment: #2941, #2943, #2947, #2948;
+`apps/api/src/printBackendFiles.ts`, `.github/workflows/ci.yml`,
+`.github/workflows/deploy-backend.yml`, `apps/backend/Dockerfile`,
+`placementSamplesDrawn.ts` in `packages/domain/src`, and the files of
+`apps/api/content/lessons`.
