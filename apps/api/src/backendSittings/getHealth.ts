@@ -1,6 +1,6 @@
-import type { ScriptedSitting } from '#recordSittings'
+import type { RouteSittings } from '#recordSittings'
 
-export const getHealth: ReadonlyArray<ScriptedSitting> = [
+export const getHealth: RouteSittings = [
   {
     instant: '2026-12-20T08:00:00Z',
     seeds: [],

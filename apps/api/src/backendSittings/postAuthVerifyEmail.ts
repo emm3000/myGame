@@ -1,4 +1,4 @@
-import type { ScriptedRequest, ScriptedSitting } from '#recordSittings'
+import type { RouteSittings, ScriptedRequest } from '#recordSittings'
 
 const ana = '00000000-0000-4000-8000-00000000000a'
 
@@ -16,7 +16,7 @@ const unknownTokenSentWith = (headers: ScriptedRequest['headers']): ScriptedRequ
   headers,
 })
 
-export const postAuthVerifyEmail: ReadonlyArray<ScriptedSitting> = [
+export const postAuthVerifyEmail: RouteSittings = [
   {
     instant: '2026-12-20T08:00:00Z',
     seeds: [

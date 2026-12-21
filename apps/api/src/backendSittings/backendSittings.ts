@@ -1,9 +1,9 @@
-import type { ScriptedSitting } from '#recordSittings'
+import type { RouteSittings } from '#recordSittings'
 import { getHealth } from './getHealth'
 import { postAuthSignOut } from './postAuthSignOut'
 import { postAuthVerifyEmail } from './postAuthVerifyEmail'
 
-export const backendSittings: Readonly<Record<string, ReadonlyArray<ScriptedSitting>>> = {
+export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   getHealth,
   postAuthSignOut,
   postAuthVerifyEmail,
