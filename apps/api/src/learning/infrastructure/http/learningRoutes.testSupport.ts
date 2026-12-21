@@ -114,10 +114,15 @@ const pausingFirstUnitOfWork = (
   }
 }
 
-export const racingStatusesOf = async (
+type RaceEnd = {
+  readonly hasWaited: boolean
+  readonly statuses: ReadonlyArray<number>
+}
+
+export const raceForThePlayer = async (
   { server, clock }: LearningWorld,
   requestOn: (app: App) => Promise<Response>,
-): Promise<ReadonlyArray<number>> => {
+): Promise<RaceEnd> => {
   const firstHasRead = signal()
   const firstMayCommit = signal()
   const racingApp = createApp({
@@ -130,12 +135,13 @@ export const racingStatusesOf = async (
   })
   const first = requestOn(racingApp)
   await firstHasRead.promise
-  const { answer: second } = await startContender({
+  const { hasWaited, answer: second } = await startContender({
     openConnection: () => server.unitOfWork.transact(async () => ok(undefined)),
     start: () => requestOn(racingApp),
     lockQueries: [playerLockQuery],
   }).finally(firstMayCommit.resolve)
-  return (await Promise.all([first, second])).map(({ status }) => status)
+  const responses = await Promise.all([first, second])
+  return { hasWaited, statuses: responses.map(({ status }) => status) }
 }
 
 const sessionCookieOf = (response: Response): string => {

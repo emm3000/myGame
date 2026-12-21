@@ -8,7 +8,7 @@ import {
   learningWorld,
   lemmaOf,
   lessonStudiedAt,
-  racingStatusesOf,
+  raceForThePlayer,
   refusalOf,
   secondLearningStepAt,
   secondRecallAt,
@@ -144,7 +144,7 @@ describe('the learning routes', () => {
       const player = await studyLessonOne()
       const recognition = await dueReviewOf(player, 'lesson-1-2')
 
-      const statuses = await racingStatusesOf(world, async (app) =>
+      const raceEnd = await raceForThePlayer(world, async (app) =>
         app.request('/reviews/lesson-1-2/answer', {
           method: 'POST',
           headers: { cookie: player.cookie, 'content-type': 'application/json' },
@@ -152,7 +152,7 @@ describe('the learning routes', () => {
         }),
       )
 
-      expect(statuses).toEqual([200, 409])
+      expect(raceEnd).toEqual({ hasWaited: true, statuses: [200, 409] })
     })
 
     it('refuses a word the player holds no card of', async () => {
