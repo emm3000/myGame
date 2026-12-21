@@ -72,6 +72,13 @@ public abstract class PlacementRepositoryContractTest {
   }
 
   @Test
+  void finds_no_sample_of_a_band_added_with_no_words() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE, new PlacementSample(Band.TWO, List.of())));
+
+    assertThat(placements().find(ANA)).contains(taken(BAND_ONE_SAMPLE));
+  }
+
+  @Test
   void keeps_the_words_of_one_player_from_another() {
     placements().add(ANA, taken(BAND_ONE_SAMPLE));
     placements().add(BRUNO, taken(BAND_TWO_SAMPLE));
@@ -83,8 +90,17 @@ public abstract class PlacementRepositoryContractTest {
   void refuses_a_taken_placement_over_one_taken_before() {
     placements().add(ANA, taken(BAND_ONE_SAMPLE));
 
-    assertThatThrownBy(() -> placements().add(ANA, taken(BAND_ONE_SAMPLE)))
+    assertThatThrownBy(() -> placements().add(ANA, taken(BAND_TWO_SAMPLE)))
         .isInstanceOf(PlacementAlreadyStoredException.class);
+  }
+
+  @Test
+  void leaves_the_first_taken_placement_as_it_was_when_a_second_is_refused() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+
+    catchThrowable(() -> placements().add(ANA, taken(BAND_TWO_SAMPLE)));
+
+    assertThat(placements().find(ANA)).contains(taken(BAND_ONE_SAMPLE));
   }
 
   @Test

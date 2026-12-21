@@ -45,7 +45,7 @@ public class InMemoryPlacementRepository implements PlacementRepository {
               Instant begunAt,
               List<PlacementSample> samples,
               List<PlacementScore> scores) ->
-          new TakenPlacement(begunAt, inBandOrder(samples), scoresInBandOrder(scores));
+          new TakenPlacement(begunAt, drawnInBandOrder(samples), scoresInBandOrder(scores));
     };
   }
 
@@ -53,7 +53,10 @@ public class InMemoryPlacementRepository implements PlacementRepository {
     return scores.stream().sorted(Comparator.comparing(PlacementScore::band)).toList();
   }
 
-  private static List<PlacementSample> inBandOrder(List<PlacementSample> samples) {
-    return samples.stream().sorted(Comparator.comparing(PlacementSample::band)).toList();
+  private static List<PlacementSample> drawnInBandOrder(List<PlacementSample> samples) {
+    return samples.stream()
+        .filter(sample -> !sample.wordIds().isEmpty())
+        .sorted(Comparator.comparing(PlacementSample::band))
+        .toList();
   }
 }
