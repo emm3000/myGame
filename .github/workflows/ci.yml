@@ -439,6 +439,8 @@ jobs:
           probe /auth/sign-up/native ' 201' --json '{"email":"dana@example.com","password":"probe-sign-up","scaffold":"none"}' --output /dev/null
           mailed cara@example.com 'Confirma tu correo'
           mailed dana@example.com 'Confirm your email'
+          probe /placement ' 401'
+          probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
