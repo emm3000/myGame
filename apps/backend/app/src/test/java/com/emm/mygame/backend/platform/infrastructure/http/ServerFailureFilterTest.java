@@ -134,6 +134,21 @@ class ServerFailureFilterTest extends SharedPostgres {
     assertThat(output).doesNotContain("cookie-secret");
   }
 
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "Cookie : session=cookie-secret",
+        "Authorization : Bearer bearer-secret",
+        "Authorization: Bearer bearer-secret\u0001"
+      })
+  void a_header_that_breaks_rfc_9112_writes_nothing_it_held(
+      String headerLine, CapturedOutput output) throws Exception {
+    String statusLine = RealPort.statusLineOf(port, headerLine);
+
+    assertThat(statusLine).startsWith("HTTP/1.1 400");
+    assertThat(output).doesNotContain("cookie-secret", "bearer-secret");
+  }
+
   private static List<String> failureLines(CapturedOutput output) {
     return output.getAll().lines().filter(line -> line.contains(" ERROR ")).toList();
   }

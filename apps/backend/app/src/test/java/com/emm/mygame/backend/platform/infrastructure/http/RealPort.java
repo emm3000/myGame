@@ -2,11 +2,16 @@ package com.emm.mygame.backend.platform.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -30,6 +35,18 @@ public final class RealPort {
             .connectTimeout(Duration.ofSeconds(5))
             .build()) {
       return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+  }
+
+  static String statusLineOf(int port, String headerLine) throws IOException {
+    String request = "GET /health HTTP/1.1\r\nHost: localhost\r\n" + headerLine + "\r\n\r\n";
+    try (Socket socket = new Socket()) {
+      socket.setSoTimeout(5_000);
+      socket.connect(new InetSocketAddress("localhost", port), 5_000);
+      socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+      return new BufferedReader(
+              new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII))
+          .readLine();
     }
   }
 
