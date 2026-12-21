@@ -20,7 +20,7 @@ paths:
 ## Use cases
 
 - A use case is one class named by a verb phrase, with one public `execute(command)`, in a package per action beside its command and result, and calls no other use case: one class answers one thing an adapter asks (ADR 054, section 3; ADR 069, section 2). ArchUnit checks its shape (#2822).
-- `@Service` on the class and `@Transactional` on `execute`. The Spring reference prefers `@Service` to `@Component` for this layer (*Classpath Scanning*) and `@Transactional` on a concrete class's method (*Using @Transactional*), whose proxy intercepts only a call from outside: a use case never calls its own `execute`.
+- `@Service` on the class and `@Transactional` on `execute`. One exception: a use case that only reads, in one statement, carries no `@Transactional` and takes no lock, since PostgreSQL gives one statement one snapshot (the PostgreSQL documentation, *Read Committed Isolation Level*). The Spring reference prefers `@Service` to `@Component` for this layer (*Classpath Scanning*) and `@Transactional` on a concrete class's method (*Using @Transactional*), whose proxy intercepts only a call from outside: a use case never calls its own `execute`.
 - A use case earns its class when it enforces a rule or coordinates more than one port. A simple read goes from the controller to a read port (`architecture.md`, use-case admission; ADR 069, section 2). Review holds it.
 - No interface for one implementation, no `port.in` or `port.out` package, no unit-of-work port: `@Transactional` is the unit of work, and Spring builds the classes (ADR 069, section 2). ArchUnit refuses a package named `port` (#2822).
 
