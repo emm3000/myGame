@@ -40,4 +40,14 @@ describe('replaceFolder', () => {
 
     expect(readdirSync(copy)).toEqual(['lesson-1.json'])
   })
+
+  it('keeps the copy when the source does not exist', () => {
+    const missing = join(folder, 'missing')
+    mkdirSync(copy, { recursive: true })
+    writeFileSync(join(copy, 'lesson-1.json'), '{}')
+
+    expect(() => replaceFolder(missing, copy)).toThrow()
+
+    expect(readdirSync(copy)).toEqual(['lesson-1.json'])
+  })
 })

@@ -85,6 +85,15 @@ class LessonsConfigurationTest extends SharedPostgres {
   }
 
   @Test
+  void the_application_does_not_start_on_a_negative_count_of_chrome_lessons() throws IOException {
+    folder.replace("curriculum.json", "\"chromeLessonCount\": 1", "\"chromeLessonCount\": -1");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("curriculum.json] is malformed")
+        .hasStackTraceContaining("chromeLessonCount is -1");
+  }
+
+  @Test
   void the_application_does_not_start_on_a_word_list_with_another_header() throws IOException {
     folder.replace("ngsl-1.2.csv", "Lemma,SFI Rank", "Lemma,Rank");
 
@@ -203,10 +212,10 @@ class LessonsConfigurationTest extends SharedPostgres {
 
   @ParameterizedTest
   @ValueSource(strings = {"curriculum.json", "words.json", "lesson-2.json", "grammar.json"})
-  void the_application_does_not_start_on_a_file_that_holds_null(String name) throws IOException {
+  void the_lessons_are_not_read_from_a_file_that_holds_null(String name) throws IOException {
     folder.write(name, "null");
 
-    assertThatThrownBy(this::start).hasStackTraceContaining(name + "] is malformed");
+    assertThatThrownBy(folder::read).hasMessageContaining(name + "] is malformed");
   }
 
   @ParameterizedTest
@@ -220,11 +229,11 @@ class LessonsConfigurationTest extends SharedPostgres {
           grammar.json    | {"structures": [null]}
           grammar.json    | {"structures": [{"frameWords": [null]}]}
           """)
-  void the_application_does_not_start_on_a_list_that_holds_null(String name, String text)
+  void the_lessons_are_not_read_from_a_list_that_holds_null(String name, String text)
       throws IOException {
     folder.write(name, text);
 
-    assertThatThrownBy(this::start).hasStackTraceContaining(name + "] is malformed");
+    assertThatThrownBy(folder::read).hasMessageContaining(name + "] is malformed");
   }
 
   @ParameterizedTest
@@ -237,11 +246,11 @@ class LessonsConfigurationTest extends SharedPostgres {
           lesson-2.json   | ["lesson-2-1"]                        | null
           grammar.json    | ["be", "this", "my"]                  | null
           """)
-  void the_application_does_not_start_on_a_field_that_holds_null(
+  void the_lessons_are_not_read_from_a_field_that_holds_null(
       String name, String field, String replacement) throws IOException {
     folder.replace(name, field, replacement);
 
-    assertThatThrownBy(this::start).hasStackTraceContaining(name + "] is malformed");
+    assertThatThrownBy(folder::read).hasMessageContaining(name + "] is malformed");
   }
 
   private void start() {

@@ -22,13 +22,17 @@ import com.emm.mygame.fixtures.application.ResumeLesson;
 import com.emm.mygame.fixtures.application.ResumeReview;
 import com.emm.mygame.fixtures.application.RunReview;
 import com.emm.mygame.fixtures.application.SkipLesson;
+import com.emm.mygame.fixtures.content.application.TextOfTheDay;
 import com.emm.mygame.fixtures.domain.ClockReader;
 import com.emm.mygame.fixtures.domain.SpringAwareCard;
 import com.emm.mygame.fixtures.infrastructure.AnswerReviewController;
 import com.emm.mygame.fixtures.infrastructure.ReviewSweep;
 import com.emm.mygame.fixtures.infrastructure.SchedulingConfiguration;
 import com.emm.mygame.fixtures.infrastructure.TwiceDailySweep;
+import com.emm.mygame.fixtures.learning.curriculum.infrastructure.PlacementAnswerReader;
 import com.emm.mygame.fixtures.learning.scaffold.application.ScaffoldChoice;
+import com.emm.mygame.fixtures.placement.application.PlacementAnswer;
+import com.emm.mygame.fixtures.platform.infrastructure.TextOfTheDayLog;
 import com.emm.mygame.fixtures.port.ReviewPort;
 import com.emm.mygame.fixtures.report.domain.WeeklyReport;
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -219,6 +223,20 @@ class ArchitectureRulesTest {
     assertThatRuleRefuses(
             ArchitectureRules.APPLICATION_IS_READ_IN_FEATURE_ORDER, ScaffoldChoiceMailer.class)
         .hasMessageContaining(ScaffoldChoice.class.getName());
+  }
+
+  @Test
+  void a_platform_class_that_reads_the_application_of_content_is_refused() {
+    assertThatRuleRefuses(
+            ArchitectureRules.APPLICATION_IS_READ_IN_FEATURE_ORDER, TextOfTheDayLog.class)
+        .hasMessageContaining(TextOfTheDay.class.getName());
+  }
+
+  @Test
+  void a_learning_class_that_reads_the_application_of_placement_is_refused() {
+    assertThatRuleRefuses(
+            ArchitectureRules.APPLICATION_IS_READ_IN_FEATURE_ORDER, PlacementAnswerReader.class)
+        .hasMessageContaining(PlacementAnswer.class.getName());
   }
 
   @Test

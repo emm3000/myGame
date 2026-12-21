@@ -7,6 +7,9 @@ import java.util.List;
 record CurriculumFile(int chromeLessonCount, List<String> lessonIds) {
 
   CurriculumFile {
+    if (chromeLessonCount < 0) {
+      throw new IllegalArgumentException("chromeLessonCount is " + chromeLessonCount);
+    }
     lessonIds = List.copyOf(lessonIds);
   }
 }

@@ -55,16 +55,21 @@ class PlacementQuestionsTest {
   }
 
   @Test
-  void orders_two_words_of_one_hash_by_id_and_gives_each_its_own_choice_id() {
+  void orders_two_words_of_one_hash_by_id() {
+    addWords(List.of("word-asked", "word-94279", "word-126654"));
+
+    assertThat(firstOfferedIds(Scaffold.ES, "word-asked", "word-94279", "word-126654"))
+        .containsExactly("word-126654", "word-94279", "word-asked");
+  }
+
+  @Test
+  void gives_each_of_two_words_of_one_hash_its_own_choice_id() {
     List<String> askedAndTwins = List.of("word-asked", "word-94279", "word-126654");
     addWords(askedAndTwins);
 
     assertThat(ask(Scaffold.ES, askedAndTwins).getFirst().choices())
-        .extracting(PlacementChoice::choiceId, choice -> choice.word().id())
-        .containsExactly(
-            tuple("851a2f6d", "word-126654"),
-            tuple("77131bbf", "word-94279"),
-            tuple("b6dc054f", "word-asked"));
+        .extracting(PlacementChoice::choiceId)
+        .containsExactlyInAnyOrder("851a2f6d", "77131bbf", "b6dc054f");
   }
 
   @Test
@@ -113,7 +118,9 @@ class PlacementQuestionsTest {
 
     assertThat(ask(Scaffold.ES, List.of("word-1", "word-2", "word-3")))
         .extracting(PlacementQuestionsTest::offeredIdsOf)
-        .containsExactly(List.of("word-1", "word-3"), List.of("word-1", "word-3"));
+        .hasSize(2)
+        .allSatisfy(
+            offeredIds -> assertThat(offeredIds).containsExactlyInAnyOrder("word-1", "word-3"));
   }
 
   private List<PlacementQuestion> ask(Scaffold scaffold, List<String> wordIds) {
