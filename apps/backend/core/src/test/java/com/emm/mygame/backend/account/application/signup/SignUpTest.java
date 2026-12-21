@@ -8,7 +8,6 @@ import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.EmailAddress;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
 import com.emm.mygame.backend.account.domain.InMemoryAccountTokenRepository;
-import com.emm.mygame.backend.account.domain.InMemoryDomainEventPublisher;
 import com.emm.mygame.backend.account.domain.InMemoryPasswordHasher;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerIdGenerator;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
@@ -17,10 +16,10 @@ import com.emm.mygame.backend.account.domain.InMemoryTokenGenerator;
 import com.emm.mygame.backend.account.domain.NewPassword;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
-import com.emm.mygame.backend.account.domain.PlayerSignedUp;
 import com.emm.mygame.backend.account.domain.SignedIn;
 import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenDigest;
+import com.emm.mygame.backend.account.domain.VerificationLink;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Clock;
 import java.time.Duration;
@@ -40,7 +39,6 @@ class SignUpTest {
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
   private final InMemorySessionRepository sessions = new InMemorySessionRepository();
   private final InMemoryAccountTokenRepository accountTokens = new InMemoryAccountTokenRepository();
-  private final InMemoryDomainEventPublisher events = new InMemoryDomainEventPublisher();
   private final SignUp signUp =
       new SignUp(
           passwords,
@@ -49,12 +47,11 @@ class SignUpTest {
           new InMemoryTokenGenerator("first-token", "second-token"),
           sessions,
           accountTokens,
-          events,
           Clock.fixed(NOW, ZoneOffset.UTC));
 
   @Test
   void stores_the_player_it_answers_unverified_with_the_email_as_written() {
-    SignedIn signedIn = signUpAs("Ana@Example.com");
+    SignedIn signedIn = signUpAs("Ana@Example.com").signedIn();
 
     var ana = new Player(FIRST_PLAYER, "Ana@Example.com", Scaffold.NONE, 0, null);
     assertThat(signedIn.player()).usingRecursiveComparison().isEqualTo(ana);
@@ -70,7 +67,7 @@ class SignUpTest {
 
   @Test
   void opens_a_session_of_thirty_days_for_the_first_token() {
-    SignedIn signedIn = signUpAs("ana@example.com");
+    SignedIn signedIn = signUpAs("ana@example.com").signedIn();
 
     assertThat(signedIn.token().value()).isEqualTo("first-token");
     assertThat(signedIn.expiresAt()).isEqualTo(IN_THIRTY_DAYS);
@@ -94,12 +91,10 @@ class SignUpTest {
   }
 
   @Test
-  void announces_the_player_with_the_token_of_their_mails_link() {
-    signUpAs("Ana@Example.com");
-
-    assertThat(events.published())
-        .containsExactly(
-            new PlayerSignedUp("Ana@Example.com", Scaffold.NONE, new Token("second-token")));
+  void answers_the_link_to_mail_with_the_second_token_and_who_reads_it() {
+    assertThat(signUpAs("Ana@Example.com").link())
+        .isEqualTo(
+            new VerificationLink("Ana@Example.com", Scaffold.NONE, new Token("second-token")));
   }
 
   @Test
@@ -109,7 +104,7 @@ class SignUpTest {
     assertThatThrownBy(() -> signUpAs("aNA@example.com")).isInstanceOf(EmailTakenException.class);
   }
 
-  private SignedIn signUpAs(String email) {
+  private SignedUp signUpAs(String email) {
     return signUp.execute(
         new SignUpCommand(EmailAddress.of(email), NewPassword.of(PASSWORD), Scaffold.NONE));
   }

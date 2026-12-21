@@ -5,12 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.Mailpit;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
-import com.emm.mygame.backend.account.application.signup.SignUp;
-import com.emm.mygame.backend.account.application.signup.SignUpCommand;
-import com.emm.mygame.backend.account.domain.EmailAddress;
-import com.emm.mygame.backend.account.domain.NewPassword;
-import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,7 +18,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,15 +25,10 @@ class SignUpMailTest extends SharedPostgres {
 
   private final MockMvcTester mvc;
   private final JdbcClient jdbc;
-  private final SignUp signUp;
-  private final TransactionOperations transactions;
 
-  SignUpMailTest(
-      MockMvcTester mvc, JdbcClient jdbc, SignUp signUp, TransactionOperations transactions) {
+  SignUpMailTest(MockMvcTester mvc, JdbcClient jdbc) {
     this.mvc = mvc;
     this.jdbc = jdbc;
-    this.signUp = signUp;
-    this.transactions = transactions;
   }
 
   @DynamicPropertySource
@@ -50,6 +40,11 @@ class SignUpMailTest extends SharedPostgres {
   void clear_the_accounts() {
     Mailpit.empty();
     AccountRows.clear(jdbc);
+  }
+
+  @AfterEach
+  void let_tokens_be_issued() {
+    jdbc.sql("alter table account_tokens drop constraint if exists no_token").update();
   }
 
   @ParameterizedTest
@@ -80,15 +75,9 @@ class SignUpMailTest extends SharedPostgres {
 
   @Test
   void a_sign_up_that_rolls_back_sends_nothing() {
-    var command =
-        new SignUpCommand(
-            EmailAddress.of("ana@example.com"), NewPassword.of("piedra-y-oro"), Scaffold.ES);
+    jdbc.sql("alter table account_tokens add constraint no_token check (false)").update();
 
-    transactions.executeWithoutResult(transaction -> {
-      signUp.execute(command);
-      transaction.setRollbackOnly();
-    });
-
+    assertThat(signUpAnaIn("es")).isEqualTo(500);
     assertThat(mailedToAna()).isEmpty();
   }
 

@@ -48,23 +48,22 @@ class SignUpControllerTest extends SharedPostgres {
       quoteCharacter = '`',
       textBlock =
           """
-          201, `{"email":"secret@example.com","password":"password-secret","scaffold":"es"}`
-          400, `{"email":"email-secret","password":"password-secret","scaffold":"es"}`
-          400, `{"email":"secret@example.com","password":"secret7","scaffold":"es"}`
-          400, `{"email":"secret@example.com","password":"password-secret","scaffold":"fr"}`
-          400, `{"email":"secret@example.com","password":password-secret}`
+          201, /auth/sign-up, `{"email":"secret@example.com","password":"password-secret","scaffold":"es"}`
+          201, /auth/sign-up/native, `{"email":"secret@example.com","password":"password-secret","scaffold":"es"}`
+          400, /auth/sign-up, `{"email":"email-secret","password":"password-secret","scaffold":"es"}`
+          400, /auth/sign-up, `{"email":"secret@example.com","password":"secret7","scaffold":"es"}`
+          400, /auth/sign-up, `{"email":"secret@example.com","password":"password-secret","scaffold":"fr"}`
+          400, /auth/sign-up, `{"email":"secret@example.com","password":password-secret}`
           """)
-  void a_sign_up_writes_nothing_it_was_sent(int status, String body, CapturedOutput output)
-      throws Exception {
-    assertThat(signUp(body).statusCode()).isEqualTo(status);
+  void a_sign_up_writes_nothing_it_was_sent(
+      int status, String route, String body, CapturedOutput output) throws Exception {
+    assertThat(signUp(route, body).statusCode()).isEqualTo(status);
 
     assertThat(output).doesNotContain("secret", "verify-email");
   }
 
-  private HttpResponse<String> signUp(String body) throws Exception {
+  private HttpResponse<String> signUp(String route, String body) throws Exception {
     return RealPort.send(
-        RealPort.request(port, "/auth/sign-up")
-            .POST(HttpRequest.BodyPublishers.ofString(body))
-            .build());
+        RealPort.request(port, route).POST(HttpRequest.BodyPublishers.ofString(body)).build());
   }
 }

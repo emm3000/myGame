@@ -3,6 +3,7 @@ package com.emm.mygame.backend.account.application.sendverificationmail;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.account.domain.Token;
+import com.emm.mygame.backend.account.domain.VerificationLink;
 import com.emm.mygame.backend.account.domain.WebUrl;
 import com.emm.mygame.backend.account.mail.domain.InMemoryMailer;
 import com.emm.mygame.backend.account.mail.domain.Mail;
@@ -14,7 +15,8 @@ import org.junit.jupiter.api.Test;
 class SendVerificationMailTest {
 
   private static final SendVerificationMailCommand TO_ANA =
-      new SendVerificationMailCommand("ana@example.com", Scaffold.ES, new Token("link-token"));
+      new SendVerificationMailCommand(
+          new VerificationLink("ana@example.com", Scaffold.ES, new Token("link-token")));
 
   @Test
   void mails_the_link_in_the_players_language() {

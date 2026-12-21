@@ -2,11 +2,11 @@ package com.emm.mygame.backend.account.infrastructure.http;
 
 import com.emm.mygame.backend.account.application.resendverificationmail.ResendVerificationMail;
 import com.emm.mygame.backend.account.application.resendverificationmail.ResendVerificationMailCommand;
-import com.emm.mygame.backend.account.application.resendverificationmail.VerificationLink;
 import com.emm.mygame.backend.account.application.sendverificationmail.SendVerificationMail;
 import com.emm.mygame.backend.account.application.sendverificationmail.SendVerificationMailCommand;
 import com.emm.mygame.backend.account.domain.MailNotSentException;
 import com.emm.mygame.backend.account.domain.Session;
+import com.emm.mygame.backend.account.domain.VerificationLink;
 import com.emm.mygame.backend.account.mail.domain.MailDelivery;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -36,9 +36,7 @@ class ResendVerificationMailController {
   }
 
   private void mail(VerificationLink link) {
-    MailDelivery delivery =
-        sendVerificationMail.execute(
-            new SendVerificationMailCommand(link.email(), link.scaffold(), link.token()));
+    MailDelivery delivery = sendVerificationMail.execute(new SendVerificationMailCommand(link));
     if (delivery == MailDelivery.FAILED) {
       throw new MailNotSentException();
     }
