@@ -12,11 +12,6 @@ public class AccountToken {
   private Instant usedAt;
 
   public AccountToken(
-      TokenDigest digest, PlayerId playerId, AccountTokenKind kind, Instant expiresAt) {
-    this(digest, playerId, kind, expiresAt, null);
-  }
-
-  public AccountToken(
       TokenDigest digest,
       PlayerId playerId,
       AccountTokenKind kind,

@@ -10,10 +10,6 @@ public class Player {
   private final Scaffold scaffold;
   private Instant emailVerifiedAt;
 
-  public Player(PlayerId id, Scaffold scaffold) {
-    this(id, scaffold, null);
-  }
-
   public Player(PlayerId id, Scaffold scaffold, Instant emailVerifiedAt) {
     this.id = id;
     this.scaffold = scaffold;
