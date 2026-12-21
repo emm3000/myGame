@@ -48,11 +48,11 @@ One row per port, in alphabetical order. The port and its types sit in `account.
 
 | Port | What it holds |
 |---|---|
-| `AccountTokenRepository` | `AccountToken`, which a link's token redeems, with its `TokenDigest` and `AccountTokenKind` |
+| `AccountTokenRepository` | `AccountToken`, which a link's token redeems and which says when a new token replaces it, with its `TokenDigest` and `AccountTokenKind`, which holds its lifetime and whether it is redeemed more than once; its `issue` deletes the tokens the new one replaces and stores it, under the lock its caller took |
 | `MailCopy` | `MailWording`, a mail's subject and text in the player's scaffold language. In `account.infrastructure.catalog`, `CatalogMailCopy`, its adapter, on `MailMessages`, which `pnpm --filter @mygame/catalog generate:java` writes from the catalog's `mail.*` keys, never edited by hand |
 | `Mailer` | `Mail` and `MailDelivery`: a mail that was not sent is a value, not an exception. In `account.infrastructure.smtp`, `SmtpMailer`, its adapter, which logs a failed send by its class alone, and `SmtpConfiguration`, which builds it from `SMTP_URL` and `MAIL_FROM` with a limit of 3 seconds to connect, and on each read and each write. `VerificationMailTest` reads the mail Mailpit receives in each language |
 | `PasswordHasher` | `PasswordHash`; the port makes one and checks a password against one, or against a decoy when none is stored. In `account.infrastructure.security`, `SpringSecurityPasswordHasher`, its adapter, which makes its decoy when it is built, and `PasswordHasherConfiguration`, the one place that writes the Argon2id cost, Hono's. `PasswordHasherConfigurationTest` also reads the cost from a hash and verifies one Node wrote |
-| `PlayerRepository` | `Player` and its `PlayerId`; its `lock` makes two mutations of one player wait for each other |
+| `PlayerRepository` | `Player`, with its email as it was written and its scaffold version, and its `PlayerId`; its `lock` makes two mutations of one player wait for each other, and its `save` never writes the scaffold version |
 | `SessionRepository` | `Session`, which lives 30 days from its last renewal; it has no mapper, since `SessionJpaRepository` opens it with one `INSERT`, renews it with one `UPDATE … RETURNING` and never loads the entity |
 | `TokenGenerator` | `Token`, whose `toString` is redacted: the one source of session and account tokens. In `account.infrastructure.security`, `SecureRandomTokenGenerator`, its adapter. Its fake hands out the tokens a test names, so the two share no contract |
 
