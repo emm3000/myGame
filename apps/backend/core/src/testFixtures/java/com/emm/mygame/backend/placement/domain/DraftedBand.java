@@ -12,7 +12,7 @@ public final class DraftedBand {
 
   public static void fill(
       Band band, InMemoryPlacementWordCatalog words, InMemoryBandCatalog bands) {
-    bands.addLesson(band);
+    bands.addLesson(band, "lesson-of-band-" + band);
     IntStream.rangeClosed(1, WORD_COUNT)
         .mapToObj(number -> "word-" + (band.ordinal() * WORD_COUNT + number))
         .forEach(name -> {

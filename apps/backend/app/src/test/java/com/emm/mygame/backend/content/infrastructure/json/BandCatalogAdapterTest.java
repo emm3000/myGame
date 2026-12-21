@@ -30,13 +30,56 @@ class BandCatalogAdapterTest {
     folder.replace("grammar.json", "\"my\"", "\"School\"");
 
     assertThat(bandCatalog().wordsOfBand(Band.ONE))
-        .contains(new BandWord("child"))
-        .doesNotContain(new BandWord("school"));
+        .extracting(BandWord::headword)
+        .contains("child")
+        .doesNotContain("school");
+  }
+
+  @Test
+  void only_the_words_of_the_chrome_lessons_are_chrome() throws IOException {
+    assertThat(bandCatalog().wordsOfBand(Band.ONE))
+        .filteredOn(BandWord::isChrome)
+        .extracting(BandWord::headword)
+        .containsExactly("home");
+  }
+
+  @Test
+  void a_word_is_chrome_in_any_letter_case() throws IOException {
+    folder.replace("words.json", "\"lemma\": \"home\"", "\"lemma\": \"Home\"");
+
+    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("home", true));
   }
 
   @Test
   void a_chrome_lesson_gives_its_band_no_lesson() throws IOException {
     assertThat(bandCatalog().hasLessons(Band.ONE)).isFalse();
+  }
+
+  @Test
+  void a_chrome_lesson_is_of_no_band() throws IOException {
+    assertThat(bandCatalog().bandOfLesson("lesson-1")).isEmpty();
+  }
+
+  @Test
+  void a_unit_lesson_is_of_no_band() throws IOException {
+    folder.replace("words.json", "\"lemma\": \"kitchen\"", "\"lemma\": \"clean up\"");
+
+    assertThat(bandCatalog().bandOfLesson("lesson-2")).isEmpty();
+  }
+
+  @Test
+  void a_work_lesson_is_of_no_band() throws IOException {
+    folder.replace(
+        "words.json", "\"lemma\": \"kitchen\"", "\"source\": \"work\", \"lemma\": \"kitchen\"");
+
+    assertThat(bandCatalog().bandOfLesson("lesson-2")).isEmpty();
+  }
+
+  @Test
+  void a_lesson_of_two_bands_is_of_the_one_of_its_lowest_rank() throws IOException {
+    folder.replace("lesson-2.json", "\"lesson-2-1\"", "\"lesson-2-1\", \"word-3\"");
+
+    assertThat(bandCatalog().bandOfLesson("lesson-2")).contains(Band.ONE);
   }
 
   @Test
@@ -111,21 +154,21 @@ class BandCatalogAdapterTest {
   void rank_1000_is_in_the_first_band() throws IOException {
     folder.replace("ngsl-1.2.csv", "plate,1705,", "plate,1000,");
 
-    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("plate"));
+    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("plate", false));
   }
 
   @Test
   void rank_1001_is_in_the_second_band() throws IOException {
     folder.replace("ngsl-1.2.csv", "plate,1705,", "plate,1001,");
 
-    assertThat(bandCatalog().wordsOfBand(Band.TWO)).contains(new BandWord("plate"));
+    assertThat(bandCatalog().wordsOfBand(Band.TWO)).contains(new BandWord("plate", false));
   }
 
   @Test
   void a_blank_row_of_the_word_list_is_skipped() throws IOException {
     folder.replace("ngsl-1.2.csv", "school,146,", "\nschool,146,");
 
-    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("school"));
+    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("school", false));
   }
 
   private BandCatalog bandCatalog() throws IOException {
@@ -147,9 +190,16 @@ class BandCatalogAdapterTest {
     }
 
     @Override
-    protected void teach(Band band, String headword) {
+    protected void listChromeWord(Band band, String headword) {
+      lessons.addRow(band, headword);
       lessons.addEntry("word-of-" + headword, headword, "glosa", "a definition");
-      lessons.addLaterLessonOf("word-of-" + headword);
+      lessons.addChromeLessonOf("word-of-" + headword);
+    }
+
+    @Override
+    protected String teach(Band band, String headword) {
+      lessons.addEntry("word-of-" + headword, headword, "glosa", "a definition");
+      return lessons.addLaterLessonOf("word-of-" + headword);
     }
 
     @Override

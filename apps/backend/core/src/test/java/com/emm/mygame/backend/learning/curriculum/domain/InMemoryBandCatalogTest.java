@@ -10,8 +10,15 @@ class InMemoryBandCatalogTest extends BandCatalogContractTest {
   }
 
   @Override
-  protected void teach(Band band, String headword) {
-    bands.addLesson(band);
+  protected void listChromeWord(Band band, String headword) {
+    bands.listChromeWord(band, headword);
+  }
+
+  @Override
+  protected String teach(Band band, String headword) {
+    String lessonId = "lesson-of-" + headword;
+    bands.addLesson(band, lessonId);
+    return lessonId;
   }
 
   @Override
