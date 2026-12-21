@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 public abstract class PlayerRepositoryContractTest {
 
   private static final PlayerId ANA = new PlayerId(new UUID(0, 1));
-  private static final PlayerId UNREGISTERED = new PlayerId(new UUID(0, 2));
+  private static final PlayerId BRUNO = new PlayerId(new UUID(0, 2));
+  private static final PasswordHash BRUNOS_PASSWORD = new PasswordHash("brunos-password-hash");
   private static final Instant DAWN = Instant.parse("2026-12-20T08:00:00Z");
 
   protected abstract PlayerRepository players();
@@ -31,12 +32,12 @@ public abstract class PlayerRepositoryContractTest {
 
   @Test
   void finds_no_player_that_never_registered() {
-    assertThat(players().find(UNREGISTERED)).isEmpty();
+    assertThat(players().find(BRUNO)).isEmpty();
   }
 
   @Test
   void refuses_to_save_a_player_that_never_registered() {
-    var unregistered = new Player(UNREGISTERED, "bruno@example.com", Scaffold.NONE, 0, null);
+    var unregistered = new Player(BRUNO, "bruno@example.com", Scaffold.NONE, 0, null);
 
     assertThatThrownBy(() -> players().save(unregistered)).isInstanceOf(RuntimeException.class);
   }
@@ -56,6 +57,36 @@ public abstract class PlayerRepositoryContractTest {
     players().save(ana);
 
     assertThat(players().find(ANA).orElseThrow().emailVerifiedAt()).contains(DAWN);
+  }
+
+  @Test
+  void finds_a_new_player_with_every_field() {
+    players().add(bruno("Bruno@Example.com"), BRUNOS_PASSWORD, DAWN);
+
+    assertThat(players().find(BRUNO))
+        .get()
+        .usingRecursiveComparison()
+        .isEqualTo(bruno("Bruno@Example.com"));
+  }
+
+  @Test
+  void refuses_a_new_player_whose_email_is_taken_in_another_letter_case() {
+    Player bruno = bruno("aNA@example.com");
+
+    assertThatThrownBy(() -> players().add(bruno, BRUNOS_PASSWORD, DAWN))
+        .isInstanceOf(EmailTakenException.class);
+  }
+
+  @Test
+  void a_new_player_with_a_stored_id_is_not_an_email_taken() {
+    var sameId = new Player(ANA, "bruno@example.com", Scaffold.NONE, 0, null);
+
+    assertThatThrownBy(() -> players().add(sameId, BRUNOS_PASSWORD, DAWN))
+        .isNotInstanceOf(EmailTakenException.class);
+  }
+
+  private static Player bruno(String email) {
+    return new Player(BRUNO, email, Scaffold.ES, 0, null);
   }
 
   private static Player ana(int scaffoldVersion) {

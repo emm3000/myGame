@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
+import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
@@ -94,12 +95,14 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
   }
 
   @Test
-  void opens_a_session_for_a_player_saved_earlier_in_the_same_transaction() {
+  void opens_a_session_for_a_player_added_earlier_in_the_same_transaction() {
     Optional<PlayerId> renewed =
         transactions.execute(transaction -> {
           transaction.setRollbackOnly();
-          fillTheColumnsNoPlayerHoldsYet();
-          players.save(new Player(AccountRows.ANA, "ana@example.com", Scaffold.ES, 0, null));
+          players.add(
+              new Player(AccountRows.ANA, "ana@example.com", Scaffold.ES, 0, null),
+              new PasswordHash("a-password-hash"),
+              EXPIRY);
           sessions.open(new Session(PHONE, AccountRows.ANA, EXPIRY));
           return sessions.renew(PHONE, EXPIRY.minusMillis(1), EXPIRY);
         });
@@ -117,16 +120,6 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
     sessions.closeSessionsOf(AccountRows.ANA);
 
     assertThat(STATEMENTS).singleElement().asString().startsWith("delete from sessions");
-  }
-
-  private void fillTheColumnsNoPlayerHoldsYet() {
-    jdbc.sql(
-            """
-            alter table players
-              alter password_hash set default 'x',
-              alter created_at set default now()
-            """)
-        .update();
   }
 
   @Nested

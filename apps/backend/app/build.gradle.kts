@@ -18,13 +18,13 @@ java {
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.spring.boot.dependencies))
+    implementation(libs.postgresql)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.mail)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.webmvc)
     runtimeOnly(libs.bouncycastle.provider)
-    runtimeOnly(libs.postgresql)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.spring.boot.starter.test)
