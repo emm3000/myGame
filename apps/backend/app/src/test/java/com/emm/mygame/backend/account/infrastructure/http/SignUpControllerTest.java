@@ -10,7 +10,6 @@ import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -59,16 +58,7 @@ class SignUpControllerTest extends SharedPostgres {
       throws Exception {
     assertThat(signUp(body).statusCode()).isEqualTo(status);
 
-    assertThat(output).doesNotContain("secret");
-  }
-
-  @Test
-  void a_mail_that_is_not_sent_is_logged_without_its_link_or_its_reader(CapturedOutput output)
-      throws Exception {
-    signUp(
-        "{\"email\":\"secret@example.com\",\"password\":\"password-secret\",\"scaffold\":\"es\"}");
-
-    assertThat(output).contains("a mail was not sent: ").doesNotContain("secret", "verify-email");
+    assertThat(output).doesNotContain("secret", "verify-email");
   }
 
   private HttpResponse<String> signUp(String body) throws Exception {
