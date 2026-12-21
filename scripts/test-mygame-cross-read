@@ -1,0 +1,223 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+scripts_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+sandbox=$(mktemp -d "${TMPDIR:-/tmp}/cross-read-test.XXXXXX")
+stub_pid=""
+
+clean_up() {
+  if [ -n "$stub_pid" ]; then
+    kill "$stub_pid" 2>/dev/null || true
+    wait "$stub_pid" 2>/dev/null || true
+  fi
+  rm -f "${sandbox:?}"/*
+  rmdir "$sandbox"
+}
+trap clean_up EXIT
+
+failures=0
+status=0
+out=""
+err=""
+request_log="$sandbox/requests.log"
+
+cat >"$sandbox/stub.mjs" <<'STUB'
+import { randomUUID } from 'node:crypto'
+import { appendFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+
+const [log, portsFile] = process.argv.slice(2)
+const faults = [
+  'none', 'separate-databases', 'refuses-the-password', 'ignores-the-cookie', 'ignores-the-bearer',
+  'reads-an-old-scaffold', 'refuses-the-verify-token', 'keeps-a-signed-out-session',
+  'refuses-the-reset-token', 'writes-an-unreadable-hash', 'sends-no-mail',
+]
+const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map() })
+const listen = (answer) =>
+  new Promise((resolve) => {
+    const server = createServer(async (request, response) => {
+      let text = ''
+      for await (const chunk of request) text += chunk
+      appendFileSync(log, `${request.method} ${request.url}\n`)
+      const [status, body, headers = {}] = answer(request, text === '' ? {} : JSON.parse(text))
+      response.writeHead(status, { connection: 'close', ...headers })
+      response.end(body === undefined ? '' : JSON.stringify(body))
+    })
+    server.listen(0, '127.0.0.1', () => resolve(server.address().port))
+  })
+
+const accountServer = (database, mails, fault) => ({ method, url, headers }, sent) => {
+  const cookie = fault === 'ignores-the-cookie' ? undefined : headers.cookie?.replace('session=', '')
+  const bearer = fault === 'ignores-the-bearer' ? undefined : headers.authorization?.replace('Bearer ', '')
+  const session = database.sessions.get(cookie ?? bearer)
+  const isLive = session && (!session.isSignedOut || fault === 'keeps-a-signed-out-session')
+  const wireOf = ({ password, ...player }) =>
+    fault === 'reads-an-old-scaffold' ? { ...player, scaffold: 'es', scaffoldVersion: 0 } : player
+  const signedIn = (status, player) => {
+    const token = randomUUID()
+    database.sessions.set(token, { player, isSignedOut: false })
+    return [status, wireOf(player), { 'set-cookie': `session=${token}; Path=/; Secure` }]
+  }
+  const mail = (page, player) => {
+    if (fault === 'sends-no-mail') return
+    const token = randomUUID()
+    database.tokens.set(token, { page, player })
+    mails.push({ ID: randomUUID(), To: [{ Address: player.email }], Text: `http://web/${page}?token=${token}` })
+  }
+  const redeem = (page, isRefused) => {
+    const token = database.tokens.get(sent.token)
+    database.tokens.delete(sent.token)
+    return token?.page === page && !isRefused ? token.player : undefined
+  }
+  const routes = {
+    'POST /auth/sign-up': () => {
+      if (database.players.has(sent.email)) return [409, { kind: 'EmailTaken' }]
+      const player = { id: randomUUID(), ...sent, emailVerified: false, scaffoldVersion: 0 }
+      database.players.set(sent.email, player)
+      mail('verify-email', player)
+      return signedIn(201, player)
+    },
+    'POST /auth/sign-in': () => {
+      const player = database.players.get(sent.email)
+      const isRefused = player?.password !== sent.password || fault === 'refuses-the-password'
+      return isRefused ? [401, { kind: 'InvalidCredentials' }] : signedIn(200, player)
+    },
+    'GET /auth/session': () => (isLive ? [200, wireOf(session.player)] : [401]),
+    'POST /auth/sign-out': () => {
+      if (!isLive) return [401]
+      session.isSignedOut = true
+      return [204]
+    },
+    'PUT /player/scaffold': () => {
+      if (!isLive) return [401]
+      session.player.scaffold = sent.scaffold
+      session.player.scaffoldVersion += 1
+      return [200, wireOf(session.player)]
+    },
+    'POST /auth/verify-email': () => {
+      const player = redeem('verify-email', fault === 'refuses-the-verify-token')
+      if (!player) return [400, { kind: 'TokenInvalid' }]
+      player.emailVerified = true
+      return [204]
+    },
+    'POST /auth/forgot-password': () => {
+      const player = database.players.get(sent.email)
+      if (player?.emailVerified) mail('reset-password', player)
+      return [202]
+    },
+    'POST /auth/reset-password': () => {
+      const player = redeem('reset-password', fault === 'refuses-the-reset-token')
+      if (!player) return [400, { kind: 'TokenInvalid' }]
+      player.password = fault === 'writes-an-unreadable-hash' ? undefined : sent.password
+      return [204]
+    },
+  }
+  return routes[`${method} ${url}`]?.() ?? [404]
+}
+
+const mailServer = (mails) => ({ url }) =>
+  url.startsWith('/api/v1/search?')
+    ? [200, { messages: mails.map(({ ID, To }) => ({ ID, To })) }]
+    : [200, mails.find(({ ID }) => url === `/api/v1/message/${ID}`)]
+
+const worlds = await Promise.all(
+  faults.map(async (fault) => {
+    const [shared, own, mails] = [newDatabase(), newDatabase(), []]
+    const hono = await listen(accountServer(shared, mails, 'none'))
+    const java = await listen(accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
+    return `${fault} ${hono} ${java} ${await listen(mailServer(mails))}`
+  }),
+)
+writeFileSync(`${portsFile}.part`, `${worlds.join('\n')}\n`)
+renameSync(`${portsFile}.part`, portsFile)
+STUB
+
+start_the_stub() {
+  /usr/bin/timeout -k 1 110 node "$sandbox/stub.mjs" "$request_log" "$sandbox/ports" &
+  stub_pid=$!
+  until [ -e "$sandbox/ports" ]; do
+    kill -0 "$stub_pid" 2>/dev/null || { echo "the stub did not start" >&2; exit 70; }
+    sleep 0.05
+  done
+}
+
+run_the_script() {
+  : >"$request_log"
+  status=0
+  out=$(/usr/bin/timeout -k 1 50 "$scripts_dir/mygame-cross-read" "$@" 2>"$sandbox/stderr") || status=$?
+  err=$(<"$sandbox/stderr")
+}
+
+cross_read_with() {
+  local hono java mail
+  read -r hono java mail <<<"$(awk -v fault="$1" '$1 == fault { print $2, $3, $4 }' "$sandbox/ports")"
+  run_the_script "http://127.0.0.1:$hono" "http://localhost:$java" "http://127.0.0.1:$mail"
+}
+
+fail() {
+  printf 'FAIL %s: %s\n' "$1" "$2" >&2
+  return 1
+}
+
+refuses_bad_arguments_before_any_request() {
+  local arguments hono java mail
+  read -r _ hono java mail <"$sandbox/ports"
+  for arguments in "" "http://127.0.0.1:$hono http://127.0.0.1:$java" \
+    "http://127.0.0.1:$hono http://127.0.0.1:$java http://127.0.0.1:$mail extra" \
+    "http://127.0.0.1:$hono http://localhost:$hono http://127.0.0.1:$mail" \
+    "https://mygame.example.com http://127.0.0.1:$java http://127.0.0.1:$mail" \
+    "http://127.0.0.1:$hono http://localhost.example.com:$java http://127.0.0.1:$mail" \
+    "http://127.0.0.1:$hono http://localhost:$java@example.com:80 http://127.0.0.1:$mail" \
+    "http://127.0.0.1:$hono http://127.0.0.1:$java http://10.0.0.1:$mail"; do
+    read -ra words <<<"$arguments"
+    run_the_script ${words[@]+"${words[@]}"}
+    [ "$status" -eq 2 ] || fail "${FUNCNAME[0]} '$arguments'" "exit $status, not 2, stderr '$err'" || return 1
+    [[ $err == *usage:* ]] || fail "${FUNCNAME[0]} '$arguments'" "stderr names no usage: '$err'" || return 1
+    [ ! -s "$request_log" ] || fail "${FUNCNAME[0]} '$arguments'" "it sent '$(<"$request_log")'" || return 1
+  done
+}
+
+passes_every_case_with_each_server_as_the_writer() {
+  local expected
+  expected=$(for pair in 'writer=hono reader=java' 'writer=java reader=hono'; do
+    printf "ok $pair case=%s\n" same-database password session-by-cookie session-by-bearer scaffold \
+      verify-token sign-out reset-token new-password
+  done)
+  cross_read_with none
+  [ "$status" -eq 0 ] || fail "${FUNCNAME[0]}" "exit $status, stdout '$out', stderr '$err'" || return 1
+  [ "$out" = "$expected" ] || fail "${FUNCNAME[0]}" "stdout '$out'"
+}
+
+names_the_case_a_server_fails() {
+  local fault expected
+  while read -r fault expected; do
+    cross_read_with "$fault"
+    [ "$status" -eq 1 ] || fail "${FUNCNAME[0]} $fault" "exit $status, not 1, stdout '$out', stderr '$err'" || return 1
+    [[ $err == *"FAIL $expected: "* ]] || fail "${FUNCNAME[0]} $fault" "stderr '$err'" || return 1
+  done <<'FAULTS'
+separate-databases writer=hono reader=java case=same-database
+refuses-the-password writer=hono reader=java case=password
+ignores-the-cookie writer=hono reader=java case=session-by-cookie
+ignores-the-bearer writer=hono reader=java case=session-by-bearer
+reads-an-old-scaffold writer=hono reader=java case=scaffold
+refuses-the-verify-token writer=hono reader=java case=verify-token
+keeps-a-signed-out-session writer=hono reader=java case=sign-out
+refuses-the-reset-token writer=hono reader=java case=reset-token
+writes-an-unreadable-hash writer=hono reader=java case=new-password
+sends-no-mail writer=java reader=hono case=verify-token
+FAULTS
+}
+
+run() {
+  if "$1"; then
+    echo "ok   $1"
+  else
+    failures=$((failures + 1))
+  fi
+}
+
+start_the_stub
+run refuses_bad_arguments_before_any_request
+run passes_every_case_with_each_server_as_the_writer
+run names_the_case_a_server_fails
+[ "$failures" -eq 0 ]
