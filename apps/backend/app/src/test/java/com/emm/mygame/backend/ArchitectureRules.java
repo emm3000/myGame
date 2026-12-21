@@ -34,7 +34,6 @@ import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -172,13 +171,9 @@ final class ArchitectureRules {
 
   private ArchitectureRules() {}
 
-  private static Optional<JavaClass> useCaseAround(JavaClass nested) {
-    return Stream.iterate(
-            Optional.of(nested),
-            Optional::isPresent,
-            inner -> inner.flatMap(JavaClass::getEnclosingClass))
-        .flatMap(Optional::stream)
-        .filter(USE_CASES)
-        .findFirst();
+  private static Optional<JavaClass> useCaseAround(JavaClass type) {
+    return USE_CASES.test(type)
+        ? Optional.of(type)
+        : type.getEnclosingClass().flatMap(ArchitectureRules::useCaseAround);
   }
 }
