@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.account.domain;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,18 @@ public class InMemoryPlayerRepository implements PlayerRepository {
   public Optional<Player> find(PlayerId id) {
     return Optional.ofNullable(players.get(id))
         .map(player -> copyOf(player, player.scaffoldVersion()));
+  }
+
+  @Override
+  public void add(Player player, PasswordHash passwordHash, Instant createdAt) {
+    if (players.containsKey(player.id())) {
+      throw new IllegalStateException("A player is already registered as " + player.id());
+    }
+    if (players.values().stream()
+        .anyMatch(stored -> stored.email().equalsIgnoreCase(player.email()))) {
+      throw new EmailTakenException();
+    }
+    register(player);
   }
 
   @Override

@@ -10,11 +10,15 @@ class ScaffoldConverter implements AttributeConverter<Scaffold, String> {
 
   @Override
   public String convertToDatabaseColumn(Scaffold scaffold) {
-    return scaffold.name().toLowerCase(Locale.ROOT);
+    return labelOf(scaffold);
   }
 
   @Override
   public Scaffold convertToEntityAttribute(String label) {
     return Scaffold.valueOf(label.toUpperCase(Locale.ROOT));
+  }
+
+  static String labelOf(Scaffold scaffold) {
+    return scaffold.name().toLowerCase(Locale.ROOT);
   }
 }

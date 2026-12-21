@@ -1,4 +1,4 @@
 package com.emm.mygame.backend.account.domain;
 
 public abstract sealed class AccountException extends RuntimeException
-    permits TokenInvalidException {}
+    permits EmailTakenException, TokenInvalidException {}

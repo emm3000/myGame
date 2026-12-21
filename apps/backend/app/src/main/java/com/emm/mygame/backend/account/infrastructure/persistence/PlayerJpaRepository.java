@@ -1,15 +1,28 @@
 package com.emm.mygame.backend.account.infrastructure.persistence;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 interface PlayerJpaRepository extends JpaRepository<PlayerEntity, UUID> {
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select player.id from PlayerEntity player where player.id = :id")
   Optional<UUID> lock(UUID id);
+
+  @Transactional
+  @Modifying
+  @NativeQuery(
+      """
+      insert into players (id, email, password_hash, created_at, scaffold)
+      values (:id, :email, :passwordHash, :createdAt, cast(:scaffold as scaffold))
+      """)
+  void add(UUID id, String email, String passwordHash, Instant createdAt, String scaffold);
 }

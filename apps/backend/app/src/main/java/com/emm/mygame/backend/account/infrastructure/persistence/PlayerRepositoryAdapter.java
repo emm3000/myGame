@@ -1,13 +1,21 @@
 package com.emm.mygame.backend.account.infrastructure.persistence;
 
+import com.emm.mygame.backend.account.domain.EmailTakenException;
+import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
+import java.time.Instant;
 import java.util.Optional;
+import org.postgresql.util.PSQLException;
+import org.postgresql.util.ServerErrorMessage;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 @Repository
 class PlayerRepositoryAdapter implements PlayerRepository {
+
+  private static final String EMAIL_INDEX = "players_email_unique";
 
   private final PlayerJpaRepository players;
 
@@ -21,6 +29,23 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   }
 
   @Override
+  public void add(Player player, PasswordHash passwordHash, Instant createdAt) {
+    try {
+      players.add(
+          player.id().value(),
+          player.email(),
+          passwordHash.value(),
+          createdAt,
+          ScaffoldConverter.labelOf(player.scaffold()));
+    } catch (DataIntegrityViolationException failure) {
+      if (isEmailTaken(failure)) {
+        throw new EmailTakenException();
+      }
+      throw failure;
+    }
+  }
+
+  @Override
   public void lock(PlayerId id) {
     players.lock(id.value());
   }
@@ -28,5 +53,11 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   @Override
   public void save(Player player) {
     players.save(PlayerMapper.toEntity(player));
+  }
+
+  private static boolean isEmailTaken(DataIntegrityViolationException failure) {
+    return failure.getMostSpecificCause() instanceof PSQLException refused
+        && refused.getServerErrorMessage() instanceof ServerErrorMessage fields
+        && EMAIL_INDEX.equals(fields.getConstraint());
   }
 }
