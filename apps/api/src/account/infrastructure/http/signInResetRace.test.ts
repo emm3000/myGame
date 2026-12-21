@@ -1,12 +1,11 @@
-import type { PasswordHasher, Sessions, UnitOfWork } from '@mygame/domain'
+import { ok, type PasswordHasher, type Sessions, type UnitOfWork } from '@mygame/domain'
 import { MemoryMailer } from '@mygame/domain/testing'
-import { Client } from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
 import { serviceEnvironment } from '#composeServer.testSupport'
 import type { ComposedStores } from '#composeStores'
-import { isWaitingOnALock } from '#lockWaitProbe.testSupport'
+import { playerLockQuery, startContender } from '#lockWaitProbe.testSupport'
 import {
   anasSignIn,
   contentDirectory,
@@ -32,10 +31,6 @@ type Pause = {
 }
 
 const newPassword = 'acero-y-trigo'
-
-const playerLockQuery = 'select "id" from "players" %for no key update'
-
-const lockWaitMilliseconds = 1_800
 
 const raceTimeoutMilliseconds = 30_000
 
@@ -77,29 +72,6 @@ const withSessions = (
       })
     }),
 })
-
-const waitsForThePlayer = async (contender: Promise<Response>): Promise<boolean> => {
-  let hasAnswered = false
-  void contender.then(() => {
-    hasAnswered = true
-  })
-  const observer = new Client({ connectionString: databaseUrl() })
-  await observer.connect()
-  const deadline = performance.now() + lockWaitMilliseconds
-  try {
-    while (performance.now() < deadline) {
-      if (await isWaitingOnALock(observer, [playerLockQuery])) {
-        return true
-      }
-      if (hasAnswered) {
-        return false
-      }
-    }
-    throw new Error('The second request neither waited on the player lock nor answered')
-  } finally {
-    await observer.end()
-  }
-}
 
 const runningAfterCheck = (
   passwords: PasswordHasher,
@@ -145,6 +117,15 @@ describe('a sign-in racing a password reset', () => {
     () => server,
     () => mailer,
   )
+
+  const contendForThePlayer = (
+    start: () => Promise<Response>,
+  ): ReturnType<typeof startContender<Response>> =>
+    startContender({
+      openConnection: () => server.unitOfWork.transact(async () => ok(undefined)),
+      start,
+      lockQueries: [playerLockQuery],
+    })
 
   const readRaceEnd = async (signIn: Response, reset: Response): Promise<RaceEnd> => ({
     signIn: signIn.status,
@@ -194,8 +175,9 @@ describe('a sign-in racing a password reset', () => {
         password: newPassword,
       })
       await beforeCommit.reached
-      const signIn = request(app, '/auth/sign-in', anasSignIn)
-      const hasWaited = await waitsForThePlayer(signIn).finally(beforeCommit.release)
+      const { hasWaited, answer: signIn } = await contendForThePlayer(() =>
+        request(app, '/auth/sign-in', anasSignIn),
+      ).finally(beforeCommit.release)
 
       expect({ hasWaited, ...(await readRaceEnd(await signIn, await reset)) }).toEqual({
         hasWaited: true,
@@ -227,8 +209,9 @@ describe('a sign-in racing a password reset', () => {
 
       const signIn = request(signInApp, '/auth/sign-in', anasSignIn)
       await beforeCommit.reached
-      const reset = resetPassword(resetLink, newPassword)
-      const hasWaited = await waitsForThePlayer(reset).finally(beforeCommit.release)
+      const { hasWaited, answer: reset } = await contendForThePlayer(() =>
+        resetPassword(resetLink, newPassword),
+      ).finally(beforeCommit.release)
 
       expect({ hasWaited, ...(await readRaceEnd(await signIn, await reset)) }).toEqual({
         hasWaited: true,
