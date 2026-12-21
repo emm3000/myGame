@@ -8,6 +8,8 @@ import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenGenerator;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
+import com.emm.mygame.backend.platform.domain.InMemoryRandomSource;
+import com.emm.mygame.backend.platform.domain.RandomSource;
 import com.emm.mygame.backend.platform.infrastructure.concurrent.AfterResponse;
 import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.io.IOException;
@@ -52,6 +54,7 @@ class HonoRecordTest extends SharedPostgres {
   @TestBean private Clock clock;
   @TestBean private TokenGenerator tokens;
   @TestBean private PlayerIdGenerator ids;
+  @TestBean private RandomSource random;
 
   private final JdbcClient jdbc;
   private final ChromeLessons chromeLessons;
@@ -83,6 +86,10 @@ class HonoRecordTest extends SharedPostgres {
         new PlayerId(
             UUID.fromString(
                 "00000000-0000-4000-8000-%012d".formatted(IDS_ISSUED.incrementAndGet())));
+  }
+
+  static RandomSource random() {
+    return new InMemoryRandomSource();
   }
 
   private record Request(String method, String path, Map<String, String> headers, String body) {

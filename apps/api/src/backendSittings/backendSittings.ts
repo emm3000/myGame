@@ -11,6 +11,7 @@ import { postAuthSignUp } from './postAuthSignUp'
 import { postAuthSignUpNative } from './postAuthSignUpNative'
 import { postAuthVerifyEmail } from './postAuthVerifyEmail'
 import { postAuthVerifyEmailResend } from './postAuthVerifyEmailResend'
+import { postPlacement } from './postPlacement'
 import { postPlacementSkip } from './postPlacementSkip'
 import { putPlayerScaffold } from './putPlayerScaffold'
 
@@ -27,6 +28,7 @@ export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   postAuthSignUpNative,
   postAuthVerifyEmail,
   postAuthVerifyEmailResend,
+  postPlacement,
   postPlacementSkip,
   putPlayerScaffold,
 }
