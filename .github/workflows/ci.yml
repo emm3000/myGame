@@ -334,6 +334,11 @@ jobs:
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
           INSERT INTO public.sessions (token_digest, player_id, expires_at)
           VALUES (encode(sha256('probe-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', now() + interval '1 day');
+          INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
+          SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
+          FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
+          INSERT INTO public.retained_lessons (player_id, lesson_id, retained_at)
+          SELECT '00000000-0000-4000-8000-00000000000a', 'lesson-' || n, now() FROM generate_series(1, 100) AS n;
           SQL
       - name: start the container
         id: start
@@ -385,13 +390,15 @@ jobs:
           probe /auth/verify-email ' 400' --json '{"token":""}'
           probe /auth/verify-email '{"kind":"TokenInvalid"} 400' --header 'Content-Type: text/plain' --data '{"token":"nobody-was-sent"}'
           probe /auth/verify-email ' 204' --json '{"token":"probe-verify-token"}'
+          probe /auth/session ' 401'
+          probe /auth/session '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"es","scaffoldVersion":0,"chromePhase":"english"} 200' --header 'Authorization: Bearer probe-session'
           probe /auth/sign-out ' 401' --request POST
           probe /auth/sign-out ' 204' --request POST --header 'Authorization: Bearer probe-session'
           probe /auth/reset-password '{"kind":"TokenInvalid"} 400' --json '{"token":"nobody-was-sent","password":"probe-password"}'
           probe /auth/reset-password '{"kind":"WeakPassword"} 400' --json '{"token":"probe-reset-token","password":"probe-7"}'
           probe /auth/reset-password ' 204' --json '{"token":"probe-reset-token","password":"probe-password"}'
-          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-reset-token|probe-password|probe-7'; then
-            echo "::error::the container's log holds a cookie, a token or a password"
+          if docker logs backend-native 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-reset-token|probe-password|probe-7|ana@example\.com'; then
+            echo "::error::the container's log holds a cookie, a token, a password or an email"
             failed=1
           fi
           exit "$failed"
