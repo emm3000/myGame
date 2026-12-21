@@ -1,5 +1,7 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -19,7 +21,10 @@ class LessonFilesReader {
 
   LessonFilesReader(Resource folder, JsonMapper json) {
     this.folder = folder;
-    this.json = json;
+    this.json =
+        json.rebuild()
+            .changeDefaultNullHandling(_ -> JsonSetter.Value.forContentNulls(Nulls.FAIL))
+            .build();
   }
 
   LessonFiles read() throws IOException {
@@ -65,11 +70,16 @@ class LessonFilesReader {
   }
 
   private <T> T parsed(Resource file, ObjectReader reader) throws IOException {
+    T content;
     try {
-      return reader.readValue(file.getContentAsByteArray());
+      content = reader.readValue(file.getContentAsByteArray());
     } catch (JacksonException malformed) {
       throw malformed(file, malformed);
     }
+    if (content == null) {
+      throw malformed(file, new IllegalArgumentException("the file holds null"));
+    }
+    return content;
   }
 
   private Resource file(String name) throws IOException {

@@ -13,6 +13,9 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -127,7 +130,118 @@ class LessonsConfigurationTest extends SharedPostgres {
   void the_application_does_not_start_on_a_lexicon_word_with_no_lemma() throws IOException {
     folder.replace("words.json", "\"lemma\": \"plate\",", "");
 
-    assertThatThrownBy(this::start).hasStackTraceContaining("words.json] is malformed");
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word needs an id, a lemma and a gloss");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_of_an_unknown_source() throws IOException {
+    folder.replace(
+        "words.json", "\"lemma\": \"plate\"", "\"source\": \"wrok\", \"lemma\": \"plate\"");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("unknown source wrok");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_with_a_blank_id() throws IOException {
+    folder.replace("words.json", "\"id\": \"word-9\"", "\"id\": \"\"");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word has a blank id, lemma or definition");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_with_a_blank_lemma() throws IOException {
+    folder.replace("words.json", "\"lemma\": \"plate\"", "\"lemma\": \"\"");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word has a blank id, lemma or definition");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_with_a_blank_definition()
+      throws IOException {
+    folder.replace("words.json", "\"a very young person\"", "\"\"");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word has a blank id, lemma or definition");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_with_a_blank_spanish_gloss()
+      throws IOException {
+    folder.replace("words.json", "\"casa\"", "\"\"");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word has a blank Spanish gloss");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_with_no_id() throws IOException {
+    folder.replace("words.json", "\"id\": \"word-9\",", "");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word needs an id, a lemma and a gloss");
+  }
+
+  @Test
+  void the_application_does_not_start_on_a_lexicon_word_with_no_gloss() throws IOException {
+    folder.replace("words.json", "\"gloss\": { \"es\": \"casa\" },", "");
+
+    assertThatThrownBy(this::start)
+        .hasStackTraceContaining("words.json] is malformed")
+        .hasStackTraceContaining("a word needs an id, a lemma and a gloss");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"curriculum.json", "words.json", "lesson-2.json", "grammar.json"})
+  void the_application_does_not_start_on_a_file_that_holds_null(String name) throws IOException {
+    folder.write(name, "null");
+
+    assertThatThrownBy(this::start).hasStackTraceContaining(name + "] is malformed");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          curriculum.json | {"chromeLessonCount": 1, "lessonIds": ["lesson-1", null]}
+          words.json      | [null]
+          lesson-2.json   | {"id": "lesson-2", "wordIds": [null]}
+          grammar.json    | {"structures": [null]}
+          grammar.json    | {"structures": [{"frameWords": [null]}]}
+          """)
+  void the_application_does_not_start_on_a_list_that_holds_null(String name, String text)
+      throws IOException {
+    folder.write(name, text);
+
+    assertThatThrownBy(this::start).hasStackTraceContaining(name + "] is malformed");
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          curriculum.json | "lessonIds": ["lesson-1", "lesson-2"] | "lessonIds": null
+          words.json      | "id": "word-9"                        | "id": null
+          lesson-2.json   | ["lesson-2-1"]                        | null
+          grammar.json    | ["be", "this", "my"]                  | null
+          """)
+  void the_application_does_not_start_on_a_field_that_holds_null(
+      String name, String field, String replacement) throws IOException {
+    folder.replace(name, field, replacement);
+
+    assertThatThrownBy(this::start).hasStackTraceContaining(name + "] is malformed");
   }
 
   private void start() {
