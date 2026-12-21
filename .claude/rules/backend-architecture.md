@@ -15,7 +15,7 @@ paths:
 
 - Feature first, then the layer: `com.emm.mygame.backend.<feature>.domain`, `.application` and `.infrastructure`, and a sub-area repeats the grammar (`learning.reviews.domain`). ADR 052's features and ADR 054's three layers stand (ADR 069, section 2).
 - `infrastructure` holds one package per technology, `http` and `persistence` among them (ADR 054, section 2).
-- A class reads another feature's `application` only when that feature is to its left in `platform <- content <- account <- learning <- placement`; `domain` packages are not ordered among features (ADR 055; ADR 069, section 8). Its ArchUnit rule lands with slice 3.
+- A class reads another feature's `application` only when that feature is to its left in `platform <- content <- account <- learning <- placement`; `domain` packages are not ordered among features (ADR 055; ADR 069, section 8). ArchUnit checks it, and fails a class of a feature the order does not name (#2944).
 
 ## Use cases
 
