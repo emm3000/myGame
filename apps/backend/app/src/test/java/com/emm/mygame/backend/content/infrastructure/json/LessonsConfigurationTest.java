@@ -556,6 +556,7 @@ class LessonsConfigurationTest extends SharedPostgres {
     new SpringApplicationBuilder(BackendApplication.class)
         .run(
             "--server.port=0",
+            "--spring.data.jpa.repositories.bootstrap-mode=lazy",
             "--mygame.lessons=" + folder.uri(),
             "--spring.datasource.url=" + POSTGRES.getJdbcUrl(),
             "--spring.datasource.username=" + POSTGRES.getUsername(),
