@@ -29,6 +29,7 @@ class SessionSecurityConfiguration {
           ROUTES.matcher(HttpMethod.POST, "/auth/verify-email/resend"),
           ROUTES.matcher(HttpMethod.GET, "/placement"),
           ROUTES.matcher(HttpMethod.HEAD, "/placement"),
+          ROUTES.matcher(HttpMethod.POST, "/placement/skip"),
           ROUTES.matcher(HttpMethod.PUT, "/player/scaffold"));
 
   @Bean
