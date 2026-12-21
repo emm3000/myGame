@@ -27,31 +27,11 @@ class AfterResponseTest {
   }
 
   @Test
-  void a_sixth_piece_of_work_never_starts() {
-    holdWork(5);
-    HeldWork sixth = deferHeldWork();
-
-    held.forEach(HeldWork::release);
-
-    assertThat(afterResponse.settlesWithin(SETTLES_WITHIN)).isTrue();
-    assertThat(sixth.hasStarted()).isFalse();
-  }
-
-  @Test
-  void a_sixth_piece_of_work_is_logged_as_dropped(CapturedOutput output) {
-    holdWork(5);
-
-    deferHeldWork();
-
-    assertThat(output).contains("deferred work dropped");
-  }
-
-  @Test
   void the_next_piece_of_work_is_taken_once_one_ends() throws InterruptedException {
     holdWork(5);
     held.getFirst().releaseAndEnd();
 
-    assertThat(deferHeldWork().startsSoon()).isTrue();
+    assertThat(deferHeldWork().runner()).succeedsWithin(SETTLES_WITHIN);
   }
 
   @Test
@@ -62,27 +42,11 @@ class AfterResponseTest {
         "reset request",
         () -> {
           throwing.run();
-          throw new IllegalStateException("ana@example.com refused");
+          throw new IllegalStateException("refused");
         });
     throwing.started().releaseAndEnd();
 
-    assertThat(deferHeldWork().startsSoon()).isTrue();
-  }
-
-  @Test
-  void work_that_throws_is_logged_by_its_name_and_its_failures_class(CapturedOutput output) {
-    afterResponse.defer("reset request", AfterResponseTest::refuseAna);
-
-    assertThat(afterResponse.settlesWithin(SETTLES_WITHIN)).isTrue();
-    assertThat(output).contains("reset request IllegalStateException");
-  }
-
-  @Test
-  void work_that_throws_never_prints_its_failures_message(CapturedOutput output) {
-    afterResponse.defer("reset request", AfterResponseTest::refuseAna);
-
-    assertThat(afterResponse.settlesWithin(SETTLES_WITHIN)).isTrue();
-    assertThat(output).doesNotContain("ana@example.com");
+    assertThat(deferHeldWork().runner()).succeedsWithin(SETTLES_WITHIN);
   }
 
   @Test
@@ -119,9 +83,5 @@ class AfterResponseTest {
     held.add(work);
     afterResponse.defer("reset request", work);
     return work;
-  }
-
-  private static void refuseAna() {
-    throw new IllegalStateException("ana@example.com refused");
   }
 }

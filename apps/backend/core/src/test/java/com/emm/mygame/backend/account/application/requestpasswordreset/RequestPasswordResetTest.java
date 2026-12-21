@@ -35,7 +35,7 @@ class RequestPasswordResetTest {
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
 
   @Test
-  void answers_the_link_and_who_reads_it_for_an_email_in_another_letter_case() {
+  void answers_a_link_for_an_email_in_another_letter_case() {
     signAnaUp(SIGNED_UP_AT);
 
     assertThat(requestFor("ANA@example.com"))
