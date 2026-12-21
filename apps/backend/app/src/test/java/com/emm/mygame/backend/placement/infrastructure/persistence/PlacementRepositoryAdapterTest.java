@@ -11,6 +11,8 @@ import com.emm.mygame.backend.placement.domain.PlacementAlreadyStoredException;
 import com.emm.mygame.backend.placement.domain.PlacementRepository;
 import com.emm.mygame.backend.placement.domain.PlacementRepositoryContractTest;
 import com.emm.mygame.backend.placement.domain.PlacementSample;
+import com.emm.mygame.backend.placement.domain.PlacementScore;
+import com.emm.mygame.backend.placement.domain.PlacementScoreAlreadyStoredException;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
 import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import java.time.Instant;
@@ -77,6 +79,19 @@ class PlacementRepositoryAdapterTest extends SharedPostgres {
     transactions.executeWithoutResult(transaction -> {
       assertThatThrownBy(() -> placements.add(AccountRows.ANA, SKIP))
           .isInstanceOf(PlacementAlreadyStoredException.class);
+      transaction.setRollbackOnly();
+    });
+  }
+
+  @Test
+  void refuses_a_second_score_for_a_band_before_the_callers_transaction_ends() {
+    var score = new PlacementScore(Band.ONE, 29, Instant.parse("2026-12-20T08:10:00Z"));
+    placements.add(AccountRows.ANA, taken());
+    placements.addScore(AccountRows.ANA, score);
+
+    transactions.executeWithoutResult(transaction -> {
+      assertThatThrownBy(() -> placements.addScore(AccountRows.ANA, score))
+          .isInstanceOf(PlacementScoreAlreadyStoredException.class);
       transaction.setRollbackOnly();
     });
   }
