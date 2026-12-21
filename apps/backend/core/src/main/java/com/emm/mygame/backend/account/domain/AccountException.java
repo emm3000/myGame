@@ -4,5 +4,6 @@ public abstract sealed class AccountException extends RuntimeException
     permits EmailTakenException,
         InvalidCredentialsException,
         MailNotSentException,
+        MalformedEmailException,
         TokenInvalidException,
         WeakPasswordException {}
