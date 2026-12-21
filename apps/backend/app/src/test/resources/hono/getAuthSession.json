@@ -1,0 +1,293 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/auth/session",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/auth/session",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/auth/session",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/session",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/session",
+          "headers": {}
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'none', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":2,\"chromePhase\":\"english\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "UPDATE players SET email_verified_at = '2026-12-02T08:00:00Z'"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":true,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-2-1', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1-1', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"both\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1-1', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO retained_lessons (player_id, lesson_id, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1', '2026-12-08T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"english\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es', 2)",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO retained_lessons (player_id, lesson_id, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1', '2026-12-08T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/session",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      }
+    ]
+  }
+]
