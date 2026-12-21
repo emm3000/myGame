@@ -16,6 +16,14 @@ public record LessonWord(
     laterFrames = List.copyOf(laterFrames);
   }
 
+  public static boolean isUnitLemma(String lemma) {
+    return lemma.contains(" ");
+  }
+
+  public boolean isUnit() {
+    return isUnitLemma(acceptedForms.getFirst());
+  }
+
   public String meaningUnder(Scaffold scaffold) {
     return scaffold.meaningOf(gloss, definition);
   }
