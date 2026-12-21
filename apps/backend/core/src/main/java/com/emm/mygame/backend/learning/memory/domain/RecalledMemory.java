@@ -5,6 +5,8 @@ import java.time.Instant;
 public record RecalledMemory(
     double stability, double difficulty, Instant lastReviewAt, MemoryRating lastRating) {
 
+  private static final long RETAINED_AFTER_DAYS = 7;
+
   public RecalledMemory {
     boolean isStabilityValid = Double.isFinite(stability) && stability > 0;
     if (!isStabilityValid) {
@@ -15,5 +17,10 @@ public record RecalledMemory(
     if (!isDifficultyValid) {
       throw new IllegalArgumentException("a difficulty goes from 1 to 10");
     }
+  }
+
+  boolean isRetainedBy(MemoryRating rating, Instant at) {
+    return rating == MemoryRating.GOOD
+        && WholeDays.between(lastReviewAt, at) >= RETAINED_AFTER_DAYS;
   }
 }
