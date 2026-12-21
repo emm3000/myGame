@@ -6,14 +6,18 @@ public record MemoryModel(MemoryTerms terms) {
 
   public RecalledMemory firstMemoryOf(MemoryRating rating, Instant at) {
     return new RecalledMemory(
-        new StabilityFormula(terms).first(rating), new DifficultyFormula(terms).first(rating), at);
+        new StabilityFormula(terms).first(rating),
+        new DifficultyFormula(terms).first(rating),
+        at,
+        rating);
   }
 
   public RecalledMemory nextMemoryOf(RecalledMemory memory, MemoryRating rating, Instant at) {
     return new RecalledMemory(
         nextStabilityOf(memory, rating, at),
         new DifficultyFormula(terms).next(memory.difficulty(), rating),
-        at);
+        at,
+        rating);
   }
 
   public double retrievabilityOf(RecalledMemory memory, Instant at) {

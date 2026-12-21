@@ -12,4 +12,8 @@ record ForgettingCurve(double decay, double factor) {
   double retrievabilityAfter(long elapsedDays, double stability) {
     return StrictMath.pow(1 + (factor * elapsedDays) / stability, decay);
   }
+
+  double daysUntil(double retrievability, double stability) {
+    return (stability / factor) * (StrictMath.pow(retrievability, 1 / decay) - 1);
+  }
 }
