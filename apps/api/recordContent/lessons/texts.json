@@ -4,5 +4,17 @@
     "fromLessonId": "lesson-1",
     "title": "Home",
     "sentences": ["This is my home."]
+  },
+  {
+    "id": "text-2",
+    "fromLessonId": "lesson-3",
+    "title": "After Dinner",
+    "sentences": [
+      "My neighbor left after dinner.",
+      "Her gift was a glass plate.",
+      "It's in my kitchen."
+    ],
+    "homographs": { "left": "leave" },
+    "noCardSense": ["glass"]
   }
 ]

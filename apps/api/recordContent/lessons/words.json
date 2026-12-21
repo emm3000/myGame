@@ -259,7 +259,19 @@
     "id": "lesson-2-1",
     "lemma": "kitchen",
     "partOfSpeech": "noun",
-    "frames": [{ "frame": "This is my kitchen.", "gappedFrame": "This is my ____." }],
+    "frames": [
+      { "frame": "This is my kitchen.", "gappedFrame": "This is my ____." },
+      {
+        "frame": "Dinner is in the kitchen.",
+        "gappedFrame": "Dinner is in the ____.",
+        "fromLessonId": "lesson-3"
+      },
+      {
+        "frame": "I left my laptop in the kitchen.",
+        "gappedFrame": "I left my laptop in the ____.",
+        "fromLessonId": "lesson-5"
+      }
+    ],
     "gloss": { "es": "cocina" },
     "definition": "the room where you cook"
   },
@@ -315,7 +327,7 @@
     "id": "word-38",
     "lemma": "dinner",
     "partOfSpeech": "noun",
-    "frames": [{ "frame": "This is my dinner.", "gappedFrame": "This is my ____." }],
+    "frames": [{ "frame": "Come home for dinner", "gappedFrame": "Come home for ____" }],
     "gloss": { "es": "cena" },
     "definition": "the meal you eat in the evening"
   },
@@ -395,7 +407,8 @@
     "id": "word-48",
     "lemma": "flower",
     "partOfSpeech": "noun",
-    "frames": [{ "frame": "This is my flower.", "gappedFrame": "This is my ____." }],
+    "frames": [{ "frame": "She left with a flower.", "gappedFrame": "She left with a ____." }],
+    "homographs": { "left": "leave" },
     "gloss": { "es": "flor" },
     "definition": "the part of a plant with bright colors"
   },
@@ -436,6 +449,7 @@
     "lemma": "gift",
     "partOfSpeech": "noun",
     "frames": [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }],
+    "acceptedForms": ["present"],
     "gloss": { "es": "regalo" },
     "definition": "something you give to someone on a birthday"
   },
@@ -491,8 +505,47 @@
     "id": "word-60",
     "lemma": "plate",
     "partOfSpeech": "noun",
-    "frames": [{ "frame": "This is my plate.", "gappedFrame": "This is my ____." }],
+    "frames": [
+      {
+        "frame": "It's a glass plate.",
+        "gappedFrame": "It's a glass ____.",
+        "noCardSense": ["glass"]
+      }
+    ],
     "gloss": { "es": "plato" },
     "definition": "a flat round thing that you put food on"
+  },
+  {
+    "id": "word-61",
+    "lemma": "leave",
+    "partOfSpeech": "verb",
+    "frames": [{ "frame": "We leave after dinner.", "gappedFrame": "We ____ after dinner." }],
+    "gloss": { "es": "irse" },
+    "definition": "to go away from a place"
+  },
+  {
+    "id": "word-62",
+    "lemma": "clean up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Can you clean up the kitchen?",
+        "gappedFrame": "Can you ____ ____ the kitchen?"
+      }
+    ],
+    "gloss": { "es": "limpiar" },
+    "definition": "to make a room look nice again after you use it"
+  },
+  {
+    "id": "word-63",
+    "lemma": "laptop",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "isOffList": true,
+    "inflectedForms": ["laptops"],
+    "frames": [{ "frame": "This is my laptop.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "computadora portátil" },
+    "definition": "a small computer that you can carry"
   }
 ]

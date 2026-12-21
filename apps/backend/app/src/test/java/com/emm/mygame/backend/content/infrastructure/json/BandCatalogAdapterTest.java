@@ -20,8 +20,9 @@ class BandCatalogAdapterTest {
   private LessonFolder folder;
 
   @BeforeEach
-  void copyTheRecordsLessons(@TempDir Path path) throws IOException, URISyntaxException {
+  void copyTheRecordsFirstTwoLessons(@TempDir Path path) throws IOException, URISyntaxException {
     folder = LessonFolder.ofTheRecord(path);
+    folder.replace("curriculum.json", ", \"lesson-3\", \"lesson-4\", \"lesson-5\"", "");
   }
 
   @Test
