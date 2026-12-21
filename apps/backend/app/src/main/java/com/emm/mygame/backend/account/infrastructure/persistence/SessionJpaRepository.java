@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 interface SessionJpaRepository extends JpaRepository<SessionEntity, String> {
 
   @Transactional
-  @Modifying(flushAutomatically = true)
+  @Modifying
   @Query(
       """
       insert into SessionEntity (tokenDigest, playerId, expiresAt)
