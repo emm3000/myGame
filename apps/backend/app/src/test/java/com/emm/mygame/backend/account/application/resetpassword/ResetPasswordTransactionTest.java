@@ -32,7 +32,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -44,7 +43,6 @@ class ResetPasswordTransactionTest extends SharedPostgres {
   private static final TokenDigest PHONE = TokenDigest.of("phone-session");
   private static final String OLD_PASSWORD = "piedra-y-oro";
   private static final Duration SECOND_ENDS_WITHIN = Duration.ofSeconds(10);
-  private static final int PROBE_LIMIT = 1000;
 
   @TestBean private Clock clock;
 
@@ -54,10 +52,6 @@ class ResetPasswordTransactionTest extends SharedPostgres {
   private final PlayerRepository players;
   private final JdbcClient jdbc;
   private final TransactionOperations transactions;
-  private final JdbcClient observer =
-      JdbcClient.create(
-          new DriverManagerDataSource(
-              POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
 
   ResetPasswordTransactionTest(
       ResetPassword resetPassword,
@@ -180,24 +174,6 @@ class ResetPasswordTransactionTest extends SharedPostgres {
           CompletableFuture.runAsync(() -> resetTo("the-second-password"));
       return new Race(second, statementWaitingOnALockBefore(second));
     });
-  }
-
-  private Optional<String> statementWaitingOnALockBefore(CompletableFuture<Void> second) {
-    for (int probes = 0; probes < PROBE_LIMIT; probes++) {
-      Optional<String> waiting =
-          observer
-              .sql(
-                  """
-                  select query from pg_stat_activity
-                  where datname = current_database() and wait_event_type = 'Lock'
-                  """)
-              .query(String.class)
-              .optional();
-      if (waiting.isPresent() || second.isDone()) {
-        return waiting;
-      }
-    }
-    throw new AssertionError("The second reset neither waited on a lock nor finished");
   }
 
   private record Race(CompletableFuture<Void> second, Optional<String> waitingStatement) {}

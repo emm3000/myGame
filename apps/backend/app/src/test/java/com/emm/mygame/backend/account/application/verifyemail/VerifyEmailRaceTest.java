@@ -20,7 +20,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -32,7 +31,6 @@ class VerifyEmailRaceTest extends SharedPostgres {
   private static final Instant FIRST_AT = Instant.parse("2026-12-20T08:00:00Z");
   private static final Instant SECOND_AT = FIRST_AT.plus(Duration.ofMinutes(1));
   private static final Duration SECOND_ENDS_WITHIN = Duration.ofSeconds(10);
-  private static final int PROBE_LIMIT = 1000;
 
   @TestBean private Clock clock;
 
@@ -41,10 +39,6 @@ class VerifyEmailRaceTest extends SharedPostgres {
   private final PlayerRepository players;
   private final JdbcClient jdbc;
   private final TransactionOperations transactions;
-  private final JdbcClient observer =
-      JdbcClient.create(
-          new DriverManagerDataSource(
-              POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
 
   VerifyEmailRaceTest(
       VerifyEmail secondVerifyEmail,
@@ -130,24 +124,6 @@ class VerifyEmailRaceTest extends SharedPostgres {
     var firstVerifyEmail =
         new VerifyEmail(accountTokens, players, Clock.fixed(FIRST_AT, ZoneOffset.UTC));
     firstVerifyEmail.execute(VERIFY_LINK);
-  }
-
-  private Optional<String> statementWaitingOnALockBefore(CompletableFuture<Void> second) {
-    for (int probes = 0; probes < PROBE_LIMIT; probes++) {
-      Optional<String> waiting =
-          observer
-              .sql(
-                  """
-                  select query from pg_stat_activity
-                  where datname = current_database() and wait_event_type = 'Lock'
-                  """)
-              .query(String.class)
-              .optional();
-      if (waiting.isPresent() || second.isDone()) {
-        return waiting;
-      }
-    }
-    throw new AssertionError("The second redemption neither waited on a lock nor finished");
   }
 
   private record Race(CompletableFuture<Void> second, Optional<String> waitingStatement) {}
