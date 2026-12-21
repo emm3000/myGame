@@ -1,5 +1,5 @@
 ---
-status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date
+status: accepted, amended 2026-12-20, Hono staying the production backend with no end date, the Java backend being practice kept ready for a switch, the freeze lifted, and the cutover and the deletion options without a date, and its one event removed by the amendment of 2026-12-21
 date: 2026-12-17
 ---
 # The backend moves to Spring Boot, in Java
@@ -466,3 +466,77 @@ Read for this amendment: #2820, #2823, #2827, #2828, #2829, #2867 to #2870, #287
 `.github/scripts/backend-changed.sh`, `packages/catalog/CLAUDE.md`,
 `chromePhaseOf.ts` in `packages/domain/src`, and the sources under
 `apps/backend`.
+
+## Amendment (2026-12-21): a sign-up's mail is a direct call, and no event is left
+
+On 2026-12-21 the owner chose that **the sign-up's controllers send the
+verification mail themselves, after `SignUp.execute` returns** (#2927).
+The backend's one event goes, and nothing takes its place. No client
+calls the Java backend, so no player was affected.
+
+### Why
+
+Section 2 had a `@TransactionalEventListener` send the mail *after the
+commit*. That is true and not enough: Spring runs the listener after the
+commit and **before it gives the connection back**. In spring-tx 7.0.11,
+`AbstractPlatformTransactionManager.processCommit` calls
+`triggerAfterCompletion`, which runs the listener, and only then
+`cleanupAfterCompletion`, which releases the connection. The Javadoc of
+`TransactionSynchronization.afterCompletion` warns of it: *the
+transactional resources might still be active and accessible*.
+
+So each mail held one of the pool's 2 connections for the whole send, and
+two sign-ups waiting on a slow mail server held them all. Measured on
+2026-12-20, on the JVM, with two sign-ups at once and an unrelated
+`GET /auth/session`:
+
+| Mail server | The sign-ups | `GET /auth/session` |
+|---|---|---|
+| accepts and never greets | 201 after 3.1 s | 401 after 2.0 s |
+| takes 2.5 s for each reply | 201 after 16.3 s | **500 after 8.2 s**, at the pool's `connection-timeout` |
+
+SMTP's limit of 3 seconds bounds one read, never the whole send.
+
+### What this overrides
+
+A sentence not named here stands.
+
+| Where | The sentence | Read now |
+|---|---|---|
+| 2 | *An event only for a reaction that may come later. The one event is `PlayerSignedUp`, published through `DomainEventPublisher`, a port of the domain. Its `@TransactionalEventListener` sends the verification mail after the commit* | no event exists, and neither does the port. `SignUp` answers `SignedUp`: the session, and the `VerificationLink` to mail. Each of the two sign-up controllers then calls `SendVerificationMail`, as the resend's does |
+| 8, slice 2 | *`PlayerSignedUp`* | not owed |
+
+The rest of section 2's row stands: answering a review stays direct calls
+in one transaction. Its first sentence stays as the bar for a new event.
+
+### What it costs
+
+- **Each controller that signs a player up must send the mail.** Nothing
+  in the compiler asks for it; `SignUpMailConnectionTest` fails if either
+  of today's two does not.
+- **The answer still waits for the mail**, as Hono's does. Only the
+  connection is free meanwhile (`SignUpMailConnectionTest`).
+- **A mail is still lost if the process stops between the commit and the
+  send**, as it was with the listener. The player asks for another with
+  `POST /auth/verify-email/resend`.
+
+### What would bring an event back
+
+A second reaction to one fact, which may come later and which the caller
+should not know about. It is a new decision, never a ticket's choice, and
+its listener must not call another service while it holds the
+transaction's connection. A mail that has to survive a stopped process is
+not a reason for this event: it was in memory, and would be lost too.
+
+### Considered options
+
+- **Keep the listener and run it on another thread, with `@Async`.** The
+  answer would stop waiting for the mail. Rejected: whether Vercel's
+  container finishes work after its answer is not known, the question
+  #2907 waits on.
+- **A larger pool.** Rejected: it moves the limit and does not remove it,
+  and each instance would hold more of Neon's connections.
+
+Read for this amendment: #2906, #2907, #2927; the sources of spring-tx
+7.0.11; `SignUp.ts` in `packages/domain/src/account/application`; the
+sources under `apps/backend`.
