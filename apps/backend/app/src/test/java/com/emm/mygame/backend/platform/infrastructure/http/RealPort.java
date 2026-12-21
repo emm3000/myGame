@@ -18,12 +18,14 @@ import org.springframework.http.MediaType;
 
 public final class RealPort {
 
+  static final String ADDRESS = "127.0.0.1";
+
   private static final MediaType PLAIN_TEXT = MediaType.parseMediaType("text/plain; charset=UTF-8");
 
   private RealPort() {}
 
   public static HttpRequest.Builder request(int port, String path) {
-    return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+    return HttpRequest.newBuilder(URI.create("http://" + ADDRESS + ":" + port + path))
         .timeout(Duration.ofSeconds(5));
   }
 
@@ -39,10 +41,10 @@ public final class RealPort {
   }
 
   static String statusLineOf(int port, String headerLine) throws IOException {
-    String request = "GET /health HTTP/1.1\r\nHost: localhost\r\n" + headerLine + "\r\n\r\n";
+    String request = "GET /health HTTP/1.1\r\nHost: " + ADDRESS + "\r\n" + headerLine + "\r\n\r\n";
     try (Socket socket = new Socket()) {
       socket.setSoTimeout(5_000);
-      socket.connect(new InetSocketAddress("localhost", port), 5_000);
+      socket.connect(new InetSocketAddress(ADDRESS, port), 5_000);
       socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
       return new BufferedReader(
               new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII))
