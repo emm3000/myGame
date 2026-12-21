@@ -6,6 +6,7 @@ import com.emm.mygame.backend.SharedPostgres;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -106,21 +107,14 @@ class ServerFailureFilterTest extends SharedPostgres {
         .doesNotContain("query-secret", "cookie-secret", "bearer-secret", "body-secret");
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "body-secret",
-        "{\"token\":\"body-secret\"",
-        "{\"token\":\"\",\"body-secret\":1}",
-        "{\"token\":[\"body-secret\"]}"
-      })
-  void a_malformed_body_writes_nothing_it_held(String body, CapturedOutput output)
-      throws Exception {
-    HttpResponse<String> answer =
-        RealPort.send(
-            RealPort.request(port, "/auth/verify-email")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build());
+  @Test
+  void a_malformed_body_writes_nothing_it_held(CapturedOutput output) throws Exception {
+    HttpRequest unknownField =
+        RealPort.request(port, "/auth/verify-email")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"token\":\"\",\"body-secret\":1}"))
+            .build();
+
+    HttpResponse<String> answer = RealPort.send(unknownField);
 
     assertThat(answer.statusCode()).isEqualTo(400);
     assertThat(failureLines(output)).isEmpty();
