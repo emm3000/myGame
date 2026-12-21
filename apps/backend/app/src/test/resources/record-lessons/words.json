@@ -1,0 +1,10 @@
+[
+  {
+    "id": "lesson-1-1",
+    "lemma": "home",
+    "partOfSpeech": "noun",
+    "frames": [{ "frame": "This is my home.", "gappedFrame": "This is my ____." }],
+    "gloss": { "es": "hogar" },
+    "definition": "the place where you live"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "structures": [
+    {
+      "name": "Present of be",
+      "cefr": "Pre-A1",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["be", "this", "my"],
+      "inflections": ["is"]
+    }
+  ],
+  "irregularVerbs": []
+}
