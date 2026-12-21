@@ -1,5 +1,6 @@
 package com.emm.mygame.backend;
 
+import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaCall.Predicates.target;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
@@ -20,6 +21,7 @@ import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.PackageMatcher;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.CompositeArchRule;
@@ -42,6 +44,17 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 final class ArchitectureRules {
+
+  private static final List<String> FEATURE_ORDER =
+      List.of("platform", "content", "account", "learning", "placement");
+
+  private static final List<String> LAYERS = List.of("domain", "application", "infrastructure");
+
+  private static final PackageMatcher FIRST_PACKAGE_UNDER_THE_ROOT =
+      PackageMatcher.of("com.emm.mygame.*.(*)..");
+
+  private static final DescribedPredicate<JavaClass> BELONG_TO_A_FEATURE =
+      describe("belong to a feature", type -> featureOf(type).isPresent());
 
   private static final DescribedPredicate<JavaClass> USE_CASES =
       resideInAPackage("..application..").and(annotatedWith(Service.class)).as("are use cases");
@@ -104,6 +117,23 @@ final class ArchitectureRules {
         }
       };
 
+  private static final ArchCondition<JavaClass> KEEP_THE_FEATURE_ORDER =
+      new ArchCondition<>("read an application package only in the order " + FEATURE_ORDER) {
+        @Override
+        public void check(JavaClass origin, ConditionEvents events) {
+          int ownPosition = positionOf(origin);
+          String unnamed = origin.getName() + " belongs to a feature the order does not name";
+          events.add(new SimpleConditionEvent(origin, ownPosition >= 0, unnamed));
+          for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
+            JavaClass read = dependency.getTargetClass();
+            boolean readsToItsRight =
+                resideInAPackage("..application..").test(read) && positionOf(read) > ownPosition;
+            events.add(
+                new SimpleConditionEvent(origin, !readsToItsRight, dependency.getDescription()));
+          }
+        }
+      };
+
   static final ArchRule DOMAIN_IS_PLAIN_JAVA =
       classes()
           .that()
@@ -158,6 +188,9 @@ final class ArchitectureRules {
           .should()
           .dependOnClassesThat(belongToAnyOf(Scheduled.class, EnableScheduling.class));
 
+  static final ArchRule APPLICATION_IS_READ_IN_FEATURE_ORDER =
+      classes().that(BELONG_TO_A_FEATURE).should(KEEP_THE_FEATURE_ORDER).allowEmptyShould(true);
+
   static final ArchRule EVERY_RULE =
       CompositeArchRule.of(DOMAIN_IS_PLAIN_JAVA)
           .and(APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING)
@@ -167,9 +200,21 @@ final class ArchitectureRules {
           .and(A_USE_CASE_CALLS_NO_OTHER_USE_CASE)
           .and(NO_PACKAGE_IS_NAMED_PORT)
           .and(CORE_NEVER_READS_THE_SYSTEM_CLOCK)
-          .and(NOTHING_IS_SCHEDULED);
+          .and(NOTHING_IS_SCHEDULED)
+          .and(APPLICATION_IS_READ_IN_FEATURE_ORDER);
 
   private ArchitectureRules() {}
+
+  private static int positionOf(JavaClass type) {
+    return featureOf(type).map(FEATURE_ORDER::indexOf).orElse(-1);
+  }
+
+  private static Optional<String> featureOf(JavaClass type) {
+    return FIRST_PACKAGE_UNDER_THE_ROOT
+        .match(type.getPackageName())
+        .map(match -> match.getGroup(1))
+        .filter(name -> !LAYERS.contains(name));
+  }
 
   private static Optional<JavaClass> useCaseAround(JavaClass type) {
     return USE_CASES.test(type)

@@ -3,6 +3,9 @@ package com.emm.mygame.backend;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.emm.mygame.fixtures.account.mail.infrastructure.ScaffoldChoiceMailer;
+import com.emm.mygame.fixtures.account.mail.infrastructure.ScaffoldLanguageMailer;
+import com.emm.mygame.fixtures.account.mail.infrastructure.TextOfTheDayMailer;
 import com.emm.mygame.fixtures.application.AnswerOrSkipReview;
 import com.emm.mygame.fixtures.application.AnswerReview;
 import com.emm.mygame.fixtures.application.AnswerReviewCommand;
@@ -25,7 +28,9 @@ import com.emm.mygame.fixtures.infrastructure.AnswerReviewController;
 import com.emm.mygame.fixtures.infrastructure.ReviewSweep;
 import com.emm.mygame.fixtures.infrastructure.SchedulingConfiguration;
 import com.emm.mygame.fixtures.infrastructure.TwiceDailySweep;
+import com.emm.mygame.fixtures.learning.scaffold.application.ScaffoldChoice;
 import com.emm.mygame.fixtures.port.ReviewPort;
+import com.emm.mygame.fixtures.report.domain.WeeklyReport;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -207,6 +212,35 @@ class ArchitectureRulesTest {
   @Test
   void a_class_that_enables_scheduling_is_refused() {
     assertThatRuleRefuses(ArchitectureRules.NOTHING_IS_SCHEDULED, SchedulingConfiguration.class);
+  }
+
+  @Test
+  void a_class_that_reads_the_application_of_a_feature_to_its_right_is_refused() {
+    assertThatRuleRefuses(
+            ArchitectureRules.APPLICATION_IS_READ_IN_FEATURE_ORDER, ScaffoldChoiceMailer.class)
+        .hasMessageContaining(ScaffoldChoice.class.getName());
+  }
+
+  @Test
+  void a_class_that_reads_the_application_of_a_feature_to_its_left_keeps_every_rule() {
+    JavaClasses readerToItsLeft = new ClassFileImporter().importClasses(TextOfTheDayMailer.class);
+
+    assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(readerToItsLeft))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void a_class_that_reads_the_domain_of_a_feature_to_its_right_keeps_every_rule() {
+    JavaClasses domainReader = new ClassFileImporter().importClasses(ScaffoldLanguageMailer.class);
+
+    assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(domainReader))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void a_class_of_a_feature_the_order_does_not_name_is_refused() {
+    assertThatRuleRefuses(
+        ArchitectureRules.APPLICATION_IS_READ_IN_FEATURE_ORDER, WeeklyReport.class);
   }
 
   private static AbstractThrowableAssert<?, ? extends Throwable> assertThatRuleRefuses(
