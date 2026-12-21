@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.account.infrastructure.smtp;
+package com.emm.mygame.backend.account.mail.infrastructure.smtp;
 
 import java.io.BufferedReader;
 import java.io.IOException;

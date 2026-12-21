@@ -1,13 +1,13 @@
-package com.emm.mygame.backend.account.infrastructure.smtp;
+package com.emm.mygame.backend.account.mail.infrastructure.smtp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.emm.mygame.backend.Mailpit;
-import com.emm.mygame.backend.account.domain.Mail;
-import com.emm.mygame.backend.account.domain.MailDelivery;
-import com.emm.mygame.backend.account.domain.Mailer;
-import com.emm.mygame.backend.account.domain.MailerContractTest;
+import com.emm.mygame.backend.account.mail.domain.Mail;
+import com.emm.mygame.backend.account.mail.domain.MailDelivery;
+import com.emm.mygame.backend.account.mail.domain.Mailer;
+import com.emm.mygame.backend.account.mail.domain.MailerContractTest;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;

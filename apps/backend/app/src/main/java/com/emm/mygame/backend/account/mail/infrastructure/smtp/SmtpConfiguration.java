@@ -1,6 +1,6 @@
-package com.emm.mygame.backend.account.infrastructure.smtp;
+package com.emm.mygame.backend.account.mail.infrastructure.smtp;
 
-import com.emm.mygame.backend.account.domain.Mailer;
+import com.emm.mygame.backend.account.mail.domain.Mailer;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import java.nio.charset.StandardCharsets;

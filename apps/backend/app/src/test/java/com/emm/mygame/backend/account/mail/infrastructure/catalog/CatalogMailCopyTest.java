@@ -1,8 +1,8 @@
-package com.emm.mygame.backend.account.infrastructure.catalog;
+package com.emm.mygame.backend.account.mail.infrastructure.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.emm.mygame.backend.account.domain.MailWording;
+import com.emm.mygame.backend.account.mail.domain.MailWording;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import org.junit.jupiter.api.Test;
 

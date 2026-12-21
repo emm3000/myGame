@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.account.domain;
+package com.emm.mygame.backend.account.mail.domain;
 
 import java.util.ArrayList;
 import java.util.List;

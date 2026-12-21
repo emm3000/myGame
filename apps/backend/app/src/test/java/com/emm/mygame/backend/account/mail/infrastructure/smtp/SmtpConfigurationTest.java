@@ -1,8 +1,8 @@
-package com.emm.mygame.backend.account.infrastructure.smtp;
+package com.emm.mygame.backend.account.mail.infrastructure.smtp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.emm.mygame.backend.account.domain.Mailer;
+import com.emm.mygame.backend.account.mail.domain.Mailer;
 import java.util.Properties;
 import org.assertj.core.util.Throwables;
 import org.junit.jupiter.api.Test;

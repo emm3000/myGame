@@ -1,11 +1,11 @@
 package com.emm.mygame.backend.account.application.sendverificationmail;
 
-import com.emm.mygame.backend.account.domain.Mail;
-import com.emm.mygame.backend.account.domain.MailCopy;
-import com.emm.mygame.backend.account.domain.MailDelivery;
-import com.emm.mygame.backend.account.domain.MailWording;
-import com.emm.mygame.backend.account.domain.Mailer;
 import com.emm.mygame.backend.account.domain.WebUrl;
+import com.emm.mygame.backend.account.mail.domain.Mail;
+import com.emm.mygame.backend.account.mail.domain.MailCopy;
+import com.emm.mygame.backend.account.mail.domain.MailDelivery;
+import com.emm.mygame.backend.account.mail.domain.MailWording;
+import com.emm.mygame.backend.account.mail.domain.Mailer;
 import org.springframework.stereotype.Service;
 
 @Service

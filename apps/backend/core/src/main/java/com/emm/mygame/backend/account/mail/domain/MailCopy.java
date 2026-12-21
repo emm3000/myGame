@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.account.domain;
+package com.emm.mygame.backend.account.mail.domain;
 
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 
