@@ -25,7 +25,8 @@ class SessionSecurityConfiguration {
       new OrRequestMatcher(
           ROUTES.matcher(HttpMethod.GET, "/auth/session"),
           ROUTES.matcher(HttpMethod.HEAD, "/auth/session"),
-          ROUTES.matcher(HttpMethod.POST, "/auth/sign-out"));
+          ROUTES.matcher(HttpMethod.POST, "/auth/sign-out"),
+          ROUTES.matcher(HttpMethod.POST, "/auth/verify-email/resend"));
 
   @Bean
   Customizer<HttpSecurity> signedInRoutes(
