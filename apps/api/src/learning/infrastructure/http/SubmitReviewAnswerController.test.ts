@@ -1,5 +1,4 @@
 import { assert, describe, expect, it } from 'vitest'
-import { createApp } from '#app'
 import {
   choiceIdOf,
   dueAtsOf,
@@ -9,12 +8,10 @@ import {
   learningWorld,
   lemmaOf,
   lessonStudiedAt,
-  pausingFirstUnitOfWork,
+  racingStatusesOf,
   refusalOf,
   secondLearningStepAt,
   secondRecallAt,
-  signal,
-  untilPlayerBlockedOrAnswered,
   wordIds,
 } from './learningRoutes.testSupport'
 
@@ -146,33 +143,14 @@ describe('the learning routes', () => {
     it('serializes two concurrent answers to one card', async () => {
       const player = await studyLessonOne()
       const recognition = await dueReviewOf(player, 'lesson-1-2')
-      const firstHasRead = signal()
-      const secondHasAnswered = signal()
-      const secondIsBlockedOrHasAnswered = untilPlayerBlockedOrAnswered(secondHasAnswered.promise)
-      const racingApp = createApp({
-        ...world.server,
-        clock: world.clock,
-        unitOfWork: pausingFirstUnitOfWork(world.server.unitOfWork, async () => {
-          firstHasRead.resolve()
-          await secondIsBlockedOrHasAnswered
-        }),
-      })
-      const answerRight = (): Promise<Response> =>
-        Promise.resolve(
-          racingApp.request('/reviews/lesson-1-2/answer', {
-            method: 'POST',
-            headers: { cookie: player.cookie, 'content-type': 'application/json' },
-            body: JSON.stringify({ answer: choiceIdOf(recognition, 'lesson-1-2') }),
-          }),
-        )
 
-      const first = answerRight()
-      await firstHasRead.promise
-      const second = answerRight().then((response) => {
-        secondHasAnswered.resolve()
-        return response
-      })
-      const statuses = (await Promise.all([first, second])).map(({ status }) => status)
+      const statuses = await racingStatusesOf(world, async (app) =>
+        app.request('/reviews/lesson-1-2/answer', {
+          method: 'POST',
+          headers: { cookie: player.cookie, 'content-type': 'application/json' },
+          body: JSON.stringify({ answer: choiceIdOf(recognition, 'lesson-1-2') }),
+        }),
+      )
 
       expect(statuses).toEqual([200, 409])
     })

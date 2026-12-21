@@ -8,7 +8,7 @@ import {
   type Reviews,
   ReviewsSchema,
 } from '@mygame/contracts'
-import type { CardRepository, UnitOfWork } from '@mygame/domain'
+import { type CardRepository, ok, type UnitOfWork } from '@mygame/domain'
 import { Client } from 'pg'
 import { afterAll, assert, beforeAll, beforeEach, expect } from 'vitest'
 import { apiPackagePath } from '#apiPackagePath.testSupport'
@@ -16,7 +16,7 @@ import { createApp } from '#app'
 import { type ComposedServer, composeServer } from '#composeServer'
 import { serviceEnvironment } from '#composeServer.testSupport'
 import type { ComposedStores } from '#composeStores'
-import { isWaitingOnALock, lockedPlayerReadQuery, lockProbeLimit } from '#lockWaitProbe.testSupport'
+import { playerLockQuery, startContender } from '#lockWaitProbe.testSupport'
 import { type SettableClock, settableClock } from '#settableClock.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 
@@ -68,7 +68,7 @@ export const pendingFramesOf = async (wordId: string): Promise<ReadonlyArray<str
   }
 }
 
-export const signal = (): { readonly promise: Promise<void>; readonly resolve: () => void } => {
+const signal = (): { readonly promise: Promise<void>; readonly resolve: () => void } => {
   let resolve = (): void => {}
   const promise = new Promise<void>((settle) => {
     resolve = settle
@@ -94,7 +94,7 @@ const pausingFirstCardRead = (
   }
 }
 
-export const pausingFirstUnitOfWork = (
+const pausingFirstUnitOfWork = (
   unitOfWork: UnitOfWork<ComposedStores>,
   afterFirstCardRead: () => Promise<void>,
 ): UnitOfWork<ComposedStores> => {
@@ -114,25 +114,28 @@ export const pausingFirstUnitOfWork = (
   }
 }
 
-export const untilPlayerBlockedOrAnswered = async (
-  secondAnswer: Promise<unknown>,
-): Promise<void> => {
-  let hasAnswered = false
-  void secondAnswer.then(() => {
-    hasAnswered = true
+export const racingStatusesOf = async (
+  { server, clock }: LearningWorld,
+  requestOn: (app: App) => Promise<Response>,
+): Promise<ReadonlyArray<number>> => {
+  const firstHasRead = signal()
+  const firstMayCommit = signal()
+  const racingApp = createApp({
+    ...server,
+    clock,
+    unitOfWork: pausingFirstUnitOfWork(server.unitOfWork, async () => {
+      firstHasRead.resolve()
+      await firstMayCommit.promise
+    }),
   })
-  const observer = new Client({ connectionString: databaseUrl() })
-  await observer.connect()
-  try {
-    for (let probes = 0; probes < lockProbeLimit; probes += 1) {
-      if (hasAnswered || (await isWaitingOnALock(observer, [lockedPlayerReadQuery]))) {
-        return
-      }
-    }
-    throw new Error('The second answer neither waited on the player lock nor finished')
-  } finally {
-    await observer.end()
-  }
+  const first = requestOn(racingApp)
+  await firstHasRead.promise
+  const { answer: second } = await startContender({
+    openConnection: () => server.unitOfWork.transact(async () => ok(undefined)),
+    start: () => requestOn(racingApp),
+    lockQueries: [playerLockQuery],
+  }).finally(firstMayCommit.resolve)
+  return (await Promise.all([first, second])).map(({ status }) => status)
 }
 
 const sessionCookieOf = (response: Response): string => {

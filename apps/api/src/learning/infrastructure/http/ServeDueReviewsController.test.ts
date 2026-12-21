@@ -1,17 +1,14 @@
 import { ReviewsSchema } from '@mygame/contracts'
 import { assert, describe, expect, it } from 'vitest'
-import { createApp } from '#app'
 import {
   choiceIdOf,
   firstRecallAt,
   learningWorld,
   lemmaOf,
-  pausingFirstUnitOfWork,
   pendingFramesOf,
+  racingStatusesOf,
   secondLearningStepAt,
-  signal,
   stringsIn,
-  untilPlayerBlockedOrAnswered,
   wordIds,
 } from './learningRoutes.testSupport'
 
@@ -146,27 +143,10 @@ describe('the learning routes', () => {
 
     it('stores one frame for two concurrent reads of one due card', async () => {
       const player = await studyLessonOne()
-      const firstHasRead = signal()
-      const secondHasAnswered = signal()
-      const secondIsBlockedOrHasAnswered = untilPlayerBlockedOrAnswered(secondHasAnswered.promise)
-      const racingApp = createApp({
-        ...world.server,
-        clock: world.clock,
-        unitOfWork: pausingFirstUnitOfWork(world.server.unitOfWork, async () => {
-          firstHasRead.resolve()
-          await secondIsBlockedOrHasAnswered
-        }),
-      })
-      const readDue = (): Promise<Response> =>
-        Promise.resolve(racingApp.request('/reviews', { headers: { cookie: player.cookie } }))
 
-      const first = readDue()
-      await firstHasRead.promise
-      const second = readDue().then((response) => {
-        secondHasAnswered.resolve()
-        return response
-      })
-      const statuses = (await Promise.all([first, second])).map(({ status }) => status)
+      const statuses = await racingStatusesOf(world, async (app) =>
+        app.request('/reviews', { headers: { cookie: player.cookie } }),
+      )
 
       expect(statuses).toEqual([200, 200])
       expect(await pendingFramesOf('lesson-1-2')).toEqual(["We're at school."])

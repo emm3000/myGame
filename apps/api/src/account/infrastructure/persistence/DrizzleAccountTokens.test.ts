@@ -2,7 +2,7 @@ import { type AccountToken, Instant, type PlayerId } from '@mygame/domain'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { isWaitingOnALock, lockProbeLimit } from '#lockWaitProbe.testSupport'
+import { playerLockQuery, startContender } from '#lockWaitProbe.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
 import { accountTokensContract } from './accountTokensContract.testSupport'
 import { DrizzleAccounts } from './DrizzleAccounts'
@@ -49,25 +49,9 @@ const signal = (): { readonly promise: Promise<void>; readonly resolve: () => vo
   return { promise, resolve }
 }
 
-const playerLockQuery = 'select "id" from "players" %for no key update'
 const tokenDeleteQuery = 'delete from "account_tokens" %'
 
-const untilWaitingOrDone = async (
-  work: Promise<void>,
-  queries: ReadonlyArray<string>,
-  failure: string,
-): Promise<void> => {
-  let isDone = false
-  void work.then(() => {
-    isDone = true
-  })
-  for (let probes = 0; probes < lockProbeLimit; probes += 1) {
-    if (isDone || (await isWaitingOnALock(pool, queries))) {
-      return
-    }
-  }
-  throw new Error(failure)
-}
+const openConnection = (): Promise<unknown> => pool.query('SELECT 1')
 
 const issueTogether = async (
   first: AccountToken,
@@ -83,16 +67,11 @@ const issueTogether = async (
     await firstMayCommit.promise
   })
   await firstHasIssued.promise
-  const secondIssue = new DrizzleAccountTokens(database).issue(second, now)
-  try {
-    await untilWaitingOrDone(
-      secondIssue,
-      [playerLockQuery],
-      'The second issue neither waited on the player lock nor finished',
-    )
-  } finally {
-    firstMayCommit.resolve()
-  }
+  const { answer: secondIssue } = await startContender({
+    openConnection,
+    start: () => new DrizzleAccountTokens(database).issue(second, now),
+    lockQueries: [playerLockQuery],
+  }).finally(firstMayCommit.resolve)
   await Promise.all([firstIssue, secondIssue])
 }
 
@@ -114,16 +93,11 @@ const verifyWhileIssuing = async (
     return playerId
   })
   await hasRedeemed.promise
-  const issue = new DrizzleAccountTokens(database).issue(issued, now)
-  try {
-    await untilWaitingOrDone(
-      issue,
-      [playerLockQuery, tokenDeleteQuery],
-      'The issue neither waited on a lock nor finished',
-    )
-  } finally {
-    mayVerify.resolve()
-  }
+  const { answer: issue } = await startContender({
+    openConnection,
+    start: () => new DrizzleAccountTokens(database).issue(issued, now),
+    lockQueries: [playerLockQuery, tokenDeleteQuery],
+  }).finally(mayVerify.resolve)
   const [verifiedPlayer] = await Promise.all([verify, issue])
   return verifiedPlayer
 }
