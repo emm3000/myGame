@@ -21,9 +21,8 @@ public final class AccountRows {
     jdbc.sql("truncate players cascade").update();
   }
 
-  public static void register(JdbcClient jdbc, PlayerId id, String scaffold) {
-    Scaffold chosen = Scaffold.valueOf(scaffold.toUpperCase(Locale.ROOT));
-    register(jdbc, new Player(id, id.value() + "@example.com", chosen, 0, null));
+  public static void register(JdbcClient jdbc, PlayerId id) {
+    register(jdbc, new Player(id, id.value() + "@example.com", Scaffold.ES, 0, null));
   }
 
   public static void register(JdbcClient jdbc, Player player) {

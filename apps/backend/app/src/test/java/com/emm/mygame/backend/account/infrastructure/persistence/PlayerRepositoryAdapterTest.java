@@ -39,7 +39,7 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void writes_only_the_columns_that_changed() {
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
 
     transactions.executeWithoutResult(_ -> {
       Player ana = players.find(AccountRows.ANA).orElseThrow();
@@ -54,7 +54,7 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void verifying_an_email_changes_no_other_column() {
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
     Map<String, Object> before = storedPlayer();
     Instant verifiedAt = Instant.parse("2026-12-20T09:00:00Z");
 

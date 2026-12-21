@@ -47,7 +47,7 @@ class VerifyEmailTransactionTest extends SharedPostgres {
   @BeforeEach
   void refuse_every_verified_player() {
     AccountRows.clear(jdbc);
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
     accountTokens.save(
         new AccountToken(
             VERIFY_LINK,

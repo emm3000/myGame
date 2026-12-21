@@ -41,7 +41,7 @@ class AccountTokenRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void a_token_issued_inside_a_transaction_replaces_the_earlier_one() {
-    AccountRows.register(jdbc, AccountRows.ANA, "es");
+    AccountRows.register(jdbc, AccountRows.ANA);
     accountTokens.save(verifyToken("earlier-link-token"));
 
     transactions.executeWithoutResult(
@@ -66,7 +66,7 @@ class AccountTokenRepositoryAdapterTest extends SharedPostgres {
 
     @Override
     protected void register(PlayerId id) {
-      AccountRows.register(jdbc, id, "es");
+      AccountRows.register(jdbc, id);
     }
   }
 }
