@@ -60,7 +60,7 @@ A domain file lives in the sub-area whose word it names in the "What it is" colu
 ```
 index.ts  listen.ts  app.ts  composeServer.ts  composeStores.ts  composeUseCases.ts    the composition root, the only place that constructs an adapter or a use case
 listenPortOf.ts  writeOpenApiDocument.ts                                              the api's own entry helpers; no other source file
-printBackendFiles.ts  chromeLessonIdsOf.ts  recordContent.ts  recordSittings.ts  missingStatusesOf.ts  writeRecordFiles.ts  fixedRecordAdapters.ts  dumpSchema.ts  flywayBaselineOf.ts  firstDifferingLineOf.ts    the command that prints what `apps/backend` and its tests read (ADR 069); no request reaches it
+printBackendFiles.ts  replaceFolder.ts  recordContent.ts  recordSittings.ts  missingStatusesOf.ts  writeRecordFiles.ts  fixedRecordAdapters.ts  dumpSchema.ts  flywayBaselineOf.ts  firstDifferingLineOf.ts    the command that prints what `apps/backend` and its tests read (ADR 069); no request reaches it
 <feature>/infrastructure/
   http/           one controller per endpoint, the route list, responders, presenters, the views they gather, the wire declarations and the request and response helpers they share (`bearerToken`, `honoPath`, `readJsonBody`, `refusalResponse`, `reportServerFailures`)
   persistence/    Drizzle adapters, the feature's tables, row mappers, each port's contract suite and the test that runs it on the domain's fake
