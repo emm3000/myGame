@@ -227,9 +227,9 @@ class LessonsConfigurationTest extends SharedPostgres {
       delimiter = '|',
       textBlock =
           """
-          curriculum.json | {"chromeLessonCount": 1, "lessonIds": ["lesson-1", null]}
+          curriculum.json | {"chromeLessonCount": 1, "lessonIds": ["lesson-1", null], "keepGoing": {"wordsPerRead": 10, "secondsBeforeDue": 86400}, "keptSecondsBeforeDue": 28800, "wordsToWorkOn": {"misses": 2, "lastReviews": 6, "wordsPerRead": 10}, "feedbackBudget": {"requestsPerPlayer": 20, "requestsPerGame": 30}}
           words.json      | [null]
-          lesson-2.json   | {"id": "lesson-2", "wordIds": [null]}
+          lesson-2.json   | {"id": "lesson-2", "theme": "In the kitchen", "wordIds": [null]}
           grammar.json    | {"structures": [null]}
           grammar.json    | {"structures": [{"frameWords": [null]}]}
           """)
@@ -237,7 +237,9 @@ class LessonsConfigurationTest extends SharedPostgres {
       throws IOException {
     folder.write(name, text);
 
-    assertThatThrownBy(folder::read).hasMessageContaining(name + "] is malformed");
+    assertThatThrownBy(folder::read)
+        .hasMessageContaining(name + "] is malformed")
+        .hasStackTraceContaining("is null");
   }
 
   @ParameterizedTest
