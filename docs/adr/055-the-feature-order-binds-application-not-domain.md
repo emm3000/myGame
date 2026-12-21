@@ -1,5 +1,5 @@
 ---
-status: accepted, in force for the api in production, the order also read in the Java backend, which is practice, where an ArchUnit rule will check it from slice 3 (ADR 069, amendment of 2026-12-20)
+status: accepted, in force for the api in production, the order also read in the Java backend, which is practice, where an ArchUnit rule checks it (ADR 069, amendment of 2026-12-20)
 date: 2026-11-22
 ---
 # The feature order binds `application/`, not `domain/`
