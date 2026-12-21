@@ -22,9 +22,9 @@ class PasswordHasherConfigurationTest extends PasswordHasherContractTest {
   }
 
   @Test
-  void hashes_with_argon2id_at_19_mib_two_passes_and_one_lane() {
+  void writes_the_cost_and_the_sizes_hono_writes() {
     assertThat(PASSWORDS.hashOf("a-test-password").value())
-        .startsWith("$argon2id$v=19$m=19456,t=2,p=1$");
+        .matches("\\$argon2id\\$v=19\\$m=19456,t=2,p=1\\$[A-Za-z0-9+/]{22}\\$[A-Za-z0-9+/]{43}");
   }
 
   @Test
