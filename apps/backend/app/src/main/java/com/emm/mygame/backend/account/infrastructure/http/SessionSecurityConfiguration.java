@@ -12,13 +12,20 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.authentication.AuthenticationFilter;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 class SessionSecurityConfiguration {
 
+  private static final PathPatternRequestMatcher.Builder ROUTES =
+      PathPatternRequestMatcher.withDefaults();
+
   private static final RequestMatcher SIGNED_IN_ROUTES =
-      PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/auth/sign-out");
+      new OrRequestMatcher(
+          ROUTES.matcher(HttpMethod.GET, "/auth/session"),
+          ROUTES.matcher(HttpMethod.HEAD, "/auth/session"),
+          ROUTES.matcher(HttpMethod.POST, "/auth/sign-out"));
 
   @Bean
   Customizer<HttpSecurity> signedInRoutes(

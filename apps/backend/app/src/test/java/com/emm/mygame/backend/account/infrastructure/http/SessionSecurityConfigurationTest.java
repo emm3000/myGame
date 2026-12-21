@@ -97,6 +97,18 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
             closing -> assertThat(closing).startsWith("delete from sessions"));
   }
 
+  @Test
+  void reading_the_session_asks_for_the_renewal_the_player_and_the_progress() throws Exception {
+    HttpResponse<String> read = send("GET", "/auth/session");
+
+    assertThat(read.statusCode()).isEqualTo(200);
+    assertThat(STATEMENTS)
+        .satisfiesExactly(
+            renewal -> assertThat(renewal).startsWith("update sessions set expires_at"),
+            player -> assertThat(player).contains("from players"),
+            progress -> assertThat(progress).contains("from cards", "from retained_lessons"));
+  }
+
   private HttpResponse<String> send(String method, String path) throws Exception {
     return RealPort.send(
         RealPort.request(port, path)
