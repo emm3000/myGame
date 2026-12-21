@@ -14,7 +14,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,18 +71,15 @@ class VerifyEmailRaceTest extends SharedPostgres {
 
   @Test
   void a_second_redemption_waits_on_the_players_row_lock() {
-    Race race = raceASecondRedemptionAgainst(this::redeemFirst);
+    Race<Void> race = raceASecondRedemptionAgainst(this::redeemFirst);
 
     assertThat(race.second()).succeedsWithin(SECOND_ENDS_WITHIN);
-    assertThat(race.waitingStatement())
-        .get()
-        .asString()
-        .contains(" from players ", " for no key update");
+    assertThatTheSecondWaitedForThePlayer(race);
   }
 
   @Test
   void a_second_redemption_keeps_the_instant_the_token_was_first_used() {
-    Race race = raceASecondRedemptionAgainst(this::redeemFirst);
+    Race<Void> race = raceASecondRedemptionAgainst(this::redeemFirst);
 
     assertThat(race.second()).succeedsWithin(SECOND_ENDS_WITHIN);
     assertThat(accountTokens.find(VERIFY_DIGEST).orElseThrow().usedAt()).contains(FIRST_AT);
@@ -91,7 +87,7 @@ class VerifyEmailRaceTest extends SharedPostgres {
 
   @Test
   void a_second_redemption_keeps_the_instant_the_email_was_first_verified() {
-    Race race = raceASecondRedemptionAgainst(this::redeemFirst);
+    Race<Void> race = raceASecondRedemptionAgainst(this::redeemFirst);
 
     assertThat(race.second()).succeedsWithin(SECOND_ENDS_WITHIN);
     assertThat(players.find(AccountRows.ANA).orElseThrow().emailVerifiedAt()).contains(FIRST_AT);
@@ -99,7 +95,7 @@ class VerifyEmailRaceTest extends SharedPostgres {
 
   @Test
   void a_token_deleted_while_a_redemption_waits_is_refused() {
-    Race race =
+    Race<Void> race =
         raceASecondRedemptionAgainst(() -> {
           players.lock(AccountRows.ANA);
           jdbc.sql("delete from account_tokens").update();
@@ -111,13 +107,11 @@ class VerifyEmailRaceTest extends SharedPostgres {
         .withCauseInstanceOf(TokenInvalidException.class);
   }
 
-  private Race raceASecondRedemptionAgainst(Runnable firstMutation) {
-    return transactions.execute(_ -> {
-      firstMutation.run();
-      CompletableFuture<Void> second =
-          CompletableFuture.runAsync(() -> secondVerifyEmail.execute(VERIFY_LINK));
-      return new Race(second, statementWaitingOnALockBefore(second));
-    });
+  private Race<Void> raceASecondRedemptionAgainst(Runnable firstMutation) {
+    return race(
+        transactions,
+        firstMutation,
+        () -> CompletableFuture.runAsync(() -> secondVerifyEmail.execute(VERIFY_LINK)));
   }
 
   private void redeemFirst() {
@@ -125,6 +119,4 @@ class VerifyEmailRaceTest extends SharedPostgres {
         new VerifyEmail(accountTokens, players, Clock.fixed(FIRST_AT, ZoneOffset.UTC));
     firstVerifyEmail.execute(VERIFY_LINK);
   }
-
-  private record Race(CompletableFuture<Void> second, Optional<String> waitingStatement) {}
 }
