@@ -2,6 +2,8 @@ package com.emm.mygame.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
+import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.io.IOException;
 import java.net.http.HttpRequest;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,7 +30,9 @@ import org.springframework.test.context.bean.override.convention.TestBean;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = "mygame.chrome-lessons=classpath:record-chrome-lessons.json")
 class HonoRecordTest extends SharedPostgres {
 
   private static final JsonMapper JSON = new JsonMapper();
@@ -36,10 +41,12 @@ class HonoRecordTest extends SharedPostgres {
   @TestBean private Clock clock;
 
   private final JdbcClient jdbc;
+  private final ChromeLessons chromeLessons;
   private final int port;
 
-  HonoRecordTest(JdbcClient jdbc, @LocalServerPort int port) {
+  HonoRecordTest(JdbcClient jdbc, ChromeLessons chromeLessons, @LocalServerPort int port) {
     this.jdbc = jdbc;
+    this.chromeLessons = chromeLessons;
     this.port = port;
   }
 
@@ -69,6 +76,12 @@ class HonoRecordTest extends SharedPostgres {
       sittings.addAll(List.of(JSON.readValue(record.getContentAsByteArray(), Sitting[].class)));
     }
     return List.copyOf(sittings);
+  }
+
+  @Test
+  void the_replay_holds_the_chrome_lessons_of_the_content_hono_was_recorded_with() {
+    assertThat(chromeLessons.lessons())
+        .containsExactly(new ChromeLesson("lesson-1", List.of("lesson-1-1")));
   }
 
   @ParameterizedTest
