@@ -17,4 +17,12 @@ record LessonFiles(
   List<LessonOfFiles> chromeLessons() {
     return lessons.stream().limit(curriculum.chromeLessonCount()).toList();
   }
+
+  List<LessonOfFiles> laterLessons() {
+    return lessons.stream().skip(curriculum.chromeLessonCount()).toList();
+  }
+
+  HeadwordList bandHeadwords() {
+    return headwords.without(grammar.frameWords());
+  }
 }

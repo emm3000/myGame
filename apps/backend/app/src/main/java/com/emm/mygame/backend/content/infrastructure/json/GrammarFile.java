@@ -17,4 +17,8 @@ record GrammarFile(List<Structure> structures) {
   GrammarFile {
     structures = List.copyOf(structures);
   }
+
+  List<String> frameWords() {
+    return structures.stream().flatMap(structure -> structure.frameWords().stream()).toList();
+  }
 }

@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
+import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import java.io.IOException;
@@ -43,6 +44,11 @@ class LessonsConfiguration {
   ChromeLessons chromeLessons(LessonFiles files) {
     return new ChromeLessons(
         files.chromeLessons().stream().map(LessonsConfiguration::chromeLessonOf).toList());
+  }
+
+  @Bean
+  BandCatalog bandCatalog(LessonFiles files) {
+    return new BandCatalogAdapter(files);
   }
 
   private static ChromeLesson chromeLessonOf(LessonOfFiles lesson) {

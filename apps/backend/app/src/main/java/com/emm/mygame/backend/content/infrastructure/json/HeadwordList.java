@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,11 +34,25 @@ record HeadwordList(Map<String, Band> bands) {
         if (!row.matches()) {
           throw new IllegalArgumentException("malformed row " + line);
         }
-        String headword = row.group(1).toLowerCase(Locale.ROOT);
+        String headword = headwordOf(row.group(1));
         bands.put(headword, bandOfRank(headword, Integer.parseInt(row.group(2))));
       }
     }
     return new HeadwordList(bands);
+  }
+
+  static String headwordOf(String lemma) {
+    return lemma.toLowerCase(Locale.ROOT);
+  }
+
+  Optional<Band> bandOf(String lemma) {
+    return Optional.ofNullable(bands.get(headwordOf(lemma)));
+  }
+
+  HeadwordList without(List<String> lemmas) {
+    Map<String, Band> kept = new LinkedHashMap<>(bands);
+    lemmas.stream().map(HeadwordList::headwordOf).forEach(kept::remove);
+    return new HeadwordList(kept);
   }
 
   private static Band bandOfRank(String headword, int rank) {
