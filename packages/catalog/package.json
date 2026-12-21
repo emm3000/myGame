@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "generate": "tsx src/generate.ts"
+    "generate": "tsx src/generate.ts",
+    "generate:java": "tsx src/generateJava.ts"
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "catalog:",

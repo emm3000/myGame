@@ -22,7 +22,7 @@ const exactSelector = /^=(\d+)$/
 
 const localeExport = 'locale'
 
-const functionNameOf = (key: string): string =>
+export const functionNameOf = (key: string): string =>
   key
     .split('.')
     .map((segment, index) =>
@@ -163,7 +163,7 @@ const parametersOf = (key: string, elements: ReadonlyArray<MessageFormatElement>
   return `({ ${names} }: { ${types} })`
 }
 
-const parsed = (key: string, message: string): MessageFormatElement[] => {
+export const parsed = (key: string, message: string): MessageFormatElement[] => {
   try {
     return parse(message)
   } catch {
