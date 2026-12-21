@@ -121,6 +121,19 @@ class ServerFailureFilterTest extends SharedPostgres {
     assertThat(output).doesNotContain("body-secret");
   }
 
+  @Test
+  void a_malformed_cookie_header_writes_nothing_it_held(CapturedOutput output) throws Exception {
+    HttpRequest malformedCookie =
+        RealPort.request(port, "/health")
+            .header(HttpHeaders.COOKIE, "session=cookie-secret junk")
+            .build();
+
+    HttpResponse<String> answer = RealPort.send(malformedCookie);
+
+    assertThat(answer.statusCode()).isEqualTo(200);
+    assertThat(output).doesNotContain("cookie-secret");
+  }
+
   private static List<String> failureLines(CapturedOutput output) {
     return output.getAll().lines().filter(line -> line.contains(" ERROR ")).toList();
   }
