@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.placement.infrastructure.persistence;
 
+import com.emm.mygame.backend.learning.curriculum.domain.Band;
 import com.emm.mygame.backend.placement.domain.Placement;
 import com.emm.mygame.backend.placement.domain.PlacementScore;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
@@ -25,7 +26,6 @@ final class PlacementMapper {
   }
 
   private static PlacementScore toScore(PlacementScoreEntity entity) {
-    return new PlacementScore(
-        PlacementWordMapper.bandOf(entity.id().band()), entity.score(), entity.takenAt());
+    return new PlacementScore(Band.of(entity.id().band()), entity.score(), entity.takenAt());
   }
 }

@@ -33,35 +33,15 @@ class CardEntity {
     return id;
   }
 
-  CardState state() {
-    return state;
-  }
-
-  Integer step() {
-    return step;
-  }
-
-  Double stability() {
-    return stability;
-  }
-
-  Double difficulty() {
-    return difficulty;
-  }
-
-  Instant lastReviewAt() {
-    return lastReviewAt;
-  }
-
-  MemoryRating lastRating() {
-    return lastRating;
-  }
-
-  Instant enteredAt() {
-    return enteredAt;
-  }
-
-  Instant retainedAt() {
-    return retainedAt;
+  CardColumns columns() {
+    return new CardColumns(
+        state,
+        step,
+        stability,
+        difficulty,
+        lastReviewAt,
+        lastRating,
+        enteredAt,
+        retainedAt != null);
   }
 }

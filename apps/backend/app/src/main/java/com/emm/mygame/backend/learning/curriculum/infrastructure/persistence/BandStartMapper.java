@@ -8,16 +8,7 @@ final class BandStartMapper {
   private BandStartMapper() {}
 
   static BandStart toDomain(BandStartEntity entity) {
-    return new BandStart(bandOf(entity.id().band()), entity.startedAt());
-  }
-
-  static Band bandOf(int storedNumber) {
-    return switch (storedNumber) {
-      case 1 -> Band.ONE;
-      case 2 -> Band.TWO;
-      case 3 -> Band.THREE;
-      default -> throw new IllegalStateException("Stored band " + storedNumber + " is unknown");
-    };
+    return new BandStart(Band.of(entity.id().band()), entity.startedAt());
   }
 
   static int storedNumberOf(Band band) {
