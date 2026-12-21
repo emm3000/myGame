@@ -2,6 +2,7 @@ import { type Band, type FrameToken, isUnitLemma, type PlacementWord } from '@my
 import { Client } from 'pg'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { readJsonLessonLibrary } from '#content/infrastructure/json/readJsonLessonLibrary'
+import { readLessonContentFiles } from '#content/infrastructure/json/readLessonContentFiles'
 import { recordContent } from './recordContent'
 import { recordSittings, type ScriptedSitting } from './recordSittings'
 
@@ -172,6 +173,48 @@ describe('the lessons of the record content', () => {
     const [anchor] = library.lessonOf('lesson-3')?.words[0]?.frames ?? []
 
     expect(anchor?.gappedFrame).toBe('Come home for ____')
+  })
+
+  it('link the word of a gap that ends its frame by its place alone', () => {
+    const frame = 'Dinner is in the evening'
+
+    expect(library.frameTokensOf('word-64', frame)).toEqual([
+      { text: 'Dinner', wordId: 'word-38' },
+      { text: ' is in the ', wordId: null },
+      { text: 'evening', wordId: 'word-64' },
+    ])
+  })
+
+  it('list no form of the word whose gap ends its frame', () => {
+    const { forms } = readLessonContentFiles(recordContent)
+
+    expect(forms.has('evening')).toBe(false)
+  })
+
+  it('leave the gap that ends a frame outside every card word', () => {
+    expect(library.frameTokensOf('word-64', 'Dinner is in the ____')).toEqual([
+      { text: 'Dinner', wordId: 'word-38' },
+      { text: ' is in the ____', wordId: null },
+    ])
+  })
+
+  it('define a word of a gapped frame with the word the frame asks', () => {
+    const [linked] = cardWordsOf(library.frameTokensOf('word-64', 'Dinner is in the ____'))
+    const dinner = library.lessonOf('lesson-3')?.words.find(({ id }) => id === linked?.[1])
+
+    expect(dinner?.definition).toBe('the meal you eat in the evening')
+  })
+
+  it('teach one word more than a read of Keep going offers', () => {
+    const taughtWords = library.lessons().flatMap(({ words }) => words)
+
+    expect(taughtWords).toHaveLength(library.keepGoingTerms().wordsPerRead + 1)
+  })
+
+  it('teach one word more than a read of the words to work on shows', () => {
+    const taughtWords = library.lessons().flatMap(({ words }) => words)
+
+    expect(taughtWords).toHaveLength(library.wordsToWorkOnTerms().wordsPerRead + 1)
   })
 
   it('open a second text from a later lesson', () => {
