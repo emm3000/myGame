@@ -39,6 +39,8 @@ class SecurityConfigurationTest extends SharedPostgres {
       POST /auth/reset-password
       POST /auth/sign-in
       POST /auth/sign-in/native
+      POST /auth/sign-up
+      POST /auth/sign-up/native
       POST /auth/verify-email
       """
           .lines()
