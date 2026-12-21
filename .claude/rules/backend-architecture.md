@@ -44,7 +44,7 @@ paths:
 
 ## Transactions and the player's lock
 
-- A mutating use case's transaction starts by locking the player's row, so two mutations of one player serialize (PRD N4; ADR 069, section 2). It is a row lock inside the transaction, never a session advisory lock (section 4). It lands with `account`, slice 2.
+- A mutating use case's transaction starts by locking the player's row with `PlayerRepository.lock`, so two mutations of one player serialize (PRD N4; ADR 069, section 2). It is a row lock inside the transaction, never a session advisory lock (section 4). What the mutation decides on is read after the lock, since what was read before it may be stale, and a loaded entity is not read again. A use case that learns the player from a token reads only the player's id first (`AccountTokenRepository.findPlayerId`). `VerifyEmailRaceTest` shows it; review holds it for each later use case.
 - No transaction stays open across a call to the AI service: `AskSentenceFeedback` is not `@Transactional` (ADR 062, section 2; ADR 069, section 2).
 
 ## Events
