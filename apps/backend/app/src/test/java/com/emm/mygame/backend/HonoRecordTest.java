@@ -8,11 +8,13 @@ import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenGenerator;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
+import com.emm.mygame.backend.platform.infrastructure.concurrent.AfterResponse;
 import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.io.IOException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
@@ -41,6 +43,7 @@ import tools.jackson.databind.json.JsonMapper;
     properties = "mygame.chrome-lessons=classpath:record-chrome-lessons.json")
 class HonoRecordTest extends SharedPostgres {
 
+  private static final Duration SETTLES_WITHIN = Duration.ofSeconds(10);
   private static final JsonMapper JSON = new JsonMapper();
   private static final AtomicReference<Instant> SITTING_INSTANT = new AtomicReference<>();
   private static final AtomicInteger TOKENS_ISSUED = new AtomicInteger();
@@ -52,11 +55,17 @@ class HonoRecordTest extends SharedPostgres {
 
   private final JdbcClient jdbc;
   private final ChromeLessons chromeLessons;
+  private final AfterResponse afterResponse;
   private final int port;
 
-  HonoRecordTest(JdbcClient jdbc, ChromeLessons chromeLessons, @LocalServerPort int port) {
+  HonoRecordTest(
+      JdbcClient jdbc,
+      ChromeLessons chromeLessons,
+      AfterResponse afterResponse,
+      @LocalServerPort int port) {
     this.jdbc = jdbc;
     this.chromeLessons = chromeLessons;
+    this.afterResponse = afterResponse;
     this.port = port;
   }
 
@@ -123,6 +132,7 @@ class HonoRecordTest extends SharedPostgres {
     Request request = exchange.request();
     Answer recorded = exchange.answer();
     HttpResponse<String> answer = send(request);
+    assertThat(afterResponse.settlesWithin(SETTLES_WITHIN)).as("the work of %s", request).isTrue();
 
     assertThat(answer.statusCode()).as("the status of %s", request).isEqualTo(recorded.status());
     assertThat(answer.headers().allValues(HttpHeaders.SET_COOKIE))
