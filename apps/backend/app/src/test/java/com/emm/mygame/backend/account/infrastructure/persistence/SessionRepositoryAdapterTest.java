@@ -4,23 +4,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
+import com.emm.mygame.backend.account.domain.PlayerId;
+import com.emm.mygame.backend.account.domain.Session;
 import com.emm.mygame.backend.account.domain.SessionRepository;
+import com.emm.mygame.backend.account.domain.SessionRepositoryContractTest;
 import com.emm.mygame.backend.account.domain.TokenDigest;
-import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.hibernate.cfg.JdbcSettings;
+import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 class SessionRepositoryAdapterTest extends SharedPostgres {
 
-  private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
-  private static final Instant TOMORROW = NOW.plus(Duration.ofDays(1));
-  private static final Instant NEXT_WEEK = NOW.plus(Duration.ofDays(7));
-  private static final TokenDigest PHONE = TokenDigest.of("phone-session");
-  private static final TokenDigest LAPTOP = TokenDigest.of("laptop-session");
+  private static final Instant EXPIRY = Instant.parse("2026-12-21T08:00:00Z");
+  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
   private final SessionRepository sessions;
   private final JdbcClient jdbc;
@@ -30,31 +37,60 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
     this.jdbc = jdbc;
   }
 
+  @TestConfiguration
+  static class RecordedStatements {
+
+    @Bean
+    HibernatePropertiesCustomizer recordStatements() {
+      StatementInspector inspector =
+          sql -> {
+            STATEMENTS.add(sql);
+            return sql;
+          };
+      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
+    }
+  }
+
   @BeforeEach
-  void sign_ana_in_twice() {
+  void clear_the_accounts() {
     AccountRows.clear(jdbc);
+  }
+
+  @Test
+  void opens_a_session_with_one_insert_and_no_select() {
     AccountRows.register(jdbc, AccountRows.ANA, "es");
-    AccountRows.openSession(jdbc, PHONE, TOMORROW);
-    AccountRows.openSession(jdbc, LAPTOP, TOMORROW);
+    STATEMENTS.clear();
+
+    sessions.open(new Session(TokenDigest.of("phone-session"), AccountRows.ANA, EXPIRY));
+
+    assertThat(STATEMENTS)
+        .singleElement()
+        .asString()
+        .startsWithIgnoringCase("insert into sessions");
   }
 
   @Test
-  void a_renewal_answers_the_player_of_the_session() {
-    assertThat(sessions.renew(PHONE, NOW, NEXT_WEEK)).contains(AccountRows.ANA);
+  void stores_the_digest_and_never_the_token() {
+    AccountRows.register(jdbc, AccountRows.ANA, "es");
+
+    sessions.open(new Session(TokenDigest.of("phone-session"), AccountRows.ANA, EXPIRY));
+
+    assertThat(jdbc.sql("select sessions::text from sessions").query(String.class).single())
+        .contains("7f96289052a1729f41b97d8633b67d4b21b339d7fab08a92370a6c3703ef1647")
+        .doesNotContain("phone-session");
   }
 
-  @Test
-  void a_renewal_moves_the_expiry_of_no_other_session() {
-    sessions.renew(PHONE, NOW, NEXT_WEEK);
+  @Nested
+  class OnPostgres extends SessionRepositoryContractTest {
 
-    assertThat(AccountRows.sessionExpiry(jdbc, LAPTOP)).contains(TOMORROW);
-  }
+    @Override
+    protected SessionRepository sessions() {
+      return sessions;
+    }
 
-  @Test
-  void closing_a_session_leaves_the_players_other_one_open() {
-    sessions.close(PHONE);
-
-    assertThat(AccountRows.sessionExpiry(jdbc, PHONE)).isEmpty();
-    assertThat(AccountRows.sessionExpiry(jdbc, LAPTOP)).contains(TOMORROW);
+    @Override
+    protected void register(PlayerId id) {
+      AccountRows.register(jdbc, id, "es");
+    }
   }
 }

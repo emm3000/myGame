@@ -12,6 +12,15 @@ import org.springframework.transaction.annotation.Transactional;
 interface SessionJpaRepository extends JpaRepository<SessionEntity, String> {
 
   @Transactional
+  @Modifying
+  @Query(
+      """
+      insert into SessionEntity (tokenDigest, playerId, expiresAt)
+      values (:tokenDigest, :playerId, :expiresAt)
+      """)
+  void open(String tokenDigest, UUID playerId, Instant expiresAt);
+
+  @Transactional
   @NativeQuery(
       """
       update sessions set expires_at = :expiresAt
@@ -24,4 +33,9 @@ interface SessionJpaRepository extends JpaRepository<SessionEntity, String> {
   @Modifying
   @Query("delete from SessionEntity where tokenDigest = :tokenDigest")
   void close(String tokenDigest);
+
+  @Transactional
+  @Modifying
+  @Query("delete from SessionEntity where playerId = :playerId")
+  void closeSessionsOf(UUID playerId);
 }
