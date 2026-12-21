@@ -2,6 +2,8 @@ package com.emm.mygame.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.account.domain.PlayerId;
+import com.emm.mygame.backend.account.domain.PlayerIdGenerator;
 import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenGenerator;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -41,9 +44,11 @@ class HonoRecordTest extends SharedPostgres {
   private static final JsonMapper JSON = new JsonMapper();
   private static final AtomicReference<Instant> SITTING_INSTANT = new AtomicReference<>();
   private static final AtomicInteger TOKENS_ISSUED = new AtomicInteger();
+  private static final AtomicInteger IDS_ISSUED = new AtomicInteger();
 
   @TestBean private Clock clock;
   @TestBean private TokenGenerator tokens;
+  @TestBean private PlayerIdGenerator ids;
 
   private final JdbcClient jdbc;
   private final ChromeLessons chromeLessons;
@@ -62,6 +67,13 @@ class HonoRecordTest extends SharedPostgres {
 
   static TokenGenerator tokens() {
     return () -> new Token("record-token-" + TOKENS_ISSUED.incrementAndGet());
+  }
+
+  static PlayerIdGenerator ids() {
+    return () ->
+        new PlayerId(
+            UUID.fromString(
+                "00000000-0000-4000-8000-%012d".formatted(IDS_ISSUED.incrementAndGet())));
   }
 
   private record Request(String method, String path, Map<String, String> headers, String body) {
@@ -98,6 +110,7 @@ class HonoRecordTest extends SharedPostgres {
   void java_answers_a_recorded_sitting_as_hono_did(Sitting sitting) throws Exception {
     SITTING_INSTANT.set(Instant.parse(sitting.instant()));
     TOKENS_ISSUED.set(0);
+    IDS_ISSUED.set(0);
     jdbc.sql("truncate players cascade").update();
     sitting.seeds().forEach(seed -> jdbc.sql(seed).update());
 

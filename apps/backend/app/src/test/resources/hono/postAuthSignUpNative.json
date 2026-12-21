@@ -1,0 +1,307 @@
+[
+  {
+    "instant": "2026-12-20T08:00:00Z",
+    "seeds": [],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"Ana@example.com\",\"password\":\"piedra-y-oro\",\"scaffold\":\"es\",\"remember\":true}"
+        },
+        "answer": {
+          "status": 201,
+          "setCookies": [],
+          "body": "{\"token\":\"record-token-1\",\"player\":{\"id\":\"00000000-0000-4000-8000-000000000001\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":0,\"chromePhase\":\"scaffold\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/verify-email",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"token\":\"record-token-2\"}"
+        },
+        "answer": {
+          "status": 204,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"Ana@example.com\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=record-token-3; Max-Age=2592000; Path=/; Expires=Tue, 19 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"id\":\"00000000-0000-4000-8000-000000000001\",\"email\":\"Ana@example.com\",\"emailVerified\":true,\"scaffold\":\"es\",\"scaffoldVersion\":0,\"chromePhase\":\"scaffold\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"aNA@EXAMPLE.com\",\"password\":\"piedra-y-oro\",\"scaffold\":\"es\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"EmailTaken\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"not-an-email\",\"password\":\"piedra-y-oro\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"MalformedEmail\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\" ben@example.com\",\"password\":\"piedra-y-oro\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"MalformedEmail\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\\n\",\"password\":\"piedra-y-oro\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"MalformedEmail\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"password\":\"corta77\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"WeakPassword\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"not-an-email\",\"password\":\"corta77\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": "{\"kind\":\"MalformedEmail\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"password\":\"piedra-y-oro\",\"scaffold\":\"fr\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"password\":\"piedra-y-oro\",\"scaffold\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"password\":\"piedra-y-oro\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"password\":1234567890,\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/sign-up/native",
+          "headers": {}
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-up/native",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ben@example.com\",\"password\":\"piedra-y-oro\",\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 201,
+          "setCookies": [],
+          "body": "{\"token\":\"record-token-4\",\"player\":{\"id\":\"00000000-0000-4000-8000-000000000003\",\"email\":\"ben@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":0,\"chromePhase\":\"english\"}}"
+        }
+      }
+    ]
+  }
+]
