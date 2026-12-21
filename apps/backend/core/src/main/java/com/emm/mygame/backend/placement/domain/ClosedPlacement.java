@@ -1,3 +1,10 @@
 package com.emm.mygame.backend.placement.domain;
 
-public record ClosedPlacement() implements PlacementView {}
+import java.util.List;
+
+public record ClosedPlacement(List<PlacementScore> scores) implements PlacementView {
+
+  public ClosedPlacement {
+    scores = List.copyOf(scores);
+  }
+}

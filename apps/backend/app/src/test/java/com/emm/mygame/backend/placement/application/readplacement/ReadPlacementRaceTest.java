@@ -68,7 +68,9 @@ class ReadPlacementRaceTest extends SharedPostgres {
   void a_read_that_waited_answers_with_the_band_started_meanwhile() {
     Race<PlacementView> race = raceAReadAgainst(this::startBandOne);
 
-    assertThat(race.second()).succeedsWithin(READ_ENDS_WITHIN).isEqualTo(new ClosedPlacement());
+    assertThat(race.second())
+        .succeedsWithin(READ_ENDS_WITHIN)
+        .isEqualTo(new ClosedPlacement(List.of()));
   }
 
   @Test

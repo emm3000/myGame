@@ -9,6 +9,7 @@ import com.emm.mygame.backend.placement.domain.PlacementOffer;
 import com.emm.mygame.backend.placement.domain.PlacementRepository;
 import com.emm.mygame.backend.placement.domain.PlacementView;
 import com.emm.mygame.backend.placement.domain.PlacementViews;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +46,6 @@ public class ReadPlacement {
 
   private PlacementView viewWithoutPlacement(PlayerId playerId) {
     boolean isOffered = offer.isOpenTo(bandStarts.startsOf(playerId));
-    return isOffered ? new OfferedPlacement() : new ClosedPlacement();
+    return isOffered ? new OfferedPlacement() : new ClosedPlacement(List.of());
   }
 }

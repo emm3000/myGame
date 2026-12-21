@@ -20,6 +20,15 @@ const takePlacement = (wordIds: ReadonlyArray<string>): ReadonlyArray<string> =>
   ),
 ]
 
+const drawBandTwo = `INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('${ana}', 2, 1, 'word-32'), ('${ana}', 2, 2, 'word-33')`
+
+const scoreBand = (band: number, score: number, takenAt: string): string =>
+  `INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('${ana}', ${band}, ${score}, '${takenAt}')`
+
+const takeTwoBands: ReadonlyArray<string> = [...takePlacement(['word-1']), drawBandTwo]
+const wholeSecond = '2026-12-02T08:10:00Z'
+const withMicroseconds = '2026-12-02T08:20:00.120987Z'
+
 const twoWordsOfOneGloss = ['word-1', 'word-2']
 const drawnWords = [...twoWordsOfOneGloss, 'word-gone', 'word-3', 'word-4', 'word-5', 'word-6']
 
@@ -82,6 +91,26 @@ export const getPlacement: RouteSittings = [
   {
     instant,
     seeds: [...seedAna, ...takePlacement(['word-gone'])],
+    exchanges: [askPlacement('GET', liveBearer)],
+  },
+  {
+    instant,
+    seeds: [...seedAna, ...takeTwoBands, scoreBand(1, 28, wholeSecond)],
+    exchanges: [askPlacement('GET', liveBearer)],
+  },
+  {
+    instant,
+    seeds: [...seedAna, ...takeTwoBands, scoreBand(1, 29, wholeSecond)],
+    exchanges: [askPlacement('GET', liveBearer)],
+  },
+  {
+    instant,
+    seeds: [
+      ...seedAna,
+      ...takeTwoBands,
+      scoreBand(2, 12, withMicroseconds),
+      scoreBand(1, 30, wholeSecond),
+    ],
     exchanges: [askPlacement('GET', liveBearer)],
   },
 ]

@@ -16,6 +16,9 @@ public record TakenPlacement(
   }
 
   public Optional<PlacementSample> askedSample(List<BandStart> starts) {
+    if (!scores.stream().allMatch(PlacementScore::isPlacedOut)) {
+      return Optional.empty();
+    }
     return samples.stream()
         .filter(sample -> !isScored(sample.band()))
         .findFirst()

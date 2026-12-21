@@ -28,6 +28,11 @@ public abstract class PlacementRepositoryContractTest {
   private static final PlacementSample BAND_TWO_SAMPLE =
       new PlacementSample(Band.TWO, List.of("word-301", "word-205"));
 
+  private static final PlacementScore BAND_ONE_SCORE =
+      new PlacementScore(Band.ONE, 29, Instant.parse("2026-12-20T09:10:00Z"));
+  private static final PlacementScore BAND_TWO_SCORE =
+      new PlacementScore(Band.TWO, 12, Instant.parse("2026-12-20T09:20:00.789Z"));
+
   protected abstract PlacementRepository placements();
 
   @Test
@@ -83,6 +88,53 @@ public abstract class PlacementRepositoryContractTest {
   }
 
   @Test
+  void finds_the_scores_in_band_order_with_their_instants() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE, BAND_TWO_SAMPLE));
+
+    placements().addScore(ANA, BAND_TWO_SCORE);
+    placements().addScore(ANA, BAND_ONE_SCORE);
+
+    assertThat(scoresOf(ANA)).containsExactly(BAND_ONE_SCORE, BAND_TWO_SCORE);
+  }
+
+  @Test
+  void finds_the_scores_a_placement_was_added_with() {
+    placements()
+        .add(ANA, new TakenPlacement(BEGUN_AT, List.of(BAND_ONE_SAMPLE), List.of(BAND_ONE_SCORE)));
+
+    assertThat(scoresOf(ANA)).containsExactly(BAND_ONE_SCORE);
+  }
+
+  @Test
+  void keeps_the_scores_of_one_player_from_another() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+    placements().add(BRUNO, taken(BAND_ONE_SAMPLE));
+
+    placements().addScore(BRUNO, BAND_ONE_SCORE);
+
+    assertThat(scoresOf(ANA)).isEmpty();
+  }
+
+  @Test
+  void refuses_a_second_score_for_a_band() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+    placements().addScore(ANA, BAND_ONE_SCORE);
+
+    assertThatThrownBy(() -> placements().addScore(ANA, laterScoreOfBandOne()))
+        .isInstanceOf(PlacementScoreAlreadyStoredException.class);
+  }
+
+  @Test
+  void leaves_the_first_score_as_it_was_when_a_second_is_refused() {
+    placements().add(ANA, taken(BAND_ONE_SAMPLE));
+    placements().addScore(ANA, BAND_ONE_SCORE);
+
+    catchThrowable(() -> placements().addScore(ANA, laterScoreOfBandOne()));
+
+    assertThat(scoresOf(ANA)).containsExactly(BAND_ONE_SCORE);
+  }
+
+  @Test
   void keeps_the_placement_of_one_player_from_another() {
     placements().add(ANA, FIRST_SKIP);
     placements().add(BRUNO, LATER_SKIP);
@@ -105,6 +157,17 @@ public abstract class PlacementRepositoryContractTest {
     catchThrowable(() -> placements().add(ANA, LATER_SKIP));
 
     assertThat(placements().find(ANA)).contains(FIRST_SKIP);
+  }
+
+  private List<PlacementScore> scoresOf(PlayerId playerId) {
+    return assertThat(placements().find(playerId))
+        .get(InstanceOfAssertFactories.type(TakenPlacement.class))
+        .actual()
+        .scores();
+  }
+
+  private static PlacementScore laterScoreOfBandOne() {
+    return new PlacementScore(Band.ONE, 3, Instant.parse("2026-12-21T09:10:00Z"));
   }
 
   private static Placement taken(PlacementSample... samples) {

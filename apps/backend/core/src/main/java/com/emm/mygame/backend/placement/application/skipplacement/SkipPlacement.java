@@ -7,6 +7,7 @@ import com.emm.mygame.backend.placement.domain.PlacementRepository;
 import com.emm.mygame.backend.placement.domain.PlacementView;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
 import java.time.Clock;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,6 @@ public class SkipPlacement {
     players.lock(command.playerId());
     admission.admit(command.playerId());
     placements.add(command.playerId(), new SkippedPlacement(clock.instant()));
-    return new ClosedPlacement();
+    return new ClosedPlacement(List.of());
   }
 }

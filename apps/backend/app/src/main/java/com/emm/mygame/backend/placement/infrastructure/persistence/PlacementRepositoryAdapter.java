@@ -5,6 +5,8 @@ import com.emm.mygame.backend.placement.domain.Placement;
 import com.emm.mygame.backend.placement.domain.PlacementAlreadyStoredException;
 import com.emm.mygame.backend.placement.domain.PlacementRepository;
 import com.emm.mygame.backend.placement.domain.PlacementSample;
+import com.emm.mygame.backend.placement.domain.PlacementScore;
+import com.emm.mygame.backend.placement.domain.PlacementScoreAlreadyStoredException;
 import com.emm.mygame.backend.placement.domain.SkippedPlacement;
 import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import java.time.Instant;
@@ -18,10 +20,15 @@ class PlacementRepositoryAdapter implements PlacementRepository {
 
   private final PlacementJpaRepository placements;
   private final PlacementWordJpaRepository words;
+  private final PlacementScoreJpaRepository scores;
 
-  PlacementRepositoryAdapter(PlacementJpaRepository placements, PlacementWordJpaRepository words) {
+  PlacementRepositoryAdapter(
+      PlacementJpaRepository placements,
+      PlacementWordJpaRepository words,
+      PlacementScoreJpaRepository scores) {
     this.placements = placements;
     this.words = words;
+    this.scores = scores;
   }
 
   @Override
@@ -31,7 +38,7 @@ class PlacementRepositoryAdapter implements PlacementRepository {
         .map(stored ->
             switch (stored.kind()) {
               case SKIPPED -> PlacementMapper.toSkipped(stored);
-              case TAKEN -> PlacementMapper.toTaken(stored, wordsOf(playerId));
+              case TAKEN -> PlacementMapper.toTaken(stored, wordsOf(playerId), scoresOf(playerId));
             });
   }
 
@@ -41,18 +48,40 @@ class PlacementRepositoryAdapter implements PlacementRepository {
     switch (placement) {
       case SkippedPlacement(Instant skippedAt) ->
           insert(playerId, PlacementKind.SKIPPED, skippedAt);
-      case TakenPlacement(Instant begunAt, List<PlacementSample> samples, _) -> {
+      case TakenPlacement(
+              Instant begunAt,
+              List<PlacementSample> samples,
+              List<PlacementScore> taken) -> {
         insert(playerId, PlacementKind.TAKEN, begunAt);
         words.saveAllAndFlush(
             samples.stream()
                 .flatMap(sample -> PlacementWordMapper.toEntities(playerId, sample).stream())
                 .toList());
+        taken.forEach(score -> addScore(playerId, score));
       }
+    }
+  }
+
+  @Override
+  @Transactional
+  public void addScore(PlayerId playerId, PlacementScore score) {
+    int inserted =
+        scores.addIfAbsent(
+            playerId.value(),
+            PlacementWordMapper.storedNumberOf(score.band()),
+            score.score(),
+            score.takenAt());
+    if (inserted == 0) {
+      throw new PlacementScoreAlreadyStoredException();
     }
   }
 
   private List<PlacementWordEntity> wordsOf(PlayerId playerId) {
     return words.findByIdPlayerIdOrderByIdBandAscIdPositionAsc(playerId.value());
+  }
+
+  private List<PlacementScoreEntity> scoresOf(PlayerId playerId) {
+    return scores.findByIdPlayerIdOrderByIdBandAsc(playerId.value());
   }
 
   private void insert(PlayerId playerId, PlacementKind kind, Instant decidedAt) {

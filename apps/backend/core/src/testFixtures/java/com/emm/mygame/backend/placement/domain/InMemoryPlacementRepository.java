@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class InMemoryPlacementRepository implements PlacementRepository {
 
@@ -24,6 +25,19 @@ public class InMemoryPlacementRepository implements PlacementRepository {
     }
   }
 
+  @Override
+  public void addScore(PlayerId playerId, PlacementScore score) {
+    if (!(placements.get(playerId) instanceof TakenPlacement taken)) {
+      throw new IllegalStateException("The player has no taken placement");
+    }
+    if (taken.scores().stream().anyMatch(stored -> stored.band() == score.band())) {
+      throw new PlacementScoreAlreadyStoredException();
+    }
+    List<PlacementScore> scores = Stream.concat(taken.scores().stream(), Stream.of(score)).toList();
+    placements.put(
+        playerId, asStored(new TakenPlacement(taken.begunAt(), taken.samples(), scores)));
+  }
+
   private static Placement asStored(Placement placement) {
     return switch (placement) {
       case SkippedPlacement skipped -> skipped;
@@ -31,8 +45,12 @@ public class InMemoryPlacementRepository implements PlacementRepository {
               Instant begunAt,
               List<PlacementSample> samples,
               List<PlacementScore> scores) ->
-          new TakenPlacement(begunAt, inBandOrder(samples), scores);
+          new TakenPlacement(begunAt, inBandOrder(samples), scoresInBandOrder(scores));
     };
+  }
+
+  private static List<PlacementScore> scoresInBandOrder(List<PlacementScore> scores) {
+    return scores.stream().sorted(Comparator.comparing(PlacementScore::band)).toList();
   }
 
   private static List<PlacementSample> inBandOrder(List<PlacementSample> samples) {

@@ -5,7 +5,7 @@ import com.emm.mygame.backend.placement.domain.AskingPlacement;
 import java.util.List;
 
 record AskingPlacementResponse(
-    String kind, int band, List<PlacementItemResponse> items, List<Object> scores)
+    String kind, int band, List<PlacementItemResponse> items, List<PlacementScoreResponse> scores)
     implements PlacementResponse {
 
   AskingPlacementResponse {
@@ -20,10 +20,10 @@ record AskingPlacementResponse(
         asking.questions().stream()
             .map(question -> PlacementItemResponse.of(question, asking.scaffold()))
             .toList(),
-        List.of());
+        asking.scores().stream().map(PlacementScoreResponse::of).toList());
   }
 
-  private static int numberOf(Band band) {
+  static int numberOf(Band band) {
     return switch (band) {
       case ONE -> 1;
       case TWO -> 2;

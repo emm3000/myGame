@@ -8,4 +8,6 @@ public interface PlacementRepository {
   Optional<Placement> find(PlayerId playerId);
 
   void add(PlayerId playerId, Placement placement);
+
+  void addScore(PlayerId playerId, PlacementScore score);
 }
