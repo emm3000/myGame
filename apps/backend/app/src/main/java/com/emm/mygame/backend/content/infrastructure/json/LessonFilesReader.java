@@ -38,7 +38,10 @@ class LessonFilesReader {
       lessons.add(lessonNamed(lessonId, entries));
     }
     GrammarFile grammar = parsed(file("grammar.json"), json.readerFor(GrammarFile.class));
-    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords(), teachingList());
+    HeadwordList headwords = parsedList(file("ngsl-1.2.csv"), HeadwordList::parse);
+    TeachingList teachingList =
+        parsedList(file("ngsl-1.2-lemmatized-for-teaching.csv"), TeachingList::parse);
+    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords, teachingList);
   }
 
   private LessonOfFiles lessonNamed(String lessonId, Map<String, LexiconEntry> entries)
@@ -59,18 +62,13 @@ class LessonFilesReader {
         lessonId, lesson.theme(), lesson.wordIds().stream().map(entries::get).toList());
   }
 
-  private HeadwordList headwords() throws IOException {
-    Resource file = file("ngsl-1.2.csv");
+  private <T> T parsedList(Resource file, Function<String, T> parse) throws IOException {
+    String csv = file.getContentAsString(StandardCharsets.UTF_8);
     try {
-      return HeadwordList.parse(file.getContentAsString(StandardCharsets.UTF_8));
+      return parse.apply(csv);
     } catch (IllegalArgumentException malformed) {
       throw malformed(file, malformed);
     }
-  }
-
-  private TeachingList teachingList() throws IOException {
-    Resource file = file("ngsl-1.2-lemmatized-for-teaching.csv");
-    return TeachingList.parse(file.getContentAsString(StandardCharsets.UTF_8));
   }
 
   private <T> T parsed(Resource file, ObjectReader reader) throws IOException {
