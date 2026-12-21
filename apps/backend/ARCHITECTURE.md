@@ -51,7 +51,8 @@ One row per port, in alphabetical order. The port and its types sit in `account.
 | `AccountTokenRepository` | `AccountToken`, which a link's token redeems, with its `TokenDigest` and `AccountTokenKind` |
 | `PasswordHasher` | `PasswordHash`; the port makes one and checks a password against one, or against a decoy when none is stored. In `account.infrastructure.security`, `SpringSecurityPasswordHasher`, its adapter, which makes its decoy when it is built, and `PasswordHasherConfiguration`, the one place that writes the Argon2id cost, Hono's. `PasswordHasherConfigurationTest` also reads the cost from a hash and verifies one Node wrote |
 | `PlayerRepository` | `Player` and its `PlayerId`; its `lock` makes two mutations of one player wait for each other |
-| `SessionRepository` | `Session`, which lives 30 days from its last renewal; it has no mapper, since `SessionJpaRepository` renews it with one `UPDATE … RETURNING` and never loads the entity |
+| `SessionRepository` | `Session`, which lives 30 days from its last renewal; it has no mapper, since `SessionJpaRepository` opens it with one `INSERT`, renews it with one `UPDATE … RETURNING` and never loads the entity |
+| `TokenGenerator` | `Token`, whose `toString` is redacted: the one source of session and account tokens. In `account.infrastructure.security`, `SecureRandomTokenGenerator`, its adapter. Its fake hands out the tokens a test names, so the two share no contract |
 
 ## The tests
 
@@ -62,5 +63,5 @@ One row per port, in alphabetical order. The port and its types sit in `account.
 | `com.emm.mygame.backend.platform.infrastructure.persistence` | `DataSourceTest`, the pool's values on Postgres, `BaselineTest`, the tables the baseline builds, and `SchemaValidationTest`, where an entity with no table stops the start |
 | `app/src/test/resources` | What `pnpm --filter @mygame/api backend:print` writes, never edited by hand: `db/migration/V1__baseline.sql`, the schema Drizzle's migrations build; `hono/<route>.json`, one file per route, what Hono answered to each request of the route's sittings; and `printed-at.txt`, the commit of `trunk` they were all printed at |
 | `com.emm.mygame.fixtures` | The classes `ArchitectureRulesTest` checks the rules against, and `UnmigratedEntity`, the entity `SchemaValidationTest` scans; outside `com.emm.mygame.backend`, so no other test's context finds it |
-| `core`, `src/test` | The use case's tests on the fakes and a fixed clock, with no Spring context, and each fake under its port's contract |
-| `com.emm.mygame.backend.account` | `AccountRows`, the rows a test on Postgres starts from; under it, each adapter against its port's contract, or by a test of its own for the sessions, each route with a use case through MockMvc, and the session filter's parts and, on a real port, its one renewal |
+| `core`, `src/test` | The use case's tests on the fakes and a fixed clock, with no Spring context, and each fake under its port's contract, or by a test of its own for the tokens |
+| `com.emm.mygame.backend.account` | `AccountRows`, the rows a test on Postgres starts from; under it, each adapter against its port's contract, or by a test of its own for the tokens, each route with a use case through MockMvc, and the session filter's parts and, on a real port, its one renewal |
