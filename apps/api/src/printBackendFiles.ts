@@ -9,12 +9,12 @@ import {
   recreateDatabase,
   siblingDatabaseUrl,
 } from '#platform/infrastructure/persistence/recreateDatabase'
-import { chromeLessonIdsOf } from './chromeLessonIdsOf'
 import { dumpSchema } from './dumpSchema'
 import { firstDifferingLineOf } from './firstDifferingLineOf'
 import { DeclaredOperationsSchema } from './missingStatusesOf'
 import { recordContent } from './recordContent'
 import { type RecordedSitting, recordSittings } from './recordSittings'
+import { replaceFolder } from './replaceFolder'
 import { writeRecordFiles } from './writeRecordFiles'
 
 const withClient = async (
@@ -42,9 +42,6 @@ const writeBackendFile = (file: string, text: string): void => {
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, text)
 }
-
-const writeChromeLessons = (file: string, contentDirectory: string): void =>
-  writeBackendFile(file, `${JSON.stringify(chromeLessonIdsOf(contentDirectory), null, 2)}\n`)
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl || !['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)) {
@@ -77,6 +74,6 @@ const openApiDocument = DeclaredOperationsSchema.parse(
 )
 writeRecordFiles(join(testResources, 'hono'), records, openApiDocument)
 writeBackendFile(join(testResources, 'db/migration/V1__baseline.sql'), baseline)
-writeChromeLessons(join(shippedResources, 'shipped-chrome-lessons.json'), shippedContent)
-writeChromeLessons(join(testResources, 'record-chrome-lessons.json'), recordContent)
+replaceFolder(join(shippedContent, 'lessons'), join(shippedResources, 'lessons'))
+replaceFolder(join(recordContent, 'lessons'), join(testResources, 'record-lessons'))
 writeBackendFile(join(testResources, 'printed-at.txt'), printedAt)

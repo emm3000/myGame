@@ -1,0 +1,8 @@
+[
+  {
+    "id": "text-1",
+    "fromLessonId": "lesson-1",
+    "title": "Home",
+    "sentences": ["This is my home."]
+  }
+]

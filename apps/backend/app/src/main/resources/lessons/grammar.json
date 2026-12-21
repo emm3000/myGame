@@ -1,0 +1,441 @@
+{
+  "structures": [
+    {
+      "name": "Present of be, with not",
+      "cefr": "A1.1",
+      "cefrjItem": "58",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["be", "not"],
+      "inflections": ["am", "is", "are", "'m", "'re", "'s", "n't"]
+    },
+    {
+      "name": "Subject pronouns",
+      "cefr": "A1.1",
+      "cefrjItem": "1",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["I", "you", "he", "she", "it", "we", "they"],
+      "inflections": []
+    },
+    {
+      "name": "Possessive determiners",
+      "cefr": "A1.1",
+      "cefrjItem": "6",
+      "admittingLessonId": "lesson-1",
+      "frameWords": [],
+      "inflections": ["my", "your", "his", "her", "its", "our", "their", "possessive 's"]
+    },
+    {
+      "name": "Object pronouns",
+      "cefr": "A1.1",
+      "cefrjItem": "7",
+      "admittingLessonId": "lesson-1",
+      "frameWords": [],
+      "inflections": ["me", "him", "us", "them"]
+    },
+    {
+      "name": "Indefinite article",
+      "cefr": "A1.1",
+      "cefrjItem": "13",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["a"],
+      "inflections": ["an"]
+    },
+    {
+      "name": "Definite article",
+      "cefr": "A1.1",
+      "cefrjItem": "14",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["the"],
+      "inflections": []
+    },
+    {
+      "name": "Noun plurals",
+      "cefr": "Pre-A1",
+      "admittingLessonId": "lesson-1",
+      "frameWords": [],
+      "inflections": ["plural"]
+    },
+    {
+      "name": "Demonstratives this and that",
+      "cefr": "A1.1",
+      "cefrjItem": "8",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["this", "that"],
+      "inflections": []
+    },
+    {
+      "name": "Prepositions",
+      "cefr": "A1.1",
+      "cefrjItem": "21",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["of", "in", "for", "on", "with", "at", "from", "by", "about", "into", "over"],
+      "inflections": []
+    },
+    {
+      "name": "To-infinitive",
+      "cefr": "A1.1",
+      "cefrjItem": "88",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["to"],
+      "inflections": []
+    },
+    {
+      "name": "Particles of phrasal verbs",
+      "cefr": "A1.1",
+      "cefrjItem": "55",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["up", "out"],
+      "inflections": []
+    },
+    {
+      "name": "Coordinating conjunctions",
+      "cefr": "A1.1",
+      "cefrjItem": "150",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["and", "but", "or", "so"],
+      "inflections": []
+    },
+    {
+      "name": "Subordinate clauses with after, because, than and where",
+      "cefr": "A1.1",
+      "cefrjItem": "161",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["after", "because", "than", "where"],
+      "inflections": []
+    },
+    {
+      "name": "Relative that, as subject",
+      "cefr": "A1.1",
+      "cefrjItem": "174",
+      "admittingLessonId": "lesson-1",
+      "frameWords": [],
+      "inflections": []
+    },
+    {
+      "name": "Present simple with have and lexical verbs",
+      "cefr": "A1.1",
+      "cefrjItem": "59",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["have"],
+      "inflections": []
+    },
+    {
+      "name": "Present simple, third person singular",
+      "cefr": "A1.1",
+      "cefrjItem": "60",
+      "admittingLessonId": "lesson-1",
+      "frameWords": [],
+      "inflections": ["-s", "has", "does"]
+    },
+    {
+      "name": "Questions and negatives with do",
+      "cefr": "A1.2",
+      "cefrjItem": "59-2",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["do"],
+      "inflections": []
+    },
+    {
+      "name": "Determiners some, any and all",
+      "cefr": "A1.1",
+      "cefrjItem": "15",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["some", "any", "all"],
+      "inflections": []
+    },
+    {
+      "name": "Questions with what",
+      "cefr": "A1.1",
+      "cefrjItem": "239",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["what"],
+      "inflections": []
+    },
+    {
+      "name": "Quantifiers much, many and more",
+      "cefr": "A2.2",
+      "cefrjItem": "18",
+      "admittingLessonId": "lesson-1",
+      "frameWords": ["much", "many", "more"],
+      "inflections": []
+    },
+    {
+      "name": "Determiner no",
+      "cefr": "A1.2",
+      "cefrjItem": "16",
+      "admittingLessonId": "lesson-4",
+      "frameWords": ["no"],
+      "inflections": []
+    },
+    {
+      "name": "Future with will",
+      "cefr": "A2.1",
+      "cefrjItem": "69",
+      "admittingLessonId": "lesson-5",
+      "frameWords": ["will"],
+      "inflections": ["'ll"]
+    },
+    {
+      "name": "Modal have to",
+      "cefr": "A2.2",
+      "cefrjItem": "127",
+      "admittingLessonId": "lesson-5",
+      "frameWords": [],
+      "inflections": []
+    },
+    {
+      "name": "Questions and clauses with when",
+      "cefr": "A1.2",
+      "cefrjItem": "155",
+      "admittingLessonId": "lesson-6",
+      "frameWords": ["when"],
+      "inflections": []
+    },
+    {
+      "name": "Modal can",
+      "cefr": "A1.2",
+      "cefrjItem": "123",
+      "admittingLessonId": "lesson-6",
+      "frameWords": ["can"],
+      "inflections": ["cannot"]
+    },
+    {
+      "name": "Relative who",
+      "cefr": "A1.3",
+      "cefrjItem": "172",
+      "admittingLessonId": "lesson-11",
+      "frameWords": ["who"],
+      "inflections": []
+    },
+    {
+      "name": "Past of be",
+      "cefr": "A1.3",
+      "cefrjItem": "64",
+      "admittingLessonId": "lesson-11",
+      "frameWords": [],
+      "inflections": ["was", "were"]
+    },
+    {
+      "name": "Past simple",
+      "cefr": "A1.3",
+      "cefrjItem": "65",
+      "admittingLessonId": "lesson-11",
+      "frameWords": [],
+      "inflections": ["-ed", "did", "had", "irregular past"]
+    },
+    {
+      "name": "Present progressive",
+      "cefr": "A1.3",
+      "cefrjItem": "61",
+      "admittingLessonId": "lesson-11",
+      "frameWords": [],
+      "inflections": ["-ing", "being", "doing", "having"]
+    },
+    {
+      "name": "Comparatives with -er",
+      "cefr": "A1.3",
+      "cefrjItem": "38",
+      "admittingLessonId": "lesson-11",
+      "frameWords": [],
+      "inflections": ["-er"]
+    },
+    {
+      "name": "Superlatives with -est",
+      "cefr": "A1.1",
+      "cefrjItem": "40",
+      "admittingLessonId": "lesson-11",
+      "frameWords": [],
+      "inflections": ["-est"]
+    },
+    {
+      "name": "Superlatives with most",
+      "cefr": "A2.1",
+      "cefrjItem": "41",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["most"],
+      "inflections": []
+    },
+    {
+      "name": "Present perfect",
+      "cefr": "A2.1",
+      "cefrjItem": "62",
+      "admittingLessonId": "lesson-16",
+      "frameWords": [],
+      "inflections": ["been", "done", "past participle"]
+    },
+    {
+      "name": "Modal would",
+      "cefr": "A2.1",
+      "cefrjItem": "142",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["would"],
+      "inflections": []
+    },
+    {
+      "name": "Modal should",
+      "cefr": "A2.1",
+      "cefrjItem": "139",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["should"],
+      "inflections": []
+    },
+    {
+      "name": "Clauses with if",
+      "cefr": "A2.1",
+      "cefrjItem": "156",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["if"],
+      "inflections": []
+    },
+    {
+      "name": "Clauses with as",
+      "cefr": "A2.1",
+      "cefrjItem": "157",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["as"],
+      "inflections": []
+    },
+    {
+      "name": "Modal could",
+      "cefr": "B1.1",
+      "cefrjItem": "124",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["could"],
+      "inflections": []
+    },
+    {
+      "name": "Modal may",
+      "cefr": "B1.1",
+      "cefrjItem": "129",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["may"],
+      "inflections": []
+    },
+    {
+      "name": "Future with be going to",
+      "cefr": "A2.2",
+      "cefrjItem": "122",
+      "admittingLessonId": "lesson-16",
+      "frameWords": [],
+      "inflections": []
+    },
+    {
+      "name": "Determiner other and pronoun others",
+      "cefr": "B1.1",
+      "cefrjItem": "29",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["other"],
+      "inflections": ["others"]
+    },
+    {
+      "name": "Demonstratives these and those",
+      "cefr": "B1.2",
+      "cefrjItem": "12",
+      "admittingLessonId": "lesson-16",
+      "frameWords": [],
+      "inflections": ["these", "those"]
+    },
+    {
+      "name": "Possessive pronouns",
+      "cefr": "B1.2",
+      "cefrjItem": "22",
+      "admittingLessonId": "lesson-16",
+      "frameWords": [],
+      "inflections": ["mine", "yours", "hers", "ours", "theirs"]
+    },
+    {
+      "name": "such with a noun",
+      "cefr": "B2.1",
+      "cefrjItem": "46",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["such"],
+      "inflections": []
+    },
+    {
+      "name": "Relative which",
+      "cefr": "B2.2",
+      "cefrjItem": "173",
+      "admittingLessonId": "lesson-16",
+      "frameWords": ["which"],
+      "inflections": []
+    },
+    {
+      "name": "Object relative that",
+      "cefr": "B2.2",
+      "cefrjItem": "178",
+      "admittingLessonId": "lesson-16",
+      "frameWords": [],
+      "inflections": ["object relative that"]
+    },
+    {
+      "name": "there with be",
+      "cefr": "A1.2",
+      "cefrjItem": "146",
+      "admittingLessonId": "lesson-19",
+      "frameWords": [],
+      "inflections": []
+    }
+  ],
+  "irregularVerbs": [
+    {
+      "lemma": "begin",
+      "past": "began",
+      "pastParticiple": "begun"
+    },
+    {
+      "lemma": "build",
+      "past": "built",
+      "pastParticiple": "built"
+    },
+    {
+      "lemma": "come",
+      "past": "came",
+      "pastParticiple": "come"
+    },
+    {
+      "lemma": "get",
+      "past": "got",
+      "pastParticiple": "gotten"
+    },
+    {
+      "lemma": "go",
+      "past": "went",
+      "pastParticiple": "gone"
+    },
+    {
+      "lemma": "leave",
+      "past": "left",
+      "pastParticiple": "left"
+    },
+    {
+      "lemma": "make",
+      "past": "made",
+      "pastParticiple": "made"
+    },
+    {
+      "lemma": "say",
+      "past": "said",
+      "pastParticiple": "said"
+    },
+    {
+      "lemma": "see",
+      "past": "saw",
+      "pastParticiple": "seen"
+    },
+    {
+      "lemma": "show",
+      "past": "showed",
+      "pastParticiple": "shown"
+    },
+    {
+      "lemma": "take",
+      "past": "took",
+      "pastParticiple": "taken"
+    },
+    {
+      "lemma": "write",
+      "past": "wrote",
+      "pastParticiple": "written"
+    }
+  ]
+}

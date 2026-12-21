@@ -1,0 +1,181 @@
+[
+  {
+    "id": "text-1",
+    "fromLessonId": "lesson-31",
+    "title": "A New Course",
+    "sentences": [
+      "I live in a little old house down by the river.",
+      "Some days the power is off, but the house is my own.",
+      "This fall I started a course at the school.",
+      "On the first day, I asked a man at the power station where the school was.",
+      "He pointed to number 4 on the map, between the farm and the factory.",
+      "I went through the field, and there it was.",
+      "In the course, we talk about the news.",
+      "The people in the course come from many places, such as the city.",
+      "Both of the people I study with help me with the words I don't know.",
+      "Today the mayor came to meet us.",
+      "Before I leave, I put my new words on a list.",
+      "I think this town is a great place to live."
+    ],
+    "noCardSense": ["before"]
+  },
+  {
+    "id": "text-2",
+    "fromLessonId": "lesson-36",
+    "title": "Free Time",
+    "sentences": [
+      "My family came to this town from another country.",
+      "Life here is very different from life in our old city.",
+      "In my free time, I read a book by the river.",
+      "For me, the river is the best part of the town.",
+      "My children play in the big field by the school, and they always come home late.",
+      "One day a week, a woman at the station asks me questions about my country.",
+      "She has a great interest in the world.",
+      "She asks why we came here and what we did in our old country.",
+      "I also like to hear about her family.",
+      "She wants to become a worker at the new factory.",
+      "There is always something new to do here, and I have never had so much free time."
+    ],
+    "noCardSense": ["there"]
+  },
+  {
+    "id": "text-3",
+    "fromLessonId": "lesson-41",
+    "title": "A Small Business",
+    "sentences": [
+      "This month, my friend and I moved to the town to start a business.",
+      "We live in a little house on a high hill, with farms all around it.",
+      "Every day we leave home early and go down to our office by the station.",
+      "We bring food from the farms to the people of the town.",
+      "The office is open all day, and each worker has a job.",
+      "A small group of workers helps us.",
+      "Few people in town have a truck, so they need us.",
+      "While we work, we talk about the news.",
+      "My friend says we must keep some money for the winter.",
+      "Let me tell you what I think: our business might be small, but it is important to the town."
+    ]
+  },
+  {
+    "id": "text-4",
+    "fromLessonId": "lesson-46",
+    "title": "At the Market",
+    "sentences": [
+      "This spring, the town began a new market by the river.",
+      "The government set a goal for it: good food from the farms for every home.",
+      "I love the market, and I go there every week.",
+      "You can buy many kinds of food there.",
+      "To get there, follow the river down the hill and turn at the old factory.",
+      "The children run to the river while we buy food.",
+      "I always have a list in my hand.",
+      "The market seems small, but the fact is, it has a lot of food.",
+      "The office by the market has information about each farm.",
+      "The pay for each worker includes some food.",
+      "The mayor is away this week, but the workers know the plan.",
+      "What will happen in the winter?",
+      "Some people believe the market will close.",
+      "In that case, we will buy food at the farms."
+    ],
+    "noCardSense": ["get"]
+  },
+  {
+    "id": "text-5",
+    "fromLessonId": "lesson-51",
+    "title": "Study Night",
+    "sentences": [
+      "My kids have a big test at school tomorrow, so we studied at home last night.",
+      "They have to remember a lot of words, about half the book.",
+      "One of them knows most of the words, but the other one isn't quite ready.",
+      "After an hour, the other one asked if it was okay to stop for a bit.",
+      "I said yes, and I asked if she needed anything else.",
+      "She wasn't sure, so we just talked.",
+      "After that, we got all our stuff and started again.",
+      "It was sort of late when we stopped, but the kids said thank you.",
+      "At the end of the night, I asked if they were ready, and they both said yeah.",
+      "It was actually a nice night.",
+      "They'll probably do well tomorrow.",
+      "Maybe they'll even like the test."
+    ],
+    "noCardSense": ["one", "just", "got", "end", "last"]
+  },
+  {
+    "id": "text-6",
+    "fromLessonId": "lesson-56",
+    "title": "A Bad Morning",
+    "sentences": [
+      "This morning, there was a problem with my car.",
+      "I don't understand cars, so I asked somebody for help.",
+      "A student from the school came, and we looked at the car together.",
+      "She was pretty sure it was a small issue.",
+      "I had to sit and wait for a minute.",
+      "Then she had an idea, but it was hard to do.",
+      "I was late to the office, so I said sorry.",
+      "I didn't have enough money for a new car, though.",
+      "On the way home, I went to the market, where you can buy food by the pound.",
+      "The student came back at night, and the car is okay now.",
+      "Anyway, I guess everything is good now.",
+      "It was a bad morning, but not a bad day."
+    ],
+    "noCardSense": ["there", "asked", "help"]
+  },
+  {
+    "id": "text-7",
+    "fromLessonId": "lesson-61",
+    "title": "A New Home",
+    "sentences": [
+      "A couple of weeks ago, I came to this town to work on a farm.",
+      "I didn't have a room, and I had nothing to do at night.",
+      "A guy from the farm said I could stay with his family.",
+      "His house isn't far from the farm, so I walk there every morning.",
+      "I wasn't sure whether I had enough money for a room, but he had an idea.",
+      "Now we have a deal.",
+      "I help his family, and I can eat whatever I want.",
+      "Every night, we eat together and watch the news.",
+      "Their kid's team is in the next round, so the whole family will go and watch.",
+      "The kid always says please and thank you.",
+      "I don't mind working on the farm.",
+      "I already love it here.",
+      "It's the best home I have ever had, and it's exactly what I needed."
+    ]
+  },
+  {
+    "id": "text-8",
+    "fromLessonId": "lesson-66",
+    "title": "A Day in the City",
+    "sentences": [
+      "Once a week, I go to the city, on the other side of the river, for a course.",
+      "In today's lesson, there was a term I didn't understand, so I asked about it.",
+      "The answer was clear when I saw an example.",
+      "After that, everybody was able to use it.",
+      "Then I went to the market.",
+      "There were a lot of people in line, so I waited until I was next.",
+      "It was hard to pick what to buy, but I didn't spend much money.",
+      "They didn't have an item I needed, and the next market didn't either.",
+      "A person from the course wanted to speak with me on the phone.",
+      "We only talked for a second, but she said I could start a new course.",
+      "Sometimes the city is hard for me, but I suppose it was a good day."
+    ],
+    "noCardSense": ["there"]
+  },
+  {
+    "id": "text-9",
+    "fromLessonId": "lesson-72",
+    "title": "A Bug Before the Deadline",
+    "sentences": [
+      "I work on a small team, and this week our schedule is full.",
+      "The deadline for the new site is tomorrow.",
+      "This morning, I got an email about a bug.",
+      "At first, I didn't think it was real, but then I saw it too.",
+      "Something was wrong with the system, and I couldn't buy anything on the site.",
+      "It took me an hour to find the reason.",
+      "It was my own change.",
+      "Everybody agreed it made no sense to deploy the site like that.",
+      "Obviously, I had to fix it today.",
+      "A woman on my team had some feedback for me, and then she approved my new change.",
+      "I merged it, and this time it didn't break anything.",
+      "Before I went home, I had to give everybody an update.",
+      "We haven't deployed the site yet, but we're ready.",
+      "I hope tomorrow is a good day."
+    ],
+    "noCardSense": ["before", "site", "first", "too", "took", "change", "made", "like", "time"]
+  }
+]

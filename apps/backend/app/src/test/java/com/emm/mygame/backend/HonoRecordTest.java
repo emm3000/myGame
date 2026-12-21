@@ -40,7 +40,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "mygame.chrome-lessons=classpath:record-chrome-lessons.json")
+    properties = "mygame.lessons=classpath:record-lessons/")
 class HonoRecordTest extends SharedPostgres {
 
   private static final Duration SETTLES_WITHIN = Duration.ofSeconds(10);
