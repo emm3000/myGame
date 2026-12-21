@@ -1,8 +1,7 @@
-package com.emm.mygame.backend.account.application.resendverificationmail;
+package com.emm.mygame.backend.account.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import org.junit.jupiter.api.Test;
 

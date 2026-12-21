@@ -4,34 +4,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
+import com.emm.mygame.backend.account.PoolWatchingMailer;
 import com.emm.mygame.backend.account.domain.AccountToken;
 import com.emm.mygame.backend.account.domain.AccountTokenKind;
 import com.emm.mygame.backend.account.domain.AccountTokenRepository;
 import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.account.domain.TokenGenerator;
-import com.emm.mygame.backend.account.mail.domain.MailDelivery;
-import com.emm.mygame.backend.account.mail.domain.Mailer;
-import com.zaxxer.hikari.HikariDataSource;
 import jakarta.servlet.http.Cookie;
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -40,12 +32,12 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
+@Import(PoolWatchingMailer.UnreachableMailServer.class)
 class ResendVerificationMailControllerTest extends SharedPostgres {
 
   private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
   private static final TokenDigest EARLIER_LINK = TokenDigest.of("earlier-link-token");
   private static final TokenDigest NEW_LINK = TokenDigest.of("new-link-token");
-  private static final List<Integer> CONNECTIONS_IN_USE_AT_EACH_SEND = new CopyOnWriteArrayList<>();
 
   @TestBean private Clock clock;
   @TestBean private TokenGenerator tokens;
@@ -53,26 +45,17 @@ class ResendVerificationMailControllerTest extends SharedPostgres {
   private final MockMvcTester mvc;
   private final JdbcClient jdbc;
   private final AccountTokenRepository accountTokens;
+  private final PoolWatchingMailer mailer;
 
   ResendVerificationMailControllerTest(
-      MockMvcTester mvc, JdbcClient jdbc, AccountTokenRepository accountTokens) {
+      MockMvcTester mvc,
+      JdbcClient jdbc,
+      AccountTokenRepository accountTokens,
+      PoolWatchingMailer mailer) {
     this.mvc = mvc;
     this.jdbc = jdbc;
     this.accountTokens = accountTokens;
-  }
-
-  @TestConfiguration
-  static class UnreachableMailServer {
-
-    @Bean
-    @Primary
-    Mailer unreachableMailer(DataSource dataSource) throws SQLException {
-      HikariDataSource pool = dataSource.unwrap(HikariDataSource.class);
-      return _ -> {
-        CONNECTIONS_IN_USE_AT_EACH_SEND.add(pool.getHikariPoolMXBean().getActiveConnections());
-        return MailDelivery.FAILED;
-      };
-    }
+    this.mailer = mailer;
   }
 
   static Clock clock() {
@@ -85,7 +68,7 @@ class ResendVerificationMailControllerTest extends SharedPostgres {
 
   @BeforeEach
   void send_ana_a_link() {
-    CONNECTIONS_IN_USE_AT_EACH_SEND.clear();
+    mailer.forgetEarlierSends();
     AccountRows.clear(jdbc);
     AccountRows.register(jdbc, AccountRows.ANA);
     AccountRows.openSession(jdbc, TokenDigest.of("phone-session"), NOW.plus(Duration.ofDays(1)));
@@ -111,7 +94,7 @@ class ResendVerificationMailControllerTest extends SharedPostgres {
   void no_connection_of_the_pool_is_in_use_while_the_mail_is_sent() {
     resend();
 
-    assertThat(CONNECTIONS_IN_USE_AT_EACH_SEND).containsExactly(0);
+    assertThat(mailer.connectionsInUseAtEachSend()).containsExactly(0);
   }
 
   @Test

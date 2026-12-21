@@ -12,6 +12,7 @@ import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenDigest;
+import com.emm.mygame.backend.account.domain.VerificationLink;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Clock;
 import java.time.Duration;

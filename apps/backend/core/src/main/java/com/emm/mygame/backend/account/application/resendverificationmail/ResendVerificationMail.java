@@ -8,6 +8,7 @@ import com.emm.mygame.backend.account.domain.PlayerRepository;
 import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.account.domain.TokenGenerator;
+import com.emm.mygame.backend.account.domain.VerificationLink;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;

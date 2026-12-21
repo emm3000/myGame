@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.account.application.sendverificationmail;
 
+import com.emm.mygame.backend.account.domain.VerificationLink;
 import com.emm.mygame.backend.account.domain.WebUrl;
 import com.emm.mygame.backend.account.mail.domain.Mail;
 import com.emm.mygame.backend.account.mail.domain.MailCopy;
@@ -22,8 +23,9 @@ public class SendVerificationMail {
   }
 
   public MailDelivery execute(SendVerificationMailCommand command) {
-    String link = webUrl.value() + "/verify-email?token=" + command.token().value();
-    MailWording wording = mailCopy.verificationMail(command.scaffold(), link);
-    return mailer.send(new Mail(command.email(), wording.subject(), wording.text()));
+    VerificationLink link = command.link();
+    String url = webUrl.value() + "/verify-email?token=" + link.token().value();
+    MailWording wording = mailCopy.verificationMail(link.scaffold(), url);
+    return mailer.send(new Mail(link.email(), wording.subject(), wording.text()));
   }
 }

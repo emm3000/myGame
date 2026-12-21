@@ -1,6 +1,5 @@
-package com.emm.mygame.backend.account.application.resendverificationmail;
+package com.emm.mygame.backend.account.domain;
 
-import com.emm.mygame.backend.account.domain.Token;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 
 public record VerificationLink(String email, Scaffold scaffold, Token token) {
