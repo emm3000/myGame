@@ -15,6 +15,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class FrameCatalogAdapterTest {
 
@@ -75,6 +77,16 @@ class FrameCatalogAdapterTest {
   }
 
   @Test
+  void a_word_after_a_blank_shorter_than_its_answer_links_by_its_form() throws IOException {
+    folder.replace("words.json", "Dinner is in the kitchen.", "The kitchen home.");
+    folder.replace("words.json", "Dinner is in the ____.", "The ____ home.");
+
+    assertThat(tokensOf("lesson-2-1", "The ____ home."))
+        .containsExactly(
+            new PlainText("The ____ "), new LinkedText("home", "lesson-1-1"), new PlainText("."));
+  }
+
+  @Test
   void a_headword_two_cards_teach_links_to_neither() throws IOException {
     folder.replace("words.json", "\"lemma\": \"glass\"", "\"lemma\": \"dinner\"");
 
@@ -128,6 +140,18 @@ class FrameCatalogAdapterTest {
             new PlainText("We ____ after "),
             new LinkedText("dinner", "word-38"),
             new PlainText("2."));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"'s", "-time"})
+  void an_apostrophe_or_a_hyphen_ends_a_word(String ending) throws IOException {
+    folder.replace("words.json", "We ____ after dinner.", "We ____ after dinner" + ending);
+
+    assertThat(tokensOf("word-61", "We ____ after dinner" + ending))
+        .containsExactly(
+            new PlainText("We ____ after "),
+            new LinkedText("dinner", "word-38"),
+            new PlainText(ending));
   }
 
   @Test
