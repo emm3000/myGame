@@ -312,6 +312,8 @@ jobs:
         image: ghcr.io/axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d
         env:
           MP_SMTP_DISABLE_RDNS: "true"
+        ports:
+          - 8025:8025
         options: >-
           --health-cmd "/mailpit readyz"
           --health-interval 2s
@@ -395,6 +397,15 @@ jobs:
               failed=1
             fi
           }
+          mailed() {
+            local address="$1" expected="$2" subjects
+            subjects="$(curl --silent --show-error --max-time 5 --get --data-urlencode "query=to:$address" http://127.0.0.1:8025/api/v1/search | jq --raw-output '[.messages[].Subject] | join(", ")')" || true
+            echo "mail to $address: $subjects"
+            if [ "$subjects" != "$expected" ]; then
+              echo "::error::$address was mailed '$subjects', expected '$expected'"
+              failed=1
+            fi
+          }
           probe /health '{"status":"ok"} 200'
           probe /health '{"status":"ok"} 200' --header 'Cookie: session=probe-cookie junk'
           probe /health ' 400' --header 'Authorization : Bearer probe-bearer' --output /dev/null
@@ -417,6 +428,8 @@ jobs:
           probe /auth/sign-up '{"kind":"MalformedEmail"} 400' --json '{"email":"cara","password":"probe-sign-up","scaffold":"es"}'
           probe /auth/sign-up ' 400' --json '{"email":"cara@example.com","password":"probe-sign-up","scaffold":"fr"}'
           probe /auth/sign-up/native ' 201' --json '{"email":"dana@example.com","password":"probe-sign-up","scaffold":"none"}' --output /dev/null
+          mailed cara@example.com 'Confirma tu correo'
+          mailed dana@example.com 'Confirm your email'
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
