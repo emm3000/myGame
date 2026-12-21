@@ -34,7 +34,7 @@ One row per route, in alphabetical order. A route's use case and command sit in 
 | `POST /auth/reset-password` | `ResetPasswordController` with its request; `ResetPassword` with its command; `NewPassword`, which refuses fewer than 8 code points; `TokenInvalidException` and `WeakPasswordException`. On Postgres, `ResetPasswordTransactionTest` proves the rollback, that a second reset waits on the player's lock and is refused, and that no connection is in use while the password is hashed |
 | `POST /auth/sign-out` | `SignOutController`, which closes the session with no use case and adds the clearing `Set-Cookie` |
 | `POST /auth/verify-email` | `VerifyEmailController` with its request; `VerifyEmail` with its command; `TokenInvalidException`. On Postgres, `VerifyEmailTransactionTest` proves the rollback, and `VerifyEmailRaceTest` a redemption that waits on the player's lock while another transaction holds it |
-| `POST /auth/verify-email/resend` | `ResendVerificationMailController`; `ResendVerificationMail` with its command, whose transaction replaces the token and answers a `VerificationLink`, none for a verified player; the controller then has it mailed, after the commit; `MailNotSentException`. `ResendVerificationMailControllerTest` shows that a mail that is not sent leaves the new token stored and that no connection is in use while it is sent; `ResentLinkTest` redeems the link Mailpit received |
+| `POST /auth/verify-email/resend` | `ResendVerificationMailController`; `ResendVerificationMail` with its command, whose transaction replaces the token and answers a `VerificationLink`, none for a verified player; then, after the commit, `SendVerificationMail` with its command, which opens no transaction and answers a `MailDelivery`; `MailNotSentException`. The link starts with `WebUrl`, a value of `account.domain` that `WebUrlConfiguration` binds from `WEB_URL` in `account.infrastructure.web`. `ResendVerificationMailControllerTest` shows that a mail that is not sent leaves the new token stored and that no connection is in use while it is sent; `ResentLinkTest` redeems the link Mailpit received |
 
 What the routes share in `account.infrastructure.http`:
 
@@ -45,7 +45,6 @@ What the routes share in `account.infrastructure.http`:
 | `SessionAuthenticationManager` | renews the session and answers its `Session`, or refuses |
 | `SessionCookie` | reads the cookie and writes Hono's two `Set-Cookie` lines |
 | `SessionSecurityConfiguration` | lists the routes that ask for a session and adds the session filter, Spring Security's `AuthenticationFilter`, to the one filter chain for them alone |
-| `VerificationMailSender` | mails a player the link that carries a verification token, and answers a `MailDelivery`. `VerificationMailConfiguration` builds it with `WEB_URL`, less the slash at its end |
 
 ### `account`, by port
 
