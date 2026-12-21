@@ -5,6 +5,7 @@ import com.emm.mygame.backend.account.domain.PasswordHash;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.account.domain.PlayerRepository;
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Instant;
 import java.util.Optional;
 import org.postgresql.util.PSQLException;
@@ -58,6 +59,13 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   @Override
   public void storePasswordHash(PlayerId id, PasswordHash hash) {
     players.storePasswordHash(id.value(), hash.value());
+  }
+
+  @Override
+  public Optional<Player> storeScaffold(PlayerId id, Scaffold scaffold) {
+    return players
+        .storeScaffold(id.value(), ScaffoldConverter.labelOf(scaffold))
+        .map(PlayerMapper::toDomain);
   }
 
   private static boolean isEmailTaken(DataIntegrityViolationException failure) {

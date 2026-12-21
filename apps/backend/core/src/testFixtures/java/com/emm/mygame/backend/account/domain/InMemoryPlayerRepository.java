@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.account.domain;
 
+import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +52,22 @@ public class InMemoryPlayerRepository implements PlayerRepository {
       throw new IllegalStateException("No player registered as " + id);
     }
     passwordHashes.put(id, hash);
+  }
+
+  @Override
+  public Optional<Player> storeScaffold(PlayerId id, Scaffold scaffold) {
+    return find(id)
+        .map(player -> {
+          var changed =
+              new Player(
+                  id,
+                  player.email(),
+                  scaffold,
+                  player.scaffoldVersion() + 1,
+                  player.emailVerifiedAt().orElse(null));
+          register(changed);
+          return changed;
+        });
   }
 
   public PasswordHash passwordHashOf(PlayerId id) {

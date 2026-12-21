@@ -28,7 +28,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
@@ -42,15 +41,10 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
   private static final Player SECOND_ANA =
       new Player(new PlayerId(new UUID(0, 2)), "Ana@Example.com", Scaffold.ES, 0, null);
   private static final Duration SECOND_ENDS_WITHIN = Duration.ofSeconds(10);
-  private static final int PROBE_LIMIT = 1000;
 
   private final PlayerRepository players;
   private final JdbcClient jdbc;
   private final TransactionOperations transactions;
-  private final JdbcClient observer =
-      JdbcClient.create(
-          new DriverManagerDataSource(
-              POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
 
   PlayerRepositoryAdapterTest(
       PlayerRepository players, JdbcClient jdbc, TransactionOperations transactions) {
@@ -131,7 +125,7 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
           players.add(ANA, PASSWORD, SIGNED_UP_AT);
           CompletableFuture<Void> waiting =
               CompletableFuture.runAsync(() -> players.add(SECOND_ANA, PASSWORD, SIGNED_UP_AT));
-          waitUntilALockHolds(waiting);
+          assertThat(statementWaitingOnALockBefore(waiting)).isPresent();
           return waiting;
         });
 
@@ -142,28 +136,25 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
     assertThat(storedPlayer()).containsEntry("id", AccountRows.ANA.value());
   }
 
-  private void waitUntilALockHolds(CompletableFuture<Void> second) {
-    for (int probes = 0; probes < PROBE_LIMIT; probes++) {
-      if (isAStatementWaitingOnALock()) {
-        return;
-      }
-      if (second.isDone()) {
-        throw new AssertionError("The second player was answered without waiting");
-      }
-    }
-    throw new AssertionError("The second player neither waited on a lock nor was answered");
+  @Test
+  void of_two_scaffold_changes_at_once_the_second_waits_and_answers_the_next_version() {
+    players.add(ANA, PASSWORD, SIGNED_UP_AT);
+
+    CompletableFuture<Integer> second =
+        transactions.execute(_ -> {
+          assertThat(versionAfterChangingTo(Scaffold.NONE)).isEqualTo(1);
+          CompletableFuture<Integer> waiting =
+              CompletableFuture.supplyAsync(() -> versionAfterChangingTo(Scaffold.ES));
+          assertThat(statementWaitingOnALockBefore(waiting)).isPresent();
+          return waiting;
+        });
+
+    assertThat(second).succeedsWithin(SECOND_ENDS_WITHIN).isEqualTo(2);
+    assertThat(storedPlayer()).containsEntry("scaffold_version", 2);
   }
 
-  private boolean isAStatementWaitingOnALock() {
-    return observer
-        .sql(
-            """
-            select exists (
-              select from pg_stat_activity
-              where datname = current_database() and wait_event_type = 'Lock')
-            """)
-        .query(Boolean.class)
-        .single();
+  private int versionAfterChangingTo(Scaffold scaffold) {
+    return players.storeScaffold(AccountRows.ANA, scaffold).orElseThrow().scaffoldVersion();
   }
 
   private Map<String, Object> storedPlayer() {
