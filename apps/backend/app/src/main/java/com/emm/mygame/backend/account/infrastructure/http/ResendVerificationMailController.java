@@ -5,9 +5,9 @@ import com.emm.mygame.backend.account.application.resendverificationmail.ResendV
 import com.emm.mygame.backend.account.application.resendverificationmail.VerificationLink;
 import com.emm.mygame.backend.account.application.sendverificationmail.SendVerificationMail;
 import com.emm.mygame.backend.account.application.sendverificationmail.SendVerificationMailCommand;
-import com.emm.mygame.backend.account.domain.MailDelivery;
 import com.emm.mygame.backend.account.domain.MailNotSentException;
 import com.emm.mygame.backend.account.domain.Session;
+import com.emm.mygame.backend.account.mail.domain.MailDelivery;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

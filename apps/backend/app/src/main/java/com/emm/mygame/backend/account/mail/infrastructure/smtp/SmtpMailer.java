@@ -1,8 +1,8 @@
-package com.emm.mygame.backend.account.infrastructure.smtp;
+package com.emm.mygame.backend.account.mail.infrastructure.smtp;
 
-import com.emm.mygame.backend.account.domain.Mail;
-import com.emm.mygame.backend.account.domain.MailDelivery;
-import com.emm.mygame.backend.account.domain.Mailer;
+import com.emm.mygame.backend.account.mail.domain.Mail;
+import com.emm.mygame.backend.account.mail.domain.MailDelivery;
+import com.emm.mygame.backend.account.mail.domain.Mailer;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.account.infrastructure.catalog;
+package com.emm.mygame.backend.account.mail.infrastructure.catalog;
 
 final class MailMessages {
 

@@ -1,14 +1,14 @@
-package com.emm.mygame.backend.account.infrastructure;
+package com.emm.mygame.backend.account.mail.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.Mailpit;
 import com.emm.mygame.backend.SharedPostgres;
-import com.emm.mygame.backend.account.domain.Mail;
-import com.emm.mygame.backend.account.domain.MailCopy;
-import com.emm.mygame.backend.account.domain.MailDelivery;
-import com.emm.mygame.backend.account.domain.MailWording;
-import com.emm.mygame.backend.account.domain.Mailer;
+import com.emm.mygame.backend.account.mail.domain.Mail;
+import com.emm.mygame.backend.account.mail.domain.MailCopy;
+import com.emm.mygame.backend.account.mail.domain.MailDelivery;
+import com.emm.mygame.backend.account.mail.domain.MailWording;
+import com.emm.mygame.backend.account.mail.domain.Mailer;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;

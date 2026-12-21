@@ -1,7 +1,7 @@
-package com.emm.mygame.backend.account.infrastructure.catalog;
+package com.emm.mygame.backend.account.mail.infrastructure.catalog;
 
-import com.emm.mygame.backend.account.domain.MailCopy;
-import com.emm.mygame.backend.account.domain.MailWording;
+import com.emm.mygame.backend.account.mail.domain.MailCopy;
+import com.emm.mygame.backend.account.mail.domain.MailWording;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import org.springframework.stereotype.Component;
 

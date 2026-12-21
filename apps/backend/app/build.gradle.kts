@@ -40,7 +40,7 @@ dependencies {
 
 spotless {
     java {
-        targetExclude("src/main/java/com/emm/mygame/backend/account/infrastructure/catalog/MailMessages.java")
+        targetExclude("src/main/java/com/emm/mygame/backend/account/mail/infrastructure/catalog/MailMessages.java")
         googleJavaFormat(libs.versions.googleJavaFormat.get())
     }
 }

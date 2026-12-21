@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.account.domain;
+package com.emm.mygame.backend.account.mail.domain;
 
 public record Mail(String to, String subject, String text) {
 
