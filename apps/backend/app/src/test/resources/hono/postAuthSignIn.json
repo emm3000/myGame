@@ -1,0 +1,251 @@
+[
+  {
+    "instant": "2026-12-20T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold, scaffold_version) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', '$argon2id$v=19$m=19456,t=2,p=1$igs/obOdRxoxIilmCZkuGQ$BF1OosV40zQOCTUnd2d1YUD64az8XoMFtkYN31Cxm6c', '2026-12-01T08:00:00Z', 'es', 2)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"aNA@EXAMPLE.com\",\"password\":\"piedra-y-oro\",\"remember\":true}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=record-token-1; Max-Age=2592000; Path=/; Expires=Tue, 19 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\",\"password\":\"lana-y-hierro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"nobody@example.com\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"not-an-email\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@localhost\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\" ana@example.com\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\\n\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\",\"password\":\"\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\",\"password\":5}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\",\"password\":\"piedra-y-oro\""
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": "{\"kind\":\"InvalidCredentials\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/auth/sign-in",
+          "headers": {}
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/auth/sign-in",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"email\":\"ana@example.com\",\"password\":\"piedra-y-oro\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=record-token-2; Max-Age=2592000; Path=/; Expires=Tue, 19 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"es\",\"scaffoldVersion\":2,\"chromePhase\":\"scaffold\"}"
+        }
+      }
+    ]
+  }
+]
