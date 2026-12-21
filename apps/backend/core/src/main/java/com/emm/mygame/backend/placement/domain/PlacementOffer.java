@@ -4,6 +4,7 @@ import com.emm.mygame.backend.learning.curriculum.domain.Band;
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.BandStart;
 import com.emm.mygame.backend.learning.curriculum.domain.BandWord;
+import com.emm.mygame.backend.platform.domain.RandomSource;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -29,6 +30,13 @@ public class PlacementOffer {
     return Arrays.stream(Band.values()).takeWhile(this::canBeAsked).toList();
   }
 
+  public List<PlacementSample> samplesDrawnWith(RandomSource random) {
+    return bandsToAsk().stream()
+        .map(band ->
+            new PlacementSample(band, random.sampleOf(drawableWordIdsOf(band), SAMPLE_SIZE)))
+        .toList();
+  }
+
   private boolean canBeAsked(Band band) {
     return isDrafted(band) && isNextBandOpen(band) && hasEnoughWordsToDraw(band);
   }
@@ -40,8 +48,14 @@ public class PlacementOffer {
   }
 
   private boolean hasEnoughWordsToDraw(Band band) {
-    return words.placementWordsOf(band).stream().filter(word -> !word.isChrome()).count()
-        >= SAMPLE_SIZE;
+    return drawableWordIdsOf(band).size() >= SAMPLE_SIZE;
+  }
+
+  private List<String> drawableWordIdsOf(Band band) {
+    return words.placementWordsOf(band).stream()
+        .filter(word -> !word.isChrome())
+        .map(PlacementWord::id)
+        .toList();
   }
 
   private boolean isDrafted(Band band) {

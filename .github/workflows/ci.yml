@@ -451,6 +451,8 @@ jobs:
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-unverified-session'
           probe /placement '{"kind":"asking","band":1,"items":[{"wordId":"lesson-1-1","word":"home","choices":[{"choiceId":"3bcf052d","gloss":"escuela"},{"choiceId":"f0f28a03","gloss":"hogar"}]},{"wordId":"lesson-1-2","word":"school","choices":[{"choiceId":"089dc991","gloss":"hogar"},{"choiceId":"aef5c01d","gloss":"escuela"}]}],"scores":[]} 200' --header 'Authorization: Bearer probe-asking-session'
+          probe /placement ' 401' --request POST
+          probe /placement ' 409' --request POST --header 'Authorization: Bearer probe-session'
           probe /placement/skip ' 401' --request POST
           probe /placement/skip ' 409' --request POST --header 'Authorization: Bearer probe-session'
           probe /placement/skip ' 409' --request POST --header 'Authorization: Bearer probe-unverified-session'
