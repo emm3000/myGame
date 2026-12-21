@@ -342,7 +342,8 @@ jobs:
           VALUES ('00000000-0000-4000-8000-00000000000a', 'ana@example.com', '$argon2id$v=19$m=19456,t=2,p=1$vkrZHJmO2yB/qJEcJPIWFg$ngW2cd3VT3k2PuAZHslw/edlQPe8yPokho4OLu878ms', now(), 'es'),
                  ('00000000-0000-4000-8000-00000000000b', 'ben@example.com', 'x', now(), 'none'),
                  ('00000000-0000-4000-8000-00000000000c', 'eva@example.com', 'x', now(), 'es'),
-                 ('00000000-0000-4000-8000-00000000000d', 'fay@example.com', 'x', now(), 'es');
+                 ('00000000-0000-4000-8000-00000000000d', 'fay@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-00000000000e', 'gus@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
@@ -350,7 +351,8 @@ jobs:
           VALUES (encode(sha256('probe-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', now() + interval '1 day'),
                  (encode(sha256('probe-unverified-session'), 'hex'), '00000000-0000-4000-8000-00000000000b', now() + interval '1 day'),
                  (encode(sha256('probe-asking-session'), 'hex'), '00000000-0000-4000-8000-00000000000c', now() + interval '1 day'),
-                 (encode(sha256('probe-scored-session'), 'hex'), '00000000-0000-4000-8000-00000000000d', now() + interval '1 day');
+                 (encode(sha256('probe-scored-session'), 'hex'), '00000000-0000-4000-8000-00000000000d', now() + interval '1 day'),
+                 (encode(sha256('probe-answering-session'), 'hex'), '00000000-0000-4000-8000-00000000000e', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
           FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
@@ -359,10 +361,12 @@ jobs:
           INSERT INTO public.placements (player_id, kind, decided_at)
           VALUES ('00000000-0000-4000-8000-00000000000b', 'skipped', now()),
                  ('00000000-0000-4000-8000-00000000000c', 'taken', now()),
-                 ('00000000-0000-4000-8000-00000000000d', 'taken', now());
+                 ('00000000-0000-4000-8000-00000000000d', 'taken', now()),
+                 ('00000000-0000-4000-8000-00000000000e', 'taken', now());
           INSERT INTO public.placement_words (player_id, band, position, word_id)
           VALUES ('00000000-0000-4000-8000-00000000000c', 1, 1, 'lesson-1-1'),
-                 ('00000000-0000-4000-8000-00000000000c', 1, 2, 'lesson-1-2');
+                 ('00000000-0000-4000-8000-00000000000c', 1, 2, 'lesson-1-2'),
+                 ('00000000-0000-4000-8000-00000000000e', 1, 1, 'lesson-1-1');
           INSERT INTO public.placement_scores (player_id, band, score, taken_at)
           VALUES ('00000000-0000-4000-8000-00000000000d', 2, 12, '2026-12-02T08:20:00.120987Z'),
                  ('00000000-0000-4000-8000-00000000000d', 1, 30, '2026-12-02T08:10:00Z');
@@ -460,6 +464,13 @@ jobs:
           probe /placement '{"kind":"closed","scores":[{"band":1,"score":30,"takenAt":"2026-12-02T08:10:00.000Z","isPlacedOut":true},{"band":2,"score":12,"takenAt":"2026-12-02T08:20:00.120Z","isPlacedOut":false}]} 200' --header 'Authorization: Bearer probe-scored-session'
           probe /placement ' 401' --request POST
           probe /placement ' 409' --request POST --header 'Authorization: Bearer probe-session'
+          probe /placement/answers ' 401' --json '{"band":1,"answers":[{"wordId":"lesson-1-1","choiceId":"f0f28a03"}]}'
+          probe /placement/answers ' 400' --json '{"band":1.5,"answers":[{"wordId":"lesson-1-1","choiceId":"f0f28a03"}]}' --header 'Authorization: Bearer probe-answering-session'
+          probe /placement/answers ' 400' --json '{"band":1,"answers":[{"wordId":"lesson-1-1","choiceId":""}]}' --header 'Authorization: Bearer probe-answering-session'
+          probe /placement/answers ' 400' --json '{"band":1,"answers":[{"wordId":"lesson-1-1","choiceId":"unoffered"}]}' --header 'Authorization: Bearer probe-answering-session'
+          probe /placement/answers ' 409' --json '{"band":2,"answers":[{"wordId":"lesson-1-1","choiceId":"f0f28a03"}]}' --header 'Authorization: Bearer probe-answering-session'
+          probe /placement/answers ' 200' --json '{"band":1,"answers":[{"wordId":"lesson-1-1","choiceId":"f0f28a03"}]}' --header 'Authorization: Bearer probe-answering-session' --output /dev/null
+          probe /placement/answers ' 409' --json '{"band":1,"answers":[{"wordId":"lesson-1-1","choiceId":"f0f28a03"}]}' --header 'Authorization: Bearer probe-answering-session'
           probe /placement/skip ' 401' --request POST
           probe /placement/skip ' 409' --request POST --header 'Authorization: Bearer probe-session'
           probe /placement/skip ' 409' --request POST --header 'Authorization: Bearer probe-unverified-session'

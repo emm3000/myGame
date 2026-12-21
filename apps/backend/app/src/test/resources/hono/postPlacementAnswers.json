@@ -1,0 +1,880 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=no-such-session"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"03aa9215\",\"gloss\":\"dinero\"},{\"choiceId\":\"0aa76023\",\"gloss\":\"habitación\"},{\"choiceId\":\"0afc7481\",\"gloss\":\"papel\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"05042a28\",\"gloss\":\"habitación\"},{\"choiceId\":\"1789fc02\",\"gloss\":\"libro\"},{\"choiceId\":\"3a61fe3c\",\"gloss\":\"coche\"},{\"choiceId\":\"77869f78\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"0d682235\",\"gloss\":\"oficina\"},{\"choiceId\":\"11cce0ca\",\"gloss\":\"ciudad\"},{\"choiceId\":\"14d118c1\",\"gloss\":\"escuela\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"02f09953\",\"gloss\":\"equipo\"},{\"choiceId\":\"034d213d\",\"gloss\":\"casa\"},{\"choiceId\":\"1f2ed261\",\"gloss\":\"pregunta\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"escuela\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"015b327e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"12803c39\",\"gloss\":\"mano\"},{\"choiceId\":\"2a8253db\",\"gloss\":\"madre\"},{\"choiceId\":\"86986266\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"09df1433\",\"gloss\":\"respuesta\"},{\"choiceId\":\"0b120261\",\"gloss\":\"familia\"},{\"choiceId\":\"1319a17d\",\"gloss\":\"historia\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"libro\"}]},{\"wordId\":\"word-7\",\"word\":\"family\",\"choices\":[{\"choiceId\":\"096a7fe9\",\"gloss\":\"historia\"},{\"choiceId\":\"223dbf5a\",\"gloss\":\"nombre\"},{\"choiceId\":\"288b63d7\",\"gloss\":\"amigo\"},{\"choiceId\":\"5b57d97c\",\"gloss\":\"familia\"}]},{\"wordId\":\"word-8\",\"word\":\"question\",\"choices\":[{\"choiceId\":\"0516cacc\",\"gloss\":\"tren\"},{\"choiceId\":\"250d9985\",\"gloss\":\"juego\"},{\"choiceId\":\"25fcfe87\",\"gloss\":\"coche\"},{\"choiceId\":\"2e656396\",\"gloss\":\"pregunta\"}]},{\"wordId\":\"word-9\",\"word\":\"hand\",\"choices\":[{\"choiceId\":\"14e13fee\",\"gloss\":\"tren\"},{\"choiceId\":\"15a2db79\",\"gloss\":\"padre\"},{\"choiceId\":\"15c78a3a\",\"gloss\":\"equipo\"},{\"choiceId\":\"b5bb7359\",\"gloss\":\"mano\"}]},{\"wordId\":\"word-10\",\"word\":\"money\",\"choices\":[{\"choiceId\":\"0689746f\",\"gloss\":\"padre\"},{\"choiceId\":\"19858aba\",\"gloss\":\"amigo\"},{\"choiceId\":\"25155bd4\",\"gloss\":\"habitación\"},{\"choiceId\":\"9d74cbf2\",\"gloss\":\"dinero\"}]},{\"wordId\":\"word-11\",\"word\":\"name\",\"choices\":[{\"choiceId\":\"02ff1a83\",\"gloss\":\"escuela\"},{\"choiceId\":\"04f7b65c\",\"gloss\":\"padre\"},{\"choiceId\":\"058c0129\",\"gloss\":\"comida\"},{\"choiceId\":\"d3a0a9f9\",\"gloss\":\"nombre\"}]},{\"wordId\":\"word-12\",\"word\":\"friend\",\"choices\":[{\"choiceId\":\"173d703c\",\"gloss\":\"equipo\"},{\"choiceId\":\"193d7586\",\"gloss\":\"padre\"},{\"choiceId\":\"1b2f1330\",\"gloss\":\"cara\"},{\"choiceId\":\"e2cfdcce\",\"gloss\":\"amigo\"}]},{\"wordId\":\"word-13\",\"word\":\"job\",\"choices\":[{\"choiceId\":\"0ab6bef1\",\"gloss\":\"agua\"},{\"choiceId\":\"11e6aa49\",\"gloss\":\"amigo\"},{\"choiceId\":\"1511f05e\",\"gloss\":\"nombre\"},{\"choiceId\":\"1dd37cdd\",\"gloss\":\"trabajo\"}]},{\"wordId\":\"word-14\",\"word\":\"plan\",\"choices\":[{\"choiceId\":\"048c1e98\",\"gloss\":\"amigo\"},{\"choiceId\":\"0bc858f9\",\"gloss\":\"familia\"},{\"choiceId\":\"153fbede\",\"gloss\":\"dinero\"},{\"choiceId\":\"73676488\",\"gloss\":\"plan\"}]},{\"wordId\":\"word-15\",\"word\":\"face\",\"choices\":[{\"choiceId\":\"062ed3a5\",\"gloss\":\"carta\"},{\"choiceId\":\"0d3144e0\",\"gloss\":\"libro\"},{\"choiceId\":\"0ed0acf7\",\"gloss\":\"historia\"},{\"choiceId\":\"d16fb01b\",\"gloss\":\"cara\"}]},{\"wordId\":\"word-16\",\"word\":\"room\",\"choices\":[{\"choiceId\":\"08186228\",\"gloss\":\"historia\"},{\"choiceId\":\"0d97d372\",\"gloss\":\"mano\"},{\"choiceId\":\"1639f3fb\",\"gloss\":\"amigo\"},{\"choiceId\":\"36158875\",\"gloss\":\"habitación\"}]},{\"wordId\":\"word-17\",\"word\":\"car\",\"choices\":[{\"choiceId\":\"02ff0f81\",\"gloss\":\"historia\"},{\"choiceId\":\"10d4f595\",\"gloss\":\"ciudad\"},{\"choiceId\":\"288c367e\",\"gloss\":\"mano\"},{\"choiceId\":\"6f1eb249\",\"gloss\":\"coche\"}]},{\"wordId\":\"word-18\",\"word\":\"city\",\"choices\":[{\"choiceId\":\"0c14e84b\",\"gloss\":\"tren\"},{\"choiceId\":\"17dbd50b\",\"gloss\":\"libro\"},{\"choiceId\":\"180088df\",\"gloss\":\"escuela\"},{\"choiceId\":\"5280d1b3\",\"gloss\":\"ciudad\"}]},{\"wordId\":\"word-19\",\"word\":\"train\",\"choices\":[{\"choiceId\":\"01d8e29f\",\"gloss\":\"familia\"},{\"choiceId\":\"0897e4f0\",\"gloss\":\"coche\"},{\"choiceId\":\"0f238489\",\"gloss\":\"historia\"},{\"choiceId\":\"579fd64b\",\"gloss\":\"tren\"}]},{\"wordId\":\"word-20\",\"word\":\"water\",\"choices\":[{\"choiceId\":\"0f3d470b\",\"gloss\":\"nombre\"},{\"choiceId\":\"0fb6a380\",\"gloss\":\"madre\"},{\"choiceId\":\"142443b1\",\"gloss\":\"tren\"},{\"choiceId\":\"329999dd\",\"gloss\":\"agua\"}]},{\"wordId\":\"word-21\",\"word\":\"mother\",\"choices\":[{\"choiceId\":\"16e268b8\",\"gloss\":\"oficina\"},{\"choiceId\":\"1a8abf91\",\"gloss\":\"cara\"},{\"choiceId\":\"1b16daab\",\"gloss\":\"nombre\"},{\"choiceId\":\"e20a7f2a\",\"gloss\":\"madre\"}]},{\"wordId\":\"word-22\",\"word\":\"office\",\"choices\":[{\"choiceId\":\"01a6a528\",\"gloss\":\"plan\"},{\"choiceId\":\"07cabfe7\",\"gloss\":\"amigo\"},{\"choiceId\":\"0fda47aa\",\"gloss\":\"equipo\"},{\"choiceId\":\"32850471\",\"gloss\":\"oficina\"}]},{\"wordId\":\"word-23\",\"word\":\"answer\",\"choices\":[{\"choiceId\":\"0f8e1301\",\"gloss\":\"cara\"},{\"choiceId\":\"109030f0\",\"gloss\":\"coche\"},{\"choiceId\":\"22461194\",\"gloss\":\"habitación\"},{\"choiceId\":\"bf14aeae\",\"gloss\":\"respuesta\"}]},{\"wordId\":\"word-24\",\"word\":\"letter\",\"choices\":[{\"choiceId\":\"09176cde\",\"gloss\":\"papel\"},{\"choiceId\":\"0d4b726b\",\"gloss\":\"oficina\"},{\"choiceId\":\"10a6493d\",\"gloss\":\"habitación\"},{\"choiceId\":\"8fdad65d\",\"gloss\":\"carta\"}]},{\"wordId\":\"word-25\",\"word\":\"food\",\"choices\":[{\"choiceId\":\"0ac86f10\",\"gloss\":\"mesa\"},{\"choiceId\":\"0b0100fa\",\"gloss\":\"tren\"},{\"choiceId\":\"1057110a\",\"gloss\":\"coche\"},{\"choiceId\":\"9fe88f58\",\"gloss\":\"comida\"}]},{\"wordId\":\"word-26\",\"word\":\"game\",\"choices\":[{\"choiceId\":\"00ba5ecf\",\"gloss\":\"respuesta\"},{\"choiceId\":\"059580b4\",\"gloss\":\"amigo\"},{\"choiceId\":\"2406366e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"ecf5875a\",\"gloss\":\"juego\"}]},{\"wordId\":\"word-27\",\"word\":\"team\",\"choices\":[{\"choiceId\":\"04e7b8bb\",\"gloss\":\"dinero\"},{\"choiceId\":\"0839006a\",\"gloss\":\"carta\"},{\"choiceId\":\"0d481256\",\"gloss\":\"oficina\"},{\"choiceId\":\"0eba8e63\",\"gloss\":\"equipo\"}]},{\"wordId\":\"word-28\",\"word\":\"paper\",\"choices\":[{\"choiceId\":\"12b3251c\",\"gloss\":\"mesa\"},{\"choiceId\":\"18146b12\",\"gloss\":\"madre\"},{\"choiceId\":\"1934cd18\",\"gloss\":\"tren\"},{\"choiceId\":\"e7b77544\",\"gloss\":\"papel\"}]},{\"wordId\":\"word-29\",\"word\":\"father\",\"choices\":[{\"choiceId\":\"0d959b4a\",\"gloss\":\"equipo\"},{\"choiceId\":\"11e6bb50\",\"gloss\":\"plan\"},{\"choiceId\":\"13cbd7d6\",\"gloss\":\"pregunta\"},{\"choiceId\":\"5fe62b8d\",\"gloss\":\"padre\"}]},{\"wordId\":\"word-30\",\"word\":\"table\",\"choices\":[{\"choiceId\":\"07fa49cc\",\"gloss\":\"historia\"},{\"choiceId\":\"085b9c60\",\"gloss\":\"oficina\"},{\"choiceId\":\"0cf2490c\",\"gloss\":\"nombre\"},{\"choiceId\":\"99252fa2\",\"gloss\":\"mesa\"}]}],\"scores\":[]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"03aa9215\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"asking\",\"band\":2,\"items\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"choices\":[{\"choiceId\":\"05316c44\",\"gloss\":\"silla\"},{\"choiceId\":\"0fb09a08\",\"gloss\":\"novela\"},{\"choiceId\":\"1b7f69a3\",\"gloss\":\"boleto\"},{\"choiceId\":\"d58cdbad\",\"gloss\":\"cocina\"}]},{\"wordId\":\"word-32\",\"word\":\"glass\",\"choices\":[{\"choiceId\":\"0233c4dc\",\"gloss\":\"silla\"},{\"choiceId\":\"03f51605\",\"gloss\":\"café\"},{\"choiceId\":\"15711085\",\"gloss\":\"caballo\"},{\"choiceId\":\"b9bb66af\",\"gloss\":\"vaso\"}]},{\"wordId\":\"word-33\",\"word\":\"radio\",\"choices\":[{\"choiceId\":\"0a3b9c81\",\"gloss\":\"flor\"},{\"choiceId\":\"0c5b36ea\",\"gloss\":\"cámara\"},{\"choiceId\":\"122cbc1b\",\"gloss\":\"vaso\"},{\"choiceId\":\"1f2097f3\",\"gloss\":\"radio\"}]},{\"wordId\":\"word-34\",\"word\":\"chair\",\"choices\":[{\"choiceId\":\"00d4a583\",\"gloss\":\"novela\"},{\"choiceId\":\"0d1c5b4b\",\"gloss\":\"café\"},{\"choiceId\":\"139d27f1\",\"gloss\":\"boleto\"},{\"choiceId\":\"f25543bc\",\"gloss\":\"silla\"}]},{\"wordId\":\"word-35\",\"word\":\"video\",\"choices\":[{\"choiceId\":\"0049af5f\",\"gloss\":\"puente\"},{\"choiceId\":\"02348682\",\"gloss\":\"pájaro\"},{\"choiceId\":\"13c7a0c6\",\"gloss\":\"cocina\"},{\"choiceId\":\"90c9fefb\",\"gloss\":\"video\"}]},{\"wordId\":\"word-36\",\"word\":\"farm\",\"choices\":[{\"choiceId\":\"049cab13\",\"gloss\":\"caballo\"},{\"choiceId\":\"1c1a5473\",\"gloss\":\"café\"},{\"choiceId\":\"2caf5b4a\",\"gloss\":\"taza\"},{\"choiceId\":\"f96efbe3\",\"gloss\":\"granja\"}]},{\"wordId\":\"word-37\",\"word\":\"ship\",\"choices\":[{\"choiceId\":\"07ea4ff1\",\"gloss\":\"bolsa\"},{\"choiceId\":\"10096a22\",\"gloss\":\"té\"},{\"choiceId\":\"1929f455\",\"gloss\":\"botella\"},{\"choiceId\":\"d9d2fc7f\",\"gloss\":\"barco\"}]},{\"wordId\":\"word-38\",\"word\":\"dinner\",\"choices\":[{\"choiceId\":\"0d8eafd4\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"0e35168a\",\"gloss\":\"té\"},{\"choiceId\":\"11f16655\",\"gloss\":\"flor\"},{\"choiceId\":\"3f6851b2\",\"gloss\":\"cena\"}]},{\"wordId\":\"word-39\",\"word\":\"horse\",\"choices\":[{\"choiceId\":\"03f96ad0\",\"gloss\":\"novela\"},{\"choiceId\":\"197b95f4\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"1c36073f\",\"gloss\":\"granja\"},{\"choiceId\":\"4fac5ee9\",\"gloss\":\"caballo\"}]},{\"wordId\":\"word-40\",\"word\":\"river\",\"choices\":[{\"choiceId\":\"035f8a18\",\"gloss\":\"cena\"},{\"choiceId\":\"0a71568c\",\"gloss\":\"bolsa\"},{\"choiceId\":\"0e5cddd6\",\"gloss\":\"vecino\"},{\"choiceId\":\"d332d5d0\",\"gloss\":\"río\"}]},{\"wordId\":\"word-41\",\"word\":\"map\",\"choices\":[{\"choiceId\":\"148ea673\",\"gloss\":\"silla\"},{\"choiceId\":\"208584f6\",\"gloss\":\"bolsa\"},{\"choiceId\":\"24cb64af\",\"gloss\":\"río\"},{\"choiceId\":\"26d0a8b5\",\"gloss\":\"mapa\"}]},{\"wordId\":\"word-42\",\"word\":\"island\",\"choices\":[{\"choiceId\":\"013d6cac\",\"gloss\":\"barco\"},{\"choiceId\":\"048ffbf5\",\"gloss\":\"botella\"},{\"choiceId\":\"07cbb0a6\",\"gloss\":\"silla\"},{\"choiceId\":\"124cce7a\",\"gloss\":\"isla\"}]},{\"wordId\":\"word-43\",\"word\":\"neighbor\",\"choices\":[{\"choiceId\":\"092fd45e\",\"gloss\":\"isla\"},{\"choiceId\":\"1ae81264\",\"gloss\":\"barco\"},{\"choiceId\":\"212ac8b7\",\"gloss\":\"cena\"},{\"choiceId\":\"3e019119\",\"gloss\":\"vecino\"}]},{\"wordId\":\"word-44\",\"word\":\"ticket\",\"choices\":[{\"choiceId\":\"0277949a\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"0fe418b0\",\"gloss\":\"escritorio\"},{\"choiceId\":\"1fe1360f\",\"gloss\":\"río\"},{\"choiceId\":\"e789ddb5\",\"gloss\":\"boleto\"}]},{\"wordId\":\"word-45\",\"word\":\"bag\",\"choices\":[{\"choiceId\":\"0a1f5ba1\",\"gloss\":\"caballo\"},{\"choiceId\":\"0dd4bd81\",\"gloss\":\"taza\"},{\"choiceId\":\"0f8158d1\",\"gloss\":\"cena\"},{\"choiceId\":\"4dc8ea29\",\"gloss\":\"bolsa\"}]},{\"wordId\":\"word-46\",\"word\":\"bird\",\"choices\":[{\"choiceId\":\"1152cd33\",\"gloss\":\"granja\"},{\"choiceId\":\"160068cd\",\"gloss\":\"regalo\"},{\"choiceId\":\"1cd89e5c\",\"gloss\":\"río\"},{\"choiceId\":\"2c3a870e\",\"gloss\":\"pájaro\"}]},{\"wordId\":\"word-47\",\"word\":\"novel\",\"choices\":[{\"choiceId\":\"03942695\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"1293e7ef\",\"gloss\":\"boleto\"},{\"choiceId\":\"138f44f5\",\"gloss\":\"granja\"},{\"choiceId\":\"75e25fb5\",\"gloss\":\"novela\"}]},{\"wordId\":\"word-48\",\"word\":\"flower\",\"choices\":[{\"choiceId\":\"0b8c6244\",\"gloss\":\"regalo\"},{\"choiceId\":\"0f935428\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"1168cfd7\",\"gloss\":\"cámara\"},{\"choiceId\":\"e4e132b3\",\"gloss\":\"flor\"}]},{\"wordId\":\"word-49\",\"word\":\"boat\",\"choices\":[{\"choiceId\":\"0478e239\",\"gloss\":\"video\"},{\"choiceId\":\"0dec7825\",\"gloss\":\"plato\"},{\"choiceId\":\"0e22b53d\",\"gloss\":\"café\"},{\"choiceId\":\"adcd3ef4\",\"gloss\":\"bote\"}]},{\"wordId\":\"word-50\",\"word\":\"lunch\",\"choices\":[{\"choiceId\":\"0dd858c0\",\"gloss\":\"silla\"},{\"choiceId\":\"11a8ba78\",\"gloss\":\"botella\"},{\"choiceId\":\"1d707fa6\",\"gloss\":\"bote\"},{\"choiceId\":\"8bea3425\",\"gloss\":\"almuerzo\"}]},{\"wordId\":\"word-51\",\"word\":\"camera\",\"choices\":[{\"choiceId\":\"045931df\",\"gloss\":\"radio\"},{\"choiceId\":\"11b1c697\",\"gloss\":\"novela\"},{\"choiceId\":\"1b1dfe1f\",\"gloss\":\"caballo\"},{\"choiceId\":\"81278bc0\",\"gloss\":\"cámara\"}]},{\"wordId\":\"word-52\",\"word\":\"coffee\",\"choices\":[{\"choiceId\":\"0a5f3bf5\",\"gloss\":\"escritorio\"},{\"choiceId\":\"162e18e0\",\"gloss\":\"regalo\"},{\"choiceId\":\"1e4a2eef\",\"gloss\":\"mapa\"},{\"choiceId\":\"2be116f1\",\"gloss\":\"café\"}]},{\"wordId\":\"word-53\",\"word\":\"gift\",\"choices\":[{\"choiceId\":\"0223d71b\",\"gloss\":\"escritorio\"},{\"choiceId\":\"0d2bcffa\",\"gloss\":\"caballo\"},{\"choiceId\":\"0fa3c74d\",\"gloss\":\"flor\"},{\"choiceId\":\"61a36f1f\",\"gloss\":\"regalo\"}]},{\"wordId\":\"word-54\",\"word\":\"cup\",\"choices\":[{\"choiceId\":\"0058dc40\",\"gloss\":\"río\"},{\"choiceId\":\"0275d642\",\"gloss\":\"regalo\"},{\"choiceId\":\"138da033\",\"gloss\":\"cámara\"},{\"choiceId\":\"5f04c596\",\"gloss\":\"taza\"}]},{\"wordId\":\"word-55\",\"word\":\"bridge\",\"choices\":[{\"choiceId\":\"042b2e7e\",\"gloss\":\"cámara\"},{\"choiceId\":\"050489c8\",\"gloss\":\"radio\"},{\"choiceId\":\"0579bcd0\",\"gloss\":\"escritorio\"},{\"choiceId\":\"c8422ba1\",\"gloss\":\"puente\"}]},{\"wordId\":\"word-56\",\"word\":\"desk\",\"choices\":[{\"choiceId\":\"025bb907\",\"gloss\":\"granja\"},{\"choiceId\":\"062a4975\",\"gloss\":\"botella\"},{\"choiceId\":\"079bd393\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"b326fa4b\",\"gloss\":\"escritorio\"}]},{\"wordId\":\"word-57\",\"word\":\"tea\",\"choices\":[{\"choiceId\":\"09b30ebf\",\"gloss\":\"barco\"},{\"choiceId\":\"0cdc9684\",\"gloss\":\"gato\"},{\"choiceId\":\"16ba2c44\",\"gloss\":\"radio\"},{\"choiceId\":\"c41ff298\",\"gloss\":\"té\"}]},{\"wordId\":\"word-58\",\"word\":\"bottle\",\"choices\":[{\"choiceId\":\"17be9bf5\",\"gloss\":\"flor\"},{\"choiceId\":\"21cb5ce4\",\"gloss\":\"barco\"},{\"choiceId\":\"226b8231\",\"gloss\":\"plato\"},{\"choiceId\":\"2e9e9933\",\"gloss\":\"botella\"}]},{\"wordId\":\"word-59\",\"word\":\"cat\",\"choices\":[{\"choiceId\":\"00ec35e6\",\"gloss\":\"granja\"},{\"choiceId\":\"05d3433d\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"0aabd02e\",\"gloss\":\"boleto\"},{\"choiceId\":\"bd9dc701\",\"gloss\":\"gato\"}]},{\"wordId\":\"word-60\",\"word\":\"plate\",\"choices\":[{\"choiceId\":\"002f733c\",\"gloss\":\"regalo\"},{\"choiceId\":\"024b6b46\",\"gloss\":\"botella\"},{\"choiceId\":\"0ac56288\",\"gloss\":\"escritorio\"},{\"choiceId\":\"d8c75ead\",\"gloss\":\"plato\"}]}],\"scores\":[{\"band\":1,\"score\":29,\"takenAt\":\"2026-12-09T08:00:00.000Z\",\"isPlacedOut\":true}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":2,\"items\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"choices\":[{\"choiceId\":\"05316c44\",\"gloss\":\"silla\"},{\"choiceId\":\"0fb09a08\",\"gloss\":\"novela\"},{\"choiceId\":\"1b7f69a3\",\"gloss\":\"boleto\"},{\"choiceId\":\"d58cdbad\",\"gloss\":\"cocina\"}]},{\"wordId\":\"word-32\",\"word\":\"glass\",\"choices\":[{\"choiceId\":\"0233c4dc\",\"gloss\":\"silla\"},{\"choiceId\":\"03f51605\",\"gloss\":\"café\"},{\"choiceId\":\"15711085\",\"gloss\":\"caballo\"},{\"choiceId\":\"b9bb66af\",\"gloss\":\"vaso\"}]},{\"wordId\":\"word-33\",\"word\":\"radio\",\"choices\":[{\"choiceId\":\"0a3b9c81\",\"gloss\":\"flor\"},{\"choiceId\":\"0c5b36ea\",\"gloss\":\"cámara\"},{\"choiceId\":\"122cbc1b\",\"gloss\":\"vaso\"},{\"choiceId\":\"1f2097f3\",\"gloss\":\"radio\"}]},{\"wordId\":\"word-34\",\"word\":\"chair\",\"choices\":[{\"choiceId\":\"00d4a583\",\"gloss\":\"novela\"},{\"choiceId\":\"0d1c5b4b\",\"gloss\":\"café\"},{\"choiceId\":\"139d27f1\",\"gloss\":\"boleto\"},{\"choiceId\":\"f25543bc\",\"gloss\":\"silla\"}]},{\"wordId\":\"word-35\",\"word\":\"video\",\"choices\":[{\"choiceId\":\"0049af5f\",\"gloss\":\"puente\"},{\"choiceId\":\"02348682\",\"gloss\":\"pájaro\"},{\"choiceId\":\"13c7a0c6\",\"gloss\":\"cocina\"},{\"choiceId\":\"90c9fefb\",\"gloss\":\"video\"}]},{\"wordId\":\"word-36\",\"word\":\"farm\",\"choices\":[{\"choiceId\":\"049cab13\",\"gloss\":\"caballo\"},{\"choiceId\":\"1c1a5473\",\"gloss\":\"café\"},{\"choiceId\":\"2caf5b4a\",\"gloss\":\"taza\"},{\"choiceId\":\"f96efbe3\",\"gloss\":\"granja\"}]},{\"wordId\":\"word-37\",\"word\":\"ship\",\"choices\":[{\"choiceId\":\"07ea4ff1\",\"gloss\":\"bolsa\"},{\"choiceId\":\"10096a22\",\"gloss\":\"té\"},{\"choiceId\":\"1929f455\",\"gloss\":\"botella\"},{\"choiceId\":\"d9d2fc7f\",\"gloss\":\"barco\"}]},{\"wordId\":\"word-38\",\"word\":\"dinner\",\"choices\":[{\"choiceId\":\"0d8eafd4\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"0e35168a\",\"gloss\":\"té\"},{\"choiceId\":\"11f16655\",\"gloss\":\"flor\"},{\"choiceId\":\"3f6851b2\",\"gloss\":\"cena\"}]},{\"wordId\":\"word-39\",\"word\":\"horse\",\"choices\":[{\"choiceId\":\"03f96ad0\",\"gloss\":\"novela\"},{\"choiceId\":\"197b95f4\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"1c36073f\",\"gloss\":\"granja\"},{\"choiceId\":\"4fac5ee9\",\"gloss\":\"caballo\"}]},{\"wordId\":\"word-40\",\"word\":\"river\",\"choices\":[{\"choiceId\":\"035f8a18\",\"gloss\":\"cena\"},{\"choiceId\":\"0a71568c\",\"gloss\":\"bolsa\"},{\"choiceId\":\"0e5cddd6\",\"gloss\":\"vecino\"},{\"choiceId\":\"d332d5d0\",\"gloss\":\"río\"}]},{\"wordId\":\"word-41\",\"word\":\"map\",\"choices\":[{\"choiceId\":\"148ea673\",\"gloss\":\"silla\"},{\"choiceId\":\"208584f6\",\"gloss\":\"bolsa\"},{\"choiceId\":\"24cb64af\",\"gloss\":\"río\"},{\"choiceId\":\"26d0a8b5\",\"gloss\":\"mapa\"}]},{\"wordId\":\"word-42\",\"word\":\"island\",\"choices\":[{\"choiceId\":\"013d6cac\",\"gloss\":\"barco\"},{\"choiceId\":\"048ffbf5\",\"gloss\":\"botella\"},{\"choiceId\":\"07cbb0a6\",\"gloss\":\"silla\"},{\"choiceId\":\"124cce7a\",\"gloss\":\"isla\"}]},{\"wordId\":\"word-43\",\"word\":\"neighbor\",\"choices\":[{\"choiceId\":\"092fd45e\",\"gloss\":\"isla\"},{\"choiceId\":\"1ae81264\",\"gloss\":\"barco\"},{\"choiceId\":\"212ac8b7\",\"gloss\":\"cena\"},{\"choiceId\":\"3e019119\",\"gloss\":\"vecino\"}]},{\"wordId\":\"word-44\",\"word\":\"ticket\",\"choices\":[{\"choiceId\":\"0277949a\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"0fe418b0\",\"gloss\":\"escritorio\"},{\"choiceId\":\"1fe1360f\",\"gloss\":\"río\"},{\"choiceId\":\"e789ddb5\",\"gloss\":\"boleto\"}]},{\"wordId\":\"word-45\",\"word\":\"bag\",\"choices\":[{\"choiceId\":\"0a1f5ba1\",\"gloss\":\"caballo\"},{\"choiceId\":\"0dd4bd81\",\"gloss\":\"taza\"},{\"choiceId\":\"0f8158d1\",\"gloss\":\"cena\"},{\"choiceId\":\"4dc8ea29\",\"gloss\":\"bolsa\"}]},{\"wordId\":\"word-46\",\"word\":\"bird\",\"choices\":[{\"choiceId\":\"1152cd33\",\"gloss\":\"granja\"},{\"choiceId\":\"160068cd\",\"gloss\":\"regalo\"},{\"choiceId\":\"1cd89e5c\",\"gloss\":\"río\"},{\"choiceId\":\"2c3a870e\",\"gloss\":\"pájaro\"}]},{\"wordId\":\"word-47\",\"word\":\"novel\",\"choices\":[{\"choiceId\":\"03942695\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"1293e7ef\",\"gloss\":\"boleto\"},{\"choiceId\":\"138f44f5\",\"gloss\":\"granja\"},{\"choiceId\":\"75e25fb5\",\"gloss\":\"novela\"}]},{\"wordId\":\"word-48\",\"word\":\"flower\",\"choices\":[{\"choiceId\":\"0b8c6244\",\"gloss\":\"regalo\"},{\"choiceId\":\"0f935428\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"1168cfd7\",\"gloss\":\"cámara\"},{\"choiceId\":\"e4e132b3\",\"gloss\":\"flor\"}]},{\"wordId\":\"word-49\",\"word\":\"boat\",\"choices\":[{\"choiceId\":\"0478e239\",\"gloss\":\"video\"},{\"choiceId\":\"0dec7825\",\"gloss\":\"plato\"},{\"choiceId\":\"0e22b53d\",\"gloss\":\"café\"},{\"choiceId\":\"adcd3ef4\",\"gloss\":\"bote\"}]},{\"wordId\":\"word-50\",\"word\":\"lunch\",\"choices\":[{\"choiceId\":\"0dd858c0\",\"gloss\":\"silla\"},{\"choiceId\":\"11a8ba78\",\"gloss\":\"botella\"},{\"choiceId\":\"1d707fa6\",\"gloss\":\"bote\"},{\"choiceId\":\"8bea3425\",\"gloss\":\"almuerzo\"}]},{\"wordId\":\"word-51\",\"word\":\"camera\",\"choices\":[{\"choiceId\":\"045931df\",\"gloss\":\"radio\"},{\"choiceId\":\"11b1c697\",\"gloss\":\"novela\"},{\"choiceId\":\"1b1dfe1f\",\"gloss\":\"caballo\"},{\"choiceId\":\"81278bc0\",\"gloss\":\"cámara\"}]},{\"wordId\":\"word-52\",\"word\":\"coffee\",\"choices\":[{\"choiceId\":\"0a5f3bf5\",\"gloss\":\"escritorio\"},{\"choiceId\":\"162e18e0\",\"gloss\":\"regalo\"},{\"choiceId\":\"1e4a2eef\",\"gloss\":\"mapa\"},{\"choiceId\":\"2be116f1\",\"gloss\":\"café\"}]},{\"wordId\":\"word-53\",\"word\":\"gift\",\"choices\":[{\"choiceId\":\"0223d71b\",\"gloss\":\"escritorio\"},{\"choiceId\":\"0d2bcffa\",\"gloss\":\"caballo\"},{\"choiceId\":\"0fa3c74d\",\"gloss\":\"flor\"},{\"choiceId\":\"61a36f1f\",\"gloss\":\"regalo\"}]},{\"wordId\":\"word-54\",\"word\":\"cup\",\"choices\":[{\"choiceId\":\"0058dc40\",\"gloss\":\"río\"},{\"choiceId\":\"0275d642\",\"gloss\":\"regalo\"},{\"choiceId\":\"138da033\",\"gloss\":\"cámara\"},{\"choiceId\":\"5f04c596\",\"gloss\":\"taza\"}]},{\"wordId\":\"word-55\",\"word\":\"bridge\",\"choices\":[{\"choiceId\":\"042b2e7e\",\"gloss\":\"cámara\"},{\"choiceId\":\"050489c8\",\"gloss\":\"radio\"},{\"choiceId\":\"0579bcd0\",\"gloss\":\"escritorio\"},{\"choiceId\":\"c8422ba1\",\"gloss\":\"puente\"}]},{\"wordId\":\"word-56\",\"word\":\"desk\",\"choices\":[{\"choiceId\":\"025bb907\",\"gloss\":\"granja\"},{\"choiceId\":\"062a4975\",\"gloss\":\"botella\"},{\"choiceId\":\"079bd393\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"b326fa4b\",\"gloss\":\"escritorio\"}]},{\"wordId\":\"word-57\",\"word\":\"tea\",\"choices\":[{\"choiceId\":\"09b30ebf\",\"gloss\":\"barco\"},{\"choiceId\":\"0cdc9684\",\"gloss\":\"gato\"},{\"choiceId\":\"16ba2c44\",\"gloss\":\"radio\"},{\"choiceId\":\"c41ff298\",\"gloss\":\"té\"}]},{\"wordId\":\"word-58\",\"word\":\"bottle\",\"choices\":[{\"choiceId\":\"17be9bf5\",\"gloss\":\"flor\"},{\"choiceId\":\"21cb5ce4\",\"gloss\":\"barco\"},{\"choiceId\":\"226b8231\",\"gloss\":\"plato\"},{\"choiceId\":\"2e9e9933\",\"gloss\":\"botella\"}]},{\"wordId\":\"word-59\",\"word\":\"cat\",\"choices\":[{\"choiceId\":\"00ec35e6\",\"gloss\":\"granja\"},{\"choiceId\":\"05d3433d\",\"gloss\":\"almuerzo\"},{\"choiceId\":\"0aabd02e\",\"gloss\":\"boleto\"},{\"choiceId\":\"bd9dc701\",\"gloss\":\"gato\"}]},{\"wordId\":\"word-60\",\"word\":\"plate\",\"choices\":[{\"choiceId\":\"002f733c\",\"gloss\":\"regalo\"},{\"choiceId\":\"024b6b46\",\"gloss\":\"botella\"},{\"choiceId\":\"0ac56288\",\"gloss\":\"escritorio\"},{\"choiceId\":\"d8c75ead\",\"gloss\":\"plato\"}]}],\"scores\":[{\"band\":1,\"score\":29,\"takenAt\":\"2026-12-09T08:00:00.000Z\",\"isPlacedOut\":true}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":3,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"03aa9215\",\"gloss\":\"dinero\"},{\"choiceId\":\"0aa76023\",\"gloss\":\"habitación\"},{\"choiceId\":\"0afc7481\",\"gloss\":\"papel\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"05042a28\",\"gloss\":\"habitación\"},{\"choiceId\":\"1789fc02\",\"gloss\":\"libro\"},{\"choiceId\":\"3a61fe3c\",\"gloss\":\"coche\"},{\"choiceId\":\"77869f78\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"0d682235\",\"gloss\":\"oficina\"},{\"choiceId\":\"11cce0ca\",\"gloss\":\"ciudad\"},{\"choiceId\":\"14d118c1\",\"gloss\":\"escuela\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"02f09953\",\"gloss\":\"equipo\"},{\"choiceId\":\"034d213d\",\"gloss\":\"casa\"},{\"choiceId\":\"1f2ed261\",\"gloss\":\"pregunta\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"escuela\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"015b327e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"12803c39\",\"gloss\":\"mano\"},{\"choiceId\":\"2a8253db\",\"gloss\":\"madre\"},{\"choiceId\":\"86986266\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"09df1433\",\"gloss\":\"respuesta\"},{\"choiceId\":\"0b120261\",\"gloss\":\"familia\"},{\"choiceId\":\"1319a17d\",\"gloss\":\"historia\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"libro\"}]},{\"wordId\":\"word-7\",\"word\":\"family\",\"choices\":[{\"choiceId\":\"096a7fe9\",\"gloss\":\"historia\"},{\"choiceId\":\"223dbf5a\",\"gloss\":\"nombre\"},{\"choiceId\":\"288b63d7\",\"gloss\":\"amigo\"},{\"choiceId\":\"5b57d97c\",\"gloss\":\"familia\"}]},{\"wordId\":\"word-8\",\"word\":\"question\",\"choices\":[{\"choiceId\":\"0516cacc\",\"gloss\":\"tren\"},{\"choiceId\":\"250d9985\",\"gloss\":\"juego\"},{\"choiceId\":\"25fcfe87\",\"gloss\":\"coche\"},{\"choiceId\":\"2e656396\",\"gloss\":\"pregunta\"}]},{\"wordId\":\"word-9\",\"word\":\"hand\",\"choices\":[{\"choiceId\":\"14e13fee\",\"gloss\":\"tren\"},{\"choiceId\":\"15a2db79\",\"gloss\":\"padre\"},{\"choiceId\":\"15c78a3a\",\"gloss\":\"equipo\"},{\"choiceId\":\"b5bb7359\",\"gloss\":\"mano\"}]},{\"wordId\":\"word-10\",\"word\":\"money\",\"choices\":[{\"choiceId\":\"0689746f\",\"gloss\":\"padre\"},{\"choiceId\":\"19858aba\",\"gloss\":\"amigo\"},{\"choiceId\":\"25155bd4\",\"gloss\":\"habitación\"},{\"choiceId\":\"9d74cbf2\",\"gloss\":\"dinero\"}]},{\"wordId\":\"word-11\",\"word\":\"name\",\"choices\":[{\"choiceId\":\"02ff1a83\",\"gloss\":\"escuela\"},{\"choiceId\":\"04f7b65c\",\"gloss\":\"padre\"},{\"choiceId\":\"058c0129\",\"gloss\":\"comida\"},{\"choiceId\":\"d3a0a9f9\",\"gloss\":\"nombre\"}]},{\"wordId\":\"word-12\",\"word\":\"friend\",\"choices\":[{\"choiceId\":\"173d703c\",\"gloss\":\"equipo\"},{\"choiceId\":\"193d7586\",\"gloss\":\"padre\"},{\"choiceId\":\"1b2f1330\",\"gloss\":\"cara\"},{\"choiceId\":\"e2cfdcce\",\"gloss\":\"amigo\"}]},{\"wordId\":\"word-13\",\"word\":\"job\",\"choices\":[{\"choiceId\":\"0ab6bef1\",\"gloss\":\"agua\"},{\"choiceId\":\"11e6aa49\",\"gloss\":\"amigo\"},{\"choiceId\":\"1511f05e\",\"gloss\":\"nombre\"},{\"choiceId\":\"1dd37cdd\",\"gloss\":\"trabajo\"}]},{\"wordId\":\"word-14\",\"word\":\"plan\",\"choices\":[{\"choiceId\":\"048c1e98\",\"gloss\":\"amigo\"},{\"choiceId\":\"0bc858f9\",\"gloss\":\"familia\"},{\"choiceId\":\"153fbede\",\"gloss\":\"dinero\"},{\"choiceId\":\"73676488\",\"gloss\":\"plan\"}]},{\"wordId\":\"word-15\",\"word\":\"face\",\"choices\":[{\"choiceId\":\"062ed3a5\",\"gloss\":\"carta\"},{\"choiceId\":\"0d3144e0\",\"gloss\":\"libro\"},{\"choiceId\":\"0ed0acf7\",\"gloss\":\"historia\"},{\"choiceId\":\"d16fb01b\",\"gloss\":\"cara\"}]},{\"wordId\":\"word-16\",\"word\":\"room\",\"choices\":[{\"choiceId\":\"08186228\",\"gloss\":\"historia\"},{\"choiceId\":\"0d97d372\",\"gloss\":\"mano\"},{\"choiceId\":\"1639f3fb\",\"gloss\":\"amigo\"},{\"choiceId\":\"36158875\",\"gloss\":\"habitación\"}]},{\"wordId\":\"word-17\",\"word\":\"car\",\"choices\":[{\"choiceId\":\"02ff0f81\",\"gloss\":\"historia\"},{\"choiceId\":\"10d4f595\",\"gloss\":\"ciudad\"},{\"choiceId\":\"288c367e\",\"gloss\":\"mano\"},{\"choiceId\":\"6f1eb249\",\"gloss\":\"coche\"}]},{\"wordId\":\"word-18\",\"word\":\"city\",\"choices\":[{\"choiceId\":\"0c14e84b\",\"gloss\":\"tren\"},{\"choiceId\":\"17dbd50b\",\"gloss\":\"libro\"},{\"choiceId\":\"180088df\",\"gloss\":\"escuela\"},{\"choiceId\":\"5280d1b3\",\"gloss\":\"ciudad\"}]},{\"wordId\":\"word-19\",\"word\":\"train\",\"choices\":[{\"choiceId\":\"01d8e29f\",\"gloss\":\"familia\"},{\"choiceId\":\"0897e4f0\",\"gloss\":\"coche\"},{\"choiceId\":\"0f238489\",\"gloss\":\"historia\"},{\"choiceId\":\"579fd64b\",\"gloss\":\"tren\"}]},{\"wordId\":\"word-20\",\"word\":\"water\",\"choices\":[{\"choiceId\":\"0f3d470b\",\"gloss\":\"nombre\"},{\"choiceId\":\"0fb6a380\",\"gloss\":\"madre\"},{\"choiceId\":\"142443b1\",\"gloss\":\"tren\"},{\"choiceId\":\"329999dd\",\"gloss\":\"agua\"}]},{\"wordId\":\"word-21\",\"word\":\"mother\",\"choices\":[{\"choiceId\":\"16e268b8\",\"gloss\":\"oficina\"},{\"choiceId\":\"1a8abf91\",\"gloss\":\"cara\"},{\"choiceId\":\"1b16daab\",\"gloss\":\"nombre\"},{\"choiceId\":\"e20a7f2a\",\"gloss\":\"madre\"}]},{\"wordId\":\"word-22\",\"word\":\"office\",\"choices\":[{\"choiceId\":\"01a6a528\",\"gloss\":\"plan\"},{\"choiceId\":\"07cabfe7\",\"gloss\":\"amigo\"},{\"choiceId\":\"0fda47aa\",\"gloss\":\"equipo\"},{\"choiceId\":\"32850471\",\"gloss\":\"oficina\"}]},{\"wordId\":\"word-23\",\"word\":\"answer\",\"choices\":[{\"choiceId\":\"0f8e1301\",\"gloss\":\"cara\"},{\"choiceId\":\"109030f0\",\"gloss\":\"coche\"},{\"choiceId\":\"22461194\",\"gloss\":\"habitación\"},{\"choiceId\":\"bf14aeae\",\"gloss\":\"respuesta\"}]},{\"wordId\":\"word-24\",\"word\":\"letter\",\"choices\":[{\"choiceId\":\"09176cde\",\"gloss\":\"papel\"},{\"choiceId\":\"0d4b726b\",\"gloss\":\"oficina\"},{\"choiceId\":\"10a6493d\",\"gloss\":\"habitación\"},{\"choiceId\":\"8fdad65d\",\"gloss\":\"carta\"}]},{\"wordId\":\"word-25\",\"word\":\"food\",\"choices\":[{\"choiceId\":\"0ac86f10\",\"gloss\":\"mesa\"},{\"choiceId\":\"0b0100fa\",\"gloss\":\"tren\"},{\"choiceId\":\"1057110a\",\"gloss\":\"coche\"},{\"choiceId\":\"9fe88f58\",\"gloss\":\"comida\"}]},{\"wordId\":\"word-26\",\"word\":\"game\",\"choices\":[{\"choiceId\":\"00ba5ecf\",\"gloss\":\"respuesta\"},{\"choiceId\":\"059580b4\",\"gloss\":\"amigo\"},{\"choiceId\":\"2406366e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"ecf5875a\",\"gloss\":\"juego\"}]},{\"wordId\":\"word-27\",\"word\":\"team\",\"choices\":[{\"choiceId\":\"04e7b8bb\",\"gloss\":\"dinero\"},{\"choiceId\":\"0839006a\",\"gloss\":\"carta\"},{\"choiceId\":\"0d481256\",\"gloss\":\"oficina\"},{\"choiceId\":\"0eba8e63\",\"gloss\":\"equipo\"}]},{\"wordId\":\"word-28\",\"word\":\"paper\",\"choices\":[{\"choiceId\":\"12b3251c\",\"gloss\":\"mesa\"},{\"choiceId\":\"18146b12\",\"gloss\":\"madre\"},{\"choiceId\":\"1934cd18\",\"gloss\":\"tren\"},{\"choiceId\":\"e7b77544\",\"gloss\":\"papel\"}]},{\"wordId\":\"word-29\",\"word\":\"father\",\"choices\":[{\"choiceId\":\"0d959b4a\",\"gloss\":\"equipo\"},{\"choiceId\":\"11e6bb50\",\"gloss\":\"plan\"},{\"choiceId\":\"13cbd7d6\",\"gloss\":\"pregunta\"},{\"choiceId\":\"5fe62b8d\",\"gloss\":\"padre\"}]},{\"wordId\":\"word-30\",\"word\":\"table\",\"choices\":[{\"choiceId\":\"07fa49cc\",\"gloss\":\"historia\"},{\"choiceId\":\"085b9c60\",\"gloss\":\"oficina\"},{\"choiceId\":\"0cf2490c\",\"gloss\":\"nombre\"},{\"choiceId\":\"99252fa2\",\"gloss\":\"mesa\"}]}],\"scores\":[]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"03aa9215\"},{\"wordId\":\"word-2\",\"choiceId\":\"05042a28\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"closed\",\"scores\":[{\"band\":1,\"score\":28,\"takenAt\":\"2026-12-09T08:00:00.000Z\",\"isPlacedOut\":false}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"closed\",\"scores\":[{\"band\":1,\"score\":28,\"takenAt\":\"2026-12-09T08:00:00.000Z\",\"isPlacedOut\":false}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":2,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"03aa9215\",\"gloss\":\"dinero\"},{\"choiceId\":\"0aa76023\",\"gloss\":\"habitación\"},{\"choiceId\":\"0afc7481\",\"gloss\":\"papel\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"05042a28\",\"gloss\":\"habitación\"},{\"choiceId\":\"1789fc02\",\"gloss\":\"libro\"},{\"choiceId\":\"3a61fe3c\",\"gloss\":\"coche\"},{\"choiceId\":\"77869f78\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"0d682235\",\"gloss\":\"oficina\"},{\"choiceId\":\"11cce0ca\",\"gloss\":\"ciudad\"},{\"choiceId\":\"14d118c1\",\"gloss\":\"escuela\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"02f09953\",\"gloss\":\"equipo\"},{\"choiceId\":\"034d213d\",\"gloss\":\"casa\"},{\"choiceId\":\"1f2ed261\",\"gloss\":\"pregunta\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"escuela\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"015b327e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"12803c39\",\"gloss\":\"mano\"},{\"choiceId\":\"2a8253db\",\"gloss\":\"madre\"},{\"choiceId\":\"86986266\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"09df1433\",\"gloss\":\"respuesta\"},{\"choiceId\":\"0b120261\",\"gloss\":\"familia\"},{\"choiceId\":\"1319a17d\",\"gloss\":\"historia\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"libro\"}]},{\"wordId\":\"word-7\",\"word\":\"family\",\"choices\":[{\"choiceId\":\"096a7fe9\",\"gloss\":\"historia\"},{\"choiceId\":\"223dbf5a\",\"gloss\":\"nombre\"},{\"choiceId\":\"288b63d7\",\"gloss\":\"amigo\"},{\"choiceId\":\"5b57d97c\",\"gloss\":\"familia\"}]},{\"wordId\":\"word-8\",\"word\":\"question\",\"choices\":[{\"choiceId\":\"0516cacc\",\"gloss\":\"tren\"},{\"choiceId\":\"250d9985\",\"gloss\":\"juego\"},{\"choiceId\":\"25fcfe87\",\"gloss\":\"coche\"},{\"choiceId\":\"2e656396\",\"gloss\":\"pregunta\"}]},{\"wordId\":\"word-9\",\"word\":\"hand\",\"choices\":[{\"choiceId\":\"14e13fee\",\"gloss\":\"tren\"},{\"choiceId\":\"15a2db79\",\"gloss\":\"padre\"},{\"choiceId\":\"15c78a3a\",\"gloss\":\"equipo\"},{\"choiceId\":\"b5bb7359\",\"gloss\":\"mano\"}]},{\"wordId\":\"word-10\",\"word\":\"money\",\"choices\":[{\"choiceId\":\"0689746f\",\"gloss\":\"padre\"},{\"choiceId\":\"19858aba\",\"gloss\":\"amigo\"},{\"choiceId\":\"25155bd4\",\"gloss\":\"habitación\"},{\"choiceId\":\"9d74cbf2\",\"gloss\":\"dinero\"}]},{\"wordId\":\"word-11\",\"word\":\"name\",\"choices\":[{\"choiceId\":\"02ff1a83\",\"gloss\":\"escuela\"},{\"choiceId\":\"04f7b65c\",\"gloss\":\"padre\"},{\"choiceId\":\"058c0129\",\"gloss\":\"comida\"},{\"choiceId\":\"d3a0a9f9\",\"gloss\":\"nombre\"}]},{\"wordId\":\"word-12\",\"word\":\"friend\",\"choices\":[{\"choiceId\":\"173d703c\",\"gloss\":\"equipo\"},{\"choiceId\":\"193d7586\",\"gloss\":\"padre\"},{\"choiceId\":\"1b2f1330\",\"gloss\":\"cara\"},{\"choiceId\":\"e2cfdcce\",\"gloss\":\"amigo\"}]},{\"wordId\":\"word-13\",\"word\":\"job\",\"choices\":[{\"choiceId\":\"0ab6bef1\",\"gloss\":\"agua\"},{\"choiceId\":\"11e6aa49\",\"gloss\":\"amigo\"},{\"choiceId\":\"1511f05e\",\"gloss\":\"nombre\"},{\"choiceId\":\"1dd37cdd\",\"gloss\":\"trabajo\"}]},{\"wordId\":\"word-14\",\"word\":\"plan\",\"choices\":[{\"choiceId\":\"048c1e98\",\"gloss\":\"amigo\"},{\"choiceId\":\"0bc858f9\",\"gloss\":\"familia\"},{\"choiceId\":\"153fbede\",\"gloss\":\"dinero\"},{\"choiceId\":\"73676488\",\"gloss\":\"plan\"}]},{\"wordId\":\"word-15\",\"word\":\"face\",\"choices\":[{\"choiceId\":\"062ed3a5\",\"gloss\":\"carta\"},{\"choiceId\":\"0d3144e0\",\"gloss\":\"libro\"},{\"choiceId\":\"0ed0acf7\",\"gloss\":\"historia\"},{\"choiceId\":\"d16fb01b\",\"gloss\":\"cara\"}]},{\"wordId\":\"word-16\",\"word\":\"room\",\"choices\":[{\"choiceId\":\"08186228\",\"gloss\":\"historia\"},{\"choiceId\":\"0d97d372\",\"gloss\":\"mano\"},{\"choiceId\":\"1639f3fb\",\"gloss\":\"amigo\"},{\"choiceId\":\"36158875\",\"gloss\":\"habitación\"}]},{\"wordId\":\"word-17\",\"word\":\"car\",\"choices\":[{\"choiceId\":\"02ff0f81\",\"gloss\":\"historia\"},{\"choiceId\":\"10d4f595\",\"gloss\":\"ciudad\"},{\"choiceId\":\"288c367e\",\"gloss\":\"mano\"},{\"choiceId\":\"6f1eb249\",\"gloss\":\"coche\"}]},{\"wordId\":\"word-18\",\"word\":\"city\",\"choices\":[{\"choiceId\":\"0c14e84b\",\"gloss\":\"tren\"},{\"choiceId\":\"17dbd50b\",\"gloss\":\"libro\"},{\"choiceId\":\"180088df\",\"gloss\":\"escuela\"},{\"choiceId\":\"5280d1b3\",\"gloss\":\"ciudad\"}]},{\"wordId\":\"word-19\",\"word\":\"train\",\"choices\":[{\"choiceId\":\"01d8e29f\",\"gloss\":\"familia\"},{\"choiceId\":\"0897e4f0\",\"gloss\":\"coche\"},{\"choiceId\":\"0f238489\",\"gloss\":\"historia\"},{\"choiceId\":\"579fd64b\",\"gloss\":\"tren\"}]},{\"wordId\":\"word-20\",\"word\":\"water\",\"choices\":[{\"choiceId\":\"0f3d470b\",\"gloss\":\"nombre\"},{\"choiceId\":\"0fb6a380\",\"gloss\":\"madre\"},{\"choiceId\":\"142443b1\",\"gloss\":\"tren\"},{\"choiceId\":\"329999dd\",\"gloss\":\"agua\"}]},{\"wordId\":\"word-21\",\"word\":\"mother\",\"choices\":[{\"choiceId\":\"16e268b8\",\"gloss\":\"oficina\"},{\"choiceId\":\"1a8abf91\",\"gloss\":\"cara\"},{\"choiceId\":\"1b16daab\",\"gloss\":\"nombre\"},{\"choiceId\":\"e20a7f2a\",\"gloss\":\"madre\"}]},{\"wordId\":\"word-22\",\"word\":\"office\",\"choices\":[{\"choiceId\":\"01a6a528\",\"gloss\":\"plan\"},{\"choiceId\":\"07cabfe7\",\"gloss\":\"amigo\"},{\"choiceId\":\"0fda47aa\",\"gloss\":\"equipo\"},{\"choiceId\":\"32850471\",\"gloss\":\"oficina\"}]},{\"wordId\":\"word-23\",\"word\":\"answer\",\"choices\":[{\"choiceId\":\"0f8e1301\",\"gloss\":\"cara\"},{\"choiceId\":\"109030f0\",\"gloss\":\"coche\"},{\"choiceId\":\"22461194\",\"gloss\":\"habitación\"},{\"choiceId\":\"bf14aeae\",\"gloss\":\"respuesta\"}]},{\"wordId\":\"word-24\",\"word\":\"letter\",\"choices\":[{\"choiceId\":\"09176cde\",\"gloss\":\"papel\"},{\"choiceId\":\"0d4b726b\",\"gloss\":\"oficina\"},{\"choiceId\":\"10a6493d\",\"gloss\":\"habitación\"},{\"choiceId\":\"8fdad65d\",\"gloss\":\"carta\"}]},{\"wordId\":\"word-25\",\"word\":\"food\",\"choices\":[{\"choiceId\":\"0ac86f10\",\"gloss\":\"mesa\"},{\"choiceId\":\"0b0100fa\",\"gloss\":\"tren\"},{\"choiceId\":\"1057110a\",\"gloss\":\"coche\"},{\"choiceId\":\"9fe88f58\",\"gloss\":\"comida\"}]},{\"wordId\":\"word-26\",\"word\":\"game\",\"choices\":[{\"choiceId\":\"00ba5ecf\",\"gloss\":\"respuesta\"},{\"choiceId\":\"059580b4\",\"gloss\":\"amigo\"},{\"choiceId\":\"2406366e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"ecf5875a\",\"gloss\":\"juego\"}]},{\"wordId\":\"word-27\",\"word\":\"team\",\"choices\":[{\"choiceId\":\"04e7b8bb\",\"gloss\":\"dinero\"},{\"choiceId\":\"0839006a\",\"gloss\":\"carta\"},{\"choiceId\":\"0d481256\",\"gloss\":\"oficina\"},{\"choiceId\":\"0eba8e63\",\"gloss\":\"equipo\"}]},{\"wordId\":\"word-28\",\"word\":\"paper\",\"choices\":[{\"choiceId\":\"12b3251c\",\"gloss\":\"mesa\"},{\"choiceId\":\"18146b12\",\"gloss\":\"madre\"},{\"choiceId\":\"1934cd18\",\"gloss\":\"tren\"},{\"choiceId\":\"e7b77544\",\"gloss\":\"papel\"}]},{\"wordId\":\"word-29\",\"word\":\"father\",\"choices\":[{\"choiceId\":\"0d959b4a\",\"gloss\":\"equipo\"},{\"choiceId\":\"11e6bb50\",\"gloss\":\"plan\"},{\"choiceId\":\"13cbd7d6\",\"gloss\":\"pregunta\"},{\"choiceId\":\"5fe62b8d\",\"gloss\":\"padre\"}]},{\"wordId\":\"word-30\",\"word\":\"table\",\"choices\":[{\"choiceId\":\"07fa49cc\",\"gloss\":\"historia\"},{\"choiceId\":\"085b9c60\",\"gloss\":\"oficina\"},{\"choiceId\":\"0cf2490c\",\"gloss\":\"nombre\"},{\"choiceId\":\"99252fa2\",\"gloss\":\"mesa\"}]}],\"scores\":[]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"word-1\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":2,\"answers\":[{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"}]}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"03aa9215\",\"gloss\":\"dinero\"},{\"choiceId\":\"0aa76023\",\"gloss\":\"habitación\"},{\"choiceId\":\"0afc7481\",\"gloss\":\"papel\"},{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-2\",\"word\":\"history\",\"choices\":[{\"choiceId\":\"05042a28\",\"gloss\":\"habitación\"},{\"choiceId\":\"1789fc02\",\"gloss\":\"libro\"},{\"choiceId\":\"3a61fe3c\",\"gloss\":\"coche\"},{\"choiceId\":\"77869f78\",\"gloss\":\"historia\"}]},{\"wordId\":\"word-3\",\"word\":\"child\",\"choices\":[{\"choiceId\":\"0d682235\",\"gloss\":\"oficina\"},{\"choiceId\":\"11cce0ca\",\"gloss\":\"ciudad\"},{\"choiceId\":\"14d118c1\",\"gloss\":\"escuela\"},{\"choiceId\":\"716ca5e6\",\"gloss\":\"niño\"}]},{\"wordId\":\"word-4\",\"word\":\"school\",\"choices\":[{\"choiceId\":\"02f09953\",\"gloss\":\"equipo\"},{\"choiceId\":\"034d213d\",\"gloss\":\"casa\"},{\"choiceId\":\"1f2ed261\",\"gloss\":\"pregunta\"},{\"choiceId\":\"59dcf17e\",\"gloss\":\"escuela\"}]},{\"wordId\":\"word-5\",\"word\":\"house\",\"choices\":[{\"choiceId\":\"015b327e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"12803c39\",\"gloss\":\"mano\"},{\"choiceId\":\"2a8253db\",\"gloss\":\"madre\"},{\"choiceId\":\"86986266\",\"gloss\":\"casa\"}]},{\"wordId\":\"word-6\",\"word\":\"book\",\"choices\":[{\"choiceId\":\"09df1433\",\"gloss\":\"respuesta\"},{\"choiceId\":\"0b120261\",\"gloss\":\"familia\"},{\"choiceId\":\"1319a17d\",\"gloss\":\"historia\"},{\"choiceId\":\"ecdd751a\",\"gloss\":\"libro\"}]},{\"wordId\":\"word-7\",\"word\":\"family\",\"choices\":[{\"choiceId\":\"096a7fe9\",\"gloss\":\"historia\"},{\"choiceId\":\"223dbf5a\",\"gloss\":\"nombre\"},{\"choiceId\":\"288b63d7\",\"gloss\":\"amigo\"},{\"choiceId\":\"5b57d97c\",\"gloss\":\"familia\"}]},{\"wordId\":\"word-8\",\"word\":\"question\",\"choices\":[{\"choiceId\":\"0516cacc\",\"gloss\":\"tren\"},{\"choiceId\":\"250d9985\",\"gloss\":\"juego\"},{\"choiceId\":\"25fcfe87\",\"gloss\":\"coche\"},{\"choiceId\":\"2e656396\",\"gloss\":\"pregunta\"}]},{\"wordId\":\"word-9\",\"word\":\"hand\",\"choices\":[{\"choiceId\":\"14e13fee\",\"gloss\":\"tren\"},{\"choiceId\":\"15a2db79\",\"gloss\":\"padre\"},{\"choiceId\":\"15c78a3a\",\"gloss\":\"equipo\"},{\"choiceId\":\"b5bb7359\",\"gloss\":\"mano\"}]},{\"wordId\":\"word-10\",\"word\":\"money\",\"choices\":[{\"choiceId\":\"0689746f\",\"gloss\":\"padre\"},{\"choiceId\":\"19858aba\",\"gloss\":\"amigo\"},{\"choiceId\":\"25155bd4\",\"gloss\":\"habitación\"},{\"choiceId\":\"9d74cbf2\",\"gloss\":\"dinero\"}]},{\"wordId\":\"word-11\",\"word\":\"name\",\"choices\":[{\"choiceId\":\"02ff1a83\",\"gloss\":\"escuela\"},{\"choiceId\":\"04f7b65c\",\"gloss\":\"padre\"},{\"choiceId\":\"058c0129\",\"gloss\":\"comida\"},{\"choiceId\":\"d3a0a9f9\",\"gloss\":\"nombre\"}]},{\"wordId\":\"word-12\",\"word\":\"friend\",\"choices\":[{\"choiceId\":\"173d703c\",\"gloss\":\"equipo\"},{\"choiceId\":\"193d7586\",\"gloss\":\"padre\"},{\"choiceId\":\"1b2f1330\",\"gloss\":\"cara\"},{\"choiceId\":\"e2cfdcce\",\"gloss\":\"amigo\"}]},{\"wordId\":\"word-13\",\"word\":\"job\",\"choices\":[{\"choiceId\":\"0ab6bef1\",\"gloss\":\"agua\"},{\"choiceId\":\"11e6aa49\",\"gloss\":\"amigo\"},{\"choiceId\":\"1511f05e\",\"gloss\":\"nombre\"},{\"choiceId\":\"1dd37cdd\",\"gloss\":\"trabajo\"}]},{\"wordId\":\"word-14\",\"word\":\"plan\",\"choices\":[{\"choiceId\":\"048c1e98\",\"gloss\":\"amigo\"},{\"choiceId\":\"0bc858f9\",\"gloss\":\"familia\"},{\"choiceId\":\"153fbede\",\"gloss\":\"dinero\"},{\"choiceId\":\"73676488\",\"gloss\":\"plan\"}]},{\"wordId\":\"word-15\",\"word\":\"face\",\"choices\":[{\"choiceId\":\"062ed3a5\",\"gloss\":\"carta\"},{\"choiceId\":\"0d3144e0\",\"gloss\":\"libro\"},{\"choiceId\":\"0ed0acf7\",\"gloss\":\"historia\"},{\"choiceId\":\"d16fb01b\",\"gloss\":\"cara\"}]},{\"wordId\":\"word-16\",\"word\":\"room\",\"choices\":[{\"choiceId\":\"08186228\",\"gloss\":\"historia\"},{\"choiceId\":\"0d97d372\",\"gloss\":\"mano\"},{\"choiceId\":\"1639f3fb\",\"gloss\":\"amigo\"},{\"choiceId\":\"36158875\",\"gloss\":\"habitación\"}]},{\"wordId\":\"word-17\",\"word\":\"car\",\"choices\":[{\"choiceId\":\"02ff0f81\",\"gloss\":\"historia\"},{\"choiceId\":\"10d4f595\",\"gloss\":\"ciudad\"},{\"choiceId\":\"288c367e\",\"gloss\":\"mano\"},{\"choiceId\":\"6f1eb249\",\"gloss\":\"coche\"}]},{\"wordId\":\"word-18\",\"word\":\"city\",\"choices\":[{\"choiceId\":\"0c14e84b\",\"gloss\":\"tren\"},{\"choiceId\":\"17dbd50b\",\"gloss\":\"libro\"},{\"choiceId\":\"180088df\",\"gloss\":\"escuela\"},{\"choiceId\":\"5280d1b3\",\"gloss\":\"ciudad\"}]},{\"wordId\":\"word-19\",\"word\":\"train\",\"choices\":[{\"choiceId\":\"01d8e29f\",\"gloss\":\"familia\"},{\"choiceId\":\"0897e4f0\",\"gloss\":\"coche\"},{\"choiceId\":\"0f238489\",\"gloss\":\"historia\"},{\"choiceId\":\"579fd64b\",\"gloss\":\"tren\"}]},{\"wordId\":\"word-20\",\"word\":\"water\",\"choices\":[{\"choiceId\":\"0f3d470b\",\"gloss\":\"nombre\"},{\"choiceId\":\"0fb6a380\",\"gloss\":\"madre\"},{\"choiceId\":\"142443b1\",\"gloss\":\"tren\"},{\"choiceId\":\"329999dd\",\"gloss\":\"agua\"}]},{\"wordId\":\"word-21\",\"word\":\"mother\",\"choices\":[{\"choiceId\":\"16e268b8\",\"gloss\":\"oficina\"},{\"choiceId\":\"1a8abf91\",\"gloss\":\"cara\"},{\"choiceId\":\"1b16daab\",\"gloss\":\"nombre\"},{\"choiceId\":\"e20a7f2a\",\"gloss\":\"madre\"}]},{\"wordId\":\"word-22\",\"word\":\"office\",\"choices\":[{\"choiceId\":\"01a6a528\",\"gloss\":\"plan\"},{\"choiceId\":\"07cabfe7\",\"gloss\":\"amigo\"},{\"choiceId\":\"0fda47aa\",\"gloss\":\"equipo\"},{\"choiceId\":\"32850471\",\"gloss\":\"oficina\"}]},{\"wordId\":\"word-23\",\"word\":\"answer\",\"choices\":[{\"choiceId\":\"0f8e1301\",\"gloss\":\"cara\"},{\"choiceId\":\"109030f0\",\"gloss\":\"coche\"},{\"choiceId\":\"22461194\",\"gloss\":\"habitación\"},{\"choiceId\":\"bf14aeae\",\"gloss\":\"respuesta\"}]},{\"wordId\":\"word-24\",\"word\":\"letter\",\"choices\":[{\"choiceId\":\"09176cde\",\"gloss\":\"papel\"},{\"choiceId\":\"0d4b726b\",\"gloss\":\"oficina\"},{\"choiceId\":\"10a6493d\",\"gloss\":\"habitación\"},{\"choiceId\":\"8fdad65d\",\"gloss\":\"carta\"}]},{\"wordId\":\"word-25\",\"word\":\"food\",\"choices\":[{\"choiceId\":\"0ac86f10\",\"gloss\":\"mesa\"},{\"choiceId\":\"0b0100fa\",\"gloss\":\"tren\"},{\"choiceId\":\"1057110a\",\"gloss\":\"coche\"},{\"choiceId\":\"9fe88f58\",\"gloss\":\"comida\"}]},{\"wordId\":\"word-26\",\"word\":\"game\",\"choices\":[{\"choiceId\":\"00ba5ecf\",\"gloss\":\"respuesta\"},{\"choiceId\":\"059580b4\",\"gloss\":\"amigo\"},{\"choiceId\":\"2406366e\",\"gloss\":\"pregunta\"},{\"choiceId\":\"ecf5875a\",\"gloss\":\"juego\"}]},{\"wordId\":\"word-27\",\"word\":\"team\",\"choices\":[{\"choiceId\":\"04e7b8bb\",\"gloss\":\"dinero\"},{\"choiceId\":\"0839006a\",\"gloss\":\"carta\"},{\"choiceId\":\"0d481256\",\"gloss\":\"oficina\"},{\"choiceId\":\"0eba8e63\",\"gloss\":\"equipo\"}]},{\"wordId\":\"word-28\",\"word\":\"paper\",\"choices\":[{\"choiceId\":\"12b3251c\",\"gloss\":\"mesa\"},{\"choiceId\":\"18146b12\",\"gloss\":\"madre\"},{\"choiceId\":\"1934cd18\",\"gloss\":\"tren\"},{\"choiceId\":\"e7b77544\",\"gloss\":\"papel\"}]},{\"wordId\":\"word-29\",\"word\":\"father\",\"choices\":[{\"choiceId\":\"0d959b4a\",\"gloss\":\"equipo\"},{\"choiceId\":\"11e6bb50\",\"gloss\":\"plan\"},{\"choiceId\":\"13cbd7d6\",\"gloss\":\"pregunta\"},{\"choiceId\":\"5fe62b8d\",\"gloss\":\"padre\"}]},{\"wordId\":\"word-30\",\"word\":\"table\",\"choices\":[{\"choiceId\":\"07fa49cc\",\"gloss\":\"historia\"},{\"choiceId\":\"085b9c60\",\"gloss\":\"oficina\"},{\"choiceId\":\"0cf2490c\",\"gloss\":\"nombre\"},{\"choiceId\":\"99252fa2\",\"gloss\":\"mesa\"}]}],\"scores\":[]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_words (player_id, band, position, word_id) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 1, 'word-1')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1.5,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"asking\",\"band\":1,\"items\":[{\"wordId\":\"word-1\",\"word\":\"story\",\"choices\":[{\"choiceId\":\"5656d7ff\",\"gloss\":\"historia\"}]}],\"scores\":[]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1.0,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"closed\",\"scores\":[{\"band\":1,\"score\":1,\"takenAt\":\"2026-12-09T08:00:00.000Z\",\"isPlacedOut\":false}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/placement",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"closed\",\"scores\":[{\"band\":1,\"score\":1,\"takenAt\":\"2026-12-09T08:00:00.000Z\",\"isPlacedOut\":false}]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1.5,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":\"1\",\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":\"1.0\",\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":\"\",\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":4,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":0,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":-1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":null,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":true,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":[1],\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":{}}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":\"\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[null]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"},{\"wordId\":\"word-2\",\"choiceId\":\"77869f78\"},{\"wordId\":\"word-3\",\"choiceId\":\"716ca5e6\"},{\"wordId\":\"word-4\",\"choiceId\":\"59dcf17e\"},{\"wordId\":\"word-5\",\"choiceId\":\"86986266\"},{\"wordId\":\"word-6\",\"choiceId\":\"ecdd751a\"},{\"wordId\":\"word-7\",\"choiceId\":\"5b57d97c\"},{\"wordId\":\"word-8\",\"choiceId\":\"2e656396\"},{\"wordId\":\"word-9\",\"choiceId\":\"b5bb7359\"},{\"wordId\":\"word-10\",\"choiceId\":\"9d74cbf2\"},{\"wordId\":\"word-11\",\"choiceId\":\"d3a0a9f9\"},{\"wordId\":\"word-12\",\"choiceId\":\"e2cfdcce\"},{\"wordId\":\"word-13\",\"choiceId\":\"1dd37cdd\"},{\"wordId\":\"word-14\",\"choiceId\":\"73676488\"},{\"wordId\":\"word-15\",\"choiceId\":\"d16fb01b\"},{\"wordId\":\"word-16\",\"choiceId\":\"36158875\"},{\"wordId\":\"word-17\",\"choiceId\":\"6f1eb249\"},{\"wordId\":\"word-18\",\"choiceId\":\"5280d1b3\"},{\"wordId\":\"word-19\",\"choiceId\":\"579fd64b\"},{\"wordId\":\"word-20\",\"choiceId\":\"329999dd\"},{\"wordId\":\"word-21\",\"choiceId\":\"e20a7f2a\"},{\"wordId\":\"word-22\",\"choiceId\":\"32850471\"},{\"wordId\":\"word-23\",\"choiceId\":\"bf14aeae\"},{\"wordId\":\"word-24\",\"choiceId\":\"8fdad65d\"},{\"wordId\":\"word-25\",\"choiceId\":\"9fe88f58\"},{\"wordId\":\"word-26\",\"choiceId\":\"ecf5875a\"},{\"wordId\":\"word-27\",\"choiceId\":\"0eba8e63\"},{\"wordId\":\"word-28\",\"choiceId\":\"e7b77544\"},{\"wordId\":\"word-29\",\"choiceId\":\"5fe62b8d\"},{\"wordId\":\"word-30\",\"choiceId\":\"99252fa2\"},{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":1,\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\",\"right\":true}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}],\"score\":30}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/placement/answers",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"band\":1,\"answers\":[{\"wordId\":\"word-1\",\"choiceId\":\"5656d7ff\"}]}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
+  }
+]
