@@ -32,6 +32,16 @@ it('reads the screen again at a try', async () => {
   expect(retry).toHaveBeenCalledOnce()
 })
 
+it('shows its button working while a try is unanswered', async () => {
+  startFakeApi()
+  await openFailed(vi.fn())
+  vi.stubGlobal('fetch', () => new Promise(() => undefined))
+
+  await tryAgain()
+
+  expect(tryAgainButton().getAttribute('aria-busy')).toBe('true')
+})
+
 it('reads nothing at a try while the api is stopped, and keeps the focus', async () => {
   const api = startFakeApi()
   const retry = vi.fn()

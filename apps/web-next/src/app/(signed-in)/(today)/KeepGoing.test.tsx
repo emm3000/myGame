@@ -1,7 +1,7 @@
 import { en, es } from '@mygame/catalog'
 import type { KeepGoingFrames, LearnerNextStep } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { type FakeApi, reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { caughtUp, learnerAt, openToday, studyLesson } from './openToday.testSupport'
@@ -133,6 +133,15 @@ it('reads the frames again at a try', async () => {
   await tryAgain()
 
   expect(framesDrawn()).toHaveLength(2)
+})
+
+it('shows its button working while a try is unanswered', async () => {
+  await openTodayAt(caughtUp, { framesStatus: 500 })
+  vi.stubGlobal('fetch', () => new Promise(() => undefined))
+
+  await tryAgain()
+
+  expect(tryAgainButton().getAttribute('aria-busy')).toBe('true')
 })
 
 it('keeps the screen and the focus at a try while the api is stopped', async () => {

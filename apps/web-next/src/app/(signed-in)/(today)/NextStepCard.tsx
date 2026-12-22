@@ -30,6 +30,6 @@ export function NextStepCard({ learner }: { readonly learner: LearnerOverview })
         />
       )
     case 'caughtUp':
-      return <CaughtUpCard title={title} readAt={learner.readAt} nextDueAt={learner.nextDueAt} />
+      return <CaughtUpCard title={title} nextDueAt={learner.nextDueAt} />
   }
 }

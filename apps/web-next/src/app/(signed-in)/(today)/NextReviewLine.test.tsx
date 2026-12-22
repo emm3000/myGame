@@ -1,9 +1,12 @@
 import { en, es } from '@mygame/catalog'
 import type { LearnerOverview } from '@mygame/contracts'
-import { act, screen } from '@testing-library/react'
+import { act, cleanup, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
+import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { caughtUp, learnerAt, openToday } from './openToday.testSupport'
+import TodayPage from './page'
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(knownLearner.readAt) })
@@ -67,4 +70,39 @@ it('is written in English over Spanish in the both phase', async () => {
   await openCaughtUp({ nextDueAt: secondsAfterRead(540), chromePhase: 'both' })
 
   expect(countdown()).toContain(`${en.reviewNextReview()} ${es.reviewNextReview()}`)
+})
+
+it('goes on counting when Back draws Today from an old read', async () => {
+  const minute = 60
+  startFakeApi({ learner: learnerAt(caughtUp, { nextDueAt: secondsAfterRead(50 * minute) }) })
+  const todayKeptByTheBrowser = await TodayPage()
+  let openScreen = todayKeptByTheBrowser
+  await openSignedIn('/', async () => openScreen)
+  openScreen = <p>A text</p>
+  await act(async () => fakeRouter.refresh())
+  await passSeconds(20 * minute)
+
+  openScreen = todayKeptByTheBrowser
+  await act(async () => fakeRouter.refresh())
+
+  expect(countdown()).toBe(`${es.reviewNextReview()}30 min`)
+})
+
+it('counts by a new read when the clock of the device changes', async () => {
+  const nextDueAt = secondsAfterRead(540)
+  await openCaughtUp({ nextDueAt })
+  vi.setSystemTime(new Date('2030-01-01T00:00:00.000Z'))
+  startFakeApi({ learner: learnerAt(caughtUp, { nextDueAt, readAt: secondsAfterRead(60) }) })
+
+  await act(async () => fakeRouter.refresh())
+
+  expect(countdown()).toBe(`${es.reviewNextReview()}8 min`)
+})
+
+it('leaves no timer once Today closes', async () => {
+  await openCaughtUp({ nextDueAt: secondsAfterRead(540) })
+
+  cleanup()
+
+  expect(vi.getTimerCount()).toBe(0)
 })
