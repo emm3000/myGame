@@ -6,7 +6,7 @@ import type { Microphone } from './Microphone'
 import type { TakePlayer } from './TakePlayer'
 import type { TakeStore } from './TakeStore'
 
-export interface TakeRecordingParts {
+export interface StartRecordingParts {
   readonly microphone: Microphone
   readonly takes: TakeStore
   readonly player: TakePlayer
@@ -14,25 +14,25 @@ export interface TakeRecordingParts {
   readonly inProgress: TakeInProgress
 }
 
-export function createTakeRecording({
+export function createStartRecording({
   microphone,
   takes,
   player,
   closer,
   inProgress,
-}: TakeRecordingParts): BrowserRecorder['record'] {
+}: StartRecordingParts): BrowserRecorder['record'] {
   return async (frame, onEnded) => {
     inProgress.stop()
-    const isLastAsk = inProgress.ask()
+    const isLastRequest = inProgress.startRequest()
     const slot = await takes.openSlot(frame)
-    if (!isLastAsk()) {
+    if (!isLastRequest()) {
       return 'dropped'
     }
     const answer = await microphone.open()
     if (answer.kind !== 'open') {
       return answer.kind
     }
-    if (!isLastAsk()) {
+    if (!isLastRequest()) {
       await closer.close(answer.microphone)
       return 'dropped'
     }

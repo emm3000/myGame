@@ -1,8 +1,8 @@
 import type { BrowserRecorder } from './BrowserRecorder'
 import { createMicrophoneCloser } from './createMicrophoneCloser'
+import { createStartRecording } from './createStartRecording'
 import { createTakeDeletions } from './createTakeDeletions'
 import { createTakeInProgress } from './createTakeInProgress'
-import { createTakeRecording } from './createTakeRecording'
 import type { Microphone } from './Microphone'
 import type { OtherTabs } from './OtherTabs'
 import type { TakePlayer } from './TakePlayer'
@@ -25,7 +25,7 @@ export function createBrowserRecorder({
   const deletions = createTakeDeletions()
   const inProgress = createTakeInProgress(closer, deletions)
   const dropTakes = (): void => {
-    deletions.countOne()
+    deletions.countDeletion()
     inProgress.drop()
     player.stop()
     deletions.tellListeners()
@@ -38,7 +38,7 @@ export function createBrowserRecorder({
       const kept = await takes.read(frame)
       return wereTakesDeleted() ? undefined : kept
     },
-    record: createTakeRecording({ microphone, takes, player, closer, inProgress }),
+    record: createStartRecording({ microphone, takes, player, closer, inProgress }),
     stop: inProgress.stop,
     stopThen: (next) => {
       inProgress.stop()
@@ -46,9 +46,9 @@ export function createBrowserRecorder({
     },
     stopThenPlay: async (olderTake) => {
       const keeping = inProgress.stop()
-      const isLastAsk = inProgress.ask()
+      const isLastRequest = inProgress.startRequest()
       const outcome = await keeping
-      if (!isLastAsk() || outcome === 'deleted') {
+      if (!isLastRequest() || outcome === 'deleted') {
         return
       }
       player.play(outcome === 'empty' ? olderTake : outcome)

@@ -1,6 +1,6 @@
 export interface TakeDeletions {
   readonly watch: () => () => boolean
-  readonly countOne: () => void
+  readonly countDeletion: () => void
   readonly tellListeners: () => void
   readonly onDeleted: (listener: () => void) => () => void
 }
@@ -13,7 +13,7 @@ export function createTakeDeletions(): TakeDeletions {
       const deletionsBefore = deletions
       return () => deletions !== deletionsBefore
     },
-    countOne: () => {
+    countDeletion: () => {
       deletions += 1
     },
     tellListeners: () => {
