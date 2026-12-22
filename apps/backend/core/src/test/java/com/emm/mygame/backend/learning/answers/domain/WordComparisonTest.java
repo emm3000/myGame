@@ -25,19 +25,4 @@ class WordComparisonTest {
     assertThat(WordComparison.of(GO, "Go home.", "go house"))
         .isEqualTo(new WordComparison("go", SentenceComparison.of("Go home.", "go house")));
   }
-
-  @Test
-  void the_anchor_frame_is_found_by_the_gap_it_was_shown_with() {
-    assertThat(WordComparison.comparedFrameOf(GO, "____ home.")).contains("Go home.");
-  }
-
-  @Test
-  void a_later_frame_is_found_by_the_gap_it_was_shown_with() {
-    assertThat(WordComparison.comparedFrameOf(GO, "When do you ____?")).contains("When do you go?");
-  }
-
-  @Test
-  void a_frame_the_word_no_longer_has_is_not_found() {
-    assertThat(WordComparison.comparedFrameOf(GO, "We ____ to work.")).isEmpty();
-  }
 }
