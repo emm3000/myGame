@@ -1,9 +1,8 @@
 import { es } from '@mygame/catalog'
 import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { wordsAt } from '@/app/(signed-in)/learn/openLearn.testSupport'
 import type { Lesson } from '@/learner/Lesson'
-import { lessonOf } from '@/learner/learnerAt.testSupport'
+import { lessonOf, wordsAt } from '@/learner/learnerAt.testSupport'
 import { knownLearner, nothingDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { openReviews, secondsAfterRead, sentenceDue } from './openReviews.testSupport'
 

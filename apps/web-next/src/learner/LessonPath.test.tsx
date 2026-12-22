@@ -6,12 +6,11 @@ import {
   lessonRow,
   openLearn,
   secondLessonNext,
-  wordsAt,
 } from '@/app/(signed-in)/learn/openLearn.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import type { Lesson } from './Lesson'
-import { lessonOf } from './learnerAt.testSupport'
+import { lessonOf, wordsAt } from './learnerAt.testSupport'
 
 const learnerWithStudied = (
   words: Lesson['words'],

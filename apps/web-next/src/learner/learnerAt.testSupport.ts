@@ -13,6 +13,17 @@ export const lessonOf = (number: number, overrides: Partial<Lesson> = {}): Lesso
   ...overrides,
 })
 
+type LessonWord = Lesson['words'][number]
+
+export const wordsAt = (...standings: ReadonlyArray<LessonWord['standing']>): Lesson['words'] =>
+  standings.map((standing, index) => ({
+    wordId: `word-${index + 1}`,
+    word: null,
+    standing,
+    reading: null,
+    support: { shown: 'beside', text: 'gloss', language: 'es' },
+  }))
+
 export const learnerAt = (
   nextStep: LearnerNextStep,
   overrides: Partial<LearnerOverview> = {},

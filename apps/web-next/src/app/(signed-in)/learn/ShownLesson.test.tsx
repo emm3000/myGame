@@ -1,16 +1,10 @@
 import { en, es } from '@mygame/catalog'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { lessonOf } from '@/learner/learnerAt.testSupport'
+import { lessonOf, wordsAt } from '@/learner/learnerAt.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { type FakeApi, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import {
-  openLearn,
-  secondLessonNext,
-  showLessonOfRow,
-  shownLesson,
-  wordsAt,
-} from './openLearn.testSupport'
+import { openLearn, secondLessonNext, showLessonOfRow, shownLesson } from './openLearn.testSupport'
 
 const startWithSecondLessonNext = (start: Partial<FakeApi> = {}): FakeApi =>
   startFakeApi({ learner: secondLessonNext(), ...start })
