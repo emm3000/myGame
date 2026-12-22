@@ -1,6 +1,7 @@
 import { en, es } from '@mygame/catalog'
 import type { Scaffold } from '@mygame/contracts'
 import { act, screen, within } from '@testing-library/react'
+import { startTransition } from 'react'
 import { expect, it, vi } from 'vitest'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import {
@@ -51,27 +52,60 @@ it.each([
   expect(screen.getByText(es.settingsCardsKept())).toBeDefined()
 })
 
-it('sends only the first of two quick picks, and marks that one', async () => {
-  const { change } = startHeld()
-  await openMe()
-
-  await act(async () => {
+const pickNoneThenSpanish = (): Promise<void> =>
+  act(async () => {
     radio(es.scaffoldNone()).click()
     radio(es.scaffoldEs()).click()
   })
 
+it('sends only the first of two quick picks', async () => {
+  const { change } = startHeld()
+  await openMe()
+
+  await pickNoneThenSpanish()
+
   expect(change.mock.calls).toEqual([[{ scaffold: 'none' }]])
+})
+
+it('marks the first of two quick picks, the one that was sent', async () => {
+  startHeld()
+  await openMe()
+
+  await pickNoneThenSpanish()
+
   expect(pickedRadios()).toContain(es.scaffoldNone())
 })
 
-it('marks the new pick and holds the choice while it is saved', async () => {
+it('marks the new pick while it is saved', async () => {
   startHeld()
   await openMe()
 
   await pick(es.scaffoldNone())
 
   expect(pickedRadios()).toContain(es.scaffoldNone())
+})
+
+it('holds the choice while a pick is saved', async () => {
+  startHeld()
+  await openMe()
+
+  await pick(es.scaffoldNone())
+
   expect(group().getAttribute('aria-disabled')).toBe('true')
+})
+
+it('goes on saying Saving until the screens are read in the new language', async () => {
+  const { api } = startWithAnswer(() => store(api, 'none'))
+  await openMe()
+  fakeRouter.refresh.mockImplementation(() =>
+    startTransition(() => new Promise<void>(() => undefined)),
+  )
+
+  await pick(es.scaffoldNone())
+
+  expect(fakeRouter.refresh).toHaveBeenCalledOnce()
+  expect(screen.getByRole('status').textContent).toBe(es.settingsSaving())
+  expect(pickedRadios()).toContain(es.scaffoldNone())
 })
 
 it('draws Me and the bar in the new language once it is saved', async () => {
