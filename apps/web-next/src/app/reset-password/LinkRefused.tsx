@@ -10,7 +10,7 @@ export function LinkRefused(): ReactElement {
     <>
       <FormAlert message={lineLabelOf(catalog.refusalTokenInvalid(), language)} />
       <span className="flex">
-        <ButtonLink href="/forgot-password" tone="door">
+        <ButtonLink href="/forgot-password" tone="door" loadsPage>
           {catalog.passwordResetNewPasswordNewLink()}
         </ButtonLink>
       </span>

@@ -6,18 +6,15 @@ import { VerifyEmailScreen } from './VerifyEmailScreen'
 
 export const metadata: Metadata = { referrer: 'no-referrer' }
 
-export interface VerifyEmailPageProps {
-  readonly searchParams: Promise<{ readonly token?: string | string[] }>
-}
+const { token: tokenSchema } = VerifyEmailRequestSchema.shape
 
 export default async function VerifyEmailPage({
   searchParams,
-}: VerifyEmailPageProps): Promise<ReactElement> {
+}: PageProps<'/verify-email'>): Promise<ReactElement> {
   const { token } = await searchParams
-  const link = VerifyEmailRequestSchema.safeParse({ token })
   return (
     <SignedOutCopyProvider>
-      <VerifyEmailScreen token={link.data?.token} />
+      <VerifyEmailScreen token={tokenSchema.safeParse(token).data} />
     </SignedOutCopyProvider>
   )
 }

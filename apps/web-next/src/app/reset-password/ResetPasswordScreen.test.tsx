@@ -147,6 +147,17 @@ it('offers a new link when the api refuses the link', async () => {
   expect(screen.queryByLabelText(es.passwordResetNewPasswordPassword())).toBeNull()
 })
 
+it('asks for a new link with a full page load, so no old read sets the clock', async () => {
+  startFakeApi()
+  await openLink({})
+
+  const isOpenedByTheBrowser = fireEvent.click(
+    screen.getByRole('link', { name: es.passwordResetNewPasswordNewLink() }),
+  )
+
+  expect(isOpenedByTheBrowser).toBe(true)
+})
+
 it.each([
   ['no token', {}],
   ['an empty token', { token: '' }],
