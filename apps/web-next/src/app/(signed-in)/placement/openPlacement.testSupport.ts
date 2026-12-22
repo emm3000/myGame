@@ -14,7 +14,9 @@ export const press = (name: string): Promise<void> =>
 export const choose = (gloss: string): Promise<void> =>
   act(async () => void fireEvent.click(screen.getByRole('radio', { name: gloss })))
 
-export const firstBandAsked: Placement = {
+export type AskingPlacement = Extract<Placement, { readonly kind: 'asking' }>
+
+export const firstBandAsked: AskingPlacement = {
   kind: 'asking',
   band: 1,
   scores: [],

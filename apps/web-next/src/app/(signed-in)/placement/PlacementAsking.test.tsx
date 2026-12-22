@@ -6,6 +6,7 @@ import { shownLinesDrawnAlone } from '@/copy/lineDrawnAlone.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { type FakeApi, knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import {
+  type AskingPlacement,
   button,
   choose,
   closedWithScores,
@@ -27,6 +28,13 @@ const answerBothWords = async (): Promise<void> => {
   await press(es.placementNext())
   await choose('agua')
 }
+
+type Choice = AskingPlacement['items'][number]['choices'][number]
+
+const withChoices = (change: (choice: Choice) => Choice): Placement => ({
+  ...firstBandAsked,
+  items: firstBandAsked.items.map((item) => ({ ...item, choices: item.choices.map(change) })),
+})
 
 const askingWith = (gloss: string): Placement => ({
   kind: 'asking',
@@ -184,10 +192,39 @@ it('keeps the word shown and its answer when the placement is read again', async
   startAsking()
   await openPlacement()
   await answerBothWords()
+  const chosen = screen.getByRole<HTMLInputElement>('radio', { name: 'agua' })
+  chosen.focus()
 
   await act(async () => fakeRouter.refresh())
 
   expect(screen.getByText(secondWordProgress)).toBeDefined()
   expect(screen.getByRole<HTMLInputElement>('radio', { name: 'agua' }).checked).toBe(true)
   expect(button(sendFirstBand).getAttribute('aria-disabled')).toBeNull()
+  expect(document.activeElement).toBe(chosen)
+})
+
+it('starts the band again when the api now offers other choices for its words', async () => {
+  const api = startAsking()
+  await openPlacement()
+  await answerBothWords()
+  api.placement = withChoices(({ choiceId, gloss }) => ({ choiceId: `new-${choiceId}`, gloss }))
+
+  await act(async () => fakeRouter.refresh())
+
+  expect(screen.getByText(es.placementProgress({ number: 1, total: 2 }))).toBeDefined()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'casa' }).checked).toBe(false)
+})
+
+it('keeps the answers when the same choices come in another language', async () => {
+  const api = startAsking()
+  await openPlacement()
+  await answerBothWords()
+  api.placement = withChoices(({ choiceId, gloss }) => ({ choiceId, gloss: `${gloss} in English` }))
+
+  await act(async () => fakeRouter.refresh())
+
+  expect(screen.getByText(secondWordProgress)).toBeDefined()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'agua in English' }).checked).toBe(
+    true,
+  )
 })
