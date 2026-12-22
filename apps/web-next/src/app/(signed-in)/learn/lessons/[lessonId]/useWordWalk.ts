@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { type BlockHue, blockHueOf } from '@/design-system/blockHueOf'
 import { useLessonWalk } from '../LessonWalkProvider'
 
@@ -9,12 +9,18 @@ export interface WordWalk {
 }
 
 export function useWordWalk(lessonId: string): WordWalk {
-  const { nextHueIndex, rememberWord } = useLessonWalk()
-  const [firstHueIndex] = useState(nextHueIndex)
-  const [wordIndex, showWord] = useState(0)
-  const hueIndex = firstHueIndex + wordIndex
+  const { hueIndex, changeHue, leaveLesson } = useLessonWalk()
+  const [wordIndex, setWordIndex] = useState(0)
 
-  useEffect(() => rememberWord(lessonId, hueIndex), [rememberWord, lessonId, hueIndex])
+  const showWord = (index: number): void => {
+    setWordIndex(index)
+    changeHue()
+  }
+
+  useLayoutEffect(() => {
+    const onLessonClosed = (): void => leaveLesson(lessonId)
+    return onLessonClosed
+  }, [leaveLesson, lessonId])
 
   return { wordIndex, hue: blockHueOf(hueIndex), showWord }
 }
