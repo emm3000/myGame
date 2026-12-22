@@ -1,0 +1,288 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/reviews",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"due\":[],\"readFirst\":[],\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"due\":[],\"readFirst\":[],\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', NULL, 5, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 2, 5, '2026-12-08T08:00:00.120Z', 'good', '2026-11-01T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"due\":[],\"readFirst\":[],\"nextDueAt\":\"2026-12-10T08:00:00.120Z\",\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-2-1', 'learning', 0, '2026-12-03T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', NULL, 3, 5, '2026-12-01T08:00:00.345Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'review', NULL, 7, 5, '2026-12-01T09:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', false, 'She left with a ____.', 'She left with flower')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', 'review', NULL, 7, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"due\":[{\"wordId\":\"word-53\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-02T08:00:00.000Z\",\"mode\":\"recognition\",\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null},{\"text\":\"gift\",\"support\":null},{\"text\":\".\",\"support\":null}],\"choices\":[{\"choiceId\":\"05803ad3\",\"gloss\":\"irse\"},{\"choiceId\":\"0e721dd6\",\"gloss\":\"vaso\"},{\"choiceId\":\"313feb56\",\"gloss\":\"flor\"},{\"choiceId\":\"5f6c1476\",\"gloss\":\"cena\"},{\"choiceId\":\"fee08e39\",\"gloss\":\"regalo\"}]},{\"wordId\":\"word-60\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-02T08:00:00.000Z\",\"mode\":\"recognition\",\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null},{\"text\":\"plate\",\"support\":null},{\"text\":\".\",\"support\":null}],\"choices\":[{\"choiceId\":\"05803ad3\",\"gloss\":\"irse\"},{\"choiceId\":\"0e721dd6\",\"gloss\":\"vaso\"},{\"choiceId\":\"313feb56\",\"gloss\":\"flor\"},{\"choiceId\":\"5f6c1476\",\"gloss\":\"cena\"},{\"choiceId\":\"668ffaa8\",\"gloss\":\"plato\"}]},{\"wordId\":\"lesson-2-1\",\"lessonId\":\"lesson-2\",\"dueAt\":\"2026-12-03T08:00:00.000Z\",\"mode\":\"recognition\",\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null},{\"text\":\"kitchen\",\"support\":null},{\"text\":\".\",\"support\":null}],\"choices\":[{\"choiceId\":\"4b8bb5e5\",\"gloss\":\"cocina\"}]},{\"wordId\":\"word-38\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-04T08:00:00.345Z\",\"mode\":\"recall\",\"gloss\":\"cena\",\"gappedFrame\":[{\"text\":\"Come \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}},{\"text\":\" for ____\",\"support\":null}]},{\"wordId\":\"word-32\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-08T08:00:00.000Z\",\"mode\":\"sentence\",\"gloss\":\"vaso\",\"gappedFrame\":[{\"text\":\"This is my ____.\",\"support\":null}],\"comparison\":null},{\"wordId\":\"word-48\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-08T09:00:00.000Z\",\"mode\":\"sentence\",\"gloss\":\"flor\",\"gappedFrame\":[{\"text\":\"She \",\"support\":null},{\"text\":\"left\",\"support\":{\"shown\":\"onTap\",\"text\":\"irse\",\"language\":\"es\"}},{\"text\":\" with a ____.\",\"support\":null}],\"comparison\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"left\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"with\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"a\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"flower\",\"isMissed\":false},{\"text\":\".\",\"isMissed\":false}],\"typed\":[{\"text\":\"She\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"left\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"with\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"flower\",\"isExtra\":false}]}}],\"readFirst\":[\"lesson-2\",\"lesson-3\"],\"nextDueAt\":\"2026-12-15T08:00:00.000Z\",\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/player/scaffold",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":1,\"chromePhase\":\"english\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"due\":[{\"wordId\":\"word-53\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-02T08:00:00.000Z\",\"mode\":\"recognition\",\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null},{\"text\":\"gift\",\"support\":null},{\"text\":\".\",\"support\":null}],\"choices\":[{\"choiceId\":\"05803ad3\",\"gloss\":\"to go away from a place\"},{\"choiceId\":\"0e721dd6\",\"gloss\":\"a clear thing that you drink water from\"},{\"choiceId\":\"313feb56\",\"gloss\":\"the part of a plant with bright colors\"},{\"choiceId\":\"5f6c1476\",\"gloss\":\"the meal you eat in the evening\"},{\"choiceId\":\"fee08e39\",\"gloss\":\"something you give to someone on a birthday\"}]},{\"wordId\":\"word-60\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-02T08:00:00.000Z\",\"mode\":\"recognition\",\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null},{\"text\":\"plate\",\"support\":null},{\"text\":\".\",\"support\":null}],\"choices\":[{\"choiceId\":\"05803ad3\",\"gloss\":\"to go away from a place\"},{\"choiceId\":\"0e721dd6\",\"gloss\":\"a clear thing that you drink water from\"},{\"choiceId\":\"313feb56\",\"gloss\":\"the part of a plant with bright colors\"},{\"choiceId\":\"5f6c1476\",\"gloss\":\"the meal you eat in the evening\"},{\"choiceId\":\"668ffaa8\",\"gloss\":\"a flat round thing that you put food on\"}]},{\"wordId\":\"lesson-2-1\",\"lessonId\":\"lesson-2\",\"dueAt\":\"2026-12-03T08:00:00.000Z\",\"mode\":\"recognition\",\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null},{\"text\":\"kitchen\",\"support\":null},{\"text\":\".\",\"support\":null}],\"choices\":[{\"choiceId\":\"4b8bb5e5\",\"gloss\":\"the room where you cook\"}]},{\"wordId\":\"word-38\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-04T08:00:00.345Z\",\"mode\":\"recall\",\"gloss\":\"the meal you eat in the evening\",\"gappedFrame\":[{\"text\":\"Come \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"the place where you live\",\"language\":\"en\"}},{\"text\":\" for ____\",\"support\":null}]},{\"wordId\":\"word-32\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-08T08:00:00.000Z\",\"mode\":\"sentence\",\"gloss\":\"a clear thing that you drink water from\",\"gappedFrame\":[{\"text\":\"This is my ____.\",\"support\":null}],\"comparison\":null},{\"wordId\":\"word-48\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-08T09:00:00.000Z\",\"mode\":\"sentence\",\"gloss\":\"the part of a plant with bright colors\",\"gappedFrame\":[{\"text\":\"She \",\"support\":null},{\"text\":\"left\",\"support\":{\"shown\":\"onTap\",\"text\":\"to go away from a place\",\"language\":\"en\"}},{\"text\":\" with a ____.\",\"support\":null}],\"comparison\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"left\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"with\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"a\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"flower\",\"isMissed\":false},{\"text\":\".\",\"isMissed\":false}],\"typed\":[{\"text\":\"She\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"left\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"with\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"flower\",\"isExtra\":false}]}}],\"readFirst\":[\"lesson-2\",\"lesson-3\"],\"nextDueAt\":\"2026-12-15T08:00:00.000Z\",\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"This my glass now\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"FrameNotShown\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"This my glass now\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"comparison\",\"word\":\"glass\",\"frame\":[{\"text\":\"This\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"is\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"my\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"glass\",\"isMissed\":false},{\"text\":\".\",\"isMissed\":false}],\"typed\":[{\"text\":\"This\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"my\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"glass\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"now\",\"isExtra\":true}]}}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"due\":[{\"wordId\":\"word-32\",\"lessonId\":\"lesson-3\",\"dueAt\":\"2026-12-08T08:00:00.000Z\",\"mode\":\"sentence\",\"gloss\":\"vaso\",\"gappedFrame\":[{\"text\":\"This is my ____.\",\"support\":null}],\"comparison\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"is\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"my\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"glass\",\"isMissed\":false},{\"text\":\".\",\"isMissed\":false}],\"typed\":[{\"text\":\"This\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"my\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"glass\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"now\",\"isExtra\":true}]}}],\"readFirst\":[],\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-1', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      }
+    ]
+  }
+]
