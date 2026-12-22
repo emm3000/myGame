@@ -21,6 +21,10 @@ public class PendingReview {
     return new PendingReview(false, null, null, null);
   }
 
+  public PendingReview withNearMiss(String answer) {
+    return new PendingReview(isHintShown, shownFrame, answer, typedSentence);
+  }
+
   public boolean isHintShown() {
     return isHintShown;
   }

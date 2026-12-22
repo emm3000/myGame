@@ -48,8 +48,20 @@ const stable: ReviewedCard = {
 
 const retained: ReviewedCard = { ...stable, isRetained: true }
 
+const recalled: ReviewedCard = {
+  state: 'review',
+  step: null,
+  stability: 5,
+  difficulty: 5,
+  lastReviewAt: eightDaysAgo,
+  isRetained: false,
+}
+
 const showFrame = (wordId: string): string =>
   `INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame) VALUES ('${ana}', '${wordId}', false, 'This is my ____.')`
+
+const showHint = (wordId: string): string =>
+  `INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame) VALUES ('${ana}', '${wordId}', true, 'This is my ____.')`
 
 const flowerChoice = '313feb56'
 const glassChoice = '0e721dd6'
@@ -174,5 +186,44 @@ export const postReviewsWordIdAnswer: RouteSittings = [
       answer('word-32', glassChoice),
       answer('word-60', plateChoice),
     ],
+  },
+  {
+    instant,
+    seeds: [
+      ...seedAnaUnder('es'),
+      holdCard('word-38', recalled),
+      holdCard('word-32', recalled),
+      holdCard('word-48', recalled),
+      holdCard('word-53', recalled),
+      showFrame('word-53'),
+      holdCard('word-60', recalled),
+      showHint('word-60'),
+      holdCard('word-61', recalled),
+      showHint('word-61'),
+      holdCard('word-62', recalled),
+    ],
+    exchanges: [
+      answer('word-38', ' Dinner '),
+      answer('word-38', 'dinner'),
+      answer('word-32', 'dinner'),
+      answer('word-48', ''),
+      answer('word-53', 'gfit'),
+      answer('word-53', 'present'),
+      answer('word-60', 'plate'),
+      answer('word-61', 'leavee'),
+      answer('word-61', 'leavve'),
+      answer('word-62', 'cleanup'),
+      answer('word-62', 'clean up'),
+    ],
+  },
+  {
+    instant,
+    seeds: [
+      ...seedAnaUnder('none'),
+      holdCard('word-38', recalled),
+      holdCard('word-32', retained),
+      holdCard('word-61', retained),
+    ],
+    exchanges: [answer('word-38', 'dinner')],
   },
 ]

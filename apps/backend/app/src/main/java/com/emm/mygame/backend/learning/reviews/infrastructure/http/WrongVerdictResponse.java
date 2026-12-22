@@ -1,6 +1,6 @@
 package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
-import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.AnsweredReview;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.RatedAnswer;
 import com.emm.mygame.backend.learning.reviews.domain.RatedReview;
 import com.emm.mygame.backend.platform.infrastructure.http.WireInstant;
 
@@ -13,7 +13,7 @@ record WrongVerdictResponse(
     int retainedWordCount)
     implements ReviewVerdictResponse {
 
-  static WrongVerdictResponse of(AnsweredReview answered) {
+  static WrongVerdictResponse of(RatedAnswer answered) {
     RatedReview rated = answered.rated();
     return new WrongVerdictResponse(
         "wrong",

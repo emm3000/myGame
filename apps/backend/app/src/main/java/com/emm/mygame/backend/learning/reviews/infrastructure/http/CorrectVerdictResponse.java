@@ -1,6 +1,6 @@
 package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
-import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.AnsweredReview;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.RatedAnswer;
 import com.emm.mygame.backend.learning.reviews.domain.RatedReview;
 import com.emm.mygame.backend.platform.infrastructure.http.WireInstant;
 
@@ -14,7 +14,7 @@ record CorrectVerdictResponse(
     RetainedLessonResponse retainedLesson)
     implements ReviewVerdictResponse {
 
-  static CorrectVerdictResponse of(AnsweredReview answered) {
+  static CorrectVerdictResponse of(RatedAnswer answered) {
     RatedReview rated = answered.rated();
     return new CorrectVerdictResponse(
         "correct",
