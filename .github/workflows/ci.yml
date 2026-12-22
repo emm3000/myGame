@@ -377,7 +377,8 @@ jobs:
                  ('00000000-0000-4000-8000-000000000013', 'lou@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-000000000014', 'max@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-000000000015', 'ned@example.com', 'x', now(), 'es'),
-                 ('00000000-0000-4000-8000-000000000016', 'nia@example.com', 'x', now(), 'es');
+                 ('00000000-0000-4000-8000-000000000016', 'nia@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-000000000017', 'oli@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
@@ -394,7 +395,8 @@ jobs:
                  (encode(sha256('probe-choosing-session'), 'hex'), '00000000-0000-4000-8000-000000000013', now() + interval '1 day'),
                  (encode(sha256('probe-typing-session'), 'hex'), '00000000-0000-4000-8000-000000000014', now() + interval '1 day'),
                  (encode(sha256('probe-starting-session'), 'hex'), '00000000-0000-4000-8000-000000000015', now() + interval '1 day'),
-                 (encode(sha256('probe-studying-session'), 'hex'), '00000000-0000-4000-8000-000000000016', now() + interval '1 day');
+                 (encode(sha256('probe-studying-session'), 'hex'), '00000000-0000-4000-8000-000000000016', now() + interval '1 day'),
+                 (encode(sha256('probe-writing-session'), 'hex'), '00000000-0000-4000-8000-000000000017', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
           FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
@@ -429,6 +431,12 @@ jobs:
           INSERT INTO public.review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at)
           SELECT '00000000-0000-4000-8000-000000000016', 'word-81', at, 'recognition', 'x', false, rating::memory_rating, 'learning', 0, at, 'learning', 1, 2.5, 5, at, rating::memory_rating, at
           FROM (VALUES (now() - interval '3 days', 'again'), (now() - interval '2 days', 'again'), (now() - interval '1 day', 'good')) AS review (at, rating);
+          INSERT INTO public.cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
+          VALUES ('00000000-0000-4000-8000-000000000017', 'word-131', 'review', 7, 5, now() - interval '8 days', 'good', now() - interval '9 days'),
+                 ('00000000-0000-4000-8000-000000000017', 'word-132', 'review', 7, 5, now() - interval '8 days', 'good', now() - interval '9 days');
+          INSERT INTO public.pending_reviews (player_id, word_id, hint_shown, shown_frame)
+          VALUES ('00000000-0000-4000-8000-000000000017', 'word-131', false, 'The truck goes ____ the city.'),
+                 ('00000000-0000-4000-8000-000000000017', 'word-132', false, 'Go ____ the hill to the river.');
           SQL
       - name: start a container on the shipped lessons and one on the record's
         id: start
@@ -645,6 +653,17 @@ jobs:
           mailed nobody@example.com ''
           probe /words ' 401'
           probe /words '{"words":[{"wordId":"word-81","standing":"recall","word":"one","meaning":"uno","sentence":[{"text":"I have ","isReadWord":false},{"text":"one","isReadWord":true},{"text":" ","isReadWord":false},{"text":"job","isReadWord":false},{"text":".","isReadWord":false}]},{"wordId":"word-86","standing":"retained","word":"there","meaning":"allí","sentence":[{"text":"The ","isReadWord":false},{"text":"farm","isReadWord":false},{"text":" is over ","isReadWord":false},{"text":"there","isReadWord":true},{"text":".","isReadWord":false}]}],"toWorkOn":[{"wordId":"word-81","missed":2,"of":3}],"toWorkOnKeptCount":0,"learnedLast":["word-86"],"keptCounts":{"recall":1,"hold":0,"retained":0}} 200' --header 'Authorization: Bearer probe-studying-session'
+          writing='Authorization: Bearer probe-writing-session'
+          probe /reviews/word-131/answer '{"verdict":{"kind":"comparison","word":"through","frame":[{"text":"The","isMissed":false},{"text":" ","isMissed":false},{"text":"truck","isMissed":false},{"text":" ","isMissed":false},{"text":"goes","isMissed":false},{"text":" ","isMissed":false},{"text":"through","isMissed":true},{"text":" ","isMissed":false},{"text":"the","isMissed":false},{"text":" ","isMissed":false},{"text":"city","isMissed":false},{"text":".","isMissed":false}],"typed":[{"text":"The","isExtra":false},{"text":" ","isExtra":false},{"text":"truck","isExtra":false},{"text":" ","isExtra":false},{"text":"goes","isExtra":false},{"text":" ","isExtra":false},{"text":"the","isExtra":false},{"text":" ","isExtra":false},{"text":"city","isExtra":false},{"text":" ","isExtra":false},{"text":"now","isExtra":true}]}} 200' --json '{"answer":"The truck goes the city now"}' --header "$writing"
+          probe /reviews/word-131/answer '{"kind":"SentenceAwaitingGrade"} 409' --json '{"answer":"The truck goes through the city."}' --header "$writing"
+          waiting="$(query "SELECT typed_sentence, hint_shown, (SELECT count(*) FROM review_log WHERE player_id = '00000000-0000-4000-8000-000000000017') FROM pending_reviews WHERE word_id = 'word-131' AND player_id = '00000000-0000-4000-8000-000000000017'")"
+          echo "the sentence waiting: $waiting"
+          if [ "$waiting" != 'The truck goes the city now|f|0' ]; then
+            echo "::error::the sentence is not stored as it was typed, or it was rated"
+            failed=1
+          fi
+          probe /reviews/word-132/answer ' 200' --json '{"answer":"go down the hill to the river"}' --header "$writing" --output "$RUNNER_TEMP/same.json"
+          answered "$RUNNER_TEMP/same.json" '{"kind":"correct","word":"down","gloss":"abajo","stableWordCount":2,"retainedWordCount":1,"retainedLesson":null,"frame":"Go down the hill to the river."}'
           server=http://127.0.0.1:8081
           probe /placement '{"kind":"offered"} 200' --header 'Authorization: Bearer probe-beginning-session'
           probe /placement ' 200' --request POST --header 'Authorization: Bearer probe-beginning-session' --output "$RUNNER_TEMP/begun.json"
@@ -661,7 +680,7 @@ jobs:
           probe /placement/skip '{"kind":"closed","scores":[]} 200' --request POST --header 'Authorization: Bearer probe-skipping-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-skipping-session'
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-no-choice|dcf88d2e|imean|word-12[6789]|word-130|word-8[146]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|word-12[6789]|word-13[012]|word-8[146]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
               echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word, an answer or a mail's link"
               failed=1
             fi
