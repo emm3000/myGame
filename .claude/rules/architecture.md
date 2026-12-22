@@ -2,6 +2,7 @@
 paths:
   - "apps/api/**"
   - "apps/web/**"
+  - "apps/web-next/**"
   - "packages/**"
 ---
 # Architecture
@@ -14,6 +15,7 @@ Hexagonal. The learning rules live in `packages/domain` and know nothing about H
 
 ```
 apps/web           -> packages/contracts, packages/domain, packages/catalog
+apps/web-next      -> packages/contracts, packages/domain, packages/catalog
 apps/api           -> packages/contracts, packages/domain, packages/catalog
 packages/contracts -> packages/domain
 packages/domain    -> nothing
@@ -97,6 +99,8 @@ A controller is thin: parse with the contract schema, execute the use case, map 
 ## `apps/web`
 
 Routes load data through typed clients built on `packages/contracts`. Screens are presentational; a route or a hook owns the data. Visual primitives follow `ui-components.md`.
+
+In `apps/web-next` the server reads and the browser sends (ADR 070, section 2).
 
 ## Rebuild, never adapt
 
