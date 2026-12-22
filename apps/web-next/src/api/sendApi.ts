@@ -15,7 +15,15 @@ export type SendOutcome =
   | { readonly kind: 'accepted' }
   | { readonly kind: 'refused'; readonly refusal: Refusal }
 
-async function post(path: string, body?: object): Promise<SendOutcome> {
+type SendBody =
+  | SignInRequest
+  | SignUpRequest
+  | ForgotPasswordRequest
+  | ResetPasswordRequest
+  | VerifyEmailRequest
+  | StartLessonRequest
+
+async function post(path: string, body?: SendBody): Promise<SendOutcome> {
   try {
     const response = await fetch(`/api${path}`, {
       method: 'POST',

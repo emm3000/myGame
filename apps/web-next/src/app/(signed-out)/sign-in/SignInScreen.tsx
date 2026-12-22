@@ -4,17 +4,20 @@ import { AccountForm } from '@/account/AccountForm'
 import { AccountPanel } from '@/account/AccountPanel'
 import { EmailField } from '@/account/EmailField'
 import { signIn } from '@/api/sendApi'
+import { refusalLineOf } from '@/copy/refusalLineOf'
 import { useSignedOutCopy } from '@/copy/useSignedOutCopy'
 import { lineLabelOf } from '@/design-system/lineLabelOf'
 import { TextField } from '@/design-system/TextField'
 import { TextLink } from '@/design-system/TextLink'
-import { useOpenSession } from '../useOpenSession'
+import { useSendThenOpenToday } from '../useSendThenOpenToday'
 
 export function SignInScreen(): ReactElement {
   const { catalog, language } = useSignedOutCopy()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { isSending, outcome, send } = useOpenSession(() => signIn({ email, password }))
+  const { isSending, outcome, send } = useSendThenOpenToday(() => signIn({ email, password }))
+  const refusalLine =
+    outcome?.kind === 'refused' ? refusalLineOf(catalog, outcome.refusal) : undefined
   return (
     <AccountPanel
       title={catalog.authSignInTitle()}
@@ -29,7 +32,7 @@ export function SignInScreen(): ReactElement {
       <AccountForm
         submitLine={catalog.authSignInSubmit()}
         isSending={isSending}
-        refusal={outcome?.kind === 'refused' ? outcome.refusal : undefined}
+        refusalLine={refusalLine}
         onSubmit={send}
       >
         <EmailField value={email} onChange={setEmail} />

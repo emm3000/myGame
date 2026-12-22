@@ -54,6 +54,7 @@ it.each(forms)('opens Today with a full page load after $name', async (form) => 
   const pageLoad = watchPageLoads()
   startFakeApi({ player: 'signedOut', ...form.answering(accept) })
   await form.open()
+  fakeRouter.refresh.mockClear()
   typeAccount('next@example.com', 'password-1')
 
   await press(form.button())

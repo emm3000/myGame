@@ -91,6 +91,7 @@ apps/web/src/
       sign-in/  sign-up/  forgot-password/
     reset-password/  verify-email/
   api/             the only folder that calls fetch
+  account/         the panel and the form of the screens before signing in
   shell/           the header, the ring, the navigation bar
   learner/         what several screens work out from the learner
   voice/           listen, record, play
@@ -139,6 +140,8 @@ files together and lets the end of the name say the role.
 - **To send**, a button calls a function of `api/sendApi.ts` through
   `useSend`. The browser posts to `/api/...`, as today. When the api
   accepts, `router.refresh()` makes the server read the screen again.
+  Signing in and signing up open `/` as a new page instead, because the
+  pages Next.js kept belong to the previous player.
   When it refuses or does not answer, nothing is read again: the screen,
   the typed text and the reason stay.
 - **The api's address** is in one file, `api/apiUrl.ts`. The reads and
@@ -879,7 +882,7 @@ const { isSending, outcome, send } = useSend(() => startLesson(lessonId))
 
 and hands `send` to `onClick`. `outcome` says whether the api accepted or refused, and why.
 
-Signing in does not read the screen again. It opens `/` as a new page, so it passes what comes next (`app/(signed-out)/useOpenSession.ts`):
+Signing in does not read the screen again. It opens `/` as a new page, so it passes what comes next (`app/(signed-out)/useSendThenOpenToday.ts`):
 
 ```tsx
 useSend(requestAndDeleteTakes, openToday)
@@ -889,7 +892,8 @@ A review needs the api's answer, the verdict. `SendOutcome` does not carry an an
 
 The screen keeps the answered card and its verdict until *Next*, while
 the server reads the due reviews and the learner again. Tested in the
-browser:
+browser with the prototype's `useSend`, which took the request in `send`
+and handed over the answer:
 
 - An accepted answer showed its verdict before the new read ended, and
   the ring and the spoken line moved.

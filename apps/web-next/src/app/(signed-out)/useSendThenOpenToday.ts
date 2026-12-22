@@ -4,7 +4,7 @@ import { useBrowserRecorder } from '@/voice/useBrowserRecorder'
 
 const openToday = (): void => window.location.replace('/')
 
-export function useOpenSession(request: () => Promise<SendOutcome>): Send {
+export function useSendThenOpenToday(request: () => Promise<SendOutcome>): Send {
   const recorder = useBrowserRecorder()
 
   const requestAndDeleteTakes = async (): Promise<SendOutcome> => {
