@@ -9,7 +9,7 @@ export interface RadioChoiceProps<Value extends string> {
   readonly name: string
   readonly legend: string
   readonly options: ReadonlyArray<RadioOption<Value>>
-  readonly picked: Value
+  readonly picked: Value | undefined
   readonly isDisabled: boolean
   readonly onPick: (value: Value) => void
 }
