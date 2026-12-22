@@ -31,12 +31,12 @@ export function NewPassword({ token }: { readonly token: string }): ReactElement
     return <PasswordChanged />
   }
 
-  const answered = outcome?.kind === 'refused' ? outcome.refusal : undefined
-  if (answered?.kind === 'TokenInvalid') {
+  const apiRefusal = outcome?.kind === 'refused' ? outcome.refusal : undefined
+  if (apiRefusal?.kind === 'TokenInvalid') {
     return <LinkRefused />
   }
 
-  const refusal: Refusal | undefined = isTooShort ? { kind: 'WeakPassword' } : answered
+  const refusal: Refusal | undefined = isTooShort ? { kind: 'WeakPassword' } : apiRefusal
   return (
     <AccountForm
       submitLine={catalog.passwordResetNewPasswordSubmit()}
