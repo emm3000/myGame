@@ -6,6 +6,7 @@ import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { keepTakes } from '@/testing/fakeTakes.testSupport'
 import { openSignedOut } from '@/testing/openSignedOut.testSupport'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
+import ForgotPasswordPage from './forgot-password/page'
 import SignedOutLayout from './layout'
 import SignInPage from './sign-in/page'
 import SignUpPage from './sign-up/page'
@@ -13,6 +14,7 @@ import SignUpPage from './sign-up/page'
 const pages = [
   ['/sign-in', SignInPage, es.authSignInTitle()],
   ['/sign-up', SignUpPage, es.authSignUpTitle()],
+  ['/forgot-password', ForgotPasswordPage, es.passwordResetRequestTitle()],
 ] as const
 
 beforeEach(() => {
@@ -96,13 +98,24 @@ it('sends no form from the server, so a password cannot be sent before the page 
   expect(html).not.toContain('<form')
 })
 
-it.each(pages)('names the app in the panel of %s and says what it is for', async (_, Page) => {
+it.each(pages)('names the app in the panel of %s', async (_, Page) => {
   startFakeApi({ player: 'signedOut' })
 
   await openSignedOut(Page)
 
   const panel = screen.getByRole('heading', { level: 1 }).closest('section')
   expect(panel?.textContent).toContain('Townword')
+})
+
+it.each([
+  ['/sign-in', SignInPage],
+  ['/sign-up', SignUpPage],
+])('says in the panel of %s what the app is for', async (_, Page) => {
+  startFakeApi({ player: 'signedOut' })
+
+  await openSignedOut(Page)
+
+  const panel = screen.getByRole('heading', { level: 1 }).closest('section')
   expect(panel?.textContent).toContain('Aprende el inglés que usas cada día.')
 })
 
