@@ -15,6 +15,7 @@ import { postAuthVerifyEmailResend } from './postAuthVerifyEmailResend'
 import { postPlacement } from './postPlacement'
 import { postPlacementAnswers } from './postPlacementAnswers'
 import { postPlacementSkip } from './postPlacementSkip'
+import { postReviewsWordIdAnswer } from './postReviewsWordIdAnswer'
 import { postReviewsWordIdHint } from './postReviewsWordIdHint'
 import { putPlayerScaffold } from './putPlayerScaffold'
 
@@ -35,6 +36,7 @@ export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   postPlacement,
   postPlacementAnswers,
   postPlacementSkip,
+  postReviewsWordIdAnswer,
   postReviewsWordIdHint,
   putPlayerScaffold,
 }

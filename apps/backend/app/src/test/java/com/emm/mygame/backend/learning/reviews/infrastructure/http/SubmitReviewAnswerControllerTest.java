@@ -1,0 +1,124 @@
+package com.emm.mygame.backend.learning.reviews.infrastructure.http;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.emm.mygame.backend.SharedPostgres;
+import com.emm.mygame.backend.account.AccountRows;
+import com.emm.mygame.backend.account.domain.TokenDigest;
+import com.emm.mygame.backend.learning.domain.CardRepository;
+import com.emm.mygame.backend.learning.domain.HeldCard;
+import com.emm.mygame.backend.learning.memory.domain.CardInReview;
+import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
+import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
+import com.emm.mygame.backend.learning.memory.domain.RecalledMemory;
+import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Instant;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = "mygame.lessons=classpath:record-lessons/")
+@ExtendWith(OutputCaptureExtension.class)
+class SubmitReviewAnswerControllerTest extends SharedPostgres {
+
+  private static final Instant ENTERED_AT = Instant.parse("2026-11-10T09:00:00Z");
+  private static final String RECOGNIZED = "word-48";
+  private static final String RECALLED = "word-38";
+
+  private final CardRepository cards;
+  private final JdbcClient jdbc;
+  private final int port;
+
+  SubmitReviewAnswerControllerTest(
+      CardRepository cards, JdbcClient jdbc, @LocalServerPort int port) {
+    this.cards = cards;
+    this.jdbc = jdbc;
+    this.port = port;
+  }
+
+  @BeforeEach
+  void give_ana_a_due_recognition_and_a_due_recall() {
+    AccountRows.clear(jdbc);
+    AccountRows.register(jdbc, AccountRows.ANA);
+    AccountRows.openSession(
+        jdbc, TokenDigest.of("phone-session"), Instant.parse("2099-01-01T00:00:00Z"));
+    var memory = new RecalledMemory(1, 5, ENTERED_AT, MemoryRating.GOOD);
+    cards.saveAll(
+        AccountRows.ANA,
+        List.of(
+            new HeldCard(RECOGNIZED, new EnteredCard(ENTERED_AT)),
+            new HeldCard(RECALLED, new CardInReview(ENTERED_AT, memory, false))));
+  }
+
+  @Test
+  void a_choice_is_logged_as_it_was_sent() throws Exception {
+    HttpResponse<String> answer = answer(RECOGNIZED, "{\"answer\":\"b6c25682\"}");
+
+    assertThat(answer.statusCode()).isEqualTo(200);
+    assertThat(loggedAnswers()).containsExactly("b6c25682");
+  }
+
+  @ParameterizedTest
+  @CsvSource({RECOGNIZED + ", 409", RECALLED + ", 500"})
+  void an_answer_that_is_not_graded_rates_nothing(String wordId, int status) throws Exception {
+    List<HeldCard> before = cards.cardsOf(AccountRows.ANA);
+
+    HttpResponse<String> answer = answer(wordId, "{\"answer\":\"privateAnswer\"}");
+
+    assertThat(answer.statusCode()).isEqualTo(status);
+    assertThat(cards.cardsOf(AccountRows.ANA)).isEqualTo(before);
+    assertThat(loggedAnswers()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      quoteCharacter = '`',
+      value = {
+        RECOGNIZED + ", 409, {\"answer\":\"privateAnswer\"}",
+        RECALLED + ", 500, {\"answer\":\"privateAnswer\"}",
+        RECOGNIZED + ", 400, {\"answer\":privateAnswer}",
+        RECOGNIZED + ", 400, {\"privateAnswer\":1}",
+        RECOGNIZED + ", 400, {\"answer\":987654321}"
+      })
+  void a_refused_answer_is_in_no_log_line(
+      String wordId, int status, String body, CapturedOutput output) throws Exception {
+    HttpResponse<String> answer = answer(wordId, body);
+
+    assertThat(output).doesNotContain("privateAnswer", "987654321");
+    assertThat(answer.statusCode()).isEqualTo(status);
+  }
+
+  @Test
+  void an_answer_over_100_characters_is_in_no_log_line(CapturedOutput output) throws Exception {
+    HttpResponse<String> answer =
+        answer(RECOGNIZED, "{\"answer\":\"" + "privateAnswer".repeat(8) + "\"}");
+
+    assertThat(output).doesNotContain("privateAnswer");
+    assertThat(answer.statusCode()).isEqualTo(400);
+  }
+
+  private List<String> loggedAnswers() {
+    return jdbc.sql("select answer from review_log").query(String.class).list();
+  }
+
+  private HttpResponse<String> answer(String wordId, String body) throws Exception {
+    return RealPort.send(
+        RealPort.request(port, "/reviews/" + wordId + "/answer")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer phone-session")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build());
+  }
+}
