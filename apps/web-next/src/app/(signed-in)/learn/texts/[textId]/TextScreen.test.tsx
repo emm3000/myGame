@@ -51,6 +51,7 @@ it('shows the text of the address under its title, in English', async () => {
 
   expect(screen.getByRole('heading', { level: 1, name: 'A New Course' }).lang).toBe('en')
   expect(screen.getByText(/by the river\./).lang).toBe('en')
+  expect(screen.getByRole('region', { name: 'A New Course' })).toBeDefined()
 })
 
 it('leads back to Learn, in English under none', async () => {
@@ -88,6 +89,16 @@ it.each([
   expect([textBeforeTap, regionBeforeTap?.textContent]).toEqual(['', help])
   expect(screen.getByText(help).lang).toBe(language)
   expect(buttonOf(word).getAttribute('aria-expanded')).toBe('true')
+})
+
+it('has the place of a help announced before the tap that fills it', async () => {
+  startFakeApi({ text: courseText })
+
+  await openText()
+
+  const region = helpUnder(buttonOf('course'))
+  expect(region?.getAttribute('role')).toBe('status')
+  expect(region?.getAttribute('aria-live')).toBe('polite')
 })
 
 it('closes the help at a second tap on its word', async () => {
