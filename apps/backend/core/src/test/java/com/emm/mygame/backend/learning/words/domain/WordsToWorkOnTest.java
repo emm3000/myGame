@@ -49,7 +49,7 @@ class WordsToWorkOnTest {
   @Test
   void a_miss_six_reviews_ago_counts() {
     assertThat(chooseFromReader(GOOD, AGAIN, AGAIN, GOOD, GOOD, GOOD, GOOD).shown())
-        .extracting(WordToWorkOn::missed)
+        .extracting(WordToWorkOn::missCount)
         .containsExactly(2);
   }
 
@@ -87,7 +87,7 @@ class WordsToWorkOnTest {
     List<CardWithReviews> cards =
         wordIds.stream().map(wordId -> missedTwice(wordId, FIRST_DAY)).toList();
 
-    var toWorkOn = WordsToWorkOn.choose(cards, Set.of("word-10", "word-11"), TERMS);
+    WordsToWorkOn toWorkOn = WordsToWorkOn.choose(cards, Set.of("word-10", "word-11"), TERMS);
 
     assertThat(shownWordIds(toWorkOn)).isEqualTo(wordIds.subList(2, 12));
   }
@@ -99,7 +99,7 @@ class WordsToWorkOnTest {
             .mapToObj(number -> missedTwice("word-" + number, FIRST_DAY))
             .toList();
 
-    var toWorkOn = WordsToWorkOn.choose(cards, Set.of("word-10", "word-22"), TERMS);
+    WordsToWorkOn toWorkOn = WordsToWorkOn.choose(cards, Set.of("word-10", "word-22"), TERMS);
 
     assertThat(toWorkOn.keptCount()).isEqualTo(2);
   }
