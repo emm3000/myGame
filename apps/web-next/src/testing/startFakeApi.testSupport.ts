@@ -49,7 +49,7 @@ export const nothingDue: Reviews = {
   readAt: knownLearner.readAt,
 }
 
-export const wrongAnswer: ReviewAnswer = {
+export const wrongReply: ReviewAnswer = {
   verdict: {
     kind: 'wrong',
     word: 'schedule',
@@ -194,7 +194,7 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     beginPlacementAnswer: () => Response.json(api.placement),
     skipPlacementAnswer: () => Response.json(api.placement),
     answerPlacementAnswer: () => Response.json(api.placement),
-    answerReviewAnswer: () => Response.json(wrongAnswer),
+    answerReviewAnswer: () => Response.json(wrongReply),
     reviewHintAnswer: () => Response.json(knownHint),
     changeScaffoldAnswer: () => Response.json(api.player),
     signOutAnswer: () => new Response(null, { status: 204 }),

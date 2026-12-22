@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import type { SendOutcome } from './sendApi'
 
-export interface Send<Value = void, Outcome = SendOutcome> {
+export interface Send<Value = void, Outcome extends SendOutcome = SendOutcome> {
   readonly isSending: boolean
   readonly outcome: Outcome | undefined
   readonly send: (value: Value) => void

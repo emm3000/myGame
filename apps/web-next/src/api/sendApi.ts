@@ -23,9 +23,7 @@ type Refused = { readonly kind: 'refused'; readonly refusal: Refusal }
 
 export type SendOutcome = { readonly kind: 'accepted' } | Refused
 
-export type SendOutcomeWith<Answer> =
-  | { readonly kind: 'accepted'; readonly answer: Answer }
-  | Refused
+export type SendOutcomeWith<Reply> = { readonly kind: 'accepted'; readonly reply: Reply } | Refused
 
 type SendBody =
   | SignInRequest
@@ -62,19 +60,19 @@ async function send(method: 'POST' | 'PUT', path: string, body?: SendBody): Prom
 
 const post = (path: string, body?: SendBody): Promise<SendOutcome> => send('POST', path, body)
 
-interface AnswerSchema<Answer> {
-  readonly parse: (body: unknown) => Answer
+interface ReplySchema<Reply> {
+  readonly parse: (body: unknown) => Reply
 }
 
-async function postForAnswer<Answer>(
+async function postForReply<Reply>(
   path: string,
-  schema: AnswerSchema<Answer>,
+  schema: ReplySchema<Reply>,
   body?: SendBody,
-): Promise<SendOutcomeWith<Answer>> {
+): Promise<SendOutcomeWith<Reply>> {
   try {
     const response = await ask('POST', path, body)
     return response.ok
-      ? { kind: 'accepted', answer: schema.parse(await response.json()) }
+      ? { kind: 'accepted', reply: schema.parse(await response.json()) }
       : await readRefusal(response)
   } catch {
     return unexpected
@@ -112,12 +110,12 @@ export const answerPlacement = (answers: PlacementAnswers): Promise<SendOutcome>
 
 export const answerReview = (
   wordId: string,
-  answer: ReviewAnswerRequest,
+  request: ReviewAnswerRequest,
 ): Promise<SendOutcomeWith<ReviewAnswer>> =>
-  postForAnswer(`/reviews/${encodeURIComponent(wordId)}/answer`, ReviewAnswerSchema, answer)
+  postForReply(`/reviews/${encodeURIComponent(wordId)}/answer`, ReviewAnswerSchema, request)
 
 export const askForHint = (wordId: string): Promise<SendOutcomeWith<ReviewHint>> =>
-  postForAnswer(`/reviews/${encodeURIComponent(wordId)}/hint`, ReviewHintSchema)
+  postForReply(`/reviews/${encodeURIComponent(wordId)}/hint`, ReviewHintSchema)
 
 export const changeScaffold = (scaffold: Scaffold): Promise<SendOutcome> => {
   const change: ScaffoldChange = { scaffold }

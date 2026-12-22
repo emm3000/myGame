@@ -5,7 +5,7 @@ import {
   knownHint,
   refusedWith,
   startFakeApi,
-  wrongAnswer,
+  wrongReply,
 } from '@/testing/startFakeApi.testSupport'
 import {
   answerPlacement,
@@ -118,31 +118,43 @@ it.each(placementSends)('is refused when %s answers 409 and no reason', async (_
 
 const unexpected: SendOutcome = { kind: 'refused', refusal: { kind: 'Unexpected' } }
 
-it('posts the answer of a review once and hands over its verdict', async () => {
+it('posts the answer of a review once', async () => {
   const bodies: unknown[] = []
   const api = startFakeApi({
     answerReviewAnswer: (request) => {
       bodies.push(request)
-      return Response.json(wrongAnswer)
+      return Response.json(wrongReply)
     },
   })
 
-  const outcome = await answerReview('word-1', { answer: 'horario' })
+  await answerReview('word-1', { answer: 'horario' })
 
-  expect(outcome).toEqual({ kind: 'accepted', answer: wrongAnswer })
   expect(api.asked).toEqual(['/api/reviews/word-1/answer'])
   expect(api.methods).toEqual(['POST'])
   expect(bodies).toEqual([{ answer: 'horario' }])
 })
 
-it('posts once for a hint and hands over its letters', async () => {
+it('hands over the verdict of an answered review', async () => {
+  startFakeApi()
+
+  const outcome = await answerReview('word-1', { answer: 'horario' })
+
+  expect(outcome).toEqual({ kind: 'accepted', reply: wrongReply })
+})
+
+it('posts once for a hint', async () => {
   const api = startFakeApi()
 
-  const outcome = await askForHint('word-1')
+  await askForHint('word-1')
 
-  expect(outcome).toEqual({ kind: 'accepted', answer: knownHint })
   expect(api.asked).toEqual(['/api/reviews/word-1/hint'])
   expect(api.methods).toEqual(['POST'])
+})
+
+it('hands over the letters of a hint', async () => {
+  startFakeApi()
+
+  expect(await askForHint('word-1')).toEqual({ kind: 'accepted', reply: knownHint })
 })
 
 const reviewSends: ReadonlyArray<[string, () => Promise<SendOutcome>]> = [
