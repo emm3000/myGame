@@ -1,10 +1,15 @@
 import { en, es } from '@mygame/catalog'
-import { act, render, screen } from '@testing-library/react'
-import { StrictMode } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { type ComponentProps, createElement, type ReactElement, StrictMode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { shownLinesDrawnAlone } from '@/copy/lineDrawnAlone.testSupport'
 import { refusedWith, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import VerifyEmailPage, { metadata } from './page'
+
+vi.mock('next/link', () => ({
+  default: (props: ComponentProps<'a'>): ReactElement =>
+    createElement('a', { ...props, onClick: (event) => event.preventDefault() }),
+}))
 
 beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-ES')
@@ -100,4 +105,16 @@ it('keeps the token out of browser storage, and tells no other address the link'
   expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('link-token')
   expect(document.cookie).not.toContain('link-token')
   expect(metadata.referrer).toBe('no-referrer')
+})
+
+it.each([
+  ['Today, once confirmed,', accepted, es.verificationVerifyToToday()],
+  ['sign-in, once refused,', () => refusedWith({ kind: 'TokenInvalid' }), es.authSignInTitle()],
+])('opens %s with a full page load, so no old read sets the clock', async (_, answer, name) => {
+  startFakeApi({ verifyEmailAnswer: answer })
+  await openLink('link-token')
+
+  const isOpenedByTheBrowser = fireEvent.click(screen.getByRole('link', { name }))
+
+  expect(isOpenedByTheBrowser).toBe(true)
 })

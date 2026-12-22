@@ -28,7 +28,11 @@ export function VerifyEmailScreen({ token }: { readonly token: string | undefine
     return (
       <AccountPanel
         title={title}
-        footer={<TextLink href="/sign-in">{catalog.authSignInTitle()}</TextLink>}
+        footer={
+          <TextLink href="/sign-in" loadsPage>
+            {catalog.authSignInTitle()}
+          </TextLink>
+        }
       >
         <FormAlert message={lineLabelOf(refusalLineOf(catalog, outcome.refusal), language)} />
       </AccountPanel>
@@ -40,7 +44,7 @@ export function VerifyEmailScreen({ token }: { readonly token: string | undefine
       <p role="status" className="m-0 font-sans text-body text-ink">
         {catalog.verificationVerifyVerified()}
       </p>
-      <ButtonLink href="/" tone="go">
+      <ButtonLink href="/" tone="go" loadsPage>
         {catalog.verificationVerifyToToday()}
       </ButtonLink>
     </AccountPanel>
