@@ -12,7 +12,7 @@ public class InMemoryBandStartRepository implements BandStartRepository {
   private final Map<PlayerId, Map<Band, BandStart>> starts = new HashMap<>();
 
   @Override
-  public List<BandStart> startsOf(PlayerId playerId) {
+  public List<BandStart> findStarts(PlayerId playerId) {
     return List.copyOf(starts.getOrDefault(playerId, Map.of()).values());
   }
 

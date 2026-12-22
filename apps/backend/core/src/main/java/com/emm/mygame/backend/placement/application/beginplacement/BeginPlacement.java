@@ -47,6 +47,6 @@ public class BeginPlacement {
     admission.admit(command.playerId());
     var placement = new TakenPlacement(clock.instant(), offer.samplesDrawnWith(random), List.of());
     placements.add(command.playerId(), placement);
-    return views.viewOf(command.playerId(), placement);
+    return views.buildView(command.playerId(), placement);
   }
 }

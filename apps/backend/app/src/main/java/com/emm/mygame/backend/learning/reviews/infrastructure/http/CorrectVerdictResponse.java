@@ -20,7 +20,7 @@ record CorrectVerdictResponse(
         "correct",
         answered.word(),
         answered.meaning(),
-        WireInstant.textOf(rated.dueAt()),
+        WireInstant.toText(rated.dueAt()),
         rated.stableWordCount(),
         rated.retainedWordCount(),
         rated.retainedLesson().map(RetainedLessonResponse::of).orElse(null));

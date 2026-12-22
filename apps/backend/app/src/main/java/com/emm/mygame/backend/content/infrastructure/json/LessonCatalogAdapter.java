@@ -42,18 +42,18 @@ class LessonCatalogAdapter implements LessonCatalog {
   }
 
   @Override
-  public Optional<Lesson> lessonOf(String lessonId) {
+  public Optional<Lesson> findLesson(String lessonId) {
     return Optional.ofNullable(lessonsById.get(lessonId));
   }
 
   @Override
-  public Optional<Lesson> lessonOfWord(String wordId) {
+  public Optional<Lesson> findLessonOfWord(String wordId) {
     return Optional.ofNullable(lessonsByWordId.get(wordId));
   }
 
   @Override
   public boolean isHeadword(String word) {
-    return headwords.bandOf(word).isPresent();
+    return headwords.findBand(word).isPresent();
   }
 
   private static List<Lesson> lessonsOf(LessonFiles files) {

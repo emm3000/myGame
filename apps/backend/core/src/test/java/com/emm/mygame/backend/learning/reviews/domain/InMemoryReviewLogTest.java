@@ -13,7 +13,7 @@ class InMemoryReviewLogTest extends ReviewLogContractTest {
   }
 
   @Override
-  protected List<String> loggedAnswersOf(PlayerId playerId) {
+  protected List<String> findLoggedAnswers(PlayerId playerId) {
     return reviewLog.entries().stream()
         .filter(entry -> entry.playerId().equals(playerId))
         .map(entry -> entry.answer().text())

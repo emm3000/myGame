@@ -41,7 +41,7 @@ class LearnerLessonReader {
   }
 
   private LearnerWord readWord(LessonWord word, Lesson lesson) {
-    WordStanding standing = retention.standingOf(word.id());
+    WordStanding standing = retention.findStanding(word.id());
     WordSupport support = wordHelp.chooseSupport(word, lesson);
     if (keptWordIds.contains(word.id())) {
       return new KeptWord(word.id(), standing, support);

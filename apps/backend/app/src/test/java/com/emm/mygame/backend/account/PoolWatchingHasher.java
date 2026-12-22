@@ -39,9 +39,9 @@ public final class PoolWatchingHasher extends InMemoryPasswordHasher {
   }
 
   @Override
-  public PasswordHash hashOf(String password) {
+  public PasswordHash hash(String password) {
     countConnections();
-    return super.hashOf(password);
+    return super.hash(password);
   }
 
   @Override

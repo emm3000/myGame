@@ -2,7 +2,7 @@ package com.emm.mygame.backend.learning.overview.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.emm.mygame.backend.learning.frames.infrastructure.http.KeepGoingSpanResponse;
+import com.emm.mygame.backend.learning.frames.infrastructure.http.FrameSpanResponse;
 import com.emm.mygame.backend.learning.frames.infrastructure.http.WordSupportResponse;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,7 +19,7 @@ class ReadLearnerSnapshotHintsTest {
         LearnerLessonResponse.class,
         LessonWordResponse.class,
         WordReadingResponse.class,
-        KeepGoingSpanResponse.class,
+        FrameSpanResponse.class,
         WordSupportResponse.class,
         TextTitleResponse.class,
         BandLineResponse.class,

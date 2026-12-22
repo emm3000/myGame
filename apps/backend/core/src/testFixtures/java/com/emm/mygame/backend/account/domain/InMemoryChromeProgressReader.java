@@ -20,7 +20,7 @@ public class InMemoryChromeProgressReader implements ChromeProgressReader {
   }
 
   @Override
-  public ChromeProgress progressOf(PlayerId playerId) {
+  public ChromeProgress findProgress(PlayerId playerId) {
     return new ChromeProgress(
         heldWordIds.getOrDefault(playerId, Set.of()),
         retainedLessonIds.getOrDefault(playerId, Set.of()));

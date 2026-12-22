@@ -20,6 +20,6 @@ public record PlacedOutBands(Set<Band> bands) {
   }
 
   public boolean cover(Lesson lesson, BandCatalog catalog) {
-    return catalog.bandOfLesson(lesson.id()).filter(bands::contains).isPresent();
+    return catalog.findBandOfLesson(lesson.id()).filter(bands::contains).isPresent();
   }
 }

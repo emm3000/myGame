@@ -248,7 +248,7 @@ class ReviewLogAdapterTest extends SharedPostgres {
     }
 
     @Override
-    protected List<String> loggedAnswersOf(PlayerId playerId) {
+    protected List<String> findLoggedAnswers(PlayerId playerId) {
       return jdbc.sql("select answer from review_log where player_id = ? order by id")
           .param(playerId.value())
           .query(String.class)

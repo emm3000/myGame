@@ -75,12 +75,14 @@ class LessonCatalogAdapterTest {
 
   @Test
   void a_lesson_has_the_theme_of_its_file() throws IOException {
-    assertThat(lessonCatalog().lessonOf("lesson-2")).map(Lesson::theme).contains("In the kitchen");
+    assertThat(lessonCatalog().findLesson("lesson-2"))
+        .map(Lesson::theme)
+        .contains("In the kitchen");
   }
 
   @Test
   void the_words_of_a_lesson_come_in_the_order_of_its_file() throws IOException {
-    assertThat(lessonCatalog().lessonOf("lesson-3").orElseThrow().words())
+    assertThat(lessonCatalog().findLesson("lesson-3").orElseThrow().words())
         .extracting(LessonWord::id)
         .containsExactly("word-38", "word-32", "word-60", "word-53", "word-48", "word-61");
   }
@@ -123,14 +125,14 @@ class LessonCatalogAdapterTest {
   void a_word_two_lessons_teach_finds_the_first() throws IOException {
     appendLesson("lesson-6", "word-32");
 
-    assertThat(lessonCatalog().lessonOfWord("word-32")).map(Lesson::id).contains("lesson-3");
+    assertThat(lessonCatalog().findLessonOfWord("word-32")).map(Lesson::id).contains("lesson-3");
   }
 
   @Test
   void a_lesson_the_curriculum_names_twice_is_found_by_its_id() throws IOException {
     folder.replace("curriculum.json", "\"lesson-5\"]", "\"lesson-5\", \"lesson-2\"]");
 
-    assertThat(lessonCatalog().lessonOf("lesson-2")).map(Lesson::id).contains("lesson-2");
+    assertThat(lessonCatalog().findLesson("lesson-2")).map(Lesson::id).contains("lesson-2");
   }
 
   @Test
@@ -151,11 +153,11 @@ class LessonCatalogAdapterTest {
   }
 
   private LessonTopic topicOf(String lessonId) throws IOException {
-    return lessonCatalog().lessonOf(lessonId).orElseThrow().topic();
+    return lessonCatalog().findLesson(lessonId).orElseThrow().topic();
   }
 
   private LessonWord wordOf(String wordId) throws IOException {
-    return lessonCatalog().lessonOfWord(wordId).orElseThrow().words().stream()
+    return lessonCatalog().findLessonOfWord(wordId).orElseThrow().words().stream()
         .filter(word -> word.id().equals(wordId))
         .findFirst()
         .orElseThrow();

@@ -31,7 +31,7 @@ public class WordSupportRule {
     this.scaffold = scaffold;
   }
 
-  public WordSupport supportOf(LessonWord word, Lesson lesson) {
+  public WordSupport chooseSupport(LessonWord word, Lesson lesson) {
     double stabilityDays = stabilityDaysOf(word, lesson);
     SupportPlace shown =
         stabilityDays >= ON_TAP_FROM_DAYS ? SupportPlace.ON_TAP : SupportPlace.BESIDE;

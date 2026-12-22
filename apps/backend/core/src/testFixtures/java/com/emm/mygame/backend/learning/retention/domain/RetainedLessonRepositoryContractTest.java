@@ -24,7 +24,7 @@ public abstract class RetainedLessonRepositoryContractTest {
 
   @Test
   void answers_no_lesson_for_a_player_who_retained_none() {
-    assertThat(retainedLessons().retainedLessonsOf(ANA)).isEmpty();
+    assertThat(retainedLessons().findRetainedLessons(ANA)).isEmpty();
   }
 
   @Test
@@ -32,7 +32,7 @@ public abstract class RetainedLessonRepositoryContractTest {
     retainedLessons().addIfAbsent(ANA, RETAINED_LAST);
     retainedLessons().addIfAbsent(ANA, RETAINED_FIRST);
 
-    assertThat(retainedLessons().retainedLessonsOf(ANA))
+    assertThat(retainedLessons().findRetainedLessons(ANA))
         .containsExactly(RETAINED_FIRST, RETAINED_LAST);
   }
 
@@ -42,7 +42,7 @@ public abstract class RetainedLessonRepositoryContractTest {
 
     retainedLessons().addIfAbsent(ANA, RETAINED_AGAIN);
 
-    assertThat(retainedLessons().retainedLessonsOf(ANA)).containsExactly(RETAINED_FIRST);
+    assertThat(retainedLessons().findRetainedLessons(ANA)).containsExactly(RETAINED_FIRST);
   }
 
   @Test
@@ -53,7 +53,7 @@ public abstract class RetainedLessonRepositoryContractTest {
     retainedLessons().addIfAbsent(ANA, smallLetter);
     retainedLessons().addIfAbsent(ANA, capital);
 
-    assertThat(retainedLessons().retainedLessonsOf(ANA)).containsExactly(capital, smallLetter);
+    assertThat(retainedLessons().findRetainedLessons(ANA)).containsExactly(capital, smallLetter);
   }
 
   @Test
@@ -62,7 +62,7 @@ public abstract class RetainedLessonRepositoryContractTest {
         .addIfAbsent(
             ANA, new RetainedLesson("lesson-1", Instant.parse("2026-12-20T08:00:00.123999Z")));
 
-    assertThat(retainedLessons().retainedLessonsOf(ANA))
+    assertThat(retainedLessons().findRetainedLessons(ANA))
         .containsExactly(new RetainedLesson("lesson-1", Instant.parse("2026-12-20T08:00:00.123Z")));
   }
 
@@ -76,7 +76,7 @@ public abstract class RetainedLessonRepositoryContractTest {
             ANA, new RetainedLesson("lesson-1", Instant.parse("2026-12-20T08:00:00.123789Z")));
 
     Instant sameMillisecond = Instant.parse("2026-12-20T08:00:00.123Z");
-    assertThat(retainedLessons().retainedLessonsOf(ANA))
+    assertThat(retainedLessons().findRetainedLessons(ANA))
         .containsExactly(
             new RetainedLesson("lesson-1", sameMillisecond),
             new RetainedLesson("lesson-2", sameMillisecond));
@@ -87,7 +87,7 @@ public abstract class RetainedLessonRepositoryContractTest {
     retainedLessons().addIfAbsent(ANA, RETAINED_FIRST);
     retainedLessons().addIfAbsent(BRUNO, RETAINED_LAST);
 
-    assertThat(retainedLessons().retainedLessonsOf(ANA)).containsExactly(RETAINED_FIRST);
+    assertThat(retainedLessons().findRetainedLessons(ANA)).containsExactly(RETAINED_FIRST);
   }
 
   @Test
@@ -96,7 +96,7 @@ public abstract class RetainedLessonRepositoryContractTest {
 
     retainedLessons().addIfAbsent(ANA, RETAINED_AGAIN);
 
-    assertThat(retainedLessons().retainedLessonsOf(ANA)).containsExactly(RETAINED_AGAIN);
-    assertThat(retainedLessons().retainedLessonsOf(BRUNO)).containsExactly(RETAINED_FIRST);
+    assertThat(retainedLessons().findRetainedLessons(ANA)).containsExactly(RETAINED_AGAIN);
+    assertThat(retainedLessons().findRetainedLessons(BRUNO)).containsExactly(RETAINED_FIRST);
   }
 }

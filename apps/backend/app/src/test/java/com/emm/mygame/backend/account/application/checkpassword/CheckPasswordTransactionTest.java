@@ -36,7 +36,7 @@ class CheckPasswordTransactionTest extends SharedPostgres {
   void register_ana(@Autowired PlayerRepository players, @Autowired JdbcClient jdbc) {
     AccountRows.clear(jdbc);
     var ana = new Player(AccountRows.ANA, "ana@example.com", Scaffold.ES, 0, null);
-    players.add(ana, passwords.hashOf(ANAS_PASSWORD), Instant.parse("2026-12-20T08:00:00Z"));
+    players.add(ana, passwords.hash(ANAS_PASSWORD), Instant.parse("2026-12-20T08:00:00Z"));
     passwords.forgetEarlierCalls();
   }
 

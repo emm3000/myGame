@@ -40,14 +40,14 @@ class RecognitionChoicesTest {
   void a_lesson_of_seven_with_one_held_word_offers_it_alone() {
     var choices = new RecognitionChoices(lessonOf(SEVEN_WORDS), Set.of("home"));
 
-    assertThat(wordIdsOf(choices.choicesOf(wordOf("home"), ENTERED))).containsExactly("home");
+    assertThat(wordIdsOf(choices.offerChoices(wordOf("home"), ENTERED))).containsExactly("home");
   }
 
   @Test
   void the_asked_word_joins_after_the_others_are_cut_to_four() {
     var choices = new RecognitionChoices(lessonOf(SEVEN_WORDS), Set.copyOf(SEVEN_WORDS));
 
-    assertThat(wordIdsOf(choices.choicesOf(wordOf("home"), ENTERED)))
+    assertThat(wordIdsOf(choices.offerChoices(wordOf("home"), ENTERED)))
         .containsExactly("school", "money", "food", "week", "home");
   }
 
@@ -55,7 +55,7 @@ class RecognitionChoicesTest {
   void the_asked_word_takes_its_place_among_the_others() {
     var choices = new RecognitionChoices(lessonOf(SEVEN_WORDS), Set.copyOf(SEVEN_WORDS));
 
-    assertThat(wordIdsOf(choices.choicesOf(wordOf("money"), ENTERED)))
+    assertThat(wordIdsOf(choices.offerChoices(wordOf("money"), ENTERED)))
         .containsExactly("school", "money", "food", "week", "work");
   }
 
@@ -65,7 +65,7 @@ class RecognitionChoicesTest {
         List.of("word-38", "word-32", "word-60", "word-53", "word-48", "word-61");
     var choices = new RecognitionChoices(lessonOf(recordLesson3), Set.copyOf(recordLesson3));
 
-    assertThat(choiceIdsOf(choices.choicesOf(wordOf("word-48"), ENTERED)))
+    assertThat(choiceIdsOf(choices.offerChoices(wordOf("word-48"), ENTERED)))
         .containsExactly("392234de", "4b06ea60", "69bdaef5", "749c496e", "b6c25682");
   }
 
@@ -73,7 +73,7 @@ class RecognitionChoicesTest {
   void a_lesson_of_one_word_offers_one_choice() {
     var choices = new RecognitionChoices(lessonOf(List.of("lesson-1-1")), Set.of("lesson-1-1"));
 
-    assertThat(choiceIdsOf(choices.choicesOf(wordOf("lesson-1-1"), ENTERED)))
+    assertThat(choiceIdsOf(choices.offerChoices(wordOf("lesson-1-1"), ENTERED)))
         .containsExactly("ee8e6fc0");
   }
 
@@ -82,7 +82,7 @@ class RecognitionChoicesTest {
     List<String> colliding = List.of("word-17046", "word-152180");
     var choices = new RecognitionChoices(lessonOf(colliding), Set.copyOf(colliding));
 
-    assertThat(choices.choicesOf(wordOf("word-17046"), ENTERED))
+    assertThat(choices.offerChoices(wordOf("word-17046"), ENTERED))
         .containsExactly(
             new RecognitionChoice("76b043b3", wordOf("word-152180")),
             new RecognitionChoice("40b78817", wordOf("word-17046")));
@@ -92,16 +92,16 @@ class RecognitionChoicesTest {
   void the_order_changes_once_the_card_is_rated() {
     var choices = new RecognitionChoices(lessonOf(SEVEN_WORDS), Set.copyOf(SEVEN_WORDS));
 
-    assertThat(wordIdsOf(choices.choicesOf(wordOf("home"), RATED)))
+    assertThat(wordIdsOf(choices.offerChoices(wordOf("home"), RATED)))
         .containsExactly("home", "money", "school", "food", "work");
   }
 
   @Test
   void a_choice_id_shown_before_the_rating_is_unknown_after_it() {
     var choices = new RecognitionChoices(lessonOf(SEVEN_WORDS), Set.copyOf(SEVEN_WORDS));
-    List<String> shownBefore = choiceIdsOf(choices.choicesOf(wordOf("home"), ENTERED));
+    List<String> shownBefore = choiceIdsOf(choices.offerChoices(wordOf("home"), ENTERED));
 
-    assertThat(choiceIdsOf(choices.choicesOf(wordOf("home"), RATED)))
+    assertThat(choiceIdsOf(choices.offerChoices(wordOf("home"), RATED)))
         .doesNotContainAnyElementsOf(shownBefore);
   }
 

@@ -19,7 +19,7 @@ record WrongVerdictResponse(
         "wrong",
         answered.word(),
         answered.meaning(),
-        WireInstant.textOf(rated.dueAt()),
+        WireInstant.toText(rated.dueAt()),
         rated.stableWordCount(),
         rated.retainedWordCount());
   }

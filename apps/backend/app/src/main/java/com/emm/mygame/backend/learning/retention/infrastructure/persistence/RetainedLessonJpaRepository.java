@@ -15,7 +15,7 @@ interface RetainedLessonJpaRepository extends Repository<RetainedLessonEntity, R
       where player_id = :playerId
       order by retained_at, lesson_id collate "C"
       """)
-  List<RetainedLessonEntity> retainedLessonsOf(UUID playerId);
+  List<RetainedLessonEntity> findRetainedLessons(UUID playerId);
 
   @Modifying
   @NativeQuery(

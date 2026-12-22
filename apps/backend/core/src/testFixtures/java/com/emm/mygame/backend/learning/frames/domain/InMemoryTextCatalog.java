@@ -28,7 +28,7 @@ public class InMemoryTextCatalog implements TextCatalog {
   }
 
   @Override
-  public List<FrameToken> tokensOrWholeSentenceOf(String textId, String sentence) {
+  public List<FrameToken> findTokensOrWholeSentence(String textId, String sentence) {
     return tokens.getOrDefault(
         new SentenceOfText(textId, sentence), List.of(new PlainText(sentence)));
   }

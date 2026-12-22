@@ -32,6 +32,6 @@ public record DueReview(TaughtWord taught, HeldCard held, List<HeldCard> learner
     Set<String> heldWordIds =
         learnerCards.stream().map(HeldCard::wordId).collect(Collectors.toUnmodifiableSet());
     return new RecognitionChoices(taught.lesson(), heldWordIds)
-        .choicesOf(taught.word(), held.card());
+        .offerChoices(taught.word(), held.card());
   }
 }

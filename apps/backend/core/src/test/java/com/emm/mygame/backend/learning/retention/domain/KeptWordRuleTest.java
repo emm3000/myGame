@@ -58,7 +58,7 @@ class KeptWordRuleTest {
   void keeps_words_by_the_seconds_it_is_given() {
     var oneMinuteRule = new KeptWordRule(MemoryTerms.DEFAULT, 60);
 
-    assertThat(oneMinuteRule.keptWordIdsOf(List.of(RECALLED_SCHOOL), DUE_AT.minusSeconds(61)))
+    assertThat(oneMinuteRule.chooseKeptWordIds(List.of(RECALLED_SCHOOL), DUE_AT.minusSeconds(61)))
         .isEmpty();
   }
 
@@ -85,6 +85,6 @@ class KeptWordRuleTest {
   }
 
   private static Set<String> keptAt(Instant now, HeldCard held) {
-    return RULE.keptWordIdsOf(List.of(held), now);
+    return RULE.chooseKeptWordIds(List.of(held), now);
   }
 }

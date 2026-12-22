@@ -13,7 +13,7 @@ public record CardReview(MemoryTerms terms) {
   }
 
   private CardOnStep firstReviewOf(EnteredCard card, MemoryRating rating, Instant at) {
-    RecalledMemory memory = new MemoryModel(terms).firstMemoryOf(rating, at);
+    RecalledMemory memory = new MemoryModel(terms).computeFirstMemory(rating, at);
     return new CardOnStep(card.enteredAt(), StepPhase.LEARNING, 0, memory, false);
   }
 
@@ -39,7 +39,7 @@ public record CardReview(MemoryTerms terms) {
     if (at.isBefore(memory.lastReviewAt())) {
       throw new IllegalArgumentException("a review comes before the card's last one");
     }
-    return new MemoryModel(terms).nextMemoryOf(memory, rating, at);
+    return new MemoryModel(terms).computeNextMemory(memory, rating, at);
   }
 
   private MemoryCard alongSteps(CardOnStep card) {

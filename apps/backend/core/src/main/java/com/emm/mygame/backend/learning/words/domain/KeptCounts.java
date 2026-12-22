@@ -9,7 +9,7 @@ import java.util.Set;
 public record KeptCounts(int recall, int hold, int retained) {
 
   static KeptCounts count(Set<String> keptWordIds, WordRetention retention) {
-    List<WordStanding> standings = keptWordIds.stream().map(retention::standingOf).toList();
+    List<WordStanding> standings = keptWordIds.stream().map(retention::findStanding).toList();
     return new KeptCounts(
         Collections.frequency(standings, WordStanding.RECALL),
         Collections.frequency(standings, WordStanding.HOLD),

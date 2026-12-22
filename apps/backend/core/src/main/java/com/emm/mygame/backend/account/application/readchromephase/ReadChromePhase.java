@@ -17,6 +17,7 @@ public class ReadChromePhase {
   }
 
   public ChromePhase execute(ReadChromePhaseCommand command) {
-    return chromeLessons.phaseOf(command.scaffold(), chromeProgress.progressOf(command.playerId()));
+    return chromeLessons.choosePhase(
+        command.scaffold(), chromeProgress.findProgress(command.playerId()));
   }
 }

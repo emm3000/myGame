@@ -43,7 +43,7 @@ public final class AccountRows {
         .update();
   }
 
-  public static PasswordHash passwordHashOf(JdbcClient jdbc, PlayerId id) {
+  public static PasswordHash findPasswordHash(JdbcClient jdbc, PlayerId id) {
     return jdbc.sql("select password_hash from players where id = ?")
         .param(id.value())
         .query((row, _) -> new PasswordHash(row.getString(1)))

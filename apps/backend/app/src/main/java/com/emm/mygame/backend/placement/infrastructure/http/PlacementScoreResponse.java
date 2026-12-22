@@ -9,7 +9,7 @@ record PlacementScoreResponse(int band, int score, String takenAt, boolean isPla
     return new PlacementScoreResponse(
         score.band().number(),
         score.score(),
-        WireInstant.textOf(score.takenAt()),
+        WireInstant.toText(score.takenAt()),
         score.isPlacedOut());
   }
 }

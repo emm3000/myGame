@@ -112,6 +112,6 @@ class TypedAnswerRuleTest {
     var lessons = new InMemoryLessonCatalog();
     List.of("foot", "food", "school", "house", "pick", "pack", "give", "maybe")
         .forEach(lessons::listHeadword);
-    return new TypedAnswerRule(lessons).gradeOf(answer, List.of(acceptedForms));
+    return new TypedAnswerRule(lessons).grade(answer, List.of(acceptedForms));
   }
 }

@@ -37,5 +37,5 @@ interface SessionJpaRepository extends JpaRepository<SessionEntity, String> {
   @Transactional
   @Modifying
   @Query("delete from SessionEntity where playerId = :playerId")
-  void closeSessionsOf(UUID playerId);
+  void closeSessions(UUID playerId);
 }

@@ -17,7 +17,7 @@ public class FrameSupport {
     this.supportRule = supportRule;
   }
 
-  public List<FrameSpan> spansOf(List<FrameToken> tokens, Withholding withholding) {
+  public List<FrameSpan> buildSpans(List<FrameToken> tokens, Withholding withholding) {
     return tokens.stream().map(token -> spanOf(token, withholding)).toList();
   }
 
@@ -33,13 +33,13 @@ public class FrameSupport {
   }
 
   private Optional<WordSupport> supportOf(String wordId) {
-    return lessons.lessonOfWord(wordId).flatMap(lesson -> supportIn(lesson, wordId));
+    return lessons.findLessonOfWord(wordId).flatMap(lesson -> supportIn(lesson, wordId));
   }
 
   private Optional<WordSupport> supportIn(Lesson lesson, String wordId) {
     return lesson.words().stream()
         .filter(word -> word.id().equals(wordId))
         .findFirst()
-        .map(word -> supportRule.supportOf(word, lesson));
+        .map(word -> supportRule.chooseSupport(word, lesson));
   }
 }

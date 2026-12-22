@@ -19,7 +19,7 @@ final class ReviewedCard {
     MemoryCard card = new EnteredCard(enteredAt);
     List<LoggedRating> reviews = new ArrayList<>();
     for (MemoryRating rating : ratings) {
-      Instant dueAt = new CardSchedule(MemoryTerms.DEFAULT).dueInstantOf(card);
+      Instant dueAt = new CardSchedule(MemoryTerms.DEFAULT).computeDueInstant(card);
       card = new CardReview(MemoryTerms.DEFAULT).reviewed(card, rating, dueAt);
       reviews.addFirst(new LoggedRating(rating, dueAt));
     }

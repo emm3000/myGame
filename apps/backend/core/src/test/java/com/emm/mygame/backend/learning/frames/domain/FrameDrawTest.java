@@ -43,7 +43,7 @@ class FrameDrawTest {
   void a_recall_shows_the_anchor_while_the_stage_reaches_no_later_frame() {
     LessonWord home = homeWith(FROM_LESSON_2, FROM_LESSON_3);
 
-    assertThat(AT_LESSON_1.recallFrameOf(home, reviewedAfter(1))).isEqualTo(ANCHOR);
+    assertThat(AT_LESSON_1.chooseRecallFrame(home, reviewedAfter(1))).isEqualTo(ANCHOR);
   }
 
   @Test
@@ -65,9 +65,9 @@ class FrameDrawTest {
   void two_reads_before_the_next_review_show_the_same_frame() {
     LessonWord home = homeWith(FROM_LESSON_2, FROM_LESSON_3);
 
-    String firstRead = AT_LESSON_3.shownFrameOf(home, reviewedAfter(4));
+    String firstRead = AT_LESSON_3.chooseShownFrame(home, reviewedAfter(4));
     String secondRead =
-        drawAt("lesson-1", "lesson-2", "lesson-3").shownFrameOf(home, reviewedAfter(4));
+        drawAt("lesson-1", "lesson-2", "lesson-3").chooseShownFrame(home, reviewedAfter(4));
 
     assertThat(secondRead).isEqualTo(firstRead).isEqualTo(WORK.gappedFrame());
   }
@@ -76,7 +76,7 @@ class FrameDrawTest {
   void a_recognition_shows_the_whole_anchor_when_the_stage_reaches_later_frames() {
     LessonWord home = homeWith(FROM_LESSON_2, FROM_LESSON_3);
 
-    assertThat(AT_LESSON_3.shownFrameOf(home, new EnteredCard(ENTERED_AT)))
+    assertThat(AT_LESSON_3.chooseShownFrame(home, new EnteredCard(ENTERED_AT)))
         .isEqualTo(ANCHOR.frame());
   }
 
@@ -86,7 +86,7 @@ class FrameDrawTest {
     var inRelearning =
         new CardOnStep(ENTERED_AT, StepPhase.RELEARNING, 0, memoryAfter(1, 3), false);
 
-    assertThat(AT_LESSON_3.shownFrameOf(home, inRelearning)).isEqualTo(SCHOOL.gappedFrame());
+    assertThat(AT_LESSON_3.chooseShownFrame(home, inRelearning)).isEqualTo(SCHOOL.gappedFrame());
   }
 
   @Test
@@ -94,12 +94,12 @@ class FrameDrawTest {
     LessonWord home = homeWith(FROM_LESSON_2);
     var stable = new CardInReview(ENTERED_AT, memoryAfter(1, 30), false);
 
-    assertThat(AT_LESSON_3.shownFrameOf(home, stable)).isEqualTo(SCHOOL.gappedFrame());
+    assertThat(AT_LESSON_3.chooseShownFrame(home, stable)).isEqualTo(SCHOOL.gappedFrame());
   }
 
   private static List<WordFrame> framesOfSixReviews(LessonWord word) {
     return IntStream.rangeClosed(1, 6)
-        .mapToObj(minutes -> AT_LESSON_3.recallFrameOf(word, reviewedAfter(minutes)))
+        .mapToObj(minutes -> AT_LESSON_3.chooseRecallFrame(word, reviewedAfter(minutes)))
         .toList();
   }
 

@@ -25,12 +25,12 @@ public class InMemoryBandCatalog implements BandCatalog {
   }
 
   @Override
-  public Optional<Band> bandOfLesson(String lessonId) {
+  public Optional<Band> findBandOfLesson(String lessonId) {
     return Optional.ofNullable(lessonBands.get(lessonId));
   }
 
   @Override
-  public List<BandWord> wordsOfBand(Band band) {
+  public List<BandWord> findWordsOfBand(Band band) {
     return List.copyOf(words.getOrDefault(band, List.of()));
   }
 

@@ -24,7 +24,7 @@ public abstract class BandCatalogContractTest {
 
   @Test
   void a_band_answers_its_own_words_in_the_order_they_are_listed() {
-    assertThat(bandCatalog().wordsOfBand(Band.ONE))
+    assertThat(bandCatalog().findWordsOfBand(Band.ONE))
         .containsExactly(new BandWord("school", false), new BandWord("child", false));
   }
 
@@ -32,12 +32,12 @@ public abstract class BandCatalogContractTest {
   void a_word_a_chrome_lesson_teaches_is_a_chrome_word_of_its_band() {
     listChromeWord(Band.ONE, "home");
 
-    assertThat(bandCatalog().wordsOfBand(Band.ONE)).contains(new BandWord("home", true));
+    assertThat(bandCatalog().findWordsOfBand(Band.ONE)).contains(new BandWord("home", true));
   }
 
   @Test
   void a_band_that_lists_no_word_answers_none() {
-    assertThat(bandCatalog().wordsOfBand(Band.THREE)).isEmpty();
+    assertThat(bandCatalog().findWordsOfBand(Band.THREE)).isEmpty();
   }
 
   @Test
@@ -58,11 +58,11 @@ public abstract class BandCatalogContractTest {
   void a_lesson_has_the_band_it_teaches() {
     String kitchenLesson = teach(Band.TWO, "kitchen");
 
-    assertThat(bandCatalog().bandOfLesson(kitchenLesson)).contains(Band.TWO);
+    assertThat(bandCatalog().findBandOfLesson(kitchenLesson)).contains(Band.TWO);
   }
 
   @Test
   void an_id_no_lesson_has_is_of_no_band() {
-    assertThat(bandCatalog().bandOfLesson("lesson-900")).isEmpty();
+    assertThat(bandCatalog().findBandOfLesson("lesson-900")).isEmpty();
   }
 }

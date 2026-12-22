@@ -14,14 +14,14 @@ import java.util.stream.Stream;
 
 public record FrameDraw(Stage stage) {
 
-  public String shownFrameOf(LessonWord word, MemoryCard card) {
+  public String chooseShownFrame(LessonWord word, MemoryCard card) {
     return switch (ReviewFormat.of(card)) {
       case RECOGNITION -> word.anchorFrame().frame();
-      case RECALL, SENTENCE -> recallFrameOf(word, card).gappedFrame();
+      case RECALL, SENTENCE -> chooseRecallFrame(word, card).gappedFrame();
     };
   }
 
-  WordFrame recallFrameOf(LessonWord word, MemoryCard card) {
+  WordFrame chooseRecallFrame(LessonWord word, MemoryCard card) {
     TextHash wordHash = TextHash.of(word.id(), card.keyInstant());
     List<LaterFrame> laterFrames = word.laterFrames();
     return IntStream.range(0, laterFrames.size())
@@ -33,7 +33,7 @@ public record FrameDraw(Stage stage) {
   }
 
   List<WordFrame> chooseFramesToRead(LessonWord word, MemoryCard card) {
-    WordFrame recalled = recallFrameOf(word, card);
+    WordFrame recalled = chooseRecallFrame(word, card);
     Stream<WordFrame> laterFrames =
         word.laterFrames().stream()
             .filter(this::isReached)

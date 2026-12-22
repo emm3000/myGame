@@ -117,7 +117,7 @@ class FrameSupportTest {
 
   private List<FrameSpan> spansOf(List<FrameToken> tokens, Withholding withholding) {
     var townPlacedOut = new WordSupportRule(List.of(), TOWN_LESSON::equals, Scaffold.ES);
-    return new FrameSupport(lessons, townPlacedOut).spansOf(tokens, withholding);
+    return new FrameSupport(lessons, townPlacedOut).buildSpans(tokens, withholding);
   }
 
   private static LessonWord wordOf(String id, String word, String gloss, String definition) {

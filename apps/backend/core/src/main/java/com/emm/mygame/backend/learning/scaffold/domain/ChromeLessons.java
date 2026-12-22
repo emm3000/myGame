@@ -11,7 +11,7 @@ public record ChromeLessons(List<ChromeLesson> lessons) {
     }
   }
 
-  public ChromePhase phaseOf(Scaffold scaffold, ChromeProgress progress) {
+  public ChromePhase choosePhase(Scaffold scaffold, ChromeProgress progress) {
     return switch (scaffold) {
       case NONE -> ChromePhase.ENGLISH;
       case ES -> phaseUnderScaffold(progress);

@@ -11,5 +11,5 @@ public interface SessionRepository {
 
   void close(TokenDigest digest);
 
-  void closeSessionsOf(PlayerId playerId);
+  void closeSessions(PlayerId playerId);
 }

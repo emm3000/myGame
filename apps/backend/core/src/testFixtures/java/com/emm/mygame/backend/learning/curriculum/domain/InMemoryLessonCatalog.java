@@ -26,12 +26,12 @@ public class InMemoryLessonCatalog implements LessonCatalog {
   }
 
   @Override
-  public Optional<Lesson> lessonOf(String lessonId) {
+  public Optional<Lesson> findLesson(String lessonId) {
     return lessons.stream().filter(lesson -> lesson.id().equals(lessonId)).findFirst();
   }
 
   @Override
-  public Optional<Lesson> lessonOfWord(String wordId) {
+  public Optional<Lesson> findLessonOfWord(String wordId) {
     return lessons.stream()
         .filter(lesson -> lesson.words().stream().anyMatch(word -> word.id().equals(wordId)))
         .findFirst();

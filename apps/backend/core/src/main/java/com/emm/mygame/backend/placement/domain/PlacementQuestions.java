@@ -27,9 +27,9 @@ public class PlacementQuestions {
     this.words = words;
   }
 
-  public List<PlacementQuestion> questionsOf(PlacementSample sample, Scaffold scaffold) {
+  public List<PlacementQuestion> buildQuestions(PlacementSample sample, Scaffold scaffold) {
     Map<String, PlacementWord> wordsById =
-        words.placementWordsOf(sample.band()).stream()
+        words.findPlacementWords(sample.band()).stream()
             .collect(Collectors.toMap(PlacementWord::id, Function.identity()));
     List<PlacementWord> sampled =
         sample.wordIds().stream().filter(wordsById::containsKey).map(wordsById::get).toList();

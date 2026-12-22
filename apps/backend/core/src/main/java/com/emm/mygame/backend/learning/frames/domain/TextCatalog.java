@@ -6,5 +6,5 @@ public interface TextCatalog {
 
   List<Text> texts();
 
-  List<FrameToken> tokensOrWholeSentenceOf(String textId, String sentence);
+  List<FrameToken> findTokensOrWholeSentence(String textId, String sentence);
 }

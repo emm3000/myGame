@@ -143,7 +143,7 @@ class WordSupportRuleTest {
 
   private static WordSupport supportOf(
       List<HeldCard> cards, Predicate<Lesson> placedOutLessons, Scaffold scaffold) {
-    return new WordSupportRule(cards, placedOutLessons, scaffold).supportOf(TOWN, TOWN_LESSON);
+    return new WordSupportRule(cards, placedOutLessons, scaffold).chooseSupport(TOWN, TOWN_LESSON);
   }
 
   private static HeldCard held(MemoryCard card) {

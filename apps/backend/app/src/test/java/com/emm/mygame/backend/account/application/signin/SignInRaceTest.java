@@ -99,7 +99,7 @@ class SignInRaceTest extends SharedPostgres {
     AccountRows.clear(jdbc);
     passwords.afterCheck = () -> {};
     var ana = new Player(AccountRows.ANA, "ana@example.com", Scaffold.ES, 0, null);
-    players.add(ana, passwords.hashOf("piedra-y-oro"), NOW);
+    players.add(ana, passwords.hash("piedra-y-oro"), NOW);
     accountTokens.save(
         AccountToken.issuedAt(
             NOW, TokenDigest.of("reset-link-token"), AccountRows.ANA, AccountTokenKind.RESET));

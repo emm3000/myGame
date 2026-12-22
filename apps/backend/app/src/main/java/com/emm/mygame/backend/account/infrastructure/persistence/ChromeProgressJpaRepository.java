@@ -14,5 +14,5 @@ interface ChromeProgressJpaRepository extends Repository<PlayerEntity, UUID> {
         array(select lesson_id from retained_lessons where player_id = :playerId)
           as retained_lesson_ids
       """)
-  Tuple progressOf(UUID playerId);
+  Tuple findProgress(UUID playerId);
 }

@@ -25,7 +25,7 @@ class AnswerForms {
     }
   }
 
-  Set<String> formsOf(LexiconEntry word) {
+  Set<String> findForms(LexiconEntry word) {
     return Stream.concat(Stream.of(word.lemma()), word.acceptedForms().stream())
         .flatMap(answer -> Stream.of(HeadwordList.lowerCased(answer).split(" ")))
         .flatMap(this::withItsForms)

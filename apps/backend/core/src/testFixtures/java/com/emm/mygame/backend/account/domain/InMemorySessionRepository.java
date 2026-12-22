@@ -30,7 +30,7 @@ public class InMemorySessionRepository implements SessionRepository {
   }
 
   @Override
-  public void closeSessionsOf(PlayerId playerId) {
+  public void closeSessions(PlayerId playerId) {
     sessions.values().removeIf(session -> session.playerId().equals(playerId));
   }
 }

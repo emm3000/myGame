@@ -49,7 +49,7 @@ public class LearnerOverviewAnswers {
     this.chromeLessons = chromeLessons;
   }
 
-  public LearnerOverviewResponse overviewFrom(LearnerSnapshot snapshot) {
+  public LearnerOverviewResponse buildOverview(LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
     var retention = new WordRetention(learner.cards());
     return new LearnerOverviewResponse(
@@ -59,15 +59,15 @@ public class LearnerOverviewAnswers {
         measureLearning(learner),
         retention.stableWordCount(),
         retention.retainedWordCount(),
-        NextStepResponse.of(guidance.nextStepOf(snapshot)),
+        NextStepResponse.of(guidance.chooseNextStep(snapshot)),
         findChromePhase(learner).name().toLowerCase(Locale.ROOT),
         learner.scaffold().name().toLowerCase(Locale.ROOT),
         learner.scaffoldVersion(),
         reviewCalendar
             .nextDueAfter(learner.cards(), snapshot.readAt())
-            .map(WireInstant::textOf)
+            .map(WireInstant::toText)
             .orElse(null),
-        WireInstant.textOf(snapshot.readAt()));
+        WireInstant.toText(snapshot.readAt()));
   }
 
   private List<LearnerLessonResponse> readLessons(LearnerSnapshot snapshot) {
@@ -97,6 +97,6 @@ public class LearnerOverviewAnswers {
   private ChromePhase findChromePhase(StoredLearner learner) {
     var progress =
         new ChromeProgress(learner.heldWordIds(), Set.copyOf(learner.retainedLessonIds()));
-    return chromeLessons.phaseOf(learner.scaffold(), progress);
+    return chromeLessons.choosePhase(learner.scaffold(), progress);
   }
 }

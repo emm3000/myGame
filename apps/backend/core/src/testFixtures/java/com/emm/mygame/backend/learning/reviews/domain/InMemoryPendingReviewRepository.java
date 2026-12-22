@@ -11,11 +11,11 @@ public class InMemoryPendingReviewRepository implements PendingReviewRepository 
 
   @Override
   public Optional<PendingReview> find(PlayerId playerId, String wordId) {
-    return Optional.ofNullable(pendingReviewsOf(playerId).get(wordId));
+    return Optional.ofNullable(findPendingReviews(playerId).get(wordId));
   }
 
   @Override
-  public Map<String, PendingReview> pendingReviewsOf(PlayerId playerId) {
+  public Map<String, PendingReview> findPendingReviews(PlayerId playerId) {
     return Map.copyOf(pendingReviews.getOrDefault(playerId, Map.of()));
   }
 

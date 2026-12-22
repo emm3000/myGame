@@ -25,7 +25,7 @@ public abstract class PendingReviewRepositoryContractTest {
 
   @Test
   void answers_no_pending_review_for_a_player_who_waits_on_none() {
-    assertThat(pendingReviews().pendingReviewsOf(ANA)).isEmpty();
+    assertThat(pendingReviews().findPendingReviews(ANA)).isEmpty();
   }
 
   @Test
@@ -68,7 +68,7 @@ public abstract class PendingReviewRepositoryContractTest {
   void stores_nothing_for_a_save_of_none() {
     pendingReviews().saveAll(ANA, Map.of());
 
-    assertThat(pendingReviews().pendingReviewsOf(ANA)).isEmpty();
+    assertThat(pendingReviews().findPendingReviews(ANA)).isEmpty();
   }
 
   @Test
@@ -163,7 +163,7 @@ public abstract class PendingReviewRepositoryContractTest {
   }
 
   private void assertThatAnaWaitsOn(Map<String, PendingReview> expected) {
-    assertThat(pendingReviews().pendingReviewsOf(ANA))
+    assertThat(pendingReviews().findPendingReviews(ANA))
         .usingRecursiveComparison()
         .isEqualTo(expected);
   }

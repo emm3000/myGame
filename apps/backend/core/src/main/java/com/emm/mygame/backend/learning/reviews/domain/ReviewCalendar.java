@@ -30,6 +30,6 @@ public record ReviewCalendar(MemoryTerms memoryTerms) {
   }
 
   private Instant dueInstantOf(HeldCard held) {
-    return new CardSchedule(memoryTerms).dueInstantOf(held.card());
+    return new CardSchedule(memoryTerms).computeDueInstant(held.card());
   }
 }

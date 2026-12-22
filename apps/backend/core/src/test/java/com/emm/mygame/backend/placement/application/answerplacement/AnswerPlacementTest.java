@@ -105,7 +105,7 @@ class AnswerPlacementTest {
 
     answer(
         Band.THREE,
-        questions.questionsOf(sharedGloss, Scaffold.NONE).stream()
+        questions.buildQuestions(sharedGloss, Scaffold.NONE).stream()
             .map(AnswerPlacementTest::wrongAnswerTo)
             .toList());
 
@@ -202,7 +202,7 @@ class AnswerPlacementTest {
   }
 
   private List<PlacementAnswer> answersWithRight(int rightCount) {
-    List<PlacementQuestion> asked = questions.questionsOf(BAND_ONE_SAMPLE, Scaffold.ES);
+    List<PlacementQuestion> asked = questions.buildQuestions(BAND_ONE_SAMPLE, Scaffold.ES);
     return IntStream.range(0, asked.size())
         .mapToObj(index ->
             index < rightCount ? rightAnswerTo(asked.get(index)) : wrongAnswerTo(asked.get(index)))

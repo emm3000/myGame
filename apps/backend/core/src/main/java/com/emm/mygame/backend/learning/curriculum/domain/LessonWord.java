@@ -30,6 +30,6 @@ public record LessonWord(
   }
 
   public String meaningUnder(Scaffold scaffold) {
-    return scaffold.meaningOf(gloss, definition);
+    return scaffold.chooseMeaning(gloss, definition);
   }
 }

@@ -39,7 +39,7 @@ public class LearnerWordsRule {
     List<StudiedWord> studied = findStudiedWords(stored.cards());
     List<HeldCard> held = studied.stream().map(StudiedWord::held).toList();
     var retention = new WordRetention(held);
-    Set<String> keptWordIds = keptWordRule.keptWordIdsOf(held, readAt);
+    Set<String> keptWordIds = keptWordRule.chooseKeptWordIds(held, readAt);
     List<StudiedWord> shown =
         studied.stream()
             .filter(studiedWord -> !keptWordIds.contains(studiedWord.wordId()))
@@ -67,14 +67,14 @@ public class LearnerWordsRule {
   private LearnerWord describe(LessonWord word, Scaffold scaffold, WordRetention retention) {
     return new LearnerWord(
         word.id(),
-        retention.standingOf(word.id()),
+        retention.findStanding(word.id()),
         word.acceptedForms().getFirst(),
         word.meaningUnder(scaffold),
         readAnchorFrame(word));
   }
 
   private List<SentenceSpan> readAnchorFrame(LessonWord word) {
-    return frames.tokensOrWholeFrameOf(word.id(), word.anchorFrame().frame()).stream()
+    return frames.findTokensOrWholeFrame(word.id(), word.anchorFrame().frame()).stream()
         .map(token -> SentenceSpan.from(token, word.id()))
         .toList();
   }
@@ -82,7 +82,7 @@ public class LearnerWordsRule {
   private static List<String> findLearnedLast(List<StudiedWord> shown, WordRetention retention) {
     return shown.stream()
         .map(StudiedWord::held)
-        .filter(held -> retention.standingOf(held.wordId()) == WordStanding.RETAINED)
+        .filter(held -> retention.findStanding(held.wordId()) == WordStanding.RETAINED)
         .map(held -> new LearnedWord(held.wordId(), held.card().retainedAt().orElseThrow()))
         .sorted(LearnedWord.LATEST_PROOF_FIRST)
         .limit(LEARNED_LAST_WORDS)

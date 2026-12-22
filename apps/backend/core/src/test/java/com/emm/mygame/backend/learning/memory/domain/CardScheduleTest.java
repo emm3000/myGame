@@ -14,7 +14,7 @@ class CardScheduleTest {
 
   @Test
   void a_card_never_reviewed_is_due_at_its_entry() {
-    assertThat(SCHEDULE.dueInstantOf(new EnteredCard(REVIEWED_AT))).isEqualTo(REVIEWED_AT);
+    assertThat(SCHEDULE.computeDueInstant(new EnteredCard(REVIEWED_AT))).isEqualTo(REVIEWED_AT);
   }
 
   @Test
@@ -59,12 +59,12 @@ class CardScheduleTest {
   void refuses_a_step_the_terms_do_not_hold() {
     CardOnStep onAnUnknownStep = cardOnStep(StepPhase.LEARNING, 2, MemoryRating.GOOD);
 
-    assertThatThrownBy(() -> SCHEDULE.dueInstantOf(onAnUnknownStep))
+    assertThatThrownBy(() -> SCHEDULE.computeDueInstant(onAnUnknownStep))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
   private static Duration waitOf(MemoryCard card) {
-    return Duration.between(REVIEWED_AT, SCHEDULE.dueInstantOf(card));
+    return Duration.between(REVIEWED_AT, SCHEDULE.computeDueInstant(card));
   }
 
   private static CardOnStep cardOnStep(StepPhase phase, int step, MemoryRating lastRating) {

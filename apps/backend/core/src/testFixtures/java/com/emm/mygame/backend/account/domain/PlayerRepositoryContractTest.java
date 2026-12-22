@@ -21,7 +21,7 @@ public abstract class PlayerRepositoryContractTest {
 
   protected abstract void register(Player player);
 
-  protected abstract PasswordHash passwordHashOf(PlayerId id);
+  protected abstract PasswordHash findPasswordHash(PlayerId id);
 
   @BeforeEach
   void register_ana() {
@@ -68,8 +68,8 @@ public abstract class PlayerRepositoryContractTest {
 
     players().storePasswordHash(ANA, new PasswordHash("anas-password-hash"));
 
-    assertThat(passwordHashOf(ANA)).isEqualTo(new PasswordHash("anas-password-hash"));
-    assertThat(passwordHashOf(BRUNO)).isEqualTo(BRUNOS_PASSWORD);
+    assertThat(findPasswordHash(ANA)).isEqualTo(new PasswordHash("anas-password-hash"));
+    assertThat(findPasswordHash(BRUNO)).isEqualTo(BRUNOS_PASSWORD);
   }
 
   @Test

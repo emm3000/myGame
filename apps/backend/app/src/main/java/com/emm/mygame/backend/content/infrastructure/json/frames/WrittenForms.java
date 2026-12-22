@@ -20,7 +20,7 @@ class WrittenForms {
     this.offListLemmas = offListLemmasOf(lexicon);
   }
 
-  Reading readingOf(String form, Map<String, String> homographs) {
+  Reading readForm(String form, Map<String, String> homographs) {
     String written = HeadwordList.lowerCased(form);
     Set<String> candidates = candidatesOf(written);
     String named = homographs.get(written);
@@ -35,7 +35,7 @@ class WrittenForms {
   }
 
   private Set<String> candidatesOf(String written) {
-    Set<String> candidates = new HashSet<>(teachingList.headwordsOf(written));
+    Set<String> candidates = new HashSet<>(teachingList.findHeadwords(written));
     if (offListLemmas.containsKey(written)) {
       candidates.add(offListLemmas.get(written));
     }

@@ -75,7 +75,7 @@ class CardRepositoryAdapterTest extends SharedPostgres {
 
     assertThat(jdbc.sql("select word_id from cards order by word_id").query(String.class).list())
         .containsExactly("april", "Monday");
-    assertThat(cards.cardsOf(AccountRows.ANA))
+    assertThat(cards.findCards(AccountRows.ANA))
         .extracting(HeldCard::wordId)
         .containsExactly("Monday", "april");
   }
@@ -90,7 +90,7 @@ class CardRepositoryAdapterTest extends SharedPostgres {
     cards.saveAll(AccountRows.ANA, lesson);
 
     assertThat(STATEMENTS).singleElement().asString().startsWith("insert into cards");
-    assertThat(cards.cardsOf(AccountRows.ANA)).hasSize(40);
+    assertThat(cards.findCards(AccountRows.ANA)).hasSize(40);
   }
 
   @Test
@@ -125,7 +125,7 @@ class CardRepositoryAdapterTest extends SharedPostgres {
     var memory =
         new RecalledMemory(
             46.3169, 2.0975, Instant.parse("2026-12-20T08:00:00.123Z"), MemoryRating.GOOD);
-    assertThat(cards.cardsOf(AccountRows.ANA))
+    assertThat(cards.findCards(AccountRows.ANA))
         .containsExactly(
             new HeldCard(
                 "school",
@@ -143,7 +143,7 @@ class CardRepositoryAdapterTest extends SharedPostgres {
   void refuses_a_row_no_card_can_be_without_naming_its_values(String columns) {
     storeRow(columns);
 
-    assertThatThrownBy(() -> cards.cardsOf(AccountRows.ANA))
+    assertThatThrownBy(() -> cards.findCards(AccountRows.ANA))
         .isInstanceOf(RuntimeException.class)
         .message()
         .doesNotContain("school", "7", "2026", "Infinity", AccountRows.ANA.value().toString());
@@ -157,9 +157,9 @@ class CardRepositoryAdapterTest extends SharedPostgres {
 
     List<HeldCard> readAgain =
         transactions.execute(_ -> {
-          cards.cardsOf(AccountRows.ANA);
+          cards.findCards(AccountRows.ANA);
           cards.saveAll(AccountRows.ANA, List.of(new HeldCard("school", enteredLater)));
-          return cards.cardsOf(AccountRows.ANA);
+          return cards.findCards(AccountRows.ANA);
         });
 
     assertThat(readAgain).containsExactly(new HeldCard("school", enteredLater));

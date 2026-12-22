@@ -17,8 +17,8 @@ class ChromeProgressReaderAdapter implements ChromeProgressReader {
   }
 
   @Override
-  public ChromeProgress progressOf(PlayerId playerId) {
-    Tuple row = progress.progressOf(playerId.value());
+  public ChromeProgress findProgress(PlayerId playerId) {
+    Tuple row = progress.findProgress(playerId.value());
     return new ChromeProgress(
         Set.of(row.get("held_word_ids", String[].class)),
         Set.of(row.get("retained_lesson_ids", String[].class)));

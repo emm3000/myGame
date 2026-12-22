@@ -4,7 +4,7 @@ import java.time.Instant;
 
 public record MemoryModel(MemoryTerms terms) {
 
-  public RecalledMemory firstMemoryOf(MemoryRating rating, Instant at) {
+  public RecalledMemory computeFirstMemory(MemoryRating rating, Instant at) {
     return new RecalledMemory(
         new StabilityFormula(terms).first(rating),
         new DifficultyFormula(terms).first(rating),
@@ -12,7 +12,7 @@ public record MemoryModel(MemoryTerms terms) {
         rating);
   }
 
-  public RecalledMemory nextMemoryOf(RecalledMemory memory, MemoryRating rating, Instant at) {
+  public RecalledMemory computeNextMemory(RecalledMemory memory, MemoryRating rating, Instant at) {
     return new RecalledMemory(
         nextStabilityOf(memory, rating, at),
         new DifficultyFormula(terms).next(memory.difficulty(), rating),
@@ -20,7 +20,7 @@ public record MemoryModel(MemoryTerms terms) {
         rating);
   }
 
-  public double retrievabilityOf(RecalledMemory memory, Instant at) {
+  public double computeRetrievability(RecalledMemory memory, Instant at) {
     long elapsedDays = Math.max(0, WholeDays.between(memory.lastReviewAt(), at));
     return ForgettingCurve.of(terms).retrievabilityAfter(elapsedDays, memory.stability());
   }
@@ -30,6 +30,6 @@ public record MemoryModel(MemoryTerms terms) {
     boolean isSameDay = WholeDays.between(memory.lastReviewAt(), at) < 1;
     return isSameDay
         ? formula.nextOnTheSameDay(memory, rating)
-        : formula.nextOnALaterDay(memory, rating, retrievabilityOf(memory, at));
+        : formula.nextOnALaterDay(memory, rating, computeRetrievability(memory, at));
   }
 }

@@ -143,7 +143,7 @@ class ServerFailureFilterTest extends SharedPostgres {
       })
   void a_header_that_breaks_rfc_9112_writes_nothing_it_held(
       String headerLine, CapturedOutput output) throws Exception {
-    String statusLine = RealPort.statusLineOf(port, headerLine);
+    String statusLine = RealPort.readStatusLine(port, headerLine);
 
     assertThat(statusLine).startsWith("HTTP/1.1 400");
     assertThat(output).doesNotContain("cookie-secret", "bearer-secret");

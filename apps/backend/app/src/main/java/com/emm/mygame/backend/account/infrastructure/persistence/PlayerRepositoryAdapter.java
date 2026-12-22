@@ -52,7 +52,7 @@ class PlayerRepositoryAdapter implements PlayerRepository {
           player.email(),
           passwordHash.value(),
           createdAt,
-          ScaffoldConverter.labelOf(player.scaffold()));
+          ScaffoldConverter.toLabel(player.scaffold()));
     } catch (DataIntegrityViolationException failure) {
       if (isEmailTaken(failure)) {
         throw new EmailTakenException();
@@ -79,7 +79,7 @@ class PlayerRepositoryAdapter implements PlayerRepository {
   @Override
   public Optional<Player> storeScaffold(PlayerId id, Scaffold scaffold) {
     return players
-        .storeScaffold(id.value(), ScaffoldConverter.labelOf(scaffold))
+        .storeScaffold(id.value(), ScaffoldConverter.toLabel(scaffold))
         .map(PlayerMapper::toDomain);
   }
 

@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface RetainedLessonRepository {
 
-  List<RetainedLesson> retainedLessonsOf(PlayerId playerId);
+  List<RetainedLesson> findRetainedLessons(PlayerId playerId);
 
   void addIfAbsent(PlayerId playerId, RetainedLesson lesson);
 }

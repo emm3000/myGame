@@ -33,7 +33,7 @@ class SessionRepositoryAdapter implements SessionRepository {
   }
 
   @Override
-  public void closeSessionsOf(PlayerId playerId) {
-    sessions.closeSessionsOf(playerId.value());
+  public void closeSessions(PlayerId playerId) {
+    sessions.closeSessions(playerId.value());
   }
 }

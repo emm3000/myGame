@@ -117,7 +117,7 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
     AccountRows.openSession(jdbc, TokenDigest.of("laptop-session"), EXPIRY);
     STATEMENTS.clear();
 
-    sessions.closeSessionsOf(AccountRows.ANA);
+    sessions.closeSessions(AccountRows.ANA);
 
     assertThat(STATEMENTS).singleElement().asString().startsWith("delete from sessions");
   }

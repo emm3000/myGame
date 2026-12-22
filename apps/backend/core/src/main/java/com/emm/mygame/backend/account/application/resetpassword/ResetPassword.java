@@ -39,7 +39,7 @@ public class ResetPassword {
 
   @Transactional
   public void execute(ResetPasswordCommand command) {
-    PasswordHash newHash = passwords.hashOf(command.password().value());
+    PasswordHash newHash = passwords.hash(command.password().value());
     Instant now = clock.instant();
     TokenDigest digest = TokenDigest.of(command.token());
     PlayerId playerId = accountTokens.findPlayerId(digest).orElseThrow(TokenInvalidException::new);
@@ -49,6 +49,6 @@ public class ResetPassword {
     token.redeem(AccountTokenKind.RESET, now);
     accountTokens.save(token);
     players.storePasswordHash(playerId, newHash);
-    sessions.closeSessionsOf(playerId);
+    sessions.closeSessions(playerId);
   }
 }

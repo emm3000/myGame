@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface CardRepository {
 
-  List<HeldCard> cardsOf(PlayerId playerId);
+  List<HeldCard> findCards(PlayerId playerId);
 
   void saveAll(PlayerId playerId, List<HeldCard> cards);
 }

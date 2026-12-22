@@ -60,7 +60,7 @@ public class DueReviewRating {
     return new RatedReview(
         rating,
         after,
-        new CardSchedule(terms).dueInstantOf(after),
+        new CardSchedule(terms).computeDueInstant(after),
         retention.stableWordCount(),
         retention.retainedWordCount(),
         retainedLesson.orElse(null));
@@ -81,7 +81,7 @@ public class DueReviewRating {
       return Optional.empty();
     }
     boolean isAlreadyRetained =
-        retainedLessons.retainedLessonsOf(playerId).stream()
+        retainedLessons.findRetainedLessons(playerId).stream()
             .anyMatch(retained -> retained.lessonId().equals(lesson.id()));
     if (isAlreadyRetained) {
       return Optional.empty();

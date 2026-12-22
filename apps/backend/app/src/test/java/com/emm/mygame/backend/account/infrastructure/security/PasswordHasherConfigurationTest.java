@@ -23,7 +23,7 @@ class PasswordHasherConfigurationTest extends PasswordHasherContractTest {
 
   @Test
   void writes_the_cost_and_the_sizes_hono_writes() {
-    assertThat(PASSWORDS.hashOf("a-test-password").value())
+    assertThat(PASSWORDS.hash("a-test-password").value())
         .matches("\\$argon2id\\$v=19\\$m=19456,t=2,p=1\\$[A-Za-z0-9+/]{22}\\$[A-Za-z0-9+/]{43}");
   }
 

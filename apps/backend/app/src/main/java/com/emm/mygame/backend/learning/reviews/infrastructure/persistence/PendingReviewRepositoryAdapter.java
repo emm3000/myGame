@@ -29,7 +29,7 @@ class PendingReviewRepositoryAdapter implements PendingReviewRepository {
   }
 
   @Override
-  public Map<String, PendingReview> pendingReviewsOf(PlayerId playerId) {
+  public Map<String, PendingReview> findPendingReviews(PlayerId playerId) {
     return pendingReviews.findByIdPlayerId(playerId.value()).stream()
         .collect(toUnmodifiableMap(entity -> entity.id().wordId(), PendingReviewMapper::toDomain));
   }

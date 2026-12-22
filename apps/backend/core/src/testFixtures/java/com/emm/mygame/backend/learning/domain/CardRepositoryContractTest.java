@@ -47,7 +47,7 @@ public abstract class CardRepositoryContractTest {
 
   @Test
   void answers_no_card_for_a_player_who_holds_none() {
-    assertThat(cards().cardsOf(ANA)).isEmpty();
+    assertThat(cards().findCards(ANA)).isEmpty();
   }
 
   @ParameterizedTest
@@ -55,7 +55,7 @@ public abstract class CardRepositoryContractTest {
   void answers_a_card_of_each_state_as_it_was_saved(MemoryCard card) {
     save(ANA, new HeldCard("school", card));
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(new HeldCard("school", card));
+    assertThat(cards().findCards(ANA)).containsExactly(new HeldCard("school", card));
   }
 
   @ParameterizedTest
@@ -64,7 +64,7 @@ public abstract class CardRepositoryContractTest {
     var card = new CardInReview(ENTERED_AT, recalled(rating), false);
     save(ANA, new HeldCard("school", card));
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(new HeldCard("school", card));
+    assertThat(cards().findCards(ANA)).containsExactly(new HeldCard("school", card));
   }
 
   @Test
@@ -72,7 +72,7 @@ public abstract class CardRepositoryContractTest {
     var memory = new RecalledMemory(0.1 + 0.2, Math.nextUp(1.0), REVIEWED_AT, MemoryRating.GOOD);
     save(ANA, new HeldCard("school", new CardInReview(ENTERED_AT, memory, false)));
 
-    assertThat(cards().cardsOf(ANA))
+    assertThat(cards().findCards(ANA))
         .containsExactly(new HeldCard("school", new CardInReview(ENTERED_AT, memory, false)));
   }
 
@@ -82,7 +82,7 @@ public abstract class CardRepositoryContractTest {
     var school = new HeldCard("school", ENTERED);
     save(ANA, food, school);
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(food, school);
+    assertThat(cards().findCards(ANA)).containsExactly(food, school);
   }
 
   @Test
@@ -91,7 +91,7 @@ public abstract class CardRepositoryContractTest {
     var capital = new HeldCard("Monday", ENTERED);
     save(ANA, smallLetter, capital);
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(capital, smallLetter);
+    assertThat(cards().findCards(ANA)).containsExactly(capital, smallLetter);
   }
 
   @Test
@@ -107,7 +107,7 @@ public abstract class CardRepositoryContractTest {
 
     save(ANA, new HeldCard("school", relearning));
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(new HeldCard("school", relearning));
+    assertThat(cards().findCards(ANA)).containsExactly(new HeldCard("school", relearning));
   }
 
   @Test
@@ -118,7 +118,7 @@ public abstract class CardRepositoryContractTest {
 
     save(ANA, school);
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(food, school);
+    assertThat(cards().findCards(ANA)).containsExactly(food, school);
   }
 
   @Test
@@ -129,8 +129,8 @@ public abstract class CardRepositoryContractTest {
 
     save(BRUNO, retained);
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(entered);
-    assertThat(cards().cardsOf(BRUNO)).containsExactly(retained);
+    assertThat(cards().findCards(ANA)).containsExactly(entered);
+    assertThat(cards().findCards(BRUNO)).containsExactly(retained);
   }
 
   @Test
@@ -139,14 +139,14 @@ public abstract class CardRepositoryContractTest {
 
     assertThatThrownBy(() -> save(ANA, school, school)).isInstanceOf(RuntimeException.class);
 
-    assertThat(cards().cardsOf(ANA)).isEmpty();
+    assertThat(cards().findCards(ANA)).isEmpty();
   }
 
   @Test
   void stores_nothing_for_a_save_of_no_card() {
     save(ANA);
 
-    assertThat(cards().cardsOf(ANA)).isEmpty();
+    assertThat(cards().findCards(ANA)).isEmpty();
   }
 
   @ParameterizedTest
@@ -155,7 +155,7 @@ public abstract class CardRepositoryContractTest {
       MemoryCard card, MemoryCard cut) {
     save(ANA, new HeldCard("school", card));
 
-    assertThat(cards().cardsOf(ANA)).containsExactly(new HeldCard("school", cut));
+    assertThat(cards().findCards(ANA)).containsExactly(new HeldCard("school", cut));
   }
 
   static Stream<Arguments> cardsBelowTheMillisecond() {

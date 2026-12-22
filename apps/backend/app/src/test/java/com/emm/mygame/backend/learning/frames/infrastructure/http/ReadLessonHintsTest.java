@@ -16,7 +16,7 @@ class ReadLessonHintsTest {
         LessonReadingResponse.class,
         ReadableWordResponse.class,
         WordSupportResponse.class,
-        KeepGoingSpanResponse.class
+        FrameSpanResponse.class
       })
   void the_native_executable_can_read_each_component_of_an_answer(Class<?> response) {
     var hints = new RuntimeHints();

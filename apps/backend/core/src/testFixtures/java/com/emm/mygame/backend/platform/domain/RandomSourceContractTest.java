@@ -16,18 +16,18 @@ public abstract class RandomSourceContractTest {
 
   @Test
   void a_sample_holds_the_count_asked() {
-    assertThat(random().sampleOf(new ArrayList<>(HEADWORDS), 3)).hasSize(3);
+    assertThat(random().sample(new ArrayList<>(HEADWORDS), 3)).hasSize(3);
   }
 
   @Test
   void a_sample_holds_no_item_twice() {
-    assertThat(random().sampleOf(new ArrayList<>(HEADWORDS), HEADWORDS.size()))
+    assertThat(random().sample(new ArrayList<>(HEADWORDS), HEADWORDS.size()))
         .containsExactlyInAnyOrderElementsOf(HEADWORDS);
   }
 
   @Test
   void a_sample_of_more_items_than_there_are_is_refused() {
-    assertThatThrownBy(() -> random().sampleOf(new ArrayList<>(HEADWORDS), 11))
+    assertThatThrownBy(() -> random().sample(new ArrayList<>(HEADWORDS), 11))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("Cannot sample 11 of 10 items");
   }
@@ -36,7 +36,7 @@ public abstract class RandomSourceContractTest {
   void the_list_sampled_is_left_as_it_was() {
     List<String> items = new ArrayList<>(HEADWORDS);
 
-    random().sampleOf(items, 5);
+    random().sample(items, 5);
 
     assertThat(items).isEqualTo(HEADWORDS);
   }

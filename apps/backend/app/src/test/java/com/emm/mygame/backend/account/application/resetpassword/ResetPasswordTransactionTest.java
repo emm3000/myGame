@@ -70,7 +70,7 @@ class ResetPasswordTransactionTest extends SharedPostgres {
   void send_ana_a_reset_link() {
     AccountRows.clear(jdbc);
     AccountRows.register(jdbc, AccountRows.ANA);
-    players.storePasswordHash(AccountRows.ANA, passwords.hashOf(OLD_PASSWORD));
+    players.storePasswordHash(AccountRows.ANA, passwords.hash(OLD_PASSWORD));
     accountTokens.save(
         AccountToken.issuedAt(NOW, RESET_LINK, AccountRows.ANA, AccountTokenKind.RESET));
     AccountRows.openSession(jdbc, PHONE, NOW.plusSeconds(1));
@@ -93,7 +93,7 @@ class ResetPasswordTransactionTest extends SharedPostgres {
   void a_failure_to_close_the_sessions_keeps_the_old_password() {
     failToCloseTheSessions();
 
-    assertThat(passwords.matches(AccountRows.passwordHashOf(jdbc, AccountRows.ANA), OLD_PASSWORD))
+    assertThat(passwords.matches(AccountRows.findPasswordHash(jdbc, AccountRows.ANA), OLD_PASSWORD))
         .isTrue();
   }
 

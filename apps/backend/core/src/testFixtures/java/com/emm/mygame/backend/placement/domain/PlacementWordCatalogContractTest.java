@@ -28,11 +28,11 @@ public abstract class PlacementWordCatalogContractTest {
 
   @Test
   void a_band_answers_its_own_words_whole_in_the_order_they_were_added() {
-    assertThat(placementWords().placementWordsOf(Band.ONE)).containsExactly(SCHOOL, CHILD);
+    assertThat(placementWords().findPlacementWords(Band.ONE)).containsExactly(SCHOOL, CHILD);
   }
 
   @Test
   void a_band_with_no_word_answers_none() {
-    assertThat(placementWords().placementWordsOf(Band.THREE)).isEmpty();
+    assertThat(placementWords().findPlacementWords(Band.THREE)).isEmpty();
   }
 }

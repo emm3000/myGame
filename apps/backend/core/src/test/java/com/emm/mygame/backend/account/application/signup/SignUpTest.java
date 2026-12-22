@@ -62,7 +62,7 @@ class SignUpTest {
   void stores_a_hash_the_password_matches() {
     signUpAs("ana@example.com");
 
-    assertThat(passwords.matches(players.passwordHashOf(FIRST_PLAYER), PASSWORD)).isTrue();
+    assertThat(passwords.matches(players.findPasswordHash(FIRST_PLAYER), PASSWORD)).isTrue();
   }
 
   @Test

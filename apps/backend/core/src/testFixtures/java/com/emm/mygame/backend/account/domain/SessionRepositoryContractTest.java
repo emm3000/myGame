@@ -73,7 +73,7 @@ public abstract class SessionRepositoryContractTest {
 
   @Test
   void closing_the_sessions_of_a_player_closes_every_one() {
-    sessions().closeSessionsOf(ANA);
+    sessions().closeSessions(ANA);
 
     assertThat(sessions().renew(ANAS_PHONE, NOW, RENEWED_EXPIRY)).isEmpty();
     assertThat(sessions().renew(ANAS_LAPTOP, NOW, RENEWED_EXPIRY)).isEmpty();
@@ -81,7 +81,7 @@ public abstract class SessionRepositoryContractTest {
 
   @Test
   void closing_the_sessions_of_a_player_leaves_another_players_open() {
-    sessions().closeSessionsOf(ANA);
+    sessions().closeSessions(ANA);
 
     assertThat(sessions().renew(LUIS_PHONE, NOW, RENEWED_EXPIRY)).contains(LUIS);
   }

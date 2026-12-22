@@ -42,7 +42,7 @@ public class LearnerGuidance {
     return OpenTexts.of(textCatalog.texts(), stage);
   }
 
-  public LearnerNextStep nextStepOf(LearnerSnapshot snapshot) {
+  public LearnerNextStep chooseNextStep(LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
     List<Lesson> curriculum = lessonCatalog.lessons();
     PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());

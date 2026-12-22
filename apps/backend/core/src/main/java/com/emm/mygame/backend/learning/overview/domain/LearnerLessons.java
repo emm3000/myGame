@@ -28,7 +28,7 @@ public class LearnerLessons {
 
   public List<LearnerLesson> readLessons(LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
-    Set<String> keptWordIds = keptWordRule.keptWordIdsOf(learner.cards(), snapshot.readAt());
+    Set<String> keptWordIds = keptWordRule.chooseKeptWordIds(learner.cards(), snapshot.readAt());
     var wordHelp = new WordHelp(learner, lessonCatalog, bandCatalog, frameCatalog);
     var reader = new LearnerLessonReader(learner, keptWordIds, wordHelp);
     return lessonCatalog.lessons().stream().map(reader::readLesson).toList();

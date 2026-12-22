@@ -207,8 +207,8 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
     }
 
     @Override
-    protected PasswordHash passwordHashOf(PlayerId id) {
-      return AccountRows.passwordHashOf(jdbc, id);
+    protected PasswordHash findPasswordHash(PlayerId id) {
+      return AccountRows.findPasswordHash(jdbc, id);
     }
   }
 }

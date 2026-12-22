@@ -32,7 +32,7 @@ public record TeachingList(Map<String, Set<String>> headwordsByForm) {
     return new TeachingList(headwordsByForm);
   }
 
-  public Set<String> headwordsOf(String form) {
+  public Set<String> findHeadwords(String form) {
     return headwordsByForm.getOrDefault(form, Set.of());
   }
 }

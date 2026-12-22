@@ -5,7 +5,7 @@ import java.util.Set;
 
 public interface FrameCatalog {
 
-  List<FrameToken> tokensOrWholeFrameOf(String wordId, String frame);
+  List<FrameToken> findTokensOrWholeFrame(String wordId, String frame);
 
-  Set<String> answerFormsOf(String wordId);
+  Set<String> findAnswerForms(String wordId);
 }

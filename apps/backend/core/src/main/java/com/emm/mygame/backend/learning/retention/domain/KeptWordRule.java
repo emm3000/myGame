@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 public record KeptWordRule(MemoryTerms memoryTerms, int keptSecondsBeforeDue) {
 
-  public Set<String> keptWordIdsOf(List<HeldCard> cards, Instant now) {
+  public Set<String> chooseKeptWordIds(List<HeldCard> cards, Instant now) {
     return cards.stream()
         .filter(held -> isKept(held.card(), now))
         .map(HeldCard::wordId)
@@ -33,7 +33,7 @@ public record KeptWordRule(MemoryTerms memoryTerms, int keptSecondsBeforeDue) {
   }
 
   private Duration timeToDueOf(MemoryCard card, Instant now) {
-    return Duration.between(now, new CardSchedule(memoryTerms).dueInstantOf(card));
+    return Duration.between(now, new CardSchedule(memoryTerms).computeDueInstant(card));
   }
 
   private boolean isKept(RecalledMemory memory, Duration timeToDue) {
