@@ -13,7 +13,7 @@ export interface RunningTake {
 export type TakeOutcome = Blob | 'empty' | 'deleted'
 
 export interface TakeInProgress {
-  readonly ask: () => () => boolean
+  readonly startRequest: () => () => boolean
   readonly begin: (take: RunningTake) => void
   readonly stop: () => Promise<TakeOutcome>
   readonly drop: () => void
@@ -42,12 +42,12 @@ export function createTakeInProgress(
   deletions: TakeDeletions,
 ): TakeInProgress {
   let running: RunningTake | undefined
-  let lastAsk: symbol | undefined
+  let lastRequest: symbol | undefined
   let lastKeeping: Promise<TakeOutcome> = Promise.resolve('empty')
   const end = (): RunningTake | undefined => {
     const ended = running
     running = undefined
-    lastAsk = undefined
+    lastRequest = undefined
     closer.dropNext()
     clearTimeout(ended?.limit)
     return ended
@@ -58,10 +58,10 @@ export function createTakeInProgress(
     return outcome
   }
   return {
-    ask: () => {
-      const ask = Symbol('ask')
-      lastAsk = ask
-      return () => lastAsk === ask
+    startRequest: () => {
+      const request = Symbol('request')
+      lastRequest = request
+      return () => lastRequest === request
     },
     begin: (take) => {
       running = take
