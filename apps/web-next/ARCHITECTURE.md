@@ -9,7 +9,7 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | Folder | What it holds |
 |---|---|
 | `app/` | One folder per address. `layout.tsx` is the document, `error.tsx` is drawn when the session or the learner could not be read |
-| `app/(signed-in)/` | `layout.tsx` reads the player and the learner and draws the shell. `error.tsx` is drawn inside the shell when a screen fails |
+| `app/(signed-in)/` | `layout.tsx` shows `shell/ShellWaiting.tsx`, the frame with no words, until `shell/SignedInShell.tsx` has read the player and the learner and draws the shell. `error.tsx` is drawn inside the shell when a screen fails |
 | `app/(signed-out)/` | Signing in, signing up and asking for a new password. `layout.tsx` sends a signed-in visitor to `/`. When there is no session, `ForgetLastPlayer.tsx` clears the pages Next.js kept and deletes the voice takes, both of the last player, before a form is drawn |
 | `app/reset-password/` | The new password, opened from the mailed link. It is outside `(signed-out)/` because a signed-in visitor may open it too. Its address holds the token, so `referrer` in `page.tsx` tells the browser never to pass that address on |
 | `app/verify-email/` | The link of the confirmation mail. It opens with a session or without one, so it is in neither group |
@@ -72,3 +72,11 @@ There is no `common`, `utils` or `hooks` folder.
 Next.js can draw a screen again from an old read, for example after Back. A countdown therefore takes the time from `time/useServerNow.ts`, never from the `readAt` of its screen.
 
 That clock is set when the signed-in layout is drawn, so the layout must come from a new read. The links of `app/verify-email/`, and the one of `app/reset-password/` that asks for a new link, can lead there with a session open. They therefore have `loadsPage`: the browser opens a new page, not Next.js, which could draw a layout it read minutes ago.
+
+## The frame before the data
+
+`next.config.ts` turns on Cache Components, so the frame is built once and shown before the api answers. Three things follow.
+
+- A page or a layout that reads before it draws needs a `<Suspense>` or a `loading.tsx` above the read. One that may wait on a blank page says so with `export const instant = false`. The build fails when it has neither.
+- A screen the player leaves stays mounted, hidden, with what it remembers. Its effects stop, and run again when it is shown.
+- Nothing a player owns is kept on the server: never `'use cache'` on a read of `api/readApi.ts`.
