@@ -833,58 +833,59 @@ replaces it:
 
 ```ts
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
-import type { Refused, Sent } from './sendApi'
+import { useRef, useState, useTransition } from 'react'
+import type { SendOutcome } from './sendApi'
 
 export interface Send {
   readonly isSending: boolean
-  readonly refused: Refused | undefined
-  readonly send: <Answer>(
-    request: () => Promise<Sent<Answer>>,
-    onAnswer?: (answer: Answer) => void,
-  ) => void
+  readonly outcome: SendOutcome | undefined
+  readonly send: () => void
 }
 
-export function useSend(): Send {
+export function useSend(request: () => Promise<SendOutcome>, onAccepted?: () => void): Send {
   const router = useRouter()
   const [isSending, startSending] = useTransition()
-  const [refused, setRefused] = useState<Refused>()
+  const [outcome, setOutcome] = useState<SendOutcome>()
+  const isRequestInFlight = useRef(false)
 
-  const send: Send['send'] = (request, onAnswer) => {
-    if (isSending) {
+  const readScreenAgain = (): void => startSending(() => router.refresh())
+  const goOn = onAccepted ?? readScreenAgain
+
+  const send = (): void => {
+    if (isRequestInFlight.current) {
       return
     }
-    setRefused(undefined)
+    isRequestInFlight.current = true
+    setOutcome(undefined)
     startSending(async () => {
-      const sent = await request()
-      if (sent.isRefused) {
-        setRefused(sent)
-        return
+      const answered = await request()
+      isRequestInFlight.current = false
+      setOutcome(answered)
+      if (answered.kind === 'accepted') {
+        goOn()
       }
-      onAnswer?.(sent.answer)
-      startSending(() => router.refresh())
     })
   }
 
-  return { isSending, refused, send }
+  return { isSending, outcome, send }
 }
 ```
 
 A button that needs only "done" says:
 
 ```tsx
-onClick={() => send(() => startLesson(lessonId))}
+const { isSending, outcome, send } = useSend(() => startLesson(lessonId))
 ```
 
-A review needs the api's answer, the verdict, so it takes it:
+and hands `send` to `onClick`. `outcome` says whether the api accepted or refused, and why.
+
+Signing in does not read the screen again. It opens `/` as a new page, so it passes what comes next (`app/(signed-out)/useOpenSession.ts`):
 
 ```tsx
-const check = (): void =>
-  send(
-    () => answerReview(card.wordId, typed),
-    ({ verdict }) => onAnswered({ card, verdict }),
-  )
+useSend(requestAndDeleteTakes, openToday)
 ```
+
+A review needs the api's answer, the verdict. `SendOutcome` does not carry an answer yet: slice 7 adds it.
 
 The screen keeps the answered card and its verdict until *Next*, while
 the server reads the due reviews and the learner again. Tested in the

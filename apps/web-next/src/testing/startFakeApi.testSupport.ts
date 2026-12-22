@@ -1,4 +1,10 @@
-import type { KeepGoingFrames, LearnerOverview, Placement, Player } from '@mygame/contracts'
+import type {
+  ApiError,
+  KeepGoingFrames,
+  LearnerOverview,
+  Placement,
+  Player,
+} from '@mygame/contracts'
 import { vi } from 'vitest'
 import { apiUrl } from '@/api/apiUrl'
 
@@ -44,15 +50,20 @@ export interface FakeApi {
   framesStatus: number
   startLessonAnswer: (request: unknown) => Response | Promise<Response>
   resendAnswer: () => Response | Promise<Response>
+  signInAnswer: (request: unknown) => Response | Promise<Response>
+  signUpAnswer: (request: unknown) => Response | Promise<Response>
+  forgotPasswordAnswer: (request: unknown) => Response | Promise<Response>
+  resetPasswordAnswer: (request: unknown) => Response | Promise<Response>
+  verifyEmailAnswer: (request: unknown) => Response | Promise<Response>
   isStopped: boolean
   readonly asked: string[]
   readonly cookies: string[]
 }
 
-const answerOf = (
+const signedInAnswerOf = (
   api: FakeApi,
   path: string,
-  init: RequestInit | undefined,
+  request: unknown,
 ): Response | Promise<Response> => {
   if (api.player === 'signedOut') {
     return new Response(null, { status: 401 })
@@ -67,13 +78,33 @@ const answerOf = (
     case '/frames':
       return Response.json(api.frames, { status: api.framesStatus })
     case '/lessons':
-      return api.startLessonAnswer(JSON.parse(String(init?.body)))
+      return api.startLessonAnswer(request)
     case '/auth/verify-email/resend':
       return api.resendAnswer()
     default:
       return new Response(null, { status: 404 })
   }
 }
+
+const answerOf = (api: FakeApi, path: string, request: unknown): Response | Promise<Response> => {
+  switch (path) {
+    case '/auth/sign-in':
+      return api.signInAnswer(request)
+    case '/auth/sign-up':
+      return api.signUpAnswer(request)
+    case '/auth/forgot-password':
+      return api.forgotPasswordAnswer(request)
+    case '/auth/reset-password':
+      return api.resetPasswordAnswer(request)
+    case '/auth/verify-email':
+      return api.verifyEmailAnswer(request)
+    default:
+      return signedInAnswerOf(api, path, request)
+  }
+}
+
+export const refusedWith = (refusal: ApiError, status = 400): Response =>
+  Response.json(refusal, { status })
 
 export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
   const api: FakeApi = {
@@ -86,6 +117,11 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     framesStatus: 200,
     startLessonAnswer: () => Response.json(api.learner),
     resendAnswer: () => new Response(null, { status: 204 }),
+    signInAnswer: () => Response.json(knownPlayer),
+    signUpAnswer: () => Response.json(knownPlayer, { status: 201 }),
+    forgotPasswordAnswer: () => new Response(null, { status: 204 }),
+    resetPasswordAnswer: () => new Response(null, { status: 204 }),
+    verifyEmailAnswer: () => new Response(null, { status: 204 }),
     isStopped: false,
     asked: [],
     cookies: [],
@@ -98,7 +134,9 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
       api.cookies.push(new Headers(init?.headers).get('cookie') ?? 'no cookie')
     }
     if (!api.isStopped) {
-      return answerOf(api, address.slice(isFromServer ? apiUrl.length : '/api'.length), init)
+      const path = address.slice(isFromServer ? apiUrl.length : '/api'.length)
+      const request = init?.body === undefined ? undefined : JSON.parse(String(init.body))
+      return answerOf(api, path, request)
     }
     if (isFromServer) {
       throw new TypeError('fetch failed')

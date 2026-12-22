@@ -10,10 +10,12 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 |---|---|
 | `app/` | One folder per address. `layout.tsx` is the document, `error.tsx` is drawn when the session or the learner could not be read |
 | `app/(signed-in)/` | `layout.tsx` reads the player and the learner and draws the shell. `error.tsx` is drawn inside the shell when a screen fails |
+| `app/(signed-out)/` | Signing in and signing up. `layout.tsx` sends a signed-in visitor to `/`. When there is no session, it deletes the voice takes the last player left before it draws a form |
+| `account/` | The panel, the form and the language switch that the screens before signing in share |
 | `api/` | The only folder that calls `fetch` |
 | `shell/` | What surrounds every signed-in screen: the header, the ring, the navigation bar, and `KeepFresh.tsx`, which reads again when the player comes back |
 | `voice/` | Listen, record, play |
-| `copy/` | The player's language |
+| `copy/` | The player's language, before and after signing in, and the line for each refusal |
 | `time/` | Clocks and countdowns |
 | `design-system/` | Tokens, controls, icons |
 | `testing/` | What tests share |
@@ -42,6 +44,8 @@ A component takes its words from `usePlayerCopy()`. Each line of the catalog bel
 
 Without Spanish help, both are in English.
 
+Before signing in there is no player, so a component takes its words from `useSignedOutCopy()`: one language, picked with the switch or taken from the browser.
+
 ## Where a new thing goes
 
 - Used by one screen: in that screen's folder.
@@ -56,6 +60,7 @@ There is no `common`, `utils` or `hooks` folder.
 
 - **To read**, `page.tsx` calls a function of `api/readApi.ts`. A failed read draws `error.tsx`, unless the page catches it because the screen can do without that data.
 - **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again. When it refuses, the screen stays and says why.
+- **To sign in or sign up**, a form uses `app/(signed-out)/useOpenSession.ts`. When the api accepts, it deletes the takes and loads `/` as a new page, not through the router: Next.js keeps the pages it has shown, and they belong to the previous player.
 - **To try again** after a failed read, a component uses `api/useTryAgain.ts`.
 
 `page.tsx` and `layout.tsx` run on the server. The screen, `loading.tsx` and `error.tsx` start with `'use client'`; the pieces under them do not write it. What only the browser knows, such as the time zone, is drawn after the page opens.

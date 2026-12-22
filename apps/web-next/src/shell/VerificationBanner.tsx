@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 import type { SendOutcome } from '@/api/sendApi'
 import type { Send } from '@/api/useSend'
-import type { FixedCopyCatalog, PlayerCopy } from '@/copy/PlayerCopy'
+import type { PlayerCopy } from '@/copy/PlayerCopy'
+import { refusalLineOf } from '@/copy/refusalLineOf'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
 import { NoticeBanner, type NoticeOutcome } from '@/design-system/NoticeBanner'
 
@@ -19,11 +20,10 @@ const noticeOf = (
   if (outcome.kind === 'accepted') {
     return { kind: 'sent', message: fixedCopy((catalog) => catalog.verificationBannerSent()) }
   }
-  const refusedLine = (catalog: FixedCopyCatalog): string =>
-    outcome.refusal.kind === 'MailNotSent'
-      ? catalog.refusalMailNotSent()
-      : catalog.refusalUnexpected()
-  return { kind: 'failed', message: fixedCopy(refusedLine) }
+  return {
+    kind: 'failed',
+    message: fixedCopy((catalog) => refusalLineOf(catalog, outcome.refusal)),
+  }
 }
 
 export function VerificationBanner({ resend }: VerificationBannerProps): ReactElement {

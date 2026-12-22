@@ -8,13 +8,14 @@ export interface Send {
   readonly send: () => void
 }
 
-export function useSend(request: () => Promise<SendOutcome>): Send {
+export function useSend(request: () => Promise<SendOutcome>, onAccepted?: () => void): Send {
   const router = useRouter()
   const [isSending, startSending] = useTransition()
   const [outcome, setOutcome] = useState<SendOutcome>()
   const isRequestInFlight = useRef(false)
 
   const readScreenAgain = (): void => startSending(() => router.refresh())
+  const goOn = onAccepted ?? readScreenAgain
 
   const send = (): void => {
     if (isRequestInFlight.current) {
@@ -27,7 +28,7 @@ export function useSend(request: () => Promise<SendOutcome>): Send {
       isRequestInFlight.current = false
       setOutcome(answered)
       if (answered.kind === 'accepted') {
-        readScreenAgain()
+        goOn()
       }
     })
   }
