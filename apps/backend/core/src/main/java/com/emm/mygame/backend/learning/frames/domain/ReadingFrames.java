@@ -13,7 +13,7 @@ public class ReadingFrames {
     this.frameSupport = frameSupport;
   }
 
-  public List<FrameSpan> readingFrameOf(LessonWord word) {
+  public List<FrameSpan> readAnchorFrame(LessonWord word) {
     List<FrameToken> tokens =
         frameCatalog.tokensOrWholeFrameOf(word.id(), word.anchorFrame().frame());
     return frameSupport.spansOf(tokens, (wordId, _) -> wordId.equals(word.id()));

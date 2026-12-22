@@ -40,12 +40,12 @@ class LearnerWords {
     return lesson.isStudiedWith(cardsByWordId.keySet());
   }
 
-  int enteringWordCountOf(Lesson lesson) {
+  int countEnteringWords(Lesson lesson) {
     return (int)
         lesson.words().stream().filter(word -> !cardsByWordId.containsKey(word.id())).count();
   }
 
-  LearnerWord learnerWordOf(LessonWord word, Lesson lesson) {
+  LearnerWord readWord(LessonWord word, Lesson lesson) {
     WordStanding standing = retention.standingOf(word.id());
     WordSupport support = supportRule.supportOf(word, lesson);
     if (keptWordIds.contains(word.id())) {
@@ -54,7 +54,7 @@ class LearnerWords {
     String form = word.acceptedForms().getFirst();
     if (cardsByWordId.get(word.id()) instanceof EnteredCard) {
       return new UnreviewedWord(
-          word.id(), form, standing, support, readingFrames.readingFrameOf(word));
+          word.id(), form, standing, support, readingFrames.readAnchorFrame(word));
     }
     return new ShownWord(word.id(), form, standing, support);
   }
