@@ -374,7 +374,8 @@ jobs:
                  ('00000000-0000-4000-8000-000000000010', 'ivy@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-000000000011', 'jan@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-000000000012', 'kim@example.com', 'x', now(), 'es'),
-                 ('00000000-0000-4000-8000-000000000013', 'lou@example.com', 'x', now(), 'es');
+                 ('00000000-0000-4000-8000-000000000013', 'lou@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-000000000014', 'max@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
@@ -388,7 +389,8 @@ jobs:
                  (encode(sha256('probe-skipping-session'), 'hex'), '00000000-0000-4000-8000-000000000010', now() + interval '1 day'),
                  (encode(sha256('probe-reading-session'), 'hex'), '00000000-0000-4000-8000-000000000011', now() + interval '1 day'),
                  (encode(sha256('probe-hinting-session'), 'hex'), '00000000-0000-4000-8000-000000000012', now() + interval '1 day'),
-                 (encode(sha256('probe-choosing-session'), 'hex'), '00000000-0000-4000-8000-000000000013', now() + interval '1 day');
+                 (encode(sha256('probe-choosing-session'), 'hex'), '00000000-0000-4000-8000-000000000013', now() + interval '1 day'),
+                 (encode(sha256('probe-typing-session'), 'hex'), '00000000-0000-4000-8000-000000000014', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
           FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
@@ -400,7 +402,8 @@ jobs:
                  ('00000000-0000-4000-8000-000000000012', 'word-126', 'review', NULL, 1, 5, now() - interval '2 days', 'good', now() - interval '3 days'),
                  ('00000000-0000-4000-8000-000000000012', 'word-127', 'learning', 0, NULL, NULL, NULL, NULL, now() - interval '2 days'),
                  ('00000000-0000-4000-8000-000000000013', 'word-128', 'learning', 1, 7.517359325415191, 4.748284761594571, date_trunc('milliseconds', now()) - interval '8 days', 'good', now() - interval '9 days'),
-                 ('00000000-0000-4000-8000-000000000013', 'word-129', 'learning', 0, NULL, NULL, NULL, NULL, '2026-12-01T08:00:00Z');
+                 ('00000000-0000-4000-8000-000000000013', 'word-129', 'learning', 0, NULL, NULL, NULL, NULL, '2026-12-01T08:00:00Z'),
+                 ('00000000-0000-4000-8000-000000000014', 'word-130', 'review', NULL, 1, 5, now() - interval '2 days', 'good', now() - interval '3 days');
           INSERT INTO public.retained_lessons (player_id, lesson_id, retained_at)
           SELECT '00000000-0000-4000-8000-00000000000a', 'lesson-' || n, now() FROM generate_series(1, 100) AS n;
           INSERT INTO public.placements (player_id, kind, decided_at)
@@ -592,6 +595,13 @@ jobs:
           fi
           probe /reviews/word-129/answer ' 200' --json '{"answer":"dcf88d2e"}' --header "$choosing" --output "$RUNNER_TEMP/wrong.json"
           answered "$RUNNER_TEMP/wrong.json" '{"kind":"wrong","word":"such as","gloss":"como por ejemplo","stableWordCount":1,"retainedWordCount":0}'
+          probe /reviews/word-130/answer '{"verdict":{"kind":"nearMiss"}} 200' --json '{"answer":"imean"}' --header 'Authorization: Bearer probe-typing-session'
+          waiting="$(query "SELECT near_miss_answer, hint_shown, (SELECT count(*) FROM review_log WHERE player_id = '00000000-0000-4000-8000-000000000014') FROM pending_reviews WHERE word_id = 'word-130' AND player_id = '00000000-0000-4000-8000-000000000014'")"
+          echo "the near miss waiting: $waiting"
+          if [ "$waiting" != 'imean|f|0' ]; then
+            echo "::error::the near miss is not stored as it was typed, or it was rated"
+            failed=1
+          fi
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
@@ -622,7 +632,7 @@ jobs:
           probe /placement/skip '{"kind":"closed","scores":[]} 200' --request POST --header 'Authorization: Bearer probe-skipping-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-skipping-session'
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-no-choice|dcf88d2e|word-12[6789]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-no-choice|dcf88d2e|imean|word-12[6789]|word-130|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
               echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word, an answer or a mail's link"
               failed=1
             fi
