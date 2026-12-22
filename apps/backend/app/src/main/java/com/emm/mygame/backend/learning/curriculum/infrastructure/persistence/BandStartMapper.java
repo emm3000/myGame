@@ -10,12 +10,4 @@ final class BandStartMapper {
   static BandStart toDomain(BandStartEntity entity) {
     return new BandStart(Band.of(entity.id().band()), entity.startedAt());
   }
-
-  static int storedNumberOf(Band band) {
-    return switch (band) {
-      case ONE -> 1;
-      case TWO -> 2;
-      case THREE -> 3;
-    };
-  }
 }

@@ -28,8 +28,6 @@ class BandStartRepositoryAdapter implements BandStartRepository {
   @Transactional
   public void addIfAbsent(PlayerId playerId, BandStart start) {
     starts.addIfAbsent(
-        playerId.value(),
-        BandStartMapper.storedNumberOf(start.band()),
-        start.startedAt().truncatedTo(ChronoUnit.MILLIS));
+        playerId.value(), start.band().number(), start.startedAt().truncatedTo(ChronoUnit.MILLIS));
   }
 }

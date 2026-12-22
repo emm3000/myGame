@@ -14,7 +14,7 @@ final class PlacementWordMapper {
   private PlacementWordMapper() {}
 
   static List<PlacementWordEntity> toEntities(PlayerId playerId, PlacementSample sample) {
-    int storedBand = storedNumberOf(sample.band());
+    int storedBand = sample.band().number();
     List<String> wordIds = sample.wordIds();
     return IntStream.range(0, wordIds.size())
         .mapToObj(index ->
@@ -34,13 +34,5 @@ final class PlacementWordMapper {
     return wordIdsByBand.entrySet().stream()
         .map(drawn -> new PlacementSample(drawn.getKey(), drawn.getValue()))
         .toList();
-  }
-
-  static int storedNumberOf(Band band) {
-    return switch (band) {
-      case ONE -> 1;
-      case TWO -> 2;
-      case THREE -> 3;
-    };
   }
 }

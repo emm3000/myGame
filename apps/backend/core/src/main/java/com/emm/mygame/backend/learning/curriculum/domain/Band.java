@@ -4,17 +4,25 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public enum Band {
-  ONE,
-  TWO,
-  THREE;
+  ONE(1),
+  TWO(2),
+  THREE(3);
+
+  private final int number;
+
+  Band(int number) {
+    this.number = number;
+  }
 
   public static Band of(int number) {
-    return switch (number) {
-      case 1 -> ONE;
-      case 2 -> TWO;
-      case 3 -> THREE;
-      default -> throw new IllegalArgumentException("Band " + number + " is unknown");
-    };
+    return Arrays.stream(values())
+        .filter(band -> band.number == number)
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("Band " + number + " is unknown"));
+  }
+
+  public int number() {
+    return number;
   }
 
   public Optional<Band> next() {
