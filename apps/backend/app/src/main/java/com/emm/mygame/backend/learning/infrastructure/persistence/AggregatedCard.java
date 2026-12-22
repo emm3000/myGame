@@ -1,17 +1,18 @@
 package com.emm.mygame.backend.learning.infrastructure.persistence;
 
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 record AggregatedCard(
     String wordId,
     String state,
-    Integer step,
-    Double stability,
-    Double difficulty,
-    Instant lastReviewAt,
-    String lastRating,
+    @Nullable Integer step,
+    @Nullable Double stability,
+    @Nullable Double difficulty,
+    @Nullable Instant lastReviewAt,
+    @Nullable String lastRating,
     Instant enteredAt,
-    Instant retainedAt) {
+    @Nullable Instant retainedAt) {
 
   CardColumns columns() {
     return new CardColumns(

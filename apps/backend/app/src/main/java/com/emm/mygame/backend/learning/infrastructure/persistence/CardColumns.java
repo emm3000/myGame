@@ -8,14 +8,15 @@ import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
 import com.emm.mygame.backend.learning.memory.domain.RecalledMemory;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import org.jspecify.annotations.Nullable;
 
 record CardColumns(
     CardState state,
-    Integer step,
-    Double stability,
-    Double difficulty,
-    Instant lastReviewAt,
-    MemoryRating lastRating,
+    @Nullable Integer step,
+    @Nullable Double stability,
+    @Nullable Double difficulty,
+    @Nullable Instant lastReviewAt,
+    @Nullable MemoryRating lastRating,
     Instant enteredAt,
     boolean isRetained) {
 
@@ -31,7 +32,7 @@ record CardColumns(
   }
 
   private static CardColumns reviewed(
-      MemoryCard card, CardState state, Integer step, RecalledMemory memory) {
+      MemoryCard card, CardState state, @Nullable Integer step, RecalledMemory memory) {
     return new CardColumns(
         state,
         step,
@@ -51,7 +52,7 @@ record CardColumns(
     return new CardStateConverter().convertToDatabaseColumn(state);
   }
 
-  String lastRatingLabel() {
+  @Nullable String lastRatingLabel() {
     return new MemoryRatingConverter().convertToDatabaseColumn(lastRating);
   }
 }
