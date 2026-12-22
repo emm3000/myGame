@@ -14,8 +14,12 @@ export interface ReviewsEndProps {
   readonly reviews: Reviews
 }
 
-function lineOf({ due, nextDueAt }: Reviews, { chrome, fixedCopy }: PlayerCopy): Label {
-  if (due.length > 0) {
+function lineOf(
+  hasOnlySentences: boolean,
+  nextDueAt: string | null,
+  { chrome, fixedCopy }: PlayerCopy,
+): Label {
+  if (hasOnlySentences) {
     return fixedCopy((catalog) => catalog.reviewSentencesOnPhone())
   }
   if (nextDueAt === null) {
@@ -26,12 +30,13 @@ function lineOf({ due, nextDueAt }: Reviews, { chrome, fixedCopy }: PlayerCopy):
 
 export function ReviewsEnd({ lessons, reviews }: ReviewsEndProps): ReactElement {
   const copy = usePlayerCopy()
-  const nextDueAt = reviews.due.length > 0 ? null : reviews.nextDueAt
+  const hasOnlySentences = reviews.due.length > 0
+  const nextDueAt = hasOnlySentences ? null : reviews.nextDueAt
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 rounded-md bg-surface-raised p-5">
         <p className="m-0 font-sans text-body text-ink">
-          <LabelText label={lineOf(reviews, copy)} />
+          <LabelText label={lineOf(hasOnlySentences, nextDueAt, copy)} />
         </p>
         {nextDueAt !== null && <NextReviewLine nextDueAt={nextDueAt} ground="paper" />}
       </div>

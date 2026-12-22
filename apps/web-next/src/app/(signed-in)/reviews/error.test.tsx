@@ -41,3 +41,14 @@ it('reads the screen again when the player comes back to the tab', async () => {
 
   expect(retry).toHaveBeenCalledOnce()
 })
+
+it('says the reviews are being read while a try is unanswered', async () => {
+  startFakeApi()
+  await openCrashed(vi.fn())
+  vi.stubGlobal('fetch', () => new Promise(() => undefined))
+
+  await pressRetry()
+
+  expect(retryButton().getAttribute('aria-busy')).toBe('true')
+  expect(screen.getByText(es.reviewLoading())).toBeDefined()
+})

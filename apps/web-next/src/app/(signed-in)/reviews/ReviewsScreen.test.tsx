@@ -56,7 +56,7 @@ it('reads the reviews again when the next one comes due', async () => {
   expect([readsBefore, readsOfReviews(api)]).toEqual([1, 2])
 })
 
-it('ends no reviews while one can be answered here', async () => {
+it('does not draw the end while a review can be answered here', async () => {
   startFakeApi({ reviews: { ...nothingDue, due: [sentenceDue, recallDue] } })
 
   await openReviews()
@@ -99,6 +99,7 @@ it('says the reviews are being read while a try is unanswered', async () => {
 
   await pressRetry()
 
+  expect(screen.getByRole('alert').textContent).toBe(es.reviewFailed())
   expect(retryButton().getAttribute('aria-busy')).toBe('true')
   expect(screen.getByText(es.reviewLoading())).toBeDefined()
 })
