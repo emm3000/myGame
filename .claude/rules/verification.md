@@ -4,7 +4,7 @@ paths:
 ---
 # Verification
 
-Pick the evidence from the whole work unit: staged, unstaged and new files, or the commit range under review. Every changed area owes its row, on top of `pnpm gate`, which binds every push but a docs-only one: every changed path is one `.github/scripts/code-changed.sh` prints `false` for.
+Pick the evidence from the whole work unit: staged, unstaged and new files, or the commit range under review. Every changed area owes its row, on top of `pnpm gate`, which binds every push except of a change whose every path is one `.github/scripts/code-changed.sh` prints `false` for.
 
 | Changed area | Required evidence |
 |---|---|
@@ -19,7 +19,7 @@ Pick the evidence from the whole work unit: staged, unstaged and new files, or t
 | `scripts/**` | `bash -n` or `zsh -n` and `shellcheck` on each changed bash script; its `scripts/test-mygame-*` exits 0 under `/usr/bin/timeout -k 1 <seconds>` |
 | `.github/**` | `actionlint` on the changed workflow; a job that runs on `pull_request`: its run on the PR, linked; a `workflow_run` or `schedule` workflow cannot run from its PR, so say so |
 | `.claude/**`, `CLAUDE.md` | Frontmatter parses; every path, command and rule a file names exists |
-| Docs only, the paths `code-changed.sh` prints `false` for | Every fact checked against the code it describes; no local `pnpm gate`, no runtime check solely for prose |
+| Docs alone, every path one `code-changed.sh` prints `false` for | Every fact checked against the code it describes; no local `pnpm gate`, no runtime check solely for prose |
 
 ## Reporting
 
