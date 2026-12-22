@@ -1,0 +1,19 @@
+package com.emm.mygame.backend.learning.frames.domain;
+
+import com.emm.mygame.backend.learning.curriculum.domain.Stage;
+import java.util.List;
+
+public record OpenTexts(List<Text> newestFirst) {
+
+  public OpenTexts {
+    newestFirst = List.copyOf(newestFirst);
+  }
+
+  public static OpenTexts of(List<Text> texts, Stage stage) {
+    return new OpenTexts(
+        stage.lessonIds().reversed().stream()
+            .flatMap(
+                lessonId -> texts.stream().filter(text -> text.fromLessonId().equals(lessonId)))
+            .toList());
+  }
+}
