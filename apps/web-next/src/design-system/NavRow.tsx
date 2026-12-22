@@ -1,16 +1,16 @@
-import Link from 'next/link'
+import Link, { type LinkProps } from 'next/link'
 import type { ReactElement, ReactNode } from 'react'
 import { buttonClassOf } from './buttonClassOf'
 import { NavRowFace } from './NavRowFace'
 
-export interface NavRowProps {
+export interface NavRowProps extends Pick<LinkProps, 'prefetch' | 'onNavigate'> {
   readonly href: string
   readonly children: ReactNode
 }
 
-export function NavRow({ href, children }: NavRowProps): ReactElement {
+export function NavRow({ children, ...link }: NavRowProps): ReactElement {
   return (
-    <Link href={href} className={`no-underline ${buttonClassOf('row', 'can')}`}>
+    <Link {...link} className={`no-underline ${buttonClassOf('row', 'can')}`}>
       <NavRowFace>{children}</NavRowFace>
     </Link>
   )
