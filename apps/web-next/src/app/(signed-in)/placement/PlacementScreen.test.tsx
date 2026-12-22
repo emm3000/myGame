@@ -1,7 +1,8 @@
 import { es } from '@mygame/catalog'
 import type { Placement } from '@mygame/contracts'
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
+import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { type FakeApi, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import {
   choose,
@@ -88,6 +89,29 @@ it('moves the focus to the closed line once the placement is skipped', async () 
   await press(es.placementSkip())
 
   expect(document.activeElement).toBe(screen.getByText(es.placementClosedNone()).closest('p'))
+})
+
+it('moves the focus to the first word when a refused start finds the placement taken', async () => {
+  const api = startFakeApi({
+    placement: { kind: 'offered' },
+    beginPlacementAnswer: () => new Response(null, { status: 409 }),
+  })
+  await openPlacement()
+  api.placement = firstBandAsked
+
+  await press(es.placementStart())
+
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'house' }))
+})
+
+it('moves the focus to the next band when another tab sent the one shown', async () => {
+  const api = startFakeApi({ placement: firstBandAsked })
+  await openPlacement()
+  api.placement = secondBandAsked
+
+  await act(async () => fakeRouter.refresh())
+
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'road' }))
 })
 
 it('leaves the focus where it was when a placement already begun is opened', async () => {

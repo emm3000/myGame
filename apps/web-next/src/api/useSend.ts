@@ -2,16 +2,16 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import type { SendOutcome } from './sendApi'
 
-export interface Send<Sent = void> {
+export interface Send<Value = void> {
   readonly isSending: boolean
   readonly outcome: SendOutcome | undefined
-  readonly send: (sent: Sent) => void
+  readonly send: (value: Value) => void
 }
 
-export function useSend<Sent = void>(
-  request: (sent: Sent) => Promise<SendOutcome>,
+export function useSend<Value = void>(
+  request: (value: Value) => Promise<SendOutcome>,
   onAccepted?: () => void,
-): Send<Sent> {
+): Send<Value> {
   const router = useRouter()
   const [isWaiting, setIsWaiting] = useState(false)
   const [isReadingAgain, startReadingAgain] = useTransition()
@@ -21,14 +21,14 @@ export function useSend<Sent = void>(
   const readScreenAgain = (): void => startReadingAgain(() => router.refresh())
   const goOn = onAccepted ?? readScreenAgain
 
-  const send = async (sent: Sent): Promise<void> => {
+  const send = async (value: Value): Promise<void> => {
     if (isRequestInFlight.current) {
       return
     }
     isRequestInFlight.current = true
     setIsWaiting(true)
     setOutcome(undefined)
-    const answered = await request(sent)
+    const answered = await request(value)
     isRequestInFlight.current = false
     setIsWaiting(false)
     setOutcome(answered)
@@ -37,5 +37,5 @@ export function useSend<Sent = void>(
     }
   }
 
-  return { isSending: isWaiting || isReadingAgain, outcome, send: (sent) => void send(sent) }
+  return { isSending: isWaiting || isReadingAgain, outcome, send: (value) => void send(value) }
 }
