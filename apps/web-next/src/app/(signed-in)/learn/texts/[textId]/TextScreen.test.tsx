@@ -34,7 +34,7 @@ const openText = (textId = courseText.id): Promise<void> =>
     TextPage({ params: Promise.resolve({ textId }), searchParams: Promise.resolve({}) }),
   )
 
-const wordOf = (name: string): HTMLElement => screen.getByRole('button', { name })
+const buttonOf = (name: string): HTMLElement => screen.getByRole('button', { name })
 
 const firstSay = (): HTMLElement =>
   screen.getAllByRole('button', { name: es.todaySentenceSay() })[0] as HTMLElement
@@ -80,25 +80,25 @@ it.each([
 ])('shows %s at a tap on a known word', async (_help, word, help, language) => {
   startFakeApi({ text: courseText })
   await openText()
-  const regionBeforeTap = helpUnder(wordOf(word))
+  const regionBeforeTap = helpUnder(buttonOf(word))
   const textBeforeTap = regionBeforeTap?.textContent
 
-  await tap(wordOf(word))
+  await tap(buttonOf(word))
 
   expect([textBeforeTap, regionBeforeTap?.textContent]).toEqual(['', help])
   expect(screen.getByText(help).lang).toBe(language)
-  expect(wordOf(word).getAttribute('aria-expanded')).toBe('true')
+  expect(buttonOf(word).getAttribute('aria-expanded')).toBe('true')
 })
 
 it('closes the help at a second tap on its word', async () => {
   startFakeApi({ text: courseText })
   await openText()
 
-  await tap(wordOf('course'))
-  await tap(wordOf('course'))
+  await tap(buttonOf('course'))
+  await tap(buttonOf('course'))
 
   expect(screen.queryByText('curso')).toBeNull()
-  expect(wordOf('course').getAttribute('aria-expanded')).toBe('false')
+  expect(buttonOf('course').getAttribute('aria-expanded')).toBe('false')
 })
 
 it('asks the api for nothing at a tap on a word', async () => {
@@ -106,7 +106,7 @@ it('asks the api for nothing at a tap on a word', async () => {
   await openText()
   const askedToOpen = api.asked.length
 
-  await tap(wordOf('course'))
+  await tap(buttonOf('course'))
 
   expect(api.asked.slice(askedToOpen)).toEqual([])
 })
@@ -114,7 +114,7 @@ it('asks the api for nothing at a tap on a word', async () => {
 it('keeps the open sentence and the help of a word when it is read again', async () => {
   const api = startFakeApi({ text: courseText })
   await openText()
-  await tap(wordOf('course'))
+  await tap(buttonOf('course'))
   await tap(firstSay())
   api.text = { ...courseText, title: 'The Same Course' }
 
@@ -122,7 +122,7 @@ it('keeps the open sentence and the help of a word when it is read again', async
 
   expect(screen.getByRole('heading', { level: 1, name: 'The Same Course' })).toBeDefined()
   expect(screen.getByText('curso')).toBeDefined()
-  expect(wordOf(es.lessonsLessonWordListen())).toBeDefined()
+  expect(buttonOf(es.lessonsLessonWordListen())).toBeDefined()
 })
 
 it('says there is nothing to read for a text not reached yet', async () => {
