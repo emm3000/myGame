@@ -10,7 +10,7 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 |---|---|
 | `app/` | One folder per address. `layout.tsx` is the document, `error.tsx` is drawn when the session or the learner could not be read |
 | `app/(signed-in)/` | `layout.tsx` reads the player and the learner and draws the shell. `error.tsx` is drawn inside the shell when a screen fails |
-| `app/(signed-in)/learn/lessons/` | The words of a lesson. Next.js starts a page over when its address goes from one lesson to the next, but keeps the layout. So what must last, which lessons were opened and the next color, is in `LessonWalkProvider.tsx`, drawn by `layout.tsx` |
+| `app/(signed-in)/learn/lessons/` | The words of a lesson. Next.js starts a page over when its address goes from one lesson to the next, but keeps the layout. So what must last, which lessons the player has left and the color, is in `LessonWalkProvider.tsx`, drawn by `layout.tsx` |
 | `app/(signed-out)/` | Signing in, signing up and asking for a new password. `layout.tsx` sends a signed-in visitor to `/`. When there is no session, `ForgetLastPlayer.tsx` clears the pages Next.js kept and deletes the voice takes, both of the last player, before a form is drawn |
 | `app/reset-password/` | The new password, opened from the mailed link. It is outside `(signed-out)/` because a signed-in visitor may open it too. Its address holds the token, so `referrer` in `page.tsx` tells the browser never to pass that address on |
 | `app/verify-email/` | The link of the confirmation mail. It opens with a session or without one, so it is in neither group |

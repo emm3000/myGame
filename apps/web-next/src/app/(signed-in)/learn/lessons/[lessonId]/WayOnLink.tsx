@@ -13,10 +13,10 @@ export interface WayOnLinkProps {
 
 export function WayOnLink({ lessonId, nextStep, tone }: WayOnLinkProps): ReactElement {
   const { chrome } = usePlayerCopy()
-  const { openedLessonIds } = useLessonWalk()
+  const { leftLessonIds } = useLessonWalk()
   const unreadLessonIds = nextStep.kind === 'reviews' ? nextStep.readFirst : []
   const nextLessonId = unreadLessonIds.find(
-    (unreadId) => unreadId !== lessonId && !openedLessonIds.includes(unreadId),
+    (unreadId) => unreadId !== lessonId && !leftLessonIds.includes(unreadId),
   )
   if (nextLessonId === undefined) {
     return (
