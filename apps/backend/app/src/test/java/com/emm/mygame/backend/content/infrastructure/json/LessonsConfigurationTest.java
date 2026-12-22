@@ -130,6 +130,7 @@ class LessonsConfigurationTest extends SharedPostgres {
   @ValueSource(
       strings = {
         "lessons/curriculum.json",
+        "lessons/texts.json",
         "lessons/ngsl-1.2.csv",
         "lessons/ngsl-1.2-lemmatized-for-teaching.csv"
       })
@@ -259,7 +260,8 @@ class LessonsConfigurationTest extends SharedPostgres {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"curriculum.json", "words.json", "lesson-2.json", "grammar.json"})
+  @ValueSource(
+      strings = {"curriculum.json", "words.json", "lesson-2.json", "grammar.json", "texts.json"})
   void the_lessons_are_not_read_from_a_file_that_holds_null(String name) throws IOException {
     folder.write(name, "null");
 

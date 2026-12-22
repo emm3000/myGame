@@ -81,10 +81,7 @@ record LexiconEntry(
     frames = anchorFirst(frames);
     acceptedForms = textsOrNone("acceptedForms", acceptedForms);
     inflectedForms = textsOrNone("inflectedForms", inflectedForms);
-    homographs = homographs == null ? Map.of() : Map.copyOf(homographs);
-    if (homographs.containsKey("") || homographs.containsValue("")) {
-      throw new IllegalArgumentException("homographs holds a blank text");
-    }
+    homographs = SenseNotes.homographsOrNone(homographs);
   }
 
   boolean isGlossedAndDefined() {

@@ -91,6 +91,18 @@ class DraftedLessons {
         "ngsl-1.2.csv",
         "Lemma,SFI Rank,SFI,Adjusted Frequency per Million (U)\n" + String.join("\n", rows));
     write("ngsl-1.2-lemmatized-for-teaching.csv", "");
+    write(
+        "texts.json",
+        """
+        [
+          {
+            "id": "text-1",
+            "fromLessonId": "lesson-of-word-off-the-list",
+            "title": "Home",
+            "sentences": ["It is here."]
+          }
+        ]
+        """);
     try {
       return folder.read();
     } catch (IOException unreadable) {
