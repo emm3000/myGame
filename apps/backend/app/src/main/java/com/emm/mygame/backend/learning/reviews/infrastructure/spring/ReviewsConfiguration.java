@@ -7,12 +7,18 @@ import com.emm.mygame.backend.learning.retention.domain.RetainedLessonRepository
 import com.emm.mygame.backend.learning.reviews.domain.DueReviewAdmission;
 import com.emm.mygame.backend.learning.reviews.domain.DueReviewRating;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReviewRepository;
+import com.emm.mygame.backend.learning.reviews.domain.ReviewCalendar;
 import com.emm.mygame.backend.learning.reviews.domain.ReviewLog;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 class ReviewsConfiguration {
+
+  @Bean
+  ReviewCalendar reviewCalendar() {
+    return new ReviewCalendar(MemoryTerms.DEFAULT);
+  }
 
   @Bean
   DueReviewAdmission dueReviewAdmission(LessonCatalog lessons, CardRepository cards) {

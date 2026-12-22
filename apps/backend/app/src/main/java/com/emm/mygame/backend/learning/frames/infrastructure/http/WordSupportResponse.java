@@ -4,9 +4,9 @@ import com.emm.mygame.backend.learning.scaffold.domain.SupportLanguage;
 import com.emm.mygame.backend.learning.scaffold.domain.SupportPlace;
 import com.emm.mygame.backend.learning.scaffold.domain.WordSupport;
 
-record WordSupportResponse(String shown, String text, String language) {
+public record WordSupportResponse(String shown, String text, String language) {
 
-  static WordSupportResponse of(WordSupport support) {
+  public static WordSupportResponse of(WordSupport support) {
     return new WordSupportResponse(
         shownAt(support.shown()), support.text(), languageCodeOf(support.language()));
   }
