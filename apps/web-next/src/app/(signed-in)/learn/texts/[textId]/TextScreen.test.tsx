@@ -1,0 +1,134 @@
+import { en, es } from '@mygame/catalog'
+import type { OpenText } from '@mygame/contracts'
+import { act, fireEvent, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
+import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
+import { openUnderLearn } from '../../openUnderLearn.testSupport'
+import TextPage from './page'
+
+const courseText: OpenText = {
+  id: 'text-1',
+  title: 'A New Course',
+  sentences: [
+    [
+      { text: 'I live in a little old ', support: null },
+      { text: 'house', support: { shown: 'beside', text: 'casa', language: 'es' } },
+      { text: ' by the river.', support: null },
+    ],
+    [
+      { text: 'This fall I started a ', support: null },
+      { text: 'course', support: { shown: 'onTap', text: 'curso', language: 'es' } },
+      { text: '.', support: null },
+    ],
+    [
+      { text: 'We read the ', support: null },
+      { text: 'news', support: { shown: 'onTap', text: 'new information', language: 'en' } },
+      { text: ' together.', support: null },
+    ],
+  ],
+}
+
+const openText = (textId = courseText.id): Promise<void> =>
+  openUnderLearn(`/learn/texts/${textId}`, () =>
+    TextPage({ params: Promise.resolve({ textId }), searchParams: Promise.resolve({}) }),
+  )
+
+const wordOf = (name: string): HTMLElement => screen.getByRole('button', { name })
+
+const firstSay = (): HTMLElement =>
+  screen.getAllByRole('button', { name: es.todaySentenceSay() })[0] as HTMLElement
+
+const tap = (button: HTMLElement): Promise<void> => act(async () => void fireEvent.click(button))
+
+const helpUnder = (word: HTMLElement): HTMLElement | null =>
+  document.getElementById(word.getAttribute('aria-controls') ?? '')
+
+it('shows the text of the address under its title, in English', async () => {
+  startFakeApi({ text: courseText })
+
+  await openText()
+
+  expect(screen.getByRole('heading', { level: 1, name: 'A New Course' }).lang).toBe('en')
+  expect(screen.getByText(/by the river\./).lang).toBe('en')
+})
+
+it('leads back to Learn, in English under none', async () => {
+  startFakeApi({
+    text: courseText,
+    learner: { ...knownLearner, scaffold: 'none', chromePhase: 'english' },
+  })
+
+  await openText()
+
+  const link = screen.getByRole('link', { name: en.lessonsGoToLessons() })
+  expect(link.getAttribute('href')).toBe('/learn')
+})
+
+it('shows the help of a new word beside it', async () => {
+  startFakeApi({ text: courseText })
+
+  await openText()
+
+  expect(screen.getByText('casa').lang).toBe('es')
+  expect(screen.queryByRole('button', { name: 'house' })).toBeNull()
+})
+
+it.each([
+  ['its Spanish gloss', 'course', 'curso', 'es'],
+  ['its English definition', 'news', 'new information', 'en'],
+])('shows %s at a tap on a known word', async (_help, word, help, language) => {
+  startFakeApi({ text: courseText })
+  await openText()
+  const regionBeforeTap = helpUnder(wordOf(word))
+  const textBeforeTap = regionBeforeTap?.textContent
+
+  await tap(wordOf(word))
+
+  expect([textBeforeTap, regionBeforeTap?.textContent]).toEqual(['', help])
+  expect(screen.getByText(help).lang).toBe(language)
+  expect(wordOf(word).getAttribute('aria-expanded')).toBe('true')
+})
+
+it('closes the help at a second tap on its word', async () => {
+  startFakeApi({ text: courseText })
+  await openText()
+
+  await tap(wordOf('course'))
+  await tap(wordOf('course'))
+
+  expect(screen.queryByText('curso')).toBeNull()
+  expect(wordOf('course').getAttribute('aria-expanded')).toBe('false')
+})
+
+it('asks the api for nothing at a tap on a word', async () => {
+  const api = startFakeApi({ text: courseText })
+  await openText()
+  const askedToOpen = api.asked.length
+
+  await tap(wordOf('course'))
+
+  expect(api.asked.slice(askedToOpen)).toEqual([])
+})
+
+it('keeps the open sentence and the help of a word when it is read again', async () => {
+  const api = startFakeApi({ text: courseText })
+  await openText()
+  await tap(wordOf('course'))
+  await tap(firstSay())
+  api.text = { ...courseText, title: 'The Same Course' }
+
+  await act(async () => fakeRouter.refresh())
+
+  expect(screen.getByRole('heading', { level: 1, name: 'The Same Course' })).toBeDefined()
+  expect(screen.getByText('curso')).toBeDefined()
+  expect(wordOf(es.lessonsLessonWordListen())).toBeDefined()
+})
+
+it('says there is nothing to read for a text not reached yet', async () => {
+  startFakeApi({ text: courseText })
+
+  await openText('text-9')
+
+  expect(screen.getByText(es.lessonsLessonNothingToRead())).toBeDefined()
+})
