@@ -1,1 +1,3 @@
-export const firstPaintThemeScript = `try{const stored=localStorage.getItem('myGame.pickedTheme');if(stored==='light'||stored==='dark')document.documentElement.dataset.theme=stored}catch{}`
+import { pickedThemeKey } from './pickedTheme'
+
+export const firstPaintThemeScript = `try{const kept=localStorage.getItem('${pickedThemeKey}');if(kept==='light'||kept==='dark')document.documentElement.dataset.theme=kept}catch{}`
