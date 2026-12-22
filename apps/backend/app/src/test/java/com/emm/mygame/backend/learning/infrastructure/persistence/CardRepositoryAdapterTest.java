@@ -137,6 +137,7 @@ class CardRepositoryAdapterTest extends SharedPostgres {
       strings = {
         "'learning', 7, null, null, null, null, '2026-12-20T08:00:00Z', null",
         "'learning', 0, null, null, null, null, '2026-12-20T08:00:00Z', '2026-12-20T08:00:00Z'",
+        "'learning', 1, 46.3169, 5, '2026-12-20T08:00:00Z', 'good', '2026-12-20T08:00:00Z', '2026-12-20T08:00:00Z'",
         "'review', null, 'Infinity', 5, '2026-12-20T08:00:00Z', 'good', '2026-12-20T08:00:00Z', null"
       })
   void refuses_a_row_no_card_can_be_without_naming_its_values(String columns) {

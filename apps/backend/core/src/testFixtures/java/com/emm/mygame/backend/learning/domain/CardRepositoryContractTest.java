@@ -39,7 +39,6 @@ public abstract class CardRepositoryContractTest {
     return Stream.of(
         ENTERED,
         new CardOnStep(ENTERED_AT, StepPhase.LEARNING, 1, recalled(MemoryRating.GOOD), false),
-        new CardOnStep(ENTERED_AT, StepPhase.LEARNING, 0, recalled(MemoryRating.GOOD), true),
         new CardOnStep(ENTERED_AT, StepPhase.RELEARNING, 0, recalled(MemoryRating.AGAIN), false),
         new CardOnStep(ENTERED_AT, StepPhase.RELEARNING, 2, recalled(MemoryRating.GOOD), true),
         new CardInReview(ENTERED_AT, recalled(MemoryRating.EASY), false),

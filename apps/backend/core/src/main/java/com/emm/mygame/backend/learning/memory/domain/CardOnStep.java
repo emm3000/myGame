@@ -11,6 +11,9 @@ public record CardOnStep(
     if (step < 0) {
       throw new IllegalArgumentException("a step is 0 or more");
     }
+    if (phase == StepPhase.LEARNING && isRetained) {
+      throw new IllegalArgumentException("a card in learning is never retained");
+    }
   }
 
   @Override
