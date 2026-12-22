@@ -1,0 +1,787 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=no-such-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews//answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer/",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":7}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":1.5}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":true}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":[\"313feb56\"]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":{}}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\",\"wordId\":\"word-48\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"Answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "\"313feb56\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "[]"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"verdict\":{\"word\":\"flower\",\"gloss\":\"flor\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":0,\"retainedWordCount\":0,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-1', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'learning', 0, '2026-12-09T08:00:00.001Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-1/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"fee08e39\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"WordNotHeld\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"no-choice\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"word-48\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313FEB56\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\" 313feb56\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"fee08e39\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"flower\",\"gloss\":\"flor\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":0,\"retainedWordCount\":0,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', false, 'This is my ____.')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'learning', 1, 7.517359325415191, 4.748284761594571, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 20, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', 'review', null, 20, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z', '2026-12-08T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"flower\",\"gloss\":\"flor\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":3,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"313feb56\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-60/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"fee08e39\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownChoice\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"fee08e39\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"gift\",\"gloss\":\"regalo\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":3,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word%2D38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"b8918fa8\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"dinner\",\"gloss\":\"cena\",\"dueAt\":\"2027-01-04T08:00:00.000Z\",\"stableWordCount\":3,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"b8918fa8\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"0e721dd6\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"flower\",\"gloss\":\"the part of a plant with bright colors\",\"dueAt\":\"2026-12-09T08:01:00.000Z\",\"stableWordCount\":0,\"retainedWordCount\":0,\"kind\":\"wrong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"0e721dd6\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"glass\",\"gloss\":\"a clear thing that you drink water from\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":0,\"retainedWordCount\":0,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-60/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"668ffaa8\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"plate\",\"gloss\":\"a flat round thing that you put food on\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":0,\"retainedWordCount\":0,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      }
+    ]
+  }
+]
