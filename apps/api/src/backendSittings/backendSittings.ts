@@ -6,6 +6,7 @@ import { getLearner } from './getLearner'
 import { getLessonsLessonId } from './getLessonsLessonId'
 import { getPlacement } from './getPlacement'
 import { getReviews } from './getReviews'
+import { getTextsTextId } from './getTextsTextId'
 import { getWords } from './getWords'
 import { postAuthForgotPassword } from './postAuthForgotPassword'
 import { postAuthResetPassword } from './postAuthResetPassword'
@@ -33,6 +34,7 @@ export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   getLessonsLessonId,
   getPlacement,
   getReviews,
+  getTextsTextId,
   getWords,
   postAuthForgotPassword,
   postAuthResetPassword,

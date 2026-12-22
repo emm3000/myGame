@@ -3,6 +3,7 @@ package com.emm.mygame.backend.learning.infrastructure.http;
 import com.emm.mygame.backend.learning.domain.LearningException;
 import com.emm.mygame.backend.learning.domain.LessonAlreadyStudiedException;
 import com.emm.mygame.backend.learning.domain.LessonNotFoundException;
+import com.emm.mygame.backend.learning.domain.TextNotFoundException;
 import com.emm.mygame.backend.platform.infrastructure.http.ApiError;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -20,7 +21,7 @@ class LearningExceptionHandler {
     return switch (refusal) {
       case LessonAlreadyStudiedException _ ->
           ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError("LessonAlreadyStudied"));
-      case LessonNotFoundException _ -> ResponseEntity.notFound().build();
+      case LessonNotFoundException _, TextNotFoundException _ -> ResponseEntity.notFound().build();
     };
   }
 }

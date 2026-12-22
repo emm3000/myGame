@@ -1,0 +1,351 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, '2026-12-02T08:00:00Z' FROM unnest(ARRAY['lesson-1-1']) AS word_id"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/texts/text-1",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-999",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"id\":\"text-1\",\"title\":\"Home\",\"sentences\":[[{\"text\":\"This is my \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/texts/text-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/texts/text-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-999",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text%2D1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-1\",\"title\":\"Home\",\"sentences\":[[{\"text\":\"This is my \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/",
+          "headers": {}
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1-1', 'review', 7, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-2-1', 'review', 30, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', 1, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', 1, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, '2026-12-02T08:00:00Z' FROM unnest(ARRAY['word-60', 'word-53', 'word-48', 'word-61']) AS word_id"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-1\",\"title\":\"Home\",\"sentences\":[[{\"text\":\"This is my \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"onTap\",\"text\":\"hogar\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-2\",\"title\":\"After Dinner\",\"sentences\":[[{\"text\":\"My neighbor \",\"support\":null},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}},{\"text\":\" after \",\"support\":null},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}],[{\"text\":\"Her \",\"support\":null},{\"text\":\"gift\",\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"text\":\" was a glass \",\"support\":null},{\"text\":\"plate\",\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}],[{\"text\":\"It's in my \",\"support\":null},{\"text\":\"kitchen\",\"support\":{\"shown\":\"onTap\",\"text\":\"the room where you cook\",\"language\":\"en\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/player/scaffold",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":1,\"chromePhase\":\"english\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-1\",\"title\":\"Home\",\"sentences\":[[{\"text\":\"This is my \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"onTap\",\"text\":\"the place where you live\",\"language\":\"en\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-2\",\"title\":\"After Dinner\",\"sentences\":[[{\"text\":\"My neighbor \",\"support\":null},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"to go away from a place\",\"language\":\"en\"}},{\"text\":\" after \",\"support\":null},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"}},{\"text\":\".\",\"support\":null}],[{\"text\":\"Her \",\"support\":null},{\"text\":\"gift\",\"support\":{\"shown\":\"beside\",\"text\":\"something you give to someone on a birthday\",\"language\":\"en\"}},{\"text\":\" was a glass \",\"support\":null},{\"text\":\"plate\",\"support\":{\"shown\":\"beside\",\"text\":\"a flat round thing that you put food on\",\"language\":\"en\"}},{\"text\":\".\",\"support\":null}],[{\"text\":\"It's in my \",\"support\":null},{\"text\":\"kitchen\",\"support\":{\"shown\":\"onTap\",\"text\":\"the room where you cook\",\"language\":\"en\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, '2026-12-02T08:00:00Z' FROM unnest(ARRAY['lesson-1-1']) AS word_id",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 1, 30, '2026-12-02T08:10:00Z'), ('00000000-0000-4000-8000-00000000000a', 2, 30, '2026-12-02T08:20:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-1\",\"title\":\"Home\",\"sentences\":[[{\"text\":\"This is my \",\"support\":null},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/texts/text-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"text-2\",\"title\":\"After Dinner\",\"sentences\":[[{\"text\":\"My neighbor \",\"support\":null},{\"text\":\"left\",\"support\":{\"shown\":\"onTap\",\"text\":\"irse\",\"language\":\"es\"}},{\"text\":\" after \",\"support\":null},{\"text\":\"dinner\",\"support\":{\"shown\":\"onTap\",\"text\":\"cena\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}],[{\"text\":\"Her \",\"support\":null},{\"text\":\"gift\",\"support\":{\"shown\":\"onTap\",\"text\":\"regalo\",\"language\":\"es\"}},{\"text\":\" was a glass \",\"support\":null},{\"text\":\"plate\",\"support\":{\"shown\":\"onTap\",\"text\":\"plato\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}],[{\"text\":\"It's in my \",\"support\":null},{\"text\":\"kitchen\",\"support\":{\"shown\":\"onTap\",\"text\":\"cocina\",\"language\":\"es\"}},{\"text\":\".\",\"support\":null}]]}"
+        }
+      }
+    ]
+  }
+]
