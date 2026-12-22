@@ -50,7 +50,8 @@ What makes today's web hard to read, checked on trunk at `60b8de9d8`:
   server and show `loading.tsx`.
 - **Worse**: coming back to the tab reads the whole screen again, and
   the tabs it prefetches. On a text that was eight requests to the api;
-  today it is one.
+  today it is one. On Today it is seven, counted in slice 2, and would
+  be five without `prefetch`.
 
 The learner gains a faster start and nothing else. This is work for the
 person who reads the code.
@@ -131,7 +132,10 @@ files together and lets the end of the name say the role.
   `const text = await readText(textId)`. That file passes on the
   player's cookie, checks the answer against the schema of
   `packages/contracts`, and goes to `/sign-in` on a 401. A failed read
-  throws, and `error.tsx` is drawn.
+  throws, and `error.tsx` is drawn. A page may catch the failure of a
+  read the screen can do without: on Today, failed frames show their
+  own *Try again* and a failed placement hides its offer, while the
+  rest of the screen stays.
 - **To send**, a button calls a function of `api/sendApi.ts` through
   `useSend`. The browser posts to `/api/...`, as today. When the api
   accepts, `router.refresh()` makes the server read the screen again.
