@@ -25,6 +25,6 @@ class AnswerPlacementController {
     return PlacementResponse.of(
         answerPlacement.execute(
             new AnswerPlacementCommand(
-                session.playerId(), WireBand.bandOf(request.band()), request.toAnswers())));
+                session.playerId(), WireBand.toBand(request.band()), request.toAnswers())));
   }
 }

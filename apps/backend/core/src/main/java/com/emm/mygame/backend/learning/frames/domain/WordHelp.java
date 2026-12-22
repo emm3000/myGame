@@ -33,7 +33,7 @@ public class WordHelp {
   }
 
   public WordSupport chooseSupport(LessonWord word, Lesson lesson) {
-    return supportRule.supportOf(word, lesson);
+    return supportRule.chooseSupport(word, lesson);
   }
 
   public List<FrameSpan> readAnchorFrame(LessonWord word) {
@@ -41,7 +41,7 @@ public class WordHelp {
   }
 
   List<FrameSpan> readFrame(LessonWord word, WordFrame frame, Withholding withholding) {
-    List<FrameToken> tokens = frameCatalog.tokensOrWholeFrameOf(word.id(), frame.frame());
-    return frameSupport.spansOf(tokens, withholding);
+    List<FrameToken> tokens = frameCatalog.findTokensOrWholeFrame(word.id(), frame.frame());
+    return frameSupport.buildSpans(tokens, withholding);
   }
 }

@@ -30,13 +30,13 @@ class TextCatalogAdapterTest extends TextCatalogContractTest {
 
   @Test
   void a_homograph_links_to_the_card_its_text_names() {
-    assertThat(texts.tokensOrWholeSentenceOf("text-2", "My neighbor left after dinner."))
+    assertThat(texts.findTokensOrWholeSentence("text-2", "My neighbor left after dinner."))
         .contains(new LinkedText("left", "word-61"));
   }
 
   @Test
   void a_word_its_text_names_in_no_card_sense_is_not_linked() {
-    assertThat(texts.tokensOrWholeSentenceOf("text-2", "Her gift was a glass plate."))
+    assertThat(texts.findTokensOrWholeSentence("text-2", "Her gift was a glass plate."))
         .containsExactly(
             new PlainText("Her "),
             new LinkedText("gift", "word-53"),

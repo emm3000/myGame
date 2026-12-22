@@ -45,7 +45,7 @@ class SignInTest {
   @BeforeEach
   void register_ana() {
     var ana = new Player(ANA, "ana@example.com", Scaffold.ES, 0, null);
-    players.add(ana, passwords.hashOf("piedra-y-oro"), NOW);
+    players.add(ana, passwords.hash("piedra-y-oro"), NOW);
   }
 
   @Test

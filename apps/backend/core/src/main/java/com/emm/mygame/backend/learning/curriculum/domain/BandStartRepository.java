@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface BandStartRepository {
 
-  List<BandStart> startsOf(PlayerId playerId);
+  List<BandStart> findStarts(PlayerId playerId);
 
   void addIfAbsent(PlayerId playerId, BandStart start);
 }

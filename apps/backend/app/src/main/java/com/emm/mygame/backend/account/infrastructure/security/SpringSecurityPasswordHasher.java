@@ -15,11 +15,11 @@ class SpringSecurityPasswordHasher implements PasswordHasher {
 
   SpringSecurityPasswordHasher(PasswordEncoder encoder) {
     this.encoder = encoder;
-    this.decoy = hashOf(randomPassword());
+    this.decoy = hash(randomPassword());
   }
 
   @Override
-  public PasswordHash hashOf(String password) {
+  public PasswordHash hash(String password) {
     return new PasswordHash(encoder.encode(password));
   }
 

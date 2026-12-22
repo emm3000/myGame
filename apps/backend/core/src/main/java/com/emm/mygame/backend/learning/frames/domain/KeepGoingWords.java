@@ -57,13 +57,13 @@ public class KeepGoingWords {
     List<HeldCard> readable =
         snapshot.learner().cards().stream()
             .filter(held -> !(held.card() instanceof EnteredCard))
-            .filter(held -> !cardSchedule.dueInstantOf(held.card()).isBefore(earliestDueAt))
+            .filter(held -> !cardSchedule.computeDueInstant(held.card()).isBefore(earliestDueAt))
             .toList();
     return DayOrder.at(snapshot.readAt()).sort(readable);
   }
 
   private Optional<TaughtCard> findTaughtCard(HeldCard held) {
-    return lessonCatalog.lessonOfWord(held.wordId()).stream()
+    return lessonCatalog.findLessonOfWord(held.wordId()).stream()
         .flatMap(lesson -> lesson.words().stream())
         .filter(word -> word.id().equals(held.wordId()))
         .findFirst()

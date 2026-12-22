@@ -26,7 +26,7 @@ class WordRetentionTest {
 
   @Test
   void a_word_with_no_card_is_not_started() {
-    assertThat(new WordRetention(List.of()).standingOf("school"))
+    assertThat(new WordRetention(List.of()).findStanding("school"))
         .isEqualTo(WordStanding.NOT_STARTED);
   }
 
@@ -131,7 +131,7 @@ class WordRetentionTest {
   }
 
   private static WordStanding standingOf(MemoryCard card) {
-    return new WordRetention(List.of(new HeldCard("school", card))).standingOf("school");
+    return new WordRetention(List.of(new HeldCard("school", card))).findStanding("school");
   }
 
   private static MemoryCard inReview(double stability) {

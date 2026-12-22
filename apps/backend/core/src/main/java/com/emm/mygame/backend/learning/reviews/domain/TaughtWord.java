@@ -9,7 +9,7 @@ public record TaughtWord(Lesson lesson, LessonWord word) {
 
   public static TaughtWord of(String wordId, LessonCatalog lessons) {
     return lessons
-        .lessonOfWord(wordId)
+        .findLessonOfWord(wordId)
         .flatMap(lesson -> taughtIn(lesson, wordId))
         .orElseThrow(UnknownWordException::new);
   }

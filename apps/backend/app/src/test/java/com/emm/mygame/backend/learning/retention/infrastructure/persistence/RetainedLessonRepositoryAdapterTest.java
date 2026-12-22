@@ -40,7 +40,7 @@ class RetainedLessonRepositoryAdapterTest extends SharedPostgres {
         .update();
 
     Instant answered = Instant.parse("2026-12-20T08:00:00.123Z");
-    assertThat(retainedLessons.retainedLessonsOf(AccountRows.ANA))
+    assertThat(retainedLessons.findRetainedLessons(AccountRows.ANA))
         .containsExactly(
             new RetainedLesson("lesson-2", answered), new RetainedLesson("lesson-1", answered));
   }

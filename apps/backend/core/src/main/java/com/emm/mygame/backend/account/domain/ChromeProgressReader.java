@@ -4,5 +4,5 @@ import com.emm.mygame.backend.learning.scaffold.domain.ChromeProgress;
 
 public interface ChromeProgressReader {
 
-  ChromeProgress progressOf(PlayerId playerId);
+  ChromeProgress findProgress(PlayerId playerId);
 }

@@ -8,7 +8,7 @@ public class InMemoryPasswordHasher implements PasswordHasher {
   private final Map<PasswordHash, String> passwords = new HashMap<>();
 
   @Override
-  public PasswordHash hashOf(String password) {
+  public PasswordHash hash(String password) {
     var hash = new PasswordHash("hash-" + (passwords.size() + 1));
     passwords.put(hash, password);
     return hash;

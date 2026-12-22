@@ -26,7 +26,7 @@ class PlacementWordCatalogAdapter implements PlacementWordCatalog {
       if (entry.isGlossedAndDefined()) {
         PlacementWord word = placementWordOf(entry, chromeWordIds.contains(entry.id()));
         bandHeadwords
-            .bandOf(entry.lemma())
+            .findBand(entry.lemma())
             .ifPresent(band -> asked.computeIfAbsent(band, _ -> new ArrayList<>()).add(word));
       }
     }
@@ -35,7 +35,7 @@ class PlacementWordCatalogAdapter implements PlacementWordCatalog {
   }
 
   @Override
-  public List<PlacementWord> placementWordsOf(Band band) {
+  public List<PlacementWord> findPlacementWords(Band band) {
     return words.getOrDefault(band, List.of());
   }
 

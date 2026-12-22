@@ -24,11 +24,12 @@ class CardWords {
                     Collectors.mapping(LexiconEntry::id, Collectors.toUnmodifiableList())));
   }
 
-  Optional<String> wordIdOf(String form, Map<String, String> homographs, List<String> noCardSense) {
+  Optional<String> findWordId(
+      String form, Map<String, String> homographs, List<String> noCardSense) {
     if (noCardSense.contains(HeadwordList.lowerCased(form))) {
       return Optional.empty();
     }
-    return switch (writtenForms.readingOf(form, homographs)) {
+    return switch (writtenForms.readForm(form, homographs)) {
       case KnownWord(String headword) -> onlyCardOf(headword);
       case UnknownForm _, UnnamedHomograph _, ImpossibleHomograph _ -> Optional.empty();
     };

@@ -103,9 +103,9 @@ class DueReviewRatingTransactionTest extends SharedPostgres {
     assertThatThrownBy(() -> transactions.executeWithoutResult(_ -> rateSchool(failingRating)))
         .hasMessage("the log fails");
 
-    assertThat(cards.cardsOf(AccountRows.ANA)).containsExactly(SCHOOL);
-    assertThat(pendingReviews.pendingReviewsOf(AccountRows.ANA)).containsOnlyKeys("school");
-    assertThat(retainedLessons.retainedLessonsOf(AccountRows.ANA)).isEmpty();
+    assertThat(cards.findCards(AccountRows.ANA)).containsExactly(SCHOOL);
+    assertThat(pendingReviews.findPendingReviews(AccountRows.ANA)).containsOnlyKeys("school");
+    assertThat(retainedLessons.findRetainedLessons(AccountRows.ANA)).isEmpty();
   }
 
   @Test
@@ -122,7 +122,7 @@ class DueReviewRatingTransactionTest extends SharedPostgres {
             sql -> assertThat(sql).startsWith("insert into review_log"),
             sql -> assertThat(sql).startsWith("select ").contains(" from retained_lessons"),
             sql -> assertThat(sql).startsWith("insert into retained_lessons"));
-    assertThat(retainedLessons.retainedLessonsOf(AccountRows.ANA))
+    assertThat(retainedLessons.findRetainedLessons(AccountRows.ANA))
         .containsExactly(new RetainedLesson("lesson-1", NOW));
   }
 

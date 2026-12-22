@@ -41,14 +41,14 @@ class DueCardsTest {
             inReview("school", 1),
             inReview("kitchen", 7));
 
-    assertThat(due.countOf(ReviewFormat.RECOGNITION)).isEqualTo(3);
-    assertThat(due.countOf(ReviewFormat.RECALL)).isEqualTo(2);
-    assertThat(due.countOf(ReviewFormat.SENTENCE)).isEqualTo(1);
+    assertThat(due.count(ReviewFormat.RECOGNITION)).isEqualTo(3);
+    assertThat(due.count(ReviewFormat.RECALL)).isEqualTo(2);
+    assertThat(due.count(ReviewFormat.SENTENCE)).isEqualTo(1);
   }
 
   @Test
   void a_format_no_due_card_asks_for_counts_zero() {
-    assertThat(dueCardsOf(inReview("kitchen", 7)).countOf(ReviewFormat.RECALL)).isZero();
+    assertThat(dueCardsOf(inReview("kitchen", 7)).count(ReviewFormat.RECALL)).isZero();
   }
 
   @Test

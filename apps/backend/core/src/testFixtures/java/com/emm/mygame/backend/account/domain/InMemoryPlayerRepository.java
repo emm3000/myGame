@@ -85,7 +85,7 @@ public class InMemoryPlayerRepository implements PlayerRepository {
         });
   }
 
-  public PasswordHash passwordHashOf(PlayerId id) {
+  public PasswordHash findPasswordHash(PlayerId id) {
     return passwordHashes.get(id);
   }
 

@@ -23,12 +23,12 @@ public class InMemoryFrameCatalog implements FrameCatalog {
   }
 
   @Override
-  public List<FrameToken> tokensOrWholeFrameOf(String wordId, String frame) {
+  public List<FrameToken> findTokensOrWholeFrame(String wordId, String frame) {
     return tokens.getOrDefault(new FrameOfWord(wordId, frame), List.of(new PlainText(frame)));
   }
 
   @Override
-  public Set<String> answerFormsOf(String wordId) {
+  public Set<String> findAnswerForms(String wordId) {
     return answerForms.getOrDefault(wordId, Set.of());
   }
 }

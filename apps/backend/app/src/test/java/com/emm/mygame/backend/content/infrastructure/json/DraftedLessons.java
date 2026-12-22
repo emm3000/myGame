@@ -19,7 +19,7 @@ class DraftedLessons {
   DraftedLessons(Path path) {
     this.folder = new LessonFolder(path);
     addEntry("word-off-the-list", "doorbell", "timbre", "a button you press at a door");
-    addChromeLessonOf("word-off-the-list");
+    addChromeLesson("word-off-the-list");
   }
 
   void addRow(Band band, String headword) {
@@ -42,11 +42,11 @@ class DraftedLessons {
             .formatted(id, lemma, gloss, definition));
   }
 
-  void addChromeLessonOf(String wordId) {
+  void addChromeLesson(String wordId) {
     chromeLessonIds.add(lessonOf(wordId));
   }
 
-  String addLaterLessonOf(String wordId) {
+  String addLaterLesson(String wordId) {
     String lessonId = lessonOf(wordId);
     laterLessonIds.add(lessonId);
     return lessonId;

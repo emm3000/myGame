@@ -67,9 +67,9 @@ class ReadPlacementTest {
   private final InMemoryBandStartRepository bandStarts =
       new InMemoryBandStartRepository() {
         @Override
-        public List<BandStart> startsOf(PlayerId playerId) {
+        public List<BandStart> findStarts(PlayerId playerId) {
           touched.add("band starts");
-          return super.startsOf(playerId);
+          return super.findStarts(playerId);
         }
       };
 

@@ -15,7 +15,7 @@ class InMemoryPlayerRepositoryTest extends PlayerRepositoryContractTest {
   }
 
   @Override
-  protected PasswordHash passwordHashOf(PlayerId id) {
-    return players.passwordHashOf(id);
+  protected PasswordHash findPasswordHash(PlayerId id) {
+    return players.findPasswordHash(id);
   }
 }

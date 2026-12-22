@@ -50,7 +50,7 @@ public class SignUp {
 
   @Transactional
   public SignedUp execute(SignUpCommand command) {
-    PasswordHash hash = passwords.hashOf(command.password().value());
+    PasswordHash hash = passwords.hash(command.password().value());
     Instant now = clock.instant();
     var player = new Player(ids.newId(), command.email().value(), command.scaffold(), 0, null);
     players.add(player, hash, now);

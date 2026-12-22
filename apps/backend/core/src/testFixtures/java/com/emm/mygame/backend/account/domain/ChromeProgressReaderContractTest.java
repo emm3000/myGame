@@ -25,13 +25,14 @@ public abstract class ChromeProgressReaderContractTest {
     retainLesson(ANA, "lesson-1");
     retainLesson(ANA, "lesson-2");
 
-    assertThat(chromeProgress().progressOf(ANA))
+    assertThat(chromeProgress().findProgress(ANA))
         .isEqualTo(new ChromeProgress(Set.of("word-1", "word-2"), Set.of("lesson-1", "lesson-2")));
   }
 
   @Test
   void answers_an_empty_progress_for_a_player_who_holds_nothing() {
-    assertThat(chromeProgress().progressOf(ANA)).isEqualTo(new ChromeProgress(Set.of(), Set.of()));
+    assertThat(chromeProgress().findProgress(ANA))
+        .isEqualTo(new ChromeProgress(Set.of(), Set.of()));
   }
 
   @Test
@@ -41,7 +42,7 @@ public abstract class ChromeProgressReaderContractTest {
     holdCard(BRUNO, "word-2");
     retainLesson(BRUNO, "lesson-2");
 
-    assertThat(chromeProgress().progressOf(ANA))
+    assertThat(chromeProgress().findProgress(ANA))
         .isEqualTo(new ChromeProgress(Set.of("word-1"), Set.of("lesson-1")));
   }
 }

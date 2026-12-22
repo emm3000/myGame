@@ -13,7 +13,7 @@ class SecureRandomSource implements RandomSource {
   private final SecureRandom random = new SecureRandom();
 
   @Override
-  public <T> List<T> sampleOf(List<T> items, int count) {
+  public <T> List<T> sample(List<T> items, int count) {
     if (count > items.size()) {
       throw new IllegalArgumentException(
           "Cannot sample " + count + " of " + items.size() + " items");

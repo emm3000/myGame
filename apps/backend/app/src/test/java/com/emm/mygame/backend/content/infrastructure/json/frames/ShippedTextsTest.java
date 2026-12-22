@@ -30,7 +30,7 @@ class ShippedTextsTest extends SharedPostgres {
   }
 
   private String joined(String textId, String sentence) {
-    return textCatalog.tokensOrWholeSentenceOf(textId, sentence).stream()
+    return textCatalog.findTokensOrWholeSentence(textId, sentence).stream()
         .map(FrameToken::text)
         .collect(Collectors.joining());
   }

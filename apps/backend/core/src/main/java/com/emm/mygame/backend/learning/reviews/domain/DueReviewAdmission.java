@@ -23,13 +23,13 @@ public class DueReviewAdmission {
 
   public DueReview admit(PlayerId playerId, String wordId, Instant now) {
     TaughtWord taught = TaughtWord.of(wordId, lessons);
-    List<HeldCard> learnerCards = cards.cardsOf(playerId);
+    List<HeldCard> learnerCards = cards.findCards(playerId);
     HeldCard held =
         learnerCards.stream()
             .filter(card -> card.wordId().equals(wordId))
             .findFirst()
             .orElseThrow(WordNotHeldException::new);
-    Instant dueAt = new CardSchedule(terms).dueInstantOf(held.card());
+    Instant dueAt = new CardSchedule(terms).computeDueInstant(held.card());
     if (dueAt.isAfter(now)) {
       throw new ReviewNotDueException(dueAt);
     }

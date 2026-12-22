@@ -15,12 +15,12 @@ final class FrameScanner {
 
   private FrameScanner() {}
 
-  static List<FrameToken> tokensOf(String text, WordLinker linker) {
+  static List<FrameToken> scan(String text, WordLinker linker) {
     List<FrameToken> tokens = new ArrayList<>();
     int plainFrom = 0;
     Matcher forms = FORM.matcher(text);
     while (forms.find()) {
-      Optional<String> wordId = linker.wordIdOf(forms.group(), forms.start());
+      Optional<String> wordId = linker.findWordId(forms.group(), forms.start());
       if (wordId.isPresent()) {
         addPlainText(tokens, text.substring(plainFrom, forms.start()));
         tokens.add(new LinkedText(forms.group(), wordId.orElseThrow()));

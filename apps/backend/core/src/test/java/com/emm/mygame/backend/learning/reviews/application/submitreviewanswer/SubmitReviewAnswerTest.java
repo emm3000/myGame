@@ -222,7 +222,7 @@ class SubmitReviewAnswerTest {
   }
 
   private void assertThatFlowerWasNotRated(MemoryCard card) {
-    assertThat(cards.cardsOf(ANA)).containsExactly(new HeldCard(FLOWER, card));
+    assertThat(cards.findCards(ANA)).containsExactly(new HeldCard(FLOWER, card));
     assertThat(reviewLog.entries()).isEmpty();
   }
 

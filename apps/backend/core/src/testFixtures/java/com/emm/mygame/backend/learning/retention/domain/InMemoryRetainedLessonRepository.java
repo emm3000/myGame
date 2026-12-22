@@ -15,7 +15,7 @@ public class InMemoryRetainedLessonRepository implements RetainedLessonRepositor
   private final Map<PlayerId, Map<String, RetainedLesson>> retainedLessons = new HashMap<>();
 
   @Override
-  public List<RetainedLesson> retainedLessonsOf(PlayerId playerId) {
+  public List<RetainedLesson> findRetainedLessons(PlayerId playerId) {
     return retainedLessons.getOrDefault(playerId, Map.of()).values().stream()
         .sorted(BY_INSTANT_THEN_LESSON_ID)
         .toList();

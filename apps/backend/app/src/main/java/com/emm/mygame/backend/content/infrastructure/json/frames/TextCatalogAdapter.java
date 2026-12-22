@@ -29,7 +29,7 @@ class TextCatalogAdapter implements TextCatalog {
   }
 
   @Override
-  public List<FrameToken> tokensOrWholeSentenceOf(String textId, String sentence) {
+  public List<FrameToken> findTokensOrWholeSentence(String textId, String sentence) {
     return tokensByTextId
         .getOrDefault(textId, Map.of())
         .getOrDefault(sentence, List.of(new PlainText(sentence)));
@@ -42,10 +42,10 @@ class TextCatalogAdapter implements TextCatalog {
   private static Map<String, List<FrameToken>> tokensBySentenceOf(
       TextsFile.Entry entry, CardWords cardWords) {
     WordLinker byForm =
-        (form, _) -> cardWords.wordIdOf(form, entry.homographs(), entry.noCardSense());
+        (form, _) -> cardWords.findWordId(form, entry.homographs(), entry.noCardSense());
     Map<String, List<FrameToken>> tokensBySentence = new HashMap<>();
     for (String sentence : entry.sentences()) {
-      tokensBySentence.put(sentence, FrameScanner.tokensOf(sentence, byForm));
+      tokensBySentence.put(sentence, FrameScanner.scan(sentence, byForm));
     }
     return Map.copyOf(tokensBySentence);
   }

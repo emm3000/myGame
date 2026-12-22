@@ -24,6 +24,6 @@ class ReadLearnerSnapshotController {
   LearnerOverviewResponse readLearner(@AuthenticationPrincipal Session session) {
     LearnerSnapshot snapshot =
         readLearnerSnapshot.execute(new ReadLearnerSnapshotCommand(session.playerId()));
-    return answers.overviewFrom(snapshot);
+    return answers.buildOverview(snapshot);
   }
 }

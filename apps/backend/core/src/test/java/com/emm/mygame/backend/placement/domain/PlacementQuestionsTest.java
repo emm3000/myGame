@@ -124,7 +124,7 @@ class PlacementQuestionsTest {
   }
 
   private List<PlacementQuestion> ask(Scaffold scaffold, List<String> wordIds) {
-    return questions.questionsOf(new PlacementSample(Band.ONE, wordIds), scaffold);
+    return questions.buildQuestions(new PlacementSample(Band.ONE, wordIds), scaffold);
   }
 
   private List<String> firstOfferedIds(Scaffold scaffold, String... wordIds) {

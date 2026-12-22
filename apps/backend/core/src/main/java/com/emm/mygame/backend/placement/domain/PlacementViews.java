@@ -20,7 +20,7 @@ public class PlacementViews {
     this.questions = questions;
   }
 
-  public PlacementView viewOf(PlayerId playerId, Placement placement) {
+  public PlacementView buildView(PlayerId playerId, Placement placement) {
     return switch (placement) {
       case SkippedPlacement _ -> new ClosedPlacement(List.of());
       case TakenPlacement taken -> viewOfTaken(playerId, taken);
@@ -29,7 +29,7 @@ public class PlacementViews {
 
   private PlacementView viewOfTaken(PlayerId playerId, TakenPlacement taken) {
     return taken
-        .askedSample(bandStarts.startsOf(playerId))
+        .askedSample(bandStarts.findStarts(playerId))
         .map(asked -> viewAsking(asked, scaffoldOf(playerId), taken.scores()))
         .orElseGet(() -> new ClosedPlacement(taken.scores()));
   }
@@ -37,7 +37,7 @@ public class PlacementViews {
   private PlacementView viewAsking(
       PlacementSample asked, Scaffold scaffold, List<PlacementScore> scores) {
     return new AskingPlacement(
-        asked.band(), questions.questionsOf(asked, scaffold), scaffold, scores);
+        asked.band(), questions.buildQuestions(asked, scaffold), scaffold, scores);
   }
 
   private Scaffold scaffoldOf(PlayerId playerId) {

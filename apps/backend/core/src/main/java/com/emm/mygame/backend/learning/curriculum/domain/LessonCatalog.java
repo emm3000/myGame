@@ -7,9 +7,9 @@ public interface LessonCatalog {
 
   List<Lesson> lessons();
 
-  Optional<Lesson> lessonOf(String lessonId);
+  Optional<Lesson> findLesson(String lessonId);
 
-  Optional<Lesson> lessonOfWord(String wordId);
+  Optional<Lesson> findLessonOfWord(String wordId);
 
   boolean isHeadword(String word);
 }

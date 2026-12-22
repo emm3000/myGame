@@ -23,7 +23,7 @@ public record RecognitionChoices(Lesson lesson, Set<String> heldWordIds) {
     heldWordIds = Set.copyOf(heldWordIds);
   }
 
-  public List<RecognitionChoice> choicesOf(LessonWord asked, MemoryCard card) {
+  public List<RecognitionChoice> offerChoices(LessonWord asked, MemoryCard card) {
     Instant key = card.keyInstant();
     Stream<HashedWord> others =
         lesson.words().stream()

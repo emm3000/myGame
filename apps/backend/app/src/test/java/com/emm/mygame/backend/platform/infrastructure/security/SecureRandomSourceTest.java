@@ -19,7 +19,7 @@ class SecureRandomSourceTest extends RandomSourceContractTest {
   @Test
   void every_item_can_be_drawn() {
     Stream<String> drawn =
-        Stream.generate(() -> random.sampleOf(HEADWORDS, 1))
+        Stream.generate(() -> random.sample(HEADWORDS, 1))
             .limit(400)
             .flatMap(sample -> sample.stream());
 

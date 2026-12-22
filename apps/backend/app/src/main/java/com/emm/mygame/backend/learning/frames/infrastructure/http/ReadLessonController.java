@@ -26,6 +26,6 @@ class ReadLessonController {
       @PathVariable String lessonId, @AuthenticationPrincipal Session session) {
     LearnerSnapshot snapshot =
         readLearnerSnapshot.execute(new ReadLearnerSnapshotCommand(session.playerId()));
-    return LessonReadingResponse.of(lessonReadings.readingOf(lessonId, snapshot));
+    return LessonReadingResponse.of(lessonReadings.readLesson(lessonId, snapshot));
   }
 }

@@ -8,7 +8,7 @@ public interface PendingReviewRepository {
 
   Optional<PendingReview> find(PlayerId playerId, String wordId);
 
-  Map<String, PendingReview> pendingReviewsOf(PlayerId playerId);
+  Map<String, PendingReview> findPendingReviews(PlayerId playerId);
 
   void saveAll(PlayerId playerId, Map<String, PendingReview> pendingReviews);
 

@@ -7,7 +7,7 @@ final class WireBand {
 
   private WireBand() {}
 
-  static Band bandOf(double number) {
+  static Band toBand(double number) {
     return Arrays.stream(Band.values())
         .filter(band -> band.number() == number)
         .findFirst()

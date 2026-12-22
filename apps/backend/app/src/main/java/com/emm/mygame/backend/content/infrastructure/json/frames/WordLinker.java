@@ -5,5 +5,5 @@ import java.util.Optional;
 @FunctionalInterface
 interface WordLinker {
 
-  Optional<String> wordIdOf(String form, int startsAt);
+  Optional<String> findWordId(String form, int startsAt);
 }

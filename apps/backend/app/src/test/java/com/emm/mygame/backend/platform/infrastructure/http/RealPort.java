@@ -40,7 +40,7 @@ public final class RealPort {
     }
   }
 
-  static String statusLineOf(int port, String headerLine) throws IOException {
+  static String readStatusLine(int port, String headerLine) throws IOException {
     String request = "GET /health HTTP/1.1\r\nHost: " + ADDRESS + "\r\n" + headerLine + "\r\n\r\n";
     try (Socket socket = new Socket()) {
       socket.setSoTimeout(5_000);

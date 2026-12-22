@@ -9,7 +9,7 @@ class PlacementKindConverter implements AttributeConverter<PlacementKind, String
 
   @Override
   public String convertToDatabaseColumn(PlacementKind kind) {
-    return labelOf(kind);
+    return toLabel(kind);
   }
 
   @Override
@@ -17,7 +17,7 @@ class PlacementKindConverter implements AttributeConverter<PlacementKind, String
     return PlacementKind.valueOf(label.toUpperCase(Locale.ROOT));
   }
 
-  static String labelOf(PlacementKind kind) {
+  static String toLabel(PlacementKind kind) {
     return kind.name().toLowerCase(Locale.ROOT);
   }
 }

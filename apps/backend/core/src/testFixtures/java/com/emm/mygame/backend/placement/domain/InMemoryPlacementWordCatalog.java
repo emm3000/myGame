@@ -15,7 +15,7 @@ public class InMemoryPlacementWordCatalog implements PlacementWordCatalog {
   }
 
   @Override
-  public List<PlacementWord> placementWordsOf(Band band) {
+  public List<PlacementWord> findPlacementWords(Band band) {
     return List.copyOf(words.getOrDefault(band, List.of()));
   }
 }

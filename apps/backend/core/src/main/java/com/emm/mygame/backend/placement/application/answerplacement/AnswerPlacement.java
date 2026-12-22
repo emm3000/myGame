@@ -49,14 +49,14 @@ public class AnswerPlacement {
     TakenPlacement placement = takenPlacementOf(playerId);
     PlacementSample asked =
         placement
-            .askedSample(bandStarts.startsOf(playerId))
+            .askedSample(bandStarts.findStarts(playerId))
             .filter(sample -> sample.band() == command.band())
             .orElseThrow(PlacementBandNotAskedException::new);
     int rightCount =
-        command.answers().rightCountOf(questions.questionsOf(asked, scaffoldOf(playerId)));
+        command.answers().countRightAnswers(questions.buildQuestions(asked, scaffoldOf(playerId)));
     var score = new PlacementScore(command.band(), rightCount, clock.instant());
     placements.addScore(playerId, score);
-    return views.viewOf(playerId, placement.scoredWith(score));
+    return views.buildView(playerId, placement.scoredWith(score));
   }
 
   private TakenPlacement takenPlacementOf(PlayerId playerId) {

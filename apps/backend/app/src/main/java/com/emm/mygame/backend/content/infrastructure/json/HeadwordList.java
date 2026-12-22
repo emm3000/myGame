@@ -45,7 +45,7 @@ public record HeadwordList(Map<String, Band> bands) {
     return text.toLowerCase(Locale.ROOT);
   }
 
-  Optional<Band> bandOf(String lemma) {
+  Optional<Band> findBand(String lemma) {
     return Optional.ofNullable(bands.get(lowerCased(lemma)));
   }
 

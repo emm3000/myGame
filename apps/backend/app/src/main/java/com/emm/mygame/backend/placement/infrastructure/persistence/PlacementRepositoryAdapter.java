@@ -82,7 +82,7 @@ class PlacementRepositoryAdapter implements PlacementRepository {
 
   private void insert(PlayerId playerId, PlacementKind kind, Instant decidedAt) {
     int inserted =
-        placements.addIfAbsent(playerId.value(), PlacementKindConverter.labelOf(kind), decidedAt);
+        placements.addIfAbsent(playerId.value(), PlacementKindConverter.toLabel(kind), decidedAt);
     if (inserted == 0) {
       throw new PlacementAlreadyStoredException();
     }

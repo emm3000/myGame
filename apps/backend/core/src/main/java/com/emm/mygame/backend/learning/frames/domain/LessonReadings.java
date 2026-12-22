@@ -29,10 +29,10 @@ public class LessonReadings {
     this.keptWordRule = keptWordRule;
   }
 
-  public LessonReading readingOf(String lessonId, LearnerSnapshot snapshot) {
-    Lesson lesson = lessonCatalog.lessonOf(lessonId).orElseThrow(LessonNotFoundException::new);
+  public LessonReading readLesson(String lessonId, LearnerSnapshot snapshot) {
+    Lesson lesson = lessonCatalog.findLesson(lessonId).orElseThrow(LessonNotFoundException::new);
     StoredLearner learner = snapshot.learner();
-    Set<String> keptWordIds = keptWordRule.keptWordIdsOf(learner.cards(), snapshot.readAt());
+    Set<String> keptWordIds = keptWordRule.chooseKeptWordIds(learner.cards(), snapshot.readAt());
     var wordHelp = new WordHelp(learner, lessonCatalog, bandCatalog, frameCatalog);
     List<ReadableWord> shown =
         lesson.words().stream()

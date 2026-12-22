@@ -66,7 +66,7 @@ class PlacementWordCatalogAdapterTest {
 
   @Test
   void a_word_of_a_chrome_lesson_is_chrome() throws IOException {
-    assertThat(placementWords().placementWordsOf(Band.ONE))
+    assertThat(placementWords().findPlacementWords(Band.ONE))
         .filteredOn(PlacementWord::isChrome)
         .extracting(PlacementWord::headword)
         .containsExactly("home");
@@ -78,13 +78,13 @@ class PlacementWordCatalogAdapterTest {
     folder.replace("grammar.json", "\"my\"", "\"Story\"");
     List<String> listed =
         new BandCatalogAdapter(folder.read())
-            .wordsOfBand(band).stream().map(BandWord::headword).toList();
+            .findWordsOfBand(band).stream().map(BandWord::headword).toList();
 
     assertThat(listed).containsAll(headwordsOf(band));
   }
 
   private List<String> headwordsOf(Band band) throws IOException {
-    return placementWords().placementWordsOf(band).stream().map(PlacementWord::headword).toList();
+    return placementWords().findPlacementWords(band).stream().map(PlacementWord::headword).toList();
   }
 
   private PlacementWordCatalog placementWords() throws IOException {
@@ -105,7 +105,7 @@ class PlacementWordCatalogAdapterTest {
       lessons.addRow(band, word.headword());
       lessons.addEntry(word.id(), word.word(), word.gloss(), word.definition());
       if (word.isChrome()) {
-        lessons.addChromeLessonOf(word.id());
+        lessons.addChromeLesson(word.id());
       }
     }
 

@@ -24,20 +24,20 @@ class FrameCatalogAdapter implements FrameCatalog {
     for (LessonOfFiles lesson : files.lessons()) {
       for (LexiconEntry word : lesson.words()) {
         tokensByWordId.put(word.id(), tokensByFrameOf(word, cardWords));
-        answerFormsByWordId.put(word.id(), answerForms.formsOf(word));
+        answerFormsByWordId.put(word.id(), answerForms.findForms(word));
       }
     }
   }
 
   @Override
-  public List<FrameToken> tokensOrWholeFrameOf(String wordId, String frame) {
+  public List<FrameToken> findTokensOrWholeFrame(String wordId, String frame) {
     return tokensByWordId
         .getOrDefault(wordId, Map.of())
         .getOrDefault(frame, List.of(new PlainText(frame)));
   }
 
   @Override
-  public Set<String> answerFormsOf(String wordId) {
+  public Set<String> findAnswerForms(String wordId) {
     return answerFormsByWordId.getOrDefault(wordId, Set.of());
   }
 
@@ -47,12 +47,12 @@ class FrameCatalogAdapter implements FrameCatalog {
     for (LexiconFrame frame : word.frames()) {
       FrameGap gap = FrameGap.of(frame);
       WordLinker byForm =
-          (form, _) -> cardWords.wordIdOf(form, word.homographs(), frame.noCardSense());
+          (form, _) -> cardWords.findWordId(form, word.homographs(), frame.noCardSense());
       WordLinker byPlaceThenForm =
           (form, startsAt) ->
-              gap.holds(startsAt) ? Optional.of(word.id()) : byForm.wordIdOf(form, startsAt);
-      tokensByFrame.put(frame.frame(), FrameScanner.tokensOf(frame.frame(), byPlaceThenForm));
-      tokensByFrame.put(frame.gappedFrame(), FrameScanner.tokensOf(frame.gappedFrame(), byForm));
+              gap.holds(startsAt) ? Optional.of(word.id()) : byForm.findWordId(form, startsAt);
+      tokensByFrame.put(frame.frame(), FrameScanner.scan(frame.frame(), byPlaceThenForm));
+      tokensByFrame.put(frame.gappedFrame(), FrameScanner.scan(frame.gappedFrame(), byForm));
     }
     return Map.copyOf(tokensByFrame);
   }

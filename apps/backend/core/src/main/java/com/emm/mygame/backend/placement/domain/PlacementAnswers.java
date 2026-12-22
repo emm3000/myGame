@@ -9,7 +9,7 @@ public record PlacementAnswers(List<PlacementAnswer> answers) {
     answers = List.copyOf(answers);
   }
 
-  public int rightCountOf(List<PlacementQuestion> questions) {
+  public int countRightAnswers(List<PlacementQuestion> questions) {
     if (answers.size() != questions.size()) {
       throw new InvalidPlacementAnswersException();
     }

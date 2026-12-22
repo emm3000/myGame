@@ -7,8 +7,8 @@ record ReviewFormatCountsResponse(int recognition, int recall, int sentence) {
 
   static ReviewFormatCountsResponse of(DueCards due) {
     return new ReviewFormatCountsResponse(
-        due.countOf(ReviewFormat.RECOGNITION),
-        due.countOf(ReviewFormat.RECALL),
-        due.countOf(ReviewFormat.SENTENCE));
+        due.count(ReviewFormat.RECOGNITION),
+        due.count(ReviewFormat.RECALL),
+        due.count(ReviewFormat.SENTENCE));
   }
 }

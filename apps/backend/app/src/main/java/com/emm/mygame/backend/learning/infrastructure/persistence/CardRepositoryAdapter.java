@@ -19,7 +19,7 @@ class CardRepositoryAdapter implements CardRepository {
   }
 
   @Override
-  public List<HeldCard> cardsOf(PlayerId playerId) {
+  public List<HeldCard> findCards(PlayerId playerId) {
     return cards.findByIdPlayerId(playerId.value()).stream()
         .map(CardMapper::toDomain)
         .sorted(Comparator.comparing(HeldCard::wordId))

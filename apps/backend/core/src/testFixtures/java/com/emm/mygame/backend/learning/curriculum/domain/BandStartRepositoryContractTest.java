@@ -26,7 +26,7 @@ public abstract class BandStartRepositoryContractTest {
 
   @Test
   void answers_no_start_for_a_player_who_started_no_band() {
-    assertThat(starts().startsOf(ANA)).isEmpty();
+    assertThat(starts().findStarts(ANA)).isEmpty();
   }
 
   @Test
@@ -35,7 +35,7 @@ public abstract class BandStartRepositoryContractTest {
     starts().addIfAbsent(ANA, FIRST_BAND);
     starts().addIfAbsent(ANA, SECOND_BAND);
 
-    assertThat(starts().startsOf(ANA)).containsExactly(FIRST_BAND, SECOND_BAND, THIRD_BAND);
+    assertThat(starts().findStarts(ANA)).containsExactly(FIRST_BAND, SECOND_BAND, THIRD_BAND);
   }
 
   @Test
@@ -43,7 +43,7 @@ public abstract class BandStartRepositoryContractTest {
     starts().addIfAbsent(ANA, FIRST_BAND);
     starts().addIfAbsent(BRUNO, SECOND_BAND);
 
-    assertThat(starts().startsOf(ANA)).containsExactly(FIRST_BAND);
+    assertThat(starts().findStarts(ANA)).containsExactly(FIRST_BAND);
   }
 
   @Test
@@ -52,7 +52,7 @@ public abstract class BandStartRepositoryContractTest {
 
     starts().addIfAbsent(ANA, LATER_START_OF_THE_FIRST_BAND);
 
-    assertThat(starts().startsOf(ANA)).containsExactly(FIRST_BAND);
+    assertThat(starts().findStarts(ANA)).containsExactly(FIRST_BAND);
   }
 
   @Test
@@ -61,8 +61,8 @@ public abstract class BandStartRepositoryContractTest {
 
     starts().addIfAbsent(ANA, LATER_START_OF_THE_FIRST_BAND);
 
-    assertThat(starts().startsOf(ANA)).containsExactly(LATER_START_OF_THE_FIRST_BAND);
-    assertThat(starts().startsOf(BRUNO)).containsExactly(FIRST_BAND);
+    assertThat(starts().findStarts(ANA)).containsExactly(LATER_START_OF_THE_FIRST_BAND);
+    assertThat(starts().findStarts(BRUNO)).containsExactly(FIRST_BAND);
   }
 
   @Test
@@ -70,7 +70,7 @@ public abstract class BandStartRepositoryContractTest {
     var startedMidSecond = new BandStart(Band.ONE, Instant.parse("2026-12-20T08:00:00.123Z"));
     starts().addIfAbsent(ANA, startedMidSecond);
 
-    assertThat(starts().startsOf(ANA)).containsExactly(startedMidSecond);
+    assertThat(starts().findStarts(ANA)).containsExactly(startedMidSecond);
   }
 
   @Test
@@ -78,7 +78,7 @@ public abstract class BandStartRepositoryContractTest {
     starts()
         .addIfAbsent(ANA, new BandStart(Band.ONE, Instant.parse("2026-12-20T08:00:00.123999Z")));
 
-    assertThat(starts().startsOf(ANA))
+    assertThat(starts().findStarts(ANA))
         .containsExactly(new BandStart(Band.ONE, Instant.parse("2026-12-20T08:00:00.123Z")));
   }
 }

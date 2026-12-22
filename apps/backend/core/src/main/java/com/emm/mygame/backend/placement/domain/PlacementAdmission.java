@@ -20,7 +20,7 @@ public class PlacementAdmission {
     if (placements.find(playerId).isPresent()) {
       throw new PlacementAlreadyTakenException();
     }
-    if (!offer.isOfferedAfter(bandStarts.startsOf(playerId))) {
+    if (!offer.isOfferedAfter(bandStarts.findStarts(playerId))) {
       throw new PlacementNotOfferedException();
     }
   }

@@ -67,13 +67,13 @@ class LessonReadingsTest {
 
   @Test
   void refuses_a_lesson_the_curriculum_lacks() {
-    assertThatThrownBy(() -> readings.readingOf("lesson-9", newLearner()))
+    assertThatThrownBy(() -> readings.readLesson("lesson-9", newLearner()))
         .isInstanceOf(LessonNotFoundException.class);
   }
 
   @Test
   void a_word_carries_its_support_with_its_anchor_frame() {
-    assertThat(readings.readingOf("lesson-2", newLearner()).words())
+    assertThat(readings.readLesson("lesson-2", newLearner()).words())
         .first()
         .isEqualTo(
             new ReadableWord(
@@ -89,7 +89,7 @@ class LessonReadingsTest {
 
   @Test
   void a_lesson_never_studied_is_read_whole() {
-    LessonReading reading = readings.readingOf("lesson-2", newLearner());
+    LessonReading reading = readings.readLesson("lesson-2", newLearner());
 
     assertThat(reading.lessonId()).isEqualTo("lesson-2");
     assertThat(reading.words())
@@ -100,7 +100,7 @@ class LessonReadingsTest {
 
   @Test
   void a_word_kept_for_its_review_is_counted_in_place_of_being_named() {
-    LessonReading reading = readings.readingOf("lesson-2", learnerHolding(dueToday("word-2")));
+    LessonReading reading = readings.readLesson("lesson-2", learnerHolding(dueToday("word-2")));
 
     assertThat(reading.words()).extracting(ReadableWord::wordId).containsExactly("word-3");
     assertThat(reading.keptCount()).isEqualTo(1);
@@ -114,7 +114,7 @@ class LessonReadingsTest {
 
   @Test
   void a_word_kept_in_another_lesson_is_not_counted() {
-    assertThat(readings.readingOf("lesson-2", learnerHolding(dueToday("word-1"))).keptCount())
+    assertThat(readings.readLesson("lesson-2", learnerHolding(dueToday("word-1"))).keptCount())
         .isZero();
   }
 
@@ -129,7 +129,7 @@ class LessonReadingsTest {
   }
 
   private List<SupportPlace> shownIn(String lessonId, LearnerSnapshot snapshot) {
-    return readings.readingOf(lessonId, snapshot).words().stream()
+    return readings.readLesson(lessonId, snapshot).words().stream()
         .map(word -> word.support().shown())
         .toList();
   }

@@ -11,7 +11,7 @@ public final class WireInstant {
 
   private WireInstant() {}
 
-  public static String textOf(Instant instant) {
+  public static String toText(Instant instant) {
     return WITH_MILLISECONDS.format(instant);
   }
 }

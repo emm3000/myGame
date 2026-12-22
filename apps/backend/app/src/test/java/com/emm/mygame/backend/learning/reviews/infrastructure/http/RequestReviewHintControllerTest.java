@@ -85,7 +85,7 @@ class RequestReviewHintControllerTest extends SharedPostgres {
 
     assertThat(hintDinner()).hasStatus(409);
 
-    assertThat(pendingReviews.pendingReviewsOf(AccountRows.ANA)).isEmpty();
+    assertThat(pendingReviews.findPendingReviews(AccountRows.ANA)).isEmpty();
   }
 
   private void holdDinnerReviewedAt(Instant lastReviewAt) {

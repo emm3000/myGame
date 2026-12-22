@@ -17,22 +17,22 @@ public abstract class LessonCatalogContractTest {
 
   @Test
   void a_lesson_is_found_by_its_id() {
-    assertThat(recordedLessons().lessonOf("lesson-2")).map(Lesson::id).contains("lesson-2");
+    assertThat(recordedLessons().findLesson("lesson-2")).map(Lesson::id).contains("lesson-2");
   }
 
   @Test
   void an_id_no_lesson_has_finds_none() {
-    assertThat(recordedLessons().lessonOf("lesson-900")).isEmpty();
+    assertThat(recordedLessons().findLesson("lesson-900")).isEmpty();
   }
 
   @Test
   void a_lesson_is_found_by_any_word_it_teaches() {
-    assertThat(recordedLessons().lessonOfWord("word-32")).map(Lesson::id).contains("lesson-3");
+    assertThat(recordedLessons().findLessonOfWord("word-32")).map(Lesson::id).contains("lesson-3");
   }
 
   @Test
   void a_word_no_lesson_teaches_finds_none() {
-    assertThat(recordedLessons().lessonOfWord("word-4")).isEmpty();
+    assertThat(recordedLessons().findLessonOfWord("word-4")).isEmpty();
   }
 
   @Test

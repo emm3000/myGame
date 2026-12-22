@@ -42,12 +42,12 @@ class BandCatalogAdapter implements BandCatalog {
   }
 
   @Override
-  public Optional<Band> bandOfLesson(String lessonId) {
+  public Optional<Band> findBandOfLesson(String lessonId) {
     return Optional.ofNullable(lessonBands.get(lessonId));
   }
 
   @Override
-  public List<BandWord> wordsOfBand(Band band) {
+  public List<BandWord> findWordsOfBand(Band band) {
     return words.getOrDefault(band, List.of());
   }
 
@@ -58,7 +58,7 @@ class BandCatalogAdapter implements BandCatalog {
 
   private static Band bandOf(LessonOfFiles lesson, HeadwordList headwords) {
     return lesson.words().stream()
-        .map(word -> headwords.bandOf(word.lemma()))
+        .map(word -> headwords.findBand(word.lemma()))
         .flatMap(Optional::stream)
         .min(Comparator.naturalOrder())
         .orElseThrow(

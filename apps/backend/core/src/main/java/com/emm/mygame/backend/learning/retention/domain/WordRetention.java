@@ -18,7 +18,7 @@ public class WordRetention {
                     HeldCard::wordId, held -> new CardRetention(held.card())));
   }
 
-  public WordStanding standingOf(String wordId) {
+  public WordStanding findStanding(String wordId) {
     CardRetention card = cardsByWordId.get(wordId);
     return card == null ? WordStanding.NOT_STARTED : card.standing();
   }

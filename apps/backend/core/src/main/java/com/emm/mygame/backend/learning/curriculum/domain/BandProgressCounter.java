@@ -31,14 +31,14 @@ public class BandProgressCounter {
 
   private Optional<LessonWord> findWord(String wordId) {
     return lessonCatalog
-        .lessonOfWord(wordId)
+        .findLessonOfWord(wordId)
         .flatMap(
             lesson -> lesson.words().stream().filter(word -> word.id().equals(wordId)).findFirst());
   }
 
   private BandProgress measureProgress(Band band, Set<String> heldHeadwords) {
     List<BandWord> cardWords =
-        bandCatalog.wordsOfBand(band).stream().filter(word -> !word.isChrome()).toList();
+        bandCatalog.findWordsOfBand(band).stream().filter(word -> !word.isChrome()).toList();
     long count = cardWords.stream().filter(word -> heldHeadwords.contains(word.headword())).count();
     return new BandProgress(band, (int) count, cardWords.size());
   }

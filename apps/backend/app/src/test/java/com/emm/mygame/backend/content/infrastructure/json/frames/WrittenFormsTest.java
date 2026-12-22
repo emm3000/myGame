@@ -115,6 +115,6 @@ class WrittenFormsTest {
 
   private Reading readingOf(String form, Map<String, String> homographs) throws IOException {
     LessonFiles files = folder.read();
-    return new WrittenForms(files.teachingList(), files.lexicon()).readingOf(form, homographs);
+    return new WrittenForms(files.teachingList(), files.lexicon()).readForm(form, homographs);
   }
 }

@@ -12,21 +12,21 @@ public abstract class PasswordHasherContractTest {
 
   @Test
   void matches_the_password_a_hash_was_made_from() {
-    PasswordHash stored = passwords().hashOf(PASSWORD);
+    PasswordHash stored = passwords().hash(PASSWORD);
 
     assertThat(passwords().matches(stored, PASSWORD)).isTrue();
   }
 
   @Test
   void refuses_another_password() {
-    PasswordHash stored = passwords().hashOf(PASSWORD);
+    PasswordHash stored = passwords().hash(PASSWORD);
 
     assertThat(passwords().matches(stored, "another-test-password")).isFalse();
   }
 
   @Test
   void hashes_one_password_to_a_new_hash_each_time() {
-    assertThat(passwords().hashOf(PASSWORD).equals(passwords().hashOf(PASSWORD))).isFalse();
+    assertThat(passwords().hash(PASSWORD).equals(passwords().hash(PASSWORD))).isFalse();
   }
 
   @Test

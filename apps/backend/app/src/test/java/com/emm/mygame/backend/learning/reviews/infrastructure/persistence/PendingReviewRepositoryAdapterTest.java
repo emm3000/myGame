@@ -68,7 +68,7 @@ class PendingReviewRepositoryAdapterTest extends SharedPostgres {
         AccountRows.ANA, Map.of("school", PendingReview.fresh(), "food", PendingReview.fresh()));
 
     assertThat(STATEMENTS).singleElement().asString().startsWith("insert into pending_reviews");
-    assertThat(pendingReviews.pendingReviewsOf(AccountRows.ANA)).hasSize(2);
+    assertThat(pendingReviews.findPendingReviews(AccountRows.ANA)).hasSize(2);
   }
 
   @Test

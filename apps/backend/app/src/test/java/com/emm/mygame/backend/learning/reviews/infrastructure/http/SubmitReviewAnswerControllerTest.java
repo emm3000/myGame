@@ -74,12 +74,12 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   @ParameterizedTest
   @CsvSource({RECOGNIZED + ", 409", RECALLED + ", 500"})
   void an_answer_that_is_not_graded_rates_nothing(String wordId, int status) throws Exception {
-    List<HeldCard> before = cards.cardsOf(AccountRows.ANA);
+    List<HeldCard> before = cards.findCards(AccountRows.ANA);
 
     HttpResponse<String> answer = answer(wordId, "{\"answer\":\"privateAnswer\"}");
 
     assertThat(answer.statusCode()).isEqualTo(status);
-    assertThat(cards.cardsOf(AccountRows.ANA)).isEqualTo(before);
+    assertThat(cards.findCards(AccountRows.ANA)).isEqualTo(before);
     assertThat(loggedAnswers()).isEmpty();
   }
 

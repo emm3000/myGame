@@ -39,7 +39,7 @@ class ShippedFramesTest extends SharedPostgres {
             assertThat(framesOf(word))
                 .flatExtracting(frame -> List.of(frame.frame(), frame.gappedFrame()))
                 .allSatisfy(text ->
-                    assertThat(frameCatalog.tokensOrWholeFrameOf(word.id(), text))
+                    assertThat(frameCatalog.findTokensOrWholeFrame(word.id(), text))
                         .extracting(FrameToken::text)
                         .satisfies(texts -> assertThat(String.join("", texts)).isEqualTo(text))));
   }
@@ -69,8 +69,8 @@ class ShippedFramesTest extends SharedPostgres {
   }
 
   private String joinedSpans(FrameSupport frameSupport, LessonWord word, String text) {
-    List<FrameToken> tokens = frameCatalog.tokensOrWholeFrameOf(word.id(), text);
-    return frameSupport.spansOf(tokens, (wordId, _) -> wordId.equals(word.id())).stream()
+    List<FrameToken> tokens = frameCatalog.findTokensOrWholeFrame(word.id(), text);
+    return frameSupport.buildSpans(tokens, (wordId, _) -> wordId.equals(word.id())).stream()
         .map(FrameSpan::text)
         .collect(Collectors.joining());
   }
@@ -80,7 +80,7 @@ class ShippedFramesTest extends SharedPostgres {
   }
 
   private String blanked(LessonWord word, String frame) {
-    return frameCatalog.tokensOrWholeFrameOf(word.id(), frame).stream()
+    return frameCatalog.findTokensOrWholeFrame(word.id(), frame).stream()
         .map(token ->
             token instanceof LinkedText(_, String wordId) && wordId.equals(word.id())
                 ? "____"

@@ -32,8 +32,7 @@ public class PlacementOffer {
 
   public List<PlacementSample> samplesDrawnWith(RandomSource random) {
     return bandsToAsk().stream()
-        .map(band ->
-            new PlacementSample(band, random.sampleOf(drawableWordIdsOf(band), SAMPLE_SIZE)))
+        .map(band -> new PlacementSample(band, random.sample(drawableWordIdsOf(band), SAMPLE_SIZE)))
         .toList();
   }
 
@@ -43,7 +42,7 @@ public class PlacementOffer {
 
   private boolean isNextBandOpen(Band band) {
     return band.next()
-        .map(next -> bands.wordsOfBand(next).isEmpty() || bands.hasLessons(next))
+        .map(next -> bands.findWordsOfBand(next).isEmpty() || bands.hasLessons(next))
         .orElse(true);
   }
 
@@ -52,7 +51,7 @@ public class PlacementOffer {
   }
 
   private List<String> drawableWordIdsOf(Band band) {
-    return words.placementWordsOf(band).stream()
+    return words.findPlacementWords(band).stream()
         .filter(word -> !word.isChrome())
         .map(PlacementWord::id)
         .toList();
@@ -60,10 +59,10 @@ public class PlacementOffer {
 
   private boolean isDrafted(Band band) {
     Set<String> enteredHeadwords =
-        words.placementWordsOf(band).stream()
+        words.findPlacementWords(band).stream()
             .map(PlacementWord::headword)
             .collect(Collectors.toSet());
-    return bands.wordsOfBand(band).stream()
+    return bands.findWordsOfBand(band).stream()
         .map(BandWord::headword)
         .allMatch(enteredHeadwords::contains);
   }

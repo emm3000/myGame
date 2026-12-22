@@ -6,7 +6,7 @@ import java.util.List;
 
 public record CardSchedule(MemoryTerms terms) {
 
-  public Instant dueInstantOf(MemoryCard card) {
+  public Instant computeDueInstant(MemoryCard card) {
     return switch (card) {
       case EnteredCard entered -> entered.enteredAt();
       case CardOnStep onStep -> onStep.memory().lastReviewAt().plus(stepDelayOf(onStep));

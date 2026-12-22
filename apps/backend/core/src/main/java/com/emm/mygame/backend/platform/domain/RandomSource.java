@@ -4,5 +4,5 @@ import java.util.List;
 
 public interface RandomSource {
 
-  <T> List<T> sampleOf(List<T> items, int count);
+  <T> List<T> sample(List<T> items, int count);
 }

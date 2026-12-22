@@ -97,7 +97,7 @@ class DueReviewRatingTest {
     MemoryCard moved =
         new CardReview(MemoryTerms.DEFAULT).reviewed(RECALLED, MemoryRating.GOOD, NOW);
     assertThat(rated.card()).isEqualTo(moved);
-    assertThat(cards.cardsOf(LEARNER)).containsExactly(new HeldCard("school", moved));
+    assertThat(cards.findCards(LEARNER)).containsExactly(new HeldCard("school", moved));
   }
 
   @Test
@@ -114,7 +114,7 @@ class DueReviewRatingTest {
 
     rate(RECALLED, AnswerGrade.CORRECT);
 
-    assertThat(pendingReviews.pendingReviewsOf(LEARNER)).containsOnlyKeys("home");
+    assertThat(pendingReviews.findPendingReviews(LEARNER)).containsOnlyKeys("home");
   }
 
   @Test
@@ -164,7 +164,7 @@ class DueReviewRatingTest {
 
     assertThat(rated.retainedWordCount()).isEqualTo(2);
     assertThat(rated.retainedLesson()).map(NewlyRetainedLesson::lessonId).contains("lesson-1");
-    assertThat(retainedLessons.retainedLessonsOf(LEARNER))
+    assertThat(retainedLessons.findRetainedLessons(LEARNER))
         .containsExactly(new RetainedLesson("lesson-1", NOW));
   }
 
@@ -191,7 +191,7 @@ class DueReviewRatingTest {
             AnswerGrade.CORRECT);
 
     assertThat(rated.retainedLesson()).isEmpty();
-    assertThat(retainedLessons.retainedLessonsOf(LEARNER)).isEmpty();
+    assertThat(retainedLessons.findRetainedLessons(LEARNER)).isEmpty();
   }
 
   @Test
@@ -203,7 +203,7 @@ class DueReviewRatingTest {
 
     assertThat(rated.retainedWordCount()).isEqualTo(1);
     assertThat(rated.retainedLesson()).isEmpty();
-    assertThat(retainedLessons.retainedLessonsOf(LEARNER)).containsExactly(retainedBefore);
+    assertThat(retainedLessons.findRetainedLessons(LEARNER)).containsExactly(retainedBefore);
   }
 
   private RatedReview rate(MemoryCard card, ReviewGrade grade) {

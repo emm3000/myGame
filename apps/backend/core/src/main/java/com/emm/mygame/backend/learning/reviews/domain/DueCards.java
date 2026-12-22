@@ -21,7 +21,7 @@ public record DueCards(List<DueCard> inDueOrder) {
     return inDueOrder.size();
   }
 
-  public int countOf(ReviewFormat format) {
+  public int count(ReviewFormat format) {
     return Math.toIntExact(inDueOrder.stream().filter(due -> due.format() == format).count());
   }
 

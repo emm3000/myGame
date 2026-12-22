@@ -47,7 +47,7 @@ class CheckPasswordTest {
   @BeforeEach
   void register_ana() {
     var ana = new Player(ANA, ANAS_EMAIL, Scaffold.ES, 0, null);
-    players.add(ana, passwords.hashOf(ANAS_PASSWORD), Instant.parse("2026-12-20T08:00:00Z"));
+    players.add(ana, passwords.hash(ANAS_PASSWORD), Instant.parse("2026-12-20T08:00:00Z"));
   }
 
   @Test
@@ -58,7 +58,7 @@ class CheckPasswordTest {
   @Test
   void answers_the_hash_the_password_was_checked_against() {
     assertThat(check(ANAS_EMAIL, ANAS_PASSWORD).passwordHash())
-        .isEqualTo(players.passwordHashOf(ANA));
+        .isEqualTo(players.findPasswordHash(ANA));
   }
 
   @Test

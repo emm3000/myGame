@@ -18,8 +18,8 @@ class RetainedLessonRepositoryAdapter implements RetainedLessonRepository {
   }
 
   @Override
-  public List<RetainedLesson> retainedLessonsOf(PlayerId playerId) {
-    return retainedLessons.retainedLessonsOf(playerId.value()).stream()
+  public List<RetainedLesson> findRetainedLessons(PlayerId playerId) {
+    return retainedLessons.findRetainedLessons(playerId.value()).stream()
         .map(RetainedLessonMapper::toDomain)
         .toList();
   }

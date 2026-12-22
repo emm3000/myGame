@@ -5,9 +5,9 @@ import java.util.Optional;
 
 public interface BandCatalog {
 
-  Optional<Band> bandOfLesson(String lessonId);
+  Optional<Band> findBandOfLesson(String lessonId);
 
-  List<BandWord> wordsOfBand(Band band);
+  List<BandWord> findWordsOfBand(Band band);
 
   boolean hasLessons(Band band);
 }

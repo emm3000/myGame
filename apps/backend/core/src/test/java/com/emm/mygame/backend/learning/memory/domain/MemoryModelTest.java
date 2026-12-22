@@ -16,21 +16,21 @@ class MemoryModelTest {
 
   @Test
   void a_card_is_surely_recalled_on_the_day_of_its_review() {
-    assertThat(MODEL.retrievabilityOf(STABLE_FOR_TEN_DAYS, REVIEWED_AT)).isEqualTo(1);
+    assertThat(MODEL.computeRetrievability(STABLE_FOR_TEN_DAYS, REVIEWED_AT)).isEqualTo(1);
   }
 
   @Test
   void an_instant_before_the_last_review_reads_as_its_day() {
     Instant twentyDaysBefore = REVIEWED_AT.minus(Duration.ofDays(20));
 
-    assertThat(MODEL.retrievabilityOf(STABLE_FOR_TEN_DAYS, twentyDaysBefore)).isEqualTo(1);
+    assertThat(MODEL.computeRetrievability(STABLE_FOR_TEN_DAYS, twentyDaysBefore)).isEqualTo(1);
   }
 
   @Test
   void nine_cards_in_ten_are_recalled_once_the_days_equal_the_stability() {
     Instant tenDaysAfter = REVIEWED_AT.plus(Duration.ofDays(10));
 
-    assertThat(MODEL.retrievabilityOf(STABLE_FOR_TEN_DAYS, tenDaysAfter))
+    assertThat(MODEL.computeRetrievability(STABLE_FOR_TEN_DAYS, tenDaysAfter))
         .isCloseTo(0.9, within(1e-12));
   }
 }

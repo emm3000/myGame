@@ -19,7 +19,7 @@ public class InMemoryCardRepository implements CardRepository {
   private final Map<PlayerId, SortedMap<String, HeldCard>> cards = new HashMap<>();
 
   @Override
-  public List<HeldCard> cardsOf(PlayerId playerId) {
+  public List<HeldCard> findCards(PlayerId playerId) {
     return List.copyOf(cards.getOrDefault(playerId, new TreeMap<>()).values());
   }
 

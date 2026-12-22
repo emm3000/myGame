@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface PlacementWordCatalog {
 
-  List<PlacementWord> placementWordsOf(Band band);
+  List<PlacementWord> findPlacementWords(Band band);
 }

@@ -40,12 +40,12 @@ public class ReadPlacement {
     players.lock(command.playerId());
     return placements
         .find(command.playerId())
-        .map(placement -> views.viewOf(command.playerId(), placement))
+        .map(placement -> views.buildView(command.playerId(), placement))
         .orElseGet(() -> viewWithoutPlacement(command.playerId()));
   }
 
   private PlacementView viewWithoutPlacement(PlayerId playerId) {
-    boolean isOffered = offer.isOfferedAfter(bandStarts.startsOf(playerId));
+    boolean isOffered = offer.isOfferedAfter(bandStarts.findStarts(playerId));
     return isOffered ? new OfferedPlacement() : new ClosedPlacement(List.of());
   }
 }

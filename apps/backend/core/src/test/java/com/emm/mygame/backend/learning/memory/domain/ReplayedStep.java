@@ -51,8 +51,8 @@ record ReplayedStep(
         printed,
         card,
         memory,
-        new CardSchedule(chain.terms()).dueInstantOf(card),
-        new MemoryModel(chain.terms()).retrievabilityOf(memory, printed.retrievabilityAt()));
+        new CardSchedule(chain.terms()).computeDueInstant(card),
+        new MemoryModel(chain.terms()).computeRetrievability(memory, printed.retrievabilityAt()));
   }
 
   private static RecalledMemory memoryOf(MemoryCard card) {

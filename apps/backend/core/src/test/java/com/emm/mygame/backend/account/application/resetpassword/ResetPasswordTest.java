@@ -50,7 +50,7 @@ class ResetPasswordTest {
   void stores_a_hash_of_the_new_password() {
     resetAt(ASKED_AT, RESET_LINK);
 
-    assertThat(passwords.matches(players.passwordHashOf(ANA), NEW_PASSWORD)).isTrue();
+    assertThat(passwords.matches(players.findPasswordHash(ANA), NEW_PASSWORD)).isTrue();
   }
 
   @Test

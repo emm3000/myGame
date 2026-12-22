@@ -18,7 +18,7 @@ class BandStartRepositoryAdapter implements BandStartRepository {
   }
 
   @Override
-  public List<BandStart> startsOf(PlayerId playerId) {
+  public List<BandStart> findStarts(PlayerId playerId) {
     return starts.findByIdPlayerIdOrderByIdBand(playerId.value()).stream()
         .map(BandStartMapper::toDomain)
         .toList();

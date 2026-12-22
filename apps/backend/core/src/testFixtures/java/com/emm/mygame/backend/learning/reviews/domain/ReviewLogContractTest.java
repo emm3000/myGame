@@ -20,14 +20,14 @@ public abstract class ReviewLogContractTest {
 
   protected abstract ReviewLog reviewLog();
 
-  protected abstract List<String> loggedAnswersOf(PlayerId playerId);
+  protected abstract List<String> findLoggedAnswers(PlayerId playerId);
 
   @Test
   void keeps_two_reviews_of_one_instant_in_the_order_they_were_appended() {
     reviewLog().append(recallOf(ANA, "zoo"));
     reviewLog().append(recallOf(ANA, "airport"));
 
-    assertThat(loggedAnswersOf(ANA)).containsExactly("zoo", "airport");
+    assertThat(findLoggedAnswers(ANA)).containsExactly("zoo", "airport");
   }
 
   @Test
@@ -35,7 +35,7 @@ public abstract class ReviewLogContractTest {
     reviewLog().append(recallOf(ANA, "school"));
     reviewLog().append(recallOf(ANA, "school"));
 
-    assertThat(loggedAnswersOf(ANA)).containsExactly("school", "school");
+    assertThat(findLoggedAnswers(ANA)).containsExactly("school", "school");
   }
 
   @Test
@@ -43,7 +43,7 @@ public abstract class ReviewLogContractTest {
     reviewLog().append(recallOf(ANA, "school"));
     reviewLog().append(recallOf(BRUNO, "food"));
 
-    assertThat(loggedAnswersOf(BRUNO)).containsExactly("food");
+    assertThat(findLoggedAnswers(BRUNO)).containsExactly("food");
   }
 
   private static ReviewLogEntry recallOf(PlayerId playerId, String answer) {

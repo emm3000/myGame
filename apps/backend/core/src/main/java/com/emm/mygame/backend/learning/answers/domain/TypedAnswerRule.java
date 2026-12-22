@@ -14,7 +14,7 @@ public class TypedAnswerRule {
     this.lessons = lessons;
   }
 
-  public TypedAnswerGrade gradeOf(String answer, List<String> acceptedForms) {
+  public TypedAnswerGrade grade(String answer, List<String> acceptedForms) {
     String typed = new NormalizedAnswer(answer).text();
     List<String> forms =
         acceptedForms.stream().map(form -> new NormalizedAnswer(form).text()).toList();

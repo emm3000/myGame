@@ -65,7 +65,7 @@ class LearnerGuidanceTest {
             ReviewsDue.class,
             reviews -> {
               assertThat(reviews.dueCards().count()).isEqualTo(2);
-              assertThat(reviews.dueCards().countOf(ReviewFormat.RECOGNITION)).isEqualTo(2);
+              assertThat(reviews.dueCards().count(ReviewFormat.RECOGNITION)).isEqualTo(2);
               assertThat(reviews.readFirstLessonIds()).containsExactly("lesson-1");
               assertThat(reviews.lessonIdToStudy()).contains("lesson-2");
             });
@@ -121,7 +121,7 @@ class LearnerGuidanceTest {
   @Test
   void a_lesson_of_a_placed_out_band_is_not_the_one_to_study() {
     LearnerNextStep step =
-        guidance.nextStepOf(
+        guidance.chooseNextStep(
             snapshotOf(
                 List.of(new PlacementScore(Band.ONE, 30, YESTERDAY)),
                 waiting("home"),
@@ -160,7 +160,7 @@ class LearnerGuidanceTest {
   }
 
   private LearnerNextStep nextStepWith(HeldCard... cards) {
-    return guidance.nextStepOf(snapshotOf(List.of(), cards));
+    return guidance.chooseNextStep(snapshotOf(List.of(), cards));
   }
 
   private static String kindOf(LearnerNextStep step) {

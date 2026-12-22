@@ -4,7 +4,7 @@ import com.emm.mygame.backend.learning.frames.domain.ReadableWord;
 import java.util.List;
 
 record ReadableWordResponse(
-    String wordId, String word, WordSupportResponse support, List<KeepGoingSpanResponse> frame) {
+    String wordId, String word, WordSupportResponse support, List<FrameSpanResponse> frame) {
 
   ReadableWordResponse {
     frame = List.copyOf(frame);
@@ -15,6 +15,6 @@ record ReadableWordResponse(
         read.wordId(),
         read.word(),
         WordSupportResponse.of(read.support()),
-        read.frame().stream().map(span -> KeepGoingSpanResponse.of(span, read.wordId())).toList());
+        read.frame().stream().map(span -> FrameSpanResponse.of(span, read.wordId())).toList());
   }
 }

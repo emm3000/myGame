@@ -6,6 +6,6 @@ public record PlacementWord(
     String id, String headword, String word, String gloss, String definition, boolean isChrome) {
 
   public String meaningUnder(Scaffold scaffold) {
-    return scaffold.meaningOf(gloss, definition);
+    return scaffold.chooseMeaning(gloss, definition);
   }
 }
