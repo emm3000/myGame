@@ -3,6 +3,7 @@ package com.emm.mygame.backend.platform.infrastructure.http;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.emm.mygame.backend.SharedPostgres;
+import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -175,8 +176,21 @@ class SecurityConfigurationTest extends SharedPostgres {
     RealPort.assertAnswersNotFound(RealPort.send(propfind));
   }
 
-  @Test
-  void a_path_the_firewall_rejects_answers_as_an_unknown_path() throws Exception {
-    RealPort.assertAnswersNotFound(RealPort.send(RealPort.request(port, "/health;a=b").build()));
+  @ParameterizedTest
+  @ValueSource(strings = {"/auth//session", "/health;x=1"})
+  void a_path_the_firewall_rejects_answers_as_an_unknown_path(String path) throws Exception {
+    RealPort.assertAnswersNotFound(RealPort.send(RealPort.request(port, path).build()));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/auth//session", "/health;x=1"})
+  void the_firewall_itself_refuses_a_path_with_a_404(String path) {
+    assertThat(mvc.get().uri(URI.create(path))).hasStatus(404);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/placement%2Fskip", "/health%00", "/health%"})
+  void a_path_tomcat_refuses_before_the_firewall_answers_400(String path) throws Exception {
+    assertThat(RealPort.readStatusLineForPath(port, path)).startsWith("HTTP/1.1 400");
   }
 }
