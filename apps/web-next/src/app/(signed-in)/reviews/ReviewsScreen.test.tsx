@@ -8,7 +8,13 @@ import {
   nothingDue,
   startFakeApi,
 } from '@/testing/startFakeApi.testSupport'
-import { openReviews, recallDue, secondsAfterRead, sentenceDue } from './openReviews.testSupport'
+import {
+  comeBackAfterASecond,
+  openReviews,
+  recallDue,
+  secondsAfterRead,
+  sentenceDue,
+} from './openReviews.testSupport'
 import ReviewsPage from './page'
 
 beforeEach(() => {
@@ -21,12 +27,6 @@ afterEach(() => {
 
 const passSeconds = (seconds: number): Promise<unknown> =>
   act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
-
-const comeBackAfterASecond = async (): Promise<void> => {
-  await passSeconds(1)
-  window.dispatchEvent(new Event('focus'))
-  await passSeconds(0)
-}
 
 const retryButton = (): HTMLElement => screen.getByRole('button', { name: es.reviewRetry() })
 
