@@ -184,8 +184,8 @@ then shows the loading dots.
 |---|---|
 | The read and its states | `await readLearner()`, `loading.tsx`, `error.tsx` |
 | Handing the learner to every screen | Dropped. Each page asks for it; Next.js sends one request, not two |
-| Read again on focus and at the next due review | `shell/KeepFresh.tsx`, 33 lines, once, in the layout |
-| The ticking clock | `time/useServerNow.ts`, 15 lines, used only by the line that shows a countdown |
+| Read again on focus and at the next due review | `shell/KeepFresh.tsx`, once, in the layout |
+| The ticking clock | `time/ServerClockProvider.tsx`, in the layout, measures how far ahead the server is once per read. `time/useServerNow.ts` ticks from it, used only by the line that shows a countdown |
 | Putting late answers in order | Dropped. The browser no longer keeps answers of its own |
 | Which words were learned since the last read: the ring moves and a line is spoken | Kept. `shell/useRetainedRise.ts`, 15 lines, in the shell, holds the last learner and compares |
 | Retry every 60 seconds | Dropped. *Try again*, or coming back to the tab |
