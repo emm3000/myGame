@@ -37,12 +37,6 @@ export const redirect = (address: string): never => {
   throw new Error(`redirected to ${address}`)
 }
 
-export const notFoundFailure = new Error('not found')
-
-export const notFound = (): never => {
-  throw notFoundFailure
-}
-
 export const usePathname = (): string =>
   useSyncExternalStore(onAddressChanged, () => window.location.pathname)
 

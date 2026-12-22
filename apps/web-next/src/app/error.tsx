@@ -2,6 +2,7 @@
 import { en, es } from '@mygame/catalog'
 import type { ReactElement } from 'react'
 import { useTryAgain } from '@/api/useTryAgain'
+import { useTryAgainOnReturn } from '@/api/useTryAgainOnReturn'
 import { useSignedOutLanguage } from '@/copy/useSignedOutLanguage'
 import { lineLabelOf } from '@/design-system/lineLabelOf'
 import { ReadFailed } from '@/design-system/ReadFailed'
@@ -14,6 +15,7 @@ export interface AppFailedProps {
 export default function AppFailed({ retry }: AppFailedProps): ReactElement | null {
   const { language } = useSignedOutLanguage()
   const { isTrying, tryAgain } = useTryAgain(retry)
+  useTryAgainOnReturn(tryAgain)
 
   if (language === undefined) {
     return null

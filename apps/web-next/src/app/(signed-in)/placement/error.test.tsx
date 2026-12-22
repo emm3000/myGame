@@ -1,6 +1,7 @@
 import { es } from '@mygame/catalog'
 import { screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { comeBackToTheTab } from '@/testing/comeBackToTheTab.testSupport'
 import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import PlacementFailed from './error'
@@ -30,6 +31,16 @@ it('reads the placement again at a try', async () => {
   await openFailed(retry)
 
   await press(es.placementRetry())
+
+  expect(retry).toHaveBeenCalledOnce()
+})
+
+it('reads the placement again when the player comes back to the tab', async () => {
+  startFakeApi()
+  const retry = vi.fn()
+  await openFailed(retry)
+
+  await comeBackToTheTab()
 
   expect(retry).toHaveBeenCalledOnce()
 })

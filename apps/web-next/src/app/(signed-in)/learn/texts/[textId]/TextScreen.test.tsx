@@ -3,8 +3,8 @@ import type { OpenText } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
+import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { openUnderLearn } from '../../openUnderLearn.testSupport'
 import TextPage from './page'
 
 const courseText: OpenText = {
@@ -30,7 +30,7 @@ const courseText: OpenText = {
 }
 
 const openText = (textId = courseText.id): Promise<void> =>
-  openUnderLearn(`/learn/texts/${textId}`, () =>
+  openSignedIn(`/learn/texts/${textId}`, () =>
     TextPage({ params: Promise.resolve({ textId }), searchParams: Promise.resolve({}) }),
   )
 
@@ -142,4 +142,16 @@ it('says there is nothing to read for a text not reached yet', async () => {
   await openText('text-9')
 
   expect(screen.getByText(es.lessonsLessonNothingToRead())).toBeDefined()
+})
+
+it('shows a text that had nothing to read once a new read finds it', async () => {
+  const api = startFakeApi({ textStatus: 404 })
+  await openText()
+  api.text = courseText
+  api.textStatus = 200
+
+  await act(async () => fakeRouter.refresh())
+
+  expect(screen.getByRole('heading', { level: 1, name: 'A New Course' })).toBeDefined()
+  expect(screen.queryByText(es.lessonsLessonNothingToRead())).toBeNull()
 })

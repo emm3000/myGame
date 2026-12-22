@@ -199,6 +199,19 @@ without it: with the api down, coming back to the tab replaced the
 screen with an error, and with no network it opened the browser's
 offline page. With the question, the screen stayed in both cases.
 
+**An error and *Nothing to read* recover on coming back to the tab too**
+(#3157). `KeepFresh` alone cannot do it: Next.js keeps an `error.tsx` or
+a `not-found.tsx` on screen until the address changes, even after a new
+read succeeds.
+
+- Each `error.tsx` tries again by itself when the player comes back,
+  through `api/useTryAgainOnReturn.ts`. With the api down, the error and the
+  focus stay as they were.
+- A text or a lesson that cannot be read yet returns
+  `learn/NothingToReadScreen.tsx` as its screen. No page calls
+  `notFound()`, and there is no `not-found.tsx`, unlike in sections 1 and
+  3 and in the example below.
+
 **The ring and the due count can lag.** They live in the layout, and
 opening another screen reads only that screen, not the layout. Three
 things read both again: a send the api accepts, the next due review, and

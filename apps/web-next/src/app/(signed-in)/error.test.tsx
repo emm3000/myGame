@@ -2,6 +2,7 @@ import { es } from '@mygame/catalog'
 import { act, fireEvent, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { expect, it, vi } from 'vitest'
+import { comeBackToTheTab } from '@/testing/comeBackToTheTab.testSupport'
 import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import SignedInFailed from './error'
@@ -28,6 +29,16 @@ it('reads the screen again at a try', async () => {
   await openFailed(retry)
 
   await tryAgain()
+
+  expect(retry).toHaveBeenCalledOnce()
+})
+
+it('reads the screen again when the player comes back to the tab', async () => {
+  startFakeApi()
+  const retry = vi.fn()
+  await openFailed(retry)
+
+  await comeBackToTheTab()
 
   expect(retry).toHaveBeenCalledOnce()
 })

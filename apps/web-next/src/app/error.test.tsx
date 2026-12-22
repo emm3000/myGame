@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import SignedInLayout from '@/app/(signed-in)/layout'
+import { comeBackToTheTab } from '@/testing/comeBackToTheTab.testSupport'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import AppFailed from './error'
 
@@ -82,13 +83,27 @@ it('opens the page at a try once the api is back', async () => {
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it('keeps the message and the focus at a try while the api is still stopped', async () => {
+it('opens the page when the player comes back to the tab once the api is back', async () => {
+  const api = startFakeApi({ isStopped: true })
+  openFailed()
+  api.isStopped = false
+
+  await comeBackToTheTab()
+
+  expect(await screen.findByText('The open screen')).toBeDefined()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it.each([
+  ['at a try', tryAgain],
+  ['when the player comes back to the tab', comeBackToTheTab],
+])('keeps the message and the focus %s while the api is still stopped', async (_case, act) => {
   startFakeApi({ isStopped: true })
   openFailed()
   const message = screen.getByRole('alert')
   tryAgainButton().focus()
 
-  await tryAgain()
+  await act()
 
   expect(screen.getByRole('alert')).toBe(message)
   expect(document.activeElement).toBe(tryAgainButton())
@@ -114,11 +129,20 @@ it('shows its button working while a try is unanswered', async () => {
   expect(tryAgainButton().getAttribute('aria-busy')).toBe('true')
 })
 
-it('asks the api for nothing until a try', () => {
+it('asks the api for nothing at a return to the tab once the error is gone', async () => {
   const api = startFakeApi()
-  render(<AppFailed retry={vi.fn()} />)
+  const { unmount } = render(<AppFailed retry={vi.fn()} />)
+  unmount()
 
-  window.dispatchEvent(new Event('focus'))
+  await comeBackToTheTab()
+
+  expect(api.asked).toEqual([])
+})
+
+it('asks the api for nothing until a try or a return to the tab', () => {
+  const api = startFakeApi()
+
+  render(<AppFailed retry={vi.fn()} />)
 
   expect(api.asked).toEqual([])
 })
