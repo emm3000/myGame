@@ -16,4 +16,8 @@ public record Lesson(String id, String theme, LessonTopic topic, List<LessonWord
   public boolean isStudiedWith(Set<String> heldWordIds) {
     return words.stream().map(LessonWord::id).anyMatch(heldWordIds::contains);
   }
+
+  public List<LessonWord> findWordsWithoutCard(Set<String> heldWordIds) {
+    return words.stream().filter(word -> !heldWordIds.contains(word.id())).toList();
+  }
 }

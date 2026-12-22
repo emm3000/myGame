@@ -1,0 +1,514 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=no-such-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"lessonId\":1}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":1}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\",\"band\":1}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "\"lesson-3\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-999\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\" \"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons/",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/learner",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":6},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[],\"learning\":{\"retainedWords\":null},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"lessonToStudy\",\"lessonId\":\"lesson-1\",\"text\":null},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00.120Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-1\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"recognize\",\"reading\":{\"word\":\"home\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":6},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[{\"id\":\"text-1\",\"title\":\"Home\",\"fromLessonId\":\"lesson-1\"}],\"bandLines\":[],\"learning\":{\"retainedWords\":{\"count\":0,\"total\":1}},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":1,\"formats\":{\"recognition\":1,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-1\"],\"lessonId\":\"lesson-2\"},\"chromePhase\":\"both\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.120Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"recognize\",\"reading\":{\"word\":\"home\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[{\"id\":\"text-1\",\"title\":\"Home\",\"fromLessonId\":\"lesson-1\"}],\"bandLines\":[{\"band\":2,\"count\":5,\"total\":30}],\"learning\":{\"retainedWords\":{\"count\":0,\"total\":1}},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":7,\"formats\":{\"recognition\":7,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-1\",\"lesson-3\"],\"lessonId\":\"lesson-2\"},\"chromePhase\":\"both\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.120Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"LessonAlreadyStudied\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-2\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"recognize\",\"reading\":{\"word\":\"home\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"recognize\",\"reading\":{\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[{\"id\":\"text-2\",\"title\":\"After Dinner\",\"fromLessonId\":\"lesson-3\"},{\"id\":\"text-1\",\"title\":\"Home\",\"fromLessonId\":\"lesson-1\"}],\"bandLines\":[{\"band\":2,\"count\":6,\"total\":30}],\"learning\":{\"retainedWords\":{\"count\":0,\"total\":1}},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":8,\"formats\":{\"recognition\":8,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-1\",\"lesson-2\",\"lesson-3\"],\"lessonId\":\"lesson-4\"},\"chromePhase\":\"both\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.120Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-4\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"recognize\",\"reading\":{\"word\":\"home\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"recognize\",\"reading\":{\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"recognize\",\"reading\":{\"word\":\"clean up\",\"frame\":[{\"text\":\"Can you \",\"support\":null,\"isReadWord\":false},{\"text\":\"clean\",\"support\":null,\"isReadWord\":true},{\"text\":\" \",\"support\":null,\"isReadWord\":false},{\"text\":\"up\",\"support\":null,\"isReadWord\":true},{\"text\":\" the \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\"?\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[{\"id\":\"text-2\",\"title\":\"After Dinner\",\"fromLessonId\":\"lesson-3\"},{\"id\":\"text-1\",\"title\":\"Home\",\"fromLessonId\":\"lesson-1\"}],\"bandLines\":[{\"band\":2,\"count\":6,\"total\":30}],\"learning\":{\"retainedWords\":{\"count\":0,\"total\":1}},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":9,\"formats\":{\"recognition\":9,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-1\",\"lesson-2\",\"lesson-3\",\"lesson-4\"],\"lessonId\":\"lesson-5\"},\"chromePhase\":\"both\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.120Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-5\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"recognize\",\"reading\":{\"word\":\"home\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"recognize\",\"reading\":{\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"recognize\",\"reading\":{\"word\":\"clean up\",\"frame\":[{\"text\":\"Can you \",\"support\":null,\"isReadWord\":false},{\"text\":\"clean\",\"support\":null,\"isReadWord\":true},{\"text\":\" \",\"support\":null,\"isReadWord\":false},{\"text\":\"up\",\"support\":null,\"isReadWord\":true},{\"text\":\" the \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\"?\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"recognize\",\"reading\":{\"word\":\"laptop\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"laptop\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"recognize\",\"reading\":{\"word\":\"evening\",\"frame\":[{\"text\":\"Dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" is in the \",\"support\":null,\"isReadWord\":false},{\"text\":\"evening\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":0}],\"texts\":[{\"id\":\"text-2\",\"title\":\"After Dinner\",\"fromLessonId\":\"lesson-3\"},{\"id\":\"text-1\",\"title\":\"Home\",\"fromLessonId\":\"lesson-1\"}],\"bandLines\":[{\"band\":2,\"count\":6,\"total\":30}],\"learning\":{\"retainedWords\":{\"count\":0,\"total\":1}},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":11,\"formats\":{\"recognition\":11,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-1\",\"lesson-2\",\"lesson-3\",\"lesson-4\",\"lesson-5\"],\"lessonId\":null},\"chromePhase\":\"both\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.120Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/learner",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"recognize\",\"reading\":{\"word\":\"home\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"recognize\",\"reading\":{\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"recognize\",\"reading\":{\"word\":\"clean up\",\"frame\":[{\"text\":\"Can you \",\"support\":null,\"isReadWord\":false},{\"text\":\"clean\",\"support\":null,\"isReadWord\":true},{\"text\":\" \",\"support\":null,\"isReadWord\":false},{\"text\":\"up\",\"support\":null,\"isReadWord\":true},{\"text\":\" the \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\"?\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"recognize\",\"reading\":{\"word\":\"laptop\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"laptop\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"recognize\",\"reading\":{\"word\":\"evening\",\"frame\":[{\"text\":\"Dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" is in the \",\"support\":null,\"isReadWord\":false},{\"text\":\"evening\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":0}],\"texts\":[{\"id\":\"text-2\",\"title\":\"After Dinner\",\"fromLessonId\":\"lesson-3\"},{\"id\":\"text-1\",\"title\":\"Home\",\"fromLessonId\":\"lesson-1\"}],\"bandLines\":[{\"band\":2,\"count\":6,\"total\":30}],\"learning\":{\"retainedWords\":{\"count\":0,\"total\":1}},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":11,\"formats\":{\"recognition\":11,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-1\",\"lesson-2\",\"lesson-3\",\"lesson-4\",\"lesson-5\"],\"lessonId\":null},\"chromePhase\":\"both\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.120Z\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[{\"band\":2,\"count\":5,\"total\":30}],\"learning\":{\"retainedWords\":null},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":6,\"formats\":{\"recognition\":6,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-3\"],\"lessonId\":\"lesson-1\"},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"LessonAlreadyStudied\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/learner",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[{\"band\":2,\"count\":5,\"total\":30}],\"learning\":{\"retainedWords\":null},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":6,\"formats\":{\"recognition\":6,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-3\"],\"lessonId\":\"lesson-1\"},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 2, 30, '2026-12-02T08:10:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-2\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"recognize\",\"reading\":{\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":6},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[],\"learning\":{\"retainedWords\":null},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":1,\"formats\":{\"recognition\":1,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-2\"],\"lessonId\":\"lesson-1\"},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-3\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"recognize\",\"reading\":{\"word\":\"kitchen\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"recognize\",\"reading\":{\"word\":\"dinner\",\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"recognize\",\"reading\":{\"word\":\"glass\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"recognize\",\"reading\":{\"word\":\"plate\",\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"recognize\",\"reading\":{\"word\":\"gift\",\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"recognize\",\"reading\":{\"word\":\"flower\",\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"recognize\",\"reading\":{\"word\":\"leave\",\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":0},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[],\"learning\":{\"retainedWords\":null},\"stableWordCount\":0,\"retainedWordCount\":0,\"nextStep\":{\"kind\":\"reviews\",\"count\":7,\"formats\":{\"recognition\":7,\"recall\":0,\"sentence\":0},\"readFirst\":[\"lesson-2\",\"lesson-3\"],\"lessonId\":\"lesson-1\"},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":null,\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/lessons",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"lessonId\":\"lesson-2\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"LessonAlreadyStudied\"}"
+        }
+      }
+    ]
+  }
+]

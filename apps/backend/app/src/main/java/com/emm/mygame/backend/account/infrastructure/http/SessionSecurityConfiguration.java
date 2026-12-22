@@ -29,6 +29,7 @@ class SessionSecurityConfiguration {
           ROUTES.matcher(HttpMethod.POST, "/auth/verify-email/resend"),
           ROUTES.matcher(HttpMethod.GET, "/learner"),
           ROUTES.matcher(HttpMethod.HEAD, "/learner"),
+          ROUTES.matcher(HttpMethod.POST, "/lessons"),
           ROUTES.matcher(HttpMethod.GET, "/lessons/{lessonId}"),
           ROUTES.matcher(HttpMethod.HEAD, "/lessons/{lessonId}"),
           ROUTES.matcher(HttpMethod.GET, "/placement"),
