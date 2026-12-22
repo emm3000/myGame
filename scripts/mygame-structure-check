@@ -165,12 +165,12 @@ production_imports_fakes() {
   [ -d "$web" ] && roots+=("$web")
   search -n "from '(@mygame/domain/testing|#testing'|(\.{1,2}/)+testing'|[^']*/testing/)" "${roots[@]}" -g '*.{ts,tsx}' -g '!*.test.{ts,tsx}' -g '!*.testSupport.ts' -g '!**/testing/**' -g "!/$domain/testing.ts" | by_line || return 1
   [ -d "$web_next" ] || return 0
-  search -n "from '(@mygame/domain/testing|[^']*/testing/|[^']*\.testSupport)" "$web_next" "${web_next_code[@]}" | by_line
+  search -n "(from|import) ?\(?'(@mygame/domain/testing|[^']*/testing/|[^']*\.testSupport)" "$web_next" "${web_next_code[@]}" | by_line
 }
 
 fetch_outside_api_folder() {
   [ -d "$web_next" ] || return 0
-  search -n '\bfetch\(' "$web_next" "${web_next_code[@]}" -g "!/$web_next/src/api/**" | by_line
+  search -n '\bfetch\b\s*[(<]' "$web_next" "${web_next_code[@]}" -g "!/$web_next/src/api/**" | by_line
 }
 
 client_page_or_layout() {
