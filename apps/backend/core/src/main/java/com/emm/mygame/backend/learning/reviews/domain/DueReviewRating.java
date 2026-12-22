@@ -7,6 +7,7 @@ import com.emm.mygame.backend.learning.domain.CardRepository;
 import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.domain.ReviewFormat;
 import com.emm.mygame.backend.learning.memory.domain.CardReview;
+import com.emm.mygame.backend.learning.memory.domain.CardSchedule;
 import com.emm.mygame.backend.learning.memory.domain.MemoryCard;
 import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
 import com.emm.mygame.backend.learning.memory.domain.MemoryTerms;
@@ -59,6 +60,7 @@ public class DueReviewRating {
     return new RatedReview(
         rating,
         after,
+        new CardSchedule(terms).dueInstantOf(after),
         retention.stableWordCount(),
         retention.retainedWordCount(),
         retainedLesson.orElse(null));

@@ -101,6 +101,13 @@ class DueReviewRatingTest {
   }
 
   @Test
+  void the_rating_says_when_the_moved_card_is_due() {
+    RatedReview rated = rate(RECOGNIZED, AnswerGrade.CORRECT);
+
+    assertThat(rated.dueAt()).isEqualTo(NOW.plus(Duration.ofMinutes(10)));
+  }
+
+  @Test
   void the_rating_clears_what_waited_for_its_word_alone() {
     keepPending("school", PendingReview.fresh());
     keepPending("home", PendingReview.fresh());
@@ -138,10 +145,13 @@ class DueReviewRatingTest {
   void the_counts_hold_the_card_the_rating_moved() {
     RatedReview rated =
         rateSchoolAmong(
-            List.of(new HeldCard("home", RETAINED), new HeldCard("school", WRITTEN)),
+            List.of(
+                new HeldCard("home", RETAINED),
+                new HeldCard("money", WRITTEN),
+                new HeldCard("school", WRITTEN)),
             AnswerGrade.WRONG);
 
-    assertThat(rated.stableWordCount()).isEqualTo(1);
+    assertThat(rated.stableWordCount()).isEqualTo(2);
     assertThat(rated.retainedWordCount()).isEqualTo(1);
   }
 
