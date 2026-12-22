@@ -17,12 +17,12 @@ class CardWords {
             .flatMap(lesson -> lesson.words().stream())
             .collect(
                 Collectors.groupingBy(
-                    word -> HeadwordList.headwordOf(word.lemma()),
+                    word -> HeadwordList.lowerCased(word.lemma()),
                     Collectors.mapping(LexiconEntry::id, Collectors.toUnmodifiableList())));
   }
 
   Optional<String> wordIdOf(String form, Map<String, String> homographs, List<String> noCardSense) {
-    if (noCardSense.contains(HeadwordList.headwordOf(form))) {
+    if (noCardSense.contains(HeadwordList.lowerCased(form))) {
       return Optional.empty();
     }
     return switch (writtenForms.readingOf(form, homographs)) {

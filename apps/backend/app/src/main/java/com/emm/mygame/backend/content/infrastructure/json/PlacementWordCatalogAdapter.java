@@ -42,7 +42,7 @@ class PlacementWordCatalogAdapter implements PlacementWordCatalog {
   private static PlacementWord placementWordOf(LexiconEntry entry, boolean isChrome) {
     return new PlacementWord(
         entry.id(),
-        HeadwordList.headwordOf(entry.lemma()),
+        HeadwordList.lowerCased(entry.lemma()),
         entry.lemma(),
         entry.gloss().es(),
         entry.definition(),
