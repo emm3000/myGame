@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     env: { API_URL: 'http://api.test' },
-    setupFiles: ['./vitest.setup.ts'],
+    setupFiles: ['./vitest.setup.ts', './src/testing/replaceNext.testSupport.ts'],
     unstubGlobals: true,
   },
 })
