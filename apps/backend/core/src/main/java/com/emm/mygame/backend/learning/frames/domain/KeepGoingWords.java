@@ -14,8 +14,6 @@ import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 public class KeepGoingWords {
 
@@ -50,10 +48,8 @@ public class KeepGoingWords {
   }
 
   private Stage findStage(StoredLearner learner) {
-    Set<String> heldWordIds =
-        learner.cards().stream().map(HeldCard::wordId).collect(Collectors.toUnmodifiableSet());
     PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
-    return Stage.of(lessonCatalog.lessons(), heldWordIds, placedOutBands, bandCatalog);
+    return Stage.of(lessonCatalog.lessons(), learner.heldWordIds(), placedOutBands, bandCatalog);
   }
 
   private List<HeldCard> findReadableCards(LearnerSnapshot snapshot) {
