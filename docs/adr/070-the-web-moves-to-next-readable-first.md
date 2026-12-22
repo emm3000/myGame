@@ -908,7 +908,9 @@ Signing in does not read the screen again. It opens `/` as a new page, so it pas
 useSend(requestAndDeleteTakes, openToday)
 ```
 
-A review needs the api's answer, the verdict. `SendOutcome` does not carry an answer yet: slice 7 adds it.
+A review needs what the api sends back, the verdict. Its send returns
+`SendOutcomeWith<ReviewAnswer>`: once accepted, the verdict is in
+`outcome.reply`.
 
 The screen keeps the answered card and its verdict until *Next*, while
 the server reads the due reviews and the learner again. Tested in the
