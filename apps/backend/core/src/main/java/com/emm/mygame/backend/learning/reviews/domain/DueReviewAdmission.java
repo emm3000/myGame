@@ -7,6 +7,7 @@ import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.memory.domain.CardSchedule;
 import com.emm.mygame.backend.learning.memory.domain.MemoryTerms;
 import java.time.Instant;
+import java.util.List;
 
 public class DueReviewAdmission {
 
@@ -22,8 +23,9 @@ public class DueReviewAdmission {
 
   public DueReview admit(PlayerId playerId, String wordId, Instant now) {
     TaughtWord taught = TaughtWord.of(wordId, lessons);
+    List<HeldCard> learnerCards = cards.cardsOf(playerId);
     HeldCard held =
-        cards.cardsOf(playerId).stream()
+        learnerCards.stream()
             .filter(card -> card.wordId().equals(wordId))
             .findFirst()
             .orElseThrow(WordNotHeldException::new);
@@ -31,6 +33,6 @@ public class DueReviewAdmission {
     if (dueAt.isAfter(now)) {
       throw new ReviewNotDueException(dueAt);
     }
-    return new DueReview(taught, held);
+    return new DueReview(taught, held, learnerCards);
   }
 }

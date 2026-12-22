@@ -70,7 +70,20 @@ class DueReviewAdmissionTest {
 
     assertThat(admission.admit(LEARNER, "school", DUE_AT))
         .isEqualTo(
-            new DueReview(new TaughtWord(SCHOOL_LESSON, wordOf("school")), cardOf("school")));
+            new DueReview(
+                new TaughtWord(SCHOOL_LESSON, wordOf("school")),
+                cardOf("school"),
+                List.of(cardOf("school"))));
+  }
+
+  @Test
+  void hands_over_every_card_the_learner_holds() {
+    hold("school");
+    hold("castle");
+
+    assertThat(admission.admit(LEARNER, "school", DUE_AT).learnerCards())
+        .extracting(HeldCard::wordId)
+        .containsExactly("castle", "school");
   }
 
   @Test
