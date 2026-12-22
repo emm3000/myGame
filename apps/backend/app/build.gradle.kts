@@ -54,7 +54,7 @@ tasks.bootJar {
 }
 
 tasks.test {
-    environment = environment - setOf("SMTP_URL", "MAIL_FROM", "WEB_URL")
+    environment = environment - setOf("SMTP_URL", "MAIL_FROM", "WEB_URL", "AI_SERVICE_URL", "AI_SERVICE_TOKEN")
     useJUnitPlatform()
     maxHeapSize = "768m"
     jvmArgs("-XX:+ExitOnOutOfMemoryError")
