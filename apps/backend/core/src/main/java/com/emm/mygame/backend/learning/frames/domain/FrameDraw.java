@@ -10,6 +10,7 @@ import com.emm.mygame.backend.platform.domain.TextHash;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public record FrameDraw(Stage stage) {
 
@@ -29,6 +30,16 @@ public record FrameDraw(Stage stage) {
         .min(Comparator.comparing(index -> wordHash.mixedWith(index + 1)))
         .map(index -> laterFrames.get(index).wordFrame())
         .orElse(word.anchorFrame());
+  }
+
+  List<WordFrame> chooseFramesToRead(LessonWord word, MemoryCard card) {
+    WordFrame recalled = recallFrameOf(word, card);
+    Stream<WordFrame> laterFrames =
+        word.laterFrames().stream()
+            .filter(this::isReached)
+            .map(LaterFrame::wordFrame)
+            .filter(frame -> frame != recalled);
+    return Stream.concat(Stream.of(word.anchorFrame()), laterFrames).toList();
   }
 
   private boolean isReached(LaterFrame laterFrame) {
