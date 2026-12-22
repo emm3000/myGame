@@ -1,6 +1,6 @@
-import { act, render } from '@testing-library/react'
+import { act, render, renderHook } from '@testing-library/react'
 import { startTransition } from 'react'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { isBusy, openTab, press, ScreenWithTab } from '@/testing/ScreenWithTab.testSupport'
 import type { SendOutcome } from './sendApi'
@@ -52,4 +52,16 @@ it('stays working after the answer until the screen read again is drawn', async 
 
   expect(isBusyWhileReading).toBe(true)
   expect(isBusy()).toBe(false)
+})
+
+it('sends only the first of two choices made at once', async () => {
+  const request = vi.fn((_choice: 'start' | 'skip') => unanswered())
+  const { result } = renderHook(() => useSend(request))
+
+  await act(async () => {
+    result.current.send('start')
+    result.current.send('skip')
+  })
+
+  expect(request.mock.calls).toEqual([['start']])
 })
