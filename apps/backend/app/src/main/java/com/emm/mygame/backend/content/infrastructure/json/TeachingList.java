@@ -7,11 +7,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-record TeachingList(Map<String, Set<String>> headwordsByForm) {
+public record TeachingList(Map<String, Set<String>> headwordsByForm) {
 
   private static final String REMARK = "##";
 
-  TeachingList {
+  public TeachingList {
     headwordsByForm =
         headwordsByForm.entrySet().stream()
             .collect(
@@ -32,7 +32,7 @@ record TeachingList(Map<String, Set<String>> headwordsByForm) {
     return new TeachingList(headwordsByForm);
   }
 
-  Set<String> headwordsOf(String form) {
+  public Set<String> headwordsOf(String form) {
     return headwordsByForm.getOrDefault(form, Set.of());
   }
 }

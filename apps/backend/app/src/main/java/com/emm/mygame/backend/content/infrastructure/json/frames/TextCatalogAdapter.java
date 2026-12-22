@@ -1,5 +1,7 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
+import com.emm.mygame.backend.content.infrastructure.json.LessonFiles;
+import com.emm.mygame.backend.content.infrastructure.json.TextsFile;
 import com.emm.mygame.backend.learning.frames.domain.FrameToken;
 import com.emm.mygame.backend.learning.frames.domain.PlainText;
 import com.emm.mygame.backend.learning.frames.domain.Text;

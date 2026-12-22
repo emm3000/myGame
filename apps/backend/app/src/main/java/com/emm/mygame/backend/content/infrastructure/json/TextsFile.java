@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.List;
 import java.util.Map;
 
-record TextsFile(List<Entry> entries) {
+public record TextsFile(List<Entry> entries) {
 
-  record Entry(
+  public record Entry(
       String id,
       String fromLessonId,
       String title,
@@ -14,7 +14,7 @@ record TextsFile(List<Entry> entries) {
       Map<String, String> homographs,
       List<String> noCardSense) {
 
-    Entry {
+    public Entry {
       RequiredText.require("id", id);
       RequiredText.require("fromLessonId", fromLessonId);
       RequiredText.require("title", title);
@@ -28,7 +28,7 @@ record TextsFile(List<Entry> entries) {
   }
 
   @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-  TextsFile {
+  public TextsFile {
     entries = List.copyOf(entries);
     if (entries.isEmpty()) {
       throw new IllegalArgumentException("there is no text");

@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

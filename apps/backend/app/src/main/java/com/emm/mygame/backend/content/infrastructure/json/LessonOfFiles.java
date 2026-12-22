@@ -2,9 +2,9 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import java.util.List;
 
-record LessonOfFiles(String id, String theme, List<LexiconEntry> words) {
+public record LessonOfFiles(String id, String theme, List<LexiconEntry> words) {
 
-  LessonOfFiles {
+  public LessonOfFiles {
     words = List.copyOf(words);
     for (LexiconEntry word : words) {
       if (word.gloss().es() == null) {

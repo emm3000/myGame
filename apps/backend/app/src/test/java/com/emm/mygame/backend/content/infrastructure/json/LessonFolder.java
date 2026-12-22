@@ -12,11 +12,11 @@ import java.util.stream.Stream;
 import org.springframework.core.io.UrlResource;
 import tools.jackson.databind.json.JsonMapper;
 
-record LessonFolder(Path path) {
+public record LessonFolder(Path path) {
 
   private static final JsonMapper JSON = strictMapper();
 
-  static LessonFolder ofTheRecord(Path path) throws IOException, URISyntaxException {
+  public static LessonFolder ofTheRecord(Path path) throws IOException, URISyntaxException {
     Path record = Path.of(LessonFolder.class.getResource("/record-lessons").toURI());
     try (Stream<Path> files = Files.list(record)) {
       for (Path file : files.toList()) {
@@ -30,7 +30,7 @@ record LessonFolder(Path path) {
     return path.toUri();
   }
 
-  void write(String name, String text) throws IOException {
+  public void write(String name, String text) throws IOException {
     Files.writeString(path.resolve(name), text);
   }
 
@@ -38,13 +38,13 @@ record LessonFolder(Path path) {
     Files.delete(path.resolve(name));
   }
 
-  void replace(String name, String found, String replacement) throws IOException {
+  public void replace(String name, String found, String replacement) throws IOException {
     String text = Files.readString(path.resolve(name));
     assertThat(text).contains(found);
     write(name, text.replace(found, replacement));
   }
 
-  LessonFiles read() throws IOException {
+  public LessonFiles read() throws IOException {
     return new LessonFilesReader(new UrlResource(uri()), JSON).read();
   }
 

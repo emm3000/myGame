@@ -2,10 +2,10 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import java.util.List;
 
-record LexiconFrame(
+public record LexiconFrame(
     String frame, String gappedFrame, String fromLessonId, List<String> noCardSense) {
 
-  LexiconFrame {
+  public LexiconFrame {
     RequiredText.require("frame", frame);
     RequiredText.require("gappedFrame", gappedFrame);
     if ("".equals(fromLessonId)) {

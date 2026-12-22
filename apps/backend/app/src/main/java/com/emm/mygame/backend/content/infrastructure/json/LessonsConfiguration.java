@@ -2,8 +2,6 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
-import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
-import com.emm.mygame.backend.learning.frames.domain.TextCatalog;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import com.emm.mygame.backend.placement.domain.PlacementWordCatalog;
@@ -73,16 +71,6 @@ class LessonsConfiguration {
   @Bean
   LessonCatalog lessonCatalog(LessonFiles files) {
     return new LessonCatalogAdapter(files);
-  }
-
-  @Bean
-  FrameCatalog frameCatalog(LessonFiles files) {
-    return new FrameCatalogAdapter(files);
-  }
-
-  @Bean
-  TextCatalog textCatalog(LessonFiles files) {
-    return new TextCatalogAdapter(files);
   }
 
   @Bean

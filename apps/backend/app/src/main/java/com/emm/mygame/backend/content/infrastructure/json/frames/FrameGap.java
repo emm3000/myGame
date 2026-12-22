@@ -1,4 +1,6 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
+
+import com.emm.mygame.backend.content.infrastructure.json.LexiconFrame;
 
 record FrameGap(int startsAt, int endsAt) {
 

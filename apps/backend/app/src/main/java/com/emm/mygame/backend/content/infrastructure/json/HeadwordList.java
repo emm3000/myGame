@@ -10,14 +10,14 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-record HeadwordList(Map<String, Band> bands) {
+public record HeadwordList(Map<String, Band> bands) {
 
   private static final String HEADER = "Lemma,SFI Rank,SFI,Adjusted Frequency per Million (U)";
   private static final Pattern ROW =
       Pattern.compile("([A-Za-z]+),([1-9]\\d*),\\d+(?:\\.\\d+)?,\\d+(?:\\.\\d+)?");
   private static final int BAND_SIZE = 1000;
 
-  HeadwordList {
+  public HeadwordList {
     bands = Collections.unmodifiableMap(new LinkedHashMap<>(bands));
   }
 
@@ -41,7 +41,7 @@ record HeadwordList(Map<String, Band> bands) {
     return new HeadwordList(bands);
   }
 
-  static String lowerCased(String text) {
+  public static String lowerCased(String text) {
     return text.toLowerCase(Locale.ROOT);
   }
 
