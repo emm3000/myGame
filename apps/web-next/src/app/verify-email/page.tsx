@@ -5,6 +5,7 @@ import { SignedOutCopyProvider } from '@/copy/SignedOutCopyProvider'
 import { VerifyEmailScreen } from './VerifyEmailScreen'
 
 export const metadata: Metadata = { referrer: 'no-referrer' }
+export const instant = false
 
 const { token: tokenSchema } = VerifyEmailRequestSchema.shape
 
