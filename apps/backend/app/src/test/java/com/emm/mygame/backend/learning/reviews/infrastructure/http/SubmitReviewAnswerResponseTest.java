@@ -2,11 +2,16 @@ package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.learning.answers.domain.SentenceComparison;
+import com.emm.mygame.backend.learning.answers.domain.WordComparison;
 import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
 import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
 import com.emm.mygame.backend.learning.retention.domain.NewlyRetainedLesson;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.AnsweredReview;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.ComparedAnswer;
 import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.NearMissAnswer;
 import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.RatedAnswer;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.SameSentenceAnswer;
 import com.emm.mygame.backend.learning.reviews.domain.RatedReview;
 import java.time.Instant;
 import java.util.List;
@@ -63,7 +68,48 @@ class SubmitReviewAnswerResponseTest {
         .isEqualTo(JSON.readTree("{\"verdict\":{\"kind\":\"nearMiss\"}}"));
   }
 
+  @Test
+  void the_sentence_of_the_frame_is_a_correct_verdict_with_its_frame() {
+    var same = new SameSentenceAnswer("Eat your food.", ratedAnswer(MemoryRating.GOOD, null));
+
+    assertThat(verdictOn(same))
+        .isEqualTo(
+            JSON.readTree(
+                """
+                {"kind":"correct","word":"food","gloss":"comida",
+                 "dueAt":"2027-01-08T15:00:00.000Z","stableWordCount":5,"retainedWordCount":4,
+                 "retainedLesson":null,"frame":"Eat your food."}
+                """));
+  }
+
+  @Test
+  void a_compared_sentence_marks_each_span_of_the_frame_and_of_the_typed_text() {
+    var comparison =
+        new WordComparison("food", SentenceComparison.of("Eat your food.", "Eat food now"));
+
+    assertThat(verdictOn(new ComparedAnswer(comparison)))
+        .isEqualTo(
+            JSON.readTree(
+                """
+                {"kind":"comparison","word":"food",
+                 "frame":[{"text":"Eat","isMissed":false},{"text":" ","isMissed":false},
+                          {"text":"your","isMissed":true},{"text":" ","isMissed":false},
+                          {"text":"food","isMissed":false},{"text":".","isMissed":false}],
+                 "typed":[{"text":"Eat","isExtra":false},{"text":" ","isExtra":false},
+                          {"text":"food","isExtra":false},{"text":" ","isExtra":false},
+                          {"text":"now","isExtra":true}]}
+                """));
+  }
+
   private static JsonNode verdictOn(MemoryRating rating, NewlyRetainedLesson retained) {
+    return verdictOn(ratedAnswer(rating, retained));
+  }
+
+  private static JsonNode verdictOn(AnsweredReview answered) {
+    return JSON.<JsonNode>valueToTree(SubmitReviewAnswerResponse.of(answered)).get("verdict");
+  }
+
+  private static RatedAnswer ratedAnswer(MemoryRating rating, NewlyRetainedLesson retained) {
     var rated =
         new RatedReview(
             rating,
@@ -72,7 +118,6 @@ class SubmitReviewAnswerResponseTest {
             5,
             4,
             retained);
-    var response = SubmitReviewAnswerResponse.of(new RatedAnswer("food", "comida", rated));
-    return JSON.<JsonNode>valueToTree(response).get("verdict");
+    return new RatedAnswer("food", "comida", rated);
   }
 }

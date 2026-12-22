@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -42,6 +43,7 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   private static final String RECALLED = "word-38";
   private static final String WRITTEN = "word-32";
   private static final String SHOWN_FRAME = "Come home for ____";
+  private static final String WRITTEN_FRAME = "This is my ____.";
 
   private final CardRepository cards;
   private final PendingReviewRepository pendingReviews;
@@ -82,13 +84,13 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   }
 
   @ParameterizedTest
-  @CsvSource({RECOGNIZED + ", 409", WRITTEN + ", 500"})
-  void an_answer_that_is_not_graded_rates_nothing(String wordId, int status) throws Exception {
+  @ValueSource(strings = {RECOGNIZED, WRITTEN})
+  void a_refused_answer_rates_nothing(String wordId) throws Exception {
     List<HeldCard> before = cards.findCards(AccountRows.ANA);
 
     HttpResponse<String> answer = answer(wordId, "{\"answer\":\"privateAnswer\"}");
 
-    assertThat(answer.statusCode()).isEqualTo(status);
+    assertThat(answer.statusCode()).isEqualTo(409);
     assertThat(cards.findCards(AccountRows.ANA)).isEqualTo(before);
     assertThat(loggedAnswers()).isEmpty();
   }
@@ -98,7 +100,7 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
       quoteCharacter = '`',
       value = {
         RECOGNIZED + ", 409, {\"answer\":\"privateAnswer\"}",
-        WRITTEN + ", 500, {\"answer\":\"privateAnswer\"}",
+        WRITTEN + ", 409, {\"answer\":\"privateAnswer\"}",
         RECOGNIZED + ", 400, {\"answer\":privateAnswer}",
         RECOGNIZED + ", 400, {\"privateAnswer\":1}",
         RECOGNIZED + ", 400, {\"answer\":987654321}"
@@ -144,12 +146,62 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   }
 
   @Test
+  void a_different_sentence_is_stored_beside_the_frame_and_the_hint() throws Exception {
+    showWrittenFrame();
+
+    HttpResponse<String> answer = answer(WRITTEN, "{\"answer\":\"This my glass\"}");
+
+    assertThat(answer.statusCode()).isEqualTo(200);
+    assertThat(pendingReviews.find(AccountRows.ANA, WRITTEN))
+        .get()
+        .usingRecursiveComparison()
+        .isEqualTo(new PendingReview(true, WRITTEN_FRAME, null, "This my glass"));
+  }
+
+  @Test
+  void a_different_sentence_rates_nothing() throws Exception {
+    showWrittenFrame();
+    List<HeldCard> before = cards.findCards(AccountRows.ANA);
+
+    answer(WRITTEN, "{\"answer\":\"This my glass\"}");
+
+    assertThat(cards.findCards(AccountRows.ANA)).isEqualTo(before);
+    assertThat(loggedAnswers()).isEmpty();
+  }
+
+  @Test
+  void a_different_sentence_is_in_no_log_line(CapturedOutput output) throws Exception {
+    showWrittenFrame();
+
+    HttpResponse<String> answer = answer(WRITTEN, "{\"answer\":\"privateAnswer\"}");
+
+    assertThat(output).doesNotContain("privateAnswer");
+    assertThat(answer.statusCode()).isEqualTo(200);
+  }
+
+  @Test
+  void the_sentence_of_the_frame_no_longer_waits() throws Exception {
+    showWrittenFrame();
+
+    HttpResponse<String> answer = answer(WRITTEN, "{\"answer\":\"this is my glass\"}");
+
+    assertThat(answer.statusCode()).isEqualTo(200);
+    assertThat(loggedAnswers()).containsExactly("this is my glass");
+    assertThat(pendingReviews.find(AccountRows.ANA, WRITTEN)).isEmpty();
+  }
+
+  @Test
   void an_answer_over_100_characters_is_in_no_log_line(CapturedOutput output) throws Exception {
     HttpResponse<String> answer =
         answer(RECOGNIZED, "{\"answer\":\"" + "privateAnswer".repeat(8) + "\"}");
 
     assertThat(output).doesNotContain("privateAnswer");
     assertThat(answer.statusCode()).isEqualTo(400);
+  }
+
+  private void showWrittenFrame() {
+    pendingReviews.saveAll(
+        AccountRows.ANA, Map.of(WRITTEN, new PendingReview(true, WRITTEN_FRAME, null, null)));
   }
 
   private static CardInReview reviewed(double stability) {

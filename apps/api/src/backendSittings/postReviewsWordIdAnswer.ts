@@ -1,4 +1,5 @@
 import type { RouteSittings, ScriptedRequest } from '#recordSittings'
+import { typedSentenceSittings } from './typedSentenceSittings'
 
 const ana = '00000000-0000-4000-8000-00000000000a'
 const instant = '2026-12-09T08:00:00Z'
@@ -226,4 +227,5 @@ export const postReviewsWordIdAnswer: RouteSittings = [
     ],
     exchanges: [answer('word-38', 'dinner')],
   },
+  ...typedSentenceSittings,
 ]
