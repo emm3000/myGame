@@ -14,7 +14,7 @@ for position in 1 2 3; do
 done
 [[ $4 =~ ^postgres://(localhost|127\.0\.0\.1):[1-9][0-9]*/[A-Za-z0-9_]+$ ]] ||
   refuse "url 4 is not a database on localhost, or it names a user or a password"
-[ "${1##*:}" != "${2##*:}" ] || refuse "'$1' and '$2' are one server"
+[ "${1##*:}" != "${2##*:}" ] || refuse "urls 1 and 2 are one server"
 
 mailpit=$3
 database=$4
@@ -25,6 +25,14 @@ case_name=""
 status=""
 body=""
 token=""
+
+require_server() {
+  local position=$1 url=$2 server=$3 expected=$4 sent
+  sent=$(curl -q -sS --noproxy '*' --fail --max-time 5 -o /dev/null -w '%header{x-content-type-options}' "$url/health" 2>/dev/null) ||
+    refuse "url $position does not answer GET /health"
+  [ "$sent" = "$expected" ] ||
+    refuse "url $position is not $server, since Java alone sends X-Content-Type-Options: nosniff"
+}
 
 fail() {
   echo "FAIL $roles case=$case_name: $1" >&2
@@ -58,7 +66,7 @@ expect_body() {
 
 seed_placement() {
   psql -X -w -q -1 -v ON_ERROR_STOP=1 -v player="$1" "$database" >/dev/null <<'SQL' || fail "the database took no placement"
-INSERT INTO placements (player_id, kind, decided_at) VALUES (:'player', 'taken', now());
+INSERT INTO placements (player_id, kind, decided_at) VALUES (:'player', 'taken', date_trunc('milliseconds', now()));
 INSERT INTO placement_words (player_id, band, position, word_id)
 SELECT :'player', band, row_number() OVER (PARTITION BY band ORDER BY word_id), word_id
 FROM (
@@ -186,6 +194,9 @@ cross_read() {
   answer_band "$writer" "$reader" "$session" false '[[1,30,true],[2,0,false]]'
   pass
 }
+
+require_server 1 "$1" Hono ""
+require_server 2 "$2" Java nosniff
 
 failed=0
 (cross_read hono "$1" java "$2") || failed=1

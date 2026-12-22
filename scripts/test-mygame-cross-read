@@ -36,8 +36,10 @@ const faults = [
   'signs-in-another-player', 'reads-another-player-by-cookie', 'reads-another-player-by-bearer',
   'reads-another-player-once-verified', 'answers-an-unreadable-search',
   'refuses-the-seed', 'offers-other-choices', 'reads-another-score', 'cuts-the-milliseconds',
-  'grades-every-answer-wrong', 'loses-the-second-score',
+  'grades-every-answer-wrong', 'loses-the-second-score', 'runs-hono-twice', 'runs-java-twice',
 ]
+const serversOf = { 'runs-hono-twice': ['hono', 'hono'], 'runs-java-twice': ['java', 'java'] }
+const headersOf = { java: { 'x-content-type-options': 'nosniff' } }
 const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map(), placements: new Map() })
 const credentialOf = ({ cookie, authorization }) => (cookie ? ' cookie' : authorization ? ' bearer' : '')
 const listen = (name, answer) =>
@@ -47,7 +49,7 @@ const listen = (name, answer) =>
       for await (const chunk of request) text += chunk
       appendFileSync(log, `${name} ${request.method} ${request.url}${credentialOf(request.headers)}\n`)
       const [status, body, headers = {}] = answer(request, text === '' ? {} : JSON.parse(text))
-      response.writeHead(status, { connection: 'close', ...headers })
+      response.writeHead(status, { connection: 'close', ...headersOf[name], ...headers })
       response.end(body === undefined ? '' : JSON.stringify(body))
     })
     server.listen(0, '127.0.0.1', () => resolve(server.address().port))
@@ -101,6 +103,7 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
     return { kind: 'asking', band: scores.length + 1, items, scores: shown }
   }
   const routes = {
+    'GET /health': () => [200, { status: 'ok' }],
     'GET /placement': () => (isLive ? [200, placementOf(session.player.id)] : [401]),
     'POST /placement/answers': () => {
       if (!isLive) return [401]
@@ -174,8 +177,9 @@ const databaseServer = (database, fault) => (_, { player }) => {
 const worlds = await Promise.all(
   faults.map(async (fault) => {
     const [shared, own, mails] = [newDatabase(), newDatabase(), []]
-    const hono = await listen('hono', accountServer(shared, mails, 'none'))
-    const java = await listen('java', accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
+    const [first, second] = serversOf[fault] ?? ['hono', 'java']
+    const hono = await listen(first, accountServer(shared, mails, 'none'))
+    const java = await listen(second, accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
     const mail = await listen('mail', mailServer(mails, fault))
     return `${fault} ${hono} ${java} ${mail} ${await listen('database', databaseServer(shared, fault))}`
   }),
@@ -229,14 +233,28 @@ fail() {
   return 1
 }
 
+is_refused() {
+  local rule=$1 argument
+  shift
+  run_the_script "$@"
+  [ "$status" -eq 2 ] || fail "$rule '$*'" "exit $status, not 2, stderr '$err'" || return 1
+  [[ $err == *usage:* ]] || fail "$rule '$*'" "stderr names no usage: '$err'" || return 1
+  for argument in "$@"; do
+    [[ $out$err != *"$argument"* ]] || fail "$rule '$*'" "it printed '$argument'" || return 1
+  done
+  [[ $out$err != *hunter2* ]] || fail "$rule '$*'" "it printed the password" || return 1
+  [ ! -s "$PSQL_LOG" ] || fail "$rule '$*'" "it ran psql"
+}
+
 refuses_bad_arguments_before_any_request() {
-  local arguments hono java mail database servers
+  local arguments words hono java mail database servers
   read -r _ hono java mail database <"$sandbox/ports"
   servers="http://127.0.0.1:$hono http://127.0.0.1:$java http://127.0.0.1:$mail"
   database="postgres://127.0.0.1:$database/mygame_test"
   for arguments in "" "$servers" "$servers $database extra" \
     "http://127.0.0.1:$hono http://localhost:$hono http://127.0.0.1:$mail $database" \
     "http://127.0.0.1:$hono http://localhost:0$hono http://127.0.0.1:$mail $database" \
+    "http://127.0.0.1:$hono http://127.0.0.1:$java xhttp://localhost:$mail $database" \
     "https://mygame.example.com http://127.0.0.1:$java http://127.0.0.1:$mail $database" \
     "http://127.0.0.1:$hono http://localhost.example.com:$java http://127.0.0.1:$mail $database" \
     "http://127.0.0.1:$hono http://localhost:$java@example.com:80 http://127.0.0.1:$mail $database" \
@@ -250,13 +268,39 @@ refuses_bad_arguments_before_any_request() {
     "$servers postgres://localhost:5432,example.com:5432/mygame" \
     "$servers postgres://localhost/mygame"; do
     read -ra words <<<"$arguments"
-    run_the_script ${words[@]+"${words[@]}"}
-    [ "$status" -eq 2 ] || fail "${FUNCNAME[0]} '$arguments'" "exit $status, not 2, stderr '$err'" || return 1
-    [[ $err == *usage:* ]] || fail "${FUNCNAME[0]} '$arguments'" "stderr names no usage: '$err'" || return 1
-    [[ $out$err != *hunter2* ]] || fail "${FUNCNAME[0]} '$arguments'" "it printed the password" || return 1
+    is_refused "${FUNCNAME[0]}" ${words[@]+"${words[@]}"} || return 1
     [ ! -s "$request_log" ] || fail "${FUNCNAME[0]} '$arguments'" "it sent '$(<"$request_log")'" || return 1
-    [ ! -s "$PSQL_LOG" ] || fail "${FUNCNAME[0]} '$arguments'" "it ran psql" || return 1
   done
+}
+
+refuses_a_local_database_url_behind_another_host() {
+  local hono java mail
+  read -r _ hono java mail _ <"$sandbox/ports"
+  is_refused "${FUNCNAME[0]}" "http://127.0.0.1:$hono" "http://127.0.0.1:$java" "http://127.0.0.1:$mail" \
+    "host=example.com password=hunter2 dbname=postgres://localhost:5432/mygame" || return 1
+  [ ! -s "$request_log" ] || fail "${FUNCNAME[0]}" "it sent '$(<"$request_log")'"
+}
+
+refuses_servers_that_are_not_hono_then_java() {
+  local fault first second hono java mail database
+  while read -r fault first second; do
+    read -r hono java mail database <<<"$(awk -v fault="$fault" '$1 == fault { print $2, $3, $4, $5 }' "$sandbox/ports")"
+    is_refused "${FUNCNAME[0]} $fault" "http://127.0.0.1:${!first}" "http://127.0.0.1:${!second}" \
+      "http://127.0.0.1:$mail" "postgres://127.0.0.1:$database/mygame_test" || return 1
+    ! grep -qv ' GET /health$' "$request_log" ||
+      fail "${FUNCNAME[0]} $fault" "it sent '$(<"$request_log")'" || return 1
+  done <<'SERVERS'
+runs-hono-twice hono java
+runs-java-twice hono java
+none java hono
+SERVERS
+}
+
+refuses_a_server_that_does_not_answer() {
+  local java mail database
+  read -r _ _ java mail database <"$sandbox/ports"
+  is_refused "${FUNCNAME[0]}" "http://127.0.0.1:1" "http://127.0.0.1:$java" "http://127.0.0.1:$mail" \
+    "postgres://127.0.0.1:$database/mygame_test"
 }
 
 gives_psql_the_password_and_no_other_address_by_the_environment() {
@@ -295,7 +339,7 @@ requests_of() {
 
 sends_each_request_to_its_server_in_order() {
   local expected sent
-  expected=$(requests_of hono java && requests_of java hono)
+  expected=$(printf '%s\n' 'hono GET /health' 'java GET /health' && requests_of hono java && requests_of java hono)
   cross_read_with none
   sent=$(awk '$1 != "mail"' "$request_log")
   [ "$sent" = "$expected" ] || fail "${FUNCNAME[0]}" "$(diff <(echo "$expected") <(echo "$sent"))"
@@ -348,6 +392,9 @@ run() {
 
 start_the_stub
 run refuses_bad_arguments_before_any_request
+run refuses_a_local_database_url_behind_another_host
+run refuses_servers_that_are_not_hono_then_java
+run refuses_a_server_that_does_not_answer
 run passes_every_case_with_each_server_as_the_writer
 run sends_each_request_to_its_server_in_order
 run names_the_case_a_server_fails
