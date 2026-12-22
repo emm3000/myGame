@@ -1,0 +1,202 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/words",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"words\":[],\"toWorkOn\":[],\"toWorkOnKeptCount\":0,\"learnedLast\":[],\"keptCounts\":{\"recall\":0,\"hold\":0,\"retained\":0}}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[],\"toWorkOn\":[],\"toWorkOnKeptCount\":0,\"learnedLast\":[],\"keptCounts\":{\"recall\":0,\"hold\":0,\"retained\":0}}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/words",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1-1', 'review', null, 40, 5, '2026-12-05T08:00:00Z', 'good', '2026-10-01T08:00:00Z', '2026-12-05T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-2-1', 'review', null, 40, 5, '2026-12-07T08:00:00Z', 'good', '2026-10-01T08:00:00Z', '2026-12-07T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 40, 5, '2026-12-06T08:00:00Z', 'good', '2026-10-01T08:00:00Z', '2026-12-06T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 8, 5, '2026-12-08T08:00:00Z', 'good', '2026-10-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'review', null, 3, 5, '2026-12-08T08:00:00Z', 'good', '2026-10-01T08:00:00Z', NULL)",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', '2026-11-10T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-10T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', '2026-11-11T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-11T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', '2026-11-12T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-12T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', '2026-11-13T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-13T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'relearning', 0, 1.5, 5, '2026-12-09T07:55:00Z', 'again', '2026-10-01T08:00:00Z', NULL)",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-10T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-10T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-11T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-11T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-12T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-12T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-13T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-13T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-14T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-14T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-15T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-15T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', '2026-11-16T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-16T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'review', null, 1, 5, '2026-12-08T09:00:00Z', 'good', '2026-10-01T08:00:00Z', NULL)",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', '2026-11-10T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-10T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', '2026-11-11T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-11T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', '2026-11-12T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-12T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', 'review', null, 8, 5, '2026-12-01T08:00:00Z', 'good', '2026-10-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-62', 'review', null, 40, 5, '2026-10-30T08:00:00Z', 'good', '2026-10-01T08:00:00Z', '2026-10-30T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-63', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-64', 'review', null, 3, 5, '2026-12-08T08:00:00Z', 'good', '2026-10-01T08:00:00Z', NULL)",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-64', '2026-11-10T08:00:00Z', 'recognition', 'x', false, 'again', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-10T08:00:00Z', 'again', '2026-10-01T08:00:00Z')",
+      "INSERT INTO review_log (player_id, word_id, reviewed_at, format, answer, hint_shown, rating, before_state, before_step, before_entered_at, after_state, after_step, after_stability, after_difficulty, after_last_review_at, after_last_rating, after_entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-64', '2026-11-11T08:00:00Z', 'recognition', 'x', false, 'good', 'learning', 0, '2026-10-01T08:00:00Z', 'learning', 1, 2.5, 5, '2026-11-11T08:00:00Z', 'good', '2026-10-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-1', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"wordId\":\"lesson-1-1\",\"standing\":\"retained\",\"word\":\"home\",\"meaning\":\"hogar\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"home\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"lesson-2-1\",\"standing\":\"retained\",\"word\":\"kitchen\",\"meaning\":\"cocina\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"kitchen\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-38\",\"standing\":\"retained\",\"word\":\"dinner\",\"meaning\":\"cena\",\"sentence\":[{\"text\":\"Come \",\"isReadWord\":false},{\"text\":\"home\",\"isReadWord\":false},{\"text\":\" for \",\"isReadWord\":false},{\"text\":\"dinner\",\"isReadWord\":true}]},{\"wordId\":\"word-32\",\"standing\":\"hold\",\"word\":\"glass\",\"meaning\":\"vaso\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"glass\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-60\",\"standing\":\"recall\",\"word\":\"plate\",\"meaning\":\"plato\",\"sentence\":[{\"text\":\"It's a glass \",\"isReadWord\":false},{\"text\":\"plate\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-53\",\"standing\":\"recall\",\"word\":\"gift\",\"meaning\":\"regalo\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"gift\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-63\",\"standing\":\"recognize\",\"word\":\"laptop\",\"meaning\":\"computadora portátil\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"laptop\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-64\",\"standing\":\"recall\",\"word\":\"evening\",\"meaning\":\"noche\",\"sentence\":[{\"text\":\"Dinner\",\"isReadWord\":false},{\"text\":\" is in the \",\"isReadWord\":false},{\"text\":\"evening\",\"isReadWord\":true}]}],\"toWorkOn\":[{\"wordId\":\"word-53\",\"missed\":3,\"of\":6},{\"wordId\":\"word-60\",\"missed\":2,\"of\":4}],\"toWorkOnKeptCount\":1,\"learnedLast\":[\"lesson-2-1\",\"word-38\"],\"keptCounts\":{\"recall\":1,\"hold\":1,\"retained\":1}}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/words",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/player/scaffold",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":1,\"chromePhase\":\"english\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/words",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"wordId\":\"lesson-1-1\",\"standing\":\"retained\",\"word\":\"home\",\"meaning\":\"the place where you live\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"home\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"lesson-2-1\",\"standing\":\"retained\",\"word\":\"kitchen\",\"meaning\":\"the room where you cook\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"kitchen\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-38\",\"standing\":\"retained\",\"word\":\"dinner\",\"meaning\":\"the meal you eat in the evening\",\"sentence\":[{\"text\":\"Come \",\"isReadWord\":false},{\"text\":\"home\",\"isReadWord\":false},{\"text\":\" for \",\"isReadWord\":false},{\"text\":\"dinner\",\"isReadWord\":true}]},{\"wordId\":\"word-32\",\"standing\":\"hold\",\"word\":\"glass\",\"meaning\":\"a clear thing that you drink water from\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"glass\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-60\",\"standing\":\"recall\",\"word\":\"plate\",\"meaning\":\"a flat round thing that you put food on\",\"sentence\":[{\"text\":\"It's a glass \",\"isReadWord\":false},{\"text\":\"plate\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-53\",\"standing\":\"recall\",\"word\":\"gift\",\"meaning\":\"something you give to someone on a birthday\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"gift\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-63\",\"standing\":\"recognize\",\"word\":\"laptop\",\"meaning\":\"a small computer that you can carry\",\"sentence\":[{\"text\":\"This is my \",\"isReadWord\":false},{\"text\":\"laptop\",\"isReadWord\":true},{\"text\":\".\",\"isReadWord\":false}]},{\"wordId\":\"word-64\",\"standing\":\"recall\",\"word\":\"evening\",\"meaning\":\"the last part of the day, before you go to bed\",\"sentence\":[{\"text\":\"Dinner\",\"isReadWord\":false},{\"text\":\" is in the \",\"isReadWord\":false},{\"text\":\"evening\",\"isReadWord\":true}]}],\"toWorkOn\":[{\"wordId\":\"word-53\",\"missed\":3,\"of\":6},{\"wordId\":\"word-60\",\"missed\":2,\"of\":4}],\"toWorkOnKeptCount\":1,\"learnedLast\":[\"lesson-2-1\",\"word-38\"],\"keptCounts\":{\"recall\":1,\"hold\":1,\"retained\":1}}"
+        }
+      }
+    ]
+  }
+]

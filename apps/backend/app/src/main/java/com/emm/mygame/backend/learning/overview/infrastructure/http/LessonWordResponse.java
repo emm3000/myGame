@@ -5,7 +5,7 @@ import com.emm.mygame.backend.learning.overview.domain.KeptWord;
 import com.emm.mygame.backend.learning.overview.domain.LearnerWord;
 import com.emm.mygame.backend.learning.overview.domain.ShownWord;
 import com.emm.mygame.backend.learning.overview.domain.UnreviewedWord;
-import com.emm.mygame.backend.learning.retention.domain.WordStanding;
+import com.emm.mygame.backend.learning.retention.infrastructure.http.WireStanding;
 
 record LessonWordResponse(
     String wordId,
@@ -20,33 +20,23 @@ record LessonWordResponse(
           new LessonWordResponse(
               kept.wordId(),
               null,
-              nameStanding(kept.standing()),
+              WireStanding.toText(kept.standing()),
               null,
               WordSupportResponse.of(kept.support()));
       case ShownWord shown ->
           new LessonWordResponse(
               shown.wordId(),
               shown.word(),
-              nameStanding(shown.standing()),
+              WireStanding.toText(shown.standing()),
               null,
               WordSupportResponse.of(shown.support()));
       case UnreviewedWord unreviewed ->
           new LessonWordResponse(
               unreviewed.wordId(),
               unreviewed.word(),
-              nameStanding(unreviewed.standing()),
+              WireStanding.toText(unreviewed.standing()),
               WordReadingResponse.of(unreviewed),
               WordSupportResponse.of(unreviewed.support()));
-    };
-  }
-
-  private static String nameStanding(WordStanding standing) {
-    return switch (standing) {
-      case NOT_STARTED -> "notStarted";
-      case RECOGNIZE -> "recognize";
-      case RECALL -> "recall";
-      case HOLD -> "hold";
-      case RETAINED -> "retained";
     };
   }
 }
