@@ -12,8 +12,9 @@ export const openSignedIn = async (
   const drawSignedIn = async (): Promise<ReactElement> =>
     SignedInLayout({ children: await drawScreen() })
   goTo(address)
-  const { rerender } = render(await drawSignedIn())
   fakeRouter.push.mockClear()
+  fakeRouter.prefetch.mockClear()
+  const { rerender } = render(await drawSignedIn())
   fakeRouter.refresh.mockReset()
   fakeRouter.refresh.mockImplementation(() => void drawSignedIn().then(rerender))
 }

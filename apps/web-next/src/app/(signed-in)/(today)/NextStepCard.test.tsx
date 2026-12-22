@@ -4,7 +4,7 @@ import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { CopyLanguage } from '@/copy/playerCopyOf'
 import { caughtUp, learnerAt, lessonOf, studyLesson } from '@/learner/learnerAt.testSupport'
-import { reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
+import { knownLearner, reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { openToday } from './openToday.testSupport'
 
 const openTodayOf = async (learner: LearnerOverview): Promise<void> => {
@@ -81,6 +81,22 @@ it('is a peach block with a seal and no control while caught up', async () => {
   expect(card().querySelector('[data-icon="seal"]')).not.toBeNull()
   expect(within(card()).queryByRole('link')).toBeNull()
   expect(within(card()).queryByRole('button')).toBeNull()
+})
+
+it('counts down to the next review on the block while caught up', async () => {
+  const nineMinutesLater = new Date(Date.parse(knownLearner.readAt) + 540_000).toISOString()
+
+  await openTodayOf(learnerAt(caughtUp, { nextDueAt: nineMinutesLater }))
+
+  expect(within(card()).getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
+  expect(within(card()).getByRole('timer').dataset.ground).toBe('block')
+})
+
+it('has no countdown when no review is to come', async () => {
+  await openTodayOf(learnerAt(caughtUp, { nextDueAt: null }))
+
+  expect(within(card()).getByText(es.reviewNoneDue())).toBeDefined()
+  expect(screen.queryByRole('timer')).toBeNull()
 })
 
 const withLessonStudied: Partial<LearnerOverview> = {

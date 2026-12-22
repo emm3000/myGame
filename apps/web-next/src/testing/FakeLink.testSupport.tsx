@@ -1,5 +1,5 @@
 import type { LinkProps } from 'next/link'
-import type { MouseEvent, ReactElement, ReactNode } from 'react'
+import { type MouseEvent, type ReactElement, type ReactNode, useEffect } from 'react'
 import { fakeRouter } from './fakeNavigation.testSupport'
 
 interface FakeLinkProps extends LinkProps {
@@ -10,9 +10,15 @@ interface FakeLinkProps extends LinkProps {
 export default function FakeLink({
   href,
   onNavigate,
-  prefetch: _,
+  prefetch,
   ...attributes
 }: FakeLinkProps): ReactElement {
+  useEffect(() => {
+    if (prefetch !== false) {
+      fakeRouter.prefetch(href)
+    }
+  }, [href, prefetch])
+
   const follow = (click: MouseEvent): void => {
     click.preventDefault()
     let isPrevented = false

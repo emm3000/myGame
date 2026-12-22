@@ -8,18 +8,28 @@ const onAddressChanged = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener)
 }
 
-const pushInBrowser = window.history.pushState.bind(window.history)
-
-window.history.pushState = (data, unused, address): void => {
-  pushInBrowser(data, unused, address)
+const tellListeners = (): void => {
   for (const listener of listeners) {
     listener()
   }
 }
 
+const pushInBrowser = window.history.pushState.bind(window.history)
+
+window.history.pushState = (data, unused, address): void => {
+  pushInBrowser(data, unused, address)
+  tellListeners()
+}
+
+window.addEventListener('popstate', tellListeners)
+
 export const goTo = (address: string): void => window.history.pushState(null, '', address)
 
-export const fakeRouter = { refresh: vi.fn<() => void>(), push: vi.fn(goTo) }
+export const fakeRouter = {
+  refresh: vi.fn<() => void>(),
+  push: vi.fn(goTo),
+  prefetch: vi.fn<(address: string) => void>(),
+}
 
 export const useRouter = (): typeof fakeRouter => fakeRouter
 
