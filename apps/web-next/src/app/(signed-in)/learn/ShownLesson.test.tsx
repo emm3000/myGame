@@ -41,6 +41,19 @@ it('counts the words of the lesson', async () => {
   expect(within(shownLesson(1)).getByText(es.lessonsLessonWords({ count: 5 }))).toBeDefined()
 })
 
+it('counts the words in English under none', async () => {
+  const learner = secondLessonNext({
+    lessons: [lessonOf(1, { words: wordsAt('notStarted', 'notStarted') })],
+    scaffold: 'none',
+    chromePhase: 'english',
+  })
+  startFakeApi({ learner })
+
+  await openLearn()
+
+  expect(screen.getByText(en.lessonsLessonWords({ count: 2 })).lang).toBe('en')
+})
+
 it('starts the lesson it shows', async () => {
   const startLesson = vi.fn((_request: unknown) => Response.json(secondLessonNext()))
   startWithSecondLessonNext({ startLessonAnswer: startLesson })

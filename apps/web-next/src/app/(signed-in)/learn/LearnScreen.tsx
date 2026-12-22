@@ -3,7 +3,6 @@ import type { LearnerOverview, Placement } from '@mygame/contracts'
 import { useSearchParams } from 'next/navigation'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
-import { useStepFocus } from '@/design-system/useStepFocus'
 import { lessonNumberOf } from '@/learner/lessonNumberOf'
 import { BandLines } from './BandLines'
 import { LearnList } from './LearnList'
@@ -12,6 +11,7 @@ import { PlacementOffer } from './PlacementOffer'
 import { ReviewsCard } from './ReviewsCard'
 import { ShownLesson } from './ShownLesson'
 import { TextRow } from './TextRow'
+import { useFocusOnPick } from './useFocusOnPick'
 
 export interface LearnScreenProps {
   readonly learner: LearnerOverview
@@ -21,7 +21,7 @@ export interface LearnScreenProps {
 export function LearnScreen({ learner, placement }: LearnScreenProps): ReactElement {
   const { chrome } = usePlayerCopy()
   const pickedId = useSearchParams().get('lesson')
-  const shownTitle = useStepFocus(pickedId ?? '')
+  const shownTitle = useFocusOnPick(pickedId)
   const { lessons, texts, bandLines } = learner
   const toStudy = lessons.filter(({ isStudied }) => !isStudied)
   const shown = toStudy.find(({ id }) => id === pickedId) ?? toStudy[0]
@@ -34,7 +34,7 @@ export function LearnScreen({ learner, placement }: LearnScreenProps): ReactElem
           key={shown.id}
           lesson={shown}
           number={lessonNumberOf(shown.id, lessons)}
-          titleRef={shownTitle.ref}
+          titleRef={shownTitle}
         />
       )}
       <ReviewsCard learner={learner} />

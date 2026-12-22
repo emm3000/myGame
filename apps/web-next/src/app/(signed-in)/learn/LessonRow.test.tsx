@@ -24,6 +24,15 @@ it('shows its lesson with no trip to the server', async () => {
   expect(fakeRouter.refresh).not.toHaveBeenCalled()
 })
 
+it('is not prefetched, since its page is never asked for', async () => {
+  startFakeApi({ learner: secondLessonNext() })
+
+  await openLearn()
+
+  expect(fakeRouter.prefetch).toHaveBeenCalledWith('/me')
+  expect(fakeRouter.prefetch).not.toHaveBeenCalledWith('/learn?lesson=lesson-3')
+})
+
 it('is marked, and leads nowhere, once its lesson is studied', async () => {
   startFakeApi({ learner: secondLessonNext() })
 

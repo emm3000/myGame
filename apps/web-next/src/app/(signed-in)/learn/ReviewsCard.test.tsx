@@ -49,6 +49,7 @@ it('counts down to the next review while none is due', async () => {
 
   const noneDue = within(card(es.reviewNoneDue()))
   expect(noneDue.getByRole('timer').textContent).toBe(`${es.reviewNextReview()}9 min`)
+  expect(noneDue.getByRole('timer').dataset.ground).toBe('paper')
   expect(noneDue.queryByRole('link')).toBeNull()
 })
 

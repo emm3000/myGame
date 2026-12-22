@@ -1,6 +1,6 @@
 import { en, es } from '@mygame/catalog'
 import type { LearnerOverview } from '@mygame/contracts'
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { CopyLanguage } from '@/copy/playerCopyOf'
 import { lessonOf } from '@/learner/learnerAt.testSupport'
@@ -56,6 +56,16 @@ it('moves the focus to the lesson a row shows', async () => {
   await showLessonOfRow(3)
 
   expect(document.activeElement).toBe(within(shownLesson(3)).getByRole('heading'))
+})
+
+it('shows the lesson before again on Back', async () => {
+  await openLearnOf()
+  await showLessonOfRow(3)
+
+  await act(async () => window.history.back())
+
+  await waitFor(() => expect(shownLesson(2)).toBeDefined())
+  expect(document.activeElement).toBe(within(shownLesson(2)).getByRole('heading'))
 })
 
 it('shows the lesson its address names without taking the focus', async () => {
