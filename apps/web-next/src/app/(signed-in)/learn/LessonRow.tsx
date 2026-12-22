@@ -5,7 +5,7 @@ import { NavRow } from '@/design-system/NavRow'
 import { rowLayoutClass } from '@/design-system/rowLayoutClass'
 import { spokenLineOf } from '@/design-system/spokenLineOf'
 import type { Lesson } from '@/learner/Lesson'
-import { LessonPath } from './LessonPath'
+import { LessonPath } from '@/learner/LessonPath'
 
 export interface LessonRowProps {
   readonly lesson: Lesson
