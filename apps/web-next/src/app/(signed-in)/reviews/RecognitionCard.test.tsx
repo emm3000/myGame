@@ -116,3 +116,22 @@ it('marks both meanings of a wrong answer as English without Spanish help', asyn
   expect(verdict.getByText('dinero').getAttribute('lang')).toBe('en')
   expect(verdict.getByText('the place where you live').getAttribute('lang')).toBe('en')
 })
+
+it('holds the choices once the verdict shows', async () => {
+  const api = await openWith()
+  api.answerReviewAnswer = () => graded(wrong)
+
+  await chooseAndCheck('dinero')
+
+  const choices = screen.getByRole('group', { name: es.reviewRecognitionPrompt() })
+  expect(choices).toHaveProperty('disabled', true)
+})
+
+it('says why a choice was not checked when the api is stopped', async () => {
+  const api = await openWith()
+  api.isStopped = true
+
+  await chooseAndCheck('hogar')
+
+  expect(screen.getByRole('alert').textContent).toBe(es.refusalUnexpected())
+})

@@ -4,9 +4,10 @@ import { formatQuantity } from '@/design-system/formatQuantity'
 import { LabelText } from '@/design-system/LabelText'
 import { LiveRegion } from '@/design-system/LiveRegion'
 import type { Lesson } from '@/learner/Lesson'
+import type { CardOnScreen } from './CardOnScreen'
 import { RecallCard } from './RecallCard'
 import { RecognitionCard } from './RecognitionCard'
-import type { CardOnScreen, ReviewWalk } from './useReviewWalk'
+import type { ReviewWalk } from './useReviewWalk'
 
 export interface ReviewCardProps {
   readonly card: CardOnScreen

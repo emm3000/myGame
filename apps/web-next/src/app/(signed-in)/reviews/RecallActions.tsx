@@ -15,6 +15,7 @@ export interface RecallActionsProps {
   readonly isEmpty: boolean
   readonly answer: Answer
   readonly hint: HintOnRequest
+  readonly askHint: () => void
 }
 
 const waitForOther = ({ fixedCopy }: PlayerCopy): Label =>
@@ -35,7 +36,12 @@ const hintStateOf = (isChecking: boolean, isAsking: boolean, copy: PlayerCopy): 
         copy.chrome((catalog) => catalog.shellSending()),
       )
 
-export function RecallActions({ isEmpty, answer, hint }: RecallActionsProps): ReactElement {
+export function RecallActions({
+  isEmpty,
+  answer,
+  hint,
+  askHint,
+}: RecallActionsProps): ReactElement {
   const copy = usePlayerCopy()
   const { fixedCopy } = copy
   return (
@@ -58,7 +64,7 @@ export function RecallActions({ isEmpty, answer, hint }: RecallActionsProps): Re
             type="button"
             tone="outlined"
             state={hintStateOf(answer.isSending, hint.isAsking, copy)}
-            onClick={hint.ask}
+            onClick={askHint}
           >
             <LabelText label={fixedCopy((catalog) => catalog.reviewAskHint())} />
           </Button>

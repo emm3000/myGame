@@ -102,7 +102,22 @@ it('can check the next card while the reviews are read again', async () => {
   await finishRead()
 })
 
-it('waits after the last card until the reviews are read, and says so', async () => {
+it('says that next waits for the reviews after the last card', async () => {
+  const api = await openWith(homeDue)
+  answersOnce(api, right)
+  const finishRead = holdNextRead()
+
+  await chooseAndCheck('hogar')
+
+  const waiting = screen.getByRole('button', {
+    name: es.reviewNext(),
+    description: es.reviewLoading(),
+  })
+  expect(waiting.getAttribute('aria-busy')).toBe('true')
+  await finishRead()
+})
+
+it('keeps the last card when next is pressed before the reviews are read', async () => {
   const api = await openWith(homeDue)
   answersOnce(api, right)
   const finishRead = holdNextRead()
@@ -110,14 +125,8 @@ it('waits after the last card until the reviews are read, and says so', async ()
   await chooseAndCheck('hogar')
   await press(es.reviewNext())
 
-  const waiting = screen.getByRole('button', {
-    name: es.reviewNext(),
-    description: es.reviewLoading(),
-  })
-  expect(waiting.getAttribute('aria-busy')).toBe('true')
   expect(wordOnCard()).toBe('home')
   await finishRead()
-  expect(button(es.reviewNext()).getAttribute('aria-busy')).toBeNull()
 })
 
 it('draws the end after the last card', async () => {
@@ -215,6 +224,28 @@ it('shows an answered card as being checked until it gives way', async () => {
   expect(button(es.reviewCheck()).getAttribute('aria-busy')).toBe('true')
   await finishRead()
   expect(wordOnCard()).toBe('home')
+})
+
+it('shows no failure on an answered card until it gives way', async () => {
+  const api = await openWith(recallDue, homeDue)
+  refusesAsNotDue(api, homeDue)
+  const finishRead = holdNextRead()
+
+  await typeAndCheck('school')
+
+  expect(screen.queryByRole('alert')).toBeNull()
+  await finishRead()
+})
+
+it('shows no failure when a refused hint makes the card give way', async () => {
+  const api = await openWith(recallDue, homeDue)
+  api.reviewHintAnswer = () => refusedWith({ kind: 'ReviewNotDue' }, 409)
+  const finishRead = holdNextRead()
+
+  await press(es.reviewAskHint())
+
+  expect(screen.queryByRole('alert')).toBeNull()
+  await finishRead()
 })
 
 it('moves the focus to the title with the next card', async () => {

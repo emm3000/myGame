@@ -2,7 +2,7 @@ import type { ReviewAnswer, ReviewVerdict } from '@mygame/contracts'
 import { useState } from 'react'
 import { answerReview, type SendOutcomeWith } from '@/api/sendApi'
 import { useSend } from '@/api/useSend'
-import { isReviewGone } from './isReviewGone'
+import { hasReason } from './hasReason'
 import type { ReviewWalk } from './useReviewWalk'
 
 export type RatedVerdict = Extract<ReviewVerdict, { readonly kind: 'correct' | 'wrong' }>
@@ -28,7 +28,7 @@ const verdictOf = (
 const isRated = (verdict: ReviewVerdict | undefined): verdict is RatedVerdict =>
   verdict?.kind === 'correct' || verdict?.kind === 'wrong'
 
-export function useAnswer(wordId: string, { isLettingGo, letGo }: ReviewWalk): Answer {
+export function useAnswer(wordId: string, { isLeaving, leaveOnceReadAgain }: ReviewWalk): Answer {
   const [given, setGiven] = useState('')
   const [isNearMiss, setIsNearMiss] = useState(false)
 
@@ -43,8 +43,8 @@ export function useAnswer(wordId: string, { isLettingGo, letGo }: ReviewWalk): A
       setIsNearMiss(true)
     }
     const isNowASentence = answered?.kind === 'comparison'
-    if (isReviewGone(outcome) || isNowASentence) {
-      letGo()
+    if (hasReason(outcome) || isNowASentence) {
+      leaveOnceReadAgain()
     }
     return outcome
   }
@@ -52,8 +52,8 @@ export function useAnswer(wordId: string, { isLettingGo, letGo }: ReviewWalk): A
   const { isSending, outcome, send } = useSend(sendAnswer)
   const verdict = verdictOf(outcome)
   return {
-    isSending: isSending || isLettingGo,
-    hasFailed: outcome?.kind === 'refused' && !isReviewGone(outcome),
+    isSending: isSending || isLeaving,
+    hasFailed: outcome?.kind === 'refused' && !hasReason(outcome),
     isNearMiss,
     verdict: isRated(verdict) ? verdict : undefined,
     given,

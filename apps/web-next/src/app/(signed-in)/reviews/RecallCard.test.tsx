@@ -3,12 +3,7 @@ import type { LearnerOverview } from '@mygame/contracts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { shownLinesDrawnAlone } from '@/copy/lineDrawnAlone.testSupport'
-import {
-  type FakeApi,
-  knownHint,
-  knownLearner,
-  startFakeApi,
-} from '@/testing/startFakeApi.testSupport'
+import { type FakeApi, knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import {
   answerField,
   button,
@@ -169,15 +164,42 @@ it('shows what was sent, not what was typed while it was checked', async () => {
   expect(screen.getByText('house')).toBeDefined()
 })
 
-it('keeps what was typed after a near-miss, and asks to check again', async () => {
+it('asks to check again after a near-miss', async () => {
   const api = await openWith()
   api.answerReviewAnswer = () => graded({ kind: 'nearMiss' })
 
   await typeAndCheck('scool')
 
   expect(screen.getByRole('status').textContent).toBe(es.reviewNearMiss())
+})
+
+it('keeps what was typed after a near-miss', async () => {
+  const api = await openWith()
+  api.answerReviewAnswer = () => graded({ kind: 'nearMiss' })
+
+  await typeAndCheck('scool')
+
   expect(answerField()).toHaveProperty('value', 'scool')
-  expect(button(es.reviewCheck()).getAttribute('aria-disabled')).toBeNull()
+})
+
+it('can check again after a near-miss', async () => {
+  const api = await openWith()
+  api.answerReviewAnswer = () => graded({ kind: 'nearMiss' })
+  await typeAndCheck('scool')
+  api.answerReviewAnswer = () => graded(right)
+
+  await typeAndCheck('school')
+
+  expect(screen.getByRole('region', { name: es.reviewCorrect() })).toBeDefined()
+})
+
+it('holds what was typed once the verdict shows', async () => {
+  const api = await openWith()
+  api.answerReviewAnswer = () => graded(right)
+
+  await typeAndCheck('school')
+
+  expect(answerField()).toHaveProperty('disabled', true)
 })
 
 it('shows one line for each word of the hint', async () => {
@@ -263,16 +285,45 @@ it('sends the answer again at a second try', async () => {
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it('says why a hint did not come, and can ask again', async () => {
+it('says why a hint did not come', async () => {
+  const api = await openWith()
+  api.isStopped = true
+
+  await press(es.reviewAskHint())
+
+  expect(screen.getByRole('alert').textContent).toBe(es.refusalUnexpected())
+})
+
+it('can ask again for a hint that did not come', async () => {
   const api = await openWith()
   api.isStopped = true
   await press(es.reviewAskHint())
-  const reason = screen.getByRole('alert').textContent
   api.isStopped = false
 
   await press(es.reviewAskHint())
 
-  expect(reason).toBe(es.refusalUnexpected())
   expect(screen.getByText(hintLine)).toBeDefined()
-  expect(knownHint.words).toHaveLength(1)
+})
+
+it('takes the failure of a hint away once the answer is checked', async () => {
+  const api = await openWith()
+  api.answerReviewAnswer = () => graded(right)
+  api.isStopped = true
+  await press(es.reviewAskHint())
+  api.isStopped = false
+
+  await typeAndCheck('school')
+
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it('takes the failure of an answer away once the hint comes', async () => {
+  const api = await openWith()
+  api.isStopped = true
+  await typeAndCheck('school')
+  api.isStopped = false
+
+  await press(es.reviewAskHint())
+
+  expect(screen.queryByRole('alert')).toBeNull()
 })
