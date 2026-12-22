@@ -107,6 +107,12 @@ class LessonReadingsTest {
   }
 
   @Test
+  void a_word_with_a_stable_card_far_from_its_review_shows_its_support_on_tap() {
+    assertThat(shownIn("lesson-2", learnerHolding(reviewedYesterday("word-2", 8))))
+        .containsExactly(SupportPlace.ON_TAP, SupportPlace.BESIDE);
+  }
+
+  @Test
   void a_word_kept_in_another_lesson_is_not_counted() {
     assertThat(readings.readingOf("lesson-2", learnerHolding(dueToday("word-1"))).keptCount())
         .isZero();
@@ -142,7 +148,11 @@ class LessonReadingsTest {
   }
 
   private static HeldCard dueToday(String wordId) {
-    var memory = new RecalledMemory(1, 5, YESTERDAY, MemoryRating.GOOD);
+    return reviewedYesterday(wordId, 1);
+  }
+
+  private static HeldCard reviewedYesterday(String wordId, double stabilityDays) {
+    var memory = new RecalledMemory(stabilityDays, 5, YESTERDAY, MemoryRating.GOOD);
     return new HeldCard(wordId, new CardInReview(YESTERDAY, memory, false));
   }
 

@@ -62,6 +62,15 @@ class LessonsConfigurationTest extends SharedPostgres {
   }
 
   @Test
+  void a_word_is_kept_for_the_seconds_the_curriculum_names() throws IOException {
+    folder.replace(
+        "curriculum.json", "\"keptSecondsBeforeDue\": 28800", "\"keptSecondsBeforeDue\": 60");
+
+    assertThat(new KeptWordRuleConfiguration().keptWordRule(folder.read()).keptSecondsBeforeDue())
+        .isEqualTo(60);
+  }
+
+  @Test
   void the_application_does_not_start_without_a_lesson_the_curriculum_names() throws IOException {
     folder.delete("lesson-2.json");
 
