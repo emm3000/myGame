@@ -1,4 +1,4 @@
-import type { LearnerOverview, Player } from '@mygame/contracts'
+import type { KeepGoingFrames, LearnerOverview, Placement, Player } from '@mygame/contracts'
 import { vi } from 'vitest'
 import { apiUrl } from '@/api/apiUrl'
 
@@ -26,11 +26,11 @@ export const knownLearner: LearnerOverview = {
   readAt: '2026-11-10T09:00:00.000Z',
 }
 
-export const reviewsDue = (count: number): LearnerOverview['nextStep'] => ({
+export const reviewsDue = (count: number, ...readFirst: string[]): LearnerOverview['nextStep'] => ({
   kind: 'reviews',
   count,
   formats: { recognition: count, recall: 0, sentence: 0 },
-  readFirst: [],
+  readFirst,
   lessonId: null,
 })
 
@@ -38,13 +38,22 @@ export interface FakeApi {
   player: Player | 'signedOut'
   learner: LearnerOverview
   learnerStatus: number
+  placement: Placement
+  placementStatus: number
+  frames: KeepGoingFrames
+  framesStatus: number
+  startLessonAnswer: (request: unknown) => Response | Promise<Response>
   resendAnswer: () => Response | Promise<Response>
   isStopped: boolean
   readonly asked: string[]
   readonly cookies: string[]
 }
 
-const answerOf = (api: FakeApi, path: string): Response | Promise<Response> => {
+const answerOf = (
+  api: FakeApi,
+  path: string,
+  init: RequestInit | undefined,
+): Response | Promise<Response> => {
   if (api.player === 'signedOut') {
     return new Response(null, { status: 401 })
   }
@@ -53,6 +62,12 @@ const answerOf = (api: FakeApi, path: string): Response | Promise<Response> => {
       return Response.json(api.player)
     case '/learner':
       return Response.json(api.learner, { status: api.learnerStatus })
+    case '/placement':
+      return Response.json(api.placement, { status: api.placementStatus })
+    case '/frames':
+      return Response.json(api.frames, { status: api.framesStatus })
+    case '/lessons':
+      return api.startLessonAnswer(JSON.parse(String(init?.body)))
     case '/auth/verify-email/resend':
       return api.resendAnswer()
     default:
@@ -65,6 +80,11 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     player: knownPlayer,
     learner: knownLearner,
     learnerStatus: 200,
+    placement: { kind: 'closed', scores: [] },
+    placementStatus: 200,
+    frames: { words: [] },
+    framesStatus: 200,
+    startLessonAnswer: () => Response.json(api.learner),
     resendAnswer: () => new Response(null, { status: 204 }),
     isStopped: false,
     asked: [],
@@ -78,7 +98,7 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
       api.cookies.push(new Headers(init?.headers).get('cookie') ?? 'no cookie')
     }
     if (!api.isStopped) {
-      return answerOf(api, address.slice(isFromServer ? apiUrl.length : '/api'.length))
+      return answerOf(api, address.slice(isFromServer ? apiUrl.length : '/api'.length), init)
     }
     if (isFromServer) {
       throw new TypeError('fetch failed')

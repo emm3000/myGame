@@ -3,10 +3,14 @@ import type { ReactElement } from 'react'
 import SignedInLayout from '@/app/(signed-in)/layout'
 import { fakeRouter, goTo } from './fakeNavigation.testSupport'
 
-const drawSignedIn = (): Promise<ReactElement> =>
-  SignedInLayout({ children: <p>The open screen</p> })
+const drawOpenScreen = async (): Promise<ReactElement> => <p>The open screen</p>
 
-export const openSignedIn = async (address: string): Promise<void> => {
+export const openSignedIn = async (
+  address: string,
+  drawScreen: () => Promise<ReactElement> = drawOpenScreen,
+): Promise<void> => {
+  const drawSignedIn = async (): Promise<ReactElement> =>
+    SignedInLayout({ children: await drawScreen() })
   goTo(address)
   const { rerender } = render(await drawSignedIn())
   fakeRouter.refresh.mockReset()
