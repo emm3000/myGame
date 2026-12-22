@@ -15,7 +15,10 @@ import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.Sa
 import com.emm.mygame.backend.learning.reviews.domain.RatedReview;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -99,6 +102,23 @@ class SubmitReviewAnswerResponseTest {
                           {"text":"food","isExtra":false},{"text":" ","isExtra":false},
                           {"text":"now","isExtra":true}]}
                 """));
+  }
+
+  @ParameterizedTest
+  @MethodSource("answersThatHoldText")
+  void an_answer_never_prints_a_word_a_frame_or_what_was_typed(AnsweredReview answered) {
+    assertThat(SubmitReviewAnswerResponse.of(answered))
+        .asString()
+        .doesNotContain("food", "comida", "Eat", "your", "now");
+  }
+
+  private static Stream<AnsweredReview> answersThatHoldText() {
+    return Stream.of(
+        new ComparedAnswer(
+            new WordComparison("food", SentenceComparison.of("Eat your food.", "Eat food now"))),
+        new SameSentenceAnswer("Eat your food.", ratedAnswer(MemoryRating.GOOD, null)),
+        ratedAnswer(MemoryRating.GOOD, new NewlyRetainedLesson("lesson-1", List.of("food"))),
+        ratedAnswer(MemoryRating.AGAIN, null));
   }
 
   private static JsonNode verdictOn(MemoryRating rating, NewlyRetainedLesson retained) {
