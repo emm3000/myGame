@@ -15,7 +15,7 @@ const cannotSpeakOnServer = (): boolean => false
 export function useBrowserVoice(): BrowserVoiceHandle {
   const voice = useContext(BrowserVoiceContext)
   if (voice === undefined) {
-    throw new Error('useBrowserVoice needs the app router above it')
+    throw new Error('useBrowserVoice needs the VoiceProvider above it')
   }
   const canSpeak = useSyncExternalStore(voice.onVoicesChanged, voice.canSpeak, cannotSpeakOnServer)
   const isSounding = useSounding(voice.sounding)
