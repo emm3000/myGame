@@ -8,17 +8,18 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record RetainedWords(int count, int total) {
+public record LessonRetentionProgress(int retainedWordCount, int heldWordCount) {
 
-  public static Optional<RetainedWords> countInFirstUnretainedLesson(
+  public static Optional<LessonRetentionProgress> measureFirstUnretainedLesson(
       List<Lesson> curriculum, Set<String> retainedLessonIds, List<HeldCard> cards) {
     return curriculum.stream()
         .filter(lesson -> !retainedLessonIds.contains(lesson.id()))
         .findFirst()
-        .flatMap(lesson -> countInLesson(lesson, cards));
+        .flatMap(lesson -> measureLesson(lesson, cards));
   }
 
-  private static Optional<RetainedWords> countInLesson(Lesson lesson, List<HeldCard> cards) {
+  private static Optional<LessonRetentionProgress> measureLesson(
+      Lesson lesson, List<HeldCard> cards) {
     Set<String> lessonWordIds =
         lesson.words().stream().map(LessonWord::id).collect(Collectors.toUnmodifiableSet());
     List<CardRetention> held =
@@ -30,6 +31,6 @@ public record RetainedWords(int count, int total) {
       return Optional.empty();
     }
     long retained = held.stream().filter(CardRetention::isRetained).count();
-    return Optional.of(new RetainedWords((int) retained, held.size()));
+    return Optional.of(new LessonRetentionProgress((int) retained, held.size()));
   }
 }
