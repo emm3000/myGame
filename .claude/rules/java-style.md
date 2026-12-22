@@ -45,7 +45,7 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
 - An accessor has no `get`: `card.schedule()`, as a record's is (JEP 395). *Own*, so a class and a record read alike.
 - A method in new code is named for a person, by the first step that fits. *Own*.
   1. A method on the object that owns the data: `word.band()`.
-  2. A verb, when no object clearly owns it: `findNextStep(...)`, `countRetainedWords(...)`.
+  2. A verb, when no object clearly owns it: `chooseNextStep(...)`, `countRetainedWords(...)`.
   3. `*Of` only on a short private helper with one argument, never one call inside another: `causeOf(failure)`.
 - The JDK's factories keep their names: `List.of`, `List.copyOf`, `Enum.valueOf`. *Own*.
 - An exception class ends in `Exception`, as the JDK's do. A refusal's class is its wire `kind` plus `Exception`, so `ReviewNotDueException` answers `ReviewNotDue` (ADR 038's kinds): *own*, so the advice reads as a table.
