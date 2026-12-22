@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-class RetainedWordsTest {
+class LessonRetentionProgressTest {
 
   private static final Instant ENTERED_AT = Instant.parse("2026-11-10T09:00:00Z");
   private static final Instant REVIEWED_AT = Instant.parse("2026-11-23T09:10:00Z");
@@ -26,6 +26,8 @@ class RetainedWordsTest {
       new RecalledMemory(7, 2.0975, REVIEWED_AT, MemoryRating.GOOD);
   private static final MemoryCard ENTERED = new EnteredCard(ENTERED_AT);
   private static final MemoryCard RETAINED = new CardInReview(ENTERED_AT, STABLE_MEMORY, true);
+  private static final MemoryCard STABLE_NOT_RETAINED =
+      new CardInReview(ENTERED_AT, STABLE_MEMORY, false);
   private static final List<Lesson> CURRICULUM =
       List.of(lesson("lesson-1", "home", "school", "work"), lesson("lesson-2", "town", "farm"));
 
@@ -33,8 +35,17 @@ class RetainedWordsTest {
   void counts_the_retained_words_among_the_words_held_of_the_lesson() {
     List<HeldCard> cards = List.of(new HeldCard("home", RETAINED), new HeldCard("school", ENTERED));
 
-    assertThat(RetainedWords.countInFirstUnretainedLesson(CURRICULUM, Set.of(), cards))
-        .contains(new RetainedWords(1, 2));
+    assertThat(LessonRetentionProgress.measureFirstUnretainedLesson(CURRICULUM, Set.of(), cards))
+        .contains(new LessonRetentionProgress(1, 2));
+  }
+
+  @Test
+  void counts_a_stable_word_with_no_proof_as_held_only() {
+    List<HeldCard> cards =
+        List.of(new HeldCard("home", RETAINED), new HeldCard("school", STABLE_NOT_RETAINED));
+
+    assertThat(LessonRetentionProgress.measureFirstUnretainedLesson(CURRICULUM, Set.of(), cards))
+        .contains(new LessonRetentionProgress(1, 2));
   }
 
   @Test
@@ -45,8 +56,10 @@ class RetainedWordsTest {
             new HeldCard("town", RETAINED),
             new HeldCard("farm", ENTERED));
 
-    assertThat(RetainedWords.countInFirstUnretainedLesson(CURRICULUM, Set.of("lesson-1"), cards))
-        .contains(new RetainedWords(1, 2));
+    assertThat(
+            LessonRetentionProgress.measureFirstUnretainedLesson(
+                CURRICULUM, Set.of("lesson-1"), cards))
+        .contains(new LessonRetentionProgress(1, 2));
   }
 
   @Test
@@ -54,7 +67,7 @@ class RetainedWordsTest {
     List<HeldCard> cardsOfTheLessonAfterIt = List.of(new HeldCard("town", RETAINED));
 
     assertThat(
-            RetainedWords.countInFirstUnretainedLesson(
+            LessonRetentionProgress.measureFirstUnretainedLesson(
                 CURRICULUM, Set.of(), cardsOfTheLessonAfterIt))
         .isEmpty();
   }
@@ -64,7 +77,7 @@ class RetainedWordsTest {
     List<HeldCard> cards = List.of(new HeldCard("home", RETAINED));
 
     assertThat(
-            RetainedWords.countInFirstUnretainedLesson(
+            LessonRetentionProgress.measureFirstUnretainedLesson(
                 CURRICULUM, Set.of("lesson-1", "lesson-2"), cards))
         .isEmpty();
   }
@@ -74,7 +87,7 @@ class RetainedWordsTest {
         id,
         "At home",
         LessonTopic.DAY_TO_DAY,
-        Stream.of(lemmas).map(RetainedWordsTest::word).toList());
+        Stream.of(lemmas).map(LessonRetentionProgressTest::word).toList());
   }
 
   private static LessonWord word(String lemma) {
