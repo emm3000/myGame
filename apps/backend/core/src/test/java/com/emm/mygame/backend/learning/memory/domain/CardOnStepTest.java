@@ -16,4 +16,12 @@ class CardOnStepTest {
     assertThatThrownBy(() -> new CardOnStep(REVIEWED_AT, StepPhase.LEARNING, -1, memory, false))
         .isInstanceOf(IllegalArgumentException.class);
   }
+
+  @Test
+  void refuses_a_retained_card_in_learning() {
+    var memory = new RecalledMemory(1, 5, REVIEWED_AT, MemoryRating.GOOD);
+
+    assertThatThrownBy(() -> new CardOnStep(REVIEWED_AT, StepPhase.LEARNING, 0, memory, true))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
 }
