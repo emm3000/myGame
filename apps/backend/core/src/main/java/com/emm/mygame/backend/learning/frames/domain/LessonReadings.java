@@ -4,13 +4,10 @@ import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
-import com.emm.mygame.backend.learning.curriculum.domain.PlacedOutBands;
 import com.emm.mygame.backend.learning.domain.LessonNotFoundException;
 import com.emm.mygame.backend.learning.overview.domain.LearnerSnapshot;
 import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.retention.domain.KeptWordRule;
-import com.emm.mygame.backend.learning.scaffold.domain.WordSupport;
-import com.emm.mygame.backend.learning.scaffold.domain.WordSupportRule;
 import java.util.List;
 import java.util.Set;
 
@@ -36,26 +33,20 @@ public class LessonReadings {
     Lesson lesson = lessonCatalog.lessonOf(lessonId).orElseThrow(LessonNotFoundException::new);
     StoredLearner learner = snapshot.learner();
     Set<String> keptWordIds = keptWordRule.keptWordIdsOf(learner.cards(), snapshot.readAt());
-    WordSupportRule supportRule = supportRuleOf(learner);
-    var readingFrames =
-        new ReadingFrames(frameCatalog, new FrameSupport(lessonCatalog, supportRule));
+    var wordHelp = new WordHelp(learner, lessonCatalog, bandCatalog, frameCatalog);
     List<ReadableWord> shown =
         lesson.words().stream()
             .filter(word -> !keptWordIds.contains(word.id()))
-            .map(word -> readableWordOf(word, supportRule.supportOf(word, lesson), readingFrames))
+            .map(word -> readWord(word, lesson, wordHelp))
             .toList();
     return new LessonReading(lessonId, shown, lesson.words().size() - shown.size());
   }
 
-  private WordSupportRule supportRuleOf(StoredLearner learner) {
-    PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
-    return new WordSupportRule(
-        learner.cards(), lesson -> placedOutBands.cover(lesson, bandCatalog), learner.scaffold());
-  }
-
-  private static ReadableWord readableWordOf(
-      LessonWord word, WordSupport support, ReadingFrames readingFrames) {
+  private static ReadableWord readWord(LessonWord word, Lesson lesson, WordHelp wordHelp) {
     return new ReadableWord(
-        word.id(), word.acceptedForms().getFirst(), support, readingFrames.readAnchorFrame(word));
+        word.id(),
+        word.acceptedForms().getFirst(),
+        wordHelp.chooseSupport(word, lesson),
+        wordHelp.readAnchorFrame(word));
   }
 }
