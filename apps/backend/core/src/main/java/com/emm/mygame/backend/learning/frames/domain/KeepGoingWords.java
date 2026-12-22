@@ -75,7 +75,7 @@ public class KeepGoingWords {
     Withholding unitItself = (wordId, _) -> word.isUnit() && wordId.equals(word.id());
     List<List<FrameSpan>> frames =
         frameDraw.chooseFramesToRead(word, taught.card()).stream()
-            .map(frame -> wordHelp.readFrame(word, frame, unitItself))
+            .map(frame -> wordHelp.readFrame(word, frame.frame(), unitItself))
             .toList();
     return new KeepGoingWord(word.id(), frames);
   }

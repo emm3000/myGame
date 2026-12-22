@@ -5,7 +5,6 @@ import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import com.emm.mygame.backend.learning.curriculum.domain.PlacedOutBands;
-import com.emm.mygame.backend.learning.curriculum.domain.WordFrame;
 import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.scaffold.domain.WordSupport;
 import com.emm.mygame.backend.learning.scaffold.domain.WordSupportRule;
@@ -37,11 +36,11 @@ public class WordHelp {
   }
 
   public List<FrameSpan> readAnchorFrame(LessonWord word) {
-    return readFrame(word, word.anchorFrame(), (wordId, _) -> wordId.equals(word.id()));
+    return readFrame(word, word.anchorFrame().frame(), (wordId, _) -> wordId.equals(word.id()));
   }
 
-  List<FrameSpan> readFrame(LessonWord word, WordFrame frame, Withholding withholding) {
-    List<FrameToken> tokens = frameCatalog.findTokensOrWholeFrame(word.id(), frame.frame());
+  public List<FrameSpan> readFrame(LessonWord word, String frame, Withholding withholding) {
+    List<FrameToken> tokens = frameCatalog.findTokensOrWholeFrame(word.id(), frame);
     return frameSupport.buildSpans(tokens, withholding);
   }
 }
