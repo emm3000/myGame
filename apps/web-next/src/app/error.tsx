@@ -12,7 +12,7 @@ export interface AppFailedProps {
 }
 
 export default function AppFailed({ retry }: AppFailedProps): ReactElement | null {
-  const language = useSignedOutLanguage()
+  const { language } = useSignedOutLanguage()
   const { isTrying, tryAgain } = useTryAgain(retry)
 
   if (language === undefined) {

@@ -1,4 +1,13 @@
-import { type ApiError, ApiErrorSchema, type StartLessonRequest } from '@mygame/contracts'
+import {
+  type ApiError,
+  ApiErrorSchema,
+  type ForgotPasswordRequest,
+  type ResetPasswordRequest,
+  type SignInRequest,
+  type SignUpRequest,
+  type StartLessonRequest,
+  type VerifyEmailRequest,
+} from '@mygame/contracts'
 
 export type Refusal = ApiError | { readonly kind: 'Unexpected' }
 
@@ -6,7 +15,7 @@ export type SendOutcome =
   | { readonly kind: 'accepted' }
   | { readonly kind: 'refused'; readonly refusal: Refusal }
 
-async function post(path: string, body?: StartLessonRequest): Promise<SendOutcome> {
+async function post(path: string, body?: object): Promise<SendOutcome> {
   try {
     const response = await fetch(`/api${path}`, {
       method: 'POST',
@@ -22,7 +31,24 @@ async function post(path: string, body?: StartLessonRequest): Promise<SendOutcom
   }
 }
 
-export const startLesson = (lessonId: string): Promise<SendOutcome> =>
-  post('/lessons', { lessonId })
+export const signIn = (request: SignInRequest): Promise<SendOutcome> =>
+  post('/auth/sign-in', request)
+
+export const signUp = (request: SignUpRequest): Promise<SendOutcome> =>
+  post('/auth/sign-up', request)
+
+export const forgotPassword = (request: ForgotPasswordRequest): Promise<SendOutcome> =>
+  post('/auth/forgot-password', request)
+
+export const resetPassword = (request: ResetPasswordRequest): Promise<SendOutcome> =>
+  post('/auth/reset-password', request)
+
+export const verifyEmail = (request: VerifyEmailRequest): Promise<SendOutcome> =>
+  post('/auth/verify-email', request)
+
+export const startLesson = (lessonId: string): Promise<SendOutcome> => {
+  const request: StartLessonRequest = { lessonId }
+  return post('/lessons', request)
+}
 
 export const resendVerification = (): Promise<SendOutcome> => post('/auth/verify-email/resend')

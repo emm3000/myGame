@@ -12,11 +12,13 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { apiUrl } from './apiUrl'
 
-async function read(path: string): Promise<unknown> {
+async function ask(path: string): Promise<Response> {
   const playerCookies = await cookies()
-  const response = await fetch(`${apiUrl}${path}`, {
-    headers: { cookie: playerCookies.toString() },
-  })
+  return fetch(`${apiUrl}${path}`, { headers: { cookie: playerCookies.toString() } })
+}
+
+async function read(path: string): Promise<unknown> {
+  const response = await ask(path)
   if (response.status === 401) {
     redirect('/sign-in')
   }
@@ -24,6 +26,16 @@ async function read(path: string): Promise<unknown> {
     throw new Error(`the api answered ${response.status} to ${path}`)
   }
   return response.json()
+}
+
+export type Session = 'open' | 'none' | 'unknown'
+
+export async function readSession(): Promise<Session> {
+  const response = await ask('/auth/session').catch(() => undefined)
+  if (response?.ok) {
+    return 'open'
+  }
+  return response?.status === 401 ? 'none' : 'unknown'
 }
 
 export async function readPlayer(): Promise<Player> {
