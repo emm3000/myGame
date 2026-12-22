@@ -3,6 +3,7 @@ package com.emm.mygame.backend.learning.infrastructure.persistence;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.repository.Repository;
@@ -45,11 +46,11 @@ interface CardJpaRepository extends Repository<CardEntity, CardId> {
       UUID playerId,
       String[] wordIds,
       String[] states,
-      Integer[] steps,
-      Double[] stabilities,
-      Double[] difficulties,
-      Instant[] lastReviewsAt,
-      String[] lastRatings,
+      @Nullable Integer[] steps,
+      @Nullable Double[] stabilities,
+      @Nullable Double[] difficulties,
+      @Nullable Instant[] lastReviewsAt,
+      @Nullable String[] lastRatings,
       Instant[] enteredAt,
       Boolean[] areRetained);
 }

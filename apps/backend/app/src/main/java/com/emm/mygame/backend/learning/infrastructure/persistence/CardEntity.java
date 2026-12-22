@@ -6,6 +6,7 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "cards")
@@ -16,16 +17,16 @@ class CardEntity {
   @Convert(converter = CardStateConverter.class)
   private CardState state;
 
-  private Integer step;
-  private Double stability;
-  private Double difficulty;
-  private Instant lastReviewAt;
+  private @Nullable Integer step;
+  private @Nullable Double stability;
+  private @Nullable Double difficulty;
+  private @Nullable Instant lastReviewAt;
 
   @Convert(converter = MemoryRatingConverter.class)
-  private MemoryRating lastRating;
+  private @Nullable MemoryRating lastRating;
 
   private Instant enteredAt;
-  private Instant retainedAt;
+  private @Nullable Instant retainedAt;
 
   protected CardEntity() {}
 
