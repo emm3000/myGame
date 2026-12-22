@@ -50,7 +50,6 @@ class HttpSentenceFeedbackServiceTest extends SentenceFeedbackServiceContractTes
 
   private static final Duration SHORT_WAIT = Duration.ofMillis(300);
   private static final Duration LONGEST_TEST = Duration.ofSeconds(5);
-  private static final String NO_UPGRADE = null;
 
   private SentenceFeedbackStub stub;
 
@@ -75,19 +74,32 @@ class HttpSentenceFeedbackServiceTest extends SentenceFeedbackServiceContractTes
   }
 
   @Test
-  void posts_the_sentence_alone_once_with_the_token_and_no_upgrade_to_http_2() {
-    stub.answerWith(200, NATURAL);
+  void posts_to_the_path_of_the_sentence_feedback() {
+    SentenceFeedbackStub.Call call = callOfOneAsk();
 
-    serviceAt(stub.url(), LONG_WAIT).ask(SENTENCE);
+    assertThat(call.method() + " " + call.path()).isEqualTo("POST /sentence-feedback");
+  }
 
-    assertThat(stub.calls())
-        .containsExactly(
-            new SentenceFeedbackStub.Call(
-                "POST",
-                "/sentence-feedback",
-                "Bearer " + TOKEN,
-                NO_UPGRADE,
-                "{\"sentence\":\"I go home.\"}"));
+  @Test
+  void sends_the_sentence_alone() {
+    assertThat(callOfOneAsk().body()).isEqualTo("{\"sentence\":\"I go home.\"}");
+  }
+
+  @Test
+  void sends_the_token_as_a_bearer() {
+    assertThat(callOfOneAsk().authorization()).isEqualTo("Bearer " + TOKEN);
+  }
+
+  @Test
+  void asks_for_no_upgrade_to_http_2() {
+    assertThat(callOfOneAsk().upgrade()).isNull();
+  }
+
+  @Test
+  void asks_the_service_once() {
+    endOf(200, NATURAL);
+
+    assertThat(stub.calls()).hasSize(1);
   }
 
   @Test
@@ -116,6 +128,9 @@ class HttpSentenceFeedbackServiceTest extends SentenceFeedbackServiceContractTes
         NATURAL.replace("\"sentence-feedback-1\"", "\"\""),
         NATURAL.replace("\"gpt-oss-0805\"", "null"),
         NATURAL.replace("380", "-1"),
+        NATURAL.replace("380", "-9000000000"),
+        NATURAL.replace("380", "9000000000"),
+        NATURAL.replace("380", "99999999999999999999999"),
         NATURAL.replace("380", "1.5"),
         NATURAL.replace("380", "\"380\""),
         NATURAL.replace("380", "null"),
@@ -226,6 +241,11 @@ class HttpSentenceFeedbackServiceTest extends SentenceFeedbackServiceContractTes
     var answer = new ServiceAnswer("corrected", "My private correction", "m", "p", "s", 1, 0, 1);
 
     assertThat(request + " " + answer).doesNotContain("My private");
+  }
+
+  private SentenceFeedbackStub.Call callOfOneAsk() {
+    endOf(200, NATURAL);
+    return stub.calls().getFirst();
   }
 
   private FeedbackEnd endOf(int status, String body) {
