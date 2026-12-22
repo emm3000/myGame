@@ -2,7 +2,7 @@ package com.emm.mygame.backend.content.infrastructure.json;
 
 import java.util.List;
 
-record LessonFiles(
+public record LessonFiles(
     CurriculumFile curriculum,
     List<LessonOfFiles> lessons,
     List<LexiconEntry> lexicon,
@@ -11,7 +11,7 @@ record LessonFiles(
     TeachingList teachingList,
     TextsFile texts) {
 
-  LessonFiles {
+  public LessonFiles {
     lessons = List.copyOf(lessons);
     lexicon = List.copyOf(lexicon);
   }

@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
-record LexiconEntry(
+public record LexiconEntry(
     String id,
     String lemma,
     PartOfSpeech partOfSpeech,
@@ -62,7 +62,7 @@ record LexiconEntry(
     }
   }
 
-  LexiconEntry {
+  public LexiconEntry {
     if (id == null || lemma == null || gloss == null) {
       throw new IllegalArgumentException("a word needs an id, a lemma and a gloss");
     }

@@ -1,5 +1,9 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
+import com.emm.mygame.backend.content.infrastructure.json.LessonFiles;
+import com.emm.mygame.backend.content.infrastructure.json.LessonOfFiles;
+import com.emm.mygame.backend.content.infrastructure.json.LexiconEntry;
+import com.emm.mygame.backend.content.infrastructure.json.LexiconFrame;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
 import com.emm.mygame.backend.learning.frames.domain.FrameToken;
 import com.emm.mygame.backend.learning.frames.domain.PlainText;

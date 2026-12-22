@@ -1,5 +1,8 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
+import com.emm.mygame.backend.content.infrastructure.json.HeadwordList;
+import com.emm.mygame.backend.content.infrastructure.json.LexiconEntry;
+import com.emm.mygame.backend.content.infrastructure.json.TeachingList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;

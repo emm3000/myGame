@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
 import com.emm.mygame.backend.learning.frames.domain.FrameToken;
 import com.emm.mygame.backend.learning.frames.domain.LinkedText;

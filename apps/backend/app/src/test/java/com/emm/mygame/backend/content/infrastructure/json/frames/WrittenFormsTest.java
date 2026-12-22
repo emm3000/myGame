@@ -1,7 +1,9 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.content.infrastructure.json.LessonFiles;
+import com.emm.mygame.backend.content.infrastructure.json.LessonFolder;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;

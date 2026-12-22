@@ -1,7 +1,8 @@
-package com.emm.mygame.backend.content.infrastructure.json;
+package com.emm.mygame.backend.content.infrastructure.json.frames;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.content.infrastructure.json.LessonFolder;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalogContractTest;
 import com.emm.mygame.backend.learning.frames.domain.FrameToken;
