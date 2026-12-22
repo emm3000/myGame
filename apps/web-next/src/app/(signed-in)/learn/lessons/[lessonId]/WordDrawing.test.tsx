@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { palette } from '@/design-system/tokens'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import {
   learnerWith,
@@ -13,8 +14,8 @@ import {
   wordPosition,
 } from './openLesson.testSupport'
 
-const sourceFolder = join(process.cwd(), '../web/public/art/places')
-const windowColor = '#15141a'
+const sourceFolder = join(import.meta.dirname, '../../../../../../../web/public/art/places')
+const windowColor = palette['on-block'].light
 
 const openLessonOf = (...words: ReadonlyArray<string>): Promise<void> => {
   const lesson = lessonWith(1, ...words.map((word) => readableWord(word)))
@@ -26,11 +27,7 @@ const drawingOn = (word: string): SVGSVGElement | null => wordBlock(word).queryS
 
 const shapeOf = (shape: Element): Record<string, string> => ({
   shape: shape.tagName,
-  ...Object.fromEntries(
-    [...shape.attributes]
-      .filter(({ name }) => name !== 'fill')
-      .map(({ name, value }) => [name, value]),
-  ),
+  ...Object.fromEntries([...shape.attributes].map(({ name, value }) => [name, value])),
 })
 
 const sourceDrawing = async (file: string): Promise<Element> => {
@@ -51,6 +48,9 @@ it.each([
 ])('draws %s as %s of apps/web does, without its windows', async (word, file) => {
   const source = await sourceDrawing(file)
   const outline = [...source.children].filter((shape) => !isWindow(shape))
+  for (const shape of outline) {
+    shape.removeAttribute('fill')
+  }
 
   await openLessonOf(word)
 
@@ -65,6 +65,12 @@ it('draws the place between the position and the word', async () => {
   const drawing = drawingOn('school')
   expect(drawing?.previousElementSibling?.contains(wordPosition(1, 1))).toBe(true)
   expect(drawing?.nextElementSibling).toBe(wordHeading('school'))
+})
+
+it('draws in the color of the text on the block', async () => {
+  await openLessonOf('school')
+
+  expect(drawingOn('school')?.getAttribute('fill')).toBe('currentColor')
 })
 
 it('hides the drawing from a screen reader, since the word is written beside it', async () => {
