@@ -9,6 +9,7 @@ import {
   startFakeApi,
 } from '@/testing/startFakeApi.testSupport'
 import { openReviews, recallDue, secondsAfterRead, sentenceDue } from './openReviews.testSupport'
+import ReviewsPage from './page'
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(knownLearner.readAt) })
@@ -105,5 +106,5 @@ it('says the reviews are being read while a try is unanswered', async () => {
 it('sends a player with no session to sign in, not to a failed read', async () => {
   startFakeApi({ player: 'signedOut' })
 
-  await expect(openReviews()).rejects.toThrow('redirected to /sign-in')
+  await expect(ReviewsPage()).rejects.toThrow('redirected to /sign-in')
 })
