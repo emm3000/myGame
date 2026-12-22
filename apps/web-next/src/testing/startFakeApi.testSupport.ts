@@ -2,6 +2,7 @@ import type {
   ApiError,
   KeepGoingFrames,
   LearnerOverview,
+  OpenText,
   Placement,
   Player,
 } from '@mygame/contracts'
@@ -32,6 +33,12 @@ export const knownLearner: LearnerOverview = {
   readAt: '2026-11-10T09:00:00.000Z',
 }
 
+export const knownText: OpenText = {
+  id: 'text-1',
+  title: 'A New Course',
+  sentences: [[{ text: 'I start today.', support: null }]],
+}
+
 export const reviewsDue = (count: number, ...readFirst: string[]): LearnerOverview['nextStep'] => ({
   kind: 'reviews',
   count,
@@ -49,8 +56,13 @@ export interface FakeApi {
   placementStatus: number
   frames: KeepGoingFrames
   framesStatus: number
+  text: OpenText
+  textStatus: number
   startLessonAnswer: (request: unknown) => Response | Promise<Response>
   resendAnswer: () => Response | Promise<Response>
+  beginPlacementAnswer: () => Response | Promise<Response>
+  skipPlacementAnswer: () => Response | Promise<Response>
+  answerPlacementAnswer: (request: unknown) => Response | Promise<Response>
   signInAnswer: (request: unknown) => Response | Promise<Response>
   signUpAnswer: (request: unknown) => Response | Promise<Response>
   forgotPasswordAnswer: (request: unknown) => Response | Promise<Response>
@@ -63,6 +75,7 @@ export interface FakeApi {
 
 const signedInAnswerOf = (
   api: FakeApi,
+  method: string,
   path: string,
   request: unknown,
 ): Response | Promise<Response> => {
@@ -75,9 +88,17 @@ const signedInAnswerOf = (
     case '/learner':
       return Response.json(api.learner, { status: api.learnerStatus })
     case '/placement':
-      return Response.json(api.placement, { status: api.placementStatus })
+      return method === 'POST'
+        ? api.beginPlacementAnswer()
+        : Response.json(api.placement, { status: api.placementStatus })
+    case '/placement/skip':
+      return api.skipPlacementAnswer()
+    case '/placement/answers':
+      return api.answerPlacementAnswer(request)
     case '/frames':
       return Response.json(api.frames, { status: api.framesStatus })
+    case `/texts/${api.text.id}`:
+      return Response.json(api.text, { status: api.textStatus })
     case '/lessons':
       return api.startLessonAnswer(request)
     case '/auth/verify-email/resend':
@@ -87,7 +108,12 @@ const signedInAnswerOf = (
   }
 }
 
-const answerOf = (api: FakeApi, path: string, request: unknown): Response | Promise<Response> => {
+const answerOf = (
+  api: FakeApi,
+  method: string,
+  path: string,
+  request: unknown,
+): Response | Promise<Response> => {
   switch (path) {
     case '/auth/sign-in':
       return api.signInAnswer(request)
@@ -100,7 +126,7 @@ const answerOf = (api: FakeApi, path: string, request: unknown): Response | Prom
     case '/auth/verify-email':
       return api.verifyEmailAnswer(request)
     default:
-      return signedInAnswerOf(api, path, request)
+      return signedInAnswerOf(api, method, path, request)
   }
 }
 
@@ -117,8 +143,13 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     placementStatus: 200,
     frames: { words: [] },
     framesStatus: 200,
+    text: knownText,
+    textStatus: 200,
     startLessonAnswer: () => Response.json(api.learner),
     resendAnswer: () => new Response(null, { status: 204 }),
+    beginPlacementAnswer: () => Response.json(api.placement),
+    skipPlacementAnswer: () => Response.json(api.placement),
+    answerPlacementAnswer: () => Response.json(api.placement),
     signInAnswer: () => Response.json(knownPlayer),
     signUpAnswer: () => Response.json(knownPlayer, { status: 201 }),
     forgotPasswordAnswer: () => new Response(null, { status: 204 }),
@@ -138,7 +169,7 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     if (!api.isStopped) {
       const path = address.slice(isFromServer ? apiUrl.length : '/api'.length)
       const request = init?.body === undefined ? undefined : JSON.parse(String(init.body))
-      return answerOf(api, path, request)
+      return answerOf(api, init?.method ?? 'GET', path, request)
     }
     if (isFromServer) {
       throw new TypeError('fetch failed')

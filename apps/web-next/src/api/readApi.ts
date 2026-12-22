@@ -3,6 +3,8 @@ import {
   KeepGoingFramesSchema,
   type LearnerOverview,
   LearnerOverviewSchema,
+  type OpenText,
+  OpenTextSchema,
   type Placement,
   PlacementSchema,
   type Player,
@@ -17,8 +19,7 @@ async function ask(path: string): Promise<Response> {
   return fetch(`${apiUrl}${path}`, { headers: { cookie: playerCookies.toString() } })
 }
 
-async function read(path: string): Promise<unknown> {
-  const response = await ask(path)
+async function bodyOf(response: Response, path: string): Promise<unknown> {
   if (response.status === 401) {
     redirect('/sign-in')
   }
@@ -26,6 +27,10 @@ async function read(path: string): Promise<unknown> {
     throw new Error(`the api answered ${response.status} to ${path}`)
   }
   return response.json()
+}
+
+async function read(path: string): Promise<unknown> {
+  return bodyOf(await ask(path), path)
 }
 
 export type Session = 'open' | 'none' | 'unknown'
@@ -52,4 +57,13 @@ export async function readPlacement(): Promise<Placement> {
 
 export async function readFrames(): Promise<KeepGoingFrames> {
   return KeepGoingFramesSchema.parse(await read('/frames'))
+}
+
+export async function readText(textId: string): Promise<OpenText | undefined> {
+  const path = `/texts/${encodeURIComponent(textId)}`
+  const response = await ask(path)
+  if (response.status === 404) {
+    return undefined
+  }
+  return OpenTextSchema.parse(await bodyOf(response, path))
 }

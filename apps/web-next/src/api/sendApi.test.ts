@@ -1,11 +1,15 @@
+import type { PlacementAnswers } from '@mygame/contracts'
 import { expect, it } from 'vitest'
 import { type FakeApi, refusedWith, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import {
+  answerPlacement,
+  beginPlacement,
   forgotPassword,
   resetPassword,
   type SendOutcome,
   signIn,
   signUp,
+  skipPlacement,
   verifyEmail,
 } from './sendApi'
 
@@ -56,4 +60,42 @@ it.each(sends)('hands over why %s was refused', async (_, answer, _body, send) =
   startFakeApi({ [answer]: () => refusedWith({ kind: 'TokenInvalid' }) })
 
   expect(await send()).toEqual({ kind: 'refused', refusal: { kind: 'TokenInvalid' } })
+})
+
+const bandAnswers: PlacementAnswers = {
+  band: 1,
+  answers: [{ wordId: 'word-1', choiceId: 'choice-2' }],
+}
+
+const placementSends: ReadonlyArray<[string, AnswerName, () => Promise<SendOutcome>]> = [
+  ['/api/placement', 'beginPlacementAnswer', beginPlacement],
+  ['/api/placement/skip', 'skipPlacementAnswer', skipPlacement],
+  ['/api/placement/answers', 'answerPlacementAnswer', () => answerPlacement(bandAnswers)],
+]
+
+it.each(placementSends)('posts once to %s', async (address, _answer, send) => {
+  const api = startFakeApi()
+
+  expect(await send()).toEqual({ kind: 'accepted' })
+  expect(api.asked).toEqual([address])
+})
+
+it('sends the answers of a band in the body', async () => {
+  const bodies: unknown[] = []
+  startFakeApi({
+    answerPlacementAnswer: (request) => {
+      bodies.push(request)
+      return new Response(null, { status: 204 })
+    },
+  })
+
+  await answerPlacement(bandAnswers)
+
+  expect(bodies).toEqual([bandAnswers])
+})
+
+it.each(placementSends)('is refused when %s answers 409 and no reason', async (_, answer, send) => {
+  startFakeApi({ [answer]: () => new Response(null, { status: 409 }) })
+
+  expect(await send()).toEqual({ kind: 'refused', refusal: { kind: 'Unexpected' } })
 })
