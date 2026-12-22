@@ -8,6 +8,7 @@ import { goTo } from '@/testing/fakeNavigation.testSupport'
 import {
   type FakeApi,
   knownLearner,
+  refusedWith,
   reviewsDue,
   startFakeApi,
 } from '@/testing/startFakeApi.testSupport'
@@ -146,6 +147,21 @@ it('changes the card in place after a wrong answer', async () => {
   await press(es.reviewNext())
 
   expect(screen.getByRole('region', { name: 'farm' })).toBeDefined()
+  expect(dealt()).toHaveLength(0)
+})
+
+it('deals nothing when a card gives way after a right answer', async () => {
+  const api = await openWith([homeDue, farmDue, roadDue])
+  await answerHome(api, right, farmDue, roadDue)
+  await press(es.reviewNext())
+  api.answerReviewAnswer = () => {
+    api.reviews = reviewsOf(roadDue)
+    return refusedWith({ kind: 'ReviewNotDue' }, 409)
+  }
+
+  await chooseAndCheck('granja')
+
+  expect(screen.getByRole('region', { name: 'road' })).toBeDefined()
   expect(dealt()).toHaveLength(0)
 })
 

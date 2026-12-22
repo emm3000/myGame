@@ -65,6 +65,21 @@ it('never sends back a player who read the words before the reviews', async () =
   expect(linkToWords()).toBeNull()
 })
 
+it('sends nobody back to the words when the reviews could not be read on opening', async () => {
+  const api = startFakeApi({
+    learner: { ...knownLearner, lessons: [lessonOf(1), lessonOf(2)] },
+    reviews: { ...reviewsOf(roadOfLessonTwo), readFirst: ['lesson-2'] },
+  })
+  api.reviewsStatus = 500
+  await openReviews()
+  api.reviewsStatus = 200
+
+  await comeBackAfterASecond()
+
+  expect(screen.getByRole('region', { name: 'road' })).toBeDefined()
+  expect(linkToWords()).toBeNull()
+})
+
 it('comes after the cards due before it', async () => {
   const api = await openWith({ due: [homeDue, farmDue] })
 

@@ -18,14 +18,22 @@ export function RecallCard({ review, dueCount, walk, lessons }: CardProps<'recal
   const [typed, setTyped] = useState('')
   const answer = useAnswer(review.wordId, walk)
   const hint = useHint(review.wordId, walk)
+  const [lastSent, setLastSent] = useState<'answer' | 'hint'>()
+  const hasLastSentFailed = lastSent === 'hint' ? hint.hasFailed : answer.hasFailed
   const { verdict } = answer
   const prompt = fixedCopy((catalog) => catalog.reviewRecallPrompt())
 
   const submit = (event: FormEvent): void => {
     event.preventDefault()
     if (typed !== '') {
+      setLastSent('answer')
       answer.check({ sent: typed, shown: typed })
     }
+  }
+
+  const askHint = (): void => {
+    setLastSent('hint')
+    hint.ask()
   }
 
   return (
@@ -54,7 +62,7 @@ export function RecallCard({ review, dueCount, walk, lessons }: CardProps<'recal
           isDisabled={verdict !== undefined}
         />
         {verdict === undefined ? (
-          <RecallActions isEmpty={typed === ''} answer={answer} hint={hint} />
+          <RecallActions isEmpty={typed === ''} answer={answer} hint={hint} askHint={askHint} />
         ) : (
           <ReviewVerdict
             verdict={verdict}
@@ -66,7 +74,7 @@ export function RecallCard({ review, dueCount, walk, lessons }: CardProps<'recal
           />
         )}
       </form>
-      {(answer.hasFailed || hint.hasFailed) && (
+      {hasLastSentFailed && (
         <FormAlert message={fixedCopy((catalog) => catalog.refusalUnexpected())} />
       )}
     </>
