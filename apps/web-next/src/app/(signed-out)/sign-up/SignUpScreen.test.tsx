@@ -186,3 +186,10 @@ it('says on the button that the form is being sent', async () => {
     screen.getByRole('button', { name: es.authSignUpSubmit(), description: es.authSending() }),
   ).toBeDefined()
 })
+
+it('lets the browser offer an email and a new password', async () => {
+  await openAnswering(unanswered)
+
+  expect(emailField().getAttribute('autocomplete')).toBe('email')
+  expect(passwordField().getAttribute('autocomplete')).toBe('new-password')
+})

@@ -42,6 +42,7 @@ export const reviewsDue = (count: number, ...readFirst: string[]): LearnerOvervi
 
 export interface FakeApi {
   player: Player | 'signedOut'
+  sessionStatus: number
   learner: LearnerOverview
   learnerStatus: number
   placement: Placement
@@ -70,7 +71,7 @@ const signedInAnswerOf = (
   }
   switch (path) {
     case '/auth/session':
-      return Response.json(api.player)
+      return Response.json(api.player, { status: api.sessionStatus })
     case '/learner':
       return Response.json(api.learner, { status: api.learnerStatus })
     case '/placement':
@@ -109,6 +110,7 @@ export const refusedWith = (refusal: ApiError, status = 400): Response =>
 export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
   const api: FakeApi = {
     player: knownPlayer,
+    sessionStatus: 200,
     learner: knownLearner,
     learnerStatus: 200,
     placement: { kind: 'closed', scores: [] },

@@ -10,7 +10,7 @@ import { useSignedOutCopy } from '@/copy/useSignedOutCopy'
 import { lineLabelOf } from '@/design-system/lineLabelOf'
 import { TextField } from '@/design-system/TextField'
 import { TextLink } from '@/design-system/TextLink'
-import { useOpenSession } from '../useOpenSession'
+import { useSendThenOpenToday } from '../useSendThenOpenToday'
 import { HelpLanguageChoice } from './HelpLanguageChoice'
 import { mistakesOf } from './mistakesOf'
 import { placeOf, type RefusalPlace } from './placeOf'
@@ -23,13 +23,11 @@ export function SignUpScreen(): ReactElement {
   const [mistakes, setMistakes] = useState<ReadonlyArray<Refusal>>([])
   const scaffold = pickedScaffold ?? (language === 'es' ? 'es' : 'none')
   const request = { email, password, scaffold }
-  const { isSending, outcome, send } = useOpenSession(() => signUp(request))
+  const { isSending, outcome, send } = useSendThenOpenToday(() => signUp(request))
 
   const refusals = outcome?.kind === 'refused' ? [...mistakes, outcome.refusal] : mistakes
-  const refusalAt = (place: RefusalPlace): Refusal | undefined =>
-    refusals.find((refusal) => placeOf(refusal) === place)
-  const errorAt = (place: RefusalPlace): string | undefined => {
-    const refusal = refusalAt(place)
+  const refusalLineAt = (place: RefusalPlace): string | undefined => {
+    const refusal = refusals.find((candidate) => placeOf(candidate) === place)
     return refusal && refusalLineOf(catalog, refusal)
   }
 
@@ -55,11 +53,11 @@ export function SignUpScreen(): ReactElement {
       <AccountForm
         submitLine={catalog.authSignUpSubmit()}
         isSending={isSending}
-        refusal={refusalAt('form')}
+        refusalLine={refusalLineAt('form')}
         onSubmit={submit}
       >
         <HelpLanguageChoice picked={scaffold} isDisabled={isSending} onPick={setPickedScaffold} />
-        <EmailField value={email} onChange={setEmail} error={errorAt('email')} />
+        <EmailField value={email} onChange={setEmail} error={refusalLineAt('email')} />
         <TextField
           label={lineLabelOf(catalog.authPassword(), language)}
           name="password"
@@ -68,7 +66,7 @@ export function SignUpScreen(): ReactElement {
           value={password}
           onChange={setPassword}
           hint={lineLabelOf(catalog.authSignUpPasswordHint(), language)}
-          error={errorAt('password')}
+          error={refusalLineAt('password')}
         />
       </AccountForm>
     </AccountPanel>

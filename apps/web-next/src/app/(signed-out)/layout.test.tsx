@@ -2,6 +2,7 @@ import { es } from '@mygame/catalog'
 import { act, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { keepTakes } from '@/testing/fakeTakes.testSupport'
 import { openSignedOut } from '@/testing/openSignedOut.testSupport'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
@@ -67,8 +68,19 @@ it('deletes the takes before the form draws when there is no session', async () 
   expect([...takes.kept]).toEqual([])
 })
 
-it('keeps the takes when the session could not be read', async () => {
-  startFakeApi({ isStopped: true })
+it('forgets the pages of the last player when there is no session, so Back cannot draw them', async () => {
+  startFakeApi({ player: 'signedOut' })
+
+  await openSignedOut(SignInPage)
+
+  expect(fakeRouter.refresh).toHaveBeenCalledOnce()
+})
+
+it.each([
+  ['the api is stopped', { isStopped: true }],
+  ['the api answers a server error', { sessionStatus: 500 }],
+])('keeps the takes when %s', async (_, start) => {
+  startFakeApi(start)
   const takes = keepTakes('This is my home.')
 
   await openSignedOut(SignInPage)

@@ -1,9 +1,16 @@
-import { es } from '@mygame/catalog'
+import { en, es } from '@mygame/catalog'
 import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { shownLinesDrawnAlone } from '@/copy/lineDrawnAlone.testSupport'
 import { refusedWith, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { openSignIn, press, signInButton, typeAccount } from '../accountForms.testSupport'
+import {
+  emailField,
+  openSignIn,
+  passwordField,
+  press,
+  signInButton,
+  typeAccount,
+} from '../accountForms.testSupport'
 
 beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-ES')
@@ -13,18 +20,33 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('says in Spanish that the email or the password is wrong', async () => {
-  startFakeApi({
-    player: 'signedOut',
-    signInAnswer: () => refusedWith({ kind: 'InvalidCredentials' }, 401),
-  })
+it.each([
+  ['es-ES', es, 'es'],
+  ['en-US', en, 'en'],
+] as const)(
+  'says that the email or the password is wrong in the language of a browser in %s',
+  async (browser, catalog, language) => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue(browser)
+    startFakeApi({
+      player: 'signedOut',
+      signInAnswer: () => refusedWith({ kind: 'InvalidCredentials' }, 401),
+    })
+    await openSignIn()
+
+    await press(screen.getByRole('button', { name: catalog.authSignInSubmit() }))
+
+    expect(screen.getByRole('alert').textContent).toBe(catalog.refusalInvalidCredentials())
+    expect(shownLinesDrawnAlone(catalog.refusalInvalidCredentials(), language)).toHaveLength(1)
+  },
+)
+
+it('lets the browser fill in a saved account', async () => {
+  startFakeApi({ player: 'signedOut' })
+
   await openSignIn()
-  typeAccount('aldonza@example.com', 'piedra-equivocada')
 
-  await press(signInButton())
-
-  expect(screen.getByRole('alert').textContent).toBe(es.refusalInvalidCredentials())
-  expect(shownLinesDrawnAlone(es.refusalInvalidCredentials(), 'es')).toHaveLength(1)
+  expect(emailField().getAttribute('autocomplete')).toBe('email')
+  expect(passwordField().getAttribute('autocomplete')).toBe('current-password')
 })
 
 it('says the server did not answer when the api is stopped', async () => {

@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { readSession } from '@/api/readApi'
 import { SignedOutCopyProvider } from '@/copy/SignedOutCopyProvider'
 import { VoiceProvider } from '@/voice/VoiceProvider'
-import { DeleteTakesFirst } from './DeleteTakesFirst'
+import { ForgetLastPlayer } from './ForgetLastPlayer'
 
 export default async function SignedOutLayout({
   children,
@@ -17,7 +17,7 @@ export default async function SignedOutLayout({
   return (
     <VoiceProvider>
       <SignedOutCopyProvider>
-        {session === 'none' ? <DeleteTakesFirst>{children}</DeleteTakesFirst> : children}
+        {session === 'none' ? <ForgetLastPlayer>{children}</ForgetLastPlayer> : children}
       </SignedOutCopyProvider>
     </VoiceProvider>
   )
