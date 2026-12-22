@@ -24,7 +24,7 @@ export function SignOutButton(): ReactElement {
   const isSignInOpening = outcome?.kind === 'accepted'
   const sending = fixedCopy((catalog) => catalog.authSending())
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div className="flex flex-col gap-4">
       <span className="-ml-1 flex">
         <Button
           type="button"
