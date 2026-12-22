@@ -1,2 +1,9 @@
 @import "tailwindcss";
 @plugin "./tailwindTheme.ts";
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("./schibstedGrotesk.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
