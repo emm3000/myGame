@@ -12,20 +12,22 @@ export function useSend(request: () => Promise<SendOutcome>): Send {
   const router = useRouter()
   const [isSending, startSending] = useTransition()
   const [outcome, setOutcome] = useState<SendOutcome>()
-  const isWaiting = useRef(false)
+  const isRequestInFlight = useRef(false)
+
+  const readScreenAgain = (): void => startSending(() => router.refresh())
 
   const send = (): void => {
-    if (isWaiting.current) {
+    if (isRequestInFlight.current) {
       return
     }
-    isWaiting.current = true
+    isRequestInFlight.current = true
     setOutcome(undefined)
     startSending(async () => {
       const answered = await request()
-      isWaiting.current = false
+      isRequestInFlight.current = false
       setOutcome(answered)
       if (answered.kind === 'accepted') {
-        startSending(() => router.refresh())
+        readScreenAgain()
       }
     })
   }

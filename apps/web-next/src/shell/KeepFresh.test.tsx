@@ -19,9 +19,14 @@ const instantAfter = (seconds: number): string =>
 const passSeconds = (seconds: number): Promise<unknown> =>
   act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
 
-const comeBackToTheTab = async (): Promise<void> => {
+const focusTheTab = async (): Promise<void> => {
   window.dispatchEvent(new Event('focus'))
   await passSeconds(0)
+}
+
+const comeBackToTheTab = async (): Promise<void> => {
+  await passSeconds(1)
+  await focusTheTab()
 }
 
 const learnerWith = (
@@ -94,6 +99,17 @@ it('reads the screen again for a player whose session ended, for the read to sen
   expect(fakeRouter.refresh).toHaveBeenCalledOnce()
 })
 
+it('asks the api for nothing at a focus within a second of the last read', async () => {
+  const api = startFakeApi()
+  await openSignedIn('/')
+  api.asked.length = 0
+  await passSeconds(0.9)
+
+  await focusTheTab()
+
+  expect(api.asked).toEqual([])
+})
+
 it('reads the ring and the count again at the next due review', async () => {
   const api = startFakeApi({ learner: learnerWith(0, 4, { nextDueAt: instantAfter(30) }) })
   await openSignedIn('/')
@@ -123,6 +139,17 @@ it('reads nothing by itself while no review is to come', async () => {
   api.asked.length = 0
 
   await passSeconds(24 * 60 * 60)
+
+  expect(api.asked).toEqual([])
+})
+
+it('waits for a review due in 30 days, longer than one browser timer can', async () => {
+  const thirtyDays = 30 * 24 * 60 * 60
+  const api = startFakeApi({ learner: learnerWith(0, 4, { nextDueAt: instantAfter(thirtyDays) }) })
+  await openSignedIn('/')
+  api.asked.length = 0
+
+  await passSeconds(60)
 
   expect(api.asked).toEqual([])
 })

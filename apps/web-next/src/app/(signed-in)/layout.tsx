@@ -13,7 +13,7 @@ export default async function SignedInLayout({
   return (
     <PlayerCopyProvider scaffold={learner.scaffold} chromePhase={learner.chromePhase}>
       <KeepFresh readAt={learner.readAt} nextDueAt={learner.nextDueAt} />
-      <Shell player={player} learner={learner}>
+      <Shell key={player.id} player={player} learner={learner}>
         {children}
       </Shell>
     </PlayerCopyProvider>
