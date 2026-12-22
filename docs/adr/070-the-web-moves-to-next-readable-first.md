@@ -166,8 +166,9 @@ does neither for 30 days signs in again.
 > is a client component.**
 
 So `<Name>Screen.tsx`, `loading.tsx`, `error.tsx` and the few providers
-and shell parts a layout draws start with `'use client'`. The pieces under them do not write it. Nobody has to
-think about it for each component.
+and shell parts a layout draws start with `'use client'`. The pieces
+under them do not write it. Nobody has to think about it for each
+component.
 
 A client component is still drawn on the server for the first load, so
 the text is in the first HTML. But the server does not know the
