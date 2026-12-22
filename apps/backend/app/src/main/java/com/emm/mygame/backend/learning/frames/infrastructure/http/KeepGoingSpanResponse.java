@@ -5,9 +5,9 @@ import com.emm.mygame.backend.learning.frames.domain.PlainSpan;
 import com.emm.mygame.backend.learning.frames.domain.SupportedSpan;
 import com.emm.mygame.backend.learning.frames.domain.UnsupportedSpan;
 
-record KeepGoingSpanResponse(String text, WordSupportResponse support, boolean isReadWord) {
+public record KeepGoingSpanResponse(String text, WordSupportResponse support, boolean isReadWord) {
 
-  static KeepGoingSpanResponse of(FrameSpan span, String readWordId) {
+  public static KeepGoingSpanResponse of(FrameSpan span, String readWordId) {
     WordSupportResponse support =
         switch (span) {
           case SupportedSpan supported -> WordSupportResponse.of(supported.support());

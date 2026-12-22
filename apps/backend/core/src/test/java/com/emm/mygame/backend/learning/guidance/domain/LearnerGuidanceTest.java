@@ -151,6 +151,14 @@ class LearnerGuidanceTest {
             caughtUp -> assertThat(caughtUp.newestText()).contains(textOf("lesson-2")));
   }
 
+  @Test
+  void the_texts_of_the_lessons_reached_are_open_while_reviews_are_due() {
+    LearnerSnapshot reviewsDue = snapshotOf(List.of(), entered("home"), waiting("child"));
+
+    assertThat(guidance.findOpenTexts(reviewsDue).newestFirst())
+        .containsExactly(textOf("lesson-2"), textOf("lesson-1"));
+  }
+
   private LearnerNextStep nextStepWith(HeldCard... cards) {
     return guidance.nextStepOf(snapshotOf(List.of(), cards));
   }
