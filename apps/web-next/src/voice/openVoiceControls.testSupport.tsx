@@ -64,6 +64,8 @@ export function ControlsUnderADenial({ frame }: { readonly frame: string }): Rea
   )
 }
 
+const keptTakeToLoad = (): Promise<void> => act(async () => undefined)
+
 export interface OpenVoiceControls {
   readonly showFrame: (frame: string) => Promise<void>
 }
@@ -72,7 +74,7 @@ export const openVoiceControls = async (devices: Devices = {}): Promise<OpenVoic
   const { rerender } = renderWithDevices(<ControlsUnderADenial frame={homeFrame} />, devices)
   const showFrame = (frame: string): Promise<void> =>
     act(async () => rerender(<ControlsUnderADenial frame={frame} />))
-  await showFrame(homeFrame)
+  await keptTakeToLoad()
   return { showFrame }
 }
 

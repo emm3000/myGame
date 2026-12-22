@@ -30,6 +30,15 @@ it('draws Listen blocked with its reason when the browser has no voice for it', 
   expect(screen.queryByText(es.lessonsLessonWordListenBlocked())).not.toBeNull()
 })
 
+it('says nothing at a tap on Listen while it is blocked', async () => {
+  const browserVoice = fakeBrowserVoice({ canSpeak: false })
+  await openVoiceControls({ browserVoice })
+
+  await tap(listen)
+
+  expect(browserVoice.saidLines).toEqual([])
+})
+
 it('opens Listen when the voice list arrives late', async () => {
   const browserVoice = fakeBrowserVoice({ canSpeak: false })
   await openVoiceControls({ browserVoice })
