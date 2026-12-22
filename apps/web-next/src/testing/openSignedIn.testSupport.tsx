@@ -13,6 +13,7 @@ export const openSignedIn = async (
     SignedInLayout({ children: await drawScreen() })
   goTo(address)
   const { rerender } = render(await drawSignedIn())
+  fakeRouter.push.mockClear()
   fakeRouter.refresh.mockReset()
   fakeRouter.refresh.mockImplementation(() => void drawSignedIn().then(rerender))
 }

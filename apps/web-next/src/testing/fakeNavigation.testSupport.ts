@@ -19,7 +19,7 @@ window.history.pushState = (data, unused, address): void => {
 
 export const goTo = (address: string): void => window.history.pushState(null, '', address)
 
-export const fakeRouter = { refresh: vi.fn<() => void>(), push: goTo }
+export const fakeRouter = { refresh: vi.fn<() => void>(), push: vi.fn(goTo) }
 
 export const useRouter = (): typeof fakeRouter => fakeRouter
 
