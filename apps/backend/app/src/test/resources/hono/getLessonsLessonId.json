@@ -1,0 +1,553 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/lessons/lesson-1",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-999",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"lessonId\":\"lesson-1\",\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-999",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-999",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/lessons/lesson-999",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson%2D1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-1\",\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/",
+          "headers": {}
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-1\",\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-2\",\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-3",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-3\",\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},{\"wordId\":\"word-32\",\"word\":\"glass\",\"support\":{\"shown\":\"beside\",\"text\":\"vaso\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-60\",\"word\":\"plate\",\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"},\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-53\",\"word\":\"gift\",\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-48\",\"word\":\"flower\",\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"},\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-61\",\"word\":\"leave\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-4",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-4\",\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"},\"frame\":[{\"text\":\"Can you \",\"support\":null,\"isReadWord\":false},{\"text\":\"clean\",\"support\":null,\"isReadWord\":true},{\"text\":\" \",\"support\":null,\"isReadWord\":false},{\"text\":\"up\",\"support\":null,\"isReadWord\":true},{\"text\":\" the \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\"?\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-5",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-5\",\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"laptop\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-64\",\"word\":\"evening\",\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"},\"frame\":[{\"text\":\"Dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" is in the \",\"support\":null,\"isReadWord\":false},{\"text\":\"evening\",\"support\":null,\"isReadWord\":true}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "path": "/player/scaffold",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"scaffold\":\"none\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"id\":\"00000000-0000-4000-8000-00000000000a\",\"email\":\"Ana@example.com\",\"emailVerified\":false,\"scaffold\":\"none\",\"scaffoldVersion\":1,\"chromePhase\":\"english\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-1\",\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"the place where you live\",\"language\":\"en\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-2\",\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"the room where you cook\",\"language\":\"en\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-3",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-3\",\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"},\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"the place where you live\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},{\"wordId\":\"word-32\",\"word\":\"glass\",\"support\":{\"shown\":\"beside\",\"text\":\"a clear thing that you drink water from\",\"language\":\"en\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-60\",\"word\":\"plate\",\"support\":{\"shown\":\"beside\",\"text\":\"a flat round thing that you put food on\",\"language\":\"en\"},\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-53\",\"word\":\"gift\",\"support\":{\"shown\":\"beside\",\"text\":\"something you give to someone on a birthday\",\"language\":\"en\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-48\",\"word\":\"flower\",\"support\":{\"shown\":\"beside\",\"text\":\"the part of a plant with bright colors\",\"language\":\"en\"},\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"beside\",\"text\":\"to go away from a place\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-61\",\"word\":\"leave\",\"support\":{\"shown\":\"beside\",\"text\":\"to go away from a place\",\"language\":\"en\"},\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-4",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-4\",\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"support\":{\"shown\":\"beside\",\"text\":\"to make a room look nice again after you use it\",\"language\":\"en\"},\"frame\":[{\"text\":\"Can you \",\"support\":null,\"isReadWord\":false},{\"text\":\"clean\",\"support\":null,\"isReadWord\":true},{\"text\":\" \",\"support\":null,\"isReadWord\":false},{\"text\":\"up\",\"support\":null,\"isReadWord\":true},{\"text\":\" the \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"the room where you cook\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\"?\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-5",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-5\",\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"support\":{\"shown\":\"beside\",\"text\":\"a small computer that you can carry\",\"language\":\"en\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"laptop\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-64\",\"word\":\"evening\",\"support\":{\"shown\":\"beside\",\"text\":\"the last part of the day, before you go to bed\",\"language\":\"en\"},\"frame\":[{\"text\":\"Dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\" is in the \",\"support\":null,\"isReadWord\":false},{\"text\":\"evening\",\"support\":null,\"isReadWord\":true}]}],\"keptCount\":0}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-1-1', 'review', null, 7, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'lesson-2-1', 'review', null, 1, 5, '2026-12-08T16:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 30, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 1, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'relearning', 0, 1.5, 5, '2026-12-09T07:55:00Z', 'again', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 1, 2.5, 5, '2026-12-09T07:45:00Z', 'good', '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-62', 'review', null, 1, 5, '2026-12-08T15:59:59Z', 'good', '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-1\",\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"support\":{\"shown\":\"onTap\",\"text\":\"hogar\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-2\",\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-3",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-3\",\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"support\":{\"shown\":\"onTap\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"},\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"onTap\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},{\"wordId\":\"word-60\",\"word\":\"plate\",\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"},\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-53\",\"word\":\"gift\",\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-61\",\"word\":\"leave\",\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"},\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"onTap\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":2}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-4",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-4\",\"words\":[],\"keptCount\":1}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-5",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-5\",\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"laptop\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-64\",\"word\":\"evening\",\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"},\"frame\":[{\"text\":\"Dinner\",\"support\":{\"shown\":\"onTap\",\"text\":\"the meal you eat in the evening\",\"language\":\"en\"},\"isReadWord\":false},{\"text\":\" is in the \",\"support\":null,\"isReadWord\":false},{\"text\":\"evening\",\"support\":null,\"isReadWord\":true}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "HEAD",
+          "path": "/lessons/lesson-3",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO placements (player_id, kind, decided_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'taken', '2026-12-02T08:00:00Z')",
+      "INSERT INTO placement_scores (player_id, band, score, taken_at) VALUES ('00000000-0000-4000-8000-00000000000a', 2, 30, '2026-12-02T08:10:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-1",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-1\",\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-2",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-2\",\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"support\":{\"shown\":\"onTap\",\"text\":\"cocina\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-3",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-3\",\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"frame\":[{\"text\":\"Come \",\"support\":null,\"isReadWord\":false},{\"text\":\"home\",\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" for \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":null,\"isReadWord\":true}]},{\"wordId\":\"word-32\",\"word\":\"glass\",\"support\":{\"shown\":\"onTap\",\"text\":\"vaso\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"glass\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-60\",\"word\":\"plate\",\"support\":{\"shown\":\"onTap\",\"text\":\"plato\",\"language\":\"es\"},\"frame\":[{\"text\":\"It's a glass \",\"support\":null,\"isReadWord\":false},{\"text\":\"plate\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-53\",\"word\":\"gift\",\"support\":{\"shown\":\"onTap\",\"text\":\"regalo\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"gift\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-48\",\"word\":\"flower\",\"support\":{\"shown\":\"onTap\",\"text\":\"flor\",\"language\":\"es\"},\"frame\":[{\"text\":\"She \",\"support\":null,\"isReadWord\":false},{\"text\":\"left\",\"support\":{\"shown\":\"onTap\",\"text\":\"irse\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" with a \",\"support\":null,\"isReadWord\":false},{\"text\":\"flower\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-61\",\"word\":\"leave\",\"support\":{\"shown\":\"onTap\",\"text\":\"irse\",\"language\":\"es\"},\"frame\":[{\"text\":\"We \",\"support\":null,\"isReadWord\":false},{\"text\":\"leave\",\"support\":null,\"isReadWord\":true},{\"text\":\" after \",\"support\":null,\"isReadWord\":false},{\"text\":\"dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-4",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-4\",\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"},\"frame\":[{\"text\":\"Can you \",\"support\":null,\"isReadWord\":false},{\"text\":\"clean\",\"support\":null,\"isReadWord\":true},{\"text\":\" \",\"support\":null,\"isReadWord\":false},{\"text\":\"up\",\"support\":null,\"isReadWord\":true},{\"text\":\" the \",\"support\":null,\"isReadWord\":false},{\"text\":\"kitchen\",\"support\":{\"shown\":\"onTap\",\"text\":\"cocina\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\"?\",\"support\":null,\"isReadWord\":false}]}],\"keptCount\":0}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/lessons/lesson-5",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessonId\":\"lesson-5\",\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"},\"frame\":[{\"text\":\"This is my \",\"support\":null,\"isReadWord\":false},{\"text\":\"laptop\",\"support\":null,\"isReadWord\":true},{\"text\":\".\",\"support\":null,\"isReadWord\":false}]},{\"wordId\":\"word-64\",\"word\":\"evening\",\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"},\"frame\":[{\"text\":\"Dinner\",\"support\":{\"shown\":\"beside\",\"text\":\"cena\",\"language\":\"es\"},\"isReadWord\":false},{\"text\":\" is in the \",\"support\":null,\"isReadWord\":false},{\"text\":\"evening\",\"support\":null,\"isReadWord\":true}]}],\"keptCount\":0}"
+        }
+      }
+    ]
+  }
+]
