@@ -347,7 +347,8 @@ jobs:
                  ('00000000-0000-4000-8000-00000000000f', 'hal@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-000000000010', 'ivy@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-000000000011', 'jan@example.com', 'x', now(), 'es'),
-                 ('00000000-0000-4000-8000-000000000012', 'kim@example.com', 'x', now(), 'es');
+                 ('00000000-0000-4000-8000-000000000012', 'kim@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-000000000013', 'lou@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
@@ -360,7 +361,8 @@ jobs:
                  (encode(sha256('probe-beginning-session'), 'hex'), '00000000-0000-4000-8000-00000000000f', now() + interval '1 day'),
                  (encode(sha256('probe-skipping-session'), 'hex'), '00000000-0000-4000-8000-000000000010', now() + interval '1 day'),
                  (encode(sha256('probe-reading-session'), 'hex'), '00000000-0000-4000-8000-000000000011', now() + interval '1 day'),
-                 (encode(sha256('probe-hinting-session'), 'hex'), '00000000-0000-4000-8000-000000000012', now() + interval '1 day');
+                 (encode(sha256('probe-hinting-session'), 'hex'), '00000000-0000-4000-8000-000000000012', now() + interval '1 day'),
+                 (encode(sha256('probe-choosing-session'), 'hex'), '00000000-0000-4000-8000-000000000013', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
           FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
@@ -370,7 +372,9 @@ jobs:
                  ('00000000-0000-4000-8000-000000000011', 'word-78', 'relearning', 0, 1.5, 6, now() - interval '1 hour', 'again', now() - interval '2 days'),
                  ('00000000-0000-4000-8000-000000000011', 'word-79', 'review', NULL, 46.5, 4, now(), 'easy', now() - interval '2 days'),
                  ('00000000-0000-4000-8000-000000000012', 'word-126', 'review', NULL, 1, 5, now() - interval '2 days', 'good', now() - interval '3 days'),
-                 ('00000000-0000-4000-8000-000000000012', 'word-127', 'learning', 0, NULL, NULL, NULL, NULL, now() - interval '2 days');
+                 ('00000000-0000-4000-8000-000000000012', 'word-127', 'learning', 0, NULL, NULL, NULL, NULL, now() - interval '2 days'),
+                 ('00000000-0000-4000-8000-000000000013', 'word-128', 'learning', 1, 7.517359325415191, 4.748284761594571, date_trunc('milliseconds', now()) - interval '8 days', 'good', now() - interval '9 days'),
+                 ('00000000-0000-4000-8000-000000000013', 'word-129', 'learning', 0, NULL, NULL, NULL, NULL, '2026-12-01T08:00:00Z');
           INSERT INTO public.retained_lessons (player_id, lesson_id, retained_at)
           SELECT '00000000-0000-4000-8000-00000000000a', 'lesson-' || n, now() FROM generate_series(1, 100) AS n;
           INSERT INTO public.placements (player_id, kind, decided_at)
@@ -430,6 +434,8 @@ jobs:
           await backend-native 8080
           await backend-native-record 8081
       - name: probe the routes
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           failed=0
           server=http://127.0.0.1:8080
@@ -459,6 +465,31 @@ jobs:
             echo "mail to $address on attempt $attempt: $subjects"
             if [ "$subjects" != "$expected" ]; then
               echo "::error::$address was mailed '$subjects', expected '$expected'"
+              failed=1
+            fi
+          }
+          query() {
+            docker exec "$POSTGRES_CONTAINER" psql --username postgres --dbname mygame_ci --set ON_ERROR_STOP=1 --tuples-only --no-align --command "$1"
+          }
+          mixed() {
+            local bits="$1"
+            bits=$(( ((bits ^ (bits >> 16)) * 0x7feb352d) & 0xffffffff ))
+            bits=$(( ((bits ^ (bits >> 15)) * 0x846ca68b) & 0xffffffff ))
+            echo $(( bits ^ (bits >> 16) ))
+          }
+          choice_id() {
+            local word_id="$1" key_milliseconds="$2" hash index
+            hash="$(mixed $(( key_milliseconds & 0xffffffff )))"
+            hash="$(mixed $(( hash ^ (key_milliseconds >> 32) )))"
+            for (( index = 0; index < ${#word_id}; index++ )); do
+              hash="$(mixed $(( hash ^ $(printf '%d' "'${word_id:index:1}") )))"
+            done
+            printf '%08x' "$hash"
+          }
+          answered() {
+            local file="$1" expected="$2"
+            if ! jq --exit-status --argjson expected "$expected" '(.verdict | del(.dueAt)) == $expected' "$file"; then
+              echo "::error::$file does not hold the verdict $expected"
               failed=1
             fi
           }
@@ -510,6 +541,22 @@ jobs:
           probe /reviews/word-127/hint '{"kind":"HintOnRecognition"} 409' --request POST --header 'Authorization: Bearer probe-hinting-session'
           probe /reviews/word-126/hint '{"words":[{"firstLetter":"g","letterCount":2},{"firstLetter":"o","letterCount":2}]} 200' --request POST --header 'Authorization: Bearer probe-hinting-session'
           probe /reviews/word-126/hint '{"words":[{"firstLetter":"g","letterCount":2},{"firstLetter":"o","letterCount":2}]} 200' --request POST --header 'Authorization: Bearer probe-hinting-session'
+          choosing='Authorization: Bearer probe-choosing-session'
+          choice="$(choice_id word-128 "$(query "SELECT (extract(epoch FROM last_review_at) * 1000)::bigint FROM cards WHERE word_id = 'word-128' AND player_id = '00000000-0000-4000-8000-000000000013'")")"
+          probe /reviews/word-128/answer ' 401' --json "{\"answer\":\"$choice\"}"
+          probe /reviews/word-128/answer ' 400' --json "{\"answer\":\"$(printf 'h%.0s' {1..101})\"}" --header "$choosing"
+          probe /reviews/word-128/answer '{"kind":"UnknownChoice"} 409' --json '{"answer":"probe-no-choice"}' --header "$choosing"
+          probe /reviews/word-128/answer ' 200' --json "{\"answer\":\"$choice\"}" --header "$choosing" --output "$RUNNER_TEMP/correct.json"
+          answered "$RUNNER_TEMP/correct.json" '{"kind":"correct","word":"find out","gloss":"averiguar","stableWordCount":1,"retainedWordCount":0,"retainedLesson":null}'
+          probe /reviews/word-128/answer '{"kind":"ReviewNotDue"} 409' --json "{\"answer\":\"$choice\"}" --header "$choosing"
+          moved="$(query "SELECT stability, abs(stability / 26.427128255446185 - 1) <= 1e-12, to_char(last_review_at AT TIME ZONE 'UTC' + interval '26 days', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') FROM cards WHERE word_id = 'word-128' AND player_id = '00000000-0000-4000-8000-000000000013'")"
+          echo "the card of 8 days: $moved, due $(jq --raw-output .verdict.dueAt "$RUNNER_TEMP/correct.json")"
+          if [[ "$moved" != *"|t|$(jq --raw-output .verdict.dueAt "$RUNNER_TEMP/correct.json")" ]]; then
+            echo "::error::the card of 8 days was not moved to a stability of 26.427128255446185 and due 26 days later"
+            failed=1
+          fi
+          probe /reviews/word-129/answer ' 200' --json '{"answer":"dcf88d2e"}' --header "$choosing" --output "$RUNNER_TEMP/wrong.json"
+          answered "$RUNNER_TEMP/wrong.json" '{"kind":"wrong","word":"such as","gloss":"como por ejemplo","stableWordCount":1,"retainedWordCount":0}'
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
@@ -540,8 +587,8 @@ jobs:
           probe /placement/skip '{"kind":"closed","scores":[]} 200' --request POST --header 'Authorization: Bearer probe-skipping-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-skipping-session'
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|word-12[67]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
-              echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word or a mail's link"
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-no-choice|dcf88d2e|word-12[6789]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+              echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word, an answer or a mail's link"
               failed=1
             fi
           done
