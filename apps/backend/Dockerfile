@@ -7,7 +7,8 @@ RUN java -Djarmode=tools -jar app/build/libs/myGame-backend.jar extract --destin
 FROM ghcr.io/graalvm/native-image-community:25i6-25.0.5.1-ol9-20261124@sha256:7d303a2e4e267a65d26bb1f5df5ea647ce24f158b4ec2f908a661928b6764e3a AS native
 WORKDIR /native
 COPY --from=build /build/extracted/ ./
-RUN native-image -J-Xmx5g --parallelism=2 -jar myGame-backend.jar -o myGame-backend
+ARG NATIVE_BUILD_LIMITS="-J-Xmx5g --parallelism=2"
+RUN native-image ${NATIVE_BUILD_LIMITS} -jar myGame-backend.jar -o myGame-backend
 
 FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 RUN useradd --system --uid 10001 --no-create-home backend
