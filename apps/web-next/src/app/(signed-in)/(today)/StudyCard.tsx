@@ -21,7 +21,7 @@ export function StudyCard({ title, lessonId, lessonNumber }: StudyCardProps): Re
   const sending = chrome((catalog) => catalog.shellSending())
   const isRefused = outcome?.kind === 'refused'
   const isAlreadyStudied = isRefused && outcome.refusal.kind === 'LessonAlreadyStudied'
-  const refusal = fixedCopy((catalog) =>
+  const refusalLine = fixedCopy((catalog) =>
     isAlreadyStudied ? catalog.refusalLessonAlreadyStudied() : catalog.refusalUnexpected(),
   )
   return (
@@ -29,7 +29,7 @@ export function StudyCard({ title, lessonId, lessonNumber }: StudyCardProps): Re
       title={title}
       line={chrome((catalog) => catalog.lessonsLessonTitle({ number: lessonNumber }))}
     >
-      {isRefused && <FormAlert message={refusal} />}
+      {isRefused && <FormAlert message={refusalLine} />}
       <Button type="button" tone="go" state={workingStateOf(isSending, sending)} onClick={send}>
         <LabelText
           label={chrome((catalog) => catalog.lessonsLessonStudy({ number: lessonNumber }))}
