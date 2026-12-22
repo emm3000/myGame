@@ -47,7 +47,7 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
   1. A method on the object that owns the data: `word.band()`.
   2. A verb, when no object clearly owns it: `findNextStep(...)`, `countRetainedWords(...)`.
   3. `*Of` only on a short private helper with one argument, never one call inside another: `causeOf(failure)`.
-- The JDK's factories keep their names: `List.of`, `List.copyOf`, `Enum.valueOf`.
+- The JDK's factories keep their names: `List.of`, `List.copyOf`, `Enum.valueOf`. *Own*.
 - An exception class ends in `Exception`, as the JDK's do. A refusal's class is its wire `kind` plus `Exception`, so `ReviewNotDueException` answers `ReviewNotDue` (ADR 038's kinds): *own*, so the advice reads as a table.
 - A test method's name follows `backend-testing.md`.
 
