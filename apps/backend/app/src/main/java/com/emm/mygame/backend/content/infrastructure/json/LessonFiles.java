@@ -8,7 +8,8 @@ record LessonFiles(
     List<LexiconEntry> lexicon,
     GrammarFile grammar,
     HeadwordList headwords,
-    TeachingList teachingList) {
+    TeachingList teachingList,
+    TextsFile texts) {
 
   LessonFiles {
     lessons = List.copyOf(lessons);

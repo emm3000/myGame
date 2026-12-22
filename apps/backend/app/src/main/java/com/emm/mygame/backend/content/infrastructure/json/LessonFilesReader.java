@@ -41,7 +41,8 @@ class LessonFilesReader {
     HeadwordList headwords = parsedList(file("ngsl-1.2.csv"), HeadwordList::parse);
     TeachingList teachingList =
         parsedList(file("ngsl-1.2-lemmatized-for-teaching.csv"), TeachingList::parse);
-    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords, teachingList);
+    TextsFile texts = parsed(file("texts.json"), json.readerFor(TextsFile.class));
+    return new LessonFiles(curriculum, lessons, lexicon, grammar, headwords, teachingList, texts);
   }
 
   private LessonOfFiles lessonNamed(String lessonId, Map<String, LexiconEntry> entries)
