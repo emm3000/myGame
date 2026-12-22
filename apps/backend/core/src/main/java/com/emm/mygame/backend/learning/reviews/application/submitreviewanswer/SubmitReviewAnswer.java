@@ -110,8 +110,7 @@ public class SubmitReviewAnswer {
       SubmitReviewAnswerCommand command, DueReview review, AnswerGrade grade, Instant now) {
     PlayerId playerId = command.playerId();
     RatedReview rated = rating.rate(playerId, review, command.answer(), grade, now);
-    LessonWord word = review.taught().word();
     Scaffold scaffold = players.find(playerId).map(Player::scaffold).orElseThrow();
-    return new RatedAnswer(word.acceptedForms().getFirst(), word.meaningUnder(scaffold), rated);
+    return RatedAnswer.of(review.taught().word(), scaffold, rated);
   }
 }
