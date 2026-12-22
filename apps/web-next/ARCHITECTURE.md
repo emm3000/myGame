@@ -11,7 +11,7 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | `app/` | One folder per address. `layout.tsx` is the document, `error.tsx` is drawn when the session or the learner could not be read |
 | `app/(signed-in)/` | `layout.tsx` reads the player and the learner and draws the shell. `error.tsx` is drawn inside the shell when a screen fails |
 | `app/(signed-out)/` | Signing in, signing up and asking for a new password. `layout.tsx` sends a signed-in visitor to `/`. When there is no session, `ForgetLastPlayer.tsx` clears the pages Next.js kept and deletes the voice takes, both of the last player, before a form is drawn |
-| `app/reset-password/` | The new password, opened from the mailed link. It is outside `(signed-out)/` because a signed-in visitor may open it too |
+| `app/reset-password/` | The new password, opened from the mailed link. It is outside `(signed-out)/` because a signed-in visitor may open it too. Its address holds the token, so `referrer` in `page.tsx` tells the browser never to pass that address on |
 | `account/` | The panel, the form, the confirmation line and the language switch that the account screens share |
 | `api/` | The only folder that calls `fetch` |
 | `shell/` | What surrounds every signed-in screen: the header, the ring, the navigation bar, and `KeepFresh.tsx`, which reads again when the player comes back |
@@ -61,7 +61,7 @@ There is no `common`, `utils` or `hooks` folder.
 > **The server reads. The browser sends.**
 
 - **To read**, `page.tsx` calls a function of `api/readApi.ts`. A failed read draws `error.tsx`, unless the page catches it because the screen can do without that data.
-- **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again. When it refuses, the screen stays and says why.
+- **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again, or the component does what it passed instead, such as showing a confirmation. When it refuses, the screen stays and says why.
 - **To sign in or sign up**, a form uses `app/(signed-out)/useSendThenOpenToday.ts`. When the api accepts, it deletes the takes and loads `/` as a new page, not through the router: Next.js keeps the pages it has shown, and they belong to the previous player.
 - **To try again** after a failed read, a component uses `api/useTryAgain.ts`.
 
