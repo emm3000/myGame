@@ -409,6 +409,8 @@ class LessonsConfigurationTest extends SharedPostgres {
           "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift.", "gappedFrame": "This is my ____.", "fromLessonId": "lesson-3" | the first frame of a word names a lesson
           [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }] | [{ "frame": "This is my gift.", "gappedFrame": "This is my ____." }, { "frame": "A gift.", "gappedFrame": "A ____." }] | a later frame of a word names no lesson
           "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift.", "gappedFrame": "This is my ____.", "hint": "a box" | "hint"
+          "partOfSpeech": "verb" | "partOfSpeech": "verb", "level": 1 | "level"
+          { "es": "casa" } | { "es": "casa", "fr": "maison" } | "fr"
           "frame": "This is my gift.",  | '' | frame is missing
           "frame": "This is my gift." | "frame": "" | frame is blank
           "frame": "This is my gift.", "gappedFrame": "This is my ____." | "frame": "This is my gift." | gappedFrame is missing
@@ -437,6 +439,8 @@ class LessonsConfigurationTest extends SharedPostgres {
       delimiter = '|',
       textBlock =
           """
+          "irregularVerbs": [] | "irregularVerbs": [], "nouns": [] | "nouns"
+          "name": "Present of be" | "name": "Present of be", "level": 1 | "level"
           "name": "Present of be", | '' | name is missing
           "Present of be" | "" | name is blank
           "cefr": "Pre-A1", | '' | a structure needs a cefr
