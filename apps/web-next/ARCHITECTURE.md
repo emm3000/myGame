@@ -46,12 +46,12 @@ If a `loading.tsx` is drawn between the card and the screen, nothing moves. That
 
 ## A review
 
-`reviews/useReviewWalk.ts` decides which card is on screen. A card stays until the player presses *Next*, so a new read never takes away what was typed, also when that read fails: `useCardKeptUntilLeft.ts` holds it.
+`reviews/useReviewWalk.ts` decides which card is on screen. A card stays until the player presses *Next*, so a new read never takes away what was typed, also when that read fails. `useCardKeptUntilLeft.ts` keeps the card while the screen is drawn, because it arrives with a read, not with a press.
 
 - **Check** sends the answer, in `useAnswer.ts`. The verdict comes with the reply, so it is drawn at once, and the reviews are read again behind it.
 - **Next** draws the next card from the last read. That read may be older than the answer and still hold the answered card, so `useReviewWalk` leaves out each review it has seen answered. The word and the instant it was due name one review: a word that comes back has a new instant. Only when no other card is left does *Next* wait for the new read.
 - **A refusal with a reason**, such as a review already answered on the phone, lets the card go: `leaveOnceReadAgain` reads again and leaves the card in the same transition, so React keeps the card, held as being checked, until the new read is drawn. With no reason, as when the api does not answer, nothing changes and the player can try again.
-- **A lesson started since the reviews opened**, on the phone for example, has words the player has not read yet. When its first card is next, the screen sends the player to the lesson instead: `useLessonsStartedMeanwhile.ts`.
+- **A lesson started since the reviews opened**, on the phone for example, has words the player has not read yet. When its first card is next, the screen sends the player to the lesson instead: `useLessonsStartedMeanwhile.ts`. When the first read failed, no lesson is announced: nothing tells a new one from one already read.
 
 ## The copy
 
