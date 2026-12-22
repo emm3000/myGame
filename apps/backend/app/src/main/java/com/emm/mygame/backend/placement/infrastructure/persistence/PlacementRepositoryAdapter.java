@@ -66,11 +66,7 @@ class PlacementRepositoryAdapter implements PlacementRepository {
   @Transactional
   public void addScore(PlayerId playerId, PlacementScore score) {
     int inserted =
-        scores.addIfAbsent(
-            playerId.value(),
-            PlacementWordMapper.storedNumberOf(score.band()),
-            score.score(),
-            score.takenAt());
+        scores.addIfAbsent(playerId.value(), score.band().number(), score.score(), score.takenAt());
     if (inserted == 0) {
       throw new PlacementScoreAlreadyStoredException();
     }

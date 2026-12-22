@@ -15,7 +15,7 @@ record AskingPlacementResponse(
   static AskingPlacementResponse of(AskingPlacement asking) {
     return new AskingPlacementResponse(
         "asking",
-        WireBand.numberOf(asking.band()),
+        asking.band().number(),
         asking.questions().stream()
             .map(question -> PlacementItemResponse.of(question, asking.scaffold()))
             .toList(),

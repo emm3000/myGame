@@ -16,6 +16,12 @@ class BandTest {
   }
 
   @ParameterizedTest
+  @CsvSource({"ONE, 1", "TWO, 2", "THREE, 3"})
+  void has_the_number_that_answers_it(Band band, int number) {
+    assertThat(band.number()).isEqualTo(number);
+  }
+
+  @ParameterizedTest
   @ValueSource(ints = {0, 4})
   void refuses_the_number_of_no_band(int number) {
     assertThatThrownBy(() -> Band.of(number))
