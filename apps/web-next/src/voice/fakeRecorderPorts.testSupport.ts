@@ -22,6 +22,7 @@ export interface FakeRecorderOptions {
   readonly refusal?: 'denied' | 'unreachable'
   readonly permission?: Promise<void>
   readonly closing?: Promise<void>
+  readonly storing?: Promise<void>
   readonly openTabs?: OpenTabs
 }
 
@@ -50,6 +51,7 @@ export const fakeRecorderPorts = ({
   refusal,
   permission = Promise.resolve(),
   closing,
+  storing,
   openTabs = new Set(),
 }: FakeRecorderOptions = {}): FakeRecorderPorts => {
   const kept = new Map(keptTakes)
@@ -95,6 +97,9 @@ export const fakeRecorderPorts = ({
         const markAtOpening = deletionMark
         return {
           keep: async (take) => {
+            if (storing !== undefined) {
+              await storing
+            }
             if (deletionMark !== markAtOpening) {
               return 'deleted'
             }

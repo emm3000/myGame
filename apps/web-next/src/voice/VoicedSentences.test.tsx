@@ -1,13 +1,16 @@
 import { es } from '@mygame/catalog'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { PlayerCopyProvider } from '@/copy/PlayerCopyProvider'
-import { BrowserRecorderContext } from './BrowserRecorderContext'
-import type { BrowserVoice } from './BrowserVoice'
-import { BrowserVoiceContext } from './BrowserVoiceContext'
-import { type BrowserRecorderPorts, createBrowserRecorder } from './createBrowserRecorder'
 import { fakeBrowserVoice } from './fakeBrowserVoice.testSupport'
 import { anotherOpenTab, fakeRecorderPorts, takeSaying } from './fakeRecorderPorts.testSupport'
+import {
+  ControlsUnderADenial,
+  type Devices,
+  record,
+  renderWithDevices,
+  stop,
+  tap as tapNamed,
+} from './openVoiceControls.testSupport'
 import { VoicedSentences, type VoicedSentencesProps } from './VoicedSentences'
 
 type Sentences = VoicedSentencesProps['sentences']
@@ -28,33 +31,19 @@ const river: Sentences[number] = [
 
 const boat: Sentences[number] = [{ text: boatText, support: null, isReadWord: false }]
 
-interface Devices {
-  readonly browserVoice?: BrowserVoice
-  readonly recorderPorts?: BrowserRecorderPorts
-}
-
 interface OpenSentences {
   readonly readAgainAs: (sentences: Sentences) => Promise<void>
   readonly leave: () => Promise<void>
 }
 
-const openSentences = ({
-  browserVoice = fakeBrowserVoice({ canSpeak: true }),
-  recorderPorts = fakeRecorderPorts(),
-}: Devices = {}): OpenSentences => {
-  const recorder = createBrowserRecorder(recorderPorts)
-  const drawn = (sentences: Sentences) => (
-    <PlayerCopyProvider scaffold="es" chromePhase="scaffold">
-      <BrowserVoiceContext value={browserVoice}>
-        <BrowserRecorderContext value={recorder}>
-          <VoicedSentences sentences={sentences} />
-        </BrowserRecorderContext>
-      </BrowserVoiceContext>
-    </PlayerCopyProvider>
+const openSentences = (devices: Devices = {}): OpenSentences => {
+  const { rerender, unmount } = renderWithDevices(
+    <VoicedSentences sentences={[river, boat]} />,
+    devices,
   )
-  const { rerender, unmount } = render(drawn([river, boat]))
   return {
-    readAgainAs: (sentences) => act(async () => rerender(drawn(sentences))),
+    readAgainAs: (sentences) =>
+      act(async () => rerender(<VoicedSentences sentences={sentences} />)),
     leave: () => act(async () => unmount()),
   }
 }
@@ -158,6 +147,22 @@ it('says the sentence alone at Listen', async () => {
   await tapUnder(riverText, es.lessonsLessonWordListen())
 
   expect(browserVoice.saidLines).toEqual([riverText])
+})
+
+it("plays the take made at the lesson's word reading", async () => {
+  const lessonTake = takeSaying('river')
+  const recorderPorts = fakeRecorderPorts({ recordings: [lessonTake] })
+  const { rerender } = renderWithDevices(<ControlsUnderADenial frame={riverText} />, {
+    recorderPorts,
+  })
+  await tapNamed(record)
+  await tapNamed(stop)
+  await act(async () => rerender(<VoicedSentences sentences={[river, boat]} />))
+  await tapSay(riverText)
+
+  await tapUnder(riverText, es.lessonsLessonWordTakePlay())
+
+  expect(recorderPorts.playing()).toBe(lessonTake)
 })
 
 it('offers no Play yours under a sentence never recorded', async () => {
