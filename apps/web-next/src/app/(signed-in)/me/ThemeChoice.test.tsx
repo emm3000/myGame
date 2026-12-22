@@ -18,16 +18,35 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
-it.each([
+const themes = [
   ['light', es.settingsThemeLight()],
   ['dark', es.settingsThemeDark()],
-])('shows and keeps a picked %s, and marks it', async (theme, line) => {
+] as const
+
+it.each(themes)('shows a picked %s', async (theme, line) => {
   startFakeApi()
   await openMe()
 
   await pick(line)
 
-  expect([rootTheme(), keptTheme()]).toEqual([theme, theme])
+  expect(rootTheme()).toBe(theme)
+})
+
+it.each(themes)('keeps a picked %s', async (theme, line) => {
+  startFakeApi()
+  await openMe()
+
+  await pick(line)
+
+  expect(keptTheme()).toBe(theme)
+})
+
+it.each(themes)('marks a picked %s', async (_theme, line) => {
+  startFakeApi()
+  await openMe()
+
+  await pick(line)
+
   expect(pickedRadios()).toContain(line)
 })
 
@@ -71,20 +90,33 @@ it('marks no theme on the server, which does not know the pick', () => {
     </PlayerCopyProvider>,
   )
 
-  const themes = [...drawnOnServer.querySelectorAll('input[name="theme"]')]
-  expect(themes.map((theme) => theme.hasAttribute('checked'))).toEqual([false, false, false])
+  const radios = [...drawnOnServer.querySelectorAll('input[name="theme"]')]
+  expect(radios.map((radio) => radio.hasAttribute('checked'))).toEqual([false, false, false])
 })
 
-it('shows and marks a pick with the storage blocked', async () => {
-  startFakeApi()
-  await openMe()
+const blockStorage = (): void => {
   vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
     throw new DOMException('The operation is insecure.', 'SecurityError')
   })
+}
+
+it('shows a pick with the storage blocked', async () => {
+  startFakeApi()
+  await openMe()
+  blockStorage()
 
   await pick(es.settingsThemeDark())
 
   expect(rootTheme()).toBe('dark')
+})
+
+it('marks a pick with the storage blocked', async () => {
+  startFakeApi()
+  await openMe()
+  blockStorage()
+
+  await pick(es.settingsThemeDark())
+
   expect(pickedRadios()).toContain(es.settingsThemeDark())
 })
 
