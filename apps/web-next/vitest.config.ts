@@ -4,5 +4,10 @@ process.env.TZ = 'Europe/Madrid'
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  test: { environment: 'happy-dom', setupFiles: ['./vitest.setup.ts'] },
+  test: {
+    environment: 'happy-dom',
+    env: { API_URL: 'http://api.test' },
+    setupFiles: ['./vitest.setup.ts'],
+    unstubGlobals: true,
+  },
 })
