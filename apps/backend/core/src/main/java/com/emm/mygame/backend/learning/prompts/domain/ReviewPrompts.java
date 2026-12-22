@@ -8,12 +8,9 @@ import com.emm.mygame.backend.learning.domain.ReviewFormat;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
 import com.emm.mygame.backend.learning.frames.domain.FrameSpan;
 import com.emm.mygame.backend.learning.frames.domain.WordHelp;
-import com.emm.mygame.backend.learning.memory.domain.MemoryCard;
 import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.reviews.domain.DueReview;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReview;
-import com.emm.mygame.backend.learning.reviews.domain.RecognitionChoices;
-import com.emm.mygame.backend.learning.reviews.domain.TaughtWord;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,21 +32,18 @@ public class ReviewPrompts {
   }
 
   public ReviewPrompt buildPrompt(DueReview review, PendingReview pending) {
-    TaughtWord taught = review.taught();
-    LessonWord word = taught.word();
-    MemoryCard card = review.held().card();
+    LessonWord word = review.taught().word();
     String shownFrame = pending.shownFrame().orElseThrow();
-    return switch (ReviewFormat.of(card)) {
-      case RECOGNITION -> buildRecognition(taught, card, shownFrame);
+    return switch (ReviewFormat.of(review.held().card())) {
+      case RECOGNITION -> buildRecognition(review, shownFrame);
       case RECALL -> new RecallPrompt(meaningOf(word), readGappedFrame(word, shownFrame));
       case SENTENCE -> buildSentence(word, shownFrame, pending);
     };
   }
 
-  private RecognitionPrompt buildRecognition(
-      TaughtWord taught, MemoryCard card, String shownFrame) {
-    LessonWord word = taught.word();
-    List<OfferedMeaning> choices = offerMeanings(taught, card);
+  private RecognitionPrompt buildRecognition(DueReview review, String shownFrame) {
+    LessonWord word = review.taught().word();
+    List<OfferedMeaning> choices = offerMeanings(review);
     return new RecognitionPrompt(
         word.acceptedForms().getFirst(),
         wordHelp.readFrame(
@@ -61,11 +55,10 @@ public class ReviewPrompts {
         choices);
   }
 
-  private List<OfferedMeaning> offerMeanings(TaughtWord taught, MemoryCard card) {
-    return new RecognitionChoices(taught.lesson(), learner.heldWordIds())
-        .offerChoices(taught.word(), card).stream()
-            .map(choice -> new OfferedMeaning(choice.choiceId(), meaningOf(choice.word())))
-            .toList();
+  private List<OfferedMeaning> offerMeanings(DueReview review) {
+    return review.recognitionChoices().stream()
+        .map(choice -> new OfferedMeaning(choice.choiceId(), meaningOf(choice.word())))
+        .toList();
   }
 
   private SentencePrompt buildSentence(LessonWord word, String shownFrame, PendingReview pending) {

@@ -25,6 +25,10 @@ public class PendingReview {
     return new PendingReview(isHintShown, shownFrame, answer, typedSentence);
   }
 
+  public PendingReview withShownFrame(String frame) {
+    return new PendingReview(isHintShown, frame, nearMissAnswer, typedSentence);
+  }
+
   public boolean isHintShown() {
     return isHintShown;
   }
