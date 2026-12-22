@@ -445,6 +445,16 @@ jobs:
                  ('00000000-0000-4000-8000-000000000018', 'word-135', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-20T08:00:00Z');
           INSERT INTO public.pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence)
           VALUES ('00000000-0000-4000-8000-000000000018', 'word-135', false, 'The power is ____ at the factory.', 'The power off at the factory now');
+          INSERT INTO public.players (id, email, password_hash, created_at, scaffold)
+          VALUES ('00000000-0000-4000-8000-000000000019', 'ray@example.com', 'x', now(), 'es');
+          INSERT INTO public.sessions (token_digest, player_id, expires_at)
+          VALUES (encode(sha256('probe-grading-session'), 'hex'), '00000000-0000-4000-8000-000000000019', now() + interval '1 day');
+          INSERT INTO public.cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
+          VALUES ('00000000-0000-4000-8000-000000000019', 'word-136', 'review', 7, 5, now() - interval '8 days', 'good', now() - interval '9 days'),
+                 ('00000000-0000-4000-8000-000000000019', 'word-137', 'review', 7, 5, now() - interval '8 days', 'good', now() - interval '9 days');
+          INSERT INTO public.pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence)
+          VALUES ('00000000-0000-4000-8000-000000000019', 'word-136', false, 'You did a ____ job today.', 'You did a nice job today'),
+                 ('00000000-0000-4000-8000-000000000019', 'word-137', false, 'I want you to ____ the mayor.', NULL);
           SQL
       - name: start a container on the shipped lessons and one on the record's
         id: start
@@ -677,6 +687,18 @@ jobs:
           reviews='{"due":[{"wordId":"word-133","lessonId":"lesson-28","dueAt":"2026-12-01T08:00:00.000Z","mode":"recognition","word":"between","frame":[{"text":"The ","support":null},{"text":"school","support":{"shown":"beside","text":"escuela","language":"es"}},{"text":" is ","support":null},{"text":"between","support":null},{"text":" the ","support":null},{"text":"farm","support":{"shown":"beside","text":"granja","language":"es"}},{"text":" and the ","support":null},{"text":"river","support":{"shown":"beside","text":"río","language":"es"}},{"text":".","support":null}],"choices":[{"choiceId":"147e4fe6","gloss":"entre"},{"choiceId":"689dd035","gloss":"irse de"},{"choiceId":"b62daf30","gloss":"apagado"}]},{"wordId":"word-134","lessonId":"lesson-28","dueAt":"2026-12-02T08:00:00.000Z","mode":"recall","gloss":"irse de","gappedFrame":[{"text":"When do you ____ the ","support":null},{"text":"office","support":{"shown":"beside","text":"oficina","language":"es"}},{"text":"?","support":null}]},{"wordId":"word-135","lessonId":"lesson-28","dueAt":"2026-12-08T08:00:00.000Z","mode":"sentence","gloss":"apagado","gappedFrame":[{"text":"The ","support":null},{"text":"power","support":{"shown":"beside","text":"energía","language":"es"}},{"text":" is ____ at the ","support":null},{"text":"factory","support":{"shown":"beside","text":"fábrica","language":"es"}},{"text":".","support":null}],"comparison":{"word":"off","frame":[{"text":"The","isMissed":false},{"text":" ","isMissed":false},{"text":"power","isMissed":false},{"text":" ","isMissed":false},{"text":"is","isMissed":true},{"text":" ","isMissed":false},{"text":"off","isMissed":false},{"text":" ","isMissed":false},{"text":"at","isMissed":false},{"text":" ","isMissed":false},{"text":"the","isMissed":false},{"text":" ","isMissed":false},{"text":"factory","isMissed":false},{"text":".","isMissed":false}],"typed":[{"text":"The","isExtra":false},{"text":" ","isExtra":false},{"text":"power","isExtra":false},{"text":" ","isExtra":false},{"text":"off","isExtra":false},{"text":" ","isExtra":false},{"text":"at","isExtra":false},{"text":" ","isExtra":false},{"text":"the","isExtra":false},{"text":" ","isExtra":false},{"text":"factory","isExtra":false},{"text":" ","isExtra":false},{"text":"now","isExtra":true}]}}],"readFirst":["lesson-28"],"nextDueAt":null}'
           if ! jq --exit-status --argjson expected "$reviews" 'del(.readAt) == $expected and (.readAt | type) == "string"' "$RUNNER_TEMP/reviews.json"; then
             echo "::error::reviews.json does not hold the queue $reviews"
+              failed=1
+          fi
+          grading='Authorization: Bearer probe-grading-session'
+          probe /reviews/word-136/grade ' 401' --json '{"grade":"close"}'
+          probe /reviews/word-136/grade ' 400' --json '{"grade":0}' --header "$grading"
+          probe /reviews/word-137/grade '{"kind":"NoSentenceToGrade"} 409' --json '{"grade":"close"}' --header "$grading"
+          probe /reviews/word-136/grade ' 200' --json '{"grade":"close"}' --header "$grading" --output "$RUNNER_TEMP/close.json"
+          answered "$RUNNER_TEMP/close.json" '{"kind":"close","word":"great","gloss":"excelente","stableWordCount":2,"retainedWordCount":0}'
+          graded="$(query "SELECT answer, sentence_grade, rating, (SELECT count(*) FROM pending_reviews WHERE word_id = 'word-136' AND player_id = '00000000-0000-4000-8000-000000000019') FROM review_log WHERE player_id = '00000000-0000-4000-8000-000000000019'")"
+          echo "the sentence graded: $graded"
+          if [ "$graded" != 'You did a nice job today|close|hard|0' ]; then
+            echo "::error::the sentence is not logged as it was typed with its grade, or it still waits"
             failed=1
           fi
           server=http://127.0.0.1:8081
@@ -695,7 +717,7 @@ jobs:
           probe /placement/skip '{"kind":"closed","scores":[]} 200' --request POST --header 'Authorization: Bearer probe-skipping-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-skipping-session'
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-queue-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|off at the factory|word-12[6789]|word-13[012345]|word-8[146]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|pam|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-queue-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|off at the factory|word-12[6789]|word-13[012345]|word-8[146]|probe-grading-session|nice job|excelente|word-13[67]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|pam|ray|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
               echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word, an answer or a mail's link"
               failed=1
             fi
