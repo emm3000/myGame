@@ -97,15 +97,20 @@ it('holds the choice while a pick is saved', async () => {
 it('goes on saying Saving until the screens are read in the new language', async () => {
   const { api } = startWithAnswer(() => store(api, 'none'))
   await openMe()
-  fakeRouter.refresh.mockImplementation(() =>
-    startTransition(() => new Promise<void>(() => undefined)),
-  )
+  let finishReading = (): void => undefined
+  const reading = new Promise<void>((resolve) => {
+    finishReading = resolve
+  })
+  fakeRouter.refresh.mockImplementation(() => startTransition(() => reading))
 
   await pick(es.scaffoldNone())
+  const saidWhileReading = screen.getByRole('status').textContent
+  const pickedWhileReading = pickedRadios()
+  await act(async () => finishReading())
 
-  expect(fakeRouter.refresh).toHaveBeenCalledOnce()
-  expect(screen.getByRole('status').textContent).toBe(es.settingsSaving())
-  expect(pickedRadios()).toContain(es.scaffoldNone())
+  expect(saidWhileReading).toBe(es.settingsSaving())
+  expect(pickedWhileReading).toContain(es.scaffoldNone())
+  expect(screen.getByRole('status').textContent).toBe(es.settingsSaved())
 })
 
 it('draws Me and the bar in the new language once it is saved', async () => {
