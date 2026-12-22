@@ -1,0 +1,689 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', false, 'This is my ____.', 'This my glass')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=no-such-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews//grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade/",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"good\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"CLOSE\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\" close\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"0\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":0}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":1.5}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":true}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":[\"close\"]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":{}}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\",\"answer\":\"This my glass\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"Grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "\"close\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "[]"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word%2D32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"verdict\":{\"word\":\"glass\",\"gloss\":\"vaso\",\"dueAt\":\"2026-12-27T08:00:00.000Z\",\"stableWordCount\":1,\"retainedWordCount\":0,\"kind\":\"close\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"missed\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-1', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', NULL, 7, 5, '2026-12-02T08:00:00.001Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', false, 'This is my ____.', 'Come home dinner')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', true, 'This is my ____.', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'review', NULL, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', false, 'This is my ____.', NULL)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-1/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"WordNotHeld\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"NoSentenceToGrade\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"missed\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"NoSentenceToGrade\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-60/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"missed\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"NoSentenceToGrade\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', false, 'This is my ____.', '')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', true, 'This is my ____.', 'This is present')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"missed\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"glass\",\"gloss\":\"a clear thing that you drink water from\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":1,\"retainedWordCount\":0,\"kind\":\"wrong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"gift\",\"gloss\":\"something you give to someone on a birthday\",\"dueAt\":\"2026-12-27T08:00:00.000Z\",\"stableWordCount\":1,\"retainedWordCount\":0,\"kind\":\"close\"}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', '2026-12-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', false, 'This is my ____.', 'This my glass')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', NULL, 20, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z', '2026-12-08T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "GET",
+          "path": "/learner",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"retained\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":null,\"standing\":\"retained\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":4},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[],\"learning\":{\"retainedWords\":null},\"stableWordCount\":2,\"retainedWordCount\":2,\"nextStep\":{\"kind\":\"reviews\",\"count\":1,\"formats\":{\"recognition\":0,\"recall\":0,\"sentence\":1},\"readFirst\":[],\"lessonId\":\"lesson-1\"},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":\"2026-12-28T08:00:00.000Z\",\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/grade",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"grade\":\"close\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"glass\",\"gloss\":\"vaso\",\"dueAt\":\"2026-12-27T08:00:00.000Z\",\"stableWordCount\":2,\"retainedWordCount\":1,\"kind\":\"close\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/learner",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"lessons\":[{\"id\":\"lesson-1\",\"theme\":\"At home\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-1-1\",\"word\":\"home\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"hogar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-2\",\"theme\":\"In the kitchen\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"lesson-2-1\",\"word\":\"kitchen\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"cocina\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-3\",\"theme\":\"Dinner at home\",\"topic\":\"dayToDay\",\"isStudied\":true,\"isRetained\":false,\"words\":[{\"wordId\":\"word-38\",\"word\":\"dinner\",\"standing\":\"retained\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"cena\",\"language\":\"es\"}},{\"wordId\":\"word-32\",\"word\":\"glass\",\"standing\":\"hold\",\"reading\":null,\"support\":{\"shown\":\"onTap\",\"text\":\"vaso\",\"language\":\"es\"}},{\"wordId\":\"word-60\",\"word\":\"plate\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"plato\",\"language\":\"es\"}},{\"wordId\":\"word-53\",\"word\":\"gift\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"regalo\",\"language\":\"es\"}},{\"wordId\":\"word-48\",\"word\":\"flower\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"flor\",\"language\":\"es\"}},{\"wordId\":\"word-61\",\"word\":\"leave\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"irse\",\"language\":\"es\"}}],\"enteringWordCount\":4},{\"id\":\"lesson-4\",\"theme\":\"After dinner\",\"topic\":\"dayToDay\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-62\",\"word\":\"clean up\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"limpiar\",\"language\":\"es\"}}],\"enteringWordCount\":1},{\"id\":\"lesson-5\",\"theme\":\"Work from home\",\"topic\":\"work\",\"isStudied\":false,\"isRetained\":false,\"words\":[{\"wordId\":\"word-63\",\"word\":\"laptop\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"computadora portátil\",\"language\":\"es\"}},{\"wordId\":\"word-64\",\"word\":\"evening\",\"standing\":\"notStarted\",\"reading\":null,\"support\":{\"shown\":\"beside\",\"text\":\"noche\",\"language\":\"es\"}}],\"enteringWordCount\":2}],\"texts\":[],\"bandLines\":[],\"learning\":{\"retainedWords\":null},\"stableWordCount\":2,\"retainedWordCount\":1,\"nextStep\":{\"kind\":\"lessonToStudy\",\"lessonId\":\"lesson-1\",\"text\":null},\"chromePhase\":\"scaffold\",\"scaffold\":\"es\",\"scaffoldVersion\":0,\"nextDueAt\":\"2026-12-27T08:00:00.000Z\",\"readAt\":\"2026-12-09T08:00:00.000Z\"}"
+        }
+      }
+    ]
+  }
+]
