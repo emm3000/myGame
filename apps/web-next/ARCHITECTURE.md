@@ -33,6 +33,15 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 
 A test sits beside the file it covers and has its name.
 
+## The copy
+
+A component takes its words from `usePlayerCopy()`. Each line of the catalog belongs to one of two kinds, and asking for it through the other does not compile.
+
+- **`chrome`**: the ordinary words of the screens. With Spanish help they start in Spanish, then show both languages, then only English, as the player learns the words they use.
+- **`fixedCopy`**: words the player must always understand, such as why something was refused. With Spanish help they are always in Spanish. The list is `packages/catalog/src/fixedCopyKeys.ts`.
+
+Without Spanish help, both are in English.
+
 ## Where a new thing goes
 
 - Used by one screen: in that screen's folder.
@@ -50,3 +59,5 @@ There is no `common`, `utils` or `hooks` folder.
 - **To try again** after a failed read, a component uses `api/useTryAgain.ts`.
 
 `page.tsx` and `layout.tsx` run on the server. The screen, `loading.tsx` and `error.tsx` start with `'use client'`; the pieces under them do not write it. What only the browser knows, such as the time zone, is drawn after the page opens.
+
+Next.js can draw a screen again from an old read, for example after Back. A countdown therefore takes the time from `time/useServerNow.ts`, never from the `readAt` of its screen.

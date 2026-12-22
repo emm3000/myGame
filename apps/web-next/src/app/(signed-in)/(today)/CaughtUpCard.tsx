@@ -8,11 +8,10 @@ import { NextReviewLine } from './NextReviewLine'
 
 export interface CaughtUpCardProps {
   readonly title: Label
-  readonly readAt: string
   readonly nextDueAt: string | null
 }
 
-export function CaughtUpCard({ title, readAt, nextDueAt }: CaughtUpCardProps): ReactElement {
+export function CaughtUpCard({ title, nextDueAt }: CaughtUpCardProps): ReactElement {
   const titleId = useId()
   const { chrome } = usePlayerCopy()
   return (
@@ -26,7 +25,7 @@ export function CaughtUpCard({ title, readAt, nextDueAt }: CaughtUpCardProps): R
           <p className="m-0 text-title wrap-anywhere">
             <LabelText label={chrome((catalog) => catalog.reviewNoneDue())} />
           </p>
-          {nextDueAt !== null && <NextReviewLine readAt={readAt} nextDueAt={nextDueAt} />}
+          {nextDueAt !== null && <NextReviewLine nextDueAt={nextDueAt} />}
         </div>
       </div>
     </Block>

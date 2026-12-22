@@ -19,20 +19,17 @@ export function StudyCard({ title, lessonId, lessonNumber }: StudyCardProps): Re
   const { chrome, fixedCopy } = usePlayerCopy()
   const { isSending, outcome, send } = useSend(() => startLesson(lessonId))
   const sending = chrome((catalog) => catalog.shellSending())
+  const isRefused = outcome?.kind === 'refused'
+  const isAlreadyStudied = isRefused && outcome.refusal.kind === 'LessonAlreadyStudied'
+  const refusal = fixedCopy((catalog) =>
+    isAlreadyStudied ? catalog.refusalLessonAlreadyStudied() : catalog.refusalUnexpected(),
+  )
   return (
     <StepCard
       title={title}
       line={chrome((catalog) => catalog.lessonsLessonTitle({ number: lessonNumber }))}
     >
-      {outcome?.kind === 'refused' && (
-        <FormAlert
-          message={fixedCopy((catalog) =>
-            outcome.refusal.kind === 'LessonAlreadyStudied'
-              ? catalog.refusalLessonAlreadyStudied()
-              : catalog.refusalUnexpected(),
-          )}
-        />
-      )}
+      {isRefused && <FormAlert message={refusal} />}
       <Button type="button" tone="go" state={workingStateOf(isSending, sending)} onClick={send}>
         <LabelText
           label={chrome((catalog) => catalog.lessonsLessonStudy({ number: lessonNumber }))}

@@ -9,10 +9,12 @@ export interface TryAgain {
 export function useTryAgain(readAgain: () => void): TryAgain {
   const [isTrying, startTrying] = useTransition()
 
+  const readWhileTrying = (): void => startTrying(readAgain)
+
   const tryAgain = (): void =>
     startTrying(async () => {
       if (await isApiAnswering()) {
-        startTrying(readAgain)
+        readWhileTrying()
       }
     })
 

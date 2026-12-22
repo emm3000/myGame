@@ -5,18 +5,13 @@ import { formatFinish } from '@/time/formatFinish'
 import { secondsBetween } from '@/time/secondsBetween'
 import { useServerNow } from '@/time/useServerNow'
 
-export interface NextReviewLineProps {
-  readonly readAt: string
-  readonly nextDueAt: string
-}
-
-export function NextReviewLine({ readAt, nextDueAt }: NextReviewLineProps): ReactElement | null {
+export function NextReviewLine({ nextDueAt }: { readonly nextDueAt: string }): ReactElement | null {
   const { chrome } = usePlayerCopy()
-  const now = useServerNow(readAt)
+  const now = useServerNow()
   if (now === undefined) {
     return null
   }
-  const secondsLeft = Math.max(0, secondsBetween(now.toISOString(), nextDueAt))
+  const secondsLeft = secondsBetween(now.toISOString(), nextDueAt)
   return (
     <CountdownLine
       words={chrome((catalog) => catalog.reviewNextReview())}
