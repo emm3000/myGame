@@ -20,6 +20,7 @@ import { postPlacement } from './postPlacement'
 import { postPlacementAnswers } from './postPlacementAnswers'
 import { postPlacementSkip } from './postPlacementSkip'
 import { postReviewsWordIdAnswer } from './postReviewsWordIdAnswer'
+import { postReviewsWordIdGrade } from './postReviewsWordIdGrade'
 import { postReviewsWordIdHint } from './postReviewsWordIdHint'
 import { putPlayerScaffold } from './putPlayerScaffold'
 
@@ -45,6 +46,7 @@ export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   postPlacementAnswers,
   postPlacementSkip,
   postReviewsWordIdAnswer,
+  postReviewsWordIdGrade,
   postReviewsWordIdHint,
   putPlayerScaffold,
 }
