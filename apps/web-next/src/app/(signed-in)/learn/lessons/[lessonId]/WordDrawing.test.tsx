@@ -1,0 +1,82 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { expect, it } from 'vitest'
+import { startFakeApi } from '@/testing/startFakeApi.testSupport'
+import {
+  learnerWith,
+  lessonWith,
+  openLesson,
+  readableWord,
+  showNextWord,
+  wordBlock,
+  wordHeading,
+  wordPosition,
+} from './openLesson.testSupport'
+
+const sourceFolder = join(process.cwd(), '../web/public/art/places')
+const windowColor = '#15141a'
+
+const openLessonOf = (...words: ReadonlyArray<string>): Promise<void> => {
+  const lesson = lessonWith(1, ...words.map((word) => readableWord(word)))
+  startFakeApi({ learner: learnerWith([lesson]) })
+  return openLesson(1)
+}
+
+const drawingOn = (word: string): SVGSVGElement | null => wordBlock(word).querySelector('svg')
+
+const shapeOf = (shape: Element): Record<string, string> => ({
+  shape: shape.tagName,
+  ...Object.fromEntries(
+    [...shape.attributes]
+      .filter(({ name }) => name !== 'fill')
+      .map(({ name, value }) => [name, value]),
+  ),
+})
+
+const sourceDrawing = async (file: string): Promise<Element> => {
+  const source = await readFile(join(sourceFolder, file), 'utf8')
+  return new DOMParser().parseFromString(source, 'image/svg+xml').documentElement
+}
+
+const isWindow = (shape: Element): boolean => shape.getAttribute('fill') === windowColor
+
+it.each([
+  ['home', 'homes.svg'],
+  ['farm', 'farm.svg'],
+  ['factory', 'factory.svg'],
+  ['station', 'powerStation.svg'],
+  ['storage', 'storage.svg'],
+  ['school', 'school.svg'],
+  ['office', 'office.svg'],
+])('draws %s as %s of apps/web does, without its windows', async (word, file) => {
+  const source = await sourceDrawing(file)
+  const outline = [...source.children].filter((shape) => !isWindow(shape))
+
+  await openLessonOf(word)
+
+  const drawing = drawingOn(word)
+  expect(drawing?.getAttribute('viewBox')).toBe(source.getAttribute('viewBox'))
+  expect([...(drawing?.children ?? [])].map(shapeOf)).toEqual(outline.map(shapeOf))
+})
+
+it('draws the place between the position and the word', async () => {
+  await openLessonOf('school')
+
+  const drawing = drawingOn('school')
+  expect(drawing?.previousElementSibling?.contains(wordPosition(1, 1))).toBe(true)
+  expect(drawing?.nextElementSibling).toBe(wordHeading('school'))
+})
+
+it('hides the drawing from a screen reader, since the word is written beside it', async () => {
+  await openLessonOf('school')
+
+  expect(drawingOn('school')?.getAttribute('aria-hidden')).toBe('true')
+})
+
+it('draws nothing for any other word', async () => {
+  await openLessonOf('school', 'money')
+
+  await showNextWord()
+
+  expect(drawingOn('money')).toBeNull()
+})

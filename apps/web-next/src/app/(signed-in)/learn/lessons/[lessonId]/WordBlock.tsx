@@ -5,6 +5,7 @@ import type { BlockHue } from '@/design-system/blockHueOf'
 import { LabelText } from '@/design-system/LabelText'
 import type { LessonWord } from './lessonWordsOf'
 import { SupportedWord } from './SupportedWord'
+import { WordDrawing } from './WordDrawing'
 
 export interface WordBlockProps {
   readonly word: LessonWord
@@ -24,6 +25,7 @@ export function WordBlock({ word, number, count, hue, headingRef }: WordBlockPro
           label={chrome((catalog) => catalog.lessonsLessonWordPosition({ number, count }))}
         />
       </p>
+      <WordDrawing word={word.word} />
       <SupportedWord word={word} headingId={headingId} headingRef={headingRef} />
       <p lang="en" className="m-0 text-reading wrap-anywhere">
         {word.frame}
