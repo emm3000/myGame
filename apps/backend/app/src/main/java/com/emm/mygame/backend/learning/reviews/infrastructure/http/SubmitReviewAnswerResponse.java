@@ -7,4 +7,9 @@ record SubmitReviewAnswerResponse(ReviewVerdictResponse verdict) {
   static SubmitReviewAnswerResponse of(AnsweredReview answered) {
     return new SubmitReviewAnswerResponse(ReviewVerdictResponse.of(answered));
   }
+
+  @Override
+  public String toString() {
+    return "SubmitReviewAnswerResponse[verdict=redacted]";
+  }
 }
