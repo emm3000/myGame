@@ -22,7 +22,6 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.assertj.core.util.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -216,12 +215,12 @@ class ReviewLogAdapterTest extends SharedPostgres {
   }
 
   @Test
-  void says_no_text_of_the_learner_when_the_database_refuses_a_review(CapturedOutput output) {
-    var nobody = new PlayerId(new UUID(0, 9));
+  void says_no_text_of_the_learner_when_a_check_of_the_table_refuses_a_review(
+      CapturedOutput output) {
     var answer = new LoggedAnswer("my private answer", "my near miss", false, null, null);
     var refused =
         new ReviewLogEntry(
-            nobody, "school", REVIEWED_AT, answer, MemoryRating.GOOD, STABLE, STABLE);
+            AccountRows.ANA, "school", ENTERED_AT, answer, MemoryRating.GOOD, STABLE, STABLE);
 
     assertThatThrownBy(() -> reviewLog.append(refused))
         .isInstanceOf(DataIntegrityViolationException.class)
