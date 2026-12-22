@@ -30,15 +30,15 @@ public class LearnerLessons {
     this.keptWordRule = keptWordRule;
   }
 
-  public List<LearnerLesson> lessonsOf(LearnerSnapshot snapshot) {
-    LearnerWords words = learnerWordsOf(snapshot);
+  public List<LearnerLesson> readLessons(LearnerSnapshot snapshot) {
+    LearnerWords words = gatherWords(snapshot);
     Set<String> retainedLessonIds = Set.copyOf(snapshot.learner().retainedLessonIds());
     return lessonCatalog.lessons().stream()
-        .map(lesson -> learnerLessonOf(lesson, retainedLessonIds.contains(lesson.id()), words))
+        .map(lesson -> readLesson(lesson, retainedLessonIds.contains(lesson.id()), words))
         .toList();
   }
 
-  private LearnerWords learnerWordsOf(LearnerSnapshot snapshot) {
+  private LearnerWords gatherWords(LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
     PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
     var supportRule =
@@ -53,13 +53,12 @@ public class LearnerLessons {
         new ReadingFrames(frameCatalog, new FrameSupport(lessonCatalog, supportRule)));
   }
 
-  private static LearnerLesson learnerLessonOf(
-      Lesson lesson, boolean isRetained, LearnerWords words) {
+  private static LearnerLesson readLesson(Lesson lesson, boolean isRetained, LearnerWords words) {
     return new LearnerLesson(
         lesson,
         words.isStudied(lesson),
         isRetained,
-        lesson.words().stream().map(word -> words.learnerWordOf(word, lesson)).toList(),
-        words.enteringWordCountOf(lesson));
+        lesson.words().stream().map(word -> words.readWord(word, lesson)).toList(),
+        words.countEnteringWords(lesson));
   }
 }

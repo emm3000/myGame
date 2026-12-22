@@ -56,6 +56,6 @@ public class LessonReadings {
   private static ReadableWord readableWordOf(
       LessonWord word, WordSupport support, ReadingFrames readingFrames) {
     return new ReadableWord(
-        word.id(), word.acceptedForms().getFirst(), support, readingFrames.readingFrameOf(word));
+        word.id(), word.acceptedForms().getFirst(), support, readingFrames.readAnchorFrame(word));
   }
 }

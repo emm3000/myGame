@@ -58,12 +58,12 @@ class LearnerLessonsTest {
           lessonCatalog, bandCatalog, frameCatalog, new KeptWordRule(MemoryTerms.DEFAULT, 28_800));
 
   private final Lesson homeLesson =
-      lessonOf("lesson-1", wordOf("word-1", "home", "hogar", "This is my home."));
+      createLesson("lesson-1", createWord("word-1", "home", "hogar", "This is my home."));
   private final Lesson dinnerLesson =
-      lessonOf(
+      createLesson(
           "lesson-2",
-          wordOf("word-2", "dinner", "cena", "Come home for dinner"),
-          wordOf("word-3", "plate", "plato", "This is my plate."));
+          createWord("word-2", "dinner", "cena", "Come home for dinner"),
+          createWord("word-3", "plate", "plato", "This is my plate."));
 
   @BeforeEach
   void teach_home_then_dinner_with_plate() {
@@ -81,7 +81,7 @@ class LearnerLessonsTest {
 
   @Test
   void a_lesson_not_studied_names_its_words_with_their_help() {
-    assertThat(learnerLessons.lessonsOf(newLearner()))
+    assertThat(learnerLessons.readLessons(newLearner()))
         .containsExactly(
             new LearnerLesson(
                 homeLesson,
@@ -101,7 +101,7 @@ class LearnerLessonsTest {
 
   @Test
   void a_reviewed_word_carries_its_standing_with_the_help_its_card_leaves() {
-    assertThat(dinnerLessonOf(learnerHolding(reviewedYesterday("word-2", 8))).words())
+    assertThat(readDinnerLesson(learnerHolding(reviewedYesterday("word-2", 8))).words())
         .first()
         .isEqualTo(new ShownWord("word-2", "dinner", WordStanding.HOLD, DINNER_ON_TAP));
   }
@@ -109,32 +109,32 @@ class LearnerLessonsTest {
   @Test
   void a_word_of_a_placed_out_band_shows_its_help_on_tap() {
     LearnerSnapshot placedOutOfBandTwo =
-        snapshotOf(List.of(), List.of(), List.of(new PlacementScore(Band.TWO, 30, YESTERDAY)));
+        createSnapshot(List.of(), List.of(), List.of(new PlacementScore(Band.TWO, 30, YESTERDAY)));
 
-    assertThat(dinnerLessonOf(placedOutOfBandTwo).words())
+    assertThat(readDinnerLesson(placedOutOfBandTwo).words())
         .first()
         .isEqualTo(new ShownWord("word-2", "dinner", WordStanding.NOT_STARTED, DINNER_ON_TAP));
   }
 
   @Test
   void a_lesson_with_one_word_held_is_studied() {
-    assertThat(learnerLessons.lessonsOf(learnerHolding(reviewedYesterday("word-2", 8))))
+    assertThat(learnerLessons.readLessons(learnerHolding(reviewedYesterday("word-2", 8))))
         .extracting(LearnerLesson::isStudied)
         .containsExactly(false, true);
   }
 
   @Test
   void the_words_with_no_card_are_counted_as_entering() {
-    assertThat(dinnerLessonOf(learnerHolding(reviewedYesterday("word-2", 8))).enteringWordCount())
+    assertThat(readDinnerLesson(learnerHolding(reviewedYesterday("word-2", 8))).enteringWordCount())
         .isEqualTo(1);
   }
 
   @Test
   void a_retained_lesson_stays_retained_when_a_word_of_it_lapses() {
     LearnerSnapshot withALapsedWord =
-        snapshotOf(List.of(lapsed("word-2")), List.of("lesson-2"), List.of());
+        createSnapshot(List.of(lapsed("word-2")), List.of("lesson-2"), List.of());
 
-    LearnerLesson lesson = dinnerLessonOf(withALapsedWord);
+    LearnerLesson lesson = readDinnerLesson(withALapsedWord);
 
     assertThat(lesson.isRetained()).isTrue();
     assertThat(lesson.words())
@@ -148,12 +148,12 @@ class LearnerLessonsTest {
     LearnerSnapshot withEveryWordRetained =
         learnerHolding(provedYesterday("word-2"), provedYesterday("word-3"));
 
-    assertThat(dinnerLessonOf(withEveryWordRetained).isRetained()).isFalse();
+    assertThat(readDinnerLesson(withEveryWordRetained).isRetained()).isFalse();
   }
 
   @Test
   void a_word_kept_for_its_review_is_not_named_but_carries_its_help() {
-    assertThat(dinnerLessonOf(learnerHolding(dueToday("word-2"))).words())
+    assertThat(readDinnerLesson(learnerHolding(dueToday("word-2"))).words())
         .containsExactly(
             new KeptWord("word-2", WordStanding.RECALL, DINNER_BESIDE),
             new ShownWord("word-3", "plate", WordStanding.NOT_STARTED, PLATE_BESIDE));
@@ -161,7 +161,7 @@ class LearnerLessonsTest {
 
   @Test
   void a_word_never_reviewed_carries_its_anchor_frame_with_no_help_on_itself() {
-    assertThat(dinnerLessonOf(learnerHolding(neverReviewed("word-2"))).words())
+    assertThat(readDinnerLesson(learnerHolding(neverReviewed("word-2"))).words())
         .first()
         .isEqualTo(
             new UnreviewedWord(
@@ -176,19 +176,19 @@ class LearnerLessonsTest {
                     new UnsupportedSpan("dinner", "word-2"))));
   }
 
-  private LearnerLesson dinnerLessonOf(LearnerSnapshot snapshot) {
-    return learnerLessons.lessonsOf(snapshot).getLast();
+  private LearnerLesson readDinnerLesson(LearnerSnapshot snapshot) {
+    return learnerLessons.readLessons(snapshot).getLast();
   }
 
   private static LearnerSnapshot newLearner() {
-    return snapshotOf(List.of(), List.of(), List.of());
+    return createSnapshot(List.of(), List.of(), List.of());
   }
 
   private static LearnerSnapshot learnerHolding(HeldCard... held) {
-    return snapshotOf(List.of(held), List.of(), List.of());
+    return createSnapshot(List.of(held), List.of(), List.of());
   }
 
-  private static LearnerSnapshot snapshotOf(
+  private static LearnerSnapshot createSnapshot(
       List<HeldCard> cards, List<String> retainedLessonIds, List<PlacementScore> scores) {
     return new LearnerSnapshot(
         new StoredLearner(cards, retainedLessonIds, List.of(), scores, Scaffold.ES, 0), NOW);
@@ -204,28 +204,30 @@ class LearnerLessonsTest {
 
   private static HeldCard reviewedYesterday(String wordId, double stabilityDays) {
     return new HeldCard(
-        wordId, new CardInReview(YESTERDAY, memoryOf(stabilityDays, MemoryRating.GOOD), false));
+        wordId, new CardInReview(YESTERDAY, createMemory(stabilityDays, MemoryRating.GOOD), false));
   }
 
   private static HeldCard provedYesterday(String wordId) {
-    return new HeldCard(wordId, new CardInReview(YESTERDAY, memoryOf(8, MemoryRating.GOOD), true));
+    return new HeldCard(
+        wordId, new CardInReview(YESTERDAY, createMemory(8, MemoryRating.GOOD), true));
   }
 
   private static HeldCard lapsed(String wordId) {
     return new HeldCard(
         wordId,
-        new CardOnStep(YESTERDAY, StepPhase.RELEARNING, 0, memoryOf(2, MemoryRating.AGAIN), false));
+        new CardOnStep(
+            YESTERDAY, StepPhase.RELEARNING, 0, createMemory(2, MemoryRating.AGAIN), false));
   }
 
-  private static RecalledMemory memoryOf(double stabilityDays, MemoryRating lastRating) {
+  private static RecalledMemory createMemory(double stabilityDays, MemoryRating lastRating) {
     return new RecalledMemory(stabilityDays, 5, YESTERDAY, lastRating);
   }
 
-  private static Lesson lessonOf(String id, LessonWord... words) {
+  private static Lesson createLesson(String id, LessonWord... words) {
     return new Lesson(id, "At home", LessonTopic.DAY_TO_DAY, List.of(words));
   }
 
-  private static LessonWord wordOf(String id, String word, String gloss, String anchorFrame) {
+  private static LessonWord createWord(String id, String word, String gloss, String anchorFrame) {
     return new LessonWord(
         id,
         List.of(word, word + "s"),
