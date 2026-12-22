@@ -17,6 +17,7 @@ class InMemoryFrameCatalogTest extends FrameCatalogContractTest {
         new PlainText("We ____ after "),
         new LinkedText("dinner", "word-38"),
         new PlainText("."));
+    frames.addAnswerForms("word-61", "leave", "leaves", "left", "leaved", "leaving", "leavings");
     return frames;
   }
 }
