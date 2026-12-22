@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { knownText, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { readText } from './readApi'
+import { knownText, nothingDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
+import { readReviews, readText } from './readApi'
 
 it('reads the text of an id', async () => {
   startFakeApi()
@@ -44,4 +44,34 @@ it('keeps an id with a slash inside its own part of the address', async () => {
   await readText('../learner')
 
   expect(api.asked).toEqual(['http://api.test/texts/..%2Flearner'])
+})
+
+it('reads the reviews', async () => {
+  startFakeApi()
+
+  expect(await readReviews()).toEqual(nothingDue)
+})
+
+it('sends a player with no session from the reviews to the sign-in screen', async () => {
+  startFakeApi({ player: 'signedOut' })
+
+  await expect(readReviews()).rejects.toThrow('redirected to /sign-in')
+})
+
+it('fails when the api cannot give the reviews', async () => {
+  startFakeApi({ reviewsStatus: 500 })
+
+  await expect(readReviews()).rejects.toThrow('the api answered 500 to /reviews')
+})
+
+it('fails when the api does not answer for the reviews', async () => {
+  startFakeApi({ isStopped: true })
+
+  await expect(readReviews()).rejects.toThrow('fetch failed')
+})
+
+it('fails when what the api answers is not the reviews', async () => {
+  startFakeApi({ reviews: { ...nothingDue, readAt: 'yesterday' } })
+
+  await expect(readReviews()).rejects.toThrow('readAt')
 })

@@ -9,6 +9,8 @@ import {
   PlacementSchema,
   type Player,
   PlayerSchema,
+  type Reviews,
+  ReviewsSchema,
 } from '@mygame/contracts'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -57,6 +59,10 @@ export async function readPlacement(): Promise<Placement> {
 
 export async function readFrames(): Promise<KeepGoingFrames> {
   return KeepGoingFramesSchema.parse(await read('/frames'))
+}
+
+export async function readReviews(): Promise<Reviews> {
+  return ReviewsSchema.parse(await read('/reviews'))
 }
 
 export async function readText(textId: string): Promise<OpenText | undefined> {

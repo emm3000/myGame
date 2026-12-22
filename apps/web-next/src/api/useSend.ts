@@ -2,20 +2,20 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import type { SendOutcome } from './sendApi'
 
-export interface Send<Value = void> {
+export interface Send<Value = void, Outcome = SendOutcome> {
   readonly isSending: boolean
-  readonly outcome: SendOutcome | undefined
+  readonly outcome: Outcome | undefined
   readonly send: (value: Value) => void
 }
 
-export function useSend<Value = void>(
-  request: (value: Value) => Promise<SendOutcome>,
+export function useSend<Value = void, Outcome extends SendOutcome = SendOutcome>(
+  request: (value: Value) => Promise<Outcome>,
   onAccepted?: () => void,
-): Send<Value> {
+): Send<Value, Outcome> {
   const router = useRouter()
   const [isWaiting, setIsWaiting] = useState(false)
   const [isReadingAgain, startReadingAgain] = useTransition()
-  const [outcome, setOutcome] = useState<SendOutcome>()
+  const [outcome, setOutcome] = useState<Outcome>()
   const isRequestInFlight = useRef(false)
 
   const readScreenAgain = (): void => startReadingAgain(() => router.refresh())

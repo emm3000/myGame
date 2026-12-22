@@ -1,13 +1,23 @@
 import type { PlacementAnswers } from '@mygame/contracts'
-import { expect, it } from 'vitest'
-import { type FakeApi, refusedWith, startFakeApi } from '@/testing/startFakeApi.testSupport'
+import { expect, it, vi } from 'vitest'
+import {
+  type FakeApi,
+  knownHint,
+  refusedWith,
+  startFakeApi,
+  wrongAnswer,
+} from '@/testing/startFakeApi.testSupport'
 import {
   answerPlacement,
+  answerReview,
+  askForHint,
   beginPlacement,
+  changeScaffold,
   forgotPassword,
   resetPassword,
   type SendOutcome,
   signIn,
+  signOut,
   signUp,
   skipPlacement,
   verifyEmail,
@@ -104,4 +114,102 @@ it.each(placementSends)('is refused when %s answers 409 and no reason', async (_
   })
 
   expect(await send()).toEqual({ kind: 'refused', refusal: { kind: 'Unexpected' } })
+})
+
+const unexpected: SendOutcome = { kind: 'refused', refusal: { kind: 'Unexpected' } }
+
+it('posts the answer of a review once and hands over its verdict', async () => {
+  const bodies: unknown[] = []
+  const api = startFakeApi({
+    answerReviewAnswer: (request) => {
+      bodies.push(request)
+      return Response.json(wrongAnswer)
+    },
+  })
+
+  const outcome = await answerReview('word-1', { answer: 'horario' })
+
+  expect(outcome).toEqual({ kind: 'accepted', answer: wrongAnswer })
+  expect(api.asked).toEqual(['/api/reviews/word-1/answer'])
+  expect(api.methods).toEqual(['POST'])
+  expect(bodies).toEqual([{ answer: 'horario' }])
+})
+
+it('posts once for a hint and hands over its letters', async () => {
+  const api = startFakeApi()
+
+  const outcome = await askForHint('word-1')
+
+  expect(outcome).toEqual({ kind: 'accepted', answer: knownHint })
+  expect(api.asked).toEqual(['/api/reviews/word-1/hint'])
+  expect(api.methods).toEqual(['POST'])
+})
+
+const reviewSends: ReadonlyArray<[string, () => Promise<SendOutcome>]> = [
+  ['answer', () => answerReview('word-1', { answer: 'horario' })],
+  ['hint', () => askForHint('word-1')],
+]
+
+it.each(reviewSends)('is refused when what the api sends is not the %s', async (_, send) => {
+  const answerSomethingElse = (): Response => Response.json({ words: 'schedule' })
+  startFakeApi({ answerReviewAnswer: answerSomethingElse, reviewHintAnswer: answerSomethingElse })
+
+  expect(await send()).toEqual(unexpected)
+})
+
+it.each(reviewSends)('hands over why the %s was refused', async (_, send) => {
+  const refuse = (): Response => refusedWith({ kind: 'ReviewNotDue' }, 409)
+  startFakeApi({ answerReviewAnswer: refuse, reviewHintAnswer: refuse })
+
+  expect(await send()).toEqual({ kind: 'refused', refusal: { kind: 'ReviewNotDue' } })
+})
+
+it('keeps the id of a word with a slash inside its own part of the address', async () => {
+  const api = startFakeApi()
+
+  await answerReview('../learner', { answer: 'horario' })
+  await askForHint('../learner')
+
+  expect(api.asked).toEqual(['/api/reviews/..%2Flearner/answer', '/api/reviews/..%2Flearner/hint'])
+})
+
+it('puts the help language once', async () => {
+  const bodies: unknown[] = []
+  const api = startFakeApi({
+    changeScaffoldAnswer: (request) => {
+      bodies.push(request)
+      return Response.json(api.player)
+    },
+  })
+
+  expect(await changeScaffold('none')).toEqual({ kind: 'accepted' })
+  expect(api.asked).toEqual(['/api/player/scaffold'])
+  expect(api.methods).toEqual(['PUT'])
+  expect(bodies).toEqual([{ scaffold: 'none' }])
+})
+
+it('signs out', async () => {
+  const api = startFakeApi()
+
+  expect(await signOut()).toEqual({ kind: 'accepted' })
+  expect(api.asked).toEqual(['/api/auth/sign-out'])
+  expect(api.methods).toEqual(['POST'])
+})
+
+it('takes a session already closed as signed out', async () => {
+  startFakeApi({ player: 'signedOut' })
+
+  expect(await signOut()).toEqual({ kind: 'accepted' })
+})
+
+it('does not sign out when the api fails', async () => {
+  startFakeApi({ signOutAnswer: () => new Response(null, { status: 500 }) })
+
+  expect(await signOut()).toEqual(unexpected)
+})
+
+it('does not sign out with no network', async () => {
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')))
+
+  expect(await signOut()).toEqual(unexpected)
 })

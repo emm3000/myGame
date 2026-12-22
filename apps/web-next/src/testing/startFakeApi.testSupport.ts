@@ -5,6 +5,9 @@ import type {
   OpenText,
   Placement,
   Player,
+  ReviewAnswer,
+  ReviewHint,
+  Reviews,
 } from '@mygame/contracts'
 import { vi } from 'vitest'
 import { apiUrl } from '@/api/apiUrl'
@@ -39,6 +42,26 @@ export const knownText: OpenText = {
   sentences: [[{ text: 'I start today.', support: null }]],
 }
 
+export const nothingDue: Reviews = {
+  due: [],
+  readFirst: [],
+  nextDueAt: null,
+  readAt: knownLearner.readAt,
+}
+
+export const wrongAnswer: ReviewAnswer = {
+  verdict: {
+    kind: 'wrong',
+    word: 'schedule',
+    gloss: 'horario',
+    dueAt: '2026-11-10T09:10:00.000Z',
+    stableWordCount: 0,
+    retainedWordCount: 0,
+  },
+}
+
+export const knownHint: ReviewHint = { words: [{ firstLetter: 's', letterCount: 8 }] }
+
 export const reviewsDue = (count: number, ...readFirst: string[]): LearnerOverview['nextStep'] => ({
   kind: 'reviews',
   count,
@@ -58,11 +81,17 @@ export interface FakeApi {
   framesStatus: number
   text: OpenText
   textStatus: number
+  reviews: Reviews
+  reviewsStatus: number
   startLessonAnswer: (request: unknown) => Response | Promise<Response>
   resendAnswer: () => Response | Promise<Response>
   beginPlacementAnswer: () => Response | Promise<Response>
   skipPlacementAnswer: () => Response | Promise<Response>
   answerPlacementAnswer: (request: unknown) => Response | Promise<Response>
+  answerReviewAnswer: (request: unknown) => Response | Promise<Response>
+  reviewHintAnswer: () => Response | Promise<Response>
+  changeScaffoldAnswer: (request: unknown) => Response | Promise<Response>
+  signOutAnswer: () => Response | Promise<Response>
   signInAnswer: (request: unknown) => Response | Promise<Response>
   signUpAnswer: (request: unknown) => Response | Promise<Response>
   forgotPasswordAnswer: (request: unknown) => Response | Promise<Response>
@@ -83,6 +112,12 @@ const signedInAnswerOf = (
   if (api.player === 'signedOut') {
     return new Response(null, { status: 401 })
   }
+  if (/^\/reviews\/[^/]+\/answer$/.test(path)) {
+    return api.answerReviewAnswer(request)
+  }
+  if (/^\/reviews\/[^/]+\/hint$/.test(path)) {
+    return api.reviewHintAnswer()
+  }
   switch (path) {
     case '/auth/session':
       return Response.json(api.player, { status: api.sessionStatus })
@@ -100,8 +135,14 @@ const signedInAnswerOf = (
       return Response.json(api.frames, { status: api.framesStatus })
     case `/texts/${api.text.id}`:
       return Response.json(api.text, { status: api.textStatus })
+    case '/reviews':
+      return Response.json(api.reviews, { status: api.reviewsStatus })
     case '/lessons':
       return api.startLessonAnswer(request)
+    case '/player/scaffold':
+      return api.changeScaffoldAnswer(request)
+    case '/auth/sign-out':
+      return api.signOutAnswer()
     case '/auth/verify-email/resend':
       return api.resendAnswer()
     default:
@@ -146,11 +187,17 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     framesStatus: 200,
     text: knownText,
     textStatus: 200,
+    reviews: nothingDue,
+    reviewsStatus: 200,
     startLessonAnswer: () => Response.json(api.learner),
     resendAnswer: () => new Response(null, { status: 204 }),
     beginPlacementAnswer: () => Response.json(api.placement),
     skipPlacementAnswer: () => Response.json(api.placement),
     answerPlacementAnswer: () => Response.json(api.placement),
+    answerReviewAnswer: () => Response.json(wrongAnswer),
+    reviewHintAnswer: () => Response.json(knownHint),
+    changeScaffoldAnswer: () => Response.json(api.player),
+    signOutAnswer: () => new Response(null, { status: 204 }),
     signInAnswer: () => Response.json(knownPlayer),
     signUpAnswer: () => Response.json(knownPlayer, { status: 201 }),
     forgotPasswordAnswer: () => new Response(null, { status: 204 }),

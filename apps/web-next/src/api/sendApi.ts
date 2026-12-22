@@ -4,6 +4,13 @@ import {
   type ForgotPasswordRequest,
   type PlacementAnswers,
   type ResetPasswordRequest,
+  type ReviewAnswer,
+  type ReviewAnswerRequest,
+  ReviewAnswerSchema,
+  type ReviewHint,
+  ReviewHintSchema,
+  type Scaffold,
+  type ScaffoldChange,
   type SignInRequest,
   type SignUpRequest,
   type StartLessonRequest,
@@ -12,9 +19,13 @@ import {
 
 export type Refusal = ApiError | { readonly kind: 'Unexpected' }
 
-export type SendOutcome =
-  | { readonly kind: 'accepted' }
-  | { readonly kind: 'refused'; readonly refusal: Refusal }
+type Refused = { readonly kind: 'refused'; readonly refusal: Refusal }
+
+export type SendOutcome = { readonly kind: 'accepted' } | Refused
+
+export type SendOutcomeWith<Answer> =
+  | { readonly kind: 'accepted'; readonly answer: Answer }
+  | Refused
 
 type SendBody =
   | SignInRequest
@@ -24,20 +35,49 @@ type SendBody =
   | VerifyEmailRequest
   | StartLessonRequest
   | PlacementAnswers
+  | ReviewAnswerRequest
+  | ScaffoldChange
 
-async function post(path: string, body?: SendBody): Promise<SendOutcome> {
+const unexpected: Refused = { kind: 'refused', refusal: { kind: 'Unexpected' } }
+
+const ask = (method: 'POST' | 'PUT', path: string, body?: SendBody): Promise<Response> =>
+  fetch(`/api${path}`, {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+async function readRefusal(response: Response): Promise<Refused> {
+  return { kind: 'refused', refusal: ApiErrorSchema.parse(await response.json()) }
+}
+
+async function send(method: 'POST' | 'PUT', path: string, body?: SendBody): Promise<SendOutcome> {
   try {
-    const response = await fetch(`/api${path}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    if (response.ok) {
-      return { kind: 'accepted' }
-    }
-    return { kind: 'refused', refusal: ApiErrorSchema.parse(await response.json()) }
+    const response = await ask(method, path, body)
+    return response.ok ? { kind: 'accepted' } : await readRefusal(response)
   } catch {
-    return { kind: 'refused', refusal: { kind: 'Unexpected' } }
+    return unexpected
+  }
+}
+
+const post = (path: string, body?: SendBody): Promise<SendOutcome> => send('POST', path, body)
+
+interface AnswerSchema<Answer> {
+  readonly parse: (body: unknown) => Answer
+}
+
+async function postForAnswer<Answer>(
+  path: string,
+  schema: AnswerSchema<Answer>,
+  body?: SendBody,
+): Promise<SendOutcomeWith<Answer>> {
+  try {
+    const response = await ask('POST', path, body)
+    return response.ok
+      ? { kind: 'accepted', answer: schema.parse(await response.json()) }
+      : await readRefusal(response)
+  } catch {
+    return unexpected
   }
 }
 
@@ -69,3 +109,27 @@ export const skipPlacement = (): Promise<SendOutcome> => post('/placement/skip')
 
 export const answerPlacement = (answers: PlacementAnswers): Promise<SendOutcome> =>
   post('/placement/answers', answers)
+
+export const answerReview = (
+  wordId: string,
+  answer: ReviewAnswerRequest,
+): Promise<SendOutcomeWith<ReviewAnswer>> =>
+  postForAnswer(`/reviews/${encodeURIComponent(wordId)}/answer`, ReviewAnswerSchema, answer)
+
+export const askForHint = (wordId: string): Promise<SendOutcomeWith<ReviewHint>> =>
+  postForAnswer(`/reviews/${encodeURIComponent(wordId)}/hint`, ReviewHintSchema)
+
+export const changeScaffold = (scaffold: Scaffold): Promise<SendOutcome> => {
+  const change: ScaffoldChange = { scaffold }
+  return send('PUT', '/player/scaffold', change)
+}
+
+export async function signOut(): Promise<SendOutcome> {
+  try {
+    const response = await ask('POST', '/auth/sign-out')
+    const isSignedOut = response.ok || response.status === 401
+    return isSignedOut ? { kind: 'accepted' } : unexpected
+  } catch {
+    return unexpected
+  }
+}
