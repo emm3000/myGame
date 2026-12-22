@@ -2,7 +2,7 @@ import { en, es } from '@mygame/catalog'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import SignedInLayout from '@/app/(signed-in)/layout'
+import { SignedInShell } from '@/shell/SignedInShell'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import AppFailed from './error'
 
@@ -26,7 +26,7 @@ const tryAgain = (): Promise<void> => act(async () => void fireEvent.click(tryAg
 const openFailed = (): void => {
   const { rerender } = render(<AppFailed retry={() => void readAgain()} />)
   const readAgain = async (): Promise<void> =>
-    rerender(await SignedInLayout({ children: <p>The open screen</p> }))
+    rerender(await SignedInShell({ children: <p>The open screen</p> }))
 }
 
 it.each([

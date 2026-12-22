@@ -5,6 +5,8 @@ import { SignedOutCopyProvider } from '@/copy/SignedOutCopyProvider'
 import { VoiceProvider } from '@/voice/VoiceProvider'
 import { ForgetLastPlayer } from './ForgetLastPlayer'
 
+export const instant = false
+
 export default async function SignedOutLayout({
   children,
 }: {

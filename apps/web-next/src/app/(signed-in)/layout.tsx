@@ -1,27 +1,15 @@
-import type { ReactElement, ReactNode } from 'react'
-import { readLearner, readPlayer } from '@/api/readApi'
-import { PlayerCopyProvider } from '@/copy/PlayerCopyProvider'
-import { KeepFresh } from '@/shell/KeepFresh'
-import { Shell } from '@/shell/Shell'
-import { ServerClockProvider } from '@/time/ServerClockProvider'
-import { VoiceProvider } from '@/voice/VoiceProvider'
+import { type ReactElement, type ReactNode, Suspense } from 'react'
+import { ShellWaiting } from '@/shell/ShellWaiting'
+import { SignedInShell } from '@/shell/SignedInShell'
 
-export default async function SignedInLayout({
+export default function SignedInLayout({
   children,
 }: {
   readonly children: ReactNode
-}): Promise<ReactElement> {
-  const [player, learner] = await Promise.all([readPlayer(), readLearner()])
+}): ReactElement {
   return (
-    <PlayerCopyProvider scaffold={learner.scaffold} chromePhase={learner.chromePhase}>
-      <KeepFresh readAt={learner.readAt} nextDueAt={learner.nextDueAt} />
-      <ServerClockProvider readAt={learner.readAt}>
-        <VoiceProvider>
-          <Shell key={player.id} player={player} learner={learner}>
-            {children}
-          </Shell>
-        </VoiceProvider>
-      </ServerClockProvider>
-    </PlayerCopyProvider>
+    <Suspense fallback={<ShellWaiting />}>
+      <SignedInShell>{children}</SignedInShell>
+    </Suspense>
   )
 }

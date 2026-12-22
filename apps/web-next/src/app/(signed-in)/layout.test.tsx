@@ -1,8 +1,9 @@
 import { en, es } from '@mygame/catalog'
-import { screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
 import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
+import SignedInLayout from './layout'
 
 it('sends a player with no session to the sign-in screen', async () => {
   startFakeApi({ player: 'signedOut' })
@@ -53,4 +54,13 @@ it('draws the shell in the language of the learner', async () => {
 
   expect(screen.getByRole('link', { name: en.shellNavigationLearn() })).toBeDefined()
   expect(screen.queryByRole('link', { name: es.shellNavigationLearn() })).toBeNull()
+})
+
+it('draws the frame of the shell while the player and the learner are read', () => {
+  vi.stubGlobal('fetch', () => new Promise(() => undefined))
+
+  const { container } = render(<SignedInLayout>The open screen</SignedInLayout>)
+
+  expect(container.querySelector('[aria-busy="true"]')).not.toBeNull()
+  expect(screen.queryByText('The open screen')).toBeNull()
 })

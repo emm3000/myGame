@@ -10,7 +10,7 @@ export interface NavigationBarProps {
   readonly dueCount: number
 }
 
-const tabsBetweenRoomsClass =
+export const tabsBetweenRoomsClass =
   'grid-cols-[minmax(0,theme(spacing.2))_repeat(3,minmax(min-content,1fr))_minmax(0,theme(spacing.2))]'
 
 const tabFocusClass =

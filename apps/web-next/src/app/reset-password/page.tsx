@@ -5,6 +5,7 @@ import { SignedOutCopyProvider } from '@/copy/SignedOutCopyProvider'
 import { ResetPasswordScreen } from './ResetPasswordScreen'
 
 export const metadata: Metadata = { referrer: 'no-referrer' }
+export const instant = false
 
 const { token: tokenSchema } = ResetPasswordRequestSchema.shape
 
