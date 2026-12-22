@@ -8,4 +8,6 @@ public sealed interface MemoryCard permits EnteredCard, CardOnStep, CardInReview
   Instant enteredAt();
 
   Optional<Instant> retainedAt();
+
+  Instant keyInstant();
 }

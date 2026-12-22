@@ -17,6 +17,11 @@ public record CardOnStep(
   }
 
   @Override
+  public Instant keyInstant() {
+    return memory.lastReviewAt();
+  }
+
+  @Override
   public Optional<Instant> retainedAt() {
     return isRetained ? Optional.of(memory.lastReviewAt()) : Optional.empty();
   }

@@ -5,6 +5,7 @@ import java.time.Instant;
 public record RecalledMemory(
     double stability, double difficulty, Instant lastReviewAt, MemoryRating lastRating) {
 
+  private static final double STABLE_FROM_DAYS = 7;
   private static final long RETAINED_AFTER_DAYS = 7;
 
   public RecalledMemory {
@@ -17,6 +18,10 @@ public record RecalledMemory(
     if (!isDifficultyValid) {
       throw new IllegalArgumentException("a difficulty goes from 1 to 10");
     }
+  }
+
+  public boolean isStable() {
+    return stability >= STABLE_FROM_DAYS;
   }
 
   boolean isRetainedBy(MemoryRating rating, Instant at) {
