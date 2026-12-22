@@ -12,6 +12,13 @@ public record DueReview(TaughtWord taught, HeldCard held, List<HeldCard> learner
     learnerCards = List.copyOf(learnerCards);
   }
 
+  public List<RecognitionChoice> recognitionChoices() {
+    Set<String> heldWordIds =
+        learnerCards.stream().map(HeldCard::wordId).collect(Collectors.toUnmodifiableSet());
+    return new RecognitionChoices(taught.lesson(), heldWordIds)
+        .offerChoices(taught.word(), held.card());
+  }
+
   public AnswerGrade gradeChoice(String choiceId) {
     RecognitionChoice chosen =
         recognitionChoices().stream()
@@ -26,12 +33,5 @@ public record DueReview(TaughtWord taught, HeldCard held, List<HeldCard> learner
         .map(card ->
             card.wordId().equals(held.wordId()) ? new HeldCard(held.wordId(), reviewed) : card)
         .toList();
-  }
-
-  private List<RecognitionChoice> recognitionChoices() {
-    Set<String> heldWordIds =
-        learnerCards.stream().map(HeldCard::wordId).collect(Collectors.toUnmodifiableSet());
-    return new RecognitionChoices(taught.lesson(), heldWordIds)
-        .offerChoices(taught.word(), held.card());
   }
 }

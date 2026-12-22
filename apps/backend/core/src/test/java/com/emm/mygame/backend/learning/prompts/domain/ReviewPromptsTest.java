@@ -29,6 +29,7 @@ import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.reviews.domain.AnswerGrade;
 import com.emm.mygame.backend.learning.reviews.domain.DueReview;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReview;
+import com.emm.mygame.backend.learning.reviews.domain.RecognitionChoice;
 import com.emm.mygame.backend.learning.reviews.domain.TaughtWord;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Duration;
@@ -127,6 +128,23 @@ class ReviewPromptsTest {
             .orElseThrow();
 
     assertThat(review.gradeChoice(right.choiceId())).isEqualTo(AnswerGrade.CORRECT);
+  }
+
+  @Test
+  void a_recognition_offers_the_choices_its_review_is_graded_on() {
+    DueReview review = schoolHeldWith(ENTERED);
+    var learnerWithNoOtherWord =
+        new StoredLearner(List.of(review.held()), List.of(), List.of(), List.of(), Scaffold.ES, 0);
+
+    var prompt =
+        (RecognitionPrompt)
+            new ReviewPrompts(learnerWithNoOtherWord, lessons, new InMemoryBandCatalog(), frames)
+                .buildPrompt(review, new PendingReview(false, SCHOOL_FRAME, null, null));
+
+    assertThat(prompt.choices())
+        .extracting(OfferedMeaning::choiceId)
+        .containsExactlyElementsOf(
+            review.recognitionChoices().stream().map(RecognitionChoice::choiceId).toList());
   }
 
   @Test
