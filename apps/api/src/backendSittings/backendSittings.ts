@@ -1,5 +1,6 @@
 import type { RouteSittings } from '#recordSittings'
 import { getAuthSession } from './getAuthSession'
+import { getFrames } from './getFrames'
 import { getHealth } from './getHealth'
 import { getLearner } from './getLearner'
 import { getLessonsLessonId } from './getLessonsLessonId'
@@ -26,6 +27,7 @@ import { putPlayerScaffold } from './putPlayerScaffold'
 
 export const backendSittings: Readonly<Record<string, RouteSittings>> = {
   getAuthSession,
+  getFrames,
   getHealth,
   getLearner,
   getLessonsLessonId,

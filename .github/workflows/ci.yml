@@ -455,6 +455,13 @@ jobs:
           INSERT INTO public.pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence)
           VALUES ('00000000-0000-4000-8000-000000000019', 'word-136', false, 'You did a ____ job today.', 'You did a nice job today'),
                  ('00000000-0000-4000-8000-000000000019', 'word-137', false, 'I want you to ____ the mayor.', NULL);
+          INSERT INTO public.players (id, email, password_hash, created_at, scaffold)
+          VALUES ('00000000-0000-4000-8000-00000000001a', 'sue@example.com', 'x', now(), 'es');
+          INSERT INTO public.sessions (token_digest, player_id, expires_at)
+          VALUES (encode(sha256('probe-frames-session'), 'hex'), '00000000-0000-4000-8000-00000000001a', now() + interval '1 day');
+          INSERT INTO public.cards (player_id, word_id, state, stability, difficulty, last_review_at, last_rating, entered_at)
+          VALUES ('00000000-0000-4000-8000-00000000001a', 'word-142', 'review', 20, 5, now(), 'good', now() - interval '9 days'),
+                 ('00000000-0000-4000-8000-00000000001a', 'word-141', 'review', 1, 5, now(), 'good', now() - interval '9 days');
           SQL
       - name: start a container on the shipped lessons and one on the record's
         id: start
@@ -701,6 +708,8 @@ jobs:
             echo "::error::the sentence is not logged as it was typed with its grade, or it still waits"
             failed=1
           fi
+          probe /frames ' 401'
+          probe /frames '{"words":[{"wordId":"word-142","frames":[[{"text":"I ","support":null,"isReadWord":false},{"text":"want","support":{"shown":"beside","text":"querer","language":"es"},"isReadWord":false},{"text":" my ","support":null,"isReadWord":false},{"text":"own","support":{"shown":"onTap","text":"propio","language":"es"},"isReadWord":true},{"text":" ","support":null,"isReadWord":false},{"text":"home","support":{"shown":"beside","text":"hogar","language":"es"},"isReadWord":false},{"text":".","support":null,"isReadWord":false}]]}]} 200' --header 'Authorization: Bearer probe-frames-session'
           server=http://127.0.0.1:8081
           probe /placement '{"kind":"offered"} 200' --header 'Authorization: Bearer probe-beginning-session'
           probe /placement ' 200' --request POST --header 'Authorization: Bearer probe-beginning-session' --output "$RUNNER_TEMP/begun.json"
@@ -717,7 +726,7 @@ jobs:
           probe /placement/skip '{"kind":"closed","scores":[]} 200' --request POST --header 'Authorization: Bearer probe-skipping-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-skipping-session'
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-queue-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|off at the factory|word-12[6789]|word-13[012345]|word-8[146]|probe-grading-session|nice job|excelente|word-13[67]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|pam|ray|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-queue-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|off at the factory|word-12[6789]|word-13[012345]|word-8[146]|probe-grading-session|nice job|excelente|word-13[67]|probe-frames-session|word-14[12]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|pam|ray|sue|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
               echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word, an answer or a mail's link"
               failed=1
             fi
