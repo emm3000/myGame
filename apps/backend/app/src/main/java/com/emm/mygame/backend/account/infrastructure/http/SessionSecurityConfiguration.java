@@ -38,6 +38,8 @@ class SessionSecurityConfiguration {
           ROUTES.matcher(HttpMethod.POST, "/placement/answers"),
           ROUTES.matcher(HttpMethod.POST, "/placement/skip"),
           ROUTES.matcher(HttpMethod.PUT, "/player/scaffold"),
+          ROUTES.matcher(HttpMethod.GET, "/reviews"),
+          ROUTES.matcher(HttpMethod.HEAD, "/reviews"),
           ROUTES.matcher(HttpMethod.POST, "/reviews/{wordId}/answer"),
           ROUTES.matcher(HttpMethod.POST, "/reviews/{wordId}/hint"),
           ROUTES.matcher(HttpMethod.GET, "/words"),
