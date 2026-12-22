@@ -6,9 +6,11 @@ import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.Co
 import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.NearMissAnswer;
 import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.RatedAnswer;
 import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.SameSentenceAnswer;
+import com.emm.mygame.backend.learning.reviews.application.submitsentencegrade.GradedSentence;
 
 sealed interface ReviewVerdictResponse
-    permits ComparisonVerdictResponse,
+    permits CloseVerdictResponse,
+        ComparisonVerdictResponse,
         CorrectVerdictResponse,
         NearMissVerdictResponse,
         WrongVerdictResponse {
@@ -21,6 +23,13 @@ sealed interface ReviewVerdictResponse
       case RatedAnswer rated when rated.rated().rating() == MemoryRating.AGAIN ->
           WrongVerdictResponse.of(rated);
       case RatedAnswer rated -> CorrectVerdictResponse.of(rated);
+    };
+  }
+
+  static ReviewVerdictResponse of(GradedSentence graded) {
+    return switch (graded.grade()) {
+      case CLOSE -> CloseVerdictResponse.of(graded.answer());
+      case MISSED -> WrongVerdictResponse.of(graded.answer());
     };
   }
 }

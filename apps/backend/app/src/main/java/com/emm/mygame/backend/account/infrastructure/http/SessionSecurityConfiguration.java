@@ -42,6 +42,7 @@ class SessionSecurityConfiguration {
           ROUTES.matcher(HttpMethod.HEAD, "/reviews"),
           ROUTES.matcher(HttpMethod.POST, "/reviews/{wordId}/answer"),
           ROUTES.matcher(HttpMethod.POST, "/reviews/{wordId}/hint"),
+          ROUTES.matcher(HttpMethod.POST, "/reviews/{wordId}/grade"),
           ROUTES.matcher(HttpMethod.GET, "/words"),
           ROUTES.matcher(HttpMethod.HEAD, "/words"));
 
