@@ -41,9 +41,13 @@ public class LearnerWordsRule {
     var retention = new WordRetention(held);
     Set<String> keptWordIds = keptWordRule.keptWordIdsOf(held, readAt);
     List<StudiedWord> shown =
-        studied.stream().filter(word -> !keptWordIds.contains(word.wordId())).toList();
+        studied.stream()
+            .filter(studiedWord -> !keptWordIds.contains(studiedWord.wordId()))
+            .toList();
     return new LearnerWords(
-        shown.stream().map(word -> describe(word.word(), stored.scaffold(), retention)).toList(),
+        shown.stream()
+            .map(studiedWord -> describe(studiedWord.lessonWord(), stored.scaffold(), retention))
+            .toList(),
         WordsToWorkOn.choose(
             studied.stream().map(StudiedWord::card).toList(), keptWordIds, toWorkOnTerms),
         findLearnedLast(shown, retention),
