@@ -95,7 +95,7 @@ jobs:
           echo "$dir/$name" >> "$GITHUB_PATH"
           "$dir/$name/rg" --version
       - run: pnpm gate
-      - name: build and probe the api
+      - name: build every package and probe the api
         env:
           API_URL: http://127.0.0.1:1
           NEXT_TELEMETRY_DISABLED: "1"
