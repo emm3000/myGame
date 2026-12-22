@@ -2,6 +2,7 @@ import { en } from '@mygame/catalog'
 import type { Metadata } from 'next'
 import type { ReactElement, ReactNode } from 'react'
 import { firstPaintThemeScript } from '@/design-system/firstPaintThemeScript'
+import { HoldPickedTheme } from '@/design-system/HoldPickedTheme'
 import '@/design-system/styles.css'
 
 export const metadata: Metadata = { title: en.shellTitle() }
@@ -12,7 +13,10 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
       <head>
         <script>{firstPaintThemeScript}</script>
       </head>
-      <body>{children}</body>
+      <body>
+        <HoldPickedTheme />
+        {children}
+      </body>
     </html>
   )
 }

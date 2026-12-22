@@ -1,7 +1,12 @@
 import { en } from '@mygame/catalog'
+import { render } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import RootLayout, { metadata } from './layout'
+
+afterEach(() => {
+  localStorage.clear()
+})
 
 it('keeps room on the page for the sticky foot under a focused control', () => {
   expect(renderToString(<RootLayout>The open screen</RootLayout>)).toMatch(
@@ -12,3 +17,14 @@ it('keeps room on the page for the sticky foot under a focused control', () => {
 it("names the app in the browser's title", () => {
   expect(metadata.title).toBe(en.shellTitle())
 })
+
+it.each(['light', 'dark'])(
+  'shows a picked %s when the browser draws the document, where the first paint script does not run',
+  (theme) => {
+    localStorage.setItem('myGame.pickedTheme', theme)
+
+    render(<RootLayout>The open screen</RootLayout>, { container: document })
+
+    expect(document.documentElement.dataset.theme).toBe(theme)
+  },
+)
