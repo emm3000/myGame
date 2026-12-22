@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+native_inputs="$repo_dir/.github/scripts/native-inputs.sh"
+
+temp_base=${TMPDIR:-/tmp}
+sandbox=$(mktemp -d "${temp_base%/}/native-inputs-test.XXXXXX") || { echo "refusing the sandbox: mktemp -d failed" >&2; exit 70; }
+[ -n "$sandbox" ] && [ -d "$sandbox" ] || { echo "refusing the sandbox: mktemp -d printed no directory" >&2; exit 70; }
+sandbox=$(cd "$sandbox" && pwd -P)
+case $sandbox in
+  "$(cd "$temp_base" && pwd -P)"/?*) ;;
+  *) echo "refusing the sandbox: $sandbox is not under $temp_base" >&2; exit 70 ;;
+esac
+trap 'rm -rf "$sandbox"' EXIT
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
+failures=0
+status=0
+hash=""
+copies=0
+copy=""
+tree="$sandbox/tree"
+limits="-J-Xmx5g --parallelism=2"
+
+write() {
+  mkdir -p "$(dirname "$tree/$1")"
+  printf '%s\n' "${2:-$1}" >"$tree/$1"
+}
+
+fresh_tree() {
+  rm -rf "$tree"
+  mkdir -p "$tree"
+  git -C "$tree" init -q
+  write apps/api/src/index.ts
+  write apps/backend/.dockerignore
+  write apps/backend/ARCHITECTURE.md
+  write apps/backend/CLAUDE.md
+  write apps/backend/Dockerfile
+  write apps/backend/gradlew
+  chmod +x "$tree/apps/backend/gradlew"
+  write apps/backend/gradle/libs.versions.toml
+  write apps/backend/app/build.gradle.kts
+  write apps/backend/app/src/main/java/App.java
+  write apps/backend/app/src/main/resources/lessons/LICENSE.md
+  write apps/backend/app/src/test/java/AppTest.java
+  write apps/backend/core/src/main/java/Card.java
+  write apps/backend/core/src/test/java/CardTest.java
+  write apps/backend/core/src/testFixtures/java/InMemoryCards.java
+  git -C "$tree" add -A
+}
+
+gather() {
+  copies=$((copies + 1))
+  copy="$sandbox/copy-$copies"
+  status=0
+  hash=$(cd "${2:-$tree}" && /usr/bin/timeout -k 1 20 bash "$native_inputs" "$copy" "$1" 2>"$sandbox/stderr") || status=$?
+}
+
+fail() {
+  printf 'FAIL %s: %s\n' "$1" "$2" >&2
+  return 1
+}
+
+hash_after_changing() {
+  write "$1" changed
+  git -C "$tree" add -A
+  gather "$limits"
+}
+
+keeps_the_hash() {
+  local before
+  fresh_tree
+  gather "$limits"
+  before=$hash
+  hash_after_changing "$2"
+  [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" = "$before" ] ||
+    fail "$1" "expected '$before' after a change of $2, got '$hash', exit $status"
+}
+
+changes_the_hash() {
+  local before
+  fresh_tree
+  gather "$limits"
+  before=$hash
+  hash_after_changing "$2"
+  [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" != "$before" ] ||
+    fail "$1" "expected another hash than '$before' after a change of $2, got '$hash', exit $status"
+}
+
+a_test_keeps_the_hash() {
+  keeps_the_hash "${FUNCNAME[0]}" apps/backend/app/src/test/java/AppTest.java
+}
+
+a_test_of_core_keeps_the_hash() {
+  keeps_the_hash "${FUNCNAME[0]}" apps/backend/core/src/test/java/CardTest.java
+}
+
+a_test_fixture_keeps_the_hash() {
+  keeps_the_hash "${FUNCNAME[0]}" apps/backend/core/src/testFixtures/java/InMemoryCards.java
+}
+
+the_architecture_map_keeps_the_hash() {
+  keeps_the_hash "${FUNCNAME[0]}" apps/backend/ARCHITECTURE.md
+}
+
+the_claude_file_keeps_the_hash() {
+  keeps_the_hash "${FUNCNAME[0]}" apps/backend/CLAUDE.md
+}
+
+a_file_outside_the_backend_keeps_the_hash() {
+  keeps_the_hash "${FUNCNAME[0]}" apps/api/src/index.ts
+}
+
+a_class_of_app_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/app/src/main/java/App.java
+}
+
+a_class_of_core_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/core/src/main/java/Card.java
+}
+
+a_markdown_resource_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/app/src/main/resources/lessons/LICENSE.md
+}
+
+the_dockerfile_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/Dockerfile
+}
+
+the_dockerignore_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/.dockerignore
+}
+
+the_version_catalog_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/gradle/libs.versions.toml
+}
+
+a_file_nobody_named_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" apps/backend/new-module/src/test/java/NewTest.java
+}
+
+a_file_mode_changes_the_hash() {
+  local before
+  fresh_tree
+  gather "$limits"
+  before=$hash
+  git -C "$tree" update-index --chmod=-x apps/backend/gradlew
+  gather "$limits"
+  [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" != "$before" ] ||
+    fail "${FUNCNAME[0]}" "expected another hash than '$before', got '$hash', exit $status"
+}
+
+the_build_arguments_change_the_hash() {
+  local before
+  fresh_tree
+  gather "$limits"
+  before=$hash
+  gather "$limits -Ob"
+  [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" != "$before" ] ||
+    fail "${FUNCNAME[0]}" "expected another hash than '$before', got '$hash', exit $status"
+}
+
+the_copy_holds_every_input_and_nothing_else() {
+  local expected found
+  fresh_tree
+  gather "$limits"
+  expected=".dockerignore
+Dockerfile
+app/build.gradle.kts
+app/src/main/java/App.java
+app/src/main/resources/lessons/LICENSE.md
+core/src/main/java/Card.java
+gradle/libs.versions.toml
+gradlew"
+  found=$(cd "$copy/apps/backend" 2>/dev/null && find . -type f | cut -c3- | LC_ALL=C sort) || true
+  [ "$status" -eq 0 ] && [ "$found" = "$expected" ] ||
+    fail "${FUNCNAME[0]}" "expected '$expected', got '$found', exit $status"
+}
+
+the_copy_keeps_the_wrapper_executable() {
+  fresh_tree
+  gather "$limits"
+  [ "$status" -eq 0 ] && [ -x "$copy/apps/backend/gradlew" ] ||
+    fail "${FUNCNAME[0]}" "gradlew is not executable in the copy, exit $status"
+}
+
+a_tree_without_the_backend_is_refused() {
+  local empty="$sandbox/empty"
+  mkdir -p "$empty"
+  git -C "$empty" init -q
+  gather "$limits" "$empty"
+  [ "$status" -ne 0 ] && [ -z "$hash" ] ||
+    fail "${FUNCNAME[0]}" "expected a refusal and no hash, got '$hash', exit $status"
+}
+
+run() {
+  if "$1"; then
+    echo "ok   $1"
+  else
+    failures=$((failures + 1))
+  fi
+}
+
+run a_test_keeps_the_hash
+run a_test_of_core_keeps_the_hash
+run a_test_fixture_keeps_the_hash
+run the_architecture_map_keeps_the_hash
+run the_claude_file_keeps_the_hash
+run a_file_outside_the_backend_keeps_the_hash
+run a_class_of_app_changes_the_hash
+run a_class_of_core_changes_the_hash
+run a_markdown_resource_changes_the_hash
+run the_dockerfile_changes_the_hash
+run the_dockerignore_changes_the_hash
+run the_version_catalog_changes_the_hash
+run a_file_nobody_named_changes_the_hash
+run a_file_mode_changes_the_hash
+run the_build_arguments_change_the_hash
+run the_copy_holds_every_input_and_nothing_else
+run the_copy_keeps_the_wrapper_executable
+run a_tree_without_the_backend_is_refused
+[ "$failures" -eq 0 ]

@@ -297,6 +297,8 @@ jobs:
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.backend != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NATIVE_BUILD_LIMITS: "-J-Xmx10g --parallelism=4"
     services:
       postgres:
         image: mirror.gcr.io/library/postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
@@ -323,8 +325,32 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+      - name: gather the image's inputs
+        id: inputs
+        run: |
+          hash="$(bash .github/scripts/native-inputs.sh "$RUNNER_TEMP/native-inputs" "$NATIVE_BUILD_LIMITS")"
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+      - name: restore the image these inputs built
+        id: image
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/backend-native.tar
+          key: backend-native-${{ steps.inputs.outputs.hash }}
+      - name: load the image
+        if: ${{ steps.image.outputs.cache-hit == 'true' }}
+        run: docker load --input "$RUNNER_TEMP/backend-native.tar"
       - name: build the image
-        run: docker build --progress plain --tag backend-native apps/backend
+        if: ${{ steps.image.outputs.cache-hit != 'true' }}
+        run: |
+          docker build --progress plain --build-arg "NATIVE_BUILD_LIMITS=$NATIVE_BUILD_LIMITS" \
+            --tag backend-native "$RUNNER_TEMP/native-inputs/apps/backend"
+          docker save --output "$RUNNER_TEMP/backend-native.tar" backend-native
+      - name: keep the image for the next push
+        if: ${{ steps.image.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/backend-native.tar
+          key: backend-native-${{ steps.inputs.outputs.hash }}
       - name: give the database its schema
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}

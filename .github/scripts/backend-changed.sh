@@ -17,7 +17,7 @@ changed="$(git diff --no-renames --name-only "$base" "$head")" || {
 
 while IFS= read -r file; do
   case "$file" in
-    apps/backend/*)
+    apps/backend/* | .github/scripts/native-inputs.sh)
       echo true
       exit 0
       ;;
