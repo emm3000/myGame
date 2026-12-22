@@ -21,7 +21,7 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | `voice/` | Listen, record, play |
 | `copy/` | The player's language, before and after signing in, and the line for each refusal |
 | `time/` | Clocks and countdowns |
-| `design-system/` | Tokens, controls, icons |
+| `design-system/` | Tokens, controls, icons. The script in `layout.tsx` puts the picked theme before the first paint. When the first read fails, Next.js draws the document in the browser and that script does not run, so `HoldPickedTheme.tsx` puts it |
 | `testing/` | What tests share |
 
 ## The files of a screen
