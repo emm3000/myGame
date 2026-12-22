@@ -9,6 +9,7 @@ import { useFocusTarget } from '@/design-system/useFocusTarget'
 import { MicrophoneDenialRegion } from '@/voice/MicrophoneDenialRegion'
 import { useMicrophoneDenial } from '@/voice/useMicrophoneDenial'
 import { VoiceControls } from '@/voice/VoiceControls'
+import { LessonTransition } from '../../LessonTransition'
 import type { LessonWords } from './lessonWordsOf'
 import { useWordWalk } from './useWordWalk'
 import { WayOnLink } from './WayOnLink'
@@ -37,33 +38,35 @@ export function LessonWordsScreen({ lesson, nextStep }: LessonWordsScreenProps):
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-form flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="m-0 font-sans text-title text-ink">
-          <LabelText label={chrome((catalog) => catalog.lessonsLessonTitle({ number }))} />
-        </h1>
-        <p lang="en" className="m-0 font-sans text-reading text-ink">
-          {theme}
-        </p>
-      </header>
-      <Track value={shownIndex + 1} total={words.length} fillClass="fill-action" />
-      <WordBlock
-        word={word}
-        number={shownIndex + 1}
-        count={words.length}
-        hue={hue}
-        headingRef={wordHeading.ref}
-      />
-      <VoiceControls frame={word.frame} spokenLines={[word.word, word.frame]} denial={denial} />
-      <MicrophoneDenialRegion denial={denial} />
-      <div className="flex flex-col gap-3">
-        {!isLastWord && (
-          <Button type="button" tone="go" onClick={showNextWord}>
-            <LabelText label={chrome((catalog) => catalog.lessonsLessonWordNext())} />
-          </Button>
-        )}
-        <WayOnLink lessonId={lessonId} nextStep={nextStep} tone={isLastWord ? 'go' : 'door'} />
+    <LessonTransition lessonId={lessonId}>
+      <div className="mx-auto flex w-full max-w-form flex-col gap-4">
+        <header className="flex flex-col gap-1">
+          <h1 className="m-0 font-sans text-title text-ink">
+            <LabelText label={chrome((catalog) => catalog.lessonsLessonTitle({ number }))} />
+          </h1>
+          <p lang="en" className="m-0 font-sans text-reading text-ink">
+            {theme}
+          </p>
+        </header>
+        <Track value={shownIndex + 1} total={words.length} fillClass="fill-action" />
+        <WordBlock
+          word={word}
+          number={shownIndex + 1}
+          count={words.length}
+          hue={hue}
+          headingRef={wordHeading.ref}
+        />
+        <VoiceControls frame={word.frame} spokenLines={[word.word, word.frame]} denial={denial} />
+        <MicrophoneDenialRegion denial={denial} />
+        <div className="flex flex-col gap-3">
+          {!isLastWord && (
+            <Button type="button" tone="go" onClick={showNextWord}>
+              <LabelText label={chrome((catalog) => catalog.lessonsLessonWordNext())} />
+            </Button>
+          )}
+          <WayOnLink lessonId={lessonId} nextStep={nextStep} tone={isLastWord ? 'go' : 'door'} />
+        </div>
       </div>
-    </div>
+    </LessonTransition>
   )
 }

@@ -38,6 +38,12 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 
 A test sits beside the file it covers and has its name.
 
+## The animation
+
+*Study* on Learn turns the card of the lesson into its screen. Both are drawn inside `learn/LessonTransition.tsx`, which gives them the same name, the id of the lesson. When one replaces the other in a single step, the browser moves the first into the second. Nothing else moves: the rest of the page changes at once. The time it takes, and that it takes none under reduced motion, are in `design-system/tailwindTheme.ts`.
+
+*Study* usually keeps the card until the lesson is read. When the reads end in an uneven order, a `loading.tsx` is drawn between the card and the screen, and then nothing moves.
+
 ## The copy
 
 A component takes its words from `usePlayerCopy()`. Each line of the catalog belongs to one of two kinds, and asking for it through the other does not compile.
