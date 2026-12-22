@@ -1,7 +1,7 @@
 'use client'
 import { en, es } from '@mygame/catalog'
-import { type ReactElement, useTransition } from 'react'
-import { isApiAnswering } from '@/api/isApiAnswering'
+import type { ReactElement } from 'react'
+import { useTryAgain } from '@/api/useTryAgain'
 import { useSignedOutLanguage } from '@/copy/useSignedOutLanguage'
 import { lineLabelOf } from '@/design-system/lineLabelOf'
 import { ReadFailed } from '@/design-system/ReadFailed'
@@ -13,20 +13,11 @@ export interface AppFailedProps {
 
 export default function AppFailed({ retry }: AppFailedProps): ReactElement | null {
   const language = useSignedOutLanguage()
-  const [isRetrying, startRetrying] = useTransition()
+  const { isTrying, tryAgain } = useTryAgain(retry)
 
   if (language === undefined) {
     return null
   }
-
-  const readAgain = (): void => startRetrying(retry)
-
-  const tryAgain = (): void =>
-    startRetrying(async () => {
-      if (await isApiAnswering()) {
-        readAgain()
-      }
-    })
 
   const catalog = language === 'es' ? es : en
   return (
@@ -38,7 +29,7 @@ export default function AppFailed({ retry }: AppFailedProps): ReactElement | nul
         <ReadFailed
           message={lineLabelOf(catalog.refusalUnexpected(), language)}
           retryLabel={lineLabelOf(catalog.lessonsTryAgain(), language)}
-          retryState={workingStateOf(isRetrying, lineLabelOf(catalog.lessonsLoading(), language))}
+          retryState={workingStateOf(isTrying, lineLabelOf(catalog.lessonsLoading(), language))}
           onRetry={tryAgain}
         />
       </div>

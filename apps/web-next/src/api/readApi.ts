@@ -1,6 +1,10 @@
 import {
+  type KeepGoingFrames,
+  KeepGoingFramesSchema,
   type LearnerOverview,
   LearnerOverviewSchema,
+  type Placement,
+  PlacementSchema,
   type Player,
   PlayerSchema,
 } from '@mygame/contracts'
@@ -28,4 +32,12 @@ export async function readPlayer(): Promise<Player> {
 
 export async function readLearner(): Promise<LearnerOverview> {
   return LearnerOverviewSchema.parse(await read('/learner'))
+}
+
+export async function readPlacement(): Promise<Placement> {
+  return PlacementSchema.parse(await read('/placement'))
+}
+
+export async function readFrames(): Promise<KeepGoingFrames> {
+  return KeepGoingFramesSchema.parse(await read('/frames'))
 }
