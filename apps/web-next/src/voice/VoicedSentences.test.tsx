@@ -4,12 +4,12 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import { fakeBrowserVoice } from './fakeBrowserVoice.testSupport'
 import { anotherOpenTab, fakeRecorderPorts, takeSaying } from './fakeRecorderPorts.testSupport'
 import {
+  buttonNamed,
   ControlsUnderADenial,
   type Devices,
   record,
   renderWithDevices,
   stop,
-  tap as tapNamed,
 } from './openVoiceControls.testSupport'
 import { VoicedSentences, type VoicedSentencesProps } from './VoicedSentences'
 
@@ -155,8 +155,8 @@ it("plays the take made at the lesson's word reading", async () => {
   const { rerender } = renderWithDevices(<ControlsUnderADenial frame={riverText} />, {
     recorderPorts,
   })
-  await tapNamed(record)
-  await tapNamed(stop)
+  await tap(buttonNamed(record))
+  await tap(buttonNamed(stop))
   await act(async () => rerender(<VoicedSentences sentences={[river, boat]} />))
   await tapSay(riverText)
 
@@ -317,8 +317,8 @@ it('keeps Record blocked at the next sentence after a denial', async () => {
 
   await tapSay(boatText)
 
-  const record = buttonUnder(boatText, es.lessonsLessonWordRecord())
-  expect(record.getAttribute('aria-disabled')).toBe('true')
+  const recordUnderBoat = buttonUnder(boatText, es.lessonsLessonWordRecord())
+  expect(recordUnderBoat.getAttribute('aria-disabled')).toBe('true')
 })
 
 it('announces a denied microphone once, not again at the next sentence', async () => {

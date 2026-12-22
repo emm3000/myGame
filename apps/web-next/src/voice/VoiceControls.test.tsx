@@ -45,10 +45,11 @@ describe('one sound at a time', () => {
     const recorderPorts = fakeRecorderPorts({ keptTakes: [homeTake] })
     await openVoiceControls({ browserVoice, recorderPorts })
     await tap(listen)
+    const wasSpeaking = browserVoice.isSpeaking()
 
     await tap(playYours)
 
-    expect(browserVoice.isSpeaking()).toBe(false)
+    expect([wasSpeaking, browserVoice.isSpeaking()]).toEqual([true, false])
   })
 
   it('stops the voice before the microphone opens', async () => {
@@ -61,10 +62,11 @@ describe('one sound at a time', () => {
     }
     await openVoiceControls({ browserVoice, recorderPorts: { ...ports, microphone: { open } } })
     await tap(listen)
+    const wasSpeaking = browserVoice.isSpeaking()
 
     await tap(record)
 
-    expect(wasSpeakingAtOpening).toEqual([false])
+    expect([wasSpeaking, ...wasSpeakingAtOpening]).toEqual([true, false])
   })
 })
 
@@ -188,7 +190,7 @@ describe.each([
       'another tab deletes the takes',
       (ports) => createBrowserRecorder(anotherOpenTab(ports)).deleteTakes(),
     ],
-    ['a tab it never hears deletes the takes', (ports) => ports.takes.deleteAll()],
+    ['another tab deletes the takes and its message is lost', (ports) => ports.takes.deleteAll()],
   ])('plays nothing when %s', async (_, deleteTakes) => {
     const held = heldPromise()
     const recorderPorts = fakeRecorderPorts({ keptTakes: [homeTake], [heldStep]: held.promise })

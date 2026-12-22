@@ -191,11 +191,18 @@ it('leaves Record blocked after a denial, saying where the browser keeps the per
   )
 })
 
-it('says it reaches no microphone and leaves Record open to another tap', async () => {
+it('says it reaches no microphone', async () => {
+  await openVoiceControls({ recorderPorts: fakeRecorderPorts({ refusal: 'unreachable' }) })
+
+  await tap(record)
+
+  expect(screen.queryByText(es.lessonsLessonWordRecordUnreachable())).not.toBeNull()
+})
+
+it('leaves Record open to another tap when it reaches no microphone', async () => {
   const recorderPorts = fakeRecorderPorts({ refusal: 'unreachable' })
   await openVoiceControls({ recorderPorts })
   await tap(record)
-  expect(screen.queryByText(es.lessonsLessonWordRecordUnreachable())).not.toBeNull()
 
   await tap(record)
 
