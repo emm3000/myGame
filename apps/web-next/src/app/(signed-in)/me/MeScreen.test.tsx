@@ -21,6 +21,7 @@ it('stays in Spanish with Spanish help, in the English phase too', async () => {
 
   expect(shownLinesDrawnAlone(es.settingsTitle(), 'es')).toHaveLength(1)
   expect(shownLinesDrawnAlone(es.settingsCardsKept(), 'es')).toHaveLength(1)
+  expect(shownLinesDrawnAlone(es.shellSignOut(), 'es')).toHaveLength(1)
   const group = screen.getByRole('group', { name: es.scaffoldLabel() })
   expect(group.closest('[lang]')?.getAttribute('lang')).toBe('es')
 })
@@ -30,6 +31,7 @@ it('is in English without Spanish help', async () => {
 
   expect(shownLinesDrawnAlone(en.settingsTitle(), 'en')).toHaveLength(1)
   expect(shownLinesDrawnAlone(en.settingsCardsKept(), 'en')).toHaveLength(1)
+  expect(shownLinesDrawnAlone(en.shellSignOut(), 'en')).toHaveLength(1)
   const group = screen.getByRole('group', { name: en.scaffoldLabel() })
   expect(group.closest('[lang]')?.getAttribute('lang')).toBe('en')
 })
