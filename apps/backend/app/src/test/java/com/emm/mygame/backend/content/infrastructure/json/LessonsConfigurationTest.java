@@ -8,6 +8,7 @@ import com.emm.mygame.backend.BackendApplication;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
+import com.emm.mygame.backend.learning.feedback.domain.FeedbackBudget;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLesson;
 import com.emm.mygame.backend.learning.scaffold.domain.ChromeLessons;
 import java.io.IOException;
@@ -68,6 +69,12 @@ class LessonsConfigurationTest extends SharedPostgres {
 
     assertThat(new KeptWordRuleConfiguration().keptWordRule(folder.read()).keptSecondsBeforeDue())
         .isEqualTo(60);
+  }
+
+  @Test
+  void the_feedback_budget_is_the_one_the_curriculum_names() throws IOException {
+    assertThat(new FeedbackBudgetConfiguration().feedbackBudget(folder.read()))
+        .isEqualTo(new FeedbackBudget(20, 30));
   }
 
   @Test
