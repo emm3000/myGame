@@ -1,0 +1,375 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 1, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-01T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "cookie": "session=no-such-session"
+          }
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/hint",
+          "headers": {}
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews//hint",
+          "headers": {}
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews//hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint/",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "cookie": "session=live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"words\":[{\"firstLetter\":\"d\",\"letterCount\":6}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word%2D38/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"d\",\"letterCount\":6}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"d\",\"letterCount\":6}]}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'learning', 0, '2026-12-02T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'learning', 1, 2.5, 5, '2026-12-09T07:00:00Z', 'good', '2026-12-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 1, 5, '2026-12-08T08:00:00.001Z', 'good', '2026-12-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 7, 5, '2026-12-02T08:00:00Z', 'good', '2026-12-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, near_miss_answer, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', false, 'This is my ____.', NULL, 'This is my glass')",
+      "INSERT INTO cards (player_id, word_id, state, step, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-1', 'learning', 0, '2026-12-02T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-999/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-1/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"WordNotHeld\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-60/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"HintOnRecognition\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"HintOnRecognition\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceAwaitingGrade\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceAwaitingGrade\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 1, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-62', 'review', null, 1, 5, '2026-12-08T08:00:00Z', 'good', '2026-12-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'relearning', 0, 1.5, 5, '2026-12-09T07:00:00Z', 'again', '2026-12-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, near_miss_answer, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', false, 'This is my ____.', 'gfit', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 7, 5, '2026-12-02T08:00:00Z', 'good', '2026-12-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, near_miss_answer, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', false, 'This is my ____.', NULL, NULL)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"d\",\"letterCount\":6}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"d\",\"letterCount\":6}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-62/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"c\",\"letterCount\":5},{\"firstLetter\":\"u\",\"letterCount\":2}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"g\",\"letterCount\":4}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"g\",\"letterCount\":4}]}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/hint",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"words\":[{\"firstLetter\":\"g\",\"letterCount\":5}]}"
+        }
+      }
+    ]
+  }
+]
