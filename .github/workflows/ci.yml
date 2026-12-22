@@ -96,6 +96,9 @@ jobs:
           "$dir/$name/rg" --version
       - run: pnpm gate
       - name: build and probe the api
+        env:
+          API_URL: http://127.0.0.1:1
+          NEXT_TELEMETRY_DISABLED: "1"
         run: |
           pnpm -r build
           node --input-type=module --eval "const { default: api } = await import('./apps/api/dist/index.js'); const response = await api.fetch(new Request('http://probe/health')); console.log(response.status, await response.text()); process.exit(response.ok ? 0 : 1)"
