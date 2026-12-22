@@ -2,9 +2,10 @@ import { en, es } from '@mygame/catalog'
 import type { KeepGoingFrames, LearnerNextStep } from '@mygame/contracts'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { caughtUp, learnerAt, studyLesson } from '@/learner/learnerAt.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { type FakeApi, reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { caughtUp, learnerAt, openToday, studyLesson } from './openToday.testSupport'
+import { openToday } from './openToday.testSupport'
 
 const caughtUpWithText: LearnerNextStep = {
   kind: 'caughtUp',

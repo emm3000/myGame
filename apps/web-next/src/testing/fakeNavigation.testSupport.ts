@@ -1,16 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { vi } from 'vitest'
 
-export const fakeRouter = { refresh: vi.fn<() => void>() }
-
-export const useRouter = (): typeof fakeRouter => fakeRouter
-
-export const redirect = (address: string): never => {
-  throw new Error(`redirected to ${address}`)
-}
-
-let openAddress = '/'
-
 const listeners = new Set<() => void>()
 
 const onAddressChanged = (listener: () => void): (() => void) => {
@@ -18,11 +8,27 @@ const onAddressChanged = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener)
 }
 
-export const usePathname = (): string => useSyncExternalStore(onAddressChanged, () => openAddress)
+const pushInBrowser = window.history.pushState.bind(window.history)
 
-export const goTo = (address: string): void => {
-  openAddress = address
+window.history.pushState = (data, unused, address): void => {
+  pushInBrowser(data, unused, address)
   for (const listener of listeners) {
     listener()
   }
 }
+
+export const goTo = (address: string): void => window.history.pushState(null, '', address)
+
+export const fakeRouter = { refresh: vi.fn<() => void>(), push: goTo }
+
+export const useRouter = (): typeof fakeRouter => fakeRouter
+
+export const redirect = (address: string): never => {
+  throw new Error(`redirected to ${address}`)
+}
+
+export const usePathname = (): string =>
+  useSyncExternalStore(onAddressChanged, () => window.location.pathname)
+
+export const useSearchParams = (): URLSearchParams =>
+  new URLSearchParams(useSyncExternalStore(onAddressChanged, () => window.location.search))

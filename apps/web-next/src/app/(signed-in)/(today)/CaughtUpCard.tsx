@@ -4,7 +4,7 @@ import { Block } from '@/design-system/Block'
 import { SealIcon } from '@/design-system/icons/SealIcon'
 import type { Label } from '@/design-system/Label'
 import { LabelText } from '@/design-system/LabelText'
-import { NextReviewLine } from './NextReviewLine'
+import { NextReviewLine } from '@/learner/NextReviewLine'
 
 export interface CaughtUpCardProps {
   readonly title: Label
@@ -25,7 +25,7 @@ export function CaughtUpCard({ title, nextDueAt }: CaughtUpCardProps): ReactElem
           <p className="m-0 text-title wrap-anywhere">
             <LabelText label={chrome((catalog) => catalog.reviewNoneDue())} />
           </p>
-          {nextDueAt !== null && <NextReviewLine nextDueAt={nextDueAt} />}
+          {nextDueAt !== null && <NextReviewLine nextDueAt={nextDueAt} ground="block" />}
         </div>
       </div>
     </Block>
