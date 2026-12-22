@@ -111,7 +111,7 @@ A path refused before Spring MVC's routes is answered with no knowledge of the r
 | A segment `.` or `..`, also written with `%2E`, that stays under the root | Spring Security's firewall | 404 with the text `404 Not Found` | What the shortened path answers |
 | A segment `..`, also written with `%2E`, that climbs above the root | Tomcat | 400 with Tomcat's own HTML page | What the shortened path answers |
 
-Production's entry, `apps/api/src/index.ts`, differs in one point: a route's variable does not take `%5C` or `%0A`, so those paths get the 404 text. `//` is refused by the firewall too, and answers as Hono does. `SecurityConfigurationTest` holds paths of both layers on a real port.
+Production's entry, `apps/api/src/index.ts`, differs for two characters: it reads `%5C` as `/`, so `/auth%5Csession` answers as `/auth/session`, and a route's variable does not take `%0A`, so that path gets the 404 text. `//` is refused by the firewall too, and answers as Hono does. `SecurityConfigurationTest` holds paths of both layers on a real port.
 
 ## The tests
 
