@@ -1,4 +1,4 @@
-import { useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { isApiAnswering } from './isApiAnswering'
 
 export interface TryAgain {
@@ -7,16 +7,17 @@ export interface TryAgain {
 }
 
 export function useTryAgain(readAgain: () => void): TryAgain {
-  const [isTrying, startTrying] = useTransition()
+  const [isAsking, setIsAsking] = useState(false)
+  const [isReadingAgain, startReadingAgain] = useTransition()
 
-  const readWhileTrying = (): void => startTrying(readAgain)
+  const tryAgain = async (): Promise<void> => {
+    setIsAsking(true)
+    const canRead = await isApiAnswering()
+    setIsAsking(false)
+    if (canRead) {
+      startReadingAgain(readAgain)
+    }
+  }
 
-  const tryAgain = (): void =>
-    startTrying(async () => {
-      if (await isApiAnswering()) {
-        readWhileTrying()
-      }
-    })
-
-  return { isTrying, tryAgain }
+  return { isTrying: isAsking || isReadingAgain, tryAgain: () => void tryAgain() }
 }
