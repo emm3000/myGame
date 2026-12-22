@@ -31,7 +31,8 @@ class AiServiceConfiguration {
   private static URI readUrl(Environment environment) {
     try {
       URI url = URI.create(environment.getProperty("AI_SERVICE_URL", ""));
-      boolean isWeb = "http".equals(url.getScheme()) || "https".equals(url.getScheme());
+      boolean isWeb =
+          "http".equalsIgnoreCase(url.getScheme()) || "https".equalsIgnoreCase(url.getScheme());
       if (!isWeb || url.getHost() == null || url.getPort() > LAST_PORT) {
         throw new IllegalArgumentException("not an http:// or https:// URL with a host");
       }

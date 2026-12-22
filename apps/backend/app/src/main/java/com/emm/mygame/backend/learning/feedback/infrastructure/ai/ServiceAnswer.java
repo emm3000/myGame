@@ -26,13 +26,13 @@ record ServiceAnswer(
     if (!isNamed || !isCounted) {
       throw new IllegalArgumentException("an answer names its models and counts its tokens");
     }
-    boolean isKindKnown =
+    boolean isCorrectionOfItsKind =
         switch (kind) {
           case "corrected" -> StringUtils.hasLength(correction);
           case "natural", "unclear" -> correction == null;
           case null, default -> false;
         };
-    if (!isKindKnown) {
+    if (!isCorrectionOfItsKind) {
       throw new IllegalArgumentException("only a corrected sentence has a correction");
     }
   }

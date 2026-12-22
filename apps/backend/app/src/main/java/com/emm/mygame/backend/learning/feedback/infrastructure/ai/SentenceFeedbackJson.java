@@ -4,7 +4,7 @@ import com.emm.mygame.backend.learning.feedback.domain.FeedbackEnd;
 import com.emm.mygame.backend.learning.feedback.domain.FeedbackFailure;
 import com.emm.mygame.backend.learning.feedback.domain.OwnSentence;
 import java.util.Optional;
-import tools.jackson.databind.DatabindException;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -48,7 +48,7 @@ class SentenceFeedbackJson {
               .with(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
               .readValue(body);
       return Optional.of(fitted);
-    } catch (DatabindException offSchema) {
+    } catch (JacksonException offSchema) {
       return Optional.empty();
     }
   }

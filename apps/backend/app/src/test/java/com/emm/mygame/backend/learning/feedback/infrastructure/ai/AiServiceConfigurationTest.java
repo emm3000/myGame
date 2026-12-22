@@ -28,7 +28,7 @@ class AiServiceConfigurationTest {
           .withUserConfiguration(AiServiceConfiguration.class);
 
   @ParameterizedTest
-  @ValueSource(strings = {"https://ai.example", "http://127.0.0.1:8090/"})
+  @ValueSource(strings = {"https://ai.example", "http://127.0.0.1:8090/", "HTTPS://ai.example"})
   void starts_with_both_variables(String url) {
     application
         .withPropertyValues("AI_SERVICE_URL=" + url, AI_SERVICE_TOKEN)
