@@ -14,6 +14,7 @@ One pnpm workspace (ADR 001). The packages and the only allowed dependency direc
 
 ```
 apps/web           -> packages/contracts, packages/domain, packages/catalog
+apps/web-next      -> packages/contracts, packages/domain, packages/catalog
 apps/api           -> packages/contracts, packages/domain, packages/catalog
 packages/contracts -> packages/domain
 packages/domain    -> nothing
@@ -26,11 +27,12 @@ packages/catalog   -> nothing
 - `packages/contracts` — the wire vocabulary web and api share: zod schemas and the types inferred from them. Never a function with behavior.
 - `apps/api` — Hono on Node: HTTP adapters, the persistence adapters that implement the domain ports, auth, the composition root.
 - `apps/web` — TanStack Start: routes, the design system, the game screens. Reads the api through `packages/contracts`, never a raw `fetch` with an ad-hoc shape.
+- `apps/web-next` — the web on Next.js, replacing `apps/web` at slice 10 of ADR 070. Not deployed.
 - `packages/catalog` — the message catalog (ADR 038): one ICU MessageFormat file per language, the checks, and the generator of the typed functions `apps/web` and `apps/api` import and of the Android `strings.xml` files. No runtime dependency, no ICU runtime shipped.
 
 Every package defines `typecheck` and `test` scripts, because `pnpm -r` fails on a package that lacks the script it was asked to run. Versions shared by more than one package are written once in the `catalog` of `pnpm-workspace.yaml`, never repeated per package. Every version, in a `package.json` or in the catalog, is exact: no caret, no tilde, no range; `saveExact: true` in `pnpm-workspace.yaml` makes `pnpm add` write it that way.
 
-Each of the five packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android`, `apps/ai` and `apps/backend` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059); `apps/backend` is the api written again in Spring Boot and Java, the owner's practice: no client calls it, `apps/api` stays in production with no end date, and it is kept ready for a switch (ADR 069).
+Each of the six packages carries its own `CLAUDE.md`. `packages/catalog` is the only source of copy: `en.json` and `es.json`, one key set (ADR 038 step 4), ICU MessageFormat, generating the typed functions the web and the api import and every Android `strings.xml`. Beside them, `apps/android`, `apps/ai` and `apps/backend` are Gradle projects outside the pnpm workspace (no `package.json`, ADR 034), each with its own `CLAUDE.md`. `apps/ai` is the AI service (ADR 059); `apps/backend` is the api written again in Spring Boot and Java, the owner's practice: no client calls it, `apps/api` stays in production with no end date, and it is kept ready for a switch (ADR 069).
 
 ## Product
 
@@ -90,7 +92,7 @@ pnpm refuses a package younger than its minimum release age: pin the newest vers
 - `taskpolicy -c utility ./gradlew detekt checkModuleBoundaries checkComposeFreeViewModels checkStructure lintDebug testDebugUnitTest assembleDebug`, run in `apps/android` — the Android leg of the gate, CI's `android` job (`apps/android/CLAUDE.md`). The `taskpolicy` prefix keeps other work at priority, and a Gradle daemon keeps the priority it started with, so every run carries it; CI runs plain `./gradlew`, since Linux has no `taskpolicy`.
 - `taskpolicy -c utility ./gradlew detekt checkStructure test bootJar`, run in `apps/ai` — the AI leg of the gate, CI's `ai` job (`apps/ai/CLAUDE.md`). Its row in `.claude/rules/verification.md` owns the command; a run that calls a model is never part of it.
 - `taskpolicy -c utility ./gradlew check bootJar`, run in `apps/backend` — the backend leg (`apps/backend/CLAUDE.md`). Its row in `.claude/rules/verification.md` owns the command.
-- CI's `vercel` job, on every pull request but one whose every path is one `.github/scripts/code-changed.sh` prints `false` for: `vercel pull --environment=preview` and `vercel build` for `mygame-api` and `mygame-web`, never a deploy. It catches what the gate misses: the api's Hono detection, Vercel's type check of a TypeScript entry, the web's Nitro output (ADR 031, `.claude/rules/github-workflows.md`).
+- CI's `vercel` job, on every pull request but one whose every path is one `.github/scripts/code-changed.sh` prints `false` for: `vercel pull --environment=preview` and `vercel build` for `mygame-api`, `mygame-web` and `apps/web-next`, never a deploy. It catches what the gate misses: the api's Hono detection, Vercel's type check of a TypeScript entry, the web's Nitro output (ADR 031, `.claude/rules/github-workflows.md`).
 
 ## Test stack
 

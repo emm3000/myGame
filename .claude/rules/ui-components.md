@@ -1,6 +1,7 @@
 ---
 paths:
   - "apps/web/**"
+  - "apps/web-next/**"
   - "apps/android/**"
 ---
 # UI components
