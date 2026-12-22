@@ -24,4 +24,11 @@ record LearnerWordsResponse(
         learnerWords.learnedLastWordIds(),
         KeptCountsResponse.from(learnerWords.keptCounts()));
   }
+
+  @Override
+  public String toString() {
+    return ("LearnerWordsResponse[words=redacted, toWorkOn=redacted, "
+            + "toWorkOnKeptCount=%d, learnedLast=redacted, keptCounts=%s]")
+        .formatted(toWorkOnKeptCount, keptCounts);
+  }
 }
