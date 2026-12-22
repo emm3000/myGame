@@ -114,7 +114,6 @@ A screen's folder holds these files and no other kind:
 | `<name>Of.ts` | A pure function: data in, what is shown out. |
 | `loading.tsx` | Shown while `page.tsx` reads. |
 | `error.tsx` | Shown when the read fails, with *Try again*. |
-| `not-found.tsx` | Shown when the thing does not exist. |
 
 **Where a new thing goes.** Used by one screen: in that screen's folder.
 Used by screens under one address: in that address's folder, such as
@@ -166,9 +165,8 @@ does neither for 30 days signs in again.
 > **`page.tsx` and `layout.tsx` run on the server. Everything they draw
 > is a client component.**
 
-So `<Name>Screen.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx` and
-the few providers and shell parts a layout draws start with
-`'use client'`. The pieces under them do not write it. Nobody has to
+So `<Name>Screen.tsx`, `loading.tsx`, `error.tsx` and the few providers
+and shell parts a layout draws start with `'use client'`. The pieces under them do not write it. Nobody has to
 think about it for each component.
 
 A client component is still drawn on the server for the first load, so
@@ -209,8 +207,7 @@ read succeeds.
   focus stay as they were.
 - A text or a lesson that cannot be read yet returns
   `learn/NothingToReadScreen.tsx` as its screen. No page calls
-  `notFound()`, and there is no `not-found.tsx`, unlike in sections 1 and
-  3 and in the example below.
+  `notFound()`.
 
 **The ring and the due count can lag.** They live in the layout, and
 opening another screen reads only that screen, not the layout. Three
@@ -570,9 +567,9 @@ export function LessonsColumnTitled({ children }: { readonly children: ReactNode
 `app/(signed-in)/learn/texts/[textId]/page.tsx`
 
 ```tsx
-import { notFound } from 'next/navigation'
 import type { ReactElement } from 'react'
 import { readText } from '@/api/readApi'
+import { NothingToReadScreen } from '../../NothingToReadScreen'
 import { TextScreen } from './TextScreen'
 
 export default async function TextPage({
@@ -581,7 +578,7 @@ export default async function TextPage({
   const { textId } = await params
   const text = await readText(textId)
   if (text === undefined) {
-    notFound()
+    return <NothingToReadScreen />
   }
   return <TextScreen text={text} />
 }
@@ -685,7 +682,7 @@ export async function readText(textId: string): Promise<OpenText | undefined> {
 <details>
 <summary>The files it shares</summary>
 
-`app/(signed-in)/learn/not-found.tsx`
+`app/(signed-in)/learn/NothingToReadScreen.tsx`
 
 ```tsx
 'use client'
@@ -695,7 +692,7 @@ import { ButtonLink } from '@/design-system/ButtonLink'
 import { LabelText } from '@/design-system/LabelText'
 import { LearnTitled } from './LearnTitled'
 
-export default function NothingToRead(): ReactElement {
+export function NothingToReadScreen(): ReactElement {
   const { chrome } = usePlayerCopy()
   return (
     <LearnTitled>
@@ -936,7 +933,7 @@ Read on nextjs.org on 2026-12-22.
 | Read in an `async` page with `fetch` | [Fetching data](https://nextjs.org/docs/app/getting-started/fetching-data) |
 | Keep calling an existing api from the server | [Data security](https://nextjs.org/docs/app/guides/data-security) |
 | Ask for several things at once with `Promise.all` | [Fetching data](https://nextjs.org/docs/app/getting-started/fetching-data) |
-| `loading`, `error` and `not-found` files | [loading](https://nextjs.org/docs/app/api-reference/file-conventions/loading), [error](https://nextjs.org/docs/app/api-reference/file-conventions/error), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found) |
+| `loading` and `error` files | [loading](https://nextjs.org/docs/app/api-reference/file-conventions/loading), [error](https://nextjs.org/docs/app/api-reference/file-conventions/error) |
 | A screen's files beside its page | [Project structure](https://nextjs.org/docs/app/getting-started/project-structure) |
 | `server-only`, so a read cannot reach the browser | [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) |
 | `prefetch` on the three tabs | [Link](https://nextjs.org/docs/app/api-reference/components/link) |

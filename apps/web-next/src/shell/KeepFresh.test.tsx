@@ -24,7 +24,7 @@ const focusTheTab = async (): Promise<void> => {
   await passSeconds(0)
 }
 
-const comeBackToTheTab = async (): Promise<void> => {
+const comeBackAfterASecond = async (): Promise<void> => {
   await passSeconds(1)
   await focusTheTab()
 }
@@ -61,7 +61,7 @@ it('reads the ring and the count again when the player comes back to the tab', a
   await openSignedIn('/')
   api.learner = learnerWith(1, 4, { readAt: instantAfter(60) })
 
-  await comeBackToTheTab()
+  await comeBackAfterASecond()
 
   expect(shownFigures()).toEqual(oneDue)
 })
@@ -71,7 +71,7 @@ it('leaves the screen as it was when the player comes back and the api is stoppe
   await openSignedIn('/')
   api.isStopped = true
 
-  await comeBackToTheTab()
+  await comeBackAfterASecond()
 
   expect(fakeRouter.refresh).not.toHaveBeenCalled()
   expect(shownFigures()).toEqual(threeDue)
@@ -82,7 +82,7 @@ it('leaves the screen as it was when the player comes back with no network', asy
   await openSignedIn('/')
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')))
 
-  await comeBackToTheTab()
+  await comeBackAfterASecond()
 
   expect(fakeRouter.refresh).not.toHaveBeenCalled()
   expect(shownFigures()).toEqual(threeDue)
@@ -94,7 +94,7 @@ it('reads the screen again for a player whose session ended, for the read to sen
   fakeRouter.refresh.mockImplementation(() => undefined)
   api.player = 'signedOut'
 
-  await comeBackToTheTab()
+  await comeBackAfterASecond()
 
   expect(fakeRouter.refresh).toHaveBeenCalledOnce()
 })
@@ -170,7 +170,7 @@ it('leaves no timer and reads on no focus once the shell closes', async () => {
   api.asked.length = 0
 
   cleanup()
-  await comeBackToTheTab()
+  await comeBackAfterASecond()
 
   expect(vi.getTimerCount()).toBe(0)
   expect(api.asked).toEqual([])
