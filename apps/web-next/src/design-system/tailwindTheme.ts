@@ -80,6 +80,18 @@ const skeletonPulse = {
   },
 }
 
+const viewTransition = {
+  ':root': { 'view-transition-name': 'none' },
+  '::view-transition': { 'pointer-events': 'none' },
+  '::view-transition-group(*)': {
+    'animation-duration': durations.calm,
+    'animation-timing-function': easings.standard,
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    '::view-transition-group(*)': { 'animation-duration': durations.instant },
+  },
+}
+
 const typeExtras = Object.fromEntries(
   Object.entries(typeScale)
     .map(([style, values]) => [`.text-${style}`, typeExtrasOf(values)] as const)
@@ -103,6 +115,7 @@ export default plugin(
       ),
     )
     addUtilities(typeExtras)
+    addBase(viewTransition)
     addBase(skeletonPulse)
     addUtilities({
       '.animate-skeleton-pulse': {
