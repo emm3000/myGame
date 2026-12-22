@@ -7,11 +7,11 @@ import { lineLabelOf } from '@/design-system/lineLabelOf'
 import { ReadFailed } from '@/design-system/ReadFailed'
 import { workingStateOf } from '@/design-system/workingStateOf'
 
-export interface SignedInFailedProps {
+export interface AppFailedProps {
   readonly retry: () => void
 }
 
-export default function SignedInFailed({ retry }: SignedInFailedProps): ReactElement | null {
+export default function AppFailed({ retry }: AppFailedProps): ReactElement | null {
   const language = useSignedOutLanguage()
   const [isRetrying, startRetrying] = useTransition()
 
@@ -19,10 +19,12 @@ export default function SignedInFailed({ retry }: SignedInFailedProps): ReactEle
     return null
   }
 
+  const readAgain = (): void => startRetrying(retry)
+
   const tryAgain = (): void =>
     startRetrying(async () => {
       if (await isApiAnswering()) {
-        startRetrying(retry)
+        readAgain()
       }
     })
 
