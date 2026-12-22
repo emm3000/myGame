@@ -1,6 +1,6 @@
-import { notFound } from 'next/navigation'
 import type { ReactElement } from 'react'
 import { readLearner } from '@/api/readApi'
+import { NothingToReadScreen } from '../../NothingToReadScreen'
 import { LessonWordsScreen } from './LessonWordsScreen'
 import { lessonWordsOf } from './lessonWordsOf'
 
@@ -11,7 +11,7 @@ export default async function LessonPage({
   const learner = await readLearner()
   const lesson = lessonWordsOf(learner, lessonId)
   if (lesson === undefined) {
-    notFound()
+    return <NothingToReadScreen />
   }
   return <LessonWordsScreen lesson={lesson} nextStep={learner.nextStep} />
 }

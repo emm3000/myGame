@@ -5,7 +5,7 @@ import { ButtonLink } from '@/design-system/ButtonLink'
 import { LabelText } from '@/design-system/LabelText'
 import { LearnTitled } from './LearnTitled'
 
-export default function NothingToRead(): ReactElement {
+export function NothingToReadScreen(): ReactElement {
   const { chrome } = usePlayerCopy()
   return (
     <LearnTitled>

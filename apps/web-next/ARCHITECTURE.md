@@ -34,8 +34,7 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | `use<Name>.ts` | What the screen remembers while it is open |
 | `<name>Of.ts` | A pure function: data in, what is shown out |
 | `loading.tsx` | Shown while `page.tsx` reads |
-| `error.tsx` | Shown when the screen fails, with *Try again*. A screen without one uses the one above it |
-| `not-found.tsx` | Shown when the thing does not exist |
+| `error.tsx` | Shown when the screen fails, with *Try again*. Coming back to the tab tries again too. A screen without one uses the one above it |
 
 A test sits beside the file it covers and has its name.
 
@@ -63,13 +62,13 @@ There is no `common`, `utils` or `hooks` folder.
 > **The server reads. The browser sends.**
 
 - **To read**, `page.tsx` calls a function of `api/readApi.ts`. A failed read draws `error.tsx`, unless the page catches it because the screen can do without that data.
-- **When the thing does not exist**, `page.tsx` calls `notFound()`. For a text the player has not reached, the read gives `undefined`. A lesson has no read of its own: it is missing from the learner, or has no word to read. Next.js then draws the nearest `not-found.tsx`, in that folder or in one above it, and keeps it until the address changes, even if a new read finds the thing.
-- **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again, unless the component passes its own next step, such as showing a confirmation. When it refuses, the screen stays and says why.
+- **When the thing does not exist**, `page.tsx` returns `learn/NothingToReadScreen.tsx` in place of its own screen. For a text the player has not reached, the read gives `undefined`. A lesson has no read of its own: it is missing from the learner, or has no word to read. A page never calls Next.js's `notFound()`: Next.js would keep that screen until the address changes, even if a new read finds the thing.
+- **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again, unless the component passes its own next step, such as showing a confirmation. When it refuses, the screen stays and says why. The placement also reads again after a refusal, through `placement/usePlacementSend.ts`, because the api gives no reason.
 - **To sign in or sign up**, a form uses `app/(signed-out)/useSendThenOpenToday.ts`. When the api accepts, it deletes the takes and loads `/` as a new page, not through the router: Next.js keeps the pages it has shown, and they belong to the previous player.
 - **To confirm an email** nobody presses a button: `app/verify-email/useVerifyEmail.ts` sends the token of the link once, when the page opens.
-- **To try again** after a failed read, a component uses `api/useTryAgain.ts`.
+- **To try again** after a failed read, a component uses `api/useTryAgain.ts`. An `error.tsx` also uses `api/useTryAgainOnReturn.ts`, which does the same when the player comes back to the tab: Next.js keeps an error on screen even when `KeepFresh` reads well.
 
-`page.tsx` and `layout.tsx` run on the server. The screen, `loading.tsx`, `error.tsx` and `not-found.tsx` start with `'use client'`; the pieces under them do not write it. What only the browser knows, such as the time zone, is drawn after the page opens.
+`page.tsx` and `layout.tsx` run on the server. The screen, `loading.tsx` and `error.tsx` start with `'use client'`; the pieces under them do not write it. What only the browser knows, such as the time zone, is drawn after the page opens.
 
 Next.js can draw a screen again from an old read, for example after Back. A countdown therefore takes the time from `time/useServerNow.ts`, never from the `readAt` of its screen.
 

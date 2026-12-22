@@ -2,6 +2,7 @@ import { en, es } from '@mygame/catalog'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import type { CopyLanguage } from '@/copy/playerCopyOf'
+import { comeBackToTheTab } from '@/testing/comeBackToTheTab.testSupport'
 import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import TextFailed from './error'
@@ -32,6 +33,16 @@ it('reads the text again at a try', async () => {
   await openFailed(retry)
 
   await tryAgain()
+
+  expect(retry).toHaveBeenCalledOnce()
+})
+
+it('reads the text again when the player comes back to the tab', async () => {
+  startFakeApi()
+  const retry = vi.fn()
+  await openFailed(retry)
+
+  await comeBackToTheTab()
 
   expect(retry).toHaveBeenCalledOnce()
 })

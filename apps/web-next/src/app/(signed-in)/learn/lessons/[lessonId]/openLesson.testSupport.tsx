@@ -5,11 +5,11 @@ import { Fragment, type ReactElement } from 'react'
 import type { Lesson } from '@/learner/Lesson'
 import { learnerAt, lessonOf } from '@/learner/learnerAt.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
+import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { reviewsDue } from '@/testing/startFakeApi.testSupport'
 import type { BrowserVoice } from '@/voice/BrowserVoice'
 import { BrowserVoiceContext } from '@/voice/BrowserVoiceContext'
 import { fakeBrowserVoice } from '@/voice/fakeBrowserVoice.testSupport'
-import { openUnderLearn } from '../../openUnderLearn.testSupport'
 import LessonsLayout from '../layout'
 import LessonPage from './page'
 
@@ -63,7 +63,7 @@ export const openLesson = (
       </BrowserVoiceContext>
     )
   }
-  return openUnderLearn(`/learn/lessons/lesson-${number}`, drawLessonOfAddress)
+  return openSignedIn(`/learn/lessons/lesson-${number}`, drawLessonOfAddress)
 }
 
 export const readAgain = (): Promise<void> => act(async () => fakeRouter.refresh())

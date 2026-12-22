@@ -146,6 +146,18 @@ it('says there is nothing to read once the last word of the open lesson is revie
   expect(screen.getByText(es.lessonsLessonNothingToRead())).toBeDefined()
 })
 
+it('shows a lesson that had nothing to read once a new read finds its words', async () => {
+  const unstudied = lessonWith(1, { ...reviewedWord('home'), standing: 'notStarted' })
+  const api = startFakeApi({ learner: learnerWith([unstudied]) })
+  await openLesson(1)
+  api.learner = learnerWith([twoWordLesson(1)])
+
+  await readAgain()
+
+  expect(wordHeading('first1')).toBeDefined()
+  expect(screen.queryByText(es.lessonsLessonNothingToRead())).toBeNull()
+})
+
 it('keeps the word on screen when the lesson is read again', async () => {
   startFakeApi({ learner: learnerWith([twoWordLesson(1)]) })
   await openLesson(1)
