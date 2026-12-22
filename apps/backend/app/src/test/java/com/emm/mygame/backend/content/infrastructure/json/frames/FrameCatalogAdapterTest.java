@@ -166,6 +166,34 @@ class FrameCatalogAdapterTest {
             new PlainText("é."));
   }
 
+  @Test
+  void a_unit_gives_the_forms_of_each_of_its_words_and_not_the_whole() throws IOException {
+    assertThat(frameCatalog().answerFormsOf("word-62"))
+        .containsExactlyInAnyOrder(
+            "clean", "cleans", "cleaned", "cleaning", "cleanings", "up", "ups", "upped", "upping");
+  }
+
+  @Test
+  void an_accepted_form_that_is_another_headword_gives_the_forms_of_that_headword()
+      throws IOException {
+    assertThat(frameCatalog().answerFormsOf("word-53"))
+        .containsExactlyInAnyOrder(
+            "gift", "gifts", "gifted", "gifting", "present", "presents", "presented", "presenting");
+  }
+
+  @Test
+  void a_word_the_teaching_list_lacks_gives_itself() throws IOException {
+    assertThat(frameCatalog().answerFormsOf("word-63")).containsExactly("laptop");
+  }
+
+  @Test
+  void a_lemma_with_a_capital_gives_its_forms_in_small_letters() throws IOException {
+    folder.replace("words.json", "\"lemma\": \"dinner\"", "\"lemma\": \"Dinner\"");
+
+    assertThat(frameCatalog().answerFormsOf("word-38"))
+        .containsExactlyInAnyOrder("dinner", "dinners");
+  }
+
   private List<FrameToken> tokensOf(String wordId, String frame) throws IOException {
     return frameCatalog().tokensOrWholeFrameOf(wordId, frame);
   }

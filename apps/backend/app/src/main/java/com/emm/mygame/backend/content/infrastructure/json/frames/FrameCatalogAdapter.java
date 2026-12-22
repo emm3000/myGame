@@ -11,16 +11,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 class FrameCatalogAdapter implements FrameCatalog {
 
   private final Map<String, Map<String, List<FrameToken>>> tokensByWordId = new HashMap<>();
+  private final Map<String, Set<String>> answerFormsByWordId = new HashMap<>();
 
   FrameCatalogAdapter(LessonFiles files) {
     CardWords cardWords = new CardWords(files);
+    AnswerForms answerForms = new AnswerForms(files.teachingList());
     for (LessonOfFiles lesson : files.lessons()) {
       for (LexiconEntry word : lesson.words()) {
         tokensByWordId.put(word.id(), tokensByFrameOf(word, cardWords));
+        answerFormsByWordId.put(word.id(), answerForms.formsOf(word));
       }
     }
   }
@@ -30,6 +34,11 @@ class FrameCatalogAdapter implements FrameCatalog {
     return tokensByWordId
         .getOrDefault(wordId, Map.of())
         .getOrDefault(frame, List.of(new PlainText(frame)));
+  }
+
+  @Override
+  public Set<String> answerFormsOf(String wordId) {
+    return answerFormsByWordId.getOrDefault(wordId, Set.of());
   }
 
   private static Map<String, List<FrameToken>> tokensByFrameOf(

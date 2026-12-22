@@ -1,7 +1,9 @@
 package com.emm.mygame.backend.learning.frames.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 public abstract class FrameCatalogContractTest {
@@ -38,5 +40,24 @@ public abstract class FrameCatalogContractTest {
   void a_frame_of_a_word_no_lesson_teaches_is_one_plain_text() {
     assertThat(recordedFrames().tokensOrWholeFrameOf("word-5", "This is my house."))
         .containsExactly(new PlainText("This is my house."));
+  }
+
+  @Test
+  void a_verb_gives_its_irregular_forms_with_its_regular_ones() {
+    assertThat(recordedFrames().answerFormsOf("word-61"))
+        .containsExactlyInAnyOrder("leave", "leaves", "left", "leaved", "leaving", "leavings");
+  }
+
+  @Test
+  void the_answer_forms_a_caller_reads_cannot_be_changed() {
+    Set<String> answerForms = recordedFrames().answerFormsOf("word-61");
+
+    assertThatThrownBy(() -> answerForms.add("depart"))
+        .isInstanceOf(UnsupportedOperationException.class);
+  }
+
+  @Test
+  void a_word_no_lesson_teaches_gives_no_answer_form() {
+    assertThat(recordedFrames().answerFormsOf("word-5")).isEmpty();
   }
 }
