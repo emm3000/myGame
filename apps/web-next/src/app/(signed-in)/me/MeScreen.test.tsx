@@ -35,3 +35,11 @@ it('is in English without Spanish help', async () => {
   const group = screen.getByRole('group', { name: en.scaffoldLabel() })
   expect(group.closest('[lang]')?.getAttribute('lang')).toBe('en')
 })
+
+it('ends with the sign-out', async () => {
+  startFakeApi()
+
+  await openMe()
+
+  expect(screen.getByRole('main').textContent).toMatch(new RegExp(`${es.shellSignOut()}$`))
+})
