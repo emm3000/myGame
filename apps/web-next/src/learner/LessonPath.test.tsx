@@ -2,11 +2,16 @@ import { en, es } from '@mygame/catalog'
 import type { LearnerOverview } from '@mygame/contracts'
 import { act, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import type { Lesson } from '@/learner/Lesson'
-import { lessonOf } from '@/learner/learnerAt.testSupport'
+import {
+  lessonRow,
+  openLearn,
+  secondLessonNext,
+  wordsAt,
+} from '@/app/(signed-in)/learn/openLearn.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { lessonRow, openLearn, secondLessonNext, wordsAt } from './openLearn.testSupport'
+import type { Lesson } from './Lesson'
+import { lessonOf } from './learnerAt.testSupport'
 
 const learnerWithStudied = (
   words: Lesson['words'],

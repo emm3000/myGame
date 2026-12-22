@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { ChromeCatalog } from '@/copy/PlayerCopy'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
 import { LabelText } from '@/design-system/LabelText'
-import type { Lesson } from '@/learner/Lesson'
+import type { Lesson } from './Lesson'
 
 type Standing = Lesson['words'][number]['standing']
 
