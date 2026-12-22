@@ -783,5 +783,228 @@
         }
       }
     ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', false, 'This is my ____.')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', true, 'This is my ____.')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', true, 'This is my ____.')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-62', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\" Dinner \"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"dinner\",\"gloss\":\"cena\",\"dueAt\":\"2026-12-31T08:00:00.000Z\",\"stableWordCount\":1,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"dinner\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"ReviewNotDue\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"dinner\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"glass\",\"gloss\":\"vaso\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":1,\"retainedWordCount\":1,\"kind\":\"wrong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"flower\",\"gloss\":\"flor\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":1,\"retainedWordCount\":1,\"kind\":\"wrong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"gfit\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"nearMiss\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"present\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"gift\",\"gloss\":\"regalo\",\"dueAt\":\"2026-12-24T08:00:00.000Z\",\"stableWordCount\":2,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-60/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"plate\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"plate\",\"gloss\":\"plato\",\"dueAt\":\"2026-12-24T08:00:00.000Z\",\"stableWordCount\":3,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-61/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"leavee\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"nearMiss\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-61/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"leavve\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"leave\",\"gloss\":\"irse\",\"dueAt\":\"2026-12-09T08:10:00.000Z\",\"stableWordCount\":3,\"retainedWordCount\":1,\"kind\":\"wrong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-62/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"cleanup\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"nearMiss\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-62/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"clean up\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"clean up\",\"gloss\":\"limpiar\",\"dueAt\":\"2026-12-24T08:00:00.000Z\",\"stableWordCount\":4,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', null, 5, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', null, 20, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z', '2026-12-08T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', 'review', null, 20, 5, '2026-12-08T08:00:00Z', 'good', '2026-11-01T08:00:00Z', '2026-12-08T08:00:00Z')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"dinner\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"dinner\",\"gloss\":\"the meal you eat in the evening\",\"dueAt\":\"2026-12-31T08:00:00.000Z\",\"stableWordCount\":3,\"retainedWordCount\":3,\"kind\":\"correct\",\"retainedLesson\":{\"lessonId\":\"lesson-3\",\"words\":[\"dinner\",\"glass\",\"leave\"]}}}"
+        }
+      }
+    ]
   }
 ]

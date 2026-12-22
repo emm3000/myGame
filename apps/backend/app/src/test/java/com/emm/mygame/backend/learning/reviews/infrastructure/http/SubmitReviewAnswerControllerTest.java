@@ -11,11 +11,14 @@ import com.emm.mygame.backend.learning.memory.domain.CardInReview;
 import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
 import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
 import com.emm.mygame.backend.learning.memory.domain.RecalledMemory;
+import com.emm.mygame.backend.learning.reviews.domain.PendingReview;
+import com.emm.mygame.backend.learning.reviews.domain.PendingReviewRepository;
 import com.emm.mygame.backend.platform.infrastructure.http.RealPort;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,30 +40,37 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   private static final Instant ENTERED_AT = Instant.parse("2026-11-10T09:00:00Z");
   private static final String RECOGNIZED = "word-48";
   private static final String RECALLED = "word-38";
+  private static final String WRITTEN = "word-32";
+  private static final String SHOWN_FRAME = "Come home for ____";
 
   private final CardRepository cards;
+  private final PendingReviewRepository pendingReviews;
   private final JdbcClient jdbc;
   private final int port;
 
   SubmitReviewAnswerControllerTest(
-      CardRepository cards, JdbcClient jdbc, @LocalServerPort int port) {
+      CardRepository cards,
+      PendingReviewRepository pendingReviews,
+      JdbcClient jdbc,
+      @LocalServerPort int port) {
     this.cards = cards;
+    this.pendingReviews = pendingReviews;
     this.jdbc = jdbc;
     this.port = port;
   }
 
   @BeforeEach
-  void give_ana_a_due_recognition_and_a_due_recall() {
+  void give_ana_a_due_review_of_each_format() {
     AccountRows.clear(jdbc);
     AccountRows.register(jdbc, AccountRows.ANA);
     AccountRows.openSession(
         jdbc, TokenDigest.of("phone-session"), Instant.parse("2099-01-01T00:00:00Z"));
-    var memory = new RecalledMemory(1, 5, ENTERED_AT, MemoryRating.GOOD);
     cards.saveAll(
         AccountRows.ANA,
         List.of(
             new HeldCard(RECOGNIZED, new EnteredCard(ENTERED_AT)),
-            new HeldCard(RECALLED, new CardInReview(ENTERED_AT, memory, false))));
+            new HeldCard(RECALLED, reviewed(1)),
+            new HeldCard(WRITTEN, reviewed(7))));
   }
 
   @Test
@@ -72,7 +82,7 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   }
 
   @ParameterizedTest
-  @CsvSource({RECOGNIZED + ", 409", RECALLED + ", 500"})
+  @CsvSource({RECOGNIZED + ", 409", WRITTEN + ", 500"})
   void an_answer_that_is_not_graded_rates_nothing(String wordId, int status) throws Exception {
     List<HeldCard> before = cards.findCards(AccountRows.ANA);
 
@@ -88,7 +98,7 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
       quoteCharacter = '`',
       value = {
         RECOGNIZED + ", 409, {\"answer\":\"privateAnswer\"}",
-        RECALLED + ", 500, {\"answer\":\"privateAnswer\"}",
+        WRITTEN + ", 500, {\"answer\":\"privateAnswer\"}",
         RECOGNIZED + ", 400, {\"answer\":privateAnswer}",
         RECOGNIZED + ", 400, {\"privateAnswer\":1}",
         RECOGNIZED + ", 400, {\"answer\":987654321}"
@@ -102,12 +112,49 @@ class SubmitReviewAnswerControllerTest extends SharedPostgres {
   }
 
   @Test
+  void a_near_miss_is_stored_beside_the_frame_and_the_hint() throws Exception {
+    pendingReviews.saveAll(
+        AccountRows.ANA, Map.of(RECALLED, new PendingReview(true, SHOWN_FRAME, null, null)));
+
+    HttpResponse<String> answer = answer(RECALLED, "{\"answer\":\"dinnre\"}");
+
+    assertThat(answer.body()).isEqualTo("{\"verdict\":{\"kind\":\"nearMiss\"}}");
+    assertThat(pendingReviews.find(AccountRows.ANA, RECALLED))
+        .get()
+        .usingRecursiveComparison()
+        .isEqualTo(new PendingReview(true, SHOWN_FRAME, "dinnre", null));
+  }
+
+  @Test
+  void a_near_miss_rates_nothing() throws Exception {
+    List<HeldCard> before = cards.findCards(AccountRows.ANA);
+
+    answer(RECALLED, "{\"answer\":\"dinnre\"}");
+
+    assertThat(cards.findCards(AccountRows.ANA)).isEqualTo(before);
+    assertThat(loggedAnswers()).isEmpty();
+  }
+
+  @Test
+  void a_near_miss_is_in_no_log_line(CapturedOutput output) throws Exception {
+    HttpResponse<String> answer = answer(RECALLED, "{\"answer\":\"dinnre\"}");
+
+    assertThat(output).doesNotContain("dinnre");
+    assertThat(answer.statusCode()).isEqualTo(200);
+  }
+
+  @Test
   void an_answer_over_100_characters_is_in_no_log_line(CapturedOutput output) throws Exception {
     HttpResponse<String> answer =
         answer(RECOGNIZED, "{\"answer\":\"" + "privateAnswer".repeat(8) + "\"}");
 
     assertThat(output).doesNotContain("privateAnswer");
     assertThat(answer.statusCode()).isEqualTo(400);
+  }
+
+  private static CardInReview reviewed(double stability) {
+    var memory = new RecalledMemory(stability, 5, ENTERED_AT, MemoryRating.GOOD);
+    return new CardInReview(ENTERED_AT, memory, false);
   }
 
   private List<String> loggedAnswers() {

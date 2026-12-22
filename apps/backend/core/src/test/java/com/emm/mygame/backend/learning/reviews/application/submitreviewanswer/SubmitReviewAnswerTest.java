@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
+import com.emm.mygame.backend.learning.answers.domain.TypedAnswerRule;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryLessonCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonTopic;
@@ -26,6 +27,7 @@ import com.emm.mygame.backend.learning.reviews.domain.DueReviewAdmission;
 import com.emm.mygame.backend.learning.reviews.domain.DueReviewRating;
 import com.emm.mygame.backend.learning.reviews.domain.InMemoryPendingReviewRepository;
 import com.emm.mygame.backend.learning.reviews.domain.InMemoryReviewLog;
+import com.emm.mygame.backend.learning.reviews.domain.PendingReview;
 import com.emm.mygame.backend.learning.reviews.domain.ReviewNotDueException;
 import com.emm.mygame.backend.learning.reviews.domain.UnknownChoiceException;
 import com.emm.mygame.backend.learning.reviews.domain.UnknownWordException;
@@ -36,6 +38,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,9 +57,15 @@ class SubmitReviewAnswerTest {
   private static final String FLOWER_CHOICE = "b6c25682";
   private static final String GIFT_CHOICE = "69bdaef5";
 
+  private static final String SCHOOL = "word-7";
+  private static final String CLEAN_UP = "word-62";
+  private static final MemoryCard RECALLED = new CardInReview(ENTERED_AT, recalled(1), false);
+
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
   private final InMemoryLessonCatalog lessons = new InMemoryLessonCatalog();
   private final InMemoryCardRepository cards = new InMemoryCardRepository();
+  private final InMemoryPendingReviewRepository pendingReviews =
+      new InMemoryPendingReviewRepository();
   private final InMemoryReviewLog reviewLog = new InMemoryReviewLog();
 
   @BeforeEach
@@ -70,20 +79,26 @@ class SubmitReviewAnswerTest {
             Stream.of("word-38", "word-32", "word-60", "word-53", FLOWER, "word-61")
                 .map(SubmitReviewAnswerTest::wordOf)
                 .toList()));
+    lessons.addLesson(
+        new Lesson(
+            "lesson-4",
+            "A day at school",
+            LessonTopic.DAY_TO_DAY,
+            List.of(wordWritten(SCHOOL, "school"), wordWritten(CLEAN_UP, "clean up"))));
   }
 
   @Test
   void the_choice_of_the_asked_word_is_good() {
     holdEveryWord();
 
-    assertThat(answer(FLOWER_CHOICE).rated().rating()).isEqualTo(MemoryRating.GOOD);
+    assertThat(ratedAnswer(FLOWER_CHOICE).rated().rating()).isEqualTo(MemoryRating.GOOD);
   }
 
   @Test
   void the_choice_of_another_word_is_again() {
     holdEveryWord();
 
-    assertThat(answer(GIFT_CHOICE).rated().rating()).isEqualTo(MemoryRating.AGAIN);
+    assertThat(ratedAnswer(GIFT_CHOICE).rated().rating()).isEqualTo(MemoryRating.AGAIN);
   }
 
   @ParameterizedTest
@@ -122,14 +137,14 @@ class SubmitReviewAnswerTest {
   void an_answer_shows_the_word_in_its_first_form() {
     holdEveryWord();
 
-    assertThat(answer(FLOWER_CHOICE).word()).isEqualTo("the word-48");
+    assertThat(ratedAnswer(FLOWER_CHOICE).word()).isEqualTo("the word-48");
   }
 
   @Test
   void an_answer_shows_the_gloss_under_a_spanish_scaffold() {
     holdEveryWord();
 
-    assertThat(answer(FLOWER_CHOICE).meaning()).isEqualTo("glosa");
+    assertThat(ratedAnswer(FLOWER_CHOICE).meaning()).isEqualTo("glosa");
   }
 
   @Test
@@ -137,7 +152,7 @@ class SubmitReviewAnswerTest {
     holdEveryWord();
     teachAnaUnder(Scaffold.NONE);
 
-    assertThat(answer(FLOWER_CHOICE).meaning()).isEqualTo("a definition");
+    assertThat(ratedAnswer(FLOWER_CHOICE).meaning()).isEqualTo("a definition");
   }
 
   @Test
@@ -160,10 +175,9 @@ class SubmitReviewAnswerTest {
     assertThatThrownBy(() -> answer("no-choice")).isInstanceOf(ReviewNotDueException.class);
   }
 
-  @ParameterizedTest
-  @ValueSource(doubles = {1, 7})
-  void a_typed_answer_is_not_graded_yet(double stability) {
-    MemoryCard typed = new CardInReview(ENTERED_AT, recalled(stability), false);
+  @Test
+  void a_typed_sentence_is_not_graded_yet() {
+    MemoryCard typed = new CardInReview(ENTERED_AT, recalled(7), false);
     hold(FLOWER, typed);
 
     assertThatThrownBy(() -> answer("my private answer"))
@@ -171,6 +185,94 @@ class SubmitReviewAnswerTest {
         .hasMessageNotContaining("my private answer");
 
     assertThatFlowerWasNotRated(typed);
+  }
+
+  @Test
+  void a_right_word_is_good() {
+    hold(SCHOOL, RECALLED);
+
+    assertThat(ratedAnswer(SCHOOL, "school").rated().rating()).isEqualTo(MemoryRating.GOOD);
+  }
+
+  @Test
+  void a_right_word_after_a_hint_is_hard() {
+    hold(SCHOOL, RECALLED);
+    keepWaiting(SCHOOL, new PendingReview(true, null, null, null));
+
+    assertThat(ratedAnswer(SCHOOL, "school").rated().rating()).isEqualTo(MemoryRating.HARD);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"garden", ""})
+  void a_word_that_is_not_the_asked_one_is_again(String typed) {
+    hold(SCHOOL, RECALLED);
+
+    assertThat(ratedAnswer(SCHOOL, typed).rated().rating()).isEqualTo(MemoryRating.AGAIN);
+  }
+
+  @Test
+  void a_first_near_miss_rates_nothing() {
+    hold(SCHOOL, RECALLED);
+
+    assertThat(answer(SCHOOL, "schol")).isEqualTo(new NearMissAnswer());
+
+    assertThat(cards.findCards(ANA)).containsExactly(new HeldCard(SCHOOL, RECALLED));
+    assertThat(reviewLog.entries()).isEmpty();
+  }
+
+  @Test
+  void a_unit_typed_without_its_space_is_a_near_miss() {
+    hold(CLEAN_UP, RECALLED);
+
+    assertThat(answer(CLEAN_UP, "cleanup")).isEqualTo(new NearMissAnswer());
+  }
+
+  @Test
+  void a_near_miss_keeps_the_frame_that_was_waiting() {
+    hold(SCHOOL, RECALLED);
+    keepWaiting(SCHOOL, new PendingReview(false, "We're at ____.", null, null));
+
+    answer(SCHOOL, "schol");
+
+    assertThat(waiting(SCHOOL).shownFrame()).contains("We're at ____.");
+  }
+
+  @Test
+  void a_first_near_miss_waits_as_it_was_typed() {
+    hold(SCHOOL, RECALLED);
+
+    answer(SCHOOL, " Schol");
+
+    assertThat(waiting(SCHOOL).nearMissAnswer()).contains(" Schol");
+  }
+
+  @Test
+  void a_right_word_after_a_near_miss_is_hard() {
+    hold(SCHOOL, RECALLED);
+    answer(SCHOOL, "schol");
+
+    assertThat(ratedAnswer(SCHOOL, "school").rated().rating()).isEqualTo(MemoryRating.HARD);
+  }
+
+  @Test
+  void a_second_near_miss_is_again() {
+    hold(SCHOOL, RECALLED);
+    answer(SCHOOL, "schol");
+
+    assertThat(answer(SCHOOL, "shool"))
+        .isInstanceOfSatisfying(
+            RatedAnswer.class,
+            second -> assertThat(second.rated().rating()).isEqualTo(MemoryRating.AGAIN));
+  }
+
+  @Test
+  void a_near_miss_keeps_the_hint_that_was_waiting() {
+    hold(SCHOOL, RECALLED);
+    keepWaiting(SCHOOL, new PendingReview(true, null, null, null));
+
+    answer(SCHOOL, "schol");
+
+    assertThat(waiting(SCHOOL).isHintShown()).isTrue();
   }
 
   @Test
@@ -204,11 +306,27 @@ class SubmitReviewAnswerTest {
     return answer(FLOWER, answer);
   }
 
+  private void keepWaiting(String wordId, PendingReview pending) {
+    pendingReviews.saveAll(ANA, Map.of(wordId, pending));
+  }
+
+  private PendingReview waiting(String wordId) {
+    return pendingReviews.find(ANA, wordId).orElseThrow();
+  }
+
+  private RatedAnswer ratedAnswer(String answer) {
+    return ratedAnswer(FLOWER, answer);
+  }
+
+  private RatedAnswer ratedAnswer(String wordId, String answer) {
+    return (RatedAnswer) answer(wordId, answer);
+  }
+
   private AnsweredReview answer(String wordId, String answer) {
     var rating =
         new DueReviewRating(
             cards,
-            new InMemoryPendingReviewRepository(),
+            pendingReviews,
             reviewLog,
             new InMemoryRetainedLessonRepository(),
             MemoryTerms.DEFAULT);
@@ -216,6 +334,8 @@ class SubmitReviewAnswerTest {
         new SubmitReviewAnswer(
             players,
             new DueReviewAdmission(lessons, cards, MemoryTerms.DEFAULT),
+            new TypedAnswerRule(lessons),
+            pendingReviews,
             rating,
             Clock.fixed(NOW, ZoneOffset.UTC));
     return submitReviewAnswer.execute(new SubmitReviewAnswerCommand(ANA, wordId, answer));
@@ -231,9 +351,13 @@ class SubmitReviewAnswerTest {
   }
 
   private static LessonWord wordOf(String wordId) {
+    return wordWritten(wordId, "the " + wordId, wordId);
+  }
+
+  private static LessonWord wordWritten(String wordId, String... acceptedForms) {
     return new LessonWord(
         wordId,
-        List.of("the " + wordId, wordId),
+        List.of(acceptedForms),
         "glosa",
         "a definition",
         new WordFrame("It is here.", "It is ____."),

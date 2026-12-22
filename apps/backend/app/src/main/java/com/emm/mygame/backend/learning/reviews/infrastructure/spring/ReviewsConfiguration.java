@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.learning.reviews.infrastructure.spring;
 
+import com.emm.mygame.backend.learning.answers.domain.TypedAnswerRule;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.domain.CardRepository;
 import com.emm.mygame.backend.learning.memory.domain.MemoryTerms;
@@ -23,6 +24,11 @@ class ReviewsConfiguration {
   @Bean
   DueReviewAdmission dueReviewAdmission(LessonCatalog lessons, CardRepository cards) {
     return new DueReviewAdmission(lessons, cards, MemoryTerms.DEFAULT);
+  }
+
+  @Bean
+  TypedAnswerRule typedAnswerRule(LessonCatalog lessons) {
+    return new TypedAnswerRule(lessons);
   }
 
   @Bean

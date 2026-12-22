@@ -15,6 +15,7 @@ class SubmitReviewAnswerHintsTest {
       classes = {
         SubmitReviewAnswerResponse.class,
         CorrectVerdictResponse.class,
+        NearMissVerdictResponse.class,
         WrongVerdictResponse.class,
         RetainedLessonResponse.class
       })

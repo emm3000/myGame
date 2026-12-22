@@ -5,7 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
 import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
 import com.emm.mygame.backend.learning.retention.domain.NewlyRetainedLesson;
-import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.AnsweredReview;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.NearMissAnswer;
+import com.emm.mygame.backend.learning.reviews.application.submitreviewanswer.RatedAnswer;
 import com.emm.mygame.backend.learning.reviews.domain.RatedReview;
 import java.time.Instant;
 import java.util.List;
@@ -54,6 +55,14 @@ class SubmitReviewAnswerResponseTest {
                 """));
   }
 
+  @Test
+  void a_near_miss_is_its_kind_alone() {
+    var response = SubmitReviewAnswerResponse.of(new NearMissAnswer());
+
+    assertThat(JSON.<JsonNode>valueToTree(response))
+        .isEqualTo(JSON.readTree("{\"verdict\":{\"kind\":\"nearMiss\"}}"));
+  }
+
   private static JsonNode verdictOn(MemoryRating rating, NewlyRetainedLesson retained) {
     var rated =
         new RatedReview(
@@ -63,7 +72,7 @@ class SubmitReviewAnswerResponseTest {
             5,
             4,
             retained);
-    var response = SubmitReviewAnswerResponse.of(new AnsweredReview("food", "comida", rated));
+    var response = SubmitReviewAnswerResponse.of(new RatedAnswer("food", "comida", rated));
     return JSON.<JsonNode>valueToTree(response).get("verdict");
   }
 }

@@ -12,7 +12,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RegisterReflectionForBinding({CorrectVerdictResponse.class, WrongVerdictResponse.class})
+@RegisterReflectionForBinding({
+  CorrectVerdictResponse.class,
+  NearMissVerdictResponse.class,
+  WrongVerdictResponse.class
+})
 class SubmitReviewAnswerController {
 
   private final SubmitReviewAnswer submitReviewAnswer;
