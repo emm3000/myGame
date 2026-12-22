@@ -345,7 +345,8 @@ jobs:
                  ('00000000-0000-4000-8000-00000000000d', 'fay@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-00000000000e', 'gus@example.com', 'x', now(), 'es'),
                  ('00000000-0000-4000-8000-00000000000f', 'hal@example.com', 'x', now(), 'es'),
-                 ('00000000-0000-4000-8000-000000000010', 'ivy@example.com', 'x', now(), 'es');
+                 ('00000000-0000-4000-8000-000000000010', 'ivy@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-000000000011', 'jan@example.com', 'x', now(), 'es');
           INSERT INTO public.account_tokens (token_digest, player_id, kind, expires_at)
           VALUES (encode(sha256('probe-verify-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'verify', now() + interval '1 day'),
                  (encode(sha256('probe-reset-token'), 'hex'), '00000000-0000-4000-8000-00000000000a', 'reset', now() + interval '1 hour');
@@ -356,10 +357,20 @@ jobs:
                  (encode(sha256('probe-scored-session'), 'hex'), '00000000-0000-4000-8000-00000000000d', now() + interval '1 day'),
                  (encode(sha256('probe-answering-session'), 'hex'), '00000000-0000-4000-8000-00000000000e', now() + interval '1 day'),
                  (encode(sha256('probe-beginning-session'), 'hex'), '00000000-0000-4000-8000-00000000000f', now() + interval '1 day'),
-                 (encode(sha256('probe-skipping-session'), 'hex'), '00000000-0000-4000-8000-000000000010', now() + interval '1 day');
+                 (encode(sha256('probe-skipping-session'), 'hex'), '00000000-0000-4000-8000-000000000010', now() + interval '1 day'),
+                 (encode(sha256('probe-reading-session'), 'hex'), '00000000-0000-4000-8000-000000000011', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           SELECT '00000000-0000-4000-8000-00000000000a', word_id, 'learning', 0, now()
           FROM (SELECT 'lesson-1-1' UNION ALL SELECT 'word-' || n FROM generate_series(1, 500) AS n) AS held (word_id);
+          WITH held (card, word_id, state, step, stability, difficulty, last_review_at, last_rating) AS (
+            VALUES ('entered and never reviewed', 'word-76', 'learning', 0, NULL, NULL, NULL, NULL),
+                   ('due on its learning step', 'word-77', 'learning', 1, 2.5, 5, now() - interval '1 hour', 'good'),
+                   ('due on its relearning step', 'word-78', 'relearning', 0, 1.5, 6, now() - interval '1 hour', 'again'),
+                   ('far from its review', 'word-79', 'review', NULL, 46.5, 4, now(), 'easy')
+          )
+          INSERT INTO public.cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at)
+          SELECT '00000000-0000-4000-8000-000000000011', word_id, state::public.memory_state, step, stability, difficulty, last_review_at, last_rating::public.memory_rating, now() - interval '2 days'
+          FROM held;
           INSERT INTO public.retained_lessons (player_id, lesson_id, retained_at)
           SELECT '00000000-0000-4000-8000-00000000000a', 'lesson-' || n, now() FROM generate_series(1, 100) AS n;
           INSERT INTO public.placements (player_id, kind, decided_at)
@@ -492,6 +503,9 @@ jobs:
           probe /placement/skip ' 401' --request POST
           probe /placement/skip ' 409' --request POST --header 'Authorization: Bearer probe-session'
           probe /placement/skip ' 409' --request POST --header 'Authorization: Bearer probe-unverified-session'
+          probe /lessons/lesson-17 ' 401'
+          probe /lessons/lesson-17 '{"lessonId":"lesson-17","words":[{"wordId":"word-76","word":"say","support":{"shown":"beside","text":"decir","language":"es"},"frame":[{"text":"What does the ","support":null,"isReadWord":false},{"text":"mayor","support":{"shown":"beside","text":"alcalde o alcaldesa","language":"es"},"isReadWord":false},{"text":" ","support":null,"isReadWord":false},{"text":"say","support":null,"isReadWord":true},{"text":"?","support":null,"isReadWord":false}]},{"wordId":"word-79","word":"time","support":{"shown":"onTap","text":"what we measure in hours and days","language":"en"},"frame":[{"text":"I have no ","support":null,"isReadWord":false},{"text":"time","support":null,"isReadWord":true},{"text":" ","support":null,"isReadWord":false},{"text":"today","support":{"shown":"beside","text":"hoy","language":"es"},"isReadWord":false},{"text":".","support":null,"isReadWord":false}]},{"wordId":"word-80","word":"new","support":{"shown":"beside","text":"nuevo","language":"es"},"frame":[{"text":"We have a ","support":null,"isReadWord":false},{"text":"new","support":null,"isReadWord":true},{"text":" ","support":null,"isReadWord":false},{"text":"mayor","support":{"shown":"beside","text":"alcalde o alcaldesa","language":"es"},"isReadWord":false},{"text":".","support":null,"isReadWord":false}]}],"keptCount":2} 200' --header 'Authorization: Bearer probe-reading-session'
+          probe /lessons/lesson-999 ' 404' --header 'Authorization: Bearer probe-reading-session'
           probe /player/scaffold ' 401' --request PUT --json '{"scaffold":"none"}'
           probe /player/scaffold ' 400' --request PUT --json '{"scaffold":"fr"}' --header 'Authorization: Bearer probe-session'
           probe /player/scaffold '{"id":"00000000-0000-4000-8000-00000000000a","email":"ana@example.com","emailVerified":true,"scaffold":"none","scaffoldVersion":1,"chromePhase":"english"} 200' --request PUT --json '{"scaffold":"none"}' --header 'Authorization: Bearer probe-session'
@@ -522,7 +536,7 @@ jobs:
           probe /placement/skip '{"kind":"closed","scores":[]} 200' --request POST --header 'Authorization: Bearer probe-skipping-session'
           probe /placement '{"kind":"closed","scores":[]} 200' --header 'Authorization: Bearer probe-skipping-session'
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
               echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email or a mail's link"
               failed=1
             fi
