@@ -5,8 +5,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { PlayerCopyProvider } from '@/copy/PlayerCopyProvider'
 import { pickTheme } from '@/design-system/pickedTheme'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { MeScreen } from './MeScreen'
 import { openMe, pick, pickedRadios } from './openMe.testSupport'
+import { ThemeChoice } from './ThemeChoice'
 
 const rootTheme = (): string | undefined => document.documentElement.dataset.theme
 
@@ -86,7 +86,7 @@ it('marks no theme on the server, which does not know the pick', () => {
   const drawnOnServer = document.createElement('div')
   drawnOnServer.innerHTML = renderToString(
     <PlayerCopyProvider scaffold="es" chromePhase="scaffold">
-      <MeScreen scaffold="es" />
+      <ThemeChoice />
     </PlayerCopyProvider>,
   )
 

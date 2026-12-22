@@ -59,3 +59,11 @@ it('says the settings are being read while a try is unanswered', async () => {
   expect(tryAgainButton().getAttribute('aria-busy')).toBe('true')
   expect(screen.getByText(es.settingsLoading())).toBeDefined()
 })
+
+it('draws no sign-out', async () => {
+  startFakeApi()
+
+  await openFailed(vi.fn())
+
+  expect(screen.queryByRole('button', { name: es.shellSignOut() })).toBeNull()
+})
