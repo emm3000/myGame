@@ -21,6 +21,11 @@ fi
 
 while IFS= read -r file; do
   case "$file" in
+    apps/backend/app/src/main/java/com/emm/mygame/backend/account/mail/infrastructure/catalog/MailMessages.java)
+      echo true
+      exit 0
+      ;;
+    apps/backend/*) ;;
     .claude/* | CLAUDE.md | */CLAUDE.md | ARCHITECTURE.md | */ARCHITECTURE.md | docs/setting/lessons.md | apps/api/* | apps/web/* | apps/android/* | packages/* | .github/*)
       echo true
       exit 0

@@ -162,6 +162,36 @@ runs_on_a_markdown_file_under_github() {
   expect "${FUNCNAME[0]}" true
 }
 
+skips_a_java_only_change() {
+  decide_after_changing apps/backend/app/src/main/java/com/emm/mygame/backend/BackendApplication.java apps/backend/app/build.gradle.kts
+  expect "${FUNCNAME[0]}" false
+}
+
+runs_on_the_java_file_the_catalog_generates() {
+  decide_after_changing apps/backend/app/src/main/java/com/emm/mygame/backend/account/mail/infrastructure/catalog/MailMessages.java
+  expect "${FUNCNAME[0]}" true
+}
+
+skips_java_with_the_backend_architecture_map() {
+  decide_after_changing apps/backend/app/src/main/java/com/emm/mygame/backend/BackendApplication.java apps/backend/ARCHITECTURE.md
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_java_with_the_backend_claude_file() {
+  decide_after_changing apps/backend/app/src/main/java/com/emm/mygame/backend/BackendApplication.java apps/backend/CLAUDE.md
+  expect "${FUNCNAME[0]}" false
+}
+
+runs_on_java_among_packages() {
+  decide_after_changing apps/backend/app/src/main/java/com/emm/mygame/backend/BackendApplication.java packages/domain/src/index.ts
+  expect "${FUNCNAME[0]}" true
+}
+
+runs_on_java_with_the_root_architecture_map() {
+  decide_after_changing apps/backend/app/src/main/java/com/emm/mygame/backend/BackendApplication.java ARCHITECTURE.md
+  expect "${FUNCNAME[0]}" true
+}
+
 runs_without_a_base() {
   decide_after_changing docs/adr/099-a-decision.md
   decide "" HEAD
@@ -211,6 +241,12 @@ run runs_on_a_markdown_file_under_apps_web
 run runs_on_a_markdown_file_under_apps_android
 run runs_on_a_markdown_file_under_packages
 run runs_on_a_markdown_file_under_github
+run skips_a_java_only_change
+run runs_on_the_java_file_the_catalog_generates
+run skips_java_with_the_backend_architecture_map
+run skips_java_with_the_backend_claude_file
+run runs_on_java_among_packages
+run runs_on_java_with_the_root_architecture_map
 run runs_without_a_base
 run runs_on_an_unknown_base
 run runs_on_a_failed_diff
