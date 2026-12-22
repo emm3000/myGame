@@ -19,7 +19,7 @@ async function ask(path: string): Promise<Response> {
   return fetch(`${apiUrl}${path}`, { headers: { cookie: playerCookies.toString() } })
 }
 
-async function bodyOf(response: Response, path: string): Promise<unknown> {
+async function readBody(response: Response, path: string): Promise<unknown> {
   if (response.status === 401) {
     redirect('/sign-in')
   }
@@ -30,7 +30,7 @@ async function bodyOf(response: Response, path: string): Promise<unknown> {
 }
 
 async function read(path: string): Promise<unknown> {
-  return bodyOf(await ask(path), path)
+  return readBody(await ask(path), path)
 }
 
 export type Session = 'open' | 'none' | 'unknown'
@@ -65,5 +65,5 @@ export async function readText(textId: string): Promise<OpenText | undefined> {
   if (response.status === 404) {
     return undefined
   }
-  return OpenTextSchema.parse(await bodyOf(response, path))
+  return OpenTextSchema.parse(await readBody(response, path))
 }

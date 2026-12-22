@@ -70,6 +70,7 @@ export interface FakeApi {
   verifyEmailAnswer: (request: unknown) => Response | Promise<Response>
   isStopped: boolean
   readonly asked: string[]
+  readonly methods: string[]
   readonly cookies: string[]
 }
 
@@ -157,11 +158,14 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     verifyEmailAnswer: () => new Response(null, { status: 204 }),
     isStopped: false,
     asked: [],
+    methods: [],
     cookies: [],
     ...start,
   }
   vi.stubGlobal('fetch', async (address: string, init?: RequestInit): Promise<Response> => {
+    const method = init?.method ?? 'GET'
     api.asked.push(address)
+    api.methods.push(method)
     const isFromServer = address.startsWith(apiUrl)
     if (isFromServer) {
       api.cookies.push(new Headers(init?.headers).get('cookie') ?? 'no cookie')
@@ -169,7 +173,7 @@ export const startFakeApi = (start: Partial<FakeApi> = {}): FakeApi => {
     if (!api.isStopped) {
       const path = address.slice(isFromServer ? apiUrl.length : '/api'.length)
       const request = init?.body === undefined ? undefined : JSON.parse(String(init.body))
-      return answerOf(api, init?.method ?? 'GET', path, request)
+      return answerOf(api, method, path, request)
     }
     if (isFromServer) {
       throw new TypeError('fetch failed')

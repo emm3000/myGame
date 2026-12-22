@@ -644,25 +644,28 @@ export default function TextFailed({ retry }: { readonly retry: () => void }): R
 `api/readApi.ts`, the two helpers every read uses, and this read
 
 ```ts
-async function get(path: string): Promise<Response> {
-  const session = (await cookies()).toString()
-  const response = await fetch(`${apiUrl}${path}`, { headers: { cookie: session } })
+async function ask(path: string): Promise<Response> {
+  const playerCookies = await cookies()
+  return fetch(`${apiUrl}${path}`, { headers: { cookie: playerCookies.toString() } })
+}
+
+async function readBody(response: Response, path: string): Promise<unknown> {
   if (response.status === 401) {
     redirect('/sign-in')
   }
-  return response
-}
-
-async function bodyOf<T>(response: Response, schema: ZodType<T>): Promise<T> {
   if (!response.ok) {
-    throw new Error(`the api answered ${response.status} to ${response.url}`)
+    throw new Error(`the api answered ${response.status} to ${path}`)
   }
-  return schema.parse(await response.json())
+  return response.json()
 }
 
 export async function readText(textId: string): Promise<OpenText | undefined> {
-  const response = await get(`/texts/${encodeURIComponent(textId)}`)
-  return response.status === 404 ? undefined : bodyOf(response, OpenTextSchema)
+  const path = `/texts/${encodeURIComponent(textId)}`
+  const response = await ask(path)
+  if (response.status === 404) {
+    return undefined
+  }
+  return OpenTextSchema.parse(await readBody(response, path))
 }
 ```
 
