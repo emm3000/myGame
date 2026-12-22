@@ -2,13 +2,14 @@ import { useRouter } from 'next/navigation'
 import { type ReactElement, type Ref, useId } from 'react'
 import { type SendOutcome, startLesson } from '@/api/sendApi'
 import { useSend } from '@/api/useSend'
+import { refusalLineOf } from '@/copy/refusalLineOf'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
 import { Button } from '@/design-system/Button'
+import { FormAlert } from '@/design-system/FormAlert'
 import { focusTargetClass } from '@/design-system/focusTargetClass'
 import { LabelText } from '@/design-system/LabelText'
 import { workingStateOf } from '@/design-system/workingStateOf'
 import type { Lesson } from '@/learner/Lesson'
-import { StudyRefused } from '@/learner/StudyRefused'
 
 export interface ShownLessonProps {
   readonly lesson: Lesson
@@ -19,7 +20,7 @@ export interface ShownLessonProps {
 export function ShownLesson({ lesson, number, titleRef }: ShownLessonProps): ReactElement {
   const titleId = useId()
   const router = useRouter()
-  const { chrome } = usePlayerCopy()
+  const { chrome, fixedCopy } = usePlayerCopy()
 
   const startThenOpen = async (): Promise<SendOutcome> => {
     const outcome = await startLesson(lesson.id)
@@ -60,7 +61,9 @@ export function ShownLesson({ lesson, number, titleRef }: ShownLessonProps): Rea
       >
         <LabelText label={chrome((catalog) => catalog.lessonsLessonStudy({ number }))} />
       </Button>
-      <StudyRefused outcome={outcome} />
+      {outcome?.kind === 'refused' && (
+        <FormAlert message={fixedCopy((catalog) => refusalLineOf(catalog, outcome.refusal))} />
+      )}
     </section>
   )
 }

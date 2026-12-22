@@ -1,12 +1,13 @@
 import type { ReactElement } from 'react'
 import { startLesson } from '@/api/sendApi'
 import { useSend } from '@/api/useSend'
+import { refusalLineOf } from '@/copy/refusalLineOf'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
 import { Button } from '@/design-system/Button'
+import { FormAlert } from '@/design-system/FormAlert'
 import type { Label } from '@/design-system/Label'
 import { LabelText } from '@/design-system/LabelText'
 import { workingStateOf } from '@/design-system/workingStateOf'
-import { StudyRefused } from '@/learner/StudyRefused'
 import { StepCard } from './StepCard'
 
 export interface StudyCardProps {
@@ -16,7 +17,7 @@ export interface StudyCardProps {
 }
 
 export function StudyCard({ title, lessonId, lessonNumber }: StudyCardProps): ReactElement {
-  const { chrome } = usePlayerCopy()
+  const { chrome, fixedCopy } = usePlayerCopy()
   const { isSending, outcome, send } = useSend(() => startLesson(lessonId))
   const sending = chrome((catalog) => catalog.shellSending())
   return (
@@ -24,7 +25,9 @@ export function StudyCard({ title, lessonId, lessonNumber }: StudyCardProps): Re
       title={title}
       line={chrome((catalog) => catalog.lessonsLessonTitle({ number: lessonNumber }))}
     >
-      <StudyRefused outcome={outcome} />
+      {outcome?.kind === 'refused' && (
+        <FormAlert message={fixedCopy((catalog) => refusalLineOf(catalog, outcome.refusal))} />
+      )}
       <Button type="button" tone="go" state={workingStateOf(isSending, sending)} onClick={send}>
         <LabelText
           label={chrome((catalog) => catalog.lessonsLessonStudy({ number: lessonNumber }))}
