@@ -101,15 +101,17 @@ One row per port, in alphabetical order. The port and its types sit in `account.
 
 ## The accepted differences from Hono
 
-A path refused before Spring MVC's routes is answered with no knowledge of the route it names. No client builds such a path.
+A path refused before Spring MVC's routes is answered with no knowledge of the route it names. No client builds such a path. The table describes Hono behind its local entry, `apps/api/src/listen.ts`.
 
 | The path holds | Who refuses it | Java answers | Hono answers |
 |---|---|---|---|
-| `%2F`, `%5C`, `%00`, `%FF`, a bare `%` or a bare backslash | Tomcat, before any filter runs, so no code here sees it | 400 with Tomcat's own HTML page | As in the next row, and its 404 text for a bare backslash |
-| `;`, `%3B`, `%25`, `%2E` or `%0A` | Spring Security's firewall | 404 with the text `404 Not Found` | The same, unless a route's variable takes the character: then the route's own answer, such as a 401 with no session, an empty 404 from `GET /lessons/{lessonId}` or a 409 `UnknownWord` from `POST /reviews/{wordId}/hint` |
-| `..` as a segment | Spring Security's firewall | 404 with the text `404 Not Found` | The route the shortened path names |
+| `%2F`, `%5C`, `%00`, `%FF` or a bare `%` | Tomcat, before any filter runs, so no code here sees it | 400 with Tomcat's own HTML page | The 404 text, unless a route's variable takes the character: then the route's own answer, such as a 401 with no session, an empty 404 from `GET /lessons/{lessonId}` or a 409 `UnknownWord` from `POST /reviews/{wordId}/hint` |
+| `;`, `%3B`, `%25`, `%0A`, or `%2E` inside a longer segment | Spring Security's firewall | 404 with the text `404 Not Found` | As in the first row |
+| A bare backslash | Tomcat | 400 with Tomcat's own HTML page | What the path with `/` in place of the backslash answers |
+| A segment `.` or `..`, also written with `%2E`, that stays under the root | Spring Security's firewall | 404 with the text `404 Not Found` | What the shortened path answers |
+| A segment `..`, also written with `%2E`, that climbs above the root | Tomcat | 400 with Tomcat's own HTML page | What the shortened path answers |
 
-`//` is refused by the firewall too, and answers as Hono does. `SecurityConfigurationTest` holds paths of both layers on a real port.
+Production's entry, `apps/api/src/index.ts`, differs in one point: a route's variable does not take `%5C` or `%0A`, so those paths get the 404 text. `//` is refused by the firewall too, and answers as Hono does. `SecurityConfigurationTest` holds paths of both layers on a real port.
 
 ## The tests
 
