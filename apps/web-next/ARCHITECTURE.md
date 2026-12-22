@@ -71,4 +71,4 @@ There is no `common`, `utils` or `hooks` folder.
 
 Next.js can draw a screen again from an old read, for example after Back. A countdown therefore takes the time from `time/useServerNow.ts`, never from the `readAt` of its screen.
 
-That clock is set when the signed-in layout is drawn, so the layout must come from a new read. A link of `app/verify-email/` therefore has `loadsPage`: the browser opens a new page, not Next.js, which could draw a layout it read minutes ago.
+That clock is set when the signed-in layout is drawn, so the layout must come from a new read. The links of `app/verify-email/`, and the one of `app/reset-password/` that asks for a new link, can lead there with a session open. They therefore have `loadsPage`: the browser opens a new page, not Next.js, which could draw a layout it read minutes ago.
