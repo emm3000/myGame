@@ -4,6 +4,8 @@ dist/
 .vercel/
 .vinxi/
 .tanstack/
+.next/
+next-env.d.ts
 coverage/
 *.tsbuildinfo
 .env

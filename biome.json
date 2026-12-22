@@ -72,7 +72,12 @@
   },
   "overrides": [
     {
-      "includes": ["apps/api/src/**", "packages/domain/src/**", "packages/contracts/src/**"],
+      "includes": [
+        "apps/api/src/**",
+        "apps/web-next/src/**",
+        "packages/domain/src/**",
+        "packages/contracts/src/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -107,6 +112,7 @@
       "includes": [
         "apps/api/src/**/*.test.ts",
         "apps/api/src/**/*.testSupport.ts",
+        "apps/web-next/src/**/*.{test,testSupport}.{ts,tsx}",
         "packages/domain/src/**/*.test.ts",
         "packages/domain/src/**/testing/**",
         "packages/contracts/src/**/*.test.ts",
