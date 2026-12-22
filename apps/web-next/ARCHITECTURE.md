@@ -42,7 +42,7 @@ A test sits beside the file it covers and has its name.
 
 *Study* on Learn turns the card of the lesson into its screen. Both are drawn inside `learn/LessonTransition.tsx`, which gives them the same name, the id of the lesson. When one replaces the other in a single step, the browser moves the first into the second. Nothing else moves: the rest of the page changes at once. The time it takes, and that it takes none under reduced motion, are in `design-system/tailwindTheme.ts`.
 
-If a `loading.tsx` is drawn between the card and the screen, nothing moves. That happened when the code of the lesson was not in the browser yet. So `learn/layout.tsx` imports the page of the lesson: the code a layout imports is loaded with every screen under it, and Learn is one. The same import in `learn/page.tsx` does not help, because Next.js gives each page its own copy of the code.
+If a `loading.tsx` is drawn between the card and the screen, nothing moves. That happened when the code of the lesson was not in the browser yet. So `learn/layout.tsx` imports the page of the lesson: the code a layout imports is loaded with every screen under it, and Learn is one. The same import in `learn/page.tsx` does not help, because Next.js gives each page its own copy of the code. Check again when Next.js is updated: it could start to drop an import that nothing uses.
 
 ## The copy
 
