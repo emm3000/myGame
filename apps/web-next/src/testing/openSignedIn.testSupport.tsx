@@ -1,0 +1,14 @@
+import { render } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import SignedInLayout from '@/app/(signed-in)/layout'
+import { fakeRouter, goTo } from './fakeNavigation.testSupport'
+
+const drawSignedIn = (): Promise<ReactElement> =>
+  SignedInLayout({ children: <p>The open screen</p> })
+
+export const openSignedIn = async (address: string): Promise<void> => {
+  goTo(address)
+  const { rerender } = render(await drawSignedIn())
+  fakeRouter.refresh.mockReset()
+  fakeRouter.refresh.mockImplementation(() => void drawSignedIn().then(rerender))
+}
