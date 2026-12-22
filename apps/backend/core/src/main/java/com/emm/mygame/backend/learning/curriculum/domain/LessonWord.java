@@ -3,6 +3,8 @@ package com.emm.mygame.backend.learning.curriculum.domain;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 public record LessonWord(
     String id,
@@ -27,6 +29,13 @@ public record LessonWord(
 
   public String headword() {
     return acceptedForms.getFirst().toLowerCase(Locale.ROOT);
+  }
+
+  public Optional<String> findWholeFrame(String gappedFrame) {
+    return Stream.concat(Stream.of(anchorFrame), laterFrames.stream().map(LaterFrame::wordFrame))
+        .filter(wordFrame -> wordFrame.gappedFrame().equals(gappedFrame))
+        .map(WordFrame::frame)
+        .findFirst();
   }
 
   public String meaningUnder(Scaffold scaffold) {
