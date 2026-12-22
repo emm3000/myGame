@@ -406,6 +406,8 @@ jobs:
               --env SMTP_URL=smtp://mailpit:1025 \
               --env "MAIL_FROM=myGame <no-reply@mygame.local>" \
               --env WEB_URL=http://localhost:3299 \
+              --env AI_SERVICE_URL=http://127.0.0.1:1 \
+              --env AI_SERVICE_TOKEN=made-up-token \
               --env LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SERVLET_MVC_METHOD_ANNOTATION=DEBUG \
               "${@:3}" \
               backend-native
