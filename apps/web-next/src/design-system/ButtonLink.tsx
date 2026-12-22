@@ -8,19 +8,26 @@ export type LinkTone = ActionTone | 'door'
 export interface ButtonLinkProps {
   readonly href: string
   readonly tone: LinkTone
+  readonly loadsPage?: boolean
   readonly children: ReactNode
 }
 
-export function ButtonLink({ href, tone, children }: ButtonLinkProps): ReactElement {
+export function ButtonLink({
+  href,
+  tone,
+  loadsPage = false,
+  children,
+}: ButtonLinkProps): ReactElement {
   const isDoor = tone === 'door'
+  const Anchor = loadsPage ? 'a' : Link
   return (
-    <Link
+    <Anchor
       href={href}
       data-tone={tone}
       className={`no-underline ${buttonClassOf(isDoor ? 'outlined' : tone, 'can')}`}
     >
       {children}
       {isDoor && <ForwardIcon sizeClass="size-icon-small" />}
-    </Link>
+    </Anchor>
   )
 }

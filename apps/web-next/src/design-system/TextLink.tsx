@@ -4,16 +4,18 @@ import { focusTargetClass } from './focusTargetClass'
 
 export interface TextLinkProps {
   readonly href: string
+  readonly loadsPage?: boolean
   readonly children: ReactNode
 }
 
-export function TextLink({ href, children }: TextLinkProps): ReactElement {
+export function TextLink({ href, loadsPage = false, children }: TextLinkProps): ReactElement {
+  const Anchor = loadsPage ? 'a' : Link
   return (
-    <Link
+    <Anchor
       href={href}
       className={`inline-flex min-h-control items-center rounded-sm font-sans text-ink text-label underline underline-offset-2 ${focusTargetClass}`}
     >
       {children}
-    </Link>
+    </Anchor>
   )
 }
