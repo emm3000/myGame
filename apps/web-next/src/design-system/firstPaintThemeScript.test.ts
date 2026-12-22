@@ -11,7 +11,7 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
-it.each(['light', 'dark'])('sets a stored %s on the root', (theme) => {
+it.each(['light', 'dark'])('sets a kept %s on the root', (theme) => {
   localStorage.setItem('myGame.pickedTheme', theme)
 
   runScript()
@@ -19,13 +19,13 @@ it.each(['light', 'dark'])('sets a stored %s on the root', (theme) => {
   expect(document.documentElement.dataset.theme).toBe(theme)
 })
 
-it("leaves the root to the system's theme when no pick is stored", () => {
+it("leaves the root to the system's theme when no pick is kept", () => {
   runScript()
 
   expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
 })
 
-it("leaves the root to the system's theme when the stored value names no theme", () => {
+it("leaves the root to the system's theme when the kept value names no theme", () => {
   localStorage.setItem('myGame.pickedTheme', 'sepia')
 
   runScript()

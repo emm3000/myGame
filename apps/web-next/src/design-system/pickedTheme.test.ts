@@ -17,22 +17,38 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
-it.each(['light', 'dark'] as const)('shows and keeps a picked %s', (theme) => {
+it.each(['light', 'dark'] as const)('shows a picked %s', (theme) => {
   pickTheme(theme)
 
   expect(rootTheme()).toBe(theme)
-  expect(keptTheme()).toBe(theme)
-  expect(shownPick()).toBe(theme)
 })
 
-it("goes back to the system's theme and keeps no pick", () => {
+it.each(['light', 'dark'] as const)('keeps a picked %s', (theme) => {
+  pickTheme(theme)
+
+  expect(keptTheme()).toBe(theme)
+})
+
+it.each(['light', 'dark', 'system'] as const)('says that %s is picked', (pick) => {
+  pickTheme(pick)
+
+  expect(shownPick()).toBe(pick)
+})
+
+it("goes back to the system's theme when System is picked", () => {
   pickTheme('dark')
 
   pickTheme('system')
 
   expect(rootTheme()).toBeUndefined()
+})
+
+it('forgets the kept theme when System is picked', () => {
+  pickTheme('dark')
+
+  pickTheme('system')
+
   expect(keptTheme()).toBeNull()
-  expect(shownPick()).toBe('system')
 })
 
 it.each(['light', 'dark'])('shows a kept %s', (theme) => {
@@ -57,6 +73,15 @@ it('shows a pick that a blocked storage cannot keep', () => {
   pickTheme('dark')
 
   expect(shownPick()).toBe('dark')
+})
+
+it("goes back to the system's theme when System is picked with the storage blocked", () => {
+  pickTheme('dark')
+  blockStorage()
+
+  pickTheme('system')
+
+  expect(rootTheme()).toBeUndefined()
 })
 
 it("leaves the system's theme when the storage is blocked", () => {
