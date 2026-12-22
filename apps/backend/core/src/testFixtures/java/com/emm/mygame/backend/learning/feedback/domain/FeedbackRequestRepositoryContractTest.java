@@ -1,7 +1,6 @@
 package com.emm.mygame.backend.learning.feedback.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.emm.mygame.backend.account.domain.PlayerId;
 import java.time.Duration;
@@ -125,8 +124,24 @@ public abstract class FeedbackRequestRepositoryContractTest {
   }
 
   @Test
-  void says_nothing_when_the_request_to_end_was_never_recorded() {
-    assertThatCode(() -> requests().recordEnd(idOf(1), TIMED_OUT)).doesNotThrowAnyException();
+  void ignores_an_end_given_before_its_request_was_recorded() {
+    requests().recordEnd(idOf(1), TIMED_OUT);
+    requests().record(requestOf(1, ANA, NOON));
+
+    requests().recordEnd(idOf(1), answerOf(CORRECTED));
+
+    assertThat(requests().findAnswer(READING)).contains(CORRECTED);
+  }
+
+  @Test
+  void leaves_another_open_request_to_be_answered_when_one_fails() {
+    requests().record(requestOf(1, ANA, NOON));
+    requests().record(requestOf(2, BRUNO, ONE));
+    requests().recordEnd(idOf(1), TIMED_OUT);
+
+    requests().recordEnd(idOf(2), answerOf(CORRECTED));
+
+    assertThat(requests().findAnswer(READING)).contains(CORRECTED);
   }
 
   @Test
