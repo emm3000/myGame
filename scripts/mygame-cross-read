@@ -27,10 +27,11 @@ body=""
 token=""
 
 require_server() {
-  local position=$1 url=$2 server=$3 expected=$4 sent
-  sent=$(curl -q -sS --noproxy '*' --fail --max-time 5 -o /dev/null -w '%header{x-content-type-options}' "$url/health" 2>/dev/null) ||
+  local position=$1 url=$2 server=$3 expected=$4 answer
+  answer=$(curl -q -sS --noproxy '*' --max-time 5 -o /dev/null -w '%{http_code} %header{x-content-type-options}' "$url/health" 2>/dev/null) ||
     refuse "url $position does not answer GET /health"
-  [ "$sent" = "$expected" ] ||
+  [ "${answer%% *}" = 200 ] || refuse "url $position answered GET /health with ${answer%% *}, not 200"
+  [ "${answer#* }" = "$expected" ] ||
     refuse "url $position is not $server, since Java alone sends X-Content-Type-Options: nosniff"
 }
 

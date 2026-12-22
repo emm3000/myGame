@@ -37,8 +37,10 @@ const faults = [
   'reads-another-player-once-verified', 'answers-an-unreadable-search',
   'refuses-the-seed', 'offers-other-choices', 'reads-another-score', 'cuts-the-milliseconds',
   'grades-every-answer-wrong', 'loses-the-second-score', 'runs-hono-twice', 'runs-java-twice',
+  'misses-its-health', 'redirects-its-health',
 ]
 const serversOf = { 'runs-hono-twice': ['hono', 'hono'], 'runs-java-twice': ['java', 'java'] }
+const healthOf = { 'misses-its-health': [404], 'redirects-its-health': [302, undefined, { location: '/' }] }
 const headersOf = { java: { 'x-content-type-options': 'nosniff' } }
 const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map(), placements: new Map() })
 const credentialOf = ({ cookie, authorization }) => (cookie ? ' cookie' : authorization ? ' bearer' : '')
@@ -103,7 +105,7 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
     return { kind: 'asking', band: scores.length + 1, items, scores: shown }
   }
   const routes = {
-    'GET /health': () => [200, { status: 'ok' }],
+    'GET /health': () => healthOf[fault] ?? [200, { status: 'ok' }],
     'GET /placement': () => (isLive ? [200, placementOf(session.player.id)] : [401]),
     'POST /placement/answers': () => {
       if (!isLive) return [401]
@@ -178,7 +180,7 @@ const worlds = await Promise.all(
   faults.map(async (fault) => {
     const [shared, own, mails] = [newDatabase(), newDatabase(), []]
     const [first, second] = serversOf[fault] ?? ['hono', 'java']
-    const hono = await listen(first, accountServer(shared, mails, 'none'))
+    const hono = await listen(first, accountServer(shared, mails, healthOf[fault] ? fault : 'none'))
     const java = await listen(second, accountServer(fault === 'separate-databases' ? own : shared, mails, fault))
     const mail = await listen('mail', mailServer(mails, fault))
     return `${fault} ${hono} ${java} ${mail} ${await listen('database', databaseServer(shared, fault))}`
@@ -292,6 +294,8 @@ refuses_servers_that_are_not_hono_then_java() {
   done <<'SERVERS'
 runs-hono-twice hono java
 runs-java-twice hono java
+misses-its-health hono java
+redirects-its-health hono java
 none java hono
 SERVERS
 }
