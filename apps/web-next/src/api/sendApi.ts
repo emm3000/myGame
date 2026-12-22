@@ -2,6 +2,7 @@ import {
   type ApiError,
   ApiErrorSchema,
   type ForgotPasswordRequest,
+  type PlacementAnswers,
   type ResetPasswordRequest,
   type SignInRequest,
   type SignUpRequest,
@@ -22,6 +23,7 @@ type SendBody =
   | ResetPasswordRequest
   | VerifyEmailRequest
   | StartLessonRequest
+  | PlacementAnswers
 
 async function post(path: string, body?: SendBody): Promise<SendOutcome> {
   try {
@@ -60,3 +62,10 @@ export const startLesson = (lessonId: string): Promise<SendOutcome> => {
 }
 
 export const resendVerification = (): Promise<SendOutcome> => post('/auth/verify-email/resend')
+
+export const beginPlacement = (): Promise<SendOutcome> => post('/placement')
+
+export const skipPlacement = (): Promise<SendOutcome> => post('/placement/skip')
+
+export const answerPlacement = (answers: PlacementAnswers): Promise<SendOutcome> =>
+  post('/placement/answers', answers)
