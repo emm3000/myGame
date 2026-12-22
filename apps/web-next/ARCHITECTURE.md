@@ -10,8 +10,9 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 |---|---|
 | `app/` | One folder per address. `layout.tsx` is the document, `error.tsx` is drawn when the session or the learner could not be read |
 | `app/(signed-in)/` | `layout.tsx` reads the player and the learner and draws the shell. `error.tsx` is drawn inside the shell when a screen fails |
-| `app/(signed-out)/` | Signing in and signing up. `layout.tsx` sends a signed-in visitor to `/`. When there is no session, `ForgetLastPlayer.tsx` clears the pages Next.js kept and deletes the voice takes, both of the last player, before a form is drawn |
-| `account/` | The panel, the form and the language switch that the screens before signing in share |
+| `app/(signed-out)/` | Signing in, signing up and asking for a new password. `layout.tsx` sends a signed-in visitor to `/`. When there is no session, `ForgetLastPlayer.tsx` clears the pages Next.js kept and deletes the voice takes, both of the last player, before a form is drawn |
+| `app/reset-password/` | The new password, opened from the mailed link. It is outside `(signed-out)/` because a signed-in visitor may open it too |
+| `account/` | The panel, the form, the confirmation line and the language switch that the account screens share |
 | `api/` | The only folder that calls `fetch` |
 | `shell/` | What surrounds every signed-in screen: the header, the ring, the navigation bar, and `KeepFresh.tsx`, which reads again when the player comes back |
 | `learner/` | What several screens draw or work out from the learner: the next review, the number of a lesson |
