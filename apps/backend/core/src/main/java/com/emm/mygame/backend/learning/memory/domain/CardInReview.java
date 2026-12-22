@@ -7,6 +7,11 @@ public record CardInReview(Instant enteredAt, RecalledMemory memory, boolean isR
     implements MemoryCard {
 
   @Override
+  public Instant keyInstant() {
+    return memory.lastReviewAt();
+  }
+
+  @Override
   public Optional<Instant> retainedAt() {
     return isRetained ? Optional.of(memory.lastReviewAt()) : Optional.empty();
   }
