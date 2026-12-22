@@ -539,6 +539,13 @@ jobs:
           probe /lessons/lesson-17 ' 401'
           probe /lessons/lesson-17 '{"lessonId":"lesson-17","words":[{"wordId":"word-76","word":"say","support":{"shown":"beside","text":"decir","language":"es"},"frame":[{"text":"What does the ","support":null,"isReadWord":false},{"text":"mayor","support":{"shown":"beside","text":"alcalde o alcaldesa","language":"es"},"isReadWord":false},{"text":" ","support":null,"isReadWord":false},{"text":"say","support":null,"isReadWord":true},{"text":"?","support":null,"isReadWord":false}]},{"wordId":"word-79","word":"time","support":{"shown":"onTap","text":"what we measure in hours and days","language":"en"},"frame":[{"text":"I have no ","support":null,"isReadWord":false},{"text":"time","support":null,"isReadWord":true},{"text":" ","support":null,"isReadWord":false},{"text":"today","support":{"shown":"beside","text":"hoy","language":"es"},"isReadWord":false},{"text":".","support":null,"isReadWord":false}]},{"wordId":"word-80","word":"new","support":{"shown":"beside","text":"nuevo","language":"es"},"frame":[{"text":"We have a ","support":null,"isReadWord":false},{"text":"new","support":null,"isReadWord":true},{"text":" ","support":null,"isReadWord":false},{"text":"mayor","support":{"shown":"beside","text":"alcalde o alcaldesa","language":"es"},"isReadWord":false},{"text":".","support":null,"isReadWord":false}]}],"keptCount":2} 200' --header 'Authorization: Bearer probe-reading-session'
           probe /lessons/lesson-999 ' 404' --header 'Authorization: Bearer probe-reading-session'
+          probe /learner ' 401'
+          probe /learner ' 200' --header 'Authorization: Bearer probe-reading-session' --output "$RUNNER_TEMP/learner.json"
+          overview='{"nextStep":{"kind":"reviews","count":3,"formats":{"recognition":2,"recall":1,"sentence":0},"readFirst":["lesson-17"],"lessonId":"lesson-1"},"learning":{"retainedWords":null},"stableWordCount":1,"retainedWordCount":0}'
+          if ! jq --exit-status --argjson expected "$overview" '{nextStep, learning, stableWordCount, retainedWordCount} == $expected' "$RUNNER_TEMP/learner.json"; then
+            echo "::error::learner.json does not hold the overview $overview"
+            failed=1
+          fi
           probe /reviews/word-126/hint ' 401' --request POST
           probe /reviews/word-127/hint '{"kind":"HintOnRecognition"} 409' --request POST --header 'Authorization: Bearer probe-hinting-session'
           probe /reviews/word-126/hint '{"words":[{"firstLetter":"g","letterCount":2},{"firstLetter":"o","letterCount":2}]} 200' --request POST --header 'Authorization: Bearer probe-hinting-session'
