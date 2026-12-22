@@ -37,7 +37,9 @@ const choosePassword = async (password: string): Promise<void> => {
   await act(async () => void fireEvent.click(button))
 }
 
-const chooseRefusedWith = async (kind: 'WeakPassword' | 'TokenInvalid'): Promise<void> => {
+const openLinkAndChoosePasswordRefusedWith = async (
+  kind: 'WeakPassword' | 'TokenInvalid',
+): Promise<void> => {
   const refusal: ApiError = { kind }
   startFakeApi({ resetPasswordAnswer: () => refusedWith(refusal) })
   await openLink({ token: 'link-token' })
@@ -76,6 +78,7 @@ it('moves the focus to the confirmation', async () => {
   await choosePassword('piedra-nueva')
 
   expect(document.activeElement).toBe(screen.getByRole('status'))
+  expect(screen.getByRole('status').getAttribute('tabindex')).toBe('-1')
 })
 
 it('says under the field how long the password must be', async () => {
@@ -103,7 +106,7 @@ it('refuses a short password without asking the api', async () => {
 })
 
 it('says the password is too short when the api answers so', async () => {
-  await chooseRefusedWith('WeakPassword')
+  await openLinkAndChoosePasswordRefusedWith('WeakPassword')
 
   expect(screen.getByRole('alert').textContent).toBe(es.refusalWeakPassword())
   expect(passwordField()).toHaveProperty('value', 'piedra-nueva')
@@ -119,8 +122,22 @@ it('stays on the form and says why when the api does not answer', async () => {
   expect(passwordField()).toHaveProperty('value', 'piedra-nueva')
 })
 
+it('says on the button that the password is being sent', async () => {
+  startFakeApi({ resetPasswordAnswer: () => new Promise(() => undefined) })
+  await openLink({ token: 'link-token' })
+
+  await choosePassword('piedra-nueva')
+
+  expect(
+    screen.getByRole('button', {
+      name: es.passwordResetNewPasswordSubmit(),
+      description: es.authSending(),
+    }),
+  ).toBeDefined()
+})
+
 it('offers a new link when the api refuses the link', async () => {
-  await chooseRefusedWith('TokenInvalid')
+  await openLinkAndChoosePasswordRefusedWith('TokenInvalid')
 
   expect(screen.getByRole('alert').textContent).toBe(
     'Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro.',

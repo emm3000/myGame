@@ -141,7 +141,8 @@ files together and lets the end of the name say the role.
   `useSend`. The browser posts to `/api/...`, as today. When the api
   accepts, `router.refresh()` makes the server read the screen again.
   Signing in and signing up open `/` as a new page instead, because the
-  pages Next.js kept belong to the previous player.
+  pages Next.js kept belong to the previous player. Asking for a new
+  password and setting it show a confirmation instead.
   When it refuses or does not answer, nothing is read again: the screen,
   the typed text and the reason stay.
 - **The api's address** is in one file, `api/apiUrl.ts`. The reads and

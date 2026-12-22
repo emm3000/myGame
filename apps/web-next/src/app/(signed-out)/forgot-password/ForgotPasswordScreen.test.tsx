@@ -64,6 +64,20 @@ it('stays on the form and says why when the api does not answer', async () => {
   expect(emailField()).toHaveProperty('value', 'aldonza@example.com')
 })
 
+it('says on the button that the request is being sent', async () => {
+  startFakeApi({ player: 'signedOut', forgotPasswordAnswer: () => new Promise(() => undefined) })
+  await openSignedOut(ForgotPasswordPage)
+
+  await askForLink('aldonza@example.com')
+
+  expect(
+    screen.getByRole('button', {
+      name: es.passwordResetRequestSubmit(),
+      description: es.authSending(),
+    }),
+  ).toBeDefined()
+})
+
 it('leads back to sign-in', async () => {
   startFakeApi({ player: 'signedOut' })
 
@@ -80,6 +94,7 @@ it('moves the focus to the confirmation', async () => {
   await askForLink('aldonza@example.com')
 
   expect(document.activeElement).toBe(screen.getByRole('status'))
+  expect(screen.getByRole('status').getAttribute('tabindex')).toBe('-1')
 })
 
 it('does not read the page again once the link is asked for, so the confirmation stays', async () => {
