@@ -14,6 +14,9 @@ class SubmitReviewAnswerHintsTest {
   @ValueSource(
       classes = {
         SubmitReviewAnswerResponse.class,
+        ComparisonVerdictResponse.class,
+        ComparedFrameSpanResponse.class,
+        ComparedTypedSpanResponse.class,
         CorrectVerdictResponse.class,
         NearMissVerdictResponse.class,
         WrongVerdictResponse.class,

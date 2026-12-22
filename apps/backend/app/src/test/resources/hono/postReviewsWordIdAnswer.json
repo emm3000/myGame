@@ -1006,5 +1006,200 @@
         }
       }
     ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-62', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-38', false, 'This is my ____.', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-48', false, NULL, 'She left with flower')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', false, 'This is my ____.', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-60', true, 'It''s a glass ____.', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-61', false, 'We ____ after dinner.', NULL)",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-62', false, 'Can you ____ ____ the kitchen?', NULL)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"This is my glass.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"FrameNotShown\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-38/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"This is my dinner.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"FrameNotShown\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-48/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"She left with a flower.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceAwaitingGrade\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"This is gifts, my friend\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"comparison\",\"word\":\"gift\",\"frame\":[{\"text\":\"This\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"is\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"my\",\"isMissed\":false},{\"text\":\" \",\"isMissed\":false},{\"text\":\"gift\",\"isMissed\":true},{\"text\":\".\",\"isMissed\":false}],\"typed\":[{\"text\":\"This\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"is\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"gifts\",\"isExtra\":true},{\"text\":\", \",\"isExtra\":false},{\"text\":\"my\",\"isExtra\":false},{\"text\":\" \",\"isExtra\":false},{\"text\":\"friend\",\"isExtra\":true}]}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"This is my gift.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceAwaitingGrade\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-60/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"it’s a GLASS plate\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"plate\",\"gloss\":\"plato\",\"dueAt\":\"2026-12-27T08:00:00.000Z\",\"stableWordCount\":7,\"retainedWordCount\":0,\"kind\":\"correct\",\"retainedLesson\":null,\"frame\":\"It's a glass plate.\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-61/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\" “We  leave, after dinner!” \"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"leave\",\"gloss\":\"irse\",\"dueAt\":\"2027-01-03T08:00:00.000Z\",\"stableWordCount\":7,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null,\"frame\":\"We leave after dinner.\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-62/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"comparison\",\"word\":\"clean up\",\"frame\":[{\"text\":\"Can\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"you\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"clean\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"up\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"the\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"kitchen\",\"isMissed\":true},{\"text\":\"?\",\"isMissed\":false}],\"typed\":[]}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-32', false, 'This is my ____.', NULL)",
+      "INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', 'review', NULL, 7, 5, '2026-12-01T08:00:00Z', 'good', '2026-11-01T08:00:00Z')",
+      "INSERT INTO pending_reviews (player_id, word_id, hint_shown, shown_frame, typed_sentence) VALUES ('00000000-0000-4000-8000-00000000000a', 'word-53', false, 'This is my ____.', NULL)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-32/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"kind\":\"comparison\",\"word\":\"glass\",\"frame\":[{\"text\":\"This\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"is\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"my\",\"isMissed\":true},{\"text\":\" \",\"isMissed\":false},{\"text\":\"glass\",\"isMissed\":true},{\"text\":\".\",\"isMissed\":false}],\"typed\":[{\"text\":\"🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼🌼\",\"isExtra\":false}]}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/reviews/word-53/answer",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"answer\":\"this is my gift\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"verdict\":{\"word\":\"gift\",\"gloss\":\"something you give to someone on a birthday\",\"dueAt\":\"2027-01-03T08:00:00.000Z\",\"stableWordCount\":2,\"retainedWordCount\":1,\"kind\":\"correct\",\"retainedLesson\":null,\"frame\":\"This is my gift.\"}}"
+        }
+      }
+    ]
   }
 ]

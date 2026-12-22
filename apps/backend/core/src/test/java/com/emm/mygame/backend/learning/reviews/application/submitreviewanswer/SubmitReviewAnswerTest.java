@@ -6,7 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.emm.mygame.backend.account.domain.InMemoryPlayerRepository;
 import com.emm.mygame.backend.account.domain.Player;
 import com.emm.mygame.backend.account.domain.PlayerId;
+import com.emm.mygame.backend.learning.answers.domain.FrameWordSpan;
 import com.emm.mygame.backend.learning.answers.domain.TypedAnswerRule;
+import com.emm.mygame.backend.learning.answers.domain.TypedWordSpan;
+import com.emm.mygame.backend.learning.answers.domain.WordComparison;
 import com.emm.mygame.backend.learning.curriculum.domain.InMemoryLessonCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonTopic;
@@ -25,10 +28,12 @@ import com.emm.mygame.backend.learning.memory.domain.StepPhase;
 import com.emm.mygame.backend.learning.retention.domain.InMemoryRetainedLessonRepository;
 import com.emm.mygame.backend.learning.reviews.domain.DueReviewAdmission;
 import com.emm.mygame.backend.learning.reviews.domain.DueReviewRating;
+import com.emm.mygame.backend.learning.reviews.domain.FrameNotShownException;
 import com.emm.mygame.backend.learning.reviews.domain.InMemoryPendingReviewRepository;
 import com.emm.mygame.backend.learning.reviews.domain.InMemoryReviewLog;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReview;
 import com.emm.mygame.backend.learning.reviews.domain.ReviewNotDueException;
+import com.emm.mygame.backend.learning.reviews.domain.SentenceAwaitingGradeException;
 import com.emm.mygame.backend.learning.reviews.domain.UnknownChoiceException;
 import com.emm.mygame.backend.learning.reviews.domain.UnknownWordException;
 import com.emm.mygame.backend.learning.reviews.domain.WordNotHeldException;
@@ -59,6 +64,8 @@ class SubmitReviewAnswerTest {
 
   private static final String SCHOOL = "word-7";
   private static final String CLEAN_UP = "word-62";
+  private static final String SCHOOL_FRAME = "We go to ____.";
+  private static final MemoryCard WRITTEN = new CardInReview(ENTERED_AT, recalled(7), false);
   private static final MemoryCard RECALLED = new CardInReview(ENTERED_AT, recalled(1), false);
 
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
@@ -84,7 +91,9 @@ class SubmitReviewAnswerTest {
             "lesson-4",
             "A day at school",
             LessonTopic.DAY_TO_DAY,
-            List.of(wordWritten(SCHOOL, "school"), wordWritten(CLEAN_UP, "clean up"))));
+            List.of(
+                wordIn(new WordFrame("We go to school.", SCHOOL_FRAME), SCHOOL, "school"),
+                wordWritten(CLEAN_UP, "clean up"))));
   }
 
   @Test
@@ -176,15 +185,136 @@ class SubmitReviewAnswerTest {
   }
 
   @Test
-  void a_typed_sentence_is_not_graded_yet() {
-    MemoryCard typed = new CardInReview(ENTERED_AT, recalled(7), false);
-    hold(FLOWER, typed);
+  void a_sentence_is_refused_when_the_learner_never_read_its_frame() {
+    hold(SCHOOL, WRITTEN);
 
-    assertThatThrownBy(() -> answer("my private answer"))
-        .isInstanceOf(UnsupportedOperationException.class)
-        .hasMessageNotContaining("my private answer");
+    assertThatThrownBy(() -> answer(SCHOOL, "We go to school."))
+        .isInstanceOf(FrameNotShownException.class);
+  }
 
-    assertThatFlowerWasNotRated(typed);
+  @Test
+  void a_sentence_is_refused_when_its_word_no_longer_has_the_shown_frame() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown("My ____ is new."));
+
+    assertThatThrownBy(() -> answer(SCHOOL, "My school is new."))
+        .isInstanceOf(FrameNotShownException.class);
+  }
+
+  @Test
+  void a_second_sentence_is_refused_while_the_first_waits_for_its_grade() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, new PendingReview(false, SCHOOL_FRAME, null, "We go school."));
+
+    assertThatThrownBy(() -> answer(SCHOOL, "We go to school."))
+        .isInstanceOf(SentenceAwaitingGradeException.class);
+  }
+
+  @Test
+  void a_sentence_that_waits_is_refused_before_its_frame_is_looked_for() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, new PendingReview(false, null, null, "We go school."));
+
+    assertThatThrownBy(() -> answer(SCHOOL, "We go to school."))
+        .isInstanceOf(SentenceAwaitingGradeException.class);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"We go to school.", "we go to SCHOOL", " “We  go, to school!” "})
+  void the_sentence_of_the_frame_is_good(String typed) {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown(SCHOOL_FRAME));
+
+    assertThat(sameSentence(typed).answer().rated().rating()).isEqualTo(MemoryRating.GOOD);
+  }
+
+  @Test
+  void the_sentence_of_the_frame_after_a_hint_is_hard() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, new PendingReview(true, SCHOOL_FRAME, null, null));
+
+    assertThat(sameSentence("we go to school").answer().rated().rating())
+        .isEqualTo(MemoryRating.HARD);
+  }
+
+  @Test
+  void the_sentence_of_the_frame_after_a_near_miss_of_an_earlier_recall_is_good() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, new PendingReview(false, SCHOOL_FRAME, "schol", null));
+
+    assertThat(sameSentence("we go to school").answer().rated().rating())
+        .isEqualTo(MemoryRating.GOOD);
+  }
+
+  @Test
+  void the_sentence_of_the_frame_is_answered_with_the_frame_as_the_lesson_writes_it() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown(SCHOOL_FRAME));
+
+    assertThat(sameSentence("we go to school").frame()).isEqualTo("We go to school.");
+  }
+
+  @Test
+  void the_sentence_of_the_frame_is_logged_as_it_was_typed() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown(SCHOOL_FRAME));
+
+    sameSentence("we go to school");
+
+    assertThat(reviewLog.entries())
+        .singleElement()
+        .satisfies(entry -> assertThat(entry.answer().text()).isEqualTo("we go to school"));
+  }
+
+  @Test
+  void a_different_sentence_is_compared_with_the_frame() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown(SCHOOL_FRAME));
+
+    WordComparison comparison = ((ComparedAnswer) answer(SCHOOL, "We go school now")).comparison();
+
+    assertThat(comparison.word()).isEqualTo("school");
+    assertThat(comparison.sentence().frame())
+        .filteredOn(FrameWordSpan::isMissed)
+        .extracting(FrameWordSpan::text)
+        .containsExactly("to");
+    assertThat(comparison.sentence().typed())
+        .filteredOn(TypedWordSpan::isExtra)
+        .extracting(TypedWordSpan::text)
+        .containsExactly("now");
+  }
+
+  @Test
+  void a_different_sentence_rates_nothing() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown(SCHOOL_FRAME));
+
+    answer(SCHOOL, "We go school.");
+
+    assertThat(cards.findCards(ANA)).containsExactly(new HeldCard(SCHOOL, WRITTEN));
+    assertThat(reviewLog.entries()).isEmpty();
+  }
+
+  @Test
+  void a_different_sentence_waits_as_it_was_typed() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, shown(SCHOOL_FRAME));
+
+    answer(SCHOOL, " We go school.");
+
+    assertThat(waiting(SCHOOL).typedSentence()).contains(" We go school.");
+  }
+
+  @Test
+  void a_different_sentence_keeps_what_was_waiting() {
+    hold(SCHOOL, WRITTEN);
+    keepWaiting(SCHOOL, new PendingReview(true, SCHOOL_FRAME, "schol", null));
+
+    answer(SCHOOL, "We go school.");
+
+    assertThat(waiting(SCHOOL))
+        .usingRecursiveComparison()
+        .isEqualTo(new PendingReview(true, SCHOOL_FRAME, "schol", "We go school."));
   }
 
   @Test
@@ -322,6 +452,10 @@ class SubmitReviewAnswerTest {
     return (RatedAnswer) answer(wordId, answer);
   }
 
+  private SameSentenceAnswer sameSentence(String typed) {
+    return (SameSentenceAnswer) answer(SCHOOL, typed);
+  }
+
   private AnsweredReview answer(String wordId, String answer) {
     var rating =
         new DueReviewRating(
@@ -354,13 +488,16 @@ class SubmitReviewAnswerTest {
     return wordWritten(wordId, "the " + wordId, wordId);
   }
 
+  private static PendingReview shown(String gappedFrame) {
+    return new PendingReview(false, gappedFrame, null, null);
+  }
+
   private static LessonWord wordWritten(String wordId, String... acceptedForms) {
+    return wordIn(new WordFrame("It is here.", "It is ____."), wordId, acceptedForms);
+  }
+
+  private static LessonWord wordIn(WordFrame frame, String wordId, String... acceptedForms) {
     return new LessonWord(
-        wordId,
-        List.of(acceptedForms),
-        "glosa",
-        "a definition",
-        new WordFrame("It is here.", "It is ____."),
-        List.of());
+        wordId, List.of(acceptedForms), "glosa", "a definition", frame, List.of());
   }
 }
