@@ -3,8 +3,9 @@ import type { LearnerNextStep, LearnerOverview } from '@mygame/contracts'
 import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { CopyLanguage } from '@/copy/playerCopyOf'
+import { caughtUp, learnerAt, lessonOf, studyLesson } from '@/learner/learnerAt.testSupport'
 import { reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { caughtUp, learnerAt, lessonOf, openToday, studyLesson } from './openToday.testSupport'
+import { openToday } from './openToday.testSupport'
 
 const openTodayOf = async (learner: LearnerOverview): Promise<void> => {
   startFakeApi({ learner })

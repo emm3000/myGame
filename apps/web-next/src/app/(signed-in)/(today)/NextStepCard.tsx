@@ -1,6 +1,7 @@
 import type { LearnerOverview } from '@mygame/contracts'
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
+import { lessonNumberOf } from '@/learner/lessonNumberOf'
 import { CaughtUpCard } from './CaughtUpCard'
 import { ReviewsCard } from './ReviewsCard'
 import { StudyCard } from './StudyCard'
@@ -16,9 +17,13 @@ export function NextStepCard({ learner }: { readonly learner: LearnerOverview })
   switch (nextStep.kind) {
     case 'lessonToStudy': {
       const { lessonId } = nextStep
-      const lessonNumber = lessons.findIndex(({ id }) => id === lessonId) + 1
       return (
-        <StudyCard key={lessonId} title={title} lessonId={lessonId} lessonNumber={lessonNumber} />
+        <StudyCard
+          key={lessonId}
+          title={title}
+          lessonId={lessonId}
+          lessonNumber={lessonNumberOf(lessonId, lessons)}
+        />
       )
     }
     case 'reviews':

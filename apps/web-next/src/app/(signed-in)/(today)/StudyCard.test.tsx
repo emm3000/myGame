@@ -1,9 +1,10 @@
 import { es } from '@mygame/catalog'
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { learnerAt, studyLesson } from '@/learner/learnerAt.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { type FakeApi, reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { learnerAt, openToday, studyLesson } from './openToday.testSupport'
+import { openToday } from './openToday.testSupport'
 
 const startWithLessonToStudy = (start: Partial<FakeApi> = {}): FakeApi =>
   startFakeApi({ learner: learnerAt(studyLesson(1)), ...start })

@@ -2,11 +2,12 @@ import { en, es } from '@mygame/catalog'
 import type { LearnerOverview } from '@mygame/contracts'
 import { act, cleanup, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { openToday } from '@/app/(signed-in)/(today)/openToday.testSupport'
+import TodayPage from '@/app/(signed-in)/(today)/page'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
 import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { knownLearner, startFakeApi } from '@/testing/startFakeApi.testSupport'
-import { caughtUp, learnerAt, openToday } from './openToday.testSupport'
-import TodayPage from './page'
+import { caughtUp, learnerAt } from './learnerAt.testSupport'
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(knownLearner.readAt) })
