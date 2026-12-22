@@ -17,8 +17,11 @@
   },
   "devDependencies": {
     "@mygame/catalog": "workspace:*",
+    "@mygame/contracts": "workspace:*",
     "@tailwindcss/node": "4.3.3",
     "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/node": "catalog:",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
