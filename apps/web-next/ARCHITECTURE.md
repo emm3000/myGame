@@ -44,6 +44,14 @@ A test sits beside the file it covers and has its name.
 
 If a `loading.tsx` is drawn between the card and the screen, nothing moves. That happened when the code of the lesson was not in the browser yet. So `learn/layout.tsx` imports the page of the lesson: the code a layout imports is loaded with every screen under it, and Learn is one. The same import in `learn/page.tsx` does not help, because Next.js gives each page its own copy of the code. Check again when Next.js is updated: it could start to drop an import that nothing uses.
 
+## A review
+
+`reviews/useReviewWalk.ts` decides which card is on screen. A card stays until the player presses *Next*, so a new read never takes away what was typed, also when that read fails.
+
+- **Check** sends the answer, in `useAnswer.ts`. The verdict comes with the reply, so it is drawn at once, and the reviews are read again behind it.
+- **Next** draws the next card from the last read. That read may be older than the answer and still hold the answered card, so `useReviewWalk` leaves out each review it has seen answered. The word and the instant it was due name one review: a word that comes back has a new instant. Only when no other card is left does *Next* wait for the new read.
+- **A refusal with a reason**, such as a review already answered on the phone, lets the card go: `letGo` reads again and leaves the card in the same transition, so React keeps the card, held as being checked, until the new read is drawn. With no reason, as when the api does not answer, nothing changes and the player can try again.
+
 ## The copy
 
 A component takes its words from `usePlayerCopy()`. Each line of the catalog belongs to one of two kinds, and asking for it through the other does not compile.
@@ -69,7 +77,7 @@ There is no `common`, `utils` or `hooks` folder.
 
 - **To read**, `page.tsx` calls a function of `api/readApi.ts`. A failed read draws `error.tsx`, unless the page catches it because the screen can do without that data.
 - **When the thing does not exist**, `page.tsx` returns `learn/NothingToReadScreen.tsx` in place of its own screen. For a text the player has not reached, the read gives `undefined`. A lesson has no read of its own: it is missing from the learner, or has no word to read. A page never calls Next.js's `notFound()`: Next.js would keep that screen until the address changes, even if a new read finds the thing.
-- **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again, unless the component passes its own next step, such as showing a confirmation. When it refuses, the screen stays and says why. The placement also reads again after a refusal, through `placement/usePlacementSend.ts`, because the api gives no reason.
+- **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again, unless the component passes its own next step, such as showing a confirmation. When it refuses, the screen stays and says why. The placement also reads again after a refusal, through `placement/usePlacementSend.ts`, because the api gives no reason. The reviews do it when the refusal has a reason: see *A review*.
 - **To use what the api sends back**, such as the verdict of a review, the function returns `SendOutcomeWith` in place of `SendOutcome`, and the component reads `outcome.reply` once it is accepted.
 - **To sign in or sign up**, a form uses `app/(signed-out)/useSendThenOpenToday.ts`. When the api accepts, it deletes the takes and loads `/` as a new page, not through the router: Next.js keeps the pages it has shown, and they belong to the previous player.
 - **To sign out**, `app/(signed-in)/me/SignOutButton.tsx` deletes the takes at the press. When the api accepts, it loads `/sign-in` as a new page, not through the router: Next.js would keep the player's pages, and Back could show them if the api stopped answering just then.
