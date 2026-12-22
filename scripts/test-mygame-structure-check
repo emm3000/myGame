@@ -271,6 +271,77 @@ fails_a_web_file_importing_the_domain_fakes() {
   expect_failure "${FUNCNAME[0]}" "structure check production_imports_fakes apps/web/src/town/TownScreen.tsx 1:import"
 }
 
+fails_a_new_web_file_importing_the_domain_fakes() {
+  fresh_tree
+  plant apps/web-next/src/today/TodayScreen.tsx "import { inMemoryTowns } from '@mygame/domain/testing'\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check production_imports_fakes apps/web-next/src/today/TodayScreen.tsx 1:import"
+}
+
+fails_a_new_web_file_importing_a_test_support_file() {
+  fresh_tree
+  plant apps/web-next/src/voice/VoicedSentences.tsx "import { fakeBrowserVoice } from './fakeBrowserVoice.testSupport'\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check production_imports_fakes apps/web-next/src/voice/VoicedSentences.tsx 1:import" &&
+    expect_failure "${FUNCNAME[0]}" "structure check production_imports_fakes: only a test imports a fake."
+}
+
+passes_the_fakes_in_new_web_tests_and_their_support_files() {
+  fresh_tree
+  plant apps/web-next/src/voice/VoicedSentences.test.tsx "import { fakeBrowserVoice } from './fakeBrowserVoice.testSupport'\n"
+  plant apps/web-next/src/voice/fakeVoiceScreen.testSupport.tsx "import { fakeBrowserVoice } from './fakeBrowserVoice.testSupport'\n"
+  check
+  expect_pass "${FUNCNAME[0]}"
+}
+
+fails_a_fetch_outside_the_new_web_api_folder() {
+  fresh_tree
+  plant apps/web-next/src/today/TodayScreen.tsx "const today = await fetch('/api/today')\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check fetch_outside_api_folder apps/web-next/src/today/TodayScreen.tsx 1:const today" &&
+    expect_failure "${FUNCNAME[0]}" "structure check fetch_outside_api_folder: move the call into a function in apps/web-next/src/api/"
+}
+
+fails_a_fetch_in_a_folder_named_api_inside_a_feature() {
+  fresh_tree
+  plant apps/web-next/src/today/api/readToday.ts "export const readToday = () => window.fetch('/api/today')\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check fetch_outside_api_folder apps/web-next/src/today/api/readToday.ts 1:export"
+}
+
+passes_a_fetch_in_the_new_web_api_folder_and_in_tests_and_a_prefetch() {
+  fresh_tree
+  plant apps/web-next/src/api/readApi.ts "export const read = (path: string) => fetch(path)\n"
+  plant apps/web-next/src/today/TodayScreen.test.tsx "await fetch('/api/today')\n"
+  plant apps/web-next/src/today/todayServer.testSupport.ts "await fetch('/api/today')\n"
+  plant apps/web-next/src/today/TodayLink.tsx "router.prefetch('/today')\n"
+  check
+  expect_pass "${FUNCNAME[0]}"
+}
+
+fails_a_page_that_runs_in_the_browser() {
+  fresh_tree
+  plant "apps/web-next/src/app/(signed-in)/today/page.tsx" "'use client'\n\nexport default function TodayPage() {}\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check client_page_or_layout apps/web-next/src/app/(signed-in)/today/page.tsx 1:'use client'" &&
+    expect_failure "${FUNCNAME[0]}" "structure check client_page_or_layout: move the part that needs the browser into its own component"
+}
+
+fails_a_layout_that_runs_in_the_browser() {
+  fresh_tree
+  plant apps/web-next/src/app/layout.tsx "\"use client\"\n\nexport default function RootLayout() {}\n"
+  check
+  expect_failure "${FUNCNAME[0]}" "structure check client_page_or_layout apps/web-next/src/app/layout.tsx 1:\"use client\""
+}
+
+passes_a_server_page_and_a_component_that_runs_in_the_browser() {
+  fresh_tree
+  plant apps/web-next/src/app/page.tsx "export default function TodayPage() {}\n"
+  plant apps/web-next/src/today/Countdown.tsx "'use client'\n\nexport function Countdown() {}\n"
+  check
+  expect_pass "${FUNCNAME[0]}"
+}
+
 passes_the_fakes_in_tests_contract_suites_and_the_testing_entry() {
   local exports="export const a = 1\nexport const b = 2\nexport const c = 3\nexport const d = 4\nexport const e = 5\nexport { inMemoryTowns } from '#town/testing/inMemoryTowns'\n"
   fresh_tree
@@ -610,6 +681,14 @@ fails_the_model_key_named_in_a_hidden_web_file() {
   expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/web/.env.example 2:$1="
 }
 
+fails_the_model_key_named_in_the_new_web() {
+  fresh_tree
+  plant apps/web-next/next.config.ts "export const modelKey = process.env.$1\n"
+  check
+  expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named apps/web-next/next.config.ts 1:export const modelKey" &&
+    expect_failure "${FUNCNAME[0]} $1" "structure check model_key_named: delete the name."
+}
+
 fails_the_model_key_named_in_the_client() {
   fresh_tree
   plant apps/android/app/build.gradle.kts "val modelKey: String? = System.getenv(\"$1\")\n"
@@ -753,6 +832,15 @@ run fails_a_domain_file_importing_a_fake
 run fails_a_domain_file_importing_the_testing_entry_by_subpath
 run fails_a_domain_root_file_importing_the_testing_entry_relatively
 run fails_a_web_file_importing_the_domain_fakes
+run fails_a_new_web_file_importing_the_domain_fakes
+run fails_a_new_web_file_importing_a_test_support_file
+run passes_the_fakes_in_new_web_tests_and_their_support_files
+run fails_a_fetch_outside_the_new_web_api_folder
+run fails_a_fetch_in_a_folder_named_api_inside_a_feature
+run passes_a_fetch_in_the_new_web_api_folder_and_in_tests_and_a_prefetch
+run fails_a_page_that_runs_in_the_browser
+run fails_a_layout_that_runs_in_the_browser
+run passes_a_server_page_and_a_component_that_runs_in_the_browser
 run passes_the_fakes_in_tests_contract_suites_and_the_testing_entry
 run fails_a_step_named_of
 run fails_a_domain_promise_outside_its_roles
@@ -794,6 +882,7 @@ run fails_without_a_map
 run passes_a_map_that_matches_the_folders
 run_for_every_model_key_name fails_the_model_key_named_in_the_api
 run_for_every_model_key_name fails_the_model_key_named_in_a_hidden_web_file
+run_for_every_model_key_name fails_the_model_key_named_in_the_new_web
 run_for_every_model_key_name fails_the_model_key_named_in_the_client
 run_for_every_model_key_name fails_the_model_key_named_in_a_package
 run_for_every_model_key_name fails_the_model_key_named_in_a_workflow
