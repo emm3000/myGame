@@ -75,6 +75,11 @@ class KeptWordRuleTest {
   }
 
   @Test
+  void shows_a_missed_word_half_a_second_before_it_is_due() {
+    assertThat(keptAt(MISSED_DUE_AT.minusMillis(500), MISSED_SCHOOL)).isEmpty();
+  }
+
+  @Test
   void keeps_a_missed_word_once_it_is_due() {
     assertThat(keptAt(MISSED_DUE_AT, MISSED_SCHOOL)).containsExactly("school");
   }

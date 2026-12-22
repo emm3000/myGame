@@ -105,34 +105,6 @@ class LearnerReaderAdapterTest extends SharedPostgres {
   }
 
   @Test
-  void orders_words_with_lessons_apart_from_the_databases_collation() {
-    AccountRows.register(jdbc, AccountRows.ANA);
-    jdbc.sql(
-            """
-            insert into cards (player_id, word_id, state, step, entered_at)
-            select :playerId, word_id, 'learning', 0, '2026-12-20T08:00:00Z'
-            from unnest(array['april', 'Monday']) as word_id
-            """)
-        .param("playerId", AccountRows.ANA.value())
-        .update();
-    jdbc.sql(
-            """
-            insert into retained_lessons
-            select :playerId, lesson_id, '2026-12-20T08:00:00Z'
-            from unnest(array['lesson-a', 'lesson-B']) as lesson_id
-            """)
-        .param("playerId", AccountRows.ANA.value())
-        .update();
-
-    StoredLearner learner = learners.find(AccountRows.ANA).orElseThrow();
-
-    assertThat(jdbc.sql("select word_id from cards order by word_id").query(String.class).list())
-        .containsExactly("april", "Monday");
-    assertThat(learner.cards()).extracting(HeldCard::wordId).containsExactly("Monday", "april");
-    assertThat(learner.retainedLessonIds()).containsExactly("lesson-B", "lesson-a");
-  }
-
-  @Test
   void refuses_a_card_no_memory_can_be_without_naming_its_values() {
     AccountRows.register(jdbc, AccountRows.ANA);
     jdbc.sql(

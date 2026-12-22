@@ -53,6 +53,13 @@ class WordRetentionTest {
   }
 
   @Test
+  void a_word_on_a_relearning_step_at_7_days_is_at_hold() {
+    var onRelearningStep = new CardOnStep(ENTERED_AT, StepPhase.RELEARNING, 0, memoryOf(7), false);
+
+    assertThat(standingOf(onRelearningStep)).isEqualTo(WordStanding.HOLD);
+  }
+
+  @Test
   void a_word_proved_at_7_days_is_retained() {
     assertThat(standingOf(RETAINED)).isEqualTo(WordStanding.RETAINED);
   }
