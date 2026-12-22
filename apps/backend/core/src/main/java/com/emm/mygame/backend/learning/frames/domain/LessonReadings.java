@@ -9,6 +9,7 @@ import com.emm.mygame.backend.learning.domain.LessonNotFoundException;
 import com.emm.mygame.backend.learning.overview.domain.LearnerSnapshot;
 import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.retention.domain.KeptWordRule;
+import com.emm.mygame.backend.learning.scaffold.domain.WordSupport;
 import com.emm.mygame.backend.learning.scaffold.domain.WordSupportRule;
 import java.util.List;
 import java.util.Set;
@@ -36,10 +37,12 @@ public class LessonReadings {
     StoredLearner learner = snapshot.learner();
     Set<String> keptWordIds = keptWordRule.keptWordIdsOf(learner.cards(), snapshot.readAt());
     WordSupportRule supportRule = supportRuleOf(learner);
+    var readingFrames =
+        new ReadingFrames(frameCatalog, new FrameSupport(lessonCatalog, supportRule));
     List<ReadableWord> shown =
         lesson.words().stream()
             .filter(word -> !keptWordIds.contains(word.id()))
-            .map(word -> readableWordOf(word, lesson, supportRule))
+            .map(word -> readableWordOf(word, supportRule.supportOf(word, lesson), readingFrames))
             .toList();
     return new LessonReading(lessonId, shown, lesson.words().size() - shown.size());
   }
@@ -50,17 +53,9 @@ public class LessonReadings {
         learner.cards(), lesson -> placedOutBands.cover(lesson, bandCatalog), learner.scaffold());
   }
 
-  private ReadableWord readableWordOf(LessonWord word, Lesson lesson, WordSupportRule supportRule) {
+  private static ReadableWord readableWordOf(
+      LessonWord word, WordSupport support, ReadingFrames readingFrames) {
     return new ReadableWord(
-        word.id(),
-        word.acceptedForms().getFirst(),
-        supportRule.supportOf(word, lesson),
-        anchorSpansOf(word, new FrameSupport(lessonCatalog, supportRule)));
-  }
-
-  private List<FrameSpan> anchorSpansOf(LessonWord word, FrameSupport frameSupport) {
-    List<FrameToken> tokens =
-        frameCatalog.tokensOrWholeFrameOf(word.id(), word.anchorFrame().frame());
-    return frameSupport.spansOf(tokens, (wordId, _) -> wordId.equals(word.id()));
+        word.id(), word.acceptedForms().getFirst(), support, readingFrames.readingFrameOf(word));
   }
 }
