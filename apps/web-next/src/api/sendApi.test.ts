@@ -67,17 +67,18 @@ const bandAnswers: PlacementAnswers = {
   answers: [{ wordId: 'word-1', choiceId: 'choice-2' }],
 }
 
-const placementSends: ReadonlyArray<[string, AnswerName, () => Promise<SendOutcome>]> = [
-  ['/api/placement', 'beginPlacementAnswer', beginPlacement],
-  ['/api/placement/skip', 'skipPlacementAnswer', skipPlacement],
-  ['/api/placement/answers', 'answerPlacementAnswer', () => answerPlacement(bandAnswers)],
+const placementSends: ReadonlyArray<[string, () => Promise<SendOutcome>]> = [
+  ['/api/placement', beginPlacement],
+  ['/api/placement/skip', skipPlacement],
+  ['/api/placement/answers', () => answerPlacement(bandAnswers)],
 ]
 
-it.each(placementSends)('posts once to %s', async (address, _answer, send) => {
+it.each(placementSends)('posts once to %s', async (address, send) => {
   const api = startFakeApi()
 
   expect(await send()).toEqual({ kind: 'accepted' })
   expect(api.asked).toEqual([address])
+  expect(api.methods).toEqual(['POST'])
 })
 
 it('sends the answers of a band in the body', async () => {
@@ -94,8 +95,13 @@ it('sends the answers of a band in the body', async () => {
   expect(bodies).toEqual([bandAnswers])
 })
 
-it.each(placementSends)('is refused when %s answers 409 and no reason', async (_, answer, send) => {
-  startFakeApi({ [answer]: () => new Response(null, { status: 409 }) })
+it.each(placementSends)('is refused when %s answers 409 and no reason', async (_address, send) => {
+  const refuse = (): Response => new Response(null, { status: 409 })
+  startFakeApi({
+    beginPlacementAnswer: refuse,
+    skipPlacementAnswer: refuse,
+    answerPlacementAnswer: refuse,
+  })
 
   expect(await send()).toEqual({ kind: 'refused', refusal: { kind: 'Unexpected' } })
 })
