@@ -23,7 +23,7 @@ record TeachingList(Map<String, Set<String>> headwordsByForm) {
     Map<String, Set<String>> headwordsByForm = new HashMap<>();
     for (String line : csv.lines().toList()) {
       if (!line.isEmpty() && !line.startsWith(REMARK)) {
-        List<String> forms = List.of(HeadwordList.headwordOf(line).split(",", -1));
+        List<String> forms = List.of(HeadwordList.lowerCased(line).split(",", -1));
         for (String form : forms) {
           headwordsByForm.computeIfAbsent(form, _ -> new HashSet<>()).add(forms.getFirst());
         }

@@ -18,7 +18,7 @@ class WrittenForms {
   }
 
   Reading readingOf(String form, Map<String, String> homographs) {
-    String written = HeadwordList.headwordOf(form);
+    String written = HeadwordList.lowerCased(form);
     Set<String> candidates = candidatesOf(written);
     String named = homographs.get(written);
     if (named != null) {
@@ -43,10 +43,10 @@ class WrittenForms {
     Map<String, String> lemmas = new HashMap<>();
     for (LexiconEntry entry : lexicon) {
       if (entry.isOffList() != null) {
-        String lemma = HeadwordList.headwordOf(entry.lemma());
+        String lemma = HeadwordList.lowerCased(entry.lemma());
         Stream.of(List.of(lemma), entry.acceptedForms(), entry.inflectedForms())
             .flatMap(List::stream)
-            .forEach(form -> lemmas.put(HeadwordList.headwordOf(form), lemma));
+            .forEach(form -> lemmas.put(HeadwordList.lowerCased(form), lemma));
       }
     }
     return Map.copyOf(lemmas);

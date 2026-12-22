@@ -34,24 +34,24 @@ record HeadwordList(Map<String, Band> bands) {
         if (!row.matches()) {
           throw new IllegalArgumentException("malformed row " + line);
         }
-        String headword = headwordOf(row.group(1));
+        String headword = lowerCased(row.group(1));
         bands.put(headword, bandOfRank(headword, Integer.parseInt(row.group(2))));
       }
     }
     return new HeadwordList(bands);
   }
 
-  static String headwordOf(String lemma) {
-    return lemma.toLowerCase(Locale.ROOT);
+  static String lowerCased(String text) {
+    return text.toLowerCase(Locale.ROOT);
   }
 
   Optional<Band> bandOf(String lemma) {
-    return Optional.ofNullable(bands.get(headwordOf(lemma)));
+    return Optional.ofNullable(bands.get(lowerCased(lemma)));
   }
 
   HeadwordList without(List<String> lemmas) {
     Map<String, Band> kept = new LinkedHashMap<>(bands);
-    lemmas.stream().map(HeadwordList::headwordOf).forEach(kept::remove);
+    lemmas.stream().map(HeadwordList::lowerCased).forEach(kept::remove);
     return new HeadwordList(kept);
   }
 

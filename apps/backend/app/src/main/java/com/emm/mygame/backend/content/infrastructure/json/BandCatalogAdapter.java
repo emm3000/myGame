@@ -19,7 +19,7 @@ class BandCatalogAdapter implements BandCatalog {
     Set<String> chromeHeadwords =
         files.chromeLessons().stream()
             .flatMap(lesson -> lesson.words().stream())
-            .map(word -> HeadwordList.headwordOf(word.lemma()))
+            .map(word -> HeadwordList.lowerCased(word.lemma()))
             .collect(Collectors.toUnmodifiableSet());
     this.words =
         files.bandHeadwords().bands().entrySet().stream()
