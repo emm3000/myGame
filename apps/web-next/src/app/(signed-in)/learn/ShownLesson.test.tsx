@@ -73,6 +73,21 @@ it('goes to the words of the lesson once it is started', async () => {
   expect(window.location.pathname).toBe('/learn/lessons/lesson-2')
 })
 
+it('goes to the lesson it started even when another is shown before the api answers', async () => {
+  let accept = (): void => undefined
+  const answer = new Promise<Response>((resolve) => {
+    accept = () => resolve(Response.json(secondLessonNext()))
+  })
+  startWithSecondLessonNext({ startLessonAnswer: () => answer })
+  await openLearn()
+  await study(2)
+  await showLessonOfRow(3)
+
+  await act(async () => accept())
+
+  expect(window.location.pathname).toBe('/learn/lessons/lesson-2')
+})
+
 it('has the ring and the due count read again once the lesson is started', async () => {
   startWithSecondLessonNext()
   await openLearn()
