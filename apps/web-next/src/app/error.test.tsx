@@ -97,13 +97,13 @@ it('opens the page when the player comes back to the tab once the api is back', 
 it.each([
   ['at a try', tryAgain],
   ['when the player comes back to the tab', comeBackToTheTab],
-])('keeps the message and the focus %s while the api is still stopped', async (_case, act) => {
+])('keeps the message and the focus %s while the api is still stopped', async (_case, tryOrReturn) => {
   startFakeApi({ isStopped: true })
   openFailed()
   const message = screen.getByRole('alert')
   tryAgainButton().focus()
 
-  await act()
+  await tryOrReturn()
 
   expect(screen.getByRole('alert')).toBe(message)
   expect(document.activeElement).toBe(tryAgainButton())
