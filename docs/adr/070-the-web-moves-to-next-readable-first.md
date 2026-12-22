@@ -847,32 +847,37 @@ export interface Send {
 
 export function useSend(request: () => Promise<SendOutcome>, onAccepted?: () => void): Send {
   const router = useRouter()
-  const [isSending, startSending] = useTransition()
+  const [isWaiting, setIsWaiting] = useState(false)
+  const [isReadingAgain, startReadingAgain] = useTransition()
   const [outcome, setOutcome] = useState<SendOutcome>()
   const isRequestInFlight = useRef(false)
 
-  const readScreenAgain = (): void => startSending(() => router.refresh())
+  const readScreenAgain = (): void => startReadingAgain(() => router.refresh())
   const goOn = onAccepted ?? readScreenAgain
 
-  const send = (): void => {
+  const send = async (): Promise<void> => {
     if (isRequestInFlight.current) {
       return
     }
     isRequestInFlight.current = true
+    setIsWaiting(true)
     setOutcome(undefined)
-    startSending(async () => {
-      const answered = await request()
-      isRequestInFlight.current = false
-      setOutcome(answered)
-      if (answered.kind === 'accepted') {
-        goOn()
-      }
-    })
+    const answered = await request()
+    isRequestInFlight.current = false
+    setIsWaiting(false)
+    setOutcome(answered)
+    if (answered.kind === 'accepted') {
+      goOn()
+    }
   }
 
-  return { isSending, outcome, send }
+  return { isSending: isWaiting || isReadingAgain, outcome, send: () => void send() }
 }
 ```
+
+The wait for the api is plain state, not a transition: React holds every
+later transition until an async one ends, and Next.js opens links in
+transitions, so a tab would not answer while the api is slow.
 
 A button that needs only "done" says:
 
