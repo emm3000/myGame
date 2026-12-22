@@ -135,6 +135,7 @@ export const scaffoldEs = (): string => `Spanish: a translation beside each new 
 export const scaffoldLabel = (): string => `Help language`
 export const scaffoldNone = (): string => `None: everything in English, with English definitions`
 export const settingsCardsKept = (): string => `Your words and progress stay as they are.`
+export const settingsLoading = (): string => `Reading your settings…`
 export const settingsSaved = (): string => `Saved.`
 export const settingsSaving = (): string => `Saving…`
 export const settingsThemeDark = (): string => `Dark`

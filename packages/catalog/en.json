@@ -436,6 +436,7 @@
   "scaffold.label": "Help language",
   "scaffold.none": "None: everything in English, with English definitions",
   "settings.cardsKept": "Your words and progress stay as they are.",
+  "settings.loading": "Reading your settings…",
   "settings.saved": "Saved.",
   "settings.saving": "Saving…",
   "settings.themeDark": "Dark",

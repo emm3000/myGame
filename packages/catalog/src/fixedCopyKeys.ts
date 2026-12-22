@@ -312,6 +312,7 @@ const fixedCopyKeyList = [
   'scaffold.label',
   'scaffold.none',
   'settings.cardsKept',
+  'settings.loading',
   'settings.saved',
   'settings.saving',
   'settings.themeDark',
