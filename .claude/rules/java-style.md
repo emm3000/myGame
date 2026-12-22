@@ -43,6 +43,11 @@ Source: the root `CLAUDE.md` and `kotlin-style.md`. This departs from Google 7.3
 
 - Google 5.2 and 5.3: packages lowercase and concatenated, no underscore (`learning.reviews.application.answer`); types `UpperCamelCase`; methods, fields and locals `lowerCamelCase`; `UPPER_SNAKE_CASE` for a `static final` deeply immutable constant. An acronym is a word: `PlayerId`, `HttpStatus`.
 - An accessor has no `get`: `card.schedule()`, as a record's is (JEP 395). *Own*, so a class and a record read alike.
+- A method in new code is named for a person, by the first step that fits. *Own*.
+  1. A method on the object that owns the data: `word.band()`.
+  2. A verb, when no object clearly owns it: `findNextStep(...)`, `countRetainedWords(...)`.
+  3. `*Of` only on a short private helper with one argument, never one call inside another: `causeOf(failure)`.
+- The JDK's factories keep their names: `List.of`, `List.copyOf`, `Enum.valueOf`.
 - An exception class ends in `Exception`, as the JDK's do. A refusal's class is its wire `kind` plus `Exception`, so `ReviewNotDueException` answers `ReviewNotDue` (ADR 038's kinds): *own*, so the advice reads as a table.
 - A test method's name follows `backend-testing.md`.
 
