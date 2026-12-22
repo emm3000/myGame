@@ -15,7 +15,7 @@ English for every identifier, file, directory, branch, commit and doc. Player-fa
 
 ## One word per concept
 
-A name says what the thing is for, not how it is built. One concept has one word across the repo (`fetch` and `load` and `get` do not all mean read). The role names by layer and the `*Of` grammar are in `typescript-style.md`.
+A name says what the thing is for, not how it is built. One concept has one word across the repo (`fetch` and `load` and `get` do not all mean read). TypeScript's role names by layer and its `*Of` grammar are in `typescript-style.md`.
 
 ## Content
 
