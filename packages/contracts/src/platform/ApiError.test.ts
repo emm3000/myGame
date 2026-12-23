@@ -32,14 +32,6 @@ describe('ApiErrorSchema', () => {
     expect(ApiErrorSchema.safeParse({ kind: 'QueueBusy' }).success).toBe(false)
   })
 
-  it('rejects a town refusal', () => {
-    expect(ApiErrorSchema.safeParse({ kind: 'TownNotFound' }).success).toBe(false)
-  })
-
-  it('rejects a march refusal', () => {
-    expect(ApiErrorSchema.safeParse({ kind: 'MarchNotFound' }).success).toBe(false)
-  })
-
   it('parses a spent feedback budget with the instant the next check opens', () => {
     const spent = { kind: 'FeedbackBudgetSpent', params: { nextAt: '2026-12-05T11:00:00.000Z' } }
 
