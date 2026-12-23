@@ -249,6 +249,45 @@ class ReviewTabViewModelTest {
     }
 
     @Test
+    fun `the words to work on are read again each time the tab reads the learner again`() = runTest {
+        answerWords(learnerWordsOf(deadline))
+        reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
+        answerWords(learnerWordsOf(deadline))
+
+        advanceTimeBy(5.minutes + 1.seconds)
+        runCurrent()
+
+        assertEquals(2 to 2, learner.readCount to words.readCount)
+    }
+
+    @Test
+    fun `a word that came due while the tab stayed open is no longer listed`() = runTest {
+        answerWords(learnerWordsOf(deadline, reason))
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
+        answerWords(learnerWordsOf(reason, keptCount = 1))
+
+        advanceTimeBy(5.minutes + 1.seconds)
+        runCurrent()
+
+        assertEquals(listOf("reason"), wordsShown(viewModel))
+    }
+
+    @Test
+    fun `a re-read of the words that fails draws no list older than the learner read on show`() = runTest {
+        answerWords(learnerWordsOf(deadline))
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
+        words.answerWords(LearnerWordsResult.Unreachable)
+
+        advanceTimeBy(5.minutes + 1.seconds)
+        runCurrent()
+
+        assertEquals(1 to null, dueOf(viewModel).count to contentOf(viewModel).toWorkOn)
+    }
+
+    @Test
     fun `a hidden tab stops reading the words`() = runTest {
         words.answerWords(LearnerWordsResult.Unreachable)
         val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 2)))

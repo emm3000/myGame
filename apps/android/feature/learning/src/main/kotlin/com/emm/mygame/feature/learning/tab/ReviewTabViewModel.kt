@@ -68,7 +68,6 @@ class ReviewTabViewModel(
     }
 
     private fun show() {
-        readToWorkOn()
         val last: LearnerSnapshot = shown ?: return readFirst()
         following?.cancel()
         following = viewModelScope.launch { follower.follow(last, firstReadAt = now()) }
@@ -81,7 +80,6 @@ class ReviewTabViewModel(
 
     private fun open() {
         _state.value = ReviewTabUiState.Loading
-        readToWorkOn()
         readFirst()
     }
 
@@ -98,10 +96,15 @@ class ReviewTabViewModel(
     private fun readToWorkOn() {
         readingWords?.cancel()
         readingWords = viewModelScope.launch {
-            val read: LearnerWords = readUntilReached(::readWords, onUnreachable = {}) ?: return@launch
-            toWorkOn = read.toWorkOnShown()
-            drawShown()
+            val read: LearnerWords =
+                readUntilReached(::readWords, onUnreachable = { drawToWorkOn(null) }) ?: return@launch
+            drawToWorkOn(read.toWorkOnShown())
         }
+    }
+
+    private fun drawToWorkOn(read: ReviewTabUiState.ToWorkOn?) {
+        toWorkOn = read
+        drawShown()
     }
 
     private fun drawShown() {
@@ -115,14 +118,16 @@ class ReviewTabViewModel(
             LearnerWordsResult.Unreachable -> ReadAnswer.Unreachable
         }
 
-    private suspend fun readLearner(): ReadAnswer<LearnerSnapshot> =
-        when (val answer: LearnerReadResult = learner.read()) {
+    private suspend fun readLearner(): ReadAnswer<LearnerSnapshot> {
+        readToWorkOn()
+        return when (val answer: LearnerReadResult = learner.read()) {
             is LearnerReadResult.Read -> {
                 gap = gapOf(answer.learner.readAt, clock)
                 ReadAnswer.Read(answer.learner)
             }
             LearnerReadResult.Unreachable -> ReadAnswer.Unreachable
         }
+    }
 
     private fun now(): Instant = serverNow(clock, gap)
 }
