@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WordListViewModelTest {
@@ -268,6 +269,20 @@ class WordListViewModelTest {
     }
 
     @Test
+    fun `on a phone whose clock runs ahead, the words are read at the server's next due instant`() = runTest {
+        words.answerWords(LearnerWordsResult.Read(oneOfEach))
+        shown(WordGroup.ToWorkOn, phoneStart = readInstant + 10.minutes)
+        words.answerWords(LearnerWordsResult.Read(oneOfEach))
+        learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+
+        advanceTimeBy(5.minutes)
+        val readBeforeDue: Int = words.readCount
+        runCurrent()
+
+        assertEquals(2 to 3, readBeforeDue to words.readCount)
+    }
+
+    @Test
     fun `a read again that fails says so and draws no word that may have come due`() = runTest {
         learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
         val viewModel: WordListViewModel = reading(oneOfEach, WordGroup.ToWorkOn)
@@ -331,13 +346,13 @@ class WordListViewModelTest {
         return shown(group)
     }
 
-    private fun TestScope.shown(group: WordGroup): WordListViewModel {
+    private fun TestScope.shown(group: WordGroup, phoneStart: Instant = readInstant): WordListViewModel {
         val viewModel = WordListViewModel(
             group = group,
             words = words,
             learner = learner,
             voice = voice,
-            clock = TestClock(testScheduler, readInstant),
+            clock = TestClock(testScheduler, phoneStart),
         )
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
