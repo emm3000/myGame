@@ -93,7 +93,8 @@ Review carries the count of reviews due, as Learn does today.
 - **Two topics, one path each**: *At work* and *Day to day*. The top of
   Home holds both names and stays in view, with how many lessons of the
   open topic are studied.
-- **Home opens on the topic of the next step**, scrolled to it.
+- **Home opens on the topic of the next step**, scrolled to it. While
+  the placement's offer is drawn, it opens at the top, on the offer.
 - **A lesson is a node** in one of three states, each told by its shape:
   *done* has a check, *now* has a ring, *later* has neither.
 - **A tap on a node opens its card** in place, one at a time. A lesson's
@@ -196,8 +197,8 @@ The practice takes its words from a read made as it opens, so a list
 left on the screen overnight practices nothing that is kept by then. It
 reads them again each time its screen returns from the background, draws
 no word until the answer, and goes on where it was left without a word
-that is kept by then. A word that comes back to its review returns to the list after it, while
-it still has two misses in its last six.
+that is kept by then. A word that comes back to its review returns to
+the list after it, while it still has two misses in its last six.
 
 ### 5. The end of the reviews
 
@@ -211,8 +212,9 @@ it still has two misses in its last six.
 
 **A missed word that is due again is not practiced.** The end reads
 `GET /words` as it opens, and the practice reads it again. A missed
-word that section 7 keeps back shows no sentence and stays out of the
-practice. With none left to practice, the way on is the next step.
+word that section 7 keeps back shows its meaning and when it comes back,
+without the English word or its sentence, and stays out of the practice.
+With none left to practice, the way on is the next step.
 
 **The end stays until the learner leaves it.** A word that comes due
 meanwhile adds a button and never replaces the screen.
@@ -260,8 +262,11 @@ they would never be shown.
 2. its next review is 8 hours away or more;
 3. it was missed at its last review, and is not due again yet.
 
-In every other case the api does not send the word, so no client can
-draw it. The screen says how many words are kept for their review.
+In every other case the api does not send the word in its own row, so no
+client can draw it there. The screen says how many words are kept for
+their review. The rule stops at that row: the sentences of other words
+and an open text are shown whole, a kept word in them included, since
+neither can be drawn with a word missing.
 
 - **8 hours is a judgment, not a finding.** No source read here gives
   the number. It keeps a night between an evening's practice and a
@@ -276,8 +281,9 @@ draw it. The screen says how many words are kept for their review.
 
 | The claim | The source | How strong here |
 |---|---|---|
-| Recalling a word keeps it longer than reading it again. So the words missed are worth another recall, and a review should not be primed | Rowland 2014, a meta-analysis, g = 0.50; read in full for `research.md`, section 2 | Strong in general. Mostly laboratory studies, few of them on a second language |
+| Recalling a word keeps it longer than reading it again. So the words missed are worth another recall | Rowland 2014, a meta-analysis, g = 0.50; read in full for `research.md`, section 2 | Strong in general. Mostly laboratory studies, few of them on a second language |
 | With the spacing controlled, reading again helps too. So *Study again* is not wasted | Soderstrom, Kerr and Bjork 2016, two experiments, the first with 64 students; read as a search summary, not the paper | Moderate, and weaker here |
+| A review should not be primed: a word read just before its recall earns a Good that is not the learner's | none; an inference from the row on recall, and Rowland 2014 is not cited for it | An inference |
 | Producing a word from memory beats repeating it after a voice. So *Out loud* hides the word first | Kang, Gollan and Pashler 2013; read in a secondary summary, not the paper | Moderate for single words. Weak for a sentence that was read a minute before |
 | Two misses of six, eight hours, ten words | none | A judgment, each tunable in content |
 | The path, the three parts, the bar, the popup | none | No claim |
@@ -301,7 +307,7 @@ over `players`, `cards`, `retained_lessons`, `band_starts` and
 | | `GET /lessons/{lessonId}` | `GET /words` |
 |---|---|---|
 | For | *Study again* | the lists, the practice and the end of the reviews |
-| Answers | `lessonId`; `words[]` of `wordId`, `word`, `support` and `frame` as spans with `isReadWord`; `keptCount` | `words[]` of `wordId`, `standing`, `word`, `meaning` and `sentence`, in spans of `text` and `isReadWord`; `toWorkOn[]` of `wordId`, `missed` and `of`, each also in `words[]`; `toWorkOnKeptCount`; `learnedLast[]`, at most two ids, each also in `words[]`; `keptCounts`, one for each of `recall`, `hold` and `retained` |
+| Answers | `lessonId`; `words[]` of `wordId`, `word`, `support` and `frame` as spans with `isReadWord`; `keptCount` | `words[]` of `wordId`, `standing`, `word`, `meaning` and `sentence`, the word's anchor frame whatever the stage, in spans of `text` and `isReadWord`; `toWorkOn[]` of `wordId`, `missed` and `of`, each also in `words[]`; `toWorkOnKeptCount`; `learnedLast[]`, at most two ids, each also in `words[]`; `keptCounts`, one for each of `recall`, `hold` and `retained` |
 | Reads | what `GET /learner` reads | `players`, `cards` and `review_log`, the last six ratings of each word |
 | Migration | none | none expected: `review_log_player_order` leads by player. The slice adds an index only if its measure asks for one |
 | Refuses | `LessonNotFound` | nothing |
@@ -309,11 +315,24 @@ over `players`, `cards`, `retained_lessons`, `band_starts` and
 How they keep the rules:
 
 - **N1**: the server applies section 7, picks and orders the words to
-  work on, and counts what it keeps back. The client draws. A *learned
-  in this sitting* is a standing that the server sent before and after.
+  work on, and counts what it keeps back. The client only draws, but for
+  the counts below. A *learned in this sitting* is a standing that the
+  server sent before and after.
 - **N2**: each is one call to the store, and neither writes.
 - **N3**: not measured, since this ticket has no database. Slices 5 and
   6 owe the figure. Slice 6 owes it over a log of 10 000 reviews.
+
+**The counts the phone computes**, each from what the server sent:
+
+| Where | The count | From |
+|---|---|---|
+| the end of the reviews | the words had at the first try, of the words answered | the verdicts of the sitting, which nobody stores |
+| the reviews | the reviews due, all of them or one lesson's | the cards of `GET /reviews` |
+| Home | the lessons studied in a topic, of its lessons | the lessons of `GET /learner` |
+| a lesson's card | its words kept back | its words whose `word` is null |
+| Me | each list's count | the words sent for the list, plus its kept count |
+| the practice of the missed words, all kept by then | the words kept back | the missed words it was opened with |
+| the words of a lesson, the placement | the place in the list, *Word 2 of 5* | the list's length |
 
 **Why not widen `GET /learner` instead.** Every screen reads it.
 Measured on trunk's content for a learner of `es` with 40 lessons, it
@@ -367,6 +386,8 @@ stays closed.
 
 | Review | Rating | Misses | Due next | 8 hours | One day |
 |---|---|---|---|---|---|
+| 12-16 09:00 | Good | 0 of 1 | 12-16 09:10 | never | never |
+| 12-16 09:10 | Good | 0 of 2 | 12-18 09:10 | 12-18 01:10 | 12-17 09:10 |
 | 12-18 09:10 | Again | 1 of 3 | 12-18 09:20 | until due, case 3 | the same |
 | 12-18 09:20 | Good | 1 of 4 | 12-19 09:20 | 12-19 01:20 | never |
 | 12-19 09:20 | Again | 2 of 5 | 12-19 09:30 | until due, case 3 | the same |
@@ -417,7 +438,7 @@ No reader needs ADR 057 for Android after this table. It follows ADR
 | The town's naming comes before the bar; since 2026-12-16 it is the Town tab's root, with the bar | dropped | with the town |
 | The ring in the header of a tab's root and of a place's page | dropped | Home's *N of N studied*, Me's counts |
 | No status line under a header; a running lesson is a row, its finish Learn's count | kept, the line | the row is dropped: no lesson runs |
-| **A task screen** draws no bar: the placement, a lesson's words, the reviews | kept | and the practice |
+| **A task screen** draws no bar: the placement, a lesson's words, the reviews | kept | and the practice. None reads the session on start. The two costs: a revoked session is caught at the next api call, and a help language changed on the web is redrawn at the next `GET /learner`, as Home's |
 | It keeps a back link in its header | changed | a lesson, its reviews and the practice draw a close button and the bar of parts. The placement and the reviews opened from Review keep the link |
 | It draws its way on in flow, at the foot of its content | kept | |
 | The holdout check is a task screen | dropped | by ADR 063 |
@@ -451,7 +472,7 @@ No reader needs ADR 057 for Android after this table. It follows ADR
 | Else it offers the frames of the words held | dropped | not drawn. Me's lists and *Study again* show the anchor frames |
 | Its guard: a word is offered once its next review is a day or more away | changed | section 7: 8 hours, or just missed |
 | Its guard: no word with no card | changed | a word not started shows its English on its lesson's card |
-| It offers the anchor frame and the later frames the stage admits, except the one the next recall shows (ADR 044) | changed | the anchor frame alone, so a later frame is new at its recall |
+| It offers the anchor frame and the later frames the stage admits, except the one the next recall shows (ADR 044) | changed | the anchor frame alone (`readingFrameOf`, `GET /words`). A recall takes a later frame the stage admits, and the anchor while it admits none (`recallFrameOf`), so a later frame is first met at a recall, may come back at another, and a recall may show the anchor again |
 | Every card-word token of a frame carries its own support (ADR 038) | changed | kept in a lesson and in *Study again*, for every token but the read word's. Dropped in a list and in the practice, whose `sentence` has no support, only the word's `meaning` beside it |
 | The read word's own token carries its support too, by its own card's level (2026-11-27) | dropped | the word's support stands beside the sentence in a lesson, and its meaning in a list |
 | The unit exception: none of a unit's own tokens carries a support, since the glosses of its single words are not its sense (2026-11-27) | kept | and now no exception: the read word's tokens carry none, a unit's or a word's |
@@ -461,7 +482,7 @@ No reader needs ADR 057 for Android after this table. It follows ADR
 | The server answers the list on read, from the cards and the clock | kept | section 9 |
 | Reading writes no rating, no card and no log row | kept | true of the practice too |
 | Its own route, an order fixed by UTC day, and ten words a read | dropped | on Android. `GET /frames` stays for the web. `toWorkOn` has an order and a ten of its own, section 4 |
-| In the day before the first recalls *Keep going* is empty | changed | Home is never empty. A list can be, and says why |
+| In the day before the first recalls *Keep going* is empty | changed | Home is never empty. A list can be, and says why. One emptied between Me's read and its own says *No words here right now.* |
 | **Town**'s grid, a place's page, `MyGamePlaceTile`, and the doors to Town News and the region map | dropped | by ADR 063 |
 | **The Report** is folded away, and its routes stay | dropped | by ADR 063 |
 | The reminder's offer is on Me, and its tap opens Today | changed | in Settings; its tap opens Home |
