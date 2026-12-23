@@ -18,8 +18,10 @@ import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.feature.learning.reviews.sentence.turnedTo
+import com.emm.mygame.feature.learning.reviews.sitting.EndClock
 import com.emm.mygame.feature.learning.reviews.sitting.EndReads
 import com.emm.mygame.feature.learning.reviews.sitting.Sitting
+import java.time.ZoneId
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.Job
@@ -37,6 +39,7 @@ class ReviewViewModel(
     words: LearnerWordsRepository,
     phoneVoice: PhoneVoice,
     private val clock: Clock,
+    zone: () -> ZoneId,
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<ReviewUiState> = MutableStateFlow(ReviewUiState.Loading)
@@ -45,7 +48,7 @@ class ReviewViewModel(
 
     private val voice = ReviewVoice(phoneVoice)
 
-    private val endReads = EndReads(learner, words, viewModelScope, { serverNow(clock, server.gap) }, ::follow)
+    private val endReads = EndReads(learner, words, viewModelScope, EndClock(clock, zone) { server.gap }, ::follow)
 
     val effects: Flow<ReviewEffect> = endReads.effects
 

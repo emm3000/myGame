@@ -11,7 +11,7 @@ import com.emm.mygame.feature.learning.reviews.ReviewEffect
 import com.emm.mygame.feature.learning.reviews.ReviewServerView
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.readTriedTwice
-import kotlin.time.Instant
+import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -26,7 +26,7 @@ internal class EndReads(
     private val learner: LearnerRepository,
     private val words: LearnerWordsRepository,
     private val scope: CoroutineScope,
-    private val now: () -> Instant,
+    private val clock: EndClock,
     private val onAnswer: ((ReviewServerView) -> ReviewServerView) -> Unit,
 ) {
 
@@ -82,8 +82,10 @@ internal class EndReads(
     private fun returnsOf(sitting: Sitting): Flow<Unit> = flow {
         emit(Unit)
         while (true) {
-            delay(sitting.nextMissedReturnIn(now()) ?: return@flow)
-            emit(Unit)
+            val returnIn: Duration = sitting.nextMissedReturnIn(clock.now()) ?: return@flow
+            val midnightIn: Duration = clock.midnightIn()
+            delay(minOf(returnIn, midnightIn))
+            if (midnightIn < returnIn) redraw() else emit(Unit)
         }
     }
 
@@ -93,7 +95,7 @@ internal class EndReads(
 
     private suspend fun readWords() {
         val answer: EndAnswer<LearnerWords> = words.readWords().toEndAnswer()
-        onAnswer { server: ReviewServerView -> server.wordsRead(answer, now()) }
+        onAnswer { server: ReviewServerView -> server.wordsRead(answer, clock.now()) }
     }
 
     private fun draw(start: ReviewUiState.LessonStart) {

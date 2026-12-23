@@ -19,6 +19,7 @@ import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.feature.learning.reviews.sentence.homeComparison
 import com.emm.mygame.feature.learning.reviews.sentence.homeSentence
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -107,6 +108,7 @@ class ReviewCutScreenTest {
                 FakeLearnerWordsRepository(),
                 FakePhoneVoice(canSpeak = true),
                 FirstReadClock,
+                zone = { ZoneOffset.UTC },
             )
         composeRule.setContent {
             MyGameTheme { ReviewRoute(dealt = DealtReviews.AllDue, navigation = nowhere, viewModel = viewModel) }

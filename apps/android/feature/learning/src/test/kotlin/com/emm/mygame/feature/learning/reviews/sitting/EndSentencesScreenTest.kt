@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.reviews.sitting
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -30,12 +31,18 @@ import com.emm.mygame.feature.learning.reviews.coffeeRecall
 import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.words.LearnedWord
-import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class EndSentencesScreenTest {
@@ -47,6 +54,10 @@ class EndSentencesScreenTest {
         ReviewUiState.ShownWord(meaning = sentCoffee.meaning, sentence = sentCoffee.sentence)
 
     private val english: LocaleList = LocaleList("en")
+
+    private val atEight: Instant = Instant.fromEpochMilliseconds(
+        LocalDateTime.of(2026, 12, 23, 8, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
+    )
 
     private fun drawLearned(vararg learned: LearnedWord, language: CopyLanguage? = null) {
         draw(endWithNoneMissed(wordCount = 2).copy(learned = learned.toList()), language)
@@ -77,6 +88,18 @@ class EndSentencesScreenTest {
         }
         composeRule.onAllNodes(hasText("coffee", substring = true), useUnmergedTree = true).assertCountEquals(0)
     }
+
+    private fun returnCoffeeIn(end: MutableState<ReviewUiState.NothingDue>, wait: Duration) {
+        composeRule.runOnIdle {
+            val sitting: ReviewUiState.SittingEnd = checkNotNull(end.value.sitting)
+            val waiting: ReviewUiState.MissedWord = sitting.missed.single().copy(remaining = wait, dueAt = atEight)
+            end.value = end.value.copy(sitting = sitting.copy(missed = listOf(waiting)))
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun goHomePosition(): Offset =
+        composeRule.onNode(hasText("Ir a Inicio", substring = true)).fetchSemanticsNode().positionInRoot
 
     private fun missedRowSize(): IntSize = composeRule.onNode(hasText("café")).fetchSemanticsNode().size
 
@@ -201,6 +224,21 @@ class EndSentencesScreenTest {
         drawMissedCoffee(shown = null)
 
         assertEquals("", drawn("café").wordsOf { style -> style.localeList != null })
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `nothing moves when a missed word's tomorrow becomes today`() {
+        val both = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both)
+        val end: MutableState<ReviewUiState.NothingDue> = drawMissedCoffee(shownCoffee, language = both)
+        returnCoffeeIn(end, 10.hours)
+        composeRule.onNode(hasText("mañana", substring = true), useUnmergedTree = true).assertExists()
+        val beforeMidnight: Pair<IntSize, Offset> = missedRowSize() to goHomePosition()
+
+        returnCoffeeIn(end, 8.hours)
+
+        composeRule.onAllNodes(hasText("mañana", substring = true), useUnmergedTree = true).assertCountEquals(0)
+        assertEquals(beforeMidnight, missedRowSize() to goHomePosition())
     }
 
     @Test

@@ -33,6 +33,8 @@ import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.TestClock
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
@@ -80,9 +82,10 @@ internal fun TestScope.openReview(
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     dealt: DealtReviews = DealtReviews.AllDue,
     words: FakeLearnerWordsRepository = FakeLearnerWordsRepository(),
+    zone: ZoneId = ZoneOffset.UTC,
 ): ReviewViewModel {
     val viewModel: ReviewViewModel =
-        ReviewViewModel(dealt, learning, learner, words, voice, TestClock(testScheduler, deviceNow))
+        ReviewViewModel(dealt, learning, learner, words, voice, TestClock(testScheduler, deviceNow), { zone })
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
