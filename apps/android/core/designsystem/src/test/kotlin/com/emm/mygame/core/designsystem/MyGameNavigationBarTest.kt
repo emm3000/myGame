@@ -30,12 +30,13 @@ private const val MEASURED_TOLERANCE: Float = 1f
 
 private fun spanish(text: String): MyGameLabel = MyGameLabel(text = text, translation = null)
 
-private val scaffolded: List<MyGameLabel> = listOf(
-    MyGameLabel(text = "Today", translation = "Hoy"),
-    MyGameLabel(text = "Town", translation = "Pueblo"),
-    MyGameLabel(text = "Learn", translation = "Aprender"),
-    MyGameLabel(text = "Me", translation = "Yo"),
-)
+private val home: MyGameLabel = MyGameLabel(text = "Home", translation = "Inicio")
+
+private val review: MyGameLabel = MyGameLabel(text = "Review", translation = "Repaso")
+
+private val me: MyGameLabel = MyGameLabel(text = "Me", translation = "Yo")
+
+private val scaffolded: List<MyGameLabel> = listOf(home, review, me)
 
 private val threeDue: MyGameNavigationCount =
     MyGameNavigationCount(drawn = "3", label = MyGameLabel(text = "Reviews due: 3", translation = null))
@@ -54,8 +55,8 @@ class MyGameNavigationBarTest {
                     items = MyGameNavigationItems(
                         listOf(
                             MyGameNavigationItem(
-                                label = MyGameLabel(text = "Learn", translation = null),
-                                icon = MyGameIcons.learn,
+                                label = MyGameLabel(text = "Review", translation = null),
+                                icon = MyGameIcons.review,
                                 isOpen = false,
                                 onClick = {},
                                 count = MyGameNavigationCount(
@@ -69,20 +70,19 @@ class MyGameNavigationBarTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Learn, Reviews due: 5").assertExists()
+        composeRule.onNodeWithContentDescription("Review, Reviews due: 5").assertExists()
     }
 
     @Test
-    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    @Config(qualifiers = "+w240dp-h640dp", fontScale = 2.0f)
     fun `a label too wide for its tab at the largest font keeps one line`() {
         composeRule.setContent {
             MyGameTheme {
                 MyGameNavigationBar(
                     items = MyGameNavigationItems(
                         listOf(
-                            MyGameNavigationItem(spanish("Hoy"), MyGameIcons.home, isOpen = true, onClick = {}),
-                            MyGameNavigationItem(spanish("Pueblo"), MyGameIcons.learn, isOpen = false, onClick = {}),
-                            MyGameNavigationItem(spanish("Aprender"), MyGameIcons.learn, isOpen = false, onClick = {}),
+                            MyGameNavigationItem(spanish("Inicio"), MyGameIcons.home, isOpen = true, onClick = {}),
+                            MyGameNavigationItem(spanish("Repaso"), MyGameIcons.review, isOpen = false, onClick = {}),
                             MyGameNavigationItem(spanish("Yo"), MyGameIcons.me, isOpen = false, onClick = {}),
                         ),
                     ),
@@ -91,21 +91,21 @@ class MyGameNavigationBarTest {
         }
 
         val oneLineTab: Float = composeRule.onNodeWithContentDescription("Yo").getBoundsInRoot().height.value
-        val widestTab: Float = composeRule.onNodeWithContentDescription("Aprender").getBoundsInRoot().height.value
+        val widestTab: Float = composeRule.onNodeWithContentDescription("Repaso").getBoundsInRoot().height.value
 
         assertTrue("$widestTab dp against $oneLineTab dp", widestTab <= oneLineTab + MEASURED_TOLERANCE)
     }
 
     @Test
-    @Config(qualifiers = "es-w360dp-h640dp", fontScale = 2.0f)
-    fun `at the largest font in Spanish the four labels keep one size and a gap between neighbours`() {
+    @Config(qualifiers = "es-w240dp-h640dp", fontScale = 2.0f)
+    fun `at the largest font in Spanish the three labels keep one size and a gap between neighbours`() {
         setScaffoldedBar()
 
         val labels: List<DpRect> = scaffolded.map { label: MyGameLabel ->
             composeRule.onNodeWithTag(navigationLabelTagOf(label), useUnmergedTree = true).getBoundsInRoot()
         }
         val heights: Set<Float> = labels.map { label: DpRect -> label.height.value }.toSet()
-        assertEquals("one height for four labels of two lines", 1, heights.size)
+        assertEquals("one height for three labels of two lines", 1, heights.size)
         labels.zipWithNext { left: DpRect, right: DpRect ->
             val gap: Float = right.left.value - left.right.value
             assertTrue("$gap dp between $left and $right", gap >= MyGameSpacing.step2.value - MEASURED_TOLERANCE)
@@ -114,16 +114,16 @@ class MyGameNavigationBarTest {
 
     @Test
     @Config(qualifiers = "es-w360dp-h640dp")
-    fun `at the default font the four tabs share the bar equally`() {
+    fun `at the default font the three tabs share the bar equally`() {
         setScaffoldedBar()
 
         val widths: List<Float> = scaffolded.map { label: MyGameLabel -> tabBoundsOf(label).width.value }
 
-        assertEquals(listOf(90f, 90f, 90f, 90f), widths)
+        assertEquals(listOf(120f, 120f, 120f), widths)
     }
 
     @Test
-    @Config(qualifiers = "es-w320dp-h640dp", fontScale = 2.0f)
+    @Config(qualifiers = "es-w200dp-h640dp", fontScale = 2.0f)
     fun `at the largest font on a bar too narrow for every label each tab keeps a touch target`() {
         setScaffoldedBar()
 
@@ -138,15 +138,17 @@ class MyGameNavigationBarTest {
             MyGameTheme {
                 MyGameNavigationBar(
                     items = MyGameNavigationItems(
-                        scaffolded.map { label: MyGameLabel ->
+                        listOf(
+                            MyGameNavigationItem(home, MyGameIcons.home, isOpen = false, onClick = {}),
                             MyGameNavigationItem(
-                                label = label,
-                                icon = MyGameIcons.learn,
-                                isOpen = label.text == "Learn",
+                                label = review,
+                                icon = MyGameIcons.review,
+                                isOpen = true,
                                 onClick = {},
-                                count = threeDue.takeIf { label.text == "Learn" },
-                            )
-                        },
+                                count = threeDue,
+                            ),
+                            MyGameNavigationItem(me, MyGameIcons.me, isOpen = false, onClick = {}),
+                        ),
                     ),
                 )
             }

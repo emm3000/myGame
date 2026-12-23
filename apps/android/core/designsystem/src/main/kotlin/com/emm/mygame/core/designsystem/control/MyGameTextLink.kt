@@ -114,7 +114,7 @@ internal fun MyGameTextTarget(
 @Composable
 private fun MyGameTextLinkPreview() {
     MyGamePreviewSurface {
-        MyGameTextLink(label = "Open the news", onClick = {})
+        MyGameTextLink(label = "See all your words", onClick = {})
         MyGameTextLink(label = "Sign out", isBusy = true, busyDescription = "Signing out", onClick = {})
     }
 }

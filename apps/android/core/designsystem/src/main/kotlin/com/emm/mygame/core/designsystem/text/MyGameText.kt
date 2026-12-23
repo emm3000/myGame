@@ -49,12 +49,12 @@ fun MyGameText(
 @Composable
 private fun MyGameTextPreview() {
     MyGamePreviewSurface {
-        MyGameText(text = "Maple Hollow", style = MyGameTypography.title, color = MyGameTheme.colors.ink)
+        MyGameText(text = "At the market", style = MyGameTypography.title, color = MyGameTheme.colors.ink)
         MyGameText(text = "The bakery opens at seven.", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
         MyGameText(
             text = buildAnnotatedString {
                 append("Say ")
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("harvest") }
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("schedule") }
                 append(" out loud.")
             },
             style = MyGameTypography.body,

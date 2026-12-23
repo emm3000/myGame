@@ -31,7 +31,7 @@ class MyGameBackLinkTest {
         composeRule.setContent {
             MyGameTheme {
                 Box(modifier = Modifier.background(MyGameTheme.colors.surface)) {
-                    MyGameBackLink(label = "Town", isEnabled = true, onClick = {})
+                    MyGameBackLink(label = "Home", isEnabled = true, onClick = {})
                 }
             }
         }
@@ -49,7 +49,7 @@ class MyGameBackLinkTest {
         composeRule.setContent {
             MyGameTheme {
                 Box(modifier = Modifier.background(MyGameTheme.colors.surface)) {
-                    MyGameBackLink(label = "Town", isEnabled = false, onClick = {})
+                    MyGameBackLink(label = "Home", isEnabled = false, onClick = {})
                 }
             }
         }

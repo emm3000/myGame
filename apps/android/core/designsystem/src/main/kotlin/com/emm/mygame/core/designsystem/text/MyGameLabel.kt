@@ -108,13 +108,13 @@ private fun MyGameLabelPreview() {
             onClick = {},
         )
         MyGameOutlinedButton(
-            label = MyGameLabel(text = "Close the news", translation = "Cerrar las noticias"),
+            label = MyGameLabel(text = "Close the lesson", translation = "Cerrar la lección"),
             isBusy = false,
             busyDescription = MyGameLabel(text = "Waiting", translation = null),
             onClick = {},
         )
-        MyGameTextLink(label = MyGameLabel(text = "All the news", translation = "Todas las noticias"), onClick = {})
-        MyGameBackLink(label = MyGameLabel(text = "Town", translation = "Pueblo"), isEnabled = true, onClick = {})
+        MyGameTextLink(label = MyGameLabel(text = "All your words", translation = "Todas tus palabras"), onClick = {})
+        MyGameBackLink(label = MyGameLabel(text = "Home", translation = "Inicio"), isEnabled = true, onClick = {})
     }
 }
 

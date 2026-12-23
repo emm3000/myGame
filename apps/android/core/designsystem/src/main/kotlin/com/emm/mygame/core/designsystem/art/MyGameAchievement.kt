@@ -32,7 +32,7 @@ private fun MyGameAchievementPreview() {
     MyGamePreviewSurface {
         MyGameAchievement {
             MyGameMetaText(text = "Today, 9:40 AM", color = MyGameTheme.colors.onBlockMuted)
-            MyGameText(text = "Farm: now level 2.", style = MyGameTypography.body, color = MyGameTheme.colors.onBlock)
+            MyGameText(text = "Learned: schedule.", style = MyGameTypography.body, color = MyGameTheme.colors.onBlock)
         }
     }
 }

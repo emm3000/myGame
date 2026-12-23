@@ -65,9 +65,9 @@ class MyGameControlsTest {
 
     @Test
     fun `gives the back link control height`() {
-        show { MyGameBackLink(label = "Town", isEnabled = true, onClick = {}) }
+        show { MyGameBackLink(label = "Home", isEnabled = true, onClick = {}) }
 
-        composeRule.onNodeWithText("Town").assertHeightIsEqualTo(MyGameSizes.control)
+        composeRule.onNodeWithText("Home").assertHeightIsEqualTo(MyGameSizes.control)
     }
 
     @Test
@@ -86,23 +86,23 @@ class MyGameControlsTest {
 
     @Test
     fun `gives an outlined pill secondary height`() {
-        show { MyGameOutlinedButton(label = "School", isBusy = false, busyDescription = "Waiting", onClick = {}) }
+        show { MyGameOutlinedButton(label = "Lessons", isBusy = false, busyDescription = "Waiting", onClick = {}) }
 
         composeRule.onNodeWithTag(OUTLINED_PILL).assertHeightIsEqualTo(MyGameSizes.secondary)
     }
 
     @Test
     fun `reads a meta label to TalkBack in its original case`() {
-        show { MyGameMetaText(text = "Riverton", color = MyGameTheme.colors.inkMuted) }
+        show { MyGameMetaText(text = "New words", color = MyGameTheme.colors.inkMuted) }
 
-        composeRule.onNodeWithText("RIVERTON").assert(hasContentDescription("Riverton"))
+        composeRule.onNodeWithText("NEW WORDS").assert(hasContentDescription("New words"))
     }
 
     @Test
     fun `refuses a tap on a disabled back link`() {
-        show { MyGameBackLink(label = "Town", isEnabled = false, onClick = { taps += 1 }) }
+        show { MyGameBackLink(label = "Home", isEnabled = false, onClick = { taps += 1 }) }
 
-        composeRule.onNodeWithText("Town").assertIsNotEnabled().performClick()
+        composeRule.onNodeWithText("Home").assertIsNotEnabled().performClick()
 
         assertEquals(0, taps)
     }
@@ -194,29 +194,29 @@ class MyGameControlsTest {
 
     @Test
     fun `draws the back link's label in ink`() {
-        show { MyGameBackLink(label = "Town", isEnabled = true, onClick = {}) }
+        show { MyGameBackLink(label = "Home", isEnabled = true, onClick = {}) }
 
-        assertEquals(MyGameTypography.label.copy(color = lightColors.ink), styleOf("Town"))
+        assertEquals(MyGameTypography.label.copy(color = lightColors.ink), styleOf("Home"))
     }
 
     @Test
     fun `draws a disabled back link's label in muted ink`() {
-        show { MyGameBackLink(label = "Town", isEnabled = false, onClick = {}) }
+        show { MyGameBackLink(label = "Home", isEnabled = false, onClick = {}) }
 
-        assertEquals(lightColors.inkMuted, styleOf("Town").color)
+        assertEquals(lightColors.inkMuted, styleOf("Home").color)
     }
 
     @Test
     fun `draws the back link's text in its own case`() {
-        show { MyGameBackLink(label = "Town", isEnabled = true, onClick = {}) }
+        show { MyGameBackLink(label = "Home", isEnabled = true, onClick = {}) }
 
-        composeRule.onAllNodesWithText("TOWN", useUnmergedTree = true).assertCountEquals(0)
-        composeRule.onNodeWithText("Town", useUnmergedTree = true).assertExists()
+        composeRule.onAllNodesWithText("HOME", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onNodeWithText("Home", useUnmergedTree = true).assertExists()
     }
 
     @Test
     fun `draws no meta text inside the back link`() {
-        show { MyGameBackLink(label = "Town", isEnabled = true, onClick = {}) }
+        show { MyGameBackLink(label = "Home", isEnabled = true, onClick = {}) }
 
         assertNoMetaTextInsideAClickable()
     }
@@ -230,7 +230,7 @@ class MyGameControlsTest {
 
     @Test
     fun `draws no meta text inside the error banner's link`() {
-        show { MyGameErrorBanner(message = "We could not read your town.", actionLabel = "Try again", onAction = {}) }
+        show { MyGameErrorBanner(message = "We could not read your words.", actionLabel = "Try again", onAction = {}) }
 
         assertNoMetaTextInsideAClickable()
     }
@@ -265,7 +265,7 @@ class MyGameControlsTest {
 
     @Test
     fun `gives an outlined button the md corners`() {
-        show { MyGameOutlinedButton(label = "School", isBusy = false, busyDescription = "Waiting", onClick = {}) }
+        show { MyGameOutlinedButton(label = "Lessons", isBusy = false, busyDescription = "Waiting", onClick = {}) }
 
         composeRule
             .onNodeWithTag(OUTLINED_PILL)

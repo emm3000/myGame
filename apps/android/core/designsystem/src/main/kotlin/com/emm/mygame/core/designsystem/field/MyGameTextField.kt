@@ -176,13 +176,13 @@ private fun MyGameTextFieldPreview(@PreviewParameter(TextFieldStates::class) sta
 private fun MyGameTextFieldTranslatedPreview() {
     MyGamePreviewSurface {
         MyGameTextField(
-            value = "Riverton",
-            label = MyGameLabel(text = "Town name", translation = "Nombre del pueblo"),
+            value = "schedule",
+            label = MyGameLabel(text = "Your answer", translation = "Tu respuesta"),
             isSecret = false,
             isReadOnly = false,
             keyboardOptions = KeyboardOptions.Default,
             onValueChange = {},
-            supportingText = MyGameLabel(text = "3 at home", translation = "3 en casa"),
+            supportingText = MyGameLabel(text = "One word", translation = "Una palabra"),
         )
     }
 }

@@ -96,12 +96,12 @@ class MyGameLabelTest {
 
     @Test
     fun `draws a translated back link as English over Spanish inside its control height`() {
-        show { MyGameBackLink(label = MyGameLabel("Town", "Pueblo"), isEnabled = true, onClick = {}) }
+        show { MyGameBackLink(label = MyGameLabel("Home", "Inicio"), isEnabled = true, onClick = {}) }
 
-        val englishLine: DpRect = unmerged("Town")
-        val spanishLine: DpRect = unmerged("Pueblo")
+        val englishLine: DpRect = unmerged("Home")
+        val spanishLine: DpRect = unmerged("Inicio")
         assertTrue(englishLine.bottom <= spanishLine.top)
-        composeRule.onNodeWithText("Town").assertHeightIsAtLeast(MyGameSizes.control)
+        composeRule.onNodeWithText("Home").assertHeightIsAtLeast(MyGameSizes.control)
     }
 
     @Test
@@ -174,11 +174,11 @@ class MyGameLabelTest {
 
     @Test
     fun `draws a translated supporting line as English over its Spanish translation line`() {
-        show { FieldSupported(supportingText = MyGameLabel(text = "3 at home", translation = "3 en casa")) }
+        show { FieldSupported(supportingText = MyGameLabel(text = "One word", translation = "Una palabra")) }
 
-        assertTrue(unmerged("3 at home").bottom <= unmerged("3 en casa").top)
-        assertEquals(MyGameTypography.body.fontSize, styleOf("3 at home").fontSize)
-        assertEquals(MyGameTypography.caption.fontSize, styleOf("3 en casa").fontSize)
+        assertTrue(unmerged("One word").bottom <= unmerged("Una palabra").top)
+        assertEquals(MyGameTypography.body.fontSize, styleOf("One word").fontSize)
+        assertEquals(MyGameTypography.caption.fontSize, styleOf("Una palabra").fontSize)
     }
 
     @Test
@@ -293,7 +293,7 @@ private fun FieldLabelled(label: MyGameLabel) {
 private fun FieldSupported(supportingText: MyGameLabel) {
     MyGameTextField(
         value = "",
-        label = MyGameLabel(text = "Workers", translation = "Trabajadores"),
+        label = MyGameLabel(text = "Your answer", translation = "Tu respuesta"),
         isSecret = false,
         isReadOnly = false,
         keyboardOptions = KeyboardOptions.Default,

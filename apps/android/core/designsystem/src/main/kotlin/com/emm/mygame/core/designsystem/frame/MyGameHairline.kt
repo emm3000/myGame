@@ -31,7 +31,7 @@ fun MyGameHairline(modifier: Modifier = Modifier) {
 @Composable
 private fun MyGameHairlinePreview() {
     MyGamePreviewSurface {
-        MyGameText(text = "The farm reached level 2.", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
+        MyGameText(text = "You learned two words today.", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
         MyGameHairline()
         MyGameText(text = "Three new words to review.", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
     }

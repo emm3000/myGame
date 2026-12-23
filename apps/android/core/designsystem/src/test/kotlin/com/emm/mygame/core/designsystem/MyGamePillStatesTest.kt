@@ -22,11 +22,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private const val BUILD: String = "Build level 2"
+private const val START_REVIEWS: String = "Start the reviews"
 
-private const val SENDING: String = "Sending to the town"
+private const val OPENING: String = "Opening the reviews"
 
-private const val SHORT_OF_FOOD: String = "You need 40 more food. Ready in 24 min."
+private const val NO_REVIEWS_DUE: String = "No reviews due now. Next review in 24 min."
 
 @RunWith(RobolectricTestRunner::class)
 class MyGamePillStatesTest {
@@ -38,9 +38,9 @@ class MyGamePillStatesTest {
         composeRule.setContent {
             MyGameTheme {
                 MyGameOutlinedButton(
-                    label = MyGameLabel(text = BUILD, translation = null),
+                    label = MyGameLabel(text = START_REVIEWS, translation = null),
                     isBusy = isBusy,
-                    busyDescription = MyGameLabel(text = SENDING, translation = null),
+                    busyDescription = MyGameLabel(text = OPENING, translation = null),
                     onClick = {},
                     blockedReason = blockedReason?.let { reason: String ->
                         MyGameLabel(text = reason, translation = null)
@@ -82,12 +82,12 @@ class MyGamePillStatesTest {
     fun `a working button says what is happening in view`() {
         show(isBusy = true, blockedReason = null)
 
-        composeRule.onNodeWithText(SENDING, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText(OPENING, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
     fun `a blocked button draws a lock inside its edge`() {
-        show(isBusy = false, blockedReason = SHORT_OF_FOOD)
+        show(isBusy = false, blockedReason = NO_REVIEWS_DUE)
 
         composeRule
             .onNode(hasTestTag(BLOCKED_LOCK) and hasAnyAncestor(hasTestTag(OUTLINED_PILL)), useUnmergedTree = true)
@@ -96,9 +96,9 @@ class MyGamePillStatesTest {
 
     @Test
     fun `a blocked button draws its reason and what lifts it in view`() {
-        show(isBusy = false, blockedReason = SHORT_OF_FOOD)
+        show(isBusy = false, blockedReason = NO_REVIEWS_DUE)
 
-        composeRule.onNodeWithText(SHORT_OF_FOOD, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText(NO_REVIEWS_DUE, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -107,7 +107,7 @@ class MyGamePillStatesTest {
 
         composeRule.onNodeWithTag(WORKING_DOTS, useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag(BLOCKED_LOCK, useUnmergedTree = true).assertDoesNotExist()
-        composeRule.onNode(hasText(SENDING), useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNode(hasText(OPENING), useUnmergedTree = true).assertDoesNotExist()
     }
 
     private companion object {

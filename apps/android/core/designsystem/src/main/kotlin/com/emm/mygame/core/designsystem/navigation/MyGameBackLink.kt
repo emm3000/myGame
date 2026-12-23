@@ -50,7 +50,7 @@ fun MyGameBackLink(label: MyGameLabel, isEnabled: Boolean, onClick: () -> Unit, 
 @Composable
 private fun MyGameBackLinkPreview() {
     MyGamePreviewSurface {
-        MyGameBackLink(label = "Town", isEnabled = true, onClick = {})
-        MyGameBackLink(label = "Town", isEnabled = false, onClick = {})
+        MyGameBackLink(label = "Home", isEnabled = true, onClick = {})
+        MyGameBackLink(label = "Home", isEnabled = false, onClick = {})
     }
 }

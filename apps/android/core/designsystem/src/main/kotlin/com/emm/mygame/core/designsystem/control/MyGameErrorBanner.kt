@@ -78,7 +78,7 @@ fun MyGameErrorBanner(
 @Composable
 private fun MyGameErrorBannerPreview() {
     MyGamePreviewSurface {
-        MyGameErrorBanner(message = "We could not read your town.", actionLabel = "Try again", onAction = {})
+        MyGameErrorBanner(message = "We could not read your words.", actionLabel = "Try again", onAction = {})
         MyGameErrorBanner(
             message = MyGameLabel(text = "We could not read your reviews.", translation = "No pudimos leer tu repaso."),
             actionLabel = MyGameLabel(text = "Try again", translation = "Intentar de nuevo"),
