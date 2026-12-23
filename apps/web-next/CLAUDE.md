@@ -11,5 +11,5 @@ The web on Next.js, growing beside `apps/web` until slice 10 of ADR 070 replaces
 ## Gotchas
 
 - The address of `/api/*` is fixed at build. `start` refuses to run without `API_URL` but ignores a new value: build again.
-- `src/design-system/tokens.ts` is a copy. Edit `apps/web/src/design/tokens.ts`, then copy it here: Android's values are written from that one.
+- Android's values are written from `src/design-system/tokens.ts`, and its drawings from `android-export/places/`. After editing one, run `pnpm --filter @mygame/web-next tokens` or `drawables`: a test fails until you do. `apps/web` holds a copy of `tokens.ts`: copy the change there.
 - The tokens replace Tailwind's default colors and spacing, so `bg-red-500` or `p-7` emit nothing and nothing fails.
