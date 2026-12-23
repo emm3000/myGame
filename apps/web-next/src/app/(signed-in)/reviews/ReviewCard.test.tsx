@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { formatQuantity } from '@/design-system/formatQuantity'
 import { markedLinesOf } from '@/design-system/markedLinesOf.testSupport'
 import { goTo } from '@/testing/fakeNavigation.testSupport'
+import { isBefore } from '@/testing/isBefore.testSupport'
 import {
   type FakeApi,
   knownLearner,
@@ -76,9 +77,6 @@ const spokenCount = (): Element | null => document.querySelector('main [aria-liv
 const progressLine = (): HTMLElement => screen.getByRole('progressbar', { hidden: true })
 
 const percentDone = (): string | null => progressLine().getAttribute('aria-valuenow')
-
-const isBefore = (earlier: Element, later: Element): boolean =>
-  (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
 const goButtons = (): number => document.querySelectorAll('main [data-tone="go"]').length
 

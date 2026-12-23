@@ -4,6 +4,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { CopyLanguage } from '@/copy/playerCopyOf'
 import { lessonOf } from '@/learner/learnerAt.testSupport'
+import { isBefore } from '@/testing/isBefore.testSupport'
 import { reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import {
   lessonRow,
@@ -19,9 +20,6 @@ const openLearnOf = async (overrides: Partial<LearnerOverview> = {}): Promise<vo
   startFakeApi({ learner: secondLessonNext(overrides) })
   await openLearn()
 }
-
-const isBefore = (earlier: Element, later: Element): boolean =>
-  (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
 const everyLessonStudied = [1, 2].map((number) => lessonOf(number, { isStudied: true }))
 

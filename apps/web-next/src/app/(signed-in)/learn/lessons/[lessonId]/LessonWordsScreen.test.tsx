@@ -1,6 +1,7 @@
 import { en, es } from '@mygame/catalog'
 import { screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
+import { isBefore } from '@/testing/isBefore.testSupport'
 import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { fakeBrowserVoice } from '@/voice/fakeBrowserVoice.testSupport'
 import {
@@ -17,9 +18,6 @@ import {
   wordHeading,
   wordPosition,
 } from './openLesson.testSupport'
-
-const isBefore = (earlier: Element, later: Element): boolean =>
-  (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
 const progressLine = (): HTMLElement =>
   within(screen.getByRole('main')).getByRole('progressbar', { hidden: true })
