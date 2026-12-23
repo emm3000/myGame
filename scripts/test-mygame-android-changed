@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+refuse() {
+  echo "refusing to go on: $1" >&2
+  exit 70
+}
+
+unset CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+
+repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P) || refuse "cd to the repository failed"
+android_changed="$repo_dir/.github/scripts/android-changed.sh"
+[ -f "$android_changed" ] || refuse "$android_changed is missing"
+
+temp_base=$(cd "${TMPDIR:-/tmp}" && pwd -P) || refuse "cd to the temporary folder failed"
+sandbox=$(mktemp -d "$temp_base/android-changed-test.XXXXXX") || refuse "mktemp -d failed for the sandbox"
+case $sandbox in
+  "$temp_base"/android-changed-test.?*) ;;
+  *) refuse "the sandbox '$sandbox' is not under $temp_base" ;;
+esac
+[ -d "$sandbox" ] || refuse "the sandbox '$sandbox' is not a directory"
+trap 'rm -rf "$sandbox"' EXIT
+
+export GIT_CEILING_DIRECTORIES="$sandbox"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@mygame.local
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@mygame.local
+
+web=apps/web-next
+android_file=apps/android/app/build.gradle.kts
+android_inputs=(
+  "$android_file"
+  apps/api/openapi.json
+  "$web/android-export/tokens/kotlinColorsOf.ts"
+  "$web/src/design-system/numberBefore.ts"
+  "$web/src/design-system/tokens.ts"
+  packages/catalog/en.json
+  packages/domain/src/town/projection-cases.json
+)
+outside_file="$web/src/design-system/Button.tsx"
+outside_file_sorting_first=CONTEXT.md
+outside_file_sorting_last=pnpm-lock.yaml
+workflow=.github/workflows/ci.yml
+unknown_sha=1111111111111111111111111111111111111111
+
+failures=0
+status=0
+out=""
+base=""
+tree=""
+
+fresh_tree() {
+  tree=$(mktemp -d "$sandbox/tree.XXXXXX") || refuse "mktemp -d failed for a tree"
+  case $tree in
+    "$sandbox"/tree.?*) ;;
+    *) refuse "the tree '$tree' is not under $sandbox" ;;
+  esac
+  git -C "$tree" init -q || refuse "git init failed"
+  write "$android_file"
+  commit
+  base=$(git -C "$tree" rev-parse HEAD) || refuse "git rev-parse failed"
+}
+
+write() {
+  mkdir -p "$(dirname "$tree/$1")" || refuse "mkdir failed for $1"
+  printf 'change\n' >>"$tree/$1" || refuse "the write of $1 failed"
+}
+
+commit() {
+  git -C "$tree" add -A || refuse "git add failed"
+  git -C "$tree" commit -q -m change || refuse "git commit failed"
+}
+
+decide() {
+  status=0
+  out=$(cd "$tree" && /usr/bin/timeout -k 1 20 bash "$android_changed" "$@" 2>"$sandbox/stderr") || status=$?
+}
+
+expect() {
+  [ "$status" -eq 0 ] && [ "$out" = "$1" ] && return 0
+  printf "expected '%s', got '%s', exit %s\n" "$1" "$out" "$status" >&2
+  return 1
+}
+
+change() {
+  local file
+  fresh_tree
+  for file in "$@"; do
+    write "$file"
+  done
+  commit
+}
+
+runs_on_an_android_input() {
+  change "$1"
+  decide "$base" HEAD
+  expect true
+}
+
+runs_on_an_android_input_between_files_outside_the_list() {
+  change "$outside_file_sorting_first" "$android_file" "$outside_file_sorting_last"
+  decide "$base" HEAD
+  expect true
+}
+
+runs_on_an_android_input_moved_outside_the_list() {
+  fresh_tree
+  mkdir "$tree/docs" || refuse "mkdir failed for docs"
+  git -C "$tree" mv "$android_file" docs/build.gradle.kts || refuse "git mv failed"
+  commit
+  decide "$base" HEAD
+  expect true
+}
+
+skips_a_file_outside_the_list() {
+  change "$outside_file"
+  decide "$base" HEAD "$workflow"
+  expect false
+}
+
+runs_on_the_workflow_file_it_is_given() {
+  change "$workflow"
+  decide "$base" HEAD "$workflow"
+  expect true
+}
+
+skips_a_workflow_file_it_is_not_given() {
+  change "$workflow"
+  decide "$base" HEAD
+  expect false
+}
+
+runs_without_a_base() {
+  change "$outside_file"
+  decide "" HEAD
+  expect true
+}
+
+runs_on_an_unknown_base() {
+  change "$outside_file"
+  decide "$unknown_sha" HEAD
+  expect true
+}
+
+runs_on_a_failed_diff() {
+  change "$outside_file"
+  decide "$base" "$unknown_sha"
+  expect true
+}
+
+run() {
+  if "$@"; then
+    echo "ok   $*"
+  else
+    echo "FAIL $*" >&2
+    failures=$((failures + 1))
+  fi
+}
+
+for input in "${android_inputs[@]}"; do
+  run runs_on_an_android_input "$input"
+done
+run runs_on_an_android_input_between_files_outside_the_list
+run runs_on_an_android_input_moved_outside_the_list
+run skips_a_file_outside_the_list
+run runs_on_the_workflow_file_it_is_given
+run skips_a_workflow_file_it_is_not_given
+run runs_without_a_base
+run runs_on_an_unknown_base
+run runs_on_a_failed_diff
+[ "$failures" -eq 0 ]
