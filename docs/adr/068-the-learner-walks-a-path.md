@@ -220,8 +220,8 @@ none left to practice, the way on is the next step.
 **The end stays until the learner leaves it.** A word that comes due
 meanwhile adds a button and never replaces the screen. While the way on
 is *Study lesson N*, that word outlines it where it stands and adds
-*Start the reviews* filled under it, since Home's now is the reviews by
-then; nothing moves under the learner's finger (#2849, question 1).
+*Start the reviews* filled under *Go home*, since Home's now is the
+reviews by then, and moves neither button (#2849, question 1).
 
 ### 6. Me and Settings
 

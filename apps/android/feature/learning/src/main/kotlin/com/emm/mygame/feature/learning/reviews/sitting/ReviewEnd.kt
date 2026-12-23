@@ -42,7 +42,7 @@ internal fun LessonReady(ready: ReviewUiState.LessonReady, modifier: Modifier = 
 internal fun ReviewEnd(
     line: MyGameLabel,
     modifier: Modifier = Modifier,
-    otherLine: MyGameLabel? = null,
+    heldLine: MyGameLabel? = null,
     sitting: ReviewUiState.SittingEnd? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
@@ -53,7 +53,7 @@ internal fun ReviewEnd(
             ) {
                 sitting?.let { ended: ReviewUiState.SittingEnd -> FirstTryCount(sitting = ended) }
                 Box {
-                    otherLine?.let { other: MyGameLabel -> HeldHeight(line = other) }
+                    heldLine?.let { held: MyGameLabel -> HeldHeight(line = held) }
                     EndLine(line = line, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
