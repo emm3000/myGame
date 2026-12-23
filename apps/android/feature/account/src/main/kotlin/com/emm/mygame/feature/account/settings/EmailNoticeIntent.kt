@@ -6,5 +6,7 @@ sealed interface EmailNoticeIntent {
 
     data object ScreenHidden : EmailNoticeIntent
 
+    data object RetryTapped : EmailNoticeIntent
+
     data object ResendTapped : EmailNoticeIntent
 }

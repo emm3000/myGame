@@ -48,10 +48,10 @@ class SettingsSignOutScreenTest {
 
     private val sentIntents: MutableList<SettingsIntent> = mutableListOf()
 
-    private val loaded: SettingsUiState.Loaded =
-        SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder)
+    private val loaded: SettingsUiState =
+        settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder)
 
-    private val offered: SettingsUiState.Loaded = loaded.copy(reminder = firstReminder.copy(isOffered = true))
+    private val offered: SettingsUiState = loaded.copy(reminder = firstReminder.copy(isOffered = true))
 
     private fun draw(state: SettingsUiState) {
         composeRule.setContent {
@@ -90,17 +90,8 @@ class SettingsSignOutScreenTest {
     }
 
     @Test
-    fun `keeps the sign-out on settings that failed to read`() {
-        draw(SettingsUiState.Failed)
-
-        composeRule.onNode(hasText(SIGN_OUT) and hasClickAction()).performScrollTo().performClick()
-
-        assertEquals(listOf<SettingsIntent>(SettingsIntent.SignOutTapped), sentIntents)
-    }
-
-    @Test
-    fun `keeps the sign-out while Settings loads`() {
-        draw(SettingsUiState.Loading)
+    fun `sends the sign-out before the phone holds a help language`() {
+        draw(settingsOf(stored = null))
 
         composeRule.onNode(hasText(SIGN_OUT) and hasClickAction()).performScrollTo().performClick()
 
@@ -109,7 +100,7 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `holds the sign-out while it is under way`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         composeRule
             .onNode(hasContentDescription(SIGN_OUT) and hasClickAction())
@@ -119,7 +110,7 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `announces the sign-out as waiting while the session ends`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         composeRule
             .onNode(hasContentDescription(SIGN_OUT) and hasClickAction())
@@ -128,7 +119,7 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `sends nothing from the sign-out while the session ends`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         composeRule.onNode(hasContentDescription(SIGN_OUT) and hasClickAction()).performClick()
 
@@ -137,7 +128,7 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `keeps Help language and the reminder shown while signing out`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         composeRule.onNodeWithText(HELP_LANGUAGE, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(REMINDER_TITLE, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
@@ -145,7 +136,7 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `draws both Help language radios disabled while signing out`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         radioOf(SPANISH).assertIsNotEnabled()
         radioOf(NONE).assertIsNotEnabled()
@@ -153,14 +144,14 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `draws the reminder switch disabled while signing out`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         reminderSwitch().assertIsNotEnabled()
     }
 
     @Test
     fun `draws the reminder offer disabled while signing out`() {
-        draw(SettingsUiState.SigningOut(kept = offered))
+        draw(offered.copy(isSigningOut = true))
 
         reminderOffer().assertIsNotEnabled()
     }
@@ -189,7 +180,7 @@ class SettingsSignOutScreenTest {
 
     @Test
     fun `draws the working dots and the waiting line in place of the sign-out's label`() {
-        draw(SettingsUiState.SigningOut(kept = loaded))
+        draw(loaded.copy(isSigningOut = true))
 
         composeRule.onNodeWithTag(WORKING_DOTS, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(WAITING, useUnmergedTree = true).assertIsDisplayed()

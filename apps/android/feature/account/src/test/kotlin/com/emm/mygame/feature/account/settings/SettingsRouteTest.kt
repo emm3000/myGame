@@ -2,8 +2,10 @@ package com.emm.mygame.feature.account.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Dp
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -47,6 +50,19 @@ private const val SPANISH_CHOICE: String = "Español: una traducción junto a ca
 private const val NONE_CHOICE: String = "Ninguno: todo en inglés, con definiciones en inglés"
 private const val LIGHT_CHOICE: String = "Claro"
 private const val DARK_CHOICE: String = "Oscuro"
+private const val NOTICE_TITLE: String = "Confirma tu correo"
+private const val RETRY: String = "Volver a intentarlo"
+private val rows: List<String> = listOf(
+    "Activa un recordatorio de estudio",
+    "Tema",
+    LIGHT_CHOICE,
+    DARK_CHOICE,
+    "Idioma de ayuda",
+    SPANISH_CHOICE,
+    NONE_CHOICE,
+    "Recordatorio de estudio",
+    SIGN_OUT,
+)
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsRouteTest {
@@ -59,6 +75,11 @@ class SettingsRouteTest {
     private val heldScaffold: MutableStateFlow<PlayerScaffold?> = MutableStateFlow(PlayerScaffold.Spanish)
 
     private val themes: FakeThemeSettings = FakeThemeSettings(ThemePick.System)
+
+    private val learners: FakeLearnerRepository = FakeLearnerRepository()
+
+    private val unverifiedSession: RestoreResult =
+        RestoreResult.SignedIn(SignedInPlayer("ines@example.com", false, PlayerScaffold.Spanish))
 
     private var signingOuts: Int = 0
 
@@ -73,7 +94,7 @@ class SettingsRouteTest {
                 single<PlayerLanguageReader> { FakePlayerLanguageReader(scaffold = heldScaffold) }
                 single<StudyReminderSettings> { FakeStudyReminderSettings(StudyReminderChoice.firstChoice) }
                 single<ReminderNotifications> { FakeReminderNotifications(areAllowed = true, canAsk = true) }
-                single<LearnerRepository> { FakeLearnerRepository() }
+                single<LearnerRepository> { learners }
                 single<ThemeSettings> { themes }
             },
         )
@@ -152,5 +173,79 @@ class SettingsRouteTest {
         tapSignOut()
 
         assertEquals(1, signedOuts)
+    }
+
+    @Test
+    fun `Settings shown once sends one session read`() {
+        composeRule.setContent(route)
+        composeRule.waitForIdle()
+
+        assertEquals(1, sessions.restoreCount)
+    }
+
+    @Test
+    fun `draws the notice from the one session read`() {
+        sessions.answerRestore(unverifiedSession)
+
+        composeRule.setContent(route)
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasText(NOTICE_TITLE)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `no row of Settings moves when the session read answers an unconfirmed email`() {
+        assertRowsStayWhen(unverifiedSession)
+    }
+
+    @Test
+    fun `no row of Settings moves when the session read fails`() {
+        assertRowsStayWhen(RestoreResult.Unreachable)
+    }
+
+    @Test
+    fun `no row of Settings moves when the session read answers before the phone holds a help language`() {
+        heldScaffold.value = null
+
+        assertRowsStayWhen(unverifiedSession)
+    }
+
+    @Test
+    fun `an unconfirmed account whose session read failed sees the notice once a retry answers`() {
+        composeRule.setContent(route)
+        composeRule.waitForIdle()
+        answerEveryWaitingRead(RestoreResult.Unreachable)
+
+        composeRule.onNode(hasText(RETRY)).performScrollTo().performClick()
+        sessions.answerRestore(unverifiedSession)
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasText(NOTICE_TITLE)).performScrollTo().assertIsDisplayed()
+    }
+
+    private fun assertRowsStayWhen(answer: RestoreResult) {
+        learners.hold(nothingDue)
+        composeRule.setContent(route)
+        composeRule.waitForIdle()
+        val whileReading: Map<String, Dp> = rowTops()
+
+        answerEveryWaitingRead(answer)
+
+        assertEquals(rows.toSet(), rowTops().keys)
+        assertEquals(whileReading, rowTops())
+    }
+
+    private fun answerEveryWaitingRead(answer: RestoreResult) {
+        repeat(sessions.restoreCount) { sessions.answerRestore(answer) }
+        composeRule.mainClock.advanceTimeBy(SKELETON_GONE_MILLIS)
+        composeRule.waitForIdle()
+    }
+
+    private fun rowTops(): Map<String, Dp> = rows
+        .filter { row: String -> composeRule.onAllNodes(hasText(row)).fetchSemanticsNodes().isNotEmpty() }
+        .associateWith { row: String -> composeRule.onNode(hasText(row)).getUnclippedBoundsInRoot().top }
+
+    private companion object {
+        const val SKELETON_GONE_MILLIS: Long = 2_000
     }
 }

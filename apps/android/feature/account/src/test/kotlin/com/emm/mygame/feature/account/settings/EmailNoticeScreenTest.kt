@@ -53,6 +53,30 @@ class EmailNoticeScreenTest {
     }
 
     @Test
+    fun `labels the loading with the title of Settings`() {
+        draw(EmailNoticeUiState.Loading)
+
+        composeRule.onNodeWithContentDescription("Ajustes").assertExists()
+    }
+
+    @Test
+    fun `says why the session read failed`() {
+        draw(EmailNoticeUiState.Failed)
+
+        composeRule.onNodeWithText(UNREACHABLE_LINE).assertIsDisplayed()
+    }
+
+    @Test
+    fun `offers the retry of a failed session read`() {
+        val intents: MutableList<EmailNoticeIntent> = mutableListOf()
+        draw(state = EmailNoticeUiState.Failed, onIntent = { intent: EmailNoticeIntent -> intents += intent })
+
+        composeRule.onNodeWithText("Volver a intentarlo").performClick()
+
+        assertEquals(listOf<EmailNoticeIntent>(EmailNoticeIntent.RetryTapped), intents)
+    }
+
+    @Test
     fun `asks for the resend from its button`() {
         val intents: MutableList<EmailNoticeIntent> = mutableListOf()
         draw(
@@ -95,9 +119,7 @@ class EmailNoticeScreenTest {
     fun `draws the unreachable line beside the kept notice`() {
         draw(notice(EmailNoticeUiState.Resend.Unreachable))
 
-        composeRule
-            .onNodeWithText("No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText(UNREACHABLE_LINE).assertIsDisplayed()
         composeRule.onNodeWithText(NOTICE_TITLE).assertIsDisplayed()
         resend().assertIsEnabled()
     }
@@ -126,6 +148,8 @@ class EmailNoticeScreenTest {
     private companion object {
         const val NOTICE_TITLE: String = "Confirma tu correo"
         const val RESEND: String = "Reenviar"
+        const val UNREACHABLE_LINE: String =
+            "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
         const val SENT_LINE: String = "Enviado. Revisa tu correo."
     }
 }

@@ -9,6 +9,8 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 private class EmailNoticeUiStates : PreviewParameterProvider<EmailNoticeUiState> {
 
     override val values: Sequence<EmailNoticeUiState> = sequenceOf(
+        EmailNoticeUiState.Loading,
+        EmailNoticeUiState.Failed,
         EmailNoticeUiState.Unverified(EmailNoticeUiState.Resend.Idle),
         EmailNoticeUiState.Unverified(EmailNoticeUiState.Resend.Sending),
         EmailNoticeUiState.Unverified(EmailNoticeUiState.Resend.Sent),

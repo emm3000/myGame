@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -29,11 +30,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -50,7 +49,6 @@ private const val NONE_CHOICE: String = "Ninguno: todo en inglés, con definicio
 private const val HELP_LANGUAGE_QUESTION: String = "Idioma de ayuda"
 private const val REMINDER_TITLE: String = "Recordatorio de estudio"
 private const val OUTAGE_LINE: String = "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
-private const val RETRY: String = "Volver a intentarlo"
 private const val SIGN_OUT: String = "Salir"
 private const val TITLE: String = "Ajustes"
 private const val OPEN_NOTIFICATION_SETTINGS: String = "Abrir los ajustes de notificaciones"
@@ -79,7 +77,7 @@ class SettingsScreenTest {
 
     private val ownControl: SemanticsMatcher =
         (
-            listOf(SPANISH_CHOICE, NONE_CHOICE, REMINDER_TITLE, OPEN_NOTIFICATION_SETTINGS, RETRY, SIGN_OUT)
+            listOf(SPANISH_CHOICE, NONE_CHOICE, REMINDER_TITLE, OPEN_NOTIFICATION_SETTINGS, SIGN_OUT)
                 .map(::hasText) +
                 timeSteps.map(::hasContentDescription)
             ).reduce(SemanticsMatcher::or)
@@ -93,7 +91,7 @@ class SettingsScreenTest {
 
     @Test
     fun `draws the stored scaffold as chosen`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.None, SettingsUiState.Change.Untouched, firstReminder))
+        draw(settingsOf(PlayerScaffold.None, SettingsUiState.Change.Untouched, firstReminder))
 
         choice(NONE_CHOICE).assertIsSelected()
         choice(SPANISH_CHOICE).assertIsNotSelected()
@@ -118,14 +116,14 @@ class SettingsScreenTest {
 
     @Test
     fun `promises the words and progress stay`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
+        draw(settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
 
         composeRule.onNodeWithText("Tus palabras y tu progreso no cambian.").assertIsDisplayed()
     }
 
     @Test
     fun `sends the scaffold the player taps`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
+        draw(settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
 
         choice(NONE_CHOICE).performClick()
 
@@ -135,7 +133,7 @@ class SettingsScreenTest {
     @Test
     fun `holds every choice while the change is saving`() {
         draw(
-            SettingsUiState.Loaded(
+            settingsOf(
                 PlayerScaffold.Spanish,
                 SettingsUiState.Change.Saving(PlayerScaffold.None),
                 firstReminder,
@@ -149,7 +147,7 @@ class SettingsScreenTest {
 
     @Test
     fun `draws the saved line once the api answers`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.None, SettingsUiState.Change.Saved, firstReminder))
+        draw(settingsOf(PlayerScaffold.None, SettingsUiState.Change.Saved, firstReminder))
 
         composeRule.onNodeWithText("Guardado.").assertIsDisplayed()
     }
@@ -203,7 +201,7 @@ class SettingsScreenTest {
 
     @Test
     fun `draws the outage line beside the stored scaffold on a refusal`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Refused, firstReminder))
+        draw(settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Refused, firstReminder))
 
         composeRule.onNodeWithText(OUTAGE_LINE).assertIsDisplayed()
         choice(SPANISH_CHOICE).assertIsSelected()
@@ -211,14 +209,14 @@ class SettingsScreenTest {
 
     @Test
     fun `draws the outage line when the api cannot be reached`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, firstReminder))
+        draw(settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, firstReminder))
 
         composeRule.onNodeWithText(OUTAGE_LINE).assertIsDisplayed()
     }
 
     @Test
     fun `draws no outcome line before a change`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
+        draw(settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
 
         listOf("Guardando…", "Guardado.", OUTAGE_LINE).forEach { line: String ->
             composeRule.onAllNodesWithText(line).assertCountEquals(0)
@@ -226,18 +224,8 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `offers the retry when the settings cannot be read`() {
-        draw(SettingsUiState.Failed)
-
-        composeRule.onNodeWithText("No hemos podido cargar tus ajustes.").assertIsDisplayed()
-        composeRule.onNodeWithText(RETRY).performClick()
-
-        assertEquals(listOf<SettingsIntent>(SettingsIntent.RetryTapped), sentIntents)
-    }
-
-    @Test
     fun `draws no link back to the town`() {
-        draw(SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
+        draw(settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder))
 
         composeRule.onAllNodesWithText("Volver a tu pueblo").assertCountEquals(0)
         assertOnlyOwnControls(count = 4)
@@ -269,13 +257,6 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `draws only the retry and the sign-out when the settings cannot be read`() {
-        draw(SettingsUiState.Failed)
-
-        assertOnlyOwnControls(count = 2)
-    }
-
-    @Test
     fun `reads its title as the heading`() {
         draw(untouched)
 
@@ -283,32 +264,11 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `labels the loading with the title of Settings`() {
-        draw(SettingsUiState.Loading)
+    fun `draws neither help language as chosen before the phone holds one`() {
+        draw(settingsOf(stored = null))
 
-        composeRule.onNode(hasContentDescription(TITLE)).assertExists()
-    }
-
-    @Test
-    fun `keeps the theme choice in its place when the settings land`() {
-        val shown: MutableState<SettingsUiState> = mutableStateOf(SettingsUiState.Loading)
-        composeRule.setContent {
-            MyGameTheme {
-                SettingsScreen(
-                    state = shown.value,
-                    onIntent = {},
-                    onNotificationSettingsOpen = {},
-                    themeChoice = {
-                        MyGameText(text = THEME_CHOICE, style = MyGameTypography.body, color = MyGameTheme.colors.ink)
-                    },
-                )
-            }
-        }
-        val whileLoading: Dp = themeChoiceTop()
-
-        shown.value = SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder)
-
-        assertEquals(whileLoading, themeChoiceTop())
+        choice(SPANISH_CHOICE).assertIsNotSelected().assertIsEnabled()
+        choice(NONE_CHOICE).assertIsNotSelected().assertIsEnabled()
     }
 
     private fun drawInShortWindow(shown: MutableState<SettingsUiState>) {
@@ -333,13 +293,9 @@ class SettingsScreenTest {
             shownNode.bottom <= viewport.bottom,
         )
     }
-
-    private fun themeChoiceTop(): Dp = composeRule.onNodeWithText(THEME_CHOICE).getUnclippedBoundsInRoot().top
 }
-
-private const val THEME_CHOICE: String = "The theme choice"
 
 private val shortWindow: DpSize = DpSize(360.dp, 240.dp)
 
-private val untouched: SettingsUiState.Loaded =
-    SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder)
+private val untouched: SettingsUiState =
+    settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, firstReminder)

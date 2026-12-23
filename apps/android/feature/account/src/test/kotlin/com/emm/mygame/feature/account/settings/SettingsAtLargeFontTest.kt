@@ -34,13 +34,13 @@ class SettingsAtLargeFontTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private val reminderOnAndDenied: SettingsUiState = SettingsUiState.Loaded(
+    private val reminderOnAndDenied: SettingsUiState = settingsOf(
         PlayerScaffold.Spanish,
         SettingsUiState.Change.Saved,
         firstReminder.copy(isOn = true, ask = SettingsUiState.NotificationAsk.Denied),
     )
 
-    private val reminderOffered: SettingsUiState = SettingsUiState.Loaded(
+    private val reminderOffered: SettingsUiState = settingsOf(
         PlayerScaffold.None,
         SettingsUiState.Change.Untouched,
         firstReminder.copy(isOffered = true),

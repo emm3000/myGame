@@ -16,7 +16,7 @@ import com.emm.mygame.feature.account.R
 
 @Composable
 internal fun ScaffoldChoice(
-    picked: PlayerScaffold,
+    picked: PlayerScaffold?,
     isEnabled: Boolean,
     onPick: (PlayerScaffold) -> Unit,
     modifier: Modifier = Modifier,

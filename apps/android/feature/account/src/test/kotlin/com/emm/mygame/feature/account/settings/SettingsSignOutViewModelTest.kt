@@ -2,8 +2,6 @@ package com.emm.mygame.feature.account.settings
 
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RestoreResult
-import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
@@ -27,18 +25,15 @@ class SettingsSignOutViewModelTest {
 
     private val offReminder: FakeStudyReminderSettings = FakeStudyReminderSettings(StudyReminderChoice.firstChoice)
 
-    private fun settingsOf(): SettingsViewModel = SettingsViewModel(
+    private val heldScaffold: MutableStateFlow<PlayerScaffold?> = MutableStateFlow(PlayerScaffold.Spanish)
+
+    private fun loadedSettings(): SettingsViewModel = SettingsViewModel(
         sessions,
-        FakePlayerLanguageReader(scaffold = MutableStateFlow(PlayerScaffold.Spanish)),
+        FakePlayerLanguageReader(scaffold = heldScaffold),
         offReminder,
         FakeReminderNotifications(areAllowed = true, canAsk = true),
         FakeLearnerRepository(),
     )
-
-    private fun loadedSettings(): SettingsViewModel {
-        sessions.answerRestore(RestoreResult.SignedIn(SignedInPlayer("ines@example.com", true, PlayerScaffold.Spanish)))
-        return settingsOf()
-    }
 
     @Test
     fun `tells the route once that it is signing out while the session ends`() = runTest {
@@ -80,13 +75,13 @@ class SettingsSignOutViewModelTest {
     }
 
     @Test
-    fun `keeps the read settings while the session ends`() = runTest {
+    fun `keeps the drawn settings while the session ends`() = runTest {
         val viewModel: SettingsViewModel = loadedSettings()
-        val read: SettingsUiState = viewModel.state.value
+        val drawn: SettingsUiState = viewModel.state.value
 
         viewModel.onIntent(SettingsIntent.SignOutTapped)
 
-        assertEquals(SettingsUiState.SigningOut(kept = read as SettingsUiState.Loaded), viewModel.state.value)
+        assertEquals(drawn.copy(isSigningOut = true), viewModel.state.value)
     }
 
     @Test
@@ -101,14 +96,14 @@ class SettingsSignOutViewModelTest {
     }
 
     @Test
-    fun `keeps signing out when the session read lands late`() = runTest {
-        val viewModel: SettingsViewModel = settingsOf()
+    fun `keeps the drawn help language when the sign-out clears the one the phone holds`() = runTest {
+        val viewModel: SettingsViewModel = loadedSettings()
         viewModel.onIntent(SettingsIntent.SignOutTapped)
 
-        sessions.answerRestore(RestoreResult.SignedIn(SignedInPlayer("ines@example.com", true, PlayerScaffold.Spanish)))
+        heldScaffold.value = null
         runCurrent()
 
-        assertEquals(SettingsUiState.SigningOut(kept = null), viewModel.state.value)
+        assertEquals(PlayerScaffold.Spanish, viewModel.state.value.shown)
     }
 
     @Test

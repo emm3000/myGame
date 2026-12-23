@@ -16,13 +16,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
-import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
-import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.text.MyGameText
-import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
@@ -40,7 +36,6 @@ internal fun SettingsScreen(
     themeChoice: @Composable () -> Unit = {},
     emailNotice: @Composable () -> Unit = {},
 ) {
-    val title: String = stringResource(R.string.settings_title)
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step5),
         modifier = modifier
@@ -56,24 +51,22 @@ internal fun SettingsScreen(
             ),
     ) {
         MyGameText(
-            text = title,
+            text = stringResource(R.string.settings_title),
             style = MyGameTypography.headline,
             color = MyGameTheme.colors.ink,
             modifier = Modifier.semantics { heading() },
         )
-        emailNotice()
-        if (state.shownSettings()?.reminder?.isOffered == true) {
-            ReminderOffer(isEnabled = state is SettingsUiState.Loaded, onIntent = onIntent)
-        }
+        if (state.reminder.isOffered) ReminderOffer(isEnabled = !state.isSigningOut, onIntent = onIntent)
         themeChoice()
-        MyGameSkeleton(
-            isLoading = state == SettingsUiState.Loading,
-            loadingLabel = title,
-            blocks = settingsBlocks,
-        ) {
-            SettingsState(state = state, onIntent = onIntent, onNotificationSettingsOpen = onNotificationSettingsOpen)
-        }
-        SignOut(isBusy = state is SettingsUiState.SigningOut, onIntent = onIntent)
+        ScaffoldSetting(state = state, onIntent = onIntent)
+        ReminderSetting(
+            reminder = state.reminder,
+            isEnabled = !state.isSigningOut,
+            onIntent = onIntent,
+            onNotificationSettingsOpen = onNotificationSettingsOpen,
+        )
+        SignOut(isBusy = state.isSigningOut, onIntent = onIntent)
+        emailNotice()
     }
 }
 
@@ -99,63 +92,23 @@ private fun ReminderOffer(isEnabled: Boolean, onIntent: (SettingsIntent) -> Unit
 }
 
 @Composable
-private fun SettingsState(
+private fun ScaffoldSetting(
     state: SettingsUiState,
     onIntent: (SettingsIntent) -> Unit,
-    onNotificationSettingsOpen: () -> Unit,
-) {
-    when (state) {
-        SettingsUiState.Loading -> Unit
-        is SettingsUiState.SigningOut -> if (state.kept != null) {
-            ScaffoldSetting(
-                loaded = state.kept,
-                isEnabled = false,
-                onIntent = onIntent,
-                onNotificationSettingsOpen = onNotificationSettingsOpen,
-            )
-        }
-        SettingsUiState.Failed -> MyGameErrorBanner(
-            message = stringResource(R.string.settings_failed),
-            actionLabel = stringResource(R.string.settings_retry),
-            onAction = { onIntent(SettingsIntent.RetryTapped) },
-        )
-        is SettingsUiState.Loaded -> ScaffoldSetting(
-            loaded = state,
-            isEnabled = true,
-            onIntent = onIntent,
-            onNotificationSettingsOpen = onNotificationSettingsOpen,
-        )
-    }
-}
-
-@Composable
-private fun ScaffoldSetting(
-    loaded: SettingsUiState.Loaded,
-    isEnabled: Boolean,
-    onIntent: (SettingsIntent) -> Unit,
-    onNotificationSettingsOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step5), modifier = modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
-            ScaffoldChoice(
-                picked = loaded.shown,
-                isEnabled = isEnabled && !loaded.isSaving,
-                onPick = { scaffold: PlayerScaffold -> onIntent(SettingsIntent.ScaffoldPicked(scaffold)) },
-            )
-            MyGameText(
-                text = stringResource(R.string.settings_cards_kept),
-                style = MyGameTypography.caption,
-                color = MyGameTheme.colors.inkMuted,
-            )
-            ChangeLine(change = loaded.change)
-        }
-        ReminderSetting(
-            reminder = loaded.reminder,
-            isEnabled = isEnabled,
-            onIntent = onIntent,
-            onNotificationSettingsOpen = onNotificationSettingsOpen,
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2), modifier = modifier) {
+        ScaffoldChoice(
+            picked = state.shown,
+            isEnabled = !state.isSigningOut && !state.isSaving,
+            onPick = { scaffold: PlayerScaffold -> onIntent(SettingsIntent.ScaffoldPicked(scaffold)) },
         )
+        MyGameText(
+            text = stringResource(R.string.settings_cards_kept),
+            style = MyGameTypography.caption,
+            color = MyGameTheme.colors.inkMuted,
+        )
+        ChangeLine(change = state.change)
     }
 }
 
@@ -180,13 +133,3 @@ private fun ChangeNote(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
-
-private fun SettingsUiState.shownSettings(): SettingsUiState.Loaded? = when (this) {
-    is SettingsUiState.Loaded -> this
-    is SettingsUiState.SigningOut -> kept
-    SettingsUiState.Loading, SettingsUiState.Failed -> null
-}
-
-private val settingsBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(
-    listOf(MyGameSizes.secondary, MyGameSizes.control, MyGameSizes.control),
-)

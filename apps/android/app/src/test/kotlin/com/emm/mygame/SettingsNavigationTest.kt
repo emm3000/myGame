@@ -130,9 +130,9 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun `stores the theme tapped while the settings cannot be read`() {
+    fun `stores the theme tapped while the session cannot be read`() {
         showReading(RestoreResult.Unreachable, Destination.Home, Destination.Me, Destination.Settings)
-        waitForLine("No hemos podido cargar tus ajustes.")
+        waitForLine("No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.")
         waitForLine("Oscuro")
 
         composeRule.onNodeWithText("Oscuro").performScrollTo().performClick()

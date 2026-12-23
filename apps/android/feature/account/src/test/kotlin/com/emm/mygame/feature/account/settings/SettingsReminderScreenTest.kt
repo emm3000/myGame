@@ -49,7 +49,7 @@ class SettingsReminderScreenTest {
         composeRule.setContent {
             MyGameTheme {
                 SettingsScreen(
-                    state = SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, reminder),
+                    state = settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, reminder),
                     onIntent = { sentIntents += it },
                     onNotificationSettingsOpen = { notificationSettingsOpens += 1 },
                 )
