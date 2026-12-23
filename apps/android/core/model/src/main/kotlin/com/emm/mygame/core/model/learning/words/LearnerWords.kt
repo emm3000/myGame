@@ -21,7 +21,7 @@ data class LearnerWords(
         val sentence: List<KeepGoingSpan>,
     )
 
-    data class Meaning(val text: String, val language: WordSupport.Language)
+    data class Meaning(val text: String, val language: WordSupport.Language?)
 
     data class WordToWorkOn(val word: Word, val missedCount: Int, val reviewCount: Int)
 

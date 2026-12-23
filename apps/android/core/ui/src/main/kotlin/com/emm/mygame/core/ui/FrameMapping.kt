@@ -11,7 +11,10 @@ fun List<FrameSpan>.toMyGameFrame(): MyGameFrame = MyGameFrame(map(::toFramePiec
 private fun toFramePiece(span: FrameSpan): MyGameFramePiece =
     MyGameFramePiece(text = span.text, support = span.support?.toMyGameSupport())
 
-fun WordSupport.toMyGameSupport(): MyGameWordSupport =
-    MyGameWordSupport(isOnTap = shown == WordSupport.Shown.OnTap, text = text, languageTag = language.tag)
+fun WordSupport.toMyGameSupport(): MyGameWordSupport = MyGameWordSupport(
+    isOnTap = shown == WordSupport.Shown.OnTap,
+    text = text,
+    languageTag = language?.tag,
+)
 
 fun List<FrameSpan>.frameText(): String = joinToString(separator = "", transform = FrameSpan::text)

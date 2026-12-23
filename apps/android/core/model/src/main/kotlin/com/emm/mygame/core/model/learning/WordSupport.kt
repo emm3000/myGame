@@ -1,6 +1,6 @@
 package com.emm.mygame.core.model.learning
 
-data class WordSupport(val shown: Shown, val text: String, val language: Language) {
+data class WordSupport(val shown: Shown, val text: String, val language: Language?) {
 
     enum class Shown { Beside, OnTap }
 
