@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.emm.mygame.core.designsystem.control.MyGameGoOutlinedButton
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
@@ -33,6 +32,7 @@ internal fun EndWaysOn(
     modifier: Modifier = Modifier,
 ) {
     val onStart: () -> Unit = { onIntent(ReviewIntent.StartTapped) }
+    val isStartFilled: Boolean = end.isReviewDue && !end.wayOn.staysFilled()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
         when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
             ReviewUiState.EndWayOn.Reading -> WayOnBeingRead()
@@ -50,41 +50,46 @@ internal fun EndWaysOn(
             )
             is ReviewUiState.EndWayOn.StudyLesson -> StudyWayOn(
                 step = wayOn,
-                isReviewDue = end.isReviewDue,
+                isOutlined = isStartFilled,
                 onStudy = { onIntent(ReviewIntent.StudyTapped) },
             )
-            ReviewUiState.EndWayOn.Home -> GoHomeWayOn(onHomeOpen = navigation.onHomeOpen)
+            ReviewUiState.EndWayOn.Home ->
+                GoHomeWayOn(onHomeOpen = navigation.onHomeOpen, isOutlined = isStartFilled)
         }
         if (end.wayOn != ReviewUiState.EndWayOn.Home) {
             MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
         }
-        if (end.isReviewDue) DueStart(wayOn = end.wayOn, onStart = onStart)
+        if (end.isReviewDue && end.wayOn != ReviewUiState.EndWayOn.StartReviews) {
+            WayOn(label = chromeResource(R.string.review_start), onClick = onStart, isOutlined = !isStartFilled)
+        }
     }
 }
 
-@Composable
-internal fun GoHomeWayOn(onHomeOpen: () -> Unit, modifier: Modifier = Modifier) {
-    WayOn(label = chromeResource(R.string.review_go_home), onClick = onHomeOpen, modifier = modifier)
+private fun ReviewUiState.EndWayOn.staysFilled(): Boolean = when (this) {
+    is ReviewUiState.EndWayOn.Practice,
+    is ReviewUiState.EndWayOn.GoOn,
+    ReviewUiState.EndWayOn.StartReviews,
+    -> true
+    ReviewUiState.EndWayOn.Reading,
+    is ReviewUiState.EndWayOn.StudyLesson,
+    ReviewUiState.EndWayOn.Home,
+    -> false
 }
 
 @Composable
-private fun DueStart(wayOn: ReviewUiState.EndWayOn, onStart: () -> Unit) {
-    when (wayOn) {
-        ReviewUiState.EndWayOn.StartReviews -> Unit
-        is ReviewUiState.EndWayOn.StudyLesson ->
-            WayOn(label = chromeResource(R.string.review_start), onClick = onStart)
-        ReviewUiState.EndWayOn.Reading,
-        is ReviewUiState.EndWayOn.Practice,
-        is ReviewUiState.EndWayOn.GoOn,
-        ReviewUiState.EndWayOn.Home,
-        -> StartButton(onStart = onStart)
-    }
+internal fun GoHomeWayOn(onHomeOpen: () -> Unit, modifier: Modifier = Modifier, isOutlined: Boolean = false) {
+    WayOn(
+        label = chromeResource(R.string.review_go_home),
+        onClick = onHomeOpen,
+        modifier = modifier,
+        isOutlined = isOutlined,
+    )
 }
 
 @Composable
 private fun StudyWayOn(
     step: ReviewUiState.EndWayOn.StudyLesson,
-    isReviewDue: Boolean,
+    isOutlined: Boolean,
     onStudy: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -94,7 +99,7 @@ private fun StudyWayOn(
         busyDescription = chromeResource(R.string.review_waiting),
         onClick = onStudy,
         modifier = modifier,
-        isOutlined = isReviewDue,
+        isOutlined = isOutlined,
         verdict = { step.start.reason()?.let { line: Int -> MyGameInlineAlert(message = fixedCopyResource(line)) } },
     )
 }
@@ -118,22 +123,18 @@ private fun WayOnBeingRead(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StartButton(onStart: () -> Unit) {
-    MyGameGoOutlinedButton(
-        label = chromeResource(R.string.review_start),
-        isBusy = false,
-        busyDescription = chromeResource(R.string.review_waiting),
-        onClick = onStart,
-    )
-}
-
-@Composable
-private fun WayOn(label: MyGameLabel, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun WayOn(
+    label: MyGameLabel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isOutlined: Boolean = false,
+) {
     MyGameWayOn(
         label = label,
         isBusy = false,
         busyDescription = chromeResource(R.string.review_waiting),
         onClick = onClick,
         modifier = modifier,
+        isOutlined = isOutlined,
     )
 }
