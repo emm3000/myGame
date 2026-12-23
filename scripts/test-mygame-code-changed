@@ -147,11 +147,6 @@ runs_on_a_markdown_file_under_apps_web() {
   expect "${FUNCNAME[0]}" true
 }
 
-runs_on_a_markdown_file_under_apps_web_next() {
-  decide_after_changing apps/web-next/README.md
-  expect "${FUNCNAME[0]}" true
-}
-
 runs_on_a_markdown_file_under_apps_android() {
   decide_after_changing apps/android/README.md
   expect "${FUNCNAME[0]}" true
@@ -238,7 +233,6 @@ run runs_on_a_nested_claude_file
 run runs_on_a_file_under_the_claude_folder
 run runs_on_a_markdown_file_under_apps_api
 run runs_on_a_markdown_file_under_apps_web
-run runs_on_a_markdown_file_under_apps_web_next
 run runs_on_a_markdown_file_under_apps_android
 run runs_on_a_markdown_file_under_packages
 run runs_on_a_markdown_file_under_github

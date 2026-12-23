@@ -91,8 +91,8 @@ skips_a_markdown_file_under_apps_web() {
   expect "${FUNCNAME[0]}" false
 }
 
-deploys_a_file_under_apps_web_next() {
-  decide_after_changing apps/web-next/next.config.ts
+deploys_a_file_under_apps_web() {
+  decide_after_changing apps/web/next.config.ts
   expect "${FUNCNAME[0]}" true
 }
 
@@ -161,7 +161,7 @@ run skips_a_file_under_apps_android
 run skips_a_file_under_apps_backend
 run skips_a_markdown_file_at_the_root
 run skips_a_markdown_file_under_apps_web
-run deploys_a_file_under_apps_web_next
+run deploys_a_file_under_apps_web
 run deploys_a_file_under_apps_ai
 run deploys_a_file_under_packages
 run deploys_a_file_under_apps_api_listed_after_a_skipped_one

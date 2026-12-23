@@ -26,7 +26,7 @@ while IFS= read -r file; do
       exit 0
       ;;
     apps/backend/*) ;;
-    .claude/* | CLAUDE.md | */CLAUDE.md | ARCHITECTURE.md | */ARCHITECTURE.md | docs/setting/lessons.md | apps/api/* | apps/web/* | apps/web-next/* | apps/android/* | packages/* | .github/*)
+    .claude/* | CLAUDE.md | */CLAUDE.md | ARCHITECTURE.md | */ARCHITECTURE.md | docs/setting/lessons.md | apps/api/* | apps/web/* | apps/android/* | packages/* | .github/*)
       echo true
       exit 0
       ;;

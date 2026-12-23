@@ -193,25 +193,13 @@ jobs:
           rm -rf .vercel
       - name: build the web
         env:
-          NITRO_PRESET: vercel
-        run: |
-          cp -R "$RUNNER_TEMP/vercel-web/.vercel" .vercel
-          "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" build --standalone
-          if grep -rl --include=.vc-config.json filePathMap .vercel/output; then
-            echo "::error::the build output reads files outside itself"
-            exit 1
-          fi
-          rm -rf .vercel
-      - name: build the new web
-        env:
           API_URL: http://127.0.0.1:1
           NEXT_TELEMETRY_DISABLED: "1"
         run: |
-          mkdir .vercel
-          jq '.settings.rootDirectory = "apps/web-next"' "$RUNNER_TEMP/vercel-web/.vercel/project.json" > .vercel/project.json
+          mv "$RUNNER_TEMP/vercel-web/.vercel" .vercel
           "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" build --standalone
           if grep -rl --include=.vc-config.json filePathMap .vercel/output; then
-            echo "::error::the build output of apps/web-next reads files outside itself: the functions listed above would miss them on Vercel. Keep --standalone on the build line, and import those files instead of reading them by path"
+            echo "::error::the build output of apps/web reads files outside itself: the functions listed above would miss them on Vercel. Keep --standalone on the build line, and import those files instead of reading them by path"
             exit 1
           fi
           rm -rf .vercel
