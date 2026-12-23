@@ -9,9 +9,9 @@ English for every identifier, file, directory, branch, commit and doc. Player-fa
 
 ## Booleans and collections
 
-- Booleans read as predicates: `isBusy`, `hasDueCard`, `canRecord`. No negated names (`isNotReady`).
+- Booleans read as predicates: `isBusy`, `hasDueCard`, `canSpeak`. No negated names (`isNotReady`).
 - Collections are plural: `lessons`, never `lessonList`.
-- Quantities carry their unit: `stabilityDays`, `wordCount`, `takeSecondsLeft`.
+- Quantities carry their unit: `stabilityDays`, `wordCount`, `keptSecondsBeforeDue`.
 
 ## One word per concept
 
