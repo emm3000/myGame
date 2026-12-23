@@ -37,7 +37,7 @@ Fixed copy (`packages/catalog/src/fixedCopyKeys.ts`), frame words, the unit symb
 | next | 151 | siguiente |
 | go | 31 | ir |
 | start | 136 | empezar |
-| close | 239 | cerrar |
+| back | 94 | de vuelta |
 | read | 207 | leer |
 | try | 125 | intentar |
 | again | 175 | otra vez |

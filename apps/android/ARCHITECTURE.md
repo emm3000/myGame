@@ -48,7 +48,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell` | none: no api directory | `feature:shell` |
 | `reminder`, `theme` | `reminder` in both, `theme` in `core:model` only | `app`'s `reminder` and `theme`; their rows in `feature:account`'s settings |
-| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text`, with Listen alone drawn by `feature:lessons`'s `words` at a word by `feature:learning`'s `reviews` at a recognition and by its `wordlist` at each word; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
+| `voice` | `voice` in `core:model` only | `app`'s `voice`; Listen, Record and Play yours in `core:ui`'s `voice`, drawn by `feature:lessons`'s `words/aloud` and `text`, with Listen alone drawn by `feature:lessons`'s `words` at a word, by `feature:learning`'s `reviews` at a recognition and by its `wordlist` at each word; the takes deleted by `app`'s `Navigator` at sign-out and by `feature:account`'s `password` after a reset |
 
 ## The grammars
 
