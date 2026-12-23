@@ -3,11 +3,19 @@ package com.emm.mygame.feature.learning.reviews.sitting
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import com.emm.mygame.core.designsystem.frame.MyGameCard
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.text.MyGameLabel
@@ -46,10 +54,14 @@ internal fun MissedWords(sitting: ReviewUiState.SittingEnd, modifier: Modifier =
 
 @Composable
 private fun MissedWordRow(missed: ReviewUiState.MissedWord, modifier: Modifier = Modifier) {
+    val drawnHeight: MutableIntState = remember { mutableIntStateOf(0) }
+    val heldHeight: Dp = with(LocalDensity.current) { drawnHeight.intValue.toDp() }
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1),
         modifier = modifier
             .fillMaxWidth()
+            .onSizeChanged { drawn: IntSize -> drawnHeight.intValue = drawn.height }
+            .heightIn(min = heldHeight)
             .padding(vertical = MyGameSpacing.step3)
             .semantics(mergeDescendants = true) { },
     ) {

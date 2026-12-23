@@ -1,5 +1,7 @@
 package com.emm.mygame.feature.learning.reviews.sitting
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -13,6 +15,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.IntSize
 import com.emm.mygame.core.designsystem.art.SEAL
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.WordSupport
@@ -53,7 +56,7 @@ class EndSentencesScreenTest {
         shown: ReviewUiState.ShownWord?,
         word: String? = "coffee",
         gloss: String = "café",
-    ) {
+    ): MutableState<ReviewUiState.NothingDue> {
         val coffee = ReviewUiState.MissedWord(
             id = coffeeRecall.wordId,
             word = word,
@@ -62,21 +65,38 @@ class EndSentencesScreenTest {
             remaining = 10.minutes,
             dueAt = firstReadAt + 10.minutes,
         )
-        draw(endWithNoneMissed(wordCount = 1).copy(firstTryCount = 0, missed = listOf(coffee)))
+        return draw(endWithNoneMissed(wordCount = 1).copy(firstTryCount = 0, missed = listOf(coffee)))
     }
 
-    private fun draw(sitting: ReviewUiState.SittingEnd, language: CopyLanguage? = null) {
-        val end = ReviewUiState.NothingDue(
-            dueAt = firstReadAt + 10.minutes,
-            isReviewDue = false,
-            sitting = sitting,
-            wayOn = ReviewUiState.EndWayOn.Home,
+    private fun withholdCoffee(end: MutableState<ReviewUiState.NothingDue>) {
+        composeRule.runOnIdle {
+            val sitting: ReviewUiState.SittingEnd = checkNotNull(end.value.sitting)
+            val withheld: ReviewUiState.MissedWord = sitting.missed.single().copy(word = null, shown = null)
+            end.value = end.value.copy(sitting = sitting.copy(missed = listOf(withheld)))
+        }
+        composeRule.onAllNodes(hasText("coffee", substring = true), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    private fun missedRowSize(): IntSize = composeRule.onNode(hasText("café")).fetchSemanticsNode().size
+
+    private fun draw(
+        sitting: ReviewUiState.SittingEnd,
+        language: CopyLanguage? = null,
+    ): MutableState<ReviewUiState.NothingDue> {
+        val end: MutableState<ReviewUiState.NothingDue> = mutableStateOf(
+            ReviewUiState.NothingDue(
+                dueAt = firstReadAt + 10.minutes,
+                isReviewDue = false,
+                sitting = sitting,
+                wayOn = ReviewUiState.EndWayOn.Home,
+            ),
         )
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
-                MyGameTheme { ReviewScreen(state = end, onIntent = {}, navigation = nowhere) }
+                MyGameTheme { ReviewScreen(state = end.value, onIntent = {}, navigation = nowhere) }
             }
         }
+        return end
     }
 
     private fun drawn(line: String): AnnotatedString = composeRule.onNode(exactly(line), useUnmergedTree = true)
@@ -115,6 +135,26 @@ class EndSentencesScreenTest {
             .map(AnnotatedString::text)
         assertEquals("café", row.first())
         assertEquals(listOf("Siguiente repaso"), row.drop(1).map { line: String -> line.substringBefore(":") })
+    }
+
+    @Test
+    fun `a missed word that comes due keeps the height of its row`() {
+        val end: MutableState<ReviewUiState.NothingDue> = drawMissedCoffee(shown = null)
+        val whileNotDue: IntSize = missedRowSize()
+
+        withholdCoffee(end)
+
+        assertEquals(whileNotDue, missedRowSize())
+    }
+
+    @Test
+    fun `a missed word that comes due with its sentence shown keeps the height of its row`() {
+        val end: MutableState<ReviewUiState.NothingDue> = drawMissedCoffee(shownCoffee)
+        val whileNotDue: IntSize = missedRowSize()
+
+        withholdCoffee(end)
+
+        assertEquals(whileNotDue, missedRowSize())
     }
 
     @Test

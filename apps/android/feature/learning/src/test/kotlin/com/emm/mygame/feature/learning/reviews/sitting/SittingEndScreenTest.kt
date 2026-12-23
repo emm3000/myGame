@@ -6,7 +6,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -133,7 +132,7 @@ class SittingEndScreenTest {
     fun `starts the reviews from the button a due word adds`() {
         draw(endOf(missedTwoOfFour).copy(isReviewDue = true))
 
-        composeRule.onNode(hasTestTag(GO_OUTLINED_PILL) and hasText("Empezar los repasos") and inScroll)
+        composeRule.onNode(wayOn("Empezar los repasos") and inScroll)
             .performScrollTo()
             .performClick()
 
@@ -144,7 +143,7 @@ class SittingEndScreenTest {
     fun `draws no start button while no word is due`() {
         draw(endOf(missedTwoOfFour))
 
-        composeRule.onAllNodesWithTag(GO_OUTLINED_PILL).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Empezar los repasos").assertCountEquals(0)
     }
 
     @Test
@@ -160,8 +159,10 @@ class SittingEndScreenTest {
     fun `keeps both ways on in reach under twenty missed words at the largest font`() {
         draw(endOf(missedTwenty).copy(isReviewDue = true))
 
-        composeRule.onNode(wayOn("Ir a Inicio")).performScrollTo().assertIsDisplayed()
-        composeRule.onNode(hasTestTag(GO_OUTLINED_PILL)).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasTestTag(GO_OUTLINED_PILL) and hasText("Ir a Inicio"))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNode(wayOn("Empezar los repasos")).performScrollTo().assertIsDisplayed()
     }
 
     @Test

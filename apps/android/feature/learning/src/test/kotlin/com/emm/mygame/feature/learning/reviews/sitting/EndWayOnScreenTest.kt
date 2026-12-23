@@ -24,6 +24,7 @@ import com.emm.mygame.core.designsystem.control.OUTLINED_PILL
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -33,6 +34,7 @@ import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewNavigation
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
+import com.emm.mygame.feature.learning.reviews.ReviewServerView
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.wayOn
@@ -69,6 +71,8 @@ class EndWayOnScreenTest {
 
     private val outlinedStudy: SemanticsMatcher = hasTestTag(GO_OUTLINED_PILL) and hasText("Estudiar la lección 12")
 
+    private val outlinedGoHome: SemanticsMatcher = hasTestTag(GO_OUTLINED_PILL) and hasText("Ir a Inicio")
+
     private val studyTwelve: ReviewUiState.EndWayOn.StudyLesson = ReviewUiState.EndWayOn.StudyLesson(
         lesson = LessonId("lesson-12"),
         number = 12,
@@ -80,15 +84,23 @@ class EndWayOnScreenTest {
         dealt: DealtReviews = DealtReviews.AllDue,
         isReviewDue: Boolean = false,
         language: CopyLanguage? = null,
+    ): MutableState<ReviewUiState.NothingDue> = draw(
+        opening = ReviewUiState.NothingDue(
+            dueAt = firstReadAt + 9.minutes,
+            isReviewDue = isReviewDue,
+            sitting = null,
+            wayOn = wayOn,
+        ),
+        dealt = dealt,
+        language = language,
+    )
+
+    private fun draw(
+        opening: ReviewUiState.NothingDue,
+        dealt: DealtReviews = DealtReviews.AllDue,
+        language: CopyLanguage? = null,
     ): MutableState<ReviewUiState.NothingDue> {
-        val end: MutableState<ReviewUiState.NothingDue> = mutableStateOf(
-            ReviewUiState.NothingDue(
-                dueAt = firstReadAt + 9.minutes,
-                isReviewDue = isReviewDue,
-                sitting = null,
-                wayOn = wayOn,
-            ),
-        )
+        val end: MutableState<ReviewUiState.NothingDue> = mutableStateOf(opening)
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
@@ -299,6 +311,26 @@ class EndWayOnScreenTest {
     }
 
     @Test
+    fun `with every lesson studied, a word that comes due fills Start the reviews and outlines Go home`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(ReviewUiState.EndWayOn.Home)
+        val whileNoneIsDue: Rect = boundsOf(wayOn("Ir a Inicio"))
+
+        comeDue(end)
+
+        assertEquals(whileNoneIsDue, boundsOf(outlinedGoHome))
+        assertTrue(boundsOf(wayOn("Empezar los repasos")).top >= whileNoneIsDue.bottom)
+    }
+
+    @Test
+    fun `an end whose learner read failed fills Start the reviews once a word is due`() {
+        val unread: ReviewServerView = ReviewServerView.none.learnerRead(LearnerReadResult.Unreachable)
+        draw(unread.endAt(nextDueAt = firstReadAt, now = firstReadAt, isReviewDue = true))
+
+        composeRule.onNode(wayOn("Empezar los repasos")).assertExists()
+        composeRule.onNode(outlinedGoHome).assertExists()
+    }
+
+    @Test
     fun `Work on these words stays filled when a word comes due`() {
         comeDue(draw(ReviewUiState.EndWayOn.Practice(missed)))
 
@@ -312,6 +344,26 @@ class EndWayOnScreenTest {
 
         composeRule.onNode(wayOn("Seguir")).assertExists()
         composeRule.onAllNodesWithTag(INK_PILL).assertCountEquals(1)
+    }
+
+    @Test
+    fun `Go home under Work on these words does not move when a word comes due`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(ReviewUiState.EndWayOn.Practice(missed))
+        val whileNoneIsDue: Rect = boundsOf(goHomeBelow)
+
+        comeDue(end)
+
+        assertEquals(whileNoneIsDue, boundsOf(goHomeBelow))
+    }
+
+    @Test
+    fun `Go home under Go on does not move when a word comes due`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(ReviewUiState.EndWayOn.GoOn(LessonId("lesson-12")))
+        val whileNoneIsDue: Rect = boundsOf(goHomeBelow)
+
+        comeDue(end)
+
+        assertEquals(whileNoneIsDue, boundsOf(goHomeBelow))
     }
 
     @Test

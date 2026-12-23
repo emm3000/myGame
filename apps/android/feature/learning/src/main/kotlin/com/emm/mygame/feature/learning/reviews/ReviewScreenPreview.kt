@@ -222,6 +222,7 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
         previewEnd.copy(wayOn = previewStudy, isReviewDue = true),
         previewEnd.copy(wayOn = previewStudy.copy(start = ReviewUiState.LessonStart.Unreachable)),
         previewEnd.copy(wayOn = ReviewUiState.EndWayOn.StartReviews),
+        previewEnd.copy(wayOn = ReviewUiState.EndWayOn.Home, isReviewDue = true),
         previewEnd.copy(wayOn = ReviewUiState.EndWayOn.Reading),
         ReviewUiState.LessonReady(lesson = LessonId("lesson-2"), number = 2),
         ReviewUiState.NoCards,
