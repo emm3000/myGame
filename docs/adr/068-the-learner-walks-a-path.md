@@ -213,8 +213,9 @@ the list after it, while it still has two misses in its last six.
 **A missed word that is due again is not practiced.** The end reads
 `GET /words` as it opens, and the practice reads it again. A missed
 word that section 7 keeps back shows its meaning and when it comes back,
-without the English word or its sentence, and stays out of the practice.
-With none left to practice, the way on is the next step.
+without its sentence and, once it is due again or `GET /words` has
+answered, without the English word, and stays out of the practice. With
+none left to practice, the way on is the next step.
 
 **The end stays until the learner leaves it.** A word that comes due
 meanwhile adds a button and never replaces the screen.
@@ -283,7 +284,7 @@ neither can be drawn with a word missing.
 |---|---|---|
 | Recalling a word keeps it longer than reading it again. So the words missed are worth another recall | Rowland 2014, a meta-analysis, g = 0.50; read in full for `research.md`, section 2 | Strong in general. Mostly laboratory studies, few of them on a second language |
 | With the spacing controlled, reading again helps too. So *Study again* is not wasted | Soderstrom, Kerr and Bjork 2016, two experiments, the first with 64 students; read as a search summary, not the paper | Moderate, and weaker here |
-| A review should not be primed: a word read just before its recall earns a Good that is not the learner's | none; an inference from the row on recall, and Rowland 2014 is not cited for it | An inference |
+| A review should not be primed: a word read just before its recall earns a Good that is not the learner's | none; an inference from the row on recall | An inference |
 | Producing a word from memory beats repeating it after a voice. So *Out loud* hides the word first | Kang, Gollan and Pashler 2013; read in a secondary summary, not the paper | Moderate for single words. Weak for a sentence that was read a minute before |
 | Two misses of six, eight hours, ten words | none | A judgment, each tunable in content |
 | The path, the three parts, the bar, the popup | none | No claim |
@@ -326,13 +327,14 @@ How they keep the rules:
 
 | Where | The count | From |
 |---|---|---|
-| the end of the reviews | the words had at the first try, of the words answered | the verdicts of the sitting, which nobody stores |
+| the end of the reviews | the words had at the first try, of the words answered | the verdicts the phone holds for the sitting; the server stores each rating, not the sitting |
 | the reviews | the reviews due, all of them or one lesson's | the cards of `GET /reviews` |
 | Home | the lessons studied in a topic, of its lessons | the lessons of `GET /learner` |
 | a lesson's card | its words kept back | its words whose `word` is null |
 | Me | each list's count | the words sent for the list, plus its kept count |
 | the practice of the missed words, all kept by then | the words kept back | the missed words it was opened with |
-| the words of a lesson, the placement | the place in the list, *Word 2 of 5* | the list's length |
+| the words of a lesson, the placement | the place in the list, *Word 2 of 5* | the list's order and length |
+| wherever a lesson is named by its number | the lesson's number | its place among the lessons of `GET /learner` |
 
 **Why not widen `GET /learner` instead.** Every screen reads it.
 Measured on trunk's content for a learner of `es` with 40 lessons, it
@@ -438,7 +440,7 @@ No reader needs ADR 057 for Android after this table. It follows ADR
 | The town's naming comes before the bar; since 2026-12-16 it is the Town tab's root, with the bar | dropped | with the town |
 | The ring in the header of a tab's root and of a place's page | dropped | Home's *N of N studied*, Me's counts |
 | No status line under a header; a running lesson is a row, its finish Learn's count | kept, the line | the row is dropped: no lesson runs |
-| **A task screen** draws no bar: the placement, a lesson's words, the reviews | kept | and the practice. None reads the session on start. The two costs: a revoked session is caught at the next api call, and a help language changed on the web is redrawn at the next `GET /learner`, as Home's |
+| **A task screen** draws no bar: the placement, a lesson's words, the reviews | kept | and the practice. None reads the session on start. The two costs: a revoked session is caught at the next api call, and a help language changed on the web is redrawn at the next `GET /learner`, as Home's, or session read, as Settings' |
 | It keeps a back link in its header | changed | a lesson, its reviews and the practice draw a close button and the bar of parts. The placement and the reviews opened from Review keep the link |
 | It draws its way on in flow, at the foot of its content | kept | |
 | The holdout check is a task screen | dropped | by ADR 063 |
