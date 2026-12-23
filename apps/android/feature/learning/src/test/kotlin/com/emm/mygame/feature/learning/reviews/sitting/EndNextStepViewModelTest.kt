@@ -318,6 +318,24 @@ class EndNextStepViewModelTest {
         assertEquals(ReviewUiState.EndWayOn.Home, viewModel.end().wayOn)
     }
 
+    @Test
+    fun `an offered word whose read fails on return leaves Go home as the way on, also once it is due`() = runTest {
+        words.answerWords(wordsSent(sentCoffee))
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learnerAt(LearnerNextStep.CaughtUp(text = null)))
+        viewModel.onIntent(ReviewIntent.ScreenHidden)
+        words.answerWords(LearnerWordsResult.Unreachable)
+
+        viewModel.onIntent(ReviewIntent.ScreenShown)
+        runCurrent()
+        val onReturn: ReviewUiState.EndWayOn = viewModel.end().wayOn
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(
+            ReviewUiState.EndWayOn.Home to ReviewUiState.EndWayOn.Home,
+            onReturn to viewModel.end().wayOn,
+        )
+    }
+
     private fun TestScope.endedOnAMissedCoffee(learnerSent: LearnerReadResult = toStudyTwo): ReviewViewModel {
         repeat(OPENED_AND_ENDED) { learner.answerRead(learnerSent) }
         learning.answerRead(dueNow(coffeeRecall))

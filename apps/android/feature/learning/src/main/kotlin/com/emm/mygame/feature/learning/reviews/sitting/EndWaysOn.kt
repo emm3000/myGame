@@ -2,18 +2,10 @@ package com.emm.mygame.feature.learning.reviews.sitting
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
@@ -40,56 +32,70 @@ internal fun EndWaysOn(
     dealt: DealtReviews,
     modifier: Modifier = Modifier,
 ) {
-    val onStart: () -> Unit = { onIntent(ReviewIntent.StartTapped) }
     val isStartFilled: Boolean = end.isStartFilled()
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
-        HeldAtPracticeHeight(isPractice = end.wayOn is ReviewUiState.EndWayOn.Practice) {
-            when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
-                ReviewUiState.EndWayOn.Reading -> WayOnBeingRead()
-                is ReviewUiState.EndWayOn.Practice -> WayOn(
-                    label = chromeResource(R.string.review_practice),
-                    onClick = { navigation.onPracticeOpen(wayOn.words) },
-                )
-                is ReviewUiState.EndWayOn.GoOn -> WayOn(
-                    label = chromeResource(R.string.review_go_on),
-                    onClick = { navigation.onLessonOpen(wayOn.lesson) },
-                )
-                ReviewUiState.EndWayOn.StartReviews -> WayOn(
-                    label = chromeResource(R.string.review_start),
-                    onClick = { if (dealt == DealtReviews.AllDue) onStart() else navigation.onReviewsOpen() },
-                )
-                is ReviewUiState.EndWayOn.StudyLesson -> StudyWayOn(
-                    step = wayOn,
-                    isOutlined = isStartFilled,
-                    onStudy = { onIntent(ReviewIntent.StudyTapped) },
-                )
-                ReviewUiState.EndWayOn.Home ->
-                    GoHomeWayOn(onHomeOpen = navigation.onHomeOpen, isOutlined = isStartFilled)
+    NeverShorter(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
+            key(end.wayOn == ReviewUiState.EndWayOn.Reading) {
+                NeverShorter {
+                    FirstWayOn(
+                        end = end,
+                        isStartFilled = isStartFilled,
+                        onIntent = onIntent,
+                        navigation = navigation,
+                        dealt = dealt,
+                    )
+                }
             }
-        }
-        if (end.wayOn != ReviewUiState.EndWayOn.Home) {
-            MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
-        }
-        if (end.isReviewDue && end.wayOn != ReviewUiState.EndWayOn.StartReviews) {
-            WayOn(label = chromeResource(R.string.review_start), onClick = onStart, isOutlined = !isStartFilled)
+            if (end.wayOn != ReviewUiState.EndWayOn.Home) {
+                MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
+            }
+            if (end.isReviewDue && end.wayOn != ReviewUiState.EndWayOn.StartReviews) {
+                WayOn(
+                    label = chromeResource(R.string.review_start),
+                    onClick = { onIntent(ReviewIntent.StartTapped) },
+                    isOutlined = !isStartFilled,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun HeldAtPracticeHeight(
-    isPractice: Boolean,
+private fun FirstWayOn(
+    end: ReviewUiState.NothingDue,
+    isStartFilled: Boolean,
+    onIntent: (ReviewIntent) -> Unit,
+    navigation: ReviewNavigation,
+    dealt: DealtReviews,
     modifier: Modifier = Modifier,
-    wayOn: @Composable () -> Unit,
 ) {
-    val practiceHeight: MutableIntState = remember { mutableIntStateOf(0) }
-    val heldHeight: Dp = with(LocalDensity.current) { practiceHeight.intValue.toDp() }
-    Box(
-        modifier = modifier
-            .onSizeChanged { drawn: IntSize -> if (isPractice) practiceHeight.intValue = drawn.height }
-            .heightIn(min = if (isPractice) Dp.Unspecified else heldHeight),
-    ) {
-        wayOn()
+    when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
+        ReviewUiState.EndWayOn.Reading -> WayOnBeingRead(modifier = modifier)
+        is ReviewUiState.EndWayOn.Practice -> WayOn(
+            label = chromeResource(R.string.review_practice),
+            onClick = { navigation.onPracticeOpen(wayOn.words) },
+            modifier = modifier,
+        )
+        is ReviewUiState.EndWayOn.GoOn -> WayOn(
+            label = chromeResource(R.string.review_go_on),
+            onClick = { navigation.onLessonOpen(wayOn.lesson) },
+            modifier = modifier,
+        )
+        ReviewUiState.EndWayOn.StartReviews -> WayOn(
+            label = chromeResource(R.string.review_start),
+            onClick = {
+                if (dealt == DealtReviews.AllDue) onIntent(ReviewIntent.StartTapped) else navigation.onReviewsOpen()
+            },
+            modifier = modifier,
+        )
+        is ReviewUiState.EndWayOn.StudyLesson -> StudyWayOn(
+            step = wayOn,
+            isOutlined = isStartFilled,
+            onStudy = { onIntent(ReviewIntent.StudyTapped) },
+            modifier = modifier,
+        )
+        ReviewUiState.EndWayOn.Home ->
+            GoHomeWayOn(onHomeOpen = navigation.onHomeOpen, modifier = modifier, isOutlined = isStartFilled)
     }
 }
 
