@@ -1,11 +1,14 @@
 package com.emm.mygame.feature.learning.reviews.sitting
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +42,7 @@ internal fun LessonReady(ready: ReviewUiState.LessonReady, modifier: Modifier = 
 internal fun ReviewEnd(
     line: MyGameLabel,
     modifier: Modifier = Modifier,
+    otherLine: MyGameLabel? = null,
     sitting: ReviewUiState.SittingEnd? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
@@ -48,17 +52,25 @@ internal fun ReviewEnd(
                 modifier = Modifier.padding(vertical = MyGameSpacing.step4),
             ) {
                 sitting?.let { ended: ReviewUiState.SittingEnd -> FirstTryCount(sitting = ended) }
-                MyGameText(
-                    label = line,
-                    style = MyGameTypography.body,
-                    color = MyGameTheme.colors.ink,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
+                Box {
+                    otherLine?.let { other: MyGameLabel -> HeldHeight(line = other) }
+                    EndLine(line = line, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
             }
         }
         if (sitting != null && sitting.missed.isNotEmpty()) MissedWords(sitting = sitting)
         if (sitting != null && sitting.learned.isNotEmpty()) LearnedWords(sitting = sitting)
     }
+}
+
+@Composable
+private fun HeldHeight(line: MyGameLabel) {
+    EndLine(line = line, modifier = Modifier.alpha(0f).clearAndSetSemantics { })
+}
+
+@Composable
+private fun EndLine(line: MyGameLabel, modifier: Modifier = Modifier) {
+    MyGameText(label = line, style = MyGameTypography.body, color = MyGameTheme.colors.ink, modifier = modifier)
 }
 
 @Composable

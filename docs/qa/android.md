@@ -450,7 +450,7 @@ Setup: a fresh `none` account with four sentence recalls due (*Recipe: a card in
 7. On the fourth, write `I don't have much cash`. Verify *Missing from yours: money* and `android.learning.review_comparison_extra`, *Not in the sentence: cash*. Choose `android.learning.review_grade_missed`, *I didn't have the word*. Verify `android.learning.review_missed`, *You didn't have the word.*, `android.learning.review_correct_form`, *The right answer: money*, and `android.learning.review_returns`, *This word will come back in a few minutes.*
 8. Go on at once. Verify the end reads `android.learning.review_end_count`, *You had 3 of 4 words on the first try.*, then `android.learning.review_end_missed`, *Words you missed*, over *money* with its meaning, *I don't have much money.* and `android.learning.review_end_returns`, *Next review:*, then `android.learning.review_end_learned`, *Learned*, over *home* in *This is my home.*, behind a seal, then `android.learning.review_practice`, *Work on these words*, over `android.learning.review_go_home`, *Go home*.
 9. Tap *Work on these words* at once. Verify *Out loud* opens on *money* alone, with a close button, a bar of one piece and no navigation bar. Tap *I said it. Show it*. Verify the way on reads `android.lessons.lessons_go_back`, *Go back*. Tap it. Verify the same end shows.
-10. Stay on the end until *money* falls due. Verify the end stays, its row keeps its meaning and *Next review:* and loses both *money* and its sentence, *Work on these words* gives its place to `android.learning.review_study_lesson`, *Study lesson 1*, whose fifth word is not a card yet, and `android.learning.review_start`, *Start the reviews*, is added between it and *Go home*. Tap *Go home*. Verify Home shows.
+10. Stay on the end until *money* falls due. Verify the end stays, its row keeps its meaning and *Next review:* and loses both *money* and its sentence, *Work on these words* gives its place to `android.learning.review_study_lesson`, *Study lesson 1*, outlined, whose fifth word is not a card yet, and `android.learning.review_start`, *Start the reviews*, filled, is added between it and *Go home*. Tap *Go home*. Verify Home shows.
 11. Verify `review_log` holds four `sentence` rows, in order: `good`; `hard` with `hint_shown`; `hard` with the grade `close`; `again` with the grade `missed` (*Recipe: what was rated*).
 
 #### REV-03 With no voice a recognition is a page, and every review can still be answered · P1 · learning
@@ -468,7 +468,6 @@ Setup: a fresh `none` account; the word at position 1 a sentence recall due, and
 
 Source: ADR 068, section 1; PRD S22
 Setup: a fresh `none` account; the words at positions 2 to 5 stable and not due, and the word at position 1 in learning, its `last_review_at` 7 minutes ago, so it falls due in 3 minutes (*Recipe: seed cards*)
-Until #2700 merges, step 3 fails: the count does not rise until Home or Review is opened. That fail is expected. Record it with `#2700` in the Note column and file nothing.
 
 1. On Home, verify no node reads *Reviews due*, and no count on the bar's Review tab.
 2. Open Me and stay on it, with no tap, until the review has fallen due, plus one minute.

@@ -2,12 +2,15 @@ package com.emm.mygame.feature.learning.reviews
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.placement.ChoiceId
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +77,17 @@ class ReviewVerdictScrollTest {
     }
 
     @Test
+    fun `a right recall whose button is already in view leaves the page where it was`() {
+        val shown: MutableState<ReviewUiState> = draw(typedRecall)
+        val beforeTheCheck: Float = pageScroll()
+
+        rate(shown, typedRecall, right)
+
+        composeRule.assertWhollyInView("Siguiente")
+        assertEquals(beforeTheCheck, pageScroll())
+    }
+
+    @Test
     fun `a wrong recall is revealed together with its button`() {
         rateFromTheCheck(typedRecall, wrong)
 
@@ -107,6 +121,11 @@ class ReviewVerdictScrollTest {
 
         composeRule.assertWhollyInView("Siguiente")
     }
+
+    private fun pageScroll(): Float = composeRule.onNode(hasScrollAction())
+        .fetchSemanticsNode()
+        .config[SemanticsProperties.VerticalScrollAxisRange]
+        .value()
 
     private fun rateFromTheCheck(reviewing: ReviewUiState.Reviewing, verdict: ReviewUiState.ReviewStep) {
         val shown: MutableState<ReviewUiState> = draw(reviewing)
