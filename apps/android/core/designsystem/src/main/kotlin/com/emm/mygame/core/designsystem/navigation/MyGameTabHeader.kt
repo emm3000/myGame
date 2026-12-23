@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
@@ -119,15 +120,8 @@ private const val TITLE_LINES_BESIDE_END: Int = 2
 private fun MyGameTabHeaderPreview() {
     MyGamePreviewSurface {
         MyGameTabHeader(
-            title = "Riverton · Town",
-            end = {
-                MyGameRing(
-                    count = 0,
-                    total = 5,
-                    countBefore = 0,
-                    label = MyGameLabel(text = "0 of 5 words learned", translation = null),
-                )
-            },
+            title = "Me",
+            end = { MyGameTextLink(label = "Settings", onClick = {}) },
         )
     }
 }
