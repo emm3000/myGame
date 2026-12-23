@@ -21,7 +21,9 @@ internal suspend fun keepWordsCurrent(
     readWords: suspend () -> Unit,
 ) {
     learner.withIndex().collectLatest { (index: Int, held: LearnerSnapshot?) ->
-        val gap: Duration = if (index == 0 || held == null) Duration.ZERO else gapOf(held.readAt, clock)
+        val wasReadAtUnknownPhoneTime: Boolean = index == 0
+        val gap: Duration =
+            if (wasReadAtUnknownPhoneTime || held == null) Duration.ZERO else gapOf(held.readAt, clock)
         while (true) {
             readWords()
             delay(held.nextWordsReadIn(serverNow(clock, gap)))
