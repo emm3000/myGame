@@ -26,7 +26,7 @@ packages/catalog   -> nothing
 - `packages/domain` — **pure TypeScript**, zero runtime dependencies: entities, value objects, use cases, the port interfaces, `DomainError`. No `node:` imports, no framework.
 - `packages/contracts` — the wire vocabulary web and api share: zod schemas and the types inferred from them. Never a function with behavior.
 - `apps/api` — Hono on Node: HTTP adapters, the persistence adapters that implement the domain ports, auth, the composition root.
-- `apps/web` — the old web, on TanStack Start, kept only to go back. It takes no change.
+- `apps/web` — the old web, on TanStack Start, kept only to go back. It takes no change but the copy of `tokens.ts`.
 - `apps/web-next` — the web in production, on Next.js (ADR 070): the server reads, the browser sends.
 - `packages/catalog` — the message catalog (ADR 038): one ICU MessageFormat file per language, the checks, and the generator of the typed functions `apps/web` and `apps/api` import and of the Android `strings.xml` files. No runtime dependency, no ICU runtime shipped.
 
