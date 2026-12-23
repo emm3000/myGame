@@ -218,15 +218,16 @@ answered, without the English word, and stays out of the practice. With
 none left to practice, the way on is the next step. When the last word
 to practice comes due while the end is open and that step would be *Go
 home* alone, with every lesson studied or the learner not read, *Start
-the reviews* takes the place of *Work on these words* instead, filled,
-and *Go home* stays where it was (#3226). A word that was never offered for
-practice, because it was kept back or `GET /words` failed, changes no
-way on as it comes due.
+the reviews* takes the place of *Work on these words* instead, filled
+(#3226). A word the practice was not offering as it came due, because it
+was kept back or the last `GET /words` failed, changes no way on.
 
 **The end stays until the learner leaves it.** A word that comes due
 meanwhile adds *Start the reviews* as the last button, unless it is
 already the way on, and never replaces the screen. Once the way on is
-read, it does not move *Go home*. It is the only filled button, since
+read, a word that comes due does not move *Go home*: a missed word's
+row, the first button's place and the buttons together never get
+shorter than they were drawn. It is the only filled button, since
 Home's now is the reviews by then, so *Study lesson N* or, with every
 lesson studied, *Go home* turns outlined where it stands; beside *Work
 on these words* and *Go on*, which stay filled, it is outlined (#2849,

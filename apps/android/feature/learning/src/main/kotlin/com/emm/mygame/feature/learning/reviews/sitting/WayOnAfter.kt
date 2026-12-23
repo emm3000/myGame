@@ -24,8 +24,9 @@ internal fun wayOnAfter(
         EndAnswer.Lost -> ReviewUiState.EndWayOn.Home
         is EndAnswer.Arrived -> nextStepOf(learner.read, start)
     }
-    val isPracticeOver: Boolean = nextStep == ReviewUiState.EndWayOn.Home && sitting.isPracticeOffered
-    return if (isPracticeOver) ReviewUiState.EndWayOn.StartReviews else nextStep
+    val isOfferedWordDue: Boolean = sitting.offeredDueAt(now).isNotEmpty()
+    val leavesPracticeForHome: Boolean = isOfferedWordDue && nextStep == ReviewUiState.EndWayOn.Home
+    return if (leavesPracticeForHome) ReviewUiState.EndWayOn.StartReviews else nextStep
 }
 
 private fun nextStepOf(learner: LearnerSnapshot, start: ReviewUiState.LessonStart): ReviewUiState.EndWayOn =
