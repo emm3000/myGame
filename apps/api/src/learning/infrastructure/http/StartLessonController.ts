@@ -28,7 +28,7 @@ export const startLessonDeclaration = createRoute(
         LearnerOverviewSchema,
       ),
       400: malformedResponse('body'),
-      404: refusalResponse('LessonNotFound, for a lesson the curriculum lacks.'),
+      404: { description: 'LessonNotFound, for a lesson the curriculum lacks. Empty body.' },
       409: refusalResponse('LessonAlreadyStudied, for a lesson whose every word holds a card.'),
     },
   }),

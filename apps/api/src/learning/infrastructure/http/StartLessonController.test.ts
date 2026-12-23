@@ -65,12 +65,17 @@ describe('the start of a lesson', () => {
     ])
   })
 
-  it('refuses a lesson the curriculum lacks with 404', async () => {
+  it('answers an unknown lesson 404 with no body, as its declaration says', async () => {
     const ana = await signUp('ana@example.com')
 
     const response = await startLesson(ana, 'lesson-999')
 
     expect(response.status).toBe(404)
+    expect(await response.text()).toBe('')
+    const document = await (await app.request('/openapi.json')).json()
+    expect(document.paths['/lessons'].post.responses['404']).toEqual({
+      description: expect.any(String),
+    })
   })
 
   it('refuses a lesson already studied with 409', async () => {

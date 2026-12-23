@@ -2448,14 +2448,7 @@
             "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
           },
           "404": {
-            "description": "LessonNotFound, for a lesson the curriculum lacks.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
+            "description": "LessonNotFound, for a lesson the curriculum lacks. Empty body."
           },
           "409": {
             "description": "LessonAlreadyStudied, for a lesson whose every word holds a card.",
