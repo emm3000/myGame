@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.reviews.sitting
 
 import app.cash.turbine.test
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
@@ -255,8 +256,70 @@ class EndNextStepViewModelTest {
         )
     }
 
-    private fun TestScope.endedOnAMissedCoffee(): ReviewViewModel {
-        repeat(OPENED_AND_ENDED) { learner.answerRead(toStudyTwo) }
+    @Test
+    fun `with every lesson studied, the last word to practice coming due makes the reviews the way on`() = runTest {
+        words.answerWords(wordsSent(sentCoffee))
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learnerAt(LearnerNextStep.CaughtUp(text = null)))
+        val whileNotDue: ReviewUiState.EndWayOn = viewModel.end().wayOn
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(
+            ReviewUiState.EndWayOn.Practice(listOf(coffeeRecall.wordId)) to ReviewUiState.EndWayOn.StartReviews,
+            whileNotDue to viewModel.end().wayOn,
+        )
+    }
+
+    @Test
+    fun `the reviews stay the way on when the words read after the last one came due fail`() = runTest {
+        words.answerWords(wordsSent(sentCoffee))
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learnerAt(LearnerNextStep.CaughtUp(text = null)))
+        words.answerWords(LearnerWordsResult.Unreachable)
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(ReviewUiState.EndWayOn.StartReviews, viewModel.end().wayOn)
+    }
+
+    @Test
+    fun `the last word to practice coming due makes the reviews the way on while another is kept back`() = runTest {
+        repeat(OPENED_AND_ENDED) { learner.answerRead(learnerAt(LearnerNextStep.CaughtUp(text = null))) }
+        words.answerWords(wordsSent(sentCoffee))
+        learning.answerRead(dueNow(homeRecall, coffeeRecall))
+        val viewModel: ReviewViewModel = openReview(learning, learner = learner, words = words)
+        val homeKeptBack: ReviewVerdict =
+            ReviewVerdict.Wrong(word = "home", gloss = "casa", dueAt = firstReadAt + 20.minutes)
+        answer(learning, viewModel, homeKeptBack, reread = dueNow(coffeeRecall))
+        answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(firstReadAt + 9.minutes))
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(ReviewUiState.EndWayOn.StartReviews, viewModel.end().wayOn)
+    }
+
+    @Test
+    fun `a missed word that was kept back leaves Go home in its place when it comes due`() = runTest {
+        words.answerWords(wordsSent())
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learnerAt(LearnerNextStep.CaughtUp(text = null)))
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(ReviewUiState.EndWayOn.Home, viewModel.end().wayOn)
+    }
+
+    @Test
+    fun `a missed word whose read failed leaves Go home in its place when it comes due`() = runTest {
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learnerAt(LearnerNextStep.CaughtUp(text = null)))
+        words.answerWords(wordsSent())
+
+        advanceTimeBy(1.minutes + 1.seconds)
+
+        assertEquals(ReviewUiState.EndWayOn.Home, viewModel.end().wayOn)
+    }
+
+    private fun TestScope.endedOnAMissedCoffee(learnerSent: LearnerReadResult = toStudyTwo): ReviewViewModel {
+        repeat(OPENED_AND_ENDED) { learner.answerRead(learnerSent) }
         learning.answerRead(dueNow(coffeeRecall))
         val viewModel: ReviewViewModel = openReview(learning, learner = learner, words = words)
         answer(learning, viewModel, missedCoffee, reread = nothingDueUntil(firstReadAt + 9.minutes))

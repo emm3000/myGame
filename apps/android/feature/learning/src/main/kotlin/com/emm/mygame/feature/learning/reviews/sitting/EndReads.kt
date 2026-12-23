@@ -93,7 +93,7 @@ internal class EndReads(
 
     private suspend fun readWords() {
         val answer: EndAnswer<LearnerWords> = words.readWords().toEndAnswer()
-        onAnswer { server: ReviewServerView -> server.copy(words = answer) }
+        onAnswer { server: ReviewServerView -> server.wordsRead(answer, now()) }
     }
 
     private fun draw(start: ReviewUiState.LessonStart) {

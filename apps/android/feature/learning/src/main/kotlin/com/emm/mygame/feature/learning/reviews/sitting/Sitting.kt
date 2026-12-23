@@ -13,6 +13,7 @@ internal data class Sitting(
     val ratedCount: Int,
     private val words: Map<WordId, AnsweredWord>,
     private val opening: LearnerSnapshot?,
+    val isPracticeOffered: Boolean,
 ) {
 
     fun openedWith(read: LearnerSnapshot): Sitting = if (ratedCount == 0) copy(opening = read) else this
@@ -29,6 +30,12 @@ internal data class Sitting(
 
     fun missedNotDueAt(now: Instant): List<WordId> =
         missed.filter { id: WordId -> words.getValue(id).dueAt > now }
+
+    fun toPracticeAt(now: Instant, sent: EndAnswer<LearnerWords>): List<WordId> =
+        missedNotDueAt(now).filter { id: WordId -> shownWordOf(id, sent) != null }
+
+    fun offeringPracticeAt(now: Instant, sent: EndAnswer<LearnerWords>): Sitting =
+        copy(isPracticeOffered = isPracticeOffered || toPracticeAt(now, sent).isNotEmpty())
 
     fun nextMissedReturnIn(now: Instant): Duration? =
         missedNotDueAt(now).minOfOrNull { id: WordId -> words.getValue(id).dueAt - now }
@@ -87,7 +94,8 @@ internal data class Sitting(
     data class AnsweredWord(val word: String, val gloss: String, val dueAt: Instant, val isHadFirst: Boolean)
 
     companion object {
-        fun openedOn(held: LearnerSnapshot?): Sitting = Sitting(ratedCount = 0, words = emptyMap(), opening = held)
+        fun openedOn(held: LearnerSnapshot?): Sitting =
+            Sitting(ratedCount = 0, words = emptyMap(), opening = held, isPracticeOffered = false)
     }
 }
 
