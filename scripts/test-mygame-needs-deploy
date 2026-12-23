@@ -81,11 +81,6 @@ skips_a_file_under_apps_backend() {
   expect "${FUNCNAME[0]}" false
 }
 
-skips_a_file_under_apps_web_next() {
-  decide_after_changing apps/web-next/next.config.ts
-  expect "${FUNCNAME[0]}" false
-}
-
 skips_a_markdown_file_at_the_root() {
   decide_after_changing CONTEXT.md
   expect "${FUNCNAME[0]}" false
@@ -94,6 +89,26 @@ skips_a_markdown_file_at_the_root() {
 skips_a_markdown_file_under_apps_web() {
   decide_after_changing apps/web/README.md
   expect "${FUNCNAME[0]}" false
+}
+
+deploys_a_file_under_apps_web_next() {
+  decide_after_changing apps/web-next/next.config.ts
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_a_file_under_apps_ai() {
+  decide_after_changing apps/ai/build.gradle.kts
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_a_file_under_packages() {
+  decide_after_changing packages/domain/src/index.ts
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_a_file_under_apps_api_listed_after_a_skipped_one() {
+  decide_after_changing apps/android/app/build.gradle.kts apps/api/src/index.ts
+  expect "${FUNCNAME[0]}" true
 }
 
 deploys_a_file_under_apps_api_among_docs() {
@@ -144,9 +159,12 @@ run() {
 run skips_a_file_under_docs
 run skips_a_file_under_apps_android
 run skips_a_file_under_apps_backend
-run skips_a_file_under_apps_web_next
 run skips_a_markdown_file_at_the_root
 run skips_a_markdown_file_under_apps_web
+run deploys_a_file_under_apps_web_next
+run deploys_a_file_under_apps_ai
+run deploys_a_file_under_packages
+run deploys_a_file_under_apps_api_listed_after_a_skipped_one
 run deploys_a_file_under_apps_api_among_docs
 run deploys_the_lockfile
 run deploys_a_file_moved_from_apps_web_into_docs

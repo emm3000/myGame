@@ -18,7 +18,7 @@ fi
 
 while IFS= read -r file; do
   case "$file" in
-    docs/* | *.md | apps/android/* | apps/backend/* | apps/web-next/*) ;;
+    docs/* | *.md | apps/android/* | apps/backend/*) ;;
     *)
       echo true
       exit 0
