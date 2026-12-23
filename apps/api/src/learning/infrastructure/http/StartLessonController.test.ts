@@ -73,7 +73,7 @@ describe('the start of a lesson', () => {
     expect(response.status).toBe(404)
     expect(await response.text()).toBe('')
     const document = await (await app.request('/openapi.json')).json()
-    expect(document.paths['/lessons'].post.responses['404']).toEqual({
+    expect(document).toHaveProperty(['paths', '/lessons', 'post', 'responses', '404'], {
       description: expect.any(String),
     })
   })
