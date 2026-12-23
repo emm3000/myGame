@@ -73,8 +73,12 @@ const huesBehind = (): ReadonlyArray<string | undefined> =>
 
 const spokenCount = (): Element | null => document.querySelector('main [aria-live="polite"]')
 
-const percentDone = (): string | null =>
-  screen.getByRole('progressbar', { hidden: true }).getAttribute('aria-valuenow')
+const progressLine = (): HTMLElement => screen.getByRole('progressbar', { hidden: true })
+
+const percentDone = (): string | null => progressLine().getAttribute('aria-valuenow')
+
+const isBefore = (earlier: Element, later: Element): boolean =>
+  (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
 const goButtons = (): number => document.querySelectorAll('main [data-tone="go"]').length
 
@@ -111,6 +115,15 @@ it('counts one less on the next card before the reviews are read again', async (
 
   expect(countShown()).toBe('Por repasar: 1')
   await finishRead()
+})
+
+it.each([
+  { mode: 'recognition', due: homeDue, cue: 'home' },
+  { mode: 'recall', due: recallDue, cue: 'escuela' },
+])('draws the progress line above the block of a $mode review', async ({ due, cue }) => {
+  await openWith([due])
+
+  expect(isBefore(progressLine(), screen.getByRole('region', { name: cue }))).toBe(true)
 })
 
 it('moves the line of progress with the answer, not with the next card', async () => {
