@@ -1,7 +1,7 @@
-import { durations, easings, transitions } from '../tokens'
+import { numberBefore } from '@/design-system/numberBefore'
+import { durations, easings, transitions } from '@/design-system/tokens'
 import type { DesignSystemFile } from './DesignSystemFile'
 import { kotlinPackage } from './kotlinPackage'
-import { numberBefore } from './numberBefore'
 
 const transitionShape = /^\S+ (\S+) (cubic-bezier\(.+\))$/
 

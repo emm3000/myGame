@@ -1,5 +1,5 @@
-import { numberBefore } from '../design/android/numberBefore'
-import { sizes } from '../design/tokens'
+import { numberBefore } from '@/design-system/numberBefore'
+import { sizes } from '@/design-system/tokens'
 import type { ArtTag } from './ArtTag'
 import { placeShapesOf, placeViewBox } from './placeShapesOf'
 import { vectorPathOf } from './vectorPathOf'

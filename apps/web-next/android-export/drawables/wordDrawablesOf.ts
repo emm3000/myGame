@@ -3,7 +3,7 @@ import { basename, join } from 'node:path'
 import type { PlaceSource, WordDrawable } from './WordDrawable'
 import { wordDrawableOf } from './wordDrawableOf'
 
-const placeArtDirectory = join(import.meta.dirname, '../../public/art/places')
+const placeArtDirectory = join(import.meta.dirname, '../places')
 const drawableDirectory = join(
   import.meta.dirname,
   '../../../android/core/designsystem/src/main/res/drawable',

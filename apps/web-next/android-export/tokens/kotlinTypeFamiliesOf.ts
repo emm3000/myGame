@@ -1,4 +1,4 @@
-import { typeScale } from '../tokens'
+import { typeScale } from '@/design-system/tokens'
 import type { DesignSystemFile } from './DesignSystemFile'
 import { fontWeightNameOf } from './fontWeightNameOf'
 import { kotlinPackage } from './kotlinPackage'

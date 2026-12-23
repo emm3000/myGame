@@ -1,4 +1,4 @@
-import { type ColorToken, palette, type Theme } from '../tokens'
+import { type ColorToken, palette, type Theme } from '@/design-system/tokens'
 import { camelCaseOf } from './camelCaseOf'
 import type { DesignSystemFile } from './DesignSystemFile'
 import { kotlinPackage } from './kotlinPackage'
