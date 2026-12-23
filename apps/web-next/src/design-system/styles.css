@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../android-export";
 @plugin "./tailwindTheme.ts";
 
 @font-face {
