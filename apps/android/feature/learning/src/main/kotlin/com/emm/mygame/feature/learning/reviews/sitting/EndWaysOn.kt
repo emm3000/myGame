@@ -2,9 +2,18 @@ package com.emm.mygame.feature.learning.reviews.sitting
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
@@ -34,27 +43,29 @@ internal fun EndWaysOn(
     val onStart: () -> Unit = { onIntent(ReviewIntent.StartTapped) }
     val isStartFilled: Boolean = end.isStartFilled()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
-        when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
-            ReviewUiState.EndWayOn.Reading -> WayOnBeingRead()
-            is ReviewUiState.EndWayOn.Practice -> WayOn(
-                label = chromeResource(R.string.review_practice),
-                onClick = { navigation.onPracticeOpen(wayOn.words) },
-            )
-            is ReviewUiState.EndWayOn.GoOn -> WayOn(
-                label = chromeResource(R.string.review_go_on),
-                onClick = { navigation.onLessonOpen(wayOn.lesson) },
-            )
-            ReviewUiState.EndWayOn.StartReviews -> WayOn(
-                label = chromeResource(R.string.review_start),
-                onClick = { if (dealt == DealtReviews.AllDue) onStart() else navigation.onReviewsOpen() },
-            )
-            is ReviewUiState.EndWayOn.StudyLesson -> StudyWayOn(
-                step = wayOn,
-                isOutlined = isStartFilled,
-                onStudy = { onIntent(ReviewIntent.StudyTapped) },
-            )
-            ReviewUiState.EndWayOn.Home ->
-                GoHomeWayOn(onHomeOpen = navigation.onHomeOpen, isOutlined = isStartFilled)
+        HeldAtPracticeHeight(isPractice = end.wayOn is ReviewUiState.EndWayOn.Practice) {
+            when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
+                ReviewUiState.EndWayOn.Reading -> WayOnBeingRead()
+                is ReviewUiState.EndWayOn.Practice -> WayOn(
+                    label = chromeResource(R.string.review_practice),
+                    onClick = { navigation.onPracticeOpen(wayOn.words) },
+                )
+                is ReviewUiState.EndWayOn.GoOn -> WayOn(
+                    label = chromeResource(R.string.review_go_on),
+                    onClick = { navigation.onLessonOpen(wayOn.lesson) },
+                )
+                ReviewUiState.EndWayOn.StartReviews -> WayOn(
+                    label = chromeResource(R.string.review_start),
+                    onClick = { if (dealt == DealtReviews.AllDue) onStart() else navigation.onReviewsOpen() },
+                )
+                is ReviewUiState.EndWayOn.StudyLesson -> StudyWayOn(
+                    step = wayOn,
+                    isOutlined = isStartFilled,
+                    onStudy = { onIntent(ReviewIntent.StudyTapped) },
+                )
+                ReviewUiState.EndWayOn.Home ->
+                    GoHomeWayOn(onHomeOpen = navigation.onHomeOpen, isOutlined = isStartFilled)
+            }
         }
         if (end.wayOn != ReviewUiState.EndWayOn.Home) {
             MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
@@ -62,6 +73,23 @@ internal fun EndWaysOn(
         if (end.isReviewDue && end.wayOn != ReviewUiState.EndWayOn.StartReviews) {
             WayOn(label = chromeResource(R.string.review_start), onClick = onStart, isOutlined = !isStartFilled)
         }
+    }
+}
+
+@Composable
+private fun HeldAtPracticeHeight(
+    isPractice: Boolean,
+    modifier: Modifier = Modifier,
+    wayOn: @Composable () -> Unit,
+) {
+    val practiceHeight: MutableIntState = remember { mutableIntStateOf(0) }
+    val heldHeight: Dp = with(LocalDensity.current) { practiceHeight.intValue.toDp() }
+    Box(
+        modifier = modifier
+            .onSizeChanged { drawn: IntSize -> if (isPractice) practiceHeight.intValue = drawn.height }
+            .heightIn(min = if (isPractice) Dp.Unspecified else heldHeight),
+    ) {
+        wayOn()
     }
 }
 

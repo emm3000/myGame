@@ -219,7 +219,7 @@ none left to practice, the way on is the next step. When the last word
 to practice comes due while the end is open and that step would be *Go
 home* alone, with every lesson studied or the learner not read, *Start
 the reviews* takes the place of *Work on these words* instead, filled,
-and *Go home* stays under it (#3226). A word that was never offered for
+and *Go home* stays where it was (#3226). A word that was never offered for
 practice, because it was kept back or `GET /words` failed, changes no
 way on as it comes due.
 

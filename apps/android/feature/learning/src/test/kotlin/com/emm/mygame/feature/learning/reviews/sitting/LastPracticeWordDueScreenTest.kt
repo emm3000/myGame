@@ -18,6 +18,10 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
+import com.emm.mygame.core.ui.ChromePhase
+import com.emm.mygame.core.ui.CopyLanguage
+import com.emm.mygame.core.ui.ProvideCopyLanguage
+import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.learning.reviews.ReviewScreen
 import com.emm.mygame.feature.learning.reviews.ReviewServerView
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
@@ -35,6 +39,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class LastPracticeWordDueScreenTest {
@@ -52,6 +57,11 @@ class LastPracticeWordDueScreenTest {
         nextStep = LearnerNextStep.LessonToStudy(lessonTwo),
     )
 
+    private val englishOverSpanish: CopyLanguage = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both)
+
+    private val practiceButton: SemanticsMatcher =
+        hasTestTag(INK_PILL) and hasText("Practicar estas palabras", substring = true)
+
     private val goHomeBelow: SemanticsMatcher = hasTestTag(OUTLINED_PILL) and hasText("Ir a Inicio")
 
     private fun missedCoffeeWith(learner: LearnerReadResult): ReviewServerView {
@@ -62,13 +72,18 @@ class LastPracticeWordDueScreenTest {
             .wordsRead(EndAnswer.Arrived(sent.words), now = firstReadAt)
     }
 
-    private fun drawWhilePracticed(server: ReviewServerView): MutableState<ReviewUiState> {
+    private fun drawWhilePracticed(
+        server: ReviewServerView,
+        language: CopyLanguage? = null,
+    ): MutableState<ReviewUiState> {
         val end: MutableState<ReviewUiState> =
             mutableStateOf(server.endAt(nextDueAt = coffeeDueAt, now = firstReadAt, isReviewDue = false))
         composeRule.setContent {
-            MyGameTheme { ReviewScreen(state = end.value, onIntent = {}, navigation = nowhere) }
+            ProvideCopyLanguage(language = language) {
+                MyGameTheme { ReviewScreen(state = end.value, onIntent = {}, navigation = nowhere) }
+            }
         }
-        composeRule.onNode(wayOn("Practicar estas palabras")).assertExists()
+        composeRule.onNode(practiceButton).assertExists()
         return end
     }
 
@@ -84,7 +99,7 @@ class LastPracticeWordDueScreenTest {
         return Rect(offset = drawn.positionInRoot, size = drawn.size.toSize())
     }
 
-    private fun boundsOfGoHome(): Rect = boundsOf(hasText("Ir a Inicio"))
+    private fun boundsOfGoHome(): Rect = boundsOf(hasText("Ir a Inicio", substring = true))
 
     @Test
     fun `with every lesson studied, Go home does not move when the last word to practice comes due`() {
@@ -129,5 +144,29 @@ class LastPracticeWordDueScreenTest {
 
         assertEquals(whilePracticed, boundsOfGoHome())
         composeRule.onNode(hasText("Estudiar la lección 2")).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `with every lesson studied, Go home stays still at font scale 2 in two languages`() {
+        val server: ReviewServerView = missedCoffeeWith(everyLessonStudied)
+        val end: MutableState<ReviewUiState> = drawWhilePracticed(server, englishOverSpanish)
+        val whilePracticed: Rect = boundsOfGoHome()
+
+        drawOnceDue(server, end)
+
+        assertEquals(whilePracticed, boundsOfGoHome())
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `with a lesson left, Go home stays still at font scale 2 in two languages`() {
+        val server: ReviewServerView = missedCoffeeWith(lessonTwoLeft)
+        val end: MutableState<ReviewUiState> = drawWhilePracticed(server, englishOverSpanish)
+        val whilePracticed: Rect = boundsOfGoHome()
+
+        drawOnceDue(server, end)
+
+        assertEquals(whilePracticed, boundsOfGoHome())
     }
 }
