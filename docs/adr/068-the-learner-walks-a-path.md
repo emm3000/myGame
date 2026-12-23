@@ -225,9 +225,10 @@ was kept back or the last `GET /words` failed, changes no way on.
 **The end stays until the learner leaves it.** A word that comes due
 meanwhile adds *Start the reviews* as the last button, unless it is
 already the way on, and never replaces the screen. Once the way on is
-read, a word that comes due does not move *Go home*: a missed word's
-row, the first button's place and the buttons together never get
-shorter than they were drawn. It is the only filled button, since
+read and the learner has been read, a word that comes due does not move
+*Go home*: a missed word's row, the first button's place and the buttons
+together never get shorter than they were drawn. It is the only filled
+button, since
 Home's now is the reviews by then, so *Study lesson N* or, with every
 lesson studied, *Go home* turns outlined where it stands; beside *Work
 on these words* and *Go on*, which stay filled, it is outlined (#2849,
