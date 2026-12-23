@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 23 60 60">
+  <title>Townword</title>
+  <rect x="24" y="23" width="60" height="60" rx="12" fill="#f4f3f1" />
+  <path fill="#f5c9a8" d="M32,78L32,62L42,50L52,62L52,78z" />
+  <path fill="#dcc8f0" d="M55 36h21v42h-21z M64.5 28h2v8h-2z" />
+  <path fill="#15141a" d="M35 66h5v6h-5z M44 66h5v6h-5z M59 42h5v6h-5z M67 42h5v6h-5z M59 51h5v6h-5z M67 51h5v6h-5z M59 60h5v6h-5z M67 60h5v6h-5z M59 69h5v6h-5z M67 69h5v6h-5z" />
+</svg>
