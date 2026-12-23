@@ -1,5 +1,5 @@
 ---
-status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03, phase 3 decided and section 9 answered by ADR 062, amendment of 2026-12-03: the service is deployed and answers the api for sentence feedback, its principle that Townword is never rewritten reversed for practice alone, since Hono stays in production (ADR 069, amendment of 2026-12-20)
+status: proposed, the models narrowed to free tiers, the cap counted in requests and tokens and the key replaced by one for each vendor by the amendment of 2026-12-02, offline drafting of later frames admitted behind a measured judge by the amendment of 2026-12-03, the first drafting run admitted with no judge, behind the content gate and the owner's marks, by the amendment of 2026-12-23, phase 3 decided and section 9 answered by ADR 062, amendment of 2026-12-03: the service is deployed and answers the api for sentence feedback, its principle that Townword is never rewritten reversed for practice alone, since Hono stays in production (ADR 069, amendment of 2026-12-20)
 date: 2026-12-01
 ---
 # The AI service sits beside the api
@@ -1638,3 +1638,72 @@ PR #2568 set the Groq `openai/gpt-oss-120b` row of `AiConfiguration.limitTable` 
 This supersedes one passage. *What trunk holds, checked at `b512b28bf`* says **Both rows of the limit table are unmeasured**, one token a byte (A3). Only the Hydrogen row is unmeasured now. That list is a dated fact and stays as written.
 
 A3's rule is unchanged: a measured row holds a dated number of bytes per token, set under the least the model's `usage` has shown, and a row with no measurement holds 1. `BytesPerToken.Measured` holds no date, so this Note carries it. Nothing else here changes.
+
+## Amendment (2026-12-23): the first drafting run has no judge
+
+Settled by the owner on 2026-12-11 (#2383). **The first drafting run
+has two filters: the content gate, then the owner's mark on every draft
+the gate passes.** No judge marks its drafts. **B3 stands for every
+later run**: none starts until a judge clears the bar.
+
+The owner read B3's bar that day on #2361's run, `content-review-2` on
+`openai/gpt-oss-120b` over `first-v1`: 5 false keeps where at most 1 is
+allowed, 8 good kept where at least 6 are owed. **Not cleared**, and
+this amendment does not change that reading. It lets one run go ahead
+without a judge. It writes no code.
+
+What stands and what this replaces, for the first drafting run alone:
+
+| Where | Stands | Replaced |
+|---|---|---|
+| The words | *Draft*, *Brief*, *dropped* | *Drafting run*: its first step alone. *Kept*: a draft the gate passed |
+| B1. The later frame | whole | nothing |
+| B2. The loop | steps 1 to 3 and 5; the owner alone starts the run | step 4: no judge marks a row. Step 6: the run's record holds each brief's drafts and the model that answered, and the gate's failures are in what `content:drafts` prints |
+| B3. The bar | whole, for every later run | it does not hold back the first |
+| B4. The models | the candidate, `gemini-4-hydrogen` on the free tier | the judge: there is none, and no draft reaches Groq |
+| B5. The cap | the draft step's row, 10 requests and 300 000 tokens | the judge's row bounds nothing |
+| B6. The owner's marks | the owner marks each kept draft `ok` or with a cause, at most one `ok` for each brief; a peer session opens the pull request; the content review reads it as any other | the body names no judge, no verdict and no draft a judge dropped, and says that the run had none; the 10 %, below |
+| B7 and B8 | whole, the re-read of both Google pages before the run included | nothing |
+| ADR 064, section 5 | whole: no judge has cleared the bar, so the run drafts for no work word and no unit | nothing |
+
+- **`content:drafts` already prints what the owner marks.** For each
+  draft it prints the gate's failures or, when there are none, the
+  worksheet row. It reads the file of drafts and calls no model.
+- **The owner reads at most 30 rows**: ten requests, three sentences
+  each. At most ten frames enter, one for each brief.
+- **B6's 10 % measures nothing here.** It is the share of a judge's
+  kept drafts that the owner marks with a cause, and it binds that
+  judge. With no judge, the same share says how often the candidate
+  writes a defect the gate cannot see. The pull request reports it as
+  that, and the run is not one of the *two drafting runs in a row*.
+
+### Considered options
+
+- **The next judge first**: a new prompt, model or parameter, measured
+  against B3's bar before anything is drafted. It is what B3 asks, and
+  every later run still waits for it. For the first run the owner chose
+  the marks instead.
+- **No judge and no owner's mark**: the gate, then the content review.
+  The amendment of 2026-12-03 turned it down, and it stays turned down:
+  here the owner reads every draft the gate passes before a pull
+  request holds one.
+
+### Consequences
+
+- **The owner reads what a judge would have dropped.** The rows are at
+  most the 30 the amendment of 2026-12-03 already counted, with more
+  defects among them.
+- **The marks are the first labels on a model's own drafts.** They
+  measure the candidate behind the gate, and no judge.
+- **One reader fewer stands before the content review.** The owner is
+  learning English and cannot judge a frame's English (the Note of
+  2026-12-03; ADR 064, section 5), so a sentence nobody says is caught
+  by the peer's fresh subagent and the content review, or not at all.
+- **The run spends nothing of Groq's day**, which Hello and the
+  sentence feedback share.
+
+References: #3206; #2383, the owner's reading and decision; #2361, the
+run it read; #2384, the first drafting run; ADR 037, Generation and
+check 7; ADR 064, section 5; `apps/api/src/printDraftVerdicts.ts` and
+`apps/api/src/content/gate/draftVerdictsOf.ts`;
+`apps/ai/app/src/main/kotlin/com/emm/mygame/ai/platform/infrastructure/commandline/draft/DraftArguments.kt`.

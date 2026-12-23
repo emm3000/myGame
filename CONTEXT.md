@@ -102,8 +102,8 @@ The service's own words, each naming what an eval measures or holds, never a lea
 - **Cap** — a run's own bound: a count of requests and a count of tokens for each model the run calls. Never money.
 - **Brief** — what the candidate reads to draft for one word, printed by the api: the word's row, the lesson the draft is written for and the words that lesson admits.
 - **Draft** — a later frame a model wrote that no pull request holds yet. Not *drafter*, which stays the word for the session that opens a content pull request.
-- **Drafting run** — two steps, each started and bounded as a run is: one candidate writes drafts from briefs, then one judge marks each draft the content gate passed.
-- **Kept** — a draft the content gate passed and the judge answered `ok`. Every other draft is *dropped*.
+- **Drafting run** — two steps, each started and bounded as a run is: one candidate writes drafts from briefs, then one judge marks each draft the content gate passed. The first drafting run is its first step alone: it has no judge, and the owner marks every draft the content gate passed (ADR 059, amendment of 2026-12-23).
+- **Kept** — a draft the content gate passed and, in a drafting run with a judge, the judge answered `ok`. Every other draft is *dropped*. A kept draft enters a content pull request only once the owner marks it `ok`.
 - **Bar** — the counts a run must show before its candidate marks a draft or answers a player, stated before the run (ADR 059, ADR 062).
 - **First look** — a run of a candidate over a dataset none of whose answers were read before its prompt was written. Only a first look that shows the bar clears it.
 - **Second look** — a run of a candidate over a dataset whose answers were read before its prompt was written. It clears nothing, whatever it shows; a second look that shows the bar earns the candidate a first look (ADR 062). The run's ticket says which look it is, since the report cannot tell.
