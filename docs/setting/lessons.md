@@ -111,7 +111,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 
 ### Lesson 6
 
-**Theme:** *News to read*, es *Noticias para leer*.
+**Theme:** *Read the news*, es *Leer las noticias*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -353,7 +353,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 
 ### Lesson 25
 
-**Theme:** *How you feel at work*, es *Cómo te sientes en el trabajo*.
+**Theme:** *How do you feel?*, es *¿Cómo te sientes?*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
@@ -602,7 +602,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 ### Lesson 44
 
-**Theme:** *A change of plans*, es *Un cambio de planes*.
+**Theme:** *What's the plan?*, es *¿Cuál es el plan?*.
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
