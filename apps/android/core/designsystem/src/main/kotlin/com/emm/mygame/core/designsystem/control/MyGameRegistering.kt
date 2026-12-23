@@ -37,5 +37,4 @@ fun rememberRegisteredFraction(row: MyGameRegisteredRow, key: Any): Float {
 
 private fun transitionOf(row: MyGameRegisteredRow): MyGameTransition = when (row) {
     MyGameRegisteredRow.Deal -> MyGameTransitions.deal
-    MyGameRegisteredRow.Ring -> MyGameTransitions.ring
 }

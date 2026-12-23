@@ -6,13 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.control.MyGameRegisteredRow
@@ -23,13 +21,10 @@ import com.emm.mygame.core.designsystem.control.TRACK_FILL
 import com.emm.mygame.core.designsystem.frame.MyGameBlock
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.frame.MyGameBlockStack
-import com.emm.mygame.core.designsystem.navigation.MyGameRing
-import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,34 +36,6 @@ class MyGameRegisteringTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
-
-    @Test
-    fun `moves the ring when a word is retained`() {
-        drawInFlight { MyGameRing(count = 2, total = 5, countBefore = 1, label = RING_LABEL) }
-
-        assertInFlight(MyGameRegisteredRow.Ring)
-    }
-
-    @Test
-    fun `plays nothing for a ring that did not rise`() {
-        drawInFlight { MyGameRing(count = 2, total = 5, countBefore = 2, label = RING_LABEL) }
-
-        assertPlaysNothing()
-    }
-
-    @Test
-    fun `speaks the ring once it rises`() {
-        drawInFlight { MyGameRing(count = 2, total = 5, countBefore = 1, label = RING_LABEL) }
-
-        assertTrue(isLive(RING_NAME))
-    }
-
-    @Test
-    fun `keeps a ring that did not rise silent`() {
-        drawInFlight { MyGameRing(count = 2, total = 5, countBefore = 2, label = RING_LABEL) }
-
-        assertFalse(isLive(RING_NAME))
-    }
 
     @Test
     fun `deals the next card off the stack`() {
@@ -124,9 +91,6 @@ class MyGameRegisteringTest {
             .fetchSemanticsNode()
             .config[REGISTERING]
 
-    private fun isLive(name: String): Boolean = SemanticsProperties.LiveRegion in
-        composeRule.onNodeWithText(name).fetchSemanticsNode().config
-
     private fun fillWidth(): Dp = composeRule.onNodeWithTag(TRACK_FILL, useUnmergedTree = true)
         .getUnclippedBoundsInRoot()
         .let { bounds -> bounds.right - bounds.left }
@@ -134,8 +98,6 @@ class MyGameRegisteringTest {
     private val trackWidth: Modifier = Modifier.width(TRACK_WIDTH)
 
     private companion object {
-        const val RING_NAME: String = "2 of 5 words learned"
-        val RING_LABEL: MyGameLabel = MyGameLabel(text = RING_NAME, translation = null)
         val TRACK_WIDTH: Dp = 200.dp
     }
 }

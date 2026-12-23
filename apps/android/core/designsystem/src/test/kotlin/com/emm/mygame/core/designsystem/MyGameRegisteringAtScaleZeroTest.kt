@@ -20,8 +20,6 @@ import com.emm.mygame.core.designsystem.control.REGISTERING
 import com.emm.mygame.core.designsystem.control.TRACK_FILL
 import com.emm.mygame.core.designsystem.frame.MyGameBlockHue
 import com.emm.mygame.core.designsystem.frame.MyGameBlockStack
-import com.emm.mygame.core.designsystem.navigation.MyGameRing
-import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -36,16 +34,10 @@ class MyGameRegisteringAtScaleZeroTest {
     val composeRule: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(effectContext = scaledToZero))
 
     @Test
-    fun `lands each row at once at animator scale 0`() {
+    fun `lands the dealt card at once at animator scale 0`() {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MyGameTheme {
-                MyGameRing(
-                    count = 2,
-                    total = 5,
-                    countBefore = 1,
-                    label = MyGameLabel(text = "2 of 5 words learned", translation = null),
-                )
                 MyGameBlockStack(nearHue = MyGameBlockHue.Mint, farHue = null, dealtKey = 1) { DealtCard() }
             }
         }
@@ -55,13 +47,7 @@ class MyGameRegisteringAtScaleZeroTest {
                 .fetchSemanticsNodes()
                 .map { node -> node.config[REGISTERING].let { registering -> registering.row to registering.fraction } }
 
-        assertEquals(
-            listOf(
-                MyGameRegisteredRow.Ring to 1f,
-                MyGameRegisteredRow.Deal to 1f,
-            ),
-            landed,
-        )
+        assertEquals(listOf(MyGameRegisteredRow.Deal to 1f), landed)
     }
 
     @Test
