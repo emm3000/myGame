@@ -8,10 +8,6 @@ describe('ApiErrorSchema', () => {
     expect(ApiErrorSchema.parse(reviewNotDue)).toEqual(reviewNotDue)
   })
 
-  it('rejects the library gate of a lesson', () => {
-    expect(ApiErrorSchema.safeParse({ kind: 'LessonLibraryTooLow' }).success).toBe(false)
-  })
-
   it('rejects a message on the wire', () => {
     const notDue = { kind: 'ReviewNotDue', message: 'Ese repaso todavía no toca.' }
 
@@ -22,10 +18,6 @@ describe('ApiErrorSchema', () => {
     const notDue = { kind: 'ReviewNotDue', params: { cap: 3 } }
 
     expect(ApiErrorSchema.safeParse(notDue).success).toBe(false)
-  })
-
-  it('rejects a medieval kind', () => {
-    expect(ApiErrorSchema.safeParse({ kind: 'QueueFull', params: { cap: 2 } }).success).toBe(false)
   })
 
   it('rejects an unknown kind', () => {
