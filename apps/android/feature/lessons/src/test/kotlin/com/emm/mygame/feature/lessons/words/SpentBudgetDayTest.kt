@@ -64,7 +64,14 @@ class SpentBudgetDayTest {
         val shown: LessonWordsUiState = viewModel.state.value
         composeRule.setContent {
             MyGameTheme {
-                LessonWordsScreen(state = shown, visit = visit, onIntent = {}, onReviewsOpen = {}, onClose = {})
+                LessonWordsScreen(
+                    state = shown,
+                    visit = visit,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onHomeOpen = {},
+                    onClose = {},
+                )
             }
         }
     }

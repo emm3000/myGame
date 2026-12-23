@@ -81,6 +81,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = { reviewsOpenCount += 1 },
+                    onHomeOpen = {},
                     onClose = { closeCount += 1 },
                 )
             }
@@ -144,6 +145,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }
@@ -170,6 +172,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }
@@ -193,6 +196,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }
@@ -217,6 +221,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }
@@ -244,6 +249,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }
@@ -278,6 +284,7 @@ class LessonWordsScreenTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }

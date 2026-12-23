@@ -105,6 +105,7 @@ class LessonWordsSkeletonTest {
                     visit = firstStudy,
                     onIntent = {},
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }

@@ -47,6 +47,8 @@ class LessonWordsViewModel(
 
     private var isShown: Boolean = true
 
+    private var practiceLeft: LessonWordsUiState.OutLoud? = null
+
     init {
         open()
         frameVoice.followSounds()
@@ -77,7 +79,10 @@ class LessonWordsViewModel(
     private fun show() {
         if (isShown) return
         isShown = true
-        frameVoice.show()
+        val practiced: LessonWordsUiState.OutLoud? = outLoud().takeIf { visit !is LessonVisit.OfLesson }
+        if (practiced == null) return frameVoice.show()
+        practiceLeft = practiced
+        open()
     }
 
     private fun hide() {
@@ -92,7 +97,8 @@ class LessonWordsViewModel(
 
     private fun draw(first: LessonWordsUiState) {
         when (first) {
-            is LessonWordsUiState.Open -> turnTo(first)
+            is LessonWordsUiState.OutLoud -> resume(first)
+            is LessonWordsUiState.Reading -> turnTo(first)
             LessonWordsUiState.Loading,
             LessonWordsUiState.Failed,
             LessonWordsUiState.NothingToRead,
@@ -100,6 +106,11 @@ class LessonWordsViewModel(
             is LessonWordsUiState.NothingToPractice,
             -> _state.value = first
         }
+    }
+
+    private fun resume(read: LessonWordsUiState.OutLoud) {
+        turnTo(practiceLeft?.let(read::resumedFrom) ?: read)
+        if (isShown) frameVoice.show()
     }
 
     private fun showNextWord() {

@@ -34,6 +34,8 @@ class StudyAgainScreenTest {
 
     private var reviewsOpenCount: Int = 0
 
+    private var homeOpenCount: Int = 0
+
     private var closeCount: Int = 0
 
     private val twoKept: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
@@ -59,6 +61,7 @@ class StudyAgainScreenTest {
                     visit = visit,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = { reviewsOpenCount += 1 },
+                    onHomeOpen = { homeOpenCount += 1 },
                     onClose = { closeCount += 1 },
                 )
             }
@@ -99,7 +102,7 @@ class StudyAgainScreenTest {
         composeRule.onNodeWithText("Estas palabras están cerca de su repaso").assertExists()
         goHome()
 
-        assertEquals(listOf(1, 0), listOf(closeCount, reviewsOpenCount))
+        assertEquals(listOf(1, 0, 0), listOf(homeOpenCount, closeCount, reviewsOpenCount))
     }
 
     @Test
@@ -125,7 +128,7 @@ class StudyAgainScreenTest {
         composeRule.onAllNodesWithText("Empezar los repasos").assertCountEquals(0)
         goHome()
 
-        assertEquals(listOf(1, 0), listOf(closeCount, reviewsOpenCount))
+        assertEquals(listOf(1, 0, 0), listOf(homeOpenCount, closeCount, reviewsOpenCount))
     }
 
     @Test

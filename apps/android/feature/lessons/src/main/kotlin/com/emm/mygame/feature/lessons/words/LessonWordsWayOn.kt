@@ -25,8 +25,8 @@ internal fun LessonWordsWayOn(
         is LessonWordsUiState.OutLoud -> OutLoudWayOn(outLoud = state, onIntent = onIntent) {
             when (visit) {
                 is LessonVisit.Study -> ReviewsWayOn(onReviewsOpen = onReviewsOpen)
-                is LessonVisit.Again, LessonVisit.Practice -> GoHomeWayOn(onHomeOpen = onHomeOpen)
-                is LessonVisit.PracticeMissed -> GoBackWayOn(onClose = onClose)
+                is LessonVisit.Again -> GoHomeWayOn(onHomeOpen = onHomeOpen)
+                LessonVisit.Practice, is LessonVisit.PracticeMissed -> GoBackWayOn(onClose = onClose)
             }
         }
     }

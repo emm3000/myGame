@@ -125,6 +125,7 @@ private fun LessonWordsScreenPreview(@PreviewParameter(LessonWordsUiStates::clas
             visit = previewStudy,
             onIntent = {},
             onReviewsOpen = {},
+            onHomeOpen = {},
             onClose = {},
         )
     }
@@ -148,6 +149,7 @@ private fun LessonWordsScreenAgainPreview(@PreviewParameter(StudyAgainUiStates::
             visit = previewAgain,
             onIntent = {},
             onReviewsOpen = {},
+            onHomeOpen = {},
             onClose = {},
         )
     }
@@ -172,6 +174,7 @@ private fun LessonWordsScreenPracticePreview(@PreviewParameter(PracticeUiStates:
             visit = LessonVisit.Practice,
             onIntent = {},
             onReviewsOpen = {},
+            onHomeOpen = {},
             onClose = {},
         )
     }
@@ -189,6 +192,7 @@ private fun LessonWordsScreenLanguagePreview(
                 visit = previewStudy,
                 onIntent = {},
                 onReviewsOpen = {},
+                onHomeOpen = {},
                 onClose = {},
             )
         }
@@ -205,6 +209,7 @@ private fun LessonWordsScreenBothPreview() {
                 visit = previewStudy,
                 onIntent = {},
                 onReviewsOpen = {},
+                onHomeOpen = {},
                 onClose = {},
             )
         }

@@ -79,12 +79,12 @@ class PracticeScreenTest {
     }
 
     @Test
-    fun `the last sentence of the practice leads home`() {
+    fun `the last sentence of the practice goes back to where it was opened`() {
         draw(lastSaid)
 
-        tapWayOn("Ir a Inicio")
+        tapWayOn("Volver")
 
-        assertEquals(listOf("home"), ways)
+        assertEquals(listOf("close"), ways)
     }
 
     @Test

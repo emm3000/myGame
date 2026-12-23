@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.ui.voice.SpokenFrame
@@ -91,6 +92,18 @@ sealed interface LessonWordsUiState {
 
         override fun atNextWord(): OutLoud =
             copy(index = index + 1, isSaid = false, shownSupport = null, ownSentence = null)
+
+        fun resumedFrom(left: OutLoud): OutLoud {
+            val readIds: List<WordId> = words.map(LearnerSnapshot.WordReading::id)
+            val resumed: WordId? = left.words.drop(left.index)
+                .map(LearnerSnapshot.WordReading::id)
+                .firstOrNull(readIds::contains)
+            return copy(
+                index = if (resumed == null) words.lastIndex else readIds.indexOf(resumed),
+                isSaid = left.isSaid && resumed == left.word.id,
+                isQuiet = left.isQuiet,
+            )
+        }
 
         override fun withVoice(voice: VoiceControlsState): OutLoud = copy(voice = voice)
 

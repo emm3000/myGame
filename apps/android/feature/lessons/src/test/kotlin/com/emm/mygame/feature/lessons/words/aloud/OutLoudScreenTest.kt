@@ -106,6 +106,7 @@ class OutLoudScreenTest {
                         if (intent == LessonWordsIntent.SaidTapped) onSaid()
                     },
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = { closeCount += 1 },
                 )
             }

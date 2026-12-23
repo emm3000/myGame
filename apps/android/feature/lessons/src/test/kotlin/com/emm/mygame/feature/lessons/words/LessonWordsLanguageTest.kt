@@ -58,6 +58,7 @@ class LessonWordsLanguageTest {
                         visit = firstStudy,
                         onIntent = {},
                         onReviewsOpen = {},
+                        onHomeOpen = {},
                         onClose = {},
                     )
                 }
