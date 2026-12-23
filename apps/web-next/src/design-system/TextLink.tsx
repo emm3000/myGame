@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import type { ReactElement, ReactNode } from 'react'
+import type { Address } from './Address'
 import { focusTargetClass } from './focusTargetClass'
 
 export interface TextLinkProps {
-  readonly href: string
+  readonly href: Address
   readonly loadsPage?: boolean
   readonly children: ReactNode
 }
