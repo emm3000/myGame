@@ -23,6 +23,7 @@
   "android.account.scaffold_label": "Idioma de ayuda",
   "android.account.scaffold_none": "Ninguno: todo en inglés, con definiciones en inglés",
   "android.account.settings_cards_kept": "Tus palabras y tu progreso no cambian.",
+  "android.account.settings_email_reading": "Estamos viendo si tu correo está confirmado…",
   "android.account.settings_email_refusal_mail_not_sent": "No hemos podido enviarlo.",
   "android.account.settings_email_resend": "Reenviar",
   "android.account.settings_email_sending": "Enviando",

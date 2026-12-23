@@ -53,10 +53,10 @@ class EmailNoticeScreenTest {
     }
 
     @Test
-    fun `labels the loading with the title of Settings`() {
+    fun `names what the loading reads`() {
         draw(EmailNoticeUiState.Loading)
 
-        composeRule.onNodeWithContentDescription("Ajustes").assertExists()
+        composeRule.onNodeWithContentDescription("Estamos viendo si tu correo está confirmado…").assertExists()
     }
 
     @Test

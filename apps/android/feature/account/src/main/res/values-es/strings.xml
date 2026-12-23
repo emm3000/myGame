@@ -24,6 +24,7 @@
     <string name="scaffold_label">Idioma de ayuda</string>
     <string name="scaffold_none">Ninguno: todo en inglés, con definiciones en inglés</string>
     <string name="settings_cards_kept">Tus palabras y tu progreso no cambian.</string>
+    <string name="settings_email_reading">Estamos viendo si tu correo está confirmado…</string>
     <string name="settings_email_refusal_mail_not_sent">No hemos podido enviarlo.</string>
     <string name="settings_email_resend">Reenviar</string>
     <string name="settings_email_sending">Enviando</string>
