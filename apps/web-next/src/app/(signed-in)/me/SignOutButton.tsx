@@ -3,13 +3,17 @@ import { type SendOutcome, signOut } from '@/api/sendApi'
 import { useSend } from '@/api/useSend'
 import { refusalLineOf } from '@/copy/refusalLineOf'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
+import type { Address } from '@/design-system/Address'
 import { Button } from '@/design-system/Button'
 import { FormAlert } from '@/design-system/FormAlert'
 import { LabelText } from '@/design-system/LabelText'
 import { workingStateOf } from '@/design-system/workingStateOf'
 import { useBrowserRecorder } from '@/voice/useBrowserRecorder'
 
-const openSignIn = (): void => window.location.replace('/sign-in')
+const openSignIn = (): void => {
+  const address: Address = '/sign-in'
+  window.location.replace(address)
+}
 
 export function SignOutButton(): ReactElement {
   const { fixedCopy } = usePlayerCopy()
