@@ -1,4 +1,5 @@
 <resources>
+    <string name="core_ui_test_duration_days">{days, plural, =1 {1 day} other {{days, number,0} days}}</string>
     <string name="core_ui_test_duration_hours">{hours} h</string>
     <string name="core_ui_test_duration_hours_minutes">{hours} h {minutes} min</string>
     <string name="core_ui_test_duration_minutes">{minutes} min</string>

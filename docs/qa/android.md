@@ -582,7 +582,7 @@ Setup: a `none` account with the reminder on and lesson 1's five words stable an
 Source: ADR 046, *When it fires*, *Worked examples* (*Reviews done, nothing waiting*); ADR 063, *Amendment of 2026-12-11*, section 1
 Setup: a `none` account with the reminder on, every lesson entered and the next review 2 days away (*Recipe: every lesson entered, with nothing due*)
 
-1. On Home, verify the card above the path reads `android.lessons.lessons_caught_up`, *You studied every lesson.*, with `android.lessons.lessons_next_review`, *Next review:*, and no node has the ring. Verify the alarm is at the first chosen time at or after that review's instant, not today.
+1. On Home, verify the card above the path reads `android.lessons.lessons_caught_up`, *You have no lesson left to study.*, with `android.lessons.lessons_next_review`, *Next review:*, and no node has the ring. Verify the alarm is at the first chosen time at or after that review's instant, not today.
 2. Set the device clock 90 seconds before the coming chosen time (today's, or tomorrow's once today's has passed) and wait past it.
 3. Verify no notification is posted.
 4. Put the clock back (*Recipe: the device clock and the alarm*).

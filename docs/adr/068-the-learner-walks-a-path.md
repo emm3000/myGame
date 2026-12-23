@@ -118,7 +118,7 @@ Review carries the count of reviews due, as Learn does today.
 | `reviews`, `readFirst` holds a lesson | the first of them, its button *Go on* |
 | `reviews`, `readFirst` is empty | the reviews' node |
 | `lessonToStudy` | that lesson |
-| `caughtUp` | nothing. Home says that every lesson is studied and when the next review is due (`nextDueAt`, sent today), and the newest text is one tap away |
+| `caughtUp` | nothing. Home says that no lesson is left to study and when the next review is due (`nextDueAt`, sent today), and the newest text is one tap away |
 
 **A topic is derived, and no file gains a key.** A lesson is *At work*
 from the first work lesson of the curriculum on, 68 today, and *Day to

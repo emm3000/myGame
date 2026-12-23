@@ -129,12 +129,12 @@ class PathScreenTest {
     }
 
     @Test
-    fun `a learner who is caught up reads that every lesson is studied and when the next review is`() {
+    fun `a learner who is caught up reads that no lesson is left and when the next review is`() {
         screen.show(
             learnerAt(LearnerNextStep.CaughtUp(text = text)).copy(nextDueAt = readInstant + 30.minutes),
         )
 
-        screen.inList(hasText("Estudiaste todas las lecciones.")).assertIsDisplayed()
+        screen.inList(hasText("No te queda ninguna lección por estudiar.")).assertIsDisplayed()
         screen.inList(hasText("Siguiente repaso: 30\u00a0min")).assertIsDisplayed()
     }
 
@@ -142,7 +142,7 @@ class PathScreenTest {
     fun `a screen reader finds the caught-up card by its heading`() {
         screen.show(learnerAt(LearnerNextStep.CaughtUp(text = text)))
 
-        screen.inList(hasText("Estudiaste todas las lecciones.")).assert(isHeading())
+        screen.inList(hasText("No te queda ninguna lección por estudiar.")).assert(isHeading())
     }
 
     @Test

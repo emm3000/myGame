@@ -11,6 +11,7 @@ import com.emm.mygame.feature.learning.R
 private val reviewTabDurationCopy: DurationCopy = DurationCopy(
     minutesSeconds = R.string.review_tab_duration_minutes_seconds,
     hours = R.string.review_tab_duration_hours,
+    days = R.string.review_tab_duration_days,
     hoursMinutes = R.string.review_tab_duration_hours_minutes,
     minutes = R.string.review_tab_duration_minutes,
     finishWithClock = R.string.review_tab_finish_with_clock,
