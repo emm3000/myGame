@@ -15,6 +15,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
 import com.emm.mygame.core.ui.toMyGameFrame
 import com.emm.mygame.core.ui.voice.ListenButton
 import com.emm.mygame.feature.learning.R
@@ -81,7 +82,7 @@ private fun Choices(
     ) {
         card.choices.forEach { choice: ReviewChoice ->
             MyGameChoiceRow(
-                label = choice.gloss,
+                label = glossText(choice.gloss),
                 isChosen = choice.id == card.chosen,
                 isEnabled = !isLocked,
                 onClick = { onIntent(ReviewIntent.ChoiceChosen(choice.id)) },

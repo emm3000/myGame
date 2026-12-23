@@ -14,18 +14,17 @@ import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.text.englishTextOf
-import com.emm.mygame.core.designsystem.text.spokenText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
-import com.emm.mygame.core.model.learning.WordSupport
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.projection.FinishClock
 import com.emm.mygame.core.projection.finishClockOf
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
+import com.emm.mygame.core.ui.glossTextIn
 import com.emm.mygame.core.ui.rememberPlayerCopy
-import com.emm.mygame.core.ui.toMyGameSupport
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
 import com.emm.mygame.feature.learning.words.markedSentenceOf
@@ -76,11 +75,10 @@ private fun MissedWordRow(missed: ReviewUiState.MissedWord, modifier: Modifier =
     }
 }
 
+@Composable
 private fun ReviewUiState.MissedWord.meaning(): AnnotatedString {
-    val sent: LearnerWords.Meaning = shown?.meaning ?: return AnnotatedString(gloss)
-    return WordSupport(shown = WordSupport.Shown.Beside, text = sent.text, language = sent.language)
-        .toMyGameSupport()
-        .spokenText()
+    val sent: LearnerWords.Meaning = shown?.meaning ?: return glossText(gloss)
+    return glossTextIn(sent.language, sent.text)
 }
 
 private fun PlayerCopy.returnOf(missed: ReviewUiState.MissedWord): MyGameLabel {
