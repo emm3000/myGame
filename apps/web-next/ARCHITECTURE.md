@@ -45,7 +45,7 @@ A test sits beside the file it covers and has its name.
 
 The title in the tab is also how a screen reader hears that the screen changed: Next.js announces it, and only when it is a new one. So each `page.tsx` gives its own name in `metadata`, and `app/layout.tsx` adds *· Townword*. `app/titles.test.ts` fails when two addresses share a name.
 
-- **A lesson and a text** read their name in `generateMetadata`, with the same function the page reads with. Next.js sends one request for both. When there is nothing to read, or the read fails, the name is Learn's, and the page alone draws what went wrong.
+- **A lesson and a text** read their name in `generateMetadata`, with the same function the page reads with. Next.js sends one request for both. A link to a lesson or a text that comes into view costs one more read: Next.js prepares the screen before the press, its title included. Without that read the change of screen would be silent. It changes nothing the player has learned, and a text prepared this way does not count as read. When there is nothing to read, or the read fails, the name is Learn's, and the page alone draws what went wrong.
 - **The reviews** never read theirs: reading `/reviews` writes.
 - **Titles are in English**, also with Spanish help. `<html lang="en">` says so to the screen reader, and the player's language would cost each page one more read.
 
