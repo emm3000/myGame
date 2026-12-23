@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
 import com.emm.mygame.core.ui.toMyGameFrame
 import com.emm.mygame.feature.learning.R
 
@@ -19,7 +20,7 @@ internal fun RecallCard(
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         ReviewBlock(reviewing = reviewing) {
             CueAndFrame(
-                cue = card.gloss,
+                cue = glossText(card.gloss),
                 frame = card.gappedFrame.toMyGameFrame(),
                 openSpan = card.openSpan,
                 onIntent = onIntent,

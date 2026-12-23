@@ -9,6 +9,7 @@ import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
 import com.emm.mygame.core.ui.toMyGameFrame
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.Cue
@@ -50,7 +51,7 @@ private fun ColumnScope.SentenceReading(
 ) {
     ReviewBlock(reviewing = reviewing) {
         CueAndFrame(
-            cue = card.gloss,
+            cue = glossText(card.gloss),
             frame = card.gappedFrame.toMyGameFrame(),
             openSpan = card.openSpan,
             onIntent = onIntent,
@@ -67,7 +68,7 @@ private fun ColumnScope.SentenceWriting(
 ) {
     val matchedFrame: String? = reviewing.matchedFrame
     ReviewBlock(reviewing = reviewing) {
-        Cue(cue = card.gloss)
+        Cue(cue = glossText(card.gloss))
         if (matchedFrame != null) WholeFrame(frame = englishTextOf(matchedFrame))
     }
     if (matchedFrame != null) SentenceListen(listen = card.listen, onIntent = onIntent)

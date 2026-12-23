@@ -4,6 +4,8 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
+import com.emm.mygame.core.projection.FinishClock
+import com.emm.mygame.core.projection.finishClockOf
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
@@ -15,6 +17,7 @@ import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.homeRecall
 import com.emm.mygame.feature.learning.reviews.nothingDueUntil
 import com.emm.mygame.feature.learning.reviews.openReview
+import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -131,6 +134,37 @@ class SittingViewModelTest {
         advanceTimeBy(9.minutes + 1.seconds)
 
         assertEquals((before as ReviewUiState.NothingDue).copy(isReviewDue = true), viewModel.state.value)
+    }
+
+    @Test
+    fun `the end drawn again when a card comes due counts its wait from that instant`() = runTest {
+        val minutesPastMidnight: Instant = Instant.parse("1970-01-02T00:05:00Z")
+        val laterThatDay: Instant = Instant.parse("1970-01-02T08:00:00Z")
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        learning.answerRead(dueNow(coffeeRecall))
+        val viewModel: ReviewViewModel = openReview(learning)
+        val missedUntilMorning: ReviewVerdict =
+            ReviewVerdict.Wrong(word = "coffee", gloss = "café", dueAt = laterThatDay)
+        answer(learning, viewModel, missedUntilMorning, reread = nothingDueUntil(minutesPastMidnight))
+        learning.answerRead(dueAgainAt(minutesPastMidnight))
+
+        advanceTimeBy(minutesPastMidnight - firstReadAt + 1.seconds)
+
+        val missed: ReviewUiState.MissedWord = viewModel.missedWords().single()
+        assertEquals(FinishClock.Day.Today, finishClockOf(missed.dueAt, missed.remaining, ZoneOffset.UTC).day)
+    }
+
+    @Test
+    fun `a start tapped with no review due opens no new sitting`() = runTest {
+        val learning: FakeLearningRepository = FakeLearningRepository()
+        val viewModel: ReviewViewModel = endedOnAMissedCoffee(learning)
+        val shown: ReviewUiState = viewModel.state.value
+        val readCount: Int = learning.readCount
+
+        viewModel.onIntent(ReviewIntent.StartTapped)
+        runCurrent()
+
+        assertEquals(shown to readCount, viewModel.state.value to learning.readCount)
     }
 
     @Test
