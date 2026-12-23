@@ -30,7 +30,6 @@
     <string name="settings_email_sent">Sent. Check your email.</string>
     <string name="settings_email_title">Confirm your email</string>
     <string name="settings_email_unreachable">We could not reach the server. Try again in a moment.</string>
-    <string name="settings_failed">We could not load your settings.</string>
     <string name="settings_reminder_denied">Notifications for Townword are off in your phone\'s settings.</string>
     <string name="settings_reminder_hour_earlier">One hour earlier</string>
     <string name="settings_reminder_hour_later">One hour later</string>

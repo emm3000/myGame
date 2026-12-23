@@ -6,6 +6,9 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.account.VerificationResendResult
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.reads.ReadAnswer
+import com.emm.mygame.core.model.learning.reads.readUntilReached
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,9 +16,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class EmailNoticeViewModel(private val sessions: SessionRepository) : ViewModel() {
+class EmailNoticeViewModel(
+    private val sessions: SessionRepository,
+    private val learner: LearnerRepository,
+) : ViewModel() {
 
-    private val _state: MutableStateFlow<EmailNoticeUiState> = MutableStateFlow(EmailNoticeUiState.Hidden)
+    private val _state: MutableStateFlow<EmailNoticeUiState> = MutableStateFlow(EmailNoticeUiState.Loading)
 
     val state: StateFlow<EmailNoticeUiState> = _state.asStateFlow()
 
@@ -27,17 +33,37 @@ class EmailNoticeViewModel(private val sessions: SessionRepository) : ViewModel(
         when (intent) {
             EmailNoticeIntent.ScreenShown -> read()
             EmailNoticeIntent.ScreenHidden -> reading?.cancel()
+            EmailNoticeIntent.RetryTapped -> retry()
             EmailNoticeIntent.ResendTapped -> resend()
         }
     }
 
+    private fun retry() {
+        if (_state.value != EmailNoticeUiState.Failed) return
+        read()
+        viewModelScope.launch { learner.read() }
+    }
+
     private fun read() {
         reading?.cancel()
+        _state.update { current: EmailNoticeUiState ->
+            if (current == EmailNoticeUiState.Failed) EmailNoticeUiState.Loading else current
+        }
         reading = viewModelScope.launch {
-            when (val answer: RestoreResult = sessions.restore()) {
-                is RestoreResult.SignedIn -> drawPlayer(answer.player)
-                RestoreResult.SignedOut, RestoreResult.Unreachable -> Unit
-            }
+            readUntilReached(::readPlayer, onUnreachable = ::fail)?.let(::drawPlayer)
+        }
+    }
+
+    private suspend fun readPlayer(): ReadAnswer<SignedInPlayer> =
+        when (val answer: RestoreResult = sessions.restore()) {
+            is RestoreResult.SignedIn -> ReadAnswer.Read(answer.player)
+            RestoreResult.SignedOut -> ReadAnswer.Ended
+            RestoreResult.Unreachable -> ReadAnswer.Unreachable
+        }
+
+    private fun fail() {
+        _state.update { current: EmailNoticeUiState ->
+            if (current == EmailNoticeUiState.Loading) EmailNoticeUiState.Failed else current
         }
     }
 

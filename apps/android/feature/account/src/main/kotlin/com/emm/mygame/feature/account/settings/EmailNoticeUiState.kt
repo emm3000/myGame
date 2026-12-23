@@ -2,6 +2,10 @@ package com.emm.mygame.feature.account.settings
 
 sealed interface EmailNoticeUiState {
 
+    data object Loading : EmailNoticeUiState
+
+    data object Failed : EmailNoticeUiState
+
     data object Hidden : EmailNoticeUiState
 
     data class Unverified(val resend: Resend) : EmailNoticeUiState

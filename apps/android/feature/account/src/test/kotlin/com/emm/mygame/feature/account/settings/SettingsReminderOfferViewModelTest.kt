@@ -1,8 +1,6 @@
 package com.emm.mygame.feature.account.settings
 
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RestoreResult
-import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
@@ -38,7 +36,6 @@ class SettingsReminderOfferViewModelTest {
         FakeStudyReminderSettings(StudyReminderChoice.firstChoice.copy(isOn = true))
 
     private fun shownWith(reminders: FakeStudyReminderSettings, held: LearnerSnapshot?): SettingsViewModel {
-        sessions.answerRestore(RestoreResult.SignedIn(SignedInPlayer("ines@example.com", true, PlayerScaffold.Spanish)))
         held?.let(learner::hold)
         return SettingsViewModel(
             sessions,
@@ -50,7 +47,7 @@ class SettingsReminderOfferViewModelTest {
     }
 
     private fun isOffered(viewModel: SettingsViewModel): Boolean =
-        (viewModel.state.value as SettingsUiState.Loaded).reminder.isOffered
+        viewModel.state.value.reminder.isOffered
 
     @Test
     fun `offers the reminder with nothing due and the reminder off`() = runTest {

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
@@ -29,7 +29,14 @@ class SettingsViewModel(
     private val learner: LearnerRepository,
 ) : ViewModel() {
 
-    private val _state: MutableStateFlow<SettingsUiState> = MutableStateFlow(SettingsUiState.Loading)
+    private val _state: MutableStateFlow<SettingsUiState> = MutableStateFlow(
+        SettingsUiState(
+            stored = languages.scaffold.value,
+            change = SettingsUiState.Change.Untouched,
+            reminder = reminderAsked(SettingsUiState.NotificationAsk.Untouched),
+            isSigningOut = false,
+        ),
+    )
 
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
@@ -41,17 +48,15 @@ class SettingsViewModel(
         get() = learner.learner.value?.let { it.nextStep !is LearnerNextStep.Reviews } == true
 
     init {
-        read()
         viewModelScope.launch { languages.scaffold.collect(::holdStored) }
         viewModelScope.launch { reminders.choice.collect { drawReminder(SettingsUiState.NotificationAsk.Untouched) } }
         viewModelScope.launch { learner.learner.collect { drawReminder(shownAsk()) } }
     }
 
     fun onIntent(intent: SettingsIntent) {
-        if (_state.value is SettingsUiState.SigningOut) return
+        if (_state.value.isSigningOut) return
         when (intent) {
             is SettingsIntent.ScaffoldPicked -> change(intent.scaffold)
-            SettingsIntent.RetryTapped -> retry()
             is SettingsIntent.ReminderSwitched -> switchReminder(intent.isOn)
             is SettingsIntent.NotificationsAnswered -> answerAsk(intent.isGranted)
             is SettingsIntent.ReminderStepped -> stepReminder(intent.step)
@@ -60,18 +65,9 @@ class SettingsViewModel(
         }
     }
 
-    private fun read() {
-        _state.value = SettingsUiState.Loading
-        viewModelScope.launch {
-            val session: RestoreResult = sessions.restore()
-            val reminder: SettingsUiState.Reminder = reminderAsked(SettingsUiState.NotificationAsk.Untouched)
-            _state.value = settingsOf(session, languages.scaffold.value, reminder)
-        }
-    }
-
     private fun signOut() {
         viewModelScope.coroutineContext.cancelChildren()
-        _state.value = SettingsUiState.SigningOut(kept = _state.value as? SettingsUiState.Loaded)
+        _state.update { current: SettingsUiState -> current.copy(isSigningOut = true) }
         viewModelScope.launch {
             _effects.send(SettingsEffect.SigningOut)
             sessions.signOut()
@@ -104,17 +100,14 @@ class SettingsViewModel(
         else -> ask
     }
 
-    private fun shownAsk(): SettingsUiState.NotificationAsk =
-        (_state.value as? SettingsUiState.Loaded)?.reminder?.ask ?: SettingsUiState.NotificationAsk.Untouched
+    private fun shownAsk(): SettingsUiState.NotificationAsk = _state.value.reminder.ask
 
     private fun drawReminder(ask: SettingsUiState.NotificationAsk) {
-        val loaded: SettingsUiState.Loaded = _state.value as? SettingsUiState.Loaded ?: return
-        _state.value = loaded.copy(reminder = reminderAsked(ask))
+        _state.update { current: SettingsUiState -> current.copy(reminder = reminderAsked(ask)) }
     }
 
     private fun switchReminder(isOn: Boolean) {
-        val loaded: SettingsUiState.Loaded = _state.value as? SettingsUiState.Loaded ?: return
-        if (loaded.reminder.ask == SettingsUiState.NotificationAsk.Asking) return
+        if (shownAsk() == SettingsUiState.NotificationAsk.Asking) return
         if (!isOn) return chooseReminder(isOn = false)
         if (notifications.areAllowed) return chooseReminder(isOn = true)
         if (!notifications.canAsk) return drawReminder(SettingsUiState.NotificationAsk.Denied)
@@ -140,45 +133,24 @@ class SettingsViewModel(
     }
 
     private fun holdStored(held: PlayerScaffold?) {
-        val loaded: SettingsUiState.Loaded = _state.value as? SettingsUiState.Loaded ?: return
         val stored: PlayerScaffold = held ?: return
-        _state.value = loaded.copy(stored = stored)
-    }
-
-    private fun retry() {
-        if (_state.value != SettingsUiState.Failed) return
-        read()
-        viewModelScope.launch { learner.read() }
+        _state.update { current: SettingsUiState -> current.copy(stored = stored) }
     }
 
     private fun change(scaffold: PlayerScaffold) {
-        val loaded: SettingsUiState.Loaded = _state.value as? SettingsUiState.Loaded ?: return
-        if (loaded.isSaving || scaffold == loaded.stored) return
-        _state.value = loaded.copy(change = SettingsUiState.Change.Saving(scaffold))
+        val shown: SettingsUiState = _state.value
+        if (shown.isSaving || scaffold == shown.stored) return
+        _state.value = shown.copy(change = SettingsUiState.Change.Saving(scaffold))
         viewModelScope.launch {
             answered(sessions.changeScaffold(scaffold))
         }
     }
 
     private fun answered(answer: ScaffoldChangeResult) {
-        val current: SettingsUiState.Loaded = _state.value as? SettingsUiState.Loaded ?: return
-        val stored: PlayerScaffold = languages.scaffold.value ?: current.stored
-        _state.value = current.copy(stored = stored, change = changeOf(answer))
+        _state.update { current: SettingsUiState ->
+            current.copy(stored = languages.scaffold.value ?: current.stored, change = changeOf(answer))
+        }
     }
-}
-
-private fun settingsOf(
-    read: RestoreResult,
-    held: PlayerScaffold?,
-    reminder: SettingsUiState.Reminder,
-): SettingsUiState = when (read) {
-    is RestoreResult.SignedIn -> storedSettingsOf(held ?: read.player.scaffold, reminder)
-    RestoreResult.SignedOut, RestoreResult.Unreachable -> SettingsUiState.Failed
-}
-
-private fun storedSettingsOf(stored: PlayerScaffold?, reminder: SettingsUiState.Reminder): SettingsUiState {
-    if (stored == null) return SettingsUiState.Failed
-    return SettingsUiState.Loaded(stored = stored, change = SettingsUiState.Change.Untouched, reminder = reminder)
 }
 
 private fun changeOf(answer: ScaffoldChangeResult): SettingsUiState.Change = when (answer) {

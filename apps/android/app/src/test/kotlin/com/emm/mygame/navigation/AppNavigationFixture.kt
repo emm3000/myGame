@@ -51,7 +51,7 @@ import org.koin.compose.KoinIsolatedContext
 
 internal const val READS_AVAILABLE: Int = 5
 internal const val READS_ON_ARRIVAL: Int = 1
-internal const val SETTINGS_READS: Int = 2
+internal const val SETTINGS_READS: Int = 1
 internal const val WAIT_MILLIS: Long = 5_000
 
 abstract class AppNavigationFixture {

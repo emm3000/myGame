@@ -43,8 +43,8 @@ class EmailNoticeNavigationTest : AppNavigationFixture() {
         onSettingsReading(unverifiedSession)
         waitForLine(NOTICE_TITLE)
 
-        composeRule.onNode(noticeTitle).assertIsDisplayed()
-        assertTrue(boundsOf(noticeTitle).bottom <= boundsOf(hasText(HELP_LANGUAGE).and(isHeading())).top)
+        composeRule.onNode(noticeTitle).performScrollTo().assertIsDisplayed()
+        assertTrue(boundsOf(noticeTitle).top >= boundsOf(hasText(SIGN_OUT).and(hasClickAction())).bottom)
         composeRule.onNode(resendInSettings).performScrollTo().performClick()
         sessions.answerResend(VerificationResendResult.Sent)
         waitForLine(SENT)
@@ -79,7 +79,7 @@ class EmailNoticeNavigationTest : AppNavigationFixture() {
         repeat(SETTINGS_READS) { sessions.answerRestore(session) }
         showingStack(Destination.Home, Destination.Me)
         link("Ajustes").performClick()
-        waitForLine("Salir")
+        waitForLine(SIGN_OUT)
     }
 
     private fun boundsOf(matcher: SemanticsMatcher): Rect =
@@ -89,6 +89,6 @@ class EmailNoticeNavigationTest : AppNavigationFixture() {
         const val NOTICE_TITLE: String = "Confirma tu correo"
         const val RESEND: String = "Reenviar"
         const val SENT: String = "Enviado. Revisa tu correo."
-        const val HELP_LANGUAGE: String = "Idioma de ayuda"
+        const val SIGN_OUT: String = "Salir"
     }
 }

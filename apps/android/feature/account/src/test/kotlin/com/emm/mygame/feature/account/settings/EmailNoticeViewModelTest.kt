@@ -5,8 +5,13 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.account.VerificationResendResult
+import com.emm.mygame.core.model.learning.overview.LearnerReadResult
+import com.emm.mygame.core.model.learning.reads.failedReadRetry
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -18,6 +23,8 @@ class EmailNoticeViewModelTest {
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
     private val sessions: FakeSessionRepository = FakeSessionRepository()
+
+    private val learners: FakeLearnerRepository = FakeLearnerRepository()
 
     private val unverifiedSession: RestoreResult =
         RestoreResult.SignedIn(
@@ -31,7 +38,7 @@ class EmailNoticeViewModelTest {
 
     @Test
     fun `draws the notice while the email is unverified`() = runTest {
-        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions)
+        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions, learners)
         sessions.answerRestore(unverifiedSession)
 
         viewModel.onIntent(EmailNoticeIntent.ScreenShown)
@@ -63,13 +70,72 @@ class EmailNoticeViewModelTest {
 
     @Test
     fun `draws nothing from a read the screen hid before its answer`() = runTest {
-        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions)
+        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions, learners)
         viewModel.onIntent(EmailNoticeIntent.ScreenShown)
 
         viewModel.onIntent(EmailNoticeIntent.ScreenHidden)
         sessions.answerRestore(unverifiedSession)
 
-        assertEquals(EmailNoticeUiState.Hidden, viewModel.state.value)
+        assertEquals(EmailNoticeUiState.Loading, viewModel.state.value)
+    }
+
+    @Test
+    fun `draws failed when the session cannot be read`() = runTest {
+        val viewModel: EmailNoticeViewModel = shownFailed()
+
+        assertEquals(EmailNoticeUiState.Failed, viewModel.state.value)
+    }
+
+    @Test
+    fun `draws loading while a retry waits`() = runTest {
+        val viewModel: EmailNoticeViewModel = shownFailed()
+
+        viewModel.onIntent(EmailNoticeIntent.RetryTapped)
+
+        assertEquals(EmailNoticeUiState.Loading, viewModel.state.value)
+    }
+
+    @Test
+    fun `reads again by itself a minute after a failed read`() = runTest {
+        val viewModel: EmailNoticeViewModel = shownFailed()
+        sessions.answerRestore(unverifiedSession)
+
+        advanceTimeBy(failedReadRetry)
+        runCurrent()
+
+        assertEquals(notice(EmailNoticeUiState.Resend.Idle), viewModel.state.value)
+    }
+
+    @Test
+    fun `a retry replaces the read that waited its minute`() = runTest {
+        val viewModel: EmailNoticeViewModel = shownFailed()
+
+        viewModel.onIntent(EmailNoticeIntent.RetryTapped)
+        advanceTimeBy(failedReadRetry * 2)
+        runCurrent()
+
+        assertEquals(2, sessions.restoreCount)
+    }
+
+    @Test
+    fun `sends one read for a retry tapped twice`() = runTest {
+        val viewModel: EmailNoticeViewModel = shownFailed()
+
+        viewModel.onIntent(EmailNoticeIntent.RetryTapped)
+        viewModel.onIntent(EmailNoticeIntent.RetryTapped)
+
+        assertEquals(2, sessions.restoreCount)
+    }
+
+    @Test
+    fun `reads the learner again on a retry`() = runTest {
+        val viewModel: EmailNoticeViewModel = shownFailed()
+        learners.answerRead(LearnerReadResult.Read(nothingDue))
+
+        viewModel.onIntent(EmailNoticeIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(nothingDue, learners.learner.value)
     }
 
     @Test
@@ -164,7 +230,7 @@ class EmailNoticeViewModelTest {
 
     @Test
     fun `keeps one read in flight when the screen is shown twice`() = runTest {
-        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions)
+        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions, learners)
         viewModel.onIntent(EmailNoticeIntent.ScreenShown)
         viewModel.onIntent(EmailNoticeIntent.ScreenShown)
         sessions.answerRestore(unverifiedSession)
@@ -174,8 +240,15 @@ class EmailNoticeViewModelTest {
         assertEquals(notice(EmailNoticeUiState.Resend.Idle), viewModel.state.value)
     }
 
+    private fun shownFailed(): EmailNoticeViewModel {
+        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions, learners)
+        sessions.answerRestore(RestoreResult.Unreachable)
+        viewModel.onIntent(EmailNoticeIntent.ScreenShown)
+        return viewModel
+    }
+
     private fun shownUnverified(): EmailNoticeViewModel {
-        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions)
+        val viewModel: EmailNoticeViewModel = EmailNoticeViewModel(sessions, learners)
         sessions.answerRestore(unverifiedSession)
         viewModel.onIntent(EmailNoticeIntent.ScreenShown)
         return viewModel

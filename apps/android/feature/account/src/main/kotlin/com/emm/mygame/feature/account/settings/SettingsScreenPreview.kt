@@ -17,31 +17,36 @@ private val previewReminder: SettingsUiState.Reminder = SettingsUiState.Reminder
 
 private val previewReminderOff: SettingsUiState.Reminder = previewReminder.copy(isOn = false)
 
+private fun previewOf(
+    stored: PlayerScaffold?,
+    change: SettingsUiState.Change,
+    reminder: SettingsUiState.Reminder,
+): SettingsUiState = SettingsUiState(stored, change, reminder, isSigningOut = false)
+
 private class SettingsUiStates : PreviewParameterProvider<SettingsUiState> {
 
     override val values: Sequence<SettingsUiState> = sequenceOf(
-        SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, previewReminder),
-        SettingsUiState.Loaded(
+        previewOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, previewReminder),
+        previewOf(
             PlayerScaffold.Spanish,
             SettingsUiState.Change.Saving(PlayerScaffold.None),
             previewReminder,
         ),
-        SettingsUiState.Loaded(PlayerScaffold.None, SettingsUiState.Change.Saved, previewReminder),
-        SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Refused, previewReminder),
-        SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, previewReminder),
-        SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, previewReminderOff),
-        SettingsUiState.Loaded(
+        previewOf(PlayerScaffold.None, SettingsUiState.Change.Saved, previewReminder),
+        previewOf(PlayerScaffold.Spanish, SettingsUiState.Change.Refused, previewReminder),
+        previewOf(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, previewReminder),
+        previewOf(PlayerScaffold.Spanish, SettingsUiState.Change.Untouched, previewReminderOff),
+        previewOf(
             PlayerScaffold.Spanish,
             SettingsUiState.Change.Untouched,
             previewReminderOff.copy(ask = SettingsUiState.NotificationAsk.Asking),
         ),
-        SettingsUiState.Loaded(
+        previewOf(
             PlayerScaffold.Spanish,
             SettingsUiState.Change.Untouched,
             previewReminderOff.copy(ask = SettingsUiState.NotificationAsk.Denied),
         ),
-        SettingsUiState.Failed,
-        SettingsUiState.Loading,
+        previewOf(stored = null, SettingsUiState.Change.Untouched, previewReminder),
     )
 }
 

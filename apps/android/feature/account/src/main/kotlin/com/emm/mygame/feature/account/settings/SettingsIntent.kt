@@ -6,8 +6,6 @@ sealed interface SettingsIntent {
 
     data class ScaffoldPicked(val scaffold: PlayerScaffold) : SettingsIntent
 
-    data object RetryTapped : SettingsIntent
-
     data class ReminderSwitched(val isOn: Boolean) : SettingsIntent
 
     data class NotificationsAnswered(val isGranted: Boolean) : SettingsIntent

@@ -110,7 +110,7 @@ class ThemeChoiceScreenTest {
         composeRule.setContent {
             MyGameTheme {
                 SettingsScreen(
-                    state = SettingsUiState.Loading,
+                    state = settingsOf(stored = null),
                     onIntent = {},
                     onNotificationSettingsOpen = {},
                     themeChoice = {

@@ -221,6 +221,6 @@ class PlayerLanguageNavigationTest {
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
         const val SIGNED_OUT_READS: Int = 3
-        const val SETTINGS_READS: Int = 2
+        const val SETTINGS_READS: Int = 1
     }
 }

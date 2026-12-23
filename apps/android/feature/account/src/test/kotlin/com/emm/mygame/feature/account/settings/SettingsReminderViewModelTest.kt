@@ -2,8 +2,6 @@ package com.emm.mygame.feature.account.settings
 
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RestoreResult
-import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
@@ -40,19 +38,16 @@ class SettingsReminderViewModelTest {
     private fun loaded(
         reminders: FakeStudyReminderSettings,
         notifications: FakeReminderNotifications = askableNotifications,
-    ): SettingsViewModel {
-        sessions.answerRestore(RestoreResult.SignedIn(SignedInPlayer("ines@example.com", true, PlayerScaffold.Spanish)))
-        return SettingsViewModel(
-            sessions,
-            FakePlayerLanguageReader(scaffold = heldScaffold),
-            reminders,
-            notifications,
-            learner,
-        )
-    }
+    ): SettingsViewModel = SettingsViewModel(
+        sessions,
+        FakePlayerLanguageReader(scaffold = heldScaffold),
+        reminders,
+        notifications,
+        learner,
+    )
 
     private fun reminderOf(viewModel: SettingsViewModel): SettingsUiState.Reminder =
-        (viewModel.state.value as SettingsUiState.Loaded).reminder
+        viewModel.state.value.reminder
 
     private fun timeAfter(step: ReminderStep, from: StudyReminderChoice): LocalTime {
         val reminders: FakeStudyReminderSettings = FakeStudyReminderSettings(from)

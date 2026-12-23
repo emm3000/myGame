@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.account.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,9 +10,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
+import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
+import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
@@ -23,11 +28,32 @@ internal fun EmailNoticeScreen(
     onIntent: (EmailNoticeIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    when (state) {
-        EmailNoticeUiState.Hidden -> Unit
-        is EmailNoticeUiState.Unverified -> Notice(resend = state.resend, onIntent = onIntent, modifier = modifier)
+    Box(modifier = modifier) {
+        MyGameSkeleton(
+            isLoading = state == EmailNoticeUiState.Loading,
+            loadingLabel = stringResource(R.string.settings_title),
+            blocks = noticeBlocks,
+        ) {
+            ReadNotice(state = state, onIntent = onIntent)
+        }
     }
 }
+
+@Composable
+private fun ReadNotice(state: EmailNoticeUiState, onIntent: (EmailNoticeIntent) -> Unit) {
+    when (state) {
+        EmailNoticeUiState.Loading, EmailNoticeUiState.Hidden -> Unit
+        EmailNoticeUiState.Failed -> MyGameErrorBanner(
+            message = stringResource(R.string.settings_email_unreachable),
+            actionLabel = stringResource(R.string.settings_retry),
+            onAction = { onIntent(EmailNoticeIntent.RetryTapped) },
+        )
+        is EmailNoticeUiState.Unverified -> Notice(resend = state.resend, onIntent = onIntent)
+    }
+}
+
+private val noticeBlocks: MyGameSkeletonBlocks =
+    MyGameSkeletonBlocks(listOf(MyGameSizes.secondary, MyGameSizes.control))
 
 @Composable
 private fun Notice(

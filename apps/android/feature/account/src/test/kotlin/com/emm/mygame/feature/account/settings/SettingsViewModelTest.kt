@@ -1,10 +1,8 @@
 package com.emm.mygame.feature.account.settings
 
 import com.emm.mygame.core.model.account.PlayerScaffold
-import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SignedInPlayer
-import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
@@ -35,13 +33,6 @@ class SettingsViewModelTest {
     private val learners: FakeLearnerRepository = FakeLearnerRepository()
 
     @Test
-    fun `draws loading until the session is read`() = runTest {
-        val viewModel: SettingsViewModel = settings()
-
-        assertEquals(SettingsUiState.Loading, viewModel.state.value)
-    }
-
-    @Test
     fun `draws the stored scaffold`() = runTest {
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.Spanish)
 
@@ -49,32 +40,28 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `draws failed when the session cannot be read`() = runTest {
-        sessions.answerRestore(RestoreResult.Unreachable)
-
+    fun `draws no help language as chosen until the phone holds one`() = runTest {
         val viewModel: SettingsViewModel = settings()
 
-        assertEquals(SettingsUiState.Failed, viewModel.state.value)
+        assertEquals(settingsOf(stored = null), viewModel.state.value)
     }
 
     @Test
-    fun `draws failed when the session names a scaffold the client does not know`() = runTest {
-        sessions.answerRestore(sessionWith(scaffold = null))
-
+    fun `draws the help language the phone comes to hold while Settings is open`() = runTest {
         val viewModel: SettingsViewModel = settings()
 
-        assertEquals(SettingsUiState.Failed, viewModel.state.value)
-    }
-
-    @Test
-    fun `reads the session again on retry`() = runTest {
-        sessions.answerRestore(RestoreResult.Unreachable)
-        val viewModel: SettingsViewModel = settings()
-        sessions.answerRestore(sessionWith(scaffold = PlayerScaffold.None))
-
-        viewModel.onIntent(SettingsIntent.RetryTapped)
+        playerScaffold.value = PlayerScaffold.None
 
         assertEquals(stored(PlayerScaffold.None), viewModel.state.value)
+    }
+
+    @Test
+    fun `sends a pick made before the phone holds a help language`() = runTest {
+        val viewModel: SettingsViewModel = settings()
+
+        viewModel.onIntent(SettingsIntent.ScaffoldPicked(PlayerScaffold.None))
+
+        assertEquals(listOf(PlayerScaffold.None), sessions.scaffoldChanges)
     }
 
     @Test
@@ -84,7 +71,7 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.ScaffoldPicked(PlayerScaffold.None))
 
         assertEquals(
-            SettingsUiState.Loaded(
+            settingsOf(
                 PlayerScaffold.Spanish,
                 SettingsUiState.Change.Saving(PlayerScaffold.None),
                 firstReminder,
@@ -122,7 +109,7 @@ class SettingsViewModelTest {
         sessions.answerScaffoldChange(ScaffoldChangeResult.Changed(playerWith(PlayerScaffold.None)))
 
         assertEquals(
-            SettingsUiState.Loaded(PlayerScaffold.None, SettingsUiState.Change.Saved, firstReminder),
+            settingsOf(PlayerScaffold.None, SettingsUiState.Change.Saved, firstReminder),
             viewModel.state.value,
         )
     }
@@ -135,7 +122,7 @@ class SettingsViewModelTest {
         sessions.answerScaffoldChange(ScaffoldChangeResult.Refused)
 
         assertEquals(
-            SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Refused, firstReminder),
+            settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Refused, firstReminder),
             viewModel.state.value,
         )
     }
@@ -148,7 +135,7 @@ class SettingsViewModelTest {
         sessions.answerScaffoldChange(ScaffoldChangeResult.Unreachable)
 
         assertEquals(
-            SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, firstReminder),
+            settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, firstReminder),
             viewModel.state.value,
         )
     }
@@ -161,7 +148,7 @@ class SettingsViewModelTest {
         sessions.answerScaffoldChange(ScaffoldChangeResult.Changed(playerWith(scaffold = null)))
 
         assertEquals(
-            SettingsUiState.Loaded(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, firstReminder),
+            settingsOf(PlayerScaffold.Spanish, SettingsUiState.Change.Unreachable, firstReminder),
             viewModel.state.value,
         )
     }
@@ -178,17 +165,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `draws the scaffold the app holds when the session read answers an older one`() = runTest {
-        playerScaffold.value = PlayerScaffold.Spanish
-
-        val viewModel: SettingsViewModel = loaded(PlayerScaffold.None)
-
-        assertEquals(stored(PlayerScaffold.Spanish), viewModel.state.value)
-    }
-
-    @Test
-    fun `draws a held change that answers after the session read sent after it`() = runTest {
-        playerScaffold.value = PlayerScaffold.None
+    fun `draws a held change that lands while Settings is open`() = runTest {
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.None)
 
         playerScaffold.value = PlayerScaffold.Spanish
@@ -197,8 +174,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `sends the scaffold the session read named once a held change answers with the other`() = runTest {
-        playerScaffold.value = PlayerScaffold.None
+    fun `sends the scaffold Settings opened with once a held change answers with the other`() = runTest {
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.None)
         playerScaffold.value = PlayerScaffold.Spanish
 
@@ -209,7 +185,6 @@ class SettingsViewModelTest {
 
     @Test
     fun `draws the scaffold the app holds when the change answers an older one`() = runTest {
-        playerScaffold.value = PlayerScaffold.None
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.None)
         viewModel.onIntent(SettingsIntent.ScaffoldPicked(PlayerScaffold.Spanish))
         playerScaffold.value = PlayerScaffold.Spanish
@@ -218,14 +193,13 @@ class SettingsViewModelTest {
         sessions.answerScaffoldChange(ScaffoldChangeResult.Changed(playerWith(PlayerScaffold.Spanish)))
 
         assertEquals(
-            SettingsUiState.Loaded(PlayerScaffold.None, SettingsUiState.Change.Saved, firstReminder),
+            settingsOf(PlayerScaffold.None, SettingsUiState.Change.Saved, firstReminder),
             viewModel.state.value,
         )
     }
 
     @Test
     fun `sends the other scaffold after the change answers an older one than the app holds`() = runTest {
-        playerScaffold.value = PlayerScaffold.None
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.None)
         viewModel.onIntent(SettingsIntent.ScaffoldPicked(PlayerScaffold.Spanish))
         playerScaffold.value = PlayerScaffold.Spanish
@@ -239,7 +213,6 @@ class SettingsViewModelTest {
 
     @Test
     fun `draws the scaffold the app holds when the change it already committed cannot be answered`() = runTest {
-        playerScaffold.value = PlayerScaffold.Spanish
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.Spanish)
         viewModel.onIntent(SettingsIntent.ScaffoldPicked(PlayerScaffold.None))
         playerScaffold.value = PlayerScaffold.None
@@ -247,14 +220,13 @@ class SettingsViewModelTest {
         sessions.answerScaffoldChange(ScaffoldChangeResult.Unreachable)
 
         assertEquals(
-            SettingsUiState.Loaded(PlayerScaffold.None, SettingsUiState.Change.Unreachable, firstReminder),
+            settingsOf(PlayerScaffold.None, SettingsUiState.Change.Unreachable, firstReminder),
             viewModel.state.value,
         )
     }
 
     @Test
     fun `sends the other scaffold after a change the app already holds cannot be answered`() = runTest {
-        playerScaffold.value = PlayerScaffold.Spanish
         val viewModel: SettingsViewModel = loaded(PlayerScaffold.Spanish)
         viewModel.onIntent(SettingsIntent.ScaffoldPicked(PlayerScaffold.None))
         playerScaffold.value = PlayerScaffold.None
@@ -277,20 +249,6 @@ class SettingsViewModelTest {
         assertEquals(false, isOffered(viewModel))
     }
 
-    @Test
-    fun `Me reads the learner again on retry`() = runTest {
-        sessions.answerRestore(RestoreResult.Unreachable)
-        val viewModel: SettingsViewModel = settings()
-        runCurrent()
-        sessions.answerRestore(sessionWith(scaffold = PlayerScaffold.Spanish))
-        learners.answerRead(LearnerReadResult.Read(nothingDue))
-
-        viewModel.onIntent(SettingsIntent.RetryTapped)
-        runCurrent()
-
-        assertEquals(true, isOffered(viewModel))
-    }
-
     private fun settings(): SettingsViewModel =
         SettingsViewModel(
             sessions,
@@ -301,17 +259,15 @@ class SettingsViewModelTest {
         )
 
     private fun loaded(scaffold: PlayerScaffold): SettingsViewModel {
-        sessions.answerRestore(sessionWith(scaffold))
+        playerScaffold.value = scaffold
         return settings()
     }
 
     private fun stored(scaffold: PlayerScaffold): SettingsUiState =
-        SettingsUiState.Loaded(scaffold, SettingsUiState.Change.Untouched, firstReminder)
+        settingsOf(scaffold)
 
     private fun isOffered(viewModel: SettingsViewModel): Boolean =
-        (viewModel.state.value as SettingsUiState.Loaded).reminder.isOffered
-
-    private fun sessionWith(scaffold: PlayerScaffold?): RestoreResult = RestoreResult.SignedIn(playerWith(scaffold))
+        viewModel.state.value.reminder.isOffered
 
     private fun playerWith(scaffold: PlayerScaffold?): SignedInPlayer =
         SignedInPlayer(email = "ines@sotoverde.es", isEmailVerified = true, scaffold = scaffold)

@@ -29,7 +29,6 @@
   "android.account.settings_email_sent": "Sent. Check your email.",
   "android.account.settings_email_title": "Confirm your email",
   "android.account.settings_email_unreachable": "We could not reach the server. Try again in a moment.",
-  "android.account.settings_failed": "We could not load your settings.",
   "android.account.settings_reminder_denied": "Notifications for Townword are off in your phone's settings.",
   "android.account.settings_reminder_hour_earlier": "One hour earlier",
   "android.account.settings_reminder_hour_later": "One hour later",

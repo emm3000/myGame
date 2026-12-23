@@ -29,7 +29,6 @@ const fixedCopyKeyList = [
   'android.account.settings_email_sent',
   'android.account.settings_email_title',
   'android.account.settings_email_unreachable',
-  'android.account.settings_failed',
   'android.account.settings_reminder_denied',
   'android.account.settings_reminder_hour_earlier',
   'android.account.settings_reminder_hour_later',

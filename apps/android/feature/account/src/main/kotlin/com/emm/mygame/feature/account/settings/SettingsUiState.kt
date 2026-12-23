@@ -3,22 +3,18 @@ package com.emm.mygame.feature.account.settings
 import com.emm.mygame.core.model.account.PlayerScaffold
 import java.time.LocalTime
 
-sealed interface SettingsUiState {
+data class SettingsUiState(
+    val stored: PlayerScaffold?,
+    val change: Change,
+    val reminder: Reminder,
+    val isSigningOut: Boolean,
+) {
 
-    data object Loading : SettingsUiState
+    val shown: PlayerScaffold?
+        get() = if (change is Change.Saving) change.scaffold else stored
 
-    data object Failed : SettingsUiState
-
-    data class SigningOut(val kept: Loaded?) : SettingsUiState
-
-    data class Loaded(val stored: PlayerScaffold, val change: Change, val reminder: Reminder) : SettingsUiState {
-
-        val shown: PlayerScaffold
-            get() = if (change is Change.Saving) change.scaffold else stored
-
-        val isSaving: Boolean
-            get() = change is Change.Saving
-    }
+    val isSaving: Boolean
+        get() = change is Change.Saving
 
     sealed interface Change {
 
