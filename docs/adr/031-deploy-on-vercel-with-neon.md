@@ -1,5 +1,5 @@
 ---
-status: accepted, in force for the api in production, mygame-api, with mygame-backend a container beside it that no client calls (ADR 069, amendment of 2026-12-20)
+status: accepted, in force for the api in production, mygame-api, with mygame-backend a container beside it that no client calls (ADR 069, amendment of 2026-12-20), the web built on Next.js by next build with no Nitro, its /api rewrite in next.config.ts, and the move of the web from TanStack Start decided and shipped by ADR 070
 date: 2026-10-22
 ---
 # Deploy on Vercel with Neon

@@ -4,7 +4,7 @@ Every family the game draws.
 
 ## The word drawings
 
-Hand-written SVG under `apps/web-next/android-export/`, drawn to `art-bible.md` and checked by its rules (Model and size). The web draws the silhouette alone on a word's card. Android draws the VectorDrawables in `apps/android/core/designsystem/src/main/res/drawable/`, cut from each file by `pnpm --filter @mygame/web-next drawables`.
+Hand-written SVG under `apps/web/android-export/`, drawn to `art-bible.md` and checked by its rules (Model and size). The web draws the silhouette alone on a word's card. Android draws the VectorDrawables in `apps/android/core/designsystem/src/main/res/drawable/`, cut from each file by `pnpm --filter @mygame/web drawables`.
 
 ### Family: places
 

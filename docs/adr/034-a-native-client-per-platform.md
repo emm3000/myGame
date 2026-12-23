@@ -1,5 +1,5 @@
 ---
-status: accepted, the token check shaped by ADR 043, the out-for-now line amended by ADR 046, the server in production still in TypeScript with no end date, the Java backend being practice (ADR 069, amendment of 2026-12-20)
+status: accepted, the token check shaped by ADR 043, the out-for-now line amended by ADR 046, the server in production still in TypeScript with no end date, the Java backend being practice (ADR 069, amendment of 2026-12-20), the web client on Next.js in place of TanStack Start by ADR 070
 date: 2026-11-02
 ---
 # A native client per platform
