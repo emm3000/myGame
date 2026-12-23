@@ -12,6 +12,7 @@ export default function FakeLink({
   href,
   onNavigate,
   prefetch,
+  replace = false,
   ...attributes
 }: FakeLinkProps): ReactElement {
   useEffect(() => {
@@ -29,7 +30,8 @@ export default function FakeLink({
       },
     })
     if (!isPrevented) {
-      fakeRouter.push(href)
+      const open = replace ? fakeRouter.replace : fakeRouter.push
+      open(href)
     }
   }
   return <a {...attributes} href={href} onClick={follow} />

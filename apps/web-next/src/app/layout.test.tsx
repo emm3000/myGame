@@ -5,13 +5,31 @@ import RootLayout, { metadata } from './layout'
 
 afterEach(() => {
   localStorage.clear()
+  delete document.documentElement.dataset.theme
 })
+
+const servedHeadScripts = (): string => {
+  const html = renderToString(<RootLayout>The open screen</RootLayout>)
+  const { head } = new DOMParser().parseFromString(html, 'text/html')
+  return [...head.querySelectorAll('script')].map((script) => script.textContent).join(';')
+}
 
 it('keeps room on the page for the sticky foot under a focused control', () => {
   expect(renderToString(<RootLayout>The open screen</RootLayout>)).toMatch(
     /<html[^>]*class="[^"]*scroll-pb-foot/,
   )
 })
+
+it.each(['light', 'dark'])(
+  'sets a picked %s from the head the server sends, before the page is drawn',
+  (theme) => {
+    localStorage.setItem('myGame.pickedTheme', theme)
+
+    new Function(servedHeadScripts())()
+
+    expect(document.documentElement.dataset.theme).toBe(theme)
+  },
+)
 
 it('names the app after the name of each screen', () => {
   expect(metadata.title).toEqual({ default: 'Townword', template: '%s · Townword' })

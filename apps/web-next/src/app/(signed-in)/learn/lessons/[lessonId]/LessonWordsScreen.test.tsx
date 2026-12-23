@@ -5,6 +5,7 @@ import { startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { fakeBrowserVoice } from '@/voice/fakeBrowserVoice.testSupport'
 import {
   learnerWith,
+  leaveToToday,
   lessonWith,
   openLesson,
   readAgain,
@@ -213,6 +214,19 @@ it('stops the voice at the next word', async () => {
   await showNextWord()
 
   expect(voice.isSpeaking()).toBe(false)
+})
+
+it('stops the voice when the player leaves the lesson', async () => {
+  startFakeApi({ learner: learnerWith([twoWordLesson(1)]) })
+  const voice = fakeBrowserVoice({ canSpeak: true })
+  await openLesson(1, voice)
+  screen.getByRole('button', { name: es.lessonsLessonWordListen() }).click()
+  const wasSpeaking = voice.isSpeaking()
+
+  await leaveToToday()
+
+  expect(screen.getByText('Another screen')).toBeDefined()
+  expect([wasSpeaking, voice.isSpeaking()]).toEqual([true, false])
 })
 
 it('titles the lesson in English over Spanish in the both phase', async () => {

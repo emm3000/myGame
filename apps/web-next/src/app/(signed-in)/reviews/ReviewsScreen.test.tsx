@@ -41,20 +41,29 @@ const openWithFailedRead = async (): Promise<FakeApi> => {
 const readsOfReviews = ({ asked }: FakeApi): number =>
   asked.filter((address) => address.endsWith('/reviews')).length
 
-it('reads the reviews again when the next one comes due', async () => {
-  const nextDueAt = secondsAfterRead(30)
-  const api = startFakeApi({
-    learner: { ...knownLearner, nextDueAt },
-    reviews: { ...nothingDue, nextDueAt },
-  })
-  await openReviews()
-  await passSeconds(29)
-  const readsBefore = readsOfReviews(api)
+it.each([
+  ['in step with the server', 0],
+  ['3 seconds behind it', -3],
+  ['3 seconds ahead of it', 3],
+  ['an hour ahead of it', 3600],
+])(
+  'reads the reviews again when the next one comes due, on a device clock %s',
+  async (_clock, secondsAhead) => {
+    vi.setSystemTime(secondsAfterRead(secondsAhead))
+    const nextDueAt = secondsAfterRead(30)
+    const api = startFakeApi({
+      learner: { ...knownLearner, nextDueAt },
+      reviews: { ...nothingDue, nextDueAt },
+    })
+    await openReviews()
+    await passSeconds(29)
+    const readsBefore = readsOfReviews(api)
 
-  await passSeconds(1)
+    await passSeconds(1)
 
-  expect([readsBefore, readsOfReviews(api)]).toEqual([1, 2])
-})
+    expect([readsBefore, readsOfReviews(api)]).toEqual([1, 2])
+  },
+)
 
 it('does not draw the end while a review can be answered here', async () => {
   startFakeApi({ reviews: { ...nothingDue, due: [sentenceDue, recallDue] } })
