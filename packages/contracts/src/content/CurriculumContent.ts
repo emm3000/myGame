@@ -1,6 +1,17 @@
 import { z } from 'zod'
 import { DurationSecondsSchema, WholeCountSchema } from '../platform/Wire'
 
+const WordsToWorkOnSchema = z
+  .strictObject({
+    misses: WholeCountSchema.positive(),
+    lastReviews: WholeCountSchema.positive(),
+    wordsPerRead: WholeCountSchema.positive(),
+  })
+  .refine(({ misses, lastReviews }) => misses <= lastReviews, {
+    error: 'A word to work on has at most as many misses as the last reviews they are counted in',
+    path: ['misses'],
+  })
+
 export const CurriculumContentSchema = z.strictObject({
   chromeLessonCount: WholeCountSchema,
   lessonIds: z.array(z.string().min(1)).min(1),
@@ -9,11 +20,7 @@ export const CurriculumContentSchema = z.strictObject({
     secondsBeforeDue: DurationSecondsSchema.positive(),
   }),
   keptSecondsBeforeDue: DurationSecondsSchema.positive(),
-  wordsToWorkOn: z.strictObject({
-    misses: WholeCountSchema.positive(),
-    lastReviews: WholeCountSchema.positive(),
-    wordsPerRead: WholeCountSchema.positive(),
-  }),
+  wordsToWorkOn: WordsToWorkOnSchema,
   feedbackBudget: z.strictObject({
     requestsPerPlayer: WholeCountSchema.positive(),
     requestsPerGame: WholeCountSchema.positive(),
