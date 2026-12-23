@@ -1,6 +1,6 @@
 # apps/web-next
 
-The web on Next.js, growing beside `apps/web` until slice 10 of ADR 070 replaces it. Nothing here is deployed yet. The map and the data rule are in ADR 070, sections 1 to 3.
+The web in production, on Next.js. `apps/web` is the old one, kept only to go back. The map and the data rule are in `ARCHITECTURE.md`.
 
 ## Commands
 

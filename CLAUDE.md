@@ -26,8 +26,8 @@ packages/catalog   -> nothing
 - `packages/domain` — **pure TypeScript**, zero runtime dependencies: entities, value objects, use cases, the port interfaces, `DomainError`. No `node:` imports, no framework.
 - `packages/contracts` — the wire vocabulary web and api share: zod schemas and the types inferred from them. Never a function with behavior.
 - `apps/api` — Hono on Node: HTTP adapters, the persistence adapters that implement the domain ports, auth, the composition root.
-- `apps/web` — TanStack Start: routes, the design system, the game screens. Reads the api through `packages/contracts`, never a raw `fetch` with an ad-hoc shape.
-- `apps/web-next` — the web on Next.js, replacing `apps/web` at slice 10 of ADR 070. Not deployed.
+- `apps/web` — the old web, on TanStack Start, kept only to go back. It takes no change.
+- `apps/web-next` — the web in production, on Next.js (ADR 070): the server reads, the browser sends.
 - `packages/catalog` — the message catalog (ADR 038): one ICU MessageFormat file per language, the checks, and the generator of the typed functions `apps/web` and `apps/api` import and of the Android `strings.xml` files. No runtime dependency, no ICU runtime shipped.
 
 Every package defines `typecheck` and `test` scripts, because `pnpm -r` fails on a package that lacks the script it was asked to run. Versions shared by more than one package are written once in the `catalog` of `pnpm-workspace.yaml`, never repeated per package. Every version, in a `package.json` or in the catalog, is exact: no caret, no tilde, no range; `saveExact: true` in `pnpm-workspace.yaml` makes `pnpm add` write it that way.
@@ -78,7 +78,7 @@ Each package carries a `CLAUDE.md` with its build and test facts and its gotchas
 
 ## Stack
 
-TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: TanStack Start. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: four Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first, and `mygame-backend`, which no client calls, deployed by hand with `gh workflow run deploy-backend.yml`, never by a push. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062). Java backend, practice beside Hono: Spring Boot on Java 25, Gradle with Spotless and google-java-format, deployed as `mygame-backend`, the fourth Vercel project, on the Container runtime, from `apps/backend/Dockerfile` (ADR 069).
+TypeScript strict, pnpm workspaces, Node 24 (`.node-version`), Vitest, Biome. Web: Next.js. Api: Hono on Node. Persistence: Postgres with Drizzle (ADR 006). Production: four Vercel projects, `mygame-web` and `mygame-api`, the web rewriting `/api/*` to the api, on Postgres at Neon (ADR 031), `mygame-ai`, deployed from `trunk` by `deploy.yml`, the service first, and `mygame-backend`, which no client calls, deployed by hand with `gh workflow run deploy-backend.yml`, never by a push. AI service: Spring Boot on Kotlin, deployed as `mygame-ai`, a third Vercel project on the Container runtime, from `apps/ai/Dockerfile` (ADR 062). Java backend, practice beside Hono: Spring Boot on Java 25, Gradle with Spotless and google-java-format, deployed as `mygame-backend`, the fourth Vercel project, on the Container runtime, from `apps/backend/Dockerfile` (ADR 069).
 
 pnpm refuses a package younger than its minimum release age: pin the newest version old enough, never add a `minimumReleaseAgeExclude` entry.
 
