@@ -181,7 +181,7 @@ class ReviewTabViewModelTest {
         val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 2)))
 
         assertEquals(
-            ReviewTabUiState.ToWorkOn(
+            ReviewTabUiState.ToWorkOn.Listed(
                 words = listOf(
                     ReviewTabUiState.MissedWord("deadline", missedCount = 4, reviewCount = 6),
                     ReviewTabUiState.MissedWord("reason", missedCount = 3, reviewCount = 5),
@@ -207,7 +207,10 @@ class ReviewTabViewModelTest {
         val viewModel: ReviewTabViewModel =
             reading(learnerOf(reviewsStepOf(count = 2), texts = listOf(newestText)))
 
-        assertEquals(listOf(1, 2, 1, null), listOf(words.readCount) + drawnBesideNoWords(viewModel))
+        assertEquals(
+            listOf(1, 2, 1, ReviewTabUiState.ToWorkOn.Unreachable),
+            listOf(words.readCount) + drawnBesideNoWords(viewModel),
+        )
     }
 
     @Test
@@ -237,7 +240,7 @@ class ReviewTabViewModelTest {
     }
 
     @Test
-    fun `the words stay drawn when the reviews are read again`() = runTest {
+    fun `no word to work on is drawn from the due instant until the words are read again`() = runTest {
         answerWords(learnerWordsOf(deadline))
         val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
         learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
@@ -245,7 +248,130 @@ class ReviewTabViewModelTest {
         advanceTimeBy(5.minutes + 1.seconds)
         runCurrent()
 
-        assertEquals(1 to listOf("deadline"), dueOf(viewModel).count to wordsShown(viewModel))
+        assertEquals(1 to ReviewTabUiState.ToWorkOn.Reading, dueOf(viewModel).count to contentOf(viewModel).toWorkOn)
+    }
+
+    @Test
+    fun `a learner back on Review before any word comes due keeps the words while they are read again`() = runTest {
+        answerWords(learnerWordsOf(deadline))
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        viewModel.onIntent(ReviewTabIntent.ScreenHidden)
+
+        viewModel.onIntent(ReviewTabIntent.ScreenShown)
+        runCurrent()
+
+        assertEquals(2 to listOf("deadline"), words.readCount to wordsShown(viewModel))
+    }
+
+    @Test
+    fun `a learner back on Review after a word came due sees no word until they are read again`() = runTest {
+        answerWords(learnerWordsOf(deadline))
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        viewModel.onIntent(ReviewTabIntent.ScreenHidden)
+        advanceTimeBy(6.minutes)
+
+        viewModel.onIntent(ReviewTabIntent.ScreenShown)
+        runCurrent()
+
+        assertEquals(ReviewTabUiState.ToWorkOn.Reading, contentOf(viewModel).toWorkOn)
+    }
+
+    @Test
+    fun `on a phone whose clock runs ahead, the words stay until the server's due instant`() = runTest {
+        answerWords(learnerWordsOf(deadline))
+        val viewModel: ReviewTabViewModel = reading(
+            learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes),
+            deviceStart = readInstant + 10.minutes,
+        )
+
+        advanceTimeBy(4.minutes)
+        runCurrent()
+
+        assertEquals(listOf("deadline"), wordsShown(viewModel))
+    }
+
+    @Test
+    fun `a tap on try again reads the words at once`() = runTest {
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 2)))
+        answerWords(learnerWordsOf(deadline))
+
+        viewModel.onIntent(ReviewTabIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(2 to listOf("deadline"), words.readCount to wordsShown(viewModel))
+    }
+
+    @Test
+    fun `a tap on try again draws the reading until the answer`() = runTest {
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewTabViewModel = reading(learnerOf(reviewsStepOf(count = 2)))
+
+        viewModel.onIntent(ReviewTabIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(ReviewTabUiState.ToWorkOn.Reading, contentOf(viewModel).toWorkOn)
+    }
+
+    @Test
+    fun `with both reads failing, the words are asked for once a minute`() = runTest {
+        shown()
+
+        failBothReadsForFourMinutes()
+
+        assertEquals(5, words.readCount)
+    }
+
+    @Test
+    fun `with both reads failing after a first answer, the words are asked for once a minute`() = runTest {
+        answerWords(learnerWordsOf(deadline))
+        reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        advanceTimeBy(5.minutes)
+        runCurrent()
+
+        failBothReadsForFourMinutes()
+
+        assertEquals(1 + 5, words.readCount)
+    }
+
+    @Test
+    fun `a read of the words still in flight at the due instant is sent again`() = runTest {
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 90.seconds))
+        advanceTimeBy(61.seconds)
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
+
+        advanceTimeBy(30.seconds)
+        runCurrent()
+
+        assertEquals(3 to 1, words.readCount to dueOf(viewModel).count)
+    }
+
+    @Test
+    fun `the retry of a tab that read nothing tells no failed read while the words are awaited`() = runTest {
+        learner.answerRead(LearnerReadResult.Unreachable)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewTabViewModel = shown()
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 2))))
+
+        viewModel.onIntent(ReviewTabIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(null, contentOf(viewModel).toWorkOn)
+    }
+
+    @Test
+    fun `the retry of a tab that read nothing reads the words at once too`() = runTest {
+        learner.answerRead(LearnerReadResult.Unreachable)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        val viewModel: ReviewTabViewModel = shown()
+        learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 2))))
+        answerWords(learnerWordsOf(deadline))
+
+        viewModel.onIntent(ReviewTabIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(listOf("deadline"), wordsShown(viewModel))
     }
 
     @Test
@@ -275,7 +401,7 @@ class ReviewTabViewModelTest {
     }
 
     @Test
-    fun `a re-read of the words that fails draws no list older than the learner read on show`() = runTest {
+    fun `a read again of the words that fails at the due instant says so and draws no word`() = runTest {
         answerWords(learnerWordsOf(deadline))
         val viewModel: ReviewTabViewModel = reading(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
         learner.answerRead(LearnerReadResult.Read(learnerOf(reviewsStepOf(count = 1))))
@@ -284,7 +410,10 @@ class ReviewTabViewModelTest {
         advanceTimeBy(5.minutes + 1.seconds)
         runCurrent()
 
-        assertEquals(1 to null, dueOf(viewModel).count to contentOf(viewModel).toWorkOn)
+        assertEquals(
+            1 to ReviewTabUiState.ToWorkOn.Unreachable,
+            dueOf(viewModel).count to contentOf(viewModel).toWorkOn,
+        )
     }
 
     @Test
@@ -299,12 +428,24 @@ class ReviewTabViewModelTest {
         assertEquals(1, words.readCount)
     }
 
+    private fun TestScope.failBothReadsForFourMinutes() {
+        repeat(10) { words.answerWords(LearnerWordsResult.Unreachable) }
+        repeat(4) {
+            advanceTimeBy(5.seconds)
+            learner.answerRead(LearnerReadResult.Unreachable)
+            advanceTimeBy(1.minutes)
+            runCurrent()
+        }
+    }
+
     private fun answerWords(read: LearnerWords) {
         words.answerWords(LearnerWordsResult.Read(read))
     }
 
     private fun wordsShown(viewModel: ReviewTabViewModel): List<String>? =
-        contentOf(viewModel).toWorkOn?.words?.map(ReviewTabUiState.MissedWord::word)
+        (contentOf(viewModel).toWorkOn as? ReviewTabUiState.ToWorkOn.Listed)
+            ?.words
+            ?.map(ReviewTabUiState.MissedWord::word)
 
     private fun drawnBesideNoWords(viewModel: ReviewTabViewModel): List<Any?> =
         listOf(dueOf(viewModel).count, contentOf(viewModel).texts.size, contentOf(viewModel).toWorkOn)

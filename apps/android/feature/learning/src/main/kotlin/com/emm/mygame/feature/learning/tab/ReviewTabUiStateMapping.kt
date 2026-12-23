@@ -19,9 +19,9 @@ internal fun LearnerSnapshot.reviewTabAt(
 ): ReviewTabUiState.Content =
     ReviewTabUiState.Content(reviews = reviewsAt(now, gap), toWorkOn = toWorkOn, texts = texts.map(::textRowOf))
 
-internal fun LearnerWords.toWorkOnShown(): ReviewTabUiState.ToWorkOn? {
+internal fun LearnerWords.toWorkOnShown(): ReviewTabUiState.ToWorkOn.Listed? {
     if (toWorkOn.isEmpty() && toWorkOnKeptCount == 0) return null
-    return ReviewTabUiState.ToWorkOn(
+    return ReviewTabUiState.ToWorkOn.Listed(
         words = toWorkOn.take(MOST_WORDS_TO_WORK_ON).map(::missedWordOf),
         keptCount = toWorkOnKeptCount,
     )

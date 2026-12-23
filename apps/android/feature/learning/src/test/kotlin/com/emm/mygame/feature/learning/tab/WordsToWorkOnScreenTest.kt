@@ -1,10 +1,15 @@
 package com.emm.mygame.feature.learning.tab
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -39,6 +44,8 @@ class WordsToWorkOnScreenTest {
 
     private val opened: MutableList<String> = mutableListOf()
 
+    private val intents: MutableList<ReviewTabIntent> = mutableListOf()
+
     private val navigation: ReviewTabNavigation = ReviewTabNavigation(
         onReviewsOpen = { opened += "reviews" },
         onPracticeOpen = { opened += "practice" },
@@ -52,13 +59,24 @@ class WordsToWorkOnScreenTest {
     private val fourShown: LearnerWords = learnerWordsOf(deadline, reason, bug, schedule, keptCount = 2)
 
     private fun show(words: LearnerWords, language: CopyLanguage = inSpanish, nextStep: LearnerNextStep = noneDue) {
+        draw(words.toWorkOnShown(), language, nextStep)
+    }
+
+    private fun draw(
+        toWorkOn: ReviewTabUiState.ToWorkOn?,
+        language: CopyLanguage = inSpanish,
+        nextStep: LearnerNextStep = noneDue,
+    ) {
+        composeRule.setContent { Review(toWorkOn, language, nextStep) }
+    }
+
+    @Composable
+    private fun Review(toWorkOn: ReviewTabUiState.ToWorkOn?, language: CopyLanguage, nextStep: LearnerNextStep) {
         val state: ReviewTabUiState = learnerOf(nextStep, nextDueAt = readInstant + 9.hours, texts = listOf(newestText))
-            .reviewTabAt(now = readInstant, gap = Duration.ZERO, toWorkOn = words.toWorkOnShown())
-        composeRule.setContent {
-            MyGameTheme {
-                ProvideCopyLanguage(language = language) {
-                    ReviewTabScreen(state = state, onIntent = {}, navigation = navigation)
-                }
+            .reviewTabAt(now = readInstant, gap = Duration.ZERO, toWorkOn = toWorkOn)
+        MyGameTheme {
+            ProvideCopyLanguage(language = language) {
+                ReviewTabScreen(state = state, onIntent = intents::add, navigation = navigation)
             }
         }
     }
@@ -192,6 +210,46 @@ class WordsToWorkOnScreenTest {
     }
 
     @Test
+    fun `a read of the words that fails says so where the list stood, with a way to try again`() {
+        draw(ReviewTabUiState.ToWorkOn.Unreachable)
+
+        val lines: List<String> =
+            listOf("No tienes repasos pendientes ahora.", "Palabras para practicar", FAILED_IN_SPANISH, "Para leer")
+        assertEquals(lines, lines.sortedBy(::topOf))
+        composeRule.onNode(hasText("Volver a intentarlo") and hasClickAction()).performScrollTo().performClick()
+        assertEquals(listOf<ReviewTabIntent>(ReviewTabIntent.RetryTapped), intents)
+    }
+
+    @Test
+    fun `a read of the words that fails says so in English, with a way to try again`() {
+        draw(ReviewTabUiState.ToWorkOn.Unreachable, inEnglish)
+
+        composeRule.onNode(hasText("We could not reach the server. Try again in a moment.")).assertExists()
+        composeRule.onNode(hasText("Try again") and hasClickAction()).assertExists()
+    }
+
+    @Test
+    fun `nothing above the words moves when their read fails`() {
+        var toWorkOn: ReviewTabUiState.ToWorkOn? by mutableStateOf(fourShown.toWorkOnShown())
+        composeRule.setContent { Review(toWorkOn, inSpanish, noneDue) }
+        val above: List<String> = listOf("Repaso", "No tienes repasos pendientes ahora.", "Palabras para practicar")
+        val before: List<Float> = above.map(::topOf)
+
+        toWorkOn = ReviewTabUiState.ToWorkOn.Unreachable
+        composeRule.waitForIdle()
+
+        assertEquals(before, above.map(::topOf))
+    }
+
+    @Test
+    fun `words being read again are announced and none is drawn`() {
+        draw(ReviewTabUiState.ToWorkOn.Reading)
+
+        composeRule.onNode(hasContentDescription("Estamos leyendo tus palabras…")).assertExists()
+        composeRule.onAllNodes(button).assertCountEquals(0)
+    }
+
+    @Test
     fun `the practice is the one filled button while no review is due`() {
         show(fourShown)
 
@@ -218,6 +276,8 @@ class WordsToWorkOnScreenTest {
     private companion object {
         val inSpanish: CopyLanguage = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold)
         val inEnglish: CopyLanguage = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English)
+        const val FAILED_IN_SPANISH: String =
+            "No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento."
         val noneDue: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
     }
 }

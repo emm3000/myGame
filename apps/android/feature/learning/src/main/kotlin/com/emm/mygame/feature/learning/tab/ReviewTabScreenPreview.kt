@@ -26,7 +26,7 @@ private val previewFormats: List<ReviewTabUiState.FormatCount> = listOf(
     ReviewTabUiState.FormatCount(ReviewTabUiState.Format.WholeSentence, count = 8),
 )
 
-private val previewToWorkOn: ReviewTabUiState.ToWorkOn = ReviewTabUiState.ToWorkOn(
+private val previewToWorkOn: ReviewTabUiState.ToWorkOn.Listed = ReviewTabUiState.ToWorkOn.Listed(
     words = listOf(
         ReviewTabUiState.MissedWord("deadline", missedCount = 4, reviewCount = 6),
         ReviewTabUiState.MissedWord("work out", missedCount = 3, reviewCount = 5),
@@ -52,6 +52,11 @@ private class ReviewTabStates : PreviewParameterProvider<ReviewTabUiState> {
                 nextReview = ReviewTabUiState.NextReview(remaining = 7.hours, at = previewAt),
             ),
             toWorkOn = previewToWorkOn.copy(words = emptyList()),
+            texts = previewTexts,
+        ),
+        ReviewTabUiState.Content(
+            reviews = ReviewTabUiState.Reviews.Due(count = 24, formats = previewFormats, readFirst = null),
+            toWorkOn = ReviewTabUiState.ToWorkOn.Unreachable,
             texts = previewTexts,
         ),
         ReviewTabUiState.Content(reviews = ReviewTabUiState.Reviews.NoWords, toWorkOn = null, texts = emptyList()),
