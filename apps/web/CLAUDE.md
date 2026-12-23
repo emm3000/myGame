@@ -9,8 +9,6 @@ The rules: `.claude/rules/architecture.md`, `typescript-style.md`, `testing.md`,
 - `WEB_PORT=<port> API_PORT=<port> pnpm --filter @mygame/web dev` — dev server on `WEB_PORT`. The port has no default and `strictPort` is on: an unset or busy port fails instead of drifting. `/api/*` is proxied to the api on `API_PORT` with the `/api` prefix stripped, so the session cookie is same-origin.
 - `pnpm --filter @mygame/web test` — Vitest in happy-dom, `src/**/*.test.{ts,tsx}`, one DOM per test file.
 - `pnpm --filter @mygame/web typecheck` — `tsc --noEmit`.
-- `pnpm --filter @mygame/web drawables` — writes the Android VectorDrawable of every SVG under `public/art/places/` into `apps/android/core/designsystem/src/main/res/drawable/`. Run it after drawing or editing one; `src/art/wordDrawables.test.ts` fails on a drift, a missing drawable or an orphan one.
-- `pnpm --filter @mygame/web tokens` — writes `core:designsystem`'s Kotlin token files from `src/design/tokens.ts`. Run it after editing `tokens.ts`; `src/design/android/designSystemDriftsOf.test.ts` fails on a drifted value or a missing file.
 - `pnpm --filter @mygame/web build` — production build through Nitro: `apps/web/.output/` outside Vercel, Vercel's Build Output in `.vercel/output/` at the repo root under `vercel build` (ADR 031). `WEB_PORT` and `API_PORT` are not read.
 - `pnpm gate` from the repo root before every push.
 
