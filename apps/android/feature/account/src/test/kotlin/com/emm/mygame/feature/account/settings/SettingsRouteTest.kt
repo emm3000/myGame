@@ -1,12 +1,14 @@
 package com.emm.mygame.feature.account.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Dp
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerLanguageReader
@@ -44,6 +47,7 @@ import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 private const val SIGN_OUT: String = "Salir"
 private const val SPANISH_CHOICE: String = "Español: una traducción junto a cada palabra nueva"
@@ -77,6 +81,9 @@ class SettingsRouteTest {
     private val themes: FakeThemeSettings = FakeThemeSettings(ThemePick.System)
 
     private val learners: FakeLearnerRepository = FakeLearnerRepository()
+
+    private val verifiedSession: RestoreResult =
+        RestoreResult.SignedIn(SignedInPlayer("ines@example.com", true, PlayerScaffold.Spanish))
 
     private val unverifiedSession: RestoreResult =
         RestoreResult.SignedIn(SignedInPlayer("ines@example.com", false, PlayerScaffold.Spanish))
@@ -116,7 +123,7 @@ class SettingsRouteTest {
     }
 
     private fun shownSettings(): StateRestorationTester {
-        sessions.answerRestore(RestoreResult.SignedIn(SignedInPlayer("ines@example.com", true, PlayerScaffold.Spanish)))
+        sessions.answerRestore(verifiedSession)
         val restoration: StateRestorationTester = StateRestorationTester(composeRule)
         restoration.setContent(route)
         composeRule.waitUntil { composeRule.onAllNodes(hasText(SIGN_OUT)).fetchSemanticsNodes().isNotEmpty() }
@@ -211,6 +218,39 @@ class SettingsRouteTest {
     }
 
     @Test
+    @Config(qualifiers = "es-w360dp-h640dp")
+    fun `no row moves at the foot of Settings when the session read answers a confirmed email`() {
+        assertRowsStayAtTheFootWhen(verifiedSession)
+    }
+
+    @Test
+    @Config(fontScale = 2.0f, qualifiers = "es-w360dp-h640dp")
+    fun `no row moves at the foot of Settings when a confirmed email is read at double font`() {
+        assertRowsStayAtTheFootWhen(verifiedSession)
+    }
+
+    @Test
+    @Config(fontScale = 2.0f, qualifiers = "es-w360dp-h640dp")
+    fun `no row moves at the foot of Settings when an unconfirmed email is read at double font`() {
+        assertRowsStayAtTheFootWhen(unverifiedSession)
+    }
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h640dp")
+    fun `no row moves at the foot of Settings when a retry answers a confirmed email`() {
+        composeRule.setContent(route)
+        answerEveryWaitingRead(RestoreResult.Unreachable)
+        scrollToTheFoot()
+        val onTheError: Map<String, Dp> = rowTops()
+
+        composeRule.onNode(hasText(RETRY)).performClick()
+        sessions.answerRestore(verifiedSession)
+        letTheSkeletonGo()
+
+        assertEquals(onTheError, rowTops())
+    }
+
+    @Test
     fun `an unconfirmed account whose session read failed sees the notice once a retry answers`() {
         composeRule.setContent(route)
         composeRule.waitForIdle()
@@ -235,8 +275,36 @@ class SettingsRouteTest {
         assertEquals(whileReading, rowTops())
     }
 
+    private fun assertRowsStayAtTheFootWhen(answer: RestoreResult) {
+        composeRule.setContent(route)
+        letTheSkeletonShow()
+        scrollToTheFoot()
+        val whileReading: Map<String, Dp> = rowTops()
+
+        answerEveryWaitingRead(answer)
+
+        assertEquals(whileReading, rowTops())
+    }
+
+    private fun scrollToTheFoot() {
+        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
+            scroll(0f, PAST_THE_FOOT)
+        }
+        composeRule.waitForIdle()
+    }
+
     private fun answerEveryWaitingRead(answer: RestoreResult) {
+        composeRule.waitForIdle()
         repeat(sessions.restoreCount) { sessions.answerRestore(answer) }
+        letTheSkeletonGo()
+    }
+
+    private fun letTheSkeletonShow() {
+        composeRule.mainClock.advanceTimeBy(SKELETON_SHOWN_MILLIS)
+        composeRule.waitForIdle()
+    }
+
+    private fun letTheSkeletonGo() {
         composeRule.mainClock.advanceTimeBy(SKELETON_GONE_MILLIS)
         composeRule.waitForIdle()
     }
@@ -246,6 +314,8 @@ class SettingsRouteTest {
         .associateWith { row: String -> composeRule.onNode(hasText(row)).getUnclippedBoundsInRoot().top }
 
     private companion object {
+        const val PAST_THE_FOOT: Float = 10_000f
+        const val SKELETON_SHOWN_MILLIS: Long = 1_000
         const val SKELETON_GONE_MILLIS: Long = 2_000
     }
 }

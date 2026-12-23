@@ -23,6 +23,7 @@ const fixedCopyKeyList = [
   'android.account.scaffold_label',
   'android.account.scaffold_none',
   'android.account.settings_cards_kept',
+  'android.account.settings_email_reading',
   'android.account.settings_email_refusal_mail_not_sent',
   'android.account.settings_email_resend',
   'android.account.settings_email_sending',
