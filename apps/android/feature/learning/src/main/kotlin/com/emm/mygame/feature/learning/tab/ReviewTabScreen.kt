@@ -60,7 +60,8 @@ internal fun ReviewTabScreen(
                     actionLabel = chromeResource(R.string.review_retry),
                     onAction = { onIntent(ReviewTabIntent.RetryTapped) },
                 )
-                is ReviewTabUiState.Content -> ReviewTabContent(content = state, navigation = navigation)
+                is ReviewTabUiState.Content ->
+                    ReviewTabContent(content = state, onIntent = onIntent, navigation = navigation)
             }
         }
     }
@@ -69,6 +70,7 @@ internal fun ReviewTabScreen(
 @Composable
 private fun ReviewTabContent(
     content: ReviewTabUiState.Content,
+    onIntent: (ReviewTabIntent) -> Unit,
     navigation: ReviewTabNavigation,
     modifier: Modifier = Modifier,
 ) {
@@ -79,6 +81,7 @@ private fun ReviewTabContent(
                 toWorkOn = toWorkOn,
                 isMainAction = content.reviews !is ReviewTabUiState.Reviews.Due,
                 onPracticeOpen = navigation.onPracticeOpen,
+                onRetry = { onIntent(ReviewTabIntent.RetryTapped) },
             )
         }
         if (content.texts.isNotEmpty()) OpenTexts(content = content, onTextOpen = navigation.onTextOpen)

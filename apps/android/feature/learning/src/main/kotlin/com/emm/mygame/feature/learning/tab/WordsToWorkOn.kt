@@ -6,15 +6,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import com.emm.mygame.core.designsystem.control.MyGameButton
+import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
+import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
+import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.text.englishTextOf
+import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.ui.chromeResource
+import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.learning.R
 
@@ -23,15 +28,43 @@ internal fun WordsToWorkOn(
     toWorkOn: ReviewTabUiState.ToWorkOn,
     isMainAction: Boolean,
     onPracticeOpen: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
-        if (toWorkOn.words.isNotEmpty()) {
-            MyGameSectionTitle(label = chromeResource(R.string.review_tab_to_work_on))
-            toWorkOn.words.forEach { missed: ReviewTabUiState.MissedWord -> MissedWordRow(missed) }
+        if (!toWorkOn.isKeptCountAlone()) MyGameSectionTitle(label = chromeResource(R.string.review_tab_to_work_on))
+        MyGameSkeleton(
+            isLoading = toWorkOn == ReviewTabUiState.ToWorkOn.Reading,
+            loadingLabel = chromeResource(R.string.me_loading).spoken,
+            blocks = wordsBlocks,
+        ) {
+            when (toWorkOn) {
+                ReviewTabUiState.ToWorkOn.Reading -> Unit
+                ReviewTabUiState.ToWorkOn.Unreachable -> MyGameErrorBanner(
+                    message = fixedCopyResource(R.string.review_unreachable),
+                    actionLabel = chromeResource(R.string.review_retry),
+                    onAction = onRetry,
+                )
+                is ReviewTabUiState.ToWorkOn.Listed ->
+                    ListedWords(listed = toWorkOn, isMainAction = isMainAction, onPracticeOpen = onPracticeOpen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListedWords(
+    listed: ReviewTabUiState.ToWorkOn.Listed,
+    isMainAction: Boolean,
+    onPracticeOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
+        if (listed.words.isNotEmpty()) {
+            listed.words.forEach { missed: ReviewTabUiState.MissedWord -> MissedWordRow(missed) }
             PracticeButton(isMainAction = isMainAction, onClick = onPracticeOpen)
         }
-        if (toWorkOn.keptCount > 0) KeptLine(toWorkOn = toWorkOn)
+        if (listed.keptCount > 0) KeptLine(listed = listed)
     }
 }
 
@@ -62,11 +95,16 @@ private fun PracticeButton(isMainAction: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun KeptLine(toWorkOn: ReviewTabUiState.ToWorkOn, modifier: Modifier = Modifier) {
+private fun KeptLine(listed: ReviewTabUiState.ToWorkOn.Listed, modifier: Modifier = Modifier) {
     MyGameText(
-        label = rememberPlayerCopy().keptLineOf(toWorkOn),
+        label = rememberPlayerCopy().keptLineOf(listed),
         style = MyGameTypography.body,
         color = MyGameTheme.colors.inkMuted,
         modifier = modifier,
     )
 }
+
+private fun ReviewTabUiState.ToWorkOn.isKeptCountAlone(): Boolean =
+    this is ReviewTabUiState.ToWorkOn.Listed && words.isEmpty()
+
+private val wordsBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(listOf(MyGameSizes.placeCard))

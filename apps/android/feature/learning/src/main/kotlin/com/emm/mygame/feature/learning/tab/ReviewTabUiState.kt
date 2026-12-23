@@ -32,7 +32,14 @@ sealed interface ReviewTabUiState {
 
     data class NextReview(val remaining: Duration, val at: Instant)
 
-    data class ToWorkOn(val words: List<MissedWord>, val keptCount: Int)
+    sealed interface ToWorkOn {
+
+        data object Reading : ToWorkOn
+
+        data object Unreachable : ToWorkOn
+
+        data class Listed(val words: List<MissedWord>, val keptCount: Int) : ToWorkOn
+    }
 
     data class MissedWord(val word: String, val missedCount: Int, val reviewCount: Int)
 

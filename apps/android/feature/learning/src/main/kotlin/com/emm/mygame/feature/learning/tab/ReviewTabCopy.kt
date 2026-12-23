@@ -29,11 +29,11 @@ internal fun PlayerCopy.formatsLineOf(formats: List<ReviewTabUiState.FormatCount
 internal fun PlayerCopy.missedLineOf(missed: ReviewTabUiState.MissedWord): String =
     fixedCopy(R.string.review_tab_missed, "missed" to missed.missedCount, "reviews" to missed.reviewCount)
 
-internal fun PlayerCopy.keptLineOf(toWorkOn: ReviewTabUiState.ToWorkOn): MyGameLabel =
-    if (toWorkOn.words.isEmpty()) {
-        chrome(R.string.review_tab_kept_to_work_on, "count" to toWorkOn.keptCount)
+internal fun PlayerCopy.keptLineOf(listed: ReviewTabUiState.ToWorkOn.Listed): MyGameLabel =
+    if (listed.words.isEmpty()) {
+        chrome(R.string.review_tab_kept_to_work_on, "count" to listed.keptCount)
     } else {
-        keptCountLineOf(toWorkOn.keptCount)
+        keptCountLineOf(listed.keptCount)
     }
 
 private fun CopyReader.phraseOf(counted: ReviewTabUiState.FormatCount): String = when (counted.format) {
