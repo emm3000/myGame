@@ -78,13 +78,13 @@ SELECT id AS player_id FROM players WHERE lower(email) = lower('qa-none-wrd02@qa
 
 ### Recipe: seed cards
 
-A word counts only as a card, and a lesson reads as studied once any of its words is a card (`holdsLessonCards` in `packages/domain`, the rule behind `isStudied`). A **stable word** has a stability of 7 or more. A **retained word** also has a `retained_at`, which the schema holds equal to `last_review_at` (ADR 045). Take the words of the 70 lessons in curriculum order:
+A word counts only as a card, and a lesson reads as studied once any of its words is a card (`holdsLessonCards` in `packages/domain`, the rule behind `isStudied`). A **stable word** has a stability of 7 or more. A **retained word** also has a `retained_at`, which the schema holds equal to `last_review_at` (ADR 045). Take the words of every lesson in curriculum order, the lessons read from `curriculum.json`:
 
 ```sh
-words=$(jq -rn '[inputs.wordIds[]] | map(@sh) | join(",")' apps/api/content/lessons/lesson-{1..70}.json)
+words=$(jq -rn '[inputs.wordIds[]] | map(@sh) | join(",")' $(jq -r '.lessonIds[] | "apps/api/content/lessons/\(.).json"' apps/api/content/lessons/curriculum.json))
 ```
 
-On trunk `60f3fc465` it holds 350 words, 5 for each lesson, so lesson `k` ends at position `5k`. It starts `'lesson-1-1','lesson-1-2','lesson-1-3','lesson-1-4','lesson-1-5','word-1','word-2',…`, ready for `ARRAY[$words]`.
+It holds 5 words for each lesson, so lesson `k` ends at position `5k`. It starts `'lesson-1-1','lesson-1-2','lesson-1-3','lesson-1-4','lesson-1-5','word-1','word-2',…`, ready for `ARRAY[$words]`.
 
 The first `<n>` of them as retained words, stability 30, last reviewed 20 days ago, so none is due:
 
@@ -188,7 +188,7 @@ It answers `{"verdict":{"kind":"nearMiss"}}`. The card is not rated, `pending_re
 
 ### Recipe: every lesson entered, with nothing due
 
-No lesson is ready only when every word of the 70 lessons has a card, since no cap refuses a start (ADR 063, *Amendment of 2026-12-11*, section 1). Every word stable, none due, and the first review 2 days from now:
+No lesson is ready only when every word of every lesson has a card, since no cap refuses a start (ADR 063, *Amendment of 2026-12-11*, section 1). Every word stable, none due, and the first review 2 days from now:
 
 ```sql
 INSERT INTO cards (player_id, word_id, state, step, stability, difficulty, last_review_at, last_rating, entered_at, retained_at)

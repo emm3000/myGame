@@ -465,7 +465,7 @@ No reader needs ADR 057 for Android after this table. It follows ADR
 | Its eyebrow, *Start here* or *What is next* | dropped | the ring and the open card say it |
 | `lessonToStudy`: the card says *Study lesson N* | kept | on that lesson's open card |
 | `reviews`: the card says *Review N words*, through the unread words first (ADR 042) | changed | a begun lesson's card, *Go on*; else the reviews' node, *Start the reviews* |
-| `caughtUp`: the card says what was done today, the reason, and when the next review is due | changed | Home says that every lesson is studied, which is the one reason left, and when the next review is due. *What was done today* is dropped: trunk's card does not say it (`TodayFirstCard.kt`) |
+| `caughtUp`: the card says what was done today, the reason, and when the next review is due | changed | Home says that no lesson is left to study, which is the one reason left, and when the next review is due. *What was done today* is dropped: trunk's card does not say it (`TodayFirstCard.kt`) |
 | `releasedLesson`, `holdoutCheck` and `lessonRunning`, its first card of 2026-11-26 with *Read the words* among them | dropped | by ADR 063 |
 | *What happened* and *While you were away*, titled *Town News* and *What your town earned*, with `seen_at`, `away` and its one hour | dropped | by ADR 063 |
 | *In progress*, *You can do now* or *While you wait*, *Locked*, and the goal that leads its section | dropped | nothing runs and nothing is locked |
