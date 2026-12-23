@@ -9,7 +9,11 @@ sealed interface MeUiState {
 
     data object Failed : MeUiState
 
-    data class Content(val learnedLast: List<LearnedWord>, val counts: List<WordCount>) : MeUiState
+    data class Content(
+        val learnedLast: List<LearnedWord>,
+        val counts: List<WordCount>,
+        val hasFailedRead: Boolean,
+    ) : MeUiState
 
     data class WordCount(val group: WordGroup, val count: Int)
 }

@@ -6,7 +6,7 @@
     <string name="me_can_read_line">{count, plural, =1 {You know what it means when you hear it or read it.} other {You know what they mean when you hear them or read them.}}</string>
     <string name="me_empty">Your words come here after their first reviews.</string>
     <string name="me_learned">Learned: {count}</string>
-    <string name="me_learned_last">Learned</string>
+    <string name="me_learned_last">Words you learned</string>
     <string name="me_learned_last_line">What you learned last.</string>
     <string name="me_learned_line">{count, plural, =1 {You still knew it a week or more after a review.} other {You still knew them a week or more after a review.}}</string>
     <string name="me_loading">Reading your words…</string>

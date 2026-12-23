@@ -37,8 +37,9 @@ private class MeStates : PreviewParameterProvider<MeUiState> {
     override val values: Sequence<MeUiState> = sequenceOf(
         MeUiState.Loading,
         MeUiState.Failed,
-        MeUiState.Content(learnedLast = previewLearnedLast, counts = previewCounts),
-        MeUiState.Content(learnedLast = emptyList(), counts = emptyList()),
+        MeUiState.Content(learnedLast = previewLearnedLast, counts = previewCounts, hasFailedRead = false),
+        MeUiState.Content(learnedLast = emptyList(), counts = previewCounts, hasFailedRead = true),
+        MeUiState.Content(learnedLast = emptyList(), counts = emptyList(), hasFailedRead = false),
     )
 }
 

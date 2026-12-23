@@ -193,14 +193,30 @@ class MeScreenTest {
         show(wordsOf(wordIn(WordStanding.Recall)))
 
         composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SEAL), useUnmergedTree = true).assertCountEquals(0)
-        assertNone("Aprendidas", "Lo último que aprendiste.")
+        assertNone("Aprendidas", "Palabras que aprendiste", "Lo último que aprendiste.")
+    }
+
+    @Test
+    fun `a screen reader hears Learned for the count alone in Spanish`() {
+        show(wordsOf(example, learnedLast = listOf(example)))
+
+        composeRule.onAllNodes(hasText("Aprendidas", substring = true)).assertCountEquals(1)
+        composeRule.onNode(hasText("Palabras que aprendiste") and isHeading()).assertExists()
+    }
+
+    @Test
+    fun `a screen reader hears Learned for the count alone in English`() {
+        show(wordsOf(example, learnedLast = listOf(example)), inEnglish)
+
+        composeRule.onAllNodes(hasText("Learned", substring = true)).assertCountEquals(1)
+        composeRule.onNode(hasText("Words you learned") and isHeading()).assertExists()
     }
 
     @Test
     fun `every title is a heading`() {
         show(wordsOf(example, learnedLast = listOf(example)))
 
-        listOf("Yo", "Aprendidas", "Tus palabras").forEach { title: String ->
+        listOf("Yo", "Palabras que aprendiste", "Tus palabras").forEach { title: String ->
             composeRule.onNode(hasText(title, substring = false) and isHeading()).assertExists()
         }
     }
@@ -223,6 +239,16 @@ class MeScreenTest {
 
         assertEquals(listOf(MeIntent.RetryTapped), sentIntents)
         assertEquals(listOf("settings"), opened)
+    }
+
+    @Test
+    fun `a read again that fails offers a retry above the counts`() {
+        show(manyInEach.toMe().copy(hasFailedRead = true))
+
+        assertRow("Puedes leer: 38", "Sabes qué significan al oírlas o leerlas.")
+        composeRule.onNode(hasText("Volver a intentarlo") and hasClickAction()).performScrollTo().performClick()
+
+        assertEquals(listOf(MeIntent.RetryTapped), sentIntents)
     }
 
     @Test

@@ -96,7 +96,7 @@
   "android.learning.me_can_read_line": "{count, plural, =1 {You know what it means when you hear it or read it.} other {You know what they mean when you hear them or read them.}}",
   "android.learning.me_empty": "Your words come here after their first reviews.",
   "android.learning.me_learned": "Learned: {count}",
-  "android.learning.me_learned_last": "Learned",
+  "android.learning.me_learned_last": "Words you learned",
   "android.learning.me_learned_last_line": "What you learned last.",
   "android.learning.me_learned_line": "{count, plural, =1 {You still knew it a week or more after a review.} other {You still knew them a week or more after a review.}}",
   "android.learning.me_loading": "Reading your words…",

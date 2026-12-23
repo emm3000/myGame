@@ -15,7 +15,9 @@ val learningBindings: Module
     get() = module {
         viewModelOf(::ReviewTabViewModel)
         viewModelOf(::MeViewModel)
-        viewModel { (group: WordGroup) -> WordListViewModel(group = group, words = get(), voice = get()) }
+        viewModel { (group: WordGroup) ->
+            WordListViewModel(group = group, words = get(), learner = get(), voice = get(), clock = get())
+        }
         viewModel { (dealt: DealtReviews) ->
             ReviewViewModel(
                 dealt = dealt,
