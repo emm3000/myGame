@@ -9,6 +9,7 @@
     "next-env.d.ts",
     ".next/types/**/*.ts",
     "src",
+    "android-export",
     "next.config.ts",
     "vitest.config.ts",
     "vitest.setup.ts"

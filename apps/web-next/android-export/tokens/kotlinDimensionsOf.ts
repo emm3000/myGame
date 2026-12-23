@@ -1,3 +1,4 @@
+import { numberBefore } from '@/design-system/numberBefore'
 import {
   breakpoints,
   heights,
@@ -8,11 +9,10 @@ import {
   sizes,
   spacing,
   strokeWidths,
-} from '../tokens'
+} from '@/design-system/tokens'
 import { camelCaseOf } from './camelCaseOf'
 import type { DesignSystemFile } from './DesignSystemFile'
 import { kotlinPackage } from './kotlinPackage'
-import { numberBefore } from './numberBefore'
 
 const pixelsPerRem = 16
 

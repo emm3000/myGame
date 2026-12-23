@@ -7,9 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
-    "drawables": "tsx src/art/generateDrawables.ts",
-    "tokens": "tsx src/design/android/generateDesignSystem.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.38",
@@ -33,7 +31,6 @@
     "happy-dom": "21.0.4",
     "nitro": "3.0.260903-beta",
     "tailwindcss": "4.3.3",
-    "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "8.3.0",
     "vitest": "catalog:"

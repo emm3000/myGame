@@ -1,4 +1,4 @@
-import { type ColorToken, palette } from '../design/tokens'
+import { type ColorToken, palette } from '@/design-system/tokens'
 
 const blockTokens: ReadonlyArray<ColorToken> = [
   'block-peach',

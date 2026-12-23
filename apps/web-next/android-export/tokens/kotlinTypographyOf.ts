@@ -1,8 +1,8 @@
-import { type TypeStyle, type TypeStyleValues, typeScale } from '../tokens'
+import { numberBefore } from '@/design-system/numberBefore'
+import { type TypeStyle, type TypeStyleValues, typeScale } from '@/design-system/tokens'
 import type { DesignSystemFile } from './DesignSystemFile'
 import { fontWeightNameOf } from './fontWeightNameOf'
 import { kotlinPackage } from './kotlinPackage'
-import { numberBefore } from './numberBefore'
 
 const styles = Object.keys(typeScale) as ReadonlyArray<TypeStyle>
 

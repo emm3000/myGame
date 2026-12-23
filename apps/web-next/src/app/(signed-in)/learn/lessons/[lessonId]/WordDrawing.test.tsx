@@ -14,7 +14,7 @@ import {
   wordPosition,
 } from './openLesson.testSupport'
 
-const sourceFolder = join(import.meta.dirname, '../../../../../../../web/public/art/places')
+const sourceFolder = join(import.meta.dirname, '../../../../../../android-export/places')
 const windowColor = palette['on-block'].light
 
 const openLessonOf = (...words: ReadonlyArray<string>): Promise<void> => {
@@ -45,7 +45,7 @@ it.each([
   ['storage', 'storage.svg'],
   ['school', 'school.svg'],
   ['office', 'office.svg'],
-])('draws %s as %s of apps/web does, without its windows', async (word, file) => {
+])('draws %s as %s does, without its windows', async (word, file) => {
   const source = await sourceDrawing(file)
   const outline = [...source.children].filter((shape) => !isWindow(shape))
   for (const shape of outline) {
