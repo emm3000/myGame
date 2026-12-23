@@ -39,9 +39,9 @@ class MyGameGoOutlinedButtonTest {
             MyGameTheme {
                 Box(modifier = Modifier.background(MyGameTheme.colors.surface).padding(ringRoom)) {
                     MyGameGoOutlinedButton(
-                        label = "Build for 50 money",
+                        label = "Start the reviews",
                         isBusy = false,
-                        busyDescription = "Sending",
+                        busyDescription = "Opening",
                         onClick = {},
                     )
                 }
@@ -63,15 +63,15 @@ class MyGameGoOutlinedButtonTest {
         composeRule.setContent {
             MyGameTheme {
                 MyGameGoOutlinedButton(
-                    label = "Send a team",
+                    label = "Study",
                     isBusy = false,
-                    busyDescription = "Sending",
+                    busyDescription = "Opening",
                     onClick = {},
-                    accessibleName = "Send a team to site 2",
+                    accessibleName = "Study lesson 2",
                 )
             }
         }
 
-        composeRule.onNodeWithContentDescription("Send a team to site 2").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Study lesson 2").assertIsDisplayed()
     }
 }

@@ -35,6 +35,6 @@ fun MyGameInlineAlert(message: String, modifier: Modifier = Modifier) {
 @Composable
 private fun MyGameInlineAlertPreview() {
     MyGamePreviewSurface {
-        MyGameInlineAlert(message = "We could not reach your town. Try again.")
+        MyGameInlineAlert(message = "We could not reach the server. Try again.")
     }
 }

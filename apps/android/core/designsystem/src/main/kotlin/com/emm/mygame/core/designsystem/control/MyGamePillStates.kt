@@ -12,16 +12,16 @@ internal data class MyGamePillState(
 internal class MyGamePillStates : PreviewParameterProvider<MyGamePillState> {
 
     override val values: Sequence<MyGamePillState> = sequenceOf(
-        MyGamePillState(label = "Build the farm", isBusy = false, busyDescription = "Building", blockedReason = null),
+        MyGamePillState(label = "Start the reviews", isBusy = false, busyDescription = "Opening", blockedReason = null),
         MyGamePillState(
-            label = "Build the farm",
+            label = "Start the reviews",
             isBusy = false,
-            busyDescription = "Building",
-            blockedReason = "Not enough material",
+            busyDescription = "Opening",
+            blockedReason = "No reviews due now.",
         ),
-        MyGamePillState(label = "Build the farm", isBusy = true, busyDescription = "Building", blockedReason = null),
+        MyGamePillState(label = "Start the reviews", isBusy = true, busyDescription = "Opening", blockedReason = null),
         MyGamePillState(
-            label = "Study lesson 1 of the school · 2:30",
+            label = "Study the words of lesson 12 · 2:30",
             isBusy = false,
             busyDescription = "Studying",
             blockedReason = null,

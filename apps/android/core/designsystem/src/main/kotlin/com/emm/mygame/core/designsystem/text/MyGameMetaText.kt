@@ -29,6 +29,6 @@ fun MyGameMetaText(label: MyGameLabel, color: Color, modifier: Modifier = Modifi
 @Composable
 private fun MyGameMetaTextPreview() {
     MyGamePreviewSurface {
-        MyGameMetaText(text = "Town news", color = MyGameTheme.colors.inkMuted)
+        MyGameMetaText(text = "New words", color = MyGameTheme.colors.inkMuted)
     }
 }

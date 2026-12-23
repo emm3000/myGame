@@ -59,7 +59,7 @@ private fun MyGameBlockStackPreview() {
     MyGamePreviewSurface {
         MyGameBlockStack(nearHue = MyGameBlockHue.Mint, farHue = MyGameBlockHue.Lavender, dealtKey = null) {
             MyGameBlock(hue = MyGameBlockHue.Peach) {
-                MyGameText(text = "harvest", style = MyGameTypography.display, color = MyGameTheme.colors.onBlock)
+                MyGameText(text = "schedule", style = MyGameTypography.display, color = MyGameTheme.colors.onBlock)
             }
         }
     }

@@ -35,9 +35,9 @@ fun MyGameCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 private fun MyGameCardPreview() {
     MyGamePreviewSurface {
         MyGameCard {
-            MyGameText(text = "No news yet.", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
+            MyGameText(text = "No reviews due now.", style = MyGameTypography.body, color = MyGameTheme.colors.ink)
             MyGameHairline()
-            MyGameText(text = "Your town is quiet.", style = MyGameTypography.body, color = MyGameTheme.colors.inkMuted)
+            MyGameText(text = "Next one: tomorrow.", style = MyGameTypography.body, color = MyGameTheme.colors.inkMuted)
         }
     }
 }

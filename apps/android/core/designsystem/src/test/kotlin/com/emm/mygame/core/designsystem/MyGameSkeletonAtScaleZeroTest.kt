@@ -31,7 +31,7 @@ class MyGameSkeletonAtScaleZeroTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MyGameTheme {
-                MyGameSkeleton(isLoading = true, loadingLabel = "Reading your town…", blocks = screenBlocks) {}
+                MyGameSkeleton(isLoading = true, loadingLabel = "Reading your lessons…", blocks = screenBlocks) {}
             }
         }
         composeRule.mainClock.advanceTimeBy(MyGameTransitions.REVEAL_MILLIS + FRAME_MARGIN)

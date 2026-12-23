@@ -175,10 +175,10 @@ private val previewBlocks: MyGameSkeletonBlocks =
 @Composable
 private fun MyGameSkeletonPreview() {
     MyGamePreviewSurface {
-        LoadingScreen(loadingLabel = "Loading your town", blocks = previewBlocks, isRevealed = false)
-        LoadingScreen(loadingLabel = "Loading your town", blocks = previewBlocks, isRevealed = true)
-        MyGameSkeleton(isLoading = false, loadingLabel = "Loading your town", blocks = previewBlocks) {
-            MyGameText(text = "Maple Hollow", style = MyGameTypography.title, color = MyGameTheme.colors.ink)
+        LoadingScreen(loadingLabel = "Loading your lessons", blocks = previewBlocks, isRevealed = false)
+        LoadingScreen(loadingLabel = "Loading your lessons", blocks = previewBlocks, isRevealed = true)
+        MyGameSkeleton(isLoading = false, loadingLabel = "Loading your lessons", blocks = previewBlocks) {
+            MyGameText(text = "At the market", style = MyGameTypography.title, color = MyGameTheme.colors.ink)
         }
     }
 }

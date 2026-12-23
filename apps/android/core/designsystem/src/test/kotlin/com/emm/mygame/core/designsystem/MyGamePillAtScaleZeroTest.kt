@@ -29,9 +29,9 @@ class MyGamePillAtScaleZeroTest {
         composeRule.setContent {
             MyGameTheme {
                 MyGameButton(
-                    label = MyGameLabel(text = "Build level 2", translation = null),
+                    label = MyGameLabel(text = "Start the reviews", translation = null),
                     isBusy = true,
-                    busyDescription = MyGameLabel(text = "Sending to the town", translation = null),
+                    busyDescription = MyGameLabel(text = "Opening the reviews", translation = null),
                     onClick = {},
                 )
             }

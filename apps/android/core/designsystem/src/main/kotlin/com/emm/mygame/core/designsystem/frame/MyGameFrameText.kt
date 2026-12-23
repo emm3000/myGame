@@ -164,7 +164,7 @@ private class FrameStates : PreviewParameterProvider<FrameState> {
 }
 
 private val plainPreviewFrame: MyGameFrame =
-    MyGameFrame(listOf(MyGameFramePiece(text = "Things like this go on in many towns.", support = null)))
+    MyGameFrame(listOf(MyGameFramePiece(text = "Things like this go on in many offices.", support = null)))
 
 private val longPreviewFrame: MyGameFrame = MyGameFrame(
     listOf(

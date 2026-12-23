@@ -285,8 +285,8 @@ class MyGameSkeletonTest {
             .config[SKELETON_PULSE]
 
     private companion object {
-        const val LOADING_LINE: String = "Reading your town…"
-        const val CONTENT: String = "Maple"
+        const val LOADING_LINE: String = "Reading your lessons…"
+        const val CONTENT: String = "Market"
         const val SCREEN: String = "SCREEN"
         const val FRAME_MARGIN: Long = 50
         const val PULSE_SAMPLES: Int = 40

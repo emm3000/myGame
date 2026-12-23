@@ -37,7 +37,7 @@ class MyGameAchievementTest {
             MyGameTheme {
                 MyGameAchievement {
                     MyGameText(
-                        text = "Farm: now level 2.",
+                        text = "Learned: schedule.",
                         style = MyGameTypography.body,
                         color = MyGameTheme.colors.onBlock,
                     )
@@ -50,7 +50,7 @@ class MyGameAchievementTest {
     fun `draws its content on a block-peach block`() {
         showAchievement()
 
-        composeRule.onNode(peach.and(hasAnyDescendant(hasText("Farm: now level 2.")))).assertExists()
+        composeRule.onNode(peach.and(hasAnyDescendant(hasText("Learned: schedule.")))).assertExists()
     }
 
     @Test
@@ -59,7 +59,7 @@ class MyGameAchievementTest {
 
         val sealBounds: Rect = composeRule.onNode(seal, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val textBounds: Rect =
-            composeRule.onNodeWithText("Farm: now level 2.", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            composeRule.onNodeWithText("Learned: schedule.", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertTrue(sealBounds.right <= textBounds.left)
     }
 

@@ -54,8 +54,8 @@ class MyGameOutlinedButtonTest {
     }
 
     @Composable
-    private fun BuildButton() {
-        MyGameOutlinedButton(label = "Build the farm", isBusy = false, busyDescription = "Building", onClick = {})
+    private fun StartReviewsButton() {
+        MyGameOutlinedButton(label = "Start the reviews", isBusy = false, busyDescription = "Opening", onClick = {})
     }
 
     @OptIn(ExperimentalComposeUiApi::class)
@@ -72,7 +72,7 @@ class MyGameOutlinedButtonTest {
 
     @Test
     fun `an enabled outlined button draws its edge in ink at the control width`() {
-        showOnSurface { BuildButton() }
+        showOnSurface { StartReviewsButton() }
 
         val pixels: PixelMap = pixelsOfRoot()
         val middle: Int = pixels.height / 2
@@ -86,7 +86,7 @@ class MyGameOutlinedButtonTest {
 
     @Test
     fun `the focus ring sits outside the outlined button's edge with a gap`() {
-        showOnSurface { BuildButton() }
+        showOnSurface { StartReviewsButton() }
         useKeyboard()
         composeRule.onNodeWithTag(OUTLINED_PILL).requestFocus()
 
