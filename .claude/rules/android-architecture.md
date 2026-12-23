@@ -59,7 +59,7 @@ rg -e 'stringResource|painterResource' -e '\bR\.' -e 'BuildConfig' -e '@Preview'
 ```
 
 - `<Feature>Route` obtains the ViewModel with `koinViewModel()`, the default of its `viewModel` parameter, and takes no port (ADR 058); it collects state and effects, and hands `onIntent` to `<Feature>Screen`, which is stateless and never touches a repository.
-- Every destination is `@Serializable`, fields included. The back stack (`rememberBackStack`, over `SavedBackStackSerializer` and Navigation 3's `NavKeySerializer`) saves each destination's JVM class name, `com.emm.mygame.Destination$Today`, and after process death restores it by `Class.forName` and that class's serializer, so an unserializable destination crashes only there, and a saved stack that names a class since moved, renamed or removed opens as a cold start; an `@SerialName` does not keep it. `DestinationTest` pins each destination's class name and serial name as literals, so a move or a rename that changes either fails.
+- Every destination is `@Serializable`, fields included. The back stack (`rememberBackStack`, over `SavedBackStackSerializer` and Navigation 3's `NavKeySerializer`) saves each destination's JVM class name, `com.emm.mygame.Destination$Home`, and after process death restores it by `Class.forName` and that class's serializer, so an unserializable destination crashes only there, and a saved stack that names a class since moved, renamed or removed opens as a cold start; an `@SerialName` does not keep it. `DestinationTest` pins each destination's class name and serial name as literals, so a move or a rename that changes either fails.
 
 ## Copy
 
