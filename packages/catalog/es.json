@@ -178,6 +178,7 @@
   "android.learning.review_tab_finish_with_clock": "{timeLeft} · {clock}",
   "android.learning.review_tab_formats": "{formats}.",
   "android.learning.review_tab_heard": "{count, number,0} de oído",
+  "android.learning.review_tab_kept_to_work_on": "{count, plural, =1 {1 palabra para practicar está cerca de su repaso} other {{count, number,0} palabras para practicar están cerca de su repaso}}",
   "android.learning.review_tab_missed": "La fallaste {missed, number,0} de las últimas {reviews, number,0} veces.",
   "android.learning.review_tab_next": "Siguiente repaso:",
   "android.learning.review_tab_none_due": "No tienes repasos pendientes ahora.",

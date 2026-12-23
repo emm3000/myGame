@@ -88,6 +88,7 @@
     <string name="review_tab_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="review_tab_formats">{formats}.</string>
     <string name="review_tab_heard">{count, number,0} de oído</string>
+    <string name="review_tab_kept_to_work_on">{count, plural, =1 {1 palabra para practicar está cerca de su repaso} other {{count, number,0} palabras para practicar están cerca de su repaso}}</string>
     <string name="review_tab_missed">La fallaste {missed, number,0} de las últimas {reviews, number,0} veces.</string>
     <string name="review_tab_next">Siguiente repaso:</string>
     <string name="review_tab_none_due">No tienes repasos pendientes ahora.</string>

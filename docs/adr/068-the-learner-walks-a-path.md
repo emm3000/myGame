@@ -189,7 +189,7 @@ takes the ten, and sends how many it left out:
 | The words to work on | The block on Review |
 |---|---|
 | some may be shown | the first three of them, the button, and, when some are kept, *N more are close to their review* |
-| all are kept | that line alone, with no word and no button |
+| all are kept | *N words to work on are close to their review* alone, with no word and no button |
 | none | no block |
 
 The practice takes its words from a read made as it opens, so a list
