@@ -41,9 +41,9 @@ internal fun LessonWordsScreen(
     visit: LessonVisit,
     onIntent: (LessonWordsIntent) -> Unit,
     onReviewsOpen: () -> Unit,
+    onHomeOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    onHomeOpen: () -> Unit = onClose,
 ) {
     val part: LessonPart = if (state is LessonWordsUiState.OutLoud) LessonPart.OutLoud else visit.firstPart
     val shownWord: WordId? = (state as? LessonWordsUiState.Open)?.word?.id

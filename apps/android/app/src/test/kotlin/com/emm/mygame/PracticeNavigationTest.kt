@@ -106,15 +106,27 @@ class PracticeNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `the last sentence of the practice ends on Home with no review dealt and no lesson read`() {
+    fun `the last sentence of the practice returns to Review`() {
         repeat(LIST_AND_PRACTICE) { learnerWords.answerWords(wordsOf(home)) }
         showReview()
         openPractice()
 
         tapWayOn("Ya la dije. Mostrarla")
-        tapWayOn("Ir a Inicio")
+        composeRule.onNode(hasTestTag(INK_PILL)).performScrollTo().performClick()
+        composeRule.waitForIdle()
 
-        composeRule.waitUntil(WAIT_MILLIS) { shownStack?.toList() == listOf(Destination.Home) }
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), shownStack?.toList())
+    }
+
+    @Test
+    fun `the practice walked to its end deals no review and reads no lesson`() {
+        repeat(LIST_AND_PRACTICE) { learnerWords.answerWords(wordsOf(home)) }
+        showReview()
+        openPractice()
+
+        tapWayOn("Ya la dije. Mostrarla")
+        tapWayOn("Volver")
+
         assertEquals(
             listOf(0, 0, 0),
             listOf(learning.readCount, lessonReadings.reads.size, learner.lessonStarts.size),

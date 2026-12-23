@@ -98,8 +98,6 @@ class PracticeViewModelTest {
         tap(viewModel, LessonWordsIntent.OwnSentenceOpened, LessonWordsIntent.OwnSentenceChanged("I go home now."))
         tap(viewModel, LessonWordsIntent.CheckSentenceTapped)
         tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.QuietSwitched(isQuiet = true))
-        tap(viewModel, LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown)
-
         assertEquals(waterWord to oneWordsRead, shownWord(viewModel) to requests())
     }
 

@@ -72,6 +72,7 @@ class LessonWordsOwnSentenceScreenTest {
                     visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }

@@ -40,6 +40,7 @@ class LessonWordsSoundingScreenTest {
                     visit = firstStudy,
                     onIntent = { intent: LessonWordsIntent -> intents += intent },
                     onReviewsOpen = {},
+                    onHomeOpen = {},
                     onClose = {},
                 )
             }
