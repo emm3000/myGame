@@ -5,7 +5,9 @@ import { firstPaintThemeScript } from '@/design-system/firstPaintThemeScript'
 import { HoldPickedTheme } from '@/design-system/HoldPickedTheme'
 import '@/design-system/styles.css'
 
-export const metadata: Metadata = { title: en.shellTitle() }
+export const metadata: Metadata = {
+  title: { default: en.shellTitle(), template: `%s · ${en.shellTitle()}` },
+}
 
 export default function RootLayout({ children }: { readonly children: ReactNode }): ReactElement {
   return (

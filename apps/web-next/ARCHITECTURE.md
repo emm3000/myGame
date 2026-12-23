@@ -24,11 +24,14 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | `design-system/` | Tokens, controls, icons. The script in `layout.tsx` puts the picked theme before the first paint. When the first read fails, Next.js draws the document in the browser and that script does not run, so `HoldPickedTheme.tsx` puts it |
 | `testing/` | What tests share |
 
+`android-export/`, beside `src/`, writes the colors and the drawings of the Android app.
+The web itself never uses it.
+
 ## The files of a screen
 
 | File | What it does |
 |---|---|
-| `page.tsx` | Reads the data and hands it to the screen. Nothing else |
+| `page.tsx` | Names the screen for the tab, reads the data and hands it to the screen. Nothing else |
 | `<Name>Screen.tsx` | Draws the whole screen from that data |
 | `<Name>.tsx` | Draws a piece of it: a card, a row, a button |
 | `use<Name>.ts` | What the screen remembers while it is open |
@@ -37,6 +40,14 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | `error.tsx` | Shown when the screen fails, with *Try again*. Coming back to the tab tries again too. A screen without one uses the one above it |
 
 A test sits beside the file it covers and has its name.
+
+## The title
+
+The title in the tab is also how a screen reader hears that the screen changed: Next.js announces it, and only when it is a new one. So each `page.tsx` gives its own name in `metadata`, and `app/layout.tsx` adds *· Townword*. `app/titles.test.ts` fails when two addresses share a name.
+
+- **A lesson and a text** read their name in `generateMetadata`, with the same function the page reads with. Next.js sends one request for both. When there is nothing to read, or the read fails, the name is Learn's, and the page alone draws what went wrong.
+- **The reviews** never read theirs: reading `/reviews` writes.
+- **Titles are in English**, also with Spanish help. `<html lang="en">` says so to the screen reader, and the player's language would cost each page one more read.
 
 ## The animation
 

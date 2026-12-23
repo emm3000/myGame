@@ -1,4 +1,3 @@
-import { en } from '@mygame/catalog'
 import { render } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, expect, it } from 'vitest'
@@ -14,8 +13,8 @@ it('keeps room on the page for the sticky foot under a focused control', () => {
   )
 })
 
-it("names the app in the browser's title", () => {
-  expect(metadata.title).toBe(en.shellTitle())
+it('names the app after the name of each screen', () => {
+  expect(metadata.title).toEqual({ default: 'Townword', template: '%s · Townword' })
 })
 
 it.each(['light', 'dark'])(
