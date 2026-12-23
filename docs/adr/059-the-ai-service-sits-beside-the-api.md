@@ -1656,15 +1656,22 @@ What stands and what this replaces, for the first drafting run alone:
 
 | Where | Stands | Replaced |
 |---|---|---|
-| The words | *Draft*, *Brief*, *dropped* | *Drafting run*: its first step alone. *Kept*: a draft the gate passed |
+| The words | *Draft*, *Brief*, *dropped* | *Drafting run*: its first step alone, in one start or more. *Kept*: a draft the gate passed |
 | B1. The later frame | whole | nothing |
 | B2. The loop | steps 1 to 3 and 5; the owner alone starts the run | step 4: no judge marks a row. Step 6: the run's record holds each brief's drafts and the model that answered, and the gate's failures are in what `content:drafts` prints |
 | B3. The bar | whole, for every later run | it does not hold back the first |
 | B4. The models | the candidate, `gemini-4-hydrogen` on the free tier | the judge: there is none, and no draft reaches Groq |
 | B5. The cap | the draft step's row, 10 requests and 300 000 tokens | the judge's row bounds nothing |
-| B6. The owner's marks | the owner marks each kept draft `ok` or with a cause, at most one `ok` for each brief; a peer session opens the pull request; the content review reads it as any other | the body names no judge, no verdict and no draft a judge dropped, and says that the run had none; the 10 %, below |
+| B6. The owner's marks | the owner marks each kept draft `ok` or with a cause, at most one `ok` for each brief; a peer session opens the pull request; the content review reads it as any other | the body names no judge, no verdict and no draft a judge dropped, and says that the run had none; a row the review blocks is dropped, never rewritten (Consequences); the 10 %, below |
 | B7 and B8 | whole, the re-read of both Google pages before the run included | nothing |
 | ADR 064, section 5 | whole: no judge has cleared the bar, so the run drafts for no work word and no unit | nothing |
+
+A start that stops before it prints `complete` does not end the first
+run: the owner may start the draft step again, with the same prompt,
+model and parameters, while all its starts together stay at or under
+B5's 10 requests and 300 000 tokens, the request that stopped a start
+counted; once a start prints `complete`, or no request is left, the
+first run is over and B3 binds the next.
 
 - **`content:drafts` already prints what the owner marks.** For each
   draft it prints the gate's failures or, when there are none, the
@@ -1695,15 +1702,19 @@ What stands and what this replaces, for the first drafting run alone:
   defects among them.
 - **The marks are the first labels on a model's own drafts.** They
   measure the candidate behind the gate, and no judge.
-- **One reader fewer stands before the content review.** The owner is
-  learning English and cannot judge a frame's English (the Note of
-  2026-12-03; ADR 064, section 5), so a sentence nobody says is caught
-  by the peer's fresh subagent and the content review, or not at all.
+- **The owner's `ok` does not vouch for the English.** The owner is
+  learning it (the Note of 2026-12-03; ADR 064, section 5), so the mark
+  says that the sentence fits the card. Natural American English is the
+  delegated reviewer's to judge, on every row (ADR 049, *Who validates
+  a batch*). In this run a row that the fresh subagent or that reviewer
+  blocks is dropped, never rewritten: a rewrite is a sentence the owner
+  never marked.
 - **The run spends nothing of Groq's day**, which Hello and the
   sentence feedback share.
 
 References: #3206; #2383, the owner's reading and decision; #2361, the
 run it read; #2384, the first drafting run; ADR 037, Generation and
-check 7; ADR 064, section 5; `apps/api/src/printDraftVerdicts.ts` and
+check 7; ADR 049, *Who validates a batch*; ADR 064, section 5;
+`apps/api/src/printDraftVerdicts.ts` and
 `apps/api/src/content/gate/draftVerdictsOf.ts`;
 `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/platform/infrastructure/commandline/draft/DraftArguments.kt`.
