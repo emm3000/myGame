@@ -82,10 +82,37 @@ class WordsToWorkOnScreenTest {
     }
 
     @Test
-    fun `with all kept, the line alone, with no word and no button`() {
+    fun `with every word to work on kept back, the tab says how many words to work on are close to their review`() {
         show(learnerWordsOf(keptCount = 2))
 
-        composeRule.onNode(hasText("2 más están cerca de su repaso")).assertExists()
+        composeRule.onNode(hasText("2 palabras para practicar están cerca de su repaso")).assertExists()
+    }
+
+    @Test
+    fun `with every word to work on kept back, the count says in English what it counts`() {
+        show(learnerWordsOf(keptCount = 2), inEnglish)
+
+        composeRule.onNode(hasText("2 words to work on are close to their review")).assertExists()
+    }
+
+    @Test
+    fun `the one word to work on kept back reads in the singular in Spanish`() {
+        show(learnerWordsOf(keptCount = 1))
+
+        composeRule.onNode(hasText("1 palabra para practicar está cerca de su repaso")).assertExists()
+    }
+
+    @Test
+    fun `the one word to work on kept back reads in the singular in English`() {
+        show(learnerWordsOf(keptCount = 1), inEnglish)
+
+        composeRule.onNode(hasText("1 word to work on is close to its review")).assertExists()
+    }
+
+    @Test
+    fun `with every word to work on kept back, no title, no word and no button`() {
+        show(learnerWordsOf(keptCount = 2))
+
         composeRule.onAllNodes(hasText("Palabras para practicar")).assertCountEquals(0)
         composeRule.onAllNodes(hasText("La fallaste", substring = true)).assertCountEquals(0)
         composeRule.onAllNodes(button).assertCountEquals(0)
@@ -124,15 +151,15 @@ class WordsToWorkOnScreenTest {
     }
 
     @Test
-    fun `one word kept reads in the singular in Spanish`() {
-        show(learnerWordsOf(keptCount = 1))
+    fun `one more word kept reads in the singular in Spanish`() {
+        show(learnerWordsOf(deadline, keptCount = 1))
 
         composeRule.onNode(hasText("1 más está cerca de su repaso")).assertExists()
     }
 
     @Test
-    fun `one word kept reads in the singular in English`() {
-        show(learnerWordsOf(keptCount = 1), inEnglish)
+    fun `one more word kept reads in the singular in English`() {
+        show(learnerWordsOf(deadline, keptCount = 1), inEnglish)
 
         composeRule.onNode(hasText("1 more is close to its review")).assertExists()
     }

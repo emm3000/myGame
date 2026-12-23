@@ -15,7 +15,6 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.ui.chromeResource
-import com.emm.mygame.core.ui.keptCountLineOf
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.learning.R
 
@@ -32,7 +31,7 @@ internal fun WordsToWorkOn(
             toWorkOn.words.forEach { missed: ReviewTabUiState.MissedWord -> MissedWordRow(missed) }
             PracticeButton(isMainAction = isMainAction, onClick = onPracticeOpen)
         }
-        if (toWorkOn.keptCount > 0) KeptLine(keptCount = toWorkOn.keptCount)
+        if (toWorkOn.keptCount > 0) KeptLine(toWorkOn = toWorkOn)
     }
 }
 
@@ -63,9 +62,9 @@ private fun PracticeButton(isMainAction: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun KeptLine(keptCount: Int, modifier: Modifier = Modifier) {
+private fun KeptLine(toWorkOn: ReviewTabUiState.ToWorkOn, modifier: Modifier = Modifier) {
     MyGameText(
-        label = rememberPlayerCopy().keptCountLineOf(keptCount),
+        label = rememberPlayerCopy().keptLineOf(toWorkOn),
         style = MyGameTypography.body,
         color = MyGameTheme.colors.inkMuted,
         modifier = modifier,

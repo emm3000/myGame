@@ -4,6 +4,7 @@ import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.ui.CopyReader
 import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.PlayerCopy
+import com.emm.mygame.core.ui.keptCountLineOf
 import com.emm.mygame.core.ui.titledFinishLabelOf
 import com.emm.mygame.feature.learning.R
 
@@ -27,6 +28,13 @@ internal fun PlayerCopy.formatsLineOf(formats: List<ReviewTabUiState.FormatCount
 
 internal fun PlayerCopy.missedLineOf(missed: ReviewTabUiState.MissedWord): String =
     fixedCopy(R.string.review_tab_missed, "missed" to missed.missedCount, "reviews" to missed.reviewCount)
+
+internal fun PlayerCopy.keptLineOf(toWorkOn: ReviewTabUiState.ToWorkOn): MyGameLabel =
+    if (toWorkOn.words.isEmpty()) {
+        chrome(R.string.review_tab_kept_to_work_on, "count" to toWorkOn.keptCount)
+    } else {
+        keptCountLineOf(toWorkOn.keptCount)
+    }
 
 private fun CopyReader.phraseOf(counted: ReviewTabUiState.FormatCount): String = when (counted.format) {
     ReviewTabUiState.Format.Heard -> text(R.string.review_tab_heard, "count" to counted.count)

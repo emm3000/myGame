@@ -88,6 +88,7 @@
     <string name="review_tab_finish_with_clock">{timeLeft} · {clock}</string>
     <string name="review_tab_formats">{formats}.</string>
     <string name="review_tab_heard">{count, number,0} to hear</string>
+    <string name="review_tab_kept_to_work_on">{count, plural, =1 {1 word to work on is close to its review} other {{count, number,0} words to work on are close to their review}}</string>
     <string name="review_tab_missed">You missed it {missed, number,0} of the last {reviews, number,0} times.</string>
     <string name="review_tab_next">Next review:</string>
     <string name="review_tab_none_due">No reviews due now.</string>
