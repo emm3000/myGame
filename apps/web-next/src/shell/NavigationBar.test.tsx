@@ -1,11 +1,16 @@
 import { en } from '@mygame/catalog'
-import { screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { openSignedIn } from '@/testing/openSignedIn.testSupport'
 import { knownLearner, reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
 
 const tabs = (): ReadonlyArray<HTMLElement> =>
   within(screen.getByRole('navigation', { name: 'Townword' })).getAllByRole('link')
+
+const openTabs = (): ReadonlyArray<string | null> =>
+  tabs()
+    .filter((tab) => tab.getAttribute('aria-current') === 'page')
+    .map((tab) => tab.textContent)
 
 it('has Today, Learn and Me', async () => {
   startFakeApi()
@@ -29,8 +34,22 @@ it.each([
 
   await openSignedIn(address)
 
-  const openTabs = tabs().filter((tab) => tab.getAttribute('aria-current') === 'page')
-  expect(openTabs.map((tab) => tab.textContent)).toEqual([openTab])
+  expect(openTabs()).toEqual([openTab])
+})
+
+it.each([
+  ['Aprender', '/learn'],
+  ['Yo', '/me'],
+])('goes back to Today from %s, opened by its tab', async (tab, address) => {
+  startFakeApi()
+  await openSignedIn('/')
+
+  await act(async () => void fireEvent.click(screen.getByRole('link', { name: tab })))
+  const openedAddress = window.location.pathname
+  await act(async () => window.history.back())
+
+  expect(openedAddress).toBe(address)
+  await waitFor(() => expect(openTabs()).toEqual(['Hoy']))
 })
 
 it.each(['/learn/lessons/lesson-1', '/reviews', '/placement'])(

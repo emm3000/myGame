@@ -50,7 +50,11 @@ export const openLesson = (
   voice: BrowserVoice = fakeBrowserVoice({ canSpeak: true }),
 ): Promise<void> => {
   const drawLessonOfAddress = async (): Promise<ReactElement> => {
-    const lessonId = window.location.pathname.replace('/learn/lessons/', '')
+    const { pathname } = window.location
+    if (!pathname.startsWith('/learn/lessons/')) {
+      return <p>Another screen</p>
+    }
+    const lessonId = pathname.replace('/learn/lessons/', '')
     const page = await LessonPage({
       params: Promise.resolve({ lessonId }),
       searchParams: Promise.resolve({}),
@@ -76,6 +80,11 @@ export const showNextWord = (): Promise<void> =>
 
 export const openNextLesson = async (): Promise<void> => {
   await press(screen.getByRole('link', { name: es.lessonsLessonNext() }))
+  await readAgain()
+}
+
+export const leaveToToday = async (): Promise<void> => {
+  await press(screen.getByRole('link', { name: es.shellNavigationToday() }))
   await readAgain()
 }
 
