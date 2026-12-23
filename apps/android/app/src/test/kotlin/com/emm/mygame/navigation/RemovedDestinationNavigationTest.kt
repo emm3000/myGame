@@ -127,6 +127,13 @@ class RemovedDestinationNavigationTest {
     }
 
     @Test
+    fun `a back stack saved on the School tab opens on Home`() {
+        restoring(listOf(Destination.Home, Destination.ReviewTab), mapOf(REVIEW_TAB to "$DESTINATION\$School"))
+
+        assertOnHomeAlone()
+    }
+
+    @Test
     fun `a back stack saved on a place's page opens on Home`() {
         restoring(listOf(Destination.Home, Destination.ReviewTab), mapOf(REVIEW_TAB to "$DESTINATION\$Place"))
 

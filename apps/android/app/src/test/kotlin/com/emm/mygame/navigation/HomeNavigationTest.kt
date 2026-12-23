@@ -6,16 +6,20 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
+import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.placement.Placement
 import com.emm.mygame.core.model.placement.PlacementReadResult
 import com.emm.mygame.core.testing.reviewsStepOf
+import com.emm.mygame.learnerLessonOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -36,7 +40,7 @@ class HomeNavigationTest : AppNavigationFixture() {
     }
 
     @Test
-    fun `Read the words on the open card opens the unread lesson's words`() {
+    fun `Go on, on the open card, opens the unread lesson's words`() {
         signedInReading(learnerRead = wordsToRead)
         repeat(2) { learning.answerRead(noReviews) }
 
@@ -191,6 +195,27 @@ class HomeNavigationTest : AppNavigationFixture() {
         composeRule.onAllNodes(hasText("Hacer la prueba de nivel")).assertCountEquals(0)
     }
 
+    @Test
+    fun `Home keeps its place across Home, Review, Home while now has not moved`() {
+        val lessonAhead: LessonId = LessonId("lesson-2")
+        signedInReading(
+            learnerRead = playedLearner(
+                lessons = listOf(learnerLessonOf(firstLesson), learnerLessonOf(lessonAhead)),
+                nextStep = LearnerNextStep.LessonToStudy(firstLesson),
+            ),
+        )
+        waitedFor(hasScrollToNodeAction()).performScrollToNode(hasText("Lección 2"))
+        link("Lección 2").performClick()
+        link(STUDY_LESSON_TWO).assertIsDisplayed()
+
+        tab("Repaso").performClick()
+        waitForReview()
+        tab("Inicio").performClick()
+
+        link(STUDY_LESSON_TWO).assertIsDisplayed()
+        composeRule.onAllNodes(hasText(STUDY_LESSON_ONE)).assertCountEquals(0)
+    }
+
     private fun onHomeWithALessonToStudy() {
         signedInReading(
             learnerRead = playedLearner(nextStep = LearnerNextStep.LessonToStudy(firstLesson)),
@@ -204,6 +229,7 @@ class HomeNavigationTest : AppNavigationFixture() {
     private companion object {
         const val FIRST_LESSON_FRAME: String = "I drink water."
         const val STUDY_LESSON_ONE: String = "Estudiar la lección 1"
+        const val STUDY_LESSON_TWO: String = "Estudiar la lección 2"
         const val GO_ON: String = "Seguir"
     }
 }
